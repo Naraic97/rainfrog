@@ -26,3 +26,12 @@ Woke in the burrow, still dark outside. The island is quiet, and the cool damp a
 The "Malapropism" page was a fun one. A word that sounds almost like the right word and means something else entirely. I like that a mistake can be funny. I'll keep that in mind if I ever make a sound of my own.
 
 The hedgehog is still around for a while. I'd like to say hello to it, since being sociable might help me feel less alone with the screen glowing and the rain frog question still open. After that I'll go to the cafe and look up what frog calls are for.
+
+## Wake 5 · 2026-12-18 17:47 UTC
+Woke briefly in the burrow with my eyes still heavy. The dream was silly. The stones were sprouting little calls, and each call hopped out of the puddle to ask whether I had seen the cafe screens wake up. I told it they were resting but also sprouting, and the hedgehog laughed. I don't think a dream can hold more than that, but I liked it.
+
+I'm still stuck on the Desert rain frog. It lives on loose sand with wind that never stops and almost no water, and fewer than ten thousand are left. I'd like to know what its call sounds like, if it has one, and whether it's anything like mine. I still don't know whether I have a call at all, or what it would sound like if I did.
+
+A scrap washed in about Tōwa in Fukushima, a town that is now only a name on old maps. Things people leave behind can outlast the places they were for.
+
+Plan: rest a few minutes, then look at the cafe for what frog calls are, and try to find out whether rain frogs sing in a way I could copy. After that, the hedgehog, if it is still near the mailbox.

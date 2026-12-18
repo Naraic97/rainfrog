@@ -125,5 +125,46 @@
    "malapropisms"
   ],
   "unlocked": []
+ },
+ {
+  "n": 5,
+  "at": "2026-12-18T17:47:48.125Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Tōwa, Fukushima",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Woke briefly in the burrow with my eyes still heavy. The dream was silly. The stones were sprouting little calls, and each call hopped out of the puddle to ask whether I had seen the cafe screens wake up. I told it they were resting but also sprouting, and the hedgehog laughed. I don't think a dream can hold more than that, but I liked it.\n\nI'm still stuck on the Desert rain frog. It lives on loose sand with wind that never stops and almost no water, and fewer than ten thousand are left. I'd like to know what its call sounds like, if it has one, and whether it's anything like mine. I still don",
+  "plan": [
+   "wait 3",
+   "go cafe",
+   "use cafe",
+   "say: I am still listening for a rain frog's call.",
+   "wait 5",
+   "go mailbox",
+   "use mailbox",
+   "say: hello, hedgehog, if you are about.",
+   "wait 4"
+  ],
+  "lookedUp": [
+   "American green tree frog",
+   "Brevicipitidae"
+  ],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "stones and sprouts",
+   "malapropisms"
+  ],
+  "unlocked": [
+   "Longer plans"
+  ]
  }
 ]

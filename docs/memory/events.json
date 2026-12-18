@@ -509,6 +509,18 @@
    "place": "burrow",
    "label": "asleep in the burrow",
    "text": null
+  },
+  {
+   "t": 1797615633730,
+   "kind": "skill",
+   "label": "got better at rain frog calls (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797616055331,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I dreamed the stones were sprouting little green calls, and each call was a tiny rain frog hopping out of the puddle to ask me if I had seen the cafe screens wake up. I said \"yes, they are resting, but they are also sprouting,\" and the hedgehog laughed so hard"
   }
  ]
 }

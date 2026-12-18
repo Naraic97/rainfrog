@@ -1,5 +1,5 @@
 {
- "wake": 4,
+ "wake": 5,
  "list": [
   {
    "id": "cafe",
@@ -13,7 +13,7 @@
    "wake": 5,
    "label": "Longer plans",
    "desc": "Your PLAN can have 16 steps instead of 8.",
-   "unlocked": false
+   "unlocked": true
   },
   {
    "id": "reshape",

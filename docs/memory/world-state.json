@@ -1,5 +1,5 @@
 {
- "t": 1797615531882,
+ "t": 1797616068355,
  "pos": {
   "name": "the burrow",
   "x": 5.5,
@@ -18,11 +18,11 @@
  },
  "yaw": 1.5887528937044908,
  "needs": {
-  "belly": 80.920720764974,
-  "rest": 71.25681748969174,
-  "social": 80.71004758029517,
-  "curiosity": 88.70216174994577,
-  "comfort": 97.1362682664659
+  "belly": 80.32463965386289,
+  "rest": 70.51171610080286,
+  "social": 78.72311054325814,
+  "curiosity": 85.7217561943902,
+  "comfort": 95.64606548868812
  },
  "cooldowns": {
   "wander": 1797614807672.026,
@@ -37,6 +37,26 @@
  },
  "queue": [
   {
+   "a": "wait",
+   "minutes": 3
+  },
+  {
+   "a": "go",
+   "place": "cafe"
+  },
+  {
+   "a": "use",
+   "place": "cafe"
+  },
+  {
+   "a": "say",
+   "text": "I am still listening for a rain frog's call."
+  },
+  {
+   "a": "wait",
+   "minutes": 5
+  },
+  {
    "a": "go",
    "place": "mailbox"
   },
@@ -46,23 +66,11 @@
   },
   {
    "a": "say",
-   "text": "hello to the hedgehog if it is still here"
-  },
-  {
-   "a": "use",
-   "place": "bugpatch"
+   "text": "hello, hedgehog, if you are about."
   },
   {
    "a": "wait",
-   "minutes": 5
-  },
-  {
-   "a": "go",
-   "place": "cafe"
-  },
-  {
-   "a": "use",
-   "place": "cafe"
+   "minutes": 4
   }
  ],
  "recent": [
@@ -106,6 +114,7 @@
  "seed": 1337,
  "abilities": [
   "cafe",
+  "longer_plans",
   "mirror"
  ],
  "weather": {
@@ -136,27 +145,37 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts"
+  },
+  {
+   "key": "malapropisms",
+   "name": "malapropisms"
   }
  ],
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 8.3,
+   "xp": 12.3,
    "level": 1
   },
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 6.3,
-   "level": 0
+   "xp": 10.3,
+   "level": 1
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
+   "xp": 4,
+   "level": 0
+  },
+  {
+   "key": "malapropisms",
+   "name": "malapropisms",
    "xp": 2,
    "level": 0
   }
  ],
- "plannedAt": 1797615541878
+ "plannedAt": 1797616079407
 }
