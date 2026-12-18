@@ -123,6 +123,22 @@ export function makeFrog() {
     arms.push({ pivot, side });
   }
 
+  // chunky thighs at the sides, so it looks like it has back legs when it sits
+  for (const side of [-1, 1]) {
+    const thigh = ball(darkSkin, 0.4, [side * 0.8, 0.42, 0.36], [0.72, 0.78, 1.1]);
+    thigh.rotation.y = side * 0.25;
+    body.add(thigh);
+  }
+
+  // brows: small bumps above the eyes that go up when it is pleased and droop when it is down
+  const brows = [];
+  for (const side of [-1, 1]) {
+    const brow = stick(ball(darkSkin, 0.115, [0, 0, 0], [1.5, 0.5, 0.8], [18, 10]), side * 0.37, 1.63, 0.0);
+    brow.userData.y0 = brow.position.y;
+    body.add(brow);
+    brows.push({ brow, side });
+  }
+
   // a mouth that can open, a tongue that can flick out, and a throat that puffs when it croaks
   const mouthOpen = stick(ball(mouthMat, 0.15, [0, 0, 0], [1.2, 0.8, 0.45], [20, 12]), 0, 0.95, 0.01);
   mouthOpen.visible = false;
@@ -153,11 +169,12 @@ export function makeFrog() {
   let nextBlink = 2.5;
   let blinkUntil = 0;
   let phase = 0;
+  let sitTime = 0;
   const look = { x: 0, y: 0 };
   const tmp = new THREE.Vector3();
 
   // smoothed pose values, so changing activity blends instead of snapping
-  const cur = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0 };
+  const cur = { slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -178,9 +195,12 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
+    // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
+    sitTime = motion.mode === 'sit' && !motion.fidget ? sitTime + dt : (motion.mode === 'sit' ? sitTime : 0);
+    target.slump = sitTime > 3.5 ? 1 : 0;
     const k = 1 - Math.exp(-dt * 6);
     for (const key of Object.keys(cur)) cur[key] += (target[key] - cur[key]) * k;
 
@@ -254,6 +274,10 @@ export function makeFrog() {
     arm[0].rz += -0.55 * cur.soak + Math.sin(t * 1.4) * 0.15 * cur.soak;
     arm[1].rz += 0.55 * cur.soak + Math.sin(t * 1.4 + 1) * 0.15 * cur.soak;
     arm[0].rx += -0.4 * cur.soak; arm[1].rx += -0.4 * cur.soak;
+    // sat down: arms flop out to the sides and a hand sometimes pats the belly
+    arm[0].rz += 0.55 * cur.slump; arm[1].rz += 0.55 * cur.slump;
+    arm[0].rx += -0.25 * cur.slump + Math.sin(t * 0.9) * 0.08 * cur.slump;
+    arm[1].rx += -0.25 * cur.slump - Math.max(0, Math.sin(t * 0.37)) * 0.9 * cur.slump * Math.max(0, Math.sin(t * 6)) ;
     for (let i = 0; i < 2; i++) {
       const side = arms[i].side;
       arms[i].pivot.rotation.x = arm[i].rx;
@@ -261,18 +285,27 @@ export function makeFrog() {
     }
 
     // body
-    group.position.y = lift + bob;
-    const crouch = cur.crouch + squash;
-    const sy = breathe * (1 - crouch) * (1 + stretch);
+    // the plop: a squash as it lands, then a jelly wobble that settles
+    const plop = Math.sin(clamp(cur.slump, 0, 1) * Math.PI) * 0.08;
+    const jelly = 1 + Math.sin(t * 7) * 0.012 * cur.slump;
+    const crouch = cur.crouch + squash + plop + 0.1 * cur.slump;
+    const sy = breathe * jelly * (1 - crouch) * (1 + stretch);
     body.scale.set(1 + crouch * 0.6, sy, 1 + crouch * 0.6);
     body.position.y = -crouch * 0.9;
     body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep) + yawBody + 0.5 * Math.sin(t * 0.9) * cur.scan;
-    body.rotation.z = Math.sin(phase) * 0.07 * cur.walk + cur.tilt * 0.07 + rollBody;
-    body.rotation.x = cur.lean + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody;
+    // now and then it slowly tips over to one side, catches itself with a little hop of surprise
+    const cyc = (t % 19) / 19, tip = cyc < 0.62 ? 0 : cyc < 0.86 ? Math.pow((cyc - 0.62) / 0.24, 2) * 0.26 : Math.max(0, 1 - (cyc - 0.86) / 0.04) * 0.26;
+    const tipSide = Math.floor(t / 19) % 2 ? 1 : -1;
+    body.rotation.z = Math.sin(phase) * 0.07 * cur.walk + cur.tilt * 0.07 + rollBody + tipSide * tip * cur.slump + Math.sin(t * 0.8) * 0.03 * cur.slump;
+    if (cyc > 0.86 && cyc < 0.9) lift += Math.sin(((cyc - 0.86) / 0.04) * Math.PI) * 0.1 * cur.slump;
+    body.rotation.x = cur.lean + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody - 0.1 * cur.slump;
+    group.position.y = lift + bob;
 
     // face
     mouthOpen.visible = mouth > 0.04;
     mouthOpen.scale.set(1.3 + mouth * 0.5, 0.8 + mouth * 0.75, 0.45 + mouth * 0.5);
+    const blepC = (t % 11) / 11, blep = cur.slump * (blepC > 0.7 && blepC < 0.84 ? Math.sin(((blepC - 0.7) / 0.14) * Math.PI) : 0);
+    tongueExt = Math.max(tongueExt, blep * 0.4);
     tongue.visible = tongueExt > 0.02;
     tongueTip.position.z = tongueExt * 0.55;
     tongueTip.scale.set(1, 0.8, 0.3 + tongueExt * 9);
@@ -284,6 +317,17 @@ export function makeFrog() {
       const s = Math.sin(phase + (ft.side > 0 ? Math.PI : 0));
       ft.g.position.z = ft.z + s * 0.22 * cur.walk;
       ft.g.position.y = ft.y + Math.max(0, Math.cos(phase + (ft.side > 0 ? Math.PI : 0))) * 0.1 * cur.walk;
+      // sat down: legs splay out in front and the toes wiggle
+      ft.g.position.z += 0.5 * cur.slump;
+      ft.g.position.x = ft.side * (0.55 + 0.22 * cur.slump);
+      ft.g.rotation.y = ft.side * 0.35 * cur.slump;
+      ft.g.rotation.x = -0.35 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.18 * cur.slump;
+    }
+    // brows follow its mood: up when pleased, low and slanted when glum, raised when thinking
+    const mood = motion.mood === undefined ? 0.5 : motion.mood;
+    for (const b of brows) {
+      b.brow.position.y = b.brow.userData.y0 + 0.05 * clamp(mood, -1, 1) * 0.6 + 0.05 * cur.up - 0.04 * tired;
+      b.brow.rotation.z = b.side * -0.25 * clamp(-mood, 0, 1);
     }
 
     // eyes follow the camera a little, look up when thinking, scan when looking out

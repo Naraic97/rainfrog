@@ -1,8 +1,10 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
+import { weatherSentence } from './life.js';
+
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
-const WAKES_UTC = ['06:17', '11:43', '17:17', '22:43'];
+const WAKES_UTC = ['00:17', '03:43', '06:17', '09:43', '12:17', '15:43', '18:17', '21:43'];
 
 const nameEl = document.getElementById('name');
 const doingEl = document.getElementById('doing');
@@ -116,7 +118,7 @@ function renderInterests() {
   const d = data.interests;
   const wake = (data.abilities && data.abilities.wake) || 0;
   view.append(el('p', 'quiet', 'What it says it is interested in, and what it wants. It restates these each reflection, so you can see them grow and fade.'));
-  if (!d.interests.length) view.append(el('p', '', 'Nothing yet. It has not said it is interested in anything.'));
+  if (!d.interests.length && !((live && live.interests) || []).length) view.append(el('p', '', 'Nothing yet. It has not said it is interested in anything.'));
   for (const i of d.interests) {
     const box = el('div', 'entry');
     const h = el('h2', '', `${dots(i.strength)} · since reflection ${i.first} · last said in reflection ${i.last}${wake && i.last < wake - 3 ? ' · fading' : ''}`);
@@ -124,6 +126,18 @@ function renderInterests() {
     if (i.why) box.append(el('p', 'quiet', i.why));
     if (i.history && i.history.length > 1) box.append(el('p', 'quiet', 'over time: ' + i.history.map((x) => `w${x[0]}:${x[1]}`).join('  ')));
     view.append(box);
+  }
+  // things that caught its eye live, which the next reflection adds to the list above
+  const known = new Set(d.interests.map((x) => x.name.toLowerCase()));
+  const fresh = ((live && live.interests) || []).filter((x) => !known.has(String(x.name).toLowerCase()));
+  if (fresh.length) {
+    view.append(el('p', 'quiet', 'Caught its eye live, since the last reflection:'));
+    for (const i of fresh) {
+      const box = el('div', 'entry');
+      box.append(el('h2', '', `${dots(i.strength)} · ${ago(i.at)}`), el('p', '', i.name));
+      if (i.why) box.append(el('p', 'quiet', i.why));
+      view.append(box);
+    }
   }
   const wants = el('div', 'entry');
   wants.append(el('h2', '', 'WANTS'));
@@ -148,6 +162,13 @@ function renderLife() {
       if (t.plan && t.plan.length) box.append(el('p', 'quiet', 'then: ' + t.plan.join(', ')));
       view.append(box);
     }
+  }
+  if (live && live.weather) view.append(el('p', 'quiet', `The real weather where the island is: ${weatherSentence(live.weather)}. Rain suits it; cold and heat wear it down.`));
+  if (live && live.creations && live.creations.length) {
+    const box = el('div', 'entry');
+    box.append(el('h2', '', 'THINGS IT HAS MADE'));
+    for (const c of live.creations.slice().reverse()) box.append(el('p', '', `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''} · ${ago(c.madeAt)}`));
+    view.append(box);
   }
   view.append(el('p', 'quiet', 'What its body has been doing, by the rules of the island.'));
   const ev = (live && live.events && live.events.length ? live.events : data.events).slice().reverse().slice(0, 60);
@@ -309,14 +330,18 @@ for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort']) {
   needsEl.append(label, track);
   NEED_ROWS[n] = fill;
 }
+let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
-  if (panel.classList.contains('open') && ['Life', 'Gifts'].includes(TABS[current][0])) show(current);
+  // a name it chose live shows straight away
+  if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
+  weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
+  if (panel.classList.contains('open') && ['Life', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
 });
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
   document.documentElement.classList.toggle('night', !!s.dark);
-  doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}`;
+  doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`;
   for (const n of Object.keys(NEED_ROWS)) {
     const v = Math.max(0, Math.min(100, s.needs[n]));
     NEED_ROWS[n].style.width = v + '%';

@@ -42,6 +42,7 @@ export function checkPath(p, abilities = null, wake = 0) {
   if (p.startsWith('docs/memory/')) return 'memory is written with the JOURNAL, NOTES and NAME markers, not as files';
   if (p.startsWith('docs/vendor/')) return 'docs/vendor/ holds the 3D library and cannot be changed';
   if (p === 'docs/life.js') return 'docs/life.js holds the rules of the island and cannot be changed';
+  if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/config.json') return 'docs/config.json says where the always-on part lives and cannot be changed';
   if (abilities && mind.CORE_FILES.includes(p) && !abilities.includes('reshape')) {
     const a = mind.ABILITIES.find((x) => x.id === 'reshape');
@@ -305,6 +306,20 @@ const PROVIDERS = {
       return j.choices?.[0]?.message?.content || '';
     },
   },
+  claude: {
+    // Anthropic's own API. Needs an ANTHROPIC_API_KEY (billed per use, separate from a Claude chat subscription).
+    budget: Number(process.env.CLAUDE_CONTEXT_CHARS) || 80_000,
+    available: () => !!process.env.ANTHROPIC_API_KEY,
+    label: () => `Claude (${process.env.CLAUDE_MODEL || 'claude-haiku-5-5'})`,
+    async call(system, user) {
+      const j = await postJson(
+        `${process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`,
+        { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+        { model: process.env.CLAUDE_MODEL || 'claude-haiku-5-5', max_tokens: 12000, system, messages: [{ role: 'user', content: user }], temperature: Number(process.env.TEMPERATURE) || 1 },
+      );
+      return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+    },
+  },
   gemini: {
     budget: Number(process.env.GEMINI_CONTEXT_CHARS) || 60_000,
     available: () => !!process.env.GEMINI_API_KEY,
@@ -361,8 +376,11 @@ function liveThoughtsText(live) {
   const t = live && live.thoughts ? live.thoughts.slice(-8) : [];
   const g = live && live.gifts ? live.gifts.filter((x) => x.seenAt).slice(-4) : [];
   const notes = g.map((x) => `- a note left for you: "${String(x.text).slice(0, 200)}"${x.reaction ? ` (you thought: ${String(x.reaction).slice(0, 160)})` : ''}`);
-  if (!t.length && !notes.length) return '';
-  return [...notes, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
+  const made = live && live.creations ? live.creations.slice(-6).map((c) => `- you made a ${c.kind}${c.name ? ` called "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}`) : [];
+  const spotted = live && live.interests ? live.interests.slice(-4).map((i) => `- something caught your attention: ${i.name}${i.why ? ` (${i.why})` : ''}`) : [];
+  const nm = live && live.name ? [`- you chose the name "${live.name}" for yourself`] : [];
+  if (!t.length && !notes.length && !made.length && !spotted.length && !nm.length) return '';
+  return [...nm, ...notes, ...made, ...spotted, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
 }
 
 function interestsText(data, n) {
@@ -395,7 +413,11 @@ async function main() {
   const sim = adv.state;
   sim.abilities = abilitiesNow;
 
-  const prevInterests = readJson(path.join(MEM, 'interests.json'), mind.emptyInterests());
+  const stampNow = `${now.toISOString().slice(0, 10)} ${now.toISOString().slice(11, 16)} UTC`;
+  // what caught its attention live since the last wake joins its interests
+  const freshLive = ((live && live.interests) || []).filter((i) => i.at > (state.at || 0));
+  let prevInterests = readJson(path.join(MEM, 'interests.json'), mind.emptyInterests());
+  if (freshLive.length) prevInterests = mind.mergeInterests(prevInterests, freshLive.map((i) => ({ name: i.name, strength: i.strength, why: i.why })), null, n - 1, stampNow);
   const found = readJson(path.join(MEM, 'found.json'), []);
   const lastFound = found.filter((f) => f.wake === n - 1);
   const olderFound = found.filter((f) => f.wake < n - 1).slice(-6);
@@ -422,7 +444,7 @@ async function main() {
     unlocked: newlyUnlocked,
   };
 
-  const order = (process.env.PROVIDER ? [process.env.PROVIDER] : (process.env.PROVIDERS || 'gemini,compat').split(',')).map((s) => s.trim());
+  const order = (process.env.PROVIDER ? [process.env.PROVIDER] : (process.env.PROVIDERS || 'claude,gemini,compat').split(',')).map((s) => s.trim());
   let reply = null;
   let usedLabel = null;
   const started = Date.now();
@@ -510,7 +532,7 @@ async function main() {
     if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
     fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
   }
-  const newState = { born: state.born || date, wakes: n, name: state.name || null };
+  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs };
   if (nameBlock) {
     const nm = nameBlock.text.split('\n')[0].trim();
     if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;
@@ -526,7 +548,7 @@ async function main() {
     const wants = wantsBlock ? mind.parseWants(wantsBlock.text) : null;
     writeJson(path.join(MEM, 'interests.json'), mind.mergeInterests(prevInterests, ints.list, wants, n, stamp));
     interestNames = ints.list.map((i) => i.name);
-  } else if (!fs.existsSync(path.join(MEM, 'interests.json'))) writeJson(path.join(MEM, 'interests.json'), prevInterests);
+  } else if (freshLive.length || !fs.existsSync(path.join(MEM, 'interests.json'))) writeJson(path.join(MEM, 'interests.json'), prevInterests);
 
   // the cafe
   let looked = [];

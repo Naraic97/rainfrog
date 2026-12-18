@@ -299,3 +299,52 @@ test('when the always-on part is down or has not been set up, the wake carries o
   fs.writeFileSync(path.join(e, 'docs/config.json'), '{ "mindUrl": "http://127.0.0.1:9" }');
   assert.equal((await wake(e, '=== JOURNAL ===\nhi\n=== END ===')).code, 0);
 });
+
+// ---- things the frog did live, and Claude as a provider ----
+
+test('what it made, noticed and named live is shown to the wake and kept', async () => {
+  const life = await import('../docs/life.js');
+  const sim = life.initialState(Date.now() - 3600000, 1337, ['cafe']);
+  const m = await mindStandIn(sim, {
+    name: 'Mossy',
+    creations: [{ id: 'c1', kind: 'mushroom', name: 'Greeter', near: 'the hill', madeAt: Date.now() - 1000 }],
+    interests: [{ name: 'moss', strength: 4, why: 'soft', at: Date.now() - 1000 }],
+  });
+  const d = freshRepo(2);
+  await wake(d, '=== JOURNAL ===\nhi\n=== END ===', { MIND_URL: `http://127.0.0.1:${m.port}` });
+  m.server.close();
+  const text = shown(d);
+  assert.match(text, /you chose the name "Mossy"/);
+  assert.match(text, /you made a mushroom called "Greeter" near the hill/);
+  assert.match(text, /something caught your attention: moss/);
+  assert.equal(j(d, 'docs/memory/state.json').name, 'Mossy');
+  const ints = j(d, 'docs/memory/interests.json').interests;
+  assert.ok(ints.some((i) => i.name === 'moss'), 'the live interest joined its list');
+});
+
+test('the weather and creation files cannot be changed by the frog', async () => {
+  const d = freshRepo(10);
+  const reply = '=== JOURNAL ===\nx\n=== FILE docs/weather.js ===\nexport default {};\n=== FILE docs/creations.js ===\nexport default {};\n=== END ===';
+  const { out } = await wake(d, reply);
+  assert.match(out + r(d, 'docs/memory/feedback.md'), /cannot be changed/);
+  assert.notEqual(r(d, 'docs/weather.js').trim(), 'export default {};');
+  assert.notEqual(r(d, 'docs/creations.js').trim(), 'export default {};');
+});
+
+test('Claude is used for a reflection when there is a key, and it is asked the right way', async () => {
+  const s = await standIn((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ content: [{ type: 'text', text: '=== JOURNAL ===\nI was written by Claude.\n=== END ===' }] }));
+  });
+  const d = freshRepo(0);
+  await wake(d, '', { PROVIDER: 'claude', ANTHROPIC_API_KEY: 'ck', ANTHROPIC_BASE_URL: `http://127.0.0.1:${s.port}`, RETRY_WAITS_S: '' });
+  s.server.close();
+  assert.equal(s.seen.length, 1);
+  assert.equal(s.seen[0].url, '/v1/messages');
+  assert.equal(s.seen[0].headers['x-api-key'], 'ck');
+  assert.equal(s.seen[0].headers['anthropic-version'], '2023-06-01');
+  const body = JSON.parse(s.seen[0].body);
+  assert.equal(body.model, 'claude-haiku-5-5');
+  assert.ok(body.system && body.messages[0].content);
+  assert.match(r(d, 'docs/memory/journal.md'), /written by Claude/);
+});

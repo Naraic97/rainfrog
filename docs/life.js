@@ -77,6 +77,33 @@ export function nextSleepStart(t) {
   return best;
 }
 
+// ---------- weather ----------
+// The weather comes from outside (the always-on part reads it from Open-Meteo) and is stored on the state as `weather`.
+// WMO weather codes: https://open-meteo.com/en/docs
+export function weatherKind(code) {
+  const c = Number(code);
+  if (c === 0 || c === 1) return 'clear';
+  if (c === 2) return 'partly';
+  if (c === 3) return 'overcast';
+  if (c === 45 || c === 48) return 'fog';
+  if (c >= 51 && c <= 57) return 'drizzle';
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+  if (c >= 95) return 'storm';
+  return 'overcast';
+}
+const WEATHER_WORDS = { clear: 'clear', partly: 'partly cloudy', overcast: 'overcast', fog: 'foggy', drizzle: 'drizzling', rain: 'raining', snow: 'snowing', storm: 'stormy' };
+export function weatherInfo(w) {
+  if (!w || typeof w !== 'object') return null;
+  const kind = WEATHER_WORDS[w.kind] ? w.kind : weatherKind(w.code);
+  const t = Number.isFinite(w.tempC) ? w.tempC : 10;
+  return { kind, tempC: t, wet: kind === 'drizzle' || kind === 'rain' || kind === 'storm', cold: t < 3 || kind === 'snow', hot: t > 24, word: WEATHER_WORDS[kind] };
+}
+export function weatherSentence(w) {
+  const i = weatherInfo(w);
+  return i ? `${i.word}, ${Math.round(i.tempC)}°C` : null;
+}
+
 // ---------- feelings ----------
 
 export function moodOf(needs) {
@@ -155,6 +182,15 @@ function stepRates(s, seg) {
   for (const n of NEEDS) r[n] = START_NEED / (NEED_HOURS[n] * HOUR);
   if (seg.k === 'walk') r.rest *= 2;
   if (seg.k === 'do' && seg.use === 'sleep') r.belly *= 0.2;
+  // the weather only touches it when it is outside: rain suits a rain frog, cold and heat do not
+  const w = weatherInfo(s.weather);
+  const sheltered = seg.k === 'do' && (seg.use === 'sleep' || seg.use === 'nap');
+  if (w && !sheltered) {
+    if (w.wet) r.comfort *= 0.5;
+    if (w.kind === 'storm' || w.cold) r.comfort *= 1.5;
+    if (w.hot) r.comfort *= 1.6;
+    if (w.cold) r.rest *= 1.2;
+  }
   return r;
 }
 function stepNeeds(s, act, a, b) {
@@ -242,6 +278,15 @@ function sleepAct(s, w) {
   return { kind: 'sleep', place: 'burrow', segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
 }
 
+// the weather nudges where it likes to be: out in the wet, in the burrow when it is cold
+function weatherPull(s, useId) {
+  const w = weatherInfo(s.weather);
+  if (!w) return 0;
+  if (useId === 'soak' && (w.wet || w.hot) && s.needs.comfort < 95) return w.wet ? 8 : 6;
+  if (useId === 'nap' && (w.cold || w.kind === 'storm') && s.needs.rest < 70) return 4;
+  return 0;
+}
+
 function autopilot(s) {
   const t = s.t;
   let best = null;
@@ -253,6 +298,7 @@ function autopilot(s) {
       let value = 0;
       for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
       value -= dist(s.pos, p) * 0.15;
+      value += weatherPull(s, uid);
       if (!best || value > best.value) best = { value, intent };
     }
   }

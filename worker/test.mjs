@@ -252,3 +252,142 @@ test('the front door passes notes through, and refuses very large ones', async (
   assert.equal(big.status, 413);
   assert.equal((await worker.fetch(new Request('https://w.test/gift'), e)).status, 404, 'reading /gift is not a thing');
 });
+
+// ---- weather, making things, a name, and Claude ----
+
+const wxJson = (code, t = 7) => JSON.stringify({ current: { weather_code: code, temperature_2m: t, precipitation: 0.2, wind_speed_10m: 12, cloud_cover: 90, is_day: 1 } });
+
+test('the weather is read from Open-Meteo, kept for half an hour, and a change is noted', async () => {
+  let hits = 0, code = 3;
+  const f = async (url) => { hits++; assert.match(String(url), /api\.open-meteo\.com.*latitude=52\.48/); return new Response(wxJson(code)); };
+  let m = await brain.refreshWeather(brain.emptyMind(), T0, {}, f);
+  assert.equal(m.weather.kind, 'overcast');
+  assert.equal(m.weather.tempC, 7);
+  m = await brain.refreshWeather(m, T0 + 10 * 60000, {}, f);
+  assert.equal(hits, 1, 'fresh enough, so no second request');
+  code = 61;
+  m = await brain.refreshWeather(m, T0 + 31 * 60000, {}, f);
+  assert.equal(m.weather.kind, 'rain');
+  assert.ok(m.events.some((e) => e.kind === 'weather' && /rain/.test(e.label)));
+});
+
+test('a failing weather service is quietly skipped and not hammered', async () => {
+  let hits = 0;
+  const f = async () => { hits++; throw new Error('offline'); };
+  let m = await brain.refreshWeather(brain.emptyMind(), T0, {}, f);
+  assert.equal(m.weather, null);
+  m = await brain.refreshWeather(m, T0 + 60000, {}, f);
+  assert.equal(hits, 1, 'waits five minutes between tries');
+});
+
+test('rain suits a rain frog and draws it to the puddle; cold wears it down', () => {
+  const base = life.initialState(T0, 7, ['cafe']);
+  base.needs.comfort = 60;
+  const dry = life.advance({ ...base, weather: null, queue: [{ a: 'wait', minutes: 15 }] }, T0 + 15 * 60000).state;
+  const wet = life.advance({ ...base, weather: { kind: 'rain', tempC: 8 }, queue: [{ a: 'wait', minutes: 15 }] }, T0 + 15 * 60000).state;
+  const cold = life.advance({ ...base, weather: { kind: 'clear', tempC: -2 }, queue: [{ a: 'wait', minutes: 15 }] }, T0 + 15 * 60000).state;
+  assert.ok(wet.needs.comfort > dry.needs.comfort, 'rain drains comfort more slowly');
+  assert.ok(cold.needs.comfort < dry.needs.comfort, 'cold drains it faster');
+  const rainy = life.advance({ ...base, needs: { ...base.needs, comfort: 70 }, weather: { kind: 'rain', tempC: 8 } }, T0 + 5000).state;
+  assert.equal(rainy.act.place, 'puddle', 'with nothing planned it heads for the puddle in the rain');
+});
+
+test('MAKE is read, placed away from the places, and capped', () => {
+  assert.deepEqual(brain.parseMake('flower | near the puddle | Little Blue'), { kind: 'flower', where: 'puddle', name: 'Little Blue' });
+  assert.equal(brain.parseMake('none'), null);
+  assert.match(brain.parseMake('castle | here | big').error, /not something you can make/);
+  const sim = life.initialState(T0, 5, []);
+  const m = brain.emptyMind();
+  const r = brain.placeCreation(sim, m, { kind: 'cairn', where: 'hill', name: 'Pile' }, T0);
+  assert.ok(r.creation, r.error);
+  assert.ok(Math.hypot(r.creation.x, r.creation.z) <= 6.3);
+  for (const p of Object.values(life.PLACES)) assert.ok(Math.hypot(p.x - r.creation.x, p.z - r.creation.z) >= 1.4);
+  assert.ok(r.creation.at > T0, 'it appears once the frog has had time to get there');
+  assert.equal(r.go, 'hill');
+  const soon = brain.placeCreation(sim, { ...m, lastMakeAt: T0 - 10 * 60000 }, { kind: 'cairn', where: 'hill', name: '' }, T0);
+  assert.match(soon.error, /a little while ago/);
+  const full = brain.placeCreation(sim, { ...m, creations: Array.from({ length: 30 }, (_, i) => ({ x: i, z: 9 })) }, { kind: 'cairn', where: 'here', name: '' }, T0);
+  assert.match(full.error, /already holds/);
+});
+
+test('a live thought can choose a name, make something and note an interest', async () => {
+  net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nI feel like a Mossy.\n=== PLAN ===\nwait 1\n=== INTERESTS ===\nmoss | 4 | soft\n=== MAKE ===\nmushroom | near hill | Greeter\n=== NAME ===\nMossy\n=== END ===`) }) });
+  const { frog, storage } = makeFrog();
+  await frog.step();
+  const m = await storage.get('mind');
+  assert.equal(m.name, 'Mossy');
+  assert.equal(m.creations.length, 1);
+  assert.equal(m.creations[0].kind, 'mushroom');
+  assert.equal(m.interests[0].name, 'moss');
+  assert.ok(m.events.some((e) => e.kind === 'name') && m.events.some((e) => e.kind === 'make'));
+  const pub = brain.publicState(await storage.get('sim'), m, T0);
+  assert.equal(pub.name, 'Mossy');
+  assert.equal(pub.creations.length, 1);
+});
+
+test('a name can only be chosen once, and not if the wakes already gave it one', async () => {
+  const reply2 = (n) => okBody(`=== THOUGHT ===\nhm\n=== PLAN ===\nwait 1\n=== NAME ===\n${n}\n=== END ===`);
+  net({ model: () => ({ status: 200, body: reply2('Second') }), files: { 'memory/state.json': { wakes: 3, name: 'First' } } });
+  const a = makeFrog();
+  await a.frog.step();
+  assert.equal((await a.storage.get('mind')).name, null, 'it already has a name from a wake');
+  const sim = life.initialState(T0);
+  const out = await brain.think(sim, { ...brain.emptyMind(), name: 'Mine' }, T0, 3, {}, env(), async () => new Response(reply2('Other')));
+  assert.equal(out.m.name, 'Mine');
+});
+
+test('the prompt offers MAKE and NAME only when they are open to it', () => {
+  const sim = life.initialState(T0);
+  const open = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {});
+  assert.match(open.system, /=== MAKE ===/);
+  assert.match(open.system, /=== NAME ===/);
+  assert.match(open.user, /no name yet/);
+  const shut = brain.buildPrompt(sim, { ...brain.emptyMind(), name: 'Mossy', lastMakeAt: T0 - 60000 }, T0, 3, {});
+  assert.doesNotMatch(shut.system, /=== MAKE ===/);
+  assert.doesNotMatch(shut.system, /=== NAME ===/);
+  assert.match(shut.user, /Your name: Mossy/);
+});
+
+test('a note that could not be answered is tried again in a few minutes, not every minute', async () => {
+  net({ files: {}, model: () => ({ status: 503, body: 'busy' }) });
+  const { frog, storage } = makeFrog();
+  await frog.step();
+  await frog.receiveGift(new Request('http://x/gift', { method: 'POST', body: JSON.stringify({ key: 'pass', text: 'hello' }) })).catch(() => {});
+  const m0 = await storage.get('mind');
+  m0.gifts = [{ id: 'g1', at: T0, text: 'hello', seenAt: null, reaction: null }];
+  m0.nextGiftThinkAt = 0; m0.nextThinkAt = 0;
+  await storage.put('mind', m0);
+  const sim = await storage.get('sim');
+  const out = await brain.think(sim, m0, Date.now(), 3, {}, env(), async () => new Response('busy', { status: 503 }));
+  assert.ok(out.m.nextGiftThinkAt - Date.now() >= 2 * 60000, 'waits a few minutes');
+  assert.ok(out.m.nextGiftThinkAt - Date.now() <= 6 * 60000, 'but not long');
+});
+
+test('with a Claude key it asks Claude first and falls back to Gemini', async () => {
+  const seen = [];
+  const f = async (url, init) => {
+    const u = String(url);
+    seen.push(u);
+    if (u.startsWith('https://api.anthropic.com/v1/messages')) {
+      assert.equal(init.headers['x-api-key'], 'ck');
+      assert.equal(init.headers['anthropic-version'], '2023-06-01');
+      const b = JSON.parse(init.body);
+      assert.equal(b.model, 'claude-haiku-5-5');
+      assert.ok(b.system && b.messages[0].content);
+      return new Response(JSON.stringify({ content: [{ type: 'text', text: reply('from claude', 'wait 1') }] }));
+    }
+    throw new Error('should not reach ' + u);
+  };
+  const r = await brain.ask('s', 'u', { ANTHROPIC_API_KEY: 'ck' }, f);
+  assert.match(r.text, /from claude/);
+  assert.equal(r.model, 'claude-haiku-5-5');
+  assert.equal(seen.length, 1);
+  // Claude is down: Gemini answers
+  const g = async (url) => String(url).startsWith('https://api.anthropic.com') ? new Response('over', { status: 529 }) : new Response(okBody(reply('from gemini', 'wait 1')));
+  const r2 = await brain.ask('s', 'u', { ANTHROPIC_API_KEY: 'ck', GEMINI_API_KEY: 'k', GEMINI_BASE_URL: 'http://g', FAST_MODELS: 'x' }, g);
+  assert.match(r2.text, /from gemini/);
+  assert.ok(r2.errors.some((e) => /HTTP 529/.test(e)));
+  // a Claude key alone is enough to think
+  const { frog } = makeFrog({ PAGES_BASE: 'http://pages.test', ANTHROPIC_API_KEY: 'ck' });
+  assert.ok(frog.env.ANTHROPIC_API_KEY);
+});

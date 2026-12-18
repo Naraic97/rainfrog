@@ -10,6 +10,8 @@ PAGES_BASE = "https://naraic97.github.io/rainfrog"
 THINK_EVERY_MIN = "12"
 MAX_THINKS_PER_DAY = "120"
 # tried in order; the first one that answers is used
+# used first when an ANTHROPIC_API_KEY secret exists
+CLAUDE_FAST_MODEL = "claude-haiku-5-5"
 FAST_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash"
 
 [[durable_objects.bindings]]

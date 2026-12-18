@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { makeFrog } from './frog.js';
 import * as life from './life.js';
+import { makeWeather } from './weather.js';
+import { makeCreations } from './creations.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -39,6 +41,9 @@ shadow.rotation.x = -Math.PI / 2;
 shadow.position.y = 0.01;
 scene.add(shadow);
 
+const weatherFx = makeWeather(THREE, scene);
+const creations = makeCreations(scene);
+const groundCol = new THREE.Color(0x9fb592), snowCol = new THREE.Color(0xeef2f4), tmpCol = new THREE.Color();
 const frog = makeFrog();
 const FROG_SCALE = 0.7;
 frog.group.scale.setScalar(FROG_SCALE);
@@ -96,6 +101,7 @@ async function loadSnapshot() {
         const d = await r.json();
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0;
+          creations.sync(d.creations);
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
         }
@@ -138,14 +144,24 @@ const headPos = new THREE.Vector3();
 let lastStatus = 0;
 
 const dayCol = new THREE.Color(0xdfe6dc), duskCol = new THREE.Color(0xe3a77a), nightCol = new THREE.Color(0x232d47);
-function applyDaylight(d) {
+const greyCol = new THREE.Color(0x8e979c);
+function applyDaylight(d, wx) {
   const c = d > 0.5 ? duskCol.clone().lerp(dayCol, (d - 0.5) * 2) : nightCol.clone().lerp(duskCol, d * 2);
+  const grey = wx ? wx.grey : 0, dark = wx ? wx.dark : 0;
+  // weather greys the sky and dims the light; fog pulls the edge of the world in
+  c.lerp(tmpCol.copy(greyCol).multiplyScalar(0.35 + 0.65 * d), grey * 0.85);
   sky.copy(c);
   scene.fog.color.copy(c);
-  hemi.intensity = 0.6 + 0.8 * d;
-  sun.intensity = 0.1 + 1.5 * d;
+  const fog = wx ? wx.fog : 0;
+  scene.fog.near = 18 - 14 * fog;
+  scene.fog.far = 40 - 24 * fog;
+  hemi.intensity = (0.6 + 0.8 * d) * (1 - dark * 0.5 + grey * 0.15);
+  sun.intensity = (0.1 + 1.5 * d) * (1 - dark - grey * 0.4);
+  ground.material.color.copy(groundCol).lerp(snowCol, wx ? wx.snowGround * 0.8 : 0);
 }
 
+const viewWeatherKind = new URLSearchParams(location.search).get('weather');
+const viewWeather = viewWeatherKind ? { kind: viewWeatherKind, tempC: viewWeatherKind === 'snow' ? -1 : 8 } : null; // ?weather=rain to preview
 const clock = new THREE.Clock();
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
 const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode') }; })();
@@ -175,12 +191,14 @@ renderer.setAnimationLoop(() => {
   shadow.position.x = p.x;
   shadow.position.z = p.z;
 
-  frog.update(t, dt, camera, { mode: p.mode, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy });
+  frog.update(t, dt, camera, { mode: p.mode, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
 
-  applyDaylight(life.daylight(now));
+  const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
+  creations.update(now, t, life.daylight(now));
+  applyDaylight(life.daylight(now), wx);
 
   camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
   camTarget.z += (p.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
