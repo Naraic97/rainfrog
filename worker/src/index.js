@@ -39,6 +39,8 @@ export class Frog {
     const base = this.env.PAGES_BASE;
     const file = await getJson(`${base}/memory/world-state.json`);
     const wakeInfo = await getJson(`${base}/memory/state.json`);
+    const skillsFile = await getJson(`${base}/memory/skills.json`);
+    if (skillsFile && Number.isFinite(skillsFile.coding)) m.codingXp = skillsFile.coding;
     const wake = (wakeInfo && wakeInfo.wakes) || 0;
     if (!sim) {
       // the very first time, carry on from the frog that the wakes have been looking after

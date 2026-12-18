@@ -42,6 +42,7 @@ export function checkPath(p, abilities = null, wake = 0) {
   if (p.startsWith('docs/memory/')) return 'memory is written with the JOURNAL, NOTES and NAME markers, not as files';
   if (p.startsWith('docs/vendor/')) return 'docs/vendor/ holds the 3D library and cannot be changed';
   if (p === 'docs/life.js') return 'docs/life.js holds the rules of the island and cannot be changed';
+  if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/config.json') return 'docs/config.json says where the always-on part lives and cannot be changed';
   if (abilities && mind.CORE_FILES.includes(p) && !abilities.includes('reshape')) {
@@ -414,6 +415,8 @@ async function main() {
   if (live) adv.events = [...(live.events || []), ...adv.events];
   const sim = adv.state;
   sim.abilities = [...abilitiesNow, ...((live && live.granted) || [])];
+  sim.xp = { ...(sim.xp || {}), coding: Math.max((sim.xp && sim.xp.coding) || 0, readJson(path.join(MEM, 'skills.json'), { coding: 0 }).coding || 0) };
+  sim.things = (live && live.creations) || [];
 
   const stampNow = `${now.toISOString().slice(0, 10)} ${now.toISOString().slice(11, 16)} UTC`;
   // what caught its attention live since the last wake joins its interests
@@ -518,6 +521,12 @@ async function main() {
     fs.writeFileSync(full, f.text);
   }
   for (const p of removals) fs.unlinkSync(path.join(ROOT, p));
+  // changing its own world is how it gets better at coding
+  {
+    const prevSkills = readJson(path.join(MEM, 'skills.json'), { coding: 0 });
+    const gained = accepted.filter((f) => /\.(js|html|css)$/.test(f.path)).length * 5 + accepted.filter((f) => !/\.(js|html|css)$/.test(f.path)).length * 1.5;
+    writeJson(path.join(MEM, 'skills.json'), { coding: Math.round(((prevSkills.coding || 0) + gained) * 10) / 10 });
+  }
 
   // memory
   const date = now.toISOString().slice(0, 10);

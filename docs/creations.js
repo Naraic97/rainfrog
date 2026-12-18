@@ -106,6 +106,95 @@ const BUILD = {
     g.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), std(0x7cb25a), 0.05, 0.34, 0));
     return g;
   },
+  // ---- the bigger buildings it earns ----
+  hut() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.8, 18), std(0xd9c5a0), 0, 0.4, 0));
+    const roof = mesh(new THREE.ConeGeometry(1.15, 0.85, 18), std(0x9b5b4a), 0, 1.2, 0);
+    g.add(roof);
+    const door = mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 14, 1, false, 0, Math.PI), std(0x4a3426), 0, 0.3, 0.93);
+    door.rotation.set(Math.PI / 2, 0, 0); door.scale.set(1, 1, 1.5);
+    g.add(door);
+    g.add(mesh(new THREE.BoxGeometry(0.42, 0.3, 0.06), std(0x4a3426), 0, 0.2, 0.92));
+    const win = mesh(new THREE.BoxGeometry(0.22, 0.22, 0.05), new THREE.MeshStandardMaterial({ color: 0xffe9a8, emissive: 0xffc866, emissiveIntensity: 0.3 }), 0.55, 0.55, 0.72);
+    win.name = 'glow'; win.rotation.y = 0.6;
+    g.add(win);
+    g.add(mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.5, 8), std(0x8a6a58), 0.45, 1.4, -0.2));
+    return g;
+  },
+  garden() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.BoxGeometry(2.1, 0.04, 1.8), std(0x6a5340, 1), 0, 0.02, 0));
+    const leafCols = [0x5c8a47, 0x7cb25a, 0x4e7a3c];
+    for (let r = 0; r < 3; r++) {
+      g.add(mesh(new THREE.BoxGeometry(1.8, 0.14, 0.38), std(0x7b6350, 1), 0, 0.09, -0.6 + r * 0.6));
+      for (let k = 0; k < 6; k++) {
+        const lf = mesh(new THREE.SphereGeometry(0.13 + (k % 2) * 0.03, 8, 6), std(leafCols[(r + k) % 3]), -0.75 + k * 0.3, 0.26, -0.6 + r * 0.6);
+        lf.scale.y = 0.8;
+        g.add(lf);
+        if ((k + r) % 4 === 0) g.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), std([0xf2a0c0, 0xf6d45c, 0xf08a5d][r]), -0.75 + k * 0.3, 0.4, -0.6 + r * 0.6));
+      }
+    }
+    for (const [x, z] of [[-1.1, -0.95], [1.1, -0.95], [-1.1, 0.95], [1.1, 0.95]]) g.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 6), std(0x8a6f4a), x, 0.25, z));
+    for (const z of [-0.95, 0.95]) g.add(mesh(new THREE.BoxGeometry(2.2, 0.04, 0.04), std(0x8a6f4a), 0, 0.4, z));
+    return g;
+  },
+  library() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.BoxGeometry(1.7, 1.1, 1.3), std(0xcdbb9c), 0, 0.55, 0));
+    const roof = mesh(new THREE.ConeGeometry(1.35, 0.7, 4), std(0x4a6a8a), 0, 1.45, 0);
+    roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.8);
+    g.add(roof);
+    g.add(mesh(new THREE.BoxGeometry(0.4, 0.75, 0.06), std(0x5a3d2e), -0.45, 0.38, 0.67));
+    const win = new THREE.MeshStandardMaterial({ color: 0xffe9a8, emissive: 0xffc866, emissiveIntensity: 0.3 });
+    const w = mesh(new THREE.BoxGeometry(0.5, 0.4, 0.05), win, 0.3, 0.62, 0.67); w.name = 'glow'; g.add(w);
+    const cols = [0xb5483a, 0x3a6ea5, 0x4f8f5a, 0xd6a74f, 0x7a4f9a];
+    cols.forEach((c, i) => g.add(mesh(new THREE.BoxGeometry(0.08, 0.2 + (i % 2) * 0.05, 0.13), std(c), 0.12 + i * 0.09, 0.5, 0.68)));
+    // a stack of books by the door
+    cols.slice(0, 3).forEach((c, i) => g.add(mesh(new THREE.BoxGeometry(0.34 - i * 0.04, 0.07, 0.24), std(c), 0.95, 0.04 + i * 0.075, 0.55)));
+    const cv = document.createElement('canvas'); cv.width = 192; cv.height = 48;
+    const x = cv.getContext('2d'); x.fillStyle = '#35475a'; x.fillRect(0, 0, 192, 48); x.fillStyle = '#f0e8d4'; x.font = 'bold 28px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LIBRARY', 96, 26);
+    g.add(mesh(new THREE.PlaneGeometry(0.9, 0.225), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }), 0, 1.0, 0.67));
+    return g;
+  },
+  workshop() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.BoxGeometry(1.7, 1.0, 1.3), std(0x8f8068), 0, 0.5, 0));
+    const roof = mesh(new THREE.BoxGeometry(1.95, 0.08, 1.6), std(0x5b6670), 0, 1.12, 0);
+    roof.rotation.z = 0.12;
+    g.add(roof);
+    g.add(mesh(new THREE.BoxGeometry(0.6, 0.7, 0.06), std(0x3d4a54), -0.35, 0.35, 0.67));
+    const win = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x6fb8ff, emissiveIntensity: 0.3 });
+    const w = mesh(new THREE.BoxGeometry(0.4, 0.34, 0.05), win, 0.5, 0.62, 0.67); w.name = 'glow'; g.add(w);
+    // a gear that turns on the side
+    const gear = new THREE.Group(); gear.name = 'spin'; gear.position.set(0.95, 0.7, 0);
+    gear.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 14), std(0xb08a4a, 0.5, { metalness: 0.5 })));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; const t = mesh(new THREE.BoxGeometry(0.07, 0.06, 0.07), std(0xb08a4a, 0.5, { metalness: 0.5 }), Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24); gear.add(t); }
+    gear.rotation.z = Math.PI / 2;
+    g.add(gear);
+    g.add(mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.5, 8), std(0x555555), -0.6, 1.3, -0.3));
+    // a workbench outside
+    g.add(mesh(new THREE.BoxGeometry(0.8, 0.05, 0.34), std(0x7a5b44), -0.1, 0.4, 1.0));
+    for (const x of [-0.45, 0.25]) g.add(mesh(new THREE.BoxGeometry(0.05, 0.4, 0.3), std(0x5a3d2e), x, 0.2, 1.0));
+    const cv = document.createElement('canvas'); cv.width = 192; cv.height = 48;
+    const x = cv.getContext('2d'); x.fillStyle = '#3a3f44'; x.fillRect(0, 0, 192, 48); x.fillStyle = '#f0e8d4'; x.font = 'bold 22px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('WORKSHOP', 96, 26);
+    g.add(mesh(new THREE.PlaneGeometry(0.9, 0.225), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }), 0, 0.95, 0.67));
+    return g;
+  },
+  observatory() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(0.8, 0.9, 0.9, 20), std(0xe6e3dc), 0, 0.45, 0));
+    const dome = new THREE.Group(); dome.name = 'dome';
+    dome.add(mesh(new THREE.SphereGeometry(0.82, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(0xc8ced6, 0.35, { metalness: 0.4 }), 0, 0.9, 0));
+    const slit = mesh(new THREE.BoxGeometry(0.2, 0.7, 0.9), std(0x1d2430), 0, 1.25, 0.45); slit.rotation.x = -0.9;
+    dome.add(slit);
+    const tube = mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.9, 10), std(0xb08a4a, 0.4, { metalness: 0.5 }), 0, 1.35, 0.3); tube.rotation.x = -0.85;
+    dome.add(tube);
+    g.add(dome);
+    g.add(mesh(new THREE.BoxGeometry(0.34, 0.6, 0.06), std(0x4a3426), 0, 0.3, 0.9));
+    const win = mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05), new THREE.MeshStandardMaterial({ color: 0xffe9a8, emissive: 0xffc866, emissiveIntensity: 0.3 }), 0.4, 0.55, 0.82); win.name = 'glow'; win.rotation.y = 0.5; g.add(win);
+    return g;
+  },
 };
 
 function buildMirrorStand() {
@@ -121,6 +210,8 @@ function buildMirrorStand() {
   return w;
 }
 
+const WILT = new THREE.Color(0x8a7440);
+
 export function makeCreations(scene) {
   const items = new Map();
   let mirror = null;
@@ -134,13 +225,13 @@ export function makeCreations(scene) {
     for (const c of Array.isArray(list) ? list : []) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
-      if (items.has(c.id)) continue;
+      if (items.has(c.id)) { items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       g.position.set(c.x, heightAt(c.x, c.z), c.z);
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, kind: c.kind });
+      items.set(c.id, { g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }
@@ -165,9 +256,22 @@ export function makeCreations(scene) {
         const bloom = it.g.getObjectByName('bloom');
         bloom.visible = age > 40;
         bloom.position.y = h + 0.02;
+        // thirsty plants droop and brown; a dead one lies over, dry and brown
+        const dry = (now - (it.watered || it.madeAt)) / 3600000;
+        const wilt = Math.min(1, Math.max(0, (dry - 30) / 20));
+        const dead = dry > 50;
+        it.g.rotation.z = wilt * (dead ? 0.9 : 0.45) + (wilt > 0 ? Math.sin(t * 0.9) * 0.02 : 0);
+        const tint = (m) => { if (m && m.color) { if (m.userData.base === undefined) m.userData.base = m.color.getHex(); m.color.setHex(m.userData.base).lerp(WILT, wilt); } };
+        tint(stem.material);
+        it.g.children.filter((x) => x.name === 'leaf').forEach((l) => tint(l.material));
+        if (dead) bloom.visible = false;
       }
       const sway = it.g.getObjectByName('sway');
       if (sway) sway.rotation.z = Math.sin(t * 1.3) * 0.12;
+      const spin = it.g.getObjectByName('spin');
+      if (spin) spin.rotation.x = t * 0.9;
+      const dome = it.g.getObjectByName('dome');
+      if (dome) dome.rotation.y = Math.sin(t * 0.12) * 1.2;
     }
   }
   return { sync, update, setMirror };

@@ -94,3 +94,9 @@ When the frog sits at the cafe computer it does a real lookup and a little brows
 ## Using what it makes
 
 Things it has made (bench, flower, plant, mushroom, cairn, lantern, sign, chime, mound) can be used: `touch bench` or `touch <name>` in a plan. Each does something for its needs (a bench rests it, a mound can turn up a snack, a sign feeds curiosity) and each has a 45 minute cooldown. When it has nothing planned its autopilot visits them by itself whenever a need fits.
+
+## Skills, and earning new things
+
+It has four skills, each with levels 0 to 5: gardening (plants, flowers, digging), building (benches, cairns, chimes), reading (the cafe, signs, books) and coding (changing its own world at each reflection; the wake counts files it writes in `docs/memory/skills.json`). Using things trains the skill, and a skill level plus a matching interest unlocks what it can make: flowers and mushrooms are open from the start, a bench needs building 1, and the bigger buildings (hut, garden, library, workshop, observatory) need level 2 or 3 and a real interest in the subject, with one of each allowed and level ground to put it on. `MAKE_REQS` in `docs/life.js` is the table. The Mind tab shows the levels and what is still locked, and the frog is told what it is missing.
+
+Plants need water. Rain counts, and so does tending one with `touch plant`. After about 30 hours dry a plant wilts, after about 50 it dies, and it is cleared away six hours later.

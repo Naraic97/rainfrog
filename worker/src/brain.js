@@ -3,7 +3,7 @@
 
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { nearWater } from '../../docs/terrain.js';
+import { nearWater, heightAt } from '../../docs/terrain.js';
 
 export const TICK_MS = 60_000;
 const KEEP_EVENTS = 400;
@@ -18,10 +18,20 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 // bring the body forward and note what happened
 export function tick(sim, m, now, wake) {
   // `wake` is the number of wakes so far; leave it out to keep the abilities the body already has
-  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things: m.creations || [] };
+  const care = tendPlants(sim, m, now);
+  const things = care.creations.map((c) => ({ ...c, state: plantState(c, now) }));
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, xp: skillsOf(sim, m) };
   const r = life.advance(body, now);
-  const events = [...m.events, ...r.events].slice(-KEEP_EVENTS);
-  return { sim: r.state, m: { ...m, events } };
+  let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
+  // getting better at things
+  const skills = skillsOf(r.state, m);
+  const levels = { ...(m.levels || {}) };
+  for (const k of life.SKILLS) {
+    const lv = life.levelOf(skills[k] || 0);
+    if (m.levels && lv > (levels[k] || 0)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k} (level ${lv})`, text: null }].slice(-KEEP_EVENTS);
+    levels[k] = lv;
+  }
+  return { sim: r.state, m: { ...m, creations: care.creations, events, levels } };
 }
 
 // the wake writes a plan into the published memory; if that is newer than anything the live mind did, take it
@@ -86,9 +96,51 @@ export async function refreshWeather(m, now, env, fetchFn = fetch) {
 // ---------- making things, live ----------
 // The frog can set small things down on the island without waiting for a wake. They are plain data that the page draws,
 // so nothing it says can add code. Its position is picked here, so it cannot put things in the way of the places.
-export const CREATION_KINDS = ['flower', 'mushroom', 'cairn', 'lantern', 'sign', 'bench', 'chime', 'mound', 'plant'];
+export const CREATION_KINDS = Object.keys(life.MAKE_REQS);
 export const MAX_CREATIONS = 30;
 export const MAKE_EVERY_MS = 90 * 60_000;
+const HOUR_MS = 3_600_000;
+export const WILT_AFTER_MS = 30 * HOUR_MS, DIE_AFTER_MS = 50 * HOUR_MS, TIDY_AFTER_MS = 6 * HOUR_MS;
+
+// what it knows how to do: practice from the body, plus coding from the reflections
+export const skillsOf = (sim, m) => ({ ...(sim.xp || {}), coding: Math.max((sim.xp && sim.xp.coding) || 0, m.codingXp || 0) });
+export const interestNames = (m, memory) => [...(m.interests || []), ...(((memory && memory.interests && memory.interests.interests) || []))].filter((i) => (i.strength || 1) >= 2).map((i) => ({ name: i.name }));
+const MAKE_XP = { flower: ['gardening', 3], mushroom: ['gardening', 3], plant: ['gardening', 5], mound: ['gardening', 4], garden: ['gardening', 9], cairn: ['building', 4], bench: ['building', 5], lantern: ['building', 5], chime: ['building', 5], hut: ['building', 9], workshop: ['building', 9], sign: ['reading', 4], library: ['reading', 9], observatory: ['reading', 9] };
+
+// how a plant is doing, from when it was last watered
+export function plantState(c, now) {
+  if (c.kind !== 'plant') return 'ok';
+  const dry = now - (c.watered || c.madeAt || 0);
+  return dry > DIE_AFTER_MS ? 'dead' : dry > WILT_AFTER_MS ? 'wilting' : 'ok';
+}
+// rain and tending water the plants; dry ones wilt, and in the end die and are tidied away
+export function tendPlants(sim, m, now) {
+  const w = life.weatherInfo(sim.weather);
+  const wet = !!(w && w.wet);
+  let events = m.events;
+  const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
+  const out = [];
+  for (const c of m.creations || []) {
+    if (c.kind !== 'plant') { out.push(c); continue; }
+    const before = c.cond || 'ok';
+    const tended = (sim.tended && sim.tended[c.id]) || 0;
+    let watered = Math.max(c.watered || c.madeAt || 0, tended);
+    if (wet && c.at <= now) watered = now;
+    let n = { ...c, watered };
+    const after = plantState(n, now);
+    n.cond = after;
+    if (after === 'dead' && !n.diedAt) n.diedAt = now;
+    if (after !== 'dead') n.diedAt = undefined;
+    if (before !== after) {
+      if (after === 'wilting') add(`${c.name || 'a plant'} is wilting and needs water`, 'plant');
+      else if (after === 'dead') add(`${c.name || 'a plant'} has died from thirst`, 'plant');
+      else if (before === 'wilting') add(`${c.name || 'a plant'} perked up after a drink`, 'plant');
+    }
+    if (after === 'dead' && now - (n.diedAt || now) > TIDY_AFTER_MS) { add(`the withered ${c.name || 'plant'} blew away`, 'plant'); continue; }
+    out.push(n);
+  }
+  return { creations: out, events };
+}
 const cleanName = (x) => String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 export function parseMake(text) {
@@ -100,24 +152,35 @@ export function parseMake(text) {
   return { kind, where: (parts[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(parts.slice(2).join(' ')) };
 }
 
-export function placeCreation(sim, m, spec, now) {
+export function placeCreation(sim, m, spec, now, memory = null) {
   const have = m.creations || [];
+  const can = life.canMake(spec.kind, skillsOf(sim, m), interestNames(m, memory));
+  if (!can.ok) return { error: `MAKE: you cannot make ${article(spec.kind)} ${spec.kind} yet. You still need ${can.missing.join(' and ')}. Practise, and follow your interests.` };
+  const big = life.BIG_KINDS.includes(spec.kind);
+  if (big && have.some((c) => c.kind === spec.kind && plantState(c, now) !== 'dead')) return { error: `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
   if (have.length >= MAX_CREATIONS) return { error: `MAKE: the island already holds ${MAX_CREATIONS} things you made` };
   const here = life.pose(sim, now);
   const placeId = Object.keys(life.PLACES).find((id) => id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where) || null;
   const base = placeId ? life.PLACES[placeId] : { x: here.x, z: here.z };
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < (big ? 90 : 30); i++) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
-    const rad = 1.4 + life.rnd(sim.seed || 1, now, 200 + i) * 1.8;
+    const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8);
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
     if (Math.hypot(x, z) > 13.5 || nearWater(x, z, 0.8)) continue;
-    if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < 1.4)) continue;
-    if (have.some((c) => Math.hypot(c.x - x, c.z - z) < 1.2)) continue;
+    if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < (big ? 3.2 : 1.4))) continue;
+    if (have.some((c) => Math.hypot(c.x - x, c.z - z) < (big ? 2.8 : 1.2))) continue;
+    // a building needs level ground
+    if (big) {
+      const h0 = heightAt(x, z);
+      let flat = true;
+      for (let k = 0; k < 8 && flat; k++) flat = Math.abs(heightAt(x + Math.cos(k * 0.785) * 1.5, z + Math.sin(k * 0.785) * 1.5) - h0) < 0.22;
+      if (!flat || h0 < 0) continue;
+    }
     const travelMs = (Math.hypot(here.x - x, here.z - z) / life.SPEED) * 1000;
     return {
       go: placeId,
-      creation: { id: `c${now.toString(36)}`, kind: spec.kind, name: spec.name, x, z, at: Math.round(now + travelMs + 15000), madeAt: now, near: placeId ? life.PLACES[placeId].name : null },
+      creation: { id: `c${now.toString(36)}`, kind: spec.kind, name: spec.name, x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null },
     };
   }
   return { error: 'MAKE: there was no clear spot there' };
@@ -139,6 +202,12 @@ export function shouldThink(sim, m, now, cfg) {
 
 export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const canMake = now - (m.lastMakeAt || 0) >= MAKE_EVERY_MS && (m.creations || []).length < MAX_CREATIONS;
+  const sk = skillsOf(sim, m), ints = interestNames(m, memory);
+  const unlocked = [], locked = [];
+  for (const k of CREATION_KINDS) {
+    const c = life.canMake(k, sk, ints);
+    if (c.ok) unlocked.push(k); else locked.push(`${k} needs ${c.missing.join(' and ')}`);
+  }
   const named = !!(m.name || memory.name);
   const canLook = sim.abilities.includes('cafe');
   const hasYoutube = !!env.YOUTUBE_API_KEY;
@@ -153,7 +222,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     '=== INTERESTS ===  (optional, only if something new has caught your attention)',
     'name | strength 1-5 | why',
-    ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (kinds: ${CREATION_KINDS.join(', ')})`] : []),
+    ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(locked.length ? [`Not yet: ${locked.join('; ')}. You get better at things by doing them, so a skill grows as you practise (gardening: looking after plants and digging; building: using benches, cairns and chimes; reading: the cafe, signs and books; coding: changing your own world at reflections), and you need to be genuinely interested in a thing to make it.`] : [])] : []),
     ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.SOURCES.filter((x) => x !== 'youtube' || hasYoutube).join(', ')} (wikipedia if you do not say)`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
@@ -357,11 +426,13 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const problems = [...r.problems];
   if (r.make && r.make.error) problems.push(r.make.error);
   else if (r.make) {
-    const placed = placeCreation(next, m, r.make, now);
+    const placed = placeCreation(next, m, r.make, now, memory);
     if (placed.error) problems.push(placed.error);
     else {
       creations = [...creations, placed.creation];
       lastMakeAt = now;
+      const mx = MAKE_XP[r.make.kind];
+      if (mx) { next.xp = { ...(next.xp || {}), [mx[0]]: Math.round(((next.xp && next.xp[mx[0]]) || 0) * 100 + mx[1] * 100) / 100 }; }
       if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }

@@ -299,15 +299,15 @@ test('MAKE is read, placed away from the places, and capped', () => {
   assert.match(brain.parseMake('castle | here | big').error, /not something you can make/);
   const sim = life.initialState(T0, 5, []);
   const m = brain.emptyMind();
-  const r = brain.placeCreation(sim, m, { kind: 'cairn', where: 'hill', name: 'Pile' }, T0);
+  const r = brain.placeCreation(sim, m, { kind: 'flower', where: 'hill', name: 'Pile' }, T0);
   assert.ok(r.creation, r.error);
   assert.ok(Math.hypot(r.creation.x, r.creation.z) <= 13.5);
   for (const p of Object.values(life.PLACES)) assert.ok(Math.hypot(p.x - r.creation.x, p.z - r.creation.z) >= 1.4);
   assert.ok(r.creation.at > T0, 'it appears once the frog has had time to get there');
   assert.equal(r.go, 'hill');
-  const soon = brain.placeCreation(sim, { ...m, lastMakeAt: T0 - 10 * 60000 }, { kind: 'cairn', where: 'hill', name: '' }, T0);
+  const soon = brain.placeCreation(sim, { ...m, lastMakeAt: T0 - 10 * 60000 }, { kind: 'flower', where: 'hill', name: '' }, T0);
   assert.match(soon.error, /a little while ago/);
-  const full = brain.placeCreation(sim, { ...m, creations: Array.from({ length: 30 }, (_, i) => ({ x: i, z: 9 })) }, { kind: 'cairn', where: 'here', name: '' }, T0);
+  const full = brain.placeCreation(sim, { ...m, creations: Array.from({ length: 30 }, (_, i) => ({ x: i, z: 9 })) }, { kind: 'flower', where: 'here', name: '' }, T0);
   assert.match(full.error, /already holds/);
 });
 
@@ -499,4 +499,57 @@ test('the live body knows the things it has made and goes to them by itself when
   const r = brain.tick(sim, m, T0 + 20 * 60000);
   assert.equal(r.sim.things.length, 1);
   assert.ok(r.m.events.some((e) => /sitting on the bench/.test(e.label || e.text || '')), JSON.stringify(r.m.events.map((e) => e.label || e.text)));
+});
+
+test('it can only make what its skills and interests allow, and says what is missing', () => {
+  const sim = { ...life.initialState(T0, 1337, ['cafe']), xp: {} };
+  const m = { ...brain.emptyMind(), interests: [] };
+  const flower = brain.placeCreation(sim, m, { kind: 'flower', where: 'here', name: 'A' }, T0);
+  assert.ok(flower.creation, 'a flower is open to it from the start');
+  const lib = brain.placeCreation(sim, m, { kind: 'library', where: 'here', name: 'B' }, T0);
+  assert.match(lib.error, /reading level 3/);
+  assert.match(lib.error, /interest/);
+  // with the skill and the interest, it can; places need level ground and only one of each
+  const skilled = { ...sim, xp: { reading: 80 }, seed: 1337 };
+  const m2 = { ...m, interests: [{ name: 'old books', strength: 3 }] };
+  let placed = null;
+  for (let i = 0; i < 40 && !placed; i++) { const r = brain.placeCreation(skilled, m2, { kind: 'library', where: 'here', name: 'Reads' }, T0 + i * 7919); if (r.creation) placed = r; }
+  assert.ok(placed, 'it found level ground for the library');
+  const again = brain.placeCreation(skilled, { ...m2, creations: [placed.creation] }, { kind: 'library', where: 'here', name: 'Two' }, T0 + 99 * 60000);
+  assert.match(again.error, /already have a library/);
+});
+
+test('plants wilt when dry, perk up when it rains or they are tended, die, and are tidied away', () => {
+  const H = 3600000;
+  const base = { id: 'p1', kind: 'plant', name: 'Sprout', x: 1, z: 1, at: T0 - H, madeAt: T0 - 100 * H, watered: T0 - 20 * H };
+  const dry = { ...life.initialState(T0, 1337, []), weather: { code: 1, tempC: 12, day: true } };
+  let m = { ...brain.emptyMind(), creations: [base] };
+  let r = brain.tendPlants(dry, m, T0 + 12 * H); // 32 hours dry
+  assert.equal(brain.plantState(r.creations[0], T0 + 12 * H), 'wilting');
+  assert.ok(r.events.some((e) => /wilting/.test(e.label)));
+  // rain waters it
+  const wet = { ...dry, weather: { code: 63, tempC: 8, day: true } };
+  r = brain.tendPlants(wet, { ...m, creations: r.creations }, T0 + 13 * H);
+  assert.equal(brain.plantState(r.creations[0], T0 + 13 * H), 'ok');
+  // tending waters it too
+  const tendedSim = { ...dry, tended: { p1: T0 + 40 * H } };
+  r = brain.tendPlants(tendedSim, { ...m, creations: [base] }, T0 + 41 * H);
+  assert.equal(brain.plantState(r.creations[0], T0 + 41 * H), 'ok');
+  // left alone it dies, and is cleared away later
+  let c = [base]; let ev = [];
+  for (const h of [31, 52, 54, 61]) { const x = brain.tendPlants(dry, { ...m, creations: c, events: ev }, T0 + h * H); c = x.creations; ev = x.events; }
+  assert.equal(c.length, 0, 'tidied away');
+  assert.ok(ev.some((e) => /died/.test(e.label)) && ev.some((e) => /blew away/.test(e.label)));
+});
+
+test('it notices when it gets better at something', () => {
+  let sim = { ...life.initialState(T0 - 60000, 1337, ['cafe']), xp: { reading: 0 } };
+  let m = { ...brain.emptyMind(), levels: { reading: 0 } };
+  sim.xp = { reading: 9 };
+  const r = brain.tick(sim, m, T0);
+  assert.ok(r.m.events.some((e) => /got better at reading \(level 1\)/.test(e.label)));
+  // the coding skill comes from the reflections
+  const c = brain.tick({ ...sim, xp: {} }, { ...m, codingXp: 30, levels: { coding: 0 } }, T0 + 1000);
+  assert.equal(c.sim.xp.coding, 30);
+  assert.ok(c.m.events.some((e) => /coding \(level 2\)/.test(e.label)));
 });

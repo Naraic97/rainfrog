@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel } from './life.js';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, SKILLS, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake } from './life.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -200,6 +200,27 @@ function renderMind() {
   const b = L.browsing;
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
+
+  // skills, and what they unlock
+  const xp = (L.sim && L.sim.xp) || {};
+  const sk = el('div', 'entry');
+  sk.append(el('h2', '', 'WHAT IT IS GOOD AT'));
+  for (const k of SKILLS) {
+    const x = xp[k] || 0, lv = levelOf(x), nx = nextLevelXp(x);
+    const r = el('div', 'mrow');
+    r.append(el('span', '', `${k}  L${lv}`), meter(nx ? ((x - xpForLevel(lv)) / (nx - xpForLevel(lv))) * 100 : 100, '#6a8fb8'), el('b', '', nx ? '' : 'max'));
+    sk.append(r);
+  }
+  sk.append(el('p', 'quiet', 'It gets better at things by doing them: gardening from plants and digging, building from benches, cairns and chimes, reading from the cafe, signs and books, coding from changing its own world at reflections.'));
+  const interestsNow = [...(data.interests.interests || []), ...(L.interests || [])];
+  const can = [], locked = [];
+  for (const kind of Object.keys(MAKE_REQS)) {
+    const c = canMake(kind, xp, interestsNow);
+    if (c.ok) can.push(kind); else locked.push(`${kind}: needs ${c.missing.join(' and ')}`);
+  }
+  sk.append(el('p', '', 'It can make: ' + can.join(', ')));
+  if (locked.length) { sk.append(el('p', 'k', 'Still locked:')); for (const l of locked) sk.append(el('p', 'quiet', l)); }
+  view.append(sk);
 
   const ints = [...(data.interests.interests || []), ...((L.interests || []).filter((x) => !(data.interests.interests || []).some((y) => y.name.toLowerCase() === String(x.name).toLowerCase())))];
   const top = ints.slice().sort((a, b2) => (b2.strength || 0) - (a.strength || 0)).slice(0, 5);

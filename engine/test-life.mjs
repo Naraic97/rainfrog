@@ -1,7 +1,7 @@
 // Run with: node --test engine/test-life.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt } from '../docs/life.js';
+import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, levelOf, canMake } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -282,4 +282,26 @@ test('it can use the things it made: sit on a bench, find them by kind or name, 
   assert.ok(advance(t1, T0 + 8 * MIN).events.some((e) => /smelling the flower/.test(e.label || '')));
   const t2 = { ...s, queue: [{ a: 'touch', thing: 'mound' }] };
   assert.ok(advance(t2, T0 + 5 * MIN).events.some((e) => e.kind === 'refused' || /nothing called/.test(e.text || e.label || '')));
+});
+
+test('skills grow from doing things, and the things it can make depend on skills and interests', () => {
+  assert.equal(levelOf(0), 0); assert.equal(levelOf(8), 1); assert.equal(levelOf(60), 3);
+  assert.equal(canMake('flower', {}, []).ok, true);
+  assert.equal(canMake('library', { reading: 60 }, []).ok, false, 'skill alone is not enough');
+  assert.equal(canMake('library', { reading: 60 }, [{ name: 'old books and stories' }]).ok, true);
+  assert.equal(canMake('library', { reading: 5 }, [{ name: 'books' }]).ok, false, 'interest alone is not enough');
+  assert.match(canMake('workshop', {}, []).missing.join(' '), /coding level 2/);
+  // browsing at the cafe teaches reading
+  let s = { ...initialState(T0, 1337, ['cafe']), queue: [{ a: 'use', place: 'cafe' }] };
+  const r = advance(s, T0 + 12 * MIN);
+  assert.ok((r.state.xp.reading || 0) >= 2, JSON.stringify(r.state.xp));
+});
+
+test('a plant is tended by touching it, and dead plants are not there to touch', () => {
+  const s = { ...initialState(T0, 1337, []), things: [{ id: 'p1', kind: 'plant', name: 'Sprout', x: 1.5, z: 1, at: T0 - 1000, state: 'wilting' }, { id: 'p2', kind: 'plant', name: 'Gone', x: -1.5, z: 1, at: T0 - 1000, state: 'dead' }] };
+  s.queue = [{ a: 'touch', thing: 'plant' }];
+  const r = advance(s, T0 + 8 * MIN);
+  assert.ok(r.events.some((e) => /watering the wilting plant \(Sprout\)/.test(e.label || '')), JSON.stringify(r.events.map((e) => e.label)));
+  assert.ok(r.state.tended.p1 > T0);
+  assert.ok(!r.state.tended.p2);
 });

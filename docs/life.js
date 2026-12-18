@@ -58,8 +58,58 @@ export const THING_USES = {
   chime: { use: 'tinker', doing: 'ringing the wind chime', minutes: 2, restores: { social: 6, curiosity: 6, comfort: 4 } },
   mound: { use: 'dig', doing: 'digging in the mound', minutes: 4, restores: { belly: 20, curiosity: 6 } },
 };
+// bigger buildings it can only put up once it has the skills and the interest for them
+Object.assign(THING_USES, {
+  hut: { use: 'sitbench', doing: 'resting in its hut', minutes: 12, restores: { rest: 30, comfort: 18 } },
+  garden: { use: 'dig', doing: 'tending the garden', minutes: 6, restores: { belly: 16, comfort: 8, curiosity: 4 } },
+  library: { use: 'read', doing: 'reading in the library', minutes: 8, restores: { curiosity: 30, comfort: 6 } },
+  workshop: { use: 'tinker', doing: 'tinkering in the workshop', minutes: 8, restores: { curiosity: 18, comfort: 6, social: 4 } },
+  observatory: { use: 'read', doing: 'watching the sky from the observatory', minutes: 8, restores: { curiosity: 24, comfort: 8 } },
+});
+THING_USES.plant.doing = 'tending the plant';
 const THING_COOLDOWN = 45 * MIN;
-function thingsHere(s) { return (s.things || []).filter((x) => x && THING_USES[x.kind] && (x.at === undefined || x.at <= s.t)); }
+
+// ---------- skills ----------
+// It gets better at things by doing them. Levels unlock what it can make.
+export const SKILLS = ['gardening', 'building', 'reading', 'coding'];
+const XP_STEPS = [0, 8, 24, 55, 105, 180]; // xp needed for level 0 to 5
+export const levelOf = (xp) => { let l = 0; for (let i = 1; i < XP_STEPS.length; i++) if (xp >= XP_STEPS[i]) l = i; return l; };
+export const nextLevelXp = (xp) => XP_STEPS.find((x) => x > xp) ?? null;
+export const xpForLevel = (l) => XP_STEPS[Math.min(5, Math.max(0, l))];
+// what each activity teaches, per full use
+export const USE_XP = { browse: { reading: 3 }, read: { reading: 2.5 }, smell: { gardening: 1.5 }, dig: { gardening: 3 }, tinker: { building: 2.5 }, sitbench: {}, wait: {}, think: { reading: 0.4 } };
+// what a thing needs before it can be made: a skill level, and an interest (any of the words in one of its interests)
+export const MAKE_REQS = {
+  flower: { skill: 'gardening', level: 0 },
+  mushroom: { skill: 'gardening', level: 0 },
+  plant: { skill: 'gardening', level: 1, interest: ['plant', 'garden', 'flower', 'grow', 'green', 'leaf', 'seed', 'moss'] },
+  mound: { skill: 'gardening', level: 1 },
+  cairn: { skill: 'building', level: 1 },
+  bench: { skill: 'building', level: 1 },
+  sign: { skill: 'reading', level: 1 },
+  lantern: { skill: 'building', level: 2 },
+  chime: { skill: 'building', level: 2, interest: ['sound', 'music', 'wind', 'song', 'chime', 'noise', 'rain'] },
+  garden: { skill: 'gardening', level: 3, interest: ['plant', 'garden', 'flower', 'grow', 'food', 'bug', 'seed', 'nature'] },
+  hut: { skill: 'building', level: 3, interest: ['home', 'house', 'shelter', 'build', 'burrow', 'cosy', 'cozy', 'warm', 'rain', 'architecture'] },
+  library: { skill: 'reading', level: 3, interest: ['book', 'read', 'story', 'stories', 'knowledge', 'learn', 'history', 'science', 'word', 'language', 'wiki'] },
+  workshop: { skill: 'coding', level: 2, interest: ['code', 'coding', 'program', 'machine', 'robot', 'tool', 'engine', 'make', 'invent', 'computer', 'technology', 'software'] },
+  observatory: { skill: 'reading', level: 2, interest: ['star', 'sky', 'space', 'moon', 'planet', 'astronomy', 'cloud', 'night', 'telescope', 'weather'] },
+};
+export const BIG_KINDS = ['hut', 'garden', 'library', 'workshop', 'observatory'];
+// can it make this kind now? skills = { gardening: xp, ... }, interests = list of names it has said it is interested in
+export function canMake(kind, skills, interests) {
+  const r = MAKE_REQS[kind];
+  if (!r) return { ok: false, missing: ['that is not something you know how to make'] };
+  const have = levelOf((skills && skills[r.skill]) || 0);
+  const missing = [];
+  if (have < r.level) missing.push(`${r.skill} level ${r.level} (you are at ${have})`);
+  if (r.interest) {
+    const names = (interests || []).map((i) => String(i.name || i).toLowerCase());
+    if (!names.some((n) => r.interest.some((w) => n.includes(w)))) missing.push(`a real interest in something to do with ${r.interest.slice(0, 4).join(', ')}`);
+  }
+  return { ok: !missing.length, missing };
+}
+function thingsHere(s) { return (s.things || []).filter((x) => x && THING_USES[x.kind] && x.state !== 'dead' && (x.at === undefined || x.at <= s.t)); }
 export function thingsList(s, now) {
   const here = thingsHere({ ...s, t: now });
   if (!here.length) return [];
@@ -67,7 +117,7 @@ export function thingsList(s, now) {
     ...here.slice(0, 14).map((x) => {
       const u = THING_USES[x.kind];
       const wait = Math.max(0, Math.ceil(((s.cooldowns[`touch:${x.id}`] || 0) - now) / 60000));
-      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${wait ? ` [used recently, wait ${wait} min]` : ''}`;
+      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}${wait ? ` [used recently, wait ${wait} min]` : ''}`;
     })];
 }
 // find a thing by its id, its name, or its kind (the nearest one that is free)
@@ -209,6 +259,8 @@ export function initialState(now, seed = 1337, abilities = []) {
     needs: Object.fromEntries(NEEDS.map((n) => [n, START_NEED])),
     cooldowns: {},
     things: [],
+    xp: {},
+    tended: {},
     queue: [],
     recent: [],
     act: null,
@@ -307,7 +359,7 @@ function buildAct(s, intent, cap) {
     const u = THING_USES[th.kind];
     const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
     addWalk({ x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 });
-    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id } });
+    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id } });
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     const to = { x: v.x * 0.88, z: v.z * 0.88 };
@@ -402,7 +454,7 @@ function autopilot(s) {
   for (const th of thingsHere(s)) {
     if ((s.cooldowns[`touch:${th.id}`] || 0) > t) continue;
     const u = THING_USES[th.kind];
-    let value = 1.5;
+    let value = 1.5 + (th.state === 'wilting' ? 11 : 0);
     for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
     value -= dist(s.pos, th) * 0.15;
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'touch', thing: th.id } };
@@ -483,6 +535,8 @@ function finish(s, act) {
     const done = Math.min(1, Math.max(0, (seg.end - seg.start) / (seg.planned || 1)));
     if (seg.restores && done > 0) for (const n of NEEDS) if (seg.restores[n]) s.needs[n] = Math.min(100, s.needs[n] + seg.restores[n] * done);
     if (seg.cooldownKey && done > 0) s.cooldowns[seg.cooldownKey] = seg.end + seg.cooldownMs;
+    if (done > 0.5 && USE_XP[seg.use]) { s.xp = s.xp || {}; for (const [k, v] of Object.entries(USE_XP[seg.use])) s.xp[k] = Math.round(((s.xp[k] || 0) + v * done) * 100) / 100; }
+    if (done > 0.5 && seg.thing) { s.tended = s.tended || {}; s.tended[seg.thing] = seg.end; }
   }
   const last = act.segs[act.segs.length - 1];
   s.pos = last.k === 'walk' ? { ...last.to } : { ...last.at };
