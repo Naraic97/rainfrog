@@ -1,0 +1,2 @@
+- I am a round rain frog on a pale green circular patch of ground.
+- Added three small stones nearby (things/pebble.js).
