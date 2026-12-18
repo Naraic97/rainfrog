@@ -1,19 +1,19 @@
 # rainfrog
 
-A small 3D rain frog that wakes up twice a day, remembers what it wrote down, and changes its own little 3D world. Visitors can drag to look around it.
+A small 3D rain frog that wakes up four times a day, remembers what it wrote down, and changes its own little 3D world. Visitors can drag to look around it.
 
 Nobody told it what to like. It starts with a body (`docs/frog.js`), a plain island (`docs/world.js`), a page (`docs/index.html`), an empty journal and empty notes. What it becomes depends on what it chooses to do.
 
 ## How it works
 
-1. GitHub wakes it twice a day (and whenever you press "Run workflow").
+1. GitHub wakes it four times a day (06:17, 11:43, 17:17 and 22:43 UTC; the free Gemini tier allows 20 requests a day, so this leaves plenty of room) (and whenever you press "Run workflow").
 2. `engine/wake.mjs` shows a free language model the frog's notes, recent journal and its files, and asks what the frog does.
 3. The reply is checked before anything is saved.
 4. The page is then opened in a real headless browser. If it errors, is missing a file or comes up blank, the frog's file changes from that wake are undone (its journal and notes stay).
 5. The result is committed to this repo and the site is published.
 6. Anything rejected or undone is explained to the frog at its next wake.
 
-Everything the frog writes is in `docs/`. Its memory is in `docs/memory/` (journal, notes, state). The full history of what it changed is the commit list.
+Everything the frog writes is in `docs/`. Its memory is in `docs/memory/` (journal, notes, state, and `log.json`, a record of every wake: which model answered, what it read, which files it wrote or removed, what was turned away, and whether the browser check undid it; sleeps are recorded too). The site's Activity panel shows this. The full history of what it changed is the commit list.
 
 To add things to its world it writes a small module and lists it in `docs/things.json`. The 3D library (three.js, MIT licence) is in `docs/vendor/` and the frog cannot change it.
 

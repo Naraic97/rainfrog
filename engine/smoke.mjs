@@ -119,6 +119,12 @@ async function main() {
   ].join('\n');
   fs.mkdirSync(path.dirname(fbPath), { recursive: true });
   fs.writeFileSync(fbPath, (old.trim() ? old.trimEnd() + '\n' : '') + note + '\n');
+  // mark the latest wake in the activity log so the site shows it was undone
+  try {
+    const logPath = path.join(DOCS, 'memory', 'log.json');
+    const all = JSON.parse(fs.readFileSync(logPath, 'utf8'));
+    if (all.length) { all[all.length - 1].undone = { problems: first.problems, files: undone }; fs.writeFileSync(logPath, JSON.stringify(all, null, 1) + '\n'); }
+  } catch {}
 
   summary([
     'Browser check FAILED, so the frog\'s file changes were undone:',

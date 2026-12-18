@@ -10,9 +10,21 @@ import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+
+// the real repo's docs/ holds the live frog's history; tests start from a newborn frog
+function newborn(dir) {
+  const mem = path.join(dir, 'docs/memory');
+  for (const f of fs.readdirSync(mem)) fs.rmSync(path.join(mem, f), { recursive: true, force: true });
+  fs.writeFileSync(path.join(mem, 'state.json'), JSON.stringify({ born: null, wakes: 0, name: null }, null, 2) + '\n');
+  fs.writeFileSync(path.join(dir, 'docs/things.json'), '{ "things": [] }\n');
+  fs.rmSync(path.join(dir, 'docs/things'), { recursive: true, force: true });
+  fs.rmSync(path.join(dir, 'offerings/archive'), { recursive: true, force: true });
+}
+
 function freshRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frog-'));
   for (const d of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, d), path.join(dir, d), { recursive: true });
+  newborn(dir);
   return dir;
 }
 
@@ -28,6 +40,7 @@ function wake(dir, reply) {
 const shown = (dir) => fs.readFileSync(path.join(dir, 'shown.txt'), 'utf8');
 
 const r = (dir, p) => fs.readFileSync(path.join(dir, p), 'utf8');
+const logOf = (dir) => JSON.parse(r(dir, 'docs/memory/log.json'));
 const state = (dir) => JSON.parse(r(dir, 'docs/memory/state.json'));
 const GOOD_PAGE = '<!DOCTYPE html><html><body><p>a puddle</p><script>var x = 1;</script></body></html>';
 
@@ -41,6 +54,12 @@ test('a good wake writes journal, name, notes and a new page', () => {
   assert.ok(state(d).born);
   assert.equal(r(d, 'docs/puddle.html').trim(), GOOD_PAGE);
   assert.equal(r(d, 'docs/memory/feedback.md').trim(), '');
+  const last = logOf(d).at(-1);
+  assert.equal(last.status, 'woke');
+  assert.equal(last.n, 1);
+  assert.deepEqual(last.wrote, ['docs/puddle.html']);
+  assert.equal(last.name, 'Moss');
+  assert.match(last.journal, /found a puddle/);
 });
 
 test('paths outside docs/ and memory files are rejected, journal still saved', () => {
@@ -147,6 +166,8 @@ test('no model answering means no changes and a clean exit', () => {
   });
   assert.match(out, /slept through/);
   assert.equal(state(d).wakes, 0);
+  assert.equal(logOf(d).length, 1);
+  assert.equal(logOf(d).at(-1).status, 'slept');
 });
 
 test('the starting page itself passes the engine\'s own checks', async () => {

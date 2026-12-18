@@ -13,9 +13,21 @@ const haveChrome = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '
 const havePw = fs.existsSync(path.join(REPO, 'engine/node_modules/playwright-core'));
 const skip = !haveChrome || !havePw ? 'needs Chrome and playwright-core' : false;
 
+
+// the real repo's docs/ holds the live frog's history; tests start from a newborn frog
+function newborn(dir) {
+  const mem = path.join(dir, 'docs/memory');
+  for (const f of fs.readdirSync(mem)) fs.rmSync(path.join(mem, f), { recursive: true, force: true });
+  fs.writeFileSync(path.join(mem, 'state.json'), JSON.stringify({ born: null, wakes: 0, name: null }, null, 2) + '\n');
+  fs.writeFileSync(path.join(dir, 'docs/things.json'), '{ "things": [] }\n');
+  fs.rmSync(path.join(dir, 'docs/things'), { recursive: true, force: true });
+  fs.rmSync(path.join(dir, 'offerings/archive'), { recursive: true, force: true });
+}
+
 function freshGitRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frogsmoke-'));
   for (const d of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, d), path.join(dir, d), { recursive: true, filter: (s) => !s.includes('node_modules') });
+  newborn(dir);
   fs.symlinkSync(path.join(REPO, 'engine/node_modules'), path.join(dir, 'engine/node_modules'));
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, stdio: 'pipe' });
   git('init', '-q', '-b', 'main');
@@ -61,6 +73,9 @@ test('a script that throws at runtime is undone, journal is kept, frog is told',
   assert.match(read(d, 'docs/memory/feedback.md'), /undone/);
   assert.match(read(d, 'docs/memory/feedback.md'), /undefinedThing/);
   assert.match(r.out, /loads fine/);
+  const last = JSON.parse(read(d, 'docs/memory/log.json')).at(-1);
+  assert.equal(last.status, 'woke');
+  assert.ok(last.undone && last.undone.files.includes('docs/world.js'), JSON.stringify(last));
 });
 
 test('a missing import is caught', { skip, timeout: 60000 }, () => {

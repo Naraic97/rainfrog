@@ -293,6 +293,16 @@ const PROVIDERS = {
 
 // ---------- main ----------
 
+// A permanent record of what happened on each wake, shown on the site's Activity tab.
+function appendLog(entry) {
+  const file = path.join(MEM, 'log.json');
+  let all = [];
+  try { all = JSON.parse(fs.readFileSync(file, 'utf8')); if (!Array.isArray(all)) all = []; } catch {}
+  all.push(entry);
+  fs.mkdirSync(MEM, { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(all.slice(-300), null, 1) + '\n');
+}
+
 function summary(lines) {
   const text = lines.join('\n');
   log(text);
@@ -317,6 +327,8 @@ async function main() {
 
   const order = (process.env.PROVIDER ? [process.env.PROVIDER] : (process.env.PROVIDERS || 'gemini,compat').split(',')).map((s) => s.trim());
   let reply = null;
+  let usedLabel = null;
+  const started = Date.now();
   const tried = [];
   for (const name of order) {
     const p = PROVIDERS[name];
@@ -325,6 +337,7 @@ async function main() {
       const out = await p.call(system, buildUserMessage(ctx, p.budget));
       if (!out.trim()) throw new Error('empty reply');
       reply = out;
+      usedLabel = p.label();
       tried.push(`${p.label()}: ok`);
       break;
     } catch (e) {
@@ -332,6 +345,7 @@ async function main() {
     }
   }
   if (reply === null) {
+    appendLog({ at: now.toISOString(), status: 'slept', attempts: tried.map((t) => t.slice(0, 200)) });
     summary(['The frog slept through this one: no model answered.', ...tried.map((t) => `- ${t}`)]);
     return;
   }
@@ -346,6 +360,7 @@ async function main() {
 
   if (!blocks.length) {
     fs.writeFileSync(path.join(MEM, 'feedback.md'), 'Your last reply could not be read. It needs the markers from the instructions, starting with === JOURNAL ===.\n');
+    appendLog({ at: now.toISOString(), status: 'unreadable', model: usedLabel, attempts: tried.map((t) => t.slice(0, 200)) });
     summary(['The reply had no readable markers; nothing was changed.', ...tried.map((t) => `- ${t}`)]);
     return;
   }
@@ -410,6 +425,22 @@ async function main() {
     fs.mkdirSync(path.join(OFFER, 'archive'), { recursive: true });
     for (const o of seen) fs.renameSync(path.join(OFFER, o.file), path.join(OFFER, 'archive', `${date}-${o.file}`));
   }
+
+  appendLog({
+    n,
+    at: now.toISOString(),
+    status: 'woke',
+    model: usedLabel,
+    seconds: Math.round((Date.now() - started) / 1000),
+    attempts: tried.map((t) => t.slice(0, 200)),
+    drift: ctx.drift ? ctx.drift.title : null,
+    offerings: seen.map((o) => o.file),
+    wrote: accepted.map((f) => f.path),
+    removed: removals,
+    turnedAway: feedback.map((f) => String(f).slice(0, 240)),
+    name: newState.name,
+    journal: entry.slice(0, 600),
+  });
 
   summary([
     `Wake ${n} done. Models tried:`,
