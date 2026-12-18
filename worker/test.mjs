@@ -1001,3 +1001,12 @@ test('Quill is around by himself, goes to the frog when he visits, and answers w
   assert.equal(quill.quillPublic(r, t + 2000).quill.replies[0].to, 'What do you like about the evening?');
   assert.ok(quill.quillPublic(r, t + 2000).quill.activity);
 });
+
+test('everything about Quill is public for the page: interests with reasons, thoughts, whole conversations', () => {
+  const q = { ...quill.emptyQuill(T0), bond: 30, interests: [{ name: 'beetles', strength: 3, why: 'they are everywhere at dusk', at: 1 }], thoughts: [{ at: 1, text: 'a' }, { at: 2, text: 'b' }], talks: [{ visit: 'v1', at: 5, topic: 'buttons', shared: true, gift: null, lines: [{ who: 'quill', text: 'hi' }, { who: 'frog', text: 'hello' }] }], gifts: 1 };
+  const p = quill.quillPublic({ ...brain.emptyMind(), quill: q }, T0 + 1000).quill;
+  assert.equal(p.interests[0].why, 'they are everywhere at dusk');
+  assert.equal(p.thoughts.length, 2);
+  assert.equal(p.talks[0].lines.length, 2);
+  assert.equal(p.stage, 'are friends');
+});

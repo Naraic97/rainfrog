@@ -145,8 +145,8 @@ export function quillPublic(m, now) {
   const last = q.talks.at(-1) || null;
   return {
     quill: {
-      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), interests: q.interests.slice(0, 6), thought: q.thoughts.at(-1) || null,
-      reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift })), gifts: q.gifts,
+      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8),
+      reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },
   };
 }

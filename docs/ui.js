@@ -3,7 +3,7 @@
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
 import { makeSound } from './sound.js';
 import { makeRadioAudio, BANDS, houseStation, period } from './radio.js';
-import { addWorldSections } from './mindviews.js';
+import { addWorldSections, renderQuillTab } from './mindviews.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -361,7 +361,7 @@ function renderGifts() {
   }
 }
 
-const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
+const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
 let current = 0;
 const GIFTS_TAB = 3;
 function show(i) {
@@ -580,7 +580,7 @@ window.addEventListener('frog-mind', (e) => {
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
   showMind();
-  if (panel.classList.contains('open') && ['Mind', 'Day log', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
+  if (panel.classList.contains('open') && ['Mind', 'Day log', 'Gifts', 'Interests', 'Quill'].includes(TABS[current][0])) show(current);
 });
 // ---------- the radio: a little dial shows what it is tuned to, and a visitor can switch the sound on to hear it ----------
 const radioEl = document.getElementById('radiobox');

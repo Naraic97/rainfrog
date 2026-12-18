@@ -35,43 +35,6 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     view.append(wk);
   }
 
-  // its friend the hedgehog
-  const Q = L.quill;
-  if (Q) {
-    const qd = el('div', 'entry');
-    qd.append(el('h2', '', Q.name.toUpperCase() + ', THE HEDGEHOG'));
-    if (Q.activity) qd.append(el('p', 'quiet', `Right now: ${Q.activity}.`));
-    qd.append(el('p', '', `They ${Q.stage}.`));
-    const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill);
-    qd.append(bar, el('p', 'quiet', `Friendship ${Q.bond} of 100`));
-    if (Q.interests && Q.interests.length) qd.append(el('p', '', `${Q.name} is into: ${Q.interests.map((i) => i.name).join(', ')}.`));
-    if (Q.thought) qd.append(el('p', 'q', `${ago(Q.thought.at)}: “${Q.thought.text}”`));
-    for (const tk of (Q.talks || []).slice().reverse().slice(0, 4)) qd.append(el('p', 'quiet', `${ago(tk.at)}: talked about ${tk.topic}${tk.shared ? ' (something they both like)' : ''}${tk.gift ? `, and brought a gift: ${tk.gift}` : ''}`));
-    const last = Q.talk;
-    if (last && last.lines) { qd.append(el('p', 'k', 'Last conversation:')); for (const l of last.lines) qd.append(el('p', 'quiet', `${l.who === 'quill' ? Q.name : 'Frog'}: ${l.text}`)); }
-    for (const rp of (Q.replies || []).slice().reverse().slice(0, 2)) qd.append(el('p', 'q', `You: ${rp.to ? '“' + String(rp.to).slice(0, 80) + '”' : ''} → ${Q.name}: “${rp.text}”`));
-    // say something to him: he answers in his own words
-    if (ctx.mindUrl) {
-      const row = el('div', 'tellrow');
-      const said = document.createElement('input'); said.placeholder = `say something to ${Q.name}`; said.maxLength = 300;
-      const key = document.createElement('input'); key.type = 'password'; key.placeholder = 'passphrase'; key.value = (ctx.getKey && ctx.getKey()) || ''; key.autocomplete = 'off';
-      const go = el('button', '', 'tell him'); const note = el('span', 'quiet', '');
-      go.addEventListener('click', async () => {
-        if (!said.value.trim()) return;
-        go.disabled = true; note.textContent = '';
-        try {
-          const r = await fetch(ctx.mindUrl + '/tell-quill', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: said.value, key: key.value }) });
-          const j = await r.json().catch(() => ({}));
-          if (r.ok) { if (ctx.setKey) ctx.setKey(key.value); said.value = ''; note.textContent = 'He heard you. He will answer in a minute or so.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 20000); } else note.textContent = j.error || 'That did not work.';
-        } catch (e) { note.textContent = 'Could not reach him just now.'; }
-        go.disabled = false;
-      });
-      row.append(said, key, go, note); qd.append(row);
-    }
-    if (!(Q.talks || []).length) qd.append(el('p', 'quiet', `${Q.name} calls by every few hours. They have not really talked yet.`));
-    view.append(qd);
-  }
-
   // what it is reading
   const books = (L.reading || []);
   if (books.length) {
@@ -88,4 +51,62 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
   if (!dreams.length) dr.append(el('p', 'quiet', 'Nothing yet. It dreams once each sleep, about what has been on its mind.'));
   for (const d of dreams) dr.append(el('p', 'q', `${ago(d.at)}: “${d.text}”`));
   view.append(dr);
+}
+
+// The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
+// what he has been thinking, what they have said to each other, and what you have said to him.
+export function renderQuillTab(view, L, el, ago, ctx = {}) {
+  view.replaceChildren();
+  const Q = L && L.quill;
+  if (!Q) { view.append(el('p', 'quiet', 'Quill has not been heard from yet. The always-on part has to answer first.')); return; }
+  const box = (title) => { const d = el('div', 'entry'); d.append(el('h2', '', title)); view.append(d); return d; };
+
+  const now = box(Q.name.toUpperCase());
+  now.append(el('p', '', Q.activity ? `Right now he is ${Q.activity.replace(/^(having|foraging|sniffing|turning|asleep|visiting)/, '$1')}.` : 'He is somewhere in the hedgerow.'));
+  now.append(el('p', 'quiet', 'A hedgehog with a life of his own. He lives in the hedgerow, comes to see the frog every few hours, and nobody told him what to like.'));
+
+  const fr = box('FRIENDSHIP');
+  const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill);
+  fr.append(el('p', '', `They ${Q.stage}.`), bar, el('p', 'quiet', `${Q.bond} of 100. It grows when they talk and fades if they do not meet for a long time.${Q.gifts ? ` He has brought ${Q.gifts} gift${Q.gifts > 1 ? 's' : ''}.` : ''}`));
+
+  const it = box('WHAT HE IS INTO');
+  if (!(Q.interests || []).length) it.append(el('p', 'quiet', 'Nothing yet. Interests only come from what he really notices and does, so they take a while to show up.'));
+  for (const i of (Q.interests || [])) {
+    const row = el('p', '', ''); row.append(el('b', '', i.name), document.createTextNode(`  ${'●'.repeat(i.strength)}${'○'.repeat(Math.max(0, 5 - i.strength))}`));
+    it.append(row);
+    if (i.why) it.append(el('p', 'quiet', i.why));
+  }
+
+  const th = box('WHAT HE HAS BEEN THINKING');
+  const thoughts = (Q.thoughts || []).slice().reverse();
+  if (!thoughts.length) th.append(el('p', 'quiet', 'No thoughts yet. He has one every half hour or so.'));
+  for (const t of thoughts) th.append(el('p', 'q', `${ago(t.at)}: “${t.text}”`));
+
+  const cv = box('WHAT THEY HAVE SAID TO EACH OTHER');
+  const talks = (Q.talks || []).slice().reverse();
+  if (!talks.length) cv.append(el('p', 'quiet', `${Q.name} calls by every few hours. They have not really talked yet.`));
+  talks.forEach((tk, n) => {
+    cv.append(el('p', 'k', `${ago(tk.at)}, about ${tk.topic}${tk.shared ? ' (something they both like)' : ''}${tk.gift ? ` · he brought: ${tk.gift}` : ''}`));
+    if (n < 3) for (const l of (tk.lines || [])) cv.append(el('p', 'quiet', `${l.who === 'quill' ? Q.name : 'Frog'}: ${l.text}`));
+  });
+
+  const you = box(`TALK TO ${Q.name.toUpperCase()}`);
+  for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${String(rp.to || '').slice(0, 120)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
+  if (ctx.mindUrl) {
+    const row = el('div', 'tellrow');
+    const said = document.createElement('input'); said.placeholder = `say something to ${Q.name}`; said.maxLength = 300;
+    const key = document.createElement('input'); key.type = 'password'; key.placeholder = 'passphrase'; key.value = (ctx.getKey && ctx.getKey()) || ''; key.autocomplete = 'off';
+    const go = el('button', '', 'tell him'); const note = el('span', 'quiet', '');
+    go.addEventListener('click', async () => {
+      if (!said.value.trim()) return;
+      go.disabled = true; note.textContent = '';
+      try {
+        const r = await fetch(ctx.mindUrl + '/tell-quill', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: said.value, key: key.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { if (ctx.setKey) ctx.setKey(key.value); said.value = ''; note.textContent = 'He heard you. He will answer in a minute or so.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 25000); } else note.textContent = j.error || 'That did not work.';
+      } catch (e) { note.textContent = 'Could not reach him just now.'; }
+      go.disabled = false;
+    });
+    row.append(said, key, go, note); you.append(row);
+  }
 }
