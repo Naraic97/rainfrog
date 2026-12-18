@@ -316,3 +316,27 @@ test('a plant is tended by touching it, and dead plants are not there to touch',
   assert.ok(r.state.tended.p1 > T0);
   assert.ok(!r.state.tended.p2);
 });
+
+test('writing its own sounds is earned from an interest about sound, and bad recipes are explained', async () => {
+  const { canUnlock } = await import('../docs/life.js');
+  const snd = await import('../docs/sound.js');
+  const wake = await import('./wake.mjs');
+  assert.equal(canUnlock('sound', []).ok, false);
+  assert.equal(canUnlock('sound', [{ name: 'rain frog calls', xp: 5 }]).ok, false, 'not practised enough');
+  assert.equal(canUnlock('sound', [{ name: 'rain frog calls', xp: 30 }]).ok, true);
+  assert.equal(canUnlock('sound', [{ name: 'snails', xp: 90 }]).ok, false, 'a skill about something else does not count');
+  // the file is locked until then, and the player cannot be touched
+  assert.match(wake.checkPath('docs/sounds.json', ['cafe'], 3, []), /locked until/);
+  assert.equal(wake.checkPath('docs/sounds.json', ['cafe'], 3, [{ name: 'songs', xp: 30 }]), null);
+  assert.match(wake.checkPath('docs/sound.js', ['cafe'], 3, [{ name: 'songs', xp: 30 }]), /cannot be changed/);
+  // recipes: good ones pass, bad ones say why
+  const good = { on: { say: 'croak' }, sounds: { croak: { notes: [{ wave: 'sine', from: 180, to: 300, dur: 0.25, gain: 0.6, trill: 14 }] } } };
+  assert.deepEqual(snd.check(good), []);
+  assert.equal(wake.checkContent('docs/sounds.json', JSON.stringify(good)), null);
+  assert.match(wake.checkContent('docs/sounds.json', JSON.stringify({ sounds: { a: { notes: [{ wave: 'sine', from: 99999, dur: 1 }] } } })), /between 20 and 6000/);
+  assert.match(wake.checkContent('docs/sounds.json', JSON.stringify({ on: { say: 'nope' }, sounds: {} })), /not one of your sounds/);
+  assert.match(snd.check({ sounds: { a: { notes: [{ wave: 'laser', from: 200, dur: 1 }] } } }).join(' '), /wave must be one of/);
+  // playing is always clamped, whatever the file says
+  const c = snd.clean({ on: { say: 'a' }, sounds: { a: { notes: [{ wave: 'sine', from: 5, dur: 99, gain: 50, trill: 999 }] } } });
+  assert.deepEqual([c.sounds.a.notes[0].from, c.sounds.a.notes[0].dur, c.sounds.a.notes[0].gain, c.sounds.a.notes[0].trill], [20, 3, 1, 40]);
+});

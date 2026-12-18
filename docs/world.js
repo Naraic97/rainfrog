@@ -192,6 +192,7 @@ loadThings();
 
 // ---------- speech bubble and status for the page ----------
 const bubble = document.getElementById('bubble');
+let lastSaid = null;
 const headPos = new THREE.Vector3();
 let lastStatus = 0;
 
@@ -279,6 +280,7 @@ renderer.setAnimationLoop(() => {
 
   if (bubble) {
     const said = p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null);
+    if (said !== lastSaid) { lastSaid = said; if (said) window.dispatchEvent(new CustomEvent('frog-say', { detail: said })); }
     if (said) {
       headPos.set(p.x, 2.1, p.z).project(camera);
       bubble.style.display = 'block';

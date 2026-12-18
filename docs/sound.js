@@ -1,0 +1,149 @@
+// The frog's voice. docs/sounds.json holds sound recipes that the frog writes for itself once it has got good at something to do with sound.
+// This file turns the recipes into sound, safely: every number is clamped, it is quiet, and it only plays after a visitor switches sound on.
+// It cannot be changed by the frog. Pure apart from makeSound(), so the wake can use check() to tell the frog what is wrong with a recipe.
+export const LIMITS = { sounds: 16, notes: 12, dur: 3, at: 4, fmin: 20, fmax: 6000 };
+export const WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise'];
+// when a sound can play: when it says something, when its body starts one of these things, and while it rains
+export const TRIGGERS = ['say', 'eat', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'rain'];
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const clamp = (v, lo, hi, d) => (isNum(v) ? Math.min(hi, Math.max(lo, v)) : d);
+
+// what is wrong with a recipe file, in words for the frog. An empty list means it is fine.
+export function check(json) {
+  const out = [];
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return ['sounds.json must be an object like { "on": {...}, "sounds": {...} }'];
+  const sounds = json.sounds && typeof json.sounds === 'object' && !Array.isArray(json.sounds) ? json.sounds : {};
+  const names = Object.keys(sounds);
+  if (names.length > LIMITS.sounds) out.push(`at most ${LIMITS.sounds} sounds`);
+  for (const n of names) {
+    if (!/^[a-z0-9_-]{1,24}$/i.test(n)) out.push(`sound name "${n}": use letters, numbers, - or _ (24 at most)`);
+    const notes = sounds[n] && sounds[n].notes;
+    if (!Array.isArray(notes) || !notes.length) { out.push(`sound "${n}" needs a "notes" list`); continue; }
+    if (notes.length > LIMITS.notes) out.push(`sound "${n}": at most ${LIMITS.notes} notes`);
+    notes.forEach((x, i) => {
+      const at = `sound "${n}" note ${i + 1}`;
+      if (!x || typeof x !== 'object') { out.push(`${at} must be an object`); return; }
+      if (!WAVES.includes(x.wave)) out.push(`${at}: wave must be one of ${WAVES.join(', ')}`);
+      if (x.wave !== 'noise' && !isNum(x.from)) out.push(`${at}: needs a "from" frequency in Hz (${LIMITS.fmin} to ${LIMITS.fmax})`);
+      for (const k of ['from', 'to']) if (x[k] !== undefined && (!isNum(x[k]) || x[k] < LIMITS.fmin || x[k] > LIMITS.fmax)) out.push(`${at}: ${k} must be between ${LIMITS.fmin} and ${LIMITS.fmax} Hz`);
+      if (!isNum(x.dur) || x.dur <= 0 || x.dur > LIMITS.dur) out.push(`${at}: "dur" is the length in seconds, over 0 and at most ${LIMITS.dur}`);
+      if (x.at !== undefined && (!isNum(x.at) || x.at < 0 || x.at > LIMITS.at)) out.push(`${at}: "at" is when it starts in seconds, 0 to ${LIMITS.at}`);
+      if (x.gain !== undefined && (!isNum(x.gain) || x.gain < 0 || x.gain > 1)) out.push(`${at}: gain is 0 to 1`);
+      if (x.trill !== undefined && (!isNum(x.trill) || x.trill < 0 || x.trill > 40)) out.push(`${at}: trill is a pulsing speed, 0 to 40 per second`);
+    });
+  }
+  const on = json.on && typeof json.on === 'object' && !Array.isArray(json.on) ? json.on : {};
+  for (const [k, v] of Object.entries(on)) {
+    if (!TRIGGERS.includes(k)) out.push(`"on" can only use: ${TRIGGERS.join(', ')} (not "${k}")`);
+    else if (!sounds[v]) out.push(`"on": "${k}" plays "${v}", which is not one of your sounds`);
+  }
+  return out.slice(0, 6);
+}
+
+// the same file with every number made safe, ready to play
+export function clean(json) {
+  const out = { on: {}, sounds: {} };
+  if (!json || typeof json !== 'object') return out;
+  const sounds = json.sounds && typeof json.sounds === 'object' ? json.sounds : {};
+  for (const n of Object.keys(sounds).slice(0, LIMITS.sounds)) {
+    const notes = (sounds[n] && Array.isArray(sounds[n].notes) ? sounds[n].notes : []).slice(0, LIMITS.notes).filter((x) => x && WAVES.includes(x.wave));
+    out.sounds[n] = {
+      notes: notes.map((x) => ({
+        wave: x.wave,
+        from: clamp(x.from, LIMITS.fmin, LIMITS.fmax, 220),
+        to: isNum(x.to) ? clamp(x.to, LIMITS.fmin, LIMITS.fmax, 220) : null,
+        at: clamp(x.at, 0, LIMITS.at, 0),
+        dur: clamp(x.dur, 0.02, LIMITS.dur, 0.2),
+        gain: clamp(x.gain, 0, 1, 0.5),
+        trill: clamp(x.trill, 0, 40, 0),
+        low: isNum(x.low) ? clamp(x.low, 40, 12000, 12000) : null,
+        high: isNum(x.high) ? clamp(x.high, 20, 8000, 20) : null,
+      })),
+    };
+  }
+  const on = json.on && typeof json.on === 'object' ? json.on : {};
+  for (const [k, v] of Object.entries(on)) if (TRIGGERS.includes(k) && out.sounds[v]) out.on[k] = v;
+  return out;
+}
+
+export function makeSound() {
+  let ac = null, master = null, enabled = false, recipes = { on: {}, sounds: {} };
+  const lastAt = {};
+  let playing = 0;
+
+  function note(x, t0) {
+    const t = t0 + x.at, end = t + x.dur;
+    let src;
+    if (x.wave === 'noise') {
+      const buf = ac.createBuffer(1, Math.max(1, Math.floor(ac.sampleRate * x.dur)), ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      src = ac.createBufferSource(); src.buffer = buf;
+    } else {
+      src = ac.createOscillator(); src.type = x.wave;
+      src.frequency.setValueAtTime(x.from, t);
+      if (x.to) src.frequency.exponentialRampToValueAtTime(x.to, end);
+    }
+    let node = src;
+    if (x.low) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = x.low; node.connect(f); node = f; }
+    if (x.high && x.high > 21) { const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = x.high; node.connect(f); node = f; }
+    const env = ac.createGain();
+    const rise = Math.min(0.03, x.dur / 3);
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(x.gain, t + rise);
+    env.gain.setValueAtTime(x.gain, Math.max(t + rise, end - 0.05));
+    env.gain.linearRampToValueAtTime(0, end);
+    node.connect(env); node = env;
+    if (x.trill > 0) {
+      // a pulsing loudness, the way a frog trills
+      const tr = ac.createGain(); tr.gain.value = 0.5;
+      const lfo = ac.createOscillator(); lfo.frequency.value = x.trill;
+      const depth = ac.createGain(); depth.gain.value = 0.5;
+      lfo.connect(depth); depth.connect(tr.gain);
+      node.connect(tr); node = tr;
+      lfo.start(t); lfo.stop(end + 0.05);
+    }
+    node.connect(master);
+    src.start(t); src.stop(end + 0.05);
+  }
+
+  const api = {
+    get enabled() { return enabled; },
+    get names() { return Object.keys(recipes.sounds); },
+    load(json) { recipes = clean(json); },
+    async enable(v) {
+      enabled = !!v;
+      if (enabled && !ac) {
+        const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+        if (!AC) { enabled = false; return false; }
+        ac = new AC();
+        master = ac.createGain(); master.gain.value = 0.28; // kept quiet
+        const lim = ac.createDynamicsCompressor();
+        master.connect(lim); lim.connect(ac.destination);
+      }
+      if (ac && enabled && ac.state === 'suspended') await ac.resume();
+      return enabled;
+    },
+    play(name, force = false) {
+      if ((!enabled && !force) || !ac || playing >= 6) return false;
+      const r = recipes.sounds[name];
+      if (!r) return false;
+      const t0 = ac.currentTime + 0.02;
+      for (const n of r.notes) note(n, t0);
+      playing++;
+      setTimeout(() => { playing--; }, 1500);
+      return true;
+    },
+    // something happened (it spoke, it started swimming, it is raining): play whatever the frog tied to that
+    trigger(key) {
+      const name = recipes.on[key];
+      if (!name || !enabled) return false;
+      const now = Date.now();
+      if (now - (lastAt[key] || 0) < 2500) return false;
+      lastAt[key] = now;
+      return api.play(name);
+    },
+  };
+  return api;
+}

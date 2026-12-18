@@ -144,10 +144,18 @@ export function skillList(interests, xp = {}, extra = {}) {
   }
   return out.sort((a, b) => b.xp - a.xp);
 }
+// bigger abilities that are earned the same way, from a level in an interest about the right thing
+export const SKILL_GATES = {
+  sound: { level: 2, words: ['sound', 'music', 'song', 'call', 'noise', 'voice', 'listen', 'hear', 'audio', 'melody', 'rhythm', 'croak', 'chirp', 'chime', 'tune'] },
+};
+export const canUnlock = (id, skills) => (SKILL_GATES[id] ? meets(SKILL_GATES[id], skills) : { ok: false, missing: ['that is not something that can be unlocked'] });
 // can it make this kind now? skills = skillList(...)
 export function canMake(kind, skills) {
   const r = MAKE_REQS[kind];
   if (!r) return { ok: false, missing: ['that is not something you know how to make'] };
+  return meets(r, skills);
+}
+function meets(r, skills) {
   if (!r.level) return { ok: true, missing: [] };
   const list = (skills || []).map((s) => ({ name: s.name, lv: levelOf(s.xp || 0) }));
   const pool = r.any ? list : list.filter((s) => relatesTo(s.name, r.words));

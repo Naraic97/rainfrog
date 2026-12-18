@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import * as life from '../docs/life.js';
 import * as mind from './mind.mjs';
+import { check as soundCheck } from '../docs/sound.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(process.env.REPO_ROOT || process.cwd());
@@ -32,7 +33,7 @@ const read = (p, fallback = '') => { try { return fs.readFileSync(p, 'utf8'); } 
 
 // ---------- path and content checks ----------
 
-export function checkPath(p, abilities = null, wake = 0) {
+export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (typeof p !== 'string' || !p) return 'missing path';
   if (p.length > 80) return 'path too long';
   if (!/^[A-Za-z0-9._\-\/]+$/.test(p)) return 'only letters, numbers and . _ - / are allowed in paths';
@@ -44,6 +45,11 @@ export function checkPath(p, abilities = null, wake = 0) {
   if (p === 'docs/life.js') return 'docs/life.js holds the rules of the island and cannot be changed';
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
+  if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
+  if (p === 'docs/sounds.json' && skills) {
+    const g = life.canUnlock('sound', skills);
+    if (!g.ok) return `docs/sounds.json is locked until you have ${g.missing.join(' and ')}. You get better at an interest by doing things about it`;
+  }
   if (p === 'docs/config.json') return 'docs/config.json says where the always-on part lives and cannot be changed';
   if (abilities && mind.CORE_FILES.includes(p) && !abilities.includes('reshape')) {
     const a = mind.ABILITIES.find((x) => x.id === 'reshape');
@@ -100,7 +106,9 @@ export function checkContent(p, text, maxBytes = LIMITS.maxFileBytes) {
   } else if (ext === '.svg') {
     if (!/<svg\b/i.test(text) || !/<\/svg>\s*$/i.test(text.trim())) return 'svg looks cut off: it must start with <svg and end with </svg>';
   } else if (ext === '.json') {
-    try { JSON.parse(text); } catch (e) { return `not valid JSON: ${e.message}`; }
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (e) { return `not valid JSON: ${e.message}`; }
+    if (p === 'docs/sounds.json') { const bad = soundCheck(parsed); if (bad.length) return `sounds.json has problems: ${bad.join('; ')}`; }
   } else if (ext === '.css') {
     const open = (text.match(/{/g) || []).length;
     const close = (text.match(/}/g) || []).length;
@@ -500,7 +508,7 @@ async function main() {
   for (const b of fileBlocks) {
     if (accepted.length >= lim.maxFilesPerWake) { feedback.push(`${b.path}: skipped, you can write at most ${lim.maxFilesPerWake} files a wake`); continue; }
     const text = b.text + '\n';
-    const why = checkPath(b.path, abilitiesNow, n) || checkContent(b.path, text, lim.maxFileBytes);
+    const why = checkPath(b.path, abilitiesNow, n, sim.skills || []) || checkContent(b.path, text, lim.maxFileBytes);
     if (why) { feedback.push(`${b.path}: not saved. ${why}`); continue; }
     const existing = fs.existsSync(path.join(ROOT, b.path)) ? fs.statSync(path.join(ROOT, b.path)).size : 0;
     if (worldBytes - existing + Buffer.byteLength(text) > LIMITS.maxWorldBytes) { feedback.push(`${b.path}: not saved, your world is full`); continue; }
@@ -509,7 +517,7 @@ async function main() {
   }
   const removals = [];
   for (const b of deleteBlocks) {
-    const why = checkPath(b.path, abilitiesNow, n);
+    const why = checkPath(b.path, abilitiesNow, n, sim.skills || []);
     if (why) { feedback.push(`${b.path}: not deleted. ${why}`); continue; }
     if (b.path === 'docs/index.html') { feedback.push('docs/index.html: not deleted, it is your front door'); continue; }
     if (!fs.existsSync(path.join(ROOT, b.path))) { feedback.push(`${b.path}: not deleted, it does not exist`); continue; }

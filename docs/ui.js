@@ -1,6 +1,7 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra } from './life.js';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock } from './life.js';
+import { makeSound } from './sound.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -219,6 +220,13 @@ function renderMind() {
     if (c.ok) can.push(kind); else locked.push(`${kind}: needs ${c.missing.join(' and ')}`);
   }
   sk.append(el('p', '', 'It can make: ' + can.join(', ')));
+  const snd = canUnlock('sound', skills);
+  sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? 'It can write its own sounds.' : `Its own sounds: needs ${snd.missing.join(' and ')}`));
+  if (sound.names.length) {
+    const row = el('p', '', 'Sounds it has made:');
+    for (const n of sound.names) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
+    sk.append(row);
+  }
   if (locked.length) { sk.append(el('p', 'k', 'Still locked:')); for (const l of locked) sk.append(el('p', 'quiet', l)); }
   view.append(sk);
 
@@ -518,9 +526,30 @@ window.addEventListener('frog-mind', (e) => {
   showMind();
   if (panel.classList.contains('open') && ['Mind', 'Day log', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
 });
+// ---------- sound: only what the frog has made for itself, and only when a visitor switches it on ----------
+const sound = makeSound();
+const soundBtn = document.getElementById('sound');
+async function loadSounds() {
+  try {
+    const r = await fetch('sounds.json?v=' + Math.floor(Date.now() / 60000));
+    if (r.ok) sound.load(await r.json());
+  } catch {}
+  if (soundBtn) soundBtn.style.display = sound.names.length ? 'block' : 'none';
+}
+loadSounds();
+setInterval(loadSounds, 10 * 60000);
+if (soundBtn) soundBtn.addEventListener('click', async () => {
+  const on = await sound.enable(!sound.enabled);
+  soundBtn.textContent = on ? 'sound on' : 'sound off';
+  soundBtn.classList.toggle('on', on);
+});
+let lastMode = null, lastRain = 0;
+window.addEventListener('frog-say', () => sound.trigger('say'));
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
   lastStatus = s;
+  if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
+  if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
   showCafe(s.mode === 'type');
   if (live) showMind(); // keeps the "thought 3 min ago" fresh

@@ -145,7 +145,9 @@ test('a step with an empty plan asks the model and applies its plan', async () =
   const { frog, storage } = makeFrog();
   await storage.put('sim', { ...life.initialState(T0 - 60000, 1337, ['cafe']), queue: [] });
   await storage.put('mind', brain.emptyMind());
-  const r = await frog.step();
+  const realNow = Date.now; Date.now = () => T0; // a fixed, awake moment, so the test does not depend on the time of day
+  let r;
+  try { r = await frog.step(); } finally { Date.now = realNow; }
   assert.equal(r.m.thoughts.length, 1);
   const saved = await storage.get('mind');
   assert.equal(saved.thinksToday, 1);
