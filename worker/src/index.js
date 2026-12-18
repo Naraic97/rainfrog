@@ -4,6 +4,7 @@
 
 import * as life from '../../docs/life.js';
 import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { radioStep, workshopStep, workshopPublic, offerItem, peepStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -82,6 +83,10 @@ export class Frog {
     m = await browseStep(sim, m, now, undefined, this.env);
     // asleep, it dreams once a sleep
     m = await dreamStep(sim, m, now, this.env);
+    // at the radio it really listens to something; at the bench it chooses what to do with what is there
+    m = peepStep(sim, m, now);
+    m = await radioStep(sim, m, now, this.env);
+    m = await workshopStep(sim, m, now, this.env);
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
       const due = diaryDue(m, now);
@@ -106,9 +111,10 @@ export class Frog {
     await this.ensureAlarm();
     if (request.method === 'POST' && url.pathname === '/gift') return this.receiveGift(request);
     if (request.method === 'POST' && url.pathname === '/grant') return this.receiveGrant(request);
+    if (request.method === 'POST' && url.pathname === '/offer') return this.receiveOffer(request);
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
-    if (url.pathname === '/state') return json(publicState(sim, m, Date.now()));
+    if (url.pathname === '/state') { const now = Date.now(); return json({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now) }); }
     return json({ ok: true });
   }
 
@@ -124,6 +130,20 @@ export class Frog {
     if (r.error) return json({ error: r.error }, 400);
     await s.put('mind', r.m);
     return json({ ok: true, gift: r.gift });
+  }
+
+  // leaving an object on the workshop's offer table (same passphrase as notes). The frog decides what to do with it.
+  async receiveOffer(request) {
+    if (!this.env.GIFT_KEY) return json({ error: 'Leaving things is not switched on yet.' }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
+    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    const s = this.state.storage;
+    const m = (await s.get('mind')) || emptyMind();
+    const r = offerItem(m, body.name, body.note, Date.now());
+    if (r.error) return json({ error: r.error }, 400);
+    await s.put('mind', r.m);
+    return json({ ok: true, item: r.item });
   }
 
   // handing it an object it asked for (same passphrase as notes)
@@ -155,7 +175,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
     const stub = env.FROG.get(env.FROG.idFromName('frog'));
-    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant')) {
+    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/offer')) {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));

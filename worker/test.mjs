@@ -577,7 +577,7 @@ test('with a token the Worker asks GitHub to start a wake every few hours, and s
 });
 
 test('it dreams once a sleep, from what was on its mind, and a failed dream is not retried every minute', async () => {
-  const sleepT = Date.UTC(2026, 11, 18, 5, 40, 0); // inside the 05:30 sleep
+  const sleepT = Date.UTC(2026, 11, 18, 11, 42, 0); // inside the 11:36 nap
   let sim = life.initialState(sleepT - 9 * 60000, 1337, ['cafe']);
   sim.pos = { ...life.PLACES.burrow };
   const adv = life.advance(sim, sleepT);
@@ -600,4 +600,147 @@ test('it dreams once a sleep, from what was on its mind, and a failed dream is n
   const n = bad.model.length;
   await brain.dreamStep(adv.state, f1, sleepT + 120000, env());
   assert.equal(bad.model.length, n, 'it waits before trying again');
+});
+
+// ---- the workshop and the radio ----
+import * as shelf from './src/shelf.js';
+import * as ws from './src/workshop.js';
+import * as radio from '../docs/radio.js';
+
+test('the workshop starts with a few things, and only a visitor adds more', () => {
+  const w = shelf.emptyWorkshop(T0);
+  assert.equal(w.items.length, 3);
+  assert.ok(w.items.every((i) => i.where === 'bench'));
+  const a = shelf.addOffer(w, 'a  small <b>clockwork</b> beetle', 'It does not wind up.', T0);
+  assert.equal(a.item.where, 'offered');
+  assert.doesNotMatch(a.item.name, /</);
+  assert.ok(shelf.addOffer(w, '  ', '', T0).error);
+  let x = w;
+  for (let i = 0; i < 4; i++) x = shelf.addOffer(x, `thing ${i}`, '', T0).w;
+  assert.match(shelf.addOffer(x, 'one more', '', T0).error, /waiting/);
+});
+
+test('what it chooses to do with an object changes the bench the way it said', () => {
+  let w = shelf.emptyWorkshop(T0);
+  const run = (text) => { const r = shelf.applyDecision(w, shelf.parseDecision(text), T0 + 1); assert.ok(!r.error, r.error); w = r.w; return r; };
+  run('ACTION: take apart\nITEM: s0\nNEW: a brass crank; a tiny comb; a spring\nRESULT: The comb is bent.\nTHOUGHT: oh');
+  assert.ok(!w.items.find((i) => i.id === 's0'));
+  assert.equal(w.items.filter((i) => i.from === 'made').length, 3);
+  run('ACTION: repair\nITEM: s2\nNEW: a working compass\nRESULT: It points at the pond now.');
+  assert.equal(w.items.find((i) => i.id === 's2').name, 'a working compass');
+  const [p1, p2] = w.items.filter((i) => i.from === 'made');
+  run(`ACTION: combine\nITEM: ${p1.id}\nWITH: ${p2.id}\nNEW: a rattling thing\nRESULT: It hums.`);
+  assert.ok(w.items.find((i) => i.name === 'a rattling thing'));
+  run('ACTION: collect\nITEM: s1');
+  assert.equal(w.items.find((i) => i.id === 's1').where, 'shelf');
+  run('ACTION: give away\nITEM: s2\nRESULT: Left it by the mailbox for the hedgehog.');
+  assert.ok(!w.items.find((i) => i.id === 's2'));
+  // offered things are not its own until it says so, and it can say no
+  const o = shelf.addOffer(w, 'a lens', 'cloudy', T0);
+  w = o.w;
+  run(`ACTION: decline\nITEM: ${o.item.id}`);
+  assert.ok(!w.items.find((i) => i.id === o.item.id));
+  const o2 = shelf.addOffer(w, 'a feather', '', T0); w = o2.w;
+  run(`ACTION: ignore\nITEM: ${o2.item.id}`); run(`ACTION: ignore\nITEM: ${o2.item.id}`); run(`ACTION: ignore\nITEM: ${o2.item.id}`);
+  assert.ok(!w.items.find((i) => i.id === o2.item.id), 'ignored for long enough, it is taken away');
+  assert.ok(shelf.applyDecision(w, shelf.parseDecision('ACTION: repair\nITEM: nope'), T0).error);
+  assert.ok(w.history.length >= 6);
+});
+
+test('at the bench it asks the model what to do with what is there, once a visit, and does it', async () => {
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 8 * 60000, use: 'workbench', place: 'workshop' }] }, abilities: [], needs: {}, interests: [] };
+  const calls = net({ model: () => ({ status: 200, body: okBody('ACTION: investigate\nITEM: s1\nRESULT: Under the buttons is a note that says keep.\nTHOUGHT: I like that.') }) });
+  let m = { ...brain.emptyMind(), started: T0 - 1000 };
+  const a = await ws.workshopStep(sim, m, T0 + 1000, env());
+  assert.match(calls.model[0].body.contents[0].parts[0].text, /jar of mismatched buttons/);
+  assert.ok(a.events.some((e) => e.kind === 'workshop' && /buttons/.test(e.label)));
+  assert.match(a.workshop.items.find((i) => i.id === 's1').note, /says keep/);
+  await ws.workshopStep(sim, a, T0 + 2000, env());
+  assert.equal(calls.model.length, 1, 'once per visit');
+  // an empty bench needs no thinking at all
+  const bare = { ...m, workshop: { ...shelf.emptyWorkshop(0), items: [] } };
+  const b = await ws.workshopStep({ ...sim, act: { ...sim.act, start: T0 + 5 } }, bare, T0 + 3000, env());
+  assert.equal(calls.model.length, 1);
+  assert.ok(b.events.some((e) => /tidied/.test(e.label)));
+});
+
+test('the radio levels up with listening, and what it keeps picking becomes what it prefers', () => {
+  assert.equal(radio.radioLevel(0), 1);
+  assert.equal(radio.radioLevel(3), 2);
+  assert.equal(radio.radioLevel(60), 7);
+  assert.equal(radio.untilNext(60), null);
+  // level 1 is random whatever has been heard
+  let r = radio.emptyRadio();
+  for (let i = 0; i < 12; i++) r = radio.noteListen(r, { at: T0 + i, band: 'music', topic: 'jazz' }, T0 + i * 1000);
+  assert.equal(radio.radioLevel(r.listens), 3);
+  assert.deepEqual(radio.favouritesOf(r), ['music']);
+  const picks = new Set();
+  for (let i = 0; i < 50; i++) picks.add(radio.pickBand(r, T0, (i * 0.137) % 1, 0.5).band);
+  assert.ok(picks.has('music'));
+  let music = 0;
+  for (let i = 0; i < 100; i++) if (radio.pickBand(r, T0, (i * 0.0937) % 1, 0.5).band === 'music') music++;
+  assert.ok(music > 40, 'it keeps going back to what it likes');
+  assert.ok(music < 100, 'but not only that');
+  // distant stations only with an antenna (level 4)
+  let hi = radio.emptyRadio();
+  for (let i = 0; i < 16; i++) hi = radio.noteListen(hi, { at: i, band: 'nature' }, T0);
+  assert.equal(radio.radioLevel(hi.listens), 4);
+  assert.ok(radio.pickBand(hi, T0, 0.2, 0.1).discovered, 'it can find a new station');
+  assert.equal(radio.pickBand(radio.emptyRadio(), T0, 0.2, 0.1).discovered, undefined);
+  assert.deepEqual(radio.scheduleOf(r), {});
+  const sig = radio.signalContent(0.3);
+  assert.ok(sig.answer && sig.extract.length > 10);
+});
+
+test('listening at the radio fetches a real broadcast once, the page can hear it, and a level up is noted', async () => {
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 6 * 60000, use: 'listen', place: 'radio' }] }, abilities: [], needs: {}, interests: [] };
+  const asked = [];
+  const browseFn = async (topic) => { asked.push(topic); return { title: 'Blackbird', extract: 'A thrush with a rich song.' }; };
+  const calls = net({ model: () => ({ status: 200, body: okBody('What a lovely song.\nNOTABLE: yes') }) });
+  let r = radio.emptyRadio();
+  for (let i = 0; i < 2; i++) r = radio.noteListen(r, { at: i, band: 'nature', topic: 'x' }, T0);
+  const m = { ...brain.emptyMind(), radio: r };
+  const a = await ws.radioStep(sim, m, T0 + 1000, env(), { browseFn, rnd: () => 0.01 });
+  assert.equal(asked.length, 1);
+  assert.equal(a.radio.listens, 3);
+  assert.equal(a.radio.now.band, 'nature');
+  assert.equal(a.radio.now.title, 'Blackbird');
+  assert.match(a.radio.now.speech, /Blackbird/);
+  assert.ok(a.events.some((e) => /listened to Wild Air/.test(e.label)));
+  assert.ok(a.events.some((e) => /radio got better \(level 2\)/.test(e.label)));
+  const again = await ws.radioStep(sim, a, T0 + 2000, env(), { browseFn });
+  assert.equal(asked.length, 1, 'one broadcast per visit');
+  const pub = ws.workshopPublic(sim, a, T0 + 3000);
+  assert.equal(pub.radio.now.id, a.radio.now.id);
+  assert.equal(pub.radio.level, 2);
+  assert.equal(ws.workshopPublic({ ...sim, act: null }, a, T0 + 3000).radio.now, null, 'nothing is playing once it has gone');
+  // a puzzle signal needs no network, and working it out counts
+  const calls2 = net({ model: () => ({ status: 200, body: okBody('The numbers spell rain.') }) });
+  const s = await ws.radioStep({ ...sim, act: { ...sim.act, start: T0 + 9 } }, { ...brain.emptyMind(), radio: radio.emptyRadio() }, T0 + 9000, env(), { browseFn: async () => { throw new Error('no network for a signal'); }, rnd: (() => { const q = [0.99, 0.0, 0.3, 0.3, 0.3]; let i = 0; return () => q[i++ % q.length]; })() });
+  assert.ok(s.radio.log.at(-1));
+});
+
+test('leaving an object needs the passphrase, and lands on the offer table', async () => {
+  const { frog, storage } = makeFrog(env({ GIFT_KEY: 'pw' }));
+  await frog.fetch(new Request('https://frog/state'));
+  const offer = (body) => frog.fetch(new Request('https://frog/offer', { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }));
+  assert.equal((await offer({ name: 'a bell', note: 'rusty', key: 'wrong' })).status, 401);
+  assert.equal((await offer({ name: 'a bell', note: 'rusty', key: 'pw' })).status, 200);
+  const st = await (await frog.fetch(new Request('https://frog/state'))).json();
+  assert.ok(st.workshop.items.some((i) => i.name === 'a bell' && i.where === 'offered'));
+  assert.equal(st.radio.level, 1);
+  assert.ok(st.radio.dial.band);
+  const noKey = makeFrog(env());
+  assert.equal((await noKey.frog.fetch(new Request('https://frog/offer', { method: 'POST', body: '{}' }))).status, 503);
+});
+
+test('the first time it speaks it surprises itself with a peep, once, and the prompt says so', () => {
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 9000, use: 'say', text: 'hello' }] } };
+  const m = brain.emptyMind();
+  assert.equal(ws.peepStep({ act: null }, m, T0), m);
+  const a = ws.peepStep(sim, m, T0 + 100);
+  assert.ok(a.peeped && a.events.some((e) => /startled itself/.test(e.label)));
+  assert.equal(ws.peepStep(sim, a, T0 + 200), a, 'only the first time');
+  assert.match(shelf.promptLines(a, T0 + 300).join(' '), /little peep/);
+  assert.doesNotMatch(shelf.promptLines(a, T0 + 7 * 3600_000).join(' '), /little peep/);
 });

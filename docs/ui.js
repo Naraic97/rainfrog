@@ -1,7 +1,8 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock } from './life.js';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
 import { makeSound } from './sound.js';
+import { makeRadioAudio, BANDS } from './radio.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -9,6 +10,7 @@ const WAKES_UTC = ['00:17', '03:43', '06:17', '09:43', '12:17', '15:43', '18:17'
 
 const nameEl = document.getElementById('name');
 const doingEl = document.getElementById('doing');
+const nowBar = document.getElementById('nowbar');
 const mindEl = document.getElementById('mind');
 const cafeEl = document.getElementById('cafe');
 let cafeKey = '';
@@ -203,6 +205,32 @@ function renderMind() {
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
 
+  // the workshop and the radio
+  if (L.radio) {
+    const R = L.radio, W = L.workshop || { items: [], history: [] };
+    const wr = el('div', 'entry');
+    wr.append(el('h2', '', 'RADIO'));
+    wr.append(el('p', '', `Level ${R.level} of 7: it ${R.words}.${R.next ? ` ${R.next} more listens to the next level.` : ''}`));
+    if (R.favourites && R.favourites.length) wr.append(el('p', 'quiet', `It keeps coming back to: ${R.favourites.map((b) => BANDS[b].name).join(', ')}.`));
+    if (R.schedule && Object.keys(R.schedule).length) wr.append(el('p', 'quiet', `Its own listening schedule: ${Object.entries(R.schedule).map(([p, b]) => `${p}: ${BANDS[b].name}`).join(', ')}.`));
+    if (R.found && R.found.length) wr.append(el('p', 'quiet', `Distant stations it has found: ${R.found.map((b) => BANDS[b].name).join(', ')}.`));
+    if (R.programme) { wr.append(el('p', 'q', `On air today: ${R.programme.title}`)); if (R.programme.text) wr.append(el('p', 'quiet', R.programme.text)); }
+    for (const c of (R.catalogue || []).slice().reverse()) wr.append(el('p', 'quiet', `Catalogued (${BANDS[c.band].name}): ${c.title}${c.note ? ' — ' + c.note : ''}`));
+    const rec = (R.recent || []).slice().reverse().slice(0, 4);
+    if (rec.length) { wr.append(el('p', 'k', 'Lately it listened to:')); for (const e of rec) wr.append(el('p', 'quiet', `${ago(e.at)}: ${BANDS[e.band].name}${e.title ? ' · ' + e.title : ''}${e.solved ? ' (worked out the signal)' : ''}`)); }
+    view.append(wr);
+    const wk = el('div', 'entry');
+    wk.append(el('h2', '', 'WORKSHOP'));
+    const names = (where) => W.items.filter((i) => i.where === where).map((i) => i.name);
+    const line = (label, arr) => { if (arr.length) wk.append(el('p', '', `${label}: ${arr.join(', ')}.`)); };
+    line('Waiting for its decision', names('offered'));
+    line('On the bench', names('bench'));
+    line('Kept on the shelves', names('shelf'));
+    if (!W.items.length) wk.append(el('p', 'quiet', 'The bench is empty. Leave it something to look at.'));
+    for (const h of (W.history || []).slice().reverse().slice(0, 5)) wk.append(el('p', 'quiet', `${ago(h.at)}: ${h.text}`));
+    view.append(wk);
+  }
+
   // what it has dreamed
   const dreams = (L.dreams || []).slice(-4).reverse();
   const dr = el('div', 'entry');
@@ -230,7 +258,7 @@ function renderMind() {
   }
   sk.append(el('p', '', 'It can make: ' + can.join(', ')));
   const snd = canUnlock('sound', skills);
-  sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? 'It can write its own sounds.' : `Its own sounds: needs ${snd.missing.join(' and ')}`));
+  sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? `Its sound skill is level ${Math.max(1, soundLevel(skills))} of 5. It can write its own sounds, and better skill makes them richer.` : `It can only peep for now. To write its own sounds it needs ${snd.missing.join(' and ')}.`));
   if (sound.names.length) {
     const row = el('p', '', 'Sounds it has made:');
     for (const n of sound.names) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
@@ -273,7 +301,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream' };
+const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop' };
 
 function renderLife() {
   view.replaceChildren();
@@ -404,7 +432,23 @@ function buildGiftBox() {
   const item = document.createElement('select');
   item.append(new Option('or hand it something…', ''), new Option('a hand mirror', 'mirror'));
   const hand = el('button', '', 'hand it over');
-  form.append(text, key, send, item, hand, msg);
+  const offName = document.createElement('input'); offName.placeholder = 'an object to leave on its workbench'; offName.maxLength = 60;
+  const offNote = document.createElement('input'); offNote.placeholder = 'what it is like (optional)'; offNote.maxLength = 200;
+  const offer = el('button', '', 'leave it there');
+  form.append(text, key, send, item, hand, offName, offNote, offer, msg);
+  offer.addEventListener('click', async () => {
+    msg.textContent = '';
+    if (!mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
+    if (!offName.value.trim()) { msg.textContent = 'Say what the object is first.'; return; }
+    offer.disabled = true;
+    try {
+      const r = await fetch(mindUrl + '/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: offName.value, note: offNote.value, key: key.value }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { keySet(key.value); msg.textContent = 'Left on the offer table. It will decide what to do with it.'; offName.value = ''; offNote.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      else msg.textContent = j.error || 'That did not work.';
+    } catch (e) { msg.textContent = 'Could not reach it just now.'; }
+    offer.disabled = false;
+  });
   hand.addEventListener('click', async () => {
     msg.textContent = '';
     if (!mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
@@ -486,6 +530,26 @@ function stepWords(i) {
   if (i.a === 'amble') return 'amble about';
   return i.a;
 }
+// a caption under the frog: what it is doing right now, and the detail behind it
+function showNow(s) {
+  if (!nowBar) return;
+  const L = live || {};
+  const q = (s.label || '').trim();
+  nowBar.firstElementChild.textContent = q ? q.charAt(0).toUpperCase() + q.slice(1) : '';
+  let sub = '';
+  const recent = (list, ms) => (list || []).filter((x) => Date.now() - (x.at || 0) < ms).slice(-1)[0];
+  if (s.sleeping) sub = L.dream && L.dream.text ? `dreaming: “${L.dream.text}”` : 'a short nap';
+  else if (/radio/.test(q) && L.radio && L.radio.now) { const r = L.radio.now; sub = `${BANDS[r.band].name} · ${r.freq.toFixed(1)} MHz${r.title ? ' · ' + r.title : ''}`; }
+  else if (/workbench/.test(q)) { const h = recent(L.workshop && L.workshop.history, 25 * 60000); sub = h ? h.text : 'deciding what to do with the things on the bench'; }
+  else if (s.mode === 'type' && L.browsing && L.browsing.at && Date.now() - L.browsing.at < 15 * 60000) sub = L.browsing.title ? `reading about ${L.browsing.title}` : `searching for ${L.browsing.topic}`;
+  else {
+    const t = (L.thoughts || []).at(-1);
+    const queue = ((L.sim && L.sim.queue) || []).slice(0, 2).map(stepWords).filter(Boolean);
+    if (t && Date.now() - t.at < 8 * 60000) sub = `“${t.text.length > 130 ? t.text.slice(0, 127) + '…' : t.text}”`;
+    else if (queue.length) sub = 'next: ' + queue.join(', then ');
+  }
+  nowBar.lastElementChild.textContent = sub;
+}
 function showMind() {
   if (!live) return;
   const t = (live.thoughts || []).at(-1);
@@ -537,6 +601,37 @@ window.addEventListener('frog-mind', (e) => {
   showMind();
   if (panel.classList.contains('open') && ['Mind', 'Day log', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
 });
+// ---------- the radio: a little dial shows what it is tuned to, and a visitor can switch the sound on to hear it ----------
+const radioEl = document.getElementById('radiobox');
+const radioBtn = document.getElementById('radiosound');
+const radioAudio = makeRadioAudio();
+let radioKey = '';
+function showRadio() {
+  const R = live && live.radio;
+  const st = R && R.now && Date.now() < R.now.until && lastStatus && /radio/.test(lastStatus.label || '') ? R.now : null;
+  if (radioEl) radioEl.classList.toggle('on', !!st);
+  if (!st) { radioKey = ''; radioAudio.stop(); return; }
+  radioAudio.tune(st);
+  if (radioKey === st.id) return;
+  radioKey = st.id;
+  const band = BANDS[st.band];
+  const dial = el('div', 'dial', '');
+  dial.append(el('span', '', band.name), el('span', '', `${st.freq.toFixed(1)} MHz`));
+  const scale = el('div', 'scale'); const needle = el('i'); needle.style.left = '0%'; scale.append(needle);
+  setTimeout(() => { needle.style.left = Math.min(98, Math.max(1, (st.freq - 88) / 20 * 100)) + '%'; }, 30);
+  const body = el('div', '');
+  body.append(el('h3', '', st.title || band.name), el('p', '', st.extract || 'Static, and a little hum.'));
+  const hint = el('div', 'hint', radioAudio.enabled ? 'sound on' : 'press "radio sound" to hear it');
+  radioEl.replaceChildren(dial, scale, body, hint);
+}
+if (radioBtn) radioBtn.addEventListener('click', async () => {
+  const on = await radioAudio.enable(!radioAudio.enabled);
+  radioBtn.textContent = on ? 'radio sound on' : 'radio sound off';
+  radioBtn.classList.toggle('on', on);
+  radioKey = '';
+  showRadio();
+});
+
 // ---------- sound: only what the frog has made for itself, and only when a visitor switches it on ----------
 const sound = makeSound();
 const soundBtn = document.getElementById('sound');
@@ -545,7 +640,7 @@ async function loadSounds() {
     const r = await fetch('sounds.json?v=' + Math.floor(Date.now() / 60000));
     if (r.ok) sound.load(await r.json());
   } catch {}
-  if (soundBtn) soundBtn.style.display = sound.names.length ? 'block' : 'none';
+  if (soundBtn) soundBtn.style.display = 'block';
 }
 loadSounds();
 setInterval(loadSounds, 10 * 60000);
@@ -563,6 +658,8 @@ window.addEventListener('frog-status', (e) => {
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
   showCafe(s.mode === 'type');
+  showRadio();
+  showNow(s);
   if (live) showMind(); // keeps the "thought 3 min ago" fresh
   document.documentElement.classList.toggle('night', !!s.dark);
   doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`;

@@ -301,8 +301,8 @@ export function describeBody(sim, events, n, nowMs) {
     (() => {
       const g = life.canUnlock('sound', sim.skills || []);
       return g.ok
-        ? 'You can make sounds: write docs/sounds.json (see "Sounds" in your guide). People who switch sound on will hear them.'
-        : `You cannot make any sound yet. If you get properly good at something to do with sound, such as an interest in sounds, music, calls or songs practised up to level 2, you can write recipes in docs/sounds.json that people hear when they switch sound on. (Missing: ${g.missing.join(' and ')}.)`;
+        ? `You can make sounds: write docs/sounds.json (see "Sounds" in your guide). People who switch sound on will hear them. Your sound skill is level ${Math.max(1, life.soundLevel(sim.skills || []))} of 5, and that decides how rich a sound can be: better skill allows more sounds, more notes, more kinds of wave and a trilling croak.`
+        : `You already have one small call, a peep when you speak, which nobody taught you. If you get good at something to do with sound, such as an interest in sounds, music, calls or songs practised to level 1, you can write your own recipes in docs/sounds.json, and richer ones the better you get. (Missing: ${g.missing.join(' and ')}.)`;
     })(),
     recent.length ? `What your body did since you last woke:\n${recent.join('\n')}` : 'Nothing happened since you last woke (this is your first wake, or the island was just made).',
     `Unlocked so far: ${sim.abilities.length ? ABILITIES.filter((a) => sim.abilities.includes(a.id)).map((a) => a.label).join('; ') : 'nothing yet'}.`,

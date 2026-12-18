@@ -3,6 +3,20 @@
 // It cannot be changed by the frog. Pure apart from makeSound(), so the wake can use check() to tell the frog what is wrong with a recipe.
 export const LIMITS = { sounds: 16, notes: 12, dur: 3, at: 4, fmin: 20, fmax: 6000 };
 export const WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise'];
+// what a sound can be made of grows with how good it is at sound (level 1 to 5)
+export const TIERS = {
+  1: { sounds: 2, notes: 2, waves: ['sine', 'triangle'], trill: false },
+  2: { sounds: 3, notes: 4, waves: ['sine', 'triangle'], trill: false },
+  3: { sounds: 6, notes: 6, waves: ['sine', 'triangle', 'square'], trill: true },
+  4: { sounds: 10, notes: 9, waves: ['sine', 'triangle', 'square', 'sawtooth'], trill: true },
+  5: { sounds: 16, notes: 12, waves: WAVES, trill: true },
+};
+export const tierOf = (level) => TIERS[Math.min(5, Math.max(1, level || 1))];
+// the little call it is born able to make. Nobody tells it; the first time it speaks it surprises itself.
+export const FIRST_CALL = { on: { say: 'peep' }, sounds: { peep: { notes: [
+  { wave: 'sine', from: 900, to: 1500, at: 0, dur: 0.12, gain: 0.5 },
+  { wave: 'sine', from: 1500, to: 1100, at: 0.14, dur: 0.1, gain: 0.4 },
+] } } };
 // when a sound can play: when it says something, when its body starts one of these things, and while it rains
 export const TRIGGERS = ['say', 'catch', 'dig', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'smell', 'rain'];
 
@@ -10,21 +24,24 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const clamp = (v, lo, hi, d) => (isNum(v) ? Math.min(hi, Math.max(lo, v)) : d);
 
 // what is wrong with a recipe file, in words for the frog. An empty list means it is fine.
-export function check(json) {
+export function check(json, level = 5) {
+  const tier = tierOf(level);
   const out = [];
   if (!json || typeof json !== 'object' || Array.isArray(json)) return ['sounds.json must be an object like { "on": {...}, "sounds": {...} }'];
   const sounds = json.sounds && typeof json.sounds === 'object' && !Array.isArray(json.sounds) ? json.sounds : {};
   const names = Object.keys(sounds);
-  if (names.length > LIMITS.sounds) out.push(`at most ${LIMITS.sounds} sounds`);
+  if (names.length > tier.sounds) out.push(`at your level you can have ${tier.sounds} sounds (you have ${names.length}); getting better at sound lets you have more`);
   for (const n of names) {
     if (!/^[a-z0-9_-]{1,24}$/i.test(n)) out.push(`sound name "${n}": use letters, numbers, - or _ (24 at most)`);
     const notes = sounds[n] && sounds[n].notes;
     if (!Array.isArray(notes) || !notes.length) { out.push(`sound "${n}" needs a "notes" list`); continue; }
-    if (notes.length > LIMITS.notes) out.push(`sound "${n}": at most ${LIMITS.notes} notes`);
+    if (notes.length > tier.notes) out.push(`sound "${n}": at your level a sound can have ${tier.notes} notes`);
     notes.forEach((x, i) => {
       const at = `sound "${n}" note ${i + 1}`;
       if (!x || typeof x !== 'object') { out.push(`${at} must be an object`); return; }
       if (!WAVES.includes(x.wave)) out.push(`${at}: wave must be one of ${WAVES.join(', ')}`);
+      else if (!tier.waves.includes(x.wave)) out.push(`${at}: at your level you can only use ${tier.waves.join(' and ')} (better sound skill opens up more waves)`);
+      if (x.trill && !tier.trill) out.push(`${at}: trill (a pulsing croak) comes with better sound skill`);
       if (x.wave !== 'noise' && !isNum(x.from)) out.push(`${at}: needs a "from" frequency in Hz (${LIMITS.fmin} to ${LIMITS.fmax})`);
       for (const k of ['from', 'to']) if (x[k] !== undefined && (!isNum(x[k]) || x[k] < LIMITS.fmin || x[k] > LIMITS.fmax)) out.push(`${at}: ${k} must be between ${LIMITS.fmin} and ${LIMITS.fmax} Hz`);
       if (!isNum(x.dur) || x.dur <= 0 || x.dur > LIMITS.dur) out.push(`${at}: "dur" is the length in seconds, over 0 and at most ${LIMITS.dur}`);
@@ -68,7 +85,7 @@ export function clean(json) {
 }
 
 export function makeSound() {
-  let ac = null, master = null, enabled = false, recipes = { on: {}, sounds: {} };
+  let ac = null, master = null, enabled = false, recipes = { on: { ...FIRST_CALL.on }, sounds: { ...FIRST_CALL.sounds } };
   const lastAt = {};
   let playing = 0;
 
@@ -111,7 +128,8 @@ export function makeSound() {
   const api = {
     get enabled() { return enabled; },
     get names() { return Object.keys(recipes.sounds); },
-    load(json) { recipes = clean(json); },
+    // what it has written, on top of the little call it already has
+    load(json) { const r = clean(json); recipes = { on: { ...FIRST_CALL.on, ...r.on }, sounds: { ...FIRST_CALL.sounds, ...r.sounds } }; },
     async enable(v) {
       enabled = !!v;
       if (enabled && !ac) {

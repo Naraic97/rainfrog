@@ -1,0 +1,124 @@
+// The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
+// (plus a few it starts with); what happens to them is the frog's own choice.
+import { BANDS, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
+
+export const MAX_BENCH = 6, MAX_SHELF = 14, MAX_NAME = 60, MAX_NOTE = 220, KEEP_HISTORY = 25;
+export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline'];
+
+const START = [
+  { name: 'a brass music box with no key', note: 'Cold to the touch. There is a small hole where a crank should go.' },
+  { name: 'a jar of mismatched buttons', note: 'Some are shell, some are wood, one is shaped like a tiny star.' },
+  { name: 'a cracked pocket compass', note: 'The needle swings and settles in a direction that is not quite north.' },
+];
+
+export function emptyWorkshop(now) {
+  return { items: START.map((s, i) => ({ id: `s${i}`, ...s, from: 'workshop', where: 'bench', at: now, looked: 0, ignored: 0 })), history: [], nextId: 1 };
+}
+const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+
+// somebody leaves an object for it. It sits on the offer table until the frog decides.
+export function addOffer(w, name, note, now) {
+  const nm = clean(name, MAX_NAME), nt = clean(note, MAX_NOTE);
+  if (!nm) return { error: 'Say what it is.' };
+  const offered = w.items.filter((i) => i.where === 'offered').length;
+  if (offered >= 4) return { error: 'There are already a few things waiting for it to look at. Give it a little while.' };
+  if (w.items.length >= 24) return { error: 'The workshop is full for now.' };
+  const id = `o${w.nextId}`;
+  const item = { id, name: nm, note: nt, from: 'visitor', where: 'offered', at: now, looked: 0, ignored: 0 };
+  return { w: { ...w, nextId: w.nextId + 1, items: [...w.items, item] }, item };
+}
+
+const findItem = (w, id) => w.items.find((i) => i.id === id) || null;
+const byWhere = (w, where) => w.items.filter((i) => i.where === where);
+
+// read the model's reply
+export function parseDecision(text) {
+  const t = String(text || '');
+  const line = (k) => { const m = t.match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return m ? m[1].trim() : ''; };
+  const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
+  const action = ACTIONS.find((a) => act === a || act.startsWith(a)) || (act.startsWith('take') ? 'take apart' : act.startsWith('give') ? 'give away' : null);
+  const names = line('NEW').split(/\s*[;|]\s*|\s*,\s*(?=an? |the |some )/).map((s) => clean(s, MAX_NAME)).filter((s) => s && !/^(none|nothing|n\/a)$/i.test(s));
+  return { action, item: clean(line('ITEM'), 12), with: clean(line('WITH'), 12), result: clean(line('RESULT'), 300), names, thought: clean(line('THOUGHT'), 240) };
+}
+
+// do what it chose. Returns the new workshop and a short sentence for the day log, or an error.
+export function applyDecision(w, d, now) {
+  const item = findItem(w, d.item);
+  if (!d.action || !item) return { error: 'that was not something on the bench' };
+  const log = (text) => ({ at: now, action: d.action, item: item.name, text });
+  let items = w.items;
+  const set = (id, patch) => { items = items.map((i) => (i.id === id ? { ...i, ...patch } : i)); };
+  const drop = (id) => { items = items.filter((i) => i.id !== id); };
+  let nextId = w.nextId;
+  const make = (name, note, where = 'bench') => { items = [...items, { id: `n${nextId++}`, name, note: note || '', from: 'made', where, at: now, looked: 0, ignored: 0 }]; };
+  let sentence;
+  const res = d.result;
+  if (item.where === 'offered' && !['accept', 'decline', 'ignore'].includes(d.action)) set(item.id, { where: 'bench' }); // it took it in by working on it
+  switch (d.action) {
+    case 'accept': set(item.id, { where: 'bench' }); sentence = `took in ${item.name}`; break;
+    case 'decline': drop(item.id); sentence = `politely turned down ${item.name}`; break;
+    case 'investigate': set(item.id, { looked: item.looked + 1, note: res || item.note }); sentence = `looked closely at ${item.name}${res ? `: ${res}` : ''}`; break;
+    case 'take apart': {
+      if (item.where === 'shelf') set(item.id, { where: 'bench' });
+      const parts = d.names.slice(0, 3);
+      drop(item.id);
+      for (const p of parts.length ? parts : ['a small spring', 'a handful of screws']) make(p, '');
+      sentence = `took ${item.name} apart${res ? `. ${res}` : ''}`;
+      break;
+    }
+    case 'repair': case 'modify': {
+      const name = d.names[0] || item.name;
+      set(item.id, { name, note: res || item.note, looked: item.looked + 1, mended: true });
+      sentence = `${d.action === 'repair' ? 'repaired' : 'changed'} ${item.name}${name !== item.name ? ` into ${name}` : ''}${res ? `. ${res}` : ''}`;
+      break;
+    }
+    case 'combine': {
+      const other = findItem(w, d.with);
+      if (!other || other.id === item.id) return { error: 'combining needs two different things' };
+      const name = d.names[0] || `${item.name} joined with ${other.name}`;
+      drop(item.id); drop(other.id); make(name, res);
+      sentence = `put ${item.name} together with ${other.name} and made ${name}`;
+      break;
+    }
+    case 'collect':
+      if (byWhere({ items }, 'shelf').length >= MAX_SHELF) return { error: 'the shelves are full' };
+      set(item.id, { where: 'shelf' }); sentence = `put ${item.name} on a shelf to keep`; break;
+    case 'give away': drop(item.id); sentence = `gave away ${item.name}${res ? `. ${res}` : ''}`; break;
+    case 'ignore': {
+      const ignored = item.ignored + 1;
+      if (ignored >= 3) { drop(item.id); sentence = `left ${item.name} alone for so long that it was taken away`; } else { set(item.id, { ignored }); sentence = `left ${item.name} where it was`; }
+      break;
+    }
+    default: return { error: 'unknown action' };
+  }
+  // the bench only holds so much; the oldest things drift onto the shelf, then out
+  const bench = items.filter((i) => i.where === 'bench');
+  if (bench.length > MAX_BENCH) { const old = bench.sort((a, b) => a.at - b.at)[0]; items = items.map((i) => (i.id === old.id ? { ...i, where: 'shelf' } : i)); }
+  return { w: { ...w, items, nextId, history: [...w.history, log(sentence)].slice(-KEEP_HISTORY) }, sentence };
+}
+
+export function benchPrompt(w) {
+  const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}`);
+  return { bench: list('bench'), offered: list('offered'), shelf: byWhere(w, 'shelf').map((i) => i.name) };
+}
+
+// what the live prompt tells it about its workshop and radio
+export function promptLines(m, now) {
+  const out = [];
+  const w = m.workshop;
+  if (w) {
+    const b = benchPrompt(w);
+    const bits = [];
+    if (b.offered.length) bits.push(`${b.offered.length} thing${b.offered.length > 1 ? 's' : ''} left for you to look at`);
+    if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
+    if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
+    out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. Offered things are not yours until you accept them.`);
+  }
+  const r = m.radio || emptyRadio();
+  const lvl = radioLevel(r.listens);
+  const fav = favouritesOf(r).map((b) => BANDS[b].name);
+  out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]} (level ${lvl} of 7${untilNext(r.listens) ? `, ${untilNext(r.listens)} more listens to the next` : ''}).${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
+  if (m.peeped && now - m.peeped < 6 * 3600_000) out.push('You have just found out that you can make a sound: a little peep came out of you when you spoke, and it surprised you. You can learn to make richer calls as you get better at anything to do with sound.');
+  return out;
+}
+export { emptyRadio, scheduleOf, dialAt, period };

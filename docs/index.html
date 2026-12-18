@@ -12,6 +12,12 @@
   #meta { font-size: 13px; color: #5d695e; margin: 2px 0 0; }
   .night #meta { color: #b8c2d6; }
   #doing { font-size: 14px; margin: 8px 0 0; }
+  #nowbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(520px, calc(100vw - 380px)); min-width: 220px; text-align: center; pointer-events: none; z-index: 2; background: rgba(247,244,236,0.86); border: 1px solid #b9b39f; border-radius: 12px; padding: 7px 16px 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+  #nowbar b { display: block; font-size: 15px; font-weight: 600; color: #2f3b31; }
+  #nowbar span { display: block; font-size: 12px; line-height: 1.35; color: #5d695e; margin-top: 2px; }
+  #nowbar span:empty { display: none; }
+  .night #nowbar { background: rgba(35,45,71,0.82); border-color: #5b6788; } .night #nowbar b { color: #dfe6dc; } .night #nowbar span { color: #aab5c9; }
+  @media (max-width: 900px) { #nowbar { left: 12px; right: 12px; transform: none; max-width: none; min-width: 0; bottom: 12px; } #cafe, #radiobox { bottom: 84px; } }
   .entry.day { margin-top: 14px; }
   .logrow { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 13px; line-height: 1.4; }
   .logrow .when { color: #5d695e; font-size: 11px; min-width: 38px; font-variant-numeric: tabular-nums; }
@@ -60,6 +66,15 @@
   #gift .giftform[hidden] { display: none; }
   #tabs { flex-wrap: wrap; }
   #sound { position: fixed; right: 16px; top: 50px; z-index: 2; display: none; background: none; border: 1px solid #9aa89a; border-radius: 4px; padding: 4px 10px; font: inherit; font-size: 13px; color: inherit; cursor: pointer; }
+  #radiosound { position: fixed; right: 16px; top: 84px; z-index: 2; background: none; border: 1px solid #9aa89a; border-radius: 4px; padding: 4px 10px; font: inherit; font-size: 13px; color: #3b4a3e; cursor: pointer; }
+  #radiosound.on { background: rgba(214,167,79,0.3); } .night #radiosound { color: #dfe6dc; border-color: #7d8aa6; }
+  #radiobox { position: fixed; left: 16px; bottom: 16px; width: 300px; max-width: calc(100vw - 32px); background: #2d2118; color: #f3e7d3; border: 2px solid #c2693f; border-radius: 10px; padding: 10px 12px; font-size: 13px; transform: translateY(12px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 3; }
+  #radiobox.on { transform: none; opacity: 1; pointer-events: auto; }
+  #radiobox .dial { display: flex; justify-content: space-between; align-items: center; font-variant-numeric: tabular-nums; color: #e6b86a; font-size: 12px; letter-spacing: .04em; }
+  #radiobox .scale { height: 6px; margin: 6px 0 8px; border-radius: 3px; background: repeating-linear-gradient(90deg, #5a4535 0 1px, transparent 1px 10px); position: relative; }
+  #radiobox .scale i { position: absolute; top: -3px; width: 2px; height: 12px; background: #e6532f; transition: left 1.2s; }
+  #radiobox h3 { margin: 2px 0 4px; font-size: 14px; } #radiobox p { margin: 0; line-height: 1.4; max-height: 120px; overflow: auto; }
+  #radiobox .hint { margin-top: 6px; font-size: 11px; color: #bba98c; }
   #sound.on { background: rgba(120,160,120,0.25); } .night #sound { color: #dfe6dc; border-color: #7d8aa6; }
   .play { margin-left: 6px; padding: 1px 8px; font: inherit; font-size: 12px; border: 1px solid #9aa89a; border-radius: 4px; background: none; cursor: pointer; color: inherit; }
   #cafe { position: fixed; left: 16px; bottom: 16px; width: 330px; max-width: calc(100vw - 32px); background: #f7f4ec; border: 2px solid #3b2318; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,20,0.35); font-size: 12px; color: #2a2a26; overflow: hidden; transform: translateY(12px) scale(0.96); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; }
@@ -82,10 +97,13 @@
 <canvas id="scene"></canvas>
 <div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div></div>
 <div id="bubble"></div>
+<div id="nowbar"><b></b><span></span></div>
 <div id="zzz"><i>z</i><i>z</i><i>Z</i></div>
 <div id="cafe" aria-live="polite"></div>
+<div id="radiobox" aria-live="polite"></div>
 <button id="open">journal</button>
 <button id="sound" title="Sounds the frog has made">sound off</button>
+<button id="radiosound" title="Hear what it is listening to on its radio">radio sound off</button>
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
 <script type="module" src="world.js"></script>

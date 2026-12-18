@@ -1,0 +1,110 @@
+// The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
+// Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
+import { PLACES } from './life.js';
+import { heightAt } from './terrain.js';
+
+const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
+
+export function makeWorkshop(THREE, scene) {
+  const std = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
+  const wood = std(0x8a6a48), dark = std(0x5b432e), roofM = std(0x6b4a3a), tin = std(0x9aa3a6, 0.5, { metalness: 0.4 });
+  const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
+  const box = (parent, w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; };
+
+  // ---- the shed ----
+  const o = out(PLACES.workshop, 2.1);
+  const hut = new THREE.Group();
+  hut.position.set(o.x, heightAt(o.x, o.z), o.z);
+  hut.rotation.y = Math.atan2(-o.ox, -o.oz); // the open front faces the middle of the island
+  scene.add(hut);
+  box(hut, 2.8, 0.08, 2.2, dark, 0, 0.04, 0); // floor
+  box(hut, 2.8, 1.7, 0.1, wood, 0, 0.9, -1.05); // back
+  box(hut, 0.1, 1.7, 2.2, wood, -1.35, 0.9, 0); // sides
+  box(hut, 0.1, 1.7, 2.2, wood, 1.35, 0.9, 0);
+  for (const sx of [-1.35, 1.35]) box(hut, 0.12, 1.9, 0.12, dark, sx, 0.95, 1.05); // front posts
+  const roof = box(hut, 3.2, 0.1, 2.7, roofM, 0, 1.95, 0.05);
+  roof.rotation.x = -0.14;
+  // bench along the back, two shelves above it
+  box(hut, 2.3, 0.1, 0.7, dark, 0, 0.82, -0.62);
+  for (const sx of [-1, 1]) box(hut, 0.1, 0.78, 0.6, dark, sx * 1.05, 0.4, -0.62);
+  for (const y of [1.2, 1.55]) box(hut, 2.3, 0.06, 0.32, wood, 0, y, -0.88);
+  // a few tools hung on the back wall, so it looks lived in
+  box(hut, 0.06, 0.4, 0.04, tin, -0.9, 1.0, -0.98);
+  box(hut, 0.24, 0.06, 0.04, tin, -0.9, 1.22, -0.98);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe7a8 }));
+  lamp.position.set(0.9, 1.75, -0.5); hut.add(lamp);
+
+  // a little table out front for things people leave
+  const tableG = new THREE.Group();
+  tableG.position.set(-1.9, 0, 1.4); hut.add(tableG);
+  box(tableG, 0.8, 0.06, 0.55, wood, 0, 0.5, 0);
+  for (const [x, z] of [[-0.34, -0.22], [0.34, -0.22], [-0.34, 0.22], [0.34, 0.22]]) box(tableG, 0.06, 0.5, 0.06, dark, x, 0.25, z);
+
+  const spots = {
+    bench: Array.from({ length: 6 }, (_, i) => ({ g: hut, x: -0.85 + i * 0.34, y: 0.87, z: -0.62 })),
+    shelf: Array.from({ length: 14 }, (_, i) => ({ g: hut, x: -1.0 + (i % 7) * 0.33, y: i < 7 ? 1.24 : 1.59, z: -0.88 })),
+    offered: Array.from({ length: 4 }, (_, i) => ({ g: tableG, x: -0.27 + i * 0.18, y: 0.55, z: 0 })),
+  };
+  const shown = new THREE.Group(); scene.add(shown);
+  let sig = '';
+  function setItems(items) {
+    const s = items.map((i) => i.id + i.where).join('|');
+    if (s === sig) return; sig = s;
+    shown.clear();
+    for (const g of [hut, tableG]) for (const c of [...g.children]) if (c.userData.item) g.remove(c);
+    const used = { bench: 0, shelf: 0, offered: 0 };
+    for (const it of items) {
+      const slot = spots[it.where] && spots[it.where][used[it.where]++];
+      if (!slot) continue;
+      const h = hash(it.id + it.name);
+      const col = PALETTE[h % PALETTE.length];
+      const mat = std(col, 0.6, { metalness: h % 3 === 0 ? 0.4 : 0.05 });
+      const kind = (h >>> 4) % 5, z = 0.1 + ((h >>> 8) % 10) / 100;
+      const geo = kind === 0 ? new THREE.BoxGeometry(z * 1.6, z * 1.1, z * 1.2) : kind === 1 ? new THREE.CylinderGeometry(z * 0.6, z * 0.7, z * 1.5, 12) : kind === 2 ? new THREE.SphereGeometry(z * 0.75, 12, 10) : kind === 3 ? new THREE.TorusGeometry(z * 0.6, z * 0.2, 8, 16) : new THREE.ConeGeometry(z * 0.7, z * 1.5, 10);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(slot.x, slot.y + z * 0.7, slot.z);
+      m.rotation.y = (h % 360) * 0.0174;
+      if (kind === 3) m.rotation.x = Math.PI / 2;
+      m.userData.item = true;
+      slot.g.add(m);
+    }
+  }
+
+  // ---- the radio on its crate ----
+  const rp = out(PLACES.radio, 0.9);
+  const rg = new THREE.Group();
+  rg.position.set(rp.x, heightAt(rp.x, rp.z), rp.z);
+  rg.rotation.y = Math.atan2(-rp.ox, -rp.oz);
+  scene.add(rg);
+  box(rg, 0.9, 0.55, 0.7, wood, 0, 0.28, 0);
+  box(rg, 0.82, 0.04, 0.62, dark, 0, 0.57, 0);
+  const body = box(rg, 0.62, 0.36, 0.26, std(0xc2693f, 0.55), 0, 0.77, 0);
+  const grille = new THREE.Mesh(new THREE.CircleGeometry(0.12, 20), std(0x2d2118, 1)); grille.position.set(-0.14, 0.77, 0.135); rg.add(grille);
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), new THREE.MeshBasicMaterial({ color: 0x6a5d3a })); dial.position.set(0.17, 0.82, 0.135); rg.add(dial);
+  const needle = box(rg, 0.012, 0.07, 0.006, std(0xd33), 0.17, 0.82, 0.14);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.55, 5), tin); ant.position.set(0.22, 1.1, -0.05); ant.rotation.z = -0.35; rg.add(ant);
+  // the antenna it builds at level 4: a taller mast with a crossbar
+  const mast = new THREE.Group(); mast.visible = false; mast.position.set(0.42, 0.57, -0.2); rg.add(mast);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.9, 6), dark); pole.position.y = 0.95; mast.add(pole);
+  for (const [y, w] of [[1.7, 0.7], [1.45, 0.5], [1.22, 0.34]]) box(mast, w, 0.02, 0.02, tin, 0, y, 0);
+  const rings = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 6, 28), new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0 })); r.position.set(0, 0.95, 0.15); rg.add(r); return r; });
+
+  return {
+    // state: { items, radioOn, radioLevel }
+    update(t, state) {
+      setItems(state.items || []);
+      const lvl = state.radioLevel || 1;
+      mast.visible = lvl >= 4;
+      dial.material.color.set(state.radioOn ? 0xffe08a : 0x6a5d3a);
+      needle.position.x = 0.14 + 0.06 * Math.sin(t * 0.3 + (state.radioOn ? 1 : 0));
+      body.position.y = 0.77 + (state.radioOn ? Math.sin(t * 22) * 0.0025 : 0);
+      rings.forEach((r, i) => {
+        const k = state.radioOn ? ((t * 0.7 + i / 3) % 1) : 1;
+        r.material.opacity = state.radioOn ? (1 - k) * 0.55 : 0;
+        r.scale.setScalar(0.5 + k * 1.6);
+      });
+      lamp.visible = true;
+    },
+  };
+}

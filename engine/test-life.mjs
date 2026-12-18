@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
 
-const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake
+const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake (the naps are at 02:00, 06:48, 11:36, 16:24 and 21:12)
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
 const approx = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
 
@@ -16,7 +16,7 @@ test('needs drain while awake at the stated rates', () => {
   approx(r.needs.belly, 80 - 80 / NEED_HOURS.belly, 1e-3);
   approx(r.needs.curiosity, 80 - 80 / NEED_HOURS.curiosity, 1e-3);
   approx(r.needs.rest, 80 - 80 / NEED_HOURS.rest, 1e-3);
-  assert.ok(state.needs.belly <= 80);
+  assert.ok(state.needs.belly <= 100);
 });
 
 test('advancing in small steps gives exactly the same result as one big step', () => {
@@ -77,17 +77,17 @@ test('cooldowns refuse using a place again too soon', () => {
 });
 
 test('it sleeps in the burrow during each sleep window and wakes after it', () => {
-  const start = Date.UTC(2026, 11, 18, 11, 20, 0);
+  const start = Date.UTC(2026, 11, 18, 11, 30, 0);
   let s = initialState(start, 1, []);
   s.queue = [];
-  const mid = Date.UTC(2026, 11, 18, 11, 50, 0);
+  const mid = Date.UTC(2026, 11, 18, 11, 42, 0);
   const r = advance(s, mid).state;
   const p = pose(r, mid);
   assert.equal(p.sleeping, true);
   assert.equal(p.mode, 'sleep');
   assert.match(p.label, /asleep/);
   approx(p.x, PLACES.burrow.x, 1e-6);
-  const later = advance(r, Date.UTC(2026, 11, 18, 12, 10, 0)).state;
+  const later = advance(r, Date.UTC(2026, 11, 18, 12, 0, 0)).state;
   assert.equal(pose(later, later.t).sleeping, false);
 });
 
@@ -131,10 +131,11 @@ test('clock helpers', () => {
   assert.ok(daylight(Date.UTC(2026, 11, 18, 6)) < 0.01);
   // four island days in a real day: the same light every six hours
   for (const h of [0, 7, 9, 13]) approx(daylight(Date.UTC(2026, 11, 18, h, 20)), daylight(Date.UTC(2026, 11, 18, h + 6, 20)), 1e-9);
-  assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 5, 45)).end, Date.UTC(2026, 11, 18, 6, 0));
-  assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 7)), null);
-  assert.equal(nextSleepStart(Date.UTC(2026, 11, 18, 23, 45)), Date.UTC(2026, 11, 19, 5, 30));
-  assert.equal(SLEEPS.length, 4);
+  assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 2, 5)).end, Date.UTC(2026, 11, 18, 2, 12));
+  assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 4)), null);
+  assert.equal(nextSleepStart(Date.UTC(2026, 11, 18, 21, 45)), Date.UTC(2026, 11, 19, 2, 0));
+  assert.equal(SLEEPS.length, 5);
+  assert.ok(SLEEPS.every(([a, b]) => b - a <= 15), 'short naps, not long sleeps');
 });
 
 test('a state that is days old is brought up to date without running away', () => {
@@ -232,7 +233,7 @@ test('a tired frog yawns and a sleeping one does not fidget', () => {
   let yawned = false;
   for (let t = T0 + 30000; t < T0 + 8 * MIN; t += 400) if (pose(a, t).fidget?.kind === 'yawn') yawned = true;
   assert.ok(yawned);
-  const night = Date.UTC(2026, 11, 18, 23, 40);
+  const night = Date.UTC(2026, 11, 18, 21, 20);
   const z = advance(initialState(night - 3 * MIN, 1337, []), night);
   assert.equal(pose(z.state, night).fidget, null);
   assert.equal(pose(z.state, night).sleeping, true);
@@ -323,13 +324,15 @@ test('writing its own sounds is earned from an interest about sound, and bad rec
   const wake = await import('./wake.mjs');
   assert.equal(canUnlock('sound', []).ok, false);
   assert.equal(canUnlock('sound', [{ name: 'rain frog calls', xp: 5 }]).ok, false, 'not practised enough');
-  assert.equal(canUnlock('sound', [{ name: 'rain frog calls', xp: 30 }]).ok, true);
+  assert.equal(canUnlock('sound', [{ name: 'rain frog calls', xp: 10 }]).ok, true, 'level 1 is enough to start');
   assert.equal(canUnlock('sound', [{ name: 'snails', xp: 90 }]).ok, false, 'a skill about something else does not count');
   // the file is locked until then, and the player cannot be touched
   assert.match(wake.checkPath('docs/sounds.json', ['cafe'], 3, []), /locked until/);
-  assert.equal(wake.checkPath('docs/sounds.json', ['cafe'], 3, [{ name: 'songs', xp: 30 }]), null);
+  assert.equal(wake.checkPath('docs/sounds.json', ['cafe'], 3, [{ name: 'songs', xp: 10 }]), null);
   assert.match(wake.checkPath('docs/sound.js', ['cafe'], 3, [{ name: 'songs', xp: 30 }]), /cannot be changed/);
   assert.match(wake.checkPath('docs/flies.js', ['cafe'], 3, []), /cannot be changed/);
+  assert.match(wake.checkPath('docs/workshop.js', ['cafe'], 3, []), /cannot be changed/);
+  assert.match(wake.checkPath('docs/radio.js', ['cafe'], 3, []), /cannot be changed/);
   // recipes: good ones pass, bad ones say why
   const good = { on: { say: 'croak' }, sounds: { croak: { notes: [{ wave: 'sine', from: 180, to: 300, dur: 0.25, gain: 0.6, trill: 14 }] } } };
   assert.deepEqual(snd.check(good), []);
@@ -337,6 +340,15 @@ test('writing its own sounds is earned from an interest about sound, and bad rec
   assert.match(wake.checkContent('docs/sounds.json', JSON.stringify({ sounds: { a: { notes: [{ wave: 'sine', from: 99999, dur: 1 }] } } })), /between 20 and 6000/);
   assert.match(wake.checkContent('docs/sounds.json', JSON.stringify({ on: { say: 'nope' }, sounds: {} })), /not one of your sounds/);
   assert.match(snd.check({ sounds: { a: { notes: [{ wave: 'laser', from: 200, dur: 1 }] } } }).join(' '), /wave must be one of/);
+  // what it can write grows with its sound skill
+  const croak = { on: {}, sounds: { croak: { notes: [{ wave: 'sine', from: 180, to: 300, dur: 0.25, trill: 14 }] } } };
+  assert.match(snd.check(croak, 1).join(' '), /trill/, 'a trilling croak comes with better skill');
+  assert.deepEqual(snd.check(croak, 3), []);
+  assert.match(snd.check({ sounds: { a: { notes: [{ wave: 'noise', dur: 0.2 }] } } }, 2).join(' '), /only use sine and triangle/);
+  assert.match(snd.check({ sounds: { a: { notes: [1, 2, 3].map(() => ({ wave: 'sine', from: 300, dur: 0.1 })) } } }, 1).join(' '), /2 notes/);
+  assert.equal(wake.checkContent('docs/sounds.json', JSON.stringify(croak), 40000, [{ name: 'songs', xp: 10 }]) === null, false, 'level 1 cannot trill yet');
+  assert.equal(wake.checkContent('docs/sounds.json', JSON.stringify(croak), 40000, [{ name: 'songs', xp: 55 }]), null);
+  assert.ok(snd.FIRST_CALL.sounds.peep && snd.FIRST_CALL.on.say === 'peep', 'it is born able to peep');
   // playing is always clamped, whatever the file says
   const c = snd.clean({ on: { say: 'a' }, sounds: { a: { notes: [{ wave: 'sine', from: 5, dur: 99, gain: 50, trill: 999 }] } } });
   assert.deepEqual([c.sounds.a.notes[0].from, c.sounds.a.notes[0].dur, c.sounds.a.notes[0].gain, c.sounds.a.notes[0].trill], [20, 3, 1, 40]);

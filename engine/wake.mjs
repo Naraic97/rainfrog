@@ -45,6 +45,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (p === 'docs/life.js') return 'docs/life.js holds the rules of the island and cannot be changed';
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/flies.js') return 'docs/flies.js draws the flying insects it hunts and cannot be changed';
+  if (p === 'docs/workshop.js' || p === 'docs/radio.js') return `${p} is the workshop and the radio, and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
   if (p === 'docs/sounds.json' && skills) {
@@ -76,7 +77,7 @@ function syntaxCheckScript(code, asModule) {
   }
 }
 
-export function checkContent(p, text, maxBytes = LIMITS.maxFileBytes) {
+export function checkContent(p, text, maxBytes = LIMITS.maxFileBytes, skills = null) {
   const ext = path.posix.extname(p).toLowerCase();
   if (!text.trim()) return 'file is empty';
   if (Buffer.byteLength(text) > maxBytes) return `file is over ${maxBytes} bytes`;
@@ -109,7 +110,7 @@ export function checkContent(p, text, maxBytes = LIMITS.maxFileBytes) {
   } else if (ext === '.json') {
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { return `not valid JSON: ${e.message}`; }
-    if (p === 'docs/sounds.json') { const bad = soundCheck(parsed); if (bad.length) return `sounds.json has problems: ${bad.join('; ')}`; }
+    if (p === 'docs/sounds.json') { const bad = soundCheck(parsed, skills ? Math.max(1, life.soundLevel(skills)) : 5); if (bad.length) return `sounds.json has problems: ${bad.join('; ')}`; }
   } else if (ext === '.css') {
     const open = (text.match(/{/g) || []).length;
     const close = (text.match(/}/g) || []).length;
@@ -509,7 +510,7 @@ async function main() {
   for (const b of fileBlocks) {
     if (accepted.length >= lim.maxFilesPerWake) { feedback.push(`${b.path}: skipped, you can write at most ${lim.maxFilesPerWake} files a wake`); continue; }
     const text = b.text + '\n';
-    const why = checkPath(b.path, abilitiesNow, n, sim.skills || []) || checkContent(b.path, text, lim.maxFileBytes);
+    const why = checkPath(b.path, abilitiesNow, n, sim.skills || []) || checkContent(b.path, text, lim.maxFileBytes, sim.skills || []);
     if (why) { feedback.push(`${b.path}: not saved. ${why}`); continue; }
     const existing = fs.existsSync(path.join(ROOT, b.path)) ? fs.statSync(path.join(ROOT, b.path)).size : 0;
     if (worldBytes - existing + Buffer.byteLength(text) > LIMITS.maxWorldBytes) { feedback.push(`${b.path}: not saved, your world is full`); continue; }

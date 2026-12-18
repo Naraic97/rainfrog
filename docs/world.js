@@ -7,6 +7,7 @@ import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
 import { makeFlies } from './flies.js';
+import { makeWorkshop } from './workshop.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -155,6 +156,7 @@ async function loadSnapshot() {
             liveBubble = { text: String(th.text).slice(0, 170), until: nowMs() + 14000 };
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
           liveDream = d.dream && d.dream.text ? d.dream : null;
+          if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1 };
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
         }
@@ -197,6 +199,8 @@ const bubble = document.getElementById('bubble');
 let lastSaid = null;
 const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene);
+const workshop = makeWorkshop(THREE, scene);
+let wsState = { items: [], radioLevel: 1 };
 // the burrow is a mound beyond its place; when it sleeps it crawls in through the mouth
 const burrowC = (() => { const b = life.PLACES.burrow, r = Math.hypot(b.x, b.z) || 1; return { x: b.x + (b.x / r) * 2.7, z: b.z + (b.z / r) * 2.7, ox: b.x / r, oz: b.z / r }; })();
 let sleepIn = 0, benchLift = 0, liveDream = null;
@@ -274,6 +278,7 @@ renderer.setAnimationLoop(() => {
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
   pondFx.update(t, frog.group.position, frog.swimming);
   flies.update(now, t, p, frog);
+  workshop.update(t, { ...wsState, radioOn: p.use === 'listen' });
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);
   applyDaylight(life.daylight(now), wx);

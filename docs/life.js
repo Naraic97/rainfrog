@@ -37,14 +37,20 @@ export const PLACES = {
   pond: { name: 'the pond', x: 9.0, z: -8.4, uses: {
     swim: { doing: 'swimming in the pond', minutes: 7, cooldown: 60, restores: { comfort: 30, curiosity: 12, belly: 4 } },
   } },
+  workshop: { name: 'the workshop', x: -9.3, z: 2.6, uses: {
+    workbench: { doing: 'working at the workbench', minutes: 8, cooldown: 45, restores: { curiosity: 22, comfort: 4 } },
+  } },
+  radio: { name: 'the radio', x: -7.3, z: 5.6, uses: {
+    listen: { doing: 'listening to the radio', minutes: 6, cooldown: 40, restores: { curiosity: 26, social: 8, comfort: 6 } },
+  } },
   mailbox: { name: 'the mailbox', x: -0.6, z: -6.6, uses: {
     mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 120, restores: { social: 20 } },
   } },
 };
 
-// four 30 minute sleeps a day, in minutes after midnight UTC
-export const SLEEPS = [[330, 360], [690, 720], [1050, 1080], [1410, 1440]];
-const SLEEP_RESTORES = { rest: 45, comfort: 20 };
+// five short naps a day (12 minutes each, about every 4 hours 48 minutes), in minutes after midnight UTC
+export const SLEEPS = [[120, 132], [408, 420], [696, 708], [984, 996], [1272, 1284]];
+const SLEEP_RESTORES = { rest: 36, comfort: 16 };
 
 // What it can do with the things on the island (the things it has made, or been given). Each has a pose and what it does for it.
 export const THING_USES = {
@@ -146,8 +152,10 @@ export function skillList(interests, xp = {}, extra = {}) {
 }
 // bigger abilities that are earned the same way, from a level in an interest about the right thing
 export const SKILL_GATES = {
-  sound: { level: 2, words: ['sound', 'music', 'song', 'call', 'noise', 'voice', 'listen', 'hear', 'audio', 'melody', 'rhythm', 'croak', 'chirp', 'chime', 'tune'] },
+  sound: { level: 1, words: ['sound', 'music', 'song', 'call', 'noise', 'voice', 'listen', 'hear', 'audio', 'melody', 'rhythm', 'croak', 'chirp', 'chime', 'tune'] },
 };
+// how good it is at anything to do with sound (0 to 5); this decides how rich the sounds it writes can be
+export const soundLevel = (skills) => (skills || []).filter((s) => relatesTo(s.name, SKILL_GATES.sound.words)).reduce((n, s) => Math.max(n, levelOf(s.xp || 0)), 0);
 export const canUnlock = (id, skills) => (SKILL_GATES[id] ? meets(SKILL_GATES[id], skills) : { ok: false, missing: ['that is not something that can be unlocked'] });
 // can it make this kind now? skills = skillList(...)
 export function canMake(kind, skills) {
@@ -483,7 +491,7 @@ function sleepAct(s, w) {
     cursor = wk.end;
   }
   const ms = Math.max(1000, w.end - cursor);
-  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: 30 * MIN, use: 'sleep', place: 'burrow', doing: 'asleep in the burrow', restores: SLEEP_RESTORES });
+  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: Math.max(MIN, w.end - w.start), use: 'sleep', place: 'burrow', doing: 'asleep in the burrow', restores: SLEEP_RESTORES });
   return { kind: 'sleep', place: 'burrow', segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
 }
 
@@ -730,7 +738,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', smell: 'smell', tinker: 'tinker', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', smell: 'smell', tinker: 'tinker', workbench: 'tinker', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
