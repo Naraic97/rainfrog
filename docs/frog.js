@@ -104,21 +104,38 @@ export function makeFrog() {
     body.add(stick(ball(pink, 0.16, [0, 0, 0], [1, 0.8, 0.28]), side * 0.66, 1.03, 0.02));
   }
 
-  // arms with tiny fingers
-  const hands = [];
+  // arms with tiny fingers, hanging from a shoulder pivot so they can swing and reach
+  const arms = [];
   for (const side of [-1, 1]) {
-    const arm = ball(skin, 0.27, [side * 1.0, 0.78, 0.28], [0.5, 1.15, 0.65]);
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 1.0, 0.98, 0.3);
+    const arm = ball(skin, 0.27, [0, -0.2, -0.02], [0.5, 1.15, 0.65]);
     arm.rotation.z = -side * 0.22;
-    body.add(arm);
+    pivot.add(arm);
     const hand = new THREE.Group();
-    hand.position.set(side * 1.06, 0.34, 0.4);
+    hand.position.set(side * 0.06, -0.64, 0.1);
     hand.add(ball(toeSkin, 0.11, [0, 0, 0], [1, 0.65, 1.1]));
     for (const dx of [-0.075, 0, 0.075]) {
       hand.add(ball(toeSkin, 0.05, [dx, -0.01, 0.1 + (dx === 0 ? 0.025 : 0)], [0.85, 0.75, 1.5], [14, 10]));
     }
-    body.add(hand);
-    hands.push(hand);
+    pivot.add(hand);
+    body.add(pivot);
+    arms.push({ pivot, side });
   }
+
+  // a mouth that can open, a tongue that can flick out, and a throat that puffs when it croaks
+  const mouthOpen = stick(ball(mouthMat, 0.15, [0, 0, 0], [1.2, 0.8, 0.45], [20, 12]), 0, 0.95, 0.01);
+  mouthOpen.visible = false;
+  body.add(mouthOpen);
+  const tongue = new THREE.Group();
+  stick(tongue, 0, 0.95, 0.02);
+  const tongueTip = ball(std({ color: 0xe0707a, roughness: 0.6 }), 0.045, [0, 0, 0], [1, 0.8, 1], [12, 8]);
+  tongue.add(tongueTip);
+  tongue.visible = false;
+  body.add(tongue);
+  const sac = stick(ball(std({ color: 0xf3b9a6, roughness: 0.7 }), 0.2, [0, 0, 0], [1.2, 1, 0.55], [20, 12]), 0, 0.66, 0.03);
+  sac.scale.setScalar(0.001);
+  body.add(sac);
 
   // feet with toes
   const feet = [];
@@ -135,58 +152,138 @@ export function makeFrog() {
 
   let nextBlink = 2.5;
   let blinkUntil = 0;
-  let hopStart = -1;
-  let nextHop = 5;
-  let hops = 0;
   let phase = 0;
   const look = { x: 0, y: 0 };
   const tmp = new THREE.Vector3();
+
   // smoothed pose values, so changing activity blends instead of snapping
-  const cur = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0 };
+  const cur = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
-    eat: { crouch: 0.03, nod: 1 },
-    think: { tilt: 1, up: 1, crouch: 0.02 },
+    eat: { crouch: 0.03, nod: 1, eat: 1 },
+    think: { tilt: 1, up: 1, crouch: 0.02, think: 1 },
     look: { scan: 1, up: 0.3, lean: -0.04 },
     sleep: { sleep: 1, crouch: 0.14 },
+    type: { type: 1, crouch: 0.02, lean: 0.05 },
+    talk: { talk: 1, up: 0.2 },
+    soak: { soak: 1, crouch: 0.12 },
+    reach: { reach: 1, up: 0.5 },
     idle: {},
   };
+  const env = (u) => Math.sin(Math.PI * clamp(u, 0, 1));
 
-  // motion = { mode, speed } from the island's rules; mode is walk, sit, eat, think, look or sleep
+  // motion = { mode, speed, fidget: { kind, u } | null, energy } from the island's rules
   function update(t, dt = 0.016, camera, motion = { mode: 'idle', speed: 0 }) {
-    const target = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, ...(TARGETS[motion.mode] || {}) };
+    const speed = motion.speed || 0;
+    const energy = motion.energy === undefined ? 1 : motion.energy;
+    const tired = clamp((0.3 - energy) / 0.3, 0, 1);
+    const target = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, ...(TARGETS[motion.mode] || {}) };
+    if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
+    target.crouch += tired * 0.07;
     const k = 1 - Math.exp(-dt * 6);
     for (const key of Object.keys(cur)) cur[key] += (target[key] - cur[key]) * k;
 
-    phase += dt * 7.5 * cur.walk;
-    const breathe = 1 + (0.016 + 0.01 * cur.sleep) * Math.sin(t * (1.6 - 0.8 * cur.sleep));
-    const bob = Math.abs(Math.sin(phase)) * 0.06 * cur.walk;
+    // a walking pace that follows how fast it really is going, slower when tired
+    phase += dt * (3 + 3.75 * speed) * (1 - 0.25 * tired) * (cur.walk > 0.05 ? 1 : 0);
+    const breathe = 1 + (0.016 + 0.01 * cur.sleep) * Math.sin(t * (1.6 - 0.8 * cur.sleep - 0.3 * tired));
+    const bob = Math.abs(Math.sin(phase)) * (0.035 + 0.03 * clamp(speed / 1.2, 0, 1)) * cur.walk * (1 - 0.4 * tired);
 
-    // an occasional small hop, only when sitting about
-    if (hopStart < 0 && t > nextHop) { hopStart = t; hops++; }
-    let lift = 0, squash = 0;
-    if (hopStart >= 0) {
-      const u = (t - hopStart) / 0.9;
-      if (u >= 1 || motion.mode !== 'idle') { hopStart = -1; nextHop = t + 6 + ((hops * 3.7) % 6); }
-      else if (u < 0.2) squash = Math.sin((u / 0.2) * Math.PI * 0.5) * 0.1;
-      else if (u < 0.7) { const v = (u - 0.2) / 0.5; lift = Math.sin(v * Math.PI) * 0.3; squash = -0.05 * Math.sin(v * Math.PI); }
+    // what it is doing right now, as a little something extra on top
+    const f = motion.fidget && cur.walk < 0.2 ? motion.fidget : null;
+    const e = f ? env(f.u) : 0;
+    const kind = f ? f.kind : '';
+    let lift = 0, squash = 0, yawBody = 0, pitchBody = 0, rollBody = 0, mouth = 0, tongueExt = 0, puff = 0, stretch = 0, droopEyes = 0;
+    const arm = [{ rx: 0, rz: 0 }, { rx: 0, rz: 0 }]; // arm 0 is the left (side -1), arm 1 the right
+
+    if (kind === 'hop') {
+      const u = f.u;
+      if (u < 0.2) squash = Math.sin((u / 0.2) * Math.PI * 0.5) * 0.1;
+      else if (u < 0.7) { const v = (u - 0.2) / 0.5; lift = Math.sin(v * Math.PI) * 0.32; squash = -0.05 * Math.sin(v * Math.PI); arm[0].rz = arm[1].rz = -0.4 * Math.sin(v * Math.PI); }
       else { const v = (u - 0.7) / 0.3; squash = Math.sin((1 - v) * Math.PI * 0.5) * 0.09; }
-    } else if (motion.mode !== 'idle') nextHop = Math.max(nextHop, t + 6);
+    } else if (kind === 'look') {
+      yawBody = Math.sin(f.u * Math.PI * 2) * 0.7 * e;
+    } else if (kind === 'sniff') {
+      pitchBody = 0.1 * e + Math.sin(f.u * Math.PI * 7) * 0.05 * e;
+      yawBody = Math.sin(f.u * Math.PI * 2) * 0.25 * e;
+    } else if (kind === 'croak') {
+      puff = Math.pow(Math.sin(f.u * Math.PI * 3), 2) * e;
+      mouth = 0.35 * puff;
+      stretch = 0.03 * puff;
+    } else if (kind === 'stretch') {
+      pitchBody = -0.22 * e;
+      stretch = 0.09 * e;
+      arm[0].rx = arm[1].rx = -2.5 * e;
+      arm[0].rz = -0.35 * e; arm[1].rz = 0.35 * e;
+      mouth = 0.25 * e;
+    } else if (kind === 'yawn') {
+      mouth = 0.95 * e;
+      pitchBody = -0.12 * e;
+      stretch = 0.05 * e;
+      droopEyes = 0.8 * e;
+      arm[1].rx = -1.3 * e;
+    } else if (kind === 'shake') {
+      yawBody = Math.sin(f.u * Math.PI * 16) * 0.32 * e;
+      rollBody = Math.sin(f.u * Math.PI * 12 + 1) * 0.08 * e;
+    } else if (kind === 'scratch') {
+      arm[1].rx = -2.1 * e + Math.sin(f.u * Math.PI * 22) * 0.18 * e;
+      arm[1].rz = 0.5 * e;
+      rollBody = -0.05 * e;
+    } else if (kind === 'snap') {
+      const u = f.u;
+      tongueExt = u < 0.18 ? u / 0.18 : u < 0.4 ? 1 - (u - 0.18) / 0.22 : 0;
+      mouth = 0.6 * tongueExt;
+      pitchBody = 0.18 * tongueExt;
+    } else if (kind === 'splash') {
+      arm[0].rx = -1.0 + Math.sin(f.u * Math.PI * 9) * 0.6 * e;
+      arm[1].rx = -1.0 + Math.sin(f.u * Math.PI * 9 + Math.PI) * 0.6 * e;
+      arm[0].rz = -0.5 * e; arm[1].rz = 0.5 * e;
+    }
 
+    // arms for each activity
+    const swing = Math.sin(phase) * 0.55 * cur.walk;
+    arm[0].rx += -swing; arm[1].rx += swing;
+    arm[0].rx += -0.7 * cur.eat + Math.sin(t * 5) * 0.12 * cur.eat;
+    arm[1].rx += -0.7 * cur.eat + Math.sin(t * 5 + 1) * 0.12 * cur.eat;
+    arm[0].rx += -1.05 * cur.type + Math.max(0, Math.sin(t * 9)) * 0.22 * cur.type;
+    arm[1].rx += -1.05 * cur.type + Math.max(0, Math.sin(t * 9 + 2.4)) * 0.22 * cur.type;
+    arm[1].rx += -1.5 * cur.think; arm[1].rz += 0.15 * cur.think;
+    arm[1].rx += (-0.6 + Math.sin(t * 3.1) * 0.45) * cur.talk; arm[1].rz += 0.35 * cur.talk;
+    arm[0].rx += Math.sin(t * 2.3 + 1) * 0.12 * cur.talk;
+    arm[1].rx += (-2.6 + Math.sin(t * 7) * 0.25) * cur.reach; arm[1].rz += 0.3 * cur.reach;
+    arm[0].rz += -0.55 * cur.soak + Math.sin(t * 1.4) * 0.15 * cur.soak;
+    arm[1].rz += 0.55 * cur.soak + Math.sin(t * 1.4 + 1) * 0.15 * cur.soak;
+    arm[0].rx += -0.4 * cur.soak; arm[1].rx += -0.4 * cur.soak;
+    for (let i = 0; i < 2; i++) {
+      const side = arms[i].side;
+      arms[i].pivot.rotation.x = arm[i].rx;
+      arms[i].pivot.rotation.z = side * arm[i].rz * -1;
+    }
+
+    // body
     group.position.y = lift + bob;
     const crouch = cur.crouch + squash;
-    body.scale.set(1 + crouch * 0.6, breathe * (1 - crouch), 1 + crouch * 0.6);
+    const sy = breathe * (1 - crouch) * (1 + stretch);
+    body.scale.set(1 + crouch * 0.6, sy, 1 + crouch * 0.6);
     body.position.y = -crouch * 0.9;
-    body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep);
-    body.rotation.z = Math.sin(phase) * 0.07 * cur.walk + cur.tilt * 0.07;
-    body.rotation.x = cur.lean + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05;
+    body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep) + yawBody + 0.5 * Math.sin(t * 0.9) * cur.scan;
+    body.rotation.z = Math.sin(phase) * 0.07 * cur.walk + cur.tilt * 0.07 + rollBody;
+    body.rotation.x = cur.lean + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody;
+
+    // face
+    mouthOpen.visible = mouth > 0.04;
+    mouthOpen.scale.set(1.3 + mouth * 0.5, 0.8 + mouth * 0.75, 0.45 + mouth * 0.5);
+    tongue.visible = tongueExt > 0.02;
+    tongueTip.position.z = tongueExt * 0.55;
+    tongueTip.scale.set(1, 0.8, 0.3 + tongueExt * 9);
+    const puffAmt = 0.001 + puff * 1 + cur.talk * (0.35 + 0.35 * Math.sin(t * 9)) * 0.5;
+    sac.scale.set(Math.max(0.001, puffAmt) * 1.2, Math.max(0.001, puffAmt), Math.max(0.001, puffAmt) * 0.55);
 
     // feet step while walking
-    for (const f of feet) {
-      const s = Math.sin(phase + (f.side > 0 ? Math.PI : 0));
-      f.g.position.z = f.z + s * 0.22 * cur.walk;
-      f.g.position.y = f.y + Math.max(0, Math.cos(phase + (f.side > 0 ? Math.PI : 0))) * 0.1 * cur.walk;
+    for (const ft of feet) {
+      const s = Math.sin(phase + (ft.side > 0 ? Math.PI : 0));
+      ft.g.position.z = ft.z + s * 0.22 * cur.walk;
+      ft.g.position.y = ft.y + Math.max(0, Math.cos(phase + (ft.side > 0 ? Math.PI : 0))) * 0.1 * cur.walk;
     }
 
     // eyes follow the camera a little, look up when thinking, scan when looking out
@@ -200,15 +297,18 @@ export function makeFrog() {
     }
     tx = tx * (1 - cur.scan) + Math.sin(t * 0.8) * 0.4 * cur.scan;
     ty = ty * (1 - cur.up) + 0.35 * cur.up;
+    if (kind === 'look') { tx += Math.sin(f.u * Math.PI * 2 + 0.6) * 0.5 * e; }
+    if (kind === 'sniff') ty -= 0.25 * e;
     const kk = 1 - Math.exp(-dt * 6);
     look.x += (tx - look.x) * kk;
     look.y += (ty - look.y) * kk;
-    for (const e of eyes) { e.pupil.rotation.y = look.x; e.pupil.rotation.x = -look.y; }
+    for (const ey of eyes) { ey.pupil.rotation.y = look.x; ey.pupil.rotation.x = -look.y; }
 
-    // blink, and eyes shut when asleep
-    if (t > nextBlink) { blinkUntil = t + 0.14; nextBlink = t + 2.5 + ((t * 7.31) % 3.5); }
-    const closed = t < blinkUntil || cur.sleep > 0.6;
-    for (const e of eyes) { e.lid.visible = closed; e.eye.scale.y = closed ? 0.25 : 1; }
+    // blink, droop when sleepy, and eyes shut when asleep
+    if (t > nextBlink) { blinkUntil = t + 0.14; nextBlink = t + 2.5 + ((t * 7.31) % 3.5) * (1 + tired); }
+    const closed = t < blinkUntil || cur.sleep > 0.6 || droopEyes > 0.85;
+    const droop = Math.max(droopEyes, tired * 0.55);
+    for (const ey of eyes) { ey.lid.visible = closed; ey.eye.scale.y = closed ? 0.25 : 1 - droop * 0.45; }
   }
 
   return { group, update };

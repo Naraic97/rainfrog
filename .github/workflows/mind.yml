@@ -71,6 +71,16 @@ jobs:
           else
             echo "No GEMINI_API_KEY secret, so the body will live but not think."
           fi
+      - name: Give the Worker the passphrase for leaving notes
+        working-directory: worker
+        env:
+          GIFT_KEY: ${{ secrets.GIFT_KEY }}
+        run: |
+          if [ -n "$GIFT_KEY" ]; then
+            printf '%s' "$GIFT_KEY" | npx wrangler secret put GIFT_KEY
+          else
+            echo "No GIFT_KEY secret, so leaving notes from the website stays switched off."
+          fi
       - name: Tell the page where the Worker is
         id: commit
         run: |

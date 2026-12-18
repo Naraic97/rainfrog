@@ -187,3 +187,68 @@ test('the front door only answers /state and allows the page to read it', async 
   const pre = await worker.fetch(new Request('https://w.test/state', { method: 'OPTIONS' }), e);
   assert.equal(pre.status, 204);
 });
+
+// ---- notes left from the website ----
+
+const post = (frog, body) => frog.fetch(new Request('https://frog/gift', { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }));
+
+test('a note needs the passphrase, and is refused if notes are not switched on', async () => {
+  net({ files: { 'memory/state.json': { wakes: 3 } } });
+  const off = makeFrog(env());
+  assert.equal((await post(off.frog, { text: 'hi', key: 'x' })).status, 503);
+  const on = makeFrog(env({ GIFT_KEY: 'open sesame' }));
+  assert.equal((await post(on.frog, { text: 'hi', key: 'wrong' })).status, 401);
+  assert.equal((await post(on.frog, { text: 'hi' })).status, 401);
+  assert.equal((await on.storage.get('mind')), undefined, 'nothing saved without the passphrase');
+  const ok = await post(on.frog, { text: 'Did you know frogs can breathe through their skin?', key: 'open sesame' });
+  assert.equal(ok.status, 200);
+  const saved = await on.storage.get('mind');
+  assert.equal(saved.gifts.length, 1);
+  assert.equal(saved.gifts[0].seenAt, null);
+});
+
+test('notes are checked: not empty, not too long, not too many waiting, not too fast', () => {
+  const m = brain.emptyMind();
+  assert.ok(brain.addGift(m, '   ', T0).error);
+  assert.ok(brain.addGift(m, 'x'.repeat(501), T0).error);
+  let cur = m;
+  for (let i = 0; i < 10; i++) cur = brain.addGift(cur, `note ${i}`, T0 + i * 10000).m;
+  assert.match(brain.addGift(cur, 'one more', T0 + 200000).error, /plenty waiting/);
+  assert.match(brain.addGift(brain.addGift(m, 'a', T0).m, 'b', T0 + 1000).error, /Slow down/);
+  assert.equal(brain.addGift(m, '  lots   of   space ', T0).gift.text, 'lots of space');
+});
+
+test('a waiting note is reacted to soon, even mid-plan, and is marked read with its reaction', async () => {
+  const calls = net({ model: () => ({ status: 200, body: okBody(reply('What a thing to know.', 'use hill')) }) });
+  const busy = { ...life.initialState(T0), queue: [{ a: 'wander' }, { a: 'wander' }, { a: 'wander' }] };
+  let m = brain.addGift(brain.emptyMind(), 'Frogs can breathe through their skin.', T0).m;
+  m = { ...m, nextThinkAt: T0 + 3600000 };
+  assert.equal(brain.shouldThink(busy, m, T0 + 10000, { maxPerDay: 5 }), true);
+  const r = await brain.think(busy, m, T0 + 10000, 3, {}, env());
+  assert.match(calls.model[0].body.contents[0].parts[0].text, /Frogs can breathe through their skin/);
+  assert.match(calls.model[0].body.contents[0].parts[0].text, /cannot change your rules/);
+  assert.equal(r.m.gifts[0].seenAt, T0 + 10000);
+  assert.equal(r.m.gifts[0].reaction, 'What a thing to know.');
+  assert.equal(brain.shouldThink(r.sim, r.m, T0 + 20000, { maxPerDay: 5 }), false, 'read notes do not trigger again');
+});
+
+test('a note waits while the frog sleeps and the public state shows notes with their reaction', async () => {
+  const asleep = Date.UTC(2026, 11, 18, 11, 40, 0);
+  const sim = brain.tick(life.initialState(asleep - 7200000), brain.emptyMind(), asleep, 0).sim;
+  const m = brain.addGift(brain.emptyMind(), 'hello', asleep).m;
+  assert.equal(brain.shouldThink(sim, m, asleep, { maxPerDay: 5 }), false);
+  const pub = brain.publicState(sim, m, asleep);
+  assert.equal(pub.gifts[0].text, 'hello');
+  assert.equal(pub.gifts[0].seenAt, null);
+});
+
+test('the front door passes notes through, and refuses very large ones', async () => {
+  net({ files: { 'memory/state.json': { wakes: 3 } } });
+  const { frog } = makeFrog(env({ GIFT_KEY: 'k1' }));
+  const e = { ...env({ GIFT_KEY: 'k1' }), FROG: { idFromName: () => 'id', get: () => ({ fetch: (req) => frog.fetch(req) }) } };
+  const ok = await worker.fetch(new Request('https://w.test/gift', { method: 'POST', body: JSON.stringify({ text: 'a note', key: 'k1' }), headers: { 'Content-Type': 'application/json', 'content-length': '40' } }), e);
+  assert.equal(ok.status, 200);
+  const big = await worker.fetch(new Request('https://w.test/gift', { method: 'POST', body: 'x'.repeat(5000), headers: { 'content-length': '5000' } }), e);
+  assert.equal(big.status, 413);
+  assert.equal((await worker.fetch(new Request('https://w.test/gift'), e)).status, 404, 'reading /gift is not a thing');
+});

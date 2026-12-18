@@ -3,9 +3,17 @@
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
 import * as life from '../../docs/life.js';
-import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState } from './brain.js';
+import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift } from './brain.js';
 
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'no-store' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
+
+// compare two strings without stopping at the first difference
+function sameSecret(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
 
 async function getJson(url) {
@@ -75,10 +83,25 @@ export class Frog {
   async fetch(request) {
     const url = new URL(request.url);
     await this.ensureAlarm();
+    if (request.method === 'POST' && url.pathname === '/gift') return this.receiveGift(request);
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
     if (url.pathname === '/state') return json(publicState(sim, m, Date.now()));
     return json({ ok: true });
+  }
+
+  // a note from the website. Only someone who knows the passphrase can leave one.
+  async receiveGift(request) {
+    if (!this.env.GIFT_KEY) return json({ error: 'Leaving notes is not switched on yet.' }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
+    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    const s = this.state.storage;
+    const m = (await s.get('mind')) || emptyMind();
+    const r = addGift(m, body.text, Date.now());
+    if (r.error) return json({ error: r.error }, 400);
+    await s.put('mind', r.m);
+    return json({ ok: true, gift: r.gift });
   }
 
   async snapshot() {
@@ -95,8 +118,13 @@ export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
-    if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
     const stub = env.FROG.get(env.FROG.idFromName('frog'));
+    if (request.method === 'POST' && url.pathname === '/gift') {
+      const text = await request.text();
+      if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
+      return stub.fetch(new Request(new URL('/gift', request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
+    }
+    if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
     return stub.fetch(new Request(new URL('/state', request.url), { method: 'GET' }));
   },
   async scheduled(event, env, ctx) {

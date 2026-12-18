@@ -12,7 +12,7 @@ export const ISLAND_RADIUS = 10;
 export const NEEDS = ['belly', 'rest', 'social', 'curiosity', 'comfort'];
 export const START_NEED = 80;
 // hours for a need to run from 80 to 0 while awake
-export const NEED_HOURS = { belly: 6, rest: 20, social: 8, curiosity: 5, comfort: 10 };
+export const NEED_HOURS = { belly: 4, rest: 16, social: 6, curiosity: 4, comfort: 8 };
 
 // Where the frog stands for each place. Each use is something the place is for.
 export const PLACES = {
@@ -41,7 +41,8 @@ export const SLEEPS = [[330, 360], [690, 720], [1050, 1080], [1410, 1440]];
 const SLEEP_RESTORES = { rest: 45, comfort: 20 };
 
 const ACTIONS = {
-  wander: { doing: 'wandering about', minutes: 3, cooldown: 20, restores: { curiosity: 6 } },
+  wander: { doing: 'wandering about', minutes: 3, cooldown: 8, restores: { curiosity: 6 } },
+  amble: { doing: 'ambling about', restores: { curiosity: 1 } },
   think: { doing: 'sitting and thinking', minutes: 6, cooldown: 30, restores: { curiosity: 8 } },
 };
 
@@ -130,6 +131,7 @@ function firstUse(placeId) { const u = PLACES[placeId]?.uses; return u ? Object.
 
 function refusal(s, intent) {
   const t = s.t;
+  if (intent.a === 'amble') return null;
   if (intent.a === 'use') {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
@@ -192,10 +194,16 @@ function buildAct(s, intent, cap) {
     addDo({ ms: 20000, extra: { use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
   } else if (intent.a === 'wander') {
     const ang = rnd(s.seed, t, 7) * Math.PI * 2;
-    const rad = 1.5 + rnd(s.seed, t, 8) * 2;
+    const rad = 2 + rnd(s.seed, t, 8) * 3;
     addWalk(clampIsland({ x: at.x + Math.cos(ang) * rad, z: at.z + Math.sin(ang) * rad }));
     const a = ACTIONS.wander;
     addDo({ ms: a.minutes * MIN, extra: { use: 'wander', doing: a.doing, restores: a.restores, cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } });
+  } else if (intent.a === 'amble') {
+    // a short stroll to somewhere nearby, a pause to look about, then on to the next thing
+    const ang = rnd(s.seed, t, 31) * Math.PI * 2;
+    const rad = 2 + rnd(s.seed, t, 32) * 3.5;
+    addWalk(clampIsland({ x: at.x + Math.cos(ang) * rad, z: at.z + Math.sin(ang) * rad }));
+    addDo({ ms: (12 + rnd(s.seed, t, 33) * 22) * 1000, extra: { use: 'amble', doing: ACTIONS.amble.doing, restores: ACTIONS.amble.restores } });
   } else if (intent.a === 'think') {
     const a = ACTIONS.think;
     addDo({ ms: a.minutes * MIN, extra: { use: 'think', doing: a.doing, restores: a.restores, cooldownKey: 'think', cooldownMs: a.cooldown * MIN, text: intent.text || null } });
@@ -249,12 +257,40 @@ function autopilot(s) {
     }
   }
   if (best && best.value >= 6) return best.intent;
+  // nothing pressing: potter about. Mostly short strolls and visits, only now and then a proper sit.
   const r = rnd(s.seed, t, 1);
-  if (r < 0.45 && !refusal(s, { a: 'wander' })) return { a: 'wander' };
-  if (r < 0.75) return { a: 'wait', minutes: 2 + Math.floor(rnd(s.seed, t, 2) * 5) };
-  const ids = Object.keys(PLACES);
-  const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
-  return refusal(s, { a: 'go', place: pick }) ? { a: 'wait', minutes: 3 } : { a: 'go', place: pick };
+  if (r < 0.5) return { a: 'amble' };
+  if (r < 0.72) {
+    const ids = Object.keys(PLACES);
+    const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
+    return refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
+  }
+  if (r < 0.86 && !refusal(s, { a: 'wander' })) return { a: 'wander' };
+  return { a: 'wait', minutes: 1 + Math.floor(rnd(s.seed, t, 2) * 2) };
+}
+
+// When a need gets very low the body deals with it before carrying on with the plan, the way a real animal would.
+const INSTINCT = { belly: 30, rest: 18, comfort: 25, curiosity: 20, social: 20 };
+const FEELING = { belly: 'hungry', rest: 'worn out', comfort: 'uncomfortable', curiosity: 'bored', social: 'lonely' };
+
+function instinct(s) {
+  let worst = null;
+  for (const [need, limit] of Object.entries(INSTINCT)) {
+    if (s.needs[need] >= limit) continue;
+    let best = null;
+    for (const [pid, p] of Object.entries(PLACES)) {
+      const intent = { a: 'use', place: pid };
+      if (refusal(s, intent)) continue;
+      const gain = p.uses[firstUse(pid)].restores[need] || 0;
+      if (gain < 10) continue;
+      const score = gain - dist(s.pos, p) * 0.8;
+      if (!best || score > best.score) best = { score, intent };
+    }
+    if (!best) continue;
+    const deficit = (limit - s.needs[need]) / limit;
+    if (!worst || deficit > worst.deficit) worst = { deficit, intent: best.intent, need };
+  }
+  return worst;
 }
 
 function takeIntent(s, events) {
@@ -272,7 +308,9 @@ function startNext(s, events) {
   let act;
   if (w) act = sleepAct(s, w);
   else {
-    const intent = takeIntent(s, events) || autopilot(s);
+    const inst = instinct(s);
+    if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${PLACES[inst.intent.place].name} before carrying on` });
+    const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
     act = buildAct(s, intent, nextSleepStart(s.t));
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (['use', 'wander', 'think', 'go'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
@@ -321,27 +359,97 @@ export function advance(state, now) {
   return { state: s, events };
 }
 
+// ---------- small movements and mannerisms ----------
+// Nothing here changes the state. It is all worked out from the clock, so every viewer sees the same frog.
+
+// how far it potters about while it waits, thinks, or has a look round (in island units)
+const STROLL = { wait: 1.2, wander: 1.8, think: 0.45, look: 0.8, say: 0.3, amble: 1.0 };
+const GAIT = 0.38; // how often it stops and starts while pottering (radians per second)
+
+// where it is, and which way it is heading, as it potters about around `seg.at`
+function stroll(seg, now, seed) {
+  const R = STROLL[seg.use];
+  if (!R) return null;
+  const dur = (seg.end - seg.start) / 1000;
+  const t = Math.min((now - seg.start) / 1000, dur);
+  const p1 = rnd(seed, seg.start, 41) * 6.283, p2 = rnd(seed, seg.start, 42) * 6.283;
+  const at = (tt) => {
+    // time runs in fits and starts: it stops, then goes, then stops
+    const tau = 0.5 * tt - (0.5 / GAIT) * (Math.cos(GAIT * tt) - 1);
+    const env = smooth(0, 5, tt) * (1 - smooth(dur - 5, dur, tt));
+    return { x: Math.sin(tau * 0.42 + p1) * R * env, z: Math.cos(tau * 0.33 + p2) * R * env, tau };
+  };
+  const o = at(t);
+  const o2 = at(t + 0.4);
+  const vx = (o2.x - o.x) / 0.4, vz = (o2.z - o.z) / 0.4;
+  const speed = Math.hypot(vx, vz);
+  // which way it faces comes from where the path is heading, even while it has paused
+  const tau = o.tau;
+  const dx = Math.cos(tau * 0.42 + p1) * 0.42 * R, dz = -Math.sin(tau * 0.33 + p2) * 0.33 * R;
+  return { x: seg.at.x + o.x, z: seg.at.z + o.z, speed, yaw: Math.atan2(dx, dz) };
+}
+
+const FIDGETS = {
+  idle: [['look', 28], ['sniff', 14], ['croak', 14], ['stretch', 9], ['hop', 12], ['shake', 8], ['scratch', 8], ['yawn', 0]],
+  feed: [['snap', 55], ['hop', 10], ['look', 12], ['croak', 8]],
+  soak: [['splash', 50], ['croak', 25], ['look', 15]],
+  lookout: [['croak', 20], ['hop', 8]],
+  browse: [['look', 20]],
+  mail: [['hop', 35], ['look', 20]],
+  nap: [['yawn', 60]],
+};
+const FIDGET_SLOT = 7000;
+
+// every few seconds there may be a little something: a glance, a sniff, a croak, a hop...
+function fidget(seg, now, seed, needs) {
+  const slot = Math.floor(now / FIDGET_SLOT);
+  if (rnd(seed, slot, 51) > 0.7) return null;
+  const startAt = slot * FIDGET_SLOT + rnd(seed, slot, 52) * 0.45 * FIDGET_SLOT;
+  const dur = 1300 + rnd(seed, slot, 53) * 1900;
+  const u = (now - startAt) / dur;
+  if (u < 0 || u > 1) return null;
+  const table = (FIDGETS[seg.use] || FIDGETS.idle).map(([k, w]) => [k, k === 'yawn' && seg.use !== 'nap' ? Math.max(0, (50 - needs.rest) * 0.6) : w]);
+  const total = table.reduce((a, [, w]) => a + w, 0);
+  if (!total) return null;
+  let pick = rnd(seed, slot, 54) * total;
+  for (const [k, w] of table) { pick -= w; if (pick <= 0) return { kind: k, u }; }
+  return null;
+}
+
 // Where the frog is and what it is doing at `now` (the state must already be advanced to `now`).
 export function pose(state, now) {
   const a = state.act;
-  if (!a) return { x: state.pos.x, z: state.pos.z, yaw: state.yaw || 0, mode: 'sit', label: 'resting', text: null, sleeping: false };
+  const energy = Math.min(1, Math.max(0, state.needs.rest / 100));
+  const mood = moodOf(state.needs);
+  const base = { energy, mood, fidget: null, speed: 0 };
+  if (!a) return { ...base, x: state.pos.x, z: state.pos.z, yaw: state.yaw || 0, mode: 'sit', label: 'resting', text: null, sleeping: false };
   const seg = a.segs.find((g) => now >= g.start && now < g.end) || a.segs[a.segs.length - 1];
   if (seg.k === 'walk') {
     const f = Math.min(1, Math.max(0, (now - seg.start) / (seg.end - seg.start)));
     const dx = seg.to.x - seg.from.x, dz = seg.to.z - seg.from.z;
     const where = a.place ? PLACES[a.place].name : null;
-    return { x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: SPEED };
+    return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: SPEED };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'sit', wait: 'sit', nap: 'sit' };
-  return {
+  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak' };
+  const out = {
+    ...base,
     x: seg.at.x, z: seg.at.z, yaw,
     mode: modes[seg.use] || 'sit',
     label: seg.doing,
     text: seg.text && now - seg.start < 9000 ? seg.text : null,
     sleeping: seg.use === 'sleep',
   };
+  if (out.sleeping) return out;
+  const st = stroll(seg, now, state.seed);
+  if (st) {
+    out.x = st.x; out.z = st.z; out.yaw = st.yaw; out.speed = st.speed;
+    // moving: it walks. Paused: it stands about and may fidget.
+    if (st.speed > 0.1 && !out.text) out.mode = 'walk'; // while it is saying a thought it keeps still
+  }
+  if (out.mode !== 'walk') out.fidget = fidget(seg, now, state.seed, state.needs);
+  return out;
 }
 
 export function describeNow(state, now) {

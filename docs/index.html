@@ -34,7 +34,10 @@
   .entry a, #empty a { color: #3d6b4a; }
   .quiet { color: #5d695e; font-style: italic; }
   #gift { margin: 0 0 6px; font-size: 13px; }
-  #gift a { color: #3d6b4a; }
+  #gift button.link { background: none; border: 0; padding: 0; color: #3d6b4a; text-decoration: underline; cursor: pointer; font: inherit; }
+  #gift .giftform { margin-top: 6px; display: grid; gap: 6px; }
+  #gift textarea, #gift input { font: inherit; padding: 6px; border: 1px solid #b9c4b8; border-radius: 6px; background: #fbfdfb; width: 100%; box-sizing: border-box; }
+  #gift .giftform button { justify-self: start; }
   #tabs { flex-wrap: wrap; }
 </style>
 </head>

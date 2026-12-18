@@ -1,7 +1,7 @@
 // Run with: node --test engine/test-life.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, pose, initialState, PLACES, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS } from '../docs/life.js';
+import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -13,9 +13,9 @@ test('needs drain while awake at the stated rates', () => {
   const still = fresh();
   still.queue = [{ a: 'wait', minutes: 15 }, { a: 'wait', minutes: 15 }, { a: 'wait', minutes: 15 }, { a: 'wait', minutes: 15 }];
   const r = advance(still, T0 + HOUR).state;
-  approx(r.needs.belly, 80 - (80 / 6), 1e-3);
-  approx(r.needs.curiosity, 80 - 80 / 5, 1e-3);
-  approx(r.needs.rest, 80 - 80 / 20, 1e-3);
+  approx(r.needs.belly, 80 - 80 / NEED_HOURS.belly, 1e-3);
+  approx(r.needs.curiosity, 80 - 80 / NEED_HOURS.curiosity, 1e-3);
+  approx(r.needs.rest, 80 - 80 / NEED_HOURS.rest, 1e-3);
   assert.ok(state.needs.belly <= 80);
 });
 
@@ -121,7 +121,7 @@ test('say and think carry text for a speech bubble, and a thought fades after ni
   assert.equal(pose(early, T0 + 5000).mode, 'think');
   const late = advance(t, T0 + 30000).state;
   assert.equal(pose(late, T0 + 30000).text, null);
-  assert.equal(pose(late, T0 + 30000).mode, 'think');
+  assert.ok(['think', 'walk'].includes(pose(late, T0 + 30000).mode), 'it either ponders or paces slowly');
 });
 
 test('clock helpers', () => {
@@ -138,4 +138,100 @@ test('clock helpers', () => {
 test('a state that is days old is brought up to date without running away', () => {
   const r = advance(fresh(), T0 + 10 * DAY);
   assert.equal(r.state.t, T0 + 10 * DAY);
+});
+
+// ---- instincts, strolling and mannerisms ----
+
+test('a very low need overrides the plan: it goes and deals with it first, and the plan is kept', () => {
+  const s = fresh();
+  s.needs.belly = 12;
+  s.queue = [{ a: 'think', text: 'about clouds' }, { a: 'use', place: 'hill' }];
+  const { state, events } = advance(s, T0 + 3 * MIN);
+  const inst = events.find((e) => e.kind === 'instinct');
+  assert.ok(inst, 'an instinct event is recorded');
+  assert.match(inst.text, /hungry.*bug patch/);
+  assert.equal(state.act.place, 'bugpatch');
+  assert.equal(state.queue.length, 2, 'the plan is still waiting');
+  const later = advance(state, T0 + 40 * MIN);
+  assert.ok(later.state.needs.belly > 30, 'it ate');
+  assert.ok(later.events.some((e) => e.kind === 'think'), 'then it carried on with the plan');
+});
+
+test('instinct does not fire for a need that is fine, nor loop when the place is on cooldown', () => {
+  const s = fresh();
+  s.needs.belly = 50;
+  s.queue = [{ a: 'think' }];
+  assert.ok(!advance(s, T0 + 2 * MIN).events.some((e) => e.kind === 'instinct'));
+  const t = fresh();
+  t.needs.belly = 10;
+  t.cooldowns['bugpatch:feed'] = T0 + 60 * MIN;
+  assert.ok(!advance(t, T0 + 2 * MIN).events.some((e) => e.kind === 'instinct'), 'bug patch was just used');
+});
+
+test('with nothing to do it potters about: it moves and visits places instead of sitting', () => {
+  let s = fresh();
+  s.needs = { belly: 75, rest: 75, social: 75, curiosity: 75, comfort: 75 };
+  const kinds = new Set();
+  const spots = new Set();
+  for (let i = 1; i <= 90; i++) {
+    const r = advance(s, T0 + i * MIN);
+    s = r.state;
+    s.needs = { belly: 75, rest: 75, social: 75, curiosity: 75, comfort: 75 }; // keep it content so the autopilot potters
+    for (const e of r.events) kinds.add(e.kind);
+    spots.add(`${Math.round(s.pos.x)},${Math.round(s.pos.z)}`);
+  }
+  assert.ok(kinds.has('amble'), 'it ambles');
+  assert.ok(spots.size >= 8, `it covered ground (${spots.size} spots)`);
+});
+
+test('while waiting it strolls around where it is, smoothly, and stays near', () => {
+  const s = fresh();
+  s.queue = [{ a: 'wait', minutes: 4 }];
+  const a = advance(s, T0 + 1000).state;
+  const home = { x: a.act.segs[0].at.x, z: a.act.segs[0].at.z };
+  let prev = pose(a, T0 + 1000), far = 0, moved = 0, jump = 0;
+  for (let t = T0 + 1500; t < T0 + 4 * MIN - 1000; t += 500) {
+    const p = pose(a, t);
+    far = Math.max(far, Math.hypot(p.x - home.x, p.z - home.z));
+    jump = Math.max(jump, Math.hypot(p.x - prev.x, p.z - prev.z));
+    if (p.mode === 'walk') moved++;
+    prev = p;
+  }
+  assert.ok(far > 0.3 && far < 1.75, `strolled ${far.toFixed(2)} from its spot`);
+  assert.ok(moved > 20, 'it spends part of the wait walking');
+  assert.ok(jump < 0.6, `no sudden jumps (largest ${jump.toFixed(2)})`);
+  // it starts and ends exactly where the wait begins, so the next step does not jump
+  const first = pose(a, a.act.segs[0].start + 1), last = pose(a, a.act.segs[0].end - 1);
+  assert.ok(Math.hypot(first.x - home.x, first.z - home.z) < 0.05);
+  assert.ok(Math.hypot(last.x - home.x, last.z - home.z) < 0.05);
+});
+
+test('mannerisms are decided by the clock: same for everyone, and they come and go', () => {
+  const s = fresh();
+  s.queue = [{ a: 'use', place: 'bugpatch' }];
+  const a = advance(s, T0 + 3 * MIN).state;
+  const kinds = new Set();
+  let some = 0, none = 0;
+  for (let t = T0 + 3 * MIN; t < T0 + 9 * MIN; t += 400) {
+    const p = pose(a, t), q = pose(structuredClone(a), t);
+    assert.deepEqual(p.fidget, q.fidget);
+    if (p.fidget) { some++; kinds.add(p.fidget.kind); assert.ok(p.fidget.u >= 0 && p.fidget.u <= 1); } else none++;
+  }
+  assert.ok(some > 10 && none > some, 'now and then, not constantly');
+  assert.ok(kinds.has('snap'), 'eating at the bug patch includes the tongue flick');
+  for (const k of kinds) assert.ok(['snap', 'hop', 'look', 'croak'].includes(k), `${k} suits eating`);
+});
+
+test('a tired frog yawns and a sleeping one does not fidget', () => {
+  const s = fresh();
+  s.needs.rest = 5;
+  s.queue = [{ a: 'wait', minutes: 10 }];
+  const a = advance(s, T0 + 30000).state;
+  let yawned = false;
+  for (let t = T0 + 30000; t < T0 + 8 * MIN; t += 400) if (pose(a, t).fidget?.kind === 'yawn') yawned = true;
+  assert.ok(yawned);
+  const night = Date.UTC(2026, 11, 18, 23, 40);
+  const z = advance(initialState(night - 3 * MIN, 1337, []), night);
+  assert.equal(pose(z.state, night).fidget, null);
+  assert.equal(pose(z.state, night).sleeping, true);
 });

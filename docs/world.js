@@ -111,6 +111,7 @@ async function loadSnapshot() {
 }
 loadConfig().then(loadSnapshot);
 setInterval(loadSnapshot, 30000);
+window.addEventListener('frog-refresh', loadSnapshot);
 
 const frameFns = [];
 const ctx = {
@@ -146,6 +147,9 @@ function applyDaylight(d) {
 }
 
 const clock = new THREE.Clock();
+// a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
+const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode') }; })();
+const viewAidOn = !!(viewAid.fidget || viewAid.mode);
 let heading = 0.5;
 const camTarget = new THREE.Vector3(0, 1, 0);
 
@@ -157,6 +161,9 @@ renderer.setAnimationLoop(() => {
   if (now - sim.t > 250) sim = life.advance(sim, now).state;
   lastPose = life.pose(sim, now);
   const p = lastPose;
+  if (viewAid.fidget) p.fidget = { kind: viewAid.fidget, u: viewAid.u === null ? (t * 0.4) % 1 : viewAid.u };
+  if (viewAid.mode) p.mode = viewAid.mode;
+  if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
 
   // face the way it is going, turning the short way round
   let diff = p.yaw - heading;
@@ -168,7 +175,7 @@ renderer.setAnimationLoop(() => {
   shadow.position.x = p.x;
   shadow.position.z = p.z;
 
-  frog.update(t, dt, camera, { mode: p.mode, speed: p.speed || 0 });
+  frog.update(t, dt, camera, { mode: p.mode, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -179,6 +186,11 @@ renderer.setAnimationLoop(() => {
   camTarget.z += (p.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
   const aspect = camera.aspect;
   const dist = view.dist * (aspect < 0.9 ? 1.5 : 1);
+  // unless someone is steering, the camera drifts round to the front of the frog so its face and little habits can be seen
+  if (!touched && !viewAidOn) {
+    const d = Math.atan2(Math.sin(heading + 0.4 - view.yaw), Math.cos(heading + 0.4 - view.yaw));
+    view.yaw += d * (1 - Math.exp(-dt * 0.45));
+  }
   const yaw = view.yaw + (touched ? 0 : Math.sin(t * 0.25) * 0.12);
   camera.position.set(
     camTarget.x + dist * Math.cos(view.pitch) * Math.sin(yaw),

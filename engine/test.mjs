@@ -148,7 +148,7 @@ test('the next wake sees feedback, notes and the journal; offerings are read onc
   assert.match(shown(d), /first wake/);
   wake(d, '=== JOURNAL ===\nsecond\n=== END ===');
   const second = shown(d);
-  assert.match(second, /Wake number 2/);
+  assert.match(second, /Reflection number 2/);
   assert.match(second, /remember the puddle/);
   assert.match(second, /first/);
   assert.match(second, /docs\/bad\.js: not saved/);
@@ -223,7 +223,7 @@ test('Gemini is tried first: request shape is right, default model is used, repl
   assert.equal(q.headers['x-goog-api-key'], 'gkey');
   assert.match(q.body.systemInstruction.parts[0].text, /small rain frog/);
   const shownPrompt = q.body.contents[0].parts[0].text;
-  assert.match(shownPrompt, /Wake number 1/);
+  assert.match(shownPrompt, /Reflection number 1/);
   assert.match(shownPrompt, /export function makeFrog/, 'the frog can see its own body code');
   assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
 });
@@ -242,7 +242,7 @@ test('OpenAI-style endpoint: request shape is right and the reply is applied', a
   assert.equal(q.headers.authorization, 'Bearer tok123');
   assert.equal(q.body.model, 'm1');
   assert.equal(q.body.messages[0].role, 'system');
-  assert.match(q.body.messages[1].content, /Wake number 1/);
+  assert.match(q.body.messages[1].content, /Reflection number 1/);
   assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
 });
 

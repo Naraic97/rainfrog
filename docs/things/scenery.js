@@ -25,17 +25,35 @@ export default function (ctx) {
   scene.add(grass);
 
   const bush = new THREE.SphereGeometry(0.6, 16, 12);
-  const mat = new THREE.MeshStandardMaterial({ color: 0x5f8f5a, roughness: 1 });
+  const bushes = [];
   let placed = 0;
   while (placed < 9) {
     const a = rand() * Math.PI * 2, r = 4 + rand() * 6;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (!clear(x, z)) continue;
-    const b = new THREE.Mesh(bush, mat);
+    const b = new THREE.Mesh(bush, new THREE.MeshStandardMaterial({ color: 0x5f8f5a, roughness: 1, transparent: true }));
     const s = 0.7 + rand() * 0.8;
     b.scale.set(s * 1.3, s * 0.8, s * 1.3);
     b.position.set(x, 0.25 * s, z);
     scene.add(b);
+    bushes.push({ mesh: b, r: 0.6 * s * 1.3 });
     placed++;
   }
+
+  // a bush that is between the camera and the frog fades out, so the frog is never hidden
+  const { camera, frog, onFrame } = ctx;
+  onFrame((t, dt) => {
+    const c = camera.position, f = frog.position;
+    const dx = f.x - c.x, dz = f.z - c.z;
+    const len2 = dx * dx + dz * dz || 1;
+    for (const b of bushes) {
+      const bx = b.mesh.position.x - c.x, bz = b.mesh.position.z - c.z;
+      const u = (bx * dx + bz * dz) / len2; // how far along the way to the frog
+      const off = Math.hypot(bx - dx * u, bz - dz * u);
+      const blocking = u > 0 && u < 1 && off < b.r + 0.5;
+      const mat = b.mesh.material;
+      mat.opacity += ((blocking ? 0.18 : 1) - mat.opacity) * (1 - Math.exp(-dt * 6));
+      mat.depthWrite = mat.opacity > 0.9;
+    }
+  });
 }

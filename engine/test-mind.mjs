@@ -91,6 +91,7 @@ test('interests keep their history, first and last wake; wants that are dropped 
 
 test('core files are locked until reshape unlocks; life.js never changes', async () => {
   const d = freshRepo(0);
+  const configBefore = r(d, 'docs/config.json');
   const page = '<!DOCTYPE html><html><body>x</body></html>';
   await wake(d, `=== JOURNAL ===\ntrying\n=== FILE docs/index.html ===\n${page}\n=== FILE docs/life.js ===\nexport const x = 1;\n=== FILE docs/config.json ===\n{}\n=== FILE docs/things/a.js ===\nexport default function(ctx){}\n=== END ===`);
   assert.notEqual(r(d, 'docs/index.html').trim(), page);
@@ -99,7 +100,7 @@ test('core files are locked until reshape unlocks; life.js never changes', async
   assert.match(fb, /index\.html is locked until you unlock .*Reshape.* at wake 8/);
   assert.match(fb, /life\.js holds the rules/);
   assert.match(fb, /config\.json says where the always-on part lives/);
-  assert.equal(r(d, 'docs/config.json').trim(), '{ "mindUrl": null }');
+  assert.equal(r(d, 'docs/config.json'), configBefore, 'config.json is untouched');
 
   const g = freshRepo(7); // this is wake 8
   await wake(g, `=== JOURNAL ===\nnow\n=== FILE docs/ui.js ===\n${r(g, 'docs/ui.js')}\n// grown\n=== FILE docs/life.js ===\nexport const x = 1;\n=== END ===`);

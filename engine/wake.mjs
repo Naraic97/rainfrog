@@ -217,7 +217,7 @@ function buildUserMessage(ctx, budget) {
   const { state, notes, feedback, offerings, drift, journal, files, now } = ctx;
   const n = (state.wakes || 0) + 1;
   const head = [
-    `Wake number ${n}. It is ${now.toISOString().slice(0, 10)}, ${now.toISOString().slice(11, 16)} UTC.`,
+    `Reflection number ${n}. It is ${now.toISOString().slice(0, 10)}, ${now.toISOString().slice(11, 16)} UTC.`,
     `Your name: ${state.name || '(you have not chosen one)'}`,
     n === 1 ? 'This is your first wake. Your journal and notes are empty and your world is the starting page.' : '',
   ].filter(Boolean).join('\n');
@@ -359,8 +359,10 @@ const writeJson = (file, data) => fs.writeFileSync(file, JSON.stringify(data, nu
 
 function liveThoughtsText(live) {
   const t = live && live.thoughts ? live.thoughts.slice(-8) : [];
-  if (!t.length) return '';
-  return t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`).join('\n');
+  const g = live && live.gifts ? live.gifts.filter((x) => x.seenAt).slice(-4) : [];
+  const notes = g.map((x) => `- a note left for you: "${String(x.text).slice(0, 200)}"${x.reaction ? ` (you thought: ${String(x.reaction).slice(0, 160)})` : ''}`);
+  if (!t.length && !notes.length) return '';
+  return [...notes, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
 }
 
 function interestsText(data, n) {

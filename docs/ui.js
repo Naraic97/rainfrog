@@ -73,12 +73,12 @@ function renderActivity() {
   if (!data.log.length) { view.append(el('p', 'quiet', 'Nothing has happened yet.')); return; }
   for (const e of data.log.slice().reverse().slice(0, 40)) {
     const box = el('div', 'entry');
-    const h = el('h2', '', (e.n ? `Wake ${e.n}` : e.status === 'slept' ? 'Tried to wake' : 'Wake') + ` · ${ago(e.at)} · ${hhmm(e.at)}`);
-    h.append(el('span', 'badge ' + e.status, e.status === 'woke' ? 'woke' : e.status === 'slept' ? 'slept' : 'unreadable'));
+    const h = el('h2', '', (e.n ? `Reflection ${e.n}` : e.status === 'slept' ? 'Tried to reflect' : 'Reflection') + ` · ${ago(e.at)} · ${hhmm(e.at)}`);
+    h.append(el('span', 'badge ' + e.status, e.status === 'woke' ? 'done' : e.status === 'slept' ? 'missed' : 'unreadable'));
     if (e.undone) h.append(el('span', 'badge undone', 'changes undone'));
     box.append(h);
     if (e.status === 'slept') {
-      box.append(el('p', '', 'No model answered, so nothing happened this time.'));
+      box.append(el('p', '', 'The model could not be reached for this reflection, so nothing changed. Its body and live thoughts carried on as normal.'));
       for (const a of e.attempts || []) box.append(el('p', 'quiet', a));
     } else if (e.status === 'unreadable') {
       box.append(el('p', '', 'The reply could not be read, so nothing changed.'));
@@ -115,11 +115,11 @@ function renderInterests() {
   view.replaceChildren();
   const d = data.interests;
   const wake = (data.abilities && data.abilities.wake) || 0;
-  view.append(el('p', 'quiet', 'What it says it is interested in, and what it wants. It restates these each wake, so you can see them grow and fade.'));
+  view.append(el('p', 'quiet', 'What it says it is interested in, and what it wants. It restates these each reflection, so you can see them grow and fade.'));
   if (!d.interests.length) view.append(el('p', '', 'Nothing yet. It has not said it is interested in anything.'));
   for (const i of d.interests) {
     const box = el('div', 'entry');
-    const h = el('h2', '', `${dots(i.strength)} · since wake ${i.first} · last said wake ${i.last}${wake && i.last < wake - 3 ? ' · fading' : ''}`);
+    const h = el('h2', '', `${dots(i.strength)} · since reflection ${i.first} · last said in reflection ${i.last}${wake && i.last < wake - 3 ? ' · fading' : ''}`);
     box.append(h, el('p', '', i.name));
     if (i.why) box.append(el('p', 'quiet', i.why));
     if (i.history && i.history.length > 1) box.append(el('p', 'quiet', 'over time: ' + i.history.map((x) => `w${x[0]}:${x[1]}`).join('  ')));
@@ -128,7 +128,7 @@ function renderInterests() {
   const wants = el('div', 'entry');
   wants.append(el('h2', '', 'WANTS'));
   if (!d.wants.length) wants.append(el('p', 'quiet', 'Nothing it wants right now.'));
-  for (const w of d.wants) wants.append(el('p', '', `${w.text} (since wake ${w.first})`));
+  for (const w of d.wants) wants.append(el('p', '', `${w.text} (since reflection ${w.first})`));
   if (d.pastWants && d.pastWants.length) { wants.append(el('p', 'k', 'No longer wanted:')); for (const w of d.pastWants.slice().reverse()) wants.append(el('p', 'quiet', w.text)); }
   view.append(wants);
 }
@@ -175,7 +175,7 @@ function renderJournal() {
 
 function renderNotes() {
   view.replaceChildren();
-  view.append(el('p', 'quiet', 'What it keeps in mind between wakes.'));
+  view.append(el('p', 'quiet', 'What it keeps in mind between reflections.'));
   const box = el('div', 'entry');
   box.append(el('p', '', data.notes.trim() || 'Nothing yet.'));
   view.append(box);
@@ -187,7 +187,7 @@ function renderWorld() {
   ab.append(el('h2', '', 'UNLOCKS'));
   const wake = (data.abilities && data.abilities.wake) || 0;
   for (const a of data.abilities.list || []) {
-    ab.append(el('p', a.unlocked ? '' : 'quiet', (a.unlocked ? 'Unlocked: ' : `Wake ${a.wake}: `) + a.label));
+    ab.append(el('p', a.unlocked ? '' : 'quiet', (a.unlocked ? 'Unlocked: ' : `Reflection ${a.wake}: `) + a.label));
     ab.append(el('p', 'quiet', a.desc));
   }
   if (!(data.abilities.list || []).length) ab.append(el('p', 'quiet', 'Nothing recorded yet.'));
@@ -199,8 +199,24 @@ function renderWorld() {
   view.append(box);
 }
 
-const TABS = [['Activity', renderActivity], ['Interests', renderInterests], ['Life', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
+function renderGifts() {
+  view.replaceChildren();
+  view.append(el('p', 'quiet', 'Notes that have been left for it, and what it made of them.'));
+  const list = ((live && live.gifts) || []).slice().reverse();
+  if (!list.length) { view.append(el('p', '', 'Nothing has been left yet.')); return; }
+  for (const g of list) {
+    const box = el('div', 'entry');
+    const when = new Date(g.at).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+    box.append(el('h2', '', g.seenAt ? `${when} · read` : `${when} · waiting`));
+    box.append(el('p', '', g.text));
+    if (g.reaction) box.append(el('p', 'quiet', 'It thought: ' + g.reaction));
+    view.append(box);
+  }
+}
+
+const TABS = [['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Life', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
 let current = 0;
+const GIFTS_TAB = 2;
 function show(i) {
   current = i;
   [...tabsEl.children].forEach((b, j) => b.classList.toggle('on', j === i));
@@ -215,26 +231,58 @@ button.addEventListener('click', () => {
 });
 button.textContent = 'activity';
 
-// a way to leave the frog something: opens a new issue on the project, which the frog reads at its next wake
+// leaving the frog something, from the page itself. It goes to the always-on part, which reads it within minutes.
+// Only someone with the passphrase can leave a note; anyone can read what has been left.
+let mindUrl = null;
+fetch('config.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (c && typeof c.mindUrl === 'string') mindUrl = c.mindUrl.replace(/\/$/, ''); }).catch(() => {});
+
 const giftEl = document.getElementById('gift');
-if (repo && giftEl) {
-  const a = el('a', '', 'leave it something');
-  a.href = repo + '/issues/new?title=' + encodeURIComponent('For the frog') + '&body=' + encodeURIComponent('Write anything here: a fact, a question, a topic to wonder about, a story. The frog reads it at its next wake, then this note is closed.');
-  a.target = '_blank'; a.rel = 'noopener';
-  giftEl.append(a, el('span', 'quiet', '  (it reads notes from the project owner only)'));
+function keyGet() { try { return localStorage.getItem('frogKey') || ''; } catch (e) { return ''; } }
+function keySet(v) { try { localStorage.setItem('frogKey', v); } catch (e) { /* not kept; it will ask again */ } }
+
+function buildGiftBox() {
+  if (!giftEl) return;
+  const open = el('button', 'link', 'leave it something');
+  const form = el('div', 'giftform');
+  form.hidden = true;
+  const text = document.createElement('textarea');
+  text.rows = 3; text.maxLength = 500; text.placeholder = 'A fact, a question, something to wonder about, a story...';
+  const key = document.createElement('input');
+  key.type = 'password'; key.placeholder = 'passphrase'; key.autocomplete = 'off'; key.value = keyGet();
+  const send = el('button', '', 'give it');
+  const msg = el('div', 'quiet');
+  form.append(text, key, send, msg);
+  open.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) text.focus(); });
+  send.addEventListener('click', async () => {
+    msg.textContent = '';
+    if (!mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
+    if (!text.value.trim()) { msg.textContent = 'Write something first.'; return; }
+    send.disabled = true;
+    try {
+      const r = await fetch(mindUrl + '/gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text.value, key: key.value }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { keySet(key.value); text.value = ''; msg.textContent = 'Given. It will read it when it next has a moment.'; if (current === GIFTS_TAB) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      else msg.textContent = j.error || 'That did not work.';
+    } catch (e) { msg.textContent = 'Could not reach it just now.'; }
+    send.disabled = false;
+  });
+  giftEl.append(open, form);
 }
+buildGiftBox();
 
 function hud(state) {
   const last = data.log.slice().reverse().find((e) => e.status === 'woke');
   const lastTry = data.log[data.log.length - 1];
   const bits = [];
-  if (!state.born) bits.push('not woken yet');
+  if (!state.born) bits.push('just arrived');
   else {
     const d = Math.max(1, Math.floor((Date.now() - new Date(state.born).getTime()) / 86400000) + 1);
-    bits.push(`day ${d}, woken ${state.wakes || 0} ${state.wakes === 1 ? "time" : "times"}`);
+    bits.push(`day ${d}`);
+    const n = state.wakes || 0;
+    bits.push(`${n} ${n === 1 ? 'reflection' : 'reflections'} so far`);
   }
-  if (last) bits.push('last woke ' + ago(last.at));
-  if (lastTry && lastTry.status !== 'woke') bits.push('(last try: slept)');
+  if (last) bits.push('last one ' + ago(last.at));
+  if (lastTry && lastTry.status !== 'woke') bits.push('(the latest was missed)');
   bits.push('next in about ' + inFuture(nextWake() - Date.now()));
   metaEl.textContent = bits.join(' · ');
 }
@@ -263,7 +311,7 @@ for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort']) {
 }
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
-  if (panel.classList.contains('open') && TABS[current][0] === 'Life') show(current);
+  if (panel.classList.contains('open') && ['Life', 'Gifts'].includes(TABS[current][0])) show(current);
 });
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
