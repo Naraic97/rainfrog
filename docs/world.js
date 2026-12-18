@@ -83,6 +83,8 @@ let lastPose = life.pose(sim, nowMs());
 let lastAdvance = 0;
 
 let mindUrl = null;
+let lastThoughtShown = 0;
+let liveBubble = null;
 async function loadConfig() {
   try {
     const r = await fetch('config.json', { cache: 'no-cache' });
@@ -102,6 +104,12 @@ async function loadSnapshot() {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0;
           creations.sync(d.creations);
+          // a thought it has just had floats over its head for a few seconds
+          const th = (d.thoughts || []).at(-1);
+          if (th && th.at > lastThoughtShown && nowMs() - th.at < 5 * 60000) {
+            lastThoughtShown = th.at;
+            liveBubble = { text: String(th.text).slice(0, 170), until: nowMs() + 14000 };
+          } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
         }
@@ -219,10 +227,11 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 
   if (bubble) {
-    if (p.text) {
+    const said = p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null);
+    if (said) {
       headPos.set(p.x, 2.1, p.z).project(camera);
       bubble.style.display = 'block';
-      bubble.textContent = p.text;
+      bubble.textContent = said;
       bubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else bubble.style.display = 'none';

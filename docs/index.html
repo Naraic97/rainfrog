@@ -12,10 +12,15 @@
   #meta { font-size: 13px; color: #5d695e; margin: 2px 0 0; }
   .night #meta { color: #b8c2d6; }
   #doing { font-size: 14px; margin: 8px 0 0; }
+  #mind { margin: 6px 0 0; max-width: 340px; text-shadow: 0 0 6px rgba(223,230,220,0.95), 0 0 2px rgba(223,230,220,0.9); font-size: 13px; line-height: 1.4; }
+  #mind q { display: block; font-style: italic; quotes: none; }
+  #mind small { display: block; color: #5d695e; font-size: 11px; margin-top: 2px; }
+  .night #mind small { color: #dfe6dc; }
+  .night #mind { text-shadow: 0 0 6px rgba(35,45,71,0.95); }
   #needs { margin-top: 8px; display: inline-grid; grid-template-columns: 70px 90px; gap: 3px 8px; font-size: 11px; color: #5d695e; align-items: center; }
   #needs i { display: block; height: 5px; border-radius: 3px; background: #c4cfc1; overflow: hidden; }
   #needs b { display: block; height: 100%; border-radius: 3px; background: #6aa88a; }
-  .night #hud, .night #meta, .night #needs { color: #dfe6dc; }
+  .night #hud, .night #meta, .night #needs, .night #mind { color: #dfe6dc; }
   .night #open { color: #dfe6dc; border-color: #7d8aa6; }
   #bubble { position: fixed; display: none; z-index: 1; transform: translate(-50%, -100%); max-width: 230px; padding: 7px 11px; background: #fbfdf9; border: 1px solid #9aa89a; border-radius: 10px; font-size: 13px; line-height: 1.35; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
   #open { position: fixed; right: 16px; top: 14px; z-index: 2; background: none; border: 1px solid #9aa89a; border-radius: 4px; padding: 5px 12px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
@@ -43,7 +48,7 @@
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><div id="needs"></div></div>
+<div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><div id="needs"></div></div>
 <div id="bubble"></div>
 <button id="open">journal</button>
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>

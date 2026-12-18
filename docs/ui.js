@@ -8,6 +8,7 @@ const WAKES_UTC = ['00:17', '03:43', '06:17', '09:43', '12:17', '15:43', '18:17'
 
 const nameEl = document.getElementById('name');
 const doingEl = document.getElementById('doing');
+const mindEl = document.getElementById('mind');
 const needsEl = document.getElementById('needs');
 const metaEl = document.getElementById('meta');
 const panel = document.getElementById('journal');
@@ -329,16 +330,41 @@ for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort']) {
   needsEl.append(label, track);
   NEED_ROWS[n] = fill;
 }
+// what is on its mind right now: its latest thought, and what it means to do next
+function stepWords(i) {
+  if (!i) return '';
+  if (i.a === 'use') return `use ${i.place}`;
+  if (i.a === 'go') return `go to ${i.place}`;
+  if (i.a === 'think') return 'think';
+  if (i.a === 'say') return 'say something';
+  if (i.a === 'wait') return 'rest a while';
+  if (i.a === 'amble') return 'amble about';
+  return i.a;
+}
+function showMind() {
+  if (!live) return;
+  const t = (live.thoughts || []).at(-1);
+  const q = (live.sim && live.sim.queue) || [];
+  mindEl.replaceChildren();
+  if (t) {
+    mindEl.append(el('q', '', `“${t.text}”`));
+    const next = q.slice(0, 3).map(stepWords).filter(Boolean);
+    mindEl.append(el('small', '', `thought ${ago(t.at)}${next.length ? ' · next: ' + next.join(', then ') : ''}`));
+  } else mindEl.append(el('small', '', 'no thoughts yet, it is just getting on with things'));
+}
+
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
   // a name it chose live shows straight away
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
+  showMind();
   if (panel.classList.contains('open') && ['Life', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
 });
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
+  if (live) showMind(); // keeps the "thought 3 min ago" fresh
   document.documentElement.classList.toggle('night', !!s.dark);
   doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`;
   for (const n of Object.keys(NEED_ROWS)) {
