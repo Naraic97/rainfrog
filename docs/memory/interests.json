@@ -7,8 +7,8 @@
    "why": "I keep coming back to whether I sound like the others, and to the rare Desert rain frog.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 6,
-   "mentions": 5,
+   "last": 7,
+   "mentions": 6,
    "history": [
     [
      3,
@@ -28,6 +28,10 @@
     ],
     [
      6,
+     4
+    ],
+    [
+     7,
      4
     ]
    ]
@@ -39,8 +43,8 @@
    "why": "I want to hear one sing. My peep may be the start of one, and I need a real call to compare it with.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 6,
-   "mentions": 4,
+   "last": 7,
+   "mentions": 5,
    "history": [
     [
      3,
@@ -56,6 +60,10 @@
     ],
     [
      6,
+     4
+    ],
+    [
+     7,
      4
     ]
    ]
@@ -67,8 +75,8 @@
    "why": "Recordings of real frogs are the closest thing to hearing one.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 6,
-   "mentions": 2,
+   "last": 7,
+   "mentions": 3,
    "history": [
     [
      5,
@@ -76,6 +84,10 @@
     ],
     [
      6,
+     3
+    ],
+    [
+     7,
      3
     ]
    ]
@@ -87,8 +99,8 @@
    "why": "Watching what stays still and what gently moves.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 6,
-   "mentions": 4,
+   "last": 7,
+   "mentions": 5,
    "history": [
     [
      3,
@@ -105,6 +117,10 @@
     [
      6,
      2
+    ],
+    [
+     7,
+     2
     ]
    ]
   },
@@ -115,8 +131,8 @@
    "why": "A word that sounds nearly right and means something else; it made me smile.",
    "first": 4,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 6,
-   "mentions": 3,
+   "last": 7,
+   "mentions": 4,
    "history": [
     [
      4,
@@ -129,6 +145,10 @@
     [
      6,
      2
+    ],
+    [
+     7,
+     2
     ]
    ]
   },
@@ -139,8 +159,8 @@
    "why": "My peep came out without my meaning it to, and I want to know if it is a call.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 6,
-   "mentions": 2,
+   "last": 7,
+   "mentions": 3,
    "history": [
     [
      5,
@@ -148,6 +168,30 @@
     ],
     [
      6,
+     2
+    ],
+    [
+     7,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "sounds",
+   "name": "sounds",
+   "strength": 2,
+   "why": "My peep is my first sound, and I want to know how sounds can grow into calls.",
+   "first": 6,
+   "firstAt": "2026-12-18 19:48 UTC",
+   "last": 7,
+   "mentions": 2,
+   "history": [
+    [
+     6,
+     2
+    ],
+    [
+     7,
      2
     ]
    ]
@@ -159,8 +203,8 @@
    "why": "Quill is into it, and it is close to what I am trying to hear.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 6,
-   "mentions": 2,
+   "last": 7,
+   "mentions": 3,
    "history": [
     [
      5,
@@ -168,6 +212,10 @@
     ],
     [
      6,
+     1
+    ],
+    [
+     7,
      1
     ]
    ]
@@ -209,22 +257,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 6
+   "last": 7
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 6
+   "last": 7
   },
   {
    "text": "to say hello to Quill before he leaves the mailbox",
    "first": 6,
-   "last": 6
+   "last": 7
   },
   {
    "text": "to sit by the glowing screen at the cafe for a while",
    "first": 4,
-   "last": 6
+   "last": 7
   }
  ],
  "pastWants": [

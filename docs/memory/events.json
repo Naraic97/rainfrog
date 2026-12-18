@@ -1,121 +1,6 @@
 {
  "events": [
   {
-   "t": 1797600553512.71,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797600853512.71,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797600882705.0981,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797601122705.0981,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797601302705.0981,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797601483983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797601603983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797601963983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797602203983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797602323983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797602443983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797602623983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797602923983.509,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797603163983.509,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797603163983.509,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797603473945.5505,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I wonder if I squeak like the ones on the screen.\""
-  },
-  {
-   "t": 1797603833945.5505,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
    "t": 1797603833945.5505,
    "kind": "use",
    "place": "bugpatch",
@@ -794,6 +679,115 @@
    "place": null,
    "label": "sitting quietly",
    "text": null
+  },
+  {
+   "t": 1797621962274.6309,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797622029942,
+   "kind": "skill",
+   "label": "got better at youtube: rain frog call recording (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797622029942,
+   "kind": "skill",
+   "label": "got better at stones and sprouts (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797622452669.6084,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797622452669.6084,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797622454618,
+   "kind": "skill",
+   "label": "got better at rain frogs (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797622483750.1218,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, Quill. Are you still here? I have been wondering whether my peep could grow into a call."
+  },
+  {
+   "t": 1797622491350.1218,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797622671350.1218,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797622671350.1218,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797622671350.1218,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797622692892.234,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797622716589.5806,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797622742088.669,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, Quill. Are you still here? I want to ask you about the calling across the water."
+  },
+  {
+   "t": 1797622749048.669,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797622929048.669,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797622943802,
+   "kind": "talk",
+   "label": "talked with Quill about this and that",
+   "text": "Hello, across the gap. You've been calling all morning. Was that you saying \"youtube\"?"
   }
  ]
 }
