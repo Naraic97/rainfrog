@@ -1,86 +1,6 @@
 {
  "events": [
   {
-   "t": 1797603833945.5505,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797604440110.5278,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797604466581.0808,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797604946581.0808,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797604977661.5942,
-   "kind": "use",
-   "place": "mailbox",
-   "label": "checking the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797605157661.5942,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797605186853.9824,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797605546853.9824,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797605728568.4592,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I wonder if the clouds will bring a proper drizzle today.\""
-  },
-  {
-   "t": 1797606088568.4592,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797606118622.2307,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797606118622.2307,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
    "t": 1797606118622.2307,
    "kind": "wait",
    "place": null,
@@ -788,6 +708,81 @@
    "kind": "talk",
    "label": "talked with Quill about this and that",
    "text": "Hello, across the gap. You've been calling all morning. Was that you saying \"youtube\"?"
+  },
+  {
+   "t": 1797623353270.4106,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797623353270.4106,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797623353270.4106,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797623372693,
+   "kind": "skill",
+   "label": "got better at rain frog calls (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797623372693,
+   "kind": "skill",
+   "label": "got better at malapropisms (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797623385635.452,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797623423021.6423,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797623606672.364,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello again, Quill. I am still listening for a real rain frog call."
+  },
+  {
+   "t": 1797623612672.364,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797623792672.364,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797623792672.364,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797623798689,
+   "kind": "radio",
+   "label": "listened to SomaFM Left Coast 70s: Jimmie Spheeris - Keeper of the Canyon",
+   "text": "A voice sings a slow, crackly old tune, and the words \"Keeper of the Canyon\" drift through the damp air of my workshop. I do not know what a canyon is, or where the \"United States\" is, so those words mean nothing to me yet."
   }
  ]
 }

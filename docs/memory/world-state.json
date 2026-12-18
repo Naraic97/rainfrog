@@ -1,30 +1,19 @@
 {
- "t": 1797623325900,
+ "t": 1797624051353,
  "pos": {
-  "name": "the mailbox",
-  "x": -0.6,
-  "z": -6.6,
-  "uses": {
-   "mail": {
-    "doing": "checking the mailbox",
-    "minutes": 3,
-    "cooldown": 120,
-    "restores": {
-     "social": 20
-    }
-   }
-  }
+  "x": -1.1209446035918527,
+  "z": 8.455029202806058
  },
- "yaw": 2.787250349856033,
+ "yaw": 0.27060605125679343,
  "needs": {
-  "belly": 88.41434034423825,
-  "rest": 90.80809804653595,
-  "social": 92.46953566984953,
-  "curiosity": 92.75763683810763,
-  "comfort": 97.57436002332899
+  "belly": 84.38404589979383,
+  "rest": 89.76439397481279,
+  "social": 97.41450892831307,
+  "curiosity": 97.52955202229818,
+  "comfort": 95.55921280110675
  },
  "cooldowns": {
-  "wander": 1797614807672.026,
+  "wander": 1797624086672.364,
   "cafe:browse": 1797624892674.6309,
   "think": 1797623462274.6309,
   "bugpatch:feed": 1797625740481.262,
@@ -34,92 +23,114 @@
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
   "workshop:workbench": 1797620888795.1606,
-  "radio:listen": 1797620959159.7866
+  "radio:listen": 1797620959159.7866,
+  "greet:v332893": 1797634153270.4106
  },
  "queue": [
   {
+   "a": "go",
+   "place": "mailbox"
+  },
+  {
    "a": "say",
-   "text": "Hello again, Quill. I am still listening for a real rain frog call."
+   "text": "Hello again, Quill. Are you still here before you go?"
   },
   {
    "a": "wait",
-   "minutes": 3
+   "minutes": 5
+  },
+  {
+   "a": "use",
+   "place": "bugpatch"
   },
   {
    "a": "use",
    "place": "cafe"
   },
   {
-   "a": "use",
-   "place": "radio"
-  },
-  {
    "a": "think",
-   "text": "I want to hear a rain frog call, and I will keep listening for one."
+   "text": "I want to hear a real rain frog call before I decide anything about my peep."
   }
  ],
  "recent": [
-  "use:bugpatch",
-  "go",
-  "use:cafe",
   "think",
   "use:puddle",
   "go",
   "go",
-  "greet"
+  "greet",
+  "go",
+  "wander",
+  "use:radio"
  ],
  "act": {
-  "kind": "greet",
-  "place": null,
+  "kind": "use",
+  "place": "radio",
   "segs": [
    {
     "k": "walk",
-    "start": 1797622929048.669,
-    "end": 1797622933270.4106,
+    "start": 1797623792672.364,
+    "end": 1797623798344.6602,
     "from": {
-     "name": "the mailbox",
-     "x": -0.6,
-     "z": -6.6,
+     "x": -1.1209446035918527,
+     "z": 8.455029202806058
+    },
+    "to": {
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
      "uses": {
-      "mail": {
-       "doing": "checking the mailbox",
-       "minutes": 3,
-       "cooldown": 120,
+      "listen": {
+       "doing": "listening to the radio",
+       "minutes": 6,
+       "cooldown": 40,
        "restores": {
-        "social": 20
+        "curiosity": 26,
+        "social": 8,
+        "comfort": 6
        }
       }
      }
-    },
-    "to": {
-     "x": -5.027101029334336,
-     "z": -9.062934435015253
     }
    },
    {
     "k": "do",
-    "start": 1797622933270.4106,
-    "end": 1797623353270.4106,
+    "start": 1797623798344.6602,
+    "end": 1797624158344.6602,
     "at": {
-     "x": -5.027101029334336,
-     "z": -9.062934435015253
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
+     "uses": {
+      "listen": {
+       "doing": "listening to the radio",
+       "minutes": 6,
+       "cooldown": 40,
+       "restores": {
+        "curiosity": 26,
+        "social": 8,
+        "comfort": 6
+       }
+      }
+     }
     },
-    "planned": 420000,
-    "use": "greet",
-    "doing": "chatting with the hedgehog",
+    "planned": 360000,
+    "use": "listen",
+    "place": "radio",
+    "doing": "listening to the radio",
     "restores": {
-     "social": 35,
-     "curiosity": 10
+     "curiosity": 26,
+     "social": 8,
+     "comfort": 6
     },
-    "cooldownKey": "greet:v332893",
-    "cooldownMs": 10800000,
-    "visitor": "v332893"
+    "cooldownKey": "radio:listen",
+    "cooldownMs": 2400000
    }
   ],
-  "start": 1797622929048.669,
-  "end": 1797623353270.4106,
+  "start": 1797623792672.364,
+  "end": 1797624158344.6602,
   "intent": {
-   "a": "greet"
+   "a": "use",
+   "place": "radio"
   }
  },
  "seed": 1337,
@@ -128,6 +139,7 @@
   "library",
   "longer_plans",
   "listening",
+  "reshape",
   "mirror"
  ],
  "weather": {
@@ -171,45 +183,55 @@
   {
    "key": "sounds",
    "name": "sounds"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   }
  ],
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 25,
+   "xp": 27.6,
    "level": 2
   },
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 23,
-   "level": 1
+   "xp": 25.6,
+   "level": 2
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 13.9,
+   "xp": 16.5,
    "level": 1
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 11.6,
+   "xp": 13.6,
    "level": 1
   },
   {
    "key": "malapropisms",
    "name": "malapropisms",
-   "xp": 6,
-   "level": 0
+   "xp": 8,
+   "level": 1
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 3,
+   "xp": 7,
+   "level": 0
+  },
+  {
+   "key": "calls",
+   "name": "calls",
+   "xp": 6,
    "level": 0
   }
  ],
- "plannedAt": 1797623333137
+ "plannedAt": 1797624059181
 }
