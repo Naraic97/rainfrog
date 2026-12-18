@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, SKILLS, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake } from './life.js';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra } from './life.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -201,21 +201,21 @@ function renderMind() {
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
 
-  // skills, and what they unlock
-  const xp = (L.sim && L.sim.xp) || {};
+  // skills are its interests, and what they unlock
+  const skills = L.skills || skillList(data.interests.interests || [], (L.sim && L.sim.xp) || {}, skillExtra(data.interests.interests || []));
   const sk = el('div', 'entry');
   sk.append(el('h2', '', 'WHAT IT IS GOOD AT'));
-  for (const k of SKILLS) {
-    const x = xp[k] || 0, lv = levelOf(x), nx = nextLevelXp(x);
+  if (!skills.length) sk.append(el('p', 'quiet', 'Nothing yet. Its skills are whatever it becomes properly interested in, so they start when it picks something up.'));
+  for (const k of skills.slice(0, 10)) {
+    const lv = k.level, nx = nextLevelXp(k.xp);
     const r = el('div', 'mrow');
-    r.append(el('span', '', `${k}  L${lv}`), meter(nx ? ((x - xpForLevel(lv)) / (nx - xpForLevel(lv))) * 100 : 100, '#6a8fb8'), el('b', '', nx ? '' : 'max'));
+    r.append(el('span', '', `${k.name}  L${lv}`), meter(nx ? ((k.xp - xpForLevel(lv)) / (nx - xpForLevel(lv))) * 100 : 100, '#6a8fb8'), el('b', '', nx ? '' : 'max'));
     sk.append(r);
   }
-  sk.append(el('p', 'quiet', 'It gets better at things by doing them: gardening from plants and digging, building from benches, cairns and chimes, reading from the cafe, signs and books, coding from changing its own world at reflections.'));
-  const interestsNow = [...(data.interests.interests || []), ...(L.interests || [])];
+  sk.append(el('p', 'quiet', 'Each interest is a skill. It gets better at one by using things that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it.'));
   const can = [], locked = [];
   for (const kind of Object.keys(MAKE_REQS)) {
-    const c = canMake(kind, xp, interestsNow);
+    const c = canMake(kind, skills);
     if (c.ok) can.push(kind); else locked.push(`${kind}: needs ${c.missing.join(' and ')}`);
   }
   sk.append(el('p', '', 'It can make: ' + can.join(', ')));

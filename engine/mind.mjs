@@ -297,7 +297,7 @@ export function describeBody(sim, events, n, nowMs) {
     'Places you can use:',
     ...places,
     ...(life.thingsList ? life.thingsList(sim, nowMs) : []),
-    `Your skills (you get better by doing things, and that unlocks what you can make): ${life.SKILLS.map((k) => `${k} level ${life.levelOf((sim.xp && sim.xp[k]) || 0)}`).join(', ')}.`,
+    `Your skills are your interests, and you get better at one by doing things about it (that unlocks what you can make): ${(sim.skills || []).length ? sim.skills.slice(0, 8).map((k) => `${k.name} level ${k.level}`).join(', ') : 'nothing yet, since skills only come from interests you properly hold'}.`,
     recent.length ? `What your body did since you last woke:\n${recent.join('\n')}` : 'Nothing happened since you last woke (this is your first wake, or the island was just made).',
     `Unlocked so far: ${sim.abilities.length ? ABILITIES.filter((a) => sim.abilities.includes(a.id)).map((a) => a.label).join('; ') : 'nothing yet'}.`,
     nxt ? `Next unlock: "${nxt.label}" at wake ${nxt.wake}.` : 'Everything is unlocked.',

@@ -415,8 +415,9 @@ async function main() {
   if (live) adv.events = [...(live.events || []), ...adv.events];
   const sim = adv.state;
   sim.abilities = [...abilitiesNow, ...((live && live.granted) || [])];
-  sim.xp = { ...(sim.xp || {}), coding: Math.max((sim.xp && sim.xp.coding) || 0, readJson(path.join(MEM, 'skills.json'), { coding: 0 }).coding || 0) };
   sim.things = (live && live.creations) || [];
+  // its skills are its interests; the live frog knows best, otherwise work them out from the interests file
+  sim.skills = (live && live.skills) || (() => { const ints = readJson(path.join(MEM, 'interests.json'), { interests: [] }).interests || []; return life.skillList(ints, sim.xp || {}, life.skillExtra(ints, {}, readJson(path.join(MEM, 'skills.json'), { coding: 0 }).coding || 0)); })();
 
   const stampNow = `${now.toISOString().slice(0, 10)} ${now.toISOString().slice(11, 16)} UTC`;
   // what caught its attention live since the last wake joins its interests

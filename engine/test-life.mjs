@@ -1,7 +1,7 @@
 // Run with: node --test engine/test-life.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, levelOf, canMake } from '../docs/life.js';
+import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -286,15 +286,26 @@ test('it can use the things it made: sit on a bench, find them by kind or name, 
 
 test('skills grow from doing things, and the things it can make depend on skills and interests', () => {
   assert.equal(levelOf(0), 0); assert.equal(levelOf(8), 1); assert.equal(levelOf(60), 3);
-  assert.equal(canMake('flower', {}, []).ok, true);
-  assert.equal(canMake('library', { reading: 60 }, []).ok, false, 'skill alone is not enough');
-  assert.equal(canMake('library', { reading: 60 }, [{ name: 'old books and stories' }]).ok, true);
-  assert.equal(canMake('library', { reading: 5 }, [{ name: 'books' }]).ok, false, 'interest alone is not enough');
-  assert.match(canMake('workshop', {}, []).missing.join(' '), /coding level 2/);
-  // browsing at the cafe teaches reading
-  let s = { ...initialState(T0, 1337, ['cafe']), queue: [{ a: 'use', place: 'cafe' }] };
-  const r = advance(s, T0 + 12 * MIN);
-  assert.ok((r.state.xp.reading || 0) >= 2, JSON.stringify(r.state.xp));
+  assert.equal(canMake('flower', []).ok, true, 'a flower is open from the start');
+  assert.equal(canMake('library', []).ok, false, 'no interests, no skills');
+  assert.equal(canMake('library', [{ name: 'old books and stories', xp: 60 }]).ok, true);
+  assert.equal(canMake('library', [{ name: 'snails', xp: 60 }]).ok, false, 'a skill in something unrelated does not help');
+  assert.equal(canMake('library', [{ name: 'books', xp: 5 }]).ok, false, 'an interest that has not been practised is not enough');
+  assert.match(canMake('workshop', [{ name: 'puddles', xp: 90 }]).missing.join(' '), /interest in something to do with code/);
+  assert.equal(canMake('bench', []).ok, false);
+  assert.equal(canMake('bench', [{ name: 'snails', xp: 10 }]).ok, true, 'a simple marker can be made for any interest it is good at');
+  // only real interests (strength 2 or more) are skills
+  const list = skillList([{ name: 'Snails', strength: 3 }, { name: 'a passing thing', strength: 1 }, { name: 'snails', strength: 2 }], { snails: 9 }, { snails: 2 });
+  assert.deepEqual(list.map((k) => [k.name, k.level]), [['Snails', 1]]);
+  assert.equal(skillExtra([{ name: 'coding', mentions: 2 }], {}, 10).coding, 14);
+  assert.equal(mentions('I found some puddles near the burrow', 'puddle hopping'), true);
+  assert.equal(mentions('a quiet day', 'puddle hopping'), false);
+  // doing something about an interest teaches it; doing something unrelated teaches nothing
+  const base = initialState(T0, 1337, ['cafe']);
+  const withInts = { ...base, interests: [{ key: 'bug hunting', name: 'bug hunting' }, { key: 'poetry', name: 'poetry' }], queue: [{ a: 'use', place: 'bugpatch' }] };
+  const r = advance(withInts, T0 + 15 * MIN);
+  assert.ok((r.state.xp['bug hunting'] || 0) >= 1, JSON.stringify(r.state.xp));
+  assert.equal(r.state.xp.poetry, undefined, 'eating bugs says nothing about poetry');
 });
 
 test('a plant is tended by touching it, and dead plants are not there to touch', () => {

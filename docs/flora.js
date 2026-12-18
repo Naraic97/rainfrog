@@ -88,7 +88,7 @@ export function makeFlora(THREE, scene) {
   flowerM.count = flowers.length;
   scene.add(flowerM);
 
-  // a tree that is between the camera and the frog shrinks away, so the frog is never hidden
+  // trees stay as they are; only one the camera is practically inside gets out of the way
   return {
     update(cam, frog, dt) {
       // the frog's middle, and the line of sight from the camera to it, in 3D
@@ -100,10 +100,9 @@ export function makeFlora(THREE, scene) {
         const bx = t.x - cam.x, by = cy - cam.y, bz = t.z - cam.z;
         const u = (bx * dx + by * dy + bz * dz) / len2;
         const off = Math.hypot(bx - dx * u, by - dy * u, bz - dz * u);
-        const blocking = u > 0 && u < 1 && off < 1.0 * t.s + 0.8;
-        const near = Math.hypot(bx, by, bz) < 1.5 * t.s + 0.8;
-        const target = blocking || near ? 0.04 : 1;
-        const nk = t.k + (target - t.k) * (1 - Math.exp(-dt * 6));
+        const near = Math.hypot(bx, by, bz) < 0.9 * t.s + 0.5;
+        const target = near ? 0.04 : 1;
+        const nk = t.k + (target - t.k) * (1 - Math.exp(-dt * 10));
         if (Math.abs(nk - t.k) > 0.002) { t.k = nk; changed = true; }
       }
       if (changed) writeTrees();

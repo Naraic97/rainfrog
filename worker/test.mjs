@@ -507,10 +507,10 @@ test('it can only make what its skills and interests allow, and says what is mis
   const flower = brain.placeCreation(sim, m, { kind: 'flower', where: 'here', name: 'A' }, T0);
   assert.ok(flower.creation, 'a flower is open to it from the start');
   const lib = brain.placeCreation(sim, m, { kind: 'library', where: 'here', name: 'B' }, T0);
-  assert.match(lib.error, /reading level 3/);
-  assert.match(lib.error, /interest/);
+  assert.match(lib.error, /interest in something to do with book/);
+  assert.match(lib.error, /level 3/);
   // with the skill and the interest, it can; places need level ground and only one of each
-  const skilled = { ...sim, xp: { reading: 80 }, seed: 1337 };
+  const skilled = { ...sim, xp: { 'old books': 80 }, seed: 1337 };
   const m2 = { ...m, interests: [{ name: 'old books', strength: 3 }] };
   let placed = null;
   for (let i = 0; i < 40 && !placed; i++) { const r = brain.placeCreation(skilled, m2, { kind: 'library', where: 'here', name: 'Reads' }, T0 + i * 7919); if (r.creation) placed = r; }
@@ -542,14 +542,19 @@ test('plants wilt when dry, perk up when it rains or they are tended, die, and a
   assert.ok(ev.some((e) => /died/.test(e.label)) && ev.some((e) => /blew away/.test(e.label)));
 });
 
-test('it notices when it gets better at something', () => {
-  let sim = { ...life.initialState(T0 - 60000, 1337, ['cafe']), xp: { reading: 0 } };
-  let m = { ...brain.emptyMind(), levels: { reading: 0 } };
-  sim.xp = { reading: 9 };
-  const r = brain.tick(sim, m, T0);
-  assert.ok(r.m.events.some((e) => /got better at reading \(level 1\)/.test(e.label)));
-  // the coding skill comes from the reflections
-  const c = brain.tick({ ...sim, xp: {} }, { ...m, codingXp: 30, levels: { coding: 0 } }, T0 + 1000);
-  assert.equal(c.sim.xp.coding, 30);
-  assert.ok(c.m.events.some((e) => /coding \(level 2\)/.test(e.label)));
+test('its skills are its interests: they level with practice and the level-up is noticed', () => {
+  const sim0 = { ...life.initialState(T0 - 60000, 1337, ['cafe']), xp: {} };
+  const m0 = { ...brain.emptyMind(), interests: [{ name: 'Moss', strength: 3 }, { name: 'a passing fancy', strength: 1 }], levels: { moss: 0 } };
+  assert.deepEqual(brain.skillsOf(sim0, m0).map((k) => k.name), ['Moss'], 'a passing fancy is not a skill');
+  const sim = { ...sim0, xp: { moss: 9 } };
+  const r = brain.tick(sim, m0, T0);
+  assert.ok(r.m.events.some((e) => /got better at Moss \(level 1\)/.test(e.label)), JSON.stringify(r.m.events));
+  // each reflection that comes back to an interest deepens it, and coding counts for interests about code
+  const m1 = { ...m0, fileInterests: [{ name: 'Moss', strength: 4, mentions: 12 }, { name: 'coding', strength: 3, mentions: 0 }], codingXp: 30 };
+  const sk = Object.fromEntries(brain.skillsOf(sim0, m1).map((k) => [k.name, k.level]));
+  assert.equal(sk.Moss, 2, 'twelve returns to it make level 2');
+  assert.equal(sk.coding, 2, '30 coding xp is level 2');
+  // practice done away from the body (looking up, thinking, making) is kept on the mind
+  const learners = brain.makeLearners(brain.skillsOf(sim0, { ...m1, interests: [] }), 'flower', 'Mossy');
+  assert.ok(learners.includes('moss'));
 });

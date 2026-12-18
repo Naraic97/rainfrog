@@ -70,44 +70,103 @@ THING_USES.plant.doing = 'tending the plant';
 const THING_COOLDOWN = 45 * MIN;
 
 // ---------- skills ----------
-// It gets better at things by doing them. Levels unlock what it can make.
-export const SKILLS = ['gardening', 'building', 'reading', 'coding'];
+// Its skills are its interests. Every interest it really holds (strength 2 or more) is something it can get good at, with its own level 0 to 5,
+// and it only gets better at things it cares about. Nothing is a skill until it has picked it up as an interest.
 const XP_STEPS = [0, 8, 24, 55, 105, 180]; // xp needed for level 0 to 5
 export const levelOf = (xp) => { let l = 0; for (let i = 1; i < XP_STEPS.length; i++) if (xp >= XP_STEPS[i]) l = i; return l; };
 export const nextLevelXp = (xp) => XP_STEPS.find((x) => x > xp) ?? null;
 export const xpForLevel = (l) => XP_STEPS[Math.min(5, Math.max(0, l))];
-// what each activity teaches, per full use
-export const USE_XP = { browse: { reading: 3 }, read: { reading: 2.5 }, smell: { gardening: 1.5 }, dig: { gardening: 3 }, tinker: { building: 2.5 }, sitbench: {}, wait: {}, think: { reading: 0.4 } };
-// what a thing needs before it can be made: a skill level, and an interest (any of the words in one of its interests)
+export const interestKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const wordsOf = (s) => interestKey(s).split(' ').filter(Boolean);
+const round2 = (n) => Math.round(n * 100) / 100;
+// is an interest, by its name, about any of these things? Stems are matched at the start of a word ("garden" fits "gardening").
+export const relatesTo = (name, stems) => wordsOf(name).some((w) => stems.some((x) => w.startsWith(x)));
+// does a bit of text (a thought, a search) talk about an interest?
+export function mentions(text, name) {
+  const said = wordsOf(text);
+  return wordsOf(name).filter((w) => w.length >= 4).some((w) => { const stem = w.length > 5 ? w.slice(0, w.length - 2) : w; return said.some((x) => x.startsWith(stem)); });
+}
+export const CODE_WORDS = ['code', 'coding', 'program', 'software', 'comput', 'script', 'tech', 'machine', 'robot', 'engine', 'invent', 'algorithm', 'gadget'];
+// what each kind of practice is about, and how much it teaches per full use. An interest only learns from practice that is about it.
+export const USE_TOPICS = {
+  dig: { xp: 3, words: ['garden', 'plant', 'grow', 'soil', 'dirt', 'earth', 'seed', 'worm', 'root', 'nature', 'green'] },
+  smell: { xp: 1.5, words: ['flower', 'plant', 'garden', 'grow', 'scent', 'smell', 'nature', 'green', 'leaf', 'moss', 'mushroom', 'fung', 'bloom'] },
+  tinker: { xp: 2.5, words: ['build', 'tool', 'craft', 'machine', 'invent', 'fix', 'repair', 'engine', 'robot', 'wood', 'stone', 'rock', 'gadget', 'tinker', 'construct', 'architect', 'stack'] },
+  read: { xp: 2.5, words: ['book', 'read', 'stor', 'learn', 'knowledge', 'science', 'histor', 'word', 'language', 'write', 'poem', 'myth'] },
+  feed: { xp: 1.5, words: ['bug', 'insect', 'beetle', 'snail', 'food', 'eat', 'cook', 'forag', 'hunt', 'worm', 'fly', 'flies', 'cricket'] },
+  soak: { xp: 1.5, words: ['water', 'rain', 'puddle', 'weather', 'wet', 'mud'] },
+  swim: { xp: 2, words: ['water', 'swim', 'pond', 'float', 'lily', 'fish', 'wet', 'dive'] },
+  lookout: { xp: 2, words: ['view', 'sky', 'star', 'cloud', 'weather', 'hill', 'land', 'map', 'explor', 'travel', 'horizon', 'sun', 'moon', 'space'] },
+  nap: { xp: 1, words: ['sleep', 'dream', 'rest', 'nap', 'night', 'burrow', 'cosy', 'cozy', 'warm'] },
+  sitbench: { xp: 1, words: ['rest', 'sit', 'calm', 'quiet', 'cosy', 'cozy', 'view', 'watch', 'wood', 'relax', 'peace'] },
+  gaze: { xp: 2, words: ['mirror', 'self', 'face', 'reflect', 'identity'] },
+  mail: { xp: 1, words: ['letter', 'mail', 'post', 'message', 'friend', 'write', 'word'] },
+};
+// What a thing needs before it can be made. `level` is a level in one of its interests. Some things need an interest about something
+// (`words`); the simple markers (`any`) can be made for anything it has got good at. Flowers and mushrooms are open to it from the start.
 export const MAKE_REQS = {
-  flower: { skill: 'gardening', level: 0 },
-  mushroom: { skill: 'gardening', level: 0 },
-  plant: { skill: 'gardening', level: 1, interest: ['plant', 'garden', 'flower', 'grow', 'green', 'leaf', 'seed', 'moss'] },
-  mound: { skill: 'gardening', level: 1 },
-  cairn: { skill: 'building', level: 1 },
-  bench: { skill: 'building', level: 1 },
-  sign: { skill: 'reading', level: 1 },
-  lantern: { skill: 'building', level: 2 },
-  chime: { skill: 'building', level: 2, interest: ['sound', 'music', 'wind', 'song', 'chime', 'noise', 'rain'] },
-  garden: { skill: 'gardening', level: 3, interest: ['plant', 'garden', 'flower', 'grow', 'food', 'bug', 'seed', 'nature'] },
-  hut: { skill: 'building', level: 3, interest: ['home', 'house', 'shelter', 'build', 'burrow', 'cosy', 'cozy', 'warm', 'rain', 'architecture'] },
-  library: { skill: 'reading', level: 3, interest: ['book', 'read', 'story', 'stories', 'knowledge', 'learn', 'history', 'science', 'word', 'language', 'wiki'] },
-  workshop: { skill: 'coding', level: 2, interest: ['code', 'coding', 'program', 'machine', 'robot', 'tool', 'engine', 'make', 'invent', 'computer', 'technology', 'software'] },
-  observatory: { skill: 'reading', level: 2, interest: ['star', 'sky', 'space', 'moon', 'planet', 'astronomy', 'cloud', 'night', 'telescope', 'weather'] },
+  flower: { level: 0, words: ['flower', 'plant', 'garden', 'grow', 'bloom', 'green'] },
+  mushroom: { level: 0, words: ['mushroom', 'fung', 'moss', 'forest', 'nature', 'damp'] },
+  mound: { level: 1, any: true },
+  cairn: { level: 1, any: true },
+  bench: { level: 1, any: true },
+  sign: { level: 1, any: true },
+  lantern: { level: 2, any: true },
+  plant: { level: 1, words: ['plant', 'garden', 'flower', 'grow', 'green', 'leaf', 'seed', 'moss'] },
+  chime: { level: 2, words: ['sound', 'music', 'wind', 'song', 'chime', 'noise', 'rain', 'bell'] },
+  garden: { level: 3, words: ['plant', 'garden', 'flower', 'grow', 'food', 'bug', 'seed', 'nature'] },
+  hut: { level: 3, words: ['home', 'house', 'shelter', 'build', 'burrow', 'cosy', 'cozy', 'warm', 'rain', 'architect'] },
+  library: { level: 3, words: ['book', 'read', 'stor', 'knowledge', 'learn', 'histor', 'science', 'word', 'language', 'wiki'] },
+  workshop: { level: 2, words: ['code', 'coding', 'program', 'machine', 'robot', 'tool', 'engine', 'invent', 'comput', 'tech', 'software', 'craft'] },
+  observatory: { level: 2, words: ['star', 'sky', 'space', 'moon', 'planet', 'astronom', 'cloud', 'night', 'telescope', 'weather'] },
 };
 export const BIG_KINDS = ['hut', 'garden', 'library', 'workshop', 'observatory'];
-// can it make this kind now? skills = { gardening: xp, ... }, interests = list of names it has said it is interested in
-export function canMake(kind, skills, interests) {
+// the bonus on top of practised xp: every time an interest has come back at a reflection, and any coding done (for interests about code)
+export function skillExtra(interests, practice = {}, coding = 0) {
+  const out = {};
+  for (const i of interests || []) {
+    const k = interestKey(i.name);
+    if (!k) continue;
+    out[k] = (i.mentions || 0) * 2 + (practice[k] || 0) + (relatesTo(i.name, CODE_WORDS) ? coding || 0 : 0);
+  }
+  return out;
+}
+// its skills: one per real interest, strongest first
+export function skillList(interests, xp = {}, extra = {}) {
+  const seen = new Set(), out = [];
+  for (const i of interests || []) {
+    const key = interestKey(i.name);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    if ((i.strength === undefined ? 3 : i.strength) < 2) continue;
+    const total = (xp[key] || 0) + (extra[key] || 0);
+    out.push({ key, name: i.name, xp: round2(total), level: levelOf(total) });
+  }
+  return out.sort((a, b) => b.xp - a.xp);
+}
+// can it make this kind now? skills = skillList(...)
+export function canMake(kind, skills) {
   const r = MAKE_REQS[kind];
   if (!r) return { ok: false, missing: ['that is not something you know how to make'] };
-  const have = levelOf((skills && skills[r.skill]) || 0);
-  const missing = [];
-  if (have < r.level) missing.push(`${r.skill} level ${r.level} (you are at ${have})`);
-  if (r.interest) {
-    const names = (interests || []).map((i) => String(i.name || i).toLowerCase());
-    if (!names.some((n) => r.interest.some((w) => n.includes(w)))) missing.push(`a real interest in something to do with ${r.interest.slice(0, 4).join(', ')}`);
-  }
-  return { ok: !missing.length, missing };
+  if (!r.level) return { ok: true, missing: [] };
+  const list = (skills || []).map((s) => ({ name: s.name, lv: levelOf(s.xp || 0) }));
+  const pool = r.any ? list : list.filter((s) => relatesTo(s.name, r.words));
+  const top = pool.slice().sort((a, b) => b.lv - a.lv)[0];
+  if (top && top.lv >= r.level) return { ok: true, missing: [] };
+  let need;
+  if (!top && r.any) need = `an interest of your own that you have practised up to level ${r.level}`;
+  else if (!top) need = `an interest in something to do with ${r.words.slice(0, 4).join(', ')}, practised up to level ${r.level}`;
+  else if (r.any) need = `one of your interests practised up to level ${r.level} (your best, ${top.name}, is at ${top.lv})`;
+  else need = `your interest in ${top.name} practised up to level ${r.level} (it is at ${top.lv})`;
+  return { ok: false, missing: [need] };
+}
+function practise(s, use, done, thing) {
+  const t = USE_TOPICS[use];
+  if (!t || !(s.interests && s.interests.length)) return;
+  const extra = thing ? [thing.kind, ...((MAKE_REQS[thing.kind] && MAKE_REQS[thing.kind].words) || []), ...wordsOf(thing.name).filter((w) => w.length >= 4)] : [];
+  const stems = [...t.words, ...extra];
+  s.xp = s.xp || {};
+  for (const it of s.interests) if (relatesTo(it.name, stems)) s.xp[it.key] = round2((s.xp[it.key] || 0) + t.xp * done);
 }
 function thingsHere(s) { return (s.things || []).filter((x) => x && THING_USES[x.kind] && x.state !== 'dead' && (x.at === undefined || x.at <= s.t)); }
 export function thingsList(s, now) {
@@ -535,7 +594,7 @@ function finish(s, act) {
     const done = Math.min(1, Math.max(0, (seg.end - seg.start) / (seg.planned || 1)));
     if (seg.restores && done > 0) for (const n of NEEDS) if (seg.restores[n]) s.needs[n] = Math.min(100, s.needs[n] + seg.restores[n] * done);
     if (seg.cooldownKey && done > 0) s.cooldowns[seg.cooldownKey] = seg.end + seg.cooldownMs;
-    if (done > 0.5 && USE_XP[seg.use]) { s.xp = s.xp || {}; for (const [k, v] of Object.entries(USE_XP[seg.use])) s.xp[k] = Math.round(((s.xp[k] || 0) + v * done) * 100) / 100; }
+    if (done > 0.5 && seg.use) practise(s, seg.use, done, seg.thing ? (s.things || []).find((x) => x && x.id === seg.thing) : null);
     if (done > 0.5 && seg.thing) { s.tended = s.tended || {}; s.tended[seg.thing] = seg.end; }
   }
   const last = act.segs[act.segs.length - 1];

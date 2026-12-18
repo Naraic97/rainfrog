@@ -10,7 +10,7 @@ const KEEP_EVENTS = 400;
 const KEEP_THOUGHTS = 150;
 
 export function emptyMind() {
-  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null };
+  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, practice: {}, fileInterests: [] };
 }
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -20,16 +20,15 @@ export function tick(sim, m, now, wake) {
   // `wake` is the number of wakes so far; leave it out to keep the abilities the body already has
   const care = tendPlants(sim, m, now);
   const things = care.creations.map((c) => ({ ...c, state: plantState(c, now) }));
-  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, xp: skillsOf(sim, m) };
+  const interests = skillsOf(sim, m).map((k) => ({ key: k.key, name: k.name }));
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests };
   const r = life.advance(body, now);
   let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
-  // getting better at things
-  const skills = skillsOf(r.state, m);
+  // getting better at the things it is interested in
   const levels = { ...(m.levels || {}) };
-  for (const k of life.SKILLS) {
-    const lv = life.levelOf(skills[k] || 0);
-    if (m.levels && lv > (levels[k] || 0)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k} (level ${lv})`, text: null }].slice(-KEEP_EVENTS);
-    levels[k] = lv;
+  for (const k of skillsOf(r.state, m)) {
+    if (m.levels && k.level > (levels[k.key] || 0)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k.name} (level ${k.level})`, text: null }].slice(-KEEP_EVENTS);
+    levels[k.key] = k.level;
   }
   return { sim: r.state, m: { ...m, creations: care.creations, events, levels } };
 }
@@ -102,10 +101,35 @@ export const MAKE_EVERY_MS = 90 * 60_000;
 const HOUR_MS = 3_600_000;
 export const WILT_AFTER_MS = 30 * HOUR_MS, DIE_AFTER_MS = 50 * HOUR_MS, TIDY_AFTER_MS = 6 * HOUR_MS;
 
-// what it knows how to do: practice from the body, plus coding from the reflections
-export const skillsOf = (sim, m) => ({ ...(sim.xp || {}), coding: Math.max((sim.xp && sim.xp.coding) || 0, m.codingXp || 0) });
-export const interestNames = (m, memory) => [...(m.interests || []), ...(((memory && memory.interests && memory.interests.interests) || []))].filter((i) => (i.strength || 1) >= 2).map((i) => ({ name: i.name }));
-const MAKE_XP = { flower: ['gardening', 3], mushroom: ['gardening', 3], plant: ['gardening', 5], mound: ['gardening', 4], garden: ['gardening', 9], cairn: ['building', 4], bench: ['building', 5], lantern: ['building', 5], chime: ['building', 5], hut: ['building', 9], workshop: ['building', 9], sign: ['reading', 4], library: ['reading', 9], observatory: ['reading', 9] };
+// Its skills are its interests: the ones in its interests file (with how often each has come back at a reflection) and the ones it noticed live.
+export function allInterests(m, memory = null) {
+  const file = (memory && memory.interests && memory.interests.interests) || m.fileInterests || [];
+  const out = [];
+  for (const i of [...(m.interests || []), ...file]) {
+    const key = life.interestKey(i.name);
+    if (!key) continue;
+    const have = out.find((x) => life.interestKey(x.name) === key);
+    if (have) { have.mentions = Math.max(have.mentions || 0, i.mentions || 0); continue; }
+    out.push({ name: i.name, strength: i.strength || 1, mentions: i.mentions || 0 });
+  }
+  return out;
+}
+export function skillsOf(sim, m, memory = null) {
+  const list = allInterests(m, memory);
+  return life.skillList(list, sim.xp || {}, life.skillExtra(list, m.practice || {}, m.codingXp || 0));
+}
+// practice that does not happen in the body (looking things up, thinking, making) is kept on the mind, per interest
+function practiseOn(m, keys, amount) {
+  const practice = { ...(m.practice || {}) };
+  for (const k of keys) practice[k] = Math.round(((practice[k] || 0) + amount) * 100) / 100;
+  return { ...m, practice };
+}
+const MAKE_XP = { flower: 3, mushroom: 3, plant: 5, mound: 4, garden: 9, cairn: 4, bench: 5, lantern: 5, chime: 5, hut: 9, workshop: 9, sign: 4, library: 9, observatory: 9 };
+// what making something teaches: the interests it is about, or the interest the thing is named for
+export function makeLearners(skills, kind, name) {
+  const r = life.MAKE_REQS[kind] || {};
+  return skills.filter((k) => (r.words && life.relatesTo(k.name, r.words)) || (name && life.mentions(name, k.name))).map((k) => k.key);
+}
 
 // how a plant is doing, from when it was last watered
 export function plantState(c, now) {
@@ -154,8 +178,8 @@ export function parseMake(text) {
 
 export function placeCreation(sim, m, spec, now, memory = null) {
   const have = m.creations || [];
-  const can = life.canMake(spec.kind, skillsOf(sim, m), interestNames(m, memory));
-  if (!can.ok) return { error: `MAKE: you cannot make ${article(spec.kind)} ${spec.kind} yet. You still need ${can.missing.join(' and ')}. Practise, and follow your interests.` };
+  const can = life.canMake(spec.kind, skillsOf(sim, m, memory));
+  if (!can.ok) return { error: `MAKE: you cannot make ${article(spec.kind)} ${spec.kind} yet. You still need ${can.missing.join(' and ')}. You get better at the things you are interested in by doing things about them.` };
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && plantState(c, now) !== 'dead')) return { error: `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
@@ -202,13 +226,14 @@ export function shouldThink(sim, m, now, cfg) {
 
 export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const canMake = now - (m.lastMakeAt || 0) >= MAKE_EVERY_MS && (m.creations || []).length < MAX_CREATIONS;
-  const sk = skillsOf(sim, m), ints = interestNames(m, memory);
+  const sk = skillsOf(sim, m, memory);
   const unlocked = [], locked = [];
   for (const k of CREATION_KINDS) {
-    const c = life.canMake(k, sk, ints);
+    const c = life.canMake(k, sk);
     if (c.ok) unlocked.push(k); else locked.push(`${k} needs ${c.missing.join(' and ')}`);
   }
   const named = !!(m.name || memory.name);
+  const skillLine = sk.length ? 'What you are good at, which is what you are interested in (level 0 to 5): ' + sk.slice(0, 8).map((k) => `${k.name} L${k.level}`).join(', ') : 'You are not good at anything in particular yet. Skills come from what you are properly interested in.';
   const canLook = sim.abilities.includes('cafe');
   const hasYoutube = !!env.YOUTUBE_API_KEY;
   const system = [
@@ -222,12 +247,13 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     '=== INTERESTS ===  (optional, only if something new has caught your attention)',
     'name | strength 1-5 | why',
-    ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(locked.length ? [`Not yet: ${locked.join('; ')}. You get better at things by doing them, so a skill grows as you practise (gardening: looking after plants and digging; building: using benches, cairns and chimes; reading: the cafe, signs and books; coding: changing your own world at reflections), and you need to be genuinely interested in a thing to make it.`] : [])] : []),
+    ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
     ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.SOURCES.filter((x) => x !== 'youtube' || hasYoutube).join(', ')} (wikipedia if you do not say)`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
   ].join('\n');
   const parts = [mind.describeBody(sim, m.events, wake, now)];
+  parts.push(skillLine);
   if (memory.interests && (memory.interests.interests || []).length) {
     parts.push('What you are interested in: ' + memory.interests.interests.slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', '));
   }
@@ -376,6 +402,9 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}) 
   const page = await browseFn(topic, { youtubeKey: env.YOUTUBE_API_KEY || '' });
   const browsing = { actStart: act.start, at: now, topic, ...page };
   const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: page.extract }].slice(-20);
+  // looking something up is practice at whatever interest it is about
+  const learned = skillsOf(sim, m).filter((k) => life.mentions(`${topic} ${page.title || ''}`, k.name) || (!fresh && fromInterest && life.interestKey(fromInterest) === k.key)).map((k) => k.key);
+  m = practiseOn(m, learned, 3);
   const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `read about ${page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
   return { ...m, browsing, browsed, events, pendingLookup: null };
 }
@@ -422,6 +451,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   let name = m.name;
   if (!name && !memory.name && r.name) { name = r.name; add(`chose the name ${name}`, 'name'); }
   const interests = mergeLiveInterests(m.interests || [], r.interests, now);
+  // thinking about an interest is a little practice at it
+  m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0.6);
   let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0;
   const problems = [...r.problems];
   if (r.make && r.make.error) problems.push(r.make.error);
@@ -431,8 +462,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else {
       creations = [...creations, placed.creation];
       lastMakeAt = now;
-      const mx = MAKE_XP[r.make.kind];
-      if (mx) { next.xp = { ...(next.xp || {}), [mx[0]]: Math.round(((next.xp && next.xp[mx[0]]) || 0) * 100 + mx[1] * 100) / 100 }; }
+      m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), r.make.kind, `${r.make.name || ''}`), MAKE_XP[r.make.kind] || 3);
       if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }
@@ -457,6 +487,7 @@ export function publicState(sim, m, now) {
     weather: m.weather || null,
     creations: (m.creations || []).slice(-30),
     interests: m.interests || [],
+    skills: skillsOf(sim, m),
     mind: { thinksToday: m.thinksToday, day: m.day, nextThinkAt: m.nextThinkAt, lastModel: m.lastModel, lastError: m.lastError, started: m.started },
   };
 }
