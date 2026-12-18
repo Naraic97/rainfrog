@@ -8,6 +8,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import * as life from '../docs/life.js';
+import * as mind from './mind.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(process.env.REPO_ROOT || process.cwd());
@@ -30,7 +32,7 @@ const read = (p, fallback = '') => { try { return fs.readFileSync(p, 'utf8'); } 
 
 // ---------- path and content checks ----------
 
-export function checkPath(p) {
+export function checkPath(p, abilities = null, wake = 0) {
   if (typeof p !== 'string' || !p) return 'missing path';
   if (p.length > 80) return 'path too long';
   if (!/^[A-Za-z0-9._\-\/]+$/.test(p)) return 'only letters, numbers and . _ - / are allowed in paths';
@@ -39,6 +41,11 @@ export function checkPath(p) {
   if (p.split('/').some((s) => s === '' || s.startsWith('.'))) return 'no hidden files or empty folders';
   if (p.startsWith('docs/memory/')) return 'memory is written with the JOURNAL, NOTES and NAME markers, not as files';
   if (p.startsWith('docs/vendor/')) return 'docs/vendor/ holds the 3D library and cannot be changed';
+  if (p === 'docs/life.js') return 'docs/life.js holds the rules of the island and cannot be changed';
+  if (abilities && mind.CORE_FILES.includes(p) && !abilities.includes('reshape')) {
+    const a = mind.ABILITIES.find((x) => x.id === 'reshape');
+    return `${p} is locked until you unlock "${a.label}" at wake ${a.wake} (this is wake ${wake}). Until then you can add things in docs/things/`;
+  }
   if (!ALLOWED_EXT.has(path.posix.extname(p).toLowerCase())) return 'file type not allowed';
   return null;
 }
@@ -59,10 +66,10 @@ function syntaxCheckScript(code, asModule) {
   }
 }
 
-export function checkContent(p, text) {
+export function checkContent(p, text, maxBytes = LIMITS.maxFileBytes) {
   const ext = path.posix.extname(p).toLowerCase();
   if (!text.trim()) return 'file is empty';
-  if (Buffer.byteLength(text) > LIMITS.maxFileBytes) return `file is over ${LIMITS.maxFileBytes} bytes`;
+  if (Buffer.byteLength(text) > maxBytes) return `file is over ${maxBytes} bytes`;
 
   for (const m of text.matchAll(/https?:\/\/([^\s"'<>)\/\\]+)/gi)) {
     if (m[1].toLowerCase() !== 'www.w3.org') return `external address ${m[1]} is not allowed`;
@@ -111,7 +118,7 @@ export function parseReply(raw) {
   let body = raw.replace(/\r\n/g, '\n').trim();
   const whole = body.match(/^```[^\n]*\n([\s\S]*?)\n```$/);
   if (whole && /^=== /m.test(whole[1])) body = whole[1];
-  const header = /^=== (JOURNAL|NOTES|NAME|END|FILE (\S+)|DELETE (\S+)) ===\s*$/;
+  const header = /^=== (JOURNAL|NOTES|NAME|PLAN|INTERESTS|WANTS|LOOK UP|END|FILE (\S+)|DELETE (\S+)) ===\s*$/;
   const blocks = [];
   let cur = null;
   let ended = false;
@@ -124,6 +131,10 @@ export function parseReply(raw) {
       if (m[1] === 'JOURNAL') cur = { type: 'journal', lines: [] };
       else if (m[1] === 'NOTES') cur = { type: 'notes', lines: [] };
       else if (m[1] === 'NAME') cur = { type: 'name', lines: [] };
+      else if (m[1] === 'PLAN') cur = { type: 'plan', lines: [] };
+      else if (m[1] === 'INTERESTS') cur = { type: 'interests', lines: [] };
+      else if (m[1] === 'WANTS') cur = { type: 'wants', lines: [] };
+      else if (m[1] === 'LOOK UP') cur = { type: 'lookup', lines: [] };
       else if (m[2]) cur = { type: 'file', path: m[2], lines: [] };
       else cur = { type: 'delete', path: m[3], lines: [] };
     } else if (cur) {
@@ -174,7 +185,7 @@ function readOfferings() {
 async function fetchDrift() {
   if (process.env.NO_DRIFT) return null;
   try {
-    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/random/summary', {
+    const r = await fetch(`${process.env.WIKI_BASE || 'https://en.wikipedia.org'}/api/rest_v1/page/random/summary`, {
       signal: AbortSignal.timeout(8000),
       headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)' },
     });
@@ -200,6 +211,10 @@ function buildUserMessage(ctx, budget) {
   const parts = [head];
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
   parts.push(`## Your notes\n${notes.trim() || '(empty)'}`);
+  if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
+  if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
+  if (ctx.foundText) parts.push(`## What you looked up at the cafe\n${ctx.foundText}`);
+  if (ctx.unlocked && ctx.unlocked.length) parts.push('## Newly unlocked this wake\n' + ctx.unlocked.map((a) => `${a.label}: ${a.desc}`).join('\n'));
   if (offerings.length) parts.push('## Left for you\n' + offerings.map((o) => `[${o.file}]\n${o.text}`).join('\n\n'));
   if (drift) parts.push(`## Washed in with the rain\n${drift.title}: ${drift.extract}`);
 
@@ -309,20 +324,63 @@ function summary(lines) {
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + '\n'); } catch {} }
 }
 
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+const writeJson = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
+
+function interestsText(data, n) {
+  if (!data || (!data.interests.length && !data.wants.length)) return '';
+  const lines = [];
+  if (data.interests.length) {
+    lines.push('Interests (strength 1 to 5):');
+    for (const i of data.interests) lines.push(`- ${i.name} | ${i.strength} | ${i.why || ''} (since wake ${i.first}, last said wake ${i.last}${i.last < n - 3 ? ', fading' : ''})`);
+  }
+  if (data.wants.length) { lines.push('Things you want:'); for (const w of data.wants) lines.push(`- ${w.text} (since wake ${w.first})`); }
+  return lines.join('\n');
+}
+
 async function main() {
   fs.mkdirSync(MEM, { recursive: true });
   const system = read(path.join(HERE, 'prompt.md'));
   const state = readState();
   const now = new Date();
+  const nowMs = now.getTime();
+  const n = (state.wakes || 0) + 1;
+  const lim = mind.limitsFor(n, LIMITS);
+  const abilitiesNow = mind.abilitiesFor(n);
+  const newlyUnlocked = mind.ABILITIES.filter((a) => a.wake === n);
+
+  // the body: bring the island's rules forward from the last wake to now
+  const snap = readJson(path.join(MEM, 'world-state.json'), null) || life.initialState(nowMs, 1337, mind.abilitiesFor(n - 1));
+  const adv = life.advance(snap, nowMs);
+  const sim = adv.state;
+  sim.abilities = abilitiesNow;
+
+  const prevInterests = readJson(path.join(MEM, 'interests.json'), mind.emptyInterests());
+  const found = readJson(path.join(MEM, 'found.json'), []);
+  const lastFound = found.filter((f) => f.wake === n - 1);
+  const olderFound = found.filter((f) => f.wake < n - 1).slice(-6);
+  const foundText = [
+    ...lastFound.map((f) => `You looked up "${f.topic}" and found ${f.title ? `"${f.title}": ${f.extract}` : f.extract}`),
+    olderFound.length ? `Earlier you also looked up: ${olderFound.map((f) => f.topic).join('; ')}` : '',
+  ].filter(Boolean).join('\n');
+
+  const issueGifts = await mind.fetchGifts();
+  const fileOfferings = readOfferings();
   const ctx = {
     state,
     now,
     notes: read(path.join(MEM, 'notes.md')),
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),
-    offerings: readOfferings(),
+    offerings: [...issueGifts.map((g) => ({ file: g.file, text: g.text })), ...fileOfferings].slice(0, 5),
     drift: await fetchDrift(),
     files: worldFiles(),
+    body: mind.describeBody(sim, adv.events, n, nowMs),
+    interestsText: interestsText(prevInterests, n),
+    foundText,
+    unlocked: newlyUnlocked,
   };
 
   const order = (process.env.PROVIDER ? [process.env.PROVIDER] : (process.env.PROVIDERS || 'gemini,compat').split(',')).map((s) => s.trim());
@@ -355,6 +413,10 @@ async function main() {
   const journalBlock = blocks.find((b) => b.type === 'journal');
   const notesBlock = blocks.find((b) => b.type === 'notes');
   const nameBlock = blocks.find((b) => b.type === 'name');
+  const planBlock = blocks.find((b) => b.type === 'plan');
+  const interestsBlock = blocks.find((b) => b.type === 'interests');
+  const wantsBlock = blocks.find((b) => b.type === 'wants');
+  const lookupBlock = blocks.find((b) => b.type === 'lookup');
   const fileBlocks = blocks.filter((b) => b.type === 'file');
   const deleteBlocks = blocks.filter((b) => b.type === 'delete');
 
@@ -369,9 +431,9 @@ async function main() {
   let worldBytes = worldFiles().reduce((s, f) => s + f.size, 0);
   const accepted = [];
   for (const b of fileBlocks) {
-    if (accepted.length >= LIMITS.maxFilesPerWake) { feedback.push(`${b.path}: skipped, you can write at most ${LIMITS.maxFilesPerWake} files a wake`); continue; }
+    if (accepted.length >= lim.maxFilesPerWake) { feedback.push(`${b.path}: skipped, you can write at most ${lim.maxFilesPerWake} files a wake`); continue; }
     const text = b.text + '\n';
-    const why = checkPath(b.path) || checkContent(b.path, text);
+    const why = checkPath(b.path, abilitiesNow, n) || checkContent(b.path, text, lim.maxFileBytes);
     if (why) { feedback.push(`${b.path}: not saved. ${why}`); continue; }
     const existing = fs.existsSync(path.join(ROOT, b.path)) ? fs.statSync(path.join(ROOT, b.path)).size : 0;
     if (worldBytes - existing + Buffer.byteLength(text) > LIMITS.maxWorldBytes) { feedback.push(`${b.path}: not saved, your world is full`); continue; }
@@ -380,7 +442,7 @@ async function main() {
   }
   const removals = [];
   for (const b of deleteBlocks) {
-    const why = checkPath(b.path);
+    const why = checkPath(b.path, abilitiesNow, n);
     if (why) { feedback.push(`${b.path}: not deleted. ${why}`); continue; }
     if (b.path === 'docs/index.html') { feedback.push('docs/index.html: not deleted, it is your front door'); continue; }
     if (!fs.existsSync(path.join(ROOT, b.path))) { feedback.push(`${b.path}: not deleted, it does not exist`); continue; }
@@ -395,7 +457,6 @@ async function main() {
   for (const p of removals) fs.unlinkSync(path.join(ROOT, p));
 
   // memory
-  const n = (state.wakes || 0) + 1;
   const date = now.toISOString().slice(0, 10);
   const stamp = `${date} ${now.toISOString().slice(11, 16)} UTC`;
   let journalFile = path.join(MEM, 'journal.md');
@@ -416,15 +477,52 @@ async function main() {
     if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;
     else feedback.push('name: not changed, use up to 40 letters, numbers, spaces, apostrophes or hyphens');
   }
-  fs.writeFileSync(path.join(MEM, 'state.json'), JSON.stringify(newState, null, 2) + '\n');
+  writeJson(path.join(MEM, 'state.json'), newState);
+
+  // interests and wants
+  let interestNames = [];
+  if (interestsBlock || wantsBlock) {
+    const ints = interestsBlock ? mind.parseInterests(interestsBlock.text) : { list: [], problems: [] };
+    feedback.push(...ints.problems);
+    const wants = wantsBlock ? mind.parseWants(wantsBlock.text) : null;
+    writeJson(path.join(MEM, 'interests.json'), mind.mergeInterests(prevInterests, ints.list, wants, n, stamp));
+    interestNames = ints.list.map((i) => i.name);
+  } else if (!fs.existsSync(path.join(MEM, 'interests.json'))) writeJson(path.join(MEM, 'interests.json'), prevInterests);
+
+  // the cafe
+  let looked = [];
+  if (lookupBlock) {
+    if (!abilitiesNow.includes('cafe')) feedback.push(`LOOK UP: the cafe opens at wake ${mind.ABILITIES.find((a) => a.id === 'cafe').wake}; you are on wake ${n}`);
+    else {
+      const topics = mind.parseLookups(lookupBlock.text);
+      looked = await mind.lookUp(topics);
+      writeJson(path.join(MEM, 'found.json'), [...found, ...looked.map((f) => ({ wake: n, ...f }))].slice(-14));
+    }
+  }
+
+  // the plan: what the body will do next
+  let intents = [];
+  if (planBlock) {
+    const plan = mind.parsePlan(planBlock.text, lim.planSteps);
+    intents = plan.intents;
+    feedback.push(...plan.problems);
+  }
+  if (looked.length && !intents.some((i) => i.a === 'use' && i.place === 'cafe')) intents.unshift({ a: 'use', place: 'cafe' });
+  sim.queue = intents;
+  writeJson(path.join(MEM, 'world-state.json'), sim);
+  const prevEvents = readJson(path.join(MEM, 'events.json'), { events: [] }).events || [];
+  writeJson(path.join(MEM, 'events.json'), { events: [...prevEvents, ...adv.events].slice(-120) });
+  writeJson(path.join(MEM, 'abilities.json'), mind.abilityReport(n));
+
   fs.writeFileSync(path.join(MEM, 'feedback.md'), feedback.length ? feedback.map((f) => `- ${f}`).join('\n') + '\n' : '');
 
-  // offerings read this wake move to the archive
+  // offerings read this wake move to the archive; gifts left as issues are closed
   const seen = readOfferings();
   if (seen.length) {
     fs.mkdirSync(path.join(OFFER, 'archive'), { recursive: true });
     for (const o of seen) fs.renameSync(path.join(OFFER, o.file), path.join(OFFER, 'archive', `${date}-${o.file}`));
   }
+  await mind.closeGifts(issueGifts, n);
 
   appendLog({
     n,
@@ -434,18 +532,22 @@ async function main() {
     seconds: Math.round((Date.now() - started) / 1000),
     attempts: tried.map((t) => t.slice(0, 200)),
     drift: ctx.drift ? ctx.drift.title : null,
-    offerings: seen.map((o) => o.file),
+    offerings: [...issueGifts.map((g) => g.file), ...seen.map((o) => o.file)],
     wrote: accepted.map((f) => f.path),
     removed: removals,
     turnedAway: feedback.map((f) => String(f).slice(0, 240)),
     name: newState.name,
     journal: entry.slice(0, 600),
+    plan: intents.map((i) => (i.a === 'use' || i.a === 'go' ? `${i.a} ${i.place}` : i.text ? `${i.a}: ${i.text}` : i.a === 'wait' ? `wait ${i.minutes}` : i.a)),
+    lookedUp: looked.map((f) => f.title || f.topic),
+    interests: interestNames,
+    unlocked: newlyUnlocked.map((a) => a.label),
   });
 
   summary([
     `Wake ${n} done. Models tried:`,
     ...tried.map((t) => `- ${t}`),
-    `Wrote ${accepted.length} file(s), removed ${removals.length}, rejected ${feedback.length} thing(s).`,
+    `Wrote ${accepted.length} file(s), removed ${removals.length}, planned ${intents.length} step(s), looked up ${looked.length}, rejected ${feedback.length} thing(s).`,
     ...feedback.map((f) => `- rejected: ${f}`),
   ]);
 }

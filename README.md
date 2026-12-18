@@ -50,3 +50,12 @@ node --test engine/test-smoke.mjs
 ```
 
 The first uses a fake model and a local stand-in server, so it needs no network or keys. The second runs the browser check and needs Chrome.
+
+## The island's life, interests and gifts
+
+- **Body** (`docs/life.js`): a clock-driven set of rules (day and night, sleep, five needs, six places, cooldowns) that runs live in the page. It is deterministic, so every viewer sees the same frog. The frog cannot edit this file.
+- **Mind** (`engine/wake.mjs`, `engine/mind.mjs`): at each wake the model is told what its body has done, then answers with a plan of steps, its interests and wants, and optional cafe look-ups.
+- **Interests** are tracked with history in `docs/memory/interests.json` and shown in the Interests tab.
+- **Unlocks**: the internet cafe (wake 3), longer plans (wake 5), permission to change the core page files (wake 8) and more files per wake (wake 15).
+- **Gifts**: open an issue on this repo as the owner. The frog reads it at its next wake, replies and closes it. Issues from anyone else are ignored.
+- Tests: `node engine/test.mjs`, `node engine/test-life.mjs`, `node --test engine/test-mind.mjs`, `node engine/test-smoke.mjs`.

@@ -121,6 +121,7 @@ export function makeFrog() {
   }
 
   // feet with toes
+  const feet = [];
   for (const side of [-1, 1]) {
     const foot = new THREE.Group();
     foot.position.set(side * 0.55, 0.13, 0.62);
@@ -129,6 +130,7 @@ export function makeFrog() {
       foot.add(ball(toeSkin, 0.085, [dx, -0.02, 0.4 + (dx === 0 ? 0.04 : 0)], [1, 0.62, 1.25], [16, 10]));
     }
     group.add(foot);
+    feet.push({ g: foot, side, z: foot.position.z, y: foot.position.y });
   }
 
   let nextBlink = 2.5;
@@ -136,44 +138,76 @@ export function makeFrog() {
   let hopStart = -1;
   let nextHop = 5;
   let hops = 0;
+  let phase = 0;
   const look = { x: 0, y: 0 };
   const tmp = new THREE.Vector3();
+  // smoothed pose values, so changing activity blends instead of snapping
+  const cur = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0 };
+  const TARGETS = {
+    walk: { walk: 1, lean: 0.06 },
+    sit: {},
+    eat: { crouch: 0.03, nod: 1 },
+    think: { tilt: 1, up: 1, crouch: 0.02 },
+    look: { scan: 1, up: 0.3, lean: -0.04 },
+    sleep: { sleep: 1, crouch: 0.14 },
+    idle: {},
+  };
 
-  function update(t, dt = 0.016, camera) {
-    // breathing and a slow sway
-    const breathe = 1 + 0.016 * Math.sin(t * 1.6);
-    group.rotation.y = 0.1 * Math.sin(t * 0.4);
+  // motion = { mode, speed } from the island's rules; mode is walk, sit, eat, think, look or sleep
+  function update(t, dt = 0.016, camera, motion = { mode: 'idle', speed: 0 }) {
+    const target = { crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, ...(TARGETS[motion.mode] || {}) };
+    const k = 1 - Math.exp(-dt * 6);
+    for (const key of Object.keys(cur)) cur[key] += (target[key] - cur[key]) * k;
 
-    // now and then a small hop
+    phase += dt * 7.5 * cur.walk;
+    const breathe = 1 + (0.016 + 0.01 * cur.sleep) * Math.sin(t * (1.6 - 0.8 * cur.sleep));
+    const bob = Math.abs(Math.sin(phase)) * 0.06 * cur.walk;
+
+    // an occasional small hop, only when sitting about
     if (hopStart < 0 && t > nextHop) { hopStart = t; hops++; }
     let lift = 0, squash = 0;
     if (hopStart >= 0) {
       const u = (t - hopStart) / 0.9;
-      if (u >= 1) { hopStart = -1; nextHop = t + 6 + ((hops * 3.7) % 6); }
+      if (u >= 1 || motion.mode !== 'idle') { hopStart = -1; nextHop = t + 6 + ((hops * 3.7) % 6); }
       else if (u < 0.2) squash = Math.sin((u / 0.2) * Math.PI * 0.5) * 0.1;
       else if (u < 0.7) { const v = (u - 0.2) / 0.5; lift = Math.sin(v * Math.PI) * 0.3; squash = -0.05 * Math.sin(v * Math.PI); }
       else { const v = (u - 0.7) / 0.3; squash = Math.sin((1 - v) * Math.PI * 0.5) * 0.09; }
-    }
-    group.position.y = lift;
-    body.scale.set(1 + squash * 0.6, breathe * (1 - squash), 1 + squash * 0.6);
-    body.position.y = squash > 0 ? -squash * 0.9 : 0;
+    } else if (motion.mode !== 'idle') nextHop = Math.max(nextHop, t + 6);
 
-    // eyes follow the camera a little
+    group.position.y = lift + bob;
+    const crouch = cur.crouch + squash;
+    body.scale.set(1 + crouch * 0.6, breathe * (1 - crouch), 1 + crouch * 0.6);
+    body.position.y = -crouch * 0.9;
+    body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep);
+    body.rotation.z = Math.sin(phase) * 0.07 * cur.walk + cur.tilt * 0.07;
+    body.rotation.x = cur.lean + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05;
+
+    // feet step while walking
+    for (const f of feet) {
+      const s = Math.sin(phase + (f.side > 0 ? Math.PI : 0));
+      f.g.position.z = f.z + s * 0.22 * cur.walk;
+      f.g.position.y = f.y + Math.max(0, Math.cos(phase + (f.side > 0 ? Math.PI : 0))) * 0.1 * cur.walk;
+    }
+
+    // eyes follow the camera a little, look up when thinking, scan when looking out
+    let tx = 0, ty = 0;
     if (camera) {
       tmp.copy(camera.position);
       group.worldToLocal(tmp);
-      const dx = tmp.x - 0, dy = tmp.y - 1.4, dz = Math.max(0.5, tmp.z);
-      const tx = clamp(Math.atan2(dx, dz), -0.5, 0.5) * 0.5;
-      const ty = clamp(Math.atan2(dy, dz), -0.4, 0.4) * 0.5;
-      const k = 1 - Math.exp(-dt * 6);
-      look.x += (tx - look.x) * k;
-      look.y += (ty - look.y) * k;
+      const dx = tmp.x, dy = tmp.y - 1.4, dz = Math.max(0.5, tmp.z);
+      tx = clamp(Math.atan2(dx, dz), -0.5, 0.5) * 0.5;
+      ty = clamp(Math.atan2(dy, dz), -0.4, 0.4) * 0.5;
     }
+    tx = tx * (1 - cur.scan) + Math.sin(t * 0.8) * 0.4 * cur.scan;
+    ty = ty * (1 - cur.up) + 0.35 * cur.up;
+    const kk = 1 - Math.exp(-dt * 6);
+    look.x += (tx - look.x) * kk;
+    look.y += (ty - look.y) * kk;
     for (const e of eyes) { e.pupil.rotation.y = look.x; e.pupil.rotation.x = -look.y; }
 
-    // blink
+    // blink, and eyes shut when asleep
     if (t > nextBlink) { blinkUntil = t + 0.14; nextBlink = t + 2.5 + ((t * 7.31) % 3.5); }
-    const closed = t < blinkUntil;
+    const closed = t < blinkUntil || cur.sleep > 0.6;
     for (const e of eyes) { e.lid.visible = closed; e.eye.scale.y = closed ? 0.25 : 1; }
   }
 

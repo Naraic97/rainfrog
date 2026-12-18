@@ -1,30 +1,38 @@
 import * as THREE from 'three';
 import { makeFrog } from './frog.js';
+import * as life from './life.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
+// The island clock is real time. ?at=2026-12-18T23:40:00Z shows it at another moment (for looking at night, sleep, etc.).
+const params = new URLSearchParams(location.search);
+const fake = params.get('at') ? Date.parse(params.get('at')) : NaN;
+const clockShift = Number.isFinite(fake) ? fake - Date.now() : 0;
+const nowMs = () => Date.now() + clockShift;
+
 const scene = new THREE.Scene();
 const sky = new THREE.Color(0xdfe6dc);
 scene.background = sky;
-scene.fog = new THREE.Fog(sky, 16, 34);
+scene.fog = new THREE.Fog(sky, 18, 40);
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xa9b8a5, 1.4));
+const hemi = new THREE.HemisphereLight(0xffffff, 0xa9b8a5, 1.4);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(4, 8, 5);
 scene.add(sun);
 
 const ground = new THREE.Mesh(
-  new THREE.CylinderGeometry(7, 7.4, 0.6, 56),
+  new THREE.CylinderGeometry(11, 11.5, 0.6, 72),
   new THREE.MeshStandardMaterial({ color: 0x9fb592, roughness: 1 }),
 );
 ground.position.y = -0.3;
 scene.add(ground);
 
 const shadow = new THREE.Mesh(
-  new THREE.CircleGeometry(1.35, 40),
+  new THREE.CircleGeometry(1.35 * 0.7, 40),
   new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16 }),
 );
 shadow.rotation.x = -Math.PI / 2;
@@ -32,9 +40,12 @@ shadow.position.y = 0.01;
 scene.add(shadow);
 
 const frog = makeFrog();
+const FROG_SCALE = 0.7;
+frog.group.scale.setScalar(FROG_SCALE);
 scene.add(frog.group);
 
-const view = { yaw: 0.45, pitch: 0.26, dist: 7.2 };
+// ---------- looking around ----------
+const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 };
 let touched = false;
 let drag = null;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -49,7 +60,7 @@ canvas.addEventListener('pointermove', (e) => {
 const release = () => { drag = null; };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('wheel', (e) => { view.dist = clamp(view.dist + e.deltaY * 0.006, 4, 14); touched = true; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('wheel', (e) => { view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 22); touched = true; e.preventDefault(); }, { passive: false });
 
 function resize() {
   const w = window.innerWidth;
@@ -61,8 +72,31 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+// ---------- the island's rules, running live ----------
+let sim = life.initialState(nowMs(), 1337, []);
+let lastPose = life.pose(sim, nowMs());
+let lastAdvance = 0;
+
+async function loadSnapshot() {
+  try {
+    const r = await fetch('memory/world-state.json', { cache: 'no-cache' });
+    if (!r.ok) return;
+    const snap = await r.json();
+    if (snap && typeof snap.t === 'number' && snap.needs) { sim = snap; lastAdvance = 0; }
+  } catch (e) { /* keep the local state */ }
+}
+loadSnapshot();
+setInterval(loadSnapshot, 120000);
+
 const frameFns = [];
-const ctx = { THREE, scene, camera, renderer, frog: frog.group, onFrame: (fn) => frameFns.push(fn) };
+const ctx = {
+  THREE, scene, camera, renderer,
+  frog: frog.group,
+  onFrame: (fn) => frameFns.push(fn),
+  life,
+  now: nowMs,
+  getPose: () => lastPose,
+};
 
 async function loadThings() {
   let list = [];
@@ -73,22 +107,76 @@ async function loadThings() {
 }
 loadThings();
 
+// ---------- speech bubble and status for the page ----------
+const bubble = document.getElementById('bubble');
+const headPos = new THREE.Vector3();
+let lastStatus = 0;
+
+const dayCol = new THREE.Color(0xdfe6dc), duskCol = new THREE.Color(0xe3a77a), nightCol = new THREE.Color(0x232d47);
+function applyDaylight(d) {
+  const c = d > 0.5 ? duskCol.clone().lerp(dayCol, (d - 0.5) * 2) : nightCol.clone().lerp(duskCol, d * 2);
+  sky.copy(c);
+  scene.fog.color.copy(c);
+  hemi.intensity = 0.6 + 0.8 * d;
+  sun.intensity = 0.1 + 1.5 * d;
+}
+
 const clock = new THREE.Clock();
+let heading = 0.5;
+const camTarget = new THREE.Vector3(0, 1, 0);
+
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   const t = clock.elapsedTime;
-  frog.update(t, dt, camera);
+  const now = nowMs();
+
+  if (now - sim.t > 250) sim = life.advance(sim, now).state;
+  lastPose = life.pose(sim, now);
+  const p = lastPose;
+
+  // face the way it is going, turning the short way round
+  let diff = p.yaw - heading;
+  diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+  heading += diff * (1 - Math.exp(-dt * 8));
+  frog.group.position.x = p.x;
+  frog.group.position.z = p.z;
+  frog.group.rotation.y = heading;
+  shadow.position.x = p.x;
+  shadow.position.z = p.z;
+
+  frog.update(t, dt, camera, { mode: p.mode, speed: p.speed || 0 });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
+
+  applyDaylight(life.daylight(now));
+
+  camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
+  camTarget.z += (p.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
   const aspect = camera.aspect;
   const dist = view.dist * (aspect < 0.9 ? 1.5 : 1);
   const yaw = view.yaw + (touched ? 0 : Math.sin(t * 0.25) * 0.12);
   camera.position.set(
-    dist * Math.cos(view.pitch) * Math.sin(yaw),
-    1.1 + dist * Math.sin(view.pitch),
-    dist * Math.cos(view.pitch) * Math.cos(yaw),
+    camTarget.x + dist * Math.cos(view.pitch) * Math.sin(yaw),
+    0.8 + dist * Math.sin(view.pitch),
+    camTarget.z + dist * Math.cos(view.pitch) * Math.cos(yaw),
   );
-  camera.lookAt(0, 1.0, 0);
+  camera.lookAt(camTarget.x, 0.75, camTarget.z);
   renderer.render(scene, camera);
+
+  if (bubble) {
+    if (p.text) {
+      headPos.set(p.x, 2.1, p.z).project(camera);
+      bubble.style.display = 'block';
+      bubble.textContent = p.text;
+      bubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+      bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+    } else bubble.style.display = 'none';
+  }
+  if (t - lastStatus > 1) {
+    lastStatus = t;
+    window.dispatchEvent(new CustomEvent('frog-status', { detail: {
+      label: p.label, sleeping: p.sleeping, needs: sim.needs, mood: life.moodLabel(life.moodOf(sim.needs)), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+    } }));
+  }
 });

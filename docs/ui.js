@@ -5,6 +5,8 @@
 const WAKES_UTC = ['06:17', '11:43', '17:17', '22:43'];
 
 const nameEl = document.getElementById('name');
+const doingEl = document.getElementById('doing');
+const needsEl = document.getElementById('needs');
 const metaEl = document.getElementById('meta');
 const panel = document.getElementById('journal');
 const button = document.getElementById('open');
@@ -64,7 +66,7 @@ function line(label, ...parts) {
   return p;
 }
 
-let data = { log: [], journal: '', notes: '', things: [] };
+let data = { log: [], journal: '', notes: '', things: [], interests: { interests: [], wants: [], pastWants: [] }, events: [], abilities: { wake: 0, list: [] } };
 
 function renderActivity() {
   view.replaceChildren();
@@ -84,6 +86,10 @@ function renderActivity() {
       if (e.model) box.append(line('Thought with', el('span', '', e.model + (e.seconds ? ` (${e.seconds}s)` : ''))));
       if (e.drift) box.append(line('Read about', el('span', '', e.drift)));
       if (e.offerings && e.offerings.length) box.append(line('Gifts read:', ...e.offerings.map((f) => el('span', '', f))));
+      if (e.unlocked && e.unlocked.length) box.append(line('Unlocked:', ...e.unlocked.map((x) => el('span', '', x))));
+      if (e.plan && e.plan.length) box.append(line('Planned:', el('span', '', e.plan.join(' → '))));
+      if (e.lookedUp && e.lookedUp.length) box.append(line('Looked up at the cafe:', ...e.lookedUp.map((x) => el('span', '', x))));
+      if (e.interests && e.interests.length) box.append(line('Interests:', ...e.interests.map((x) => el('span', '', x))));
       if (e.wrote && e.wrote.length) box.append(line('Wrote', ...e.wrote.map(fileLink)));
       if (e.removed && e.removed.length) box.append(line('Removed', ...e.removed.map(fileLink)));
       if (!(e.wrote && e.wrote.length) && !(e.removed && e.removed.length)) box.append(el('p', 'quiet', 'Changed nothing in its world.'));
@@ -100,6 +106,44 @@ function renderActivity() {
     a.href = repo + '/commits/main'; a.target = '_blank'; a.rel = 'noopener';
     p.append(a);
     view.append(p);
+  }
+}
+
+const dots = (n) => '●'.repeat(n) + '○'.repeat(5 - n);
+
+function renderInterests() {
+  view.replaceChildren();
+  const d = data.interests;
+  const wake = (data.abilities && data.abilities.wake) || 0;
+  view.append(el('p', 'quiet', 'What it says it is interested in, and what it wants. It restates these each wake, so you can see them grow and fade.'));
+  if (!d.interests.length) view.append(el('p', '', 'Nothing yet. It has not said it is interested in anything.'));
+  for (const i of d.interests) {
+    const box = el('div', 'entry');
+    const h = el('h2', '', `${dots(i.strength)} · since wake ${i.first} · last said wake ${i.last}${wake && i.last < wake - 3 ? ' · fading' : ''}`);
+    box.append(h, el('p', '', i.name));
+    if (i.why) box.append(el('p', 'quiet', i.why));
+    if (i.history && i.history.length > 1) box.append(el('p', 'quiet', 'over time: ' + i.history.map((x) => `w${x[0]}:${x[1]}`).join('  ')));
+    view.append(box);
+  }
+  const wants = el('div', 'entry');
+  wants.append(el('h2', '', 'WANTS'));
+  if (!d.wants.length) wants.append(el('p', 'quiet', 'Nothing it wants right now.'));
+  for (const w of d.wants) wants.append(el('p', '', `${w.text} (since wake ${w.first})`));
+  if (d.pastWants && d.pastWants.length) { wants.append(el('p', 'k', 'No longer wanted:')); for (const w of d.pastWants.slice().reverse()) wants.append(el('p', 'quiet', w.text)); }
+  view.append(wants);
+}
+
+function renderLife() {
+  view.replaceChildren();
+  view.append(el('p', 'quiet', 'What its body has been doing, by the rules of the island.'));
+  const ev = data.events.slice().reverse().slice(0, 60);
+  if (!ev.length) { view.append(el('p', '', 'Nothing recorded yet.')); return; }
+  for (const e of ev) {
+    const t = new Date(e.t).toISOString().slice(11, 16) + ' UTC';
+    const box = el('div', 'entry');
+    box.append(el('h2', '', t + (e.kind === 'refused' ? ' · refused' : '')));
+    box.append(el('p', e.kind === 'refused' ? 'quiet' : '', e.kind === 'refused' ? e.text : e.label + (e.text ? ` — "${e.text}"` : '')));
+    view.append(box);
   }
 }
 
@@ -125,13 +169,23 @@ function renderNotes() {
 
 function renderWorld() {
   view.replaceChildren();
+  const ab = el('div', 'entry');
+  ab.append(el('h2', '', 'UNLOCKS'));
+  const wake = (data.abilities && data.abilities.wake) || 0;
+  for (const a of data.abilities.list || []) {
+    ab.append(el('p', a.unlocked ? '' : 'quiet', (a.unlocked ? 'Unlocked: ' : `Wake ${a.wake}: `) + a.label));
+    ab.append(el('p', 'quiet', a.desc));
+  }
+  if (!(data.abilities.list || []).length) ab.append(el('p', 'quiet', 'Nothing recorded yet.'));
+  view.append(ab);
   const box = el('div', 'entry');
-  box.append(el('p', '', data.things.length ? `${data.things.length} thing${data.things.length === 1 ? '' : 's'} it has added:` : 'It has not added anything yet.'));
+  box.append(el('h2', '', 'WHAT IT HAS ADDED'));
+  box.append(el('p', '', data.things.length ? `${data.things.length} thing${data.things.length === 1 ? '' : 's'}:` : 'It has not added anything yet.'));
   for (const t of data.things) { const p = el('p'); p.append(fileLink('docs/' + t)); box.append(p); }
   view.append(box);
 }
 
-const TABS = [['Activity', renderActivity], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
+const TABS = [['Activity', renderActivity], ['Interests', renderInterests], ['Life', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
 let current = 0;
 function show(i) {
   current = i;
@@ -146,6 +200,15 @@ button.addEventListener('click', () => {
   if (open) show(current);
 });
 button.textContent = 'activity';
+
+// a way to leave the frog something: opens a new issue on the project, which the frog reads at its next wake
+const giftEl = document.getElementById('gift');
+if (repo && giftEl) {
+  const a = el('a', '', 'leave it something');
+  a.href = repo + '/issues/new?title=' + encodeURIComponent('For the frog') + '&body=' + encodeURIComponent('Write anything here: a fact, a question, a topic to wonder about, a story. The frog reads it at its next wake, then this note is closed.');
+  a.target = '_blank'; a.rel = 'noopener';
+  giftEl.append(a, el('span', 'quiet', '  (it reads notes from the project owner only)'));
+}
 
 function hud(state) {
   const last = data.log.slice().reverse().find((e) => e.status === 'woke');
@@ -162,10 +225,35 @@ function hud(state) {
   metaEl.textContent = bits.join(' · ');
 }
 
-Promise.all([getJson('memory/state.json'), getJson('memory/log.json'), getText('memory/journal.md'), getText('memory/notes.md'), getJson('things.json')]).then(([state, log, journal, notes, things]) => {
+Promise.all([getJson('memory/state.json'), getJson('memory/log.json'), getText('memory/journal.md'), getText('memory/notes.md'), getJson('things.json'), getJson('memory/interests.json'), getJson('memory/events.json'), getJson('memory/abilities.json')]).then(([state, log, journal, notes, things, interests, events, abilities]) => {
   state = state || {};
-  data = { log: Array.isArray(log) ? log : [], journal, notes, things: (things && things.things) || [] };
+  data = {
+    log: Array.isArray(log) ? log : [], journal, notes, things: (things && things.things) || [],
+    interests: interests && interests.interests ? interests : { interests: [], wants: [], pastWants: [] },
+    events: (events && events.events) || [], abilities: abilities && abilities.list ? abilities : { wake: 0, list: [] },
+  };
   if (state.name) { nameEl.textContent = state.name; document.title = state.name; }
   hud(state);
   if (panel.classList.contains('open')) show(current);
+});
+
+// live status from the island's rules: what it is doing now, and how its needs are
+const NEED_ROWS = {};
+for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort']) {
+  const label = el('span', '', n);
+  const track = el('i');
+  const fill = el('b');
+  track.append(fill);
+  needsEl.append(label, track);
+  NEED_ROWS[n] = fill;
+}
+window.addEventListener('frog-status', (e) => {
+  const s = e.detail;
+  document.documentElement.classList.toggle('night', !!s.dark);
+  doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}`;
+  for (const n of Object.keys(NEED_ROWS)) {
+    const v = Math.max(0, Math.min(100, s.needs[n]));
+    NEED_ROWS[n].style.width = v + '%';
+    NEED_ROWS[n].style.background = v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f';
+  }
 });

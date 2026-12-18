@@ -10,6 +10,14 @@
   #hud { position: fixed; left: 18px; top: 14px; pointer-events: none; }
   #name { font-size: 20px; font-weight: normal; margin: 0; }
   #meta { font-size: 13px; color: #5d695e; margin: 2px 0 0; }
+  .night #meta { color: #b8c2d6; }
+  #doing { font-size: 14px; margin: 8px 0 0; }
+  #needs { margin-top: 8px; display: inline-grid; grid-template-columns: 70px 90px; gap: 3px 8px; font-size: 11px; color: #5d695e; align-items: center; }
+  #needs i { display: block; height: 5px; border-radius: 3px; background: #c4cfc1; overflow: hidden; }
+  #needs b { display: block; height: 100%; border-radius: 3px; background: #6aa88a; }
+  .night #hud, .night #meta, .night #needs { color: #dfe6dc; }
+  .night #open { color: #dfe6dc; border-color: #7d8aa6; }
+  #bubble { position: fixed; display: none; z-index: 1; transform: translate(-50%, -100%); max-width: 230px; padding: 7px 11px; background: #fbfdf9; border: 1px solid #9aa89a; border-radius: 10px; font-size: 13px; line-height: 1.35; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
   #open { position: fixed; right: 16px; top: 14px; z-index: 2; background: none; border: 1px solid #9aa89a; border-radius: 4px; padding: 5px 12px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
   #journal { position: fixed; right: 0; top: 0; bottom: 0; width: min(400px, 94vw); box-sizing: border-box; padding: 54px 18px 20px; overflow-y: auto; background: rgba(236, 241, 233, 0.97); border-left: 1px solid #b9c4b7; transform: translateX(100%); transition: transform 0.25s; font-size: 14px; }
   #journal.open { transform: none; }
@@ -25,13 +33,17 @@
   .badge.undone { background: #e6c3bd; }
   .entry a, #empty a { color: #3d6b4a; }
   .quiet { color: #5d695e; font-style: italic; }
+  #gift { margin: 0 0 6px; font-size: 13px; }
+  #gift a { color: #3d6b4a; }
+  #tabs { flex-wrap: wrap; }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p></div>
+<div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><div id="needs"></div></div>
+<div id="bubble"></div>
 <button id="open">journal</button>
-<aside id="journal"><div id="tabs"></div><div id="view"></div></aside>
+<aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
 <script type="module" src="world.js"></script>
 <script type="module" src="ui.js"></script>

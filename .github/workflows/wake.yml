@@ -14,6 +14,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -34,6 +35,7 @@ jobs:
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           NO_DRIFT: ${{ vars.NO_DRIFT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node engine/wake.mjs
       - name: Install browser check tool
         run: npm ci --prefix engine --no-audit --no-fund

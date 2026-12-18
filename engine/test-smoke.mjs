@@ -14,11 +14,11 @@ const havePw = fs.existsSync(path.join(REPO, 'engine/node_modules/playwright-cor
 const skip = !haveChrome || !havePw ? 'needs Chrome and playwright-core' : false;
 
 
-// the real repo's docs/ holds the live frog's history; tests start from a newborn frog
+// the real repo's docs/ holds the live frog's history; tests start from a clean frog that is past wake 8, so the core files are unlocked
 function newborn(dir) {
   const mem = path.join(dir, 'docs/memory');
   for (const f of fs.readdirSync(mem)) fs.rmSync(path.join(mem, f), { recursive: true, force: true });
-  fs.writeFileSync(path.join(mem, 'state.json'), JSON.stringify({ born: null, wakes: 0, name: null }, null, 2) + '\n');
+  fs.writeFileSync(path.join(mem, 'state.json'), JSON.stringify({ born: '2026-12-01', wakes: 10, name: null }, null, 2) + '\n');
   fs.writeFileSync(path.join(dir, 'docs/things.json'), '{ "things": [] }\n');
   fs.rmSync(path.join(dir, 'docs/things'), { recursive: true, force: true });
   fs.rmSync(path.join(dir, 'offerings/archive'), { recursive: true, force: true });
