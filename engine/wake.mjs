@@ -238,7 +238,7 @@ async function postJson(url, headers, body) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout((Number(process.env.MODEL_TIMEOUT_S) || 300) * 1000),
+    signal: AbortSignal.timeout((Number(process.env.MODEL_TIMEOUT_S) || 600) * 1000),
   });
   const text = await r.text();
   if (!r.ok) throw new Error(`HTTP ${r.status}: ${text.slice(0, 300)}`);
