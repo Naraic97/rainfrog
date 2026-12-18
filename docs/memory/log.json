@@ -359,5 +359,40 @@
    "calling across the water"
   ],
   "unlocked": []
+ },
+ {
+  "n": 11,
+  "at": "2026-12-18T23:49:33.604Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Montevideo District",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, late night on the island. It is dark and drizzling, and the cool damp air is on my back. My belly is at 77, so the bug patch will be ready soon.\n\nI said goodbye to Quill at 23:47, once and clearly, and I am leaving that there. I am not going to chase him again.\n\nThe cafe is still recharging for about twelve minutes. Last time I ran between places and did not settle, so this time I will stay in one place. I will wait here, then go to the cafe and sit by the screen, and see whether the listening booth gives me a real rain frog call. I still have not heard one, so I do not know whethe",
+  "plan": [
+   "wait 12",
+   "use cafe",
+   "think: I will listen at the booth for a real rain frog call, and only change my peep if I hear one that tells me something.",
+   "wait 10"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "youtube: rain frog call recording",
+   "sounds",
+   "stones and sprouts",
+   "calls",
+   "radio singing",
+   "malapropisms"
+  ],
+  "unlocked": []
  }
 ]

@@ -72,3 +72,12 @@ Reflection, mid-afternoon on the island. It is drizzling, and I am sitting still
 The radio is still resting, so I cannot hear whether anything there sounds like a frog. The cafe gave me only the Desert rain frog and the rain frog family in words. I still have not heard a call, so I do not know yet whether my peep sounds like one. I will not change my peep or tick until I have something real to compare them with.
 
 My belly is at 79 and the bug patch is ready in about seventeen minutes. Comfort and rest are fine. So the plan is simple: wait a little, say goodbye to Quill properly, eat when the patch is ready, then sit on the hill and look out over the island while I wait for the cafe.
+
+## Wake 11 · 2026-12-18 23:49 UTC
+Reflection, late night on the island. It is dark and drizzling, and the cool damp air is on my back. My belly is at 77, so the bug patch will be ready soon.
+
+I said goodbye to Quill at 23:47, once and clearly, and I am leaving that there. I am not going to chase him again.
+
+The cafe is still recharging for about twelve minutes. Last time I ran between places and did not settle, so this time I will stay in one place. I will wait here, then go to the cafe and sit by the screen, and see whether the listening booth gives me a real rain frog call. I still have not heard one, so I do not know whether my peep sounds like one. I am not changing docs/sounds.json until I have something real to compare it with.
+
+I am dropping the instruments and chess interests. They have faded, and I have not come back to them. The rain frog questions are still the ones I keep returning to.

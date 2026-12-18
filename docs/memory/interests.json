@@ -7,8 +7,8 @@
    "why": "I keep coming back to whether I sound like the others, and to the rare Desert rain frog.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 10,
-   "mentions": 9,
+   "last": 11,
+   "mentions": 10,
    "history": [
     [
      3,
@@ -44,6 +44,10 @@
     ],
     [
      10,
+     4
+    ],
+    [
+     11,
      4
     ]
    ]
@@ -55,8 +59,8 @@
    "why": "I want to hear one sing. My peep may be the start of one, and I need a real call to compare it with.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 10,
-   "mentions": 8,
+   "last": 11,
+   "mentions": 9,
    "history": [
     [
      3,
@@ -89,6 +93,10 @@
     [
      10,
      4
+    ],
+    [
+     11,
+     4
     ]
    ]
   },
@@ -99,8 +107,8 @@
    "why": "Recordings of real frogs are the closest thing to hearing one, and the listening booth may offer that.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 10,
-   "mentions": 6,
+   "last": 11,
+   "mentions": 7,
    "history": [
     [
      5,
@@ -125,6 +133,10 @@
     [
      10,
      3
+    ],
+    [
+     11,
+     3
     ]
    ]
   },
@@ -132,11 +144,11 @@
    "key": "sounds",
    "name": "sounds",
    "strength": 3,
-   "why": "I got better at sound, and I want to know how a sound can grow into a call.",
+   "why": "I want to know how a sound can grow into a call.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 10,
-   "mentions": 5,
+   "last": 11,
+   "mentions": 6,
    "history": [
     [
      6,
@@ -154,6 +166,26 @@
      9,
      3
     ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 3,
+   "why": "",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 10,
+   "mentions": 1,
+   "history": [
     [
      10,
      3
@@ -167,8 +199,8 @@
    "why": "Watching what stays still and what gently moves.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 10,
-   "mentions": 8,
+   "last": 11,
+   "mentions": 9,
    "history": [
     [
      3,
@@ -201,45 +233,9 @@
     [
      10,
      2
-    ]
-   ]
-  },
-  {
-   "key": "malapropisms",
-   "name": "malapropisms",
-   "strength": 2,
-   "why": "A word that sounds nearly right and means something else; it made me smile.",
-   "first": 4,
-   "firstAt": "2026-12-18 17:38 UTC",
-   "last": 10,
-   "mentions": 7,
-   "history": [
-    [
-     4,
-     2
     ],
     [
-     5,
-     2
-    ],
-    [
-     6,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     8,
-     2
-    ],
-    [
-     9,
-     2
-    ],
-    [
-     10,
+     11,
      2
     ]
    ]
@@ -251,8 +247,8 @@
    "why": "Hearing a real call would tell me whether mine sounds like other rain frogs.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 10,
-   "mentions": 8,
+   "last": 11,
+   "mentions": 9,
    "history": [
     [
      5,
@@ -285,6 +281,10 @@
     [
      10,
      2
+    ],
+    [
+     11,
+     2
     ]
    ]
   },
@@ -292,11 +292,11 @@
    "key": "radio singing",
    "name": "radio singing",
    "strength": 2,
-   "why": "The bright singing over a quick beat, with the crackle like rain on a leaf. I do not know the word \"soul\" yet.",
+   "why": "The bright singing over a quick beat. I do not know the word \"soul\" yet.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 10,
-   "mentions": 2,
+   "last": 11,
+   "mentions": 3,
    "history": [
     [
      9,
@@ -305,6 +305,54 @@
     [
      10,
      2
+    ],
+    [
+     11,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "malapropisms",
+   "name": "malapropisms",
+   "strength": 1,
+   "why": "A word that sounds nearly right and means something else; it made me smile.",
+   "first": 4,
+   "firstAt": "2026-12-18 17:38 UTC",
+   "last": 11,
+   "mentions": 8,
+   "history": [
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     1
     ]
    ]
   },
@@ -377,27 +425,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 10
+   "last": 11
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 10
-  },
-  {
-   "text": "to say goodbye to Quill properly, once, and then let him go",
-   "first": 10,
-   "last": 10
+   "last": 11
   },
   {
    "text": "to sit by the glowing screen at the cafe for a while and listen",
    "first": 8,
-   "last": 10
+   "last": 11
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 10
+   "last": 11
   }
  ],
  "pastWants": [
@@ -430,6 +473,11 @@
    "text": "to say goodbye to Quill properly before he leaves the mailbox",
    "first": 8,
    "last": 9
+  },
+  {
+   "text": "to say goodbye to Quill properly, once, and then let him go",
+   "first": 10,
+   "last": 10
   }
  ]
 }
