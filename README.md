@@ -106,7 +106,7 @@ It sleeps in the burrow, curled at the mouth of the mound, with a Zzz over it th
 
 Food is hunted. Small flies buzz over the vegetable patch; it stalks one, snaps its tongue out and either catches it or misses. `docs/flies.js` draws them and is locked like the rest of the island's machinery. Smelling, digging, tinkering, reading signs and sitting on benches each have their own pose.
 
-Wakes can start themselves: GitHub's cron is unreliable, so if the secret `GH_DISPATCH_TOKEN` (a fine-grained token with Actions read/write on this repo) is set, the Worker starts a wake every `WAKE_EVERY_HOURS` (default 3). The model for reflections is the repo variable `CLAUDE_MODEL`; live thoughts use `CLAUDE_FAST_MODEL`.
+Wakes can start themselves: GitHub's cron is unreliable, so if the secret `GH_DISPATCH_TOKEN` (a fine-grained token with Actions read/write on this repo) is set, the Worker starts a wake every `WAKE_EVERY_HOURS` (default 2). The model for reflections is the repo variable `CLAUDE_MODEL`; live thoughts use `CLAUDE_FAST_MODEL`.
 
 ### The workshop and the radio
 The workshop is a small shed with a workbench, shelves and an offer table. It starts with three odd objects. After that nothing turns up by itself: objects are the ones you leave for it (the "leave it there" box in the gift panel, same passphrase). When it works at the bench it asks the model what to do with one thing and does it for real: look closely, take apart (the parts become new objects), repair, change, combine two things, keep on a shelf, give away, or ignore. Offered things are not its own until it accepts; it can decline. Everything it does is in the day log, the Mind tab and the caption under the frog.

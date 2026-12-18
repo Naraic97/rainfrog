@@ -249,7 +249,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     '=== INTERESTS ===  (optional, only if something new has caught your attention)',
     'name | strength 1-5 | why',
-    ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
+    ...(canMake ? [(m.creations || []).length ? '=== MAKE ===  (optional, only if you really want to set something down on the island)' : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
     ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). library: reads a real old book a page at a time and remembers where you got to; poetry: poems; sounds: real recordings, such as frog calls, rain or birds`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
@@ -426,7 +426,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
 // ---------- keeping the wakes coming ----------
 // GitHub's own timer can miss runs, so with a token the always-on part asks GitHub to start a wake every few hours itself.
 export function wakeDue(m, now, env) {
-  return !!env.GH_DISPATCH_TOKEN && now - (m.lastDispatchAt || 0) >= (Number(env.WAKE_EVERY_HOURS) || 3) * 3600_000;
+  return !!env.GH_DISPATCH_TOKEN && now - (m.lastDispatchAt || 0) >= (Number(env.WAKE_EVERY_HOURS) || 2) * 3600_000;
 }
 export async function dispatchWake(env, fetchFn = fetch) {
   const repo = env.GH_REPO || 'Naraic97/rainfrog';
