@@ -1,0 +1,426 @@
+#!/usr/bin/env node
+// Wakes the frog once. No dependencies. Needs Node 18+.
+// Reads memory + world, asks a model what the frog does, checks it, applies it.
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(process.env.REPO_ROOT || process.cwd());
+const DOCS = path.join(ROOT, 'docs');
+const MEM = path.join(DOCS, 'memory');
+const OFFER = path.join(ROOT, 'offerings');
+
+const LIMITS = {
+  maxFileBytes: 40_000,
+  maxFilesPerWake: 6,
+  maxWorldBytes: 1_500_000,
+  notesChars: 4000,
+  journalChars: 3000,
+  journalRotateBytes: 120_000,
+};
+const ALLOWED_EXT = new Set(['.html', '.css', '.js', '.svg', '.json', '.md', '.txt']);
+
+const log = (...a) => console.log(...a);
+const read = (p, fallback = '') => { try { return fs.readFileSync(p, 'utf8'); } catch { return fallback; } };
+
+// ---------- path and content checks ----------
+
+export function checkPath(p) {
+  if (typeof p !== 'string' || !p) return 'missing path';
+  if (p.length > 80) return 'path too long';
+  if (!/^[A-Za-z0-9._\-\/]+$/.test(p)) return 'only letters, numbers and . _ - / are allowed in paths';
+  if (path.posix.normalize(p) !== p) return 'path must be plain, with no ./ or ../';
+  if (!p.startsWith('docs/')) return 'you can only change files inside docs/';
+  if (p.split('/').some((s) => s === '' || s.startsWith('.'))) return 'no hidden files or empty folders';
+  if (p.startsWith('docs/memory/')) return 'memory is written with the JOURNAL, NOTES and NAME markers, not as files';
+  if (p.startsWith('docs/vendor/')) return 'docs/vendor/ holds the 3D library and cannot be changed';
+  if (!ALLOWED_EXT.has(path.posix.extname(p).toLowerCase())) return 'file type not allowed';
+  return null;
+}
+
+function syntaxCheckScript(code, asModule) {
+  if (!asModule) {
+    try { new vm.Script(code); return null; } catch (e) { return e.message; }
+  }
+  const tmp = path.join(os.tmpdir(), `frogcheck-${process.pid}-${Math.random().toString(36).slice(2)}.mjs`);
+  fs.writeFileSync(tmp, code);
+  try {
+    execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
+    return null;
+  } catch (e) {
+    return String(e.stderr || e.message).split('\n').find((l) => /Error/.test(l)) || 'syntax error';
+  } finally {
+    try { fs.unlinkSync(tmp); } catch {}
+  }
+}
+
+export function checkContent(p, text) {
+  const ext = path.posix.extname(p).toLowerCase();
+  if (!text.trim()) return 'file is empty';
+  if (Buffer.byteLength(text) > LIMITS.maxFileBytes) return `file is over ${LIMITS.maxFileBytes} bytes`;
+
+  for (const m of text.matchAll(/https?:\/\/([^\s"'<>)\/\\]+)/gi)) {
+    if (m[1].toLowerCase() !== 'www.w3.org') return `external address ${m[1]} is not allowed`;
+  }
+  if (/["'(]\s*\/\/[a-z0-9-]+\.[a-z]{2,}/i.test(text)) return 'external address is not allowed';
+  if (/<\s*(iframe|object|embed|base|form)\b/i.test(text)) return 'iframe, object, embed, base and form tags are not allowed';
+  if (/http-equiv\s*=\s*["']?refresh/i.test(text)) return 'meta refresh is not allowed';
+  if (/XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|\beval\s*\(|new\s+Function\b|document\.cookie/.test(text)) {
+    return 'that script feature is not allowed (network, eval, cookies)';
+  }
+
+  if (ext === '.html') {
+    if (!/<\/html>\s*$/i.test(text.trim())) return 'page looks cut off: it must end with </html>';
+    for (const m of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      const attrs = m[1];
+      if (/\bsrc\s*=/i.test(attrs)) continue;
+      const type = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1] || '';
+      if (type && !/^(module|text\/javascript|application\/javascript)$/i.test(type)) continue;
+      const err = syntaxCheckScript(m[2], /module/i.test(type));
+      if (err) return `script has a syntax error: ${err}`;
+    }
+  } else if (ext === '.js') {
+    const err = syntaxCheckScript(text, /^\s*(import|export)\s/m.test(text));
+    if (err) return `script has a syntax error: ${err}`;
+  } else if (ext === '.svg') {
+    if (!/<svg\b/i.test(text) || !/<\/svg>\s*$/i.test(text.trim())) return 'svg looks cut off: it must start with <svg and end with </svg>';
+  } else if (ext === '.json') {
+    try { JSON.parse(text); } catch (e) { return `not valid JSON: ${e.message}`; }
+  } else if (ext === '.css') {
+    const open = (text.match(/{/g) || []).length;
+    const close = (text.match(/}/g) || []).length;
+    if (open !== close) return 'css has unbalanced braces';
+  }
+  return null;
+}
+
+// ---------- reply parsing ----------
+
+function unfence(text) {
+  const t = text.replace(/^\s*\n/, '').replace(/\s+$/, '');
+  const m = t.match(/^```[^\n]*\n([\s\S]*?)\n```$/);
+  return m ? m[1] : t;
+}
+
+export function parseReply(raw) {
+  let body = raw.replace(/\r\n/g, '\n').trim();
+  const whole = body.match(/^```[^\n]*\n([\s\S]*?)\n```$/);
+  if (whole && /^=== /m.test(whole[1])) body = whole[1];
+  const header = /^=== (JOURNAL|NOTES|NAME|END|FILE (\S+)|DELETE (\S+)) ===\s*$/;
+  const blocks = [];
+  let cur = null;
+  let ended = false;
+  for (const line of body.split('\n')) {
+    const m = line.match(header);
+    if (m) {
+      if (cur) blocks.push(cur);
+      cur = null;
+      if (m[1] === 'END') { ended = true; break; }
+      if (m[1] === 'JOURNAL') cur = { type: 'journal', lines: [] };
+      else if (m[1] === 'NOTES') cur = { type: 'notes', lines: [] };
+      else if (m[1] === 'NAME') cur = { type: 'name', lines: [] };
+      else if (m[2]) cur = { type: 'file', path: m[2], lines: [] };
+      else cur = { type: 'delete', path: m[3], lines: [] };
+    } else if (cur) {
+      cur.lines.push(line);
+    }
+  }
+  if (cur) blocks.push(cur);
+  const dropped = [];
+  if (!ended && blocks.length) {
+    const last = blocks[blocks.length - 1];
+    if (last.type === 'file' || last.type === 'notes') {
+      blocks.pop();
+      dropped.push(`your reply was cut off, so the last ${last.type === 'file' ? 'file (' + last.path + ')' : 'notes rewrite'} was thrown away`);
+    }
+  }
+  return { blocks: blocks.map((b) => ({ ...b, text: unfence(b.lines.join('\n')) })), dropped };
+}
+
+// ---------- world reading ----------
+
+function walk(dir, base = dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walk(full, base, out);
+    else if (e.isFile()) out.push({ rel: path.relative(ROOT, full).split(path.sep).join('/'), size: fs.statSync(full).size });
+  }
+  return out;
+}
+
+function worldFiles() {
+  if (!fs.existsSync(DOCS)) return [];
+  return walk(DOCS).filter((f) => !f.rel.startsWith('docs/memory/') && !f.rel.startsWith('docs/vendor/')).sort((a, b) => a.rel.localeCompare(b.rel));
+}
+
+function readState() {
+  try { return JSON.parse(read(path.join(MEM, 'state.json'), '{}')); } catch { return {}; }
+}
+
+function readOfferings() {
+  if (!fs.existsSync(OFFER)) return [];
+  return fs.readdirSync(OFFER, { withFileTypes: true })
+    .filter((e) => e.isFile() && /\.(txt|md)$/i.test(e.name) && !/^readme/i.test(e.name))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .slice(0, 3)
+    .map((e) => ({ file: e.name, text: read(path.join(OFFER, e.name)).slice(0, 1500) }));
+}
+
+async function fetchDrift() {
+  if (process.env.NO_DRIFT) return null;
+  try {
+    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/random/summary', {
+      signal: AbortSignal.timeout(8000),
+      headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)' },
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const title = String(j.title || '').slice(0, 100);
+    const extract = String(j.extract || '').slice(0, 700);
+    return title && extract ? { title, extract } : null;
+  } catch { return null; }
+}
+
+// ---------- prompt assembly ----------
+
+function buildUserMessage(ctx, budget) {
+  const { state, notes, feedback, offerings, drift, journal, files, now } = ctx;
+  const n = (state.wakes || 0) + 1;
+  const head = [
+    `Wake number ${n}. It is ${now.toISOString().slice(0, 10)}, ${now.toISOString().slice(11, 16)} UTC.`,
+    `Your name: ${state.name || '(you have not chosen one)'}`,
+    n === 1 ? 'This is your first wake. Your journal and notes are empty and your world is the starting page.' : '',
+  ].filter(Boolean).join('\n');
+
+  const parts = [head];
+  if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
+  parts.push(`## Your notes\n${notes.trim() || '(empty)'}`);
+  if (offerings.length) parts.push('## Left for you\n' + offerings.map((o) => `[${o.file}]\n${o.text}`).join('\n\n'));
+  if (drift) parts.push(`## Washed in with the rain\n${drift.title}: ${drift.extract}`);
+
+  let used = parts.join('\n\n').length;
+  const listing = files.map((f) => `${f.rel} (${f.size} bytes)`).join('\n');
+  used += listing.length + 200;
+
+  const journalRoom = Math.max(1500, Math.floor((budget - used) * 0.3));
+  let jtail = journal.trim();
+  if (jtail.length > journalRoom) jtail = '...' + jtail.slice(-journalRoom);
+  parts.push(`## Your recent journal\n${jtail || '(empty)'}`);
+  used += jtail.length + 40;
+
+  parts.push(`## Files in your world\n${listing || '(none)'}\ndocs/vendor/three.min.js (the 3D library, read only, not shown)`);
+
+  const order = [...files].sort((a, b) => {
+    const rank = (f) => (f.rel === 'docs/index.html' ? 0 : 1);
+    return rank(a) - rank(b) || a.size - b.size || a.rel.localeCompare(b.rel);
+  });
+  const shown = [];
+  const hidden = [];
+  for (const f of order) {
+    const text = read(path.join(ROOT, f.rel));
+    const cost = text.length + f.rel.length + 20;
+    if (used + cost <= budget) { shown.push(`--- ${f.rel} ---\n${text}`); used += cost; } else hidden.push(f.rel);
+  }
+  if (shown.length) parts.push('## File contents\n' + shown.join('\n\n'));
+  if (hidden.length) parts.push(`(Not shown this wake because there was no room: ${hidden.join(', ')})`);
+  return parts.join('\n\n');
+}
+
+// ---------- model providers ----------
+
+async function postJson(url, headers, body) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120_000),
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`HTTP ${r.status}: ${text.slice(0, 300)}`);
+  return JSON.parse(text);
+}
+
+const PROVIDERS = {
+  github: {
+    budget: Number(process.env.GITHUB_CONTEXT_CHARS) || 20_000,
+    available: () => !!process.env.GITHUB_TOKEN,
+    label: () => `GitHub Models (${process.env.GH_MODEL || 'openai/gpt-4.1'})`,
+    async call(system, user) {
+      const j = await postJson(process.env.GITHUB_MODELS_URL || 'https://models.github.ai/inference/chat/completions', {
+        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      }, {
+        model: process.env.GH_MODEL || 'openai/gpt-4.1',
+        messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+        max_tokens: 4000,
+        temperature: Number(process.env.TEMPERATURE) || 1,
+      });
+      return j.choices?.[0]?.message?.content || '';
+    },
+  },
+  gemini: {
+    budget: Number(process.env.GEMINI_CONTEXT_CHARS) || 60_000,
+    available: () => !!process.env.GEMINI_API_KEY,
+    label: () => `Gemini (${process.env.GEMINI_MODEL || 'gemini-flash-latest'})`,
+    async call(system, user) {
+      const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+      const j = await postJson(
+        `${process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'}/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        { 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        {
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: 'user', parts: [{ text: user }] }],
+          generationConfig: { maxOutputTokens: 12000, temperature: Number(process.env.TEMPERATURE) || 1 },
+        },
+      );
+      return (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+    },
+  },
+  mock: {
+    budget: 12_000,
+    available: () => !!process.env.MOCK_FILE,
+    label: () => 'mock',
+    async call(system, user) {
+      if (process.env.MOCK_DUMP) fs.writeFileSync(process.env.MOCK_DUMP, user);
+      return read(process.env.MOCK_FILE);
+    },
+  },
+};
+
+// ---------- main ----------
+
+function summary(lines) {
+  const text = lines.join('\n');
+  log(text);
+  if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + '\n'); } catch {} }
+}
+
+async function main() {
+  fs.mkdirSync(MEM, { recursive: true });
+  const system = read(path.join(HERE, 'prompt.md'));
+  const state = readState();
+  const now = new Date();
+  const ctx = {
+    state,
+    now,
+    notes: read(path.join(MEM, 'notes.md')),
+    feedback: read(path.join(MEM, 'feedback.md')),
+    journal: read(path.join(MEM, 'journal.md')),
+    offerings: readOfferings(),
+    drift: await fetchDrift(),
+    files: worldFiles(),
+  };
+
+  const order = (process.env.PROVIDER ? [process.env.PROVIDER] : (process.env.PROVIDERS || 'github,gemini').split(',')).map((s) => s.trim());
+  let reply = null;
+  const tried = [];
+  for (const name of order) {
+    const p = PROVIDERS[name];
+    if (!p || !p.available()) { tried.push(`${name}: not set up`); continue; }
+    try {
+      const out = await p.call(system, buildUserMessage(ctx, p.budget));
+      if (!out.trim()) throw new Error('empty reply');
+      reply = out;
+      tried.push(`${p.label()}: ok`);
+      break;
+    } catch (e) {
+      tried.push(`${p.label()}: ${String(e.message).slice(0, 200)}`);
+    }
+  }
+  if (reply === null) {
+    summary(['The frog slept through this one: no model answered.', ...tried.map((t) => `- ${t}`)]);
+    return;
+  }
+
+  const { blocks, dropped } = parseReply(reply);
+  const feedback = [...dropped];
+  const journalBlock = blocks.find((b) => b.type === 'journal');
+  const notesBlock = blocks.find((b) => b.type === 'notes');
+  const nameBlock = blocks.find((b) => b.type === 'name');
+  const fileBlocks = blocks.filter((b) => b.type === 'file');
+  const deleteBlocks = blocks.filter((b) => b.type === 'delete');
+
+  if (!blocks.length) {
+    fs.writeFileSync(path.join(MEM, 'feedback.md'), 'Your last reply could not be read. It needs the markers from the instructions, starting with === JOURNAL ===.\n');
+    summary(['The reply had no readable markers; nothing was changed.', ...tried.map((t) => `- ${t}`)]);
+    return;
+  }
+
+  // files
+  let worldBytes = worldFiles().reduce((s, f) => s + f.size, 0);
+  const accepted = [];
+  for (const b of fileBlocks) {
+    if (accepted.length >= LIMITS.maxFilesPerWake) { feedback.push(`${b.path}: skipped, you can write at most ${LIMITS.maxFilesPerWake} files a wake`); continue; }
+    const text = b.text + '\n';
+    const why = checkPath(b.path) || checkContent(b.path, text);
+    if (why) { feedback.push(`${b.path}: not saved. ${why}`); continue; }
+    const existing = fs.existsSync(path.join(ROOT, b.path)) ? fs.statSync(path.join(ROOT, b.path)).size : 0;
+    if (worldBytes - existing + Buffer.byteLength(text) > LIMITS.maxWorldBytes) { feedback.push(`${b.path}: not saved, your world is full`); continue; }
+    worldBytes += Buffer.byteLength(text) - existing;
+    accepted.push({ path: b.path, text });
+  }
+  const removals = [];
+  for (const b of deleteBlocks) {
+    const why = checkPath(b.path);
+    if (why) { feedback.push(`${b.path}: not deleted. ${why}`); continue; }
+    if (b.path === 'docs/index.html') { feedback.push('docs/index.html: not deleted, it is your front door'); continue; }
+    if (!fs.existsSync(path.join(ROOT, b.path))) { feedback.push(`${b.path}: not deleted, it does not exist`); continue; }
+    removals.push(b.path);
+  }
+
+  for (const f of accepted) {
+    const full = path.join(ROOT, f.path);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, f.text);
+  }
+  for (const p of removals) fs.unlinkSync(path.join(ROOT, p));
+
+  // memory
+  const n = (state.wakes || 0) + 1;
+  const date = now.toISOString().slice(0, 10);
+  const stamp = `${date} ${now.toISOString().slice(11, 16)} UTC`;
+  let journalFile = path.join(MEM, 'journal.md');
+  if (fs.existsSync(journalFile) && fs.statSync(journalFile).size > LIMITS.journalRotateBytes) {
+    fs.renameSync(journalFile, path.join(MEM, `journal-before-${date}.md`));
+  }
+  const entry = (journalBlock?.text || '').slice(0, LIMITS.journalChars);
+  if (entry) fs.appendFileSync(journalFile, `\n## Wake ${n} · ${stamp}\n${entry}\n`);
+  else feedback.push('You did not write a journal entry last time. It is where you keep your own history.');
+  if (notesBlock) {
+    let t = notesBlock.text;
+    if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
+    fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
+  }
+  const newState = { born: state.born || date, wakes: n, name: state.name || null };
+  if (nameBlock) {
+    const nm = nameBlock.text.split('\n')[0].trim();
+    if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;
+    else feedback.push('name: not changed, use up to 40 letters, numbers, spaces, apostrophes or hyphens');
+  }
+  fs.writeFileSync(path.join(MEM, 'state.json'), JSON.stringify(newState, null, 2) + '\n');
+  fs.writeFileSync(path.join(MEM, 'feedback.md'), feedback.length ? feedback.map((f) => `- ${f}`).join('\n') + '\n' : '');
+
+  // offerings read this wake move to the archive
+  const seen = readOfferings();
+  if (seen.length) {
+    fs.mkdirSync(path.join(OFFER, 'archive'), { recursive: true });
+    for (const o of seen) fs.renameSync(path.join(OFFER, o.file), path.join(OFFER, 'archive', `${date}-${o.file}`));
+  }
+
+  summary([
+    `Wake ${n} done. Models tried:`,
+    ...tried.map((t) => `- ${t}`),
+    `Wrote ${accepted.length} file(s), removed ${removals.length}, rejected ${feedback.length} thing(s).`,
+    ...feedback.map((f) => `- rejected: ${f}`),
+  ]);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(e); process.exitCode = 1; });
+}

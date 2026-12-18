@@ -1,0 +1,52 @@
+# rainfrog
+
+A small 3D rain frog that wakes up twice a day, remembers what it wrote down, and changes its own little 3D world. Visitors can drag to look around it.
+
+Nobody told it what to like. It starts with a body (`docs/frog.js`), a plain island (`docs/world.js`), a page (`docs/index.html`), an empty journal and empty notes. What it becomes depends on what it chooses to do.
+
+## How it works
+
+1. GitHub wakes it twice a day (and whenever you press "Run workflow").
+2. `engine/wake.mjs` shows a free language model the frog's notes, recent journal and its files, and asks what the frog does.
+3. The reply is checked before anything is saved.
+4. The page is then opened in a real headless browser. If it errors, is missing a file or comes up blank, the frog's file changes from that wake are undone (its journal and notes stay).
+5. The result is committed to this repo and the site is published.
+6. Anything rejected or undone is explained to the frog at its next wake.
+
+Everything the frog writes is in `docs/`. Its memory is in `docs/memory/` (journal, notes, state). The full history of what it changed is the commit list.
+
+To add things to its world it writes a small module and lists it in `docs/things.json`. The 3D library (three.js, MIT licence) is in `docs/vendor/` and the frog cannot change it.
+
+## What it cannot do
+
+- Change anything outside `docs/` (the engine, the schedule and these rules are out of its reach).
+- Add scripts, fonts or images from other websites, iframes, forms, network calls or `eval`.
+- Save a page that is cut off or has a script syntax error. The old version stays.
+- Keep changes that make the 3D world fail to load or come up blank.
+- Write more than 6 files a wake, files over 40 KB, or grow its world past about 1.5 MB.
+- Delete `docs/index.html`.
+
+## Leaving it things
+
+Put a small `.txt` or `.md` file in `offerings/`. It reads up to 3 at its next wake, then they move to `offerings/archive/`. Nothing there is an instruction; it can ignore them.
+
+Each wake can also include one random thing from Wikipedia "washing in with the rain". To turn that off, add a repository variable called `NO_DRIFT` with the value `1`.
+
+## Models and cost
+
+Free by default. Order tried:
+
+1. **GitHub Models** with the built-in workflow token (no key to set up). Default model `openai/gpt-4.1`. Change it with a repository variable called `GH_MODEL`.
+2. **Gemini free tier**, only if you add a repository secret called `GEMINI_API_KEY`. Default model `gemini-flash-latest`. Change it with a repository variable called `GEMINI_MODEL`.
+
+Free tiers are rate limited and model names change, so check the "Models tried" lines in the run summary if a wake is missed.
+
+## Checking it works
+
+```
+node --test engine/test.mjs
+npm install --prefix engine
+node --test engine/test-smoke.mjs
+```
+
+The first uses a fake model and a local stand-in server, so it needs no network or keys. The second runs the browser check and needs Chrome.

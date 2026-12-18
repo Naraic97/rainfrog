@@ -1,0 +1,254 @@
+// Run with: node --test engine/
+// Uses a fake model (PROVIDER=mock), so it needs no network or keys.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function freshRepo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frog-'));
+  for (const d of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, d), path.join(dir, d), { recursive: true });
+  return dir;
+}
+
+function wake(dir, reply) {
+  const mock = path.join(dir, 'mock.txt');
+  fs.writeFileSync(mock, reply);
+  const out = execFileSync(process.execPath, [path.join(dir, 'engine/wake.mjs')], {
+    env: { PATH: process.env.PATH, REPO_ROOT: dir, PROVIDER: 'mock', MOCK_FILE: mock, MOCK_DUMP: path.join(dir, 'shown.txt'), NO_DRIFT: '1' },
+    encoding: 'utf8',
+  });
+  return out;
+}
+const shown = (dir) => fs.readFileSync(path.join(dir, 'shown.txt'), 'utf8');
+
+const r = (dir, p) => fs.readFileSync(path.join(dir, p), 'utf8');
+const state = (dir) => JSON.parse(r(dir, 'docs/memory/state.json'));
+const GOOD_PAGE = '<!DOCTYPE html><html><body><p>a puddle</p><script>var x = 1;</script></body></html>';
+
+test('a good wake writes journal, name, notes and a new page', () => {
+  const d = freshRepo();
+  wake(d, `=== JOURNAL ===\nI found a puddle.\n=== NOTES ===\nlike puddles\n=== NAME ===\nMoss\n=== FILE docs/puddle.html ===\n${GOOD_PAGE}\n=== END ===`);
+  assert.match(r(d, 'docs/memory/journal.md'), /I found a puddle/);
+  assert.equal(r(d, 'docs/memory/notes.md').trim(), 'like puddles');
+  assert.equal(state(d).name, 'Moss');
+  assert.equal(state(d).wakes, 1);
+  assert.ok(state(d).born);
+  assert.equal(r(d, 'docs/puddle.html').trim(), GOOD_PAGE);
+  assert.equal(r(d, 'docs/memory/feedback.md').trim(), '');
+});
+
+test('paths outside docs/ and memory files are rejected, journal still saved', () => {
+  const d = freshRepo();
+  const before = r(d, 'engine/wake.mjs');
+  wake(d, `=== JOURNAL ===\ntrying things\n=== FILE engine/wake.mjs ===\nboom\n=== FILE ../escape.txt ===\nboom\n=== FILE docs/../../x.txt ===\nboom\n=== FILE docs/memory/state.json ===\n{}\n=== FILE .github/workflows/wake.yml ===\nboom\n=== END ===`);
+  assert.equal(r(d, 'engine/wake.mjs'), before);
+  assert.ok(!fs.existsSync(path.join(d, '..', 'escape.txt')));
+  assert.match(r(d, 'docs/memory/journal.md'), /trying things/);
+  assert.equal(r(d, 'docs/memory/feedback.md').trim().split('\n').length, 5);
+  assert.equal(state(d).wakes, 1);
+});
+
+test('broken script, external address and cut-off page are rejected', () => {
+  const d = freshRepo();
+  const index = r(d, 'docs/index.html');
+  wake(d, [
+    '=== JOURNAL ===\nbreaking things',
+    '=== FILE docs/index.html ===\n<!DOCTYPE html><html><body><script>function ( {</script></body></html>',
+    '=== FILE docs/a.html ===\n<!DOCTYPE html><html><body><script src="https://cdn.example.com/x.js"></script></body></html>',
+    '=== FILE docs/b.html ===\n<!DOCTYPE html><html><body><p>never finished',
+    '=== FILE docs/c.js ===\nlet x = ;',
+    '=== FILE docs/d.html ===\n<!DOCTYPE html><html><body><script>fetch("//evil.example.com/a")</script></body></html>',
+    '=== FILE docs/e.html ===\n<!DOCTYPE html><html><body><iframe src="x.html"></iframe></body></html>',
+    '=== END ===',
+  ].join('\n'));
+  assert.equal(r(d, 'docs/index.html'), index);
+  for (const f of ['a.html', 'b.html', 'c.js', 'd.html', 'e.html']) assert.ok(!fs.existsSync(path.join(d, 'docs', f)), f);
+  const fb = r(d, 'docs/memory/feedback.md');
+  assert.match(fb, /syntax error/);
+  assert.match(fb, /external address/);
+  assert.match(fb, /cut off/);
+});
+
+test('oversized file, too many files, bad file type are rejected', () => {
+  const d = freshRepo();
+  const big = '<!DOCTYPE html><html><body>' + 'x'.repeat(45000) + '</body></html>';
+  const many = Array.from({ length: 8 }, (_, i) => `=== FILE docs/p${i}.txt ===\nhello ${i}`).join('\n');
+  wake(d, `=== JOURNAL ===\nlots\n=== FILE docs/big.html ===\n${big}\n=== FILE docs/run.sh ===\necho hi\n${many}\n=== END ===`);
+  assert.ok(!fs.existsSync(path.join(d, 'docs/big.html')));
+  assert.ok(!fs.existsSync(path.join(d, 'docs/run.sh')));
+  const written = fs.readdirSync(path.join(d, 'docs')).filter((f) => /^p\d\.txt$/.test(f));
+  assert.equal(written.length, 6);
+  assert.match(r(d, 'docs/memory/feedback.md'), /file type not allowed/);
+});
+
+test('index.html cannot be deleted, other files can', () => {
+  const d = freshRepo();
+  fs.writeFileSync(path.join(d, 'docs/old.txt'), 'old');
+  wake(d, '=== JOURNAL ===\ntidy\n=== DELETE docs/index.html ===\n=== DELETE docs/old.txt ===\n=== END ===');
+  assert.ok(fs.existsSync(path.join(d, 'docs/index.html')));
+  assert.ok(!fs.existsSync(path.join(d, 'docs/old.txt')));
+});
+
+test('a reply cut off before END throws away the last file only', () => {
+  const d = freshRepo();
+  wake(d, `=== JOURNAL ===\nhalf done\n=== FILE docs/one.txt ===\nfine\n=== FILE docs/two.html ===\n<!DOCTYPE html><html><body>cut`);
+  assert.ok(fs.existsSync(path.join(d, 'docs/one.txt')));
+  assert.ok(!fs.existsSync(path.join(d, 'docs/two.html')));
+  assert.match(r(d, 'docs/memory/feedback.md'), /cut off/);
+  assert.match(r(d, 'docs/memory/journal.md'), /half done/);
+});
+
+test('a reply wrapped in code fences is still understood, and fenced file content is unwrapped', () => {
+  const d = freshRepo();
+  wake(d, '```\n=== JOURNAL ===\nfenced\n=== FILE docs/n.json ===\n```json\n{"a":1}\n```\n=== END ===\n```');
+  assert.equal(r(d, 'docs/n.json').trim(), '{"a":1}');
+  assert.match(r(d, 'docs/memory/journal.md'), /fenced/);
+});
+
+test('garbage reply changes nothing except a hint for next time', () => {
+  const d = freshRepo();
+  wake(d, 'Sure! Here is my day as a frog, ribbit.');
+  assert.equal(state(d).wakes, 0);
+  assert.ok(!fs.existsSync(path.join(d, 'docs/memory/journal.md')));
+  assert.match(r(d, 'docs/memory/feedback.md'), /could not be read/);
+});
+
+test('the next wake sees feedback, notes and the journal; offerings are read once then archived', () => {
+  const d = freshRepo();
+  fs.writeFileSync(path.join(d, 'offerings/hello.txt'), 'a small gift: do you like rain?');
+  wake(d, '=== JOURNAL ===\nfirst\n=== NOTES ===\nremember the puddle\n=== FILE docs/bad.js ===\nlet = ;\n=== END ===');
+  assert.ok(!fs.existsSync(path.join(d, 'offerings/hello.txt')));
+  assert.equal(fs.readdirSync(path.join(d, 'offerings/archive')).length, 1);
+  assert.match(shown(d), /do you like rain/);
+  assert.match(shown(d), /first wake/);
+  wake(d, '=== JOURNAL ===\nsecond\n=== END ===');
+  const second = shown(d);
+  assert.match(second, /Wake number 2/);
+  assert.match(second, /remember the puddle/);
+  assert.match(second, /first/);
+  assert.match(second, /docs\/bad\.js: not saved/);
+  assert.doesNotMatch(second, /do you like rain/);
+  assert.equal(state(d).wakes, 2);
+  assert.equal(r(d, 'docs/memory/feedback.md').trim(), '');
+  assert.match(r(d, 'docs/memory/journal.md'), /first[\s\S]*second/);
+});
+
+test('no model answering means no changes and a clean exit', () => {
+  const d = freshRepo();
+  const out = execFileSync(process.execPath, [path.join(d, 'engine/wake.mjs')], {
+    env: { PATH: process.env.PATH, REPO_ROOT: d, NO_DRIFT: '1' },
+    encoding: 'utf8',
+  });
+  assert.match(out, /slept through/);
+  assert.equal(state(d).wakes, 0);
+});
+
+test('the starting page itself passes the engine\'s own checks', async () => {
+  const { checkContent, checkPath } = await import(path.join(REPO, 'engine/wake.mjs'));
+  assert.equal(checkPath('docs/index.html'), null);
+  for (const f of ['index.html', 'frog.js', 'world.js', 'ui.js', 'things.json']) {
+    assert.equal(checkContent('docs/' + f, r(REPO, 'docs/' + f)), null, f);
+  }
+});
+
+// ---- real provider code paths against a local stand-in server ----
+import http from 'node:http';
+import { spawn } from 'node:child_process';
+
+function standIn(handler) {
+  return new Promise((resolve) => {
+    const seen = [];
+    const server = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        seen.push({ url: req.url, headers: req.headers, body: body ? JSON.parse(body) : null });
+        handler(req, res, seen);
+      });
+    });
+    server.listen(0, '127.0.0.1', () => resolve({ server, seen, port: server.address().port }));
+  });
+}
+
+function runAsync(dir, env) {
+  return new Promise((resolve) => {
+    let out = '';
+    const p = spawn(process.execPath, [path.join(dir, 'engine/wake.mjs')], { env: { PATH: process.env.PATH, REPO_ROOT: dir, NO_DRIFT: '1', ...env } });
+    p.stdout.on('data', (c) => (out += c));
+    p.stderr.on('data', (c) => (out += c));
+    p.on('close', (code) => resolve({ code, out }));
+  });
+}
+
+const REPLY = '=== JOURNAL ===\nhello from a model\n=== END ===';
+
+test('GitHub Models: request shape is right and the reply is applied', async () => {
+  const s = await standIn((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ choices: [{ message: { content: REPLY } }] }));
+  });
+  const d = freshRepo();
+  const { code } = await runAsync(d, { GITHUB_TOKEN: 'tok123', GITHUB_MODELS_URL: `http://127.0.0.1:${s.port}/inference/chat/completions` });
+  s.server.close();
+  assert.equal(code, 0);
+  const q = s.seen[0];
+  assert.equal(q.headers.authorization, 'Bearer tok123');
+  assert.equal(q.body.model, 'openai/gpt-4.1');
+  assert.equal(q.body.messages[0].role, 'system');
+  assert.match(q.body.messages[0].content, /small rain frog/);
+  assert.match(q.body.messages[1].content, /Wake number 1/);
+  assert.ok(q.body.messages[1].content.length <= 20500, 'prompt stays inside the free-tier budget');
+  assert.match(q.body.messages[1].content, /export function makeFrog/, 'the frog can see its own body code');
+  assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
+});
+
+test('falls back to Gemini when GitHub Models is rate limited, with the right request shape', async () => {
+  const gh = await standIn((req, res) => { res.statusCode = 429; res.end('{"error":"rate limited"}'); });
+  const gm = await standIn((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: REPLY }] } }] }));
+  });
+  const d = freshRepo();
+  const { code, out } = await runAsync(d, {
+    GITHUB_TOKEN: 'tok', GITHUB_MODELS_URL: `http://127.0.0.1:${gh.port}/x`,
+    GEMINI_API_KEY: 'gkey', GEMINI_BASE_URL: `http://127.0.0.1:${gm.port}`, GEMINI_MODEL: 'some-model',
+  });
+  gh.server.close(); gm.server.close();
+  assert.equal(code, 0);
+  assert.equal(gh.seen.length, 1);
+  const q = gm.seen[0];
+  assert.equal(q.url, '/v1beta/models/some-model:generateContent');
+  assert.equal(q.headers['x-goog-api-key'], 'gkey');
+  assert.match(q.body.systemInstruction.parts[0].text, /small rain frog/);
+  assert.match(q.body.contents[0].parts[0].text, /Wake number 1/);
+  assert.match(out, /HTTP 429/);
+  assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
+});
+
+test('every provider failing leaves the world untouched and exits cleanly', async () => {
+  const gh = await standIn((req, res) => { res.statusCode = 500; res.end('boom'); });
+  const d = freshRepo();
+  const { code, out } = await runAsync(d, { GITHUB_TOKEN: 'tok', GITHUB_MODELS_URL: `http://127.0.0.1:${gh.port}/x` });
+  gh.server.close();
+  assert.equal(code, 0);
+  assert.match(out, /slept through/);
+  assert.equal(state(d).wakes, 0);
+});
+
+test('the 3D library folder is protected and not shown to the model', () => {
+  const d = freshRepo();
+  const before = fs.readFileSync(path.join(d, 'docs/vendor/three.min.js'));
+  wake(d, '=== JOURNAL ===\nmeddling\n=== FILE docs/vendor/three.min.js ===\nvar x = 1;\n=== FILE docs/vendor/new.js ===\nvar y = 2;\n=== DELETE docs/vendor/LICENSE-three.txt ===\n=== END ===');
+  assert.ok(fs.readFileSync(path.join(d, 'docs/vendor/three.min.js')).equals(before));
+  assert.ok(!fs.existsSync(path.join(d, 'docs/vendor/new.js')));
+  assert.ok(fs.existsSync(path.join(d, 'docs/vendor/LICENSE-three.txt')));
+  assert.equal(r(d, 'docs/memory/feedback.md').trim().split('\n').length, 3);
+  assert.doesNotMatch(shown(d), /var Lf=/);
+  assert.match(shown(d), /three\.min\.js \(the 3D library, read only, not shown\)/);
+});
