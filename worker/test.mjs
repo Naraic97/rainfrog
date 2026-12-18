@@ -301,7 +301,7 @@ test('MAKE is read, placed away from the places, and capped', () => {
   const m = brain.emptyMind();
   const r = brain.placeCreation(sim, m, { kind: 'cairn', where: 'hill', name: 'Pile' }, T0);
   assert.ok(r.creation, r.error);
-  assert.ok(Math.hypot(r.creation.x, r.creation.z) <= 6.3);
+  assert.ok(Math.hypot(r.creation.x, r.creation.z) <= 13.5);
   for (const p of Object.values(life.PLACES)) assert.ok(Math.hypot(p.x - r.creation.x, p.z - r.creation.z) >= 1.4);
   assert.ok(r.creation.at > T0, 'it appears once the frog has had time to get there');
   assert.equal(r.go, 'hill');

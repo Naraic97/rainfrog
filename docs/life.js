@@ -7,7 +7,7 @@ export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
 export const SPEED = 1.2; // walking speed, units per second
-export const ISLAND_RADIUS = 10;
+export const ISLAND_RADIUS = 16;
 
 export const NEEDS = ['belly', 'rest', 'social', 'curiosity', 'comfort'];
 export const START_NEED = 80;
@@ -128,7 +128,7 @@ export function visitorAt(t, seed = 1337) {
   const start = slot * VISIT_SLOT + (8 + rnd(seed, slot * 60, 72) * 12) * MIN;
   const end = start + (40 + rnd(seed, slot * 60, 73) * 30) * MIN;
   if (t < start || t >= end) return null;
-  const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 2.8 + rnd(seed, slot * 60, 75) * 2.6;
+  const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, slot * 60, 75) * 9;
   return { id: `v${slot}`, kind: VISITORS[Math.floor(rnd(seed, slot * 60, 76) * VISITORS.length)], x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, start, end };
 }
 

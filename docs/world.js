@@ -17,7 +17,7 @@ const nowMs = () => Date.now() + clockShift;
 const scene = new THREE.Scene();
 const sky = new THREE.Color(0xdfe6dc);
 scene.background = sky;
-scene.fog = new THREE.Fog(sky, 18, 40);
+scene.fog = new THREE.Fog(sky, 26, 58);
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 const hemi = new THREE.HemisphereLight(0xffffff, 0xa9b8a5, 1.4);
@@ -27,7 +27,7 @@ sun.position.set(4, 8, 5);
 scene.add(sun);
 
 const ground = new THREE.Mesh(
-  new THREE.CylinderGeometry(11, 11.5, 0.6, 72),
+  new THREE.CylinderGeometry(17, 17.6, 0.6, 96),
   new THREE.MeshStandardMaterial({ color: 0x9fb592, roughness: 1 }),
 );
 ground.position.y = -0.3;
@@ -66,7 +66,7 @@ canvas.addEventListener('pointermove', (e) => {
 const release = () => { drag = null; };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('wheel', (e) => { view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 22); touched = true; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('wheel', (e) => { view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 32); touched = true; e.preventDefault(); }, { passive: false });
 
 function resize() {
   const w = window.innerWidth;
@@ -163,8 +163,8 @@ function applyDaylight(d, wx) {
   sky.copy(c);
   scene.fog.color.copy(c);
   const fog = wx ? wx.fog : 0;
-  scene.fog.near = 18 - 14 * fog;
-  scene.fog.far = 40 - 24 * fog;
+  scene.fog.near = 26 - 20 * fog;
+  scene.fog.far = 58 - 34 * fog;
   hemi.intensity = (0.6 + 0.8 * d) * (1 - dark * 0.5 + grey * 0.15);
   sun.intensity = (0.1 + 1.5 * d) * (1 - dark - grey * 0.4);
   ground.material.color.copy(groundCol).lerp(snowCol, wx ? wx.snowGround * 0.8 : 0);

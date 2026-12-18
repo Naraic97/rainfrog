@@ -110,7 +110,7 @@ export function placeCreation(sim, m, spec, now) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
     const rad = 1.4 + life.rnd(sim.seed || 1, now, 200 + i) * 1.8;
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
-    if (Math.hypot(x, z) > 6.3) continue;
+    if (Math.hypot(x, z) > 13.5) continue;
     if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < 1.4)) continue;
     if (have.some((c) => Math.hypot(c.x - x, c.z - z) < 1.2)) continue;
     const travelMs = (Math.hypot(here.x - x, here.z - z) / life.SPEED) * 1000;

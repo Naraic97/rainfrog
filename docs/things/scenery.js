@@ -9,11 +9,11 @@ export default function (ctx) {
   const clear = (x, z) => Math.hypot(x, z) > 2.2 && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2);
 
   const tuft = new THREE.ConeGeometry(0.05, 0.26, 5);
-  const grass = new THREE.InstancedMesh(tuft, new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1 }), 260);
+  const grass = new THREE.InstancedMesh(tuft, new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1 }), 560);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
   let n = 0;
-  while (n < 260) {
-    const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 10.4;
+  while (n < 560) {
+    const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 16.4;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (!clear(x, z)) continue;
     const s = 0.6 + rand() * 0.7;
@@ -27,8 +27,8 @@ export default function (ctx) {
   const bush = new THREE.SphereGeometry(0.6, 16, 12);
   const bushes = [];
   let placed = 0;
-  while (placed < 9) {
-    const a = rand() * Math.PI * 2, r = 4 + rand() * 6;
+  while (placed < 22) {
+    const a = rand() * Math.PI * 2, r = 4 + rand() * 11;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (!clear(x, z)) continue;
     const b = new THREE.Mesh(bush, new THREE.MeshStandardMaterial({ color: 0x5f8f5a, roughness: 1, transparent: true }));

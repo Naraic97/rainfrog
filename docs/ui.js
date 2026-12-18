@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY } from './life.js';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel } from './life.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -150,6 +150,68 @@ function renderInterests() {
   view.append(wants);
 }
 
+
+// ---------- the Mind tab: how it feels, what it needs most, what it is up to ----------
+let lastStatus = null;
+const FIXES = { belly: 'the bug patch', rest: 'the burrow, or a nap', social: 'the mailbox, the hand mirror, or a visitor', curiosity: 'the cafe or the hill', comfort: 'the puddle' };
+const NEED_WORDS = { belly: 'hunger', rest: 'tiredness', social: 'loneliness', curiosity: 'boredom', comfort: 'comfort' };
+const meter = (pct, color) => { const o = el('div', 'meter'); const f = el('i'); f.style.width = Math.max(2, Math.min(100, pct)) + '%'; f.style.background = color; o.append(f); return o; };
+const hoursWords = (h) => (h < 1 ? 'under an hour' : h < 10 ? `about ${Math.round(h)} h` : `${Math.round(h)} h`);
+function renderMind() {
+  view.replaceChildren();
+  if (!lastStatus) { view.append(el('p', 'quiet', 'Waiting for the island to answer.')); return; }
+  const needs = lastStatus.needs;
+  const mood = moodOf(needs);
+  const low = Object.keys(needs).filter((n) => needs[n] < 40).length;
+  const worst = Object.keys(needs).reduce((a, n) => a + Math.max(0, 50 - needs[n]), 0) / 5;
+  const stress = Math.round(Math.min(100, worst * 3.2));
+  const stressWord = stress < 12 ? 'calm' : stress < 30 ? 'a little uneasy' : stress < 55 ? 'stressed' : 'very stressed';
+  const happy = Math.round(((mood + 1) / 2) * 100);
+
+  const feel = el('div', 'entry');
+  feel.append(el('h2', '', 'HOW IT FEELS'));
+  feel.append(el('p', '', `${moodLabel(mood)}, and ${stressWord}`));
+  const row1 = el('div', 'mrow'); row1.append(el('span', '', 'happiness'), meter(happy, happy > 55 ? '#6aa88a' : happy > 35 ? '#d6a74f' : '#c9684f'), el('b', '', `${happy}`));
+  const row2 = el('div', 'mrow'); row2.append(el('span', '', 'stress'), meter(stress, stress < 30 ? '#6aa88a' : stress < 55 ? '#d6a74f' : '#c9684f'), el('b', '', `${stress}`));
+  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of its 5 needs are running low.` : 'Nothing is running low right now.'));
+  view.append(feel);
+
+  const pri = el('div', 'entry');
+  pri.append(el('h2', '', 'WHAT IT NEEDS MOST'));
+  const order = Object.keys(needs).sort((a, b) => needs[a] - needs[b]);
+  order.forEach((n, i) => {
+    const v = Math.max(0, Math.min(100, needs[n]));
+    const hrs = Math.max(0, (v / 80) * NEED_HOURS[n]);
+    const r = el('div', 'mrow');
+    r.append(el('span', '', `${i + 1}. ${NEED_WORDS[n]}`), meter(v, v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f'), el('b', '', `${Math.round(v)}`));
+    pri.append(r);
+    if (i === 0) pri.append(el('p', 'quiet', `${v < 40 ? 'Its first priority' : 'Next to run low'}: ${NEED_WORDS[n]}, empty in ${hoursWords(hrs)} if ignored. It would head for ${FIXES[n]}.`));
+  });
+  view.append(pri);
+
+  const L = live || {};
+  const q = (L.sim && L.sim.queue) || [];
+  const now = el('div', 'entry');
+  now.append(el('h2', '', 'RIGHT NOW'), el('p', '', lastStatus.label));
+  const t = (L.thoughts || []).at(-1);
+  if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`));
+  if (q.length) now.append(el('p', '', 'Plan: ' + q.slice(0, 5).map(stepWords).filter(Boolean).join(', then ')));
+  else now.append(el('p', 'quiet', 'Nothing planned. It is following its instincts and needs.'));
+  const b = L.browsing;
+  if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
+  view.append(now);
+
+  const ints = [...(data.interests.interests || []), ...((L.interests || []).filter((x) => !(data.interests.interests || []).some((y) => y.name.toLowerCase() === String(x.name).toLowerCase())))];
+  const top = ints.slice().sort((a, b2) => (b2.strength || 0) - (a.strength || 0)).slice(0, 5);
+  const wants = data.interests.wants || [];
+  const int = el('div', 'entry');
+  int.append(el('h2', '', 'WHAT IT IS INTERESTED IN'));
+  if (!top.length) int.append(el('p', 'quiet', 'Nothing yet. These come from what it chooses to look up and think about.'));
+  for (const i of top) int.append(el('p', '', `${dots(i.strength || 1)}  ${i.name}`));
+  if (wants.length) { int.append(el('p', 'k', 'It wants:')); for (const w of wants.slice(0, 4)) int.append(el('p', '', w.text)); }
+  view.append(int);
+}
+
 let live = null; // what the always-on part last told us
 
 // every moment of the frog's days, newest first, grouped by island day
@@ -264,9 +326,9 @@ function renderGifts() {
   }
 }
 
-const TABS = [['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
+const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
 let current = 0;
-const GIFTS_TAB = 2;
+const GIFTS_TAB = 3;
 function show(i) {
   current = i;
   [...tabsEl.children].forEach((b, j) => b.classList.toggle('on', j === i));
@@ -433,10 +495,12 @@ window.addEventListener('frog-mind', (e) => {
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
   showMind();
-  if (panel.classList.contains('open') && ['Day log', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
+  if (panel.classList.contains('open') && ['Mind', 'Day log', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
 });
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
+  lastStatus = s;
+  if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
   showCafe(s.mode === 'type');
   if (live) showMind(); // keeps the "thought 3 min ago" fresh
   document.documentElement.classList.toggle('night', !!s.dark);
