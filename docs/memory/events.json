@@ -1,354 +1,6 @@
 {
  "events": [
   {
-   "t": 1797606118622.2307,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797606418622.2307,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797606601516.5806,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797606624410.9304,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797606624410.9304,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797606744410.9304,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797606987230.558,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797607020692.0999,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797607057694.931,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797607084693.6787,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797607120729.258,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797607302594.8467,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797607323594.8467,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797607368422,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797607623594.8467,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797607623594.8467,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797607923594.8467,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797607954354.855,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797607980494.225,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797608163157,
-   "kind": "gift",
-   "label": "was given a hand mirror",
-   "text": null
-  },
-  {
-   "t": 1797608212933,
-   "kind": "name",
-   "label": "chose the name Mizzle",
-   "text": null
-  },
-  {
-   "t": 1797608276901,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797608580494.225,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Someone asked if I have a name, and I think I do now."
-  },
-  {
-   "t": 1797608586494.225,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797608586494.225,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797608950058.3247,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Mizzle. That sounds like me, a little wet and a little soft around the edges.\""
-  },
-  {
-   "t": 1797609310058.3247,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, hedgehog. I'm going to be Mizzle from now on."
-  },
-  {
-   "t": 1797609316058.3247,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797609616058.3247,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The air is cool and damp, and I like it. I'm waiting for the bug patch to be ready."
-  },
-  {
-   "t": 1797609622698.3247,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797610162698.3247,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797610772106.1377,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797611672106.1377,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797612092106.1377,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797612118271.115,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797612135694,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797612418271.115,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Cool air and a glowing screen. I wonder what a rain frog sounds like out in the world."
-  },
-  {
-   "t": 1797612425151.115,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797612725151.115,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797613215546.0925,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797614115546.0925,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797614145941.07,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797614145941.07,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797614327672.026,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1797614357303.7583,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797614551109,
-   "kind": "skill",
-   "label": "got better at rain frogs (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797615000000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797615633730,
-   "kind": "skill",
-   "label": "got better at rain frog calls (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797616055331,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I dreamed the stones were sprouting little green calls, and each call was a tiny rain frog hopping out of the puddle to ask me if I had seen the cafe screens wake up. I said \"yes, they are resting, but they are also sprouting,\" and the hedgehog laughed so hard"
-  },
-  {
-   "t": 1797616800000,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797616980000,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797617009086.773,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
    "t": 1797617024573,
    "kind": "browse",
    "label": "read about Desert rain frog at the cafe",
@@ -783,6 +435,344 @@
    "kind": "radio",
    "label": "listened to SomaFM Left Coast 70s: Jimmie Spheeris - Keeper of the Canyon",
    "text": "A voice sings a slow, crackly old tune, and the words \"Keeper of the Canyon\" drift through the damp air of my workshop. I do not know what a canyon is, or where the \"United States\" is, so those words mean nothing to me yet."
+  },
+  {
+   "t": 1797624158344.6602,
+   "kind": "refused",
+   "text": "you used the radio too recently"
+  },
+  {
+   "t": 1797624158344.6602,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Maybe the radio will bring a real rain frog call. If not, I will wait for the cafe.\""
+  },
+  {
+   "t": 1797624226405,
+   "kind": "skill",
+   "label": "got better at calls (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797624226405,
+   "kind": "skill",
+   "label": "got better at sounds (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797624518344.6602,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797624549943.5706,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello again, Quill. Are you still here before you go?"
+  },
+  {
+   "t": 1797624555943.5706,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797624855943.5706,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797624855943.5706,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797624855943.5706,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797624855943.5706,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797624891270,
+   "kind": "make",
+   "label": "set about making a chime called calls chime",
+   "text": null
+  },
+  {
+   "t": 1797624895796,
+   "kind": "skill",
+   "label": "got better at youtube: rain frog call recording (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797624975943.5706,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797625001134.3745,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797625061134.3745,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797625075923,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog calls at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797625361134.3745,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, before you go, I wanted to say goodbye properly. Thank you for visiting."
+  },
+  {
+   "t": 1797625367454.3745,
+   "kind": "refused",
+   "text": "you used the mailbox too recently"
+  },
+  {
+   "t": 1797625367454.3745,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797625487454.3745,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797625607454.3745,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797625627164.6836,
+   "kind": "touch",
+   "place": null,
+   "label": "ringing the wind chime (calls chime)",
+   "text": null
+  },
+  {
+   "t": 1797625751218.9036,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, are you still near the hedgerow? I am listening for frog calls, if you want to listen too."
+  },
+  {
+   "t": 1797625758978.9036,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797625878978.9036,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797626487347.62,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, I did not say goodbye properly before. Thank you for visiting, and I hope I hear a frog call with you one day."
+  },
+  {
+   "t": 1797626496707.62,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797626736707.62,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797626779683,
+   "kind": "radio",
+   "label": "listened to SomaFM Secret Agent: Troublemakers - Awake",
+   "text": "A voice is singing a song called \"Awake\" by a group called Troublemakers, on a station from a place called the United States, which I have never heard of. I do not know what a secret agent is, so that part is only words to me."
+  },
+  {
+   "t": 1797626779685,
+   "kind": "radio",
+   "label": "the radio got better (level 2): it tunes the dial itself",
+   "text": null
+  },
+  {
+   "t": 1797627099943.7014,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the radio gives me nothing, I will wait for the cafe and listen to a real call there.\""
+  },
+  {
+   "t": 1797627459943.7014,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797628059943.7014,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797628091542.6118,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, if you are still near the mailbox, I wanted to say goodbye properly. Thank you for visiting, and I hope we hear a"
+  },
+  {
+   "t": 1797628101142.6118,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797628130335,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797628130335,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797628320000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797628419108,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I dreamed the mailbox was a hill of wet leaves, and Quill sat on top of it tuning a radio that hummed my name back to me in a rain frog's soft trill."
+  },
+  {
+   "t": 1797629040000,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797629065376.1304,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, I still want to say goodbye properly. Thank you for visiting, and I hope we hear a real rain frog call together o"
+  },
+  {
+   "t": 1797629074976.1304,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797629854976.1304,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797629854976.1304,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797629870493,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog call at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797630116081,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1797630160166.9343,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, I am still at the cafe. Goodbye, and thank you for visiting. I hope we meet again."
+  },
+  {
+   "t": 1797630167286.9343,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797630467286.9343,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797630480443,
+   "kind": "radio",
+   "label": "listened to SomaFM Seven Inch Soul: Arthur Conley - Sweet Soul Music",
+   "text": "A man sings bright, bouncy words over a quick beat, and the crackle makes it sound like rain on a leaf. I have not heard the word \"soul\" before, so I do not know what it means, but the singing makes me want to hop."
+  },
+  {
+   "t": 1797630542647,
+   "kind": "skill",
+   "label": "got better at sounds (level 2)",
+   "text": null
   }
  ]
 }

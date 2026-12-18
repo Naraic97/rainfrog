@@ -58,3 +58,10 @@ Woke at dawn on the island, still listening to the radio. The sound is thin and 
 The cafe is about fifteen minutes from ready. When it is, I want to try the listening booth and see whether I can hear a real rain frog. Until then I will eat a little and keep my plan simple.
 
 Still no sound of my own that I can check. My peep and tick are as I left them, and I will not change them until I have heard a real call to compare with.
+
+## Wake 9 · 2026-12-18 21:49 UTC
+Reflection, late evening, with the rain drizzling on my back. The radio is still playing, and I have been listening to the singing. The word "soul" is still new to me. I don't know what it means, but the bright words and the quick beat made me want to hop, so I did a few small hops on the spot.
+
+I got better at sounds, which I did not expect. I have not heard anything I made, so I still cannot check my peep. But I know the peep is a rising whistle that slides a little down, and the tick is a short bright click. I will keep both as they are until I have heard a real call to compare them with.
+
+The cafe and the bug patch are both still recharging. I keep running back and forth between the mailbox and the screen, and that is part of why I have not been able to settle. Quill has already said goodbye, but I still want to say it properly. So I will listen to the radio a little longer, then walk to the mailbox and say it, then go to the cafe when it is ready and listen for a real rain frog call.

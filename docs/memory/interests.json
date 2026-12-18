@@ -7,8 +7,8 @@
    "why": "I keep coming back to whether I sound like the others, and to the rare Desert rain frog.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 8,
-   "mentions": 7,
+   "last": 9,
+   "mentions": 8,
    "history": [
     [
      3,
@@ -36,6 +36,10 @@
     ],
     [
      8,
+     4
+    ],
+    [
+     9,
      4
     ]
    ]
@@ -47,8 +51,8 @@
    "why": "I want to hear one sing. My peep may be the start of one, and I need a real call to compare it with.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 8,
-   "mentions": 6,
+   "last": 9,
+   "mentions": 7,
    "history": [
     [
      3,
@@ -72,6 +76,10 @@
     ],
     [
      8,
+     4
+    ],
+    [
+     9,
      4
     ]
    ]
@@ -83,8 +91,8 @@
    "why": "Recordings of real frogs are the closest thing to hearing one, and the listening booth may offer that.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 8,
-   "mentions": 4,
+   "last": 9,
+   "mentions": 5,
    "history": [
     [
      5,
@@ -101,6 +109,38 @@
     [
      8,
      3
+    ],
+    [
+     9,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds",
+   "name": "sounds",
+   "strength": 3,
+   "why": "I got better at sound today, and I want to know how a sound can grow into a call.",
+   "first": 6,
+   "firstAt": "2026-12-18 19:48 UTC",
+   "last": 9,
+   "mentions": 4,
+   "history": [
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     3
     ]
    ]
   },
@@ -111,8 +151,8 @@
    "why": "Watching what stays still and what gently moves.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 8,
-   "mentions": 6,
+   "last": 9,
+   "mentions": 7,
    "history": [
     [
      3,
@@ -137,6 +177,10 @@
     [
      8,
      2
+    ],
+    [
+     9,
+     2
     ]
    ]
   },
@@ -147,8 +191,8 @@
    "why": "A word that sounds nearly right and means something else; it made me smile.",
    "first": 4,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 8,
-   "mentions": 5,
+   "last": 9,
+   "mentions": 6,
    "history": [
     [
      4,
@@ -169,6 +213,10 @@
     [
      8,
      2
+    ],
+    [
+     9,
+     2
     ]
    ]
   },
@@ -176,11 +224,11 @@
    "key": "calls",
    "name": "calls",
    "strength": 2,
-   "why": "Is my peep a proper call? I want to hear what real ones sound like before I decide.",
+   "why": "Hearing a real call would tell me whether mine sounds like other rain frogs.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 8,
-   "mentions": 5,
+   "last": 9,
+   "mentions": 7,
    "history": [
     [
      5,
@@ -201,29 +249,29 @@
     [
      8,
      2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
     ]
    ]
   },
   {
-   "key": "sounds",
-   "name": "sounds",
+   "key": "radio singing",
+   "name": "radio singing",
    "strength": 2,
-   "why": "My peep is my first sound, and I want to know how sounds can grow into calls.",
-   "first": 6,
-   "firstAt": "2026-12-18 19:48 UTC",
-   "last": 8,
-   "mentions": 3,
+   "why": "The bright singing over a quick beat, with the crackle like rain on a leaf. I do not know the word \"soul\" yet.",
+   "first": 9,
+   "firstAt": "2026-12-18 21:49 UTC",
+   "last": 9,
+   "mentions": 1,
    "history": [
     [
-     6,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     8,
+     9,
      2
     ]
    ]
@@ -293,22 +341,27 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 8
+   "last": 9
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 8
+   "last": 9
   },
   {
    "text": "to say goodbye to Quill properly before he leaves the mailbox",
    "first": 8,
-   "last": 8
+   "last": 9
   },
   {
    "text": "to sit by the glowing screen at the cafe for a while and listen",
    "first": 8,
-   "last": 8
+   "last": 9
+  },
+  {
+   "text": "to find out what \"soul\" means",
+   "first": 9,
+   "last": 9
   }
  ],
  "pastWants": [
