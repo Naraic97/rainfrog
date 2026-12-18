@@ -122,15 +122,15 @@ export function makeFrog() {
   for (const side of [-1, 1]) {
     const pivot = new THREE.Group();
     pivot.position.set(side * 1.0, 0.98, 0.3);
-    const arm = ball(skin, 0.27, [0, -0.2, -0.02], [0.5, 1.15, 0.65]);
+    const arm = ball(skin, 0.27, [0, -0.3, -0.02], [0.52, 1.45, 0.68]);
     arm.rotation.z = -side * 0.22;
     outlined(arm);
     pivot.add(arm);
     const hand = new THREE.Group();
-    hand.position.set(side * 0.06, -0.64, 0.1);
-    hand.add(ball(toeSkin, 0.11, [0, 0, 0], [1, 0.65, 1.1]));
+    hand.position.set(side * 0.06, -0.66, 0.1);
+    hand.add(ball(toeSkin, 0.14, [0, 0, 0], [1, 0.7, 1.1]));
     for (const dx of [-0.075, 0, 0.075]) {
-      hand.add(ball(toeSkin, 0.05, [dx, -0.01, 0.1 + (dx === 0 ? 0.025 : 0)], [0.85, 0.75, 1.5], [14, 10]));
+      hand.add(ball(toeSkin, 0.06, [dx * 1.2, -0.01, 0.12 + (dx === 0 ? 0.03 : 0)], [0.85, 0.75, 1.5], [14, 10]));
     }
     pivot.add(hand);
     body.add(pivot);
@@ -146,8 +146,9 @@ export function makeFrog() {
   handMirror.children[2].position.set(0, -0.08, 0);
   handMirror.visible = false;
   arms[1].pivot.children.find((c) => c.isGroup).add(handMirror);
-  handMirror.position.set(0, -0.02, 0.14);
-  handMirror.rotation.set(-0.5, 0, 0.1);
+  handMirror.position.set(0.02, 0.0, 0.2);
+  handMirror.rotation.set(-0.3, 0.8, 0.1);
+  handMirror.scale.setScalar(1.7);
 
   // chunky thighs at the sides, so it looks like it has back legs when it sits
   for (const side of [-1, 1]) {
@@ -158,7 +159,9 @@ export function makeFrog() {
   }
 
   // a mouth that can open, a tongue that can flick out, and a throat that puffs when it croaks
-  const mouthOpen = stick(ball(mouthMat, 0.15, [0, 0, 0], [1.2, 0.8, 0.45], [20, 12]), 0, 0.95, 0.01);
+  const mouthOpen = stick(ball(std({ color: 0x6b2f2d, roughness: 0.5 }), 0.15, [0, 0, 0], [1.2, 0.8, 0.45], [20, 12]), 0, 0.95, 0.01);
+  const inner = ball(std({ color: 0xe0707a, roughness: 0.6 }), 0.1, [0, -0.045, 0.02], [1.0, 0.5, 0.5], [14, 8]);
+  mouthOpen.add(inner);
   mouthOpen.visible = false;
   body.add(mouthOpen);
   const tongue = new THREE.Group();
@@ -333,7 +336,7 @@ export function makeFrog() {
 
     // face
     mouthOpen.visible = mouth > 0.04;
-    mouthOpen.scale.set(1.3 + mouth * 0.5, 0.8 + mouth * 0.75, 0.45 + mouth * 0.5);
+    mouthOpen.scale.set(1.7 + mouth * 0.7, 0.35 + mouth * 0.95, 0.45 + mouth * 0.5);
     const blepC = (t % 11) / 11, blep = cur.slump * (blepC > 0.7 && blepC < 0.84 ? Math.sin(((blepC - 0.7) / 0.14) * Math.PI) : 0);
     tongueExt = Math.max(tongueExt, blep * 0.4);
     tongue.visible = tongueExt > 0.02;
@@ -348,10 +351,10 @@ export function makeFrog() {
       ft.g.position.z = ft.z + s * 0.22 * cur.walk;
       ft.g.position.y = ft.y + Math.max(0, Math.cos(phase + (ft.side > 0 ? Math.PI : 0))) * 0.1 * cur.walk;
       // sat down: legs splay out in front and the toes wiggle
-      ft.g.position.z += 0.5 * cur.slump;
-      ft.g.position.x = ft.side * (0.55 + 0.22 * cur.slump);
-      ft.g.rotation.y = ft.side * 0.35 * cur.slump;
-      ft.g.rotation.x = -0.35 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.18 * cur.slump;
+      ft.g.position.z += 0.3 * cur.slump;
+      ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);
+      ft.g.rotation.y = ft.side * 0.2 * cur.slump;
+      ft.g.rotation.x = -0.15 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.12 * cur.slump;
     }
     // eyes follow the camera a little, look up when thinking, scan when looking out
     let tx = 0, ty = 0;

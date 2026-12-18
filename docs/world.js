@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { makeFrog } from './frog.js';
 import * as life from './life.js';
 import { makeWeather } from './weather.js';
-import { makeCreations } from './creations.js';
+import { makeCreations, makeVisitors } from './creations.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -43,6 +43,7 @@ scene.add(shadow);
 
 const weatherFx = makeWeather(THREE, scene);
 const creations = makeCreations(scene);
+const visitors = makeVisitors(scene, life);
 const groundCol = new THREE.Color(0x9fb592), snowCol = new THREE.Color(0xeef2f4), tmpCol = new THREE.Color();
 const frog = makeFrog();
 const FROG_SCALE = 0.7;
@@ -207,6 +208,7 @@ renderer.setAnimationLoop(() => {
 
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
   creations.update(now, t, life.daylight(now));
+  visitors.update(now, t, sim.seed);
   applyDaylight(life.daylight(now), wx);
 
   camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
@@ -240,7 +242,7 @@ renderer.setAnimationLoop(() => {
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
-      label: p.label, sleeping: p.sleeping, needs: sim.needs, mood: life.moodLabel(life.moodOf(sim.needs)), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+      label: p.label, mode: p.mode, sleeping: p.sleeping, needs: sim.needs, mood: life.moodLabel(life.moodOf(sim.needs)), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
     } }));
   }
 });

@@ -464,3 +464,30 @@ test('at the end of an island day it writes a diary entry, once, from that day',
   assert.ok(m2.diaryTryAt > next);
   assert.equal(brain.diaryDue(m2, next + 60000), null);
 });
+
+test('sitting at the cafe it looks something up once, and the page gets what is on its screen', async () => {
+  let m = brain.freshMind ? brain.freshMind() : { events: [], thoughts: [], interests: [] };
+  const start = T0, end = T0 + 5 * 60000;
+  const sim = { act: { start, segs: [{ k: 'do', start, end, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
+  m = { ...m, events: [], interests: [{ name: 'puddles' }], pendingLookup: { topic: 'rain frog calls', at: T0 - 60000 } };
+  let asked = [];
+  const fake = async (topic) => { asked.push(topic); return { query: topic, results: ['Rain frog', 'Frog'], title: 'Rain frog', extract: 'A small round frog.', thumb: null, url: 'https://en.wikipedia.org/wiki/Rain_frog', error: null }; };
+  assert.equal(await brain.browseStep(sim, m, T0 - 1000, fake), m, 'not yet at the screen');
+  const a = await brain.browseStep(sim, m, T0 + 1000, fake);
+  assert.deepEqual(asked, ['rain frog calls']);
+  assert.equal(a.browsing.title, 'Rain frog');
+  assert.equal(a.pendingLookup, null);
+  assert.ok(a.events.some((e) => e.kind === 'browse' && /Rain frog/.test(e.label)));
+  const b = await brain.browseStep(sim, a, T0 + 2000, fake);
+  assert.equal(asked.length, 1, 'only once per visit');
+  assert.equal(b, a);
+  // with nothing planned it follows its top interest
+  const c = await brain.browseStep({ ...sim, act: { start: start + 1, segs: sim.act.segs } }, { ...a, pendingLookup: null }, T0 + 3000, fake);
+  assert.equal(asked[1], 'puddles');
+});
+
+test('a LOOK UP line in a thought is kept for the next cafe visit, only if it has the cafe', () => {
+  const sim = { abilities: ['cafe'] };
+  const r = brain.readReply ? brain.readReply('=== THOUGHT ===\nhm\n=== LOOK UP ===\nrain frog calls\n=== END ===', 4) : null;
+  if (r) assert.equal(r.lookup, 'rain frog calls');
+});

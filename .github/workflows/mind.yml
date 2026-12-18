@@ -91,6 +91,16 @@ jobs:
           else
             echo "No GIFT_KEY secret, so leaving notes from the website stays switched off."
           fi
+      - name: Give the Worker a YouTube key for the cafe
+        working-directory: worker
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YOUTUBE_API_KEY" ]; then
+            printf '%s' "$YOUTUBE_API_KEY" | npx wrangler secret put YOUTUBE_API_KEY
+          else
+            echo "No YOUTUBE_API_KEY secret, so the cafe has no YouTube."
+          fi
       - name: Tell the page where the Worker is
         id: commit
         run: |

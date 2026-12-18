@@ -9,6 +9,8 @@ const WAKES_UTC = ['00:17', '03:43', '06:17', '09:43', '12:17', '15:43', '18:17'
 const nameEl = document.getElementById('name');
 const doingEl = document.getElementById('doing');
 const mindEl = document.getElementById('mind');
+const cafeEl = document.getElementById('cafe');
+let cafeKey = '';
 const needsEl = document.getElementById('needs');
 const metaEl = document.getElementById('meta');
 const panel = document.getElementById('journal');
@@ -396,6 +398,34 @@ function showMind() {
   } else mindEl.append(el('small', '', 'no thoughts yet, it is just getting on with things'));
 }
 
+
+// the cafe screen: when it sits at the computer, show what it searched for and what it is reading
+function showCafe(atScreen) {
+  const b = live && live.browsing;
+  const on = !!(atScreen && b && b.at && Date.now() - b.at < 15 * 60000);
+  cafeEl.classList.toggle('on', on);
+  if (!on) return;
+  const key = `${b.at}|${b.topic}`;
+  if (key === cafeKey) return;
+  cafeKey = key;
+  const bar = el('div', 'bar');
+  bar.append(el('i'), el('i'), el('i'), el('span', 'url', b.url ? b.url.replace(/^https:\/\//, '') : (b.source || 'search') + ': ' + (b.query || b.topic)));
+  const body = el('div', 'body');
+  body.append(el('div', 'q', b.query || b.topic));
+  if (b.results && b.results.length) {
+    const ul = el('ul');
+    b.results.forEach((r, i) => ul.append(el('li', i === 0 ? 'open' : '', r)));
+    body.append(ul);
+  }
+  if (b.error) body.append(el('p', 'err', b.error));
+  if (b.title) {
+    body.append(el('h3', '', b.title));
+    if (b.thumb && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(b.thumb)) { const im = document.createElement('img'); im.src = b.thumb; im.alt = ''; body.append(im); }
+    body.append(el('p', '', b.extract || ''));
+  }
+  cafeEl.replaceChildren(bar, body);
+}
+
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
@@ -407,6 +437,7 @@ window.addEventListener('frog-mind', (e) => {
 });
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
+  showCafe(s.mode === 'type');
   if (live) showMind(); // keeps the "thought 3 min ago" fresh
   document.documentElement.classList.toggle('night', !!s.dark);
   doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`;

@@ -9,7 +9,7 @@ const KEEP_EVENTS = 400;
 const KEEP_THOUGHTS = 150;
 
 export function emptyMind() {
-  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0 };
+  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null };
 }
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -85,7 +85,7 @@ export async function refreshWeather(m, now, env, fetchFn = fetch) {
 // ---------- making things, live ----------
 // The frog can set small things down on the island without waiting for a wake. They are plain data that the page draws,
 // so nothing it says can add code. Its position is picked here, so it cannot put things in the way of the places.
-export const CREATION_KINDS = ['flower', 'mushroom', 'cairn', 'lantern', 'sign', 'bench', 'chime', 'mound'];
+export const CREATION_KINDS = ['flower', 'mushroom', 'cairn', 'lantern', 'sign', 'bench', 'chime', 'mound', 'plant'];
 export const MAX_CREATIONS = 30;
 export const MAKE_EVERY_MS = 90 * 60_000;
 const cleanName = (x) => String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -136,9 +136,11 @@ export function shouldThink(sim, m, now, cfg) {
   return (sim.queue || []).length < 2;
 }
 
-export function buildPrompt(sim, m, now, wake, memory) {
+export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const canMake = now - (m.lastMakeAt || 0) >= MAKE_EVERY_MS && (m.creations || []).length < MAX_CREATIONS;
   const named = !!(m.name || memory.name);
+  const canLook = sim.abilities.includes('cafe');
+  const hasYoutube = !!env.YOUTUBE_API_KEY;
   const system = [
     'You are a small rain frog living alone on a round island. You live in real time: your body follows the clock and you decide what to do next.',
     'This is a short, live moment, not a full wake. Decide your next few steps and say what you are thinking.',
@@ -151,6 +153,7 @@ export function buildPrompt(sim, m, now, wake, memory) {
     '=== INTERESTS ===  (optional, only if something new has caught your attention)',
     'name | strength 1-5 | why',
     ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (kinds: ${CREATION_KINDS.join(', ')})`] : []),
+    ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.SOURCES.filter((x) => x !== 'youtube' || hasYoutube).join(', ')} (wikipedia if you do not say)`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
   ].join('\n');
@@ -181,7 +184,8 @@ export function readReply(text, maxSteps = 5) {
   const nameLine = section('NAME').split('\n')[0].trim();
   const name = /^[\p{L}\p{N} '\-]{1,40}$/u.test(nameLine) && !/^(none|no|nothing)$/i.test(nameLine) ? nameLine : null;
   const make = parseMake(section('MAKE'));
-  return { thought, intents, problems, interests, name, make };
+  const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
+  return { thought, intents, problems, interests, name, make, lookup };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -288,6 +292,24 @@ export async function writeDiary(m, due, now, env, fetchFn = fetch) {
   return { ...m, diary, diaryDone: due.day, diaryTryAt: 0 };
 }
 
+
+// ---------- the cafe screen ----------
+// When the frog is sitting at the cafe it looks something up for real, and the page shows what is on its screen.
+export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}) {
+  const act = sim.act;
+  const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && g.use === 'browse');
+  if (!seg || now < seg.start) return m;
+  if (m.browsing && m.browsing.actStart === act.start) return m;
+  const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
+  const fromInterest = (m.interests || [])[0] && m.interests[0].name;
+  const topic = fresh || fromInterest || 'rain frog';
+  const page = await browseFn(topic, { youtubeKey: env.YOUTUBE_API_KEY || '' });
+  const browsing = { actStart: act.start, at: now, topic, ...page };
+  const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: page.extract }].slice(-20);
+  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `read about ${page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
+  return { ...m, browsing, browsed, events, pendingLookup: null };
+}
+
 // interests it noticed live; the next wake folds them into its interests file
 export function mergeLiveInterests(prev, found, now) {
   const key = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -303,7 +325,7 @@ export function mergeLiveInterests(prev, found, now) {
 export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const day = dayOf(now);
   const cfg = { every: Number(env.THINK_EVERY_MIN) || 12 };
-  const { system, user } = buildPrompt(sim, m, now, wake, memory);
+  const { system, user } = buildPrompt(sim, m, now, wake, memory, env);
   const res = await ask(system, user, env, fetchFn);
   const used = (m.day === day ? m.thinksToday : 0) + 1;
   if (!res.text) {
@@ -343,7 +365,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }
   }
-  return { sim: next, m: { ...m, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || null;
+  return { sim: next, m: { ...m, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -355,6 +378,8 @@ export function publicState(sim, m, now) {
     thoughts: m.thoughts.slice(-80),
     diary: (m.diary || []).slice(-12),
     granted: m.granted || [],
+    browsing: m.browsing || null,
+    browsed: (m.browsed || []).slice(-10),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,
     weather: m.weather || null,

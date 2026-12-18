@@ -348,3 +348,36 @@ test('Claude is used for a reflection when there is a key, and it is asked the r
   assert.ok(body.system && body.messages[0].content);
   assert.match(r(d, 'docs/memory/journal.md'), /written by Claude/);
 });
+
+test('the cafe can read from several sources and only ever gives back plain text', async () => {
+  const mind = await import('./mind.mjs');
+  assert.deepEqual(mind.parseSource('books: rain frogs'), { source: 'books', q: 'rain frogs' });
+  assert.deepEqual(mind.parseSource('rain frog calls'), { source: 'wikipedia', q: 'rain frog calls' });
+  const real = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    const u = String(url); seen.push(u);
+    const j = (o) => new Response(JSON.stringify(o), { status: 200 });
+    if (u.includes('wiktionary')) return j({ en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'A <b>small</b> pond.' }] }] });
+    if (u.includes('openlibrary')) return j({ docs: [{ title: 'Frogs', author_name: ['A. Writer'], first_publish_year: 1999, key: '/works/OL1W' }] });
+    if (u.includes('algolia')) return j({ hits: [{ title: 'Frog robots', points: 12, num_comments: 3, objectID: '42' }] });
+    if (u.includes('googleapis')) return j({ items: [{ id: { videoId: 'abc123XYZ_-' }, snippet: { title: 'Frog sounds', channelTitle: 'Pond', description: 'Croaks.', thumbnails: { medium: { url: 'https://i.ytimg.com/vi/abc123XYZ_-/mqdefault.jpg' } } } }] });
+    return new Response('', { status: 404 });
+  };
+  try {
+    const d = await mind.browse('dictionary: pond');
+    assert.equal(d.title, 'pond'); assert.match(d.extract, /A small pond/); assert.ok(!/<b>/.test(d.extract));
+    const b = await mind.browse('books: frogs');
+    assert.equal(b.url, 'https://openlibrary.org/works/OL1W');
+    const n = await mind.browse('news: frog');
+    assert.equal(n.url, 'https://news.ycombinator.com/item?id=42');
+    const noKey = await mind.browse('youtube: frog sounds');
+    assert.match(noKey.error, /not switched on/);
+    const y = await mind.browse('youtube: frog sounds', { youtubeKey: 'k' });
+    assert.equal(y.url, 'https://www.youtube.com/watch?v=abc123XYZ_-');
+    assert.match(y.thumb, /^https:\/\/i\.ytimg\.com\//);
+    assert.ok(seen.some((u) => u.includes('safeSearch=strict')));
+    const bad = await mind.browse('wikipedia: x', { wikiBase: 'http://nowhere.invalid' });
+    assert.ok(bad.error);
+  } finally { globalThis.fetch = real; }
+});

@@ -153,6 +153,79 @@ export async function lookUp(topics, base = process.env.WIKI_BASE || 'https://en
   return found;
 }
 
+// What the frog sees on its screen at the cafe: a search, the first few results, and the page it opens.
+// Sources are a short fixed list of sites with proper APIs. It only ever gets back plain text, never a page.
+export const SOURCES = ['wikipedia', 'dictionary', 'books', 'news', 'youtube'];
+export function parseSource(topic) {
+  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|news|youtube)\s*[:\-]\s*(.+)$/i);
+  return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
+}
+const okThumb = (t) => (typeof t === 'string' && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(t) ? t : null);
+const text = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+export async function browse(topic, opts = {}) {
+  const { source, q } = parseSource(topic);
+  const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
+  const none = () => { out.error = 'Nothing came up for that.'; return out; };
+  try {
+    if (source === 'wikipedia') {
+      const base = opts.wikiBase || 'https://en.wikipedia.org';
+      const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=4`);
+      const pages = (s.pages || []).slice(0, 4);
+      out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
+      if (!pages.length) return none();
+      const sum = await getJson(`${base}/api/rest_v1/page/summary/${encodeURIComponent(pages[0].key)}`);
+      out.title = text(sum.title || pages[0].title, 100);
+      out.extract = text(sum.extract || pages[0].description, 700);
+      out.thumb = okThumb(sum.thumbnail && sum.thumbnail.source);
+      const link = sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page;
+      out.url = typeof link === 'string' && /^https:\/\/[a-z.]*wikipedia\.org\//.test(link) ? link : null;
+    } else if (source === 'dictionary') {
+      const base = opts.dictBase || 'https://en.wiktionary.org';
+      const word = q.split(/\s+/)[0].toLowerCase();
+      const d = await getJson(`${base}/api/rest_v1/page/definition/${encodeURIComponent(word)}`);
+      const entries = d.en || [];
+      if (!entries.length) return none();
+      out.results = entries.slice(0, 4).map((e) => `${word} (${text(e.partOfSpeech, 20).toLowerCase()})`);
+      out.title = word;
+      out.extract = text(entries.slice(0, 3).map((e) => `${text(e.partOfSpeech, 20)}: ${text(e.definitions && e.definitions[0] && e.definitions[0].definition, 160)}`).join(' · '), 700);
+      out.url = `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}`;
+    } else if (source === 'books') {
+      const base = opts.booksBase || 'https://openlibrary.org';
+      const d = await getJson(`${base}/search.json?q=${encodeURIComponent(q)}&limit=4&fields=title,author_name,first_publish_year,key`);
+      const docs = (d.docs || []).slice(0, 4);
+      if (!docs.length) return none();
+      out.results = docs.map((x) => text(x.title, 80));
+      const f = docs[0];
+      out.title = text(f.title, 100);
+      out.extract = text(`By ${(f.author_name || ['an unknown author']).slice(0, 2).join(' and ')}${f.first_publish_year ? `, first published ${f.first_publish_year}` : ''}.`, 300);
+      out.url = typeof f.key === 'string' && /^\/works\/[A-Za-z0-9]+$/.test(f.key) ? `https://openlibrary.org${f.key}` : null;
+    } else if (source === 'news') {
+      const base = opts.newsBase || 'https://hn.algolia.com';
+      const d = await getJson(`${base}/api/v1/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=4`);
+      const hits = (d.hits || []).filter((h) => h.title).slice(0, 4);
+      if (!hits.length) return none();
+      out.results = hits.map((h) => text(h.title, 90));
+      out.title = text(hits[0].title, 100);
+      out.extract = text(`A Hacker News story with ${hits[0].points || 0} points and ${hits[0].num_comments || 0} comments.`, 200);
+      out.url = hits[0].objectID && /^\d+$/.test(String(hits[0].objectID)) ? `https://news.ycombinator.com/item?id=${hits[0].objectID}` : null;
+    } else if (source === 'youtube') {
+      if (!opts.youtubeKey) { out.error = 'YouTube is not switched on for the cafe yet.'; return out; }
+      const base = opts.youtubeBase || 'https://www.googleapis.com';
+      const d = await getJson(`${base}/youtube/v3/search?part=snippet&type=video&safeSearch=strict&maxResults=4&q=${encodeURIComponent(q)}&key=${encodeURIComponent(opts.youtubeKey)}`);
+      const items = (d.items || []).filter((i) => i.id && /^[\w-]{6,20}$/.test(String(i.id.videoId))).slice(0, 4);
+      if (!items.length) return none();
+      out.results = items.map((i) => text(i.snippet && i.snippet.title, 90));
+      const f = items[0];
+      out.title = text(f.snippet.title, 100);
+      out.extract = text(`${f.snippet.channelTitle ? `From the channel ${text(f.snippet.channelTitle, 60)}. ` : ''}${text(f.snippet.description, 300)}`, 450);
+      out.thumb = okThumb(f.snippet.thumbnails && ((f.snippet.thumbnails.medium || f.snippet.thumbnails.default || {}).url));
+      out.url = `https://www.youtube.com/watch?v=${f.id.videoId}`;
+    }
+  } catch (e) { out.error = `The page would not load (${text(e.message, 60)}).`; }
+  return out;
+}
+
 // ---------- gifts: things the owner leaves as GitHub issues ----------
 
 export async function fetchGifts(env = process.env) {
@@ -214,6 +287,8 @@ export function describeBody(sim, events, n, nowMs) {
     `Needs (0 to 100, they drain by themselves while you are awake): ${needs}. You feel ${mood}.`,
     'A day on your island is six real hours long, so four island days and four nights pass in each real day; the sky follows that. You sleep for half an hour in the middle of each island night (about 05:30, 11:30, 17:30 and 23:30 UTC), in the burrow. That happens by itself.',
     'If a need gets very low, your body goes and looks after it by itself before carrying on with your plan. When nothing is planned it potters about, strolls and visits places.',
+    life.visitorAt(nowMs, sim.seed) ? `A ${life.visitorAt(nowMs, sim.seed).kind} is visiting the island right now. It will go in about an hour. Saying hello restores your social need.` : null,
+    'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
     life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. It is real weather from the real world. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
     'Places you can use:',
     ...places,

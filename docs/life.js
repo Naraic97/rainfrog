@@ -116,6 +116,22 @@ export function weatherSentence(w) {
   return i ? `${i.word}, ${Math.round(i.tempC)}°C` : null;
 }
 
+
+// ---------- visitors ----------
+// Small creatures turn up now and then and stay about an hour. Which one, where, and when all come from the clock,
+// so every viewer sees the same visitor.
+export const VISITORS = ['snail', 'moth', 'hedgehog', 'robin', 'beetle'];
+const VISIT_SLOT = 90 * MIN;
+export function visitorAt(t, seed = 1337) {
+  const slot = Math.floor(t / VISIT_SLOT);
+  if (rnd(seed, slot * 60, 71) > 0.45) return null;
+  const start = slot * VISIT_SLOT + (8 + rnd(seed, slot * 60, 72) * 12) * MIN;
+  const end = start + (40 + rnd(seed, slot * 60, 73) * 30) * MIN;
+  if (t < start || t >= end) return null;
+  const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 2.8 + rnd(seed, slot * 60, 75) * 2.6;
+  return { id: `v${slot}`, kind: VISITORS[Math.floor(rnd(seed, slot * 60, 76) * VISITORS.length)], x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, start, end };
+}
+
 // ---------- feelings ----------
 
 export function moodOf(needs) {
@@ -179,6 +195,10 @@ function refusal(s, intent) {
     if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t) return `you used ${PLACES[intent.place].name} too recently`;
   } else if (intent.a === 'go') {
     if (!PLACES[intent.place]) return `there is no place called ${intent.place}`;
+  } else if (intent.a === 'greet') {
+    const v = visitorAt(t, s.seed);
+    if (!v) return 'nobody is visiting right now';
+    if ((s.cooldowns[`greet:${v.id}`] || 0) > t) return 'you have already said hello to this visitor';
   } else if (intent.a === 'wander' || intent.a === 'think') {
     if ((s.cooldowns[intent.a] || 0) > t) return `you ${intent.a === 'think' ? 'thought' : 'wandered'} too recently`;
   }
@@ -236,6 +256,11 @@ function buildAct(s, intent, cap) {
     place = intent.place;
     addWalk(PLACES[place]);
     addDo({ ms: u.minutes * MIN, extra: { use: useId, place, doing: u.doing, restores: u.restores, cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+  } else if (intent.a === 'greet') {
+    const v = visitorAt(t, s.seed);
+    const to = { x: v.x * 0.88, z: v.z * 0.88 };
+    addWalk(to);
+    addDo({ ms: 4 * MIN, extra: { use: 'greet', doing: `saying hello to a ${v.kind}`, restores: { social: 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
   } else if (intent.a === 'go') {
     place = intent.place;
     addWalk(PLACES[place]);
@@ -315,6 +340,12 @@ function autopilot(s) {
       if (!best || value > best.value) best = { value, intent };
     }
   }
+  // a visitor is worth going to see, most of all when it is lonely
+  const vis = visitorAt(t, s.seed);
+  if (vis && !refusal(s, { a: 'greet' })) {
+    const value = 8 + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
+    if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'greet' } };
+  }
   if (best && best.value >= 6) return best.intent;
   // nothing pressing: potter about. Mostly short strolls and visits, only now and then a proper sit.
   const r = rnd(s.seed, t, 1);
@@ -372,7 +403,7 @@ function startNext(s, events) {
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
     act = buildAct(s, intent, nextSleepStart(s.t));
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
-    if (['use', 'wander', 'think', 'go'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
+    if (['use', 'wander', 'think', 'go', 'greet'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }
   s.act = act;
   const doSeg = act.segs.find((g) => g.k === 'do');
@@ -422,7 +453,7 @@ export function advance(state, now) {
 // Nothing here changes the state. It is all worked out from the clock, so every viewer sees the same frog.
 
 // how far it potters about while it waits, thinks, or has a look round (in island units)
-const STROLL = { wait: 1.2, wander: 1.8, think: 0.45, look: 0.8, say: 0.3, amble: 1.0 };
+const STROLL = { greet: 0.35, wait: 1.2, wander: 1.8, think: 0.45, look: 0.8, say: 0.3, amble: 1.0 };
 const GAIT = 0.38; // how often it stops and starts while pottering (radians per second)
 
 // where it is, and which way it is heading, as it potters about around `seg.at`
@@ -492,7 +523,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', gaze: 'mirror' };
+  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

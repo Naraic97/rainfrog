@@ -1,7 +1,7 @@
 // Run with: node --test engine/test-life.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS } from '../docs/life.js';
+import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -236,4 +236,35 @@ test('a tired frog yawns and a sleeping one does not fidget', () => {
   const z = advance(initialState(night - 3 * MIN, 1337, []), night);
   assert.equal(pose(z.state, night).fidget, null);
   assert.equal(pose(z.state, night).sleeping, true);
+});
+
+test('visitors come from the clock: same for everyone, never more than an hour or so, and some slots are empty', () => {
+  const seed = 1337;
+  let seen = 0, empty = 0;
+  for (let t = T0; t < T0 + 5 * DAY; t += 10 * MIN) {
+    const v = visitorAt(t, seed);
+    if (!v) { empty++; continue; }
+    seen++;
+    assert.deepEqual(v, visitorAt(t + 1000 < v.end ? t + 1000 : t, seed));
+    assert.ok(v.end - v.start >= 40 * MIN && v.end - v.start <= 70 * MIN);
+    assert.ok(Math.hypot(v.x, v.z) >= 2.7 && Math.hypot(v.x, v.z) <= 5.5);
+  }
+  assert.ok(seen > 20 && empty > 20, `${seen} present, ${empty} empty`);
+});
+
+test('a lonely frog goes to say hello to a visitor, once, and it helps its social need', () => {
+  const seed = 1337;
+  let t = T0;
+  while (!visitorAt(t + 10 * MIN, seed)) t += 10 * MIN;
+  const t0 = t + 5 * MIN; // the visitor is already there
+  assert.ok(visitorAt(t0, seed));
+  const s = { ...initialState(t0, seed, []), needs: { belly: 90, rest: 90, social: 30, curiosity: 90, comfort: 90 } };
+  s.cooldowns = { 'mailbox:mail': t0 + DAY };
+  const a = advance(s, t0 + MIN);
+  assert.equal(a.state.act && a.state.act.kind, 'greet');
+  const done = advance(s, t0 + 12 * MIN);
+  assert.ok(done.events.some((e) => /saying hello to a/.test(e.label || '')));
+  assert.ok(done.state.needs.social > 45, `social ${done.state.needs.social}`);
+  const id = visitorAt(t0, seed).id;
+  assert.ok(done.state.cooldowns[`greet:${id}`] > t0, 'it will not greet the same visitor twice');
 });

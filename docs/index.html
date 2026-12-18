@@ -53,12 +53,24 @@
   #gift .giftform button { justify-self: start; }
   #gift .giftform[hidden] { display: none; }
   #tabs { flex-wrap: wrap; }
+  #cafe { position: fixed; right: 16px; bottom: 16px; width: 330px; max-width: calc(100vw - 32px); background: #f7f4ec; border: 2px solid #3b2318; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,20,0.35); font-size: 12px; color: #2a2a26; overflow: hidden; transform: translateY(20px) scale(0.96); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; }
+  #cafe.on { transform: none; opacity: 1; pointer-events: auto; }
+  #cafe .bar { display: flex; gap: 6px; align-items: center; background: #3b2318; color: #f3e7d3; padding: 5px 8px; font-size: 11px; }
+  #cafe .bar i { width: 8px; height: 8px; border-radius: 50%; background: #c9684f; display: inline-block; }
+  #cafe .bar i + i { background: #d6a74f; } #cafe .bar i + i + i { background: #6aa88a; }
+  #cafe .url { flex: 1; background: #5a3a2b; border-radius: 4px; padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cafe .body { padding: 8px 10px 10px; max-height: 300px; overflow: auto; }
+  #cafe .q { background: #fff; border: 1px solid #cfc7b6; border-radius: 14px; padding: 3px 10px; margin-bottom: 6px; }
+  #cafe ul { margin: 0 0 8px; padding-left: 16px; color: #2d5a8a; } #cafe li.open { font-weight: 600; }
+  #cafe h3 { margin: 4px 0; font-size: 14px; } #cafe img { float: right; width: 84px; margin: 0 0 4px 8px; border-radius: 4px; }
+  #cafe p { margin: 0; line-height: 1.4; } #cafe .err { color: #8a3a2b; }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><div id="needs"></div></div>
 <div id="bubble"></div>
+<div id="cafe" aria-live="polite"></div>
 <button id="open">journal</button>
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>

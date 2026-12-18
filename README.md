@@ -78,3 +78,11 @@ Set up: repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (and the
 - **Day log.** The panel's "Day log" tab is a running log of everything it does, thinks, makes and is told, newest first, grouped by island day. The Worker keeps the last 400 events and 150 thoughts.
 - **Island days.** A day on the island is six real hours (four a day). At the end of each one it writes a few lines in its diary (one short model call), shown at the top of that day.
 - **Handing it an object.** From the site (same passphrase as notes) you can hand it something it asked for. Right now that is a hand mirror, which opens a new place where it pulls faces at itself. New objects are added to `GRANTABLE` in `worker/src/brain.js`.
+
+## Visitors and plants
+
+Every so often a small visitor (snail, moth, hedgehog, robin or beetle) turns up on the island for about an hour. The schedule comes from the clock in `docs/life.js`, so everyone sees the same visitor. A lonely frog goes and says hello, and it helps its social need. The frog can also plant a `plant` with MAKE. It starts as a seedling and is in flower after about two days.
+
+## The cafe screen
+
+When the frog sits at the cafe computer it does a real lookup and a little browser window appears on the page showing its search, the results and the page it opened. It can read Wikipedia, a dictionary (Wiktionary), books (Open Library) and news headlines (Hacker News). It chooses with `LOOK UP: books: rain frogs`. YouTube (titles, channels and descriptions only, safe search on) switches on when you add a `YOUTUBE_API_KEY` secret and run the mind workflow. The frog only ever gets plain text back, never a whole page.
