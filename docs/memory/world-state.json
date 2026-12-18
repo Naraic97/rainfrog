@@ -1,63 +1,91 @@
 {
- "t": 1797599598265,
+ "t": 1797600544518,
  "pos": {
-  "x": 0,
-  "z": 0
+  "name": "the mailbox",
+  "x": -0.6,
+  "z": -6.6,
+  "uses": {
+   "mail": {
+    "doing": "checking the mailbox",
+    "minutes": 3,
+    "cooldown": 120,
+    "restores": {
+     "social": 20
+    }
+   }
+  }
  },
- "yaw": 0.5,
+ "yaw": 2.8924903024970483,
  "needs": {
-  "belly": 79.9999962962963,
-  "rest": 79.99999777777778,
-  "social": 79.99999722222222,
-  "curiosity": 79.99999555555556,
-  "comfort": 79.99999777777778
+  "belly": 76.49535555555556,
+  "rest": 78.93166365559894,
+  "social": 77.37151666666666,
+  "curiosity": 81.79442666666668,
+  "comfort": 77.89721333333331
  },
- "cooldowns": {},
- "queue": [],
+ "cooldowns": {
+  "wander": 1797600980948.2144
+ },
+ "queue": [
+  {
+   "a": "use",
+   "place": "cafe"
+  },
+  {
+   "a": "think",
+   "text": "I wonder what a rain frog sounds like."
+  },
+  {
+   "a": "use",
+   "place": "puddle"
+  },
+  {
+   "a": "wait",
+   "minutes": 5
+  }
+ ],
  "recent": [
-  "wander"
+  "wander",
+  "go",
+  "go"
  ],
  "act": {
-  "kind": "wander",
+  "kind": "wait",
   "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1797599598264,
-    "end": 1797599600948.2144,
-    "from": {
-     "x": 0,
-     "z": 0
-    },
-    "to": {
-     "x": -0.6193358641949818,
-     "z": 3.160954326021259
-    }
-   },
-   {
     "k": "do",
-    "start": 1797599600948.2144,
-    "end": 1797599780948.2144,
+    "start": 1797600313512.71,
+    "end": 1797600553512.71,
     "at": {
-     "x": -0.6193358641949818,
-     "z": 3.160954326021259
+     "name": "the mailbox",
+     "x": -0.6,
+     "z": -6.6,
+     "uses": {
+      "mail": {
+       "doing": "checking the mailbox",
+       "minutes": 3,
+       "cooldown": 120,
+       "restores": {
+        "social": 20
+       }
+      }
+     }
     },
-    "planned": 180000,
-    "use": "wander",
-    "doing": "wandering about",
-    "restores": {
-     "curiosity": 6
-    },
-    "cooldownKey": "wander",
-    "cooldownMs": 1200000
+    "planned": 240000,
+    "use": "wait",
+    "doing": "sitting quietly"
    }
   ],
-  "start": 1797599598264,
-  "end": 1797599780948.2144,
+  "start": 1797600313512.71,
+  "end": 1797600553512.71,
   "intent": {
-   "a": "wander"
+   "a": "wait",
+   "minutes": 4
   }
  },
  "seed": 1337,
- "abilities": []
+ "abilities": [
+  "cafe"
+ ]
 }

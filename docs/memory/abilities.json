@@ -1,0 +1,33 @@
+{
+ "wake": 3,
+ "list": [
+  {
+   "id": "cafe",
+   "wake": 3,
+   "label": "The internet cafe opens",
+   "desc": "You can look things up on Wikipedia with a LOOK UP block, and the frog can browse at the cafe.",
+   "unlocked": true
+  },
+  {
+   "id": "longer_plans",
+   "wake": 5,
+   "label": "Longer plans",
+   "desc": "Your PLAN can have 16 steps instead of 8.",
+   "unlocked": false
+  },
+  {
+   "id": "reshape",
+   "wake": 8,
+   "label": "Reshape yourself and the world",
+   "desc": "You can change your own body (frog.js), the ground and light (world.js), the panel (ui.js) and the front page (index.html).",
+   "unlocked": false
+  },
+  {
+   "id": "more_hands",
+   "wake": 15,
+   "label": "More hands",
+   "desc": "You can write 10 files a wake instead of 6, up to 60 KB each instead of 40 KB.",
+   "unlocked": false
+  }
+ ]
+}

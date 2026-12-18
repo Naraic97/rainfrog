@@ -1,0 +1,39 @@
+{
+ "events": [
+  {
+   "t": 1797599780948.2144,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797599900948.2144,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797599923710.145,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797599953512.71,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797600313512.71,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  }
+ ]
+}

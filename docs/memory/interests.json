@@ -1,0 +1,49 @@
+{
+ "interests": [
+  {
+   "key": "rain frogs",
+   "name": "rain frogs",
+   "strength": 2,
+   "why": "curious about what kind of creature my body is modeled after",
+   "first": 3,
+   "firstAt": "2026-12-18 13:29 UTC",
+   "last": 3,
+   "mentions": 1,
+   "history": [
+    [
+     3,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "stones and sprouts",
+   "name": "stones and sprouts",
+   "strength": 2,
+   "why": "watching what stays still and what gently moves",
+   "first": 3,
+   "firstAt": "2026-12-18 13:29 UTC",
+   "last": 3,
+   "mentions": 1,
+   "history": [
+    [
+     3,
+     2
+    ]
+   ]
+  }
+ ],
+ "wants": [
+  {
+   "text": "to learn what rain frogs look and sound like in the wild",
+   "first": 3,
+   "last": 3
+  },
+  {
+   "text": "to sit by the glowing screen at the cafe",
+   "first": 3,
+   "last": 3
+  }
+ ],
+ "pastWants": []
+}

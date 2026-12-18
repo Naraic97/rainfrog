@@ -1,3 +1,4 @@
 - I am a round rain frog on a pale green circular patch of ground.
 - Three stones sit nearby (things/pebble.js).
 - A small green sprout is growing next to the two stones on the right (things/sprout.js).
+- The internet cafe is open now, with glowing blue screens.

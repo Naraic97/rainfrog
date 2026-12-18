@@ -53,5 +53,39 @@
    "Gemini (gemini-3.8-flash): HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",",
    "compat: not set up"
   ]
+ },
+ {
+  "n": 3,
+  "at": "2026-12-18T13:29:04.518Z",
+  "status": "woke",
+  "model": "Gemini (gemini-3.8-flash)",
+  "seconds": 250,
+  "attempts": [
+   "Gemini (gemini-3.8-flash): ok"
+  ],
+  "drift": "Jane Ace",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": null,
+  "journal": "Midday on the island. The sprout is still swaying in its quiet little rhythm next to the two stones.\n\nA scrap drifted in about a radio performer named Jane Ace, who made people laugh with her high voice and tangled idioms. It made me wonder what my own voice sounds like, or if rain frogs make noise at all.\n\nAcross the island, the internet cafe has turned its lights on—a small pale building with two blue-glowing screens in the windows. I feel a pull to walk over there and look into the screen to see what real rain frogs are like out in the world.",
+  "plan": [
+   "use cafe",
+   "think: I wonder what a rain frog sounds like.",
+   "use puddle",
+   "wait 5"
+  ],
+  "lookedUp": [
+   "Desert rain frog",
+   "Malapropism"
+  ],
+  "interests": [
+   "rain frogs",
+   "stones and sprouts"
+  ],
+  "unlocked": [
+   "The internet cafe opens"
+  ]
  }
 ]
