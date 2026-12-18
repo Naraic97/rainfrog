@@ -242,23 +242,21 @@ async function postJson(url, headers, body) {
   });
   const text = await r.text();
   if (!r.ok) throw new Error(`HTTP ${r.status}: ${text.slice(0, 300)}`);
-  return JSON.parse(text);
+  try { return JSON.parse(text); } catch { throw new Error(`HTTP ${r.status} but the reply was not JSON: ${text.slice(0, 200)}`); }
 }
 
 const PROVIDERS = {
-  github: {
-    budget: Number(process.env.GITHUB_CONTEXT_CHARS) || 20_000,
-    available: () => !!process.env.GITHUB_TOKEN,
-    label: () => `GitHub Models (${process.env.GH_MODEL || 'openai/gpt-4.1'})`,
+  compat: {
+    // Any OpenAI-style chat endpoint (OpenRouter, Groq, Mistral, a local server...).
+    budget: Number(process.env.LLM_CONTEXT_CHARS) || 30_000,
+    available: () => !!(process.env.LLM_API_KEY && process.env.LLM_BASE_URL && process.env.LLM_MODEL),
+    label: () => `OpenAI-style endpoint (${process.env.LLM_MODEL})`,
     async call(system, user) {
-      const j = await postJson(process.env.GITHUB_MODELS_URL || 'https://models.github.ai/inference/chat/completions', {
-        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      }, {
-        model: process.env.GH_MODEL || 'openai/gpt-4.1',
+      const base = process.env.LLM_BASE_URL.replace(/\/+$/, '');
+      const j = await postJson(`${base}/chat/completions`, { Authorization: `Bearer ${process.env.LLM_API_KEY}` }, {
+        model: process.env.LLM_MODEL,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
-        max_tokens: 4000,
+        max_tokens: 8000,
         temperature: Number(process.env.TEMPERATURE) || 1,
       });
       return j.choices?.[0]?.message?.content || '';
@@ -267,9 +265,9 @@ const PROVIDERS = {
   gemini: {
     budget: Number(process.env.GEMINI_CONTEXT_CHARS) || 60_000,
     available: () => !!process.env.GEMINI_API_KEY,
-    label: () => `Gemini (${process.env.GEMINI_MODEL || 'gemini-flash-latest'})`,
+    label: () => `Gemini (${process.env.GEMINI_MODEL || 'gemini-3.8-flash'})`,
     async call(system, user) {
-      const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+      const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
       const j = await postJson(
         `${process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'}/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         { 'x-goog-api-key': process.env.GEMINI_API_KEY },
@@ -317,7 +315,7 @@ async function main() {
     files: worldFiles(),
   };
 
-  const order = (process.env.PROVIDER ? [process.env.PROVIDER] : (process.env.PROVIDERS || 'github,gemini').split(',')).map((s) => s.trim());
+  const order = (process.env.PROVIDER ? [process.env.PROVIDER] : (process.env.PROVIDERS || 'gemini,compat').split(',')).map((s) => s.trim());
   let reply = null;
   const tried = [];
   for (const name of order) {

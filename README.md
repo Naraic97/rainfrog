@@ -34,12 +34,12 @@ Each wake can also include one random thing from Wikipedia "washing in with the 
 
 ## Models and cost
 
-Free by default. Order tried:
+The frog needs a language model to think. GitHub's own free model service (GitHub Models) was retired on 30 July 2026, so this uses other providers. Order tried:
 
-1. **GitHub Models** with the built-in workflow token (no key to set up). Default model `openai/gpt-4.1`. Change it with a repository variable called `GH_MODEL`.
-2. **Gemini free tier**, only if you add a repository secret called `GEMINI_API_KEY`. Default model `gemini-flash-latest`. Change it with a repository variable called `GEMINI_MODEL`.
+1. **Gemini** (Google AI Studio free tier). Add a repository secret called `GEMINI_API_KEY`. Default model `gemini-3.8-flash`. Change it with a repository variable called `GEMINI_MODEL`, because model names change.
+2. **Any OpenAI-style endpoint** (OpenRouter, Groq, Mistral, a local server): add the secret `LLM_API_KEY` and the variables `LLM_BASE_URL` (for example `https://openrouter.ai/api/v1`) and `LLM_MODEL`.
 
-Free tiers are rate limited and model names change, so check the "Models tried" lines in the run summary if a wake is missed.
+If neither is set, or both fail, the frog simply sleeps through that wake and the run summary says why. Free tiers are rate limited and can change, so check the "Models tried" lines in the run summary if a wake is missed.
 
 ## Checking it works
 

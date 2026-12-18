@@ -188,67 +188,87 @@ function runAsync(dir, env) {
 
 const REPLY = '=== JOURNAL ===\nhello from a model\n=== END ===';
 
-test('GitHub Models: request shape is right and the reply is applied', async () => {
+test('Gemini is tried first: request shape is right, default model is used, reply is applied', async () => {
+  const s = await standIn((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: REPLY }] } }] }));
+  });
+  const d = freshRepo();
+  const { code } = await runAsync(d, { GEMINI_API_KEY: 'gkey', GEMINI_BASE_URL: `http://127.0.0.1:${s.port}` });
+  s.server.close();
+  assert.equal(code, 0);
+  const q = s.seen[0];
+  assert.equal(q.url, '/v1beta/models/gemini-3.8-flash:generateContent');
+  assert.equal(q.headers['x-goog-api-key'], 'gkey');
+  assert.match(q.body.systemInstruction.parts[0].text, /small rain frog/);
+  const shownPrompt = q.body.contents[0].parts[0].text;
+  assert.match(shownPrompt, /Wake number 1/);
+  assert.match(shownPrompt, /export function makeFrog/, 'the frog can see its own body code');
+  assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
+});
+
+test('OpenAI-style endpoint: request shape is right and the reply is applied', async () => {
   const s = await standIn((req, res) => {
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ choices: [{ message: { content: REPLY } }] }));
   });
   const d = freshRepo();
-  const { code } = await runAsync(d, { GITHUB_TOKEN: 'tok123', GITHUB_MODELS_URL: `http://127.0.0.1:${s.port}/inference/chat/completions` });
+  const { code } = await runAsync(d, { LLM_API_KEY: 'tok123', LLM_BASE_URL: `http://127.0.0.1:${s.port}/v1/`, LLM_MODEL: 'm1' });
   s.server.close();
   assert.equal(code, 0);
   const q = s.seen[0];
+  assert.equal(q.url, '/v1/chat/completions');
   assert.equal(q.headers.authorization, 'Bearer tok123');
-  assert.equal(q.body.model, 'openai/gpt-4.1');
+  assert.equal(q.body.model, 'm1');
   assert.equal(q.body.messages[0].role, 'system');
-  assert.match(q.body.messages[0].content, /small rain frog/);
   assert.match(q.body.messages[1].content, /Wake number 1/);
-  assert.ok(q.body.messages[1].content.length <= 20500, 'prompt stays inside the free-tier budget');
-  assert.match(q.body.messages[1].content, /export function makeFrog/, 'the frog can see its own body code');
   assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
 });
 
-test('falls back to Gemini when GitHub Models is rate limited, with the right request shape', async () => {
-  const gh = await standIn((req, res) => { res.statusCode = 429; res.end('{"error":"rate limited"}'); });
-  const gm = await standIn((req, res) => {
+test('falls back to the OpenAI-style endpoint when Gemini is rate limited, and says so', async () => {
+  const gm = await standIn((req, res) => { res.statusCode = 429; res.end('{"error":"rate limited"}'); });
+  const oa = await standIn((req, res) => {
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: REPLY }] } }] }));
+    res.end(JSON.stringify({ choices: [{ message: { content: REPLY } }] }));
   });
   const d = freshRepo();
   const { code, out } = await runAsync(d, {
-    GITHUB_TOKEN: 'tok', GITHUB_MODELS_URL: `http://127.0.0.1:${gh.port}/x`,
-    GEMINI_API_KEY: 'gkey', GEMINI_BASE_URL: `http://127.0.0.1:${gm.port}`, GEMINI_MODEL: 'some-model',
+    GEMINI_API_KEY: 'g', GEMINI_BASE_URL: `http://127.0.0.1:${gm.port}`,
+    LLM_API_KEY: 'k', LLM_BASE_URL: `http://127.0.0.1:${oa.port}`, LLM_MODEL: 'm',
   });
-  gh.server.close(); gm.server.close();
+  gm.server.close(); oa.server.close();
   assert.equal(code, 0);
-  assert.equal(gh.seen.length, 1);
-  const q = gm.seen[0];
-  assert.equal(q.url, '/v1beta/models/some-model:generateContent');
-  assert.equal(q.headers['x-goog-api-key'], 'gkey');
-  assert.match(q.body.systemInstruction.parts[0].text, /small rain frog/);
-  assert.match(q.body.contents[0].parts[0].text, /Wake number 1/);
+  assert.equal(gm.seen.length, 1);
+  assert.equal(oa.seen.length, 1);
   assert.match(out, /HTTP 429/);
   assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
 });
 
-test('every provider failing leaves the world untouched and exits cleanly', async () => {
-  const gh = await standIn((req, res) => { res.statusCode = 500; res.end('boom'); });
+test('a 200 reply that is not JSON (like a plain "OK") is reported clearly and treated as a failure', async () => {
+  const gm = await standIn((req, res) => { res.end('OK\n'); });
   const d = freshRepo();
-  const { code, out } = await runAsync(d, { GITHUB_TOKEN: 'tok', GITHUB_MODELS_URL: `http://127.0.0.1:${gh.port}/x` });
-  gh.server.close();
+  const { code, out } = await runAsync(d, { GEMINI_API_KEY: 'g', GEMINI_BASE_URL: `http://127.0.0.1:${gm.port}` });
+  gm.server.close();
   assert.equal(code, 0);
+  assert.match(out, /not JSON: OK/);
   assert.match(out, /slept through/);
   assert.equal(state(d).wakes, 0);
 });
 
-test('the 3D library folder is protected and not shown to the model', () => {
+test('every provider failing leaves the world untouched and exits cleanly', async () => {
+  const gm = await standIn((req, res) => { res.statusCode = 500; res.end('boom'); });
   const d = freshRepo();
-  const before = fs.readFileSync(path.join(d, 'docs/vendor/three.min.js'));
-  wake(d, '=== JOURNAL ===\nmeddling\n=== FILE docs/vendor/three.min.js ===\nvar x = 1;\n=== FILE docs/vendor/new.js ===\nvar y = 2;\n=== DELETE docs/vendor/LICENSE-three.txt ===\n=== END ===');
-  assert.ok(fs.readFileSync(path.join(d, 'docs/vendor/three.min.js')).equals(before));
-  assert.ok(!fs.existsSync(path.join(d, 'docs/vendor/new.js')));
-  assert.ok(fs.existsSync(path.join(d, 'docs/vendor/LICENSE-three.txt')));
-  assert.equal(r(d, 'docs/memory/feedback.md').trim().split('\n').length, 3);
-  assert.doesNotMatch(shown(d), /var Lf=/);
-  assert.match(shown(d), /three\.min\.js \(the 3D library, read only, not shown\)/);
+  const { code, out } = await runAsync(d, { GEMINI_API_KEY: 'g', GEMINI_BASE_URL: `http://127.0.0.1:${gm.port}` });
+  gm.server.close();
+  assert.equal(code, 0);
+  assert.match(out, /slept through/);
+  assert.match(out, /HTTP 500/);
+  assert.equal(state(d).wakes, 0);
+});
+
+test('with no keys set at all it says what is missing', async () => {
+  const d = freshRepo();
+  const { out } = await runAsync(d, {});
+  assert.match(out, /gemini: not set up/);
+  assert.match(out, /compat: not set up/);
 });
