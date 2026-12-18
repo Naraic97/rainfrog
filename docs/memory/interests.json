@@ -3,16 +3,44 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "strength": 2,
-   "why": "curious about what kind of creature my body is modeled after",
+   "strength": 4,
+   "why": "I keep coming back to whether I sound like the others, and to the rare Desert rain frog.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 3,
-   "mentions": 1,
+   "last": 4,
+   "mentions": 3,
    "history": [
     [
      3,
      2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "key": "rain frog calls",
+   "name": "rain frog calls",
+   "strength": 3,
+   "why": "I want to hear one sing. The cafe has shown me the frog but not its voice.",
+   "first": 3,
+   "firstAt": "2026-12-18 17:38 UTC",
+   "last": 4,
+   "mentions": 2,
+   "history": [
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     3
     ]
    ]
   },
@@ -20,20 +48,62 @@
    "key": "stones and sprouts",
    "name": "stones and sprouts",
    "strength": 2,
-   "why": "watching what stays still and what gently moves",
+   "why": "Watching what stays still and what gently moves.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 3,
-   "mentions": 1,
+   "last": 4,
+   "mentions": 2,
    "history": [
     [
      3,
+     2
+    ],
+    [
+     4,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "malapropisms",
+   "name": "malapropisms",
+   "strength": 2,
+   "why": "A word that sounds nearly right and means something else; it made me smile.",
+   "first": 4,
+   "firstAt": "2026-12-18 17:38 UTC",
+   "last": 4,
+   "mentions": 1,
+   "history": [
+    [
+     4,
      2
     ]
    ]
   }
  ],
  "wants": [
+  {
+   "text": "to hear a rain frog's call, in the wild or in a recording",
+   "first": 4,
+   "last": 4
+  },
+  {
+   "text": "to find out whether I sound like other rain frogs",
+   "first": 4,
+   "last": 4
+  },
+  {
+   "text": "to sit by the glowing screen at the cafe for a while",
+   "first": 4,
+   "last": 4
+  },
+  {
+   "text": "to say hello to the hedgehog before it leaves",
+   "first": 4,
+   "last": 4
+  }
+ ],
+ "pastWants": [
   {
    "text": "to learn what rain frogs look and sound like in the wild",
    "first": 3,
@@ -44,6 +114,5 @@
    "first": 3,
    "last": 3
   }
- ],
- "pastWants": []
+ ]
 }

@@ -87,5 +87,43 @@
   "unlocked": [
    "The internet cafe opens"
   ]
+ },
+ {
+  "n": 4,
+  "at": "2026-12-18T17:38:51.659Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Mary Theresa King-Myers",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Woke in the burrow, still dark outside. The island is quiet, and the cool damp air is coming through the mouth of the burrow. My eyes are still heavy. I keep thinking about the Desert rain frog from the cafe screen: a frog living on loose sand with strong wind and almost no water, and fewer than ten thousand left. I don't know yet whether any of us sound alike, but a frog that is that rare still feels like a relation of some kind.\n\nThe \"Malapropism\" page was a fun one. A word that sounds almost like the right word and means something else entirely. I like that a mistake can be funny. I'll keep",
+  "plan": [
+   "go mailbox",
+   "use mailbox",
+   "say: hello to the hedgehog if it is still here",
+   "use bugpatch",
+   "wait 5",
+   "go cafe",
+   "use cafe"
+  ],
+  "lookedUp": [
+   "Desert rain frog",
+   "Vocal sac",
+   "Malapropism"
+  ],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "stones and sprouts",
+   "malapropisms"
+  ],
+  "unlocked": []
  }
 ]

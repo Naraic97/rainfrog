@@ -1,91 +1,162 @@
 {
- "t": 1797600544518,
+ "t": 1797615531882,
  "pos": {
-  "name": "the mailbox",
-  "x": -0.6,
-  "z": -6.6,
+  "name": "the burrow",
+  "x": 5.5,
+  "z": -4.5,
   "uses": {
-   "mail": {
-    "doing": "checking the mailbox",
-    "minutes": 3,
-    "cooldown": 120,
+   "nap": {
+    "doing": "napping in the burrow",
+    "minutes": 30,
+    "cooldown": 90,
     "restores": {
-     "social": 20
+     "rest": 35,
+     "comfort": 10
     }
    }
   }
  },
- "yaw": 2.8924903024970483,
+ "yaw": 1.5887528937044908,
  "needs": {
-  "belly": 76.49535555555556,
-  "rest": 78.93166365559894,
-  "social": 77.37151666666666,
-  "curiosity": 81.79442666666668,
-  "comfort": 77.89721333333331
+  "belly": 80.920720764974,
+  "rest": 71.25681748969174,
+  "social": 80.71004758029517,
+  "curiosity": 88.70216174994577,
+  "comfort": 97.1362682664659
  },
  "cooldowns": {
-  "wander": 1797600980948.2144
+  "wander": 1797614807672.026,
+  "cafe:browse": 1797616018271.115,
+  "think": 1797611110058.3247,
+  "bugpatch:feed": 1797616172106.1377,
+  "puddle:soak": 1797616815546.0925,
+  "mailbox:mail": 1797612357661.5942,
+  "hill:lookout": 1797611650058.3247,
+  "greet:v332890": 1797617787230.558,
+  "burrow:nap": 1797620400000
  },
  "queue": [
   {
-   "a": "use",
-   "place": "cafe"
-  },
-  {
-   "a": "think",
-   "text": "I wonder what a rain frog sounds like."
+   "a": "go",
+   "place": "mailbox"
   },
   {
    "a": "use",
-   "place": "puddle"
+   "place": "mailbox"
+  },
+  {
+   "a": "say",
+   "text": "hello to the hedgehog if it is still here"
+  },
+  {
+   "a": "use",
+   "place": "bugpatch"
   },
   {
    "a": "wait",
    "minutes": 5
+  },
+  {
+   "a": "go",
+   "place": "cafe"
+  },
+  {
+   "a": "use",
+   "place": "cafe"
   }
  ],
  "recent": [
+  "use:bugpatch",
+  "go",
+  "use:cafe",
+  "use:puddle",
+  "go",
   "wander",
   "go",
-  "go"
+  "use:burrow"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "sleep",
+  "place": "burrow",
   "segs": [
    {
     "k": "do",
-    "start": 1797600313512.71,
-    "end": 1797600553512.71,
+    "start": 1797615000000,
+    "end": 1797616800000,
     "at": {
-     "name": "the mailbox",
-     "x": -0.6,
-     "z": -6.6,
-     "uses": {
-      "mail": {
-       "doing": "checking the mailbox",
-       "minutes": 3,
-       "cooldown": 120,
-       "restores": {
-        "social": 20
-       }
-      }
-     }
+     "x": 5.5,
+     "z": -4.5
     },
-    "planned": 240000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "planned": 1800000,
+    "use": "sleep",
+    "place": "burrow",
+    "doing": "asleep in the burrow",
+    "restores": {
+     "rest": 45,
+     "comfort": 20
+    }
    }
   ],
-  "start": 1797600313512.71,
-  "end": 1797600553512.71,
+  "start": 1797615000000,
+  "end": 1797616800000,
   "intent": {
-   "a": "wait",
-   "minutes": 4
+   "a": "sleep"
   }
  },
  "seed": 1337,
  "abilities": [
-  "cafe"
- ]
+  "cafe",
+  "mirror"
+ ],
+ "weather": {
+  "at": 1797615513140,
+  "code": 3,
+  "kind": "overcast",
+  "tempC": 7.8,
+  "rainMm": 0,
+  "windKmh": 15,
+  "cloud": 85,
+  "day": false
+ },
+ "things": [],
+ "xp": {
+  "coding": 0,
+  "rain frogs": 1.5,
+  "rain frog calls": 1.5
+ },
+ "interests": [
+  {
+   "key": "rain frogs",
+   "name": "rain frogs"
+  },
+  {
+   "key": "rain frog calls",
+   "name": "rain frog calls"
+  },
+  {
+   "key": "stones and sprouts",
+   "name": "stones and sprouts"
+  }
+ ],
+ "skills": [
+  {
+   "key": "rain frogs",
+   "name": "rain frogs",
+   "xp": 8.3,
+   "level": 1
+  },
+  {
+   "key": "rain frog calls",
+   "name": "rain frog calls",
+   "xp": 6.3,
+   "level": 0
+  },
+  {
+   "key": "stones and sprouts",
+   "name": "stones and sprouts",
+   "xp": 2,
+   "level": 0
+  }
+ ],
+ "plannedAt": 1797615541878
 }

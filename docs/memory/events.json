@@ -1,38 +1,513 @@
 {
  "events": [
   {
-   "t": 1797599780948.2144,
+   "t": 1797600553512.71,
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
    "text": null
   },
   {
-   "t": 1797599900948.2144,
+   "t": 1797600853512.71,
    "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
+   "place": "hill",
+   "label": "having a look around at the hill",
    "text": null
   },
   {
-   "t": 1797599923710.145,
+   "t": 1797600882705.0981,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797601122705.0981,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797601302705.0981,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797601483983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797601603983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797601963983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797602203983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797602323983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797602443983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797602623983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797602923983.509,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797603163983.509,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797603163983.509,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797603473945.5505,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"I wonder if I squeak like the ones on the screen.\""
+  },
+  {
+   "t": 1797603833945.5505,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797603833945.5505,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797604440110.5278,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797604466581.0808,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797604946581.0808,
    "kind": "go",
    "place": "mailbox",
    "label": "having a look around at the mailbox",
    "text": null
   },
   {
-   "t": 1797599953512.71,
+   "t": 1797604977661.5942,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797605157661.5942,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797605186853.9824,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797605546853.9824,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797605728568.4592,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"I wonder if the clouds will bring a proper drizzle today.\""
+  },
+  {
+   "t": 1797606088568.4592,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797606118622.2307,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797606118622.2307,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797606118622.2307,
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
    "text": null
   },
   {
-   "t": 1797600313512.71,
+   "t": 1797606418622.2307,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797606601516.5806,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797606624410.9304,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797606624410.9304,
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797606744410.9304,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797606987230.558,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797607020692.0999,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797607057694.931,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797607084693.6787,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797607120729.258,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797607302594.8467,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797607323594.8467,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797607368422,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797607623594.8467,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797607623594.8467,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797607923594.8467,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797607954354.855,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797607980494.225,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797608163157,
+   "kind": "gift",
+   "label": "was given a hand mirror",
+   "text": null
+  },
+  {
+   "t": 1797608212933,
+   "kind": "name",
+   "label": "chose the name Mizzle",
+   "text": null
+  },
+  {
+   "t": 1797608276901,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797608580494.225,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Someone asked if I have a name, and I think I do now."
+  },
+  {
+   "t": 1797608586494.225,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797608586494.225,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797608950058.3247,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Mizzle. That sounds like me, a little wet and a little soft around the edges.\""
+  },
+  {
+   "t": 1797609310058.3247,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, hedgehog. I'm going to be Mizzle from now on."
+  },
+  {
+   "t": 1797609316058.3247,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797609616058.3247,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The air is cool and damp, and I like it. I'm waiting for the bug patch to be ready."
+  },
+  {
+   "t": 1797609622698.3247,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797610162698.3247,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797610772106.1377,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797611672106.1377,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797612092106.1377,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797612118271.115,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797612135694,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797612418271.115,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Cool air and a glowing screen. I wonder what a rain frog sounds like out in the world."
+  },
+  {
+   "t": 1797612425151.115,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797612725151.115,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797613215546.0925,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797614115546.0925,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797614145941.07,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797614145941.07,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797614327672.026,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1797614357303.7583,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797614551109,
+   "kind": "skill",
+   "label": "got better at rain frogs (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797615000000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
    "text": null
   }
  ]
