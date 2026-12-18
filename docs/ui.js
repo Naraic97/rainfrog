@@ -405,6 +405,7 @@ TABS.forEach(([label], i) => { const b = el('button', '', label); b.addEventList
 button.addEventListener('click', () => {
   const open = panel.classList.toggle('open');
   button.textContent = open ? 'close' : 'activity';
+  document.documentElement.classList.toggle('panelopen', open);
   if (open) show(current);
 });
 button.textContent = 'activity';
