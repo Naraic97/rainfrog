@@ -56,7 +56,13 @@ jobs:
             echo "nothing changed"
           else
             git commit -m "wake: $(date -u +'%Y-%m-%d %H:%M')"
-            git push
+            # other pushes may have landed while it was thinking, so catch up and try again
+            ok=0
+            for i in 1 2 3 4; do
+              if git pull --rebase origin main && git push; then ok=1; break; fi
+              echo "push attempt $i did not go through, trying again"; sleep 6
+            done
+            [ "$ok" = 1 ] || exit 1
           fi
 
   deploy:

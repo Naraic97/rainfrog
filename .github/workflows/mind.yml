@@ -101,6 +101,16 @@ jobs:
           else
             echo "No YOUTUBE_API_KEY secret, so the cafe has no YouTube."
           fi
+      - name: Let the Worker start wakes itself
+        working-directory: worker
+        env:
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+        run: |
+          if [ -n "$GH_DISPATCH_TOKEN" ]; then
+            printf '%s' "$GH_DISPATCH_TOKEN" | npx wrangler secret put GH_DISPATCH_TOKEN
+          else
+            echo "No GH_DISPATCH_TOKEN secret, so wakes rely on GitHub's own timer."
+          fi
       - name: Tell the page where the Worker is
         id: commit
         run: |

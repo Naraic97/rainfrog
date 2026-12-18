@@ -560,3 +560,16 @@ test('its skills are its interests: they level with practice and the level-up is
   const learners = brain.makeLearners(brain.skillsOf(sim0, { ...m1, interests: [] }), 'flower', 'Mossy');
   assert.ok(learners.includes('moss'));
 });
+
+test('with a token the Worker asks GitHub to start a wake every few hours, and says if that fails', async () => {
+  assert.equal(brain.wakeDue(brain.emptyMind(), T0, {}), false, 'no token, no dispatch');
+  assert.equal(brain.wakeDue(brain.emptyMind(), T0, { GH_DISPATCH_TOKEN: 't' }), true);
+  assert.equal(brain.wakeDue({ ...brain.emptyMind(), lastDispatchAt: T0 - 3600_000 }, T0, { GH_DISPATCH_TOKEN: 't' }), false, 'only every 3 hours');
+  const seen = [];
+  const ok = await brain.dispatchWake({ GH_DISPATCH_TOKEN: 'secret-token' }, async (url, init) => { seen.push([url, init]); return { status: 204 }; });
+  assert.equal(ok, null);
+  assert.match(seen[0][0], /repos\/Naraic97\/rainfrog\/actions\/workflows\/wake\.yml\/dispatches$/);
+  assert.equal(JSON.parse(seen[0][1].body).ref, 'main');
+  assert.equal(await brain.dispatchWake({ GH_DISPATCH_TOKEN: 'x' }, async () => ({ status: 403 })), 'HTTP 403');
+  assert.equal(await brain.dispatchWake({ GH_DISPATCH_TOKEN: 'x' }, async () => { throw new Error('offline'); }), 'offline');
+});

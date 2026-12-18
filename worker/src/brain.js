@@ -389,6 +389,23 @@ export async function writeDiary(m, due, now, env, fetchFn = fetch) {
 }
 
 
+// ---------- keeping the wakes coming ----------
+// GitHub's own timer can miss runs, so with a token the always-on part asks GitHub to start a wake every few hours itself.
+export function wakeDue(m, now, env) {
+  return !!env.GH_DISPATCH_TOKEN && now - (m.lastDispatchAt || 0) >= (Number(env.WAKE_EVERY_HOURS) || 3) * 3600_000;
+}
+export async function dispatchWake(env, fetchFn = fetch) {
+  const repo = env.GH_REPO || 'Naraic97/rainfrog';
+  try {
+    const r = await fetchFn(`https://api.github.com/repos/${repo}/actions/workflows/wake.yml/dispatches`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'rainfrog-mind', 'X-GitHub-Api-Version': '2022-11-28' },
+      body: JSON.stringify({ ref: 'main' }),
+    });
+    return r.status === 204 ? null : `HTTP ${r.status}`;
+  } catch (e) { return String(e.message || e).slice(0, 80); }
+}
+
 // ---------- the cafe screen ----------
 // When the frog is sitting at the cafe it looks something up for real, and the page shows what is on its screen.
 export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}) {
@@ -488,6 +505,6 @@ export function publicState(sim, m, now) {
     creations: (m.creations || []).slice(-30),
     interests: m.interests || [],
     skills: skillsOf(sim, m),
-    mind: { thinksToday: m.thinksToday, day: m.day, nextThinkAt: m.nextThinkAt, lastModel: m.lastModel, lastError: m.lastError, started: m.started },
+    mind: { wakeDispatch: m.wakeDispatch || null, thinksToday: m.thinksToday, day: m.day, nextThinkAt: m.nextThinkAt, lastModel: m.lastModel, lastError: m.lastError, started: m.started },
   };
 }

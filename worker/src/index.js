@@ -3,7 +3,7 @@
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
 import * as life from '../../docs/life.js';
-import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep } from './brain.js';
+import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, wakeDue, dispatchWake } from './brain.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -62,6 +62,11 @@ export class Frog {
     sim = { ...sim, weather: m.weather };
     ({ sim, m } = tick(sim, m, now, wake));
     ({ sim, m } = adoptWakePlan(sim, m, file));
+    // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours
+    if (wakeDue(m, now, this.env)) {
+      const err = await dispatchWake(this.env);
+      m = { ...m, lastDispatchAt: now, wakeDispatch: { at: now, error: err } };
+    }
     const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120 };
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY) && shouldThink(sim, m, now, cfg)) {
       const base = this.env.PAGES_BASE;
