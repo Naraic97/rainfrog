@@ -200,7 +200,7 @@ function standIn(handler) {
 function runAsync(dir, env) {
   return new Promise((resolve) => {
     let out = '';
-    const p = spawn(process.execPath, [path.join(dir, 'engine/wake.mjs')], { env: { PATH: process.env.PATH, REPO_ROOT: dir, NO_DRIFT: '1', ...env } });
+    const p = spawn(process.execPath, [path.join(dir, 'engine/wake.mjs')], { env: { PATH: process.env.PATH, REPO_ROOT: dir, NO_DRIFT: '1', RETRY_WAITS_S: '', ...env } });
     p.stdout.on('data', (c) => (out += c));
     p.stderr.on('data', (c) => (out += c));
     p.on('close', (code) => resolve({ code, out }));

@@ -248,16 +248,29 @@ function buildUserMessage(ctx, budget) {
 
 // ---------- model providers ----------
 
+// busy or rate-limited answers are usually brief, so those are retried a few times before giving up
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
+const RETRY_WAITS_S = process.env.RETRY_WAITS_S !== undefined ? process.env.RETRY_WAITS_S.split(',').filter((x) => x.trim() !== '').map(Number) : [20, 60, 120, 180];
+
 async function postJson(url, headers, body) {
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout((Number(process.env.MODEL_TIMEOUT_S) || 600) * 1000),
-  });
-  const text = await r.text();
-  if (!r.ok) throw new Error(`HTTP ${r.status}: ${text.slice(0, 300)}`);
-  try { return JSON.parse(text); } catch { throw new Error(`HTTP ${r.status} but the reply was not JSON: ${text.slice(0, 200)}`); }
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout((Number(process.env.MODEL_TIMEOUT_S) || 600) * 1000),
+    });
+    const text = await r.text();
+    if (!r.ok) {
+      if (RETRY_STATUS.has(r.status) && attempt < RETRY_WAITS_S.length) {
+        console.log(`Model answered HTTP ${r.status}; trying again in ${RETRY_WAITS_S[attempt]}s (retry ${attempt + 1} of ${RETRY_WAITS_S.length}).`);
+        await new Promise((res) => setTimeout(res, RETRY_WAITS_S[attempt] * 1000));
+        continue;
+      }
+      throw new Error(`HTTP ${r.status}: ${text.slice(0, 300)}${attempt ? ` (after ${attempt} retr${attempt === 1 ? 'y' : 'ies'})` : ''}`);
+    }
+    try { return JSON.parse(text); } catch { throw new Error(`HTTP ${r.status} but the reply was not JSON: ${text.slice(0, 200)}`); }
+  }
 }
 
 const PROVIDERS = {

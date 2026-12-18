@@ -219,3 +219,46 @@ test('without a token there are no gifts and nothing is called', async () => {
   const gifts = await mind.fetchGifts({});
   assert.deepEqual(gifts, []);
 });
+
+// ---- a busy model ----
+
+function geminiStandIn(failures, status = 503) {
+  let n = 0;
+  return standIn((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    n++;
+    if (n <= failures) { res.statusCode = status; res.end(JSON.stringify({ error: { code: status, message: 'high demand' } })); return; }
+    res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: '=== JOURNAL ===\nI got through.\n=== END ===' }] } }] }));
+  });
+}
+const geminiEnv = (port, extra = {}) => ({ PROVIDER: 'gemini', GEMINI_API_KEY: 'k', GEMINI_BASE_URL: `http://127.0.0.1:${port}`, RETRY_WAITS_S: '0,0,0', ...extra });
+
+test('an overloaded model is retried and the frog still wakes', async () => {
+  const g = await geminiStandIn(2);
+  const d = freshRepo(0);
+  const { out } = await wake(d, '', geminiEnv(g.port));
+  g.server.close();
+  assert.equal(g.seen.length, 3);
+  assert.match(out, /trying again/);
+  assert.equal(j(d, 'docs/memory/log.json').at(-1).status, 'woke');
+  assert.match(r(d, 'docs/memory/journal.md'), /I got through/);
+});
+
+test('if the model stays overloaded the frog sleeps, and the log says how many retries', async () => {
+  const g = await geminiStandIn(99);
+  const d = freshRepo(0);
+  await wake(d, '', geminiEnv(g.port));
+  g.server.close();
+  assert.equal(g.seen.length, 4);
+  const last = j(d, 'docs/memory/log.json').at(-1);
+  assert.equal(last.status, 'slept');
+  assert.match(last.attempts[0], /after 3 retries/);
+});
+
+test('a bad key is not retried', async () => {
+  const g = await geminiStandIn(99, 403);
+  const d = freshRepo(0);
+  await wake(d, '', geminiEnv(g.port));
+  g.server.close();
+  assert.equal(g.seen.length, 1);
+});
