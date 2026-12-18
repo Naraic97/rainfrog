@@ -9,6 +9,15 @@ function ball(material, r, pos, scale = [1, 1, 1], seg = [32, 20]) {
   return m;
 }
 
+// A soft dark outline, drawn as a slightly larger copy of the shape seen from the inside. It gives the frog a drawn, storybook edge.
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x3b2318, side: THREE.BackSide });
+function outlined(mesh, grow = 1.035) {
+  const hull = new THREE.Mesh(mesh.geometry, outlineMat);
+  hull.scale.setScalar(grow);
+  mesh.add(hull);
+  return mesh;
+}
+
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
@@ -50,13 +59,18 @@ function paintedBody() {
     c.lerp(blotch, ss(0.56, 0.68, n) * topness * 0.6);
     const b = ss(0.1, -0.25, y) * ss(0.05, 0.5, z);
     c.lerp(belly, b);
+    // fine speckles: little pale and dark dots over the back and sides
+    const sp = Math.sin(31 * x + 3.1) * Math.sin(29 * y + 1.7) * Math.sin(33 * z + 0.4);
+    if (sp > 0.55) c.lerp(belly, 0.5 * topness * (1 - b));
+    else if (sp < -0.6) c.lerp(blotch, 0.45 * topness * (1 - b));
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const mesh = new THREE.Mesh(geo, std({ vertexColors: true, roughness: 0.78 }));
+  // a little gloss, like damp skin
+  const mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.62, clearcoat: 0.35, clearcoatRoughness: 0.4 }));
   mesh.scale.set(A, B, C);
   mesh.position.y = CY;
-  return mesh;
+  return outlined(mesh, 1.02);
 }
 
 export function makeFrog() {
@@ -111,6 +125,7 @@ export function makeFrog() {
     pivot.position.set(side * 1.0, 0.98, 0.3);
     const arm = ball(skin, 0.27, [0, -0.2, -0.02], [0.5, 1.15, 0.65]);
     arm.rotation.z = -side * 0.22;
+    outlined(arm);
     pivot.add(arm);
     const hand = new THREE.Group();
     hand.position.set(side * 0.06, -0.64, 0.1);
@@ -127,6 +142,7 @@ export function makeFrog() {
   for (const side of [-1, 1]) {
     const thigh = ball(darkSkin, 0.4, [side * 0.8, 0.42, 0.36], [0.72, 0.78, 1.1]);
     thigh.rotation.y = side * 0.25;
+    outlined(thigh);
     body.add(thigh);
   }
 
@@ -158,7 +174,7 @@ export function makeFrog() {
   for (const side of [-1, 1]) {
     const foot = new THREE.Group();
     foot.position.set(side * 0.55, 0.13, 0.62);
-    foot.add(ball(darkSkin, 0.3, [0, 0, 0], [1.1, 0.42, 1.45]));
+    foot.add(outlined(ball(darkSkin, 0.3, [0, 0, 0], [1.1, 0.42, 1.45]), 1.05));
     for (const dx of [-0.2, 0, 0.2]) {
       foot.add(ball(toeSkin, 0.085, [dx, -0.02, 0.4 + (dx === 0 ? 0.04 : 0)], [1, 0.62, 1.25], [16, 10]));
     }

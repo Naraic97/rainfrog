@@ -48,7 +48,16 @@ const ACTIONS = {
 
 // ---------- time of day ----------
 
-const minutesOfDay = (t) => (t - Math.floor(t / DAY) * DAY) / MIN;
+// A day on the island is six real hours, so four island days (and four nights) pass in each real day.
+// Island midnight is at 00:00, 06:00, 12:00 and 18:00 UTC. The sky and the frog's sleeping both follow this clock.
+export const ISLAND_DAY = 6 * HOUR;
+export const DAYS_PER_DAY = DAY / ISLAND_DAY;
+const minutesOfDay = (t) => ((((t % ISLAND_DAY) + ISLAND_DAY) % ISLAND_DAY) / ISLAND_DAY) * 1440; // island minutes, 0 to 1440
+// which island day it is, counting from `born` (a date or timestamp) as day 1
+export function islandDay(t, born) {
+  const b = typeof born === 'number' ? born : Date.parse(born);
+  return Number.isFinite(b) ? Math.max(1, Math.floor((t - b) / ISLAND_DAY) + 1) : 1;
+}
 const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
 export function daylight(t) {

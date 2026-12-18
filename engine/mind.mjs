@@ -212,7 +212,7 @@ export function describeBody(sim, events, n, nowMs) {
   const lines = [
     `It is ${life.partOfDay(nowMs)} on the island. Right now you are: ${p.label}.`,
     `Needs (0 to 100, they drain by themselves while you are awake): ${needs}. You feel ${mood}.`,
-    'You sleep four times a day for half an hour, at 05:30, 11:30, 17:30 and 23:30 UTC, in the burrow. That happens by itself.',
+    'A day on your island is six real hours long, so four island days and four nights pass in each real day; the sky follows that. You sleep for half an hour in the middle of each island night (about 05:30, 11:30, 17:30 and 23:30 UTC), in the burrow. That happens by itself.',
     'If a need gets very low, your body goes and looks after it by itself before carrying on with your plan. When nothing is planned it potters about, strolls and visits places.',
     life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. It is real weather from the real world. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
     'Places you can use:',

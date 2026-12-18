@@ -125,10 +125,12 @@ test('say and think carry text for a speech bubble, and a thought fades after ni
 });
 
 test('clock helpers', () => {
-  assert.equal(partOfDay(Date.UTC(2026, 11, 18, 9)), 'morning');
-  assert.equal(partOfDay(Date.UTC(2026, 11, 18, 22)), 'night');
-  assert.ok(daylight(Date.UTC(2026, 11, 18, 12)) > 0.99);
-  assert.ok(daylight(Date.UTC(2026, 11, 18, 2)) < 0.01);
+  assert.equal(partOfDay(Date.UTC(2026, 11, 18, 8, 30)), 'morning'); // island 10:00
+  assert.equal(partOfDay(Date.UTC(2026, 11, 18, 12)), 'night'); // island midnight
+  assert.ok(daylight(Date.UTC(2026, 11, 18, 9)) > 0.99); // island midday
+  assert.ok(daylight(Date.UTC(2026, 11, 18, 6)) < 0.01);
+  // four island days in a real day: the same light every six hours
+  for (const h of [0, 7, 9, 13]) approx(daylight(Date.UTC(2026, 11, 18, h, 20)), daylight(Date.UTC(2026, 11, 18, h + 6, 20)), 1e-9);
   assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 5, 45)).end, Date.UTC(2026, 11, 18, 6, 0));
   assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 7)), null);
   assert.equal(nextSleepStart(Date.UTC(2026, 11, 18, 23, 45)), Date.UTC(2026, 11, 19, 5, 30));

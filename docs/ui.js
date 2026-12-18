@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence } from './life.js';
+import { weatherSentence, islandDay } from './life.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -297,8 +297,7 @@ function hud(state) {
   const bits = [];
   if (!state.born) bits.push('just arrived');
   else {
-    const d = Math.max(1, Math.floor((Date.now() - new Date(state.born).getTime()) / 86400000) + 1);
-    bits.push(`day ${d}`);
+    bits.push(`island day ${islandDay(Date.now(), state.born)}`);
     const n = state.wakes || 0;
     bits.push(`${n} ${n === 1 ? 'reflection' : 'reflections'} so far`);
   }
