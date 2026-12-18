@@ -1,24 +1,6 @@
 {
  "events": [
   {
-   "t": 1797617024573,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797617309086.773,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The screens are still warm and I want to stay near them a little longer."
-  },
-  {
-   "t": 1797617315086.773,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
    "t": 1797617315086.773,
    "kind": "think",
    "place": null,
@@ -772,6 +754,24 @@
    "t": 1797630542647,
    "kind": "skill",
    "label": "got better at sounds (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797630664217,
+   "kind": "skill",
+   "label": "got better at calls (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797630834179.4624,
+   "kind": "refused",
+   "text": "you used the radio too recently"
+  },
+  {
+   "t": 1797630834179.4624,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]

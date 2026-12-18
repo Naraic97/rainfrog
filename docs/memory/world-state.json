@@ -1,29 +1,29 @@
 {
- "t": 1797630556952,
+ "t": 1797630924677,
  "pos": {
-  "name": "the internet cafe",
-  "x": -5.2,
-  "z": -2.4,
+  "name": "the radio",
+  "x": -7.3,
+  "z": 5.6,
   "uses": {
-   "browse": {
-    "doing": "at the cafe, looking things up",
-    "minutes": 5,
-    "cooldown": 60,
+   "listen": {
+    "doing": "listening to the radio",
+    "minutes": 6,
+    "cooldown": 40,
     "restores": {
-     "curiosity": 35,
-     "social": 10
-    },
-    "requires": "cafe"
+     "curiosity": 26,
+     "social": 8,
+     "comfort": 6
+    }
    }
   }
  },
- "yaw": -0.8308214428190255,
+ "yaw": -0.25670833043338565,
  "needs": {
-  "belly": 80.56905674479174,
-  "rest": 97.86887296888564,
-  "social": 97.19626556080001,
-  "curiosity": 97.7956385240343,
-  "comfort": 96.48201527777779
+  "belly": 78.52614007812507,
+  "rest": 97.35814380221899,
+  "social": 99.66482393482349,
+  "curiosity": 99.49723590223525,
+  "comfort": 99.87430897555882
  },
  "cooldowns": {
   "wander": 1797624086672.364,
@@ -36,34 +36,34 @@
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
   "workshop:workbench": 1797620888795.1606,
-  "radio:listen": 1797629499943.7014,
+  "radio:listen": 1797633234179.4624,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036
  },
  "queue": [
   {
+   "a": "say",
+   "text": "Quill, I am saying goodbye properly now, once. Thank you for visiting. I will stop running back and forth and stay put."
+  },
+  {
+   "a": "wait",
+   "minutes": 10
+  },
+  {
    "a": "use",
-   "place": "radio"
+   "place": "bugpatch"
+  },
+  {
+   "a": "think",
+   "text": "I have settled. A real call is what I still want, and I will listen for it when the cafe is ready."
+  },
+  {
+   "a": "go",
+   "place": "hill"
   },
   {
    "a": "wait",
    "minutes": 5
-  },
-  {
-   "a": "go",
-   "place": "mailbox"
-  },
-  {
-   "a": "say",
-   "text": "Goodbye Quill, thank you for visiting. I hope we hear a real rain frog call together."
-  },
-  {
-   "a": "wait",
-   "minutes": 3
-  },
-  {
-   "a": "use",
-   "place": "cafe"
   }
  ],
  "recent": [
@@ -77,52 +77,13 @@
   "use:radio"
  ],
  "act": {
-  "kind": "use",
-  "place": "radio",
+  "kind": "wait",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1797630467286.9343,
-    "end": 1797630474179.4624,
-    "from": {
-     "name": "the internet cafe",
-     "x": -5.2,
-     "z": -2.4,
-     "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 60,
-       "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
-      }
-     }
-    },
-    "to": {
-     "name": "the radio",
-     "x": -7.3,
-     "z": 5.6,
-     "uses": {
-      "listen": {
-       "doing": "listening to the radio",
-       "minutes": 6,
-       "cooldown": 40,
-       "restores": {
-        "curiosity": 26,
-        "social": 8,
-        "comfort": 6
-       }
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1797630474179.4624,
-    "end": 1797630834179.4624,
+    "start": 1797630834179.4624,
+    "end": 1797631134179.4624,
     "at": {
      "name": "the radio",
      "x": -7.3,
@@ -140,24 +101,16 @@
       }
      }
     },
-    "planned": 360000,
-    "use": "listen",
-    "place": "radio",
-    "doing": "listening to the radio",
-    "restores": {
-     "curiosity": 26,
-     "social": 8,
-     "comfort": 6
-    },
-    "cooldownKey": "radio:listen",
-    "cooldownMs": 2400000
+    "planned": 300000,
+    "use": "wait",
+    "doing": "sitting quietly"
    }
   ],
-  "start": 1797630467286.9343,
-  "end": 1797630834179.4624,
+  "start": 1797630834179.4624,
+  "end": 1797631134179.4624,
   "intent": {
-   "a": "use",
-   "place": "radio"
+   "a": "wait",
+   "minutes": 5
   }
  },
  "seed": 1337,
@@ -229,6 +182,10 @@
   {
    "key": "malapropisms",
    "name": "malapropisms"
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing"
   }
  ],
  "tended": {
@@ -238,45 +195,51 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 47.5,
+   "xp": 49.5,
    "level": 2
   },
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 45.5,
+   "xp": 47.5,
    "level": 2
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 38.4,
+   "xp": 40.4,
    "level": 2
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 24.5,
+   "xp": 26.5,
    "level": 2
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 21.1,
-   "level": 1
+   "xp": 25.1,
+   "level": 2
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 18.1,
+   "xp": 20.1,
    "level": 1
   },
   {
    "key": "malapropisms",
    "name": "malapropisms",
-   "xp": 10,
+   "xp": 12,
    "level": 1
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "xp": 2,
+   "level": 0
   }
  ],
- "plannedAt": 1797630563507
+ "plannedAt": 1797630934726
 }
