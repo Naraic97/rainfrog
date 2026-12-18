@@ -4,7 +4,7 @@
 export const LIMITS = { sounds: 16, notes: 12, dur: 3, at: 4, fmin: 20, fmax: 6000 };
 export const WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise'];
 // when a sound can play: when it says something, when its body starts one of these things, and while it rains
-export const TRIGGERS = ['say', 'eat', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'rain'];
+export const TRIGGERS = ['say', 'catch', 'dig', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'smell', 'rain'];
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const clamp = (v, lo, hi, d) => (isNum(v) ? Math.min(hi, Math.max(lo, v)) : d);

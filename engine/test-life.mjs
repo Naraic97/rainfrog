@@ -50,7 +50,7 @@ test('a use walks there first, then takes the stated time, then restores the nee
   let r = advance(s, T0 + 2000).state;
   assert.equal(pose(r, T0 + 2000).mode, 'walk');
   r = advance(s, T0 + walk + 3 * MIN).state;
-  assert.equal(pose(r, T0 + walk + 3 * MIN).mode, 'eat');
+  assert.equal(pose(r, T0 + walk + 3 * MIN).mode, 'catch');
   r = advance(s, T0 + walk + 10 * MIN + 1000).state;
   assert.ok(r.needs.belly > 30 + 40 - 5, `belly ${r.needs.belly}`);
   assert.ok(r.cooldowns['bugpatch:feed'] > T0);
@@ -329,6 +329,7 @@ test('writing its own sounds is earned from an interest about sound, and bad rec
   assert.match(wake.checkPath('docs/sounds.json', ['cafe'], 3, []), /locked until/);
   assert.equal(wake.checkPath('docs/sounds.json', ['cafe'], 3, [{ name: 'songs', xp: 30 }]), null);
   assert.match(wake.checkPath('docs/sound.js', ['cafe'], 3, [{ name: 'songs', xp: 30 }]), /cannot be changed/);
+  assert.match(wake.checkPath('docs/flies.js', ['cafe'], 3, []), /cannot be changed/);
   // recipes: good ones pass, bad ones say why
   const good = { on: { say: 'croak' }, sounds: { croak: { notes: [{ wave: 'sine', from: 180, to: 300, dur: 0.25, gain: 0.6, trill: 14 }] } } };
   assert.deepEqual(snd.check(good), []);

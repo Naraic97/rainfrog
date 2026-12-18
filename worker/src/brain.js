@@ -389,6 +389,37 @@ export async function writeDiary(m, due, now, env, fetchFn = fetch) {
 }
 
 
+// ---------- dreams ----------
+// A little way into each sleep it dreams, once. The dream is made from what has been on its mind, and shown over it while it sleeps.
+export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
+  const act = sim.act;
+  const seg = act && act.kind === 'sleep' && act.segs && act.segs.find((g) => g.k === 'do' && g.use === 'sleep');
+  if (!seg || now < seg.start + 60_000) return m;
+  const mine = m.dream && m.dream.actStart === act.start ? m.dream : null;
+  if (mine && (mine.text || (mine.tries || 0) >= 2 || now < (mine.tryAt || 0))) return m;
+  if (!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY)) return m;
+  const sk = skillsOf(sim, m).slice(0, 5).map((k) => k.name);
+  const thoughts = (m.thoughts || []).slice(-4).map((t) => t.text).filter(Boolean);
+  const events = (m.events || []).filter((e) => !['amble', 'wait', 'refused', 'sleep'].includes(e.kind)).slice(-8).map((e) => e.label).filter(Boolean);
+  const system = [
+    'You are a small rain frog, asleep in your burrow. Write what you dream, in one or two short sentences, in the first person.',
+    'Dreams are loose and a little strange: they mix what has been on your mind into something that does not quite make sense, with odd turns and feelings. Plain words. No title, no quotes, no explaining.',
+  ].join('\n');
+  const user = [
+    m.name ? `Your name is ${m.name}.` : '',
+    sk.length ? `What you are interested in: ${sk.join(', ')}.` : '',
+    thoughts.length ? `Things you thought today: ${thoughts.join(' / ')}` : '',
+    events.length ? `What happened today: ${events.join('; ')}.` : '',
+    `Your belly is ${sim.needs.belly > 60 ? 'full' : sim.needs.belly > 30 ? 'a bit empty' : 'very empty'}. ${sim.weather ? 'The weather: ' + (life.weatherSentence(sim.weather) || 'quiet') + '.' : ''}`,
+    'Now dream.',
+  ].filter(Boolean).join('\n');
+  const res = await ask(system, user, env, fetchFn);
+  const text = res.text ? res.text.replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 260) : null;
+  if (!text) return { ...m, dream: { actStart: act.start, at: now, text: null, tries: (mine ? mine.tries || 0 : 0) + 1, tryAt: now + 10 * 60_000 } };
+  const events2 = [...m.events, { t: now, kind: 'dream', label: 'dreamed', text }].slice(-KEEP_EVENTS);
+  return { ...m, events: events2, dream: { actStart: act.start, at: now, text }, dreams: [...(m.dreams || []), { at: now, text }].slice(-20) };
+}
+
 // ---------- keeping the wakes coming ----------
 // GitHub's own timer can miss runs, so with a token the always-on part asks GitHub to start a wake every few hours itself.
 export function wakeDue(m, now, env) {
@@ -505,6 +536,8 @@ export function publicState(sim, m, now) {
     creations: (m.creations || []).slice(-30),
     interests: m.interests || [],
     skills: skillsOf(sim, m),
+    dream: m.dream && m.dream.text ? m.dream : null,
+    dreams: (m.dreams || []).slice(-10),
     mind: { wakeDispatch: m.wakeDispatch || null, thinksToday: m.thinksToday, day: m.day, nextThinkAt: m.nextThinkAt, lastModel: m.lastModel, lastError: m.lastError, started: m.started },
   };
 }

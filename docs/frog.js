@@ -196,7 +196,7 @@ export function makeFrog() {
 
   // smoothed pose values, so changing activity blends instead of snapping
   let swimming = 0;
-  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0 };
+  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -210,6 +210,12 @@ export function makeFrog() {
     swim: { swim: 1 },
     reach: { reach: 1, up: 0.5 },
     mirror: { mirror: 1, up: 0.15, crouch: 0.02 },
+    catch: { hunt: 1, crouch: 0.1, lean: 0.06 },
+    smell: { smell: 1, crouch: 0.08 },
+    dig: { dig: 1, crouch: 0.12 },
+    tinker: { tinker: 1, crouch: 0.03, up: 0.2 },
+    readsign: { read: 1, up: 0.35 },
+    bench: { bench: 1, crouch: 0.03 },
     idle: {},
   };
   const env = (u) => Math.sin(Math.PI * clamp(u, 0, 1));
@@ -219,7 +225,7 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
@@ -320,6 +326,49 @@ export function makeFrog() {
     rollBody += Math.sin(t * 0.9) * 0.1 * cur.mirror;
     yawBody += Math.sin(t * 0.6) * 0.18 * cur.mirror;
     // sat down: arms flop out to the sides and a hand sometimes pats the belly
+    // smelling a flower: nose down to it, little sniffs
+    pitchBody += cur.smell * (0.3 + Math.max(0, Math.sin(t * 8)) * 0.07);
+    arm[0].rx += 0.3 * cur.smell; arm[1].rx += 0.3 * cur.smell;
+    // digging: a scoop with each hand in turn, the body rocking with it
+    arm[0].rx += (-1.0 + Math.sin(t * 6.5) * 0.85) * cur.dig; arm[1].rx += (-1.0 + Math.sin(t * 6.5 + Math.PI) * 0.85) * cur.dig;
+    arm[0].rz += -0.25 * cur.dig; arm[1].rz += 0.25 * cur.dig;
+    pitchBody += cur.dig * (0.26 + Math.sin(t * 6.5) * 0.05);
+    rollBody += Math.sin(t * 3.25) * 0.05 * cur.dig;
+    // tinkering: one hand holds the thing, the other hammers at it
+    const strike = Math.max(0, Math.sin(t * 5.2));
+    arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;
+    arm[1].rx += (-2.4 + strike * 1.3) * cur.tinker; arm[1].rz += 0.25 * cur.tinker;
+    pitchBody += (0.1 + strike * 0.06) * cur.tinker;
+    // reading a sign: standing tall, arms folded in, the head slides along the lines
+    arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += -0.25 * cur.read;
+    yawBody += Math.sin(t * 0.9) * 0.3 * cur.read; pitchBody += -0.05 * cur.read;
+    // sitting on a bench: hands on its edge, the feet swinging
+    arm[0].rz += 0.35 * cur.bench; arm[1].rz += 0.35 * cur.bench; arm[0].rx += -0.25 * cur.bench; arm[1].rx += -0.25 * cur.bench;
+    // hunting a fly: low and still while it stalks, then a lunge with the tongue, then a gulp or a sulk
+    const H = motion.hunt && cur.hunt > 0.3 ? motion.hunt : null;
+    if (H) {
+      const hu = H.u;
+      if (H.stage === 'stalk') {
+        pitchBody += 0.05 + Math.sin(t * 2.2) * 0.012; rollBody += Math.sin(t * 1.3) * 0.03;
+        arm[0].rx += -0.35 * (0.5 + 0.5 * hu); arm[1].rx += -0.35 * (0.5 + 0.5 * hu);
+      } else if (H.stage === 'snap') {
+        const v = (hu - 0.55) / 0.13;
+        tongueExt = v < 0.45 ? v / 0.45 : Math.max(0, 1 - (v - 0.45) / 0.55);
+        mouth = 0.7 * tongueExt; pitchBody += 0.2 * tongueExt; squash -= 0.05 * tongueExt;
+        arm[0].rx += -0.8 * tongueExt; arm[1].rx += -0.8 * tongueExt;
+      } else if (H.stage === 'gulp' && H.hit) {
+        const v = (hu - 0.68) / 0.22;
+        puff = Math.pow(Math.sin(v * Math.PI * 3), 2) * 0.85; pitchBody -= 0.05 * Math.sin(v * Math.PI);
+      } else if (H.stage === 'miss') {
+        const v = (hu - 0.68) / 0.22;
+        yawBody += Math.sin(v * Math.PI * 4) * 0.35 * (1 - v); pitchBody -= 0.04;
+      }
+    }
+    // dreaming: twitches of the feet and hands, a small mouth, a soft croak now and then
+    const dreamy = motion.sleepPhase === 'dreaming' ? cur.sleep : 0;
+    const twitch = Math.pow(Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 0.53 + 1)), 2) * dreamy;
+    arm[1].rx += Math.sin(t * 14) * 0.35 * twitch; arm[0].rz += Math.sin(t * 11) * 0.2 * twitch;
+    mouth += 0.12 * twitch; puff += 0.5 * twitch;
     arm[0].rz += 0.55 * cur.slump; arm[1].rz += 0.55 * cur.slump;
     arm[0].rx += -0.25 * cur.slump + Math.sin(t * 0.9) * 0.08 * cur.slump;
     arm[1].rx += -0.25 * cur.slump - Math.max(0, Math.sin(t * 0.37)) * 0.9 * cur.slump * Math.max(0, Math.sin(t * 6)) ;
@@ -367,7 +416,8 @@ export function makeFrog() {
       ft.g.position.z += 0.3 * cur.slump;
       ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);
       ft.g.rotation.y = ft.side * 0.2 * cur.slump;
-      ft.g.rotation.x = -0.15 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.12 * cur.slump;
+      ft.g.rotation.x = -0.15 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.12 * cur.slump + Math.sin(t * 16 + ft.side) * 0.25 * twitch + Math.sin(t * 2.2 + (ft.side > 0 ? 1.5 : 0)) * 0.22 * cur.bench;
+      ft.g.position.z += 0.2 * cur.bench;
     }
     // eyes follow the camera a little, look up when thinking, scan when looking out
     let tx = 0, ty = 0;
@@ -394,5 +444,11 @@ export function makeFrog() {
     for (const ey of eyes) { ey.lid.visible = closed; ey.eye.scale.y = closed ? 0.25 : 1 - droop * 0.45; }
   }
 
-  return { group, update, get swimming() { return swimming; } };
+  // where a fly hangs when the tongue is fully out, in the world (the hunt pulls the fly it is after to this spot)
+  const strikeSpot = new THREE.Object3D();
+  strikeSpot.position.set(0, 0.95, 0.98);
+  body.add(strikeSpot);
+  const strikePoint = (out) => strikeSpot.getWorldPosition(out);
+
+  return { group, update, strikePoint, get swimming() { return swimming; } };
 }

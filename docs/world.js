@@ -6,6 +6,7 @@ import { makeCreations, makeVisitors } from './creations.js';
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
+import { makeFlies } from './flies.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -153,6 +154,7 @@ async function loadSnapshot() {
             lastThoughtShown = th.at;
             liveBubble = { text: String(th.text).slice(0, 170), until: nowMs() + 14000 };
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
+          liveDream = d.dream && d.dream.text ? d.dream : null;
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
         }
@@ -194,6 +196,11 @@ loadThings();
 const bubble = document.getElementById('bubble');
 let lastSaid = null;
 const headPos = new THREE.Vector3();
+const flies = makeFlies(THREE, scene);
+// the burrow is a mound beyond its place; when it sleeps it crawls in through the mouth
+const burrowC = (() => { const b = life.PLACES.burrow, r = Math.hypot(b.x, b.z) || 1; return { x: b.x + (b.x / r) * 2.7, z: b.z + (b.z / r) * 2.7, ox: b.x / r, oz: b.z / r }; })();
+let sleepIn = 0, benchLift = 0, liveDream = null;
+const zzz = document.getElementById('zzz');
 let lastStatus = 0;
 
 const dayCol = new THREE.Color(0xdfe6dc), duskCol = new THREE.Color(0xe3a77a), nightCol = new THREE.Color(0x232d47);
@@ -235,27 +242,38 @@ renderer.setAnimationLoop(() => {
   if (viewAid.pos) { const [px, pz] = viewAid.pos.split(',').map(Number); p.x = px; p.z = pz; }
   if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
 
+  // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
+  if (p.hunt && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = life.flyAt(p.hunt.fly, now / 1000); p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
+  if (p.sleeping) p.yaw = Math.atan2(burrowC.ox, burrowC.oz);
   // face the way it is going, turning the short way round
   let diff = p.yaw - heading;
   diff = Math.atan2(Math.sin(diff), Math.cos(diff));
   heading += diff * (1 - Math.exp(-dt * 8));
-  const swimHere = inWater(p.x, p.z);
-  const gy = heightAt(p.x, p.z);
-  frog.group.position.x = p.x;
-  frog.group.position.z = p.z;
+  // asleep, it slides in through the mouth of the burrow and settles down inside; awake, it comes back out
+  sleepIn += ((p.sleeping ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
+  const into = Math.min(1, sleepIn * 1.15);
+  const fx = p.x + (burrowC.x - burrowC.ox * 1.5 - p.x) * into, fz = p.z + (burrowC.z - burrowC.oz * 1.5 - p.z) * into;
+  // on a bench it sits up on the seat
+  const onBench = p.use === 'sitbench' && p.thing && (sim.things || []).some((x) => x.id === p.thing && x.kind === 'bench');
+  benchLift += ((onBench ? 0.3 : 0) - benchLift) * (1 - Math.exp(-dt * 5));
+  const swimHere = inWater(fx, fz);
+  const gy = heightAt(fx, fz) + benchLift - 0.1 * into;
+  frog.group.position.x = fx;
+  frog.group.position.z = fz;
   frog.group.rotation.y = heading;
-  shadow.position.x = p.x;
-  shadow.position.z = p.z;
+  shadow.position.x = fx;
+  shadow.position.z = fz;
   shadow.position.y = gy + 0.01;
-  shadow.visible = !swimHere;
+  shadow.visible = !swimHere && into < 0.5;
 
-  frog.update(t, dt, camera, { ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  frog.update(t, dt, camera, { ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
 
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
   pondFx.update(t, frog.group.position, frog.swimming);
+  flies.update(now, t, p, frog);
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);
   applyDaylight(life.daylight(now), wx);
@@ -279,15 +297,26 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 
   if (bubble) {
-    const said = p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null);
+    // asleep, what it dreams floats over it in a cloud
+    const dreamText = p.sleeping && liveDream && sim.act && liveDream.actStart === sim.act.start ? liveDream.text : null;
+    const said = dreamText || p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null);
+    bubble.classList.toggle('dream', !!dreamText);
     if (said !== lastSaid) { lastSaid = said; if (said) window.dispatchEvent(new CustomEvent('frog-say', { detail: said })); }
     if (said) {
-      headPos.set(p.x, 2.1, p.z).project(camera);
+      headPos.set(fx, dreamText ? 2.5 : 2.1, fz).project(camera);
       bubble.style.display = 'block';
       bubble.textContent = said;
       bubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else bubble.style.display = 'none';
+  }
+  if (zzz) {
+    if (p.sleeping && sleepIn > 0.3) {
+      headPos.set(fx - burrowC.ox * 0.2, 1.3, fz - burrowC.oz * 0.2).project(camera);
+      zzz.style.display = 'block';
+      zzz.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+      zzz.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+    } else zzz.style.display = 'none';
   }
   if (t - lastStatus > 1) {
     lastStatus = t;

@@ -6,6 +6,8 @@ import * as brain from './src/brain.js';
 import worker, { Frog } from './src/index.js';
 
 const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // midday UTC, awake
+// the tests run on a clock that starts at that awake moment, so they do not depend on whether the frog is really asleep right now
+{ const real = Date.now.bind(Date); const shift = T0 - real(); Date.now = () => real() + shift; }
 const env = (extra = {}) => ({ PAGES_BASE: 'http://pages.test', GEMINI_API_KEY: 'k', GEMINI_BASE_URL: 'http://gemini.test', FAST_MODELS: 'fast-a,fast-b', THINK_EVERY_MIN: '12', MAX_THINKS_PER_DAY: '5', ...extra });
 const reply = (thought, plan) => `=== THOUGHT ===\n${thought}\n=== PLAN ===\n${plan}\n=== INTERESTS ===\npuddles | 3 | they shine\n=== END ===`;
 const okBody = (text) => JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] });
@@ -572,4 +574,30 @@ test('with a token the Worker asks GitHub to start a wake every few hours, and s
   assert.equal(JSON.parse(seen[0][1].body).ref, 'main');
   assert.equal(await brain.dispatchWake({ GH_DISPATCH_TOKEN: 'x' }, async () => ({ status: 403 })), 'HTTP 403');
   assert.equal(await brain.dispatchWake({ GH_DISPATCH_TOKEN: 'x' }, async () => { throw new Error('offline'); }), 'offline');
+});
+
+test('it dreams once a sleep, from what was on its mind, and a failed dream is not retried every minute', async () => {
+  const sleepT = Date.UTC(2026, 11, 18, 5, 40, 0); // inside the 05:30 sleep
+  let sim = life.initialState(sleepT - 9 * 60000, 1337, ['cafe']);
+  sim.pos = { ...life.PLACES.burrow };
+  const adv = life.advance(sim, sleepT);
+  assert.equal(adv.state.act && adv.state.act.kind, 'sleep');
+  const m = { ...brain.emptyMind(), thoughts: [{ at: sleepT - 1000, text: 'I wonder about puddles.' }], interests: [{ name: 'puddles', strength: 3 }] };
+  const calls = net({ model: () => ({ status: 200, body: okBody('I swim in a puddle that is also the sky.') }) });
+  const m2 = await brain.dreamStep(adv.state, m, sleepT, env());
+  assert.equal(m2.dream.text, 'I swim in a puddle that is also the sky.');
+  assert.ok(m2.events.some((e) => e.kind === 'dream' && e.text));
+  assert.match(calls.model[0].body.contents[0].parts[0].text, /puddles/);
+  const again = await brain.dreamStep(adv.state, m2, sleepT + 60000, env());
+  assert.equal(calls.model.length, 1, 'once a sleep');
+  assert.equal(brain.publicState(adv.state, m2, sleepT).dream.text, m2.dream.text);
+  // a failed one waits before trying again
+  const bad = net({ model: () => ({ status: 503, body: '' }) });
+  const f1 = await brain.dreamStep(adv.state, m, sleepT, env());
+  assert.equal(f1.dream.text, null);
+  await brain.dreamStep(adv.state, f1, sleepT + 60000, env());
+  assert.equal(bad.model.length > 0, true);
+  const n = bad.model.length;
+  await brain.dreamStep(adv.state, f1, sleepT + 120000, env());
+  assert.equal(bad.model.length, n, 'it waits before trying again');
 });

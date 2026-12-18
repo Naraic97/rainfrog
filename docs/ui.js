@@ -196,11 +196,20 @@ function renderMind() {
   now.append(el('h2', '', 'RIGHT NOW'), el('p', '', lastStatus.label));
   const t = (L.thoughts || []).at(-1);
   if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`));
+  if (lastStatus && lastStatus.sleeping && L.dream && L.dream.text) now.append(el('p', 'q', `Dreaming: “${L.dream.text}”`));
   if (q.length) now.append(el('p', '', 'Plan: ' + q.slice(0, 5).map(stepWords).filter(Boolean).join(', then ')));
   else now.append(el('p', 'quiet', 'Nothing planned. It is following its instincts and needs.'));
   const b = L.browsing;
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
+
+  // what it has dreamed
+  const dreams = (L.dreams || []).slice(-4).reverse();
+  const dr = el('div', 'entry');
+  dr.append(el('h2', '', 'DREAMS'));
+  if (!dreams.length) dr.append(el('p', 'quiet', 'Nothing yet. It dreams once each sleep, about what has been on its mind.'));
+  for (const d of dreams) dr.append(el('p', 'q', `${ago(d.at)}: “${d.text}”`));
+  view.append(dr);
 
   // skills are its interests, and what they unlock
   const skills = L.skills || skillList(data.interests.interests || [], (L.sim && L.sim.xp) || {}, skillExtra(data.interests.interests || []));
@@ -264,7 +273,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep' };
+const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream' };
 
 function renderLife() {
   view.replaceChildren();
@@ -487,6 +496,8 @@ function showMind() {
     const next = q.slice(0, 3).map(stepWords).filter(Boolean);
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next.length ? ' · next: ' + next.join(', then ') : ''}`));
   } else mindEl.append(el('small', '', 'no thoughts yet, it is just getting on with things'));
+  const skl = document.getElementById('skillsline');
+  if (skl) skl.textContent = (live.skills || []).slice(0, 4).map((k) => `${k.name} L${k.level}`).join(' · ');
 }
 
 

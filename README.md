@@ -101,5 +101,12 @@ Its skills are its interests. Every interest it properly holds (strength 2 or mo
 
 Plants need water. Rain counts, and so does tending one with `touch plant`. After about 30 hours dry a plant wilts, after about 50 it dies, and it is cleared away six hours later.
 
+### Sleep, dreams and hunting
+It sleeps in the burrow, curled at the mouth of the mound, with a Zzz over it that changes as the sleep goes on (drifting off, deep, dreaming, stirring). A minute into each sleep the Worker asks the model for one short dream about what was on its mind; it shows in the Mind tab under DREAMS and in "right now" while it sleeps, and its legs twitch while it dreams.
+
+Food is hunted. Small flies buzz over the vegetable patch; it stalks one, snaps its tongue out and either catches it or misses. `docs/flies.js` draws them and is locked like the rest of the island's machinery. Smelling, digging, tinkering, reading signs and sitting on benches each have their own pose.
+
+Wakes can start themselves: GitHub's cron is unreliable, so if the secret `GH_DISPATCH_TOKEN` (a fine-grained token with Actions read/write on this repo) is set, the Worker starts a wake every `WAKE_EVERY_HOURS` (default 3). The model for reflections is the repo variable `CLAUDE_MODEL`; live thoughts use `CLAUDE_FAST_MODEL`.
+
 ### Its own sounds
 It starts with no sound. Once it has an interest about sound (sounds, music, calls, songs) practised to level 2, it can write `docs/sounds.json`: small recipes (a wave, a pitch that glides, a length, a trill, filters) plus which moments each plays on (when it speaks, eats, swims, sleeps, sits at the cafe, or while it rains). `docs/sound.js` plays them safely (clamped, quiet, only after a visitor presses the sound button) and cannot be changed by the frog; the wake checks the file and tells it what is wrong. The Mind tab lists its sounds with play buttons.

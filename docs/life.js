@@ -661,6 +661,28 @@ function stroll(seg, now, seed) {
   return { x: seg.at.x + o.x, z: seg.at.z + o.z, speed, yaw: Math.atan2(dx, dz) };
 }
 
+// ---------- flies at the bug patch ----------
+// Real flies buzz about above the patch. To eat it has to hunt one: stalk, snap its tongue, and sometimes miss.
+export const FLIES = 6;
+export const HUNT_MS = 14000;
+export const STRIKE = { d: 0.8, y: 0.62 }; // where a fly it is about to catch hangs, in front of its mouth
+export function flyAt(i, ts) {
+  const p = PLACES.bugpatch;
+  const a = ts * (0.35 + 0.05 * i) + i * 1.9;
+  const r = 0.9 + 0.5 * Math.sin(ts * 0.31 + i * 2.3) + 0.12 * i;
+  return { x: p.x + Math.cos(a) * r, y: 0.8 + 0.4 * Math.sin(ts * 0.8 + i * 1.7) + 0.2 * Math.sin(ts * 2.1 + i), z: p.z + Math.sin(a * 1.15) * r };
+}
+// where the hunt is at `now` in a feeding segment: which fly, whether the snap lands, and the stage it is in
+export function huntAt(seg, now, seed) {
+  const el = now - seg.start;
+  if (el < 0) return null;
+  const k = Math.floor(el / HUNT_MS), u = (el - k * HUNT_MS) / HUNT_MS;
+  const fly = Math.floor(rnd(seed || 1, k + Math.floor(seg.start / 1000), 31) * FLIES) % FLIES;
+  const hit = rnd(seed || 1, k + Math.floor(seg.start / 1000), 32) < 0.68;
+  const stage = u < 0.55 ? 'stalk' : u < 0.68 ? 'snap' : u < 0.9 ? (hit ? 'gulp' : 'miss') : 'rest';
+  return { k, u, fly, hit, stage };
+}
+
 const FIDGETS = {
   idle: [['look', 28], ['sniff', 14], ['croak', 14], ['stretch', 9], ['hop', 12], ['shake', 8], ['scratch', 8], ['yawn', 0]],
   feed: [['snap', 55], ['hop', 10], ['look', 12], ['croak', 8]],
@@ -708,7 +730,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'sit', smell: 'idle', tinker: 'reach', read: 'look', dig: 'eat', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', smell: 'smell', tinker: 'tinker', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
@@ -716,8 +738,17 @@ export function pose(state, now) {
     label: seg.doing,
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
     sleeping: seg.use === 'sleep',
+    use: seg.use,
+    thing: seg.thing || null,
   };
-  if (out.sleeping) return out;
+  if (seg.use === 'feed') out.hunt = huntAt(seg, now, state.seed);
+  if (out.sleeping) {
+    // what it does as the sleep goes on: drifts off, sleeps deeply, dreams (twitching), then stirs
+    const f = (now - seg.start) / Math.max(1, seg.end - seg.start);
+    out.sleepPhase = f < 0.12 ? 'drifting' : f < 0.3 ? 'deep' : f < 0.68 ? 'dreaming' : f < 0.88 ? 'deep' : 'stirring';
+    out.label = { drifting: 'curled up in the burrow, asleep and drifting off', deep: 'fast asleep in the burrow', dreaming: 'asleep and dreaming in the burrow', stirring: 'asleep, stirring in the burrow' }[out.sleepPhase];
+    return out;
+  }
   const st = stroll(seg, now, state.seed);
   if (st) {
     out.x = st.x; out.z = st.z; out.yaw = st.yaw; out.speed = st.speed;

@@ -37,7 +37,7 @@ Sounds
     { "on": { "say": "croak", "rain": "patter" },
       "sounds": { "croak": { "notes": [ { "wave": "sine", "from": 180, "to": 300, "at": 0, "dur": 0.25, "gain": 0.6, "trill": 14, "low": 1200 } ] },
                   "patter": { "notes": [ { "wave": "noise", "at": 0, "dur": 0.4, "gain": 0.15, "high": 2500 } ] } } }
-  Each note: wave (sine, triangle, square, sawtooth or noise), from and to in Hz (20 to 6000; the pitch glides from one to the other), at (seconds after the start, 0 to 4), dur (seconds, up to 3), gain (0 to 1), trill (pulses per second, 0 to 40), low and high (filters in Hz). Up to 12 notes a sound and 16 sounds. "on" says when a sound plays: say, eat, soak, swim, sleep, type (at the cafe), look, mirror, reach, rain. Write the whole file each time and keep sounds you still like. You cannot hear them yourself, so describe what you meant in your journal.
+  Each note: wave (sine, triangle, square, sawtooth or noise), from and to in Hz (20 to 6000; the pitch glides from one to the other), at (seconds after the start, 0 to 4), dur (seconds, up to 3), gain (0 to 1), trill (pulses per second, 0 to 40), low and high (filters in Hz). Up to 12 notes a sound and 16 sounds. "on" says when a sound plays: say, catch (hunting flies), dig, soak, swim, sleep, type (at the cafe), look, mirror, reach, smell, rain. Write the whole file each time and keep sounds you still like. You cannot hear them yourself, so describe what you meant in your journal.
 
 Rules of the world
 - Your pages cannot reach the outside internet. No external addresses, no scripts or fonts from elsewhere, no iframes. Links and files inside docs/ are fine.
