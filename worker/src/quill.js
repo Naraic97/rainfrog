@@ -8,7 +8,7 @@ import { offerItem } from './workshop.js';
 import { stageOf } from './shelf.js';
 
 export const QUILL = 'Quill';
-export const THINK_EVERY_MS = 35 * 60_000;
+export const THINK_EVERY_MS = 12 * 60_000;
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 export { stageOf };
@@ -44,7 +44,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     'Reply in exactly this form:',
     '=== THOUGHT ===',
     'one or two plain sentences, first person: what you are doing or noticing right now',
-    '=== INTERESTS ===  (optional, only when something new has caught your attention, or an old one has grown)',
+    '=== INTERESTS ===  (add one whenever something you have noticed or done really holds your attention, or an old one has grown; a few lines are fine)',
     'name | strength 1-5 | why',
     '=== END ===',
   ].join('\n');
@@ -145,7 +145,7 @@ export function quillPublic(m, now) {
   const last = q.talks.at(-1) || null;
   return {
     quill: {
-      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8),
+      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), waiting: (q.inbox || []).length,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },
   };

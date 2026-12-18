@@ -717,7 +717,7 @@ export function huntAt(seg, now, seed) {
 }
 
 const FIDGETS = {
-  idle: [['look', 28], ['sniff', 14], ['croak', 14], ['stretch', 9], ['hop', 12], ['shake', 8], ['scratch', 8], ['yawn', 0]],
+  idle: [['look', 36], ['sniff', 16], ['croak', 14], ['yawn', 0]],
   feed: [['snap', 55], ['hop', 10], ['look', 12], ['croak', 8]],
   soak: [['splash', 50], ['croak', 25], ['look', 15]],
   swim: [['splash', 45], ['look', 25], ['croak', 15]],

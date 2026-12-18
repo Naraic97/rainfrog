@@ -4,6 +4,7 @@ import * as life from './life.js';
 import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js';
 import { makeQuill } from './quill.js';
+import './voice.js';
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
@@ -89,6 +90,7 @@ const weatherFx = makeWeather(THREE, scene);
 const creations = makeCreations(scene);
 const visitors = makeVisitors(scene, life);
 const quillChar = makeQuill(THREE, scene, life);
+let lastQSays = null, lastFTalk = null, lastQReply = null;
 let qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
 const groundCol = new THREE.Color(0x9fb592), snowCol = new THREE.Color(0xeef2f4), tmpCol = new THREE.Color();
 const frog = makeFrog();
@@ -332,9 +334,12 @@ renderer.setAnimationLoop(() => {
   }
   // his own thoughts and replies float over him too, so he is plainly someone with a mind of his own
   qTalking = !!qSays;
+  if (qSays !== lastQSays) { lastQSays = qSays; if (qSays) window.dispatchEvent(new CustomEvent('rf-say', { detail: { who: 'quill', text: qSays } })); }
+  if (frogSays !== lastFTalk) { lastFTalk = frogSays; if (frogSays && tk && qs.visiting) window.dispatchEvent(new CustomEvent('rf-say', { detail: { who: 'frog', text: frogSays } })); }
   if (quillState && quillState.thought && quillState.thought.at > qThoughtAt) { qThoughtAt = quillState.thought.at; if (nowMs() - qThoughtAt < 5 * 60000) qThoughtUntil = nowMs() + 12000; }
   if (quillState && quillState.reply && quillState.reply.at > qReplyAt) { qReplyAt = quillState.reply.at; if (nowMs() - qReplyAt < 5 * 60000) qReplyUntil = nowMs() + 22000; }
   const qReply = now < qReplyUntil && quillState && quillState.reply ? quillState.reply.text : null;
+  if (qReply !== lastQReply) { lastQReply = qReply; if (qReply) window.dispatchEvent(new CustomEvent('rf-say', { detail: { who: 'quill', text: qReply } })); }
   const qThought = !qSays && !qReply && !qs.asleep && now < qThoughtUntil && quillState && quillState.thought ? quillState.thought.text : null;
   if (qbubble) {
     const qText = qSays || qReply || qThought;

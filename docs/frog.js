@@ -370,8 +370,8 @@ export function makeFrog() {
     arm[1].rx += Math.sin(t * 14) * 0.35 * twitch; arm[0].rz += Math.sin(t * 11) * 0.2 * twitch;
     mouth += 0.12 * twitch; puff += 0.5 * twitch;
     arm[0].rz += 0.55 * cur.slump; arm[1].rz += 0.55 * cur.slump;
-    arm[0].rx += -0.25 * cur.slump + Math.sin(t * 0.9) * 0.08 * cur.slump;
-    arm[1].rx += -0.25 * cur.slump - Math.max(0, Math.sin(t * 0.37)) * 0.9 * cur.slump * Math.max(0, Math.sin(t * 6)) ;
+    arm[0].rx += -0.25 * cur.slump;
+    arm[1].rx += -0.25 * cur.slump;
     for (let i = 0; i < 2; i++) {
       const side = arms[i].side;
       arms[i].pivot.rotation.x = arm[i].rx;
@@ -380,8 +380,8 @@ export function makeFrog() {
 
     // body
     // the plop: a squash as it lands, then a jelly wobble that settles
-    const plop = Math.sin(clamp(cur.slump, 0, 1) * Math.PI) * 0.08;
-    const jelly = 1 + Math.sin(t * 7) * 0.012 * cur.slump;
+    const plop = 0;
+    const jelly = 1;
     const crouch = cur.crouch + squash + plop + 0.1 * cur.slump;
     const sy = breathe * jelly * (1 - crouch) * (1 + stretch + 0.1 * air);
     body.scale.set(1 + crouch * 0.6, sy, 1 + crouch * 0.6);
@@ -389,9 +389,8 @@ export function makeFrog() {
     body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep) + yawBody + 0.5 * Math.sin(t * 0.9) * cur.scan;
     // now and then it slowly tips over to one side, catches itself with a little hop of surprise
     const cyc = (t % 19) / 19, tip = cyc < 0.62 ? 0 : cyc < 0.86 ? Math.pow((cyc - 0.62) / 0.24, 2) * 0.26 : Math.max(0, 1 - (cyc - 0.86) / 0.04) * 0.26;
-    const tipSide = Math.floor(t / 19) % 2 ? 1 : -1;
-    body.rotation.z = Math.sin(phase) * 0.025 * cur.walk + cur.tilt * 0.07 + rollBody + tipSide * tip * cur.slump + Math.sin(t * 0.8) * 0.03 * cur.slump;
-    if (cyc > 0.86 && cyc < 0.9) lift += Math.sin(((cyc - 0.86) / 0.04) * Math.PI) * 0.1 * cur.slump;
+    const tipSide = 0;
+    body.rotation.z = Math.sin(phase) * 0.025 * cur.walk + cur.tilt * 0.07 + rollBody + Math.sin(t * 0.8) * 0.015 * cur.slump;
     body.rotation.x = cur.lean - 0.2 * air + 0.1 * Math.max(0, -hopS) * cur.walk + 0.12 * cur.swim + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody - 0.1 * cur.slump;
     group.position.y = (motion.ground || 0) + lift + bob;
     swimming = cur.swim;

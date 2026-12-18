@@ -55,6 +55,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
+import * as life from './life.js';
+import { voiceSupported, voiceOn, setVoice } from './voice.js';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -64,6 +66,22 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   const now = box(Q.name.toUpperCase());
   now.append(el('p', '', Q.activity ? `Right now he is ${Q.activity.replace(/^(having|foraging|sniffing|turning|asleep|visiting)/, '$1')}.` : 'He is somewhere in the hedgerow.'));
   now.append(el('p', 'quiet', 'A hedgehog with a life of his own. He lives in the hedgerow, comes to see the frog every few hours, and nobody told him what to like.'));
+
+  // what he has been up to: worked out from the same clock the page uses to move him, so it is always there
+  const rc = box('WHAT HE HAS BEEN UP TO');
+  const nowT = Date.now(); let lastLab = null, shown = 0;
+  for (let k = 0; k < 18 && shown < 7; k++) {
+    const tt = nowT - k * 10 * 60000, qa = life.quillAt(tt);
+    const lab = qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label;
+    if (lab === lastLab) continue;
+    lastLab = lab; shown++;
+    rc.append(el('p', k === 0 ? '' : 'quiet', `${k === 0 ? 'now' : ago(tt)}: ${lab}`));
+  }
+  if (voiceSupported()) {
+    const vb = el('button', '', voiceOn() ? 'voices: on' : 'voices: off');
+    vb.addEventListener('click', () => { setVoice(!voiceOn()); vb.textContent = voiceOn() ? 'voices: on' : 'voices: off'; });
+    rc.append(el('p', 'quiet', 'Switch voices on to hear Quill (low and gruff) and the frog (squeaky) speak aloud when they talk.'), vb);
+  }
 
   const fr = box('FRIENDSHIP');
   const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill);
@@ -91,6 +109,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   });
 
   const you = box(`TALK TO ${Q.name.toUpperCase()}`);
+  if (Q.waiting) you.append(el('p', 'quiet', `He has ${Q.waiting} thing${Q.waiting > 1 ? 's' : ''} to answer and is thinking about it.`));
   for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${String(rp.to || '').slice(0, 120)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
   if (ctx.mindUrl) {
     const row = el('div', 'tellrow');
@@ -103,7 +122,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
       try {
         const r = await fetch(ctx.mindUrl + '/tell-quill', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: said.value, key: key.value }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok) { if (ctx.setKey) ctx.setKey(key.value); said.value = ''; note.textContent = 'He heard you. He will answer in a minute or so.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 25000); } else note.textContent = j.error || 'That did not work.';
+        if (r.ok) { if (ctx.setKey) ctx.setKey(key.value); said.value = ''; note.textContent = 'He heard you. He will answer in a minute or so.'; for (const d of [4000, 20000, 45000, 90000]) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), d); } else note.textContent = j.error || 'That did not work.';
       } catch (e) { note.textContent = 'Could not reach him just now.'; }
       go.disabled = false;
     });
