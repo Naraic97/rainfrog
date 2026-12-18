@@ -5,6 +5,7 @@ import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js';
 import { makeQuill } from './quill.js';
 import './voice.js';
+import './inspect.js';
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
@@ -90,6 +91,20 @@ const weatherFx = makeWeather(THREE, scene);
 const creations = makeCreations(scene);
 const visitors = makeVisitors(scene, life);
 const quillChar = makeQuill(THREE, scene, life);
+// pointing at a body: raycast against the frog and Quill. Hover shows a popup, a click opens the card.
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const pickAt = (ev) => {
+  const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = [['frog', frog.group], ['quill', quillChar.group]].map(([who, g]) => { const h = ray.intersectObject(g, true); return h.length ? { who, d: h[0].distance } : null; }).filter(Boolean).sort((a, b) => a.d - b.d);
+  return hits.length ? hits[0].who : null;
+};
+let hoverWho = null;
+canvas.addEventListener('pointermove', (ev) => { if (ev.buttons) return; const who = pickAt(ev); canvas.style.cursor = who ? 'pointer' : ''; if (who !== hoverWho || who) window.dispatchEvent(new CustomEvent('rf-hover', { detail: who ? { who, x: ev.clientX, y: ev.clientY } : null })); hoverWho = who; });
+canvas.addEventListener('pointerleave', () => { hoverWho = null; window.dispatchEvent(new CustomEvent('rf-hover', { detail: null })); });
+let downAt = null;
+canvas.addEventListener('pointerdown', (ev) => { downAt = { x: ev.clientX, y: ev.clientY }; });
+canvas.addEventListener('pointerup', (ev) => { if (!downAt || Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y) > 5) return; const who = pickAt(ev); window.dispatchEvent(new CustomEvent('rf-pick', { detail: who ? { who } : { empty: true } })); });
 let lastQSays = null, lastFTalk = null, lastQReply = null;
 let qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
 const groundCol = new THREE.Color(0x9fb592), snowCol = new THREE.Color(0xeef2f4), tmpCol = new THREE.Color();
