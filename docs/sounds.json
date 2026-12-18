@@ -1,1 +1,1 @@
-{ "on": {}, "sounds": {} }
+{ "on": { "say": "peep", "look": "tick" }, "sounds": { "peep": { "notes": [ { "wave": "sine", "from": 900, "to": 1250, "at": 0, "dur": 0.12, "gain": 0.35 }, { "wave": "sine", "from": 1250, "to": 1000, "at": 0.14, "dur": 0.1, "gain": 0.25 } ] }, "tick": { "notes": [ { "wave": "triangle", "from": 1600, "to": 1600, "at": 0, "dur": 0.03, "gain": 0.2 } ] } } }

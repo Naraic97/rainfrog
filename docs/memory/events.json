@@ -521,6 +521,279 @@
    "kind": "dream",
    "label": "dreamed",
    "text": "I dreamed the stones were sprouting little green calls, and each call was a tiny rain frog hopping out of the puddle to ask me if I had seen the cafe screens wake up. I said \"yes, they are resting, but they are also sprouting,\" and the hedgehog laughed so hard"
+  },
+  {
+   "t": 1797616800000,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797616980000,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797617009086.773,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797617024573,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797617309086.773,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The screens are still warm and I want to stay near them a little longer."
+  },
+  {
+   "t": 1797617315086.773,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797617315086.773,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A pencil line thirty-five miles long, and all I have is a patch of wet ground. Maybe something small is enough.\""
+  },
+  {
+   "t": 1797617511098,
+   "kind": "think",
+   "label": "startled itself",
+   "text": "Oh! Did you hear that? A little peep came out of me when I spoke!"
+  },
+  {
+   "t": 1797617675086.773,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The note is right that I have never been to the workshop, and the workbench is only a place I can visit."
+  },
+  {
+   "t": 1797617683406.773,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797617708795.1606,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797618188795.1606,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I have not heard enough on the radio to have a favourite yet, so I cannot honestly name one."
+  },
+  {
+   "t": 1797618196155.1606,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797618266396,
+   "kind": "radio",
+   "label": "listened to The Curious Frequency: Pendulum clock",
+   "text": "The pendulum's swing time depends on its length, so a swinging weight can keep time, and Huygens built the first such clock in 1656. I'd want to remember that these clocks were the most precise timekeepers until the 1930s."
+  },
+  {
+   "t": 1797618559159.7866,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "That chess note is hard to picture: more games than atoms in the whole universe, yet all of it fits inside a few rules."
+  },
+  {
+   "t": 1797618568679.7866,
+   "kind": "refused",
+   "text": "you used the radio too recently"
+  },
+  {
+   "t": 1797618568679.7866,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797618600278.697,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, hedgehog. Are you going soon?"
+  },
+  {
+   "t": 1797618606278.697,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797618906278.697,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The note about making instruments from water, stones and bottles has caught my ear, and I want to hear what the workbench might do with that."
+  },
+  {
+   "t": 1797618917558.697,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797618937558.697,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello again, hedgehog. Thank you for coming by tonight."
+  },
+  {
+   "t": 1797618943558.697,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797618943558.697,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797618943558.697,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797619046869,
+   "kind": "workshop",
+   "label": "someone left A lump of clay on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797619543558.697,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797619543558.697,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, hedgehog. I found out I can make a little peep. Do you make a sound when you walk?"
+  },
+  {
+   "t": 1797619550678.697,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797619730678.697,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797619730678.697,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797620340481.262,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "A note says Quill is my new friend, and I like the sound of that, though we have only met a few times."
+  },
+  {
+   "t": 1797620348641.262,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797620378443.827,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, Quill. Someone left a note saying we are friends now. I would like that. Do you call across the water too?"
+  },
+  {
+   "t": 1797620387483.827,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797620987483.827,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797620987483.827,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797620993691,
+   "kind": "browse",
+   "label": "read about Purple frog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797621292674.6309,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797621292674.6309,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, Quill. Are you still here? I have been thinking about calling across the water, and I would like to hear what you"
+  },
+  {
+   "t": 1797621302274.6309,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Maybe a peep is the start of a call, and the water might help me find out.\""
+  },
+  {
+   "t": 1797621662274.6309,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
   }
  ]
 }

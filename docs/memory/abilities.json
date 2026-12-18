@@ -1,5 +1,5 @@
 {
- "wake": 5,
+ "wake": 6,
  "list": [
   {
    "id": "cafe",
@@ -9,10 +9,24 @@
    "unlocked": true
   },
   {
+   "id": "library",
+   "wake": 4,
+   "label": "The cafe gets a bookshelf",
+   "desc": "You can read real old books a few pages at a time (LOOK UP with library:), and poems (poetry:).",
+   "unlocked": true
+  },
+  {
    "id": "longer_plans",
    "wake": 5,
    "label": "Longer plans",
    "desc": "Your PLAN can have 16 steps instead of 8.",
+   "unlocked": true
+  },
+  {
+   "id": "listening",
+   "wake": 6,
+   "label": "A listening booth",
+   "desc": "You can listen to real recordings of frogs, rain and wild places (LOOK UP with sounds:). Hearing them helps your own voice grow.",
    "unlocked": true
   },
   {
