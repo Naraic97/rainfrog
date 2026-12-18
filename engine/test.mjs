@@ -215,7 +215,7 @@ test('Gemini is tried first: request shape is right, default model is used, repl
     res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: REPLY }] } }] }));
   });
   const d = freshRepo();
-  const { code } = await runAsync(d, { GEMINI_API_KEY: 'gkey', GEMINI_BASE_URL: `http://127.0.0.1:${s.port}` });
+  const { code } = await runAsync(d, { GEMINI_API_KEY: 'gkey', GEMINI_BASE_URL: `http://127.0.0.1:${s.port}`, GEMINI_CONTEXT_CHARS: '250000' });
   s.server.close();
   assert.equal(code, 0);
   const q = s.seen[0];

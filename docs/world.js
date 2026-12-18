@@ -3,6 +3,9 @@ import { makeFrog } from './frog.js';
 import * as life from './life.js';
 import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js';
+import { heightAt, inWater, POND } from './terrain.js';
+import { makePond } from './pond.js';
+import { makeFlora, pathDistance } from './flora.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -26,12 +29,50 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(4, 8, 5);
 scene.add(sun);
 
-const ground = new THREE.Mesh(
-  new THREE.CylinderGeometry(17, 17.6, 0.6, 96),
-  new THREE.MeshStandardMaterial({ color: 0x9fb592, roughness: 1 }),
-);
-ground.position.y = -0.3;
+// the ground: a grid of points lifted by terrain.js, shaded so hills, banks and the pond read at a glance
+const R = life.ISLAND_RADIUS + 1;
+const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 150, 150);
+groundGeo.rotateX(-Math.PI / 2);
+{
+  const pos = groundGeo.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r > R) { x *= R / r; z *= R / r; pos.setX(i, x); pos.setZ(i, z); } // square corners fold into a round edge
+    const h = heightAt(x, z);
+    pos.setY(i, r > R - 0.05 ? -0.35 : h);
+    // greener in the low ground, paler and drier on the tops, sandy at the pond, darker under the water
+    const dp = Math.hypot(x - POND.x, z - POND.z);
+    const hill = Math.min(1, Math.max(0, h / 1.6));
+    c.setRGB(1.02 - 0.12 * hill + (Math.sin(x * 0.9) * Math.cos(z * 0.8)) * 0.03, 1.0 + 0.05 * hill, 0.98 - 0.1 * hill);
+    if (dp < POND.r + 1.0) { const s = Math.min(1, Math.max(0, (POND.r + 1.0 - dp) / 1.2)); c.r += 0.28 * s; c.g += 0.05 * s; c.b -= 0.12 * s; }
+    if (h < -0.15) { const d = Math.min(1, -h / 0.7); c.multiplyScalar(1 - 0.35 * d); }
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  groundGeo.computeVertexNormals();
+  const nor = groundGeo.attributes.normal;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = pos.getY(i);
+    const slope = 1 - nor.getY(i); // 0 on the flat, larger on steep ground
+    let r = col[i * 3], g = col[i * 3 + 1], b = col[i * 3 + 2];
+    if (slope > 0.06 && h > -0.1) { const s = Math.min(1, (slope - 0.06) / 0.16); r += (0.98 - r) * s * 0.5 - 0.05 * s; g += (0.86 - g) * s * 0.5 - 0.1 * s; b += (0.8 - b) * s * 0.55 - 0.12 * s; }
+    const pd = pathDistance(x, z);
+    if (pd < 0.75 && h > -0.1) { const s = Math.min(1, (0.75 - pd) / 0.35); r += (1.22 - r) * s * 0.7; g += (0.98 - g) * s * 0.7; b += (0.72 - b) * s * 0.7; }
+    col[i * 3] = r; col[i * 3 + 1] = g; col[i * 3 + 2] = b;
+  }
+  groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+}
+const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ color: 0x9fb592, roughness: 1, vertexColors: true }));
 scene.add(ground);
+// the rim and underside, so the island looks like a thick slab of turf
+const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x7d6a52, roughness: 1, side: THREE.DoubleSide }));
+rim.position.y = -0.8;
+scene.add(rim);
+const pondFx = makePond(THREE, scene);
+makeFlora(THREE, scene);
 
 const shadow = new THREE.Mesh(
   new THREE.CircleGeometry(1.35 * 0.7, 40),
@@ -137,6 +178,7 @@ const ctx = {
   life,
   now: nowMs,
   getPose: () => lastPose,
+  heightAt,
 };
 
 async function loadThings() {
@@ -174,7 +216,7 @@ const viewWeatherKind = new URLSearchParams(location.search).get('weather');
 const viewWeather = viewWeatherKind ? { kind: viewWeatherKind, tempC: viewWeatherKind === 'snow' ? -1 : 8 } : null; // ?weather=rain to preview
 const clock = new THREE.Clock();
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
-const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode') }; })();
+const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos') }; })();
 const viewAidOn = !!(viewAid.fidget || viewAid.mode);
 let heading = 0.5;
 const camTarget = new THREE.Vector3(0, 1, 0);
@@ -189,24 +231,30 @@ renderer.setAnimationLoop(() => {
   const p = lastPose;
   if (viewAid.fidget) p.fidget = { kind: viewAid.fidget, u: viewAid.u === null ? (t * 0.4) % 1 : viewAid.u };
   if (viewAid.mode) p.mode = viewAid.mode;
+  if (viewAid.pos) { const [px, pz] = viewAid.pos.split(',').map(Number); p.x = px; p.z = pz; }
   if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
 
   // face the way it is going, turning the short way round
   let diff = p.yaw - heading;
   diff = Math.atan2(Math.sin(diff), Math.cos(diff));
   heading += diff * (1 - Math.exp(-dt * 8));
+  const swimHere = inWater(p.x, p.z);
+  const gy = heightAt(p.x, p.z);
   frog.group.position.x = p.x;
   frog.group.position.z = p.z;
   frog.group.rotation.y = heading;
   shadow.position.x = p.x;
   shadow.position.z = p.z;
+  shadow.position.y = gy + 0.01;
+  shadow.visible = !swimHere;
 
-  frog.update(t, dt, camera, { mode: p.mode, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  frog.update(t, dt, camera, { ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
 
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
+  pondFx.update(t, frog.group.position, frog.swimming);
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);
   applyDaylight(life.daylight(now), wx);

@@ -86,3 +86,7 @@ Every so often a small visitor (snail, moth, hedgehog, robin or beetle) turns up
 ## The cafe screen
 
 When the frog sits at the cafe computer it does a real lookup and a little browser window appears on the page showing its search, the results and the page it opened. It can read Wikipedia, a dictionary (Wiktionary), books (Open Library) and news headlines (Hacker News). It chooses with `LOOK UP: books: rain frogs`. YouTube (titles, channels and descriptions only, safe search on) switches on when you add a `YOUTUBE_API_KEY` secret and run the mind workflow. The frog only ever gets plain text back, never a whole page.
+
+## The ground
+
+`docs/terrain.js` is the shape of the island: rolling hills, a pond with a bank, and level ground round the places. Everything that sits on the ground (the frog, things it makes, visitors, scenery) asks `heightAt(x, z)`, and the Worker keeps new creations out of the water. `docs/flora.js` scatters trees, boulders and flowers and wears dirt paths between the places. `docs/pond.js` is the water, lily pads, reeds and the ripples while the frog swims. He hops when he moves about and does a breaststroke in the pond.

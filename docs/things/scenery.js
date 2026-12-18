@@ -1,12 +1,13 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
 import { PLACES } from '../life.js';
+import { heightAt, nearWater } from '../terrain.js';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
   let seed = 7;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const spots = Object.values(PLACES);
-  const clear = (x, z) => Math.hypot(x, z) > 2.2 && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2);
+  const clear = (x, z) => Math.hypot(x, z) > 2.2 && !nearWater(x, z, 0.4) && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2);
 
   const tuft = new THREE.ConeGeometry(0.05, 0.26, 5);
   const grass = new THREE.InstancedMesh(tuft, new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1 }), 560);
@@ -19,7 +20,7 @@ export default function (ctx) {
     const s = 0.6 + rand() * 0.7;
     e.set((rand() - 0.5) * 0.3, rand() * 6, (rand() - 0.5) * 0.3);
     q.setFromEuler(e);
-    m.compose(pos.set(x, 0.18 * s, z), q, sc.set(s, s, s));
+    m.compose(pos.set(x, heightAt(x, z) + 0.18 * s, z), q, sc.set(s, s, s));
     grass.setMatrixAt(n++, m);
   }
   scene.add(grass);
@@ -34,7 +35,7 @@ export default function (ctx) {
     const b = new THREE.Mesh(bush, new THREE.MeshStandardMaterial({ color: 0x5f8f5a, roughness: 1, transparent: true }));
     const s = 0.7 + rand() * 0.8;
     b.scale.set(s * 1.3, s * 0.8, s * 1.3);
-    b.position.set(x, 0.25 * s, z);
+    b.position.set(x, heightAt(x, z) + 0.25 * s, z);
     scene.add(b);
     bushes.push({ mesh: b, r: 0.6 * s * 1.3 });
     placed++;

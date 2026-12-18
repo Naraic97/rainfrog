@@ -34,6 +34,9 @@ export const PLACES = {
   mirror: { name: 'the hand mirror', x: -1.7, z: 2.3, uses: {
     gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 45, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
   } },
+  pond: { name: 'the pond', x: 9.0, z: -8.4, uses: {
+    swim: { doing: 'swimming in the pond', minutes: 7, cooldown: 60, restores: { comfort: 30, curiosity: 12, belly: 4 } },
+  } },
   mailbox: { name: 'the mailbox', x: -0.6, z: -6.6, uses: {
     mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 120, restores: { social: 20 } },
   } },
@@ -129,7 +132,9 @@ export function visitorAt(t, seed = 1337) {
   const end = start + (40 + rnd(seed, slot * 60, 73) * 30) * MIN;
   if (t < start || t >= end) return null;
   const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, slot * 60, 75) * 9;
-  return { id: `v${slot}`, kind: VISITORS[Math.floor(rnd(seed, slot * 60, 76) * VISITORS.length)], x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, start, end };
+  let vx = Math.cos(ang) * rad, vz = Math.sin(ang) * rad;
+  if (Math.hypot(vx - 9.2, vz + 8.6) < 4.6) { vx = -vx; vz = -vz; } // not in the pond
+  return { id: `v${slot}`, kind: VISITORS[Math.floor(rnd(seed, slot * 60, 76) * VISITORS.length)], x: vx, z: vz, start, end };
 }
 
 // ---------- feelings ----------
@@ -320,7 +325,7 @@ function sleepAct(s, w) {
 function weatherPull(s, useId) {
   const w = weatherInfo(s.weather);
   if (!w) return 0;
-  if (useId === 'soak' && (w.wet || w.hot) && s.needs.comfort < 95) return w.wet ? 8 : 6;
+  if ((useId === 'soak' || useId === 'swim') && (w.wet || w.hot) && s.needs.comfort < 95) return (w.wet ? 8 : 6) + (useId === 'swim' && w.hot ? 3 : 0);
   if (useId === 'nap' && (w.cold || w.kind === 'storm') && s.needs.rest < 70) return 4;
   return 0;
 }
@@ -483,6 +488,7 @@ const FIDGETS = {
   idle: [['look', 28], ['sniff', 14], ['croak', 14], ['stretch', 9], ['hop', 12], ['shake', 8], ['scratch', 8], ['yawn', 0]],
   feed: [['snap', 55], ['hop', 10], ['look', 12], ['croak', 8]],
   soak: [['splash', 50], ['croak', 25], ['look', 15]],
+  swim: [['splash', 45], ['look', 25], ['croak', 15]],
   lookout: [['croak', 20], ['hop', 8]],
   browse: [['look', 20]],
   mail: [['hop', 35], ['look', 20]],
@@ -523,7 +529,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

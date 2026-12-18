@@ -195,7 +195,8 @@ export function makeFrog() {
   const tmp = new THREE.Vector3();
 
   // smoothed pose values, so changing activity blends instead of snapping
-  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0 };
+  let swimming = 0;
+  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -206,6 +207,7 @@ export function makeFrog() {
     type: { type: 1, crouch: 0.02, lean: 0.05 },
     talk: { talk: 1, up: 0.2 },
     soak: { soak: 1, crouch: 0.12 },
+    swim: { swim: 1 },
     reach: { reach: 1, up: 0.5 },
     mirror: { mirror: 1, up: 0.15, crouch: 0.02 },
     idle: {},
@@ -217,7 +219,7 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
@@ -229,13 +231,18 @@ export function makeFrog() {
     // a walking pace that follows how fast it really is going, slower when tired
     phase += dt * (3 + 3.75 * speed) * (1 - 0.25 * tired) * (cur.walk > 0.05 ? 1 : 0);
     const breathe = 1 + (0.016 + 0.01 * cur.sleep) * Math.sin(t * (1.6 - 0.8 * cur.sleep - 0.3 * tired));
-    const bob = Math.abs(Math.sin(phase)) * (0.035 + 0.03 * clamp(speed / 1.2, 0, 1)) * cur.walk * (1 - 0.4 * tired);
+    // moving about is a string of little hops: crouch, spring, a short glide, land with a squish
+    const hopS = Math.sin(phase), hopC = Math.cos(phase);
+    const air = Math.max(0, hopS) * cur.walk * (1 - cur.swim);
+    const hopH = (0.2 + 0.18 * clamp(speed / 1.2, 0, 1)) * (1 - 0.45 * tired);
+    const bob = Math.pow(air, 0.75) * hopH;
+    const landSquash = Math.max(0, -hopS) * (hopC < 0 ? 1 : 0.5) * 0.12 * cur.walk * (1 - cur.swim);
 
     // what it is doing right now, as a little something extra on top
     const f = motion.fidget && cur.walk < 0.2 ? motion.fidget : null;
     const e = f ? env(f.u) : 0;
     const kind = f ? f.kind : '';
-    let lift = 0, squash = 0, yawBody = 0, pitchBody = 0, rollBody = 0, mouth = 0, tongueExt = 0, puff = 0, stretch = 0, droopEyes = 0;
+    let lift = 0, squash = landSquash,  yawBody = 0, pitchBody = 0, rollBody = 0, mouth = 0, tongueExt = 0, puff = 0, stretch = 0, droopEyes = 0;
     const arm = [{ rx: 0, rz: 0 }, { rx: 0, rz: 0 }]; // arm 0 is the left (side -1), arm 1 the right
 
     if (kind === 'hop') {
@@ -283,8 +290,13 @@ export function makeFrog() {
     }
 
     // arms for each activity
-    const swing = Math.sin(phase) * 0.55 * cur.walk;
-    arm[0].rx += -swing; arm[1].rx += swing;
+    const hopArm = (Math.pow(air, 0.8) * 0.9 - Math.max(0, -hopS) * 0.25) * cur.walk;
+    arm[0].rx += hopArm; arm[1].rx += hopArm;
+    arm[0].rz += 0.25 * air; arm[1].rz += 0.25 * air;
+    // swimming: a frog's breaststroke, arms sweeping out and round, kicking behind
+    const stroke = t * 3.2;
+    arm[0].rx += (-1.1 + Math.sin(stroke) * 0.55) * cur.swim; arm[1].rx += (-1.1 + Math.sin(stroke) * 0.55) * cur.swim;
+    arm[0].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6) * cur.swim; arm[1].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6) * cur.swim;
     arm[0].rx += -0.7 * cur.eat + Math.sin(t * 5) * 0.12 * cur.eat;
     arm[1].rx += -0.7 * cur.eat + Math.sin(t * 5 + 1) * 0.12 * cur.eat;
     arm[0].rx += -1.05 * cur.type + Math.max(0, Math.sin(t * 9)) * 0.22 * cur.type;
@@ -322,17 +334,18 @@ export function makeFrog() {
     const plop = Math.sin(clamp(cur.slump, 0, 1) * Math.PI) * 0.08;
     const jelly = 1 + Math.sin(t * 7) * 0.012 * cur.slump;
     const crouch = cur.crouch + squash + plop + 0.1 * cur.slump;
-    const sy = breathe * jelly * (1 - crouch) * (1 + stretch);
+    const sy = breathe * jelly * (1 - crouch) * (1 + stretch + 0.1 * air);
     body.scale.set(1 + crouch * 0.6, sy, 1 + crouch * 0.6);
-    body.position.y = -crouch * 0.9;
+    body.position.y = -crouch * 0.9 - 0.42 * cur.swim + Math.sin(t * 2.1) * 0.03 * cur.swim;
     body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep) + yawBody + 0.5 * Math.sin(t * 0.9) * cur.scan;
     // now and then it slowly tips over to one side, catches itself with a little hop of surprise
     const cyc = (t % 19) / 19, tip = cyc < 0.62 ? 0 : cyc < 0.86 ? Math.pow((cyc - 0.62) / 0.24, 2) * 0.26 : Math.max(0, 1 - (cyc - 0.86) / 0.04) * 0.26;
     const tipSide = Math.floor(t / 19) % 2 ? 1 : -1;
-    body.rotation.z = Math.sin(phase) * 0.07 * cur.walk + cur.tilt * 0.07 + rollBody + tipSide * tip * cur.slump + Math.sin(t * 0.8) * 0.03 * cur.slump;
+    body.rotation.z = Math.sin(phase) * 0.025 * cur.walk + cur.tilt * 0.07 + rollBody + tipSide * tip * cur.slump + Math.sin(t * 0.8) * 0.03 * cur.slump;
     if (cyc > 0.86 && cyc < 0.9) lift += Math.sin(((cyc - 0.86) / 0.04) * Math.PI) * 0.1 * cur.slump;
-    body.rotation.x = cur.lean + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody - 0.1 * cur.slump;
-    group.position.y = lift + bob;
+    body.rotation.x = cur.lean - 0.2 * air + 0.1 * Math.max(0, -hopS) * cur.walk + 0.12 * cur.swim + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody - 0.1 * cur.slump;
+    group.position.y = (motion.ground || 0) + lift + bob;
+    swimming = cur.swim;
 
     // face
     mouthOpen.visible = mouth > 0.04;
@@ -347,9 +360,9 @@ export function makeFrog() {
 
     // feet step while walking
     for (const ft of feet) {
-      const s = Math.sin(phase + (ft.side > 0 ? Math.PI : 0));
-      ft.g.position.z = ft.z + s * 0.22 * cur.walk;
-      ft.g.position.y = ft.y + Math.max(0, Math.cos(phase + (ft.side > 0 ? Math.PI : 0))) * 0.1 * cur.walk;
+      const kick = Math.sin(stroke + 0.4) * cur.swim;
+      ft.g.position.z = ft.z + (-air * 0.2 + Math.max(0, -hopS) * 0.08) * cur.walk - (0.3 + kick * 0.25) * cur.swim;
+      ft.g.position.y = ft.y + air * 0.16 * cur.walk - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
       // sat down: legs splay out in front and the toes wiggle
       ft.g.position.z += 0.3 * cur.slump;
       ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);
@@ -381,5 +394,5 @@ export function makeFrog() {
     for (const ey of eyes) { ey.lid.visible = closed; ey.eye.scale.y = closed ? 0.25 : 1 - droop * 0.45; }
   }
 
-  return { group, update };
+  return { group, update, get swimming() { return swimming; } };
 }

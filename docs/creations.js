@@ -1,6 +1,7 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
+import { heightAt } from './terrain.js';
 
 const std = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -124,7 +125,7 @@ export function makeCreations(scene) {
   const items = new Map();
   let mirror = null;
   function setMirror(on, x, z) {
-    if (on && !mirror) { mirror = buildMirrorStand(); mirror.position.set(x, 0, z); mirror.rotation.y = Math.atan2(-x, -z); scene.add(mirror); }
+    if (on && !mirror) { mirror = buildMirrorStand(); mirror.position.set(x, heightAt(x, z), z); mirror.rotation.y = Math.atan2(-x, -z); scene.add(mirror); }
     if (mirror) mirror.visible = !!on;
   }
 
@@ -135,7 +136,7 @@ export function makeCreations(scene) {
       ids.add(c.id);
       if (items.has(c.id)) continue;
       const g = BUILD[c.kind](c);
-      g.position.set(c.x, 0, c.z);
+      g.position.set(c.x, heightAt(c.x, c.z), c.z);
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
@@ -238,7 +239,8 @@ export function makeVisitors(scene, life) {
     const k = Math.min(1, (now - v.start) / 20000, (v.end - now) / 20000);
     cur.g.scale.setScalar(Math.max(0.01, k));
     const idle = cur.kind === 'moth' ? 0.12 * Math.sin(t * 1.4) : 0.02 * Math.abs(Math.sin(t * 2));
-    cur.g.position.set(v.x + (cur.kind === 'moth' ? Math.sin(t * 0.5) * 0.4 : 0), idle, v.z + (cur.kind === 'moth' ? Math.cos(t * 0.4) * 0.4 : 0));
+    const vx = v.x + (cur.kind === 'moth' ? Math.sin(t * 0.5) * 0.4 : 0), vz = v.z + (cur.kind === 'moth' ? Math.cos(t * 0.4) * 0.4 : 0);
+    cur.g.position.set(vx, heightAt(vx, vz) + idle, vz);
     cur.g.rotation.y = cur.kind === 'moth' ? t * 0.5 : Math.atan2(-v.x, -v.z) + Math.sin(t * 0.3) * 0.5;
     const wl = cur.g.getObjectByName('wingL'), wr = cur.g.getObjectByName('wingR');
     if (wl) { wl.rotation.z = Math.sin(t * 22) * 0.7; wr.rotation.z = -Math.sin(t * 22) * 0.7; }
