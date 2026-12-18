@@ -72,7 +72,7 @@ const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, tr
 rim.position.y = -0.8;
 scene.add(rim);
 const pondFx = makePond(THREE, scene);
-makeFlora(THREE, scene);
+const flora = makeFlora(THREE, scene);
 
 const shadow = new THREE.Mesh(
   new THREE.CircleGeometry(1.35 * 0.7, 40),
@@ -261,6 +261,7 @@ renderer.setAnimationLoop(() => {
 
   camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
   camTarget.z += (p.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
+  camTarget.y += ((gy + 1) - camTarget.y) * (1 - Math.exp(-dt * 2.5));
   const aspect = camera.aspect;
   const dist = view.dist * (aspect < 0.9 ? 1.5 : 1);
   // unless someone is steering, the camera drifts round to the front of the frog so its face and little habits can be seen
@@ -269,12 +270,11 @@ renderer.setAnimationLoop(() => {
     view.yaw += d * (1 - Math.exp(-dt * 0.45));
   }
   const yaw = view.yaw + (touched ? 0 : Math.sin(t * 0.25) * 0.12);
-  camera.position.set(
-    camTarget.x + dist * Math.cos(view.pitch) * Math.sin(yaw),
-    0.8 + dist * Math.sin(view.pitch),
-    camTarget.z + dist * Math.cos(view.pitch) * Math.cos(yaw),
-  );
-  camera.lookAt(camTarget.x, 0.75, camTarget.z);
+  const cx = camTarget.x + dist * Math.cos(view.pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(view.pitch) * Math.cos(yaw);
+  // never dip into a hill: stay above the ground at the camera's own spot
+  camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(view.pitch), heightAt(cx, cz) + 0.7), cz);
+  camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z);
+  flora.update(camera.position, frog.group.position, dt);
   renderer.render(scene, camera);
 
   if (bubble) {

@@ -42,10 +42,16 @@ export function makeFlora(THREE, scene) {
   const rounds = trees.filter((t) => !t.pine), pines = trees.filter((t) => t.pine);
   const roundM = new THREE.InstancedMesh(roundG, std(0x5f9a58), Math.max(1, rounds.length));
   const pineM = new THREE.InstancedMesh(pineG, std(0x3f7a56), Math.max(1, pines.length));
-  trees.forEach((t, i) => { q.setFromEuler(e.set(0, t.rot, 0)); m.compose(pos.set(t.x, t.y + 0.5 * t.s, t.z), q, sc.set(t.s, t.s * (t.pine ? 1.2 : 1.5), t.s)); trunks.setMatrixAt(i, m); });
-  rounds.forEach((t, i) => { m.compose(pos.set(t.x, t.y + 1.25 * t.s, t.z), q.identity(), sc.set(t.s * 1.1, t.s * 0.95, t.s * 1.1)); roundM.setMatrixAt(i, m); });
-  pines.forEach((t, i) => { m.compose(pos.set(t.x, t.y + 1.7 * t.s, t.z), q.identity(), sc.set(t.s, t.s * 1.2, t.s)); pineM.setMatrixAt(i, m); });
+  trees.forEach((t) => { t.k = 1; });
+  const writeTrees = () => {
+    const qr = new THREE.Quaternion(), qi = new THREE.Quaternion();
+    trees.forEach((t, i) => { const k = t.k; qr.setFromEuler(e.set(0, t.rot, 0)); m.compose(pos.set(t.x, t.y + 0.5 * t.s * k, t.z), qr, sc.set(t.s * k, t.s * k * (t.pine ? 1.2 : 1.5), t.s * k)); trunks.setMatrixAt(i, m); });
+    rounds.forEach((t, i) => { const k = t.k; m.compose(pos.set(t.x, t.y + 1.25 * t.s * k, t.z), qi, sc.set(t.s * 1.1 * k, t.s * 0.95 * k, t.s * 1.1 * k)); roundM.setMatrixAt(i, m); });
+    pines.forEach((t, i) => { const k = t.k; m.compose(pos.set(t.x, t.y + 1.7 * t.s * k, t.z), qi, sc.set(t.s * k, t.s * 1.2 * k, t.s * k)); pineM.setMatrixAt(i, m); });
+    trunks.instanceMatrix.needsUpdate = roundM.instanceMatrix.needsUpdate = pineM.instanceMatrix.needsUpdate = true;
+  };
   roundM.count = rounds.length; pineM.count = pines.length;
+  writeTrees();
   scene.add(trunks, roundM, pineM);
 
   // boulders, bigger and rougher on the slopes
@@ -81,4 +87,26 @@ export function makeFlora(THREE, scene) {
   flowers.forEach((f, i) => { m.compose(pos.set(f.x, f.y + 0.16, f.z), q.identity(), sc.set(1, 1, 1)); flowerM.setMatrixAt(i, m); flowerM.setColorAt(i, cc.setHex(f.col)); });
   flowerM.count = flowers.length;
   scene.add(flowerM);
+
+  // a tree that is between the camera and the frog shrinks away, so the frog is never hidden
+  return {
+    update(cam, frog, dt) {
+      // the frog's middle, and the line of sight from the camera to it, in 3D
+      const fx = frog.x, fy = frog.y + 0.7, fz = frog.z;
+      const dx = fx - cam.x, dy = fy - cam.y, dz = fz - cam.z, len2 = dx * dx + dy * dy + dz * dz || 1;
+      let changed = false;
+      for (const t of trees) {
+        const cy = t.y + (t.pine ? 1.8 : 1.5) * t.s;
+        const bx = t.x - cam.x, by = cy - cam.y, bz = t.z - cam.z;
+        const u = (bx * dx + by * dy + bz * dz) / len2;
+        const off = Math.hypot(bx - dx * u, by - dy * u, bz - dz * u);
+        const blocking = u > 0 && u < 1 && off < 1.0 * t.s + 0.8;
+        const near = Math.hypot(bx, by, bz) < 1.5 * t.s + 0.8;
+        const target = blocking || near ? 0.04 : 1;
+        const nk = t.k + (target - t.k) * (1 - Math.exp(-dt * 6));
+        if (Math.abs(nk - t.k) > 0.002) { t.k = nk; changed = true; }
+      }
+      if (changed) writeTrees();
+    },
+  };
 }
