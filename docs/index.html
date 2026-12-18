@@ -123,7 +123,7 @@
   #qcard .chips span { background: #efe3c8; border-radius: 10px; padding: 1px 8px; font-size: 11.5px; } #qcard .chips em { font-style: normal; color: #b0793f; letter-spacing: -1px; margin-left: 3px; }
   #qcard q { display: block; margin-top: 8px; font-style: italic; line-height: 1.38; color: #4c4230; quotes: none; } #qcard small { display: block; color: #8a7a5a; margin-top: 2px; font-size: 10.5px; }
   .night #qcard { background: rgba(48,40,30,0.86); border-color: #8a7448; color: #eadfc8; } .night #qcard .act, .night #qcard q { color: #d8cbb0; } .night #qcard .chips span { background: #5a4a30; }
-  @media (max-width: 900px) { #qcard { right: 12px; top: auto; bottom: 212px; width: 230px; } #qcard q, #qcard .chips { display: none; } }
+  @media (max-width: 900px) { #journal.open ~ #qcard { display: none; } #qcard { right: 12px; top: auto; bottom: 212px; width: 230px; } #qcard q, #qcard .chips { display: none; } }
   #bodytip { position: fixed; display: none; z-index: 4; max-width: 260px; pointer-events: none; padding: 8px 11px 9px; background: rgba(251,247,236,0.96); border: 1px solid #b9a97c; border-radius: 10px; box-shadow: 0 6px 18px rgba(40,30,20,0.22); font-size: 12.5px; color: #3b3326; }
   #bodytip b { font-size: 15px; font-weight: 600; margin-right: 8px; } #bodytip .mood { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #8a7448; }
   #bodytip p { margin: 3px 0 0; } #bodytip q { display: block; margin-top: 5px; font-style: italic; color: #4c4230; quotes: none; line-height: 1.38; } #bodytip small { display: block; margin-top: 4px; color: #7a6a4a; font-size: 11px; } #bodytip .hint { color: #a09070; font-style: italic; }
@@ -153,8 +153,8 @@
 <button id="open">journal</button>
 <button id="sound" title="Sounds the frog has made">sound off</button>
 <button id="radiosound" title="Hear what it is listening to on its radio">radio sound off</button>
-<div id="qcard" title="Open Quill's page"></div>
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
+<div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
 <script type="module" src="world.js?v=20261218b"></script>
 <script type="module" src="ui.js?v=20261218b"></script>
