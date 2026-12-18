@@ -68,7 +68,7 @@ export function applyDecision(w, d, now) {
     }
     case 'repair': case 'modify': {
       const name = d.names[0] || item.name;
-      set(item.id, { name, note: res || item.note, looked: item.looked + 1, mended: true });
+      set(item.id, { name, note: res || item.note, looked: item.looked + 1, mended: true, ...(name !== item.name ? { model: null, modelTries: 0 } : {}) });
       sentence = `${d.action === 'repair' ? 'repaired' : 'changed'} ${item.name}${name !== item.name ? ` into ${name}` : ''}${res ? `. ${res}` : ''}`;
       break;
     }

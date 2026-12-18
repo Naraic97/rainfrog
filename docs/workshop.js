@@ -2,6 +2,7 @@
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
 import { PLACES } from './life.js';
 import { heightAt } from './terrain.js';
+import { buildModel } from './shapes.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
@@ -49,7 +50,7 @@ export function makeWorkshop(THREE, scene) {
   const shown = new THREE.Group(); scene.add(shown);
   let sig = '';
   function setItems(items) {
-    const s = items.map((i) => i.id + i.where).join('|');
+    const s = items.map((i) => i.id + i.where + (i.model ? 'm' : '')).join('|');
     if (s === sig) return; sig = s;
     shown.clear();
     for (const g of [hut, tableG]) for (const c of [...g.children]) if (c.userData.item) g.remove(c);
@@ -57,6 +58,14 @@ export function makeWorkshop(THREE, scene) {
     for (const it of items) {
       const slot = spots[it.where] && spots[it.where][used[it.where]++];
       if (!slot) continue;
+      if (it.model && it.model.parts) {
+        const mm = buildModel(THREE, it.model, it.where === 'shelf' ? 0.22 : 0.27);
+        mm.position.set(slot.x, slot.y, slot.z);
+        mm.rotation.y = (hash(it.id) % 360) * 0.0174;
+        mm.userData.item = true;
+        slot.g.add(mm);
+        continue;
+      }
       const h = hash(it.id + it.name);
       const col = PALETTE[h % PALETTE.length];
       const mat = std(col, 0.6, { metalness: h % 3 === 0 ? 0.4 : 0.05 });

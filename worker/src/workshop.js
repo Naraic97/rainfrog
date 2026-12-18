@@ -4,6 +4,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { ask, skillsOf, practiseOn, KEEP_EVENTS } from './brain.js';
 import { BANDS, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
+import { modelFromText } from '../../docs/shapes.js';
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt } from './shelf.js';
 
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
@@ -20,6 +21,24 @@ export function peepStep(sim, m, now) {
   if (!spoke || (sim.act && sim.act.kind === 'sleep')) return { sim, m };
   const text = 'Oh! Did you hear that? A little peep came out of me when I spoke!';
   return { sim: { ...sim, queue: [{ a: 'say', text }, ...(sim.queue || [])] }, m: addEvent({ ...m, peeped: now }, { t: now, kind: 'think', label: 'startled itself', text }) };
+}
+
+// ---------- what the objects look like ----------
+// One object at a time, the model designs a small 3D model out of simple shapes. It is only data; the page draws it.
+export async function modelStep(m, now, env, fetchFn = fetch) {
+  if (!hasModel(env) || now < (m.modelAt || 0)) return m;
+  const w = m.workshop || emptyWorkshop(m.started || 0);
+  const item = w.items.find((i) => !i.model && (i.modelTries || 0) < 3);
+  if (!item) return m;
+  const system = [
+    'You design tiny 3D models of objects out of simple shapes. Reply with ONE JSON object and nothing else:',
+    '{"parts":[{"shape":"box|sphere|cylinder|cone|torus|capsule","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false}]}',
+    'Between 3 and 10 parts. The whole object fits in a space about 1 unit across, y is up, and it stands on y = 0. size is the width, height and depth of each shape (for a sphere, cylinder, cone, torus or capsule the first number is the diameter and the second the height). rot is in radians. Use believable colours and materials, and give it the details that make it recognisable.',
+  ].join('\n');
+  const res = await ask(system, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}`, env, fetchFn);
+  const model = res.text ? modelFromText(res.text) : null;
+  const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model } : {}), modelTries: (i.modelTries || 0) + (model ? 0 : 1) } : i));
+  return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
 
 // ---------- things people leave for it ----------

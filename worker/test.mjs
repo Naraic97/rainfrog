@@ -138,7 +138,7 @@ test('first start carries on from the published frog and follows the wake plan',
   const r = await frog.step();
   assert.ok(r.sim.pos.x !== 0 || r.sim.pos.z !== 0, 'did not restart from the middle');
   assert.equal(r.m.adoptedPlanAt, 5);
-  assert.equal(calls.model.length, 0, 'a plan with plenty of steps left means no model call');
+  assert.equal(calls.model.filter((c) => !/Design:/.test(JSON.stringify(c.body))).length, 0, 'a plan with plenty of steps left means no thinking call');
   assert.ok(await storage.get('sim'));
 });
 
@@ -748,4 +748,37 @@ test('once it has spoken it notices its own peep out loud, once, and the prompt 
   assert.equal(ws.peepStep(a.sim, a.m, T0 + 200).m, a.m, 'only the first time');
   assert.match(shelf.promptLines(a.m, T0 + 300).join(' '), /little peep/);
   assert.doesNotMatch(shelf.promptLines(a.m, T0 + 7 * 3600_000).join(' '), /little peep/);
+});
+
+test('the objects get little 3D models the model designs, made safe, one at a time', async () => {
+  const shapes = await import('../docs/shapes.js');
+  const good = '{"parts":[{"shape":"box","size":[0.6,0.3,0.4],"pos":[0,0.15,0],"color":"#b5533c","metal":0.6},{"shape":"cylinder","size":[0.1,0.4,0.1],"pos":[0.4,0.2,0],"color":"#d0a84a"}]}';
+  assert.equal(shapes.modelFromText('Here you go: ' + good + ' enjoy').parts.length, 2);
+  // anything odd is clamped or dropped, and code can never get through
+  const odd = shapes.cleanModel({ parts: [{ shape: 'box', size: [999, -5, 'x'], pos: [50, 0, 0], color: 'url(javascript:alert(1))' }, { shape: 'script', size: [1, 1, 1] }, null] });
+  assert.equal(odd.parts.length, 1);
+  assert.deepEqual(odd.parts[0].size, [2, 0.02, 0.3]);
+  assert.equal(odd.parts[0].pos[0], 1.5);
+  assert.equal(odd.parts[0].color, '#8f8f86');
+  assert.equal(shapes.cleanModel({ parts: [] }), null);
+  assert.equal(shapes.cleanModel({ parts: Array.from({ length: 30 }, () => ({ shape: 'sphere' })) }).parts.length, 10);
+  assert.equal(shapes.modelFromText('no json here'), null);
+  const calls = net({ model: () => ({ status: 200, body: okBody(good) }) });
+  let m = { ...brain.emptyMind(), started: T0 - 1000 };
+  const a = await ws.modelStep(m, T0, env());
+  assert.equal(a.workshop.items.filter((i) => i.model).length, 1, 'one object a step');
+  assert.match(calls.model[0].body.contents[0].parts[0].text, /music box/);
+  assert.equal(await ws.modelStep(a, T0 + 1000, env()), a, 'a short wait between');
+  const b = await ws.modelStep(a, T0 + 25_000, env());
+  assert.equal(b.workshop.items.filter((i) => i.model).length, 2);
+  // a failed design is tried again later, and only a few times
+  net({ model: () => ({ status: 200, body: okBody('sorry') }) });
+  let x = { ...brain.emptyMind(), started: T0 };
+  for (let i = 0; i < 12; i++) x = await ws.modelStep(x, T0 + i * 200_000, env());
+  assert.ok(x.workshop.items.every((i) => (i.modelTries || 0) <= 3));
+  // renaming an object by repairing it asks for a fresh model
+  const w = shelf.emptyWorkshop(T0);
+  w.items[0].model = { parts: [] };
+  const r = shelf.applyDecision(w, shelf.parseDecision('ACTION: repair\nITEM: s0\nNEW: a singing music box\nRESULT: It plays.'), T0);
+  assert.equal(r.w.items.find((i) => i.id === 's0').model, null);
 });

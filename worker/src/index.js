@@ -4,7 +4,7 @@
 
 import * as life from '../../docs/life.js';
 import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, wakeDue, dispatchWake, dreamStep } from './brain.js';
-import { radioStep, workshopStep, workshopPublic, offerItem, peepStep } from './workshop.js';
+import { radioStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -87,6 +87,7 @@ export class Frog {
     ({ sim, m } = peepStep(sim, m, now));
     m = await radioStep(sim, m, now, this.env);
     m = await workshopStep(sim, m, now, this.env);
+    if (allowThink) m = await modelStep(m, now, this.env);
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
       const due = diaryDue(m, now);
