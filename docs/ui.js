@@ -206,7 +206,7 @@ function renderMind() {
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
 
-  addWorldSections(view, L, el, ago);
+  addWorldSections(view, L, el, ago, { mindUrl, getKey: keyGet, setKey: keySet });
 
   // skills are its interests, and what they unlock
   const skills = L.skills || skillList(data.interests.interests || [], (L.sim && L.sim.xp) || {}, skillExtra(data.interests.interests || []));
@@ -601,7 +601,8 @@ function showRadio() {
   const listening = radioPlay ? radioPlay.st : frogOn;
   // the radio keeps playing by itself when the frog is elsewhere, so a visitor with the sound on can always hear something
   const w = live && live.weather;
-  const st = listening || (live && live.radio ? houseStation(Date.now(), { weather: w ? weatherSentence(w) : '', period: period(Date.now()), hour: new Date().getUTCHours() }) : null);
+  const house = R && R.house && R.house.stream ? R.house : null;
+  const st = listening || house || (live && live.radio ? houseStation(Date.now(), { weather: w ? weatherSentence(w) : '', period: period(Date.now()), hour: new Date().getUTCHours() }) : null);
   if (radioEl) radioEl.classList.toggle('on', !!st);
   if (!st) { radioKey = ''; radioAudio.stop(); return; }
   radioAudio.tune(st);
@@ -613,14 +614,14 @@ function showRadio() {
   playBtn.title = radioAudio.enabled ? 'Stop the radio sound' : 'Listen in';
   playBtn.addEventListener('click', () => radioBtn && radioBtn.click());
   const meta = el('div', 'meta');
-  const top = el('div', 'top'); top.append(el('span', 'air'), el('span', '', band.name), el('span', '', `${st.freq.toFixed(1)} MHz`), el('span', '', radioPlay ? '· replay' : frogOn ? '· the frog is listening' : '· playing by itself'));
+  const top = el('div', 'top'); top.append(el('span', 'air'), el('span', '', st.station ? st.station.name : band.name), el('span', '', st.station ? (st.station.country || '') : `${st.freq.toFixed(1)} MHz`), el('span', '', radioPlay ? '· replay' : frogOn ? '· the frog is listening' : '· playing by itself'));
   const lineEl = el('div', 'line', '');
-  meta.append(top, el('h3', '', st.title || band.name), lineEl);
+  meta.append(top, el('h3', '', st.nowPlaying || st.title || band.name), lineEl);
   const eq = el('div', 'eq'); for (let i = 0; i < 5; i++) eq.append(el('i'));
   radioEl.classList.toggle('live', radioAudio.enabled);
   radioEl.replaceChildren(playBtn, meta, eq);
   // what the presenter is saying right now, roughly: it moves along every little while
-  const t0 = Date.now(), lines = (st.lines && st.lines.length ? st.lines : [st.extract || 'Static, and a little hum.']);
+  const t0 = Date.now(), lines = st.station ? [st.nowPlaying ? `on ${st.station.name}` : 'live radio'] : (st.lines && st.lines.length ? st.lines : [st.extract || 'Static, and a little hum.']);
   const say = () => { const i = Math.min(lines.length - 1, Math.floor((Date.now() - t0) / 26000)); lineEl.textContent = radioAudio.enabled ? lines[i] : (lines[0] || '') ; };
   say(); clearInterval(radioTick); radioTick = setInterval(say, 3000);
 }

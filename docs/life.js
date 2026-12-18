@@ -287,8 +287,24 @@ export function weatherSentence(w) {
 export const VISITORS = ['snail', 'moth', 'hedgehog', 'robin', 'beetle'];
 const PASSERS = VISITORS.filter((k) => k !== 'hedgehog');
 const VISIT_SLOT = 90 * MIN;
-// the hedgehog (Quill, a friend with a mind of its own) comes by every third slot, about every four and a half hours; everything else is chance
-export const isQuillSlot = (slot) => ((slot % 3) + 3) % 3 === 1;
+// the hedgehog (Quill, a friend with a mind of its own) comes by every other slot, about every three hours; everything else is chance
+export const isQuillSlot = (slot) => ((slot % 2) + 2) % 2 === 1;
+// Quill has a life of his own. Between visits he potters about the hedgerow ring, foraging, sniffing about and sitting,
+// and he sleeps in his den in the small hours. When it is a visiting time he is wherever the visit is. Everything comes from the clock.
+const outsidePond = (x, z) => (Math.hypot(x - 9.2, z + 8.6) < 4.6 ? [-x, -z] : [x, z]);
+export function quillAt(t, seed = 1337) {
+  const v = visitorAt(t, seed);
+  if (v && v.kind === 'hedgehog') return { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
+  const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
+  const [dx, dz] = outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
+  const hour = new Date(t).getUTCHours();
+  if (hour >= 1 && hour < 5) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
+  const leg = Math.floor(t / (15 * MIN));
+  const a = rnd(seed, leg * 60000, 82) * Math.PI * 2, r = 10 + rnd(seed, leg * 60000, 83) * 3;
+  const [x, z] = outsidePond(Math.cos(a) * r, Math.sin(a) * r);
+  const k = Math.floor(rnd(seed, leg * 60000, 84) * 4);
+  return { id: `q${leg}`, x, z, mode: ['forage', 'sniff', 'sit', 'forage'][k], label: ['foraging under the hedge', 'sniffing about', 'having a sit', 'turning over leaves'][k], visiting: false, asleep: false };
+}
 export function visitorAt(t, seed = 1337) {
   const slot = Math.floor(t / VISIT_SLOT);
   const quill = isQuillSlot(slot);
@@ -708,13 +724,19 @@ const FIDGETS = {
   mail: [['hop', 35], ['look', 20]],
   nap: [['yawn', 60]],
   gaze: [['croak', 30], ['look', 10]],
+  // sitting quietly, thinking, listening or sitting on the bench: still, with only a glance or a slow sniff now and then. No hopping about.
+  wait: [['look', 30], ['sniff', 8], ['yawn', 0]],
+  think: [['look', 30], ['sniff', 6], ['yawn', 0]],
+  listen: [['look', 30], ['yawn', 0]],
+  sitbench: [['look', 30], ['sniff', 8], ['yawn', 0]],
 };
+const QUIET = new Set(['wait', 'think', 'listen', 'sitbench']);
 const FIDGET_SLOT = 7000;
 
 // every few seconds there may be a little something: a glance, a sniff, a croak, a hop...
 function fidget(seg, now, seed, needs) {
   const slot = Math.floor(now / FIDGET_SLOT);
-  if (rnd(seed, slot, 51) > 0.7) return null;
+  if (rnd(seed, slot, 51) > (QUIET.has(seg.use) ? 0.3 : 0.7)) return null;
   const startAt = slot * FIDGET_SLOT + rnd(seed, slot, 52) * 0.45 * FIDGET_SLOT;
   const dur = 1300 + rnd(seed, slot, 53) * 1900;
   const u = (now - startAt) / dur;

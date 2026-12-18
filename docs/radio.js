@@ -6,15 +6,15 @@ export const BANDS = {
   nature: { name: 'Wild Air', blurb: 'birdsong, rain, the sea', topics: ['blackbird', 'song thrush', 'robin', 'wren', 'nightingale', 'tawny owl', 'house cricket', 'tree frog', 'thunderstorm', 'rain', 'monsoon', 'waterfall', 'ocean waves', 'humpback whale song', 'cuckoo', 'skylark', 'dawn chorus', 'barn owl', 'wind'] },
   music: { name: 'Midland Music', blurb: 'tunes and a friendly voice', topics: ['jazz', 'blues', 'folk music', 'violin', 'cello', 'accordion', 'harp', 'bagpipes', 'banjo', 'piano', 'flute', 'steel drum', 'gamelan', 'didgeridoo', 'lullaby', 'waltz', 'ukulele', 'church organ'] },
   history: { name: 'Old Favourites', blurb: 'old tunes, a bit crackly', topics: ['waltz', 'music hall song', 'ragtime', 'sea shanty', 'hymn tune', 'brass band', 'barn dance', 'lullaby', 'dance band', 'jig'] },
-  curious: { name: 'Chatterbox FM', blurb: 'a presenter chatting, the weather and the time', topics: ['the weather', 'a dedication', 'a competition', 'a joke', 'the time', 'a jingle', 'a request'] },
-  stories: { name: 'Storytime', blurb: 'little made-up tales', topics: ['a small fox', 'a lost button', 'a sleepy hedgehog', 'a puddle', 'a lantern', 'a kind owl', 'a long walk', 'a boat made of leaves'] },
+  curious: { retired: true, name: 'Chatterbox FM', blurb: 'a presenter chatting, the weather and the time', topics: ['the weather', 'a dedication', 'a competition', 'a joke', 'the time', 'a jingle', 'a request'] },
+  stories: { retired: true, name: 'Storytime', blurb: 'little made-up tales', topics: ['a small fox', 'a lost button', 'a sleepy hedgehog', 'a puddle', 'a lantern', 'a kind owl', 'a long walk', 'a boat made of leaves'] },
   signal: { name: 'Unknown Signals', blurb: 'numbers, beeps and puzzles', topics: [] },
   // found only once it has built an antenna
   sky: { name: 'High Static', blurb: 'slow, spacey humming', far: true, topics: ['humming', 'drifting', 'twinkling', 'far-off drone'] },
   deep: { name: 'Deep Water', blurb: 'slow bubbling sounds', far: true, topics: ['bubbling', 'a slow tide', 'a low call'] },
   faraway: { name: 'Faraway Voices', blurb: 'music from a long way off', far: true, topics: ['folk music', 'gamelan', 'bagpipes', 'steel drum', 'accordion', 'harp'] },
 };
-export const BASE_BANDS = Object.keys(BANDS).filter((b) => !BANDS[b].far);
+export const BASE_BANDS = Object.keys(BANDS).filter((b) => !BANDS[b].far && !BANDS[b].retired);
 export const FAR_BANDS = Object.keys(BANDS).filter((b) => BANDS[b].far);
 
 // listens needed for each level (the first is where it starts)
@@ -332,6 +332,17 @@ export function makeRadioAudio() {
     const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(400, ac.currentTime); bp.frequency.exponentialRampToValueAtTime(3500, ac.currentTime + 0.9);
     const sg = ac.createGain(); sg.gain.setValueAtTime(0.22, ac.currentTime); sg.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.1);
     sweep.connect(bp); bp.connect(sg); sg.connect(out); sweep.start(); sweep.stop(ac.currentTime + 1.2); T.add(sweep);
+    // a real station: just play the stream. If it will not play here, fall back to something made up so it is never silent.
+    if (st.stream && /^https:\/\//.test(st.stream) && typeof Audio !== 'undefined') {
+      try {
+        const el = new Audio(); el.src = st.stream; el.volume = 0.75; el.preload = 'none';
+        const kill = () => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) { /* gone */ } };
+        T.add({ stop: kill, disconnect() {} });
+        el.addEventListener('error', () => { kill(); if (cur && cur.T === T) { T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } }, { once: true });
+        const p = el.play(); if (p && p.catch) p.catch(() => { if (cur && cur.T === T) { T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } });
+        return;
+      } catch (e) { /* fall through to the made-up version */ }
+    }
     const dest = ac.createGain(); dest.gain.value = 1; dest.connect(fade); T.add(dest);
     crackle(T, dest, r);
     const topic = String(st.topic || st.title || '').toLowerCase();

@@ -4,7 +4,7 @@
 
 import * as life from '../../docs/life.js';
 import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, wakeDue, dispatchWake, dreamStep } from './brain.js';
-import { quillThink, quillTalk, quillPublic } from './quill.js';
+import { quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
@@ -91,7 +91,8 @@ export class Frog {
     m = await workshopStep(sim, m, now, this.env);
     if (allowThink) m = await modelStep(m, now, this.env);
     // the hedgehog has thoughts of its own, and when it visits they really talk
-    if (allowThink) { m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
+    ({ sim, m } = quillVisitStep(sim, m, now));
+    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
       const due = diaryDue(m, now);
@@ -117,6 +118,7 @@ export class Frog {
     if (request.method === 'POST' && url.pathname === '/gift') return this.receiveGift(request);
     if (request.method === 'POST' && url.pathname === '/grant') return this.receiveGrant(request);
     if (request.method === 'POST' && url.pathname === '/offer') return this.receiveOffer(request);
+    if (request.method === 'POST' && url.pathname === '/tell-quill') return this.receiveTellQuill(request);
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
     if (url.pathname === '/state') { const now = Date.now(); return json({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now) }); }
@@ -151,6 +153,20 @@ export class Frog {
     return json({ ok: true, item: r.item });
   }
 
+  // saying something to Quill (same passphrase as notes). He answers in his own words.
+  async receiveTellQuill(request) {
+    if (!this.env.GIFT_KEY) return json({ error: 'Talking to Quill is not switched on yet.' }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
+    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    const s = this.state.storage;
+    const m = (await s.get('mind')) || emptyMind();
+    const r = tellQuill(m, body.text, Date.now());
+    if (r.error) return json({ error: r.error }, 400);
+    await s.put('mind', r.m);
+    return json({ ok: true });
+  }
+
   // handing it an object it asked for (same passphrase as notes)
   async receiveGrant(request) {
     if (!this.env.GIFT_KEY) return json({ error: 'Giving things is not switched on yet.' }, 503);
@@ -180,7 +196,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
     const stub = env.FROG.get(env.FROG.idFromName('frog'));
-    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/offer')) {
+    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/offer' || url.pathname === '/tell-quill')) {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));

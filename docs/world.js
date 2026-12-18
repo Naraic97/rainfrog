@@ -3,6 +3,7 @@ import { makeFrog } from './frog.js';
 import * as life from './life.js';
 import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js';
+import { makeQuill } from './quill.js';
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
@@ -87,6 +88,8 @@ scene.add(shadow);
 const weatherFx = makeWeather(THREE, scene);
 const creations = makeCreations(scene);
 const visitors = makeVisitors(scene, life);
+const quillChar = makeQuill(THREE, scene, life);
+let qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
 const groundCol = new THREE.Color(0x9fb592), snowCol = new THREE.Color(0xeef2f4), tmpCol = new THREE.Color();
 const frog = makeFrog();
 const FROG_SCALE = 0.7;
@@ -283,7 +286,8 @@ renderer.setAnimationLoop(() => {
   flies.update(now, t, p, frog);
   workshop.update(t, { ...wsState, radioOn: p.use === 'listen' });
   creations.update(now, t, life.daylight(now));
-  const guest = visitors.update(now, t, sim.seed);
+  visitors.update(now, t, sim.seed);
+  const qs = quillChar.update(now, t, dt, { seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
   applyDaylight(life.daylight(now), wx);
 
   camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
@@ -307,7 +311,7 @@ renderer.setAnimationLoop(() => {
   // when the hedgehog visits they really talk: one line at a time, each over the one who says it
   let qSays = null, frogSays = null;
   const tk = quillState && quillState.talk;
-  if (tk && guest && guest.kind === 'hedgehog' && guest.id === tk.visit && now >= tk.start) {
+  if (tk && qs.visiting && life.quillAt(now, sim.seed).id === tk.visit && now >= tk.start) {
     const i = Math.floor((now - tk.start) / tk.lineMs);
     const ln = tk.lines[i];
     if (ln && now - tk.start - i * tk.lineMs < tk.lineMs - 500) { if (ln.who === 'quill') qSays = ln.text; else frogSays = ln.text; }
@@ -326,13 +330,21 @@ renderer.setAnimationLoop(() => {
       bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else bubble.style.display = 'none';
   }
+  // his own thoughts and replies float over him too, so he is plainly someone with a mind of his own
+  qTalking = !!qSays;
+  if (quillState && quillState.thought && quillState.thought.at > qThoughtAt) { qThoughtAt = quillState.thought.at; if (nowMs() - qThoughtAt < 5 * 60000) qThoughtUntil = nowMs() + 12000; }
+  if (quillState && quillState.reply && quillState.reply.at > qReplyAt) { qReplyAt = quillState.reply.at; if (nowMs() - qReplyAt < 5 * 60000) qReplyUntil = nowMs() + 22000; }
+  const qReply = now < qReplyUntil && quillState && quillState.reply ? quillState.reply.text : null;
+  const qThought = !qSays && !qReply && !qs.asleep && now < qThoughtUntil && quillState && quillState.thought ? quillState.thought.text : null;
   if (qbubble) {
-    if (qSays && guest) {
-      headPos.set(guest.x, heightAt(guest.x, guest.z) + 0.75, guest.z).project(camera);
+    const qText = qSays || qReply || qThought;
+    if (qText) {
+      headPos.set(qs.x, qs.y, qs.z).project(camera);
       qbubble.style.display = 'block';
+      qbubble.classList.toggle('thought', !qSays && !qReply);
       qbubble.replaceChildren();
-      const nm = document.createElement('b'); nm.textContent = (quillState && quillState.name) || 'Quill';
-      qbubble.append(nm, document.createTextNode(qSays));
+      const nm = document.createElement('b'); nm.textContent = ((quillState && quillState.name) || 'Quill') + (qSays || qReply ? '' : ' thinks');
+      qbubble.append(nm, document.createTextNode(String(qText).slice(0, 190)));
       qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else qbubble.style.display = 'none';

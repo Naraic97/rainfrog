@@ -332,7 +332,8 @@ export function makeVisitors(scene, life) {
   let cur = null;
   function update(now, t, seed) {
     const v = life.visitorAt(now, seed);
-    if (!v || !make[v.kind]) { if (cur) { scene.remove(cur.g); cur = null; } return null; }
+    // the hedgehog is Quill, who is drawn as a character of his own (quill.js)
+    if (!v || !make[v.kind] || v.kind === 'hedgehog') { if (cur) { scene.remove(cur.g); cur = null; } return v; }
     if (!cur || cur.id !== v.id) {
       if (cur) scene.remove(cur.g);
       const g = make[v.kind]();

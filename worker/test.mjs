@@ -928,3 +928,76 @@ test('a long description left with an object is kept whole', () => {
   const r = shelf.addOffer(shelf.emptyWorkshop(T0), 'a lump of clay', note, T0);
   assert.equal(r.item.note, note);
 });
+
+// ---- real radio ----
+import * as rr from './src/realradio.js';
+
+test('real radio: only a station that is really playing is chosen, and the track now on is read from the stream', async () => {
+  // a fake Icecast stream that sends a title after 16 bytes of audio
+  const meta = "StreamTitle='Miles Davis - So What';"; const padded = meta + '\0'.repeat(16 - (meta.length % 16));
+  const audio = new Uint8Array(16); const m = new TextEncoder().encode(padded);
+  const body = new Uint8Array(16 + 1 + m.length + 16); body.set(audio); body[16] = m.length / 16; body.set(m, 17);
+  const fetchFn = async (url) => {
+    const u = String(url);
+    if (u.includes('dead.example')) return new Response('nope', { status: 404 });
+    if (u.includes('radio-browser')) return new Response(JSON.stringify([
+      { name: 'Good Folk FM', url_resolved: 'https://good.example/folk', country: 'Ireland', codec: 'MP3', bitrate: 128, tags: 'folk' },
+      { name: 'Christmas FM', url_resolved: 'https://xmas.example/x', country: 'Finland', codec: 'MP3', bitrate: 128, tags: 'xmas' },
+      { name: 'Insecure', url_resolved: 'http://plain.example/x', country: 'X', codec: 'MP3', bitrate: 128, tags: 'folk' },
+      { name: 'Low', url_resolved: 'https://low.example/x', country: 'X', codec: 'MP3', bitrate: 16, tags: 'folk' }]), { status: 200 });
+    return new Response(body, { status: 200, headers: { 'content-type': 'audio/mpeg', 'icy-metaint': '16', 'icy-name': 'Radio X' } });
+  };
+  const found = await rr.searchStations('folk', 'IE', fetchFn);
+  assert.deepEqual(found.map((s) => s.name), ['Good Folk FM'], 'only https, working-looking, friendly ones');
+  const p = await rr.probe({ name: 'Radio X', url: 'https://ok.example/a', country: 'Switzerland', genre: 'jazz' }, fetchFn);
+  assert.equal(p.nowPlaying, 'Miles Davis - So What');
+  assert.equal(await rr.probe({ name: 'Dead', url: 'https://dead.example/x' }, fetchFn), null, 'a dead station is never chosen');
+  assert.equal(await rr.probe({ name: 'Plain', url: 'http://ok.example/a' }, fetchFn), null, 'plain http is refused');
+  const st = await rr.findStation('music', 'jazz', () => 0.9, fetchFn);
+  assert.ok(st && st.url.startsWith('https://') && st.nowPlaying === 'Miles Davis - So What');
+  assert.equal(await rr.findStation('signal', null, Math.random, fetchFn), null);
+  assert.equal(rr.genreOf('ragtime'), 'jazz'); assert.equal(rr.genreOf('folk music'), 'folk'); assert.equal(rr.genreOf('waltz'), 'classical');
+});
+
+test('at the radio the frog hears a real station and the track playing; with none working it falls back to something made up', async () => {
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 6 * 60000, use: 'listen', place: 'radio' }] }, abilities: [], needs: {}, interests: [] };
+  const calls = net({ model: () => ({ status: 200, body: okBody('What a slow, warm sound.\nNOTABLE: no') }) });
+  const stationFn = async (band) => ({ name: 'Radio Swiss Jazz', url: 'https://stream.example/jazz', country: 'Switzerland', genre: 'jazz', nowPlaying: 'Miles Davis - So What' });
+  const a = await ws.radioStep(sim, { ...brain.emptyMind(), radio: radio.emptyRadio() }, T0 + 1000, env(), { stationFn, rnd: () => 0.3 });
+  assert.equal(a.radio.now.stream, 'https://stream.example/jazz');
+  assert.equal(a.radio.now.nowPlaying, 'Miles Davis - So What');
+  assert.match(a.radio.now.extract, /Radio Swiss Jazz, from Switzerland.*Miles Davis/);
+  assert.ok(a.events.some((e) => /listened to Radio Swiss Jazz: Miles Davis - So What/.test(e.label)));
+  assert.match(JSON.stringify(calls.model.at(-1).body), /Miles Davis - So What/);
+  const pub = ws.workshopPublic(sim, a, T0 + 2000).radio;
+  assert.equal(pub.now.stream, 'https://stream.example/jazz');
+  assert.equal(pub.house.station.name, 'Radio Swiss Jazz', 'it keeps playing by itself afterwards');
+  assert.match(shelf.promptLines(a, T0).join(' '), /you heard: Miles Davis - So What on Radio Swiss Jazz \(from Switzerland\)/);
+  const none = await ws.radioStep({ ...sim, act: { ...sim.act, start: T0 + 5 } }, { ...brain.emptyMind(), radio: radio.emptyRadio() }, T0 + 5000, env(), { stationFn: async () => null, rnd: () => 0.3 });
+  assert.ok(none.radio.now.extract.length > 5 && !none.radio.now.stream, 'made-up broadcast as the fallback');
+  assert.ok(!radio.BASE_BANDS.includes('curious') && !radio.BASE_BANDS.includes('stories'), 'no more Chatterbox');
+});
+
+test('Quill is around by himself, goes to the frog when he visits, and answers what he is told in his own words', async () => {
+  // between visits he is somewhere in the hedgerow doing something; at night he sleeps in his den
+  const seen = new Set();
+  for (let t = T0; t < T0 + 24 * 3600000; t += 10 * 60000) { const q = life.quillAt(t, 1337); seen.add(q.mode); assert.ok(Math.hypot(q.x, q.z) < 14 && q.label); }
+  assert.ok(seen.has('visit') && seen.has('sleep') && seen.has('forage'), [...seen].join());
+  // when it is a visit the frog is sent over to say hello, once
+  let t = T0; while (!life.quillAt(t, 1337).visiting) t += 5 * 60000; t += 60000;
+  const sim = { ...life.initialState(t, 1337, []), queue: [], act: { start: t - 1, segs: [{ k: 'do', start: t - 1, end: t + 600000, use: 'wander' }] } };
+  const v1 = quill.quillVisitStep(sim, brain.emptyMind(), t);
+  assert.deepEqual(v1.sim.queue[0], { a: 'greet' });
+  assert.equal(quill.quillVisitStep({ ...sim, queue: [] }, v1.m, t + 1000).sim.queue.length, 0, 'once per visit');
+  // he is told something, and answers
+  const told = quill.tellQuill(brain.emptyMind(), 'What do you like about the evening?', t);
+  assert.equal(told.m.quill.inbox.length, 1);
+  assert.ok(quill.tellQuill(brain.emptyMind(), ' ', t).error);
+  const calls = net({ model: () => ({ status: 200, body: okBody('The light goes and the beetles come out. That is the good bit.') }) });
+  const r = await quill.quillReply(sim, told.m, t + 1000, env());
+  assert.equal(r.quill.inbox.length, 0);
+  assert.match(r.quill.reply.text, /beetles/);
+  assert.match(JSON.stringify(calls.model[0].body), /atom|chess/, 'he is told what he does not know');
+  assert.equal(quill.quillPublic(r, t + 2000).quill.replies[0].to, 'What do you like about the evening?');
+  assert.ok(quill.quillPublic(r, t + 2000).quill.activity);
+});

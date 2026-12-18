@@ -50,6 +50,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   ].join('\n');
   const user = [
     `Time of day: about ${String(hour).padStart(2, '0')}:00 UTC. ${weatherLine(sim)}`,
+    `Right now you are ${life.quillAt(now, sim.seed).label}.`,
     q.interests.length ? `What you are interested in: ${q.interests.slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', ')}.` : 'You have not settled on any interests yet.',
     frogInterests.length ? `What the frog seems into: ${frogInterests.join(', ')}.` : '',
     q.talks.length ? `Last time you talked with the frog you spoke about ${q.talks.at(-1).topic}.` : 'You have hardly talked to the frog yet.',
@@ -145,7 +146,54 @@ export function quillPublic(m, now) {
   return {
     quill: {
       name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), interests: q.interests.slice(0, 6), thought: q.thoughts.at(-1) || null,
-      talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift })), gifts: q.gifts,
+      reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift })), gifts: q.gifts,
     },
   };
 }
+
+// ---------- he is there when the frog is: a visit starts with a hello, and he answers what he is told ----------
+export function quillVisitStep(sim, m, now) {
+  const qa = life.quillAt(now, sim.seed);
+  if (!qa.visiting) return { sim, m };
+  const q = m.quill || emptyQuill(now);
+  if (q.visits.includes(qa.id) || q.greeted === qa.id) return { sim, m };
+  const act = sim.act;
+  const busy = act && act.segs && act.segs.some((g) => now >= g.start && now < g.end && (g.use === 'sleep' || g.use === 'greet'));
+  if (busy) return { sim, m };
+  const queue = [{ a: 'greet' }, ...(sim.queue || [])].slice(0, 8);
+  return { sim: { ...sim, queue }, m: { ...m, quill: { ...q, greeted: qa.id } } };
+}
+
+export function tellQuill(m, text, now) {
+  const t = clean(text, 400);
+  if (t.length < 2) return { error: 'Say something to Quill first.' };
+  const q = m.quill || emptyQuill(now);
+  if ((q.inbox || []).length >= 3) return { error: 'Quill is still thinking about the last few things you said.' };
+  return { m: { ...m, quill: { ...q, inbox: [...(q.inbox || []), { at: now, text: t }] } } };
+}
+
+export async function quillReply(sim, m, now, env, fetchFn = fetch) {
+  const q = m.quill;
+  if (!q || !(q.inbox || []).length || !hasModel(env) || now < (q.replyTryAt || 0)) return m;
+  const msg = q.inbox[0];
+  const qa = life.quillAt(now, sim.seed);
+  const system = [
+    `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island. You are gruff and shy but warm underneath, curious, and a bit dry-humoured. You have a life of your own and a friend, a rain frog${m.name ? ` called ${m.name}` : ''}.`,
+    NAIVE_Q,
+    'Someone who looks after the island is talking to you. Answer them as yourself, directly, in one to three short sentences, first person. If they ask something you cannot know, say so in your own way. No stage directions.',
+  ].join('\n');
+  const user = [
+    `Right now you are ${qa.label}${qa.visiting ? ', at the frog\'s place' : ''}.`,
+    q.interests.length ? `You are into: ${q.interests.slice(0, 4).map((i) => i.name).join(', ')}.` : '',
+    q.talks.length ? `You and the frog last talked about ${q.talks.at(-1).topic}.` : '',
+    `They said: ${msg.text}`,
+  ].filter(Boolean).join('\n');
+  const res = await ask(system, user, env, fetchFn);
+  if (!res.text) return { ...m, quill: { ...q, replyTryAt: now + 2 * 60_000 } };
+  const text = clean(res.text, 280);
+  const reply = { at: now, to: msg.text, text };
+  const out = { ...m, quill: { ...q, inbox: q.inbox.slice(1), replyTryAt: 0, reply: { at: now, text }, replies: [...(q.replies || []), reply].slice(-8) } };
+  out.events = [...out.events, { t: now, kind: 'talk', label: `${q.name} answered what he was told`, text }].slice(-KEEP_EVENTS);
+  return out;
+}
+const NAIVE_Q = 'You have only ever lived in your hedgerow and the fields around it. You know only what you have seen, done, felt or been told. You do not know human things you have not met: not science words like atom, not games like chess, not countries, machines or history. If you hear a word you do not know, say so, ask what it is, or guess in a small animal way. Never explain things with outside knowledge.';

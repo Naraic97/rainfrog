@@ -130,6 +130,8 @@ export function promptLines(m, now) {
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
   out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]} (level ${lvl} of 7${untilNext(r.listens) ? `, ${untilNext(r.listens)} more listens to the next` : ''}).${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
   if (m.peeped && now - m.peeped < 6 * 3600_000) out.push('You have just found out that you can make a sound: a little peep came out of you when you spoke, and it surprised you. You can learn to make richer calls as you get better at anything to do with sound.');
+  const heard = ((m.radio && m.radio.log) || []).filter((e) => e.station).slice(-3).map((e) => `${e.title && e.title !== e.station ? e.title + ' on ' : ''}${e.station}${e.country ? ` (from ${e.country})` : ''}`);
+  if (heard.length) out.push(`On your radio lately you heard: ${heard.join('; ')}.`);
   const shows = (m.radio && m.radio.shows) || [];
   if (shows.length && (m.radio.listens || 0) >= LEVEL_AT[5]) out.push(`Your radio is set to play ${shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}, and you go over to hear it.`);
   const books = Object.values(m.reading || {}).filter((b) => !b.done).sort((a, b) => b.at - a.at);
