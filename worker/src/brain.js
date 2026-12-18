@@ -18,7 +18,7 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 // bring the body forward and note what happened
 export function tick(sim, m, now, wake) {
   // `wake` is the number of wakes so far; leave it out to keep the abilities the body already has
-  const body = wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] };
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things: m.creations || [] };
   const r = life.advance(body, now);
   const events = [...m.events, ...r.events].slice(-KEEP_EVENTS);
   return { sim: r.state, m: { ...m, events } };
@@ -150,7 +150,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== THOUGHT ===',
     'one or two sentences about what is on your mind',
     '=== PLAN ===',
-    'up to 5 steps, one per line, each one of: use <place> | go <place> | wander | think "<words>" | say "<words>" | wait <minutes>',
+    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     '=== INTERESTS ===  (optional, only if something new has caught your attention)',
     'name | strength 1-5 | why',
     ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (kinds: ${CREATION_KINDS.join(', ')})`] : []),

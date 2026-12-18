@@ -491,3 +491,12 @@ test('a LOOK UP line in a thought is kept for the next cafe visit, only if it ha
   const r = brain.readReply ? brain.readReply('=== THOUGHT ===\nhm\n=== LOOK UP ===\nrain frog calls\n=== END ===', 4) : null;
   if (r) assert.equal(r.lookup, 'rain frog calls');
 });
+
+test('the live body knows the things it has made and goes to them by itself when a need fits', async () => {
+  let m = { ...brain.emptyMind(), creations: [{ id: 'c9', kind: 'bench', name: 'Rest', x: 1.5, z: 1, at: T0 - 5000 }] };
+  let sim = { ...life.initialState(T0 - 60000, 1337, ['cafe']), queue: [], needs: { belly: 90, rest: 28, social: 90, curiosity: 90, comfort: 35 } };
+  sim.cooldowns = { 'burrow:nap': T0 + 99 * 60000, 'puddle:soak': T0 + 99 * 60000 };
+  const r = brain.tick(sim, m, T0 + 20 * 60000);
+  assert.equal(r.sim.things.length, 1);
+  assert.ok(r.m.events.some((e) => /sitting on the bench/.test(e.label || e.text || '')), JSON.stringify(r.m.events.map((e) => e.label || e.text)));
+});

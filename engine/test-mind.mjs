@@ -381,3 +381,10 @@ test('the cafe can read from several sources and only ever gives back plain text
     assert.ok(bad.error);
   } finally { globalThis.fetch = real; }
 });
+
+test('a plan can say touch, with a name or a kind', async () => {
+  const mind = await import('./mind.mjs');
+  const r = mind.parsePlan('touch the bench\ntouch "Little Blue"\ntouch', 5);
+  assert.deepEqual(r.intents, [{ a: 'touch', thing: 'bench' }, { a: 'touch', thing: 'Little Blue' }]);
+  assert.equal(r.problems.length, 1);
+});

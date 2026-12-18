@@ -268,3 +268,18 @@ test('a lonely frog goes to say hello to a visitor, once, and it helps its socia
   const id = visitorAt(t0, seed).id;
   assert.ok(done.state.cooldowns[`greet:${id}`] > t0, 'it will not greet the same visitor twice');
 });
+
+test('it can use the things it made: sit on a bench, find them by kind or name, with a cooldown', () => {
+  const s = { ...initialState(T0, 1337, []), things: [{ id: 'c1', kind: 'bench', name: 'Rest', x: 2, z: 1, at: T0 - 1000 }, { id: 'c2', kind: 'flower', name: 'Little Blue', x: -2, z: 1, at: T0 - 1000 }, { id: 'c3', kind: 'mound', name: 'Lump', x: 3, z: 3, at: T0 + DAY }] };
+  s.needs = { belly: 90, rest: 30, social: 90, curiosity: 90, comfort: 40 };
+  s.queue = [{ a: 'touch', thing: 'bench' }];
+  const done = advance(s, T0 + 12 * MIN);
+  assert.ok(done.events.some((e) => /sitting on the bench \(Rest\)/.test(e.label || '')), JSON.stringify(done.events.map((e) => e.label)));
+  assert.ok(done.state.needs.rest > 40, `rest ${done.state.needs.rest}`);
+  assert.ok(done.state.cooldowns['touch:c1'] > T0);
+  // by name, and things that have not arrived yet are not there
+  const t1 = { ...s, queue: [{ a: 'touch', thing: 'little blue' }] };
+  assert.ok(advance(t1, T0 + 8 * MIN).events.some((e) => /smelling the flower/.test(e.label || '')));
+  const t2 = { ...s, queue: [{ a: 'touch', thing: 'mound' }] };
+  assert.ok(advance(t2, T0 + 5 * MIN).events.some((e) => e.kind === 'refused' || /nothing called/.test(e.text || e.label || '')));
+});

@@ -90,3 +90,7 @@ When the frog sits at the cafe computer it does a real lookup and a little brows
 ## The ground
 
 `docs/terrain.js` is the shape of the island: rolling hills, a pond with a bank, and level ground round the places. Everything that sits on the ground (the frog, things it makes, visitors, scenery) asks `heightAt(x, z)`, and the Worker keeps new creations out of the water. `docs/flora.js` scatters trees, boulders and flowers and wears dirt paths between the places. `docs/pond.js` is the water, lily pads, reeds and the ripples while the frog swims. He hops when he moves about and does a breaststroke in the pond.
+
+## Using what it makes
+
+Things it has made (bench, flower, plant, mushroom, cairn, lantern, sign, chime, mound) can be used: `touch bench` or `touch <name>` in a plan. Each does something for its needs (a bench rests it, a mound can turn up a snack, a sign feeds curiosity) and each has a 45 minute cooldown. When it has nothing planned its autopilot visits them by itself whenever a need fits.

@@ -39,7 +39,7 @@ export function parsePlan(text, maxSteps) {
   for (const raw of String(text || '').split('\n')) {
     const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
     if (!line) continue;
-    const m = line.match(/^(use|go|wander|think|say|wait)\b\s*(.*)$/i);
+    const m = line.match(/^(use|go|touch|wander|think|say|wait)\b\s*(.*)$/i);
     if (!m) { problems.push(`plan line not understood: "${line.slice(0, 60)}"`); continue; }
     const verb = m[1].toLowerCase();
     const rest = m[2].trim();
@@ -48,6 +48,10 @@ export function parsePlan(text, maxSteps) {
       const id = rest.toLowerCase().replace(/^(the|to)\s+/, '').replace(/[^a-z]/g, '');
       if (!life.PLACES[id]) { problems.push(`plan: "${line.slice(0, 40)}" is not a place (places: ${Object.keys(life.PLACES).join(', ')})`); continue; }
       intents.push({ a: verb, place: id });
+    } else if (verb === 'touch') {
+      const name = clean(rest.replace(/^(the|a|an)\s+/i, '').replace(/^["“]|["”]$/g, ''), 40);
+      if (!name) { problems.push('plan: touch needs the name or kind of a thing you made'); continue; }
+      intents.push({ a: 'touch', thing: name });
     } else if (verb === 'wander') intents.push({ a: 'wander' });
     else if (verb === 'think') intents.push({ a: 'think', text: clean(rest, 160) || undefined });
     else if (verb === 'say') {
@@ -292,6 +296,7 @@ export function describeBody(sim, events, n, nowMs) {
     life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. It is real weather from the real world. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
     'Places you can use:',
     ...places,
+    ...(life.thingsList ? life.thingsList(sim, nowMs) : []),
     recent.length ? `What your body did since you last woke:\n${recent.join('\n')}` : 'Nothing happened since you last woke (this is your first wake, or the island was just made).',
     `Unlocked so far: ${sim.abilities.length ? ABILITIES.filter((a) => sim.abilities.includes(a.id)).map((a) => a.label).join('; ') : 'nothing yet'}.`,
     nxt ? `Next unlock: "${nxt.label}" at wake ${nxt.wake}.` : 'Everything is unlocked.',

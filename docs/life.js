@@ -46,6 +46,42 @@ export const PLACES = {
 export const SLEEPS = [[330, 360], [690, 720], [1050, 1080], [1410, 1440]];
 const SLEEP_RESTORES = { rest: 45, comfort: 20 };
 
+// What it can do with the things on the island (the things it has made, or been given). Each has a pose and what it does for it.
+export const THING_USES = {
+  bench: { use: 'sitbench', doing: 'sitting on the bench', minutes: 6, restores: { rest: 15, comfort: 12 } },
+  flower: { use: 'smell', doing: 'smelling the flower', minutes: 2, restores: { curiosity: 8, comfort: 5 } },
+  plant: { use: 'smell', doing: 'looking over the plant', minutes: 2, restores: { curiosity: 6, comfort: 5 } },
+  mushroom: { use: 'smell', doing: 'inspecting the mushroom', minutes: 2, restores: { curiosity: 10 } },
+  cairn: { use: 'tinker', doing: 'adding a stone to the cairn', minutes: 3, restores: { curiosity: 6, comfort: 4 } },
+  lantern: { use: 'sitbench', doing: 'resting by the lantern', minutes: 5, restores: { comfort: 12, rest: 6 } },
+  sign: { use: 'read', doing: 'reading the sign', minutes: 2, restores: { curiosity: 12 } },
+  chime: { use: 'tinker', doing: 'ringing the wind chime', minutes: 2, restores: { social: 6, curiosity: 6, comfort: 4 } },
+  mound: { use: 'dig', doing: 'digging in the mound', minutes: 4, restores: { belly: 20, curiosity: 6 } },
+};
+const THING_COOLDOWN = 45 * MIN;
+function thingsHere(s) { return (s.things || []).filter((x) => x && THING_USES[x.kind] && (x.at === undefined || x.at <= s.t)); }
+export function thingsList(s, now) {
+  const here = thingsHere({ ...s, t: now });
+  if (!here.length) return [];
+  return ['Things you made or were given, which you can touch with a step like "touch bench" or "touch <its name>":',
+    ...here.slice(0, 14).map((x) => {
+      const u = THING_USES[x.kind];
+      const wait = Math.max(0, Math.ceil(((s.cooldowns[`touch:${x.id}`] || 0) - now) / 60000));
+      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${wait ? ` [used recently, wait ${wait} min]` : ''}`;
+    })];
+}
+// find a thing by its id, its name, or its kind (the nearest one that is free)
+export function findThing(s, q) {
+  const key = String(q || '').toLowerCase().trim();
+  if (!key) return null;
+  const things = thingsHere(s);
+  const exact = things.find((x) => x.id === q || String(x.name || '').toLowerCase() === key);
+  if (exact) return exact;
+  const hits = things.filter((x) => x.kind === key || String(x.name || '').toLowerCase().includes(key));
+  const free = hits.filter((x) => (s.cooldowns[`touch:${x.id}`] || 0) <= s.t);
+  return (free.length ? free : hits).sort((a, b) => Math.hypot(s.pos.x - a.x, s.pos.z - a.z) - Math.hypot(s.pos.x - b.x, s.pos.z - b.z))[0] || null;
+}
+
 const ACTIONS = {
   wander: { doing: 'wandering about', minutes: 3, cooldown: 8, restores: { curiosity: 6 } },
   amble: { doing: 'ambling about', restores: { curiosity: 1 } },
@@ -172,6 +208,7 @@ export function initialState(now, seed = 1337, abilities = []) {
     yaw: 0.5,
     needs: Object.fromEntries(NEEDS.map((n) => [n, START_NEED])),
     cooldowns: {},
+    things: [],
     queue: [],
     recent: [],
     act: null,
@@ -204,6 +241,10 @@ function refusal(s, intent) {
     const v = visitorAt(t, s.seed);
     if (!v) return 'nobody is visiting right now';
     if ((s.cooldowns[`greet:${v.id}`] || 0) > t) return 'you have already said hello to this visitor';
+  } else if (intent.a === 'touch') {
+    const th = findThing(s, intent.thing);
+    if (!th) return `there is nothing called "${String(intent.thing || '').slice(0, 30)}" to touch${thingsHere(s).length ? ` (things you can touch: ${thingsHere(s).map((x) => x.name || x.kind).slice(0, 8).join(', ')})` : ' (you have not made anything yet)'}`;
+    if ((s.cooldowns[`touch:${th.id}`] || 0) > t) return `you only just did that with ${th.name || 'the ' + th.kind}`;
   } else if (intent.a === 'wander' || intent.a === 'think') {
     if ((s.cooldowns[intent.a] || 0) > t) return `you ${intent.a === 'think' ? 'thought' : 'wandered'} too recently`;
   }
@@ -261,6 +302,12 @@ function buildAct(s, intent, cap) {
     place = intent.place;
     addWalk(PLACES[place]);
     addDo({ ms: u.minutes * MIN, extra: { use: useId, place, doing: u.doing, restores: u.restores, cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+  } else if (intent.a === 'touch') {
+    const th = findThing(s, intent.thing);
+    const u = THING_USES[th.kind];
+    const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
+    addWalk({ x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 });
+    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id } });
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     const to = { x: v.x * 0.88, z: v.z * 0.88 };
@@ -351,6 +398,15 @@ function autopilot(s) {
     const value = 8 + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'greet' } };
   }
+  // things it has made are worth a visit too
+  for (const th of thingsHere(s)) {
+    if ((s.cooldowns[`touch:${th.id}`] || 0) > t) continue;
+    const u = THING_USES[th.kind];
+    let value = 1.5;
+    for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
+    value -= dist(s.pos, th) * 0.15;
+    if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'touch', thing: th.id } };
+  }
   if (best && best.value >= 6) return best.intent;
   // nothing pressing: potter about. Mostly short strolls and visits, only now and then a proper sit.
   const r = rnd(s.seed, t, 1);
@@ -408,7 +464,7 @@ function startNext(s, events) {
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
     act = buildAct(s, intent, nextSleepStart(s.t));
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
-    if (['use', 'wander', 'think', 'go', 'greet'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
+    if (['use', 'wander', 'think', 'go', 'greet', 'touch'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }
   s.act = act;
   const doSeg = act.segs.find((g) => g.k === 'do');
@@ -489,6 +545,8 @@ const FIDGETS = {
   feed: [['snap', 55], ['hop', 10], ['look', 12], ['croak', 8]],
   soak: [['splash', 50], ['croak', 25], ['look', 15]],
   swim: [['splash', 45], ['look', 25], ['croak', 15]],
+  smell: [['sniff', 90]],
+  read: [['look', 40]],
   lookout: [['croak', 20], ['hop', 8]],
   browse: [['look', 20]],
   mail: [['hop', 35], ['look', 20]],
@@ -529,7 +587,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'sit', smell: 'idle', tinker: 'reach', read: 'look', dig: 'eat', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
