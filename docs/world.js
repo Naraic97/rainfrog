@@ -93,10 +93,7 @@ const visitors = makeVisitors(scene, life);
 const quillChar = makeQuill(THREE, scene, life);
 // pointing at a body: raycast against the frog and Quill. Hover shows a popup, a click opens the card.
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-// invisible, generous hit areas so a body is easy to point at (thin ears, spikes and hands would be hard to hit)
-const hitMat = new THREE.MeshBasicMaterial();
-const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitFrog.position.y = 0.8; hitFrog.scale.set(1.0, 1.0, 1.0); hitFrog.visible = false; frog.group.add(hitFrog);
-const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
+
 const pickAt = (ev) => {
   const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
@@ -116,6 +113,10 @@ const frog = makeFrog();
 const FROG_SCALE = 0.7;
 frog.group.scale.setScalar(FROG_SCALE);
 scene.add(frog.group);
+// invisible, generous hit areas so a body is easy to point at (thin ears, spikes and hands would be hard to hit)
+const hitMat = new THREE.MeshBasicMaterial();
+const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitFrog.position.y = 0.8; hitFrog.scale.set(1.0, 1.0, 1.0); hitFrog.visible = false; frog.group.add(hitFrog);
+const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
 
 // ---------- looking around ----------
 const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 };
