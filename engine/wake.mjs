@@ -421,7 +421,7 @@ async function main() {
 
   const stampNow = `${now.toISOString().slice(0, 10)} ${now.toISOString().slice(11, 16)} UTC`;
   // what caught its attention live since the last wake joins its interests
-  const freshLive = ((live && live.interests) || []).filter((i) => i.at > (state.at || 0));
+  const freshLive = ((live && live.interests) || []).filter((i) => i.at > (state.at || 0) && !/^=/.test(String(i.name).trim()));
   let prevInterests = readJson(path.join(MEM, 'interests.json'), mind.emptyInterests());
   if (freshLive.length) prevInterests = mind.mergeInterests(prevInterests, freshLive.map((i) => ({ name: i.name, strength: i.strength, why: i.why })), null, n - 1, stampNow);
   const found = readJson(path.join(MEM, 'found.json'), []);

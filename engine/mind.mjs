@@ -72,7 +72,7 @@ export function parseInterests(text) {
   const problems = [];
   for (const raw of String(text || '').split('\n')) {
     const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
-    if (!line) continue;
+    if (!line || /^=+/.test(line) || /===/.test(line)) continue; // a section marker is never an interest
     const parts = line.split('|').map((x) => x.trim());
     const name = clean(parts[0], 40);
     if (!name) continue;

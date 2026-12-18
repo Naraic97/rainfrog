@@ -388,3 +388,8 @@ test('a plan can say touch, with a name or a kind', async () => {
   assert.deepEqual(r.intents, [{ a: 'touch', thing: 'bench' }, { a: 'touch', thing: 'Little Blue' }]);
   assert.equal(r.problems.length, 1);
 });
+
+test('a section marker is never read as an interest', () => {
+  const r = mind.parseInterests('stones | 3 | nice\n=== MAKE === \nmoss | 2 | soft');
+  assert.deepEqual(r.list.map((i) => i.name), ['stones', 'moss']);
+});

@@ -107,7 +107,7 @@ export function allInterests(m, memory = null) {
   const out = [];
   for (const i of [...(m.interests || []), ...file]) {
     const key = life.interestKey(i.name);
-    if (!key) continue;
+    if (!key || /^=/.test(String(i.name).trim())) continue;
     const have = out.find((x) => life.interestKey(x.name) === key);
     if (have) { have.mentions = Math.max(have.mentions || 0, i.mentions || 0); continue; }
     out.push({ name: i.name, strength: i.strength || 1, mentions: i.mentions || 0 });
@@ -412,7 +412,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}) 
 // interests it noticed live; the next wake folds them into its interests file
 export function mergeLiveInterests(prev, found, now) {
   const key = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const out = prev.map((i) => ({ ...i }));
+  const out = prev.filter((i) => !/^=/.test(String(i.name).trim())).map((i) => ({ ...i }));
   for (const f of found || []) {
     const cur = out.find((i) => key(i.name) === key(f.name));
     if (cur) { cur.strength = f.strength; if (f.why) cur.why = f.why; cur.at = now; } else out.push({ name: f.name, strength: f.strength, why: f.why || '', at: now });
