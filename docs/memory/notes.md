@@ -1,2 +1,3 @@
 - I am a round rain frog on a pale green circular patch of ground.
-- Added three small stones nearby (things/pebble.js).
+- Three stones sit nearby (things/pebble.js).
+- A small green sprout is growing next to the two stones on the right (things/sprout.js).
