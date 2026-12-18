@@ -13,12 +13,13 @@ const doSeg = (sim, use) => { const act = sim.act; const seg = act && act.segs &
 
 // ---------- its first call ----------
 // The first time it speaks it makes a little sound it did not know it could, and is surprised by it.
+// It says so out loud, so the peep the page plays happens at the same moment as its surprise.
 export function peepStep(sim, m, now) {
-  if (m.peeped) return m;
-  const act = sim.act;
-  const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && g.use === 'say' && now >= g.start);
-  if (!seg) return m;
-  return addEvent({ ...m, peeped: now }, { t: now, kind: 'think', label: 'startled itself', text: 'A little peep came out of me when I spoke. I did not know I could do that.' });
+  if (m.peeped) return { sim, m };
+  const spoke = (m.events || []).some((e) => e.kind === 'think' && e.text);
+  if (!spoke || (sim.act && sim.act.kind === 'sleep')) return { sim, m };
+  const text = 'Oh! Did you hear that? A little peep came out of me when I spoke!';
+  return { sim: { ...sim, queue: [{ a: 'say', text }, ...(sim.queue || [])] }, m: addEvent({ ...m, peeped: now }, { t: now, kind: 'think', label: 'startled itself', text }) };
 }
 
 // ---------- things people leave for it ----------

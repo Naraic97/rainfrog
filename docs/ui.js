@@ -655,6 +655,7 @@ window.addEventListener('frog-status', (e) => {
   const s = e.detail;
   lastStatus = s;
   if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
+  if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
   showCafe(s.mode === 'type');

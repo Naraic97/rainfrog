@@ -734,13 +734,18 @@ test('leaving an object needs the passphrase, and lands on the offer table', asy
   assert.equal((await noKey.frog.fetch(new Request('https://frog/offer', { method: 'POST', body: '{}' }))).status, 503);
 });
 
-test('the first time it speaks it surprises itself with a peep, once, and the prompt says so', () => {
-  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 9000, use: 'say', text: 'hello' }] } };
-  const m = brain.emptyMind();
-  assert.equal(ws.peepStep({ act: null }, m, T0), m);
+test('once it has spoken it notices its own peep out loud, once, and the prompt says so', () => {
+  const sim = { act: { kind: 'use', segs: [] }, queue: [{ a: 'wander' }] };
+  const quiet = brain.emptyMind();
+  assert.equal(ws.peepStep(sim, quiet, T0).m, quiet, 'nothing to be surprised by before it has said anything');
+  const m = { ...quiet, events: [{ t: T0 - 5000, kind: 'think', label: 'said', text: 'hello' }] };
+  assert.equal(ws.peepStep({ ...sim, act: { kind: 'sleep', segs: [] } }, m, T0).m, m, 'not while asleep');
   const a = ws.peepStep(sim, m, T0 + 100);
-  assert.ok(a.peeped && a.events.some((e) => /startled itself/.test(e.label)));
-  assert.equal(ws.peepStep(sim, a, T0 + 200), a, 'only the first time');
-  assert.match(shelf.promptLines(a, T0 + 300).join(' '), /little peep/);
-  assert.doesNotMatch(shelf.promptLines(a, T0 + 7 * 3600_000).join(' '), /little peep/);
+  assert.ok(a.m.peeped && a.m.events.some((e) => /startled itself/.test(e.label)));
+  assert.equal(a.sim.queue[0].a, 'say');
+  assert.match(a.sim.queue[0].text, /peep/);
+  assert.equal(a.sim.queue.length, 2);
+  assert.equal(ws.peepStep(a.sim, a.m, T0 + 200).m, a.m, 'only the first time');
+  assert.match(shelf.promptLines(a.m, T0 + 300).join(' '), /little peep/);
+  assert.doesNotMatch(shelf.promptLines(a.m, T0 + 7 * 3600_000).join(' '), /little peep/);
 });

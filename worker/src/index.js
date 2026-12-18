@@ -84,7 +84,7 @@ export class Frog {
     // asleep, it dreams once a sleep
     m = await dreamStep(sim, m, now, this.env);
     // at the radio it really listens to something; at the bench it chooses what to do with what is there
-    m = peepStep(sim, m, now);
+    ({ sim, m } = peepStep(sim, m, now));
     m = await radioStep(sim, m, now, this.env);
     m = await workshopStep(sim, m, now, this.env);
     // at the end of each island day it writes a few lines in its diary

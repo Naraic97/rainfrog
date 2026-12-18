@@ -13,7 +13,9 @@ export const TIERS = {
 };
 export const tierOf = (level) => TIERS[Math.min(5, Math.max(1, level || 1))];
 // the little call it is born able to make. Nobody tells it; the first time it speaks it surprises itself.
-export const FIRST_CALL = { on: { say: 'peep' }, sounds: { peep: { notes: [
+// keyboard clatter for when it sits at the cafe computer: short bursts of filtered noise at uneven gaps
+const KEYS = Array.from({ length: 15 }, (_, i) => { const at = Math.round((i * 0.16 + Math.abs(Math.sin(i * 7.3)) * 0.07) * 100) / 100; return { wave: 'noise', at, dur: 0.028 + (i % 3) * 0.008, gain: 0.22 + (i % 4) * 0.05, high: 1400 + (i % 5) * 500, low: 6500 }; });
+export const FIRST_CALL = { on: { say: 'peep', type: 'keys' }, sounds: { keys: { notes: KEYS }, peep: { notes: [
   { wave: 'sine', from: 900, to: 1500, at: 0, dur: 0.12, gain: 0.5 },
   { wave: 'sine', from: 1500, to: 1100, at: 0.14, dur: 0.1, gain: 0.4 },
 ] } } };
