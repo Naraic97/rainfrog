@@ -77,16 +77,40 @@ let sim = life.initialState(nowMs(), 1337, []);
 let lastPose = life.pose(sim, nowMs());
 let lastAdvance = 0;
 
+let mindUrl = null;
+async function loadConfig() {
+  try {
+    const r = await fetch('config.json', { cache: 'no-cache' });
+    if (r.ok) { const c = await r.json(); if (c && typeof c.mindUrl === 'string') mindUrl = c.mindUrl.replace(/\/$/, ''); }
+  } catch (e) { /* no always-on part yet */ }
+}
+
+const good = (snap) => snap && typeof snap.t === 'number' && snap.needs;
+
 async function loadSnapshot() {
+  // the always-on body is the truth when it exists; the file written at each wake is the fallback
+  if (mindUrl) {
+    try {
+      const r = await fetch(mindUrl + '/state', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && good(d.sim)) {
+          sim = d.sim; lastAdvance = 0;
+          window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
+          return;
+        }
+      }
+    } catch (e) { /* fall through to the file */ }
+  }
   try {
     const r = await fetch('memory/world-state.json', { cache: 'no-cache' });
     if (!r.ok) return;
     const snap = await r.json();
-    if (snap && typeof snap.t === 'number' && snap.needs) { sim = snap; lastAdvance = 0; }
+    if (good(snap)) { sim = snap; lastAdvance = 0; }
   } catch (e) { /* keep the local state */ }
 }
-loadSnapshot();
-setInterval(loadSnapshot, 120000);
+loadConfig().then(loadSnapshot);
+setInterval(loadSnapshot, 30000);
 
 const frameFns = [];
 const ctx = {

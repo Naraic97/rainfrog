@@ -59,3 +59,9 @@ The first uses a fake model and a local stand-in server, so it needs no network 
 - **Unlocks**: the internet cafe (wake 3), longer plans (wake 5), permission to change the core page files (wake 8) and more files per wake (wake 15).
 - **Gifts**: open an issue on this repo as the owner. The frog reads it at its next wake, replies and closes it. Issues from anyone else are ignored.
 - Tests: `node engine/test.mjs`, `node engine/test-life.mjs`, `node --test engine/test-mind.mjs`, `node engine/test-smoke.mjs`.
+
+## Always-on part (Cloudflare Worker)
+
+`worker/` holds a Cloudflare Worker with one Durable Object. Its alarm ticks the frog's body every minute using the same `docs/life.js` as the page, and every ~12 minutes while the frog is awake and low on plans it asks a fast model for a thought and its next steps. The page reads it at `/state` (address in `docs/config.json`). It cannot change the repo; the wakes still do all building. The wake reads the Worker's live body and thoughts when it is reachable, and carries on from its own files when it is not.
+
+Set up: repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (and the existing `GEMINI_API_KEY`), then the `mind` workflow deploys it. Test with `node --test worker/test.mjs`.

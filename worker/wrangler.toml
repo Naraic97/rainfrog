@@ -1,0 +1,26 @@
+name = "rainfrog-mind"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# where the frog's published memory lives (the Pages site)
+PAGES_BASE = "https://naraic97.github.io/rainfrog"
+# live thinking: how often it may think, and the most it may think in a day
+THINK_EVERY_MIN = "12"
+MAX_THINKS_PER_DAY = "120"
+# tried in order; the first one that answers is used
+FAST_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash"
+
+[[durable_objects.bindings]]
+name = "FROG"
+class_name = "Frog"
+
+# the free plan needs Durable Objects backed by SQLite
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Frog"]
+
+# a safety net: every 5 minutes, make sure the frog's own clock is still ticking
+[triggers]
+crons = ["*/5 * * * *"]

@@ -92,12 +92,14 @@ test('interests keep their history, first and last wake; wants that are dropped 
 test('core files are locked until reshape unlocks; life.js never changes', async () => {
   const d = freshRepo(0);
   const page = '<!DOCTYPE html><html><body>x</body></html>';
-  await wake(d, `=== JOURNAL ===\ntrying\n=== FILE docs/index.html ===\n${page}\n=== FILE docs/life.js ===\nexport const x = 1;\n=== FILE docs/things/a.js ===\nexport default function(ctx){}\n=== END ===`);
+  await wake(d, `=== JOURNAL ===\ntrying\n=== FILE docs/index.html ===\n${page}\n=== FILE docs/life.js ===\nexport const x = 1;\n=== FILE docs/config.json ===\n{}\n=== FILE docs/things/a.js ===\nexport default function(ctx){}\n=== END ===`);
   assert.notEqual(r(d, 'docs/index.html').trim(), page);
   assert.ok(fs.existsSync(path.join(d, 'docs/things/a.js')), 'things are allowed from the start');
   const fb = r(d, 'docs/memory/feedback.md');
   assert.match(fb, /index\.html is locked until you unlock .*Reshape.* at wake 8/);
   assert.match(fb, /life\.js holds the rules/);
+  assert.match(fb, /config\.json says where the always-on part lives/);
+  assert.equal(r(d, 'docs/config.json').trim(), '{ "mindUrl": null }');
 
   const g = freshRepo(7); // this is wake 8
   await wake(g, `=== JOURNAL ===\nnow\n=== FILE docs/ui.js ===\n${r(g, 'docs/ui.js')}\n// grown\n=== FILE docs/life.js ===\nexport const x = 1;\n=== END ===`);
@@ -261,4 +263,38 @@ test('a bad key is not retried', async () => {
   await wake(d, '', geminiEnv(g.port));
   g.server.close();
   assert.equal(g.seen.length, 1);
+});
+
+// ---- the always-on part ----
+
+function mindStandIn(sim, extra = {}) {
+  return standIn((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ now: Date.now(), sim, events: [{ t: Date.now() - 600000, kind: 'use', label: 'eating at the bug patch' }], thoughts: [{ at: Date.now() - 300000, text: 'I wonder about puddles.', plan: ['use puddle'] }], ...extra }));
+  });
+}
+
+test('when the always-on part answers, the wake uses its body and shows its thoughts', async () => {
+  const life = await import('../docs/life.js');
+  const sim = life.initialState(Date.now() - 3600000, 1337, ['cafe']);
+  const m = await mindStandIn(sim);
+  const d = freshRepo(2);
+  await wake(d, '=== JOURNAL ===\nhi\n=== PLAN ===\nuse hill\n=== END ===', { MIND_URL: `http://127.0.0.1:${m.port}` });
+  m.server.close();
+  assert.match(shown(d), /## What you thought between wakes\n- .* UTC: I wonder about puddles\. \(then: use puddle\)/);
+  assert.match(shown(d), /eating at the bug patch/);
+  const snap = j(d, 'docs/memory/world-state.json');
+  assert.ok(snap.plannedAt > Date.now() - 60000, 'the plan is stamped so the live part follows it');
+  assert.equal(snap.queue[0].place, 'hill');
+});
+
+test('when the always-on part is down or has not been set up, the wake carries on from its own file', async () => {
+  const d = freshRepo(2);
+  const out = await wake(d, '=== JOURNAL ===\nhi\n=== END ===', { MIND_URL: 'http://127.0.0.1:9' });
+  assert.equal(out.code, 0);
+  assert.ok(!/What you thought between wakes/.test(shown(d)));
+  assert.equal(j(d, 'docs/memory/log.json').at(-1).status, 'woke');
+  const e = freshRepo(2);
+  fs.writeFileSync(path.join(e, 'docs/config.json'), '{ "mindUrl": "http://127.0.0.1:9" }');
+  assert.equal((await wake(e, '=== JOURNAL ===\nhi\n=== END ===')).code, 0);
 });

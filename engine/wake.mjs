@@ -42,6 +42,7 @@ export function checkPath(p, abilities = null, wake = 0) {
   if (p.startsWith('docs/memory/')) return 'memory is written with the JOURNAL, NOTES and NAME markers, not as files';
   if (p.startsWith('docs/vendor/')) return 'docs/vendor/ holds the 3D library and cannot be changed';
   if (p === 'docs/life.js') return 'docs/life.js holds the rules of the island and cannot be changed';
+  if (p === 'docs/config.json') return 'docs/config.json says where the always-on part lives and cannot be changed';
   if (abilities && mind.CORE_FILES.includes(p) && !abilities.includes('reshape')) {
     const a = mind.ABILITIES.find((x) => x.id === 'reshape');
     return `${p} is locked until you unlock "${a.label}" at wake ${a.wake} (this is wake ${wake}). Until then you can add things in docs/things/`;
@@ -182,6 +183,19 @@ function readOfferings() {
     .map((e) => ({ file: e.name, text: read(path.join(OFFER, e.name)).slice(0, 1500) }));
 }
 
+// the always-on part of the frog, if it has been set up: its live body and the thoughts it has had between wakes
+async function fetchMind() {
+  let url = process.env.MIND_URL;
+  if (!url) { const cfg = readJson(path.join(ROOT, 'docs/config.json'), null); url = cfg && cfg.mindUrl; }
+  if (!url || process.env.NO_MIND) return null;
+  try {
+    const r = await fetch(String(url).replace(/\/$/, '') + '/state', { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.sim && typeof j.sim.t === 'number' && j.sim.needs ? j : null;
+  } catch { return null; }
+}
+
 async function fetchDrift() {
   if (process.env.NO_DRIFT) return null;
   try {
@@ -214,6 +228,7 @@ function buildUserMessage(ctx, budget) {
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
   if (ctx.foundText) parts.push(`## What you looked up at the cafe\n${ctx.foundText}`);
+  if (ctx.liveText) parts.push(`## What you thought between wakes\n${ctx.liveText}`);
   if (ctx.unlocked && ctx.unlocked.length) parts.push('## Newly unlocked this wake\n' + ctx.unlocked.map((a) => `${a.label}: ${a.desc}`).join('\n'));
   if (offerings.length) parts.push('## Left for you\n' + offerings.map((o) => `[${o.file}]\n${o.text}`).join('\n\n'));
   if (drift) parts.push(`## Washed in with the rain\n${drift.title}: ${drift.extract}`);
@@ -342,6 +357,12 @@ function readJson(file, fallback) {
 }
 const writeJson = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
 
+function liveThoughtsText(live) {
+  const t = live && live.thoughts ? live.thoughts.slice(-8) : [];
+  if (!t.length) return '';
+  return t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`).join('\n');
+}
+
 function interestsText(data, n) {
   if (!data || (!data.interests.length && !data.wants.length)) return '';
   const lines = [];
@@ -365,8 +386,10 @@ async function main() {
   const newlyUnlocked = mind.ABILITIES.filter((a) => a.wake === n);
 
   // the body: bring the island's rules forward from the last wake to now
-  const snap = readJson(path.join(MEM, 'world-state.json'), null) || life.initialState(nowMs, 1337, mind.abilitiesFor(n - 1));
+  const live = await fetchMind();
+  const snap = (live && live.sim) || readJson(path.join(MEM, 'world-state.json'), null) || life.initialState(nowMs, 1337, mind.abilitiesFor(n - 1));
   const adv = life.advance(snap, nowMs);
+  if (live) adv.events = [...(live.events || []), ...adv.events];
   const sim = adv.state;
   sim.abilities = abilitiesNow;
 
@@ -393,6 +416,7 @@ async function main() {
     body: mind.describeBody(sim, adv.events, n, nowMs),
     interestsText: interestsText(prevInterests, n),
     foundText,
+    liveText: liveThoughtsText(live),
     unlocked: newlyUnlocked,
   };
 
@@ -522,9 +546,12 @@ async function main() {
   }
   if (looked.length && !intents.some((i) => i.a === 'use' && i.place === 'cafe')) intents.unshift({ a: 'use', place: 'cafe' });
   sim.queue = intents;
+  sim.plannedAt = Date.now(); // the always-on part follows a plan that is newer than its own
   writeJson(path.join(MEM, 'world-state.json'), sim);
-  const prevEvents = readJson(path.join(MEM, 'events.json'), { events: [] }).events || [];
-  writeJson(path.join(MEM, 'events.json'), { events: [...prevEvents, ...adv.events].slice(-120) });
+  const prevEvents = live ? [] : readJson(path.join(MEM, 'events.json'), { events: [] }).events || [];
+  const evSeen = new Set();
+  const allEvents = [...prevEvents, ...adv.events].filter((e) => { const k = `${e.t}|${e.kind}|${e.label || e.text}`; if (evSeen.has(k)) return false; evSeen.add(k); return true; });
+  writeJson(path.join(MEM, 'events.json'), { events: allEvents.slice(-120) });
   writeJson(path.join(MEM, 'abilities.json'), mind.abilityReport(n));
 
   fs.writeFileSync(path.join(MEM, 'feedback.md'), feedback.length ? feedback.map((f) => `- ${f}`).join('\n') + '\n' : '');

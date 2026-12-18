@@ -1,0 +1,115 @@
+name: mind
+
+# Puts the always-on part of the frog on Cloudflare. Runs when the Worker's code changes, or by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - 'docs/life.js'
+      - 'engine/mind.mjs'
+      - '.github/workflows/mind.yml'
+  workflow_dispatch:
+
+# share the wake's queue so the two never commit at the same moment
+concurrency:
+  group: wake
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  deploy-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the Cloudflare secrets are there
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must both be set as repository secrets."
+            exit 1
+          fi
+      - name: Install
+        run: npm ci --prefix worker --no-audit --no-fund
+      - name: Test the Worker's logic
+        run: node --test worker/test.mjs
+      - name: Make sure the account has a workers.dev address
+        id: sub
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          sub=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{try{console.log(JSON.parse(s).result?.subdomain||'')}catch{console.log('')}})")
+          if [ -z "$sub" ]; then
+            want="rainfrog-$(echo "$CLOUDFLARE_ACCOUNT_ID" | cut -c1-6)"
+            echo "No workers.dev name yet; registering $want"
+            curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$want\"}" "$api" > /dev/null
+            sub=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{try{console.log(JSON.parse(s).result?.subdomain||'')}catch{console.log('')}})")
+          fi
+          if [ -z "$sub" ]; then echo "::error::Could not find or create a workers.dev address."; exit 1; fi
+          echo "sub=$sub" >> "$GITHUB_OUTPUT"
+      - name: Deploy the Worker
+        working-directory: worker
+        run: npx wrangler deploy
+      - name: Give the Worker its model key
+        working-directory: worker
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY
+          else
+            echo "No GEMINI_API_KEY secret, so the body will live but not think."
+          fi
+      - name: Tell the page where the Worker is
+        id: commit
+        run: |
+          url="https://rainfrog-mind.${{ steps.sub.outputs.sub }}.workers.dev"
+          printf '{ "mindUrl": "%s" }\n' "$url" > docs/config.json
+          git config user.name "rainfrog"
+          git config user.email "rainfrog@users.noreply.github.com"
+          git add docs/config.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "mind: point the page at $url"
+            git pull --rebase origin main
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check it answers
+        run: |
+          url="https://rainfrog-mind.${{ steps.sub.outputs.sub }}.workers.dev/state"
+          for i in 1 2 3 4 5 6; do
+            if curl -sf "$url" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const j=JSON.parse(s);if(!j.sim)process.exit(1);console.log('alive, frog at',JSON.stringify(j.sim.pos))})"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::The Worker did not answer at $url"; exit 1
+
+  pages:
+    needs: deploy-worker
+    if: needs.deploy-worker.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

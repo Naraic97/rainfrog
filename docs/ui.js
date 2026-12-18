@@ -133,10 +133,24 @@ function renderInterests() {
   view.append(wants);
 }
 
+let live = null; // what the always-on part last told us
+
 function renderLife() {
   view.replaceChildren();
+  if (live) {
+    const m = live.mind || {};
+    view.append(el('p', 'quiet', `Running all the time. It thinks every so often when it is awake and has little planned${m.lastModel ? ` (last used ${m.lastModel})` : ''}. ${m.thinksToday || 0} live thoughts today.`));
+    if (m.lastError) view.append(el('p', 'quiet', 'The model was busy at its last try, so it is waiting a while before thinking again.'));
+    for (const t of (live.thoughts || []).slice().reverse().slice(0, 12)) {
+      const box = el('div', 'entry');
+      box.append(el('h2', '', new Date(t.at).toISOString().slice(11, 16) + ' UTC · thought'));
+      box.append(el('p', '', t.text));
+      if (t.plan && t.plan.length) box.append(el('p', 'quiet', 'then: ' + t.plan.join(', ')));
+      view.append(box);
+    }
+  }
   view.append(el('p', 'quiet', 'What its body has been doing, by the rules of the island.'));
-  const ev = data.events.slice().reverse().slice(0, 60);
+  const ev = (live && live.events && live.events.length ? live.events : data.events).slice().reverse().slice(0, 60);
   if (!ev.length) { view.append(el('p', '', 'Nothing recorded yet.')); return; }
   for (const e of ev) {
     const t = new Date(e.t).toISOString().slice(11, 16) + ' UTC';
@@ -247,6 +261,10 @@ for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort']) {
   needsEl.append(label, track);
   NEED_ROWS[n] = fill;
 }
+window.addEventListener('frog-mind', (e) => {
+  live = e.detail;
+  if (panel.classList.contains('open') && TABS[current][0] === 'Life') show(current);
+});
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
   document.documentElement.classList.toggle('night', !!s.dark);

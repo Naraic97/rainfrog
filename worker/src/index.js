@@ -1,0 +1,106 @@
+// The frog's always-on body and mind on Cloudflare.
+// One Durable Object holds the island's state and keeps its own clock with an alarm.
+// The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
+
+import * as life from '../../docs/life.js';
+import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState } from './brain.js';
+
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'no-store' };
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
+
+async function getJson(url) {
+  try {
+    const r = await fetch(url, { cf: { cacheTtl: 120 } });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+async function getText(url) {
+  try { const r = await fetch(url, { cf: { cacheTtl: 120 } }); return r.ok ? await r.text() : ''; } catch { return ''; }
+}
+
+export class Frog {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+  }
+
+  async load() {
+    const s = this.state.storage;
+    let sim = await s.get('sim');
+    let m = (await s.get('mind')) || emptyMind();
+    const base = this.env.PAGES_BASE;
+    const file = await getJson(`${base}/memory/world-state.json`);
+    const wakeInfo = await getJson(`${base}/memory/state.json`);
+    const wake = (wakeInfo && wakeInfo.wakes) || 0;
+    if (!sim) {
+      // the very first time, carry on from the frog that the wakes have been looking after
+      sim = file && file.pos ? { ...file, queue: [] } : life.initialState(Date.now());
+      m.started = Date.now();
+      m.adoptedPlanAt = 0; // so the first thing it does is follow the plan the last wake left
+    }
+    return { sim, m, wake, file, wakeInfo };
+  }
+
+  async step(allowThink = true) {
+    const s = this.state.storage;
+    const now = Date.now();
+    let { sim, m, wake, file } = await this.load();
+    ({ sim, m } = tick(sim, m, now, wake));
+    ({ sim, m } = adoptWakePlan(sim, m, file));
+    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120 };
+    if (allowThink && this.env.GEMINI_API_KEY && shouldThink(sim, m, now, cfg)) {
+      const base = this.env.PAGES_BASE;
+      const [interests, found, journal] = await Promise.all([
+        getJson(`${base}/memory/interests.json`), getJson(`${base}/memory/found.json`), getText(`${base}/memory/journal.md`),
+      ]);
+      const r = await think(sim, m, now, wake, { interests, found, journal }, this.env);
+      sim = r.sim; m = r.m;
+      // the body may have a new plan: bring it up to the moment before saving
+      ({ sim, m } = tick(sim, m, Date.now(), wake));
+    }
+    await s.put('sim', sim);
+    await s.put('mind', m);
+    return { sim, m, now };
+  }
+
+  async ensureAlarm() {
+    const at = await this.state.storage.getAlarm();
+    if (!at) await this.state.storage.setAlarm(Date.now() + TICK_MS);
+  }
+
+  async alarm() {
+    try { await this.step(); } finally { await this.state.storage.setAlarm(Date.now() + TICK_MS); }
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    await this.ensureAlarm();
+    // a light read for the page: advance the body, never call the model from here
+    const { sim, m } = await this.snapshot();
+    if (url.pathname === '/state') return json(publicState(sim, m, Date.now()));
+    return json({ ok: true });
+  }
+
+  async snapshot() {
+    const s = this.state.storage;
+    let sim = await s.get('sim');
+    const m = (await s.get('mind')) || emptyMind();
+    if (!sim) { const r = await this.step(false); return { sim: r.sim, m: r.m }; } // a read never wakes the model
+    const t = tick(sim, m, Date.now());
+    return { sim: t.sim, m };
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    const url = new URL(request.url);
+    if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
+    const stub = env.FROG.get(env.FROG.idFromName('frog'));
+    return stub.fetch(new Request(new URL('/state', request.url), { method: 'GET' }));
+  },
+  async scheduled(event, env, ctx) {
+    const stub = env.FROG.get(env.FROG.idFromName('frog'));
+    ctx.waitUntil(stub.fetch(new Request('https://frog/state')));
+  },
+};
