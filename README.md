@@ -117,3 +117,11 @@ Sleep is five 12 minute naps a day (02:00, 06:48, 11:36, 16:24, 21:12 UTC). It i
 
 ### Its own sounds
 It starts with no sound. Once it has an interest about sound (sounds, music, calls, songs) practised to level 1, it can write `docs/sounds.json`: small recipes (a wave, a pitch that glides, a length, a trill, filters) plus which moments each plays on (when it speaks, eats, swims, sleeps, sits at the cafe, or while it rains). `docs/sound.js` plays them safely (clamped, quiet, only after a visitor presses the sound button) and cannot be changed by the frog; the wake checks the file and tells it what is wrong. The Mind tab lists its sounds with play buttons.
+
+## Later additions
+
+- **Quill the hedgehog** is a second small mind. It thinks on its own every half hour or so, collects interests nobody gave it, and is the regular visitor (every third visit slot). When it calls, the two really talk (one model call, shown line by line over each of them), the friendship grows (0 to 100, and fades slowly if they do not meet), what they talk about moves both of their interests on, and a close friend brings a gift to the workbench. The name can be changed in `worker/src/quill.js`.
+- **The cafe grows.** At wake 4 a bookshelf opens (`library:` reads a real Project Gutenberg book a page at a time and remembers where it got to; `poetry:` reads poems). At wake 6 a listening booth opens (`sounds:` finds real recordings on Wikimedia Commons; the page has a play button; hearing them helps its voice).
+- **The radio is an ordinary radio**: music, a presenter, the real weather outside, the time, little made-up tales. It makes no claims about the world. If nobody is listening it still plays by itself, and the player bar at the bottom left has a play button. Over time it saves bits it liked (with a replay button) and, once it has come back to the same thing a few times and kept liking it, sets a show to tune in to at that hour each day.
+- **It only knows its island.** Every prompt carries `mind.NAIVE`: it does not know atoms, chess, countries and so on, and says so when it is told about them.
+- Items on the workbench get small 3D models, and the frog's own typing makes little key sounds.

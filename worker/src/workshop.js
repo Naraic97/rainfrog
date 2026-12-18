@@ -3,7 +3,7 @@
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { ask, skillsOf, practiseOn, KEEP_EVENTS } from './brain.js';
-import { BANDS, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
+import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { modelFromText } from '../../docs/shapes.js';
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt } from './shelf.js';
 
@@ -62,6 +62,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} L${k.level}`);
   const system = [
     'You are a small rain frog at your workbench in a little workshop. You do not have to do anything with the things here. You decide.',
+    mind.NAIVE,
     'For ONE thing, choose one of: investigate, take apart, repair, modify, combine (needs a second thing), collect (keep it on a shelf), give away, ignore. For a thing someone has offered you that is not yours yet: accept, decline, or ignore.',
     'Never invent facts about the real world. Make small, believable, slightly wondrous discoveries about the object itself. Plain words, first person.',
     'Reply in exactly this form, nothing else:',
@@ -113,7 +114,8 @@ export async function radioStep(sim, m, now, env, o = {}) {
   if (!at || now < at.seg.start) return m;
   if (radio.now && radio.now.actStart === at.act.start) return m;
 
-  const pick = pickBand(radio, now, rnd(), rnd());
+  const show = showNow(radio, now);
+  const pick = show ? { band: show.band } : pickBand(radio, now, rnd(), rnd());
   const band = pick.band;
   let st = { id: String(now), actStart: at.act.start, until: at.seg.end, band, freq: freqOf(band), topic: null, title: null, extract: '', speech: '', discovered: pick.discovered || null };
   let secret = null;
@@ -122,15 +124,15 @@ export async function radioStep(sim, m, now, env, o = {}) {
     secret = sig.answer;
     st = { ...st, title: sig.title, extract: sig.extract, digits: sig.digits, morse: sig.morse, kind: sig.kind };
   } else {
-    const topic = pickTopic(band, radio, rnd());
-    let page = {};
-    try { page = await browseFn(topic, {}); } catch (e) { page = {}; }
-    const extract = String(page.extract || '').replace(/\s+/g, ' ').slice(0, 520);
-    st = { ...st, topic, title: page.title || topic, extract, speech: `${page.title || topic}. ${extract.slice(0, 340).replace(/\s+\S*$/, '')}` };
+    // an ordinary radio: tunes, a presenter, the real weather outside, little tales. Nothing here is a fact about the world.
+    const topic = show ? show.topic : pickTopic(band, radio, rnd());
+    const weather = sim.weather ? life.weatherSentence(sim.weather) : '';
+    const b = broadcast(band, topic, rnd(), { weather, period: period(now), hour: new Date(now).getUTCHours() });
+    st = { ...st, topic, title: b.title, extract: b.extract, lines: b.lines, speech: b.speech };
   }
   let thought = null, notable = false;
   if (hasModel(env)) {
-    const system = 'You are a small rain frog listening to a radio in your workshop. Say what you make of what you hear, in one or two plain sentences, first person. Do not invent facts beyond what the broadcast says. Then on a new line write NOTABLE: yes if you would want to remember it, or NOTABLE: no.';
+    const system = `You are a small rain frog listening to a radio in your workshop. It is an ordinary radio: tunes, a presenter chatting, the weather, little tales. Say what you make of what you hear, in one or two plain sentences, first person. Do not invent facts beyond what the broadcast says. Then on a new line write NOTABLE: yes if you would want to remember it, or NOTABLE: no.\n${mind.NAIVE}`;
     const user = `You are tuned to ${BANDS[band].name} (${BANDS[band].blurb}) at ${st.freq} MHz.\n${st.title}\n${st.extract || '(just static and a little hum)'}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
     const res = await ask(system, user, env, fetchFn);
     if (res.text) {
@@ -142,9 +144,23 @@ export async function radioStep(sim, m, now, env, o = {}) {
   const entry = { at: now, band, topic: st.topic || st.kind || null, title: st.title, thought, discovered: pick.discovered || null, solved: secret ? solved : undefined };
   radio = noteListen({ ...radio, now: st }, entry, now);
   const level = radio.level;
-  if (level >= 5 && (notable || rnd() < 0.3)) radio = { ...radio, catalogue: [...(radio.catalogue || []), { at: now, band, title: st.title, note: thought || '' }].slice(-20) };
+  // the bits it liked are saved with what was said, so they can be played again
+  const keep = level >= 5 && (notable || rnd() < 0.3);
+  if (keep) radio = { ...radio, catalogue: [...(radio.catalogue || []), { at: now, band, topic: st.topic || null, freq: st.freq, title: st.title, lines: st.lines || [], digits: st.digits, morse: st.morse, note: thought || '' }].slice(-20) };
+  // something it really liked becomes a show it will tune in to at that time of day
+  let newShow = null;
+  // a show is only set once it has heard that same thing a few times and kept liking it: it takes a while to become a habit
+  if (band !== 'signal' && st.topic) {
+    const key = `${band}:${st.topic}`;
+    radio = { ...radio, plays: { ...(radio.plays || {}), [key]: ((radio.plays || {})[key] || 0) + 1 }, likes: { ...(radio.likes || {}), [key]: ((radio.likes || {})[key] || 0) + (notable ? 1 : 0) } };
+  }
+  const k2 = `${band}:${st.topic}`;
+  const habit = (radio.plays || {})[k2] >= 3 && (radio.likes || {})[k2] >= 2 || (radio.likes || {})[k2] >= 4;
+  if (level >= 6 && habit && band !== 'signal' && !show) { radio = addShow(radio, { band, topic: st.topic, title: st.title }, now); newShow = (radio.shows || []).find((s) => s.at === now) || null; }
   let out = { ...m, radio };
   out = addEvent(out, { t: now, kind: 'radio', label: `listened to ${BANDS[band].name}${st.title ? `: ${st.title}` : ''}`, text: thought });
+  if (show) out = addEvent(out, { t: now + 1, kind: 'radio', label: `tuned in for its show, ${st.title}`, text: null });
+  if (newShow) out = addEvent(out, { t: now + 1, kind: 'radio', label: `set its radio to play ${st.title} around ${String(newShow.hour).padStart(2, '0')}:00 every day`, text: null });
   if (pick.discovered) out = addEvent(out, { t: now + 1, kind: 'radio', label: `found a distant station, ${BANDS[band].name}`, text: null });
   if (level > level0) out = addEvent(out, { t: now + 2, kind: 'radio', label: `the radio got better (level ${level}): it ${LEVEL_WORDS[level - 1]}`, text: null });
   out = practiseOn(out, learnedFrom(sim, out, `${st.topic || ''} ${st.title || ''} ${st.extract || ''} ${thought || ''}`), solved ? 5 : 2);
@@ -165,8 +181,24 @@ export function workshopPublic(sim, m, now) {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
       now: on, dial: dialAt(now, level >= 4 ? r.found : []),
       favourites: favouritesOf(r), schedule: scheduleOf(r), found: level >= 4 ? r.found : [],
+      shows: showsOf(r),
       catalogue: level >= 5 ? (r.catalogue || []).slice(-8) : [], programme: level >= 7 ? r.programme || null : null,
       recent: (r.log || []).slice(-8).map(entry),
     },
   };
+}
+
+// a show it has set itself to hear: when the hour comes round it walks over to the radio, once a day
+export function showStep(sim, m, now) {
+  const radio = m.radio;
+  if (!radio) return { sim, m };
+  const show = showNow(radio, now);
+  if (!show) return { sim, m };
+  const day = Math.floor(now / 86400000);
+  if ((radio.showDay || {})[show.id] === day) return { sim, m };
+  const act = sim.act;
+  const busy = act && act.segs && act.segs.some((g) => now >= g.start && now < g.end && (g.use === 'sleep' || g.use === 'listen'));
+  if (busy) return { sim, m };
+  const queue = [{ a: 'go', place: 'radio' }, { a: 'use', place: 'radio' }, ...(sim.queue || [])].slice(0, 8);
+  return { sim: { ...sim, queue }, m: { ...m, radio: { ...radio, showDay: { ...(radio.showDay || {}), [show.id]: day } } } };
 }

@@ -17,7 +17,7 @@
   #nowbar span { display: block; font-size: 12px; line-height: 1.35; color: #5d695e; margin-top: 2px; }
   #nowbar span:empty { display: none; }
   .night #nowbar { background: rgba(35,45,71,0.82); border-color: #5b6788; } .night #nowbar b { color: #dfe6dc; } .night #nowbar span { color: #aab5c9; }
-  @media (max-width: 900px) { #nowbar { left: 12px; right: 12px; transform: none; max-width: none; min-width: 0; bottom: 12px; } #cafe, #radiobox { bottom: 84px; } }
+  @media (max-width: 900px) { #nowbar { left: 12px; right: 12px; transform: none; max-width: none; min-width: 0; bottom: 12px; } #radiobox { bottom: 84px; } #cafe { bottom: 148px; } }
   .entry.day { margin-top: 14px; }
   .logrow { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 13px; line-height: 1.4; }
   .logrow .when { color: #5d695e; font-size: 11px; min-width: 38px; font-variant-numeric: tabular-nums; }
@@ -42,6 +42,8 @@
   @keyframes zz { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); font-size: 14px; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -52px) scale(1.5); font-size: 22px; } }
   .night #zzz i { color: #b9c4f0; }
   #bubble.dream { background: #eef0fb; border: 1px dashed #8a95c4; font-style: italic; color: #4a5278; border-radius: 16px; }
+  #qbubble { position: fixed; display: none; z-index: 1; transform: translate(-50%, -100%); max-width: 200px; padding: 6px 10px; background: #fbf5e8; border: 1px solid #b59a6a; border-radius: 10px; font-size: 12.5px; line-height: 1.35; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.12); color: #4a3a22; }
+  #qbubble b { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8a7448; margin-bottom: 1px; }
   #bubble { position: fixed; display: none; z-index: 1; transform: translate(-50%, -100%); max-width: 230px; padding: 7px 11px; background: #fbfdf9; border: 1px solid #9aa89a; border-radius: 10px; font-size: 13px; line-height: 1.35; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
   #open { position: fixed; right: 16px; top: 14px; z-index: 2; background: none; border: 1px solid #9aa89a; border-radius: 4px; padding: 5px 12px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
   #journal { position: fixed; right: 0; top: 0; bottom: 0; width: min(400px, 94vw); box-sizing: border-box; padding: 54px 18px 20px; overflow-y: auto; background: rgba(236, 241, 233, 0.97); border-left: 1px solid #b9c4b7; transform: translateX(100%); transition: transform 0.25s; font-size: 14px; }
@@ -68,19 +70,30 @@
   #sound { position: fixed; right: 16px; top: 50px; z-index: 2; display: none; background: none; border: 1px solid #9aa89a; border-radius: 4px; padding: 4px 10px; font: inherit; font-size: 13px; color: inherit; cursor: pointer; }
   #radiosound { position: fixed; right: 16px; top: 84px; z-index: 2; background: none; border: 1px solid #9aa89a; border-radius: 4px; padding: 4px 10px; font: inherit; font-size: 13px; color: #3b4a3e; cursor: pointer; }
   #radiosound.on { background: rgba(214,167,79,0.3); } .night #radiosound { color: #dfe6dc; border-color: #7d8aa6; }
-  #radiobox { position: fixed; left: 16px; bottom: 16px; width: 300px; max-width: calc(100vw - 32px); background: #2d2118; color: #f3e7d3; border: 2px solid #c2693f; border-radius: 10px; padding: 10px 12px; font-size: 13px; transform: translateY(12px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 3; }
+  #radiobox { position: fixed; left: 16px; bottom: 16px; width: 340px; max-width: calc(100vw - 32px); background: #241a14; color: #f3e7d3; border: 1px solid #5a4535; border-radius: 12px; padding: 8px 12px 8px 8px; font-size: 13px; transform: translateY(12px); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; box-shadow: 0 8px 24px rgba(40,30,20,0.4); display: flex; gap: 10px; align-items: center; }
   #radiobox.on { transform: none; opacity: 1; pointer-events: auto; }
-  #radiobox .dial { display: flex; justify-content: space-between; align-items: center; font-variant-numeric: tabular-nums; color: #e6b86a; font-size: 12px; letter-spacing: .04em; }
-  #radiobox .scale { height: 6px; margin: 6px 0 8px; border-radius: 3px; background: repeating-linear-gradient(90deg, #5a4535 0 1px, transparent 1px 10px); position: relative; }
-  #radiobox .scale i { position: absolute; top: -3px; width: 2px; height: 12px; background: #e6532f; transition: left 1.2s; }
-  #radiobox h3 { margin: 2px 0 4px; font-size: 14px; } #radiobox p { margin: 0; line-height: 1.4; max-height: 120px; overflow: auto; }
-  #radiobox .hint { margin-top: 6px; font-size: 11px; color: #bba98c; }
+  #radiobox .play { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #e6b86a; color: #2d2118; font-size: 16px; cursor: pointer; display: grid; place-items: center; }
+  #radiobox .play:hover { background: #f0c97f; }
+  #radiobox .meta { flex: 1; min-width: 0; }
+  #radiobox .top { display: flex; align-items: center; gap: 6px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #e6b86a; font-variant-numeric: tabular-nums; }
+  #radiobox .air { width: 7px; height: 7px; border-radius: 50%; background: #6b5a48; } #radiobox.live .air { background: #e6532f; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  #radiobox h3 { margin: 1px 0 1px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #radiobox .line { font-size: 12px; color: #cdbd9f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
+  #radiobox .eq { flex: none; display: flex; gap: 2px; align-items: flex-end; height: 26px; }
+  #radiobox .eq i { width: 3px; height: 4px; background: #6b5a48; border-radius: 1px; }
+  #radiobox.live .eq i { background: #e6b86a; animation: eq 0.9s ease-in-out infinite; }
+  #radiobox .eq i:nth-child(2) { animation-delay: -.3s; } #radiobox .eq i:nth-child(3) { animation-delay: -.6s; } #radiobox .eq i:nth-child(4) { animation-delay: -.15s; } #radiobox .eq i:nth-child(5) { animation-delay: -.45s; }
+  @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 24px; } }
+  #radiosound { display: none !important; }
+  #radiobox .top span { white-space: nowrap; }
+  @media (max-width: 900px) { #radiobox { bottom: 84px; } #cafe { bottom: 148px; } }
   /* with the activity panel open the sound buttons step out of its way */
   .panelopen #sound, .panelopen #radiosound { right: calc(min(400px, 94vw) + 14px); }
   @media (max-width: 760px) { .panelopen #sound, .panelopen #radiosound { display: none !important; } }
   #sound.on { background: rgba(120,160,120,0.25); } .night #sound { color: #dfe6dc; border-color: #7d8aa6; }
   .play { margin-left: 6px; padding: 1px 8px; font: inherit; font-size: 12px; border: 1px solid #9aa89a; border-radius: 4px; background: none; cursor: pointer; color: inherit; }
-  #cafe { position: fixed; left: 16px; bottom: 16px; width: 330px; max-width: calc(100vw - 32px); background: #f7f4ec; border: 2px solid #3b2318; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,20,0.35); font-size: 12px; color: #2a2a26; overflow: hidden; transform: translateY(12px) scale(0.96); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; }
+  #cafe { position: fixed; left: 16px; bottom: 80px; width: 330px; max-width: calc(100vw - 32px); background: #f7f4ec; border: 2px solid #3b2318; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,20,0.35); font-size: 12px; color: #2a2a26; overflow: hidden; transform: translateY(12px) scale(0.96); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; }
   @media (max-width: 600px) { #cafe { left: 8px; width: 280px; } }
   #cafe.on { transform: none; opacity: 1; pointer-events: auto; }
   #cafe .bar { display: flex; gap: 6px; align-items: center; background: #3b2318; color: #f3e7d3; padding: 5px 8px; font-size: 11px; }
@@ -88,6 +101,11 @@
   #cafe .bar i + i { background: #d6a74f; } #cafe .bar i + i + i { background: #6aa88a; }
   #cafe .url { flex: 1; background: #5a3a2b; border-radius: 4px; padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #cafe .body { padding: 8px 10px 10px; max-height: 300px; overflow: auto; }
+  .bondbar { height: 6px; border-radius: 3px; background: #e4dcc8; overflow: hidden; margin: 4px 0; } .bondbar i { display: block; height: 100%; background: #c9884f; }
+  button.replay { margin-left: 6px; padding: 0 8px; border: 1px solid #9aa89a; border-radius: 10px; background: none; font: inherit; font-size: 11px; cursor: pointer; }
+  #cafe .hear { margin: 4px 0 2px; padding: 3px 10px; border: 1px solid #3b2318; border-radius: 12px; background: #efe6d2; color: #3b2318; font: inherit; cursor: pointer; }
+  #cafe .hear:hover { background: #e4d6b8; }
+  #cafe .passage { font-family: Georgia, serif; font-style: italic; line-height: 1.45; }
   #cafe .q { background: #fff; border: 1px solid #cfc7b6; border-radius: 14px; padding: 3px 10px; margin-bottom: 6px; }
   #cafe ul { margin: 0 0 8px; padding-left: 16px; color: #2d5a8a; } #cafe li.open { font-weight: 600; }
   #cafe h3 { margin: 4px 0; font-size: 14px; } #cafe img { float: right; width: 84px; margin: 0 0 4px 8px; border-radius: 4px; }
@@ -100,6 +118,7 @@
 <canvas id="scene"></canvas>
 <div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div></div>
 <div id="bubble"></div>
+<div id="qbubble"></div>
 <div id="nowbar"><b></b><span></span></div>
 <div id="zzz"><i>z</i><i>z</i><i>Z</i></div>
 <div id="cafe" aria-live="polite"></div>

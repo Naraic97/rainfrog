@@ -138,7 +138,7 @@ test('first start carries on from the published frog and follows the wake plan',
   const r = await frog.step();
   assert.ok(r.sim.pos.x !== 0 || r.sim.pos.z !== 0, 'did not restart from the middle');
   assert.equal(r.m.adoptedPlanAt, 5);
-  assert.equal(calls.model.filter((c) => !/Design:/.test(JSON.stringify(c.body))).length, 0, 'a plan with plenty of steps left means no thinking call');
+  assert.equal(calls.model.filter((c) => /living alone on a round island/.test(JSON.stringify(c.body))).length, 0, 'a plan with plenty of steps left means no thinking call');
   assert.ok(await storage.get('sim'));
 });
 
@@ -692,24 +692,23 @@ test('the radio levels up with listening, and what it keeps picking becomes what
   assert.ok(sig.answer && sig.extract.length > 10);
 });
 
-test('listening at the radio fetches a real broadcast once, the page can hear it, and a level up is noted', async () => {
+test('listening at the radio is an ordinary radio with no facts, once per visit, the page can hear it, and a level up is noted', async () => {
   const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 6 * 60000, use: 'listen', place: 'radio' }] }, abilities: [], needs: {}, interests: [] };
   const asked = [];
-  const browseFn = async (topic) => { asked.push(topic); return { title: 'Blackbird', extract: 'A thrush with a rich song.' }; };
+  const browseFn = async (topic) => { asked.push(topic); throw new Error('a radio does not look things up'); };
   const calls = net({ model: () => ({ status: 200, body: okBody('What a lovely song.\nNOTABLE: yes') }) });
   let r = radio.emptyRadio();
   for (let i = 0; i < 2; i++) r = radio.noteListen(r, { at: i, band: 'nature', topic: 'x' }, T0);
   const m = { ...brain.emptyMind(), radio: r };
   const a = await ws.radioStep(sim, m, T0 + 1000, env(), { browseFn, rnd: () => 0.01 });
-  assert.equal(asked.length, 1);
+  assert.equal(asked.length, 0, 'nothing is looked up');
   assert.equal(a.radio.listens, 3);
   assert.equal(a.radio.now.band, 'nature');
-  assert.equal(a.radio.now.title, 'Blackbird');
-  assert.match(a.radio.now.speech, /Blackbird/);
+  assert.ok(a.radio.now.title && a.radio.now.extract.length > 5, 'something is always on');
   assert.ok(a.events.some((e) => /listened to Wild Air/.test(e.label)));
   assert.ok(a.events.some((e) => /radio got better \(level 2\)/.test(e.label)));
   const again = await ws.radioStep(sim, a, T0 + 2000, env(), { browseFn });
-  assert.equal(asked.length, 1, 'one broadcast per visit');
+  assert.equal(again, a, 'one broadcast per visit');
   const pub = ws.workshopPublic(sim, a, T0 + 3000);
   assert.equal(pub.radio.now.id, a.radio.now.id);
   assert.equal(pub.radio.level, 2);
@@ -781,4 +780,151 @@ test('the objects get little 3D models the model designs, made safe, one at a ti
   w.items[0].model = { parts: [] };
   const r = shelf.applyDecision(w, shelf.parseDecision('ACTION: repair\nITEM: s0\nNEW: a singing music box\nRESULT: It plays.'), T0);
   assert.equal(r.w.items.find((i) => i.id === 's0').model, null);
+});
+
+// ---- Quill the hedgehog ----
+import * as quill from './src/quill.js';
+
+test('the hedgehog comes by regularly and is the only one that is always the same creature', () => {
+  let n = 0, other = 0;
+  for (let t = T0; t < T0 + 3 * 86400000; t += 10 * 60000) {
+    const v = life.visitorAt(t, 1337);
+    if (!v) continue;
+    if (v.kind === 'hedgehog') n++; else other++;
+  }
+  assert.ok(n > 20, `${n} minutes-slices with the hedgehog`);
+  assert.ok(other > 5);
+});
+
+test('Quill has thoughts and interests of its own, and its friendship with the frog fades when they do not meet', async () => {
+  const sim = { ...life.initialState(T0, 1337, []), weather: null };
+  const calls = net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nThe bramble by the ditch has early buds. I want to know why.\n=== INTERESTS ===\nbramble buds | 3 | the first ones I have seen\n=== END ===') }) });
+  let m = brain.emptyMind();
+  const a = await quill.quillThink(sim, m, T0, env());
+  assert.equal(a.quill.name, 'Quill');
+  assert.match(a.quill.thoughts.at(-1).text, /bramble/);
+  assert.equal(a.quill.interests[0].name, 'bramble buds');
+  assert.match(JSON.stringify(calls.model[0].body), /gruff/);
+  assert.equal((await quill.quillThink(sim, a, T0 + 60000, env())), a, 'not again so soon');
+  // friendship fades after a long time apart
+  const close = { ...a, quill: { ...a.quill, bond: 40, lastTalkAt: T0 } };
+  assert.ok(quill.decayBond(close.quill, T0 + 6 * 3600000).bond === 40, 'nothing within the first hours');
+  assert.ok(quill.decayBond(close.quill, T0 + 30 * 3600000).bond < 40, 'less after a day');
+  assert.ok(quill.decayBond(close.quill, T0 + 30 * 3600000).bond > 20, 'but not gone');
+});
+
+test('when they meet they talk for real, the bond grows, interests move on, and a close friend brings a gift to the workbench', async () => {
+  // find a moment when the hedgehog is there
+  let t = T0; while (!(life.visitorAt(t, 1337) || {}).kind || life.visitorAt(t, 1337).kind !== 'hedgehog') t += 5 * 60000;
+  t += 3 * 60000;
+  const v = life.visitorAt(t, 1337);
+  const sim = { ...life.initialState(t, 1337, []), act: { start: t, segs: [{ k: 'do', start: t, end: t + 7 * 60000, use: 'greet', visitor: v.id }] } };
+  const talk = 'QUILL: I found a nest of old buttons in the ditch.\nFROG: Buttons! I have a jar of them on my bench.\nQUILL: Then I will bring you the shiny one.\nFROG: Thank you, Quill.\nQUILL: Do not get soppy.\nTOPIC: buttons and nests\nGIFT: a shiny blue button | It has a tiny scratch in the shape of a leaf.';
+  const calls = net({ model: () => ({ status: 200, body: okBody(talk) }) });
+  let m = { ...brain.emptyMind(), started: t - 1000, quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 30, interests: [{ name: 'buttons', strength: 2, why: 'x', at: 1 }] }, interests: [{ name: 'buttons', strength: 3 }] };
+  const a = await quill.quillTalk(sim, m, t + 1000, env());
+  assert.equal(a.quill.talks.length, 1);
+  assert.equal(a.quill.talks[0].lines.length, 5);
+  assert.equal(a.quill.talks[0].topic, 'buttons and nests');
+  assert.ok(a.quill.bond >= 35, 'it grew: ' + a.quill.bond);
+  assert.equal(a.quill.gifts, 1);
+  assert.ok(a.workshop.items.some((i) => i.name === 'a shiny blue button' && i.from === 'quill' && i.where === 'bench'));
+  assert.ok(a.events.some((e) => e.kind === 'talk' && /talked with Quill about buttons/.test(e.label)));
+  assert.equal(await quill.quillTalk(sim, a, t + 2000, env()) , a, 'once a visit');
+  assert.equal(calls.model.length, 1);
+  const pub = quill.quillPublic(a, t + 3000).quill;
+  assert.equal(pub.talk.lines.length, 5);
+  assert.match(shelf.promptLines(a, t).join(' '), /Your friend Quill/);
+  // a bad reply is retried later, and nothing is invented
+  net({ model: () => ({ status: 200, body: okBody('hm') }) });
+  const b = await quill.quillTalk({ ...sim, act: { start: t + 9, segs: [{ ...sim.act.segs[0], visitor: v.id }] } }, { ...m }, t + 5000, env());
+  assert.equal(b.quill.talks.length, 0);
+  assert.ok(b.quill.talkTryAt > t);
+  const p = quill.parseTalk('QUILL: hello\nFROG: hi\nNONSENSE\nGIFT: none');
+  assert.equal(p.lines.length, 2); assert.equal(p.gift, null);
+});
+
+test('at the cafe it keeps its place in a book, hears recordings (which help its voice), and falls back before a place has opened', async () => {
+  const t = T0;
+  const mk = (abil, topic) => ({ sim: { ...life.initialState(t, 1337, abil), act: { start: t, segs: [{ k: 'do', start: t, end: t + 5 * 60000, use: 'browse' }] } }, m: { ...brain.emptyMind(), pendingLookup: { topic, at: t } } });
+  const asked = [];
+  const fake = async (topic, o) => { asked.push([topic, o]); return topic.startsWith('library') ? { title: 'Alice, by Carroll', extract: 'From the start: Down the hole.', book: { id: '11', title: 'Alice', next: 900, done: false } } : topic.startsWith('sounds') ? { title: 'Rain frog call', extract: 'A rain frog calling.', audio: 'https://upload.wikimedia.org/x.ogg' } : { title: 'Rain frog', extract: 'A frog.' }; };
+  let { sim, m } = mk(['cafe', 'library', 'listening'], 'library: alice');
+  m = await brain.browseStep(sim, m, t + 1000, fake, {});
+  assert.equal(m.reading['11'].next, 900);
+  assert.ok(m.events.some((e) => /read a bit of Alice at the cafe/.test(e.label)));
+  assert.match(shelf.promptLines(m, t).join(' '), /partway through reading Alice/);
+  assert.equal(brain.publicState(sim, m, t).reading[0].title, 'Alice');
+  // second visit carries the saved place
+  ({ sim, m: m } = { sim: { ...sim, act: { ...sim.act, start: t + 1 } }, m: { ...m, pendingLookup: { topic: 'library: alice', at: t } } });
+  await brain.browseStep(sim, m, t + 2000, fake, {});
+  assert.equal(asked.at(-1)[1].reading['11'], 900);
+  // a recording is listened to
+  const s2 = mk(['cafe', 'library', 'listening'], 'sounds: rain frog');
+  const m2 = await brain.browseStep(s2.sim, { ...s2.m, interests: [{ name: 'frog calls', strength: 3 }] }, t + 1000, fake, {});
+  assert.ok(m2.events.some((e) => /listened to Rain frog call at the cafe/.test(e.label)));
+  // before the listening booth is open it only gets the encyclopedia
+  const s3 = mk(['cafe'], 'sounds: rain frog');
+  await brain.browseStep(s3.sim, s3.m, t + 1000, fake, {});
+  assert.equal(asked.at(-1)[0], 'rain frog');
+});
+
+test('a normal radio: music with a friendly voice, the real weather, tales; never facts, and something is always on', () => {
+  for (const band of Object.keys(radio.BANDS)) {
+    if (band === 'signal') continue;
+    for (const topic of radio.BANDS[band].topics) {
+      const b = radio.broadcast(band, topic, 0.42, { weather: 'light rain and a mild breeze.', period: 'evening', hour: 19 });
+      assert.ok(b.title && b.extract.length > 5, `${band}/${topic}`);
+      assert.ok(!/wikipedia|born in|century|discovered|invented/i.test(b.extract), `${band}/${topic} sounds like a fact: ${b.extract}`);
+    }
+  }
+  assert.match(radio.broadcast('curious', 'the weather', 0.1, { weather: 'light rain.' }).extract, /light rain/);
+  assert.match(radio.broadcast('curious', 'the time', 0.1, { period: 'evening', hour: 19 }).extract, /7 o'clock this evening/);
+  // when nobody is listening the radio still plays something, the same thing for everyone at the same moment
+  const h1 = radio.houseStation(T0, { weather: 'clear' }), h2 = radio.houseStation(T0 + 1000, { weather: 'clear' });
+  assert.equal(h1.id, h2.id); assert.ok(h1.extract && h1.band);
+});
+
+test('it saves bits it liked, can set a show for a time of day, and walks over to the radio when it comes round', async () => {
+  const hour = new Date(T0).getUTCHours();
+  let r = radio.emptyRadio();
+  for (let i = 0; i < 40; i++) r = radio.noteListen(r, { at: i, band: 'music', topic: 'jazz' }, T0);
+  assert.ok(radio.radioLevel(r.listens) >= 6);
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 6 * 60000, use: 'listen', place: 'radio' }] }, abilities: [], needs: {}, interests: [] };
+  net({ model: () => ({ status: 200, body: okBody('Lovely, I want that again.\nNOTABLE: yes') }) });
+  // one listen it liked is not a habit yet
+  const once = await ws.radioStep(sim, { ...brain.emptyMind(), radio: r }, T0 + 500, env(), { rnd: () => 0.2 });
+  assert.equal((once.radio.shows || []).length, 0, 'it has to come back to it a few times first');
+  const { band: SB, topic: ST } = once.radio.now;
+  assert.ok(SB !== 'signal' && ST);
+  r = { ...r, plays: { [`${SB}:${ST}`]: 2 }, likes: { [`${SB}:${ST}`]: 1 } };
+  const a = await ws.radioStep({ ...sim, act: { ...sim.act, start: T0 + 1 } }, { ...brain.emptyMind(), radio: r }, T0 + 1000, env(), { rnd: () => 0.2 });
+  const saved = a.radio.catalogue.at(-1);
+  assert.ok(saved && saved.lines.length > 0 && saved.band, 'the bit is saved with what was said');
+  assert.equal(a.radio.shows.length, 1);
+  assert.equal(a.radio.shows[0].hour, hour);
+  assert.ok(a.events.some((e) => /set its radio to play/.test(e.label)));
+  assert.equal(ws.workshopPublic(sim, a, T0 + 2000).radio.shows.length, 1);
+  assert.match(shelf.promptLines(a, T0).join(' '), /Your radio is set to play/);
+  // next day, same hour: it is sent to the radio, once
+  const next = T0 + 86400000 + 5 * 60000;
+  const idle = { act: { start: next - 1, segs: [{ k: 'do', start: next - 1, end: next + 60000, use: 'wander' }] }, queue: [] };
+  const s1 = ws.showStep(idle, a, next);
+  assert.deepEqual(s1.sim.queue.map((q) => q.place), ['radio', 'radio']);
+  assert.equal(ws.showStep({ ...idle, queue: [] }, s1.m, next + 1000).sim.queue.length, 0, 'once a day');
+  // not while it sleeps
+  const asleep = { act: { start: next - 1, segs: [{ k: 'do', start: next - 1, end: next + 60000, use: 'sleep' }] }, queue: [] };
+  assert.equal(ws.showStep(asleep, a, next).sim.queue.length, 0);
+  // when it listens at that hour it is tuned to its show
+  const sim2 = { ...idle, act: { start: next, segs: [{ k: 'do', start: next, end: next + 6 * 60000, use: 'listen', place: 'radio' }] } };
+  const b = await ws.radioStep(sim2, s1.m, next + 500, env(), { rnd: () => 0.99 });
+  assert.equal(b.radio.now.band, SB); assert.equal(b.radio.now.topic, ST);
+  assert.ok(b.events.some((e) => /tuned in for its show/.test(e.label)));
+});
+
+test('a long description left with an object is kept whole', () => {
+  const note = 'A small lump of soft, earthy clay that can be moulded, carved, flattened or shaped into almost anything. It can be worked and reworked while moist, or left to dry to preserve whatever you make. It has no intended shape or purpose yet. That part is entirely up to you.';
+  assert.ok(note.length > 220);
+  const r = shelf.addOffer(shelf.emptyWorkshop(T0), 'a lump of clay', note, T0);
+  assert.equal(r.item.note, note);
 });

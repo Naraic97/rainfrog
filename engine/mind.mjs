@@ -8,10 +8,14 @@ import * as life from '../docs/life.js';
 
 export const ABILITIES = [
   { id: 'cafe', wake: 3, label: 'The internet cafe opens', desc: 'You can look things up on Wikipedia with a LOOK UP block, and the frog can browse at the cafe.' },
+  { id: 'library', wake: 4, label: 'The cafe gets a bookshelf', desc: 'You can read real old books a few pages at a time (LOOK UP with library:), and poems (poetry:).' },
   { id: 'longer_plans', wake: 5, label: 'Longer plans', desc: 'Your PLAN can have 16 steps instead of 8.' },
+  { id: 'listening', wake: 6, label: 'A listening booth', desc: 'You can listen to real recordings of frogs, rain and wild places (LOOK UP with sounds:). Hearing them helps your own voice grow.' },
   { id: 'reshape', wake: 8, label: 'Reshape yourself and the world', desc: 'You can change your own body (frog.js), the ground and light (world.js), the panel (ui.js) and the front page (index.html).' },
   { id: 'more_hands', wake: 15, label: 'More hands', desc: 'You can write 10 files a wake instead of 6, up to 60 KB each instead of 40 KB.' },
 ];
+// It has only ever lived on its island, so it must not know the human world by itself.
+export const NAIVE = 'You are a small animal who has only ever lived on this island. You know only what you have seen, done, felt or been told here. You do not know human things you have not met: not science words like atom, not games like chess, not countries, machines or history. When you read or hear a word or idea you have no experience of, you do not know it. Say you have not heard that word, ask what it is, or guess from what you do know in a small animal way (a guess can be wrong). Never explain it with outside knowledge. Something you were told is only words someone said to you until you understand it.';
 export const CORE_FILES = ['docs/frog.js', 'docs/world.js', 'docs/ui.js', 'docs/index.html'];
 
 export function abilitiesFor(n) { return ABILITIES.filter((a) => n >= a.wake).map((a) => a.id); }
@@ -159,10 +163,32 @@ export async function lookUp(topics, base = process.env.WIKI_BASE || 'https://en
 
 // What the frog sees on its screen at the cafe: a search, the first few results, and the page it opens.
 // Sources are a short fixed list of sites with proper APIs. It only ever gets back plain text, never a page.
-export const SOURCES = ['wikipedia', 'dictionary', 'books', 'news', 'youtube'];
+export const SOURCES = ['wikipedia', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
+// some places in the cafe only open once the frog has grown into them
+export const SOURCE_NEEDS = { library: 'library', poetry: 'library', sounds: 'listening' };
+export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube));
 export function parseSource(topic) {
-  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|news|youtube)\s*[:\-]\s*(.+)$/i);
+  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube)\s*[:\-]\s*(.+)$/i);
   return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
+}
+async function getText(url, ms = 10000) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Accept: 'text/plain' } });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.text();
+}
+// the next stretch of a book: about a page, cut at the end of a sentence
+export function nextPassage(full, offset, size = 1000) {
+  let body = String(full || '');
+  const a = body.search(/\*\*\* ?START OF[^\n]*\n/);
+  if (a >= 0) body = body.slice(body.indexOf('\n', a) + 1);
+  const z = body.search(/\*\*\* ?END OF/);
+  if (z > 0) body = body.slice(0, z);
+  body = body.replace(/\r/g, '');
+  if (offset >= body.length - 50) return { text: '', next: offset, done: true };
+  let end = Math.min(body.length, offset + size);
+  const stop = body.slice(end).search(/[.!?”"]\s/);
+  if (end < body.length && stop >= 0 && stop < 200) end += stop + 1;
+  return { text: body.slice(offset, end).replace(/\s+/g, ' ').trim(), next: end, done: end >= body.length - 50, total: body.length };
 }
 const okThumb = (t) => (typeof t === 'string' && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(t) ? t : null);
 const text = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -204,6 +230,52 @@ export async function browse(topic, opts = {}) {
       out.title = text(f.title, 100);
       out.extract = text(`By ${(f.author_name || ['an unknown author']).slice(0, 2).join(' and ')}${f.first_publish_year ? `, first published ${f.first_publish_year}` : ''}.`, 300);
       out.url = typeof f.key === 'string' && /^\/works\/[A-Za-z0-9]+$/.test(f.key) ? `https://openlibrary.org${f.key}` : null;
+    } else if (source === 'library') {
+      // real books from Project Gutenberg, read a page at a time and picked up where it left off
+      const base = opts.gutendexBase || 'https://gutendex.com';
+      const d = await getJson(`${base}/books?search=${encodeURIComponent(q)}&languages=en`);
+      const books = (d.results || []).slice(0, 4);
+      if (!books.length) return none();
+      out.results = books.map((b) => text(b.title, 80));
+      const f = books[0];
+      const fmt = f.formats || {};
+      const url = fmt['text/plain; charset=utf-8'] || fmt['text/plain; charset=us-ascii'] || fmt['text/plain'];
+      if (typeof url !== 'string' || !/^https?:\/\/([a-z0-9.-]+\.)?(gutenberg\.org|gutenberg\.lib\.md\.us)\//.test(url)) { out.title = text(f.title, 100); out.extract = 'The cafe only has the cover of this one, no readable copy.'; return out; }
+      const id = String(f.id);
+      const start = Math.max(0, Number((opts.reading || {})[id]) || 0);
+      const p = nextPassage(await getText(opts.gutenbergBase ? url.replace(/^https?:\/\/[^/]+/, opts.gutenbergBase) : url), start);
+      const by = (f.authors || []).slice(0, 2).map((a) => text(a.name, 50)).join(' and ');
+      out.title = text(f.title, 100) + (by ? `, by ${by}` : '');
+      out.book = { id, title: text(f.title, 100), next: p.next, done: p.done };
+      out.extract = p.text ? text(`${start ? 'Picking up where it left off: ' : 'From the start: '}${p.text}`, 1200) : 'It has reached the end of this book.';
+      out.url = `https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}`;
+    } else if (source === 'poetry') {
+      const base = opts.poetryBase || 'https://poetrydb.org';
+      let poems = [];
+      for (const kind of ['title', 'author']) {
+        const d = await getJson(`${base}/${kind}/${encodeURIComponent(q)}/title,author,lines`).catch(() => null);
+        if (Array.isArray(d) && d.length) { poems = d; break; }
+      }
+      poems = poems.filter((x) => x && Array.isArray(x.lines)).slice(0, 4);
+      if (!poems.length) return none();
+      out.results = poems.map((x) => text(x.title, 80));
+      const f = poems[0];
+      out.title = `${text(f.title, 80)}, by ${text(f.author, 50)}`;
+      out.extract = text(f.lines.slice(0, 16).join(' / '), 900);
+    } else if (source === 'sounds') {
+      // real recordings from Wikimedia Commons; the frog gets the description, and the page can play the clip
+      const base = opts.commonsBase || 'https://commons.wikimedia.org';
+      const d = await getJson(`${base}/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=${encodeURIComponent(`filetype:audio ${q}`)}&prop=imageinfo&iiprop=url|extmetadata|size`);
+      const pages = Object.values((d.query && d.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).filter((p) => p.imageinfo && p.imageinfo[0]);
+      if (!pages.length) return none();
+      out.results = pages.map((p) => text(String(p.title).replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, ''), 80));
+      const f = pages[0], info = f.imageinfo[0], md = info.extmetadata || {};
+      out.title = out.results[0];
+      const desc = text(md.ImageDescription && md.ImageDescription.value, 400);
+      const who = text(md.Artist && md.Artist.value, 60);
+      out.extract = text(`A recording${who ? ` by ${who}` : ''}. ${desc || 'No description came with it.'}`, 600);
+      out.audio = typeof info.url === 'string' && /^https:\/\/upload\.wikimedia\.org\/.+\.(ogg|oga|mp3|wav|flac|opus)$/i.test(info.url) ? info.url : null;
+      out.url = typeof info.descriptionurl === 'string' && /^https:\/\/commons\.wikimedia\.org\//.test(info.descriptionurl) ? info.descriptionurl : null;
     } else if (source === 'news') {
       const base = opts.newsBase || 'https://hn.algolia.com';
       const d = await getJson(`${base}/api/v1/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=4`);

@@ -129,6 +129,7 @@ let lastAdvance = 0;
 let mindUrl = null;
 let lastThoughtShown = 0;
 let liveBubble = null;
+let quillState = null;
 async function loadConfig() {
   try {
     const r = await fetch('config.json', { cache: 'no-cache' });
@@ -155,6 +156,7 @@ async function loadSnapshot() {
             lastThoughtShown = th.at;
             liveBubble = { text: String(th.text).slice(0, 170), until: nowMs() + 14000 };
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
+          quillState = d.quill || null;
           liveDream = d.dream && d.dream.text ? d.dream : null;
           if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1 };
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
@@ -196,6 +198,7 @@ loadThings();
 
 // ---------- speech bubble and status for the page ----------
 const bubble = document.getElementById('bubble');
+const qbubble = document.getElementById('qbubble');
 let lastSaid = null;
 const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene);
@@ -280,7 +283,7 @@ renderer.setAnimationLoop(() => {
   flies.update(now, t, p, frog);
   workshop.update(t, { ...wsState, radioOn: p.use === 'listen' });
   creations.update(now, t, life.daylight(now));
-  visitors.update(now, t, sim.seed);
+  const guest = visitors.update(now, t, sim.seed);
   applyDaylight(life.daylight(now), wx);
 
   camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
@@ -301,10 +304,18 @@ renderer.setAnimationLoop(() => {
   flora.update(camera.position, frog.group.position, dt);
   renderer.render(scene, camera);
 
+  // when the hedgehog visits they really talk: one line at a time, each over the one who says it
+  let qSays = null, frogSays = null;
+  const tk = quillState && quillState.talk;
+  if (tk && guest && guest.kind === 'hedgehog' && guest.id === tk.visit && now >= tk.start) {
+    const i = Math.floor((now - tk.start) / tk.lineMs);
+    const ln = tk.lines[i];
+    if (ln && now - tk.start - i * tk.lineMs < tk.lineMs - 500) { if (ln.who === 'quill') qSays = ln.text; else frogSays = ln.text; }
+  }
   if (bubble) {
     // asleep, what it dreams floats over it in a cloud
     const dreamText = p.sleeping && liveDream && sim.act && liveDream.actStart === sim.act.start ? liveDream.text : null;
-    const said = dreamText || p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null);
+    const said = dreamText || p.text || frogSays || (liveBubble && now < liveBubble.until ? liveBubble.text : null);
     bubble.classList.toggle('dream', !!dreamText);
     if (said !== lastSaid) { lastSaid = said; if (said) window.dispatchEvent(new CustomEvent('frog-say', { detail: said })); }
     if (said) {
@@ -314,6 +325,17 @@ renderer.setAnimationLoop(() => {
       bubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else bubble.style.display = 'none';
+  }
+  if (qbubble) {
+    if (qSays && guest) {
+      headPos.set(guest.x, heightAt(guest.x, guest.z) + 0.75, guest.z).project(camera);
+      qbubble.style.display = 'block';
+      qbubble.replaceChildren();
+      const nm = document.createElement('b'); nm.textContent = (quillState && quillState.name) || 'Quill';
+      qbubble.append(nm, document.createTextNode(qSays));
+      qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+      qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+    } else qbubble.style.display = 'none';
   }
   if (zzz) {
     if (p.sleeping && sleepIn > 0.3) {

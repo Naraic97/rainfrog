@@ -285,17 +285,21 @@ export function weatherSentence(w) {
 // Small creatures turn up now and then and stay about an hour. Which one, where, and when all come from the clock,
 // so every viewer sees the same visitor.
 export const VISITORS = ['snail', 'moth', 'hedgehog', 'robin', 'beetle'];
+const PASSERS = VISITORS.filter((k) => k !== 'hedgehog');
 const VISIT_SLOT = 90 * MIN;
+// the hedgehog (Quill, a friend with a mind of its own) comes by every third slot, about every four and a half hours; everything else is chance
+export const isQuillSlot = (slot) => ((slot % 3) + 3) % 3 === 1;
 export function visitorAt(t, seed = 1337) {
   const slot = Math.floor(t / VISIT_SLOT);
-  if (rnd(seed, slot * 60, 71) > 0.45) return null;
+  const quill = isQuillSlot(slot);
+  if (!quill && rnd(seed, slot * 60, 71) > 0.45) return null;
   const start = slot * VISIT_SLOT + (8 + rnd(seed, slot * 60, 72) * 12) * MIN;
   const end = start + (40 + rnd(seed, slot * 60, 73) * 30) * MIN;
   if (t < start || t >= end) return null;
   const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, slot * 60, 75) * 9;
   let vx = Math.cos(ang) * rad, vz = Math.sin(ang) * rad;
   if (Math.hypot(vx - 9.2, vz + 8.6) < 4.6) { vx = -vx; vz = -vz; } // not in the pond
-  return { id: `v${slot}`, kind: VISITORS[Math.floor(rnd(seed, slot * 60, 76) * VISITORS.length)], x: vx, z: vz, start, end };
+  return { id: `v${slot}`, kind: quill ? 'hedgehog' : PASSERS[Math.floor(rnd(seed, slot * 60, 76) * PASSERS.length)], x: vx, z: vz, start, end };
 }
 
 // ---------- feelings ----------
@@ -439,7 +443,8 @@ function buildAct(s, intent, cap) {
     const v = visitorAt(t, s.seed);
     const to = { x: v.x * 0.88, z: v.z * 0.88 };
     addWalk(to);
-    addDo({ ms: 4 * MIN, extra: { use: 'greet', doing: `saying hello to a ${v.kind}`, restores: { social: 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
+    const friend = v.kind === 'hedgehog';
+    addDo({ ms: (friend ? 7 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : `saying hello to a ${v.kind}`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
   } else if (intent.a === 'go') {
     place = intent.place;
     addWalk(PLACES[place]);
@@ -522,7 +527,7 @@ function autopilot(s) {
   // a visitor is worth going to see, most of all when it is lonely
   const vis = visitorAt(t, s.seed);
   if (vis && !refusal(s, { a: 'greet' })) {
-    const value = 8 + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
+    const value = 8 + (vis.kind === 'hedgehog' ? 14 : 0) + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'greet' } };
   }
   // things it has made are worth a visit too

@@ -393,3 +393,47 @@ test('a section marker is never read as an interest', () => {
   const r = mind.parseInterests('stones | 3 | nice\n=== MAKE === \nmoss | 2 | soft');
   assert.deepEqual(r.list.map((i) => i.name), ['stones', 'moss']);
 });
+
+test('the bookshelf reads a real book a page at a time and picks up where it left off; poems and recordings come back as text', async () => {
+  const mind = await import('./mind.mjs');
+  const book = '*** START OF THE PROJECT GUTENBERG EBOOK ALICE ***\r\n' + Array.from({ length: 80 }, (_, i) => `Sentence number ${i} is here. `).join('') + '\r\n*** END OF THE PROJECT GUTENBERG EBOOK ALICE ***\r\nLICENSE';
+  const a = mind.nextPassage(book, 0, 300);
+  assert.ok(a.text.startsWith('Sentence number 0') && a.text.endsWith('.') && !/GUTENBERG/.test(a.text));
+  const b = mind.nextPassage(book, a.next, 300);
+  assert.ok(b.text.startsWith('Sentence number') && b.next > a.next && !/LICENSE/.test(b.text));
+  assert.equal(mind.nextPassage(book, 10 ** 6).done, true);
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const j = (o) => new Response(JSON.stringify(o), { status: 200 });
+    if (u.includes('gutendex')) return j({ results: [{ id: 11, title: 'Alice in Wonderland', authors: [{ name: 'Carroll, Lewis' }], formats: { 'text/plain; charset=utf-8': 'https://www.gutenberg.org/cache/epub/11/pg11.txt' } }, { id: 12, title: 'Evil', authors: [], formats: { 'text/plain': 'https://evil.example/x.txt' } }] });
+    if (u.includes('gutenberg.org/cache')) return new Response(book, { status: 200 });
+    if (u.includes('poetrydb.org/title')) return j({ status: 404 });
+    if (u.includes('poetrydb.org/author')) return j([{ title: 'The Frog', author: 'Hilaire Belloc', lines: ['Be kind and tender to the Frog,', 'And do not call him names'] }]);
+    if (u.includes('commons.wikimedia.org')) return j({ query: { pages: { 1: { index: 1, title: 'File:Rain frog call.ogg', imageinfo: [{ url: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Rain_frog_call.ogg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:Rain_frog_call.ogg', extmetadata: { ImageDescription: { value: 'A <i>rain frog</i> calling after dusk.' }, Artist: { value: 'A. Recordist' } } }] }, 2: { index: 2, title: 'File:Bad.ogg', imageinfo: [{ url: 'https://evil.example/Bad.ogg' }] } } } });
+    return new Response('', { status: 404 });
+  };
+  try {
+    const first = await mind.browse('library: alice', {});
+    assert.match(first.title, /Alice in Wonderland, by Carroll, Lewis/);
+    assert.match(first.extract, /^From the start: Sentence number 0/);
+    assert.equal(first.book.id, '11'); assert.ok(first.book.next > 0);
+    const again = await mind.browse('library: alice', { reading: { 11: first.book.next } });
+    assert.match(again.extract, /^Picking up where it left off:/);
+    assert.ok(!again.extract.includes('Sentence number 0 '));
+    const p = await mind.browse('poetry: frog');
+    assert.match(p.title, /The Frog, by Hilaire Belloc/); assert.match(p.extract, /Be kind and tender to the Frog, \/ And do not/);
+    const snd = await mind.browse('sounds: rain frog');
+    assert.equal(snd.audio, 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Rain_frog_call.ogg');
+    assert.match(snd.extract, /A rain frog calling after dusk/); assert.ok(!/<i>/.test(snd.extract));
+    assert.equal(snd.results.length, 2);
+    // the second book only had a link to somewhere that is not Project Gutenberg
+    globalThis.fetch = async (url) => (String(url).includes('gutendex') ? new Response(JSON.stringify({ results: [{ id: 12, title: 'Evil', authors: [], formats: { 'text/plain': 'https://evil.example/x.txt' } }] })) : new Response('', { status: 404 }));
+    const evil = await mind.browse('library: evil');
+    assert.match(evil.extract, /only has the cover/); assert.equal(evil.book, undefined);
+  } finally { globalThis.fetch = real; }
+  // they only open as it grows into them
+  assert.ok(!mind.sourcesFor([], false).includes('library') && !mind.sourcesFor(['cafe', 'library'], false).includes('sounds'));
+  assert.ok(mind.sourcesFor(['cafe', 'library', 'listening'], true).includes('sounds') && mind.sourcesFor(['library'], true).includes('youtube'));
+  assert.ok(mind.abilitiesFor(3).includes('cafe') && !mind.abilitiesFor(3).includes('library') && mind.abilitiesFor(4).includes('library') && mind.abilitiesFor(6).includes('listening'));
+});

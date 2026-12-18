@@ -4,15 +4,15 @@
 
 export const BANDS = {
   nature: { name: 'Wild Air', blurb: 'birdsong, rain, the sea', topics: ['blackbird', 'song thrush', 'robin', 'wren', 'nightingale', 'tawny owl', 'house cricket', 'tree frog', 'thunderstorm', 'rain', 'monsoon', 'waterfall', 'ocean waves', 'humpback whale song', 'cuckoo', 'skylark', 'dawn chorus', 'barn owl', 'wind'] },
-  music: { name: 'Midland Music', blurb: 'tunes from everywhere', topics: ['jazz', 'blues', 'folk music', 'violin', 'cello', 'accordion', 'harp', 'bagpipes', 'banjo', 'piano', 'flute', 'steel drum', 'gamelan', 'didgeridoo', 'lullaby', 'waltz', 'ukulele', 'church organ'] },
-  history: { name: 'Long Ago', blurb: 'short accounts of things that happened', topics: ['Great Fire of London', 'Apollo 11', 'Roman Britain', 'Silk Road', 'Stonehenge', 'Black Death', 'Magna Carta', 'Industrial Revolution', 'Ironbridge', 'Viking Age', 'Egyptian pyramids', 'Library of Alexandria', 'transit of Venus', 'Birmingham canals', 'Bronze Age'] },
-  curious: { name: 'The Curious Frequency', blurb: 'strange discoveries and inventions', topics: ['periscope', 'penicillin', 'semaphore', 'astrolabe', 'Antikythera mechanism', 'pendulum clock', 'kaleidoscope', 'barometer', 'telescope', 'magnetic compass', 'bioluminescence', 'tardigrade', 'lightning rod', 'difference engine', 'Leyden jar', 'orrery'] },
-  stories: { name: 'Storytime', blurb: 'folklore and old tales', topics: ['Baba Yaga', 'Anansi', 'selkie', 'Brothers Grimm', "Aesop's Fables", 'kitsune', 'Mabinogion', 'Tam Lin', 'Puss in Boots', 'Jack and the Beanstalk', 'Thumbelina', 'One Thousand and One Nights', 'tanuki', 'Green Man', 'Robin Hood', 'Anansi the spider'] },
+  music: { name: 'Midland Music', blurb: 'tunes and a friendly voice', topics: ['jazz', 'blues', 'folk music', 'violin', 'cello', 'accordion', 'harp', 'bagpipes', 'banjo', 'piano', 'flute', 'steel drum', 'gamelan', 'didgeridoo', 'lullaby', 'waltz', 'ukulele', 'church organ'] },
+  history: { name: 'Old Favourites', blurb: 'old tunes, a bit crackly', topics: ['waltz', 'music hall song', 'ragtime', 'sea shanty', 'hymn tune', 'brass band', 'barn dance', 'lullaby', 'dance band', 'jig'] },
+  curious: { name: 'Chatterbox FM', blurb: 'a presenter chatting, the weather and the time', topics: ['the weather', 'a dedication', 'a competition', 'a joke', 'the time', 'a jingle', 'a request'] },
+  stories: { name: 'Storytime', blurb: 'little made-up tales', topics: ['a small fox', 'a lost button', 'a sleepy hedgehog', 'a puddle', 'a lantern', 'a kind owl', 'a long walk', 'a boat made of leaves'] },
   signal: { name: 'Unknown Signals', blurb: 'numbers, beeps and puzzles', topics: [] },
   // found only once it has built an antenna
-  sky: { name: 'High Static', blurb: 'the sky and what is beyond it', far: true, topics: ['aurora', 'meteor shower', 'Milky Way', 'pulsar', 'Jupiter', 'solar eclipse', 'Saturn rings', 'comet', 'Voyager 1', 'black hole'] },
-  deep: { name: 'Deep Water', blurb: 'the bottom of the sea', far: true, topics: ['anglerfish', 'hydrothermal vent', 'giant squid', 'Mariana Trench', 'coral reef', 'jellyfish', 'blobfish', 'kelp forest'] },
-  faraway: { name: 'Faraway Voices', blurb: 'other places and ways of living', far: true, topics: ['Iceland', 'Mongolia', 'Amazon rainforest', 'Sahara', 'Kyoto', 'Patagonia', 'Madagascar', 'Venice', 'Himalayas'] },
+  sky: { name: 'High Static', blurb: 'slow, spacey humming', far: true, topics: ['humming', 'drifting', 'twinkling', 'far-off drone'] },
+  deep: { name: 'Deep Water', blurb: 'slow bubbling sounds', far: true, topics: ['bubbling', 'a slow tide', 'a low call'] },
+  faraway: { name: 'Faraway Voices', blurb: 'music from a long way off', far: true, topics: ['folk music', 'gamelan', 'bagpipes', 'steel drum', 'accordion', 'harp'] },
 };
 export const BASE_BANDS = Object.keys(BANDS).filter((b) => !BANDS[b].far);
 export const FAR_BANDS = Object.keys(BANDS).filter((b) => BANDS[b].far);
@@ -67,6 +67,16 @@ export const scheduleOf = (radio) => {
   return out;
 };
 
+// shows it has set itself to tune in to, once it keeps its own schedule (level 6)
+export const showsOf = (radio) => (radioLevel(radio.listens) >= 6 ? radio.shows || [] : []);
+export const showNow = (radio, now) => showsOf(radio).find((s) => s.hour === new Date(now).getUTCHours()) || null;
+export function addShow(radio, e, now) {
+  const shows = radio.shows || [];
+  if (shows.some((s) => s.band === e.band && s.topic === e.topic)) return radio;
+  const hour = new Date(now).getUTCHours();
+  return { ...radio, shows: [...shows.filter((s) => s.hour !== hour), { id: `${e.band}:${e.topic}`, band: e.band, topic: e.topic, title: e.title, hour, at: now }].slice(-4) };
+}
+
 // choose a band for this listen. r1 and r2 are random numbers from 0 to 1.
 // What it picks over and over becomes what it prefers, but there is always some chance of something new.
 export function pickBand(radio, now, r1, r2) {
@@ -116,6 +126,58 @@ export function noteListen(radio, entry, now) {
   const found = entry.discovered && !(radio.found || []).includes(entry.discovered) ? [...(radio.found || []), entry.discovered] : radio.found || [];
   const listens = radio.listens + 1;
   return { ...radio, listens, level: radioLevel(listens), counts, periods, found, log: [...(radio.log || []), entry].slice(-30) };
+}
+
+
+// ---------- what is on: an ordinary radio, music and a friendly voice, the weather and the time, little tales. No facts. ----------
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const seeded = (r) => { let a = Math.floor(r * 4294967296) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const WORDS = { night: 'in the middle of the night', morning: 'this morning', afternoon: 'this afternoon', evening: 'this evening' };
+export function broadcast(band, topic, r, ctx = {}) {
+  const g = seeded(r), pickOne = (arr) => arr[Math.floor(g() * arr.length) % arr.length];
+  const when = WORDS[ctx.period] || 'right now';
+  const weather = ctx.weather ? `Outside, ${ctx.weather.replace(/\.$/, '')}.` : 'Outside, well, have a look for yourself.';
+  const B = BANDS[band];
+  let title = topic ? cap(topic) : B.name, lines = [];
+  if (band === 'nature') {
+    lines = [pickOne(['A long stretch of it, with nothing else.', 'Soft and steady.', 'Somewhere far off, then closer.', 'Just the sound, and the dark.', 'Not a word, only the air.'])];
+    return { title, extract: `${cap(topic)}. ${lines[0]}`, lines: [], speech: '' };
+  }
+  if (band === 'music' || band === 'history' || band === 'faraway') {
+    const intro = band === 'history' ? `${B.name}. Dusting off a ${topic} from long ago.` : band === 'faraway' ? `Faraway Voices. A ${topic} from a long way off. Hold on to your hat.` : `You are listening to ${B.name}. Here is a bit of ${topic} for you.`;
+    lines = [intro, pickOne(['That was lovely. Stay with us.', 'Still here, still playing. Something gentle coming up.', `It is ${when} on ${B.name}, and the kettle is on.`, 'Turn it up a little, if you like.']), weather, pickOne(['More music in a moment.', 'Do not go anywhere.', 'And now, back to the tunes.'])];
+  } else if (band === 'curious') {
+    const hr = ctx.hour == null ? null : ctx.hour % 12 || 12;
+    const bits = {
+      'the weather': ['Time for the weather.', weather, 'That is all from me.'],
+      'a dedication': ['This next one goes out to everyone who is awake right now.', 'You know who you are.'],
+      'a competition': ['Today is competition time.', 'What is the smallest thing you can see from where you are sitting? Ring in with your answer. The lines are open.'],
+      'a joke': [pickOne(['What do you call a puddle with big ideas? A pond.', 'Why are clouds never lonely? They always drift about in a crowd.', 'What did the moss say to the stone? Do not mind me, I will just sit here.', 'Why did the snail take the ladder? It was in no hurry to get down.'])],
+      'the time': [hr ? `It is about ${hr} o'clock ${when}.` : `It is ${when}.`, 'Plenty of day left, or plenty of night, depending.'],
+      'a jingle': ['Chatterbox, Chatterbox, always on, never off!', 'Chatterbox FM.'],
+      'a request': ['A request has come in for something slow and warm.', 'We will see what we can do.'],
+    }[topic] || ['Chatterbox FM. Stay with us.'];
+    lines = ['You are listening to Chatterbox FM.', ...bits, pickOne(['And now, the music.', 'More chat after this.', 'Do not touch that dial.'])];
+    title = `Chatterbox FM: ${topic}`;
+  } else if (band === 'stories') {
+    lines = [`Storytime. Tonight, a tale about ${topic}.`,
+      `Once there was ${topic}. One evening, ${topic} set off to find ${pickOne(['somewhere warm to sleep', 'the end of the rain', 'a song that had gone missing', 'a friend who lived beyond the hill', 'the sound of the sea'])}.`,
+      `On the way it met ${pickOne(['a very slow snail', 'a talkative crow', 'a puddle that would not move', 'two moths arguing about the moon'])}, who said, ${pickOne(['"Take your time."', '"It is nearer than you think."', '"Have you tried looking behind you?"'])}`,
+      `In the end, ${pickOne(['it found it, and it was smaller than expected', 'it did not find it, but it found something better', 'it found it, and it was exactly where it had started', 'it fell asleep first, which turned out to be the answer'])}. The end.`];
+  } else {
+    lines = [`${B.name}. ${cap(topic || 'a low hum')}, drifting in from somewhere a long way off.`];
+  }
+  return { title, extract: lines.join(' ').slice(0, 520), lines, speech: lines[0] };
+}
+
+// when nobody is listening the radio is still playing something: the dial wanders by itself, so this is what it is on
+export function houseStation(now, ctx = {}) {
+  const d = dialAt(now, []);
+  const slot = Math.floor(now / (25 * 60_000));
+  const r = ((Math.imul(slot ^ 0x85ebca6b, 2246822519) >>> 0) % 100000) / 100000;
+  const topic = d.band === 'signal' ? null : pickTopic(d.band, emptyRadio(), r);
+  if (d.band === 'signal') { const sig = signalContent(r); return { id: `house${slot}`, band: 'signal', freq: d.freq, title: sig.title, extract: sig.extract, digits: sig.digits, morse: sig.morse, kind: sig.kind, lines: [] }; }
+  return { id: `house${slot}`, band: d.band, freq: d.freq, topic, ...broadcast(d.band, topic, r, ctx) };
 }
 
 // ---------- the sound ----------
@@ -237,18 +299,17 @@ export function makeRadioAudio() {
     for (const f of [110, 165.5, 220.4]) { const o = ac.createOscillator(); o.frequency.value = f * (0.99 + r() * 0.02); const g = gainTo(dest, 0.018); o.connect(g); o.start(); T.add(o); T.add(g); }
   }
 
-  function say(T, text, { pitch = 1, rate = 0.92, again = false } = {}) {
+  function say(T, text, { pitch = 1, rate = 0.92, again = false, delay = 1100 } = {}) {
     if (!supportsSpeech()) return;
     const go = () => {
       try {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-GB'; u.pitch = pitch; u.rate = rate; u.volume = 0.8;
         if (again) u.onend = () => { if (cur && cur.T === T) T.later(() => { if (cur && cur.T === T) { const v = new SpeechSynthesisUtterance(text); v.lang = 'en-GB'; v.pitch = pitch; v.rate = rate; v.volume = 0.8; window.speechSynthesis.speak(v); } }, 8000); };
-        window.speechSynthesis.cancel();
         window.speechSynthesis.speak(u);
       } catch (e) { /* no voice available */ }
     };
-    T.later(go, 1100);
+    T.later(go, delay);
   }
 
   function stopCur() {
@@ -274,8 +335,10 @@ export function makeRadioAudio() {
     const dest = ac.createGain(); dest.gain.value = 1; dest.connect(fade); T.add(dest);
     crackle(T, dest, r);
     const topic = String(st.topic || st.title || '').toLowerCase();
+    // a presenter talks now and then, line by line, while the music or the hum carries on underneath
+    const talk = (gap = 30000) => { (st.lines || []).forEach((ln, i) => say(T, ln, { pitch: st.band === 'stories' ? 1.1 : 0.95, delay: 1100 + i * gap })); };
     if (st.band === 'nature') nature(T, dest, topic, r);
-    else if (st.band === 'music') music(T, dest, topic, r);
+    else if (st.band === 'music' || st.band === 'history' || st.band === 'faraway') { music(T, dest, topic, r); talk(26000); }
     else if (st.band === 'signal') {
       pad(T, dest, r);
       if (st.morse) {
@@ -284,7 +347,9 @@ export function makeRadioAudio() {
       } else say(T, String(st.digits || '').replace(/\d/g, (d) => d + ' ').replace(/ {2,}/g, ' . '), { pitch: 0.55, rate: 0.7, again: true });
     } else {
       pad(T, dest, r);
-      say(T, st.speech || '', { pitch: st.band === 'stories' ? 1.1 : 0.95 });
+      if (st.band === 'deep') { const g = loopNoise(T, dest, 'lowpass', 300, 0.25); lfo(T, g.gain, 0.2, 0.12); }
+      if (st.band === 'curious') music(T, dest, 'waltz', r);
+      talk(st.band === 'stories' ? 15000 : 22000);
     }
   }
 

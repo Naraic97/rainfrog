@@ -4,7 +4,8 @@
 
 import * as life from '../../docs/life.js';
 import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, wakeDue, dispatchWake, dreamStep } from './brain.js';
-import { radioStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep } from './workshop.js';
+import { quillThink, quillTalk, quillPublic } from './quill.js';
+import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -85,9 +86,12 @@ export class Frog {
     m = await dreamStep(sim, m, now, this.env);
     // at the radio it really listens to something; at the bench it chooses what to do with what is there
     ({ sim, m } = peepStep(sim, m, now));
+    ({ sim, m } = showStep(sim, m, now));
     m = await radioStep(sim, m, now, this.env);
     m = await workshopStep(sim, m, now, this.env);
     if (allowThink) m = await modelStep(m, now, this.env);
+    // the hedgehog has thoughts of its own, and when it visits they really talk
+    if (allowThink) { m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
       const due = diaryDue(m, now);
@@ -115,7 +119,7 @@ export class Frog {
     if (request.method === 'POST' && url.pathname === '/offer') return this.receiveOffer(request);
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
-    if (url.pathname === '/state') { const now = Date.now(); return json({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now) }); }
+    if (url.pathname === '/state') { const now = Date.now(); return json({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now) }); }
     return json({ ok: true });
   }
 

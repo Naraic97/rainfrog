@@ -11,7 +11,7 @@ export const KEEP_EVENTS = 400;
 const KEEP_THOUGHTS = 150;
 
 export function emptyMind() {
-  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, practice: {}, fileInterests: [] };
+  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, reading: {}, practice: {}, fileInterests: [] };
 }
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -239,6 +239,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const hasYoutube = !!env.YOUTUBE_API_KEY;
   const system = [
     'You are a small rain frog living alone on a round island. You live in real time: your body follows the clock and you decide what to do next.',
+    mind.NAIVE,
     'This is a short, live moment, not a full wake. Decide your next few steps and say what you are thinking.',
     'Do not invent facts about the world beyond what you are told. Keep it small and natural. First person, plain words.',
     'Reply in exactly this form:',
@@ -249,7 +250,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== INTERESTS ===  (optional, only if something new has caught your attention)',
     'name | strength 1-5 | why',
     ...(canMake ? ['=== MAKE ===  (optional, only if you really want to set something down on the island)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
-    ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.SOURCES.filter((x) => x !== 'youtube' || hasYoutube).join(', ')} (wikipedia if you do not say)`] : []),
+    ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). library: reads a real old book a page at a time and remembers where you got to; poetry: poems; sounds: real recordings, such as frog calls, rain or birds`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
   ].join('\n');
@@ -369,7 +370,7 @@ export function diaryPrompt(m, day) {
   const ev = m.events.filter((e) => within(e.t) && e.kind !== 'refused').slice(-60).map((e) => `${hhmmOf(e.t)} ${e.label || e.kind}${e.text ? ` ("${e.text}")` : ''}`);
   const th = m.thoughts.filter((t) => within(t.at)).map((t) => `${hhmmOf(t.at)} thought: ${t.text}`);
   const made = (m.creations || []).filter((c) => within(c.madeAt)).map((c) => `made a ${c.kind}${c.name ? ` called ${c.name}` : ''}`);
-  const system = 'You are a small rain frog writing in your own diary about the island day that has just ended. Write 3 to 5 plain sentences in the first person, in your own voice, about what you did, how it felt, and anything you noticed or want to remember. Do not list times. Do not invent things that are not in the notes below. Reply with the diary entry only.';
+  const system = 'You are a small rain frog writing in your own diary about the island day that has just ended. Write 3 to 5 plain sentences in the first person, in your own voice, about what you did, how it felt, and anything you noticed or want to remember. Do not list times. Do not invent things that are not in the notes below. Reply with the diary entry only.' + ' ' + mind.NAIVE;
   const user = [
     `What happened (island day ${day + 1}, ${hhmmOf(a)} to ${hhmmOf(b - 1)} UTC):`,
     ev.length ? ev.join('\n') : '(a quiet day)',
@@ -404,7 +405,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
   const thoughts = (m.thoughts || []).slice(-4).map((t) => t.text).filter(Boolean);
   const events = (m.events || []).filter((e) => !['amble', 'wait', 'refused', 'sleep'].includes(e.kind)).slice(-8).map((e) => e.label).filter(Boolean);
   const system = [
-    'You are a small rain frog, asleep in your burrow. Write what you dream, in one or two short sentences, in the first person.',
+    'You are a small rain frog, asleep in your burrow. Write what you dream, in one or two short sentences, in the first person. Dream only of things you know from your island.',
     'Dreams are loose and a little strange: they mix what has been on your mind into something that does not quite make sense, with odd turns and feelings. Plain words. No title, no quotes, no explaining.',
   ].join('\n');
   const user = [
@@ -449,14 +450,22 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}) 
   const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
   const fromInterest = (m.interests || [])[0] && m.interests[0].name;
   const topic = fresh || fromInterest || 'rain frog';
-  const page = await browseFn(topic, { youtubeKey: env.YOUTUBE_API_KEY || '' });
+  // a source it has not grown into yet falls back to the encyclopedia
+  const asked = mind.parseSource(topic);
+  const closed = mind.SOURCE_NEEDS[asked.source] && !sim.abilities.includes(mind.SOURCE_NEEDS[asked.source]);
+  const page = await browseFn(closed ? asked.q : topic, { youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])) });
   const browsing = { actStart: act.start, at: now, topic, ...page };
   const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: page.extract }].slice(-20);
   // looking something up is practice at whatever interest it is about
   const learned = skillsOf(sim, m).filter((k) => life.mentions(`${topic} ${page.title || ''}`, k.name) || (!fresh && fromInterest && life.interestKey(fromInterest) === k.key)).map((k) => k.key);
   m = practiseOn(m, learned, 3);
-  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `read about ${page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
-  return { ...m, browsing, browsed, events, pendingLookup: null };
+  // heard a real recording: that is practice at anything to do with sound and calls
+  if (page.audio) m = practiseOn(m, skillsOf(sim, m).filter((k) => life.mentions(`${page.title} ${page.extract} call song sound`, k.name)).map((k) => k.key), 4);
+  let reading = m.reading || {};
+  if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, at: now } };
+  const verb = page.audio ? 'listened to' : page.book ? 'read a bit of' : 'read about';
+  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
+  return { ...m, browsing, browsed, events, reading, pendingLookup: null };
 }
 
 // interests it noticed live; the next wake folds them into its interests file
@@ -532,6 +541,7 @@ export function publicState(sim, m, now) {
     granted: m.granted || [],
     browsing: m.browsing || null,
     browsed: (m.browsed || []).slice(-10),
+    reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,
     weather: m.weather || null,

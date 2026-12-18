@@ -1,8 +1,19 @@
 // The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
 // (plus a few it starts with); what happens to them is the frog's own choice.
-import { BANDS, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
+import { BANDS, radioLevel, LEVEL_AT, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
 
-export const MAX_BENCH = 6, MAX_SHELF = 14, MAX_NAME = 60, MAX_NOTE = 220, KEEP_HISTORY = 25;
+export const STAGES = [[0, 'barely know each other'], [10, 'are getting to know each other'], [25, 'are friends'], [50, 'are good friends'], [75, 'are the best of friends']];
+export const stageOf = (bond) => STAGES.filter(([n]) => bond >= n).at(-1)[1];
+// what the frog is told about its friend the hedgehog
+export function quillPrompt(m) {
+  const q = m.quill;
+  if (!q) return [];
+  const bits = [`Your friend ${q.name}, a hedgehog with a mind of its own who lives in the hedgerow and visits every few hours. You ${stageOf(q.bond)} (${Math.round(q.bond)} of 100).`];
+  if (q.interests.length) bits.push(`${q.name} is into: ${q.interests.slice(0, 4).map((i) => i.name).join(', ')}.`);
+  if (q.talks.length) bits.push(`You last talked about ${q.talks.at(-1).topic}.`);
+  return [bits.join(' ')];
+}
+export const MAX_BENCH = 6, MAX_SHELF = 14, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
 export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline'];
 
 const START = [
@@ -119,6 +130,11 @@ export function promptLines(m, now) {
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
   out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]} (level ${lvl} of 7${untilNext(r.listens) ? `, ${untilNext(r.listens)} more listens to the next` : ''}).${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
   if (m.peeped && now - m.peeped < 6 * 3600_000) out.push('You have just found out that you can make a sound: a little peep came out of you when you spoke, and it surprised you. You can learn to make richer calls as you get better at anything to do with sound.');
+  const shows = (m.radio && m.radio.shows) || [];
+  if (shows.length && (m.radio.listens || 0) >= LEVEL_AT[5]) out.push(`Your radio is set to play ${shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}, and you go over to hear it.`);
+  const books = Object.values(m.reading || {}).filter((b) => !b.done).sort((a, b) => b.at - a.at);
+  if (books.length) out.push(`You are partway through reading ${books[0].title} at the cafe, a page at a time.`);
+  for (const l of quillPrompt(m)) out.push(l);
   return out;
 }
 export { emptyRadio, scheduleOf, dialAt, period };

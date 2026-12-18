@@ -2,7 +2,8 @@
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
 import { makeSound } from './sound.js';
-import { makeRadioAudio, BANDS } from './radio.js';
+import { makeRadioAudio, BANDS, houseStation, period } from './radio.js';
+import { addWorldSections } from './mindviews.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -205,39 +206,7 @@ function renderMind() {
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
 
-  // the workshop and the radio
-  if (L.radio) {
-    const R = L.radio, W = L.workshop || { items: [], history: [] };
-    const wr = el('div', 'entry');
-    wr.append(el('h2', '', 'RADIO'));
-    wr.append(el('p', '', `Level ${R.level} of 7: it ${R.words}.${R.next ? ` ${R.next} more listens to the next level.` : ''}`));
-    if (R.favourites && R.favourites.length) wr.append(el('p', 'quiet', `It keeps coming back to: ${R.favourites.map((b) => BANDS[b].name).join(', ')}.`));
-    if (R.schedule && Object.keys(R.schedule).length) wr.append(el('p', 'quiet', `Its own listening schedule: ${Object.entries(R.schedule).map(([p, b]) => `${p}: ${BANDS[b].name}`).join(', ')}.`));
-    if (R.found && R.found.length) wr.append(el('p', 'quiet', `Distant stations it has found: ${R.found.map((b) => BANDS[b].name).join(', ')}.`));
-    if (R.programme) { wr.append(el('p', 'q', `On air today: ${R.programme.title}`)); if (R.programme.text) wr.append(el('p', 'quiet', R.programme.text)); }
-    for (const c of (R.catalogue || []).slice().reverse()) wr.append(el('p', 'quiet', `Catalogued (${BANDS[c.band].name}): ${c.title}${c.note ? ' — ' + c.note : ''}`));
-    const rec = (R.recent || []).slice().reverse().slice(0, 4);
-    if (rec.length) { wr.append(el('p', 'k', 'Lately it listened to:')); for (const e of rec) wr.append(el('p', 'quiet', `${ago(e.at)}: ${BANDS[e.band].name}${e.title ? ' · ' + e.title : ''}${e.solved ? ' (worked out the signal)' : ''}`)); }
-    view.append(wr);
-    const wk = el('div', 'entry');
-    wk.append(el('h2', '', 'WORKSHOP'));
-    const names = (where) => W.items.filter((i) => i.where === where).map((i) => i.name);
-    const line = (label, arr) => { if (arr.length) wk.append(el('p', '', `${label}: ${arr.join(', ')}.`)); };
-    line('Waiting for its decision', names('offered'));
-    line('On the bench', names('bench'));
-    line('Kept on the shelves', names('shelf'));
-    if (!W.items.length) wk.append(el('p', 'quiet', 'The bench is empty. Leave it something to look at.'));
-    for (const h of (W.history || []).slice().reverse().slice(0, 5)) wk.append(el('p', 'quiet', `${ago(h.at)}: ${h.text}`));
-    view.append(wk);
-  }
-
-  // what it has dreamed
-  const dreams = (L.dreams || []).slice(-4).reverse();
-  const dr = el('div', 'entry');
-  dr.append(el('h2', '', 'DREAMS'));
-  if (!dreams.length) dr.append(el('p', 'quiet', 'Nothing yet. It dreams once each sleep, about what has been on its mind.'));
-  for (const d of dreams) dr.append(el('p', 'q', `${ago(d.at)}: “${d.text}”`));
-  view.append(dr);
+  addWorldSections(view, L, el, ago);
 
   // skills are its interests, and what they unlock
   const skills = L.skills || skillList(data.interests.interests || [], (L.sim && L.sim.xp) || {}, skillExtra(data.interests.interests || []));
@@ -301,7 +270,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop' };
+const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend' };
 
 function renderLife() {
   view.replaceChildren();
@@ -434,7 +403,7 @@ function buildGiftBox() {
   item.append(new Option('or hand it something…', ''), new Option('a hand mirror', 'mirror'));
   const hand = el('button', '', 'hand it over');
   const offName = document.createElement('input'); offName.placeholder = 'an object to leave on its workbench'; offName.maxLength = 60;
-  const offNote = document.createElement('input'); offNote.placeholder = 'what it is like (optional)'; offNote.maxLength = 200;
+  const offNote = document.createElement('textarea'); offNote.rows = 3; offNote.placeholder = 'what it is like (optional, as long as you like)'; offNote.maxLength = 700;
   const offer = el('button', '', 'leave it there');
   form.append(text, key, send, item, hand, offName, offNote, offer, msg);
   offer.addEventListener('click', async () => {
@@ -588,7 +557,18 @@ function showCafe(atScreen) {
   if (b.title) {
     body.append(el('h3', '', b.title));
     if (b.thumb && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(b.thumb)) { const im = document.createElement('img'); im.src = b.thumb; im.alt = ''; body.append(im); }
-    body.append(el('p', '', b.extract || ''));
+    body.append(el('p', b.book || b.source === 'poetry' ? 'passage' : '', b.extract || ''));
+    // a real recording: the frog is given the description, and you can hear the clip it is listening to
+    if (b.audio && /^https:\/\/upload\.wikimedia\.org\//.test(b.audio)) {
+      const btn = el('button', 'hear', '▶ hear what it is listening to');
+      let au = null;
+      btn.addEventListener('click', () => {
+        if (au && !au.paused) { au.pause(); btn.textContent = '▶ hear what it is listening to'; return; }
+        au = au || new Audio(b.audio); au.volume = 0.8; au.onended = () => { btn.textContent = '▶ hear what it is listening to'; };
+        au.play().then(() => { btn.textContent = '■ stop'; }).catch(() => { btn.textContent = 'could not play that one'; });
+      });
+      body.append(btn);
+    }
   }
   cafeEl.replaceChildren(bar, body);
 }
@@ -607,24 +587,44 @@ const radioEl = document.getElementById('radiobox');
 const radioBtn = document.getElementById('radiosound');
 const radioAudio = makeRadioAudio();
 let radioKey = '';
+let radioPlay = null;
+// a saved bit from the catalogue can be played again
+window.addEventListener('radio-play', async (e) => {
+  if (!radioAudio.enabled) { await radioAudio.enable(true); if (radioBtn) { radioBtn.textContent = 'radio sound on'; radioBtn.classList.add('on'); } }
+  radioPlay = { st: e.detail, until: Date.now() + 4 * 60000 };
+  radioKey = ''; showRadio();
+});
 function showRadio() {
   const R = live && live.radio;
-  const st = R && R.now && Date.now() < R.now.until && lastStatus && /radio/.test(lastStatus.label || '') ? R.now : null;
+  if (radioPlay && Date.now() > radioPlay.until) radioPlay = null;
+  const frogOn = R && R.now && Date.now() < R.now.until && lastStatus && /radio/.test(lastStatus.label || '') ? R.now : null;
+  const listening = radioPlay ? radioPlay.st : frogOn;
+  // the radio keeps playing by itself when the frog is elsewhere, so a visitor with the sound on can always hear something
+  const w = live && live.weather;
+  const st = listening || (live && live.radio ? houseStation(Date.now(), { weather: w ? weatherSentence(w) : '', period: period(Date.now()), hour: new Date().getUTCHours() }) : null);
   if (radioEl) radioEl.classList.toggle('on', !!st);
   if (!st) { radioKey = ''; radioAudio.stop(); return; }
   radioAudio.tune(st);
   if (radioKey === st.id) return;
   radioKey = st.id;
   const band = BANDS[st.band];
-  const dial = el('div', 'dial', '');
-  dial.append(el('span', '', band.name), el('span', '', `${st.freq.toFixed(1)} MHz`));
-  const scale = el('div', 'scale'); const needle = el('i'); needle.style.left = '0%'; scale.append(needle);
-  setTimeout(() => { needle.style.left = Math.min(98, Math.max(1, (st.freq - 88) / 20 * 100)) + '%'; }, 30);
-  const body = el('div', '');
-  body.append(el('h3', '', st.title || band.name), el('p', '', st.extract || 'Static, and a little hum.'));
-  const hint = el('div', 'hint', radioAudio.enabled ? 'sound on' : 'press "radio sound" to hear it');
-  radioEl.replaceChildren(dial, scale, body, hint);
+  // a slim player bar, like a station playing online: play button, what is on, and a little live equalizer
+  const playBtn = el('button', 'play', radioAudio.enabled ? '■' : '▶');
+  playBtn.title = radioAudio.enabled ? 'Stop the radio sound' : 'Listen in';
+  playBtn.addEventListener('click', () => radioBtn && radioBtn.click());
+  const meta = el('div', 'meta');
+  const top = el('div', 'top'); top.append(el('span', 'air'), el('span', '', band.name), el('span', '', `${st.freq.toFixed(1)} MHz`), el('span', '', radioPlay ? '· replay' : frogOn ? '· the frog is listening' : '· playing by itself'));
+  const lineEl = el('div', 'line', '');
+  meta.append(top, el('h3', '', st.title || band.name), lineEl);
+  const eq = el('div', 'eq'); for (let i = 0; i < 5; i++) eq.append(el('i'));
+  radioEl.classList.toggle('live', radioAudio.enabled);
+  radioEl.replaceChildren(playBtn, meta, eq);
+  // what the presenter is saying right now, roughly: it moves along every little while
+  const t0 = Date.now(), lines = (st.lines && st.lines.length ? st.lines : [st.extract || 'Static, and a little hum.']);
+  const say = () => { const i = Math.min(lines.length - 1, Math.floor((Date.now() - t0) / 26000)); lineEl.textContent = radioAudio.enabled ? lines[i] : (lines[0] || '') ; };
+  say(); clearInterval(radioTick); radioTick = setInterval(say, 3000);
 }
+let radioTick = null;
 if (radioBtn) radioBtn.addEventListener('click', async () => {
   const on = await radioAudio.enable(!radioAudio.enabled);
   radioBtn.textContent = on ? 'radio sound on' : 'radio sound off';
