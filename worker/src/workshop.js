@@ -111,6 +111,19 @@ export async function radioStep(sim, m, now, env, o = {}) {
     } else m = { ...m, radio: { ...radio, programmeTryAt: now + 30 * 60_000 } };
     radio = m.radio;
   }
+  // the radio in the workshop is never silent: whether or not the frog is listening, a real station is kept tuned in for visitors
+  if (o.stationFn !== false && (!radio.house || !radio.house.stream || now - (radio.house.at || 0) > 25 * 60_000) && now >= (radio.houseTryAt || 0)) {
+    const hb = ['music', 'history', 'nature', 'music'][Math.floor(now / (25 * 60_000)) % 4];
+    const ht = pickTopic(hb, radio, rnd());
+    let real = null;
+    try { real = await (o.stationFn || findStation)(hb, ht, rnd, fetchFn); } catch (e) { real = null; }
+    if (real) {
+      const np = real.nowPlaying;
+      radio = { ...radio, houseTryAt: 0, house: { id: `house${now}`, at: now, band: hb, freq: freqOf(hb), topic: ht, title: np || real.name, nowPlaying: np || null, stream: real.url, station: { name: real.name, country: real.country || '', genre: real.genre || '' },
+        extract: `${real.name}${real.country ? `, from ${real.country}` : ''}. ${np ? `Playing now: ${np}.` : ''}` } };
+    } else radio = { ...radio, houseTryAt: now + 4 * 60_000 };
+    m = { ...m, radio };
+  }
   const at = doSeg(sim, 'listen');
   if (!at || now < at.seg.start) return m;
   if (radio.now && radio.now.actStart === at.act.start) return m;

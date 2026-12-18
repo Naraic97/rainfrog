@@ -1010,3 +1010,17 @@ test('everything about Quill is public for the page: interests with reasons, tho
   assert.equal(p.talks[0].lines.length, 2);
   assert.equal(p.stage, 'are friends');
 });
+
+test('the workshop radio keeps a real station tuned in even when the frog is not listening', async () => {
+  let calls = 0;
+  const stationFn = async () => { calls++; return { name: 'Radio Paradise', url: 'https://stream.example/rp', country: 'USA', genre: 'eclectic', nowPlaying: 'Some Band - A Song' }; };
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0 + 99 * 60000, end: T0 + 100 * 60000, use: 'listen', place: 'radio' }] }, abilities: [], needs: {}, interests: [] };
+  const a = await ws.radioStep(sim, { ...brain.emptyMind(), radio: radio.emptyRadio() }, T0 + 1000, env(), { stationFn, rnd: () => 0.3 });
+  assert.equal(a.radio.house.stream, 'https://stream.example/rp');
+  assert.equal(a.radio.house.station.name, 'Radio Paradise');
+  const b = await ws.radioStep(sim, a, T0 + 60000, env(), { stationFn, rnd: () => 0.3 });
+  assert.equal(calls, 1);
+  const c = await ws.radioStep(sim, { ...brain.emptyMind(), radio: radio.emptyRadio() }, T0 + 1000, env(), { stationFn: async () => null, rnd: () => 0.3 });
+  assert.ok(!c.radio.house);
+  assert.ok(c.radio.houseTryAt > T0 + 1000);
+});

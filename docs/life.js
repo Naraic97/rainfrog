@@ -299,11 +299,15 @@ export function quillAt(t, seed = 1337) {
   const [dx, dz] = outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
   const hour = new Date(t).getUTCHours();
   if (hour >= 1 && hour < 5) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
-  const leg = Math.floor(t / (15 * MIN));
-  const a = rnd(seed, leg * 60000, 82) * Math.PI * 2, r = 10 + rnd(seed, leg * 60000, 83) * 3;
+  // he never stays put long: every 70 seconds he picks a new spot a few steps from the last, drifting around the hedgerow ring
+  const STEP = 70000, leg = Math.floor(t / STEP);
+  const ang0 = rnd(seed, 9002, 85) * Math.PI * 2;
+  const a = ang0 + (Math.floor(t / (20 * MIN)) * 0.9) + Math.sin(leg * 0.7) * 0.5 + rnd(seed, leg * 60000, 82) * 0.5;
+  const r = 10 + rnd(seed, leg * 60000, 83) * 3.2;
   const [x, z] = outsidePond(Math.cos(a) * r, Math.sin(a) * r);
-  const k = Math.floor(rnd(seed, leg * 60000, 84) * 4);
-  return { id: `q${leg}`, x, z, mode: ['forage', 'sniff', 'sit', 'forage'][k], label: ['foraging under the hedge', 'sniffing about', 'having a sit', 'turning over leaves'][k], visiting: false, asleep: false };
+  const k = Math.floor(rnd(seed, leg * 60000, 84) * 6);
+  const M = ['forage', 'forage', 'sniff', 'sit', 'forage', 'sniff'][k], Lb = ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'][k];
+  return { id: `q${leg}`, x, z, mode: M, label: Lb, visiting: false, asleep: false };
 }
 export function visitorAt(t, seed = 1337) {
   const slot = Math.floor(t / VISIT_SLOT);
