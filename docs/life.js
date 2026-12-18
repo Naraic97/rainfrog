@@ -31,6 +31,9 @@ export const PLACES = {
   cafe: { name: 'the internet cafe', x: -5.2, z: -2.4, uses: {
     browse: { doing: 'at the cafe, looking things up', minutes: 5, cooldown: 60, restores: { curiosity: 35, social: 10 }, requires: 'cafe' },
   } },
+  mirror: { name: 'the hand mirror', x: -1.7, z: 2.3, uses: {
+    gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 45, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
+  } },
   mailbox: { name: 'the mailbox', x: -0.6, z: -6.6, uses: {
     mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 120, restores: { social: 20 } },
   } },
@@ -453,6 +456,7 @@ const FIDGETS = {
   browse: [['look', 20]],
   mail: [['hop', 35], ['look', 20]],
   nap: [['yawn', 60]],
+  gaze: [['croak', 30], ['look', 10]],
 };
 const FIDGET_SLOT = 7000;
 
@@ -488,7 +492,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak' };
+  const modes = { sleep: 'sleep', feed: 'eat', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', gaze: 'mirror' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

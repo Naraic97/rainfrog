@@ -104,6 +104,7 @@ async function loadSnapshot() {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0;
           creations.sync(d.creations);
+          creations.setMirror((d.sim.abilities || []).includes('mirror'), life.PLACES.mirror.x, life.PLACES.mirror.z);
           // a thought it has just had floats over its head for a few seconds
           const th = (d.thoughts || []).at(-1);
           if (th && th.at > lastThoughtShown && nowMs() - th.at < 5 * 60000) {

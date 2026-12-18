@@ -137,6 +137,18 @@ export function makeFrog() {
     arms.push({ pivot, side });
   }
 
+  // a hand mirror it can hold up (only seen while it is looking in the mirror)
+  const handMirror = new THREE.Group();
+  handMirror.add(ball(std({ color: 0xd8dde0, roughness: 0.05, metalness: 0.9 }), 0.2, [0, 0.2, 0], [1, 1, 0.12], [24, 14]));
+  handMirror.add(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 8, 28), std({ color: 0xc9a24a, roughness: 0.4, metalness: 0.5 })));
+  handMirror.children[1].position.set(0, 0.2, 0.02);
+  handMirror.add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.3, 8), std({ color: 0xc9a24a, roughness: 0.4, metalness: 0.5 })));
+  handMirror.children[2].position.set(0, -0.08, 0);
+  handMirror.visible = false;
+  arms[1].pivot.children.find((c) => c.isGroup).add(handMirror);
+  handMirror.position.set(0, -0.02, 0.14);
+  handMirror.rotation.set(-0.5, 0, 0.1);
+
   // chunky thighs at the sides, so it looks like it has back legs when it sits
   for (const side of [-1, 1]) {
     const thigh = ball(skin, 0.34, [side * 0.78, 0.33, 0.12], [0.62, 0.72, 1.0]);
@@ -180,7 +192,7 @@ export function makeFrog() {
   const tmp = new THREE.Vector3();
 
   // smoothed pose values, so changing activity blends instead of snapping
-  const cur = { slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0 };
+  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -192,6 +204,7 @@ export function makeFrog() {
     talk: { talk: 1, up: 0.2 },
     soak: { soak: 1, crouch: 0.12 },
     reach: { reach: 1, up: 0.5 },
+    mirror: { mirror: 1, up: 0.15, crouch: 0.02 },
     idle: {},
   };
   const env = (u) => Math.sin(Math.PI * clamp(u, 0, 1));
@@ -201,7 +214,7 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
@@ -280,6 +293,17 @@ export function makeFrog() {
     arm[0].rz += -0.55 * cur.soak + Math.sin(t * 1.4) * 0.15 * cur.soak;
     arm[1].rz += 0.55 * cur.soak + Math.sin(t * 1.4 + 1) * 0.15 * cur.soak;
     arm[0].rx += -0.4 * cur.soak; arm[1].rx += -0.4 * cur.soak;
+    // looking in the hand mirror: one arm holds it up, and it pulls faces
+    arm[1].rx += (-1.9 + Math.sin(t * 1.1) * 0.12) * cur.mirror; arm[1].rz += 0.12 * cur.mirror;
+    arm[0].rx += -0.2 * cur.mirror;
+    handMirror.visible = cur.mirror > 0.25;
+    const faceC = (t % 6) / 6;
+    const gape = cur.mirror * (faceC > 0.15 && faceC < 0.4 ? Math.sin(((faceC - 0.15) / 0.25) * Math.PI) : 0);
+    const bleh = cur.mirror * (faceC > 0.6 && faceC < 0.85 ? Math.sin(((faceC - 0.6) / 0.25) * Math.PI) : 0);
+    mouth = Math.max(mouth, 0.7 * gape + 0.35 * bleh);
+    tongueExt = Math.max(tongueExt, 0.8 * bleh);
+    rollBody += Math.sin(t * 0.9) * 0.1 * cur.mirror;
+    yawBody += Math.sin(t * 0.6) * 0.18 * cur.mirror;
     // sat down: arms flop out to the sides and a hand sometimes pats the belly
     arm[0].rz += 0.55 * cur.slump; arm[1].rz += 0.55 * cur.slump;
     arm[0].rx += -0.25 * cur.slump + Math.sin(t * 0.9) * 0.08 * cur.slump;

@@ -72,3 +72,9 @@ Set up: repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (and the
 - **Making things live.** In a live thought the frog may set down one small thing (flower, mushroom, cairn, lantern, sign, bench, chime or mound) every 90 minutes, up to 30. It is plain data validated by the Worker and drawn by `docs/creations.js`, so nothing it writes can add code. It also picks its own name live, once, and can note new interests.
 - **Which model.** With an `ANTHROPIC_API_KEY` secret the frog uses Claude (reflections: `CLAUDE_MODEL` repository variable, default `claude-haiku-5-5`; live thoughts: `CLAUDE_FAST_MODEL` in `worker/wrangler.toml`). Gemini stays as the fallback. The Anthropic API is billed per use and is separate from a Claude chat subscription.
 - **Reflections** now run eight times a day (every three hours).
+
+## The day log, the diary and handing it things
+
+- **Day log.** The panel's "Day log" tab is a running log of everything it does, thinks, makes and is told, newest first, grouped by island day. The Worker keeps the last 400 events and 150 thoughts.
+- **Island days.** A day on the island is six real hours (four a day). At the end of each one it writes a few lines in its diary (one short model call), shown at the top of that day.
+- **Handing it an object.** From the site (same passphrase as notes) you can hand it something it asked for. Right now that is a hand mirror, which opens a new place where it pulls faces at itself. New objects are added to `GRANTABLE` in `worker/src/brain.js`.

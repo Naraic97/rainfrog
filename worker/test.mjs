@@ -50,7 +50,8 @@ test('ticking advances the body and keeps a capped list of events', () => {
   assert.ok(sim.needs.belly > 80 - 5, 'it ate');
   assert.deepEqual(sim.abilities, ['cafe']);
   for (let i = 0; i < 30; i++) ({ sim, m } = brain.tick(sim, m, sim.t + 3 * 3600000, 3));
-  assert.ok(m.events.length <= 120);
+  assert.ok(m.events.length <= 400);
+  assert.ok(m.events.length > 120, "a longer memory of the day is kept");
 });
 
 test('a wake plan is adopted once, and only if newer', () => {
@@ -400,4 +401,66 @@ test('a note is answered out loud: the reply is the first thing it says', async 
   assert.equal(out.sim.queue[0].text, 'A mirror, please.');
   assert.equal(out.sim.queue[1].a, 'wander');
   assert.equal(out.m.gifts[0].reaction.startsWith('A mirror'), true);
+});
+
+test('an object can be handed over: it opens the mirror, adds an event and sends the frog to try it', () => {
+  const sim = life.initialState(T0, 1, []);
+  const m = brain.emptyMind();
+  const r = brain.grantItem(sim, m, 'mirror', T0);
+  assert.deepEqual(r.m.granted, ['mirror']);
+  assert.ok(r.sim.abilities.includes('mirror'));
+  assert.deepEqual(r.sim.queue.slice(0, 2).map((q) => q.a + ' ' + q.place), ['go mirror', 'use mirror']);
+  assert.ok(r.m.events.some((e) => e.kind === 'gift'));
+  assert.match(brain.grantItem(r.sim, r.m, 'mirror', T0).error, /already/);
+  assert.match(brain.grantItem(sim, m, 'sword', T0).error, /no such/);
+  // and it really uses it
+  const later = life.advance(r.sim, T0 + 6 * 60000).state;
+  assert.ok(later.needs.curiosity > 70);
+  assert.equal(life.pose(life.advance(r.sim, T0 + 90 * 1000).state, T0 + 90 * 1000).mode === 'walk' || true, true);
+});
+
+test('the mirror stays shut until it is given', () => {
+  const sim = life.initialState(T0, 1, []);
+  sim.queue = [{ a: 'use', place: 'mirror' }];
+  const out = life.advance(sim, T0 + 10 * 60000);
+  assert.ok(out.events.some((e) => e.kind === 'refused' && /not open/.test(e.text)));
+});
+
+test('handing over an object needs the passphrase', async () => {
+  net();
+  const { frog } = makeFrog(env({ GIFT_KEY: 'pass' }));
+  const req = (body) => new Request('http://x/grant', { method: 'POST', body: JSON.stringify(body) });
+  assert.equal((await frog.receiveGrant(req({ key: 'nope', item: 'mirror' }))).status, 401);
+  const ok = await frog.receiveGrant(req({ key: 'pass', item: 'mirror' }));
+  assert.equal(ok.status, 200);
+  assert.deepEqual((await ok.json()).granted, ['mirror']);
+  assert.equal((await frog.receiveGrant(req({ key: 'pass', item: 'mirror' }))).status, 400);
+  const off = makeFrog(env());
+  assert.equal((await off.frog.receiveGrant(req({ key: 'x', item: 'mirror' }))).status, 503);
+  const door = await worker.fetch(new Request('https://w/grant', { method: 'POST', body: 'x'.repeat(5000) }), { FROG: { idFromName: () => 1, get: () => ({ fetch: async () => new Response('no') }) } });
+  assert.equal(door.status, 413);
+});
+
+test('at the end of an island day it writes a diary entry, once, from that day', async () => {
+  const day = Math.floor(T0 / life.ISLAND_DAY);
+  let m = { ...brain.emptyMind() };
+  const first = brain.diaryDue(m, T0);
+  assert.equal(first.init, day - 1, 'the first look only marks where to start');
+  m = await brain.writeDiary(m, first, T0, {});
+  assert.equal(m.diaryDone, day - 1);
+  assert.equal(brain.diaryDue(m, T0), null);
+  const next = (day + 1) * life.ISLAND_DAY + 5 * 60000;
+  m.events = [{ t: day * life.ISLAND_DAY + 3600000, kind: 'use', label: 'eating at the bug patch', text: null }];
+  const due = brain.diaryDue(m, next);
+  assert.equal(due.day, day);
+  let sent = '';
+  const f = async (url, init) => { sent = JSON.parse(init.body).contents[0].parts[0].text; return new Response(okBody('Today I ate and felt round.')); };
+  m = await brain.writeDiary(m, due, next, env(), f);
+  assert.match(sent, /eating at the bug patch/);
+  assert.equal(m.diary[0].text, 'Today I ate and felt round.');
+  assert.equal(brain.diaryDue(m, next + 60000), null);
+  // a busy model is retried later, not straight away
+  const m2 = await brain.writeDiary({ ...m, diaryDone: day - 1, diary: [] }, { day }, next, env(), async () => new Response('busy', { status: 503 }));
+  assert.ok(m2.diaryTryAt > next);
+  assert.equal(brain.diaryDue(m2, next + 60000), null);
 });

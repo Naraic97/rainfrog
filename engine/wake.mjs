@@ -378,9 +378,10 @@ function liveThoughtsText(live) {
   const notes = g.map((x) => `- a note left for you: "${String(x.text).slice(0, 200)}"${x.reaction ? ` (you thought: ${String(x.reaction).slice(0, 160)})` : ''}`);
   const made = live && live.creations ? live.creations.slice(-6).map((c) => `- you made a ${c.kind}${c.name ? ` called "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}`) : [];
   const spotted = live && live.interests ? live.interests.slice(-4).map((i) => `- something caught your attention: ${i.name}${i.why ? ` (${i.why})` : ''}`) : [];
+  const gifted = live && live.granted && live.granted.length ? [`- you were given ${live.granted.join(', ')} by the person who leaves you notes, and it is now a place you can use`] : [];
   const nm = live && live.name ? [`- you chose the name "${live.name}" for yourself`] : [];
-  if (!t.length && !notes.length && !made.length && !spotted.length && !nm.length) return '';
-  return [...nm, ...notes, ...made, ...spotted, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
+  if (!t.length && !notes.length && !made.length && !spotted.length && !nm.length && !gifted.length) return '';
+  return [...gifted, ...nm, ...notes, ...made, ...spotted, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
 }
 
 function interestsText(data, n) {
@@ -411,7 +412,7 @@ async function main() {
   const adv = life.advance(snap, nowMs);
   if (live) adv.events = [...(live.events || []), ...adv.events];
   const sim = adv.state;
-  sim.abilities = abilitiesNow;
+  sim.abilities = [...abilitiesNow, ...((live && live.granted) || [])];
 
   const stampNow = `${now.toISOString().slice(0, 10)} ${now.toISOString().slice(11, 16)} UTC`;
   // what caught its attention live since the last wake joins its interests

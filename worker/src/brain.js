@@ -5,11 +5,11 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 
 export const TICK_MS = 60_000;
-const KEEP_EVENTS = 120;
-const KEEP_THOUGHTS = 40;
+const KEEP_EVENTS = 400;
+const KEEP_THOUGHTS = 150;
 
 export function emptyMind() {
-  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null };
+  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0 };
 }
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -17,7 +17,7 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 // bring the body forward and note what happened
 export function tick(sim, m, now, wake) {
   // `wake` is the number of wakes so far; leave it out to keep the abilities the body already has
-  const body = wake === undefined ? sim : { ...sim, abilities: mind.abilitiesFor(wake) };
+  const body = wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] };
   const r = life.advance(body, now);
   const events = [...m.events, ...r.events].slice(-KEEP_EVENTS);
   return { sim: r.state, m: { ...m, events } };
@@ -234,6 +234,60 @@ export async function ask(system, user, env, fetchFn = fetch) {
   return { text: null, model: null, errors };
 }
 
+
+// ---------- objects given by the owner ----------
+// Something the frog asked for can be handed over from the website (with the same passphrase as notes).
+export const GRANTABLE = { mirror: { label: 'a hand mirror', place: 'mirror' } };
+
+export function grantItem(sim, m, item, now) {
+  const g = GRANTABLE[item];
+  if (!g) return { error: 'There is no such object.' };
+  if ((m.granted || []).includes(item)) return { error: 'It already has that.' };
+  const events = [...m.events, { t: now, kind: 'gift', label: `was given ${g.label}`, text: null }].slice(-KEEP_EVENTS);
+  const abilities = [...new Set([...(sim.abilities || []), item])];
+  // it goes to try it straight away
+  const queue = [{ a: 'go', place: g.place }, { a: 'use', place: g.place }, ...(sim.queue || [])].slice(0, 8);
+  return { sim: { ...sim, abilities, queue }, m: { ...m, granted: [...(m.granted || []), item], events } };
+}
+
+// ---------- the diary: a few lines at the end of each island day ----------
+const hhmmOf = (t) => new Date(t).toISOString().slice(11, 16);
+
+export function diaryDue(m, now) {
+  const k = Math.floor(now / life.ISLAND_DAY);
+  if (m.diaryDone === null || m.diaryDone === undefined) return { init: k - 1 };
+  if (k - 1 <= m.diaryDone) return null;
+  if (m.diaryTryAt && now < m.diaryTryAt) return null;
+  return { day: k - 1 };
+}
+
+export function diaryPrompt(m, day) {
+  const a = day * life.ISLAND_DAY, b = a + life.ISLAND_DAY;
+  const within = (t) => t >= a && t < b;
+  const ev = m.events.filter((e) => within(e.t) && e.kind !== 'refused').slice(-60).map((e) => `${hhmmOf(e.t)} ${e.label || e.kind}${e.text ? ` ("${e.text}")` : ''}`);
+  const th = m.thoughts.filter((t) => within(t.at)).map((t) => `${hhmmOf(t.at)} thought: ${t.text}`);
+  const made = (m.creations || []).filter((c) => within(c.madeAt)).map((c) => `made a ${c.kind}${c.name ? ` called ${c.name}` : ''}`);
+  const system = 'You are a small rain frog writing in your own diary about the island day that has just ended. Write 3 to 5 plain sentences in the first person, in your own voice, about what you did, how it felt, and anything you noticed or want to remember. Do not list times. Do not invent things that are not in the notes below. Reply with the diary entry only.';
+  const user = [
+    `What happened (island day ${day + 1}, ${hhmmOf(a)} to ${hhmmOf(b - 1)} UTC):`,
+    ev.length ? ev.join('\n') : '(a quiet day)',
+    th.length ? '\n' + th.join('\n') : '',
+    made.length ? '\nYou ' + made.join(', ') + '.' : '',
+    m.weather ? `\nThe weather lately: ${life.weatherSentence(m.weather)}.` : '',
+  ].join('\n');
+  return { system, user };
+}
+
+export async function writeDiary(m, due, now, env, fetchFn = fetch) {
+  if (due.init !== undefined) return { ...m, diaryDone: due.init };
+  const { system, user } = diaryPrompt(m, due.day);
+  const res = await ask(system, user, env, fetchFn);
+  if (!res.text) return { ...m, diaryTryAt: now + 15 * 60_000 };
+  const text = res.text.replace(/\s+/g, ' ').trim().slice(0, 900);
+  const diary = [...(m.diary || []), { day: due.day, at: now, text, model: res.model }].slice(-40);
+  return { ...m, diary, diaryDone: due.day, diaryTryAt: 0 };
+}
+
 // interests it noticed live; the next wake folds them into its interests file
 export function mergeLiveInterests(prev, found, now) {
   const key = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -297,8 +351,10 @@ export function publicState(sim, m, now) {
   return {
     now,
     sim,
-    events: m.events.slice(-60),
-    thoughts: m.thoughts.slice(-15),
+    events: m.events.slice(-250),
+    thoughts: m.thoughts.slice(-80),
+    diary: (m.diary || []).slice(-12),
+    granted: m.granted || [],
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,
     weather: m.weather || null,

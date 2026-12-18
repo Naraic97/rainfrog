@@ -84,8 +84,26 @@ const BUILD = {
   },
 };
 
+function buildMirrorStand() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.06, 20), std(0x8a6f4a), 0, 0.03, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.5, 8), std(0xc9a24a, 0.4, { metalness: 0.5 }), 0, 0.3, 0));
+  const face = mesh(new THREE.CircleGeometry(0.3, 32), std(0xdfe8ec, 0.04, { metalness: 0.95 }), 0, 0.74, 0);
+  const ring = mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 36), std(0xc9a24a, 0.4, { metalness: 0.5 }), 0, 0.74, 0);
+  g.add(face, ring);
+  g.rotation.x = -0.18;
+  const w = new THREE.Group();
+  w.add(g);
+  return w;
+}
+
 export function makeCreations(scene) {
   const items = new Map();
+  let mirror = null;
+  function setMirror(on, x, z) {
+    if (on && !mirror) { mirror = buildMirrorStand(); mirror.position.set(x, 0, z); mirror.rotation.y = Math.atan2(-x, -z); scene.add(mirror); }
+    if (mirror) mirror.visible = !!on;
+  }
 
   function sync(list) {
     const ids = new Set();
@@ -117,5 +135,5 @@ export function makeCreations(scene) {
       if (sway) sway.rotation.z = Math.sin(t * 1.3) * 0.12;
     }
   }
-  return { sync, update };
+  return { sync, update, setMirror };
 }

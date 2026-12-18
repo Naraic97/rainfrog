@@ -12,6 +12,14 @@
   #meta { font-size: 13px; color: #5d695e; margin: 2px 0 0; }
   .night #meta { color: #b8c2d6; }
   #doing { font-size: 14px; margin: 8px 0 0; }
+  .entry.day { margin-top: 14px; }
+  .logrow { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 13px; line-height: 1.4; }
+  .logrow .when { color: #5d695e; font-size: 11px; min-width: 38px; font-variant-numeric: tabular-nums; }
+  .logrow .what { flex: 1; }
+  .logrow .what small { display: block; font-size: 11px; }
+  .logrow .q { font-style: italic; }
+  .logrow.thought, .logrow.say { color: #2d3a31; }
+  .logrow.note .what, .logrow.gift .what, .logrow.make .what { font-weight: 500; }
   #mind { margin: 6px 0 0; max-width: 340px; text-shadow: 0 0 6px rgba(223,230,220,0.95), 0 0 2px rgba(223,230,220,0.9); font-size: 13px; line-height: 1.4; }
   #mind q { display: block; font-style: italic; quotes: none; }
   #mind small { display: block; color: #5d695e; font-size: 11px; margin-top: 2px; }
@@ -43,6 +51,7 @@
   #gift .giftform { margin-top: 6px; display: grid; gap: 6px; }
   #gift textarea, #gift input { font: inherit; padding: 6px; border: 1px solid #b9c4b8; border-radius: 6px; background: #fbfdfb; width: 100%; box-sizing: border-box; }
   #gift .giftform button { justify-self: start; }
+  #gift .giftform[hidden] { display: none; }
   #tabs { flex-wrap: wrap; }
 </style>
 </head>

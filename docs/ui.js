@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay } from './life.js';
+import { weatherSentence, islandDay, ISLAND_DAY } from './life.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -69,7 +69,7 @@ function line(label, ...parts) {
   return p;
 }
 
-let data = { log: [], journal: '', notes: '', things: [], interests: { interests: [], wants: [], pastWants: [] }, events: [], abilities: { wake: 0, list: [] } };
+let data = { state: {}, log: [], journal: '', notes: '', things: [], interests: { interests: [], wants: [], pastWants: [] }, events: [], abilities: { wake: 0, list: [] } };
 
 function renderActivity() {
   view.replaceChildren();
@@ -150,36 +150,62 @@ function renderInterests() {
 
 let live = null; // what the always-on part last told us
 
+// every moment of the frog's days, newest first, grouped by island day
+const QUIET_KINDS = new Set(['amble', 'wait', 'refused']);
+function dayLog() {
+  const out = [];
+  const L = live || {};
+  for (const e of L.events && L.events.length ? L.events : data.events) {
+    if (QUIET_KINDS.has(e.kind)) continue;
+    if (e.kind === 'think' && e.text) { out.push({ t: e.t, kind: 'say', text: e.text }); continue; }
+    out.push({ t: e.t, kind: e.kind, text: e.label + (e.text ? ` — "${e.text}"` : '') });
+  }
+  for (const t of L.thoughts || []) out.push({ t: t.at, kind: 'thought', text: t.text, more: t.plan && t.plan.length ? 'then: ' + t.plan.join(', ') : '' });
+  for (const g of L.gifts || []) {
+    out.push({ t: g.at, kind: 'note', text: `Someone left it a note: “${g.text}”` });
+    if (g.seenAt && g.reaction) out.push({ t: g.seenAt, kind: 'thought', text: g.reaction, more: 'in answer to the note' });
+  }
+  for (const c of L.creations || []) out.push({ t: c.madeAt, kind: 'make', text: `Made a ${c.kind}${c.name ? ` called “${c.name}”` : ''}${c.near ? ` near ${c.near}` : ''}` });
+  for (const r of data.log) if (r.status === 'woke' && r.journal) out.push({ t: Date.parse(r.at), kind: 'reflection', text: r.journal, more: `Reflection ${r.n}` });
+  const seen = new Set();
+  return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep' };
+
 function renderLife() {
   view.replaceChildren();
   if (live) {
     const m = live.mind || {};
     view.append(el('p', 'quiet', `Running all the time. It thinks every so often when it is awake and has little planned${m.lastModel ? ` (last used ${m.lastModel})` : ''}. ${m.thinksToday || 0} live thoughts today.`));
     if (m.lastError) view.append(el('p', 'quiet', 'The model was busy at its last try, so it is waiting a while before thinking again.'));
-    for (const t of (live.thoughts || []).slice().reverse().slice(0, 12)) {
-      const box = el('div', 'entry');
-      box.append(el('h2', '', new Date(t.at).toISOString().slice(11, 16) + ' UTC · thought'));
-      box.append(el('p', '', t.text));
-      if (t.plan && t.plan.length) box.append(el('p', 'quiet', 'then: ' + t.plan.join(', ')));
-      view.append(box);
-    }
+    if (live.weather) view.append(el('p', 'quiet', `The real weather where the island is: ${weatherSentence(live.weather)}. Rain suits it; cold and heat wear it down.`));
   }
-  if (live && live.weather) view.append(el('p', 'quiet', `The real weather where the island is: ${weatherSentence(live.weather)}. Rain suits it; cold and heat wear it down.`));
-  if (live && live.creations && live.creations.length) {
-    const box = el('div', 'entry');
-    box.append(el('h2', '', 'THINGS IT HAS MADE'));
-    for (const c of live.creations.slice().reverse()) box.append(el('p', '', `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''} · ${ago(c.madeAt)}`));
-    view.append(box);
-  }
-  view.append(el('p', 'quiet', 'What its body has been doing, by the rules of the island.'));
-  const ev = (live && live.events && live.events.length ? live.events : data.events).slice().reverse().slice(0, 60);
-  if (!ev.length) { view.append(el('p', '', 'Nothing recorded yet.')); return; }
-  for (const e of ev) {
-    const t = new Date(e.t).toISOString().slice(11, 16) + ' UTC';
-    const box = el('div', 'entry');
-    box.append(el('h2', '', t + (e.kind === 'refused' ? ' · refused' : '')));
-    box.append(el('p', e.kind === 'refused' ? 'quiet' : '', e.kind === 'refused' ? e.text : e.label + (e.text ? ` — "${e.text}"` : '')));
-    view.append(box);
+  const entries = dayLog();
+  if (!entries.length) { view.append(el('p', '', 'Nothing recorded yet.')); return; }
+  const born = (data.state && data.state.born) || null;
+  const diaries = new Map(((live && live.diary) || []).map((d) => [d.day, d]));
+  let lastDay = null, box = null;
+  const dayHeader = (k) => {
+    const start = k * ISLAND_DAY;
+    const label = `Island day ${born ? islandDay(start, born) : '?'} · ${new Date(start).toISOString().slice(5, 10)} ${new Date(start).toISOString().slice(11, 16)}–${new Date(start + ISLAND_DAY).toISOString().slice(11, 16)} UTC`;
+    const h = el('div', 'entry day');
+    h.append(el('h2', '', label));
+    const d = diaries.get(k);
+    if (d) { h.append(el('p', 'k', 'Its diary for the day:')); h.append(el('p', '', d.text)); }
+    return h;
+  };
+  for (const e of entries) {
+    const k = Math.floor(e.t / ISLAND_DAY);
+    if (k !== lastDay) { lastDay = k; view.append(dayHeader(k)); }
+    const row = el('div', 'logrow ' + e.kind);
+    row.append(el('span', 'when', new Date(e.t).toISOString().slice(11, 16)));
+    const body = el('div', 'what');
+    body.append(el('span', e.kind === 'thought' || e.kind === 'say' ? 'q' : '', e.text));
+    if (e.more) body.append(el('small', 'quiet', e.more));
+    if (KIND_LABEL[e.kind]) row.append(el('span', 'badge', KIND_LABEL[e.kind]));
+    row.append(body);
+    view.append(row);
   }
 }
 
@@ -236,7 +262,7 @@ function renderGifts() {
   }
 }
 
-const TABS = [['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Life', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
+const TABS = [['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
 let current = 0;
 const GIFTS_TAB = 2;
 function show(i) {
@@ -273,7 +299,23 @@ function buildGiftBox() {
   key.type = 'password'; key.placeholder = 'passphrase'; key.autocomplete = 'off'; key.value = keyGet();
   const send = el('button', '', 'give it');
   const msg = el('div', 'quiet');
-  form.append(text, key, send, msg);
+  const item = document.createElement('select');
+  item.append(new Option('or hand it something…', ''), new Option('a hand mirror', 'mirror'));
+  const hand = el('button', '', 'hand it over');
+  form.append(text, key, send, item, hand, msg);
+  hand.addEventListener('click', async () => {
+    msg.textContent = '';
+    if (!mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
+    if (!item.value) { msg.textContent = 'Pick something to give it first.'; return; }
+    hand.disabled = true;
+    try {
+      const r = await fetch(mindUrl + '/grant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: item.value, key: key.value }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { keySet(key.value); msg.textContent = 'Handed over. It will go and try it out.'; item.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      else msg.textContent = j.error || 'That did not work.';
+    } catch (e) { msg.textContent = 'Could not reach it just now.'; }
+    hand.disabled = false;
+  });
   open.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) text.focus(); });
   send.addEventListener('click', async () => {
     msg.textContent = '';
@@ -311,6 +353,7 @@ function hud(state) {
 Promise.all([getJson('memory/state.json'), getJson('memory/log.json'), getText('memory/journal.md'), getText('memory/notes.md'), getJson('things.json'), getJson('memory/interests.json'), getJson('memory/events.json'), getJson('memory/abilities.json')]).then(([state, log, journal, notes, things, interests, events, abilities]) => {
   state = state || {};
   data = {
+    state,
     log: Array.isArray(log) ? log : [], journal, notes, things: (things && things.things) || [],
     interests: interests && interests.interests ? interests : { interests: [], wants: [], pastWants: [] },
     events: (events && events.events) || [], abilities: abilities && abilities.list ? abilities : { wake: 0, list: [] },
@@ -360,7 +403,7 @@ window.addEventListener('frog-mind', (e) => {
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
   showMind();
-  if (panel.classList.contains('open') && ['Life', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
+  if (panel.classList.contains('open') && ['Day log', 'Gifts', 'Interests'].includes(TABS[current][0])) show(current);
 });
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
