@@ -3,7 +3,7 @@
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
 import { makeSound } from './sound.js';
 import { makeRadioAudio, BANDS, houseStation, period } from './radio.js';
-import { addWorldSections, renderQuillTab } from './mindviews.js';
+import { addWorldSections, renderQuillTab, renderQuillCard } from './mindviews.js';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -530,6 +530,7 @@ function showMind() {
     const next = q.slice(0, 3).map(stepWords).filter(Boolean);
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next.length ? ' · next: ' + next.join(', then ') : ''}`));
   } else mindEl.append(el('small', '', 'no thoughts yet, it is just getting on with things'));
+  renderQuillCard(document.getElementById('qcard'), live, el, ago, () => { panel.classList.add('open'); show(TABS.findIndex((x) => x[0] === 'Quill')); });
   const skl = document.getElementById('skillsline');
   if (skl) skl.textContent = (live.skills || []).slice(0, 4).map((k) => `${k.name} L${k.level}`).join(' · ');
 }

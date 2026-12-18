@@ -129,3 +129,30 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
     row.append(said, key, go, note); you.append(row);
   }
 }
+
+// The little card on screen: who Quill is right now at a glance. Click it for his whole page.
+let qcardData = null;
+export function renderQuillCard(card, L, el, ago, open) {
+  if (!card) return;
+  qcardData = L && L.quill ? L : null;
+  if (!card.dataset.wired) { card.dataset.wired = '1'; card.addEventListener('click', () => open && open()); setInterval(() => drawCard(card, el, ago), 15000); }
+  drawCard(card, el, ago);
+}
+function drawCard(card, el, ago) {
+  const Q = qcardData && qcardData.quill;
+  card.classList.toggle('on', !!Q);
+  if (!Q) return;
+  const qa = life.quillAt(Date.now());
+  const label = qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label;
+  card.classList.toggle('asleep', !!qa.asleep); card.classList.toggle('visiting', !!qa.visiting);
+  card.replaceChildren();
+  const h = el('h2', '', Q.name); h.append(el('small', '', Q.stage));
+  const act = el('p', 'act'); act.append(el('i'), document.createTextNode(label));
+  const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(3, Math.min(100, Q.bond)) + '%'; bar.append(fill);
+  const bond = el('div', 'bond'); bond.append(bar, el('span', '', `friendship ${Q.bond}`));
+  card.append(h, act, bond);
+  const top = (Q.interests || []).slice(0, 3);
+  if (top.length) { const c = el('div', 'chips'); for (const i of top) { const sp = el('span', '', i.name); sp.append(el('em', '', '●'.repeat(i.strength))); c.append(sp); } card.append(c); }
+  const t = Q.thought;
+  if (t) { card.append(el('q', '', `“${t.text}”`)); card.append(el('small', '', `thought ${ago(t.at)}${Q.waiting ? ` · ${Q.waiting} to answer` : ''}`)); }
+}
