@@ -391,3 +391,13 @@ test('with a Claude key it asks Claude first and falls back to Gemini', async ()
   const { frog } = makeFrog({ PAGES_BASE: 'http://pages.test', ANTHROPIC_API_KEY: 'ck' });
   assert.ok(frog.env.ANTHROPIC_API_KEY);
 });
+
+test('a note is answered out loud: the reply is the first thing it says', async () => {
+  const sim = life.initialState(T0);
+  const m = { ...brain.emptyMind(), gifts: [{ id: 'g1', at: T0 - 1000, text: 'what would you like?', seenAt: null, reaction: null }] };
+  const out = await brain.think(sim, m, T0, 3, {}, env(), async () => new Response(okBody(reply('A mirror, please. I would like to see my face. Also soup.', 'wander'))));
+  assert.equal(out.sim.queue[0].a, 'say');
+  assert.equal(out.sim.queue[0].text, 'A mirror, please.');
+  assert.equal(out.sim.queue[1].a, 'wander');
+  assert.equal(out.m.gifts[0].reaction.startsWith('A mirror'), true);
+});

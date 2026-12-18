@@ -253,7 +253,8 @@ function buildAct(s, intent, cap) {
     const a = ACTIONS.think;
     addDo({ ms: a.minutes * MIN, extra: { use: 'think', doing: a.doing, restores: a.restores, cooldownKey: 'think', cooldownMs: a.cooldown * MIN, text: intent.text || null } });
   } else if (intent.a === 'say') {
-    addDo({ ms: 6000, extra: { use: 'say', doing: 'saying something', text: intent.text || '' } });
+    // longer words stay up longer, so they can be read
+    addDo({ ms: Math.min(16000, Math.max(6000, String(intent.text || '').length * 80)), extra: { use: 'say', doing: 'saying something', text: intent.text || '' } });
   } else {
     const m = Math.min(15, Math.max(1, intent.minutes || 3));
     addDo({ ms: m * MIN, extra: { use: 'wait', doing: 'sitting quietly' } });
@@ -493,7 +494,7 @@ export function pose(state, now) {
     x: seg.at.x, z: seg.at.z, yaw,
     mode: modes[seg.use] || 'sit',
     label: seg.doing,
-    text: seg.text && now - seg.start < 9000 ? seg.text : null,
+    text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
     sleeping: seg.use === 'sleep',
   };
   if (out.sleeping) return out;

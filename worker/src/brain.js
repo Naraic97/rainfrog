@@ -263,6 +263,12 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const next = { ...sim };
   if (r.intents.length) next.queue = r.intents;
   const read = new Set(unseen(m).map((g) => g.id));
+  // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
+  if (read.size && r.thought) {
+    const words = r.thought.match(/^.{1,140}?[.!?](?=\s|$)/);
+    const spoken = (words ? words[0] : r.thought.slice(0, 140)).replace(/"/g, "'");
+    next.queue = [{ a: 'say', text: spoken }, ...(next.queue || [])];
+  }
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)' } : g));
   const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => i.a + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
   let events = m.events;

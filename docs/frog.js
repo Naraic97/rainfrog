@@ -59,10 +59,9 @@ function paintedBody() {
     c.lerp(blotch, ss(0.56, 0.68, n) * topness * 0.6);
     const b = ss(0.1, -0.25, y) * ss(0.05, 0.5, z);
     c.lerp(belly, b);
-    // fine speckles: little pale and dark dots over the back and sides
+    // a few fine freckles over the back
     const sp = Math.sin(31 * x + 3.1) * Math.sin(29 * y + 1.7) * Math.sin(33 * z + 0.4);
-    if (sp > 0.55) c.lerp(belly, 0.5 * topness * (1 - b));
-    else if (sp < -0.6) c.lerp(blotch, 0.45 * topness * (1 - b));
+    if (sp < -0.72) c.lerp(blotch, 0.3 * topness * (1 - b));
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -140,19 +139,10 @@ export function makeFrog() {
 
   // chunky thighs at the sides, so it looks like it has back legs when it sits
   for (const side of [-1, 1]) {
-    const thigh = ball(darkSkin, 0.4, [side * 0.8, 0.42, 0.36], [0.72, 0.78, 1.1]);
-    thigh.rotation.y = side * 0.25;
+    const thigh = ball(skin, 0.34, [side * 0.78, 0.33, 0.12], [0.62, 0.72, 1.0]);
+    thigh.rotation.y = side * 0.2;
     outlined(thigh);
     body.add(thigh);
-  }
-
-  // brows: small bumps above the eyes that go up when it is pleased and droop when it is down
-  const brows = [];
-  for (const side of [-1, 1]) {
-    const brow = stick(ball(darkSkin, 0.115, [0, 0, 0], [1.5, 0.5, 0.8], [18, 10]), side * 0.37, 1.63, 0.0);
-    brow.userData.y0 = brow.position.y;
-    body.add(brow);
-    brows.push({ brow, side });
   }
 
   // a mouth that can open, a tongue that can flick out, and a throat that puffs when it croaks
@@ -339,13 +329,6 @@ export function makeFrog() {
       ft.g.rotation.y = ft.side * 0.35 * cur.slump;
       ft.g.rotation.x = -0.35 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.18 * cur.slump;
     }
-    // brows follow its mood: up when pleased, low and slanted when glum, raised when thinking
-    const mood = motion.mood === undefined ? 0.5 : motion.mood;
-    for (const b of brows) {
-      b.brow.position.y = b.brow.userData.y0 + 0.05 * clamp(mood, -1, 1) * 0.6 + 0.05 * cur.up - 0.04 * tired;
-      b.brow.rotation.z = b.side * -0.25 * clamp(-mood, 0, 1);
-    }
-
     // eyes follow the camera a little, look up when thinking, scan when looking out
     let tx = 0, ty = 0;
     if (camera) {
