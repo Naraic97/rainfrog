@@ -11,12 +11,12 @@ export const ABILITIES = [
   { id: 'library', wake: 4, label: 'The cafe gets a bookshelf', desc: 'You can read real old books a few pages at a time (LOOK UP with library:), and poems (poetry:).' },
   { id: 'longer_plans', wake: 5, label: 'Longer plans', desc: 'Your PLAN can have 16 steps instead of 8.' },
   { id: 'listening', wake: 6, label: 'A listening booth', desc: 'You can listen to real recordings of frogs, rain and wild places (LOOK UP with sounds:). Hearing them helps your own voice grow.' },
-  { id: 'reshape', wake: 8, label: 'Reshape yourself and the world', desc: 'You can change your own body (frog.js), the ground and light (world.js), the panel (ui.js) and the front page (index.html).' },
+  { id: 'reshape', wake: 8, label: 'Reshape the world', desc: 'You can change the ground and light (world.js), the panel (ui.js) and the front page (index.html). Your own body stays as it is; make new things and places instead.' },
   { id: 'more_hands', wake: 15, label: 'More hands', desc: 'You can write 10 files a wake instead of 6, up to 60 KB each instead of 40 KB.' },
 ];
 // It has only ever lived on its island, so it must not know the human world by itself.
 export const NAIVE = 'You are a small animal who has only ever lived on this island. You know only what you have seen, done, felt or been told here. You do not know human things you have not met: not science words like atom, not games like chess, not countries, machines or history. When you read or hear a word or idea you have no experience of, you do not know it. Say you have not heard that word, ask what it is, or guess from what you do know in a small animal way (a guess can be wrong). Never explain it with outside knowledge. Something you were told is only words someone said to you until you understand it.';
-export const CORE_FILES = ['docs/frog.js', 'docs/world.js', 'docs/ui.js', 'docs/index.html'];
+export const CORE_FILES = ['docs/world.js', 'docs/ui.js', 'docs/index.html'];
 
 export function abilitiesFor(n) { return ABILITIES.filter((a) => n >= a.wake).map((a) => a.id); }
 export function nextAbility(n) { return ABILITIES.find((a) => n < a.wake) || null; }

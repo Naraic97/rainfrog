@@ -2,7 +2,7 @@
 
 A small 3D rain frog that wakes up four times a day, remembers what it wrote down, and changes its own little 3D world. Visitors can drag to look around it.
 
-Nobody told it what to like. It starts with a body (`docs/frog.js`), a plain island (`docs/world.js`), a page (`docs/index.html`), an empty journal and empty notes. What it becomes depends on what it chooses to do.
+Nobody told it what to like. It starts with a body (`docs/frog.js`, which it cannot change), a plain island (`docs/world.js`), a page (`docs/index.html`), an empty journal and empty notes. What it becomes depends on what it chooses to do.
 
 ## How it works
 
