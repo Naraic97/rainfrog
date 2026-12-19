@@ -171,6 +171,13 @@ export function broadcast(band, topic, r, ctx = {}) {
 }
 
 // when nobody is listening the radio is still playing something: the dial wanders by itself, so this is what it is on
+// real streams that play almost everywhere, used when the chosen station will not play in a visitor's browser
+export const BACKUP_STREAMS = [
+  { url: 'https://stream.radioparadise.com/mp3-128', name: 'Radio Paradise', country: 'the United States' },
+  { url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', name: 'Radio Swiss Classic', country: 'Switzerland' },
+  { url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128', name: 'Radio Swiss Jazz', country: 'Switzerland' },
+];
+
 export function houseStation(now, ctx = {}) {
   const d = dialAt(now, []);
   const slot = Math.floor(now / (25 * 60_000));
@@ -333,15 +340,27 @@ export function makeRadioAudio() {
     const sg = ac.createGain(); sg.gain.setValueAtTime(0.22, ac.currentTime); sg.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.1);
     sweep.connect(bp); bp.connect(sg); sg.connect(out); sweep.start(); sweep.stop(ac.currentTime + 1.2); T.add(sweep);
     // a real station: just play the stream. If it will not play here, fall back to something made up so it is never silent.
+    // Some stations will not play in some browsers, so other real stations are tried before anything made up is used.
     if (st.stream && /^https:\/\//.test(st.stream) && typeof Audio !== 'undefined') {
-      try {
-        const el = new Audio(); el.src = st.stream; el.volume = 0.75; el.preload = 'none';
-        const kill = () => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) { /* gone */ } };
-        T.add({ stop: kill, disconnect() {} });
-        el.addEventListener('error', () => { kill(); if (cur && cur.T === T) { T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } }, { once: true });
-        const p = el.play(); if (p && p.catch) p.catch(() => { if (cur && cur.T === T) { T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } });
-        return;
-      } catch (e) { /* fall through to the made-up version */ }
+      const tries = [{ url: st.stream, name: null }, ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
+      let i = 0, el = null;
+      const kill = () => { try { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
+      T.add({ stop: kill, disconnect() {} });
+      const giveUp = () => { if (cur && cur.T === T) { T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } };
+      const next = () => {
+        kill();
+        if (!cur || cur.T !== T) return;
+        if (i >= tries.length) return giveUp();
+        const t = tries[i++];
+        try {
+          const mine = new Audio(); el = mine; mine.src = t.url; mine.volume = 0.75; mine.preload = 'none';
+          mine.addEventListener('error', () => { if (el === mine) next(); }, { once: true });
+          const p = mine.play(); if (p && p.catch) p.catch((e) => { if (el !== mine) return; if (e && e.name === 'NotAllowedError') giveUp(); else next(); });
+          if (t.name && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('radio-backup', { detail: { name: t.name, country: t.country } }));
+        } catch (e) { next(); }
+      };
+      next();
+      return;
     }
     const dest = ac.createGain(); dest.gain.value = 1; dest.connect(fade); T.add(dest);
     crackle(T, dest, r);

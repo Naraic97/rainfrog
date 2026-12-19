@@ -627,6 +627,8 @@ function showRadio() {
   say(); clearInterval(radioTick); radioTick = setInterval(say, 3000);
 }
 let radioTick = null;
+// the chosen station would not play in this browser, so another real one is on: say which
+window.addEventListener('radio-backup', (e) => { const sp = radioEl && radioEl.querySelectorAll('.top span'); if (sp && sp[1] && e.detail) { sp[1].textContent = e.detail.name; if (sp[2]) sp[2].textContent = e.detail.country || ''; } });
 if (radioBtn) radioBtn.addEventListener('click', async () => {
   const on = await radioAudio.enable(!radioAudio.enabled);
   radioBtn.textContent = on ? 'radio sound on' : 'radio sound off';
