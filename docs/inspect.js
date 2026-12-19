@@ -14,6 +14,28 @@ const PLACE_WORDS = {
   bugpatch: /bug patch|fly|flies|catch|ate|eating/i, burrow: /burrow|nap|sleep|asleep|dream/i, hill: /hill|look(ing)? out|lookout/i, mirror: /mirror|gaz/i,
 };
 const PLACE_NAMES = { cafe: 'The internet cafe', workshop: 'The workshop', radio: 'The radio', shrine: 'The offering shrine', mailbox: 'The mailbox', pond: 'The pond', puddle: 'The puddle', bugpatch: 'The bug patch', burrow: 'The burrow', hill: 'The hill', mirror: 'The hand mirror' };
+// where Quill has been: his wandering is a pure function of the time, so the last few hours can be replayed
+const NEAR = { cafe: [2.9, 4], workshop: [2.1, 3.5], radio: [0.9, 2.8], shrine: [0.9, 2.8], mailbox: [0.9, 2.5], burrow: [0, 2.8], puddle: [0, 2.8], pond: [0, 5], hill: [0, 3.2], bugpatch: [0, 2.8], mirror: [0, 2.2] };
+function quillRows(id, Q, L, thing) {
+  const rows = [], seed = (L.sim && L.sim.seed) || 1337, nowT = Date.now();
+  let cx, cz, rad;
+  if (thing) { cx = thing.x; cz = thing.z; rad = 2.6; } else {
+    const P = life.PLACES[id], n = NEAR[id]; if (!P || !n) return rows;
+    const d = Math.hypot(P.x, P.z) || 1; cx = P.x + (P.x / d) * n[0]; cz = P.z + (P.z / d) * n[0]; rad = n[1];
+  }
+  let run = null;
+  const flush = () => { if (run) { const mins = Math.max(1, Math.round((run.end - run.start) / 60000)); rows.push([run.start, `${run.label}${mins > 1 ? ` (about ${mins} min)` : ''}`]); run = null; } };
+  for (let t = nowT - 5 * 3600000; t <= nowT; t += 70000) {
+    const q = life.quillAt(t, seed);
+    const near = !q.asleep && Math.hypot(q.x - cx, q.z - cz) < rad;
+    if (near) { if (run && run.label === q.label) run.end = t; else { flush(); run = { start: t, end: t, label: q.label }; } } else flush();
+  }
+  flush();
+  if (id === 'radio') for (const e of (L.events || [])) if (/radio|listen/i.test(String(e.label || '')) && nowT - e.t < 5 * 3600000) { const q = life.quillAt(e.t, seed, { frogListens: true }); if (q.radio) rows.push([e.t, 'sat by the radio and listened along with Mizzle']); }
+  if (id === 'cafe') for (const w of (Q.watched || [])) rows.push([w.at, `watched “${String(w.title || '').slice(0, 60)}” on the glowing screen`]);
+  rows.sort((a, b) => b[0] - a[0]);
+  return rows.slice(0, 5);
+}
 function targetInfo(who) {
   const L = live || {}, rows = [], now = [];
   if (who.startsWith('thing:')) {
@@ -23,7 +45,7 @@ function targetInfo(who) {
     now.push(`${c.name ? `"${c.name}", ` : ''}${kind}${c.near ? `, near ${c.near}` : ''}`);
     if (c.madeAt) rows.push([c.madeAt, 'he made it']);
     for (const e of (L.events || [])) if (c.name && String(e.label || '').toLowerCase().includes(String(c.name).toLowerCase().slice(0, 14))) rows.push([e.t, e.label]);
-    return { title: c.name || `A ${c.kind}`, now, rows };
+    return { title: c.name || `A ${c.kind}`, now, rows, quill: quillRows(null, L.quill || {}, L, c) };
   }
   const id = who.slice(6), rx = PLACE_WORDS[id];
   if (rx) for (const e of (L.events || [])) if (rx.test(String(e.label || ''))) rows.push([e.t, e.label]);
@@ -33,8 +55,8 @@ function targetInfo(who) {
   if (id === 'shrine') { const o = ((L.workshop && L.workshop.items) || []).filter((i) => i.where === 'offered').map((i) => i.name); now.push(o.length ? `waiting here: ${o.join(', ')}` : 'nothing is waiting here'); for (const h of ((L.workshop && L.workshop.history) || []).slice(-4)) if (/shrine/i.test(h.text)) rows.push([h.at, h.text]); }
   if (id === 'mailbox') { for (const g of (L.gifts || []).slice(-4)) rows.push([g.at, `a note: ${String(g.text || '').slice(0, 60)}`]); }
   rows.sort((a, b) => b[0] - a[0]);
-  const seen = new Set(); const out = rows.filter((r) => { const k = String(r[1]); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
-  return { title: PLACE_NAMES[id] || 'A place', now, rows: out };
+  const seen = new Set(); const out = rows.filter((r) => { const k = String(r[1]); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 7);
+  return { title: PLACE_NAMES[id] || 'A place', now, rows: out, quill: quillRows(id, (L.quill || {}), L) };
 }
 const dots = (n) => '●'.repeat(Math.max(0, n)) + '○'.repeat(Math.max(0, 5 - n));
 function frogInfo() {
@@ -63,7 +85,11 @@ function showTip(who, x, y) {
     const t = targetInfo(who);
     tip.append(el('b', '', t.title));
     for (const n of t.now.slice(0, 2)) tip.append(el('p', '', n));
-    if (t.rows[0]) tip.append(el('small', '', `${ago(t.rows[0][0])}: ${String(t.rows[0][1]).slice(0, 90)}`));
+    const n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
+    if (t.rows[0]) tip.append(el('small', '', `${n1}, ${ago(t.rows[0][0])}: ${String(t.rows[0][1]).slice(0, 80)}`));
+    if (t.quill && t.quill[0]) tip.append(el('small', '', `${n2}, ${ago(t.quill[0][0])}: ${String(t.quill[0][1]).slice(0, 80)}`));
+    if (!t.rows[0] && !(t.quill && t.quill[0])) tip.append(el('small', '', 'Nothing much here lately'));
+    tip.append(el('small', '', 'click for more'));
   } else if (who === 'frog') {
     const f = frogInfo();
     tip.append(el('b', '', f.name), el('span', 'mood', f.mood ? `feeling ${f.mood}` : ''));
@@ -104,9 +130,12 @@ function draw() {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
     for (const n of t.now) body.append(el('p', 'big', n));
-    body.append(el('h4', '', 'Recent activity'));
-    if (!t.rows.length) body.append(el('p', 'quiet', 'Nothing much has happened here lately.'));
-    for (const [at, text] of t.rows) body.append(row(ago(at), String(text).slice(0, 110)));
+    const who1 = (live && live.name) || 'Mizzle', who2 = (live && live.quill && live.quill.name) || 'Quill';
+    for (const [name, list, none] of [[who1, t.rows, 'Nothing much has happened here lately.'], [who2, t.quill || [], 'Has not been here lately.']]) {
+      body.append(el('h4', '', name));
+      if (!list.length) body.append(el('p', 'quiet', none));
+      for (const [at, text] of list) { const r = el('div', 'arow'); r.append(el('span', 'when', ago(at)), el('span', 'what', String(text).slice(0, 140))); body.append(r); }
+    }
   } else if (mode === 'frog') {
     const f = frogInfo();
     body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name));

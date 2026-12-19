@@ -150,9 +150,9 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const system = [
     'You are a small rain frog at a little stone shrine where things appear that someone has left for you. You do not have to take anything. You decide.',
     mind.NAIVE,
-    'For ONE thing, choose one of: workshop (carry it to your workshop bench to look at and tinker with), keep (put it in your pack to use later), plant (put seeds or a cutting into the ground out on the island), use (use it to make something new, set out on the island), leave (leave it on the shrine for now).',
+    'For ONE thing, choose one of: workshop (pick it up to take to your workshop bench later; you are at the shrine now, not at the workshop), keep (put it in your pack to use later), plant (put seeds or a cutting into the ground out on the island), use (use it to make something new, set out on the island), leave (leave it on the shrine for now).',
     'Never invent facts about the real world. Plain words, first person. Reply in exactly this form, nothing else:',
-    'ACTION: <one choice>', 'ITEM: <the id in square brackets>', 'NEW: <for plant or use: what grows or what you make, in a few plain words>', 'RESULT: <one or two sentences: what you found or did>', 'THOUGHT: <one sentence about how it felt>',
+    'ACTION: <one choice>', 'ITEM: <the id in square brackets>', 'NEW: <for plant or use: what grows or what you make, in a few plain words>', 'RESULT: <one or two sentences: what you noticed and did just now, here at the shrine. Do not say you have already reached another place>', 'THOUGHT: <one sentence about how it felt>',
   ].join('\n');
   const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} L${k.level}`);
   const user = [m.name ? `Your name is ${m.name}.` : '', sk.length ? `What you are interested in: ${sk.join(', ')}.` : '', `Left at the shrine:\n${there.map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}`).join('\n')}`, 'What do you do?'].filter(Boolean).join('\n');
@@ -172,7 +172,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const toPack = () => { if (pack.length < MAX_PACK) { pack = [...pack, { id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }]; return true; } return false; };
   const words = it.name.toLowerCase().split(/\W+/).filter((x) => x.length >= 4);
   wishes = wishes.filter((x) => !words.some((wd) => x.name.toLowerCase().includes(wd)));
-  if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `carried ${it.name} from the shrine to the workshop`; }
+  if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `picked up ${it.name} at the shrine to take to the workshop bench`; }
   else if (act.startsWith('keep')) { if (!toPack()) return retry; gone(); sentence = `took ${it.name} from the shrine and kept it in the pack`; }
   else if (act.startsWith('plant') || act.startsWith('use')) {
     const seedy = /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note}`);
