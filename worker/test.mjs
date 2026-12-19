@@ -967,7 +967,7 @@ test('at the radio the frog hears a real station and the track playing; with non
   assert.equal(a.radio.now.stream, 'https://stream.example/jazz');
   assert.equal(a.radio.now.nowPlaying, 'Miles Davis - So What');
   assert.match(a.radio.now.extract, /Radio Swiss Jazz, from Switzerland.*Miles Davis/);
-  assert.ok(a.events.some((e) => /listened to Radio Swiss Jazz: Miles Davis - So What/.test(e.label)));
+  assert.ok(a.events.some((e) => /tuned to Radio Swiss Jazz \(.* FM\): Miles Davis - So What/.test(e.label)));
   assert.match(JSON.stringify(calls.model.at(-1).body), /Miles Davis - So What/);
   const pub = ws.workshopPublic(sim, a, T0 + 2000).radio;
   assert.equal(pub.now.stream, 'https://stream.example/jazz');
@@ -1192,4 +1192,33 @@ test('what you leave appears at the offering shrine; he walks over and chooses: 
   assert.ok(none.events.at(-1).label.includes('nothing new'));
   // the live prompt tells him something is waiting, and he can plan to go there
   assert.match(shelf.promptLines(m, T0).join('\n'), /offering shrine \(use shrine\)/);
+});
+
+// ---- the dial ----
+import * as dial from '../docs/dial.js';
+test('dial: every station has one fixed spot, Radio 4 is on 198 kHz long wave, and tuning finds it', () => {
+  const r4 = dial.STATIONS.find((s) => s.name === 'BBC Radio 4'), ws = dial.STATIONS.find((s) => s.name === 'BBC World Service');
+  assert.deepEqual([r4.wave, r4.freq, ws.wave, ws.freq], ['LW', 198, 'MW', 648]);
+  const fm = dial.STATIONS.filter((s) => s.wave === 'FM').map((s) => s.freq).sort((a, b) => a - b);
+  for (let i = 1; i < fm.length; i++) assert.ok(fm[i] - fm[i - 1] >= 0.39, 'stations are spread out');
+  assert.equal(dial.stationAtDial('LW', 199).name, 'BBC Radio 4');
+  assert.equal(dial.stationAtDial('LW', 230), null, 'between stations is static');
+  assert.equal(dial.stationAtDial('FM', fm[3]).freq, fm[3]);
+  assert.ok(dial.signalAt('LW', 198) > 0.99 && dial.signalAt('LW', 230) === 0);
+  assert.equal(dial.dialText('LW', 198), '198 kHz LW'); assert.equal(dial.dialText('FM', 93.5), '93.5 MHz FM');
+});
+
+test('dial: he turns the dial, is shown real stations with frequencies, and stops on the one he names', async () => {
+  const sim = { ...life.newSim ? life.newSim(T0, 5) : {} };
+  let seen = '';
+  const tuneFn = async (system, user) => { seen = user; const m = user.match(/- ([\d.]+) (kHz|MHz) (LW|MW|FM): /); return { text: `TUNE: ${m[1]} ${m[2]}` }; };
+  const stationFn = async () => null;
+  const fakeFetch = async () => new Response(new Uint8Array(8), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
+  const mk = () => ({ ...brain.emptyMind(), radio: radio.emptyRadio() });
+  const act = { start: T0, end: T0 + 240000, segs: [{ k: 'do', use: 'listen', start: T0, end: T0 + 240000, doing: 'listening' }] };
+  const out = await ws.radioStep({ act, seed: 1, weather: null }, mk(), T0 + 1000, { GEMINI_API_KEY: 'x' }, { tuneFn, stationFn, fetchFn: fakeFetch, rnd: () => 0.4 });
+  assert.match(seen, /Where do you stop\?/);
+  assert.ok(out.radio.now && out.radio.now.station && out.radio.now.stream, 'a real station is on');
+  assert.ok(out.radio.now.freq && out.radio.now.wave, 'with its place on the dial');
+  assert.match(out.events.at(-1).label || out.events.at(-2).label, /tuned to|listened/);
 });

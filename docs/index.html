@@ -89,6 +89,15 @@
   #radiobox .eq i:nth-child(2) { animation-delay: -.3s; } #radiobox .eq i:nth-child(3) { animation-delay: -.6s; } #radiobox .eq i:nth-child(4) { animation-delay: -.15s; } #radiobox .eq i:nth-child(5) { animation-delay: -.45s; }
   @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 24px; } }
   #radiosound { display: none !important; }
+  #radiobox { flex-wrap: wrap; }
+  #radiobox .dial { flex: 0 0 100%; margin-top: 6px; padding-top: 6px; border-top: 1px solid #4a3a2c; }
+  #radiobox .waves { display: flex; gap: 4px; margin-bottom: 4px; }
+  #radiobox .waves button { font: inherit; font-size: 10.5px; letter-spacing: .08em; padding: 1px 8px; border: 1px solid #6b5a48; border-radius: 10px; background: none; color: #cdbd9f; cursor: pointer; }
+  #radiobox .waves button.on { background: #e6b86a; color: #2d2118; border-color: #e6b86a; }
+  #radiobox .tuner { width: 100%; margin: 2px 0; accent-color: #e6b86a; }
+  #radiobox .dialtext { font-size: 11px; color: #cdbd9f; font-variant-numeric: tabular-nums; }
+  #radiobox .dialtext .readout { color: #e6b86a; letter-spacing: .06em; }
+  #radiobox .dialtext .back { font: inherit; font-size: 11px; margin-left: 8px; background: none; border: 0; color: #e6b86a; text-decoration: underline; cursor: pointer; padding: 0; }
   #radiobox .top span { white-space: nowrap; }
   @media (max-width: 900px) { #radiobox { bottom: 84px; } #cafe { bottom: 148px; } }
   /* with the activity panel open the sound buttons step out of its way */
@@ -160,7 +169,7 @@
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=20261219m"></script>
-<script type="module" src="ui.js?v=20261219m"></script>
+<script type="module" src="world.js?v=20261219n"></script>
+<script type="module" src="ui.js?v=20261219n"></script>
 </body>
 </html>

@@ -5,51 +5,9 @@
 
 const hashPick = (arr, r) => arr[Math.floor(r * arr.length) % arr.length];
 
-// ukOnly: the BBC's home stations only play inside the UK. The Worker is outside the UK so it cannot test them;
-// they are taken on trust, each visitor's own browser tries them, and anyone abroad drops to the backup stations
-const S = (name, url, country, genre, ukOnly) => (ukOnly ? { name, url, country, genre, ukOnly: true } : { name, url, country, genre });
-const SOMA = (id, name, genre) => S(`SomaFM ${name}`, `https://ice1.somafm.com/${id}-128-mp3`, 'the United States', genre);
-export const CURATED = {
-  music: [
-    S('Radio Swiss Jazz', 'https://stream.srg-ssr.ch/m/rsj/mp3_128', 'Switzerland', 'jazz'),
-    S('Radio Swiss Classic', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'Switzerland', 'classical'),
-    S('Radio Swiss Pop', 'https://stream.srg-ssr.ch/m/rsp/mp3_128', 'Switzerland', 'pop'),
-    S('Radio Paradise Mellow', 'https://stream.radioparadise.com/mellow-128', 'the United States', 'mellow'),
-    S('Radio Paradise', 'https://stream.radioparadise.com/mp3-128', 'the United States', 'eclectic'),
-    S('Radio Paradise Rock', 'https://stream.radioparadise.com/rock-128', 'the United States', 'rock'),
-    S('FIP', 'https://icecast.radiofrance.fr/fip-midfi.mp3', 'France', 'eclectic'),
-    S('FIP Jazz', 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3', 'France', 'jazz'),
-    S('FIP Groove', 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3', 'France', 'soul'),
-    S('FIP Reggae', 'https://icecast.radiofrance.fr/fipreggae-midfi.mp3', 'France', 'reggae'),
-    S('France Musique', 'https://icecast.radiofrance.fr/francemusique-midfi.mp3', 'France', 'classical'),
-    S('KEXP', 'https://kexp.streamguys1.com/kexp160.aac', 'the United States', 'indie'),
-    S('NTS 1', 'https://stream-relay-geo.ntslive.net/stream', 'the United Kingdom', 'eclectic'),
-    S('NTS 2', 'https://stream-relay-geo.ntslive.net/stream2', 'the United Kingdom', 'eclectic'),
-    SOMA('secretagent', 'Secret Agent', 'jazz'), SOMA('sonicuniverse', 'Sonic Universe', 'jazz'),
-    SOMA('folkfwd', 'Folk Forward', 'folk'), SOMA('thistle', 'Thistle Radio', 'folk'), SOMA('bootliquor', 'Boot Liquor', 'folk'),
-    SOMA('illstreet', 'Illinois Street Lounge', 'lounge'), SOMA('indiepop', 'Indie Pop Rocks', 'indie'), SOMA('poptron', 'PopTron', 'pop'),
-    SOMA('covers', 'Covers', 'pop'), SOMA('reggae', 'Heavyweight Reggae', 'reggae'), SOMA('groovesalad', 'Groove Salad', 'chill'),
-    SOMA('beatblender', 'Beat Blender', 'chill'), SOMA('cliqhop', 'cliqhop idm', 'electronic'), SOMA('vaporwaves', 'Vaporwaves', 'electronic'),
-  ],
-  history: [
-    S('Classic Vinyl HD', 'https://icecast.walmradio.com:8443/classic', 'the United States', 'oldies'),
-    S('Radio Swiss Classic', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'Switzerland', 'classical'),
-    S('BBC World Service', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'the United Kingdom', 'talk'),
-    S('BBC Radio 4', 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', 'the United Kingdom', 'talk', true),
-    SOMA('7soul', 'Seven Inch Soul', 'oldies'), SOMA('seventies', 'Left Coast 70s', 'oldies'), SOMA('u80s', 'Underground 80s', 'oldies'),
-    SOMA('bagel', 'BAGeL Radio', 'oldies'), SOMA('sf1033', 'SF 10-33', 'oldies'),
-  ],
-  nature: [SOMA('dronezone', 'Drone Zone', 'ambient'), SOMA('lush', 'Lush', 'ambient'), SOMA('groovesalad', 'Groove Salad', 'ambient'), SOMA('gsclassic', 'Groove Salad Classic', 'ambient'), SOMA('synphaera', 'Synphaera Radio', 'ambient')],
-  sky: [SOMA('deepspaceone', 'Deep Space One', 'ambient'), SOMA('spacestation', 'Space Station Soma', 'ambient'), SOMA('missioncontrol', 'Mission Control', 'ambient'), SOMA('thetrip', 'The Trip', 'ambient')],
-  deep: [SOMA('dronezone', 'Drone Zone', 'ambient'), SOMA('fluid', 'Fluid', 'ambient'), SOMA('n5md', 'n5MD Radio', 'ambient'), SOMA('digitalis', 'Digitalis', 'ambient')],
-  faraway: [
-    S('Radio Paradise Global', 'https://stream.radioparadise.com/global-128', 'the United States', 'world'),
-    S('FIP World', 'https://icecast.radiofrance.fr/fipworld-midfi.mp3', 'France', 'world'),
-    S('BBC World Service', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'the United Kingdom', 'talk'),
-    S('BBC Radio 4', 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', 'the United Kingdom', 'talk', true),
-    SOMA('suburbsofgoa', 'Suburbs of Goa', 'world'), SOMA('thistle', 'Thistle Radio', 'world'), SOMA('reggae', 'Heavyweight Reggae', 'world'),
-  ],
-};
+import { CURATED, STATIONS, freqFor, waveOf } from '../../docs/dial.js';
+export { CURATED };
+
 // what kind of music a radio topic is
 const FOLK = /folk|banjo|accordion|bagpipe|ukulele|harp|jig|barn/, CLASSICAL = /violin|cello|piano|flute|organ|waltz|lullaby|hymn|classical/, JAZZ = /jazz|blues|ragtime|dance band|swing/;
 export const genreOf = (topic) => { const t = String(topic || ''); return JAZZ.test(t) ? 'jazz' : CLASSICAL.test(t) ? 'classical' : FOLK.test(t) ? 'folk' : null; };

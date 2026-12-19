@@ -364,6 +364,8 @@ export function makeRadioAudio() {
       return;
     }
     const dest = ac.createGain(); dest.gain.value = 1; dest.connect(fade); T.add(dest);
+    // between stations on the dial: only static
+    if (st.band === 'static') { loopNoise(T, dest, 'bandpass', 2400, 0.26, 0.5); loopNoise(T, dest, 'highpass', 5000, 0.07); crackle(T, dest, r); return; }
     crackle(T, dest, r);
     const topic = String(st.topic || st.title || '').toLowerCase();
     // a presenter talks now and then, line by line, while the music or the hum carries on underneath

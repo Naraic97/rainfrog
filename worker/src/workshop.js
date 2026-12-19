@@ -5,7 +5,8 @@ import * as mind from '../../engine/mind.mjs';
 import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { modelFromText } from '../../docs/shapes.js';
-import { findStation } from './realradio.js';
+import { findStation, probe } from './realradio.js';
+import { STATIONS, bandOfStation, dialText, freqFor, WAVES } from '../../docs/dial.js';
 // stations played lately, so a wider range comes round instead of the same few
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt } from './shelf.js';
@@ -188,6 +189,30 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
 }
 
 // ---------- the radio ----------
+// his turn of the dial: a few real stations he passes over, each with its frequency, and he stops on one
+async function tuneStep(sim, radio, now, env, rnd, fetchFn, o) {
+  const level = radioLevel(radio.listens);
+  const found = level >= 4 ? radio.found || [] : [];
+  const reach = (s) => { const b = bandOfStation(s.name); return BANDS[b] && (!BANDS[b].far || found.includes(b)); };
+  const heard = new Set((radio.log || []).map((e) => e.station).filter(Boolean)), recent = new Set(recentStations(radio));
+  const pool = STATIONS.filter(reach).filter((s) => !recent.has(s.name));
+  const bag = [...pool].map((s) => [rnd(), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const scan = bag.slice(0, 6).sort((a, b) => (a.wave === b.wave ? a.freq - b.freq : a.wave < b.wave ? -1 : 1));
+  if (scan.length < 2) return null;
+  const system = ['You are a small rain frog turning the dial of an old radio in your workshop. Between stations there is only static. You pass over a few real stations, and you stop on one.',
+    mind.NAIVE, 'Reply with exactly one line, nothing else: TUNE: <the frequency exactly as written, with its unit>'].join('\n');
+  const user = `You turn the dial and pass over these, in order:\n${scan.map((s) => `- ${dialText(s.wave, s.freq)}: ${s.name}${s.country ? `, from ${s.country}` : ''}${s.genre ? ` (${s.genre})` : ''}${heard.has(s.name) ? ' (you have heard this before)' : ''}`).join('\n')}\nWhere do you stop?`;
+  const res = await (o.tuneFn || ask)(system, user, env, fetchFn);
+  const m1 = String(res && res.text || '').match(/TUNE\s*:\s*([\d.]+)\s*(kHz|MHz)?/i);
+  if (!m1) return null;
+  const f = Number(m1[1]);
+  const station = scan.find((s) => Math.abs(s.freq - f) < 0.06 || (s.wave !== 'FM' && Math.abs(s.freq - f) < 1)) ;
+  if (!station) return null;
+  const real = station.ukOnly ? { ...station, nowPlaying: null } : await probe(station, fetchFn);
+  if (!real) return null;
+  return { station, real, band: bandOfStation(station.name) };
+}
+
 export async function radioStep(sim, m, now, env, o = {}) {
   const rnd = o.rnd || Math.random, browseFn = o.browseFn || mind.browse, fetchFn = o.fetchFn || fetch;
   let radio = m.radio || emptyRadio();
@@ -212,7 +237,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     try { real = await (o.stationFn || findStation)(hb, ht, rnd, fetchFn, recentStations(radio)); } catch (e) { real = null; }
     if (real) {
       const np = real.nowPlaying;
-      radio = { ...radio, houseTryAt: 0, house: { id: `house${now}`, at: now, band: hb, freq: freqOf(hb), topic: ht, title: np || real.name, nowPlaying: np || null, stream: real.url, station: { name: real.name, country: real.country || '', genre: real.genre || '' },
+      radio = { ...radio, houseTryAt: 0, house: { id: `house${now}`, at: now, band: hb, ...freqFor(real), freq: freqFor(real).freq, topic: ht, title: np || real.name, nowPlaying: np || null, stream: real.url, station: { name: real.name, country: real.country || '', genre: real.genre || '' },
         extract: `${real.name}${real.country ? `, from ${real.country}` : ''}. ${np ? `Playing now: ${np}.` : ''}` } };
     } else radio = { ...radio, houseTryAt: now + 4 * 60_000 };
     m = { ...m, radio };
@@ -222,11 +247,18 @@ export async function radioStep(sim, m, now, env, o = {}) {
   if (radio.now && radio.now.actStart === at.act.start) return m;
 
   const show = showNow(radio, now);
-  const pick = show ? { band: show.band } : pickBand(radio, now, rnd(), rnd());
+  // he turns the dial himself: he is told which stations his turning passes over (with their real frequencies) and stops on one
+  let tuned = null;
+  if (!show && o.tune !== false && hasModel(env)) { try { tuned = await tuneStep(sim, radio, now, env, rnd, fetchFn, o); } catch (e) { tuned = null; } }
+  const pick = tuned ? { band: tuned.band } : show ? { band: show.band } : pickBand(radio, now, rnd(), rnd());
   const band = pick.band;
-  let st = { id: String(now), actStart: at.act.start, until: at.seg.end, band, freq: freqOf(band), topic: null, title: null, extract: '', speech: '', discovered: pick.discovered || null };
+  let st = { id: String(now), actStart: at.act.start, until: at.seg.end, band, freq: tuned ? tuned.station.freq : freqOf(band), wave: tuned ? tuned.station.wave : 'FM', topic: null, title: null, extract: '', speech: '', discovered: pick.discovered || null };
   let secret = null;
-  if (band === 'signal') {
+  if (tuned) {
+    const real = tuned.real, np = real.nowPlaying;
+    st = { ...st, topic: real.genre || null, title: np || real.name, station: { name: real.name, country: real.country || '', genre: real.genre || '' }, stream: real.url, nowPlaying: np || null, lines: [], speech: '',
+      extract: `${real.name}${real.country ? `, from ${real.country}` : ''}, at ${dialText(tuned.station.wave, tuned.station.freq)}. ${np ? `The track playing now: ${np}.` : 'No track name came through.'}` };
+  } else if (band === 'signal') {
     const sig = signalContent(rnd());
     secret = sig.answer;
     st = { ...st, title: sig.title, extract: sig.extract, digits: sig.digits, morse: sig.morse, kind: sig.kind };
@@ -237,6 +269,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     // a real station if one is playing right now; otherwise something made up so there is always something on
     let real = null;
     if (o.stationFn !== false) { try { real = await (o.stationFn || findStation)(band, topic, rnd, fetchFn, recentStations(radio)); } catch (e) { real = null; } }
+    if (real) { const fq = freqFor(real); st = { ...st, freq: fq.freq, wave: fq.wave }; }
     if (real) {
       const np = real.nowPlaying;
       st = { ...st, topic, title: np || real.name, station: { name: real.name, country: real.country || '', genre: real.genre || '' }, stream: real.url, nowPlaying: np || null, lines: [], speech: '',
@@ -249,7 +282,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   let thought = null, notable = false;
   if (hasModel(env)) {
     const system = `You are a small rain frog listening to a real radio in your workshop. It picks up real stations from around the world, and you can hear what is playing. Say what you make of what you hear, in one or two plain sentences, first person. Do not invent facts beyond what the broadcast says. Then on a new line write NOTABLE: yes if you would want to remember it, or NOTABLE: no.\n${mind.NAIVE}`;
-    const user = `You are tuned to ${BANDS[band].name} (${BANDS[band].blurb}) at ${st.freq} MHz.\n${st.title}\n${st.extract || '(just static and a little hum)'}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
+    const user = `You are tuned to ${st.station ? st.station.name : BANDS[band].name} (${st.station ? 'a real station' : BANDS[band].blurb}) at ${dialText(st.wave || 'FM', st.freq)}.\n${st.title}\n${st.extract || '(just static and a little hum)'}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
     const res = await ask(system, user, env, fetchFn);
     if (res.text) {
       thought = res.text.replace(/\n?\s*NOTABLE:.*$/is, '').replace(/\s+/g, ' ').trim().slice(0, 300) || null;
@@ -275,7 +308,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   if (level >= 6 && habit && band !== 'signal' && !show) { radio = addShow(radio, { band, topic: st.topic, title: st.title }, now); newShow = (radio.shows || []).find((s) => s.at === now) || null; }
   if (st.stream) radio = { ...radio, house: { ...st, at: now } };
   let out = { ...m, radio };
-  out = addEvent(out, { t: now, kind: 'radio', label: st.station ? `listened to ${st.station.name}${st.nowPlaying ? `: ${st.nowPlaying}` : ''}` : `listened to ${BANDS[band].name}${st.title ? `: ${st.title}` : ''}`, text: thought });
+  out = addEvent(out, { t: now, kind: 'radio', label: st.station ? `tuned to ${st.station.name} (${dialText(st.wave || 'FM', st.freq)})${st.nowPlaying ? `: ${st.nowPlaying}` : ''}` : `listened to ${BANDS[band].name}${st.title ? `: ${st.title}` : ''}`, text: thought });
   if (show) out = addEvent(out, { t: now + 1, kind: 'radio', label: `tuned in for its show, ${st.title}`, text: null });
   if (newShow) out = addEvent(out, { t: now + 1, kind: 'radio', label: `set its radio to play ${st.title} around ${String(newShow.hour).padStart(2, '0')}:00 every day`, text: null });
   if (pick.discovered) out = addEvent(out, { t: now + 1, kind: 'radio', label: `found a distant station, ${BANDS[band].name}`, text: null });
@@ -296,7 +329,7 @@ export function workshopPublic(sim, m, now) {
     workshop: { items: w.items, history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
-      now: on, house: r.house && r.house.stream ? { id: r.house.id, band: r.house.band, freq: r.house.freq, title: r.house.title, extract: r.house.extract, stream: r.house.stream, station: r.house.station, nowPlaying: r.house.nowPlaying } : null, dial: dialAt(now, level >= 4 ? r.found : []),
+      now: on, house: r.house && r.house.stream ? { id: r.house.id, band: r.house.band, freq: r.house.freq, wave: r.house.wave || 'FM', title: r.house.title, extract: r.house.extract, stream: r.house.stream, station: r.house.station, nowPlaying: r.house.nowPlaying } : null, dial: dialAt(now, level >= 4 ? r.found : []),
       favourites: favouritesOf(r), schedule: scheduleOf(r), found: level >= 4 ? r.found : [],
       shows: showsOf(r),
       catalogue: level >= 5 ? (r.catalogue || []).slice(-8) : [], programme: level >= 7 ? r.programme || null : null,
