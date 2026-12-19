@@ -4,7 +4,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
-import { modelFromText } from '../../docs/shapes.js';
+import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
 // a frequency written in words or numbers, as someone might leave it in a note: 198 kHz, 93.5 FM, 648 MW, 198 lw
@@ -35,14 +35,10 @@ export function peepStep(sim, m, now) {
 export async function modelStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.modelAt || 0)) return m;
   const w = m.workshop || emptyWorkshop(m.started || 0);
-  const item = w.items.find((i) => !i.model && (i.modelTries || 0) < 3);
+  const item = w.items.find((i) => (!i.model || i.model.v !== MODEL_VERSION) && (i.modelTries || 0) < 3);
   if (!item) return m;
-  const system = [
-    'You design tiny 3D models of objects out of simple shapes. Reply with ONE JSON object and nothing else:',
-    '{"parts":[{"shape":"box|sphere|cylinder|cone|torus|capsule","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false}]}',
-    'Between 3 and 10 parts. The whole object fits in a space about 1 unit across, y is up, and it stands on y = 0. size is the width, height and depth of each shape (for a sphere, cylinder, cone, torus or capsule the first number is the diameter and the second the height). rot is in radians. Use believable colours and materials, and give it the details that make it recognisable.',
-  ].join('\n');
-  const res = await ask(system, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}`, env, fetchFn);
+  const system = DESIGN_SYSTEM;
+  const res = await ask(system, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text) : null;
   const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model } : {}), modelTries: (i.modelTries || 0) + (model ? 0 : 1) } : i));
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
@@ -51,14 +47,10 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
 export async function designOwnStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
-  const c = (m.creations || []).find((x) => x.kind === 'own' && !x.model && (x.designTries || 0) < 3);
+  const c = (m.creations || []).find((x) => x.kind === 'own' && (!x.model || x.model.v !== MODEL_VERSION) && (x.designTries || 0) < 3);
   if (!c) return m;
-  const system = [
-    'You design tiny 3D models of objects out of simple shapes. Reply with ONE JSON object and nothing else:',
-    '{"parts":[{"shape":"box|sphere|cylinder|cone|torus|capsule","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false}]}',
-    'Between 4 and 10 parts. The whole thing fits in a space about 1 unit across, y is up, and it stands on y = 0. size is the width, height and depth of each shape (for a sphere, cylinder, cone, torus or capsule the first number is the diameter and the second the height). rot is in radians. It was made by a small frog out of what lies about an island: stones, sticks, leaves, shells, clay, reeds. Use natural colours and give it the details that make it recognisable.',
-  ].join('\n');
-  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.`, env, fetchFn);
+  const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.';
+  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text) : null;
   const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model } : {}), designTries: (x.designTries || 0) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };

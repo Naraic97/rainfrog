@@ -760,7 +760,7 @@ test('the objects get little 3D models the model designs, made safe, one at a ti
   assert.equal(odd.parts[0].pos[0], 1.5);
   assert.equal(odd.parts[0].color, '#8f8f86');
   assert.equal(shapes.cleanModel({ parts: [] }), null);
-  assert.equal(shapes.cleanModel({ parts: Array.from({ length: 30 }, () => ({ shape: 'sphere' })) }).parts.length, 10);
+  assert.equal(shapes.cleanModel({ parts: Array.from({ length: 30 }, () => ({ shape: 'sphere' })) }).parts.length, shapes.MAX_PARTS);
   assert.equal(shapes.modelFromText('no json here'), null);
   const calls = net({ model: () => ({ status: 200, body: okBody(good) }) });
   let m = { ...brain.emptyMind(), started: T0 - 1000 };

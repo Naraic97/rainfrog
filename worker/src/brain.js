@@ -296,12 +296,12 @@ export function readReply(text, maxSteps = 5) {
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
-async function askClaude(system, user, env, fetchFn) {
-  const model = env.CLAUDE_FAST_MODEL || 'claude-haiku-5-5';
+async function askClaude(system, user, env, fetchFn, opts = {}) {
+  const model = opts.design ? (env.CLAUDE_DESIGN_MODEL || 'claude-sonnet-5-5') : (env.CLAUDE_FAST_MODEL || 'claude-haiku-5-5');
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: 1200, temperature: 1, system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 1200, temperature: opts.design ? 0.7 : 1, system, messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();
@@ -310,11 +310,11 @@ async function askClaude(system, user, env, fetchFn) {
   return text.trim() ? { text, model } : { error: `${model}: empty answer` };
 }
 
-export async function ask(system, user, env, fetchFn = fetch) {
+export async function ask(system, user, env, fetchFn = fetch, opts = {}) {
   const errors = [];
   if (env.ANTHROPIC_API_KEY) {
     try {
-      const c = await askClaude(system, user, env, fetchFn);
+      const c = await askClaude(system, user, env, fetchFn, opts);
       if (c.text) return { text: c.text, model: c.model, errors };
       errors.push(c.error);
     } catch (e) { errors.push(`claude: ${String(e.message || e).slice(0, 80)}`); }
@@ -330,7 +330,7 @@ export async function ask(system, user, env, fetchFn = fetch) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: 1500, temperature: 1 },
+          generationConfig: { maxOutputTokens: opts.design ? 3500 : 1500, temperature: opts.design ? 0.7 : 1 },
         }),
         signal: AbortSignal.timeout(90_000),
       });
