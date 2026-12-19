@@ -3,6 +3,7 @@
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
 import * as life from '../../docs/life.js';
+import * as mindmod from '../../engine/mind.mjs';
 import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep } from './workshop.js';
@@ -201,6 +202,16 @@ export default {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
+    }
+    // a read-only check that this server can reach the recordings library (public data only)
+    if (url.pathname === '/check-sounds') {
+      const q = (url.searchParams.get('q') || 'rain frog').slice(0, 60);
+      try {
+        const r = await fetch(`https://api.inaturalist.org/v1/observations?sounds=true&quality_grade=research&per_page=2&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+        const body = await r.text();
+        let wild = null, werr = null; try { wild = (await mindmod.wildSound(q, 'https://api.inaturalist.org', async (u) => { const x = await fetch(u, { headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Accept: 'application/json' }, signal: AbortSignal.timeout(8000) }); if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); })).map((w) => w.name); } catch (e) { werr = String(e.message || e).slice(0, 120); }
+        return json({ status: r.status, bytes: body.length, head: body.slice(0, 120), wild, werr });
+      } catch (e) { return json({ error: String(e.message || e).slice(0, 160) }); }
     }
     if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
     return stub.fetch(new Request(new URL('/state', request.url), { method: 'GET' }));
