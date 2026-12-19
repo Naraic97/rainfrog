@@ -6,6 +6,8 @@ import { ask, skillsOf, practiseOn, KEEP_EVENTS } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { modelFromText } from '../../docs/shapes.js';
 import { findStation } from './realradio.js';
+// stations played lately, so a wider range comes round instead of the same few
+const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt } from './shelf.js';
 
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
@@ -116,7 +118,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     const hb = ['music', 'history', 'nature', 'music'][Math.floor(now / (25 * 60_000)) % 4];
     const ht = pickTopic(hb, radio, rnd());
     let real = null;
-    try { real = await (o.stationFn || findStation)(hb, ht, rnd, fetchFn); } catch (e) { real = null; }
+    try { real = await (o.stationFn || findStation)(hb, ht, rnd, fetchFn, recentStations(radio)); } catch (e) { real = null; }
     if (real) {
       const np = real.nowPlaying;
       radio = { ...radio, houseTryAt: 0, house: { id: `house${now}`, at: now, band: hb, freq: freqOf(hb), topic: ht, title: np || real.name, nowPlaying: np || null, stream: real.url, station: { name: real.name, country: real.country || '', genre: real.genre || '' },
@@ -143,7 +145,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     const weather = sim.weather ? life.weatherSentence(sim.weather) : '';
     // a real station if one is playing right now; otherwise something made up so there is always something on
     let real = null;
-    if (o.stationFn !== false) { try { real = await (o.stationFn || findStation)(band, topic, rnd, fetchFn); } catch (e) { real = null; } }
+    if (o.stationFn !== false) { try { real = await (o.stationFn || findStation)(band, topic, rnd, fetchFn, recentStations(radio)); } catch (e) { real = null; } }
     if (real) {
       const np = real.nowPlaying;
       st = { ...st, topic, title: np || real.name, station: { name: real.name, country: real.country || '', genre: real.genre || '' }, stream: real.url, nowPlaying: np || null, lines: [], speech: '',

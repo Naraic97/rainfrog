@@ -14,24 +14,48 @@ export const CURATED = {
     S('Radio Swiss Pop', 'https://stream.srg-ssr.ch/m/rsp/mp3_128', 'Switzerland', 'pop'),
     S('Radio Paradise Mellow', 'https://stream.radioparadise.com/mellow-128', 'the United States', 'mellow'),
     S('Radio Paradise', 'https://stream.radioparadise.com/mp3-128', 'the United States', 'eclectic'),
+    S('Radio Paradise Rock', 'https://stream.radioparadise.com/rock-128', 'the United States', 'rock'),
+    S('FIP', 'https://icecast.radiofrance.fr/fip-midfi.mp3', 'France', 'eclectic'),
+    S('FIP Jazz', 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3', 'France', 'jazz'),
+    S('FIP Groove', 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3', 'France', 'soul'),
+    S('FIP Reggae', 'https://icecast.radiofrance.fr/fipreggae-midfi.mp3', 'France', 'reggae'),
+    S('France Musique', 'https://icecast.radiofrance.fr/francemusique-midfi.mp3', 'France', 'classical'),
+    S('KEXP', 'https://kexp.streamguys1.com/kexp160.aac', 'the United States', 'indie'),
+    S('NTS 1', 'https://stream-relay-geo.ntslive.net/stream', 'the United Kingdom', 'eclectic'),
+    S('NTS 2', 'https://stream-relay-geo.ntslive.net/stream2', 'the United Kingdom', 'eclectic'),
     SOMA('secretagent', 'Secret Agent', 'jazz'), SOMA('sonicuniverse', 'Sonic Universe', 'jazz'),
     SOMA('folkfwd', 'Folk Forward', 'folk'), SOMA('thistle', 'Thistle Radio', 'folk'), SOMA('bootliquor', 'Boot Liquor', 'folk'),
+    SOMA('illstreet', 'Illinois Street Lounge', 'lounge'), SOMA('indiepop', 'Indie Pop Rocks', 'indie'), SOMA('poptron', 'PopTron', 'pop'),
+    SOMA('covers', 'Covers', 'pop'), SOMA('reggae', 'Heavyweight Reggae', 'reggae'), SOMA('groovesalad', 'Groove Salad', 'chill'),
+    SOMA('beatblender', 'Beat Blender', 'chill'), SOMA('cliqhop', 'cliqhop idm', 'electronic'), SOMA('vaporwaves', 'Vaporwaves', 'electronic'),
   ],
   history: [
     S('Classic Vinyl HD', 'https://icecast.walmradio.com:8443/classic', 'the United States', 'oldies'),
-    SOMA('7soul', 'Seven Inch Soul', 'oldies'), SOMA('seventies', 'Left Coast 70s', 'oldies'),
+    S('Radio Swiss Classic', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'Switzerland', 'classical'),
+    SOMA('7soul', 'Seven Inch Soul', 'oldies'), SOMA('seventies', 'Left Coast 70s', 'oldies'), SOMA('u80s', 'Underground 80s', 'oldies'),
+    SOMA('bagel', 'BAGeL Radio', 'oldies'), SOMA('sf1033', 'SF 10-33', 'oldies'),
   ],
-  nature: [SOMA('dronezone', 'Drone Zone', 'ambient'), SOMA('lush', 'Lush', 'ambient')],
-  sky: [SOMA('deepspaceone', 'Deep Space One', 'ambient'), SOMA('spacestation', 'Space Station Soma', 'ambient'), SOMA('missioncontrol', 'Mission Control', 'ambient')],
-  deep: [SOMA('dronezone', 'Drone Zone', 'ambient'), SOMA('fluid', 'Fluid', 'ambient')],
-  faraway: [S('Radio Paradise Global', 'https://stream.radioparadise.com/global-128', 'the United States', 'world'), SOMA('suburbsofgoa', 'Suburbs of Goa', 'world')],
+  nature: [SOMA('dronezone', 'Drone Zone', 'ambient'), SOMA('lush', 'Lush', 'ambient'), SOMA('groovesalad', 'Groove Salad', 'ambient'), SOMA('gsclassic', 'Groove Salad Classic', 'ambient'), SOMA('synphaera', 'Synphaera Radio', 'ambient')],
+  sky: [SOMA('deepspaceone', 'Deep Space One', 'ambient'), SOMA('spacestation', 'Space Station Soma', 'ambient'), SOMA('missioncontrol', 'Mission Control', 'ambient'), SOMA('thetrip', 'The Trip', 'ambient')],
+  deep: [SOMA('dronezone', 'Drone Zone', 'ambient'), SOMA('fluid', 'Fluid', 'ambient'), SOMA('n5md', 'n5MD Radio', 'ambient'), SOMA('digitalis', 'Digitalis', 'ambient')],
+  faraway: [
+    S('Radio Paradise Global', 'https://stream.radioparadise.com/global-128', 'the United States', 'world'),
+    S('FIP World', 'https://icecast.radiofrance.fr/fipworld-midfi.mp3', 'France', 'world'),
+    SOMA('suburbsofgoa', 'Suburbs of Goa', 'world'), SOMA('thistle', 'Thistle Radio', 'world'), SOMA('reggae', 'Heavyweight Reggae', 'world'),
+  ],
 };
 // what kind of music a radio topic is
 const FOLK = /folk|banjo|accordion|bagpipe|ukulele|harp|jig|barn/, CLASSICAL = /violin|cello|piano|flute|organ|waltz|lullaby|hymn|classical/, JAZZ = /jazz|blues|ragtime|dance band|swing/;
 export const genreOf = (topic) => { const t = String(topic || ''); return JAZZ.test(t) ? 'jazz' : CLASSICAL.test(t) ? 'classical' : FOLK.test(t) ? 'folk' : null; };
 // the directory search is for a few kinds only, so nothing unexpected comes up
-const SEARCH_TAGS = { music: ['jazz', 'folk', 'classical', 'acoustic', 'bossa nova'], history: ['oldies', 'swing', 'big band'], nature: ['nature sounds', 'ambient'], faraway: ['world music', 'folk'], sky: ['space music'], deep: ['ambient'] };
-const COUNTRIES = ['IE', 'JP', 'GR', 'BR', 'KE', 'IN', 'NZ', 'PT', 'AR', 'NO', 'IT', 'MX'];
+const SEARCH_TAGS = {
+  music: ['jazz', 'folk', 'classical', 'acoustic', 'bossa nova', 'blues', 'reggae', 'soul', 'funk', 'lounge', 'chillout', 'indie', 'latin', 'celtic', 'bluegrass', 'country', 'piano', 'lofi', 'flamenco', 'fado', 'afrobeat', 'samba', 'tango'],
+  history: ['oldies', 'swing', 'big band', '50s', '60s', '70s', '80s', 'vintage', 'doo wop', 'motown'],
+  nature: ['nature sounds', 'ambient', 'rain', 'birds', 'meditation', 'relaxation'],
+  faraway: ['world music', 'folk', 'african', 'latin', 'celtic', 'indian', 'arabic', 'balkan', 'gamelan', 'reggae', 'flamenco', 'klezmer'],
+  sky: ['space music', 'ambient'], deep: ['ambient', 'drone'],
+};
+const COUNTRIES = ['IE', 'JP', 'GR', 'BR', 'KE', 'IN', 'NZ', 'PT', 'AR', 'NO', 'IT', 'MX', 'ES', 'FR', 'DE', 'AU', 'CA', 'ZA', 'SE', 'IS', 'CU', 'JM', 'TR', 'PL', 'CZ', 'NL', 'CL', 'CO', 'GH', 'MA'];
 const BAD = /xmas|christmas|rap\b|hardcore|metal|porn|adult|sex|erotic|trap|drill|gangsta|talk|news|politic|sport|church|relig|prayer|quran|gospel/i;
 
 const goodUrl = (u) => typeof u === 'string' && u.length < 300 && /^https:\/\/[^\s"'<>]+$/.test(u);
@@ -87,20 +111,26 @@ export async function probe(station, fetchFn = fetch) {
 }
 
 // choose a station for a band: from the short list or the open directory, and only one that is really playing
-export async function findStation(band, topic, rnd, fetchFn = fetch) {
+export async function findStation(band, topic, rnd, fetchFn = fetch, avoid = []) {
   const curated = CURATED[band];
   if (!curated) return null;
   const want = genreOf(topic);
+  const gone = new Set((avoid || []).map((n) => String(n || '').toLowerCase()));
   let pool = curated.filter((s) => !want || s.genre === want);
   if (!pool.length) pool = curated;
-  const tries = [];
-  const ordered = [...pool].sort((a, b) => ((a.name.length * 7 + Math.floor(rnd() * 1000)) % 13) - ((b.name.length * 3 + Math.floor(rnd() * 1000)) % 13));
-  tries.push(...ordered.slice(0, 2));
-  // now and then, or when the short list is thin, a search of the open directory
-  if (SEARCH_TAGS[band] && (rnd() < 0.4 || band === 'faraway')) {
+  const fresh = pool.filter((s) => !gone.has(s.name.toLowerCase()));
+  if (fresh.length) pool = fresh;
+  // a shuffled order, so the same few stations do not keep coming up
+  const ordered = [...pool].map((s) => [rnd(), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const tries = ordered.slice(0, 2);
+  // often a search of the open directory, for a wider range: any of many kinds of music, from many countries
+  if (SEARCH_TAGS[band] && (rnd() < 0.65 || band === 'faraway')) {
     try {
       const tag = want || hashPick(SEARCH_TAGS[band], rnd());
-      const found = await searchStations(tag, band === 'faraway' ? hashPick(COUNTRIES, rnd()) : '', fetchFn);
+      const cc = band === 'faraway' || rnd() < 0.5 ? hashPick(COUNTRIES, rnd()) : '';
+      let found = await searchStations(tag, cc, fetchFn);
+      if (!found.length && cc) found = await searchStations(tag, '', fetchFn);
+      found = found.filter((s) => !gone.has(s.name.toLowerCase()));
       if (found.length) tries.unshift(hashPick(found, rnd()));
     } catch (e) { /* the directory is down: the short list will do */ }
   }

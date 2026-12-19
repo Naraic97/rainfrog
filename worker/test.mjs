@@ -1078,3 +1078,16 @@ test('they can watch a YouTube video: a stretch of it goes to a model that can w
   const none = await quill.quillWatch(sim, qm, Date.UTC(2026, 11, 19, 13, 0, 0), { GEMINI_API_KEY: 'k', YOUTUBE_API_KEY: 'y' }, fetchFn, async () => { throw new Error('too soon'); });
   assert.equal(none.quill.watched.length, 1);
 });
+
+test('the radio has a wide range of real stations and does not keep playing the same ones', async () => {
+  const all = Object.values(rr.CURATED).flat();
+  const names = new Set(all.map((s) => s.name)), genres = new Set(all.map((s) => s.genre));
+  assert.ok(names.size >= 35, `stations ${names.size}`); assert.ok(genres.size >= 12, `genres ${genres.size}`);
+  assert.ok(all.every((s) => /^https:\/\//.test(s.url)));
+  const fetchFn = async () => new Response('x'.repeat(64), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
+  const seen = new Set();
+  let n = 0; const rnd = () => { n = (n * 9301 + 49297) % 233280; return n / 233280; };
+  const avoid = [];
+  for (let i = 0; i < 12; i++) { const s = await rr.findStation('music', null, rnd, async (u) => (String(u).includes('radio-browser') ? new Response('[]', { status: 200 }) : fetchFn()), avoid); assert.ok(s); seen.add(s.name); avoid.push(s.name); }
+  assert.ok(seen.size >= 9, `distinct stations in 12 picks: ${seen.size}`);
+});
