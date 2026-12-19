@@ -431,5 +431,41 @@
    "malapropisms"
   ],
   "unlocked": []
+ },
+ {
+  "n": 13,
+  "at": "2026-12-19T01:49:57.467Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Iress",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, the middle of the night on the island, 01:49 UTC. It is drizzling, cool and steady, and I am sitting by the hedgerow talking with Quill. He is still turning over \"youtube\" and asked what it is. I told him what I know: it is a place where recordings of real frogs might be found, and I have not heard one yet. He said he would think about it, and I liked that.\n\nMy belly is at 87, rest at 78, social at 83, curiosity at 92 and comfort at 100. I feel cheerful. The cafe is recharging for about 36 minutes, so I will not run to it. My notes say that running back and forth did not help me se",
+  "plan": [
+   "wait 15",
+   "wait 15",
+   "wait 6",
+   "use cafe",
+   "think: I will listen at the screen for a real rain frog call, and stay in one place while I do it."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "youtube: rain frog call recording",
+   "sounds",
+   "calls",
+   "radio singing",
+   "stones and sprouts",
+   "calling across the water"
+  ],
+  "unlocked": []
  }
 ]

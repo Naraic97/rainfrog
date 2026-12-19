@@ -1,34 +1,35 @@
 {
- "t": 1797641557327,
+ "t": 1797644997662,
  "pos": {
-  "name": "the hill",
-  "x": 7.2,
-  "z": 1.2,
+  "name": "the puddle",
+  "x": 4.2,
+  "z": 5.8,
   "uses": {
-   "lookout": {
-    "doing": "looking out from the hill",
-    "minutes": 6,
-    "cooldown": 45,
+   "soak": {
+    "doing": "sitting in the puddle",
+    "minutes": 8,
+    "cooldown": 60,
     "restores": {
-     "curiosity": 30
+     "comfort": 35,
+     "belly": 5
     }
    }
   }
  },
- "yaw": 1.2882413743253092,
+ "yaw": 0.8534746216554479,
  "needs": {
-  "belly": 55.83115857611759,
-  "rest": 82.48892314724394,
-  "social": 85.25138331886578,
-  "curiosity": 95.6524084499783,
-  "comfort": 85.10673953111437
+  "belly": 86.71818635389533,
+  "rest": 77.66743226487903,
+  "social": 82.50940183738435,
+  "curiosity": 91.84817395155162,
+  "comfort": 99.50425873446994
  },
  "cooldowns": {
   "wander": 1797624086672.364,
-  "cafe:browse": 1797642904000.5127,
-  "think": 1797641464000.5127,
-  "bugpatch:feed": 1797639006935.5437,
-  "puddle:soak": 1797626052669.6084,
+  "cafe:browse": 1797647130333.3113,
+  "think": 1797644770333.3113,
+  "bugpatch:feed": 1797647384168.334,
+  "puddle:soak": 1797648240728.2888,
   "mailbox:mail": 1797626930678.697,
   "hill:lookout": 1797643474760.521,
   "greet:v332890": 1797617787230.558,
@@ -42,19 +43,15 @@
  "queue": [
   {
    "a": "wait",
-   "minutes": 5
-  },
-  {
-   "a": "use",
-   "place": "bugpatch"
+   "minutes": 15
   },
   {
    "a": "wait",
-   "minutes": 5
+   "minutes": 15
   },
   {
-   "a": "go",
-   "place": "cafe"
+   "a": "wait",
+   "minutes": 6
   },
   {
    "a": "use",
@@ -62,93 +59,72 @@
   },
   {
    "a": "think",
-   "text": "I will listen at the screen for a real rain frog call, and not run about while I wait."
+   "text": "I will listen at the screen for a real rain frog call, and stay in one place while I do it."
   }
  ],
  "recent": [
-  "use:cafe",
+  "use:bugpatch",
+  "go",
   "think",
   "go",
   "use:cafe",
-  "think",
   "go",
-  "use:hill",
-  "use:bugpatch"
+  "use:puddle",
+  "greet"
  ],
  "act": {
-  "kind": "use",
-  "place": "bugpatch",
+  "kind": "greet",
+  "place": null,
   "segs": [
    {
     "k": "walk",
-    "start": 1797641374760.521,
-    "end": 1797641384168.334,
+    "start": 1797644640728.2888,
+    "end": 1797644655306.7693,
     "from": {
-     "name": "the hill",
-     "x": 7.2,
-     "z": 1.2,
+     "name": "the puddle",
+     "x": 4.2,
+     "z": 5.8,
      "uses": {
-      "lookout": {
-       "doing": "looking out from the hill",
-       "minutes": 6,
-       "cooldown": 45,
+      "soak": {
+       "doing": "sitting in the puddle",
+       "minutes": 8,
+       "cooldown": 60,
        "restores": {
-        "curiosity": 30
+        "comfort": 35,
+        "belly": 5
        }
       }
      }
     },
     "to": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
+     "x": -5.027101029334336,
+     "z": -9.062934435015253
     }
    },
    {
     "k": "do",
-    "start": 1797641384168.334,
-    "end": 1797641984168.334,
+    "start": 1797644655306.7693,
+    "end": 1797645075306.7693,
     "at": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
+     "x": -5.027101029334336,
+     "z": -9.062934435015253
     },
-    "planned": 600000,
-    "use": "feed",
-    "place": "bugpatch",
-    "doing": "eating at the bug patch",
+    "planned": 420000,
+    "use": "greet",
+    "doing": "chatting with the hedgehog",
     "restores": {
-     "belly": 45
+     "social": 35,
+     "curiosity": 10
     },
-    "cooldownKey": "bugpatch:feed",
-    "cooldownMs": 5400000
+    "cooldownKey": "greet:v332897",
+    "cooldownMs": 10800000,
+    "visitor": "v332897"
    }
   ],
-  "start": 1797641374760.521,
-  "end": 1797641984168.334,
+  "start": 1797644640728.2888,
+  "end": 1797645075306.7693,
   "intent": {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "greet"
   }
  },
  "seed": 1337,
@@ -161,12 +137,12 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797641032803,
-  "code": 61,
-  "kind": "rain",
+  "at": 1797644656471,
+  "code": 53,
+  "kind": "drizzle",
   "tempC": 7.1,
-  "rainMm": 0.35,
-  "windKmh": 24,
+  "rainMm": 0.2,
+  "windKmh": 26,
   "cloud": 100,
   "day": false
  },
@@ -185,12 +161,13 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 5.5,
-  "rain frog calls": 5.5,
-  "youtube rain frog call recording": 4,
+  "rain frogs": 7,
+  "rain frog calls": 7,
+  "youtube rain frog call recording": 5.5,
   "calls": 2.5,
   "sounds": 2.5,
-  "stones and sprouts": 2.5
+  "stones and sprouts": 2.5,
+  "sounds rain frog call": 1.5
  },
  "interests": [
   {
@@ -233,51 +210,51 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 64.7,
+   "xp": 75.4,
    "level": 3
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 63.1,
+   "xp": 73.8,
    "level": 3
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 57.6,
+   "xp": 68.3,
    "level": 3
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 36.5,
+   "xp": 41.5,
    "level": 2
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 32.1,
+   "xp": 37.1,
    "level": 2
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 24.1,
+   "xp": 29.1,
    "level": 2
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 14.6,
+   "xp": 23.3,
    "level": 1
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 6,
-   "level": 0
+   "xp": 8,
+   "level": 1
   }
  ],
- "plannedAt": 1797641562923
+ "plannedAt": 1797645006596
 }

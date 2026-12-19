@@ -1,121 +1,6 @@
 {
  "events": [
   {
-   "t": 1797622491350.1218,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797622671350.1218,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797622671350.1218,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797622671350.1218,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797622692892.234,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797622716589.5806,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797622742088.669,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill. Are you still here? I want to ask you about the calling across the water."
-  },
-  {
-   "t": 1797622749048.669,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797622929048.669,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797622943802,
-   "kind": "talk",
-   "label": "talked with Quill about this and that",
-   "text": "Hello, across the gap. You've been calling all morning. Was that you saying \"youtube\"?"
-  },
-  {
-   "t": 1797623353270.4106,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797623353270.4106,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797623353270.4106,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797623372693,
-   "kind": "skill",
-   "label": "got better at rain frog calls (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797623372693,
-   "kind": "skill",
-   "label": "got better at malapropisms (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797623385635.452,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797623423021.6423,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797623606672.364,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello again, Quill. I am still listening for a real rain frog call."
-  },
-  {
    "t": 1797623612672.364,
    "kind": "wait",
    "place": null,
@@ -775,6 +660,122 @@
    "place": "bugpatch",
    "label": "eating at the bug patch",
    "text": null
+  },
+  {
+   "t": 1797641699047,
+   "kind": "skill",
+   "label": "got better at radio singing (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797641984168.334,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797642284168.334,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797642284168.334,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797642584168.334,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797642610333.3113,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797642610333.3113,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will listen at the screen for a real rain frog call, and not run about while I wait."
+  },
+  {
+   "t": 1797642970333.3113,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797643210333.3113,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797643230333.3113,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797643271127,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog call at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797643530333.3113,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797643530333.3113,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797644130333.3113,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797644160728.2888,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797644656471,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1797644640728.2888,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797644656471,
+   "kind": "talk",
+   "label": "talked with Quill about Youtube and rain frog calls",
+   "text": "Still turning this over. Youtube. Is it a hole you go down, or a place under a leaf? Tell me what it is."
   }
  ]
 }
