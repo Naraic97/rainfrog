@@ -103,7 +103,10 @@ const pickAt = (ev) => {
   const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   const hits = [['frog', frog.group], ['quill', quillChar.group]].map(([who, g]) => { const h = ray.intersectObject(g, true); return h.length ? { who, d: h[0].distance } : null; }).filter(Boolean).sort((a, b) => a.d - b.d);
-  return hits.length ? hits[0].who : pickPlaceOrThing();
+  // whatever is nearest to the camera along the pointer wins, so a body standing behind a building does not steal the building's popup
+  const spot = pickPlaceOrThing();
+  if (hits.length && (!spot || hits[0].d - 0.6 < spot.t)) return hits[0].who;
+  return spot ? spot.who : null;
 };
 let hoverWho = null;
 // what he has made takes up room too, so nobody walks through a mound, a bench or a hut
@@ -116,17 +119,19 @@ function pickPlaceOrThing() {
   let best = null;
   for (const c of liveCreations) {
     if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.z) || nowMs() < (c.at || 0)) continue;
-    const d = ray.ray.distanceToPoint(tmpV.set(c.x, heightAt(c.x, c.z) + 0.3, c.z)), r = life.BIG_KINDS && life.BIG_KINDS.includes(c.kind) ? 1.0 : 0.5;
-    if (d < r && (!best || d < best.d)) best = { d, who: `thing:${c.id}` };
+    tmpV.set(c.x, heightAt(c.x, c.z) + 0.3, c.z);
+    const d = ray.ray.distanceToPoint(tmpV), r = life.BIG_KINDS && life.BIG_KINDS.includes(c.kind) ? 1.0 : 0.5;
+    if (d < r && (!best || d < best.d)) best = { d, t: ray.ray.origin.distanceTo(tmpV), who: `thing:${c.id}` };
   }
-  if (best) return best.who;
+  if (best) return best;
   for (const [id, [out, r, h]] of Object.entries(PLACE_HIT)) {
     const P = life.PLACES[id]; if (!P) continue;
     const rr = Math.hypot(P.x, P.z) || 1, x = P.x + (P.x / rr) * out, z = P.z + (P.z / rr) * out;
-    const d = ray.ray.distanceToPoint(tmpV.set(x, heightAt(x, z) + h, z));
-    if (d < r && (!best || d < best.d)) best = { d, who: `place:${id}` };
+    tmpV.set(x, heightAt(x, z) + h, z);
+    const d = ray.ray.distanceToPoint(tmpV);
+    if (d < r && (!best || d < best.d)) best = { d, t: ray.ray.origin.distanceTo(tmpV), who: `place:${id}` };
   }
-  return best ? best.who : null;
+  return best;
 }
 canvas.addEventListener('pointermove', (ev) => { if (ev.buttons) return; const who = pickAt(ev); canvas.style.cursor = who ? 'pointer' : ''; if (who !== hoverWho || who) window.dispatchEvent(new CustomEvent('rf-hover', { detail: who ? { who, x: ev.clientX, y: ev.clientY } : null })); hoverWho = who; });
 canvas.addEventListener('pointerleave', () => { hoverWho = null; window.dispatchEvent(new CustomEvent('rf-hover', { detail: null })); });
