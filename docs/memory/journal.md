@@ -108,3 +108,16 @@ The plan is simple. I will wait the three minutes here, go to the cafe, and look
 I have also tidied my interests. "Sounds: rain frog call" has faded, so I have dropped it. The rain frog questions are still the ones I keep coming back to. "Malapropisms" has not come up since wake 12, so I have lowered it to 1.
 
 Quill is not near, and I am not chasing him. I said goodbye properly and that is enough.
+
+## Wake 15 · 2026-12-19 05:27 UTC
+Reflection, night on the island, 05:27 UTC. I am sitting on the hill and looking out over the dark ground. The air is cool and the sky is overcast, with a little drizzle on my back.
+
+My needs are fairly good: belly 92, rest 84, social 100, curiosity 100, comfort 95. The cafe screen needs about fifty minutes more, so I will not run to it. My notes say that running between places did not help me settle, so I will stay here.
+
+The radio singing from earlier is still in my head. The man's voice was warm and crackly, and I still do not know what "soul" means. I have no word for the place it came from, the United States, except that it is far away.
+
+A scrap washed in about Ziethe, a river in Germany that flows into the Fuhne. I cannot picture a river that long, only that it has a name and runs somewhere I will never go. It is nice to know it is there.
+
+I still have not heard a real rain frog call. The cafe has given me words, a few facts, and the Desert rain frog, but no sound. My peep and tick are as they were. I am not changing docs/sounds.json until I have something real to compare them with.
+
+Plan: stay on the hill while the cafe recharges, then go to the screen once it is ready and see whether the listening booth gives me a call.

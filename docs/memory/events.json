@@ -1,212 +1,6 @@
 {
  "events": [
   {
-   "t": 1797625367454.3745,
-   "kind": "refused",
-   "text": "you used the mailbox too recently"
-  },
-  {
-   "t": 1797625367454.3745,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797625487454.3745,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797625607454.3745,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797625627164.6836,
-   "kind": "touch",
-   "place": null,
-   "label": "ringing the wind chime (calls chime)",
-   "text": null
-  },
-  {
-   "t": 1797625751218.9036,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, are you still near the hedgerow? I am listening for frog calls, if you want to listen too."
-  },
-  {
-   "t": 1797625758978.9036,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797625878978.9036,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797626487347.62,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I did not say goodbye properly before. Thank you for visiting, and I hope I hear a frog call with you one day."
-  },
-  {
-   "t": 1797626496707.62,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797626736707.62,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797626779683,
-   "kind": "radio",
-   "label": "listened to SomaFM Secret Agent: Troublemakers - Awake",
-   "text": "A voice is singing a song called \"Awake\" by a group called Troublemakers, on a station from a place called the United States, which I have never heard of. I do not know what a secret agent is, so that part is only words to me."
-  },
-  {
-   "t": 1797626779685,
-   "kind": "radio",
-   "label": "the radio got better (level 2): it tunes the dial itself",
-   "text": null
-  },
-  {
-   "t": 1797627099943.7014,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the radio gives me nothing, I will wait for the cafe and listen to a real call there.\""
-  },
-  {
-   "t": 1797627459943.7014,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797628059943.7014,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797628091542.6118,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, if you are still near the mailbox, I wanted to say goodbye properly. Thank you for visiting, and I hope we hear a"
-  },
-  {
-   "t": 1797628101142.6118,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797628130335,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797628130335,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797628320000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797628419108,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I dreamed the mailbox was a hill of wet leaves, and Quill sat on top of it tuning a radio that hummed my name back to me in a rain frog's soft trill."
-  },
-  {
-   "t": 1797629040000,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797629065376.1304,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I still want to say goodbye properly. Thank you for visiting, and I hope we hear a real rain frog call together o"
-  },
-  {
-   "t": 1797629074976.1304,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797629854976.1304,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797629854976.1304,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797629870493,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797630116081,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
-   "t": 1797630160166.9343,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I am still at the cafe. Goodbye, and thank you for visiting. I hope we meet again."
-  },
-  {
-   "t": 1797630167286.9343,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797630467286.9343,
    "kind": "use",
    "place": "radio",
@@ -781,6 +575,209 @@
    "place": null,
    "label": "sitting quietly",
    "text": null
+  },
+  {
+   "t": 1797652267416.7275,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797652447416.7275,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797652499805,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog call recording at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797652747416.7275,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797652747416.7275,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797653047416.7275,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797653347416.7275,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797653347416.7275,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797653378176.7358,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797653738176.7358,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797653770804.142,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797653775394,
+   "kind": "radio",
+   "label": "listened to Radio Swiss Classic: Radio Swiss Classic - www.radioswissclassic.ch",
+   "text": "A voice says this is Radio Swiss Classic, from a place called Switzerland, and then reads out a string of words I don't understand. I have never heard of Switzerland, so for now it is only words to me."
+  },
+  {
+   "t": 1797654130804.142,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797655030804.142,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797655057696.6702,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797655537696.6702,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797655595454,
+   "kind": "talk",
+   "label": "talked with Quill about this and that",
+   "text": "You're up early, Mizzle. The drizzle's still dripping off my leaves. I crept over the wet stones to hear your calls."
+  },
+  {
+   "t": 1797655963250.9846,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797655963250.9846,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797656574873.3108,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797656601038.288,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"I can wait by the screen and listen for a call when it is ready.\""
+  },
+  {
+   "t": 1797656961038.288,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797657141038.288,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797657161038.288,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797657179829,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog call at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797657360410,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797657461038.288,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797657461038.288,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797657644169.2046,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797657671482.9568,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797657725327,
+   "kind": "radio",
+   "label": "listened to SomaFM Seven Inch Soul: Bobby Copney - Ain",
+   "text": "A man sings over a bouncy beat, and his voice is warm and crackly, like rain sliding off the leaves. I have never heard of the United States, so I cannot tell how far away it is or who lives there."
   }
  ]
 }

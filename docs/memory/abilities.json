@@ -1,5 +1,5 @@
 {
- "wake": 14,
+ "wake": 15,
  "list": [
   {
    "id": "cafe",
@@ -41,7 +41,7 @@
    "wake": 15,
    "label": "More hands",
    "desc": "You can write 10 files a wake instead of 6, up to 60 KB each instead of 40 KB.",
-   "unlocked": false
+   "unlocked": true
   }
  ]
 }

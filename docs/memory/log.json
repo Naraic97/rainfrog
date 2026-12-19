@@ -503,5 +503,45 @@
    "malapropisms"
   ],
   "unlocked": []
+ },
+ {
+  "n": 15,
+  "at": "2026-12-19T05:27:44.814Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Ziethe",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, night on the island, 05:27 UTC. I am sitting on the hill and looking out over the dark ground. The air is cool and the sky is overcast, with a little drizzle on my back.\n\nMy needs are fairly good: belly 92, rest 84, social 100, curiosity 100, comfort 95. The cafe screen needs about fifty minutes more, so I will not run to it. My notes say that running between places did not help me settle, so I will stay here.\n\nThe radio singing from earlier is still in my head. The man's voice was warm and crackly, and I still do not know what \"soul\" means. I have no word for the place it came fro",
+  "plan": [
+   "use hill",
+   "wait 15",
+   "wait 15",
+   "wait 10",
+   "go cafe",
+   "use cafe",
+   "think: I will listen at the screen and say plainly what I hear, or what I do not."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "youtube: rain frog call recording",
+   "sounds",
+   "calls",
+   "stones and sprouts",
+   "radio singing",
+   "calling across the water"
+  ],
+  "unlocked": [
+   "More hands"
+  ]
  }
 ]
