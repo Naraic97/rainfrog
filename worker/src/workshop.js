@@ -6,7 +6,10 @@ import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation } from './brain.j
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { modelFromText } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
-import { STATIONS, bandOfStation, dialText, freqFor, WAVES } from '../../docs/dial.js';
+import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
+// a frequency written in words or numbers, as someone might leave it in a note: 198 kHz, 93.5 FM, 648 MW, 198 lw
+const unitWave = (num, unit) => { const u = String(unit || '').toLowerCase(); if (u === 'lw') return 'LW'; if (u === 'mw') return 'MW'; if (u === 'fm') return 'FM'; if (u === 'sw') return 'SW'; if (u === 'khz') return num < 300 ? 'LW' : 'MW'; if (u === 'mhz') return num >= 87 ? 'FM' : 'SW'; return null; };
+export function frequenciesIn(text) { const out = []; for (const m of String(text || '').matchAll(/(\d{1,5}(?:\.\d+)?)\s*(khz|mhz|lw|mw|fm|sw)\b/gi)) { const n = Number(m[1]), w = unitWave(n, m[2]); if (w && n >= WAVES[w].min - 1 && n <= WAVES[w].max + 1) out.push({ wave: w, freq: n }); } return out; }
 // stations played lately, so a wider range comes round instead of the same few
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt } from './shelf.js';
@@ -190,23 +193,28 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
 
 // ---------- the radio ----------
 // his turn of the dial: a few real stations he passes over, each with its frequency, and he stops on one
-async function tuneStep(sim, radio, now, env, rnd, fetchFn, o) {
+async function tuneStep(sim, radio, now, env, rnd, fetchFn, o, notes = []) {
   const level = radioLevel(radio.listens);
   const found = level >= 4 ? radio.found || [] : [];
   const reach = (s) => { const b = bandOfStation(s.name); return BANDS[b] && (!BANDS[b].far || found.includes(b)); };
   const heard = new Set((radio.log || []).map((e) => e.station).filter(Boolean)), recent = new Set(recentStations(radio));
   const pool = STATIONS.filter(reach).filter((s) => !recent.has(s.name));
   const bag = [...pool].map((s) => [rnd(), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-  const scan = bag.slice(0, 6).sort((a, b) => (a.wave === b.wave ? a.freq - b.freq : a.wave < b.wave ? -1 : 1));
+  // frequencies people have told him about lately are on the dial for him whether or not he has found that part of it
+  const told = [];
+  for (const g of notes) for (const f of frequenciesIn(g.text)) { const s = stationAtDial(f.wave, f.freq); told.push({ ...f, station: s }); }
+  const toldStations = told.filter((x) => x.station).map((x) => x.station);
+  const scan = [...new Map([...toldStations, ...bag.slice(0, 6)].map((s) => [s.name, s])).values()].slice(0, 8).sort((a, b) => (a.wave === b.wave ? a.freq - b.freq : a.wave < b.wave ? -1 : 1));
   if (scan.length < 2) return null;
   const system = ['You are a small rain frog turning the dial of an old radio in your workshop. Between stations there is only static. You pass over a few real stations, and you stop on one.',
     mind.NAIVE, 'Reply with exactly one line, nothing else: TUNE: <the frequency exactly as written, with its unit>'].join('\n');
-  const user = `You turn the dial and pass over these, in order:\n${scan.map((s) => `- ${dialText(s.wave, s.freq)}: ${s.name}${s.country ? `, from ${s.country}` : ''}${s.genre ? ` (${s.genre})` : ''}${heard.has(s.name) ? ' (you have heard this before)' : ''}`).join('\n')}\nWhere do you stop?`;
+  const user = `You turn the dial and pass over these, in order:\n${scan.map((s) => `- ${dialText(s.wave, s.freq)}: ${s.name}${s.country ? `, from ${s.country}` : ''}${s.genre ? ` (${s.genre})` : ''}${heard.has(s.name) ? ' (you have heard this before)' : ''}${toldStations.includes(s) ? ' (someone told you about this one)' : ''}`).join('\n')}${told.length ? `\nSomeone told you about ${told.map((x) => dialText(x.wave, x.freq)).join(' and ')}, so you could go straight there.` : ''}\nWhere do you stop?`;
   const res = await (o.tuneFn || ask)(system, user, env, fetchFn);
   const m1 = String(res && res.text || '').match(/TUNE\s*:\s*([\d.]+)\s*(kHz|MHz)?/i);
   if (!m1) return null;
   const f = Number(m1[1]);
-  const station = scan.find((s) => Math.abs(s.freq - f) < 0.06 || (s.wave !== 'FM' && Math.abs(s.freq - f) < 1)) ;
+  const w1 = unitWave(f, m1[2] || (f < 300 ? 'kHz' : f < 2000 ? 'kHz' : 'MHz'));
+  const station = scan.find((s) => (!w1 || s.wave === w1) && Math.abs(s.freq - f) <= (WAVES[s.wave].lock)) || scan.find((s) => Math.abs(s.freq - f) < 0.06);
   if (!station) return null;
   const real = station.ukOnly ? { ...station, nowPlaying: null } : await probe(station, fetchFn);
   if (!real) return null;
@@ -249,7 +257,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   const show = showNow(radio, now);
   // he turns the dial himself: he is told which stations his turning passes over (with their real frequencies) and stops on one
   let tuned = null;
-  if (!show && o.tune !== false && hasModel(env)) { try { tuned = await tuneStep(sim, radio, now, env, rnd, fetchFn, o); } catch (e) { tuned = null; } }
+  if (!show && o.tune !== false && hasModel(env)) { try { tuned = await tuneStep(sim, radio, now, env, rnd, fetchFn, o, (m.gifts || []).filter((g) => now - (g.at || 0) < 12 * 3600_000).slice(-6)); } catch (e) { tuned = null; } }
   const pick = tuned ? { band: tuned.band } : show ? { band: show.band } : pickBand(radio, now, rnd(), rnd());
   const band = pick.band;
   let st = { id: String(now), actStart: at.act.start, until: at.seg.end, band, freq: tuned ? tuned.station.freq : freqOf(band), wave: tuned ? tuned.station.wave : 'FM', topic: null, title: null, extract: '', speech: '', discovered: pick.discovered || null };

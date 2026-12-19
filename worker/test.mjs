@@ -1233,3 +1233,16 @@ test('a note that asks something is answered: the reply he gives is what he says
   assert.match(out.m.gifts[0].answer, /never repeats itself/);
   assert.match(out.m.gifts[0].reaction, /wondering about sounds/);
 });
+
+test('dial: a frequency left in a note is found on the dial and he can go straight to it', async () => {
+  assert.deepEqual(ws.frequenciesIn('try 198 lw on the radio, or 93.5 FM, also 648 kHz').map((f) => `${f.wave}${f.freq}`), ['LW198', 'FM93.5', 'MW648']);
+  let seen = '';
+  const tuneFn = async (system, user) => { seen = user; return { text: 'TUNE: 198 kHz' }; };
+  const fakeFetch = async () => new Response(new Uint8Array(8), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
+  const act = { start: T0, end: T0 + 240000, segs: [{ k: 'do', use: 'listen', start: T0, end: T0 + 240000, doing: 'listening' }] };
+  const m = { ...brain.emptyMind(), radio: radio.emptyRadio(), gifts: [{ id: 'g9', at: T0 - 1000, text: 'its 198 lw on radio you should try', seenAt: T0 }] };
+  const out = await ws.radioStep({ act, seed: 1, weather: null }, m, T0 + 1000, { GEMINI_API_KEY: 'x' }, { tuneFn, stationFn: async () => null, fetchFn: fakeFetch, rnd: () => 0.4 });
+  assert.match(seen, /198 kHz LW: BBC Radio 4.*someone told you/);
+  assert.equal(out.radio.now.station.name, 'BBC Radio 4');
+  assert.equal(out.radio.now.wave, 'LW');
+});
