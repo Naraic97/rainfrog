@@ -2,7 +2,10 @@
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
+import * as shapesMod from './shapes.js';
 import { cleanModel, buildModel } from './shapes.js';
+// looked up by name so an older cached shapes.js cannot break the page
+const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
 const std = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -16,6 +19,18 @@ const BUILD = {
     const model = cleanModel(c.model);
     if (model) { g.add(buildModel(THREE, model, 0.9)); g.userData.designed = true; return g; }
     g.add(mesh(new THREE.DodecahedronGeometry(0.22, 0), std(0x9a9a8c), 0, 0.2, 0));
+    return g;
+  },
+  // a structure he is building: ground markers until the first parts arrive, then the parts themselves at real size
+  build(c) {
+    const g = new THREE.Group();
+    const parts = c.model && c.model.parts && c.model.parts.length ? structure(c.model) : null;
+    if (parts) { g.add(parts); g.userData.stage = c.stage || 0; return g; }
+    for (const [x, z] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) g.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 6), std(0xa9743f), x, 0.25, z));
+    const ring = mesh(new THREE.TorusGeometry(1.05, 0.015, 4, 4), std(0xd9c5a0), 0, 0.03, 0);
+    ring.rotation.set(Math.PI / 2, 0, Math.PI / 4);
+    g.add(ring);
+    g.userData.stage = 0;
     return g;
   },
   flower(c) {
@@ -235,13 +250,15 @@ export function makeCreations(scene) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
+      // a structure that has grown since last time is drawn again from its parts
+      if (items.has(c.id) && c.kind === 'build' && (c.stage || 0) !== items.get(c.id).stage) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id)) { items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       g.position.set(c.x, heightAt(c.x, c.z), c.z);
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { designed: !!g.userData.designed, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }

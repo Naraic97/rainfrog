@@ -126,12 +126,13 @@ export const MAKE_REQS = {
   plant: { level: 1, words: ['plant', 'garden', 'flower', 'grow', 'green', 'leaf', 'seed', 'moss'] },
   chime: { level: 2, words: ['sound', 'music', 'wind', 'song', 'chime', 'noise', 'rain', 'bell'] },
   garden: { level: 3, words: ['plant', 'garden', 'flower', 'grow', 'food', 'bug', 'seed', 'nature'] },
+  build: { level: 2, any: true },
   hut: { level: 3, words: ['home', 'house', 'shelter', 'build', 'burrow', 'cosy', 'cozy', 'warm', 'rain', 'architect'] },
   library: { level: 3, words: ['book', 'read', 'stor', 'knowledge', 'learn', 'histor', 'science', 'word', 'language', 'wiki'] },
   workshop: { level: 2, words: ['code', 'coding', 'program', 'machine', 'robot', 'tool', 'engine', 'invent', 'comput', 'tech', 'software', 'craft'] },
   observatory: { level: 2, words: ['star', 'sky', 'space', 'moon', 'planet', 'astronom', 'cloud', 'night', 'telescope', 'weather'] },
 };
-export const BIG_KINDS = ['hut', 'garden', 'library', 'workshop', 'observatory'];
+export const BIG_KINDS = ['hut', 'garden', 'library', 'workshop', 'observatory', 'build'];
 // the bonus on top of practised xp: every time an interest has come back at a reflection, and any coding done (for interests about code)
 export function skillExtra(interests, practice = {}, coding = 0) {
   const out = {};

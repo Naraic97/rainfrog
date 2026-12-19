@@ -1295,3 +1295,44 @@ test('showing it a picture needs the passphrase, only takes real small pictures,
   assert.equal(m.gifts.at(-1).text, 'from my walk [a picture: A yellow flower in the rain.]');
   assert.ok(!JSON.stringify(m).includes('/9j/AAAA'), 'the picture itself is not kept');
 });
+
+test('he can start a structure, it grows a few parts at a time until finished, one at a time, and the parts stay safe', async () => {
+  const shapes = await import('../docs/shapes.js');
+  // buildings are bigger than objects, but still clamped, and never more than the limit
+  const big = shapes.cleanBuilding({ parts: [{ shape: 'box', size: [9, 1, 1], pos: [9, 9, 9] }, { shape: 'script' }, ...Array.from({ length: 60 }, () => ({ shape: 'box' }))] });
+  assert.ok(big.parts.length >= 39 && big.parts.length <= shapes.MAX_BUILD_PARTS);
+  assert.deepEqual(big.parts[0].size, [3, 1, 1]);
+  assert.deepEqual(big.parts[0].pos, [1.6, 3.2, 1.6]);
+  assert.equal(shapes.buildingPartsFromText('{"parts":[' + Array.from({ length: 9 }, () => '{"shape":"box"}').join(',') + ']}').length, 5, 'a stage adds only a few parts');
+  // starting one: it needs the skill, only one unfinished at a time, and a finished one makes room for another
+  const sim = life.initialState(T0, 1337, []);
+  const skilled = { ...brain.emptyMind(), interests: [{ name: 'building', strength: 4 }], practice: { building: 60 } };
+  const first = brain.placeCreation(sim, skilled, { kind: 'build', where: 'hill', name: 'a reed shelter' }, T0, null, { force: true });
+  assert.ok(first.creation, first.error);
+  assert.equal(first.creation.stage, 0);
+  const c0 = first.creation;
+  assert.match(brain.placeCreation(sim, { ...skilled, creations: [c0] }, { kind: 'build', where: 'hill', name: 'another' }, T0 + 99_000_000, null, { force: true }).error || '', /still building/);
+  assert.ok(brain.placeCreation(sim, { ...skilled, creations: [{ ...c0, done: true }] }, { kind: 'build', where: 'hill', name: 'another' }, T0 + 99_000_000, null, { force: true }).creation);
+  // growing: a few parts each time, not before it is time, and finished at the last stage
+  const reply = (n) => okBody(JSON.stringify({ parts: Array.from({ length: 3 }, (_, i) => ({ shape: 'box', size: [0.4, 0.4, 0.4], pos: [i * 0.2, 0.2 + n * 0.4, 0], color: '#a9743f' })) }));
+  let stage = 0;
+  net({ model: () => ({ status: 200, body: reply(stage++) }) });
+  let m = { ...skilled, creations: [c0] };
+  assert.equal(await ws.buildStep(m, c0.nextAddAt - 1000, env()), m, 'not yet time');
+  let t = c0.nextAddAt + 1000;
+  m = await ws.buildStep(m, t, env({ BUILD_EVERY_MIN: '5' }));
+  assert.equal(m.creations[0].stage, 1);
+  assert.equal(m.creations[0].model.parts.length, 3);
+  assert.ok(m.events.some((e) => /added to a reed shelter \(1 of 6\)/.test(e.label)));
+  assert.equal(await ws.buildStep(m, t + 1000, env({ BUILD_EVERY_MIN: '5' })), m, 'a wait between additions');
+  for (let i = 2; i <= 6; i++) { t += 6 * 60_000; m = await ws.buildStep(m, t, env({ BUILD_EVERY_MIN: '5' })); }
+  assert.equal(m.creations[0].stage, 6);
+  assert.equal(m.creations[0].done, true);
+  assert.ok(m.events.some((e) => /finished building a reed shelter/.test(e.label)));
+  assert.equal(await ws.buildStep(m, t + 99_000_000, env()), m, 'a finished one is left alone');
+  // a design that fails is tried again soon, not skipped
+  net({ model: () => ({ status: 200, body: okBody('sorry') }) });
+  const f = await ws.buildStep({ ...skilled, creations: [c0] }, c0.nextAddAt + 1000, env());
+  assert.equal(f.creations[0].stage, 0);
+  assert.ok(f.creations[0].nextAddAt - (c0.nextAddAt + 1000) <= 11 * 60_000);
+});

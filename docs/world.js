@@ -112,7 +112,7 @@ const pickAt = (ev) => {
 };
 let hoverWho = null;
 // what he has made takes up room too, so nobody walks through a mound, a bench or a hut
-const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
+const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, build: 1.1, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
 let liveCreations = [];
 // the buildings and places that can be pointed at: where, how far out the thing stands, how big, how high
 const PLACE_HIT = { cafe: [2.9, 2.0, 1.0], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };

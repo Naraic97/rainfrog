@@ -6,7 +6,7 @@ import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
 import { seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
-import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, shrineStep } from './workshop.js';
+import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -93,6 +93,7 @@ export class Frog {
     m = await workshopStep(sim, m, now, this.env);
     if (allowThink) m = await modelStep(m, now, this.env);
     if (allowThink) m = await designOwnStep(m, now, this.env);
+    if (allowThink) m = await buildStep(m, now, this.env);
     if (allowThink) m = await shrineStep(sim, m, now, this.env);
     // the hedgehog has thoughts of its own, and when it visits they really talk
     ({ sim, m } = quillVisitStep(sim, m, now));
