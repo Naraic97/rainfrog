@@ -716,5 +716,38 @@
    "calling across the water"
   ],
   "unlocked": []
+ },
+ {
+  "n": 21,
+  "at": "2026-12-19T12:27:24.314Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Edward Mitchell (Scottish politician)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, night on the island, 12:27 UTC. I am sitting quietly on the hill. The air is cool and the sky is dark, with a little rain on my back.\n\nNothing new has come in. The cafe has given me words and no sound, and the radio has given me singing. I have decided to let the rain frog question rest a little rather than keep walking back to the screen for it.\n\nA scrap washed in about Edward Mitchell, a politician who sat in a parliament for a town called Paisley. I do not know what a politician or a parliament is. I can only picture a group of voices meeting somewhere far off, so I will leave i",
+  "plan": [
+   "wait 10",
+   "use hill",
+   "think",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "rain frogs",
+   "soul",
+   "radio singing",
+   "calls",
+   "stones and sprouts"
+  ],
+  "unlocked": []
  }
 ]

@@ -1,13 +1,13 @@
 {
  "interests": [
   {
-   "key": "rain frogs",
-   "name": "rain frogs",
+   "key": "rain frog calls",
+   "name": "rain frog calls",
    "strength": 3,
-   "why": "Still the question I return to, but I have been looping on it, so I am letting it rest a little.",
+   "why": "I still want to hear one sing. Nothing real has reached me yet.",
    "first": 3,
-   "firstAt": "2026-12-18 13:29 UTC",
-   "last": 20,
+   "firstAt": "2026-12-18 17:38 UTC",
+   "last": 21,
    "mentions": 19,
    "history": [
     [
@@ -15,94 +15,6 @@
      2
     ],
     [
-     3,
-     4
-    ],
-    [
-     4,
-     4
-    ],
-    [
-     5,
-     4
-    ],
-    [
-     6,
-     4
-    ],
-    [
-     7,
-     4
-    ],
-    [
-     8,
-     4
-    ],
-    [
-     9,
-     4
-    ],
-    [
-     10,
-     4
-    ],
-    [
-     11,
-     4
-    ],
-    [
-     12,
-     4
-    ],
-    [
-     13,
-     4
-    ],
-    [
-     14,
-     4
-    ],
-    [
-     15,
-     4
-    ],
-    [
-     16,
-     4
-    ],
-    [
-     17,
-     4
-    ],
-    [
-     18,
-     4
-    ],
-    [
-     19,
-     4
-    ],
-    [
-     20,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "rain frog calls",
-   "name": "rain frog calls",
-   "strength": 3,
-   "why": "I want to hear one sing. Nothing real has reached me yet.",
-   "first": 3,
-   "firstAt": "2026-12-18 17:38 UTC",
-   "last": 20,
-   "mentions": 18,
-   "history": [
-    [
-     3,
-     2
-    ],
-    [
      4,
      3
     ],
@@ -168,6 +80,10 @@
     ],
     [
      20,
+     3
+    ],
+    [
+     21,
      3
     ]
    ]
@@ -193,14 +109,106 @@
    ]
   },
   {
+   "key": "rain frogs",
+   "name": "rain frogs",
+   "strength": 2,
+   "why": "Still a question I return to, but I am letting it rest.",
+   "first": 3,
+   "firstAt": "2026-12-18 13:29 UTC",
+   "last": 21,
+   "mentions": 20,
+   "history": [
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     15,
+     4
+    ],
+    [
+     16,
+     4
+    ],
+    [
+     17,
+     4
+    ],
+    [
+     18,
+     4
+    ],
+    [
+     19,
+     4
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     21,
+     2
+    ]
+   ]
+  },
+  {
    "key": "calls",
    "name": "calls",
    "strength": 2,
    "why": "A real call would tell me whether my peep is anything like one.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 20,
-   "mentions": 18,
+   "last": 21,
+   "mentions": 19,
    "history": [
     [
      5,
@@ -272,6 +280,190 @@
     ],
     [
      20,
+     2
+    ],
+    [
+     21,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "stones and sprouts",
+   "name": "stones and sprouts",
+   "strength": 2,
+   "why": "Watching what stays still and what gently moves.",
+   "first": 3,
+   "firstAt": "2026-12-18 13:29 UTC",
+   "last": 21,
+   "mentions": 19,
+   "history": [
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "strength": 2,
+   "why": "The bright singing over a quick beat.",
+   "first": 9,
+   "firstAt": "2026-12-18 21:49 UTC",
+   "last": 21,
+   "mentions": 13,
+   "history": [
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "soul",
+   "name": "soul",
+   "strength": 2,
+   "why": "A word I heard once on the radio and do not know. I want to find out what it means.",
+   "first": 19,
+   "firstAt": "2026-12-19 11:52 UTC",
+   "last": 21,
+   "mentions": 4,
+   "history": [
+    [
+     19,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
      2
     ]
    ]
@@ -345,150 +537,6 @@
    ]
   },
   {
-   "key": "stones and sprouts",
-   "name": "stones and sprouts",
-   "strength": 2,
-   "why": "Watching what stays still and what gently moves.",
-   "first": 3,
-   "firstAt": "2026-12-18 13:29 UTC",
-   "last": 20,
-   "mentions": 18,
-   "history": [
-    [
-     3,
-     2
-    ],
-    [
-     4,
-     2
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     6,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     8,
-     2
-    ],
-    [
-     9,
-     2
-    ],
-    [
-     10,
-     2
-    ],
-    [
-     11,
-     2
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     13,
-     2
-    ],
-    [
-     14,
-     2
-    ],
-    [
-     15,
-     2
-    ],
-    [
-     16,
-     2
-    ],
-    [
-     17,
-     2
-    ],
-    [
-     18,
-     2
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     20,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing",
-   "strength": 2,
-   "why": "The bright singing over a quick beat. I still do not know the word \"soul\".",
-   "first": 9,
-   "firstAt": "2026-12-18 21:49 UTC",
-   "last": 20,
-   "mentions": 12,
-   "history": [
-    [
-     9,
-     2
-    ],
-    [
-     10,
-     2
-    ],
-    [
-     11,
-     2
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     13,
-     2
-    ],
-    [
-     14,
-     2
-    ],
-    [
-     15,
-     2
-    ],
-    [
-     16,
-     2
-    ],
-    [
-     17,
-     2
-    ],
-    [
-     18,
-     2
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     20,
-     2
-    ]
-   ]
-  },
-  {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
    "strength": 2,
@@ -553,26 +601,6 @@
     [
      18,
      2
-    ]
-   ]
-  },
-  {
-   "key": "soul",
-   "name": "soul",
-   "strength": 1,
-   "why": "A word I have not heard, which I want to ask Quill about.",
-   "first": 19,
-   "firstAt": "2026-12-19 11:52 UTC",
-   "last": 20,
-   "mentions": 2,
-   "history": [
-    [
-     19,
-     1
-    ],
-    [
-     20,
-     1
     ]
    ]
   },
@@ -725,17 +753,17 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 20
+   "last": 21
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 20
+   "last": 21
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 20
+   "last": 21
   }
  ],
  "pastWants": [

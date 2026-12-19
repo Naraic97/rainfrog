@@ -1,79 +1,6 @@
 {
  "events": [
   {
-   "t": 1797653738176.7358,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797653770804.142,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797653775394,
-   "kind": "radio",
-   "label": "listened to Radio Swiss Classic: Radio Swiss Classic - www.radioswissclassic.ch",
-   "text": "A voice says this is Radio Swiss Classic, from a place called Switzerland, and then reads out a string of words I don't understand. I have never heard of Switzerland, so for now it is only words to me."
-  },
-  {
-   "t": 1797654130804.142,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797655030804.142,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797655057696.6702,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797655537696.6702,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797655595454,
-   "kind": "talk",
-   "label": "talked with Quill about this and that",
-   "text": "You're up early, Mizzle. The drizzle's still dripping off my leaves. I crept over the wet stones to hear your calls."
-  },
-  {
-   "t": 1797655963250.9846,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797655963250.9846,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797656574873.3108,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
    "t": 1797656601038.288,
    "kind": "think",
    "place": null,
@@ -786,6 +713,80 @@
    "t": 1797680926710,
    "kind": "browse",
    "label": "searched for sounds: rain frog call at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797681209086.773,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797681235339,
+   "kind": "skill",
+   "label": "got better at stones and sprouts (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797681476709,
+   "kind": "skill",
+   "label": "got better at stones and sprouts (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797681809086.773,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797681839846.7812,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797681841394,
+   "kind": "make",
+   "label": "set about making a cairn called look-out cairn",
+   "text": null
+  },
+  {
+   "t": 1797682199846.7812,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797682219846.7812,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"What is a soul, and would I know one if I had one?\""
+  },
+  {
+   "t": 1797682579846.7812,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797683179846.7812,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1797683185846.7812,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]
