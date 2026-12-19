@@ -1,27 +1,28 @@
 {
- "t": 1797673105125,
+ "t": 1797673876141,
  "pos": {
-  "name": "the bug patch",
-  "x": -3.5,
-  "z": 4.8,
+  "name": "the puddle",
+  "x": 4.2,
+  "z": 5.8,
   "uses": {
-   "feed": {
-    "doing": "eating at the bug patch",
-    "minutes": 10,
-    "cooldown": 90,
+   "soak": {
+    "doing": "sitting in the puddle",
+    "minutes": 8,
+    "cooldown": 60,
     "restores": {
-     "belly": 45
+     "comfort": 35,
+     "belly": 5
     }
    }
   }
  },
- "yaw": -1.6999436169229167,
+ "yaw": 1.4416490366668766,
  "needs": {
-  "belly": 99.05718741183811,
-  "rest": 86.68257814704047,
-  "social": 92.71640075412328,
-  "curiosity": 91.07460113118492,
-  "comfort": 97.7883977254232
+  "belly": 94.77376518961589,
+  "rest": 85.60273571234812,
+  "social": 89.86078593930847,
+  "curiosity": 86.79117890896269,
+  "comfort": 95.64668661431207
  },
  "cooldowns": {
   "wander": 1797658124169.2046,
@@ -49,31 +50,27 @@
    "place": "puddle"
   },
   {
-   "a": "use",
-   "place": "puddle"
-  },
-  {
    "a": "wait",
    "minutes": 10
   },
   {
-   "a": "say",
-   "text": "It is quiet and I am not in a hurry."
+   "a": "think",
+   "text": "I will keep waiting here until something real comes, rather than running to the screen again."
   },
   {
    "a": "wait",
-   "minutes": 10
+   "minutes": 15
   }
  ],
  "recent": [
-  "use:hill",
   "go",
   "use:cafe",
   "think",
   "go",
   "use:puddle",
   "go",
-  "use:bugpatch"
+  "use:bugpatch",
+  "go"
  ],
  "act": {
   "kind": "wait",
@@ -81,19 +78,20 @@
   "segs": [
    {
     "k": "do",
-    "start": 1797672941418.7341,
-    "end": 1797673541418.7341,
+    "start": 1797673567889.287,
+    "end": 1797674167889.287,
     "at": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
+     "name": "the puddle",
+     "x": 4.2,
+     "z": 5.8,
      "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
+      "soak": {
+       "doing": "sitting in the puddle",
+       "minutes": 8,
+       "cooldown": 60,
        "restores": {
-        "belly": 45
+        "comfort": 35,
+        "belly": 5
        }
       }
      }
@@ -103,8 +101,8 @@
     "doing": "sitting quietly"
    }
   ],
-  "start": 1797672941418.7341,
-  "end": 1797673541418.7341,
+  "start": 1797673567889.287,
+  "end": 1797674167889.287,
   "intent": {
    "a": "wait",
    "minutes": 10
@@ -121,13 +119,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797671928038,
-  "code": 1,
+  "at": 1797673741812,
+  "code": 0,
   "kind": "clear",
-  "tempC": 7.4,
+  "tempC": 7,
   "rainMm": 0,
   "windKmh": 14,
-  "cloud": 40,
+  "cloud": 11,
   "day": true
  },
  "things": [
@@ -194,19 +192,19 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 125,
+   "xp": 127,
    "level": 4
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 123.5,
+   "xp": 125.5,
    "level": 4
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 123.4,
+   "xp": 125.4,
    "level": 4
   },
   {
@@ -218,27 +216,27 @@
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 68.5,
+   "xp": 70.5,
    "level": 3
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 50.1,
+   "xp": 52.1,
    "level": 2
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 47.1,
+   "xp": 49.1,
    "level": 2
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 23.8,
-   "level": 1
+   "xp": 25.8,
+   "level": 2
   }
  ],
- "plannedAt": 1797673112323
+ "plannedAt": 1797673882820
 }

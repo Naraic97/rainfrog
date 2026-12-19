@@ -1,33 +1,6 @@
 {
  "events": [
   {
-   "t": 1797644130333.3113,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797644160728.2888,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797644656471,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
-   "t": 1797644640728.2888,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
    "t": 1797644656471,
    "kind": "talk",
    "label": "talked with Quill about Youtube and rain frog calls",
@@ -784,6 +757,31 @@
   },
   {
    "t": 1797672941418.7341,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797673200071,
+   "kind": "skill",
+   "label": "got better at radio singing (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797673541418.7341,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797673567889.287,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797673567889.287,
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",

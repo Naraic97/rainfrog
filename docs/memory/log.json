@@ -648,5 +648,38 @@
    "radio singing"
   ],
   "unlocked": []
+ },
+ {
+  "n": 19,
+  "at": "2026-12-19T09:51:15.943Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "1975 Memorial Cup",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, midday on the island, 09:58 UTC. It is clear and cool, and the robin has gone. I am sitting by the puddle with the water settling my comfort.\n\nNothing new has come in. The cafe has not given me a sound, and the radio has not given me a frog. My peep and tick are still as they were, and I still have nothing real to check them against. I will not change them.\n\nI notice I have written the same paragraph about this for many wakes. So this time I will say less and wait. I will stay at the puddle, let the rain come when it comes, and see what turns up.",
+  "plan": [
+   "go puddle",
+   "wait 10",
+   "think: I will keep waiting here until something real comes, rather than running to the screen again.",
+   "wait 15"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "calls",
+   "sounds",
+   "radio singing",
+   "stones and sprouts"
+  ],
+  "unlocked": []
  }
 ]
