@@ -4,7 +4,7 @@
 
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, shrineStep } from './workshop.js';
 
@@ -120,6 +120,7 @@ export class Frog {
     const url = new URL(request.url);
     await this.ensureAlarm();
     if (request.method === 'POST' && url.pathname === '/gift') return this.receiveGift(request);
+    if (request.method === 'POST' && url.pathname === '/picture') return this.receivePicture(request);
     if (request.method === 'POST' && url.pathname === '/grant') return this.receiveGrant(request);
     if (request.method === 'POST' && url.pathname === '/offer') return this.receiveOffer(request);
     if (request.method === 'POST' && url.pathname === '/tell-quill') return this.receiveTellQuill(request);
@@ -138,6 +139,29 @@ export class Frog {
     const s = this.state.storage;
     const m = (await s.get('mind')) || emptyMind();
     const r = addGift(m, body.text, Date.now());
+    if (r.error) return json({ error: r.error }, 400);
+    await s.put('mind', r.m);
+    return json({ ok: true, gift: r.gift });
+  }
+
+  // showing it a picture (same passphrase as notes). It is looked at once and dropped; only the words about it are kept.
+  async receivePicture(request) {
+    if (!this.env.GIFT_KEY) return json({ error: 'Showing pictures is not switched on yet.' }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
+    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    const data = String((body && body.image) || '');
+    if (!data || data.length > MAX_PICTURE_B64 || !/^[A-Za-z0-9+/=]+$/.test(data)) return json({ error: 'That picture is not usable (it must be a small photo).' }, 400);
+    const mime = data.startsWith('/9j/') ? 'image/jpeg' : data.startsWith('iVBOR') ? 'image/png' : data.startsWith('UklGR') ? 'image/webp' : null;
+    if (!mime) return json({ error: 'Only JPEG, PNG or WebP pictures work.' }, 400);
+    const s = this.state.storage;
+    const m0 = (await s.get('mind')) || emptyMind();
+    const last = (m0.gifts || []).at(-1);
+    if (last && Date.now() - last.at < 5000) return json({ error: 'Slow down a little.' }, 429);
+    const seen = await seeBytes(data, mime, 'gift', this.env, fetch, '');
+    if (!seen) return json({ error: 'Looking at the picture did not work just now. Try again in a moment.' }, 502);
+    const m = (await s.get('mind')) || emptyMind();
+    const r = addPicture(m, body.caption, seen, Date.now());
     if (r.error) return json({ error: r.error }, 400);
     await s.put('mind', r.m);
     return json({ ok: true, gift: r.gift });
@@ -200,6 +224,11 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
     const stub = env.FROG.get(env.FROG.idFromName('frog'));
+    if (request.method === 'POST' && url.pathname === '/picture') {
+      const text = await request.text();
+      if (text.length > 700_000) return json({ error: 'That picture is too big.' }, 413);
+      return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
+    }
     if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/offer' || url.pathname === '/tell-quill')) {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);

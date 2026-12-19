@@ -1246,3 +1246,52 @@ test('dial: a frequency left in a note is found on the dial and he can go straig
   assert.equal(out.radio.now.station.name, 'BBC Radio 4');
   assert.equal(out.radio.now.wave, 'LW');
 });
+
+test('it can be shown a picture, and it can look at the picture on a cafe page: looked at once, only words kept', async () => {
+  const seenCalls = [];
+  const gem = (text) => async (url, init) => {
+    const u = String(url);
+    if (u.startsWith('https://upload.wikimedia.org/')) return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200, headers: { 'content-type': 'image/jpeg' } });
+    if (u.startsWith('http://gemini.test/')) { seenCalls.push(JSON.parse(init.body)); return new Response(okBody(text), { status: 200 }); }
+    throw new Error('unexpected fetch ' + u);
+  };
+  // bytes in, words out (the picture goes to the model as inline data and is not kept)
+  const words = await brain.seeBytes('/9j/AAAA', 'image/jpeg', 'gift', env(), gem('A small green frog on a round leaf.'));
+  assert.equal(words, 'A small green frog on a round leaf.');
+  assert.equal(seenCalls[0].contents[0].parts[0].inline_data.mime_type, 'image/jpeg');
+  assert.match(seenCalls[0].contents[0].parts[1].text, /do not copy out the words/i);
+  assert.equal(await brain.seeBytes('/9j/AAAA', 'image/jpeg', 'gift', {}, gem('x')), null, 'no model, no looking');
+  // a picture gift keeps the words, marked as a picture
+  const r = brain.addPicture(brain.emptyMind(), 'my dog', 'A brown dog on grass.', T0);
+  assert.equal(r.gift.text, 'my dog [a picture: A brown dog on grass.]');
+  assert.ok(r.gift.picture);
+  assert.ok(brain.addPicture(brain.emptyMind(), '', '', T0).error);
+  const sim0 = { ...life.initialState(T0, 1337, ['cafe']) };
+  assert.match(brain.buildPrompt(sim0, r.m, T0, 3, {}, env()).user, /they showed you a picture/);
+  // the picture on a cafe page is looked at too, but only from the cafe's own picture hosts, and not too often
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 5 * 60000, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
+  const m = { ...brain.emptyMind(), pendingLookup: { topic: 'axolotl', at: T0 - 1000 } };
+  const page = (thumb) => async () => ({ query: 'axolotl', results: ['Axolotl'], title: 'Axolotl', extract: 'A salamander.', thumb, url: null });
+  const a = await brain.browseStep(sim, m, T0 + 1000, page('https://upload.wikimedia.org/x/axolotl.jpg'), env(), gem('A pink salamander with feathery gills under water.'));
+  assert.match(a.browsing.seen, /pink salamander/);
+  assert.match(brain.buildPrompt(sim0, a, T0 + 2000, 3, {}, env()).user, /The picture on that page showed/);
+  const b = await brain.browseStep({ ...sim, act: { start: T0 + 1, segs: sim.act.segs } }, { ...a, pendingLookup: { topic: 'frog', at: T0 } }, T0 + 60_000, page('https://upload.wikimedia.org/x/frog.jpg'), env(), gem('should not be asked'));
+  assert.ok(!b.browsing.seen, 'not again so soon');
+  const c = await brain.browseStep(sim, m, T0 + 1000, page('https://evil.example/x.jpg'), env(), gem('nope'));
+  assert.ok(!c.browsing.seen, 'only its own picture hosts');
+});
+
+test('showing it a picture needs the passphrase, only takes real small pictures, and keeps only the words', async () => {
+  net({ model: () => ({ status: 200, body: okBody('A yellow flower in the rain.') }) });
+  const { frog, storage } = makeFrog(env({ GIFT_KEY: 'pass' }));
+  const post = (b) => frog.receivePicture(new Request('http://x/picture', { method: 'POST', body: JSON.stringify(b) }));
+  assert.equal((await post({ key: 'wrong', image: '/9j/AAAA' })).status, 401);
+  assert.equal((await post({ key: 'pass', image: 'not base64!' })).status, 400);
+  assert.equal((await post({ key: 'pass', image: 'AAAAAAAA' })).status, 400, 'not a picture format it knows');
+  assert.equal((await post({ key: 'pass', image: '/9j/' + 'A'.repeat(700_000) })).status, 400, 'too big');
+  const ok = await post({ key: 'pass', image: '/9j/AAAA', caption: 'from my walk' });
+  assert.equal(ok.status, 200);
+  const m = await storage.get('mind');
+  assert.equal(m.gifts.at(-1).text, 'from my walk [a picture: A yellow flower in the rain.]');
+  assert.ok(!JSON.stringify(m).includes('/9j/AAAA'), 'the picture itself is not kept');
+});

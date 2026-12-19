@@ -562,6 +562,7 @@ function showCafe(atScreen) {
     body.append(el('h3', '', b.title));
     if (b.thumb && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(b.thumb)) { const im = document.createElement('img'); im.src = b.thumb; im.alt = ''; body.append(im); }
     body.append(el('p', b.book || b.source === 'poetry' ? 'passage' : '', b.extract || ''));
+    if (b.seen) body.append(el('p', 'quiet', 'What he saw in the picture: ' + b.seen));
     // a real recording: the frog is given the description, and you can hear the clip it is listening to
     if (b.audio && /^https:\/\/(upload\.wikimedia\.org|static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\//.test(b.audio)) {
       const btn = el('button', 'hear', '▶ hear what it is listening to');

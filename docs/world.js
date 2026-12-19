@@ -16,6 +16,7 @@ import { makeFlora, pathDistance } from './flora.js';
 import { makeFlies } from './flies.js';
 import { makeWorkshop, makeNotes } from './workshop.js';
 import { topicsFor, makeThoughtCloud } from './thoughtcloud.js';
+import './picture.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
