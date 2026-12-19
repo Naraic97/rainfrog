@@ -678,7 +678,7 @@ export function advance(state, now) {
 // Nothing here changes the state. It is all worked out from the clock, so every viewer sees the same frog.
 
 // how far it potters about while it waits, thinks, or has a look round (in island units)
-const STROLL = { greet: 0.35, wait: 1.2, wander: 1.8, think: 0.45, look: 0.8, say: 0.3, amble: 1.0 };
+const STROLL = { greet: 0.35, wander: 1.8, look: 0.8, say: 0.3, amble: 1.0 }; // waiting and thinking are done sitting still
 const GAIT = 0.38; // how often it stops and starts while pottering (radians per second)
 
 // where it is, and which way it is heading, as it potters about around `seg.at`

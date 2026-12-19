@@ -187,26 +187,20 @@ test('with nothing to do it potters about: it moves and visits places instead of
   assert.ok(spots.size >= 8, `it covered ground (${spots.size} spots)`);
 });
 
-test('while waiting it strolls around where it is, smoothly, and stays near', () => {
-  const s = fresh();
-  s.queue = [{ a: 'wait', minutes: 4 }];
-  const a = advance(s, T0 + 1000).state;
-  const home = { x: a.act.segs[0].at.x, z: a.act.segs[0].at.z };
-  let prev = pose(a, T0 + 1000), far = 0, moved = 0, jump = 0;
-  for (let t = T0 + 1500; t < T0 + 4 * MIN - 1000; t += 500) {
-    const p = pose(a, t);
-    far = Math.max(far, Math.hypot(p.x - home.x, p.z - home.z));
-    jump = Math.max(jump, Math.hypot(p.x - prev.x, p.z - prev.z));
-    if (p.mode === 'walk') moved++;
-    prev = p;
+test('while waiting or thinking it sits still where it is, with no hopping about', () => {
+  for (const q of [{ a: 'wait', minutes: 4 }, { a: 'think', text: 'hmm' }]) {
+    const s = fresh();
+    s.queue = [q];
+    const a = advance(s, T0 + 1000).state;
+    const seg = a.act.segs.find((g) => g.k !== 'walk') || a.act.segs[0];
+    const home = { x: seg.at.x, z: seg.at.z };
+    for (let t = seg.start + 500; t < seg.end - 500; t += 500) {
+      const p = pose(a, t);
+      if (p.mode === 'walk') continue; // the walk there, before the sitting begins
+      assert.ok(Math.hypot(p.x - home.x, p.z - home.z) < 0.01, 'it stays where it sat down');
+      assert.notEqual(p.mode, 'walk');
+    }
   }
-  assert.ok(far > 0.3 && far < 1.75, `strolled ${far.toFixed(2)} from its spot`);
-  assert.ok(moved > 20, 'it spends part of the wait walking');
-  assert.ok(jump < 0.6, `no sudden jumps (largest ${jump.toFixed(2)})`);
-  // it starts and ends exactly where the wait begins, so the next step does not jump
-  const first = pose(a, a.act.segs[0].start + 1), last = pose(a, a.act.segs[0].end - 1);
-  assert.ok(Math.hypot(first.x - home.x, first.z - home.z) < 0.05);
-  assert.ok(Math.hypot(last.x - home.x, last.z - home.z) < 0.05);
 });
 
 test('mannerisms are decided by the clock: same for everyone, and they come and go', () => {

@@ -15,6 +15,7 @@ import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
 import { makeFlies } from './flies.js';
 import { makeWorkshop, makeNotes } from './workshop.js';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -186,6 +187,8 @@ let lastAdvance = 0;
 let mindUrl = null;
 let lastThoughtShown = 0;
 let liveBubble = null;
+let curThought = null, curInterests = [];
+const tcloud = makeThoughtCloud();
 let quillState = null;
 async function loadConfig() {
   try {
@@ -211,6 +214,8 @@ async function loadSnapshot() {
           creations.setMirror((d.sim.abilities || []).includes('mirror'), life.PLACES.mirror.x, life.PLACES.mirror.z);
           // a thought it has just had floats over its head for a few seconds
           const th = (d.thoughts || []).at(-1);
+          if (th) curThought = { text: String(th.text || ''), at: th.at };
+          curInterests = (d.interests || []).slice(0, 3).map((i) => i && i.name).filter(Boolean);
           if (th && th.at > lastThoughtShown && nowMs() - th.at < 5 * 60000) {
             lastThoughtShown = th.at;
             liveBubble = { text: String(th.text).slice(0, 170), until: nowMs() + 14000 };
@@ -383,10 +388,12 @@ renderer.setAnimationLoop(() => {
     const ln = tk.lines[i];
     if (ln && now - tk.start - i * tk.lineMs < tk.lineMs - 500) { if (ln.who === 'quill') qSays = ln.text; else frogSays = ln.text; }
   }
+  let saidNow = null;
   if (bubble) {
     // asleep, what it dreams floats over it in a cloud
     const dreamText = p.sleeping && liveDream && sim.act && liveDream.actStart === sim.act.start ? liveDream.text : null;
     const said = dreamText || p.text || frogSays || (liveBubble && now < liveBubble.until ? liveBubble.text : null);
+    saidNow = said;
     bubble.classList.toggle('dream', !!dreamText);
     if (said !== lastSaid) { lastSaid = said; if (said) window.dispatchEvent(new CustomEvent('frog-say', { detail: said })); }
     if (said) {
@@ -396,6 +403,15 @@ renderer.setAnimationLoop(() => {
       bubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else bubble.style.display = 'none';
+  }
+  // sitting and thinking: a cloud of little pictures shows what is on his mind
+  {
+    const sitting = !p.sleeping && !saidNow && (p.mode === 'think' || p.mode === 'sit' || p.mode === 'bench');
+    if (sitting && curThought) {
+      const topics = topicsFor(curThought.text, [p.label || '', ...curInterests]);
+      headPos.set(fx, 2.45, fz).project(camera);
+      tcloud.show((headPos.x * 0.5 + 0.5) * window.innerWidth, (-headPos.y * 0.5 + 0.5) * window.innerHeight, topics.length ? topics : [{ icon: '💭', label: 'just thinking' }]);
+    } else tcloud.hide();
   }
   // his own thoughts and replies float over him too, so he is plainly someone with a mind of his own
   qTalking = !!qSays;
