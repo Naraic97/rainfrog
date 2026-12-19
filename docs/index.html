@@ -110,6 +110,8 @@
   #cafe .hear { margin: 4px 0 2px; padding: 3px 10px; border: 1px solid #3b2318; border-radius: 12px; background: #efe6d2; color: #3b2318; font: inherit; cursor: pointer; }
   #cafe .hear:hover { background: #e4d6b8; }
   #cafe .passage { font-family: Georgia, serif; font-style: italic; line-height: 1.45; }
+  #cafe .q.typing::after { content: '▍'; margin-left: 1px; animation: blink 0.8s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
   #cafe .q { background: #fff; border: 1px solid #cfc7b6; border-radius: 14px; padding: 3px 10px; margin-bottom: 6px; }
   #cafe ul { margin: 0 0 8px; padding-left: 16px; color: #2d5a8a; } #cafe li.open { font-weight: 600; }
   #cafe h3 { margin: 4px 0; font-size: 14px; } #cafe img { float: right; width: 84px; margin: 0 0 4px 8px; border-radius: 4px; }
@@ -157,7 +159,7 @@
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=20261219h"></script>
-<script type="module" src="ui.js?v=20261219h"></script>
+<script type="module" src="world.js?v=20261219i"></script>
+<script type="module" src="ui.js?v=20261219i"></script>
 </body>
 </html>

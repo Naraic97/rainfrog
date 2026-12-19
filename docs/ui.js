@@ -574,7 +574,20 @@ function showCafe(atScreen) {
     }
   }
   cafeEl.replaceChildren(bar, body);
+  // the search is typed out letter by letter, and the page appears once it is done
+  clearInterval(cafeTyper);
+  const q = body.querySelector('.q');
+  if (q && b.at) {
+    const full = q.textContent; let i = 0;
+    q.textContent = ''; q.classList.add('typing');
+    for (const k of Array.from(body.children)) if (k !== q) k.style.visibility = 'hidden';
+    cafeTyper = setInterval(() => {
+      i += 1; q.textContent = full.slice(0, i);
+      if (i >= full.length) { clearInterval(cafeTyper); q.classList.remove('typing'); for (const k of Array.from(body.children)) k.style.visibility = ''; }
+    }, Math.max(35, Math.min(110, 2600 / Math.max(1, full.length))));
+  }
 }
+let cafeTyper = 0;
 
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
