@@ -7,8 +7,8 @@
    "why": "I still have the Plaintive and Strawberry descriptions, and I want to know how close my croak is.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 31,
-   "mentions": 30,
+   "last": 32,
+   "mentions": 31,
    "history": [
     [
      3,
@@ -129,6 +129,10 @@
     [
      31,
      4
+    ],
+    [
+     32,
+     4
     ]
    ]
   },
@@ -136,11 +140,11 @@
    "key": "clay shaping",
    "name": "clay shaping",
    "strength": 3,
-   "why": "The rain-cup is holding its place by the puddle, and the clay in my pack has not become anything yet.",
+   "why": "The rain-cup holds its place by the puddle, and the clay in my pack has not become anything yet.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 31,
-   "mentions": 11,
+   "last": 32,
+   "mentions": 12,
    "history": [
     [
      21,
@@ -185,6 +189,10 @@
     [
      31,
      3
+    ],
+    [
+     32,
+     3
     ]
    ]
   },
@@ -195,8 +203,8 @@
    "why": "The seed bag has not come back to the shrine, and I want to know which seeds might grow into something I know.",
    "first": 22,
    "firstAt": "2026-12-19 15:11 UTC",
-   "last": 31,
-   "mentions": 10,
+   "last": 32,
+   "mentions": 11,
    "history": [
     [
      22,
@@ -236,6 +244,10 @@
     ],
     [
      31,
+     3
+    ],
+    [
+     32,
      3
     ]
    ]
@@ -267,8 +279,8 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 31,
-   "mentions": 30,
+   "last": 32,
+   "mentions": 31,
    "history": [
     [
      3,
@@ -388,6 +400,10 @@
     ],
     [
      31,
+     2
+    ],
+    [
+     32,
      2
     ]
    ]
@@ -399,8 +415,8 @@
    "why": "A real call would tell me whether my peep is anything like one.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 31,
-   "mentions": 29,
+   "last": 32,
+   "mentions": 30,
    "history": [
     [
      5,
@@ -517,6 +533,10 @@
     [
      31,
      2
+    ],
+    [
+     32,
+     2
     ]
    ]
   },
@@ -527,8 +547,8 @@
    "why": "The bright singing over a quick beat.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 31,
-   "mentions": 23,
+   "last": 32,
+   "mentions": 24,
    "history": [
     [
      9,
@@ -621,6 +641,10 @@
     [
      31,
      2
+    ],
+    [
+     32,
+     2
     ]
    ]
   },
@@ -631,8 +655,8 @@
    "why": "A word from the radio that I still cannot name.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 31,
-   "mentions": 14,
+   "last": 32,
+   "mentions": 15,
    "history": [
     [
      19,
@@ -689,6 +713,10 @@
     [
      31,
      2
+    ],
+    [
+     32,
+     2
     ]
    ]
   },
@@ -699,8 +727,8 @@
    "why": "Quill loves the squeaky calls, and I want to hear how they sound next to a rain frog call.",
    "first": 25,
    "firstAt": "2026-12-19 17:53 UTC",
-   "last": 31,
-   "mentions": 5,
+   "last": 32,
+   "mentions": 6,
    "history": [
     [
      25,
@@ -721,6 +749,10 @@
     [
      31,
      2
+    ],
+    [
+     32,
+     2
     ]
    ]
   },
@@ -731,8 +763,8 @@
    "why": "A question I return to, and I am letting it rest.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 31,
-   "mentions": 25,
+   "last": 32,
+   "mentions": 26,
    "history": [
     [
      3,
@@ -833,6 +865,10 @@
     [
      31,
      2
+    ],
+    [
+     32,
+     2
     ]
    ]
   },
@@ -843,8 +879,8 @@
    "why": "I want to know how a sound can grow into a call.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 31,
-   "mentions": 15,
+   "last": 32,
+   "mentions": 16,
    "history": [
     [
      6,
@@ -905,6 +941,10 @@
     [
      31,
      2
+    ],
+    [
+     32,
+     2
     ]
    ]
   },
@@ -915,8 +955,8 @@
    "why": "The cafe has only given me words about recordings so far.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 31,
-   "mentions": 15,
+   "last": 32,
+   "mentions": 16,
    "history": [
     [
      5,
@@ -977,6 +1017,10 @@
     [
      31,
      2
+    ],
+    [
+     32,
+     2
     ]
    ]
   },
@@ -987,8 +1031,8 @@
    "why": "A comic with a name I cannot read, left on the offering table for me.",
    "first": 24,
    "firstAt": "2026-12-19 15:53 UTC",
-   "last": 31,
-   "mentions": 6,
+   "last": 32,
+   "mentions": 7,
    "history": [
     [
      24,
@@ -1012,6 +1056,10 @@
     ],
     [
      31,
+     1
+    ],
+    [
+     32,
      1
     ]
    ]
@@ -1249,22 +1297,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 31
+   "last": 32
   },
   {
    "text": "to find out whether my croak sounds anything like a real rain frog",
    "first": 29,
-   "last": 31
+   "last": 32
   },
   {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
-   "last": 31
+   "last": 32
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 31
+   "last": 32
   }
  ],
  "pastWants": [

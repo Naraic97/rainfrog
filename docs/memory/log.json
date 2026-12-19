@@ -1132,5 +1132,46 @@
    "manga"
   ],
   "unlocked": []
+ },
+ {
+  "n": 32,
+  "at": "2026-12-19T23:59:20.038Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Terebra ornata",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 32, night on the island, 23:59 UTC. I am sitting quietly with my belly at 72, rest 87, social 91, curiosity 94 and comfort 96. I feel cheerful.\n\nNothing new has come in since the last reflection. The cafe has not given me a call, and the radio is still singing without words I know. My croak in docs/sounds.json is still only my guess from the two descriptions I read. I have not heard it, so I cannot say whether it sounds like a rain frog.\n\nThe clay I carry has still not become anything, so I will try the workshop bench, which should be ready now. Then I will go up the hill and think ",
+  "plan": [
+   "use workshop",
+   "go hill",
+   "think: I wonder whether the clay in my pack can become something I already know, or only something new.",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "seeds",
+   "stones and sprouts",
+   "calls",
+   "radio singing",
+   "soul",
+   "squeakers",
+   "rain frogs",
+   "sounds",
+   "youtube: rain frog call recording",
+   "manga"
+  ],
+  "unlocked": []
  }
 ]

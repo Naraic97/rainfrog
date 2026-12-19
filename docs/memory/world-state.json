@@ -1,5 +1,5 @@
 {
- "t": 1797724480705,
+ "t": 1797724760219,
  "pos": {
   "name": "the bug patch",
   "x": -3.5,
@@ -17,11 +17,11 @@
  },
  "yaw": 1.2082520895303892,
  "needs": {
-  "belly": 71.94056904161243,
-  "rest": 87.27967931315108,
-  "social": 90.56393237847219,
-  "curiosity": 93.5234358344184,
-  "comfort": 95.7617179172092
+  "belly": 70.38771348605688,
+  "rest": 86.89146542426217,
+  "social": 89.52869534143514,
+  "curiosity": 91.97058027886284,
+  "comfort": 94.98529013943141
  },
  "cooldowns": {
   "wander": 1797717780686.3298,
@@ -61,20 +61,16 @@
    "place": "workshop"
   },
   {
-   "a": "wait",
-   "minutes": 5
-  },
-  {
    "a": "go",
    "place": "hill"
   },
   {
    "a": "think",
-   "text": "the clay in my pack could become something I can use by the puddle"
+   "text": "I wonder whether the clay in my pack can become something I already know, or only something new."
   },
   {
    "a": "wait",
-   "minutes": 10
+   "minutes": 5
   }
  ],
  "recent": [
@@ -5745,19 +5741,19 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 236.2,
+   "xp": 238.2,
    "level": 5
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 214.5,
+   "xp": 216.5,
    "level": 5
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 213.6,
+   "xp": 215.6,
    "level": 5
   },
   {
@@ -5769,39 +5765,39 @@
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 121.7,
+   "xp": 123.7,
    "level": 4
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 101.1,
+   "xp": 103.1,
    "level": 3
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 97.8,
+   "xp": 99.8,
    "level": 3
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 62.4,
+   "xp": 64.4,
    "level": 3
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 30.2,
+   "xp": 32.2,
    "level": 2
   },
   {
    "key": "squeakers",
    "name": "squeakers",
-   "xp": 14,
+   "xp": 16,
    "level": 1
   }
  ],
- "plannedAt": 1797724488952
+ "plannedAt": 1797724766541
 }
