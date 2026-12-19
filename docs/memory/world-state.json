@@ -1,36 +1,35 @@
 {
- "t": 1797695587087,
+ "t": 1797700216319,
  "pos": {
-  "name": "the radio",
-  "x": -7.3,
-  "z": 5.6,
+  "name": "the workshop",
+  "x": -9.3,
+  "z": 2.6,
   "uses": {
-   "listen": {
-    "doing": "listening to the radio",
-    "minutes": 6,
-    "cooldown": 40,
+   "workbench": {
+    "doing": "working at the workbench",
+    "minutes": 8,
+    "cooldown": 45,
     "restores": {
-     "curiosity": 26,
-     "social": 8,
-     "comfort": 6
+     "curiosity": 22,
+     "comfort": 4
     }
    }
   }
  },
- "yaw": -1.5881858780842273,
+ "yaw": -0.3748407153555979,
  "needs": {
-  "belly": 85.39031842990451,
-  "rest": 79.29963582865406,
-  "social": 89.27618246708619,
-  "curiosity": 97.11162996283637,
-  "comfort": 98.55581498141821
+  "belly": 67.83391207899308,
+  "rest": 97.0806118811713,
+  "social": 96.52158086299188,
+  "curiosity": 98.00507645806208,
+  "comfort": 98.28800277777775
  },
  "cooldowns": {
   "wander": 1797691766082.0923,
-  "cafe:browse": 1797688982606.7896,
-  "think": 1797696156855.9724,
+  "cafe:browse": 1797702089086.773,
+  "think": 1797700649086.773,
   "bugpatch:feed": 1797698357344.3174,
-  "puddle:soak": 1797675908948.1812,
+  "puddle:soak": 1797700654799.8179,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797684899846.7812,
   "greet:v332890": 1797617787230.558,
@@ -45,10 +44,11 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797695796855.9724,
+  "shrine:offerings": 1797701657232.7625,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
-  "touch:cmxuk06gl": 1797696420934.1487
+  "touch:cmxuk06gl": 1797696420934.1487,
+  "greet:v332907": 1797710077145.833
  },
  "queue": [
   {
@@ -56,71 +56,77 @@
    "minutes": 4
   },
   {
-   "a": "go",
-   "place": "shrine"
-  },
-  {
    "a": "use",
    "place": "shrine"
   },
   {
    "a": "think",
-   "text": "which of the mixed seeds might grow into something I already know"
+   "text": "the seeds might grow into something I know, like the sprout by the stones"
   },
   {
    "a": "go",
-   "place": "puddle"
-  },
-  {
-   "a": "wait",
-   "minutes": 5
+   "place": "workshop"
   }
  ],
  "recent": [
-  "use:bugpatch",
+  "use:puddle",
   "go",
-  "touch",
+  "use:cafe",
+  "think",
+  "greet",
   "go",
   "use:shrine",
-  "think",
-  "go",
-  "use:radio"
+  "go"
  ],
  "act": {
-  "kind": "wait",
+  "kind": "amble",
   "place": null,
   "segs": [
    {
-    "k": "do",
-    "start": 1797695067180.3933,
-    "end": 1797695667180.3933,
-    "at": {
-     "name": "the radio",
-     "x": -7.3,
-     "z": 5.6,
+    "k": "walk",
+    "start": 1797700188158.0134,
+    "end": 1797700191640.4456,
+    "from": {
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
      "uses": {
-      "listen": {
-       "doing": "listening to the radio",
-       "minutes": 6,
-       "cooldown": 40,
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 45,
        "restores": {
-        "curiosity": 26,
-        "social": 8,
-        "comfort": 6
+        "curiosity": 22,
+        "comfort": 4
        }
       }
      }
     },
-    "planned": 600000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "to": {
+     "x": -5.164379478846859,
+     "z": 1.9999965902795922
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797700191640.4456,
+    "end": 1797700217003.5044,
+    "at": {
+     "x": -5.164379478846859,
+     "z": 1.9999965902795922
+    },
+    "planned": 25363.058902323246,
+    "use": "amble",
+    "doing": "ambling about",
+    "restores": {
+     "curiosity": 1
+    }
    }
   ],
-  "start": 1797695067180.3933,
-  "end": 1797695667180.3933,
+  "start": 1797700188158.0134,
+  "end": 1797700217003.5044,
   "intent": {
-   "a": "wait",
-   "minutes": 10
+   "a": "amble"
   }
  },
  "seed": 1337,
@@ -134,14 +140,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797693806412,
-  "code": 0,
-  "kind": "clear",
-  "tempC": 7.4,
+  "at": 1797699294906,
+  "code": 2,
+  "kind": "partly",
+  "tempC": 7.1,
   "rainMm": 0,
   "windKmh": 8,
-  "cloud": 17,
-  "day": true
+  "cloud": 77,
+  "day": false
  },
  "things": [
   {
@@ -1548,17 +1554,582 @@
    },
    "designRev": 2,
    "designTries": 0
+  },
+  {
+   "id": "cmxunxe1r",
+   "kind": "own",
+   "name": "a little clay bowl with a frog-shaped ri",
+   "x": -4.67,
+   "z": -6.66,
+   "at": 1797699618465,
+   "madeAt": 1797699601503,
+   "watered": 1797699601503,
+   "near": null,
+   "model": {
+    "v": 2,
+    "parts": [
+     {
+      "shape": "frustum",
+      "size": [
+       0.7,
+       0.25,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.125,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b8694a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 12
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.58,
+       0.2,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.14,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#9e5338",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 12
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.68,
+       0.12,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.25,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#b8694a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.14,
+       0.14,
+       0.14
+      ],
+      "pos": [
+       0,
+       0.3,
+       0.31
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       0.09,
+       0.35,
+       0.33
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       -0.09,
+       0.35,
+       0.33
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.035,
+       0.035,
+       0.035
+      ],
+      "pos": [
+       0.09,
+       0.4,
+       0.37
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.035,
+       0.035,
+       0.035
+      ],
+      "pos": [
+       -0.09,
+       0.4,
+       0.37
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.16,
+       0.03,
+       0.06
+      ],
+      "pos": [
+       0,
+       0.29,
+       0.34
+      ],
+      "rot": [
+       -0.2,
+       0,
+       0
+      ],
+      "color": "#3c6e38",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       0.22,
+       0.28,
+       0.21
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       -0.22,
+       0.28,
+       0.21
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.35,
+       0.15,
+       0.35
+      ],
+      "pos": [
+       0,
+       0.075,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7a3f2b",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     }
+    ]
+   },
+   "designRev": 2,
+   "designTries": 0
+  },
+  {
+   "id": "cmxunxe1r",
+   "kind": "own",
+   "name": "press the lump of clay into a small damp",
+   "x": -7.41,
+   "z": -10.15,
+   "at": 1797699618574,
+   "madeAt": 1797699601503,
+   "watered": 1797699601503,
+   "near": null,
+   "from": "p1",
+   "model": {
+    "v": 2,
+    "parts": [
+     {
+      "shape": "frustum",
+      "size": [
+       0.7,
+       0.25,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.125,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b8694a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 12
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.58,
+       0.2,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.14,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#9e5338",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 12
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.68,
+       0.12,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.25,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#b8694a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.14,
+       0.14,
+       0.14
+      ],
+      "pos": [
+       0,
+       0.3,
+       0.31
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       0.09,
+       0.35,
+       0.33
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       -0.09,
+       0.35,
+       0.33
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.035,
+       0.035,
+       0.035
+      ],
+      "pos": [
+       0.09,
+       0.4,
+       0.37
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.035,
+       0.035,
+       0.035
+      ],
+      "pos": [
+       -0.09,
+       0.4,
+       0.37
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.16,
+       0.03,
+       0.06
+      ],
+      "pos": [
+       0,
+       0.29,
+       0.34
+      ],
+      "rot": [
+       -0.2,
+       0,
+       0
+      ],
+      "color": "#3c6e38",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       0.22,
+       0.28,
+       0.21
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       -0.22,
+       0.28,
+       0.21
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.35,
+       0.15,
+       0.35
+      ],
+      "pos": [
+       0,
+       0.075,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7a3f2b",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     }
+    ]
+   },
+   "designRev": 2,
+   "designTries": 0
   }
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 12.5,
-  "rain frog calls": 12.5,
-  "youtube rain frog call recording": 11,
+  "rain frogs": 14,
+  "rain frog calls": 14,
+  "youtube rain frog call recording": 12.5,
   "calls": 2.5,
   "sounds": 2.5,
   "stones and sprouts": 7.5,
-  "sounds rain frog call": 7
+  "sounds rain frog call": 8.5
  },
  "interests": [
   {
@@ -1607,57 +2178,57 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 161.1,
+   "xp": 178.8,
    "level": 4
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 154.8,
+   "xp": 171.1,
    "level": 4
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 151.9,
+   "xp": 166.6,
    "level": 4
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 100.4,
-   "level": 3
+   "xp": 116.7,
+   "level": 4
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 88.5,
+   "xp": 99.1,
    "level": 3
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 70.9,
+   "xp": 75.9,
    "level": 3
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 68.1,
+   "xp": 73.1,
    "level": 3
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 45.8,
+   "xp": 47.8,
    "level": 2
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 16.2,
+   "xp": 18.2,
    "level": 1
   }
  ],
- "plannedAt": 1797695594136
+ "plannedAt": 1797700223312
 }

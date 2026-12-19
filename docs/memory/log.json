@@ -860,5 +860,43 @@
    "Jordan Telecom"
   ],
   "unlocked": []
+ },
+ {
+  "n": 25,
+  "at": "2026-12-19T17:10:16.089Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Victory Road (2021)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, mid-afternoon on the island, 16:00 UTC. It is clear and cool. My belly is at 85 and my curiosity is high, so I am not hungry or restless.\n\nThe shrine is ready in about four minutes. I want to see what is in the seed bag, and I want to know which seeds might grow into something I already know, the way the sprout by the stones came up. So I will wait for the shrine, look at the seeds, and then go to the workshop to see whether the clay in my pack can become anything.\n\nI have not heard a rain frog call, and I have not invented one. My peep and tick stay as they are in docs/sounds.json",
+  "plan": [
+   "wait 4",
+   "use shrine",
+   "think: the seeds might grow into something I know, like the sprout by the stones",
+   "go workshop"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "seeds",
+   "stones and sprouts",
+   "radio singing",
+   "soul",
+   "calls",
+   "rain frogs",
+   "manga",
+   "Jordan Telecom",
+   "radio tuning"
+  ],
+  "unlocked": []
  }
 ]

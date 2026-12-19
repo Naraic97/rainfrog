@@ -1,216 +1,6 @@
 {
  "events": [
   {
-   "t": 1797677502863,
-   "kind": "talk",
-   "label": "talked with Quill about Wet calls and strange words",
-   "text": "I was nosing through the cold leaves for beetles, and every few snuffles I stopped to listen to your wet calls drifting over."
-  },
-  {
-   "t": 1797677502864,
-   "kind": "workshop",
-   "label": "someone left A smooth snail shell with no snail inside on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797677502865,
-   "kind": "talk",
-   "label": "Quill brought it A smooth snail shell with no snail inside",
-   "text": null
-  },
-  {
-   "t": 1797677571281,
-   "kind": "skill",
-   "label": "got better at calls (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797677907633.9841,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797677940008.8777,
-   "kind": "use",
-   "place": "mailbox",
-   "label": "checking the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797678120008.8777,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797679020008.8777,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797679260008.8777,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797679869811.4426,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797680160000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797680260452,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I hear a rain frog calling from a damp stone under the fern, and when I try to answer, my voice comes out as a snail shell spinning slowly in the mailbox."
-  },
-  {
-   "t": 1797680880000,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797680909086.773,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797680926710,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797681209086.773,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797681235339,
-   "kind": "skill",
-   "label": "got better at stones and sprouts (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797681476709,
-   "kind": "skill",
-   "label": "got better at stones and sprouts (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797681809086.773,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797681839846.7812,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797681841394,
-   "kind": "make",
-   "label": "set about making a cairn called look-out cairn",
-   "text": null
-  },
-  {
-   "t": 1797682199846.7812,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797682219846.7812,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"What is a soul, and would I know one if I had one?\""
-  },
-  {
-   "t": 1797682579846.7812,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797683179846.7812,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep"
-  },
-  {
-   "t": 1797683185846.7812,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797683297861,
-   "kind": "skill",
-   "label": "got better at soul (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797684085846.7812,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797684690315,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797684685846.7812,
-   "kind": "refused",
-   "text": "you used the hill too recently"
-  },
-  {
-   "t": 1797684685846.7812,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": null
-  },
-  {
-   "t": 1797684728923,
-   "kind": "workshop",
-   "label": "someone left A mechanical pocket watch on the offer table",
-   "text": null
-  },
-  {
    "t": 1797685045846.7812,
    "kind": "say",
    "place": null,
@@ -779,6 +569,215 @@
    "t": 1797695446190,
    "kind": "workshop",
    "label": "someone left One Piece Manga on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797695635446,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797695667180.3933,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797695907180.3933,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797695940060.1794,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797695940385,
+   "kind": "workshop",
+   "label": "Left One Piece Manga on the shrine for now. I have not heard the word manga before, so I can only guess it is a stack of flat paper with marks on it. I sniffed the edge of it and it smells of nothing I know, so I left it on the shrine for now.",
+   "text": "I feel a little curious, but I would rather listen for the rain calls than learn about paper I do not understand."
+  },
+  {
+   "t": 1797696180060.1794,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "which of the mixed seeds might grow into something I already know"
+  },
+  {
+   "t": 1797696540060.1794,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797696574799.8179,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797697054799.8179,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797697460097,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797697440000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797697520244,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I sat in the puddle while a robin sang from inside the clay cup, and the cup was full of little frog calls that I could not quite hear. The shrine was asleep under a grey sky, with a flat paper stack on it that kept humming."
+  },
+  {
+   "t": 1797698160000,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797698189086.773,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797698247946,
+   "kind": "browse",
+   "label": "listened to a Strawberry Rain Frog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797698315254,
+   "kind": "skill",
+   "label": "got better at sounds: rain frog call (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797698489086.773,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A real rain frog call would tell me whether my peep sounds like theirs.\""
+  },
+  {
+   "t": 1797698849086.773,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797698859617,
+   "kind": "talk",
+   "label": "talked with Quill about Squeakers and rain frog calls",
+   "text": "My feet are cold on the stones. Have you heard that sandy squeaker with stubby legs go eek-eek-eek from the glowing screen?"
+  },
+  {
+   "t": 1797698859618,
+   "kind": "workshop",
+   "label": "someone left A smooth, round pebble from the hedge on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797698859619,
+   "kind": "talk",
+   "label": "Quill brought it A smooth, round pebble from the hedge",
+   "text": null
+  },
+  {
+   "t": 1797699294906,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797699277145.833,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1797699283145.833,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797699583145.833,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797699601503,
+   "kind": "make",
+   "label": "set about making an own called a little clay bowl with a frog-shaped ri",
+   "text": null
+  },
+  {
+   "t": 1797699601503,
+   "kind": "make",
+   "label": "used A lump of clay: press the lump of clay into a small damp",
+   "text": null
+  },
+  {
+   "t": 1797699617232.7625,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797699670168,
+   "kind": "workshop",
+   "label": "Left One Piece Manga on the shrine for now. I found a flat stack of paper with bright pictures and small marks I cannot read. I do not know what \"manga\" means, so I hopped around it and left it on the shrine.",
+   "text": "I felt curious about the pictures, but I did not know what the paper was for, so I let it stay."
+  },
+  {
+   "t": 1797699857232.7625,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797699857232.7625,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797699888158.0134,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]
