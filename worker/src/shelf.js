@@ -128,10 +128,10 @@ export function promptLines(m, now) {
   if (w) {
     const b = benchPrompt(w);
     const bits = [];
-    if (b.offered.length) bits.push(`${b.offered.length} thing${b.offered.length > 1 ? 's' : ''} left for you to look at`);
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
-    out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. Offered things are not yours until you accept them.`);
+    out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
+    if (b.offered.length) out.push(`At the offering shrine (use shrine) ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }
   if ((m.pack || []).length) out.push(`In your pack, things someone left for you to use out on the island (the USE block, with the id in square brackets): ${m.pack.map((p) => `[${p.id}] ${p.name}${p.note ? ` (${p.note})` : ''}`).join('; ')}. Seeds can be planted and grow into something you do not know yet. Other things you can use to make something, or give a place.`);
   const r = m.radio || emptyRadio();

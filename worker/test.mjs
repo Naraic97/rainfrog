@@ -1166,3 +1166,30 @@ test('an item left in his pack (not the workbench) can be planted: seeds become 
   assert.deepEqual(r.m.pack.map((p) => p.id), ['p2'], 'the seeds are used up, the pencil is kept');
   assert.equal(brain.publicState(sim, r.m, T0).pack.length, 1);
 });
+
+test('what you leave appears at the offering shrine; he walks over and chooses: workshop, pack, plant, use or leave', async () => {
+  assert.ok(life.PLACES.shrine && life.PLACES.shrine.uses.offerings);
+  let m = brain.emptyMind();
+  m = ws.offerItem(m, 'a small bag of mixed seeds', 'tiny black ones, round golden ones', T0).m;
+  m = ws.offerItem(m, 'a stub of pencil', 'soft lead', T0 + 1).m;
+  assert.deepEqual(m.workshop.items.filter((i) => i.where === 'offered').map((i) => i.id), ['o1', 'o2']);
+  const sim = life.initialState(1337, T0);
+  const seg = { k: 'do', use: 'offerings', place: 'shrine', at: { x: life.PLACES.shrine.x, z: life.PLACES.shrine.z }, start: T0 + 1000, end: T0 + 300000 };
+  const there = { ...sim, act: { start: T0, segs: [seg] } };
+  const answer = (txt) => async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: txt }] } }] }), { status: 200 });
+  // plant the seeds
+  let r = await ws.shrineStep(there, m, T0 + 2000, env(), answer('ACTION: plant\nITEM: o1\nNEW: a patch of the mixed seeds\nRESULT: Into the soil they go.\nTHOUGHT: I wonder what comes up.'));
+  assert.ok(r.creations.some((c) => c.kind === 'plant' && c.name === 'a patch of the mixed seeds'));
+  assert.ok(!r.workshop.items.some((i) => i.id === 'o1'), 'the seeds are used up');
+  // keep the pencil in the pack
+  const m2 = await ws.shrineStep(there, { ...m, shrineNow: null }, T0 + 2000, env(), answer('ACTION: keep\nITEM: o2\nRESULT: Good to hold.\nTHOUGHT: Mine.'));
+  assert.deepEqual(m2.pack.map((p) => p.name), ['a stub of pencil']);
+  // carry to the workshop
+  const m3 = await ws.shrineStep(there, { ...m, shrineNow: null }, T0 + 2000, env(), answer('ACTION: workshop\nITEM: o2\nRESULT: To the bench.\nTHOUGHT: Hm.'));
+  assert.equal(m3.workshop.items.find((i) => i.id === 'o2').where, 'bench');
+  // nothing there: nothing happens, and no model call
+  const none = await ws.shrineStep(there, brain.emptyMind(), T0 + 2000, env(), async () => { throw new Error('no call'); });
+  assert.ok(none.events.at(-1).label.includes('nothing new'));
+  // the live prompt tells him something is waiting, and he can plan to go there
+  assert.match(shelf.promptLines(m, T0).join('\n'), /offering shrine \(use shrine\)/);
+});

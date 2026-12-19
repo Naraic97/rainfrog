@@ -93,7 +93,8 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   if (mine && (mine.done || (mine.tries || 0) >= 2 || now < (mine.tryAt || 0))) return m;
   let w = m.workshop || emptyWorkshop(m.started || 0);
   const b = benchPrompt(w);
-  if (!b.bench.length && !b.offered.length) return addEvent({ ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: 'tidied the bench, with nothing new to work on', text: null });
+  b.offered = [];
+  if (!b.bench.length) return addEvent({ ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: 'tidied the bench, with nothing new to work on', text: null });
   if (!hasModel(env)) return m;
   const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} L${k.level}`);
   const system = [
@@ -132,6 +133,58 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   let out = addEvent({ ...m, creations, workshop: r.w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: r.sentence.charAt(0).toUpperCase() + r.sentence.slice(1), text: d.thought || null });
   out = practiseOn(out, learnedFrom(sim, out, `${d.names.join(' ')} ${d.result} ${(w.items.find((i) => i.id === d.item) || {}).name || ''}`), 2);
   return out;
+}
+
+// ---------- the offering shrine ----------
+// What people leave appears at the shrine. He walks over, looks, and decides for one thing at a time: take it to the workshop, keep it in
+// his pack, plant it, use it to make something, or leave it for now.
+export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
+  const at = doSeg(sim, 'offerings');
+  if (!at || now < at.seg.start) return m;
+  const mine = m.shrineNow && m.shrineNow.actStart === at.act.start ? m.shrineNow : null;
+  if (mine && (mine.done || (mine.tries || 0) >= 2 || now < (mine.tryAt || 0))) return m;
+  const w = m.workshop || emptyWorkshop(m.started || 0);
+  const there = w.items.filter((i) => i.where === 'offered');
+  if (!there.length) return addEvent({ ...m, shrineNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: 'looked over the shrine, and nothing new had been left', text: null });
+  if (!hasModel(env)) return m;
+  const system = [
+    'You are a small rain frog at a little stone shrine where things appear that someone has left for you. You do not have to take anything. You decide.',
+    mind.NAIVE,
+    'For ONE thing, choose one of: workshop (carry it to your workshop bench to look at and tinker with), keep (put it in your pack to use later), plant (put seeds or a cutting into the ground out on the island), use (use it to make something new, set out on the island), leave (leave it on the shrine for now).',
+    'Never invent facts about the real world. Plain words, first person. Reply in exactly this form, nothing else:',
+    'ACTION: <one choice>', 'ITEM: <the id in square brackets>', 'NEW: <for plant or use: what grows or what you make, in a few plain words>', 'RESULT: <one or two sentences: what you found or did>', 'THOUGHT: <one sentence about how it felt>',
+  ].join('\n');
+  const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} L${k.level}`);
+  const user = [m.name ? `Your name is ${m.name}.` : '', sk.length ? `What you are interested in: ${sk.join(', ')}.` : '', `Left at the shrine:\n${there.map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}`).join('\n')}`, 'What do you do?'].filter(Boolean).join('\n');
+  const res = await ask(system, user, env, fetchFn);
+  const tries = (mine ? mine.tries || 0 : 0) + 1;
+  const retry = { ...m, shrineNow: { actStart: at.act.start, tries, tryAt: now + 5 * 60_000 } };
+  if (!res.text) return retry;
+  const t = String(res.text);
+  const line = (k) => { const x = t.match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; };
+  const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
+  const it = there.find((i) => i.id === line('ITEM').replace(/[^a-z0-9]/gi, '').toLowerCase());
+  const nm = line('NEW').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const thought = line('THOUGHT').slice(0, 240), result = line('RESULT').slice(0, 300);
+  if (!it) return retry;
+  let items = w.items, pack = m.pack || [], creations = m.creations || [], wishes = m.wishes || [], sentence = null, packNext = m.packNext || 1;
+  const gone = () => { items = items.filter((i) => i.id !== it.id); };
+  const toPack = () => { if (pack.length < MAX_PACK) { pack = [...pack, { id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }]; return true; } return false; };
+  const words = it.name.toLowerCase().split(/\W+/).filter((x) => x.length >= 4);
+  wishes = wishes.filter((x) => !words.some((wd) => x.name.toLowerCase().includes(wd)));
+  if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `carried ${it.name} from the shrine to the workshop`; }
+  else if (act.startsWith('keep')) { if (!toPack()) return retry; gone(); sentence = `took ${it.name} from the shrine and kept it in the pack`; }
+  else if (act.startsWith('plant') || act.startsWith('use')) {
+    const seedy = /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note}`);
+    const planting = act.startsWith('plant') && seedy;
+    const spot = placeCreation(sim, { ...m, creations }, { kind: planting ? 'plant' : 'own', where: 'shrine', name: nm || (planting ? 'something from the seeds' : it.name) }, now, null, { force: true });
+    if (spot.error) return retry;
+    creations = [...creations, { ...spot.creation, from: it.id }];
+    if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) gone(); else { if (toPack()) gone(); }
+    sentence = `${planting ? 'planted' : 'used'} ${it.name}${nm ? ` to make ${nm}` : ''}`;
+  } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5) gone(); sentence = `left ${it.name} on the shrine for now`; }
+  const label = sentence.charAt(0).toUpperCase() + sentence.slice(1) + (result ? `. ${result}` : '');
+  return addEvent({ ...m, creations, pack, packNext, wishes, workshop: { ...w, items, history: [...w.history, { at: now, action: act, item: it.name, text: sentence }].slice(-25) }, shrineNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label, text: thought || null });
 }
 
 // ---------- the radio ----------

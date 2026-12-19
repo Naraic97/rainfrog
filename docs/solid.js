@@ -7,6 +7,7 @@ function addBox(place, d, w, depth) { const o = out(place, d); boxes.push({ x: o
 addBox(PLACES.cafe, 2.9, 3.0, 2.1);       // the internet cafe
 addBox(PLACES.workshop, 2.1, 2.8, 2.2);   // the workshop shed
 addBox(PLACES.radio, 0.9, 0.9, 0.7);      // the radio on its crate
+{ const s = out(PLACES.shrine, 0.9); circles.push({ x: s.x, z: s.z, r: 0.7 }); } // the offering shrine
 { const m = out(PLACES.mailbox, 0.9); circles.push({ x: m.x, z: m.z, r: 0.28 }); } // the mailbox post
 export const addSolids = (list) => { for (const c of list || []) circles.push(c); };
 

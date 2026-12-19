@@ -28,10 +28,10 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     const names = (where) => W.items.filter((i) => i.where === where).map((i) => i.name);
     const line = (label, arr) => { if (arr.length) wk.append(el('p', '', `${label}: ${arr.join(', ')}.`)); };
     if ((L.pack || []).length) wk.append(el('p', '', `In his pack: ${L.pack.map((p) => p.name).join(', ')}.`));
-    line('Waiting for its decision', names('offered'));
+    line('Waiting at the shrine', names('offered'));
     line('On the bench', names('bench'));
     line('Kept on the shelves', names('shelf'));
-    if (!W.items.length) wk.append(el('p', 'quiet', 'The bench is empty. Leave it something to look at.'));
+    if (!W.items.length) wk.append(el('p', 'quiet', 'The bench is empty. Leave something at the shrine and he may carry it here.'));
     for (const h of (W.history || []).slice().reverse().slice(0, 5)) wk.append(el('p', 'quiet', `${ago(h.at)}: ${h.text}`));
     view.append(wk);
   }

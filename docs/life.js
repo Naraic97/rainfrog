@@ -43,6 +43,9 @@ export const PLACES = {
   radio: { name: 'the radio', x: -7.3, z: 5.6, uses: {
     listen: { doing: 'listening to the radio', minutes: 6, cooldown: 40, restores: { curiosity: 26, social: 8, comfort: 6 } },
   } },
+  shrine: { name: 'the offering shrine', x: -4.5, z: -9.6, uses: {
+    offerings: { doing: 'looking over what was left at the shrine', minutes: 4, cooldown: 30, restores: { curiosity: 14, comfort: 4 } },
+  } },
   mailbox: { name: 'the mailbox', x: -0.6, z: -6.6, uses: {
     mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 120, restores: { social: 20 } },
   } },
@@ -776,7 +779,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', smell: 'smell', tinker: 'tinker', workbench: 'tinker', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

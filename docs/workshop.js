@@ -47,16 +47,26 @@ export function makeWorkshop(THREE, scene) {
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe7a8 }));
   lamp.position.set(0.9, 1.75, -0.5); hut.add(lamp);
 
-  // a little table out front for things people leave
+  // the offering shrine: a low stone altar under a little roof, where what people leave for him appears
+  const stoneM = std(0x8d8d84, 0.95), moss = std(0x5f7d4a, 1);
+  const sp = out(PLACES.shrine, 0.9);
   const tableG = new THREE.Group();
-  tableG.position.set(-1.9, 0, 1.4); hut.add(tableG);
-  box(tableG, 0.8, 0.06, 0.55, wood, 0, 0.5, 0);
-  for (const [x, z] of [[-0.34, -0.22], [0.34, -0.22], [-0.34, 0.22], [0.34, 0.22]]) box(tableG, 0.06, 0.5, 0.06, dark, x, 0.25, z);
+  tableG.position.set(sp.x, heightAt(sp.x, sp.z), sp.z);
+  tableG.rotation.y = Math.atan2(-sp.ox, -sp.oz);
+  scene.add(tableG);
+  box(tableG, 1.5, 0.18, 1.0, stoneM, 0, 0.09, 0);
+  box(tableG, 1.2, 0.5, 0.7, stoneM, 0, 0.43, 0);
+  box(tableG, 1.35, 0.1, 0.85, std(0xa3a399, 0.9), 0, 0.73, 0);
+  for (const sx of [-0.62, 0.62]) box(tableG, 0.1, 1.15, 0.1, stoneM, sx, 1.3, -0.3);
+  const shrineRoof = box(tableG, 1.6, 0.1, 0.9, std(0x6b5a48), 0, 1.92, -0.25); shrineRoof.rotation.x = 0.12;
+  box(tableG, 1.5, 0.05, 0.3, moss, 0, 1.99, -0.45);
+  const shrineGlow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe7a8 }));
+  shrineGlow.position.set(0, 1.7, -0.3); tableG.add(shrineGlow);
 
   const spots = {
     bench: Array.from({ length: 6 }, (_, i) => ({ g: hut, x: -0.85 + i * 0.34, y: 0.87, z: -0.62 })),
     shelf: Array.from({ length: 14 }, (_, i) => ({ g: hut, x: -1.0 + (i % 7) * 0.33, y: i < 7 ? 1.24 : 1.59, z: -0.88 })),
-    offered: Array.from({ length: 4 }, (_, i) => ({ g: tableG, x: -0.27 + i * 0.18, y: 0.55, z: 0 })),
+    offered: Array.from({ length: 4 }, (_, i) => ({ g: tableG, x: -0.48 + i * 0.32, y: 0.78, z: 0.02 })),
   };
   const shown = new THREE.Group(); scene.add(shown);
   let sig = '';
