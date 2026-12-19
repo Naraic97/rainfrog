@@ -1,0 +1,1 @@
+- plan: "go sprout" is not a place (places: burrow, bugpatch, puddle, hill, cafe, mirror, pond, workshop, radio, shrine, mailbox)
