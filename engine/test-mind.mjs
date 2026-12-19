@@ -423,7 +423,7 @@ test('the bookshelf reads a real book a page at a time and picks up where it lef
     assert.ok(!again.extract.includes('Sentence number 0 '));
     const p = await mind.browse('poetry: frog');
     assert.match(p.title, /The Frog, by Hilaire Belloc/); assert.match(p.extract, /Be kind and tender to the Frog, \/ And do not/);
-    const snd = await mind.browse('sounds: rain frog');
+    const snd = await mind.browse('sounds: rain frog', { noKept: true });
     assert.equal(snd.audio, 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Rain_frog_call.ogg');
     assert.match(snd.extract, /A rain frog calling after dusk/); assert.ok(!/<i>/.test(snd.extract));
     assert.equal(snd.results.length, 2);
@@ -458,7 +458,7 @@ test('the listening booth finds a real wild recording (a rain frog really callin
     return new Response('', { status: 404 });
   };
   try {
-    const r = await mind.browse('sounds: what does a rain frog call sound like');
+    const r = await mind.browse('sounds: what does a rain frog call sound like', { noKept: true });
     assert.match(asked, /q=rain%20frog(&|$)/, 'filler words are dropped from the search');
     assert.equal(r.audio, 'https://static.inaturalist.org/sounds/398629.mp3?1650379174');
     assert.equal(r.wild, true);
@@ -466,4 +466,16 @@ test('the listening booth finds a real wild recording (a rain frog really callin
     assert.ok(!/Breviceps|Malcolm.*CC/.test(r.title) && !/Breviceps/.test(r.extract), 'no scientific names for a frog who has never heard of them');
     assert.deepEqual(r.results, ['Whistling Rain Frog']);
   } finally { globalThis.fetch = real; }
+});
+
+test('a real wild recording is kept for the common animals, so the booth works even when the live library refuses us', async () => {
+  const rf = mind.keptSound('rain frog call');
+  assert.ok(rf.length >= 2 && /Rain Frog/.test(rf[0].name) && /^https:\/\/static\.inaturalist\.org\/sounds\//.test(rf[0].audio));
+  assert.match(mind.keptSound('tree frog')[0].name, /Tree Frog/, 'a tree frog is not a rain frog');
+  assert.match(mind.keptSound('the hooting of owls')[0].name, /Owl/);
+  assert.deepEqual(mind.keptSound('quantum chess'), []);
+  const w = await mind.wildSound('rain frog call', 'https://api.inaturalist.org', async () => { throw new Error('HTTP 429'); });
+  assert.ok(w.length && /Rain Frog/.test(w[0].name), 'no network needed');
+  const page = await mind.browse('sounds: rain frog call');
+  assert.equal(page.wild, true); assert.match(page.title, /Rain Frog/); assert.match(page.audio, /^https:\/\/static\.inaturalist\.org/);
 });

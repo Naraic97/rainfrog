@@ -3,6 +3,7 @@
 // No dependencies. Imported by wake.mjs.
 
 import * as life from '../docs/life.js';
+import { WILD_SETS } from './wildsounds.mjs';
 
 // ---------- abilities that unlock as it goes ----------
 
@@ -176,7 +177,17 @@ export const soundish = (topic) => !/^\s*(wikipedia|dictionary|books|library|poe
 const SOUND_FILLER = /\b(the|a|an|of|real|recordings?|recorded|calls?|sounds?|songs?|noises?|voices?|hear|listen\w*|sing\w*|croak\w*|what|does|do|like|how)\b/gi;
 const WILD_AUDIO = /^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/sounds\/[\w.\-]+\.(mp3|m4a|wav|ogg|aac)(\?\d+)?$/i;
 // real recordings of wild animals, from iNaturalist (only ones their makers shared openly)
-export async function wildSound(q, base = 'https://api.inaturalist.org', getJson) {
+// a real recording from the kept set, if the question is about one of those animals (a rain frog is heard as a rain frog, not just any frog)
+export function keptSound(q, pick = Math.random) {
+  const s = String(q || '').toLowerCase();
+  const key = Object.keys(WILD_SETS).filter((k) => s.includes(k) || (k === 'owl' && /\bowls?\b/.test(s)) || (k === 'thrush' && /thrush/.test(s))).sort((a, b) => b.length - a.length)[0];
+  if (!key) return [];
+  const set = WILD_SETS[key], at = Math.floor(pick() * set.length) % set.length;
+  return [...set.slice(at), ...set.slice(0, at)].map((w) => ({ ...w }));
+}
+export async function wildSound(q, base = 'https://api.inaturalist.org', getJson, useKept = true) {
+  const kept = useKept ? keptSound(q) : [];
+  if (kept.length) return kept;
   const words = String(q || '').replace(SOUND_FILLER, ' ').replace(/\s+/g, ' ').trim() || String(q || '');
   const d = await getJson(`${base}/v1/observations?sounds=true&quality_grade=research&license=cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc0&per_page=6&order_by=votes&q=${encodeURIComponent(words)}`);
   const hits = ((d && d.results) || []).map((o) => ({ o, s: (o.sounds || []).find((x) => x && WILD_AUDIO.test(String(x.file_url || '')) && x.license_code) })).filter((h) => h.s && h.o.taxon);
@@ -275,7 +286,7 @@ export async function browse(topic, opts = {}) {
       out.extract = text(f.lines.slice(0, 16).join(' / '), 900);
     } else if (source === 'sounds') {
       // real recordings of wild animals first (a rain frog really calling), then Wikimedia Commons for rain, wind and other places
-      const wild = await wildSound(q, opts.wildBase || 'https://api.inaturalist.org', getJson).catch(() => []);
+      const wild = await wildSound(q, opts.wildBase || 'https://api.inaturalist.org', getJson, !opts.noKept).catch(() => []);
       if (wild.length) {
         out.results = wild.map((w) => text(w.name, 60));
         out.title = `a ${text(wild[0].name, 60)}`;
