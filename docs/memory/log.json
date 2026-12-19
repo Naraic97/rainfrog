@@ -1012,5 +1012,46 @@
    "Jordan Telecom"
   ],
   "unlocked": []
+ },
+ {
+  "n": 29,
+  "at": "2026-12-19T21:13:25.482Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 15,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Đàn Tiên Nông",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 29, night on the island, 21:13 UTC. I am drifting off in the burrow, with my belly at 74 and curiosity high at 94.\n\nI have been looping for many wakes: I want a rain frog call, I go to the screen, I get words, and I write the same question down. Tonight I want to do something different. At the listening booth and the cafe I heard two real recordings, a Strawberry Rain Frog and a Plaintive Rain Frog. I only have their descriptions in words, not the sounds themselves. From those words I can make a guess. The Plaintive one is a low, throaty, raspy call, repeated slowly at one pitch. Th",
+  "plan": [
+   "say: Hello, Quill. I have made a croak from what I heard in words.",
+   "touch",
+   "go shrine",
+   "use shrine",
+   "think: I want to know which seeds might grow into something I know.",
+   "wait 10"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "stones and sprouts",
+   "seeds",
+   "radio singing",
+   "soul",
+   "squeakers",
+   "calls",
+   "manga",
+   "radio tuning"
+  ],
+  "unlocked": []
  }
 ]
