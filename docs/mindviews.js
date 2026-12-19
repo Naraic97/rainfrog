@@ -35,6 +35,13 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     view.append(wk);
   }
 
+  // things he wishes for: leaving them on the offer table meets the wish
+  if ((L.wishes || []).length) {
+    const wi = el('div', 'entry'); wi.append(el('h2', '', 'WHAT HE WOULD LIKE'));
+    for (const w of L.wishes.slice().reverse()) wi.append(el('p', 'k', `${w.name}${w.why ? `: ${w.why}` : ''}`));
+    wi.append(el('p', 'quiet', 'You can leave it for him in the Gifts tab, on the offer table.'));
+    view.append(wi);
+  }
   // real recordings it has listened to at the booth, and what it made of them
   if ((L.heard || []).length) {
     const hd = el('div', 'entry'); hd.append(el('h2', '', 'WHAT HE HAS HEARD AND WATCHED'));

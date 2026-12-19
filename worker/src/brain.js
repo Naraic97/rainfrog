@@ -177,13 +177,13 @@ export function parseMake(text) {
   return { kind, where: (parts[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(parts.slice(2).join(' ')) };
 }
 
-export function placeCreation(sim, m, spec, now, memory = null) {
+export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const have = m.creations || [];
-  const can = life.canMake(spec.kind, skillsOf(sim, m, memory));
+  const can = opts.force ? { ok: true } : life.canMake(spec.kind, skillsOf(sim, m, memory));
   if (!can.ok) return { error: `MAKE: you cannot make ${article(spec.kind)} ${spec.kind} yet. You still need ${can.missing.join(' and ')}. You get better at the things you are interested in by doing things about them.` };
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && plantState(c, now) !== 'dead')) return { error: `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
-  if (now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
+  if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
   if (have.length >= MAX_CREATIONS) return { error: `MAKE: the island already holds ${MAX_CREATIONS} things you made` };
   const here = life.pose(sim, now);
   const placeId = Object.keys(life.PLACES).find((id) => id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where) || null;
@@ -247,6 +247,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'one or two sentences about what is on your mind',
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
+    '=== WISH ===  (optional: something you wish you had, to use or make things with. Visitors can leave things for you, and they only will if they know what you would like. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
     ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | a rain drum of flat stones. It is yours: nobody told you to make it, and it does not have to be useful.'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
@@ -284,7 +285,9 @@ export function readReply(text, maxSteps = 5) {
   const name = /^[\p{L}\p{N} '\-]{1,40}$/u.test(nameLine) && !/^(none|no|nothing)$/i.test(nameLine) ? nameLine : null;
   const make = parseMake(section('MAKE'));
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
-  return { thought, intents, problems, interests, name, make, lookup };
+  const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
+  const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
+  return { thought, intents, problems, interests, name, make, lookup, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -596,8 +599,10 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }
   }
+  let wishes = m.wishes || [];
+  if (r.wish && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase())) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || null;
-  return { sim: next, m: { ...m, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, wishes, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -613,6 +618,7 @@ export function publicState(sim, m, now) {
     browsed: (m.browsed || []).slice(-10),
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
+    wishes: (m.wishes || []).slice(-6),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,
     weather: m.weather || null,

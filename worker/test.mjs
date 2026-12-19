@@ -1108,3 +1108,25 @@ test('the frog can invent a thing of its own from an interest; it is placed and 
   assert.equal(brain.publicState(sim, m2, T0 + 3700_000).creations[0].model.parts.length, 2);
   assert.equal((await ws.designOwnStep(m2, T0 + 3800_000, env(), async () => { throw new Error('no second call'); })).creations[0].model.parts.length, 2);
 });
+
+test('a thing left for him can be used to make something new: paints become a painting out on the island, and the paints are kept', () => {
+  const w0 = { items: [{ id: 'o1', name: 'a tin of paints', note: 'six colours', from: 'visitor', where: 'offered', at: T0, looked: 0, ignored: 0 }], history: [], nextId: 2 };
+  const d = shelf.parseDecision('ACTION: use\nITEM: o1\nNEW: a painting of rain on leaves\nRESULT: The blue goes on thin.\nTHOUGHT: I like it.');
+  assert.equal(d.action, 'use');
+  const r = shelf.applyDecision(w0, d, T0 + 1000);
+  assert.equal(r.made, 'a painting of rain on leaves');
+  assert.ok(r.w.items.find((i) => i.id === 'o1' && i.where === 'bench' && i.used === 1), 'the paints are kept and taken in');
+  assert.ok(shelf.applyDecision(w0, { ...d, names: [] }, T0).error, 'it must say what it makes');
+  const sim = { ...life.initialState(1337, T0), interests: [], abilities: [] };
+  const spot = brain.placeCreation(sim, { ...brain.emptyMind(), lastMakeAt: T0 }, { kind: 'own', where: 'workshop', name: r.made }, T0 + 1000, null, { force: true });
+  assert.ok(spot.creation && spot.creation.kind === 'own' && spot.creation.name === r.made, JSON.stringify(spot));
+});
+
+test('he can say what he wishes he had; leaving something like it meets the wish', () => {
+  const r = brain.readReply('=== THOUGHT ===\nI want to make marks.\n=== PLAN ===\nwait 5\n=== WISH ===\nsomething to draw with | I have things to show and no way to show them', 5);
+  assert.equal(r.wish.name, 'something to draw with');
+  assert.match(r.wish.why, /no way to show/);
+  const m = { ...brain.emptyMind(), wishes: [{ at: T0, name: 'something to draw with', why: '' }, { at: T0, name: 'a bell', why: '' }] };
+  const o = ws.offerItem(m, 'a pencil to draw with', 'soft lead', T0);
+  assert.deepEqual(o.m.wishes.map((w) => w.name), ['a bell']);
+});

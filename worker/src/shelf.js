@@ -14,7 +14,7 @@ export function quillPrompt(m) {
   return [bits.join(' ')];
 }
 export const MAX_BENCH = 6, MAX_SHELF = 14, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
-export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline'];
+export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline', 'use'];
 
 const START = [
   { name: 'a brass music box with no key', note: 'Cold to the touch. There is a small hole where a crank should go.' },
@@ -90,6 +90,14 @@ export function applyDecision(w, d, now) {
       drop(item.id); drop(other.id); make(name, res);
       sentence = `put ${item.name} together with ${other.name} and made ${name}`;
       break;
+    }
+    case 'use': {
+      // using a thing to make something new: paints to paint, a pencil to draw. The thing is kept; the new thing goes out onto the island.
+      const made = d.names[0];
+      if (!made) return { error: 'using something needs a name for what it makes' };
+      set(item.id, { looked: item.looked + 1, used: (item.used || 0) + 1 });
+      sentence = `used ${item.name} to make ${made}${res ? `. ${res}` : ''}`;
+      return { w: { ...w, items, nextId, history: [...w.history, log(sentence)].slice(-KEEP_HISTORY) }, sentence, made };
     }
     case 'collect':
       if (byWhere({ items }, 'shelf').length >= MAX_SHELF) return { error: 'the shelves are full' };

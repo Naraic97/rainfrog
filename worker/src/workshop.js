@@ -2,7 +2,7 @@
 // so what the page shows (and what it hears) is what the frog is doing.
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { ask, skillsOf, practiseOn, KEEP_EVENTS } from './brain.js';
+import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { modelFromText } from '../../docs/shapes.js';
 import { findStation } from './realradio.js';
@@ -65,7 +65,10 @@ export function offerItem(m, name, note, now) {
   const w = m.workshop || emptyWorkshop(m.started || 0);
   const r = addOffer(w, name, note, now);
   if (r.error) return r;
-  return { m: addEvent({ ...m, workshop: r.w }, { t: now, kind: 'workshop', label: `someone left ${r.item.name} on the offer table`, text: null }), item: r.item };
+  // once something he wished for is left, the wish is met
+  const words = String(name).toLowerCase().split(/\W+/).filter((x) => x.length >= 4);
+  const wishes = (m.wishes || []).filter((x) => !words.some((w) => x.name.toLowerCase().includes(w)));
+  return { m: addEvent({ ...m, wishes, workshop: r.w }, { t: now, kind: 'workshop', label: `someone left ${r.item.name} on the offer table`, text: null }), item: r.item };
 }
 
 // ---------- the bench ----------
@@ -82,13 +85,13 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   const system = [
     'You are a small rain frog at your workbench in a little workshop. You do not have to do anything with the things here. You decide.',
     mind.NAIVE,
-    'For ONE thing, choose one of: investigate, take apart, repair, modify, combine (needs a second thing), collect (keep it on a shelf), give away, ignore. For a thing someone has offered you that is not yours yet: accept, decline, or ignore.',
+    'For ONE thing, choose one of: investigate, take apart, repair, modify, combine (needs a second thing), use (use it to make something new that is set out on the island, such as paints to paint something or a pencil to draw something; the thing is kept), collect (keep it on a shelf), give away, ignore. For a thing someone has offered you that is not yours yet: accept, decline, or ignore.',
     'Never invent facts about the real world. Make small, believable, slightly wondrous discoveries about the object itself. Plain words, first person.',
     'Reply in exactly this form, nothing else:',
     'ACTION: <one choice>',
     'ITEM: <the id in square brackets>',
     'WITH: <a second id, only for combine>',
-    'NEW: <for take apart: up to 3 parts, separated by ;  for repair, modify or combine: the name of what it becomes>',
+    'NEW: <for take apart: up to 3 parts, separated by ;  for repair, modify or combine: the name of what it becomes;  for use: what you make with it, in a few plain words>',
     'RESULT: <one or two sentences: what you found or did>',
     'THOUGHT: <one sentence about how it felt>',
   ].join('\n');
@@ -107,7 +110,12 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   const d = parseDecision(res.text);
   const r = applyDecision(w, d, now);
   if (r.error) return retry;
-  let out = addEvent({ ...m, workshop: r.w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: r.sentence.charAt(0).toUpperCase() + r.sentence.slice(1), text: d.thought || null });
+  let creations = m.creations || [];
+  if (r.made) {
+    const spot = placeCreation(sim, m, { kind: 'own', where: 'workshop', name: r.made.slice(0, 40) }, now, null, { force: true });
+    if (spot.creation) creations = [...creations, { ...spot.creation, from: d.item }];
+  }
+  let out = addEvent({ ...m, creations, workshop: r.w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: r.sentence.charAt(0).toUpperCase() + r.sentence.slice(1), text: d.thought || null });
   out = practiseOn(out, learnedFrom(sim, out, `${d.names.join(' ')} ${d.result} ${(w.items.find((i) => i.id === d.item) || {}).name || ''}`), 2);
   return out;
 }
