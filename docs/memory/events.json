@@ -1,144 +1,6 @@
 {
  "events": [
   {
-   "t": 1797623612672.364,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797623792672.364,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797623792672.364,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797623798689,
-   "kind": "radio",
-   "label": "listened to SomaFM Left Coast 70s: Jimmie Spheeris - Keeper of the Canyon",
-   "text": "A voice sings a slow, crackly old tune, and the words \"Keeper of the Canyon\" drift through the damp air of my workshop. I do not know what a canyon is, or where the \"United States\" is, so those words mean nothing to me yet."
-  },
-  {
-   "t": 1797624158344.6602,
-   "kind": "refused",
-   "text": "you used the radio too recently"
-  },
-  {
-   "t": 1797624158344.6602,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Maybe the radio will bring a real rain frog call. If not, I will wait for the cafe.\""
-  },
-  {
-   "t": 1797624226405,
-   "kind": "skill",
-   "label": "got better at calls (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797624226405,
-   "kind": "skill",
-   "label": "got better at sounds (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797624518344.6602,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797624549943.5706,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello again, Quill. Are you still here before you go?"
-  },
-  {
-   "t": 1797624555943.5706,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797624855943.5706,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797624855943.5706,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797624855943.5706,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797624855943.5706,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797624891270,
-   "kind": "make",
-   "label": "set about making a chime called calls chime",
-   "text": null
-  },
-  {
-   "t": 1797624895796,
-   "kind": "skill",
-   "label": "got better at youtube: rain frog call recording (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797624975943.5706,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797625001134.3745,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797625061134.3745,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797625075923,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog calls at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797625361134.3745,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, before you go, I wanted to say goodbye properly. Thank you for visiting."
-  },
-  {
    "t": 1797625367454.3745,
    "kind": "refused",
    "text": "you used the mailbox too recently"
@@ -776,6 +638,149 @@
    "kind": "talk",
    "label": "talked with Quill about Youtube and rain frog calls",
    "text": "Still turning this over. Youtube. Is it a hole you go down, or a place under a leaf? Tell me what it is."
+  },
+  {
+   "t": 1797645075306.7693,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797645600000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797645687189,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I sit in a puddle that is also the screen, and every rain drop I hear is a small call that Quill is singing from somewhere under the cafe. When I reach for the sound, it slides off my back like cool water and leaves my belly warm."
+  },
+  {
+   "t": 1797646320000,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797647220000,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797648120000,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797648480000,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797648516325,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog call at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797648579702,
+   "kind": "skill",
+   "label": "got better at sounds: rain frog call (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797648789086.773,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797648789086.773,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the screen gives me a real rain frog call, I can hold my peep up against it and see whether it sounds like anyone's.\""
+  },
+  {
+   "t": 1797649149086.773,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797649449086.773,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797649475251.7502,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797650075251.7502,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797650075251.7502,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797650975251.7502,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797651001416.7275,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797651001416.7275,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the screen gives me a real rain frog call, I will hold my peep up against it and see what is the same and what is not.\""
+  },
+  {
+   "t": 1797651361416.7275,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1797651367416.7275,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797651367416.7275,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
   }
  ]
 }

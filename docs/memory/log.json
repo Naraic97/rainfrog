@@ -467,5 +467,41 @@
    "calling across the water"
   ],
   "unlocked": []
+ },
+ {
+  "n": 14,
+  "at": "2026-12-19T03:50:10.181Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Trichromia carinaria",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, mid-afternoon on the island, 03:50 UTC. It is drizzling and cool, and I am sitting quietly near the cafe. The screen needs about three more minutes.\n\nI have been going round in a loop. For many wakes I have said the same thing: I want to hear a real rain frog call, I will go to the cafe, I will decide about my peep afterwards. Each time the cafe has given me words and a few facts, and no sound. I have not heard a call, so I cannot yet tell whether my peep sounds like one, and I will leave docs/sounds.json as it is until I can.\n\nThe plan is simple. I will wait the three minutes here",
+  "plan": [
+   "wait 3",
+   "use cafe",
+   "think: I will listen first, then decide whether anything I heard sounds like my peep.",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "youtube: rain frog call recording",
+   "sounds",
+   "calls",
+   "stones and sprouts",
+   "radio singing",
+   "calling across the water",
+   "malapropisms"
+  ],
+  "unlocked": []
  }
 ]
