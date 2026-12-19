@@ -6,6 +6,7 @@ import { makeCreations, makeVisitors } from './creations.js';
 import { makeQuill } from './quill.js';
 import './voice.js';
 import './inspect.js';
+import { addSolids, pushOut } from './solid.js';
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
@@ -78,6 +79,7 @@ rim.position.y = -0.8;
 scene.add(rim);
 const pondFx = makePond(THREE, scene);
 const flora = makeFlora(THREE, scene);
+addSolids(flora.solids);
 
 const shadow = new THREE.Mesh(
   new THREE.CircleGeometry(1.35 * 0.7, 40),
@@ -273,6 +275,8 @@ renderer.setAnimationLoop(() => {
   if (viewAid.mode) p.mode = viewAid.mode;
   if (viewAid.pos) { const [px, pz] = viewAid.pos.split(',').map(Number); p.x = px; p.z = pz; }
   if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
+  // buildings, the radio, trees and boulders are solid: it slides round them
+  if (!p.sleeping) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
 
   // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
   if (p.hunt && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = life.flyAt(p.hunt.fly, now / 1000); p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
@@ -310,6 +314,7 @@ renderer.setAnimationLoop(() => {
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);
   const qs = quillChar.update(now, t, dt, { seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
+  { const sq = pushOut(quillChar.group.position.x, quillChar.group.position.z, 0.34); quillChar.group.position.x = sq.x; quillChar.group.position.z = sq.z; }
   applyDaylight(life.daylight(now), wx);
 
   camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));

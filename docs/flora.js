@@ -91,5 +91,6 @@ export function makeFlora(THREE, scene) {
   // trees are solid: they never fade, shrink or move out of the way
   return {
     update() { /* nothing to do */ },
+    solids: [...trees.map((t) => ({ x: t.x, z: t.z, r: 0.2 * t.s + 0.05 })), ...rocks.map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],
   };
 }
