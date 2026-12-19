@@ -292,24 +292,24 @@ export const isQuillSlot = (slot) => ((slot % 2) + 2) % 2 === 1;
 // Quill has a life of his own. Between visits he potters about the hedgerow ring, foraging, sniffing about and sitting,
 // and he sleeps in his den in the small hours. When it is a visiting time he is wherever the visit is. Everything comes from the clock.
 const outsidePond = (x, z) => (Math.hypot(x - 9.2, z + 8.6) < 4.6 ? [-x, -z] : [x, z]);
-export function quillAt(t, seed = 1337) {
+export function quillAt(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
   if (v && v.kind === 'hedgehog') return { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
   const [dx, dz] = outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
   const hour = new Date(t).getUTCHours();
   if (hour >= 1 && hour < 5) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
+  // when Mizzle is listening to the radio, Quill usually wanders over and listens with him
+  if (ctx.frogListens && rnd(seed, Math.floor(t / (6 * MIN)) * 60000, 87) < 0.7) {
+    const R = PLACES.radio, d = Math.hypot(R.x, R.z) || 1, off = 1.5;
+    return { id: `qr${Math.floor(t / (6 * MIN))}`, x: R.x + (R.x / d) * off, z: R.z + (R.z / d) * off, mode: 'sit', label: 'sitting by the radio, listening with the frog', visiting: false, asleep: false, radio: true };
+  }
   // he never stays put long: every 70 seconds he picks a new spot a few steps from the last, drifting around the hedgerow ring
   const STEP = 70000, leg = Math.floor(t / STEP);
   const ang0 = rnd(seed, 9002, 85) * Math.PI * 2;
   const a = ang0 + (Math.floor(t / (20 * MIN)) * 0.9) + Math.sin(leg * 0.7) * 0.5 + rnd(seed, leg * 60000, 82) * 0.5;
   const r = 10 + rnd(seed, leg * 60000, 83) * 3.2;
   const [x, z] = outsidePond(Math.cos(a) * r, Math.sin(a) * r);
-  // now and then he goes and sits by the radio and listens to it
-  if (rnd(seed, leg * 60000, 86) < 0.14) {
-    const R = PLACES.radio, d = Math.hypot(R.x, R.z) || 1, off = 1.5;
-    return { id: `q${leg}`, x: R.x + (R.x / d) * off, z: R.z + (R.z / d) * off, mode: 'sit', label: 'sitting by the radio, listening', visiting: false, asleep: false, radio: true };
-  }
   const k = Math.floor(rnd(seed, leg * 60000, 84) * 6);
   const M = ['forage', 'forage', 'sniff', 'sit', 'forage', 'sniff'][k], Lb = ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'][k];
   return { id: `q${leg}`, x, z, mode: M, label: Lb, visiting: false, asleep: false };

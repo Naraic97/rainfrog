@@ -314,14 +314,14 @@ renderer.setAnimationLoop(() => {
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
   const frogListens = p.use === 'listen';
-  const qNow = life.quillAt(now, sim.seed);
+  const qNow = life.quillAt(now, sim.seed, { frogListens });
   const quillListens = !!(qNow && qNow.radio && !qNow.visiting && !qNow.asleep && Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2);
   workshop.update(t, { ...wsState, radioOn: frogListens || quillListens });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);
-  const qs = quillChar.update(now, t, dt, { seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
+  const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
   { const sq = pushOut(quillChar.group.position.x, quillChar.group.position.z, 0.34); quillChar.group.position.x = sq.x; quillChar.group.position.z = sq.z; }
   applyDaylight(life.daylight(now), wx);
 

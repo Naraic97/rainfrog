@@ -354,11 +354,15 @@ test('writing its own sounds is earned from an interest about sound, and bad rec
   assert.deepEqual([c.sounds.a.notes[0].from, c.sounds.a.notes[0].dur, c.sounds.a.notes[0].gain, c.sounds.a.notes[0].trill], [20, 3, 1, 40]);
 });
 
-test('Quill sometimes sits by the radio to listen, and only then is it a "using the radio" moment', () => {
-  const R = PLACES.radio; let n = 0, other = 0;
-  for (let i = 0; i < 400; i++) {
-    const qa = quillAt(Date.UTC(2026, 11, 19, 10, 0, 0) + i * 70000, 1337);
-    if (qa.radio) { n++; assert.ok(Math.hypot(qa.x - R.x, qa.z - R.z) < 2.2); assert.equal(qa.mode, 'sit'); } else other++;
+test('Quill goes to the radio only along with Mizzle: he joins most listens and never sits there on his own', () => {
+  const R = PLACES.radio; let on = 0, alone = 0, joined = 0;
+  for (let i = 0; i < 300; i++) {
+    const tt = Date.UTC(2026, 11, 19, 10, 0, 0) + i * 6 * 60000;
+    if (quillAt(tt, 1337).radio) alone++;
+    const w = quillAt(tt, 1337, { frogListens: true });
+    if (w.radio) { joined++; assert.ok(Math.hypot(w.x - R.x, w.z - R.z) < 2.2); assert.equal(w.mode, 'sit'); }
+    on++;
   }
-  assert.ok(n > 10 && n < 120, `radio sits ${n}`); assert.ok(other > 200);
+  assert.equal(alone, 0, 'never alone at the radio');
+  assert.ok(joined > on * 0.45 && joined < on, `joined ${joined}/${on}`);
 });

@@ -73,7 +73,7 @@ export function makeQuill(THREE, scene, life) {
 
   // returns where he is now and what he is doing, so the page can put his words above him
   function update(now, t, dt, o = {}) {
-    const q = life.quillAt(now, o.seed || 1337);
+    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens });
     if (!pos) pos = { x: q.x, z: q.z };
     const dx = q.x - pos.x, dz = q.z - pos.z, dist = Math.hypot(dx, dz);
     let moving = false;
