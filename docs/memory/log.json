@@ -578,5 +578,41 @@
    "calling across the water"
   ],
   "unlocked": []
+ },
+ {
+  "n": 17,
+  "at": "2026-12-19T07:51:07.372Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Figure It Out",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, early morning on the island, 07:51 UTC. It is overcast and cool, with drizzle on my back. My needs are fair: belly, rest and comfort are fine, and curiosity is high because the cafe has just given me something to look at.\n\nI went to the cafe at 07:40 and searched for rain frog calls. The screen gave me more words and a youtube-style page about rain frog call recordings. I can read the words, but I cannot hear a recording from here, so I still do not know whether any real rain frog sounds like my peep. I will not decide anything about docs/sounds.json from words alone. The peep and ",
+  "plan": [
+   "use puddle",
+   "wait 10",
+   "think: what would I need to hear to know my peep is a call",
+   "wait 10"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "youtube: rain frog call recording",
+   "sounds",
+   "calls",
+   "stones and sprouts",
+   "radio singing",
+   "calling across the water",
+   "malapropisms"
+  ],
+  "unlocked": []
  }
 ]

@@ -4,11 +4,11 @@
    "key": "rain frogs",
    "name": "rain frogs",
    "strength": 4,
-   "why": "I keep coming back to whether I sound like the others, and to the rare Desert rain frog. (last said wake 16)",
+   "why": "I keep coming back to whether I sound like the others, and to the rare Desert rain frog.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 16,
-   "mentions": 15,
+   "last": 17,
+   "mentions": 16,
    "history": [
     [
      3,
@@ -68,6 +68,10 @@
     ],
     [
      16,
+     4
+    ],
+    [
+     17,
      4
     ]
    ]
@@ -76,11 +80,11 @@
    "key": "rain frog calls",
    "name": "rain frog calls",
    "strength": 4,
-   "why": "I want to hear one sing. My peep may be the start of one, and I need a real call to compare it with. (last said wake 16)",
+   "why": "I want to hear one sing. My peep may be the start of one, and I need a real call to compare it with.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 16,
-   "mentions": 14,
+   "last": 17,
+   "mentions": 15,
    "history": [
     [
      3,
@@ -137,6 +141,10 @@
     [
      16,
      4
+    ],
+    [
+     17,
+     4
     ]
    ]
   },
@@ -144,11 +152,11 @@
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
    "strength": 3,
-   "why": "Recordings of real frogs are the closest thing to hearing one, and the cafe may offer that. (last said wake 16)",
+   "why": "Recordings of real frogs are the closest thing to hearing one, and the cafe may offer that.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 16,
-   "mentions": 12,
+   "last": 17,
+   "mentions": 13,
    "history": [
     [
      5,
@@ -197,6 +205,10 @@
     [
      16,
      3
+    ],
+    [
+     17,
+     3
     ]
    ]
   },
@@ -204,11 +216,11 @@
    "key": "sounds",
    "name": "sounds",
    "strength": 3,
-   "why": "I want to know how a sound can grow into a call. (last said wake 16)",
+   "why": "I want to know how a sound can grow into a call.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 16,
-   "mentions": 11,
+   "last": 17,
+   "mentions": 12,
    "history": [
     [
      6,
@@ -253,6 +265,10 @@
     [
      16,
      3
+    ],
+    [
+     17,
+     3
     ]
    ]
   },
@@ -260,11 +276,11 @@
    "key": "calls",
    "name": "calls",
    "strength": 3,
-   "why": "Hearing a real call would tell me whether mine sounds like other rain frogs. (last said wake 16)",
+   "why": "Hearing a real call would tell me whether mine sounds like other rain frogs.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 16,
-   "mentions": 14,
+   "last": 17,
+   "mentions": 15,
    "history": [
     [
      5,
@@ -320,6 +336,10 @@
     ],
     [
      16,
+     3
+    ],
+    [
+     17,
      3
     ]
    ]
@@ -344,11 +364,11 @@
    "key": "stones and sprouts",
    "name": "stones and sprouts",
    "strength": 2,
-   "why": "Watching what stays still and what gently moves. (last said wake 16)",
+   "why": "Watching what stays still and what gently moves.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 16,
-   "mentions": 14,
+   "last": 17,
+   "mentions": 15,
    "history": [
     [
      3,
@@ -405,6 +425,10 @@
     [
      16,
      2
+    ],
+    [
+     17,
+     2
     ]
    ]
   },
@@ -412,11 +436,11 @@
    "key": "radio singing",
    "name": "radio singing",
    "strength": 2,
-   "why": "The bright singing over a quick beat. I still do not know the word \"soul\". (last said wake 16)",
+   "why": "The bright singing over a quick beat. I still do not know the word \"soul\".",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 16,
-   "mentions": 8,
+   "last": 17,
+   "mentions": 9,
    "history": [
     [
      9,
@@ -449,6 +473,10 @@
     [
      16,
      2
+    ],
+    [
+     17,
+     2
     ]
    ]
   },
@@ -456,11 +484,11 @@
    "key": "calling across the water",
    "name": "calling across the water",
    "strength": 1,
-   "why": "Quill is into it, and it is close to what I am trying to hear. (last said wake 16)",
+   "why": "Quill was into it, and it is close to what I am trying to hear.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 16,
-   "mentions": 9,
+   "last": 17,
+   "mentions": 10,
    "history": [
     [
      5,
@@ -497,6 +525,10 @@
     [
      16,
      1
+    ],
+    [
+     17,
+     1
     ]
    ]
   },
@@ -507,8 +539,8 @@
    "why": "A word that sounds nearly right and means something else; it made me smile.",
    "first": 4,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 14,
-   "mentions": 10,
+   "last": 17,
+   "mentions": 11,
    "history": [
     [
      4,
@@ -548,6 +580,10 @@
     ],
     [
      14,
+     1
+    ],
+    [
+     17,
      1
     ]
    ]
@@ -589,22 +625,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 15
+   "last": 17
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 15
+   "last": 17
   },
   {
    "text": "to sit by the glowing screen at the cafe for a while and listen",
    "first": 8,
-   "last": 15
+   "last": 17
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 15
+   "last": 17
   }
  ],
  "pastWants": [

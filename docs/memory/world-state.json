@@ -1,107 +1,131 @@
 {
- "t": 1797659454847,
+ "t": 1797666667543,
  "pos": {
-  "name": "the hill",
-  "x": 7.2,
-  "z": 1.2,
+  "name": "the internet cafe",
+  "x": -5.2,
+  "z": -2.4,
   "uses": {
-   "lookout": {
-    "doing": "looking out from the hill",
-    "minutes": 6,
-    "cooldown": 45,
+   "browse": {
+    "doing": "at the cafe, looking things up",
+    "minutes": 5,
+    "cooldown": 60,
     "restores": {
-     "curiosity": 30
-    }
+     "curiosity": 35,
+     "social": 10
+    },
+    "requires": "cafe"
    }
   }
  },
- "yaw": 1.8654136670070072,
+ "yaw": -2.9097279927404043,
  "needs": {
-  "belly": 84.00014617106116,
-  "rest": 81.62089255133726,
-  "social": 94.72828132143371,
-  "curiosity": 94.27368535020614,
-  "comfort": 90.76466249999999
+  "belly": 91.46245459662542,
+  "rest": 95.70478907674153,
+  "social": 95.44124910029663,
+  "curiosity": 98.27448224826388,
+  "comfort": 91.47904722222225
  },
  "cooldowns": {
   "wander": 1797658124169.2046,
-  "cafe:browse": 1797661061038.288,
-  "think": 1797658761038.288,
-  "bugpatch:feed": 1797661974873.3108,
+  "cafe:browse": 1797669956949.8047,
+  "think": 1797664680000,
+  "bugpatch:feed": 1797670530784.8274,
   "puddle:soak": 1797648240728.2888,
   "mailbox:mail": 1797626930678.697,
   "hill:lookout": 1797661124110.363,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
   "workshop:workbench": 1797620888795.1606,
-  "radio:listen": 1797660431482.9568,
+  "radio:listen": 1797665136680.257,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
   "greet:v332897": 1797655875306.7693,
-  "greet:v332899": 1797666763250.9846
+  "greet:v332899": 1797666763250.9846,
+  "greet:v332900": 1797673168929.4314
  },
  "queue": [
   {
-   "a": "think",
-   "text": "waiting out the cafe screen in the drizzle, and not running to it"
+   "a": "use",
+   "place": "puddle"
   },
   {
    "a": "wait",
-   "minutes": 15
+   "minutes": 10
   },
   {
-   "a": "go",
-   "place": "cafe"
+   "a": "think",
+   "text": "what would I need to hear to know my peep is a call"
   },
   {
-   "a": "use",
-   "place": "cafe"
+   "a": "wait",
+   "minutes": 10
   }
  ],
  "recent": [
+  "greet",
+  "use:radio",
   "think",
   "go",
+  "use:bugpatch",
+  "go",
   "use:cafe",
-  "wander",
-  "go",
-  "use:radio",
-  "go",
-  "use:hill"
+  "greet"
  ],
  "act": {
-  "kind": "wait",
+  "kind": "greet",
   "place": null,
   "segs": [
    {
-    "k": "do",
-    "start": 1797659324110.363,
-    "end": 1797660224110.363,
-    "at": {
-     "name": "the hill",
-     "x": 7.2,
-     "z": 1.2,
+    "k": "walk",
+    "start": 1797666356949.8047,
+    "end": 1797666365008.8647,
+    "from": {
+     "name": "the internet cafe",
+     "x": -5.2,
+     "z": -2.4,
      "uses": {
-      "lookout": {
-       "doing": "looking out from the hill",
-       "minutes": 6,
-       "cooldown": 45,
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 60,
        "restores": {
-        "curiosity": 30
-       }
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
       }
      }
     },
-    "planned": 900000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "to": {
+     "x": -5.9854319751791945,
+     "z": 7.238924267605112
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797666365008.8647,
+    "end": 1797666785008.8647,
+    "at": {
+     "x": -5.9854319751791945,
+     "z": 7.238924267605112
+    },
+    "planned": 420000,
+    "use": "greet",
+    "doing": "chatting with the hedgehog",
+    "restores": {
+     "social": 35,
+     "curiosity": 10
+    },
+    "cooldownKey": "greet:v332901",
+    "cooldownMs": 10800000,
+    "visitor": "v332901"
    }
   ],
-  "start": 1797659324110.363,
-  "end": 1797660224110.363,
+  "start": 1797666356949.8047,
+  "end": 1797666785008.8647,
   "intent": {
-   "a": "wait",
-   "minutes": 15
+   "a": "greet"
   }
  },
  "seed": 1337,
@@ -115,13 +139,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797659176775,
+  "at": 1797666464902,
   "code": 3,
   "kind": "overcast",
-  "tempC": 7.7,
+  "tempC": 7.2,
   "rainMm": 0,
-  "windKmh": 13,
-  "cloud": 91,
+  "windKmh": 15,
+  "cloud": 81,
   "day": false
  },
  "things": [
@@ -153,24 +177,24 @@
    "name": "rain frog calls"
   },
   {
-   "key": "rain frogs",
-   "name": "rain frogs"
-  },
-  {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording"
+  },
+  {
+   "key": "rain frogs",
+   "name": "rain frogs"
   },
   {
    "key": "sounds",
    "name": "sounds"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   },
   {
    "key": "stones and sprouts",
@@ -188,51 +212,51 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 100.2,
-   "level": 3
-  },
-  {
-   "key": "rain frogs",
-   "name": "rain frogs",
-   "xp": 98.6,
-   "level": 3
+   "xp": 112,
+   "level": 4
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 95.1,
-   "level": 3
+   "xp": 110.5,
+   "level": 4
+  },
+  {
+   "key": "rain frogs",
+   "name": "rain frogs",
+   "xp": 110.4,
+   "level": 4
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 56.5,
+   "xp": 65.1,
+   "level": 3
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "xp": 57.5,
    "level": 3
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 46.1,
-   "level": 2
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "xp": 44.1,
+   "xp": 48.1,
    "level": 2
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 38.1,
+   "xp": 43.1,
    "level": 2
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 17.2,
+   "xp": 21.8,
    "level": 1
   }
  ],
- "plannedAt": 1797659463211
+ "plannedAt": 1797666677033
 }
