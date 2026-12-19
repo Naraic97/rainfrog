@@ -6,7 +6,10 @@ import { makeCreations, makeVisitors } from './creations.js';
 import { makeQuill } from './quill.js';
 import './voice.js';
 import './inspect.js';
-import { addSolids, pushOut, setMadeSolids } from './solid.js';
+import * as solidMod from './solid.js';
+const { addSolids, pushOut } = solidMod;
+// looked up by name so a browser holding an older cached solid.js still loads the world
+const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
