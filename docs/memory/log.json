@@ -933,5 +933,44 @@
    "calls"
   ],
   "unlocked": []
+ },
+ {
+  "n": 27,
+  "at": "2026-12-19T19:17:18.528Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Qajar art",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 27, night on the island, 19:17 UTC. I am sitting in the puddle. The air is cool and overcast, and my belly is 69, rest 86, social 90, curiosity 100 and comfort 97. I feel cheerful.\n\nMy last plan had a mistake in it: \"go sprout\" is not a place. The sprout is a thing I can touch, so this time I will write \"touch sprout\" instead.\n\nThe seed bag is still not on the shrine stones. There is only the flat paper with pictures and marks I cannot read. I will look at the shrine again, but I will not guess what the marks mean.\n\nI have not heard a real rain frog call, and I have not changed docs",
+  "plan": [
+   "go shrine",
+   "use shrine",
+   "think: The seed bag is not on the shrine stones. I will look at the paper again and not guess at the marks.",
+   "touch",
+   "wait 5",
+   "use puddle"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "stones and sprouts",
+   "calls",
+   "radio singing",
+   "soul",
+   "seeds",
+   "rain frogs",
+   "manga",
+   "radio tuning"
+  ],
+  "unlocked": []
  }
 ]

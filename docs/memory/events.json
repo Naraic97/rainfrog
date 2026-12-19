@@ -1,373 +1,6 @@
 {
  "events": [
   {
-   "t": 1797687466905.0981,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797687946905.0981,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797687979674,
-   "kind": "talk",
-   "label": "talked with Quill about Squeakers and shrine bags",
-   "text": "The grey air smells very wet today under the roots. Did you ever hear a sound like eek-eek-eek?"
-  },
-  {
-   "t": 1797688301870,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797688371656.266,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I am going to look at the clay and the seed bag at the shrine. Do you want to come and see?"
-  },
-  {
-   "t": 1797688379496.266,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797688413583.1956,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797688423068,
-   "kind": "workshop",
-   "label": "Used A lump of clay to make A small clay hollow shaped like a little. I pressed my hands into the soft clay and hollowed out a cup shape, smoothing its edge with my toes. It is still damp, so I can work it more here at the shrine.",
-   "text": "I liked the cool, squishy feel of the clay, and I hope the little cup will sing when the rain falls into it."
-  },
-  {
-   "t": 1797688653583.1956,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797688653583.1956,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797688927329,
-   "kind": "make",
-   "label": "used A lump of clay: I press a little more clay into the damp",
-   "text": null
-  },
-  {
-   "t": 1797689253583.1956,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797689253583.1956,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, the seed bag is here. Shall we look inside it together?"
-  },
-  {
-   "t": 1797689259583.1956,
-   "kind": "refused",
-   "text": "you used the offering shrine too recently"
-  },
-  {
-   "t": 1797689259583.1956,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (I press a little more clay into the damp)",
-   "text": null
-  },
-  {
-   "t": 1797689440735.7349,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The seeds are all different shapes, so I will keep the ones I like best and think about where to plant them.\""
-  },
-  {
-   "t": 1797689800735.7349,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, the seed bag is still waiting. I want to see which seeds might sprout into something I know."
-  },
-  {
-   "t": 1797689808655.7349,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797690108655.7349,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797690129808.2742,
-   "kind": "refused",
-   "text": "you used the offering shrine too recently"
-  },
-  {
-   "t": 1797690129808.2742,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797690129808.2742,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797690429808.2742,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797690449808.2742,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797690569808.2742,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797690574142,
-   "kind": "workshop",
-   "label": "Planted A small bag of mixed seeds to make a patch of unknown small plants, maybe g. I nudged the string-tied pouch open with my nose and smelled damp cloth and dry seeds. I pushed a few seeds into the soft wet soil beside the stones and covered them with a little leaf litter.",
-   "text": "I do not know what will come up, but it feels good to tuck something small into the ground and wait."
-  },
-  {
-   "t": 1797690809808.2742,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, the seeds are all different shapes. Shall we see which ones might sprout?"
-  },
-  {
-   "t": 1797690816208.2742,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797690816208.2742,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797690837613.5876,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797690897613.5876,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797690922701.4546,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797690982701.4546,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797691102701.4546,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797691121176,
-   "kind": "make",
-   "label": "used A lump of clay: press it into a small round hollow and s",
-   "text": null
-  },
-  {
-   "t": 1797691286082.0923,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797691307707,
-   "kind": "radio",
-   "label": "tuned to BBC Radio 4 (198 kHz LW)",
-   "text": "A voice from the box says it is \"BBC Radio 4, from the United Kingdom, at 198 kHz LW.\" I have not heard any of those words before, so I can only guess they are names for where the voice comes from, the way a pond is named for where its water sits."
-  },
-  {
-   "t": 1797691652435.6309,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Maybe a rain frog's call will come through the radio, and then I can compare it with my peep.\""
-  },
-  {
-   "t": 1797691976710,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1797692012435.6309,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797692045315.417,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797692345315.417,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797692957344.3174,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797692983509.2947,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I am going to find a rain frog call. Will you listen with me?"
-  },
-  {
-   "t": 1797692989509.2947,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797693013173,
-   "kind": "make",
-   "label": "set about making an own called a clay rain-cup that catches the drips",
-   "text": null
-  },
-  {
-   "t": 1797693013173,
-   "kind": "make",
-   "label": "used A lump of clay: press the soft clay into a small hollow ",
-   "text": null
-  },
-  {
-   "t": 1797693529509.2947,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
-   "text": null
-  },
-  {
-   "t": 1797693720934.1487,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797693756855.9724,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797693806412,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1797693996855.9724,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "the seeds might grow into something I know, like the sprout by the stones"
-  },
-  {
-   "t": 1797694356855.9724,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797694391595.6108,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797694691595.6108,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, robin. Are you finding enough to eat today?"
-  },
-  {
-   "t": 1797694697595.6108,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
    "t": 1797694697595.6108,
    "kind": "use",
    "place": "radio",
@@ -782,6 +415,369 @@
    "kind": "amble",
    "place": null,
    "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797702787616.9695,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797702806019.0881,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797702842042.9495,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797702861656.485,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797702861656.485,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797702906898,
+   "kind": "workshop",
+   "label": "Left One Piece Manga on the shrine for now. I sniffed the flat thing with pictures and marks on it. I have not heard the words \"One Piece Manga\" before, so I do not know what it is for. I left it on the shrine stones where it sits.",
+   "text": "It looks interesting, but I would rather listen for rain frog calls than guess at something I do not know."
+  },
+  {
+   "t": 1797702969777,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797702969777,
+   "kind": "make",
+   "label": "used A lump of clay: press the clay into a small damp bowl fo",
+   "text": null
+  },
+  {
+   "t": 1797703122628.1829,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797703122628.1829,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797703122628.1829,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797703902628.1829,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797704393553.4338,
+   "kind": "refused",
+   "text": "you used the workshop too recently"
+  },
+  {
+   "t": 1797704393553.4338,
+   "kind": "refused",
+   "text": "you only just did that with a clay rain-cup that catches the drips"
+  },
+  {
+   "t": 1797704393553.4338,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A rain frog call is a sound I have heard in words and recordings. I want to hear one that is real.\""
+  },
+  {
+   "t": 1797704810758,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797704753553.4338,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797704778941.8215,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, have you heard the squeaky calls near the hedgerow? Are they like mine?"
+  },
+  {
+   "t": 1797704785181.8215,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a robin",
+   "text": null
+  },
+  {
+   "t": 1797705033240.8816,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, robin. Have you heard a rain frog call near the pond?"
+  },
+  {
+   "t": 1797705039240.8816,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797705039240.8816,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797705073327.811,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797705114717,
+   "kind": "workshop",
+   "label": "Left One Piece Manga on the shrine for now. I sniffed and nudged the flat, papery thing with its small black marks and pictures. I have not heard the word \"manga,\" so I do not know what it is for, and I left it on the shrine.",
+   "text": "I was curious about the marks, but I did not know what they meant, so I felt better leaving it where it lay."
+  },
+  {
+   "t": 1797705313327.811,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797705613327.811,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797705633327.811,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797705633327.811,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, robin. Are you here for the bugs too?"
+  },
+  {
+   "t": 1797705639327.811,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797705939327.811,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797705999327.811,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706024614.0652,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797706207833.0994,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706225222.4878,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706260065.152,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797706320065.152,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797706320065.152,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797706320065.152,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello again, robin. Are you still here for the bugs?"
+  },
+  {
+   "t": 1797706326065.152,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797706326065.152,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797706701606.4946,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706736583.6829,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797706770857.673,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797706830857.673,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706847728.4644,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706873848.034,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706898715.893,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706926993.109,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797706943790.4282,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797707002552,
+   "kind": "make",
+   "label": "used A lump of clay: I press the lump of clay into a small da",
+   "text": null
+  },
+  {
+   "t": 1797707125496.7285,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797707156713.8188,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797707156713.8188,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797707189746,
+   "kind": "workshop",
+   "label": "Left One Piece Manga on the shrine for now. I found a flat stack of pale paper with black marks and pictures on it, and it smelled of dust and people. I do not know what \"One Piece Manga\" means, so I left it on the shrine and nudged it back into the moss.",
+   "text": "I felt curious about the marks but unsure of them, so I was glad to leave them where they were."
+  },
+  {
+   "t": 1797707411453.4573,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"These marks are not words I know. I will look at the pictures and not guess what the marks mean.\""
+  },
+  {
+   "t": 1797707771453.4573,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
    "text": null
   }
  ]

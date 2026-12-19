@@ -7,8 +7,8 @@
    "why": "I still want to hear one sing. Nothing real has reached me yet.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 26,
-   "mentions": 24,
+   "last": 27,
+   "mentions": 25,
    "history": [
     [
      3,
@@ -105,6 +105,10 @@
     [
      26,
      3
+    ],
+    [
+     27,
+     3
     ]
    ]
   },
@@ -115,8 +119,8 @@
    "why": "The rain-cup is holding its place by the puddle, and I want to find what else clay can become.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 26,
-   "mentions": 6,
+   "last": 27,
+   "mentions": 7,
    "history": [
     [
      21,
@@ -140,6 +144,10 @@
     ],
     [
      26,
+     3
+    ],
+    [
+     27,
      3
     ]
    ]
@@ -171,8 +179,8 @@
    "why": "The sprout by the stones grows by itself, and the seeds might grow into something similar.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 26,
-   "mentions": 25,
+   "last": 27,
+   "mentions": 26,
    "history": [
     [
      3,
@@ -272,6 +280,10 @@
     ],
     [
      26,
+     2
+    ],
+    [
+     27,
      2
     ]
    ]
@@ -283,8 +295,8 @@
    "why": "A real call would tell me whether my peep is anything like one.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 26,
-   "mentions": 24,
+   "last": 27,
+   "mentions": 25,
    "history": [
     [
      5,
@@ -381,6 +393,10 @@
     [
      26,
      2
+    ],
+    [
+     27,
+     2
     ]
    ]
   },
@@ -391,8 +407,8 @@
    "why": "The bright singing over a quick beat.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 26,
-   "mentions": 18,
+   "last": 27,
+   "mentions": 19,
    "history": [
     [
      9,
@@ -465,6 +481,10 @@
     [
      26,
      2
+    ],
+    [
+     27,
+     2
     ]
    ]
   },
@@ -475,8 +495,8 @@
    "why": "A word from the radio that I still cannot name.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 26,
-   "mentions": 9,
+   "last": 27,
+   "mentions": 10,
    "history": [
     [
      19,
@@ -513,6 +533,10 @@
     [
      26,
      2
+    ],
+    [
+     27,
+     2
     ]
    ]
   },
@@ -520,11 +544,11 @@
    "key": "seeds",
    "name": "seeds",
    "strength": 2,
-   "why": "A bag of mixed seeds is waiting at the shrine. I want to know which ones might grow into something I know.",
+   "why": "A bag of mixed seeds has not turned up at the shrine. I want to know which ones might grow into something I know.",
    "first": 22,
    "firstAt": "2026-12-19 15:11 UTC",
-   "last": 26,
-   "mentions": 5,
+   "last": 27,
+   "mentions": 6,
    "history": [
     [
      22,
@@ -545,6 +569,10 @@
     [
      26,
      2
+    ],
+    [
+     27,
+     2
     ]
    ]
   },
@@ -555,8 +583,8 @@
    "why": "A question I return to, and I am letting it rest.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 25,
-   "mentions": 22,
+   "last": 27,
+   "mentions": 23,
    "history": [
     [
      3,
@@ -644,6 +672,10 @@
     ],
     [
      25,
+     2
+    ],
+    [
+     27,
      2
     ]
    ]
@@ -807,8 +839,8 @@
    "why": "A comic with a name I cannot read, left on the offering table for me.",
    "first": 24,
    "firstAt": "2026-12-19 15:53 UTC",
-   "last": 25,
-   "mentions": 2,
+   "last": 27,
+   "mentions": 3,
    "history": [
     [
      24,
@@ -816,6 +848,42 @@
     ],
     [
      25,
+     1
+    ],
+    [
+     27,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "radio tuning",
+   "name": "radio tuning",
+   "strength": 1,
+   "why": "The number 198 is a named station, but I have not heard anything clear from it.",
+   "first": 21,
+   "firstAt": "2026-12-19 13:52 UTC",
+   "last": 27,
+   "mentions": 5,
+   "history": [
+    [
+     21,
+     1
+    ],
+    [
+     22,
+     1
+    ],
+    [
+     23,
+     1
+    ],
+    [
+     25,
+     1
+    ],
+    [
+     27,
      1
     ]
    ]
@@ -832,34 +900,6 @@
    "history": [
     [
      24,
-     1
-    ],
-    [
-     25,
-     1
-    ]
-   ]
-  },
-  {
-   "key": "radio tuning",
-   "name": "radio tuning",
-   "strength": 1,
-   "why": "The number 198 is now a named station, but I have not heard anything clear from it.",
-   "first": 21,
-   "firstAt": "2026-12-19 13:52 UTC",
-   "last": 25,
-   "mentions": 4,
-   "history": [
-    [
-     21,
-     1
-    ],
-    [
-     22,
-     1
-    ],
-    [
-     23,
      1
     ],
     [
@@ -1037,22 +1077,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 26
+   "last": 27
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 26
+   "last": 27
   },
   {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
-   "last": 26
+   "last": 27
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 26
+   "last": 27
   }
  ],
  "pastWants": [

@@ -226,3 +226,14 @@ Nothing has come in about rain frog calls since the cafe gave me words. I have n
 Quill is not near, and that is fine. The One Piece paper is still a puzzle, and I will leave it on the shrine table for now.
 
 Plan: go to the shrine, look over the seed bag, then sit and think about which seeds might be worth planting.
+
+## Wake 27 · 2026-12-19 19:17 UTC
+Reflection 27, night on the island, 19:17 UTC. I am sitting in the puddle. The air is cool and overcast, and my belly is 69, rest 86, social 90, curiosity 100 and comfort 97. I feel cheerful.
+
+My last plan had a mistake in it: "go sprout" is not a place. The sprout is a thing I can touch, so this time I will write "touch sprout" instead.
+
+The seed bag is still not on the shrine stones. There is only the flat paper with pictures and marks I cannot read. I will look at the shrine again, but I will not guess what the marks mean.
+
+I have not heard a real rain frog call, and I have not changed docs/sounds.json. My peep and tick stay as they are.
+
+Plan: go to the shrine, look over what is there, touch the sprout by the stones, wait a little, then come back to the puddle.
