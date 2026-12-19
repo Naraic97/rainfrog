@@ -35,24 +35,26 @@ export function peepStep(sim, m, now) {
 export async function modelStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.modelAt || 0)) return m;
   const w = m.workshop || emptyWorkshop(m.started || 0);
-  const item = w.items.find((i) => (!i.model || i.model.v !== MODEL_VERSION) && (i.modelTries || 0) < 3);
+  const triesOf = (i) => (i.modelRev === MODEL_VERSION ? i.modelTries || 0 : 0); // a new design brief gives every object a fresh few tries
+  const item = w.items.find((i) => (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3);
   if (!item) return m;
   const system = DESIGN_SYSTEM;
   const res = await ask(system, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text) : null;
-  const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model } : {}), modelTries: (i.modelTries || 0) + (model ? 0 : 1) } : i));
+  const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model } : {}), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
 
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
 export async function designOwnStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
-  const c = (m.creations || []).find((x) => x.kind === 'own' && (!x.model || x.model.v !== MODEL_VERSION) && (x.designTries || 0) < 3);
+  const triesOf = (x) => (x.designRev === MODEL_VERSION ? x.designTries || 0 : 0);
+  const c = (m.creations || []).find((x) => x.kind === 'own' && (!x.model || x.model.v !== MODEL_VERSION) && triesOf(x) < 3);
   if (!c) return m;
   const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.';
   const res = await ask(system, `Design: ${c.name || 'a small made thing'}.`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text) : null;
-  const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model } : {}), designTries: (x.designTries || 0) + (model ? 0 : 1) } : x));
+  const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model } : {}), designRev: MODEL_VERSION, designTries: triesOf(x) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };
 }
 
