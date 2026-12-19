@@ -1,166 +1,6 @@
 {
  "events": [
   {
-   "t": 1797638993240.5044,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797639037932,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call recording at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797639098328,
-   "kind": "skill",
-   "label": "got better at youtube: rain frog call recording (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797639304000.5127,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will listen at the booth for a real rain frog call, and only change my peep if I hear one that tells me something."
-  },
-  {
-   "t": 1797639664000.5127,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797640384000.5127,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797640404000.5127,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797640404000.5127,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797640404000.5127,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797640774760.521,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797641032803,
-   "kind": "weather",
-   "label": "it started to rain",
-   "text": null
-  },
-  {
-   "t": 1797641374760.521,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797641699047,
-   "kind": "skill",
-   "label": "got better at radio singing (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797641984168.334,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797642284168.334,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797642284168.334,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797642584168.334,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797642610333.3113,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797642610333.3113,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will listen at the screen for a real rain frog call, and not run about while I wait."
-  },
-  {
-   "t": 1797642970333.3113,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797643210333.3113,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797643230333.3113,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797643271127,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797643530333.3113,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797643530333.3113,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797644130333.3113,
    "kind": "go",
    "place": "puddle",
@@ -778,6 +618,175 @@
    "t": 1797666656094,
    "kind": "skill",
    "label": "got better at sounds: rain frog call (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797666785008.8647,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797667273581.0066,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797667873581.0066,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "what would I need to hear to know my peep is a call"
+  },
+  {
+   "t": 1797668233581.0066,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1797668239581.0066,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797668239581.0066,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797668291740,
+   "kind": "radio",
+   "label": "listened to Bayern 1 Oberbayern: Harold Faltermeyer - Axel F",
+   "text": "The box sings a bright tune with a beat like tapping rain on a leaf, and it crackles like wet stones. I do not know what \"Bayern\" or \"Germany\" means, so I cannot picture where the song came from."
+  },
+  {
+   "t": 1797668291742,
+   "kind": "radio",
+   "label": "the radio got better (level 3): it saves favourite stations",
+   "text": null
+  },
+  {
+   "t": 1797668609165.789,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797669509165.789,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1797669515165.789,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797669547793.1953,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797669907793.1953,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797670807793.1953,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797670838553.2036,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797670896750,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog call at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797671138553.2036,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the recording is real, does it sound like my peep, or only a little?\""
+  },
+  {
+   "t": 1797671498553.2036,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797671798553.2036,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797671828948.1812,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797671928038,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1797672308948.1812,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797672335418.7341,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797672935418.7341,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, robin. The bugs were good today."
+  },
+  {
+   "t": 1797672941418.7341,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]

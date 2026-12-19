@@ -614,5 +614,39 @@
    "malapropisms"
   ],
   "unlocked": []
+ },
+ {
+  "n": 18,
+  "at": "2026-12-19T09:38:24.992Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Uji (Being-Time)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, midday on the island, 09:38 UTC. It is clear and cool, and the robin has just gone. I was out by the bug patch with the hedgehog's goodbye still fresh.\n\nI went back over my last several wakes, and I have been looping again. I keep walking to the cafe for a real rain frog call, getting words and a page about recordings, and then writing the same question down. The screen has never given me a sound I could hear. So my peep and tick stay exactly as they are in docs/sounds.json. I still have nothing real to compare them with, and I will not make up a call to fill the gap.\n\nThis wake I ",
+  "plan": [
+   "go puddle",
+   "use puddle",
+   "wait 10",
+   "say: It is quiet and I am not in a hurry.",
+   "wait 10"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "youtube: rain frog call recording",
+   "calls",
+   "stones and sprouts",
+   "radio singing"
+  ],
+  "unlocked": []
  }
 ]

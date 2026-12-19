@@ -7,8 +7,8 @@
    "why": "I keep coming back to whether I sound like the others, and to the rare Desert rain frog.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 17,
-   "mentions": 16,
+   "last": 18,
+   "mentions": 17,
    "history": [
     [
      3,
@@ -72,6 +72,10 @@
     ],
     [
      17,
+     4
+    ],
+    [
+     18,
      4
     ]
    ]
@@ -83,8 +87,8 @@
    "why": "I want to hear one sing. My peep may be the start of one, and I need a real call to compare it with.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 17,
-   "mentions": 15,
+   "last": 18,
+   "mentions": 16,
    "history": [
     [
      3,
@@ -145,50 +149,62 @@
     [
      17,
      4
+    ],
+    [
+     18,
+     4
     ]
    ]
   },
   {
-   "key": "youtube rain frog call recording",
-   "name": "youtube: rain frog call recording",
+   "key": "calls",
+   "name": "calls",
    "strength": 3,
-   "why": "Recordings of real frogs are the closest thing to hearing one, and the cafe may offer that.",
+   "why": "Hearing a real call would tell me whether mine sounds like other rain frogs.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 17,
-   "mentions": 13,
+   "last": 18,
+   "mentions": 16,
    "history": [
     [
      5,
-     3
+     1
     ],
     [
      6,
-     3
+     2
     ],
     [
      7,
-     3
+     2
+    ],
+    [
+     7,
+     2
     ],
     [
      8,
-     3
+     2
+    ],
+    [
+     8,
+     2
     ],
     [
      9,
-     3
+     2
     ],
     [
      10,
-     3
+     2
     ],
     [
      11,
-     3
+     2
     ],
     [
      12,
-     3
+     2
     ],
     [
      13,
@@ -208,6 +224,10 @@
     ],
     [
      17,
+     3
+    ],
+    [
+     18,
      3
     ]
    ]
@@ -273,54 +293,66 @@
    ]
   },
   {
-   "key": "calls",
-   "name": "calls",
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
    "strength": 3,
-   "why": "Hearing a real call would tell me whether mine sounds like other rain frogs.",
+   "why": "",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 17,
+   "mentions": 2,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "youtube rain frog call recording",
+   "name": "youtube: rain frog call recording",
+   "strength": 2,
+   "why": "The cafe has only given me words about recordings so far.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 17,
-   "mentions": 15,
+   "last": 18,
+   "mentions": 14,
    "history": [
     [
      5,
-     1
+     3
     ],
     [
      6,
-     2
+     3
     ],
     [
      7,
-     2
-    ],
-    [
-     7,
-     2
+     3
     ],
     [
      8,
-     2
-    ],
-    [
-     8,
-     2
+     3
     ],
     [
      9,
-     2
+     3
     ],
     [
      10,
-     2
+     3
     ],
     [
      11,
-     2
+     3
     ],
     [
      12,
-     2
+     3
     ],
     [
      13,
@@ -341,22 +373,10 @@
     [
      17,
      3
-    ]
-   ]
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 10,
-   "mentions": 1,
-   "history": [
+    ],
     [
-     10,
-     3
+     18,
+     2
     ]
    ]
   },
@@ -367,8 +387,8 @@
    "why": "Watching what stays still and what gently moves.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 17,
-   "mentions": 15,
+   "last": 18,
+   "mentions": 16,
    "history": [
     [
      3,
@@ -429,6 +449,10 @@
     [
      17,
      2
+    ],
+    [
+     18,
+     2
     ]
    ]
   },
@@ -439,8 +463,8 @@
    "why": "The bright singing over a quick beat. I still do not know the word \"soul\".",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 17,
-   "mentions": 9,
+   "last": 18,
+   "mentions": 10,
    "history": [
     [
      9,
@@ -476,6 +500,10 @@
     ],
     [
      17,
+     2
+    ],
+    [
+     18,
      2
     ]
    ]
@@ -625,22 +653,17 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 17
+   "last": 18
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 17
-  },
-  {
-   "text": "to sit by the glowing screen at the cafe for a while and listen",
-   "first": 8,
-   "last": 17
+   "last": 18
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 17
+   "last": 18
   }
  ],
  "pastWants": [
@@ -678,6 +701,11 @@
    "text": "to say goodbye to Quill properly, once, and then let him go",
    "first": 10,
    "last": 10
+  },
+  {
+   "text": "to sit by the glowing screen at the cafe for a while and listen",
+   "first": 8,
+   "last": 17
   }
  ]
 }
