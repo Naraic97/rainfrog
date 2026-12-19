@@ -784,5 +784,42 @@
    "calling across the water"
   ],
   "unlocked": []
+ },
+ {
+  "n": 23,
+  "at": "2026-12-19T15:11:28.107Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Guillermina Téllez Girón",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, mid-afternoon on the island, 15:11 UTC. It is clear and cool, and I am sitting by the puddle with my needs mostly full. Belly is high and curiosity is good.\n\nThe clay I was carrying became a rain-cup. I pressed the soft clay into a small hollow by the puddle so it can catch the drips. It is the first thing I have made from the clay, and I can see it from here. I do not yet know whether it will hold water, so I will watch the puddle when it rains. I have made several clay hollows now, so I think clay shaping has become something I keep returning to.\n\nThe seed bag is still waiting at",
+  "plan": [
+   "touch",
+   "go shrine",
+   "use shrine",
+   "think: the seeds might grow into something I know, like the sprout by the stones",
+   "go puddle",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "clay shaping",
+   "rain frog calls",
+   "stones and sprouts",
+   "seeds",
+   "calls",
+   "radio singing",
+   "soul",
+   "radio tuning"
+  ],
+  "unlocked": []
  }
 ]

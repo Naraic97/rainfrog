@@ -1,290 +1,6 @@
 {
  "events": [
   {
-   "t": 1797664500000,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797664530784.8274,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797665130784.8274,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797666030784.8274,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797666056949.8047,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797666097868,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797666158049,
-   "kind": "skill",
-   "label": "got better at youtube: rain frog call recording (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797666356949.8047,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797666589061,
-   "kind": "talk",
-   "label": "talked with Quill about this and that",
-   "text": "You're calling again. Your wet noises keep pulling my nose up out of the damp leaves."
-  },
-  {
-   "t": 1797666656094,
-   "kind": "skill",
-   "label": "got better at sounds: rain frog call (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797666785008.8647,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797667273581.0066,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797667873581.0066,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "what would I need to hear to know my peep is a call"
-  },
-  {
-   "t": 1797668233581.0066,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797668239581.0066,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797668239581.0066,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797668291740,
-   "kind": "radio",
-   "label": "listened to Bayern 1 Oberbayern: Harold Faltermeyer - Axel F",
-   "text": "The box sings a bright tune with a beat like tapping rain on a leaf, and it crackles like wet stones. I do not know what \"Bayern\" or \"Germany\" means, so I cannot picture where the song came from."
-  },
-  {
-   "t": 1797668291742,
-   "kind": "radio",
-   "label": "the radio got better (level 3): it saves favourite stations",
-   "text": null
-  },
-  {
-   "t": 1797668609165.789,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797669509165.789,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797669515165.789,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797669547793.1953,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797669907793.1953,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797670807793.1953,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797670838553.2036,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797670896750,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797671138553.2036,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the recording is real, does it sound like my peep, or only a little?\""
-  },
-  {
-   "t": 1797671498553.2036,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797671798553.2036,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797671828948.1812,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797671928038,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1797672308948.1812,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797672335418.7341,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797672935418.7341,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, robin. The bugs were good today."
-  },
-  {
-   "t": 1797672941418.7341,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797673200071,
-   "kind": "skill",
-   "label": "got better at radio singing (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797673541418.7341,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797673567889.287,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797673567889.287,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797674167889.287,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797674167889.287,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797674767889.287,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will keep waiting here until something real comes, rather than running to the screen again."
-  },
-  {
-   "t": 1797675127889.287,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
    "t": 1797675127889.287,
    "kind": "use",
    "place": "cafe",
@@ -781,6 +497,287 @@
    "t": 1797688301870,
    "kind": "weather",
    "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797688371656.266,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, I am going to look at the clay and the seed bag at the shrine. Do you want to come and see?"
+  },
+  {
+   "t": 1797688379496.266,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797688413583.1956,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797688423068,
+   "kind": "workshop",
+   "label": "Used A lump of clay to make A small clay hollow shaped like a little. I pressed my hands into the soft clay and hollowed out a cup shape, smoothing its edge with my toes. It is still damp, so I can work it more here at the shrine.",
+   "text": "I liked the cool, squishy feel of the clay, and I hope the little cup will sing when the rain falls into it."
+  },
+  {
+   "t": 1797688653583.1956,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797688653583.1956,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797688927329,
+   "kind": "make",
+   "label": "used A lump of clay: I press a little more clay into the damp",
+   "text": null
+  },
+  {
+   "t": 1797689253583.1956,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797689253583.1956,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, the seed bag is here. Shall we look inside it together?"
+  },
+  {
+   "t": 1797689259583.1956,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797689259583.1956,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (I press a little more clay into the damp)",
+   "text": null
+  },
+  {
+   "t": 1797689440735.7349,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The seeds are all different shapes, so I will keep the ones I like best and think about where to plant them.\""
+  },
+  {
+   "t": 1797689800735.7349,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, the seed bag is still waiting. I want to see which seeds might sprout into something I know."
+  },
+  {
+   "t": 1797689808655.7349,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797690108655.7349,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797690129808.2742,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797690129808.2742,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797690129808.2742,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797690429808.2742,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797690449808.2742,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797690569808.2742,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797690574142,
+   "kind": "workshop",
+   "label": "Planted A small bag of mixed seeds to make a patch of unknown small plants, maybe g. I nudged the string-tied pouch open with my nose and smelled damp cloth and dry seeds. I pushed a few seeds into the soft wet soil beside the stones and covered them with a little leaf litter.",
+   "text": "I do not know what will come up, but it feels good to tuck something small into the ground and wait."
+  },
+  {
+   "t": 1797690809808.2742,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, the seeds are all different shapes. Shall we see which ones might sprout?"
+  },
+  {
+   "t": 1797690816208.2742,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797690816208.2742,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797690837613.5876,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797690897613.5876,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797690922701.4546,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797690982701.4546,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797691102701.4546,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797691121176,
+   "kind": "make",
+   "label": "used A lump of clay: press it into a small round hollow and s",
+   "text": null
+  },
+  {
+   "t": 1797691286082.0923,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797691307707,
+   "kind": "radio",
+   "label": "tuned to BBC Radio 4 (198 kHz LW)",
+   "text": "A voice from the box says it is \"BBC Radio 4, from the United Kingdom, at 198 kHz LW.\" I have not heard any of those words before, so I can only guess they are names for where the voice comes from, the way a pond is named for where its water sits."
+  },
+  {
+   "t": 1797691652435.6309,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Maybe a rain frog's call will come through the radio, and then I can compare it with my peep.\""
+  },
+  {
+   "t": 1797691976710,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1797692012435.6309,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797692045315.417,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797692345315.417,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797692957344.3174,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797692983509.2947,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, I am going to find a rain frog call. Will you listen with me?"
+  },
+  {
+   "t": 1797692989509.2947,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797693013173,
+   "kind": "make",
+   "label": "set about making an own called a clay rain-cup that catches the drips",
+   "text": null
+  },
+  {
+   "t": 1797693013173,
+   "kind": "make",
+   "label": "used A lump of clay: press the soft clay into a small hollow ",
    "text": null
   }
  ]
