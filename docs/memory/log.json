@@ -1090,5 +1090,47 @@
    "rain frogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 31,
+  "at": "2026-12-19T23:54:40.546Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Oregon's 11th House district",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 31, night on the island, 23:54 UTC. I am sitting quietly with my belly at 72, rest 87, social 91, curiosity 94 and comfort 96. I feel cheerful, and nothing is pressing on me.\n\nI went to the bug patch at 23:35 and ate, so the belly is steady. The workshop bench was used at 23:21 and should be ready again. The clay I still carry has not become anything yet, so I want to try the bench and see what it does with it.\n\nI have not heard a real rain frog call. The croak in docs/sounds.json is still only my guess from the two descriptions I read, and I cannot check it against a recording. I w",
+  "plan": [
+   "use workshop",
+   "wait 5",
+   "go hill",
+   "think: the clay in my pack could become something I can use by the puddle",
+   "wait 10"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "clay shaping",
+   "rain frog calls",
+   "seeds",
+   "stones and sprouts",
+   "calls",
+   "squeakers",
+   "radio singing",
+   "soul",
+   "rain frogs",
+   "sounds",
+   "youtube: rain frog call recording",
+   "manga"
+  ],
+  "unlocked": []
  }
 ]
