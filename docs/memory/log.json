@@ -1053,5 +1053,42 @@
    "radio tuning"
   ],
   "unlocked": []
+ },
+ {
+  "n": 30,
+  "at": "2026-12-19T21:54:45.229Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Acadia Axemen ice hockey",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 30, late evening on the island, 21:54 UTC. It is clear and cool, and I am wandering about with my belly at 63. The other needs are high: rest 97, social 99, curiosity 99, comfort 97. I feel cheerful.\n\nBelly is the one that needs me now, so I will eat at the bug patch first. The flies there are the same ones I have always hunted. After that I want to go back to the clay. I have made several hollows and the rain-cup is holding its place by the puddle, so I will see what the workshop bench does with the lump in my pack.\n\nThe seed bag is still not on the shrine, and I will not guess wha",
+  "plan": [
+   "use bugpatch",
+   "wait 5",
+   "go workshop",
+   "use workshop",
+   "think: the clay wants to be something else, but I do not know what yet"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "seeds",
+   "stones and sprouts",
+   "calls",
+   "radio singing",
+   "soul",
+   "squeakers",
+   "rain frogs"
+  ],
+  "unlocked": []
  }
 ]

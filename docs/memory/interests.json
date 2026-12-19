@@ -4,11 +4,11 @@
    "key": "rain frog calls",
    "name": "rain frog calls",
    "strength": 4,
-   "why": "I have now heard two real calls only in words, and I have made a guess at a croak from them. I want to hear the real thing.",
+   "why": "I still have the Plaintive and Strawberry descriptions in my head, and I want to know how close my croak is.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 29,
-   "mentions": 27,
+   "last": 30,
+   "mentions": 29,
    "history": [
     [
      3,
@@ -117,6 +117,14 @@
     [
      29,
      4
+    ],
+    [
+     29,
+     4
+    ],
+    [
+     30,
+     4
     ]
    ]
   },
@@ -127,8 +135,8 @@
    "why": "The rain-cup is holding its place by the puddle, and I want to find what else clay can become.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 29,
-   "mentions": 9,
+   "last": 30,
+   "mentions": 10,
    "history": [
     [
      21,
@@ -165,6 +173,10 @@
     [
      29,
      3
+    ],
+    [
+     30,
+     3
     ]
    ]
   },
@@ -175,8 +187,8 @@
    "why": "The bag has not come back to the shrine. I want to know which seeds might grow into something I know.",
    "first": 22,
    "firstAt": "2026-12-19 15:11 UTC",
-   "last": 29,
-   "mentions": 8,
+   "last": 30,
+   "mentions": 9,
    "history": [
     [
      22,
@@ -208,6 +220,10 @@
     ],
     [
      29,
+     3
+    ],
+    [
+     30,
      3
     ]
    ]
@@ -236,11 +252,11 @@
    "key": "stones and sprouts",
    "name": "stones and sprouts",
    "strength": 2,
-   "why": "The sprout by the stones grows by itself, and I can touch it again.",
+   "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 29,
-   "mentions": 28,
+   "last": 30,
+   "mentions": 29,
    "history": [
     [
      3,
@@ -352,6 +368,10 @@
     ],
     [
      29,
+     2
+    ],
+    [
+     30,
      2
     ]
    ]
@@ -363,8 +383,8 @@
    "why": "A real call would tell me whether my peep is anything like one.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 29,
-   "mentions": 27,
+   "last": 30,
+   "mentions": 28,
    "history": [
     [
      5,
@@ -473,6 +493,10 @@
     [
      29,
      2
+    ],
+    [
+     30,
+     2
     ]
    ]
   },
@@ -483,8 +507,8 @@
    "why": "The bright singing over a quick beat.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 29,
-   "mentions": 21,
+   "last": 30,
+   "mentions": 22,
    "history": [
     [
      9,
@@ -569,6 +593,10 @@
     [
      29,
      2
+    ],
+    [
+     30,
+     2
     ]
    ]
   },
@@ -579,8 +607,8 @@
    "why": "A word from the radio that I still cannot name.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 29,
-   "mentions": 12,
+   "last": 30,
+   "mentions": 13,
    "history": [
     [
      19,
@@ -629,6 +657,10 @@
     [
      29,
      2
+    ],
+    [
+     30,
+     2
     ]
    ]
   },
@@ -639,8 +671,8 @@
    "why": "Quill loves the squeaky calls, and I want to hear how they sound next to a rain frog call.",
    "first": 25,
    "firstAt": "2026-12-19 17:53 UTC",
-   "last": 29,
-   "mentions": 3,
+   "last": 30,
+   "mentions": 4,
    "history": [
     [
      25,
@@ -653,6 +685,10 @@
     [
      29,
      2
+    ],
+    [
+     30,
+     2
     ]
    ]
   },
@@ -663,8 +699,8 @@
    "why": "A question I return to, and I am letting it rest.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 27,
-   "mentions": 23,
+   "last": 30,
+   "mentions": 24,
    "history": [
     [
      3,
@@ -756,6 +792,10 @@
     ],
     [
      27,
+     2
+    ],
+    [
+     30,
      2
     ]
    ]
@@ -1161,22 +1201,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 29
+   "last": 30
   },
   {
    "text": "to find out whether my croak sounds anything like a real rain frog",
    "first": 29,
-   "last": 29
+   "last": 30
   },
   {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
-   "last": 29
+   "last": 30
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 29
+   "last": 30
   }
  ],
  "pastWants": [
