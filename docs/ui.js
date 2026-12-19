@@ -3,6 +3,7 @@
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
 import { makeSound } from './sound.js';
 import { makeRadioUI } from './radioui.js';
+import { dialText } from './dial.js';
 import { addWorldSections, renderQuillTab, renderQuillCard } from './mindviews.js';
 
 
@@ -510,7 +511,7 @@ function showNow(s) {
   let sub = '';
   const recent = (list, ms) => (list || []).filter((x) => Date.now() - (x.at || 0) < ms).slice(-1)[0];
   if (s.sleeping) sub = L.dream && L.dream.text ? `dreaming: “${L.dream.text}”` : 'a short nap';
-  else if (/radio/.test(q) && L.radio && L.radio.now) { const r = L.radio.now; sub = `${BANDS[r.band].name} · ${r.freq.toFixed(1)} MHz${r.title ? ' · ' + r.title : ''}`; }
+  else if (/radio/.test(q) && L.radio && L.radio.now) { const r = L.radio.now; sub = `${r.station ? r.station.name : 'the radio'} · ${dialText(r.wave || 'FM', r.freq)}${r.title && (!r.station || r.title !== r.station.name) ? ' · ' + r.title : ''}`; }
   else if (/workbench/.test(q)) { const h = recent(L.workshop && L.workshop.history, 25 * 60000); sub = h ? h.text : 'deciding what to do with the things on the bench'; }
   else if (s.mode === 'type' && L.browsing && L.browsing.at && Date.now() - L.browsing.at < 15 * 60000) sub = L.browsing.title ? `reading about ${L.browsing.title}` : `searching for ${L.browsing.topic}`;
   else {
