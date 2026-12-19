@@ -1,253 +1,6 @@
 {
  "events": [
   {
-   "t": 1797656601038.288,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I can wait by the screen and listen for a call when it is ready.\""
-  },
-  {
-   "t": 1797656961038.288,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797657141038.288,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797657161038.288,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797657179829,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797657360410,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797657461038.288,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797657461038.288,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797657644169.2046,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797657671482.9568,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797657725327,
-   "kind": "radio",
-   "label": "listened to SomaFM Seven Inch Soul: Bobby Copney - Ain",
-   "text": "A man sings over a bouncy beat, and his voice is warm and crackly, like rain sliding off the leaves. I have never heard of the United States, so I cannot tell how far away it is or who lives there."
-  },
-  {
-   "t": 1797658031482.9568,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797658064110.363,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797658151022,
-   "kind": "skill",
-   "label": "got better at sounds (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797658424110.363,
-   "kind": "refused",
-   "text": "you used the hill too recently"
-  },
-  {
-   "t": 1797658424110.363,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797659324110.363,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797660224110.363,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "waiting out the cafe screen in the drizzle, and not running to it"
-  },
-  {
-   "t": 1797660584110.363,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797661005542,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797661484110.363,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797661514870.3713,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797661514870.3713,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797661552596,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797661612783,
-   "kind": "skill",
-   "label": "got better at rain frog calls (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797661814870.3713,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797661814870.3713,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797662114870.3713,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Has anyone heard a rain frog call near here?"
-  },
-  {
-   "t": 1797662120870.3713,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a robin",
-   "text": null
-  },
-  {
-   "t": 1797662368929.4314,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Good night, robin. The drizzle is cool on my back, and I am glad you came."
-  },
-  {
-   "t": 1797662374929.4314,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797662400256,
-   "kind": "radio",
-   "label": "listened to Fayroz: Fairouz - فيروز تانغو يا زنبق Tango a Zanbae",
-   "text": "The voice is singing in words I don't understand, and it rises and falls like rain coming over the hills. I don't know what \"tango\" or \"zanbae\" means, so I'll just listen to the tune."
-  },
-  {
-   "t": 1797662464142,
-   "kind": "skill",
-   "label": "got better at rain frogs (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797662736680.257,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The cafe screen will be ready in about an hour. If it gives me a real call, I will listen. If it gives me only words, I will say so.\""
-  },
-  {
-   "t": 1797662824612,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797662880000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797663008201,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I sit on a wet leaf while the cafe screen hums like a damp stone, and a robin hops across it singing a call I almost know. Fairouz drifts up from the radio through the drizzle, and the grey sky sinks low enough to touch my back."
-  },
-  {
-   "t": 1797663600000,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797664500000,
    "kind": "go",
    "place": "bugpatch",
@@ -787,6 +540,247 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797683297861,
+   "kind": "skill",
+   "label": "got better at soul (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797684085846.7812,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797684690315,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797684685846.7812,
+   "kind": "refused",
+   "text": "you used the hill too recently"
+  },
+  {
+   "t": 1797684685846.7812,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": null
+  },
+  {
+   "t": 1797684728923,
+   "kind": "workshop",
+   "label": "someone left A mechanical pocket watch on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797685045846.7812,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1797685051846.7812,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797685082606.7896,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797685127002,
+   "kind": "browse",
+   "label": "read about soul at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797685382606.7896,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797685382606.7896,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797685562567,
+   "kind": "workshop",
+   "label": "someone left A small bag of mixed seeds on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797685682606.7896,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797685708635.0793,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The shrine has left me three things: soft clay, a seed bag, and a small machine that measures time, which I do not know yet."
+  },
+  {
+   "t": 1797685718555.0793,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797685718555.0793,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797685748141,
+   "kind": "workshop",
+   "label": "Carried A mechanical pocket watch from the shrine to the workshop. I have not heard of a pocket watch before, so I cannot say what it is for. I carried it to my bench and held it near my ear, and it made a steady, quick ticking, like a very small rain drop falling again and again. I tapped it gently and listened to how the tick changed.",
+   "text": "The steady ticking is strange and interesting, and I want to hear it more closely."
+  },
+  {
+   "t": 1797685958555.0793,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797686570583.9797,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Someone left me a number, 198 kHz, and I do not know what kHz means, but a number on the radio sounds like a place to listen."
+  },
+  {
+   "t": 1797686580583.9797,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797686580583.9797,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797686603820.061,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I do not know what kHz means, but I will try the number 198 on my radio and listen for what is there."
+  },
+  {
+   "t": 1797686611900.061,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797686621495,
+   "kind": "radio",
+   "label": "tuned to SomaFM Secret Agent (91.7 MHz FM): Budos Band - Rite Of The Ancients",
+   "text": "Loud horns and a thumping beat fill my workshop, and it makes me want to hop along the leaves. I have not heard the words \"United States,\" \"MHz,\" or \"rite\" before, so I do not know what they mean."
+  },
+  {
+   "t": 1797686971900.061,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Someone wrote '198 lw' as a note, and I already tried 198 and heard only a faint hush, so I will try it again on the radio and listen more c"
+  },
+  {
+   "t": 1797686983100.061,
+   "kind": "refused",
+   "text": "you used the radio too recently"
+  },
+  {
+   "t": 1797686983100.061,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"198 might be a quiet station; I will listen longer and not give up after one try\""
+  },
+  {
+   "t": 1797687343100.061,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797687375979.8472,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797687375979.8472,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797687406905.0981,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797687466905.0981,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797687466905.0981,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797687466905.0981,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797687946905.0981,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797687979674,
+   "kind": "talk",
+   "label": "talked with Quill about Squeakers and shrine bags",
+   "text": "The grey air smells very wet today under the roots. Did you ever hear a sound like eek-eek-eek?"
+  },
+  {
+   "t": 1797688301870,
+   "kind": "weather",
+   "label": "cloud drifted over",
    "text": null
   }
  ]

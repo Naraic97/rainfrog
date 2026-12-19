@@ -1,40 +1,29 @@
 {
- "t": 1797683244461,
+ "t": 1797688375730,
  "pos": {
-  "name": "the hill",
-  "x": 7.2,
-  "z": 1.2,
-  "uses": {
-   "lookout": {
-    "doing": "looking out from the hill",
-    "minutes": 6,
-    "cooldown": 45,
-    "restores": {
-     "curiosity": 30
-    }
-   }
-  }
+  "x": -5.9854319751791945,
+  "z": 7.238924267605112
  },
- "yaw": 1.2882413743253092,
+ "yaw": 0.6203994460027571,
  "needs": {
-  "belly": 84.40401433729386,
-  "rest": 96.68846141493054,
-  "social": 91.02054769513158,
-  "curiosity": 96.30769878472222,
-  "comfort": 91.38391267225472
+  "belly": 89.97141099853518,
+  "rest": 89.47751907484269,
+  "social": 99.98491209671586,
+  "curiosity": 99.97736814507378,
+  "comfort": 91.13038767225478
  },
  "cooldowns": {
   "wander": 1797658124169.2046,
-  "cafe:browse": 1797684809086.773,
-  "think": 1797684379846.7812,
-  "bugpatch:feed": 1797685269811.4426,
+  "cafe:browse": 1797688982606.7896,
+  "think": 1797689143100.061,
+  "bugpatch:feed": 1797691970583.9797,
   "puddle:soak": 1797675908948.1812,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797684899846.7812,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
-  "workshop:workbench": 1797620888795.1606,
-  "radio:listen": 1797679525883.1584,
+  "workshop:workbench": 1797690646905.0981,
+  "radio:listen": 1797689371900.061,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
@@ -42,19 +31,22 @@
   "greet:v332899": 1797666763250.9846,
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
-  "greet:v332903": 1797688707633.9841
+  "greet:v332903": 1797688707633.9841,
+  "shrine:offerings": 1797687758555.0793,
+  "greet:v332905": 1797699171656.266
  },
  "queue": [
   {
-   "a": "wait",
-   "minutes": 10
+   "a": "go",
+   "place": "shrine"
   },
   {
    "a": "use",
-   "place": "hill"
+   "place": "shrine"
   },
   {
-   "a": "think"
+   "a": "think",
+   "text": "I want to see what the soft clay can become before I decide anything about the shrine"
   },
   {
    "a": "wait",
@@ -62,48 +54,38 @@
   }
  ],
  "recent": [
-  "use:mailbox",
   "use:bugpatch",
   "go",
-  "use:cafe",
+  "use:radio",
+  "think",
   "go",
-  "use:hill",
   "go",
-  "think"
+  "use:workshop",
+  "greet"
  ],
  "act": {
-  "kind": "wait",
+  "kind": "say",
   "place": null,
   "segs": [
    {
     "k": "do",
-    "start": 1797683185846.7812,
-    "end": 1797684085846.7812,
+    "start": 1797688371656.266,
+    "end": 1797688379496.266,
     "at": {
-     "name": "the hill",
-     "x": 7.2,
-     "z": 1.2,
-     "uses": {
-      "lookout": {
-       "doing": "looking out from the hill",
-       "minutes": 6,
-       "cooldown": 45,
-       "restores": {
-        "curiosity": 30
-       }
-      }
-     }
+     "x": -5.9854319751791945,
+     "z": 7.238924267605112
     },
-    "planned": 900000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "planned": 7840,
+    "use": "say",
+    "doing": "saying something",
+    "text": "Quill, I am going to look at the clay and the seed bag at the shrine. Do you want to come and see?"
    }
   ],
-  "start": 1797683185846.7812,
-  "end": 1797684085846.7812,
+  "start": 1797688371656.266,
+  "end": 1797688379496.266,
   "intent": {
-   "a": "wait",
-   "minutes": 15
+   "a": "say",
+   "text": "Quill, I am going to look at the clay and the seed bag at the shrine. Do you want to come and see?"
   }
  },
  "seed": 1337,
@@ -117,13 +99,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797682873352,
-  "code": 0,
-  "kind": "clear",
-  "tempC": 7.5,
+  "at": 1797688301870,
+  "code": 2,
+  "kind": "partly",
+  "tempC": 7.8,
   "rainMm": 0,
-  "windKmh": 10,
-  "cloud": 17,
+  "windKmh": 12,
+  "cloud": 67,
   "day": true
  },
  "things": [
@@ -205,57 +187,57 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 143.6,
+   "xp": 148.6,
    "level": 4
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 140.7,
+   "xp": 144.3,
    "level": 4
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 138.4,
+   "xp": 143.4,
    "level": 4
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 85.7,
+   "xp": 89.9,
    "level": 3
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 84.9,
+   "xp": 88.5,
    "level": 3
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 59.1,
+   "xp": 64.1,
    "level": 3
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 57.3,
+   "xp": 59.9,
    "level": 3
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 31,
+   "xp": 37.2,
    "level": 2
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 4.6,
-   "level": 0
+   "xp": 12.2,
+   "level": 1
   }
  ],
- "plannedAt": 1797683250779
+ "plannedAt": 1797688382144
 }

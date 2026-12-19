@@ -7,8 +7,8 @@
    "why": "I still want to hear one sing. Nothing real has reached me yet.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 21,
-   "mentions": 19,
+   "last": 22,
+   "mentions": 20,
    "history": [
     [
      3,
@@ -85,6 +85,10 @@
     [
      21,
      3
+    ],
+    [
+     22,
+     3
     ]
    ]
   },
@@ -105,6 +109,314 @@
     [
      17,
      3
+    ]
+   ]
+  },
+  {
+   "key": "stones and sprouts",
+   "name": "stones and sprouts",
+   "strength": 2,
+   "why": "the seed bag and the sprout beside the stones are both things that grow.",
+   "first": 3,
+   "firstAt": "2026-12-18 13:29 UTC",
+   "last": 22,
+   "mentions": 21,
+   "history": [
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     21,
+     3
+    ],
+    [
+     22,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "calls",
+   "name": "calls",
+   "strength": 2,
+   "why": "A real call would tell me whether my peep is anything like one.",
+   "first": 5,
+   "firstAt": "2026-12-18 19:25 UTC",
+   "last": 22,
+   "mentions": 20,
+   "history": [
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     15,
+     3
+    ],
+    [
+     16,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     18,
+     3
+    ],
+    [
+     19,
+     3
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     22,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "strength": 2,
+   "why": "The bright singing over a quick beat.",
+   "first": 9,
+   "firstAt": "2026-12-18 21:49 UTC",
+   "last": 22,
+   "mentions": 14,
+   "history": [
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     22,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "soul",
+   "name": "soul",
+   "strength": 2,
+   "why": "A word from the radio I do not know yet.",
+   "first": 19,
+   "firstAt": "2026-12-19 11:52 UTC",
+   "last": 22,
+   "mentions": 5,
+   "history": [
+    [
+     19,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     22,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "clay shaping",
+   "name": "clay shaping",
+   "strength": 2,
+   "why": "A soft lump came to the shrine and I keep wondering what it could become. I have been coming back to it.",
+   "first": 21,
+   "firstAt": "2026-12-19 13:52 UTC",
+   "last": 22,
+   "mentions": 2,
+   "history": [
+    [
+     21,
+     1
+    ],
+    [
+     22,
+     2
     ]
    ]
   },
@@ -193,274 +505,6 @@
     [
      20,
      3
-    ],
-    [
-     21,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "calls",
-   "name": "calls",
-   "strength": 2,
-   "why": "A real call would tell me whether my peep is anything like one.",
-   "first": 5,
-   "firstAt": "2026-12-18 19:25 UTC",
-   "last": 21,
-   "mentions": 19,
-   "history": [
-    [
-     5,
-     1
-    ],
-    [
-     6,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     8,
-     2
-    ],
-    [
-     8,
-     2
-    ],
-    [
-     9,
-     2
-    ],
-    [
-     10,
-     2
-    ],
-    [
-     11,
-     2
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     13,
-     3
-    ],
-    [
-     14,
-     3
-    ],
-    [
-     15,
-     3
-    ],
-    [
-     16,
-     3
-    ],
-    [
-     17,
-     3
-    ],
-    [
-     18,
-     3
-    ],
-    [
-     19,
-     3
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     21,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "stones and sprouts",
-   "name": "stones and sprouts",
-   "strength": 2,
-   "why": "Watching what stays still and what gently moves.",
-   "first": 3,
-   "firstAt": "2026-12-18 13:29 UTC",
-   "last": 21,
-   "mentions": 19,
-   "history": [
-    [
-     3,
-     2
-    ],
-    [
-     4,
-     2
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     6,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     8,
-     2
-    ],
-    [
-     9,
-     2
-    ],
-    [
-     10,
-     2
-    ],
-    [
-     11,
-     2
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     13,
-     2
-    ],
-    [
-     14,
-     2
-    ],
-    [
-     15,
-     2
-    ],
-    [
-     16,
-     2
-    ],
-    [
-     17,
-     2
-    ],
-    [
-     18,
-     2
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     21,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing",
-   "strength": 2,
-   "why": "The bright singing over a quick beat.",
-   "first": 9,
-   "firstAt": "2026-12-18 21:49 UTC",
-   "last": 21,
-   "mentions": 13,
-   "history": [
-    [
-     9,
-     2
-    ],
-    [
-     10,
-     2
-    ],
-    [
-     11,
-     2
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     13,
-     2
-    ],
-    [
-     14,
-     2
-    ],
-    [
-     15,
-     2
-    ],
-    [
-     16,
-     2
-    ],
-    [
-     17,
-     2
-    ],
-    [
-     18,
-     2
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     21,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "soul",
-   "name": "soul",
-   "strength": 2,
-   "why": "A word I heard once on the radio and do not know. I want to find out what it means.",
-   "first": 19,
-   "firstAt": "2026-12-19 11:52 UTC",
-   "last": 21,
-   "mentions": 4,
-   "history": [
-    [
-     19,
-     1
-    ],
-    [
-     20,
-     1
-    ],
-    [
-     20,
-     2
     ],
     [
      21,
@@ -605,14 +649,34 @@
    ]
   },
   {
+   "key": "radio tuning",
+   "name": "radio tuning",
+   "strength": 1,
+   "why": "The number 198 has not given me anything clear yet.",
+   "first": 21,
+   "firstAt": "2026-12-19 13:52 UTC",
+   "last": 22,
+   "mentions": 2,
+   "history": [
+    [
+     21,
+     1
+    ],
+    [
+     22,
+     1
+    ]
+   ]
+  },
+  {
    "key": "calling across the water",
    "name": "calling across the water",
    "strength": 1,
    "why": "Quill was into it, and it is close to what I am trying to hear.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 20,
-   "mentions": 11,
+   "last": 22,
+   "mentions": 12,
    "history": [
     [
      5,
@@ -656,6 +720,26 @@
     ],
     [
      20,
+     1
+    ],
+    [
+     22,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "clay and shaping",
+   "name": "clay and shaping",
+   "strength": 1,
+   "why": "a new soft lump has arrived at the shrine and I want to know what it can become",
+   "first": 21,
+   "firstAt": "2026-12-19 13:52 UTC",
+   "last": 21,
+   "mentions": 1,
+   "history": [
+    [
+     21,
      1
     ]
    ]
@@ -753,17 +837,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 21
+   "last": 22
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 21
+   "last": 22
+  },
+  {
+   "text": "to find out what the soft clay can become",
+   "first": 22,
+   "last": 22
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 21
+   "last": 22
   }
  ],
  "pastWants": [

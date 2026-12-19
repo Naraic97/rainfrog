@@ -749,5 +749,40 @@
    "stones and sprouts"
   ],
   "unlocked": []
+ },
+ {
+  "n": 22,
+  "at": "2026-12-19T13:52:55.313Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Salarias ramosus",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, afternoon on the island, 13:52 UTC. It is cool and damp, with a little drizzle on my back, and I am sitting near the shrine.\n\nTwo things have been waiting for me there for a while: a lump of soft clay and a small seed bag. A note asked whether I would make the shrine bigger or better, and I still have no answer to that. The clay keeps catching my attention, and I want to find out what it might become before I decide anything else.\n\nThe radio at 198 is still a faint hush to me. I tried it again earlier and heard nothing I could name, so I will leave it there for now and not invent a",
+  "plan": [
+   "go shrine",
+   "use shrine",
+   "think: I want to see what the soft clay can become before I decide anything about the shrine",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "clay shaping",
+   "rain frog calls",
+   "stones and sprouts",
+   "radio singing",
+   "calls",
+   "soul",
+   "radio tuning",
+   "calling across the water"
+  ],
+  "unlocked": []
  }
 ]
