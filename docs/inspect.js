@@ -7,6 +7,35 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 window.addEventListener('frog-mind', (e) => { live = e.detail; if (pinned) draw(); });
 
+// ----- places and things: what has been going on there lately -----
+const PLACE_WORDS = {
+  cafe: /cafe|looked up|looking things up|screen|booth|book|poem|library|youtube|wikipedia|read/i, workshop: /workshop|bench|tinker|took .* apart|repair/i,
+  radio: /radio|listen/i, shrine: /shrine|left .* for you|offering/i, mailbox: /mail|note|gift/i, pond: /pond|swim|swam/i, puddle: /puddle|soak/i,
+  bugpatch: /bug patch|fly|flies|catch|ate|eating/i, burrow: /burrow|nap|sleep|asleep|dream/i, hill: /hill|look(ing)? out|lookout/i, mirror: /mirror|gaz/i,
+};
+const PLACE_NAMES = { cafe: 'The internet cafe', workshop: 'The workshop', radio: 'The radio', shrine: 'The offering shrine', mailbox: 'The mailbox', pond: 'The pond', puddle: 'The puddle', bugpatch: 'The bug patch', burrow: 'The burrow', hill: 'The hill', mirror: 'The hand mirror' };
+function targetInfo(who) {
+  const L = live || {}, rows = [], now = [];
+  if (who.startsWith('thing:')) {
+    const c = (L.creations || []).find((x) => x.id === who.slice(6));
+    if (!c) return { title: 'Something he made', now: [], rows: [] };
+    const kind = c.kind === 'own' ? 'something he invented' : `a ${c.kind}`;
+    now.push(`${c.name ? `"${c.name}", ` : ''}${kind}${c.near ? `, near ${c.near}` : ''}`);
+    if (c.madeAt) rows.push([c.madeAt, 'he made it']);
+    for (const e of (L.events || [])) if (c.name && String(e.label || '').toLowerCase().includes(String(c.name).toLowerCase().slice(0, 14))) rows.push([e.t, e.label]);
+    return { title: c.name || `A ${c.kind}`, now, rows };
+  }
+  const id = who.slice(6), rx = PLACE_WORDS[id];
+  if (rx) for (const e of (L.events || [])) if (rx.test(String(e.label || ''))) rows.push([e.t, e.label]);
+  if (id === 'cafe') { for (const b of (L.browsed || []).slice(-5)) rows.push([b.at, `looked up ${b.topic}${b.title ? `: ${b.title}` : ''}`]); for (const h of (L.heard || []).slice(-3)) rows.push([h.at, `${h.kind === 'video' ? 'watched' : 'listened to'} ${h.what}`]); if ((L.quill && L.quill.watched || []).length) { const w = L.quill.watched.at(-1); rows.push([w.at, `Quill watched ${w.title}`]); } }
+  if (id === 'workshop') { for (const h of ((L.workshop && L.workshop.history) || []).slice(-5)) rows.push([h.at, h.text]); const b = ((L.workshop && L.workshop.items) || []).filter((i) => i.where === 'bench').map((i) => i.name); if (b.length) now.push(`on the bench: ${b.join(', ')}`); }
+  if (id === 'radio') { const R = L.radio || {}; if (R.house && R.house.station) now.push(`tuned to ${R.house.station.name}${R.house.nowPlaying ? `, playing ${R.house.nowPlaying}` : ''}`); for (const e of (R.recent || []).slice(-5)) rows.push([e.at, `${e.station}${e.title && e.title !== e.station ? `: ${e.title}` : ''}`]); }
+  if (id === 'shrine') { const o = ((L.workshop && L.workshop.items) || []).filter((i) => i.where === 'offered').map((i) => i.name); now.push(o.length ? `waiting here: ${o.join(', ')}` : 'nothing is waiting here'); for (const h of ((L.workshop && L.workshop.history) || []).slice(-4)) if (/shrine/i.test(h.text)) rows.push([h.at, h.text]); }
+  if (id === 'mailbox') { for (const g of (L.gifts || []).slice(-4)) rows.push([g.at, `a note: ${String(g.text || '').slice(0, 60)}`]); }
+  rows.sort((a, b) => b[0] - a[0]);
+  const seen = new Set(); const out = rows.filter((r) => { const k = String(r[1]); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+  return { title: PLACE_NAMES[id] || 'A place', now, rows: out };
+}
 const dots = (n) => '●'.repeat(Math.max(0, n)) + '○'.repeat(Math.max(0, 5 - n));
 function frogInfo() {
   const L = live || {}, needs = L.sim && L.sim.needs;
@@ -30,7 +59,12 @@ function quillInfo() {
 const tip = el('div'); tip.id = 'bodytip'; document.body.append(tip);
 function showTip(who, x, y) {
   tip.replaceChildren();
-  if (who === 'frog') {
+  if (/^(place|thing):/.test(who)) {
+    const t = targetInfo(who);
+    tip.append(el('b', '', t.title));
+    for (const n of t.now.slice(0, 2)) tip.append(el('p', '', n));
+    if (t.rows[0]) tip.append(el('small', '', `${ago(t.rows[0][0])}: ${String(t.rows[0][1]).slice(0, 90)}`));
+  } else if (who === 'frog') {
     const f = frogInfo();
     tip.append(el('b', '', f.name), el('span', 'mood', f.mood ? `feeling ${f.mood}` : ''));
     if (f.doing) tip.append(el('p', '', f.doing));
@@ -59,13 +93,21 @@ function row(label, value) { const r = el('div', 'srow'); r.append(el('span', ''
 function draw() {
   sheet.replaceChildren();
   const tabs = el('div', 'stabs');
-  for (const [k, label] of [['frog', (live && live.name) || 'Mizzle'], ['quill', (live && live.quill && live.quill.name) || 'Quill']]) {
+  const isTarget = /^(place|thing):/.test(mode);
+  for (const [k, label] of [['frog', (live && live.name) || 'Mizzle'], ['quill', (live && live.quill && live.quill.name) || 'Quill'], ...(isTarget ? [[mode, targetInfo(mode).title]] : [])]) {
     const b = el('button', k === mode ? 'on' : '', label); b.addEventListener('click', () => { mode = k; draw(); }); tabs.append(b);
   }
   const x = el('button', 'x', '×'); x.title = 'close'; x.addEventListener('click', closeSheet); tabs.append(x);
   sheet.append(tabs);
   const body = el('div', 'sbody'); sheet.append(body);
-  if (mode === 'frog') {
+  if (isTarget) {
+    const t = targetInfo(mode);
+    body.append(el('h3', '', t.title));
+    for (const n of t.now) body.append(el('p', 'big', n));
+    body.append(el('h4', '', 'Recent activity'));
+    if (!t.rows.length) body.append(el('p', 'quiet', 'Nothing much has happened here lately.'));
+    for (const [at, text] of t.rows) body.append(row(ago(at), String(text).slice(0, 110)));
+  } else if (mode === 'frog') {
     const f = frogInfo();
     body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name));
     if (f.doing) { body.append(el('p', 'big', f.doing)); if (f.doingMore) body.append(el('p', 'quiet', f.doingMore)); }

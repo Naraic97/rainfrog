@@ -176,6 +176,7 @@ export const BACKUP_STREAMS = [
   { url: 'https://stream.radioparadise.com/mp3-128', name: 'Radio Paradise', country: 'the United States' },
   { url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', name: 'Radio Swiss Classic', country: 'Switzerland' },
   { url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128', name: 'Radio Swiss Jazz', country: 'Switzerland' },
+  { url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', name: 'BBC World Service', country: 'the United Kingdom' },
 ];
 
 export function houseStation(now, ctx = {}) {

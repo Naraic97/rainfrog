@@ -6,7 +6,7 @@ import { makeCreations, makeVisitors } from './creations.js';
 import { makeQuill } from './quill.js';
 import './voice.js';
 import './inspect.js';
-import { addSolids, pushOut } from './solid.js';
+import { addSolids, pushOut, setMadeSolids } from './solid.js';
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
@@ -100,9 +100,31 @@ const pickAt = (ev) => {
   const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   const hits = [['frog', frog.group], ['quill', quillChar.group]].map(([who, g]) => { const h = ray.intersectObject(g, true); return h.length ? { who, d: h[0].distance } : null; }).filter(Boolean).sort((a, b) => a.d - b.d);
-  return hits.length ? hits[0].who : null;
+  return hits.length ? hits[0].who : pickPlaceOrThing();
 };
 let hoverWho = null;
+// what he has made takes up room too, so nobody walks through a mound, a bench or a hut
+const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
+let liveCreations = [];
+// the buildings and places that can be pointed at: where, how far out the thing stands, how big, how high
+const PLACE_HIT = { cafe: [2.9, 2.0, 1.0], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };
+const tmpV = new THREE.Vector3();
+function pickPlaceOrThing() {
+  let best = null;
+  for (const c of liveCreations) {
+    if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.z) || nowMs() < (c.at || 0)) continue;
+    const d = ray.ray.distanceToPoint(tmpV.set(c.x, heightAt(c.x, c.z) + 0.3, c.z)), r = life.BIG_KINDS && life.BIG_KINDS.includes(c.kind) ? 1.0 : 0.5;
+    if (d < r && (!best || d < best.d)) best = { d, who: `thing:${c.id}` };
+  }
+  if (best) return best.who;
+  for (const [id, [out, r, h]] of Object.entries(PLACE_HIT)) {
+    const P = life.PLACES[id]; if (!P) continue;
+    const rr = Math.hypot(P.x, P.z) || 1, x = P.x + (P.x / rr) * out, z = P.z + (P.z / rr) * out;
+    const d = ray.ray.distanceToPoint(tmpV.set(x, heightAt(x, z) + h, z));
+    if (d < r && (!best || d < best.d)) best = { d, who: `place:${id}` };
+  }
+  return best ? best.who : null;
+}
 canvas.addEventListener('pointermove', (ev) => { if (ev.buttons) return; const who = pickAt(ev); canvas.style.cursor = who ? 'pointer' : ''; if (who !== hoverWho || who) window.dispatchEvent(new CustomEvent('rf-hover', { detail: who ? { who, x: ev.clientX, y: ev.clientY } : null })); hoverWho = who; });
 canvas.addEventListener('pointerleave', () => { hoverWho = null; window.dispatchEvent(new CustomEvent('rf-hover', { detail: null })); });
 let downAt = null;
@@ -176,6 +198,8 @@ async function loadSnapshot() {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0;
           creations.sync(d.creations);
+          liveCreations = d.creations || [];
+          setMadeSolids(liveCreations.filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && MADE_R[c.kind]).map((c) => ({ x: c.x, z: c.z, r: MADE_R[c.kind] })));
           creations.setMirror((d.sim.abilities || []).includes('mirror'), life.PLACES.mirror.x, life.PLACES.mirror.z);
           // a thought it has just had floats over its head for a few seconds
           const th = (d.thoughts || []).at(-1);

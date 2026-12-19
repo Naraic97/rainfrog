@@ -5,7 +5,9 @@
 
 const hashPick = (arr, r) => arr[Math.floor(r * arr.length) % arr.length];
 
-const S = (name, url, country, genre) => ({ name, url, country, genre });
+// ukOnly: the BBC's home stations only play inside the UK. The Worker is outside the UK so it cannot test them;
+// they are taken on trust, each visitor's own browser tries them, and anyone abroad drops to the backup stations
+const S = (name, url, country, genre, ukOnly) => (ukOnly ? { name, url, country, genre, ukOnly: true } : { name, url, country, genre });
 const SOMA = (id, name, genre) => S(`SomaFM ${name}`, `https://ice1.somafm.com/${id}-128-mp3`, 'the United States', genre);
 export const CURATED = {
   music: [
@@ -32,6 +34,8 @@ export const CURATED = {
   history: [
     S('Classic Vinyl HD', 'https://icecast.walmradio.com:8443/classic', 'the United States', 'oldies'),
     S('Radio Swiss Classic', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'Switzerland', 'classical'),
+    S('BBC World Service', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'the United Kingdom', 'talk'),
+    S('BBC Radio 4', 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', 'the United Kingdom', 'talk', true),
     SOMA('7soul', 'Seven Inch Soul', 'oldies'), SOMA('seventies', 'Left Coast 70s', 'oldies'), SOMA('u80s', 'Underground 80s', 'oldies'),
     SOMA('bagel', 'BAGeL Radio', 'oldies'), SOMA('sf1033', 'SF 10-33', 'oldies'),
   ],
@@ -41,6 +45,8 @@ export const CURATED = {
   faraway: [
     S('Radio Paradise Global', 'https://stream.radioparadise.com/global-128', 'the United States', 'world'),
     S('FIP World', 'https://icecast.radiofrance.fr/fipworld-midfi.mp3', 'France', 'world'),
+    S('BBC World Service', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'the United Kingdom', 'talk'),
+    S('BBC Radio 4', 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', 'the United Kingdom', 'talk', true),
     SOMA('suburbsofgoa', 'Suburbs of Goa', 'world'), SOMA('thistle', 'Thistle Radio', 'world'), SOMA('reggae', 'Heavyweight Reggae', 'world'),
   ],
 };
@@ -80,6 +86,7 @@ export async function searchStations(tag, countrycode, fetchFn = fetch) {
 // connect to the stream for a moment: is it audio, and what is playing? (Icecast and Shoutcast send the track in the stream.)
 export async function probe(station, fetchFn = fetch) {
   if (!goodUrl(station.url)) return null;
+  if (station.ukOnly) return { ...station, nowPlaying: null };
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 7000);
   try {

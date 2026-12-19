@@ -1,6 +1,7 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
 import { PLACES } from '../life.js';
 import { heightAt, nearWater } from '../terrain.js';
+import { addSolids } from '../solid.js';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -38,6 +39,7 @@ export default function (ctx) {
     b.position.set(x, heightAt(x, z) + 0.25 * s, z);
     scene.add(b);
     bushes.push({ mesh: b, r: 0.6 * s * 1.3 });
+    addSolids([{ x, z, r: 0.6 * s * 1.3 * 0.85 }]); // a bush is a solid green mound: nobody walks through it
     placed++;
   }
 

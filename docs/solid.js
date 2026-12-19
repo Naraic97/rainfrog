@@ -10,6 +10,9 @@ addBox(PLACES.radio, 0.9, 0.9, 0.7);      // the radio on its crate
 { const s = out(PLACES.shrine, 0.9); circles.push({ x: s.x, z: s.z, r: 0.7 }); } // the offering shrine
 { const m = out(PLACES.mailbox, 0.9); circles.push({ x: m.x, z: m.z, r: 0.28 }); } // the mailbox post
 export const addSolids = (list) => { for (const c of list || []) circles.push(c); };
+// the things he has made: replaced each time the list changes (so a thing that goes away stops being in the way)
+let madeCircles = [];
+export function setMadeSolids(list) { for (const c of madeCircles) { const i = circles.indexOf(c); if (i >= 0) circles.splice(i, 1); } madeCircles = (list || []).map((c) => ({ x: c.x, z: c.z, r: c.r })); circles.push(...madeCircles); }
 
 export function pushOut(x, z, r = 0.4) {
   for (let pass = 0; pass < 2; pass++) {

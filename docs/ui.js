@@ -538,10 +538,12 @@ function showMind() {
 
 // the cafe screen: when it sits at the computer, show what it searched for and what it is reading
 function showCafe(atScreen) {
-  const b = live && live.browsing;
-  const on = !!(atScreen && b && b.at && Date.now() - b.at < 15 * 60000);
-  cafeEl.classList.toggle('on', on);
-  if (!on) return;
+  const b0 = live && live.browsing;
+  // sitting at the computer always shows the screen: the last page while it is fresh, a waiting page while a new one loads
+  const fresh = !!(b0 && b0.at && Date.now() - b0.at < 4 * 60000);
+  cafeEl.classList.toggle('on', !!atScreen);
+  if (!atScreen) return;
+  const b = fresh ? b0 : { at: 0, topic: 'waiting', query: 'looking something up…', source: 'search', results: [], extract: '' };
   const key = `${b.at}|${b.topic}`;
   if (key === cafeKey) return;
   cafeKey = key;
