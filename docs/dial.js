@@ -51,22 +51,94 @@ export const CURATED = {
 
 // the first band a station belongs to (so the radio's levels still decide which are within reach)
 export const bandOfStation = (name) => { for (const b of Object.keys(CURATED)) if (CURATED[b].some((s) => s.name === name)) return b; return 'music'; };
+
+// Voices from all over the world: they sit on shortwave, the far end of the dial, where the Faraway Voices band lives.
+const W = (name, url, country, genre) => S(name, url, country, genre);
+const INTL = [
+  W('Gensokyo Radio', 'https://stream.gensokyoradio.net/3', 'Japan', 'anime'),
+  W('Bollywood Gaane Purane', 'https://stream.zeno.fm/6n6ewddtad0uv', 'India', 'bollywood'),
+  W('Jakaranda FM', 'https://edge.iono.fm/xice/jacarandafm_live_high.mp3', 'South Africa', 'pop'),
+  W('Lesedi FM', 'https://playerservices.streamtheworld.com/api/livestream-redirect/LESEDIAAC_SC', 'South Africa', 'african'),
+  W('Metro FM Lagos', 'https://go.webgateready.com/metrofm/radio.mp3', 'Nigeria', 'pop'),
+  W('Hana Radio', 'https://stream.zeno.fm/qqaz1l2tujvuv', 'Ghana', 'african'),
+  W('Kameme FM', 'https://kamemefm-atunwadigital.streamguys1.com/kamemefm', 'Kenya', 'african'),
+  W('Radyo Siran', 'https://live.radyositesihazir.com/8078/stream', 'Turkey', 'folk'),
+  W('Radyo Fenomen', 'https://live.radyofenomen.com/fenomen/128/icecast.audio', 'Turkey', 'pop'),
+  W('Fayroz', 'https://stream.zeno.fm/zv3e5wykprhvv.mp3', 'Morocco', 'classical'),
+  W('Rai 2', 'https://icestreaming.rai.it/2.mp3', 'Italy', 'pop'),
+  W('Radio Italia Anni 70', 'https://icy.unitedradio.it/um020.mp3', 'Italy', 'oldies'),
+  W('Los40 Classic', 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3', 'Spain', 'pop'),
+  W('RFM Portugal', 'https://23603.live.streamtheworld.com/RFMAAC.aac', 'Portugal', 'pop'),
+  W('SWR3', 'https://liveradio.swr.de/sw282p3/swr3/play.mp3', 'Germany', 'pop'),
+  W('Deutschlandfunk', 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3', 'Germany', 'talk'),
+  W('Sjeffm', 'https://caster05.streampakket.com/proxy/8112/stream', 'the Netherlands', 'oldies'),
+  W('Sveriges Radio P3', 'https://live1.sr.se/p3-aac-320', 'Sweden', 'pop'),
+  W('Yle X', 'https://icecast.live.yle.fi/radio/YleX/icecast.audio', 'Finland', 'pop'),
+  W('K100', 'https://ice-11.spilarinn.is/kaninnmobile', 'Iceland', 'pop'),
+  W('Antyradio', 'https://n-4-4.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx', 'Poland', 'rock'),
+  W('Radio Zet', 'https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5', 'Poland', 'pop'),
+  W('Radio Povidka', 'https://ice3.abradio.cz/povidka128.mp3', 'the Czech Republic', 'stories'),
+  W('Retro Radio', 'https://icast.connectmedia.hu/5001/live.mp3', 'Hungary', 'oldies'),
+  W('Oxygen The 80s', 'https://oxygenmusic.hu:8443/oxygenthe80shits', 'Hungary', 'oldies'),
+  W('Kiss FM Romania', 'https://live.kissfm.ro/kissfm.aacp', 'Romania', 'pop'),
+  W('Rock and Pop 95.9', 'https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac', 'Argentina', 'rock'),
+  W('Radio Cooperativa', 'https://unlimited3-cl.dps.live/cooperativafm/mp3/icecast.audio', 'Chile', 'talk'),
+  W('Olimpica Stereo', 'https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_MEDELLINAAC.aac', 'Colombia', 'salsa'),
+  W('Ghetto Vibes Radio', 'https://www.radioking.com/play/ghetto-vibes-radio-station', 'Jamaica', 'reggae'),
+  W('Rebel Radio', 'https://streamer.radio.co/s830ce6f36/listen', 'Jamaica', 'reggae'),
+  W('Ski FM', 'https://s2.radio.co/s6436891bc/listen', 'New Zealand', 'pop'),
+  W('Fresh 92.7', 'https://live.fresh927.com.au/freshaac', 'Australia', 'pop'),
+  W('Gold 104.3', 'https://ais-arn.streamguys1.com/au_004_icy', 'Australia', 'oldies'),
+  W('Today FM', 'https://stream.audioxi.com/TD', 'Ireland', 'pop'),
+  W('8radio', 'https://edge4.audioxi.com/8RADIO', 'Ireland', 'indie'),
+  W('Big B Radio K-pop', 'https://antares.dribbcast.com/proxy/kpop?mp=/s', 'South Korea', 'pop'),
+  W('BKK FM', 'https://rsas.bkk.fm/radio', 'Thailand', 'indie'),
+  W('M-Stream Indonesia', 'https://stream.zeno.fm/iln4upodbvuuv', 'Indonesia', 'pop'),
+  W('SB FM Tembang Kenangan', 'https://stream.zeno.fm/d16n50mkzhhvv', 'Indonesia', 'oldies'),
+  W('Galgalatz', 'https://glzicylv01.bynetcdn.com/glglz_mp3', 'Israel', 'pop'),
+  W('Fame FM Lebanon', 'https://l3.itworkscdn.net/itwaudio/9044/stream', 'Lebanon', 'pop'),
+  W('Radio Simorgh', 'https://stream.zeno.fm/9svfnobkrxrvv', 'Iran', 'classical'),
+  W('Radio Pakistan Islamabad', 'https://whmsonic.radio.gov.pk:7003/stream', 'Pakistan', 'pop'),
+  W('M Radio Vietnam', 'https://stream-155.zeno.fm/4q7y9hvkp2zuv', 'Vietnam', 'pop'),
+  W('Ambi Nature Radio', 'https://nature-rex.radioca.st/stream', 'Switzerland', 'ambient'),
+  W('FM4', 'https://orf-live.ors-shoutcast.at/fm4-q1a', 'Austria', 'indie'),
+  W('Lounge FM Austria', 'https://s35.derstream.net/100austria.mp3', 'Austria', 'lounge'),
+  W('Tango Copenhagen Radio', 'https://tangocopenhagen.stream.laut.fm/tangocopenhagen', 'Denmark', 'tango'),
+  W('Top Radio', 'https://c5.hostingcentar.com/streams/topradio/', 'Croatia', 'pop'),
+  W('Naxi ExYu Radio', 'https://naxidigital-exyu128ssl.streaming.rs:8242/;stream.nsv', 'Serbia', 'folk'),
+  W('Radio Jugomania', 'https://s8.yesstreaming.net:17051/autodj', 'Bulgaria', 'folk'),
+  W('Radio Huancayo', 'https://cloud9.ldwebstudios.net:7000/;', 'Peru', 'cumbia'),
+  W('Salsa Romantica Caracas', 'https://stream.zeno.fm/ftly191pojttv', 'Venezuela', 'salsa'),
+  W('Voice of Ethiopia', 'https://node-34.zeno.fm/hubm64kkr2zuv', 'Ethiopia', 'african'),
+  W('Radio Thiossane', 'https://listen.senemultimedia.net:8112/stream', 'Senegal', 'african'),
+  W('Rain Sounds and Light Music', 'https://stream.zeno.fm/689zc32y4x8uv', 'China', 'ambient'),
+  W('Kalika FM', 'https://streaming.softnep.net:10828/stream', 'Nepal', 'pop'),
+  W('Hiru FM', 'https://radio.lotustechnologieslk.net:2020/stream/hirufmgarden/stream/1/', 'Sri Lanka', 'pop'),
+];
+CURATED.faraway.push(...INTL);
+
 export const WAVES = {
   LW: { name: 'LW', unit: 'kHz', min: 153, max: 279, step: 1, lock: 3 },
   MW: { name: 'MW', unit: 'kHz', min: 531, max: 1602, step: 9, lock: 8 },
   FM: { name: 'FM', unit: 'MHz', min: 87.5, max: 108, step: 0.1, lock: 0.15 },
+  SW: { name: 'SW', unit: 'MHz', min: 5.9, max: 21.5, step: 0.05, lock: 0.1 },
 };
 const REAL = { 'BBC Radio 4': ['LW', 198], 'BBC World Service': ['MW', 648] };
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 // which wave a station is on
-export const waveOf = (s) => (REAL[s.name] ? REAL[s.name][0] : 'FM');
+const BASE_ONLY = new Set(['music', 'history', 'nature', 'sky', 'deep'].flatMap((b) => CURATED[b].map((s) => s.name)));
+export const waveOf = (s) => (REAL[s.name] ? REAL[s.name][0] : BASE_ONLY.has(s.name) ? 'FM' : 'SW');
 // a stable, spread-out FM spot for each of the other stations (a fixed order, so it never moves)
 const UNIQUE = [];
 for (const list of Object.values(CURATED)) for (const s of list) if (!UNIQUE.some((u) => u.name === s.name)) UNIQUE.push(s);
-const FM_ORDER = UNIQUE.filter((s) => !REAL[s.name]).sort((a, b) => hash(a.name) - hash(b.name) || a.name.localeCompare(b.name));
+const byHash = (a, b) => hash(a.name) - hash(b.name) || a.name.localeCompare(b.name);
+const FM_ORDER = UNIQUE.filter((s) => !REAL[s.name] && waveOf(s) === 'FM').sort(byHash);
+const SW_ORDER = UNIQUE.filter((s) => !REAL[s.name] && waveOf(s) === 'SW').sort(byHash);
 const SLOT = Math.max(0.4, Math.floor(((107.7 - 88.1) / Math.max(1, FM_ORDER.length)) * 10) / 10);
+const SW_SLOT = Math.max(0.25, Math.floor(((19.7 - 6.0) / Math.max(1, SW_ORDER.length)) * 100) / 100);
 export const STATIONS = UNIQUE.map((s) => {
   if (REAL[s.name]) return { ...s, wave: REAL[s.name][0], freq: REAL[s.name][1] };
+  if (waveOf(s) === 'SW') return { ...s, wave: 'SW', freq: Math.round((6.0 + SW_ORDER.indexOf(s) * SW_SLOT) * 100) / 100 };
   return { ...s, wave: 'FM', freq: Math.round((88.1 + FM_ORDER.indexOf(s) * SLOT) * 10) / 10 };
 });
 // a station from the open directory has no fixed spot: it gets one from its name, on a finer grid so it rarely lands on another
@@ -75,7 +147,7 @@ export function freqFor(s) {
   if (known) return { wave: known.wave, freq: known.freq };
   return { wave: 'FM', freq: Math.round((88.05 + (hash(s.name) % 398) * 0.05) * 100) / 100 };
 }
-export const dialText = (wave, freq) => `${wave === 'FM' ? Number(freq).toFixed(1) : Math.round(freq)} ${WAVES[wave].unit} ${wave}`;
+export const dialText = (wave, freq) => `${wave === 'FM' ? Number(freq).toFixed(1) : wave === 'SW' ? Number(freq).toFixed(2) : Math.round(freq)} ${WAVES[wave].unit} ${wave}`;
 // what the dial is on at a given setting: a station if it is within the lock range, otherwise null (static)
 export function stationAtDial(wave, freq, extra = []) {
   const w = WAVES[wave]; if (!w) return null;

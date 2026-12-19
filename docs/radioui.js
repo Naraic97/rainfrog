@@ -62,7 +62,7 @@ export function makeRadioUI({ getLive, getStatus }) {
   const dialEl = el('div', 'dial');
   const waveBtns = {};
   const waveRow = el('div', 'waves');
-  for (const w of ['LW', 'MW', 'FM']) { const b = el('button', '', w); b.addEventListener('click', () => { userTune = { wave: w, freq: userTune && userTune.wave === w ? userTune.freq : (WAVES[w].min + WAVES[w].max) / 2 }; applyDial(true); }); waveBtns[w] = b; waveRow.append(b); }
+  for (const w of ['LW', 'MW', 'FM', 'SW']) { const b = el('button', '', w); b.addEventListener('click', () => { userTune = { wave: w, freq: userTune && userTune.wave === w ? userTune.freq : (WAVES[w].min + WAVES[w].max) / 2 }; applyDial(true); }); waveBtns[w] = b; waveRow.append(b); }
   const slider = document.createElement('input'); slider.type = 'range'; slider.className = 'tuner';
   const readout = el('span', 'readout', ''), who = el('span', 'tunedby', ''), backBtn = el('button', 'back', 'back to what he has on');
   backBtn.addEventListener('click', () => { userTune = null; radioKey = ''; showRadio(); });
