@@ -1,43 +1,6 @@
 {
  "events": [
   {
-   "t": 1797630467286.9343,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797630480443,
-   "kind": "radio",
-   "label": "listened to SomaFM Seven Inch Soul: Arthur Conley - Sweet Soul Music",
-   "text": "A man sings bright, bouncy words over a quick beat, and the crackle makes it sound like rain on a leaf. I have not heard the word \"soul\" before, so I do not know what it means, but the singing makes me want to hop."
-  },
-  {
-   "t": 1797630542647,
-   "kind": "skill",
-   "label": "got better at sounds (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797630664217,
-   "kind": "skill",
-   "label": "got better at calls (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797630834179.4624,
-   "kind": "refused",
-   "text": "you used the radio too recently"
-  },
-  {
-   "t": 1797630834179.4624,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797631134179.4624,
    "kind": "say",
    "place": null,
@@ -778,6 +741,45 @@
    "kind": "radio",
    "label": "listened to SomaFM Seven Inch Soul: Bobby Copney - Ain",
    "text": "A man sings over a bouncy beat, and his voice is warm and crackly, like rain sliding off the leaves. I have never heard of the United States, so I cannot tell how far away it is or who lives there."
+  },
+  {
+   "t": 1797658031482.9568,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797658064110.363,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797658151022,
+   "kind": "skill",
+   "label": "got better at sounds (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797658424110.363,
+   "kind": "refused",
+   "text": "you used the hill too recently"
+  },
+  {
+   "t": 1797658424110.363,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797659324110.363,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "t": 1797658065014,
+ "t": 1797659454847,
  "pos": {
   "name": "the hill",
   "x": 7.2,
@@ -17,11 +17,11 @@
  },
  "yaw": 1.8654136670070072,
  "needs": {
-  "belly": 91.72144061550564,
-  "rest": 83.55121616244841,
-  "social": 99.87581095106337,
-  "curiosity": 99.81371642659505,
-  "comfort": 94.62530972222218
+  "belly": 84.00014617106116,
+  "rest": 81.62089255133726,
+  "social": 94.72828132143371,
+  "curiosity": 94.27368535020614,
+  "comfort": 90.76466249999999
  },
  "cooldowns": {
   "wander": 1797658124169.2046,
@@ -30,7 +30,7 @@
   "bugpatch:feed": 1797661974873.3108,
   "puddle:soak": 1797648240728.2888,
   "mailbox:mail": 1797626930678.697,
-  "hill:lookout": 1797656438176.7358,
+  "hill:lookout": 1797661124110.363,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
   "workshop:workbench": 1797620888795.1606,
@@ -43,20 +43,12 @@
  },
  "queue": [
   {
-   "a": "use",
-   "place": "hill"
+   "a": "think",
+   "text": "waiting out the cafe screen in the drizzle, and not running to it"
   },
   {
    "a": "wait",
    "minutes": 15
-  },
-  {
-   "a": "wait",
-   "minutes": 15
-  },
-  {
-   "a": "wait",
-   "minutes": 10
   },
   {
    "a": "go",
@@ -65,10 +57,6 @@
   {
    "a": "use",
    "place": "cafe"
-  },
-  {
-   "a": "think",
-   "text": "I will listen at the screen and say plainly what I hear, or what I do not."
   }
  ],
  "recent": [
@@ -82,13 +70,13 @@
   "use:hill"
  ],
  "act": {
-  "kind": "use",
-  "place": "hill",
+  "kind": "wait",
+  "place": null,
   "segs": [
    {
     "k": "do",
-    "start": 1797658064110.363,
-    "end": 1797658424110.363,
+    "start": 1797659324110.363,
+    "end": 1797660224110.363,
     "at": {
      "name": "the hill",
      "x": 7.2,
@@ -104,22 +92,16 @@
       }
      }
     },
-    "planned": 360000,
-    "use": "lookout",
-    "place": "hill",
-    "doing": "looking out from the hill",
-    "restores": {
-     "curiosity": 30
-    },
-    "cooldownKey": "hill:lookout",
-    "cooldownMs": 2700000
+    "planned": 900000,
+    "use": "wait",
+    "doing": "sitting quietly"
    }
   ],
-  "start": 1797658064110.363,
-  "end": 1797658424110.363,
+  "start": 1797659324110.363,
+  "end": 1797660224110.363,
   "intent": {
-   "a": "use",
-   "place": "hill"
+   "a": "wait",
+   "minutes": 15
   }
  },
  "seed": 1337,
@@ -133,13 +115,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797657360410,
+  "at": 1797659176775,
   "code": 3,
   "kind": "overcast",
   "tempC": 7.7,
   "rainMm": 0,
-  "windKmh": 15,
-  "cloud": 96,
+  "windKmh": 13,
+  "cloud": 91,
   "day": false
  },
  "things": [
@@ -183,12 +165,12 @@
    "name": "sounds"
   },
   {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call"
-  },
-  {
    "key": "calls",
    "name": "calls"
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call"
   },
   {
    "key": "stones and sprouts",
@@ -206,25 +188,31 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 98.2,
+   "xp": 100.2,
    "level": 3
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 96.6,
+   "xp": 98.6,
    "level": 3
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 93.1,
+   "xp": 95.1,
    "level": 3
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 54.5,
+   "xp": 56.5,
+   "level": 3
+  },
+  {
+   "key": "calls",
+   "name": "calls",
+   "xp": 46.1,
    "level": 2
   },
   {
@@ -234,23 +222,17 @@
    "level": 2
   },
   {
-   "key": "calls",
-   "name": "calls",
-   "xp": 44.1,
-   "level": 2
-  },
-  {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 36.1,
+   "xp": 38.1,
    "level": 2
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 15.2,
+   "xp": 17.2,
    "level": 1
   }
  ],
- "plannedAt": 1797658072678
+ "plannedAt": 1797659463211
 }
