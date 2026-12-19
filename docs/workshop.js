@@ -7,6 +7,17 @@ import { buildModel } from './shapes.js';
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
 
+// little music notes that drift up and sway, to show that a sound is playing
+export function makeNotes(THREE, parent, n = 6, spread = 1) {
+  const tex = ['♪', '♫'].map((ch) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.font = 'bold 50px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = 'rgba(70,45,20,0.9)'; g.strokeText(ch, 32, 34); g.fillStyle = '#ffe9a8'; g.fillText(ch, 32, 34); const t = new THREE.CanvasTexture(c); return t; });
+  const group = new THREE.Group(); parent.add(group);
+  const notes = Array.from({ length: n }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[i % 2], transparent: true, opacity: 0, depthWrite: false })); s.scale.set(0.3, 0.3, 1); group.add(s); return s; });
+  return { group, update(t, level) {
+    notes.forEach((s, i) => { const k = (t * 0.38 + i / notes.length) % 1; s.position.set(Math.sin(k * 7 + i * 2.1) * 0.28 * spread, k * 1.4, Math.cos(k * 5 + i) * 0.12 * spread); s.material.opacity = level * Math.sin(k * Math.PI) * 0.95; s.scale.setScalar(0.22 + level * 0.12); });
+    group.visible = level > 0.01;
+  } };
+}
+
 export function makeWorkshop(THREE, scene) {
   const std = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
   const wood = std(0x8a6a48), dark = std(0x5b432e), roofM = std(0x6b4a3a), tin = std(0x9aa3a6, 0.5, { metalness: 0.4 });
@@ -97,6 +108,7 @@ export function makeWorkshop(THREE, scene) {
   const mast = new THREE.Group(); mast.visible = false; mast.position.set(0.42, 0.57, -0.2); rg.add(mast);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.9, 6), dark); pole.position.y = 0.95; mast.add(pole);
   for (const [y, w] of [[1.7, 0.7], [1.45, 0.5], [1.22, 0.34]]) box(mast, w, 0.02, 0.02, tin, 0, y, 0);
+  const radioNotes = makeNotes(THREE, rg, 7, 1); radioNotes.group.position.set(0, 1.0, 0.25);
   const rings = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 6, 28), new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0 })); r.position.set(0, 0.95, 0.15); rg.add(r); return r; });
 
   return {
@@ -105,13 +117,16 @@ export function makeWorkshop(THREE, scene) {
       setItems(state.items || []);
       const lvl = state.radioLevel || 1;
       mast.visible = lvl >= 4;
-      dial.material.color.set(state.radioOn ? 0xffe08a : 0x6a5d3a);
+      // on air all the time, brighter and noisier while someone is listening in the world, or you have the sound on
+      const lvlOn = state.radioOn ? 1 : state.onAir ? 0.28 : 0;
+      radioNotes.update(t, lvlOn);
+      dial.material.color.set(state.radioOn ? 0xffe08a : state.onAir ? 0xb89a50 : 0x6a5d3a);
       needle.position.x = 0.14 + 0.06 * Math.sin(t * 0.3 + (state.radioOn ? 1 : 0));
       body.position.y = 0.77 + (state.radioOn ? Math.sin(t * 22) * 0.0025 : 0);
       rings.forEach((r, i) => {
         const k = state.radioOn ? ((t * 0.7 + i / 3) % 1) : 1;
-        r.material.opacity = state.radioOn ? (1 - k) * 0.55 : 0;
-        r.scale.setScalar(0.5 + k * 1.6);
+        r.material.opacity = state.radioOn ? (1 - k) * 0.75 : 0;
+        r.scale.setScalar(0.6 + k * 3.4);
       });
       lamp.visible = true;
     },

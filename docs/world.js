@@ -11,7 +11,7 @@ import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
 import { makeFlora, pathDistance } from './flora.js';
 import { makeFlies } from './flies.js';
-import { makeWorkshop } from './workshop.js';
+import { makeWorkshop, makeNotes } from './workshop.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -185,7 +185,7 @@ async function loadSnapshot() {
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
           quillState = d.quill || null;
           liveDream = d.dream && d.dream.text ? d.dream : null;
-          if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1 };
+          if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1, onAir: !!(d.radio && d.radio.house && d.radio.house.stream) };
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
         }
@@ -231,6 +231,7 @@ const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene);
 const workshop = makeWorkshop(THREE, scene);
 let wsState = { items: [], radioLevel: 1 };
+const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE, scene, 4, 0.6);
 // the burrow is a mound beyond its place; when it sleeps it crawls in through the mouth
 const burrowC = (() => { const b = life.PLACES.burrow, r = Math.hypot(b.x, b.z) || 1; return { x: b.x + (b.x / r) * 2.7, z: b.z + (b.z / r) * 2.7, ox: b.x / r, oz: b.z / r }; })();
 let sleepIn = 0, benchLift = 0, liveDream = null;
@@ -310,7 +311,14 @@ renderer.setAnimationLoop(() => {
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
   pondFx.update(t, frog.group.position, frog.swimming);
   flies.update(now, t, p, frog);
-  workshop.update(t, { ...wsState, radioOn: p.use === 'listen' });
+  // the radio is on while Mizzle listens, Quill is beside it, or you have the radio sound on; music notes float over whoever is listening
+  const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
+  const soundOn = !!(document.getElementById('radiobox') && document.getElementById('radiobox').classList.contains('live'));
+  const frogListens = p.use === 'listen';
+  const quillListens = Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2;
+  workshop.update(t, { ...wsState, radioOn: frogListens || soundOn || quillListens });
+  frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
+  quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);
   const qs = quillChar.update(now, t, dt, { seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
