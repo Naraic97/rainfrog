@@ -2,6 +2,7 @@
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
+import { cleanModel, buildModel } from './shapes.js';
 
 const std = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -9,6 +10,14 @@ const PALETTE = [0xe86f7c, 0xf2c14e, 0xf2f0e6, 0xa98be0, 0x6fb7e8, 0xf29a5a];
 const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
 
 const BUILD = {
+  // something the frog invented: a little model made of simple shapes, designed when it was made (a plain stone until the design arrives)
+  own(c) {
+    const g = new THREE.Group();
+    const model = cleanModel(c.model);
+    if (model) { g.add(buildModel(THREE, model, 0.9)); g.userData.designed = true; return g; }
+    g.add(mesh(new THREE.DodecahedronGeometry(0.22, 0), std(0x9a9a8c), 0, 0.2, 0));
+    return g;
+  },
   flower(c) {
     const g = new THREE.Group();
     g.add(mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.5, 6), std(0x5c8a47), 0, 0.25, 0));
@@ -225,13 +234,14 @@ export function makeCreations(scene) {
     for (const c of Array.isArray(list) ? list : []) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
+      if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id)) { items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       g.position.set(c.x, heightAt(c.x, c.z), c.z);
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { designed: !!g.userData.designed, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }

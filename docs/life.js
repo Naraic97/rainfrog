@@ -63,6 +63,7 @@ export const THING_USES = {
   sign: { use: 'read', doing: 'reading the sign', minutes: 2, restores: { curiosity: 12 } },
   chime: { use: 'tinker', doing: 'ringing the wind chime', minutes: 2, restores: { social: 6, curiosity: 6, comfort: 4 } },
   mound: { use: 'dig', doing: 'digging in the mound', minutes: 4, restores: { belly: 20, curiosity: 6 } },
+  own: { use: 'tinker', doing: 'looking over something it made itself', minutes: 3, restores: { curiosity: 12, comfort: 5 } },
 };
 // bigger buildings it can only put up once it has the skills and the interest for them
 Object.assign(THING_USES, {
@@ -114,6 +115,7 @@ export const MAKE_REQS = {
   flower: { level: 0, words: ['flower', 'plant', 'garden', 'grow', 'bloom', 'green'] },
   mushroom: { level: 0, words: ['mushroom', 'fung', 'moss', 'forest', 'nature', 'damp'] },
   mound: { level: 1, any: true },
+  own: { level: 1, any: true },
   cairn: { level: 1, any: true },
   bench: { level: 1, any: true },
   sign: { level: 1, any: true },

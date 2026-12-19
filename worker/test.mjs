@@ -1091,3 +1091,20 @@ test('the radio has a wide range of real stations and does not keep playing the 
   for (let i = 0; i < 12; i++) { const s = await rr.findStation('music', null, rnd, async (u) => (String(u).includes('radio-browser') ? new Response('[]', { status: 200 }) : fetchFn()), avoid); assert.ok(s); seen.add(s.name); avoid.push(s.name); }
   assert.ok(seen.size >= 9, `distinct stations in 12 picks: ${seen.size}`);
 });
+
+test('the frog can invent a thing of its own from an interest; it is placed and then gets a design made of simple shapes', async () => {
+  const sim = { ...life.initialState(1337, T0), interests: [{ key: 'rain frogs', name: 'rain frogs', strength: 4 }], xp: { 'rain frogs': 120 }, abilities: ['cafe'] };
+  const m0 = { ...brain.emptyMind(), interests: [{ name: 'rain frogs', strength: 4, why: 'x' }] };
+  const spec = brain.parseMake('own | near hill | a rain drum of flat stones');
+  assert.equal(spec.kind, 'own'); assert.equal(spec.name, 'a rain drum of flat stones');
+  const placed = brain.placeCreation(sim, m0, spec, T0 + 3600_000);
+  assert.ok(placed.creation && placed.creation.kind === 'own', JSON.stringify(placed));
+  const m1 = { ...m0, creations: [placed.creation] };
+  let sent = null;
+  const fetchFn = async (url, opts) => { sent = JSON.parse(opts.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"parts":[{"shape":"cylinder","size":[0.5,0.3,0.5],"pos":[0,0.15,0],"rot":[0,0,0],"color":"#8a8a80"},{"shape":"sphere","size":[0.1,0.1,0.1],"pos":[0.1,0.35,0],"rot":[0,0,0],"color":"#c9c9bd"}]}' }] } }] }), { status: 200 }); };
+  const m2 = await ws.designOwnStep(m1, T0 + 3700_000, env(), fetchFn);
+  assert.equal(m2.creations[0].model.parts.length, 2);
+  assert.match(JSON.stringify(sent), /rain drum of flat stones/);
+  assert.equal(brain.publicState(sim, m2, T0 + 3700_000).creations[0].model.parts.length, 2);
+  assert.equal((await ws.designOwnStep(m2, T0 + 3800_000, env(), async () => { throw new Error('no second call'); })).creations[0].model.parts.length, 2);
+});

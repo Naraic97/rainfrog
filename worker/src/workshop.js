@@ -44,6 +44,22 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
 
+// a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
+export async function designOwnStep(m, now, env, fetchFn = fetch) {
+  if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
+  const c = (m.creations || []).find((x) => x.kind === 'own' && !x.model && (x.designTries || 0) < 3);
+  if (!c) return m;
+  const system = [
+    'You design tiny 3D models of objects out of simple shapes. Reply with ONE JSON object and nothing else:',
+    '{"parts":[{"shape":"box|sphere|cylinder|cone|torus|capsule","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false}]}',
+    'Between 4 and 10 parts. The whole thing fits in a space about 1 unit across, y is up, and it stands on y = 0. size is the width, height and depth of each shape (for a sphere, cylinder, cone, torus or capsule the first number is the diameter and the second the height). rot is in radians. It was made by a small frog out of what lies about an island: stones, sticks, leaves, shells, clay, reeds. Use natural colours and give it the details that make it recognisable.',
+  ].join('\n');
+  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.`, env, fetchFn);
+  const model = res.text ? modelFromText(res.text) : null;
+  const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model } : {}), designTries: (x.designTries || 0) + (model ? 0 : 1) } : x));
+  return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };
+}
+
 // ---------- things people leave for it ----------
 export function offerItem(m, name, note, now) {
   const w = m.workshop || emptyWorkshop(m.started || 0);
