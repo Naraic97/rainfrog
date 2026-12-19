@@ -311,12 +311,12 @@ renderer.setAnimationLoop(() => {
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
   pondFx.update(t, frog.group.position, frog.swimming);
   flies.update(now, t, p, frog);
-  // the radio is on while Mizzle listens, Quill is beside it, or you have the radio sound on; music notes float over whoever is listening
+  // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
-  const soundOn = !!(document.getElementById('radiobox') && document.getElementById('radiobox').classList.contains('live'));
   const frogListens = p.use === 'listen';
-  const quillListens = Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2;
-  workshop.update(t, { ...wsState, radioOn: frogListens || soundOn || quillListens });
+  const qNow = life.quillAt(now, sim.seed);
+  const quillListens = !!(qNow && qNow.radio && !qNow.visiting && !qNow.asleep && Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2);
+  workshop.update(t, { ...wsState, radioOn: frogListens || quillListens });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.update(now, t, life.daylight(now));

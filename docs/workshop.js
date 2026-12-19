@@ -117,10 +117,10 @@ export function makeWorkshop(THREE, scene) {
       setItems(state.items || []);
       const lvl = state.radioLevel || 1;
       mast.visible = lvl >= 4;
-      // on air all the time, brighter and noisier while someone is listening in the world, or you have the sound on
-      const lvlOn = state.radioOn ? 1 : state.onAir ? 0.28 : 0;
+      // the effects (notes, rings, glow) show only while Mizzle or Quill is actually using the radio
+      const lvlOn = state.radioOn ? 1 : 0;
       radioNotes.update(t, lvlOn);
-      dial.material.color.set(state.radioOn ? 0xffe08a : state.onAir ? 0xb89a50 : 0x6a5d3a);
+      dial.material.color.set(state.radioOn ? 0xffe08a : 0x6a5d3a);
       needle.position.x = 0.14 + 0.06 * Math.sin(t * 0.3 + (state.radioOn ? 1 : 0));
       body.position.y = 0.77 + (state.radioOn ? Math.sin(t * 22) * 0.0025 : 0);
       rings.forEach((r, i) => {

@@ -1,7 +1,7 @@
 // Run with: node --test engine/test-life.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
+import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, quillAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake (the naps are at 02:00, 06:48, 11:36, 16:24 and 21:12)
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -352,4 +352,13 @@ test('writing its own sounds is earned from an interest about sound, and bad rec
   // playing is always clamped, whatever the file says
   const c = snd.clean({ on: { say: 'a' }, sounds: { a: { notes: [{ wave: 'sine', from: 5, dur: 99, gain: 50, trill: 999 }] } } });
   assert.deepEqual([c.sounds.a.notes[0].from, c.sounds.a.notes[0].dur, c.sounds.a.notes[0].gain, c.sounds.a.notes[0].trill], [20, 3, 1, 40]);
+});
+
+test('Quill sometimes sits by the radio to listen, and only then is it a "using the radio" moment', () => {
+  const R = PLACES.radio; let n = 0, other = 0;
+  for (let i = 0; i < 400; i++) {
+    const qa = quillAt(Date.UTC(2026, 11, 19, 10, 0, 0) + i * 70000, 1337);
+    if (qa.radio) { n++; assert.ok(Math.hypot(qa.x - R.x, qa.z - R.z) < 2.2); assert.equal(qa.mode, 'sit'); } else other++;
+  }
+  assert.ok(n > 10 && n < 120, `radio sits ${n}`); assert.ok(other > 200);
 });

@@ -305,6 +305,11 @@ export function quillAt(t, seed = 1337) {
   const a = ang0 + (Math.floor(t / (20 * MIN)) * 0.9) + Math.sin(leg * 0.7) * 0.5 + rnd(seed, leg * 60000, 82) * 0.5;
   const r = 10 + rnd(seed, leg * 60000, 83) * 3.2;
   const [x, z] = outsidePond(Math.cos(a) * r, Math.sin(a) * r);
+  // now and then he goes and sits by the radio and listens to it
+  if (rnd(seed, leg * 60000, 86) < 0.14) {
+    const R = PLACES.radio, d = Math.hypot(R.x, R.z) || 1, off = 1.5;
+    return { id: `q${leg}`, x: R.x + (R.x / d) * off, z: R.z + (R.z / d) * off, mode: 'sit', label: 'sitting by the radio, listening', visiting: false, asleep: false, radio: true };
+  }
   const k = Math.floor(rnd(seed, leg * 60000, 84) * 6);
   const M = ['forage', 'forage', 'sniff', 'sit', 'forage', 'sniff'][k], Lb = ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'][k];
   return { id: `q${leg}`, x, z, mode: M, label: Lb, visiting: false, asleep: false };
