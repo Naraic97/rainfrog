@@ -41,7 +41,7 @@ export function makeRadioUI({ getLive, getStatus }) {
     playBtn.title = radioAudio.enabled ? 'Stop the radio sound' : 'Listen in';
     playBtn.addEventListener('click', () => radioBtn && radioBtn.click());
     const meta = el('div', 'meta');
-    const top = el('div', 'top'); top.append(el('span', 'air'), el('span', '', st.station ? st.station.name : band.name), el('span', '', st.station ? (st.station.country || '') : dialText(st.wave || 'FM', st.freq)), el('span', '', radioPlay ? '· replay' : frogOn ? '· the frog is listening' : '· playing by itself'));
+    const top = el('div', 'top'); top.append(el('span', 'air'), el('span', '', st.station ? st.station.name : band.name), el('span', '', st.station ? (st.station.country || '') : dialText(st.wave || 'FM', st.freq)), el('span', '', userTune ? '· tuned by you' : radioPlay ? '· replay' : frogOn ? '· the frog is listening' : '· playing by itself'));
     const lineEl = el('div', 'line', '');
     meta.append(top, el('h3', '', st.nowPlaying || st.title || band.name), lineEl);
     const eq = el('div', 'eq'); for (let i = 0; i < 5; i++) eq.append(el('i'));
