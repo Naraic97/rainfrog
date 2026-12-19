@@ -1,91 +1,6 @@
 {
  "events": [
   {
-   "t": 1797675127889.287,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797675196263,
-   "kind": "browse",
-   "label": "searched for sounds: rain frog call at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797675438284.2646,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797675438284.2646,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797675468679.2422,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797676068679.2422,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797676368679.2422,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797676368679.2422,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797676733255.7522,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797676765883.1584,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797676769872,
-   "kind": "radio",
-   "label": "listened to Smooth Jazz Lounge: Lee Ritenour - All This Love",
-   "text": "The box plays a slow, smooth tune, and a friendly voice says it comes from a place called Brazil, which I have never heard of. I do not know what this music is called, but it is soft and warm, and I like sitting still under the drip to hear it."
-  },
-  {
-   "t": 1797677125883.1584,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"No frog on the radio again. I will not make a sound up to fill the gap.\""
-  },
-  {
-   "t": 1797677485883.1584,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
    "t": 1797677502863,
    "kind": "talk",
    "label": "talked with Quill about Wet calls and strange words",
@@ -778,6 +693,92 @@
    "t": 1797693013173,
    "kind": "make",
    "label": "used A lump of clay: press the soft clay into a small hollow ",
+   "text": null
+  },
+  {
+   "t": 1797693529509.2947,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
+   "text": null
+  },
+  {
+   "t": 1797693720934.1487,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797693756855.9724,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797693806412,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1797693996855.9724,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the seeds might grow into something I know, like the sprout by the stones"
+  },
+  {
+   "t": 1797694356855.9724,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797694391595.6108,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797694691595.6108,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, robin. Are you finding enough to eat today?"
+  },
+  {
+   "t": 1797694697595.6108,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797694697595.6108,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797694719026,
+   "kind": "radio",
+   "label": "tuned to BBC Radio 4 (198 kHz LW)",
+   "text": "I hear a name come through, BBC Radio 4, from a place called the United Kingdom, but I don't know that place or what the letters mean, and no song or voice came through to tell me more."
+  },
+  {
+   "t": 1797695067180.3933,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797695446190,
+   "kind": "workshop",
+   "label": "someone left One Piece Manga on the offer table",
    "text": null
   }
  ]

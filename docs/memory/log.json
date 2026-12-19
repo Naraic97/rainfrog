@@ -821,5 +821,44 @@
    "radio tuning"
   ],
   "unlocked": []
+ },
+ {
+  "n": 24,
+  "at": "2026-12-19T15:53:06.903Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Jordan Telecom Group",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, mid-afternoon on the island, 15:53 UTC. It is clear and cool, and I am sitting still with my belly at 85 and my curiosity at 97. Quill is not near, and that is fine.\n\nSomeone left a comic on the offering table: One Piece Manga. I do not know what manga is, so I will just notice that a person thought of me and left something with a name I cannot read yet.\n\nA scrap washed in about Jordan Telecom Group, a company that looks after the lines that carry talk across a country I have never seen. I cannot picture lines for voices. The radio at 198 is still the one thing I can reach that car",
+  "plan": [
+   "wait 4",
+   "go shrine",
+   "use shrine",
+   "think: which of the mixed seeds might grow into something I already know",
+   "go puddle",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "stones and sprouts",
+   "seeds",
+   "soul",
+   "radio singing",
+   "calls",
+   "rain frogs",
+   "manga",
+   "Jordan Telecom"
+  ],
+  "unlocked": []
  }
 ]
