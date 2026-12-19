@@ -1130,3 +1130,17 @@ test('he can say what he wishes he had; leaving something like it meets the wish
   const o = ws.offerItem(m, 'a pencil to draw with', 'soft lead', T0);
   assert.deepEqual(o.m.wishes.map((w) => w.name), ['a bell']);
 });
+
+test('Quill does not get stuck on a word he cannot know: it is dropped from his interests and thoughts, never fed back, and he is told to move on', async () => {
+  const q = { ...quill.emptyQuill(T0), interests: [{ name: 'youtube (the unknown word)', strength: 5, why: '', at: T0 }, { name: 'the word "youtube"', strength: 5, why: '', at: T0 }, { name: 'rain frog calls', strength: 5, why: '', at: T0 }, { name: 'beetles', strength: 3, why: '', at: T0 }], thoughts: [{ at: T0, text: 'the word "youtube" still nags at me' }, { at: T0, text: 'I found a good root' }] };
+  const pub = quill.quillPublic({ ...brain.emptyMind(), quill: q }, T0 + 1000).quill;
+  assert.deepEqual(pub.interests.map((i) => i.name), ['rain frog calls', 'beetles']);
+  assert.equal(pub.thoughts.length, 1);
+  let sentSystem = '', sentUser = '';
+  const fetchFn = async (url, opts) => { const b = JSON.parse(opts.body); sentSystem = b.systemInstruction ? b.systemInstruction.parts[0].text : b.system; sentUser = JSON.stringify(b.contents || b.messages); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '=== THOUGHT ===\nA beetle under the bark.\n=== INTERESTS ===\nyoutube | 4 | I keep hearing it\nbeetles under bark | 3 | I found one\n=== END ===' }] } }] }), { status: 200 }); };
+  const sim = life.initialState(1337, T0);
+  const out = await quill.quillThink(sim, { ...brain.emptyMind(), quill: q }, Date.UTC(2026, 11, 19, 14, 0, 0), env(), fetchFn);
+  assert.ok(!out.quill.interests.some((i) => /youtube/i.test(i.name)), 'the stray word is refused');
+  assert.ok(out.quill.interests.some((i) => i.name === 'beetles under bark'));
+  assert.match(sentSystem, /A word you do not know the meaning of is not an interest/);
+});

@@ -10,6 +10,11 @@ import { stageOf } from './shelf.js';
 export const QUILL = 'Quill';
 export const THINK_EVERY_MS = 12 * 60_000;
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
+// A word he has not got a meaning for is not something to be interested in, and the site's name means nothing to a hedgehog:
+// the screen shows moving pictures. Interests and thoughts that are stuck on such a word are dropped, and it is never fed back in.
+const STRAY = /you ?tube|unknown word|the word|\bwords?\b|the frog'?s word|strange word/i;
+const scrub = (s) => String(s || '').replace(/you ?tube/gi, 'the glowing screen');
+const tidyQuill = (q) => ({ ...q, interests: (q.interests || []).filter((i) => !STRAY.test(i.name)), thoughts: (q.thoughts || []).filter((t) => !/you ?tube|unknown word/i.test(t.text)) });
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 export { stageOf };
 
@@ -45,15 +50,15 @@ export async function quillWatch(sim, m, now, env, fetchFn = fetch, browseFn = m
 }
 
 export async function quillThink(sim, m, now, env, fetchFn = fetch) {
-  let q = decayBond(m.quill || emptyQuill(now), now);
-  if (q !== m.quill) m = { ...m, quill: q };
+  let q = tidyQuill(decayBond(m.quill || emptyQuill(now), now));
+  if (JSON.stringify(q) !== JSON.stringify(m.quill)) m = { ...m, quill: q };
   if (!hasModel(env) || now < q.thinkTryAt || now - q.lastThinkAt < THINK_EVERY_MS) return m;
   const hour = new Date(now).getUTCHours();
   if (hour >= 1 && hour < 4) return { ...m, quill: { ...q, thinkTryAt: now + 30 * 60_000 } }; // asleep in the hedgerow
-  const frogInterests = skillsOf(sim, m).slice(0, 4).map((k) => k.name);
+  const frogInterests = skillsOf(sim, m).slice(0, 4).map((k) => scrub(k.name));
   const system = [
     `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island, with a life of your own: you forage, wander, collect, notice things and get curious. You are a bit gruff and shy, warm underneath.`,
-    'Nobody has told you what you like. Interests come only from what you actually do and notice. You are your own creature, not an assistant.',
+    'Nobody has told you what you like. Interests come only from what you actually do and notice. You are your own creature, not an assistant. A word you do not know the meaning of is not an interest, so let it go; only things you can sense or do are. There is a glowing screen at the island cafe that shows moving pictures and makes sounds: that is all you know of it. You may be curious about other things too: the weather, the hedgerow, what grows, what other animals do, the radio, what the frog is up to, what you could find or make.',
     mind.NAIVE.replace('on this island', 'in your hedgerow and the fields around it'),
     `A rain frog${m.name ? ` called ${m.name}` : ''} lives on the island. You visit every few hours and are ${q.bond < 10 ? 'still wary of it' : 'growing fond of it'}.`,
     'Reply in exactly this form:',
@@ -69,15 +74,17 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     q.interests.length ? `What you are interested in: ${q.interests.slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', ')}.` : 'You have not settled on any interests yet.',
     frogInterests.length ? `What the frog seems into: ${frogInterests.join(', ')}.` : '',
     q.talks.length ? `Last time you talked with the frog you spoke about ${q.talks.at(-1).topic}.` : 'You have hardly talked to the frog yet.',
-    q.thoughts.length ? `Your last thoughts: ${q.thoughts.slice(-2).map((t) => t.text).join(' / ')}` : '',
+    q.thoughts.length ? `Your last thoughts: ${q.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
     (q.watched || []).length ? `Something you watched on a glowing screen lately: ${q.watched.at(-1).title}. ${q.watched.at(-1).desc}` : '',
     'What is on your mind?',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
   if (!res.text) return { ...m, quill: { ...q, thinkTryAt: now + 20 * 60_000 } };
   const thought = clean(section(res.text, 'THOUGHT') || res.text, 300);
-  const found = mind.parseInterests(section(res.text, 'INTERESTS')).list.filter((i) => !/^=/.test(String(i.name)));
+  const found = mind.parseInterests(section(res.text, 'INTERESTS')).list.filter((i) => !/^=/.test(String(i.name)) && !STRAY.test(i.name));
   const interests = [...q.interests.map((i) => ({ ...i }))];
+  // everything stays at most a strong interest for a while: an old one that nothing new feeds slowly fades, so new ones can come up
+  for (const i of interests) if (now - (i.at || 0) > 6 * 3600_000 && i.strength > 1) i.strength = Math.max(1, i.strength - 1);
   for (const f of found) {
     const key = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const cur = interests.find((i) => key(i.name) === key(f.name));
@@ -108,12 +115,12 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   let q = decayBond(m.quill || emptyQuill(now), now);
   if (q.visits.includes(v.id)) return q === m.quill ? m : { ...m, quill: q };
   if (!hasModel(env) || now < (q.talkTryAt || 0)) return m;
-  const frog = skillsOf(sim, m).slice(0, 5).map((k) => k.name);
+  const frog = skillsOf(sim, m).slice(0, 5).map((k) => scrub(k.name));
   const canGift = q.bond >= 25 && q.gifts < Math.floor(q.bond / 25) * 3 && !(q.talks.at(-1) && q.talks.at(-1).gift);
   const system = [
     `Write a short conversation between two small animals who are becoming friends: ${q.name} the hedgehog (gruff and shy, warm underneath, a life of its own in the hedgerow) and ${m.name || 'the rain frog'} the rain frog (round, gentle, curious, lives on a little island).`,
     mind.NAIVE.replace('this island', 'their little corner of the world') + ' Neither of them knows human words or ideas they have not met.',
-    'Keep it natural and specific: they talk about what each has been doing and noticing, ask each other things, can disagree a little, and may get excited about something they both like. Plain words, no stage directions. Do not invent facts about the real world beyond common knowledge.',
+    'Neither of them says the word "youtube" or any website name: the cafe has a glowing screen with moving pictures. They do not get stuck on one subject: when it has been said, they move on to something else they have seen, heard or done today. '+ 'Keep it natural and specific: they talk about what each has been doing and noticing, ask each other things, can disagree a little, and may get excited about something they both like. Plain words, no stage directions. Do not invent facts about the real world beyond common knowledge.',
     `They ${stageOf(q.bond)}. Let that show in how warm or careful they are.`,
     'Reply in exactly this form:',
     'QUILL: <what Quill says, at most 25 words>',
@@ -126,9 +133,9 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   ].join('\n');
   const user = [
     q.interests.length ? `Quill is interested in: ${q.interests.slice(0, 5).map((i) => i.name).join(', ')}.` : 'Quill has not settled on interests yet.',
-    q.thoughts.length ? `On Quill's mind lately: ${q.thoughts.slice(-2).map((t) => t.text).join(' / ')}` : '',
+    q.thoughts.length ? `On Quill's mind lately: ${q.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
     frog.length ? `The frog is interested in: ${frog.join(', ')}.` : 'The frog has not settled on interests yet.',
-    (m.thoughts || []).length ? `On the frog's mind lately: ${m.thoughts.slice(-2).map((t) => t.text).join(' / ')}` : '',
+    (m.thoughts || []).length ? `On the frog's mind lately: ${m.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
     (q.watched || []).length ? `Quill watched a video lately and could tell the frog about it: ${q.watched.at(-1).title}. ${q.watched.at(-1).desc}` : '',
     (m.heard || []).length ? `The frog lately listened to or watched ${m.heard.at(-1).what}${m.heard.at(-1).desc ? `: ${m.heard.at(-1).desc}` : ''}` : '',
     q.talks.length ? `Last time they talked about ${q.talks.at(-1).topic}.` : 'They have only just met.',
@@ -159,6 +166,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
 }
 
 export function quillPublic(m, now) {
+  if (m.quill) m = { ...m, quill: tidyQuill(m.quill) };
   const q = m.quill ? decayBond(m.quill, now) : emptyQuill(now);
   const last = q.talks.at(-1) || null;
   return {
