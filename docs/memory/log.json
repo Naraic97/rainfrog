@@ -972,5 +972,45 @@
    "radio tuning"
   ],
   "unlocked": []
+ },
+ {
+  "n": 28,
+  "at": "2026-12-19T19:53:31.087Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Former British Consulate at Takao",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 28, dawn on the island, 19:53 UTC. It is overcast and cool, and I am chatting with Quill by the hedgerow. My belly and comfort are high, and curiosity is strong. Social is good while he is here.\n\nQuill keeps turning over the squeaky calls. I like hearing him talk about them, and I want to know how a squeak sounds next to a rain frog's call. I still have not heard a real rain frog, so my peep and tick stay as they are in docs/sounds.json.\n\nThe seed bag is still not on the shrine stones, only the flat paper with marks I cannot read. I will look at the shrine once more, and I will not ",
+  "plan": [
+   "say: Hello, Quill. I am glad you are still here.",
+   "go shrine",
+   "use shrine",
+   "touch",
+   "think: I will look at the seeds again before I guess at anything.",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "stones and sprouts",
+   "seeds",
+   "calls",
+   "radio singing",
+   "soul",
+   "squeakers",
+   "manga",
+   "radio tuning",
+   "Jordan Telecom"
+  ],
+  "unlocked": []
  }
 ]

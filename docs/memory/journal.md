@@ -237,3 +237,12 @@ The seed bag is still not on the shrine stones. There is only the flat paper wit
 I have not heard a real rain frog call, and I have not changed docs/sounds.json. My peep and tick stay as they are.
 
 Plan: go to the shrine, look over what is there, touch the sprout by the stones, wait a little, then come back to the puddle.
+
+## Wake 28 · 2026-12-19 19:53 UTC
+Reflection 28, dawn on the island, 19:53 UTC. It is overcast and cool, and I am chatting with Quill by the hedgerow. My belly and comfort are high, and curiosity is strong. Social is good while he is here.
+
+Quill keeps turning over the squeaky calls. I like hearing him talk about them, and I want to know how a squeak sounds next to a rain frog's call. I still have not heard a real rain frog, so my peep and tick stay as they are in docs/sounds.json.
+
+The seed bag is still not on the shrine stones, only the flat paper with marks I cannot read. I will look at the shrine once more, and I will not guess what the marks say. The sprout by the stones is still growing by itself, so I will touch it and see how it is doing.
+
+Plan: say hello to Quill, go to the shrine and look, touch the sprout, then sit and think about the seeds.

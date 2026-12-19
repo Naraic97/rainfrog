@@ -1,106 +1,6 @@
 {
  "events": [
   {
-   "t": 1797694697595.6108,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797694719026,
-   "kind": "radio",
-   "label": "tuned to BBC Radio 4 (198 kHz LW)",
-   "text": "I hear a name come through, BBC Radio 4, from a place called the United Kingdom, but I don't know that place or what the letters mean, and no song or voice came through to tell me more."
-  },
-  {
-   "t": 1797695067180.3933,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797695446190,
-   "kind": "workshop",
-   "label": "someone left One Piece Manga on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797695635446,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797695667180.3933,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797695907180.3933,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797695940060.1794,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797695940385,
-   "kind": "workshop",
-   "label": "Left One Piece Manga on the shrine for now. I have not heard the word manga before, so I can only guess it is a stack of flat paper with marks on it. I sniffed the edge of it and it smells of nothing I know, so I left it on the shrine for now.",
-   "text": "I feel a little curious, but I would rather listen for the rain calls than learn about paper I do not understand."
-  },
-  {
-   "t": 1797696180060.1794,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "which of the mixed seeds might grow into something I already know"
-  },
-  {
-   "t": 1797696540060.1794,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797696574799.8179,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797697054799.8179,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797697460097,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797697440000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
    "t": 1797697520244,
    "kind": "dream",
    "label": "dreamed",
@@ -778,6 +678,99 @@
    "kind": "go",
    "place": "puddle",
    "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797707806193.0957,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797707921605,
+   "kind": "skill",
+   "label": "got better at soul (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797708286193.0957,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797708320932.7341,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797708320932.7341,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797708320932.7341,
+   "kind": "refused",
+   "text": "there is nothing called \"sprout\" to touch (things you can touch: calls chime, look-out cairn, A small clay hollow shaped like a little, I press a little more clay into the damp, a patch of unknown small plants, maybe g, press it into a small round hollow and s, a clay rain-cup that catches the drips, press the soft clay into a small hollow )"
+  },
+  {
+   "t": 1797708320932.7341,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797708346845,
+   "kind": "skill",
+   "label": "got better at youtube: rain frog call recording (level 5)",
+   "text": null
+  },
+  {
+   "t": 1797708620932.7341,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797709232961.6345,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797709232961.6345,
+   "kind": "touch",
+   "place": null,
+   "label": "tending the plant (a patch of unknown small plants, maybe g)",
+   "text": null
+  },
+  {
+   "t": 1797709364498.255,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797709664498.255,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797709684447,
+   "kind": "talk",
+   "label": "talked with Quill about Squeakers and rain frog calls",
+   "text": "I turned over cold leaves today, Mizzle. Then I thought of that little eek-eek squeaker making tiny jumps on the glowing screen."
+  },
+  {
+   "t": 1797709753099,
+   "kind": "skill",
+   "label": "got better at rain frogs (level 5)",
    "text": null
   }
  ]

@@ -1,35 +1,23 @@
 {
- "t": 1797707838666,
+ "t": 1797710011254,
  "pos": {
-  "name": "the puddle",
-  "x": 4.2,
-  "z": 5.8,
-  "uses": {
-   "soak": {
-    "doing": "sitting in the puddle",
-    "minutes": 8,
-    "cooldown": 60,
-    "restores": {
-     "comfort": 35,
-     "belly": 5
-    }
-   }
-  }
+  "x": -6.06265627064233,
+  "z": -8.804689907380606
  },
- "yaw": 0.5142373177701908,
+ "yaw": -2.955408583387604,
  "needs": {
-  "belly": 68.65971463216144,
-  "rest": 86.17828860541445,
-  "social": 89.60953659848813,
-  "curiosity": 99.6265969848633,
-  "comfort": 96.98517169731993
+  "belly": 95.67615352511933,
+  "rest": 83.08903444925943,
+  "social": 81.56291437626591,
+  "curiosity": 93.55666365152996,
+  "comfort": 98.20345626356337
  },
  "cooldowns": {
   "wander": 1797707605496.7285,
   "cafe:browse": 1797702089086.773,
   "think": 1797709571453.4573,
-  "bugpatch:feed": 1797707597414.6338,
-  "puddle:soak": 1797700654799.8179,
+  "bugpatch:feed": 1797714632961.6345,
+  "puddle:soak": 1797711886193.0957,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
   "greet:v332890": 1797617787230.558,
@@ -50,9 +38,14 @@
   "touch:cmxuk06gl": 1797705277578.3225,
   "greet:v332907": 1797710077145.833,
   "touch:cmxunxe1r": 1797703908405.0989,
-  "greet:v332908": 1797715833240.8816
+  "greet:v332908": 1797715833240.8816,
+  "touch:cmxuijwhq": 1797712064498.255
  },
  "queue": [
+  {
+   "a": "say",
+   "text": "Hello, Quill. I am glad you are still here."
+  },
   {
    "a": "go",
    "place": "shrine"
@@ -62,73 +55,69 @@
    "place": "shrine"
   },
   {
-   "a": "think",
-   "text": "The seed bag is not on the shrine stones. I will look at the paper again and not guess at the marks."
-  },
-  {
    "a": "touch",
    "thing": "sprout"
   },
   {
-   "a": "wait",
-   "minutes": 5
+   "a": "think",
+   "text": "I will look at the seeds again before I guess at anything."
   },
   {
-   "a": "use",
-   "place": "puddle"
+   "a": "wait",
+   "minutes": 5
   }
  ],
  "recent": [
-  "use:hill",
-  "go",
-  "wander",
-  "go",
   "use:shrine",
   "think",
   "go",
-  "use:puddle"
+  "use:puddle",
+  "go",
+  "use:bugpatch",
+  "touch",
+  "greet"
  ],
  "act": {
-  "kind": "use",
-  "place": "puddle",
+  "kind": "greet",
+  "place": null,
   "segs": [
    {
+    "k": "walk",
+    "start": 1797709664498.255,
+    "end": 1797709677868.0881,
+    "from": {
+     "x": -6.06265627064233,
+     "z": -8.804689907380606
+    },
+    "to": {
+     "x": -5.9854319751791945,
+     "z": 7.238924267605112
+    }
+   },
+   {
     "k": "do",
-    "start": 1797707806193.0957,
-    "end": 1797708286193.0957,
+    "start": 1797709677868.0881,
+    "end": 1797710097868.0881,
     "at": {
-     "name": "the puddle",
-     "x": 4.2,
-     "z": 5.8,
-     "uses": {
-      "soak": {
-       "doing": "sitting in the puddle",
-       "minutes": 8,
-       "cooldown": 60,
-       "restores": {
-        "comfort": 35,
-        "belly": 5
-       }
-      }
-     }
+     "x": -5.9854319751791945,
+     "z": 7.238924267605112
     },
-    "planned": 480000,
-    "use": "soak",
-    "place": "puddle",
-    "doing": "sitting in the puddle",
+    "planned": 420000,
+    "use": "greet",
+    "doing": "chatting with the hedgehog",
     "restores": {
-     "comfort": 35,
-     "belly": 5
+     "social": 35,
+     "curiosity": 10
     },
-    "cooldownKey": "puddle:soak",
-    "cooldownMs": 3600000
+    "cooldownKey": "greet:v332909",
+    "cooldownMs": 10800000,
+    "visitor": "v332909"
    }
   ],
-  "start": 1797707806193.0957,
-  "end": 1797708286193.0957,
+  "start": 1797709664498.255,
+  "end": 1797710097868.0881,
   "intent": {
-   "a": "use",
-   "place": "puddle"
+   "a": "greet"
   }
  },
  "seed": 1337,
@@ -142,13 +131,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797706636165,
+  "at": 1797708467194,
   "code": 3,
   "kind": "overcast",
-  "tempC": 7,
+  "tempC": 6.9,
   "rainMm": 0,
   "windKmh": 7,
-  "cloud": 93,
+  "cloud": 95,
   "day": false
  },
  "things": [
@@ -770,7 +759,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1797690574142,
+   "watered": 1797709364498.255,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok"
@@ -3191,13 +3180,13 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 19,
-  "rain frog calls": 19,
-  "youtube rain frog call recording": 17.5,
+  "rain frogs": 20.5,
+  "rain frog calls": 20.5,
+  "youtube rain frog call recording": 19,
   "calls": 2.5,
   "sounds": 2.5,
   "stones and sprouts": 12.5,
-  "sounds rain frog call": 13.5
+  "sounds rain frog call": 15
  },
  "interests": [
   {
@@ -3245,69 +3234,70 @@
   "cmxtfg39i": 1797625751218.9036,
   "cmxuhklsx": 1797689440735.7349,
   "cmxuk06gl": 1797702577578.3225,
-  "cmxunxe1r": 1797701208405.0989
+  "cmxunxe1r": 1797701208405.0989,
+  "cmxuijwhq": 1797709364498.255
  },
  "skills": [
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 190.8,
+   "xp": 197.9,
    "level": 5
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 179.1,
-   "level": 4
+   "xp": 184.2,
+   "level": 5
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 174.2,
-   "level": 4
+   "xp": 181.3,
+   "level": 5
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 124.7,
+   "xp": 129.8,
    "level": 4
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 99.1,
+   "xp": 102.1,
    "level": 3
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 86.7,
+   "xp": 88.7,
    "level": 3
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 79.5,
+   "xp": 84.5,
    "level": 3
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 51.8,
+   "xp": 53.8,
    "level": 2
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 22.2,
-   "level": 1
+   "xp": 24.2,
+   "level": 2
   },
   {
    "key": "squeakers",
    "name": "squeakers",
-   "xp": 2,
+   "xp": 5,
    "level": 0
   }
  ],
- "plannedAt": 1797707844728
+ "plannedAt": 1797710018575
 }
