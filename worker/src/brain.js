@@ -442,6 +442,25 @@ export async function dispatchWake(env, fetchFn = fetch) {
 
 // ---------- the cafe screen ----------
 // When the frog is sitting at the cafe it looks something up for real, and the page shows what is on its screen.
+// Watching a YouTube video. Gemini can take in a public video (a stretch of it) and says in plain words what it saw and heard.
+const WATCH_SECONDS = 90;
+export async function describeVideo(videoUrl, env = {}, fetchFn = fetch) {
+  if (!env.GEMINI_API_KEY || !/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{6,20}$/.test(String(videoUrl))) return null;
+  try {
+    const model = String(env.VIDEO_MODEL || env.AUDIO_MODEL || env.FAST_MODELS || 'gemini-3.8-flash').split(',')[0].trim();
+    const base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
+    const g = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ fileData: { fileUri: videoUrl }, videoMetadata: { startOffset: '0s', endOffset: `${WATCH_SECONDS}s` } }, { text: 'Watch this stretch of video and tell what you saw and heard, in plain words for a small animal that has only ever lived on a little island and has never seen human things. Say what the animals, plants, water and places looked like and how they moved, and what sounds there were (high or low, short or long, in runs or single). If there are people, call them tall two-legged animals and say only what they do and say that matters. If there are machines or screens, say only what they do. Be literal and honest; say so if you could not tell. At most 110 words, one paragraph.' }] }], generationConfig: { maxOutputTokens: 500, temperature: 0.3 } }),
+      signal: AbortSignal.timeout(100_000),
+    });
+    if (!g.ok) return null;
+    const j = await g.json();
+    const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p) => p.text || '').join('').replace(/\s+/g, ' ').trim();
+    return t ? t.slice(0, 800) : null;
+  } catch (e) { return null; }
+}
+
 // Until it has heard a real wild call, the cafe's screen is ready with one the next time it sits down there (offered again every few hours until it has)
 export function offerFirstCall(sim, m, now) {
   if (!(sim.abilities || []).includes('listening') || (m.heard || []).length || m.pendingLookup || now - (m.firstCallAt || 0) < 3 * 3600_000) return m;
@@ -494,6 +513,16 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     page.heard = desc || null;
     page.extract = `${page.extract} ${desc ? `You listened. What you heard: ${desc}` : 'You listened, but you cannot put into words what it was like.'}`;
     heard = [...heard, { at: now, what: page.title, desc: desc || null }].slice(-6);
+  }
+  // a video from the cafe screen is watched, a stretch of it, and what it showed is remembered (not too often: the free allowance is small)
+  if (page.source === 'youtube' && page.url && env.GEMINI_API_KEY && now - (m.watchedAt || 0) > 25 * 60_000) {
+    const desc = await describeVideo(page.url, env, fetchFn);
+    page.heard = desc || null;
+    if (desc) {
+      page.extract = `${page.extract} You watched the first minute and a half. What you saw and heard: ${desc}`;
+      heard = [...heard, { at: now, what: `a video called ${page.title}`, desc, kind: 'video' }].slice(-6);
+      m = { ...m, watchedAt: now };
+    }
   }
   const browsing = { actStart: act.start, at: now, topic, ...page };
   const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: page.extract }].slice(-20);

@@ -37,8 +37,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
   // real recordings it has listened to at the booth, and what it made of them
   if ((L.heard || []).length) {
-    const hd = el('div', 'entry'); hd.append(el('h2', '', 'WHAT HE HAS HEARD'));
-    for (const h of L.heard.slice().reverse()) { hd.append(el('p', 'k', `${ago(h.at)}: a recording of ${h.what}`)); hd.append(el('p', 'quiet', h.desc || 'He could not put it into words.')); }
+    const hd = el('div', 'entry'); hd.append(el('h2', '', 'WHAT HE HAS HEARD AND WATCHED'));
+    for (const h of L.heard.slice().reverse()) { hd.append(el('p', 'k', `${ago(h.at)}: ${h.kind === 'video' ? h.what : `a recording of ${h.what}`}`)); hd.append(el('p', 'quiet', h.desc || 'He could not put it into words.')); }
     view.append(hd);
   }
   // what it is reading
@@ -101,6 +101,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
     if (i.why) it.append(el('p', 'quiet', i.why));
   }
 
+  if ((Q.watched || []).length) { const wv = box('WHAT HE HAS WATCHED'); for (const w of Q.watched.slice().reverse()) { wv.append(el('p', 'k', `${ago(w.at)}, a video called ${w.title}`)); wv.append(el('p', 'quiet', w.desc)); } }
   const th = box('WHAT HE HAS BEEN THINKING');
   const thoughts = (Q.thoughts || []).slice().reverse();
   if (!thoughts.length) th.append(el('p', 'quiet', 'No thoughts yet. He has one every half hour or so.'));

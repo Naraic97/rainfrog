@@ -3,7 +3,7 @@
 // The friendship is a number that grows from talking and fades a little when they do not meet.
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { ask, skillsOf, practiseOn, KEEP_EVENTS } from './brain.js';
+import { ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from './brain.js';
 import { offerItem } from './workshop.js';
 import { stageOf } from './shelf.js';
 
@@ -29,6 +29,21 @@ const section = (text, name) => { const m = String(text || '').match(new RegExp(
 const weatherLine = (sim) => (sim.weather ? `The weather: ${life.weatherSentence(sim.weather) || 'quiet'}.` : '');
 
 // ---------- Quill's own thoughts, whether or not the frog is about ----------
+// Every few hours Quill watches a short stretch of a video about something he is into, on the cafe's screen, and remembers what it showed.
+export async function quillWatch(sim, m, now, env, fetchFn = fetch, browseFn = mind.browse) {
+  const q = m.quill;
+  if (!q || !env.YOUTUBE_API_KEY || !env.GEMINI_API_KEY || now - (q.watchAt || 0) < 3 * 3600_000) return m;
+  const hour = new Date(now).getUTCHours();
+  if (hour >= 1 && hour < 5) return m;
+  const topic = (q.interests || []).filter((i) => !/youtube/i.test(i.name)).sort((a, b) => b.strength - a.strength)[0];
+  if (!topic) return m;
+  const page = await browseFn(`youtube: ${topic.name}`, { youtubeKey: env.YOUTUBE_API_KEY });
+  const desc = page && page.url ? await describeVideo(page.url, env, fetchFn) : null;
+  const next = { ...q, watchAt: now };
+  if (desc) next.watched = [...(q.watched || []), { at: now, title: page.title || 'a video', desc: desc.slice(0, 500), about: topic.name }].slice(-5);
+  return { ...m, quill: next };
+}
+
 export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   let q = decayBond(m.quill || emptyQuill(now), now);
   if (q !== m.quill) m = { ...m, quill: q };
@@ -55,6 +70,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     frogInterests.length ? `What the frog seems into: ${frogInterests.join(', ')}.` : '',
     q.talks.length ? `Last time you talked with the frog you spoke about ${q.talks.at(-1).topic}.` : 'You have hardly talked to the frog yet.',
     q.thoughts.length ? `Your last thoughts: ${q.thoughts.slice(-2).map((t) => t.text).join(' / ')}` : '',
+    (q.watched || []).length ? `Something you watched on a glowing screen lately: ${q.watched.at(-1).title}. ${q.watched.at(-1).desc}` : '',
     'What is on your mind?',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
@@ -113,6 +129,8 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     q.thoughts.length ? `On Quill's mind lately: ${q.thoughts.slice(-2).map((t) => t.text).join(' / ')}` : '',
     frog.length ? `The frog is interested in: ${frog.join(', ')}.` : 'The frog has not settled on interests yet.',
     (m.thoughts || []).length ? `On the frog's mind lately: ${m.thoughts.slice(-2).map((t) => t.text).join(' / ')}` : '',
+    (q.watched || []).length ? `Quill watched a video lately and could tell the frog about it: ${q.watched.at(-1).title}. ${q.watched.at(-1).desc}` : '',
+    (m.heard || []).length ? `The frog lately listened to or watched ${m.heard.at(-1).what}${m.heard.at(-1).desc ? `: ${m.heard.at(-1).desc}` : ''}` : '',
     q.talks.length ? `Last time they talked about ${q.talks.at(-1).topic}.` : 'They have only just met.',
     weatherLine(sim),
     'Write the conversation.',
@@ -145,7 +163,7 @@ export function quillPublic(m, now) {
   const last = q.talks.at(-1) || null;
   return {
     quill: {
-      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), waiting: (q.inbox || []).length,
+      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },
   };

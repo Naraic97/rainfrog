@@ -4,7 +4,7 @@
 
 import * as life from '../../docs/life.js';
 import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
-import { quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
+import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
@@ -93,7 +93,7 @@ export class Frog {
     if (allowThink) m = await modelStep(m, now, this.env);
     // the hedgehog has thoughts of its own, and when it visits they really talk
     ({ sim, m } = quillVisitStep(sim, m, now));
-    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
+    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillWatch(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
       const due = diaryDue(m, now);

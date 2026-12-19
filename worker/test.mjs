@@ -1051,3 +1051,30 @@ test('it hears a real rain frog: the recording is listened to, described in plai
   await brain.browseStep(sim, { ...brain.emptyMind(), pendingLookup: { topic: 'what a rain frog call sounds like', at: T0 } }, T0 + 1000, async (t) => { seen = t; return { title: null, extract: '' }; }, {}, fetchFn);
   assert.match(seen, /^sounds: /);
 });
+
+test('they can watch a YouTube video: a stretch of it goes to a model that can watch, and what it showed is remembered by the frog and by Quill', async () => {
+  let sent = null;
+  const fetchFn = async (url, opts) => { sent = JSON.parse(opts.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Water running over stones, a small green animal sitting very still, and a quick high chirp that comes in a run.' }] } }] }), { status: 200 }); };
+  assert.equal(await brain.describeVideo('https://evil.example/watch?v=abcdefghijk', { GEMINI_API_KEY: 'k' }, fetchFn), null);
+  assert.equal(await brain.describeVideo('https://www.youtube.com/watch?v=abcdefghijk', {}, fetchFn), null, 'no model, no watching');
+  const d = await brain.describeVideo('https://www.youtube.com/watch?v=abcdefghijk', { GEMINI_API_KEY: 'k' }, fetchFn);
+  assert.match(d, /Water running over stones/);
+  assert.equal(sent.contents[0].parts[0].fileData.fileUri, 'https://www.youtube.com/watch?v=abcdefghijk');
+  assert.equal(sent.contents[0].parts[0].videoMetadata.endOffset, '90s', 'only a short stretch is watched');
+  const sim = { abilities: ['cafe', 'library', 'listening'], act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 60000, use: 'browse', place: 'cafe' }] }, skills: [], interests: [] };
+  const browseFn = async () => ({ source: 'youtube', query: 'frogs', title: 'Frogs at night', extract: 'From the channel Pond.', url: 'https://www.youtube.com/watch?v=abcdefghijk', results: [] });
+  const m = await brain.browseStep(sim, { ...brain.emptyMind(), pendingLookup: { topic: 'youtube: frogs', at: T0 } }, T0 + 1000, browseFn, { GEMINI_API_KEY: 'k' }, fetchFn);
+  assert.match(m.browsing.extract, /What you saw and heard: Water running/);
+  assert.equal(m.heard[0].kind, 'video');
+  const again = await brain.browseStep(sim, { ...m, browsing: null, pendingLookup: { topic: 'youtube: frogs', at: T0 } }, T0 + 5 * 60_000, browseFn, { GEMINI_API_KEY: 'k' }, fetchFn);
+  assert.equal(again.heard.length, 1, 'not again within 25 minutes (the free allowance is small)');
+  // Quill watches one about something he is into, every few hours
+  const q = { ...quill.emptyQuill(T0), interests: [{ name: 'the word "youtube"', strength: 4, why: '' }, { name: 'beetles', strength: 2, why: 'dusk' }] };
+  const seen = [];
+  const qm = await quill.quillWatch(sim, { ...brain.emptyMind(), quill: q }, Date.UTC(2026, 11, 19, 12, 0, 0), { GEMINI_API_KEY: 'k', YOUTUBE_API_KEY: 'y' }, fetchFn, async (t) => { seen.push(t); return browseFn(); });
+  assert.equal(seen[0], 'youtube: beetles', 'the stray word is not something to search for');
+  assert.match(qm.quill.watched[0].desc, /Water running/);
+  assert.equal(quill.quillPublic(qm, T0).quill.watched.length, 1);
+  const none = await quill.quillWatch(sim, qm, Date.UTC(2026, 11, 19, 13, 0, 0), { GEMINI_API_KEY: 'k', YOUTUBE_API_KEY: 'y' }, fetchFn, async () => { throw new Error('too soon'); });
+  assert.equal(none.quill.watched.length, 1);
+});
