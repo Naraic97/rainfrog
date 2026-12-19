@@ -1,5 +1,5 @@
 {
- "t": 1797637773852,
+ "t": 1797641557327,
  "pos": {
   "name": "the hill",
   "x": 7.2,
@@ -17,20 +17,20 @@
  },
  "yaw": 1.2882413743253092,
  "needs": {
-  "belly": 76.85046413167315,
-  "rest": 87.78670485500761,
-  "social": 89.26425368923616,
-  "curiosity": 87.56304720052083,
-  "comfort": 90.36156592000327
+  "belly": 55.83115857611759,
+  "rest": 82.48892314724394,
+  "social": 85.25138331886578,
+  "curiosity": 95.6524084499783,
+  "comfort": 85.10673953111437
  },
  "cooldowns": {
   "wander": 1797624086672.364,
-  "cafe:browse": 1797638475200.496,
-  "think": 1797637335200.496,
+  "cafe:browse": 1797642904000.5127,
+  "think": 1797641464000.5127,
   "bugpatch:feed": 1797639006935.5437,
   "puddle:soak": 1797626052669.6084,
   "mailbox:mail": 1797626930678.697,
-  "hill:lookout": 1797636696343.3567,
+  "hill:lookout": 1797643474760.521,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
   "workshop:workbench": 1797620888795.1606,
@@ -42,7 +42,19 @@
  "queue": [
   {
    "a": "wait",
-   "minutes": 12
+   "minutes": 5
+  },
+  {
+   "a": "use",
+   "place": "bugpatch"
+  },
+  {
+   "a": "wait",
+   "minutes": 5
+  },
+  {
+   "a": "go",
+   "place": "cafe"
   },
   {
    "a": "use",
@@ -50,32 +62,28 @@
   },
   {
    "a": "think",
-   "text": "I will listen at the booth for a real rain frog call, and only change my peep if I hear one that tells me something."
-  },
-  {
-   "a": "wait",
-   "minutes": 10
+   "text": "I will listen at the screen for a real rain frog call, and not run about while I wait."
   }
  ],
  "recent": [
-  "use:bugpatch",
-  "go",
-  "use:hill",
-  "greet",
+  "use:cafe",
+  "think",
   "go",
   "use:cafe",
   "think",
-  "go"
+  "go",
+  "use:hill",
+  "use:bugpatch"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "use",
+  "place": "bugpatch",
   "segs": [
    {
-    "k": "do",
-    "start": 1797637673240.5044,
-    "end": 1797638273240.5044,
-    "at": {
+    "k": "walk",
+    "start": 1797641374760.521,
+    "end": 1797641384168.334,
+    "from": {
      "name": "the hill",
      "x": 7.2,
      "z": 1.2,
@@ -90,16 +98,57 @@
       }
      }
     },
+    "to": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797641384168.334,
+    "end": 1797641984168.334,
+    "at": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
+    },
     "planned": 600000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "use": "feed",
+    "place": "bugpatch",
+    "doing": "eating at the bug patch",
+    "restores": {
+     "belly": 45
+    },
+    "cooldownKey": "bugpatch:feed",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1797637673240.5044,
-  "end": 1797638273240.5044,
+  "start": 1797641374760.521,
+  "end": 1797641984168.334,
   "intent": {
-   "a": "wait",
-   "minutes": 10
+   "a": "use",
+   "place": "bugpatch"
   }
  },
  "seed": 1337,
@@ -112,12 +161,12 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797637398824,
-  "code": 53,
-  "kind": "drizzle",
-  "tempC": 7,
-  "rainMm": 0.13,
-  "windKmh": 21,
+  "at": 1797641032803,
+  "code": 61,
+  "kind": "rain",
+  "tempC": 7.1,
+  "rainMm": 0.35,
+  "windKmh": 24,
   "cloud": 100,
   "day": false
  },
@@ -169,10 +218,6 @@
    "name": "stones and sprouts"
   },
   {
-   "key": "malapropisms",
-   "name": "malapropisms"
-  },
-  {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call"
   },
@@ -188,57 +233,51 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 58.5,
+   "xp": 64.7,
    "level": 3
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 56.9,
+   "xp": 63.1,
    "level": 3
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 51.4,
-   "level": 2
+   "xp": 57.6,
+   "level": 3
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 31.5,
+   "xp": 36.5,
    "level": 2
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 30.1,
+   "xp": 32.1,
    "level": 2
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 22.1,
-   "level": 1
-  },
-  {
-   "key": "malapropisms",
-   "name": "malapropisms",
-   "xp": 14,
-   "level": 1
+   "xp": 24.1,
+   "level": 2
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 8.4,
+   "xp": 14.6,
    "level": 1
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 4,
+   "xp": 6,
    "level": 0
   }
  ],
- "plannedAt": 1797637779840
+ "plannedAt": 1797641562923
 }

@@ -1,94 +1,6 @@
 {
  "events": [
   {
-   "t": 1797620987483.827,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797620987483.827,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797620993691,
-   "kind": "browse",
-   "label": "read about Purple frog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797621292674.6309,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797621292674.6309,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill. Are you still here? I have been thinking about calling across the water, and I would like to hear what you"
-  },
-  {
-   "t": 1797621302274.6309,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Maybe a peep is the start of a call, and the water might help me find out.\""
-  },
-  {
-   "t": 1797621662274.6309,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797621962274.6309,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797622029942,
-   "kind": "skill",
-   "label": "got better at youtube: rain frog call recording (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797622029942,
-   "kind": "skill",
-   "label": "got better at stones and sprouts (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797622452669.6084,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797622452669.6084,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797622454618,
-   "kind": "skill",
-   "label": "got better at rain frogs (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797622483750.1218,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill. Are you still here? I have been wondering whether my peep could grow into a call."
-  },
-  {
    "t": 1797622491350.1218,
    "kind": "wait",
    "place": null,
@@ -772,6 +684,96 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797637943664,
+   "kind": "skill",
+   "label": "got better at stones and sprouts (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797638273240.5044,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797638993240.5044,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797639037932,
+   "kind": "browse",
+   "label": "searched for sounds: rain frog call recording at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797639098328,
+   "kind": "skill",
+   "label": "got better at youtube: rain frog call recording (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797639304000.5127,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will listen at the booth for a real rain frog call, and only change my peep if I hear one that tells me something."
+  },
+  {
+   "t": 1797639664000.5127,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797640384000.5127,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797640404000.5127,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797640404000.5127,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797640404000.5127,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797640774760.521,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797641032803,
+   "kind": "weather",
+   "label": "it started to rain",
+   "text": null
+  },
+  {
+   "t": 1797641374760.521,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
    "text": null
   }
  ]

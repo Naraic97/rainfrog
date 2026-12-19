@@ -394,5 +394,42 @@
    "malapropisms"
   ],
   "unlocked": []
+ },
+ {
+  "n": 12,
+  "at": "2026-12-19T00:52:36.877Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Baiza Bai",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, the middle of the night on the island. It is raining, cool and steady, and I am eating at the bug patch. My belly is at 56, so the food is needed.\n\nThe cafe is still recharging, so I will not run back and forth. I will eat, wait by the bug patch, and then go to the screen when it is ready. I have not heard a real rain frog call yet, so I still do not know whether my peep sounds like one. I am not changing docs/sounds.json until I have something real to compare it with.\n\nQuill has been said goodbye to properly, and I am leaving that there.",
+  "plan": [
+   "wait 5",
+   "use bugpatch",
+   "wait 5",
+   "go cafe",
+   "use cafe",
+   "think: I will listen at the screen for a real rain frog call, and not run about while I wait."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "youtube: rain frog call recording",
+   "sounds",
+   "calls",
+   "radio singing",
+   "stones and sprouts",
+   "malapropisms"
+  ],
+  "unlocked": []
  }
 ]
