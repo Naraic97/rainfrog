@@ -1222,3 +1222,14 @@ test('dial: he turns the dial, is shown real stations with frequencies, and stop
   assert.ok(out.radio.now.freq && out.radio.now.wave, 'with its place on the dial');
   assert.match(out.events.at(-1).label || out.events.at(-2).label, /tuned to|listened/);
 });
+
+test('a note that asks something is answered: the reply he gives is what he says, in a few lines, and is kept with the note', async () => {
+  const sim = life.initialState(T0);
+  const m = { ...brain.emptyMind(), gifts: [{ id: 'g2', at: T0 - 1000, text: 'what is your favourite sound?', seenAt: null, reaction: null }] };
+  const text = '=== THOUGHT ===\nI keep wondering about sounds.\n=== REPLY ===\nMy favourite sound is rain on the big leaf. It is slow and soft, and it never repeats itself.\n=== PLAN ===\nwander\n=== END ===';
+  const out = await brain.think(sim, m, T0, 3, {}, env(), async () => new Response(okBody(text)));
+  assert.equal(out.sim.queue[0].a, 'say');
+  assert.match(out.sim.queue[0].text, /rain on the big leaf/);
+  assert.match(out.m.gifts[0].answer, /never repeats itself/);
+  assert.match(out.m.gifts[0].reaction, /wondering about sounds/);
+});

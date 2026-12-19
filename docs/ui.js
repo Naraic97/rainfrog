@@ -356,6 +356,7 @@ function renderGifts() {
     const when = new Date(g.at).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
     box.append(el('h2', '', g.seenAt ? `${when} · read` : `${when} · waiting`));
     box.append(el('p', '', g.text));
+    if (g.answer) box.append(el('p', '', 'It answered: ' + g.answer));
     if (g.reaction) box.append(el('p', 'quiet', 'It thought: ' + g.reaction));
     view.append(box);
   }

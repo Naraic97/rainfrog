@@ -245,6 +245,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'Reply in exactly this form:',
     '=== THOUGHT ===',
     'one or two sentences about what is on your mind',
+    ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | what you do with it or what it becomes, in a few plain words'] : []),
@@ -280,6 +281,7 @@ export function readReply(text, maxSteps = 5) {
     return m ? m[1].trim() : '';
   };
   const thought = section('THOUGHT').replace(/\s+/g, ' ').slice(0, 400);
+  const reply = section('REPLY').replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').slice(0, 420);
   const { intents, problems } = mind.parsePlan(section('PLAN'), maxSteps);
   const interests = mind.parseInterests(section('INTERESTS')).list;
   const nameLine = section('NAME').split('\n')[0].trim();
@@ -290,7 +292,7 @@ export function readReply(text, maxSteps = 5) {
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, intents, problems, interests, name, make, lookup, use, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -574,12 +576,17 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.intents.length) next.queue = r.intents;
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
-  if (read.size && r.thought) {
-    const words = r.thought.match(/^.{1,140}?[.!?](?=\s|$)/);
-    const spoken = (words ? words[0] : r.thought.slice(0, 140)).replace(/"/g, "'");
-    next.queue = [{ a: 'say', text: spoken }, ...(next.queue || [])];
+  // his reply to the note is what he says; if he gave none, the start of his thought is said instead
+  const first = r.thought && (r.thought.match(/^.{1,140}?[.!?](?=\s|$)/) || [r.thought.slice(0, 140)])[0];
+  const said = r.reply || first;
+  if (read.size && said) {
+    const sentences = (said.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [said]).map((s) => s.trim()).filter(Boolean);
+    const lines = []; let cur = '';
+    for (const s of sentences) { if ((cur + ' ' + s).trim().length > 150 && cur) { lines.push(cur); cur = s; } else cur = (cur + ' ' + s).trim(); }
+    if (cur) lines.push(cur);
+    next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: x.slice(0, 170).replace(/"/g, "'") })), ...(next.queue || [])];
   }
-  const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)' } : g));
+  const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
   const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => i.a + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
   let events = m.events;
   const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
