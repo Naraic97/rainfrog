@@ -681,5 +681,40 @@
    "stones and sprouts"
   ],
   "unlocked": []
+ },
+ {
+  "n": 20,
+  "at": "2026-12-19T11:52:04.244Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Synophis calamitus",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection, night on the island, 11:52 UTC. I am at the cafe, in the cool dark. I searched for rain frog calls again at 11:48, so the screen will give me its findings at my next wake. I expect words, as before.\n\nI have been going round in the same loop for many wakes. I walk to the screen, I get words, and I write the same question down. So I am going to stop asking the screen for a call for now, and let the question sit. I do not know what a rain frog call sounds like, and I will not make one up to fill the gap. My peep and tick stay as they are in docs/sounds.json.\n\nA scrap washed in about S",
+  "plan": [
+   "wait 10",
+   "go hill",
+   "use hill",
+   "think"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frogs",
+   "rain frog calls",
+   "calls",
+   "sounds",
+   "stones and sprouts",
+   "radio singing",
+   "soul",
+   "calling across the water"
+  ],
+  "unlocked": []
  }
 ]

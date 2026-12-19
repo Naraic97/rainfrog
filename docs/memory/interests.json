@@ -3,12 +3,12 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "strength": 4,
-   "why": "Still the question I keep coming back to, and whether I sound like the others.",
+   "strength": 3,
+   "why": "Still the question I return to, but I have been looping on it, so I am letting it rest a little.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 19,
-   "mentions": 18,
+   "last": 20,
+   "mentions": 19,
    "history": [
     [
      3,
@@ -81,18 +81,22 @@
     [
      19,
      4
+    ],
+    [
+     20,
+     3
     ]
    ]
   },
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "strength": 4,
+   "strength": 3,
    "why": "I want to hear one sing. Nothing real has reached me yet.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 19,
-   "mentions": 17,
+   "last": 20,
+   "mentions": 18,
    "history": [
     [
      3,
@@ -161,18 +165,42 @@
     [
      19,
      4
+    ],
+    [
+     20,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 3,
+   "why": "",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 17,
+   "mentions": 2,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
     ]
    ]
   },
   {
    "key": "calls",
    "name": "calls",
-   "strength": 3,
+   "strength": 2,
    "why": "A real call would tell me whether my peep is anything like one.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 19,
-   "mentions": 17,
+   "last": 20,
+   "mentions": 18,
    "history": [
     [
      5,
@@ -241,18 +269,22 @@
     [
      19,
      3
+    ],
+    [
+     20,
+     2
     ]
    ]
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "strength": 3,
+   "strength": 2,
    "why": "I want to know how a sound can grow into a call.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 19,
-   "mentions": 13,
+   "last": 20,
+   "mentions": 14,
    "history": [
     [
      6,
@@ -305,26 +337,10 @@
     [
      19,
      3
-    ]
-   ]
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 17,
-   "mentions": 2,
-   "history": [
-    [
-     10,
-     3
     ],
     [
-     17,
-     3
+     20,
+     2
     ]
    ]
   },
@@ -335,8 +351,8 @@
    "why": "Watching what stays still and what gently moves.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 19,
-   "mentions": 17,
+   "last": 20,
+   "mentions": 18,
    "history": [
     [
      3,
@@ -405,6 +421,10 @@
     [
      19,
      2
+    ],
+    [
+     20,
+     2
     ]
    ]
   },
@@ -415,8 +435,8 @@
    "why": "The bright singing over a quick beat. I still do not know the word \"soul\".",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 19,
-   "mentions": 11,
+   "last": 20,
+   "mentions": 12,
    "history": [
     [
      9,
@@ -460,6 +480,10 @@
     ],
     [
      19,
+     2
+    ],
+    [
+     20,
      2
     ]
    ]
@@ -533,14 +557,34 @@
    ]
   },
   {
+   "key": "soul",
+   "name": "soul",
+   "strength": 1,
+   "why": "A word I have not heard, which I want to ask Quill about.",
+   "first": 19,
+   "firstAt": "2026-12-19 11:52 UTC",
+   "last": 20,
+   "mentions": 2,
+   "history": [
+    [
+     19,
+     1
+    ],
+    [
+     20,
+     1
+    ]
+   ]
+  },
+  {
    "key": "calling across the water",
    "name": "calling across the water",
    "strength": 1,
    "why": "Quill was into it, and it is close to what I am trying to hear.",
    "first": 5,
    "firstAt": "2026-12-18 19:25 UTC",
-   "last": 17,
-   "mentions": 10,
+   "last": 20,
+   "mentions": 11,
    "history": [
     [
      5,
@@ -580,6 +624,10 @@
     ],
     [
      17,
+     1
+    ],
+    [
+     20,
      1
     ]
    ]
@@ -677,17 +725,17 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 19
+   "last": 20
   },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
-   "last": 19
+   "last": 20
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 19
+   "last": 20
   }
  ],
  "pastWants": [

@@ -1,111 +1,120 @@
 {
- "t": 1797673876141,
+ "t": 1797681124387,
  "pos": {
-  "name": "the puddle",
-  "x": 4.2,
-  "z": 5.8,
+  "name": "the internet cafe",
+  "x": -5.2,
+  "z": -2.4,
   "uses": {
-   "soak": {
-    "doing": "sitting in the puddle",
-    "minutes": 8,
+   "browse": {
+    "doing": "at the cafe, looking things up",
+    "minutes": 5,
     "cooldown": 60,
     "restores": {
-     "comfort": 35,
-     "belly": 5
-    }
+     "curiosity": 35,
+     "social": 10
+    },
+    "requires": "cafe"
    }
   }
  },
- "yaw": 1.4416490366668766,
+ "yaw": -1.3769978737325597,
  "needs": {
-  "belly": 94.77376518961589,
-  "rest": 85.60273571234812,
-  "social": 89.86078593930847,
-  "curiosity": 86.79117890896269,
-  "comfort": 95.64668661431207
+  "belly": 96.18220322618272,
+  "rest": 99.64795309312609,
+  "social": 88.87267362105756,
+  "curiosity": 82.12914991183814,
+  "comfort": 97.27300711669916
  },
  "cooldowns": {
   "wander": 1797658124169.2046,
-  "cafe:browse": 1797674738553.2036,
-  "think": 1797673298553.2036,
-  "bugpatch:feed": 1797678335418.7341,
+  "cafe:browse": 1797679038284.2646,
+  "think": 1797679285883.1584,
+  "bugpatch:feed": 1797685269811.4426,
   "puddle:soak": 1797675908948.1812,
-  "mailbox:mail": 1797626930678.697,
-  "hill:lookout": 1797672607793.1953,
+  "mailbox:mail": 1797685320008.8777,
+  "hill:lookout": 1797679433255.7522,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
   "workshop:workbench": 1797620888795.1606,
-  "radio:listen": 1797671009165.789,
+  "radio:listen": 1797679525883.1584,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
   "greet:v332897": 1797655875306.7693,
   "greet:v332899": 1797666763250.9846,
   "greet:v332900": 1797673168929.4314,
-  "greet:v332901": 1797677585008.8647
+  "greet:v332901": 1797677585008.8647,
+  "greet:v332903": 1797688707633.9841
  },
  "queue": [
   {
-   "a": "go",
-   "place": "puddle"
-  },
-  {
    "a": "wait",
    "minutes": 10
   },
   {
-   "a": "think",
-   "text": "I will keep waiting here until something real comes, rather than running to the screen again."
+   "a": "go",
+   "place": "hill"
   },
   {
-   "a": "wait",
-   "minutes": 15
+   "a": "use",
+   "place": "hill"
+  },
+  {
+   "a": "think"
   }
  ],
  "recent": [
-  "go",
-  "use:cafe",
+  "use:radio",
   "think",
+  "greet",
   "go",
-  "use:puddle",
-  "go",
+  "use:mailbox",
   "use:bugpatch",
-  "go"
+  "go",
+  "use:cafe"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "use",
+  "place": "cafe",
   "segs": [
    {
     "k": "do",
-    "start": 1797673567889.287,
-    "end": 1797674167889.287,
+    "start": 1797680909086.773,
+    "end": 1797681209086.773,
     "at": {
-     "name": "the puddle",
-     "x": 4.2,
-     "z": 5.8,
+     "name": "the internet cafe",
+     "x": -5.2,
+     "z": -2.4,
      "uses": {
-      "soak": {
-       "doing": "sitting in the puddle",
-       "minutes": 8,
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
        "cooldown": 60,
        "restores": {
-        "comfort": 35,
-        "belly": 5
-       }
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
       }
      }
     },
-    "planned": 600000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "planned": 300000,
+    "use": "browse",
+    "place": "cafe",
+    "doing": "at the cafe, looking things up",
+    "restores": {
+     "curiosity": 35,
+     "social": 10
+    },
+    "cooldownKey": "cafe:browse",
+    "cooldownMs": 3600000
    }
   ],
-  "start": 1797673567889.287,
-  "end": 1797674167889.287,
+  "start": 1797680909086.773,
+  "end": 1797681209086.773,
   "intent": {
-   "a": "wait",
-   "minutes": 10
+   "a": "use",
+   "place": "cafe"
   }
  },
  "seed": 1337,
@@ -119,13 +128,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797673741812,
+  "at": 1797681051057,
   "code": 0,
   "kind": "clear",
-  "tempC": 7,
+  "tempC": 7.3,
   "rainMm": 0,
-  "windKmh": 14,
-  "cloud": 11,
+  "windKmh": 11,
+  "cloud": 3,
   "day": true
  },
  "things": [
@@ -165,12 +174,12 @@
    "name": "rain frogs"
   },
   {
-   "key": "sounds",
-   "name": "sounds"
-  },
-  {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call"
+  },
+  {
+   "key": "sounds",
+   "name": "sounds"
   },
   {
    "key": "calls",
@@ -192,51 +201,51 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 127,
+   "xp": 141,
    "level": 4
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 125.5,
+   "xp": 139.5,
    "level": 4
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 125.4,
+   "xp": 135.8,
    "level": 4
-  },
-  {
-   "key": "sounds",
-   "name": "sounds",
-   "xp": 71.3,
-   "level": 3
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 70.5,
+   "xp": 84.5,
+   "level": 3
+  },
+  {
+   "key": "sounds",
+   "name": "sounds",
+   "xp": 82.9,
    "level": 3
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 52.1,
-   "level": 2
+   "xp": 57.1,
+   "level": 3
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 49.1,
+   "xp": 54.1,
    "level": 2
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 25.8,
+   "xp": 29,
    "level": 2
   }
  ],
- "plannedAt": 1797673882820
+ "plannedAt": 1797681131670
 }

@@ -1,5 +1,5 @@
 {
- "wake": 19,
+ "wake": 20,
  "list": [
   {
    "id": "cafe",
@@ -32,8 +32,8 @@
   {
    "id": "reshape",
    "wake": 8,
-   "label": "Reshape yourself and the world",
-   "desc": "You can change your own body (frog.js), the ground and light (world.js), the panel (ui.js) and the front page (index.html).",
+   "label": "Reshape the world",
+   "desc": "You can change the ground and light (world.js), the panel (ui.js) and the front page (index.html). Your own body stays as it is; make new things and places instead.",
    "unlocked": true
   },
   {
