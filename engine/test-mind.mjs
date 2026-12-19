@@ -437,3 +437,33 @@ test('the bookshelf reads a real book a page at a time and picks up where it lef
   assert.ok(mind.sourcesFor(['cafe', 'library', 'listening'], true).includes('sounds') && mind.sourcesFor(['library'], true).includes('youtube'));
   assert.ok(mind.abilitiesFor(3).includes('cafe') && !mind.abilitiesFor(3).includes('library') && mind.abilitiesFor(4).includes('library') && mind.abilitiesFor(6).includes('listening'));
 });
+
+test('the listening booth finds a real wild recording (a rain frog really calling) and only takes openly shared ones', async () => {
+  const mind = await import('./mind.mjs');
+  assert.equal(mind.soundish('what does a rain frog call sound like'), true);
+  assert.equal(mind.soundish('rain frogs'), false);
+  assert.equal(mind.soundish('sounds: rain frog'), false);
+  let asked = '';
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('api.inaturalist.org')) {
+      asked = u;
+      return new Response(JSON.stringify({ results: [
+        { uri: 'https://www.inaturalist.org/observations/1', taxon: { name: 'Breviceps sopranus', preferred_common_name: 'Whistling Rain Frog' }, sounds: [{ file_url: 'https://static.inaturalist.org/sounds/398629.mp3?1650379174', license_code: 'cc-by-nc', attribution: '(c) Malcolm Douglas, some rights reserved (CC BY-NC)' }] },
+        { taxon: { name: 'x', preferred_common_name: 'Locked Frog' }, sounds: [{ file_url: 'https://static.inaturalist.org/sounds/5.mp3', license_code: null, attribution: 'all rights reserved' }] },
+        { taxon: { name: 'y', preferred_common_name: 'Evil Frog' }, sounds: [{ file_url: 'https://evil.example/sounds/6.mp3', license_code: 'cc0' }] },
+      ] }), { status: 200 });
+    }
+    return new Response('', { status: 404 });
+  };
+  try {
+    const r = await mind.browse('sounds: what does a rain frog call sound like');
+    assert.match(asked, /q=rain%20frog(&|$)/, 'filler words are dropped from the search');
+    assert.equal(r.audio, 'https://static.inaturalist.org/sounds/398629.mp3?1650379174');
+    assert.equal(r.wild, true);
+    assert.match(r.title, /Whistling Rain Frog/);
+    assert.ok(!/Breviceps|Malcolm.*CC/.test(r.title) && !/Breviceps/.test(r.extract), 'no scientific names for a frog who has never heard of them');
+    assert.deepEqual(r.results, ['Whistling Rain Frog']);
+  } finally { globalThis.fetch = real; }
+});

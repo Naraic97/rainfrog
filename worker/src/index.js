@@ -3,7 +3,7 @@
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
 import * as life from '../../docs/life.js';
-import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep } from './workshop.js';
 
@@ -81,6 +81,7 @@ export class Frog {
       ({ sim, m } = tick(sim, m, Date.now(), wake));
     }
     // sitting at the cafe it really looks something up, and the page shows what is on its screen
+    m = offerFirstCall(sim, m, now);
     m = await browseStep(sim, m, now, undefined, this.env);
     // asleep, it dreams once a sleep
     m = await dreamStep(sim, m, now, this.env);

@@ -389,11 +389,12 @@ function liveThoughtsText(live) {
   const notes = g.map((x) => `- a note left for you: "${String(x.text).slice(0, 200)}"${x.reaction ? ` (you thought: ${String(x.reaction).slice(0, 160)})` : ''}`);
   const made = live && live.creations ? live.creations.slice(-6).map((c) => `- you made a ${c.kind}${c.name ? ` called "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}`) : [];
   const spotted = live && live.interests ? live.interests.slice(-4).map((i) => `- something caught your attention: ${i.name}${i.why ? ` (${i.why})` : ''}`) : [];
+  const heardLive = live && live.heard ? live.heard.slice(-3).map((h) => `- at the listening booth you heard ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 400)}` : ', but could not put it into words'}`) : [];
   const browsedLive = live && live.browsed ? live.browsed.slice(-3).map((b) => `- at the cafe you read about ${b.title || b.topic}${b.extract ? `: ${String(b.extract).slice(0, 220)}` : ''}`) : [];
   const gifted = live && live.granted && live.granted.length ? [`- you were given ${live.granted.join(', ')} by the person who leaves you notes, and it is now a place you can use`] : [];
   const nm = live && live.name ? [`- you chose the name "${live.name}" for yourself`] : [];
-  if (!t.length && !notes.length && !made.length && !spotted.length && !nm.length && !gifted.length && !browsedLive.length) return '';
-  return [...gifted, ...nm, ...browsedLive, ...notes, ...made, ...spotted, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
+  if (!t.length && !notes.length && !made.length && !spotted.length && !nm.length && !gifted.length && !browsedLive.length && !heardLive.length) return '';
+  return [...gifted, ...nm, ...heardLive, ...browsedLive, ...notes, ...made, ...spotted, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
 }
 
 function interestsText(data, n) {

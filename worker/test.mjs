@@ -1024,3 +1024,30 @@ test('the workshop radio keeps a real station tuned in even when the frog is not
   assert.ok(!c.radio.house);
   assert.ok(c.radio.houseTryAt > T0 + 1000);
 });
+
+test('it hears a real rain frog: the recording is listened to, described in plain words, remembered, and the booth offers one until it has', async () => {
+  const sim = { abilities: ['cafe', 'library', 'listening'], act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 60000, use: 'browse', place: 'cafe' }] }, skills: [], interests: [] };
+  let m = brain.offerFirstCall(sim, { ...brain.emptyMind(), interests: [] }, T0);
+  assert.equal(m.pendingLookup.topic, 'sounds: rain frog');
+  assert.equal(brain.offerFirstCall(sim, { ...m, pendingLookup: null }, T0 + 60000).pendingLookup, null, 'not again straight away');
+  assert.equal(brain.offerFirstCall({ ...sim, abilities: ['cafe'] }, brain.emptyMind(), T0).pendingLookup, null, 'only once the booth is open');
+  const browseFn = async (topic) => ({ source: 'sounds', query: 'rain frog', title: 'a Whistling Rain Frog', extract: 'A real recording of a Whistling Rain Frog.', audio: 'https://static.inaturalist.org/sounds/398629.mp3', wild: true, results: [] });
+  const fetchFn = async (url) => {
+    if (String(url).includes('static.inaturalist.org')) return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'A high thin whistle, short, repeated slowly, with soft rain behind it.' }] } }] }), { status: 200 });
+  };
+  m = await brain.browseStep(sim, m, T0 + 1000, browseFn, { GEMINI_API_KEY: 'k' }, fetchFn);
+  assert.equal(m.heard.length, 1);
+  assert.match(m.heard[0].desc, /high thin whistle/);
+  assert.match(m.browsing.extract, /What you heard: A high thin whistle/);
+  assert.equal(brain.offerFirstCall(sim, { ...m, pendingLookup: null, firstCallAt: 0 }, T0 + 99 * 3600_000).pendingLookup, null, 'once it has heard one it stops offering');
+  assert.equal(brain.publicState(sim, m, T0 + 2000).heard.length, 1);
+  // without a model that can listen it still plays the recording, and says it could not put it into words
+  const m2 = await brain.browseStep(sim, brain.emptyMind(), T0 + 1000, browseFn, {}, fetchFn);
+  assert.equal(m2.heard[0].desc, null);
+  assert.match(m2.browsing.extract, /cannot put into words/);
+  // asking to hear something sends it to the booth even when it did not say so
+  let seen = '';
+  await brain.browseStep(sim, { ...brain.emptyMind(), pendingLookup: { topic: 'what a rain frog call sounds like', at: T0 } }, T0 + 1000, async (t) => { seen = t; return { title: null, extract: '' }; }, {}, fetchFn);
+  assert.match(seen, /^sounds: /);
+});

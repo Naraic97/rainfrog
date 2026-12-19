@@ -442,18 +442,59 @@ export async function dispatchWake(env, fetchFn = fetch) {
 
 // ---------- the cafe screen ----------
 // When the frog is sitting at the cafe it looks something up for real, and the page shows what is on its screen.
-export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}) {
+// Until it has heard a real wild call, the cafe's screen is ready with one the next time it sits down there (offered again every few hours until it has)
+export function offerFirstCall(sim, m, now) {
+  if (!(sim.abilities || []).includes('listening') || (m.heard || []).length || m.pendingLookup || now - (m.firstCallAt || 0) < 3 * 3600_000) return m;
+  return { ...m, pendingLookup: { topic: 'sounds: rain frog', at: now }, firstCallAt: now };
+}
+
+// Listening to a real recording. The model cannot take in sound by itself, so a model that can (Gemini) listens and says in plain words what it heard.
+export async function describeSound(audioUrl, env = {}, fetchFn = fetch) {
+  if (!env.GEMINI_API_KEY || !/^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com|upload\.wikimedia\.org)\//.test(String(audioUrl))) return null;
+  try {
+    const r = await fetchFn(audioUrl, { signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) return null;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (!buf.length || buf.length > 4_000_000) return null;
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const ext = (String(audioUrl).match(/\.(mp3|m4a|wav|ogg|aac|oga|flac|opus)(\?|$)/i) || [])[1] || 'mp3';
+    const mime = { mp3: 'audio/mp3', m4a: 'audio/aac', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', flac: 'audio/flac', opus: 'audio/ogg' }[ext.toLowerCase()];
+    const model = String(env.AUDIO_MODEL || env.FAST_MODELS || 'gemini-3.8-flash').split(',')[0].trim();
+    const base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
+    const g = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: btoa(bin) } }, { text: 'Listen to this recording and describe only the sound itself, in plain words a small animal who has never heard human things would understand. Say: how high or low the main sound is; whether it is a whistle, a buzz, a click, a trill, a croak or something else; how long each sound lasts; whether the sounds come one at a time or in a run, and roughly how fast; whether it rises, falls or stays flat; how many callers you can hear; and what else is in the background (rain, wind, insects, water). Be literal and honest, and say so if the sound is quiet or unclear. No names of species or places. At most 70 words, in one paragraph.' }] }], generationConfig: { maxOutputTokens: 400, temperature: 0.3 } }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!g.ok) return null;
+    const j = await g.json();
+    const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p) => p.text || '').join('').replace(/\s+/g, ' ').trim();
+    return t ? t.slice(0, 600) : null;
+  } catch (e) { return null; }
+}
+
+export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, fetchFn = fetch) {
   const act = sim.act;
   const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && g.use === 'browse');
   if (!seg || now < seg.start) return m;
   if (m.browsing && m.browsing.actStart === act.start) return m;
   const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
   const fromInterest = (m.interests || [])[0] && m.interests[0].name;
-  const topic = fresh || fromInterest || 'rain frog';
+  let topic = fresh || fromInterest || 'rain frog';
+  // wanting to hear something sends it to the listening booth even when it did not say so
+  if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`;
   // a source it has not grown into yet falls back to the encyclopedia
   const asked = mind.parseSource(topic);
   const closed = mind.SOURCE_NEEDS[asked.source] && !sim.abilities.includes(mind.SOURCE_NEEDS[asked.source]);
   const page = await browseFn(closed ? asked.q : topic, { youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])) });
+  // a real recording is listened to, and what it sounded like is remembered
+  let heard = m.heard || [];
+  if (page.audio && page.wild) {
+    const desc = await describeSound(page.audio, env, fetchFn);
+    page.heard = desc || null;
+    page.extract = `${page.extract} ${desc ? `You listened. What you heard: ${desc}` : 'You listened, but you cannot put into words what it was like.'}`;
+    heard = [...heard, { at: now, what: page.title, desc: desc || null }].slice(-6);
+  }
   const browsing = { actStart: act.start, at: now, topic, ...page };
   const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: page.extract }].slice(-20);
   // looking something up is practice at whatever interest it is about
@@ -465,7 +506,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}) 
   if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, at: now } };
   const verb = page.audio ? 'listened to' : page.book ? 'read a bit of' : 'read about';
   const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
-  return { ...m, browsing, browsed, events, reading, pendingLookup: null };
+  return { ...m, browsing, browsed, events, reading, heard, pendingLookup: null };
 }
 
 // interests it noticed live; the next wake folds them into its interests file
@@ -542,6 +583,7 @@ export function publicState(sim, m, now) {
     browsing: m.browsing || null,
     browsed: (m.browsed || []).slice(-10),
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
+    heard: (m.heard || []).slice(-6),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,
     weather: m.weather || null,

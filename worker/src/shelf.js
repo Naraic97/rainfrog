@@ -134,6 +134,8 @@ export function promptLines(m, now) {
   if (heard.length) out.push(`On your radio lately you heard: ${heard.join('; ')}.`);
   const shows = (m.radio && m.radio.shows) || [];
   if (shows.length && (m.radio.listens || 0) >= LEVEL_AT[5]) out.push(`Your radio is set to play ${shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}, and you go over to hear it.`);
+  const heardCalls = (m.heard || []).slice(-2).map((h) => `${h.what}${h.desc ? `: ${h.desc}` : ' (you could not put it into words)'}`);
+  if (heardCalls.length) out.push(`At the listening booth you have heard real recordings of wild animals. ${heardCalls.join(' Then: ')}`);
   const books = Object.values(m.reading || {}).filter((b) => !b.done).sort((a, b) => b.at - a.at);
   if (books.length) out.push(`You are partway through reading ${books[0].title} at the cafe, a page at a time.`);
   for (const l of quillPrompt(m)) out.push(l);

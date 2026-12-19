@@ -171,6 +171,17 @@ export function parseSource(topic) {
   const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube)\s*[:\-]\s*(.+)$/i);
   return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
 }
+// does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
+export const soundish = (topic) => !/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
+const SOUND_FILLER = /\b(the|a|an|of|real|recordings?|recorded|calls?|sounds?|songs?|noises?|voices?|hear|listen\w*|sing\w*|croak\w*|what|does|do|like|how)\b/gi;
+const WILD_AUDIO = /^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/sounds\/[\w.\-]+\.(mp3|m4a|wav|ogg|aac)(\?\d+)?$/i;
+// real recordings of wild animals, from iNaturalist (only ones their makers shared openly)
+export async function wildSound(q, base = 'https://api.inaturalist.org', getJson) {
+  const words = String(q || '').replace(SOUND_FILLER, ' ').replace(/\s+/g, ' ').trim() || String(q || '');
+  const d = await getJson(`${base}/v1/observations?sounds=true&quality_grade=research&license=cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc0&per_page=6&order_by=votes&q=${encodeURIComponent(words)}`);
+  const hits = ((d && d.results) || []).map((o) => ({ o, s: (o.sounds || []).find((x) => x && WILD_AUDIO.test(String(x.file_url || '')) && x.license_code) })).filter((h) => h.s && h.o.taxon);
+  return hits.map((h) => ({ name: h.o.taxon.preferred_common_name || h.o.taxon.name, audio: h.s.file_url, who: String(h.s.attribution || '').replace(/\(c\)\s*/i, '').slice(0, 80), url: typeof h.o.uri === 'string' && /^https:\/\/www\.inaturalist\.org\//.test(h.o.uri) ? h.o.uri : null }));
+}
 async function getText(url, ms = 10000) {
   const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Accept: 'text/plain' } });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -263,7 +274,15 @@ export async function browse(topic, opts = {}) {
       out.title = `${text(f.title, 80)}, by ${text(f.author, 50)}`;
       out.extract = text(f.lines.slice(0, 16).join(' / '), 900);
     } else if (source === 'sounds') {
-      // real recordings from Wikimedia Commons; the frog gets the description, and the page can play the clip
+      // real recordings of wild animals first (a rain frog really calling), then Wikimedia Commons for rain, wind and other places
+      const wild = await wildSound(q, opts.wildBase || 'https://api.inaturalist.org', getJson).catch(() => []);
+      if (wild.length) {
+        out.results = wild.map((w) => text(w.name, 60));
+        out.title = `a ${text(wild[0].name, 60)}`;
+        out.extract = text(`A real recording of a ${wild[0].name}, made far away in the wild${wild[0].who ? `, shared by ${wild[0].who}` : ''}.`, 300);
+        out.audio = wild[0].audio; out.url = wild[0].url; out.wild = true;
+        return out;
+      }
       const base = opts.commonsBase || 'https://commons.wikimedia.org';
       const d = await getJson(`${base}/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=${encodeURIComponent(`filetype:audio ${q}`)}&prop=imageinfo&iiprop=url|extmetadata|size`);
       const pages = Object.values((d.query && d.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).filter((p) => p.imageinfo && p.imageinfo[0]);

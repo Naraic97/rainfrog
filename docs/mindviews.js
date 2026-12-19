@@ -35,6 +35,12 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     view.append(wk);
   }
 
+  // real recordings it has listened to at the booth, and what it made of them
+  if ((L.heard || []).length) {
+    const hd = el('div', 'entry'); hd.append(el('h2', '', 'WHAT HE HAS HEARD'));
+    for (const h of L.heard.slice().reverse()) { hd.append(el('p', 'k', `${ago(h.at)}: a recording of ${h.what}`)); hd.append(el('p', 'quiet', h.desc || 'He could not put it into words.')); }
+    view.append(hd);
+  }
   // what it is reading
   const books = (L.reading || []);
   if (books.length) {
