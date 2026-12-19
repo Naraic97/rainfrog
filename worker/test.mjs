@@ -1144,3 +1144,25 @@ test('Quill does not get stuck on a word he cannot know: it is dropped from his 
   assert.ok(out.quill.interests.some((i) => i.name === 'beetles under bark'));
   assert.match(sentSystem, /A word you do not know the meaning of is not an interest/);
 });
+
+test('an item left in his pack (not the workbench) can be planted: seeds become a growing plant and are used up; a tool is kept', async () => {
+  const m0 = brain.emptyMind();
+  const a = ws.offerItem(m0, 'a small bag of mixed seeds', 'tiny black ones, round golden ones, a few oddly shaped. No labels.', T0, 'pack');
+  assert.equal(a.m.pack.length, 1); assert.equal(a.m.pack[0].id, 'p1'); assert.equal((a.m.workshop || { items: [] }).items.filter((i) => i.where === 'offered').length, 0, 'not on the offer table');
+  const b = ws.offerItem(a.m, 'a stub of pencil', 'soft lead', T0 + 1, 'pack');
+  assert.equal(b.m.pack[1].id, 'p2');
+  let n = 0; while (n < 6) { const x = ws.offerItem(b.m, 'thing', '', T0, 'pack'); if (x.error) break; n++; }
+  assert.ok(ws.offerItem({ ...b.m, pack: new Array(6).fill({ id: 'x', name: 'y' }) }, 'z', '', T0, 'pack').error, 'the pack holds only so much');
+  const prompt = shelf.promptLines(b.m, T0).join('\n');
+  assert.match(prompt, /\[p1\] a small bag of mixed seeds/);
+  const rr = brain.readReply('=== THOUGHT ===\nSeeds.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | a patch of the mixed seeds', 5);
+  assert.deepEqual(rr.use, { item: 'p1', where: 'hill', name: 'a patch of the mixed seeds' });
+  const calls = net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nSeeds, at last.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | here | a patch of the mixed seeds\n=== END ===') }) });
+  const sim = life.initialState(T0);
+  const r = await brain.think(sim, b.m, T0 + 3600_000, 3, { interests: { interests: [], wants: [] }, found: [], journal: '' }, env());
+  assert.match(calls.model[0].body.systemInstruction.parts[0].text, /=== USE ===/);
+  const c = r.m.creations.find((x) => x.kind === 'plant');
+  assert.ok(c && c.name === 'a patch of the mixed seeds', JSON.stringify(r.m.creations));
+  assert.deepEqual(r.m.pack.map((p) => p.id), ['p2'], 'the seeds are used up, the pencil is kept');
+  assert.equal(brain.publicState(sim, r.m, T0).pack.length, 1);
+});

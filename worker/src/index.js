@@ -150,7 +150,7 @@ export class Frog {
     if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
     const s = this.state.storage;
     const m = (await s.get('mind')) || emptyMind();
-    const r = offerItem(m, body.name, body.note, Date.now());
+    const r = offerItem(m, body.name, body.note, Date.now(), body.dest === 'pack' ? 'pack' : 'bench');
     if (r.error) return json({ error: r.error }, 400);
     await s.put('mind', r.m);
     return json({ ok: true, item: r.item });

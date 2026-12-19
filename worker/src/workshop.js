@@ -61,7 +61,21 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 }
 
 // ---------- things people leave for it ----------
-export function offerItem(m, name, note, now) {
+// an item for his pack: not for the bench, but a real thing to use out on the island (seeds to plant, a tool, a gift)
+export const MAX_PACK = 6;
+export function packItem(m, name, note, now) {
+  const nm = String(name || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const nt = String(note || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
+  if (!nm) return { error: 'Say what it is.' };
+  const pack = m.pack || [];
+  if (pack.length >= MAX_PACK) return { error: 'His pack is full for now. Give him a little while to use what is in it.' };
+  const item = { id: `p${(m.packNext || 1)}`, name: nm, note: nt, at: now, uses: 0 };
+  const words = nm.toLowerCase().split(/\W+/).filter((x) => x.length >= 4);
+  const wishes = (m.wishes || []).filter((x) => !words.some((w) => x.name.toLowerCase().includes(w)));
+  return { m: addEvent({ ...m, wishes, pack: [...pack, item], packNext: (m.packNext || 1) + 1 }, { t: now, kind: 'workshop', label: `someone left ${nm} in your pack`, text: null }), item };
+}
+export function offerItem(m, name, note, now, dest = 'bench') {
+  if (dest === 'pack') return packItem(m, name, note, now);
   const w = m.workshop || emptyWorkshop(m.started || 0);
   const r = addOffer(w, name, note, now);
   if (r.error) return r;

@@ -133,6 +133,7 @@ export function promptLines(m, now) {
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. Offered things are not yours until you accept them.`);
   }
+  if ((m.pack || []).length) out.push(`In your pack, things someone left for you to use out on the island (the USE block, with the id in square brackets): ${m.pack.map((p) => `[${p.id}] ${p.name}${p.note ? ` (${p.note})` : ''}`).join('; ')}. Seeds can be planted and grow into something you do not know yet. Other things you can use to make something, or give a place.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);
   const fav = favouritesOf(r).map((b) => BANDS[b].name);

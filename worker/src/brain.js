@@ -247,6 +247,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'one or two sentences about what is on your mind',
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
+    ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | what you do with it or what it becomes, in a few plain words'] : []),
     '=== WISH ===  (optional: something you wish you had, to use or make things with. Visitors can leave things for you, and they only will if they know what you would like. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
@@ -284,10 +285,12 @@ export function readReply(text, maxSteps = 5) {
   const nameLine = section('NAME').split('\n')[0].trim();
   const name = /^[\p{L}\p{N} '\-]{1,40}$/u.test(nameLine) && !/^(none|no|nothing)$/i.test(nameLine) ? nameLine : null;
   const make = parseMake(section('MAKE'));
+  const useLine = section('USE').split('\n')[0].split('|').map((x) => x.trim());
+  const use = useLine[0] && /^p\d+$/i.test(useLine[0]) ? { item: useLine[0].toLowerCase(), where: (useLine[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(useLine.slice(2).join(' ')) } : null;
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, intents, problems, interests, name, make, lookup, wish: wish && wish.name ? wish : null };
+  return { thought, intents, problems, interests, name, make, lookup, use, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -601,8 +604,25 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   let wishes = m.wishes || [];
   if (r.wish && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase())) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
+  // using something from the pack: seeds are planted and used up; anything else becomes something of his own and is kept
+  let pack = m.pack || [];
+  if (r.use) {
+    const it = pack.find((p) => p.id === r.use.item);
+    if (!it) problems.push(`USE: there is nothing in your pack with the id ${r.use.item}`);
+    else {
+      const seedy = /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note}`);
+      const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name: r.use.name || (seedy ? 'something from the seeds' : it.name) }, now, memory, { force: true });
+      if (placed.error) problems.push(placed.error.replace(/^MAKE/, 'USE'));
+      else {
+        creations = [...creations, { ...placed.creation, from: it.id }];
+        if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id); else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1 } : p));
+        if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
+        add(`${seedy ? 'planted' : 'used'} ${it.name}${placed.creation.name ? `: ${placed.creation.name}` : ''}`, 'make');
+      }
+    }
+  }
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || null;
-  return { sim: next, m: { ...m, wishes, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, pack, wishes, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -619,6 +639,7 @@ export function publicState(sim, m, now) {
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
     wishes: (m.wishes || []).slice(-6),
+    pack: (m.pack || []).slice(-6),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,
     weather: m.weather || null,

@@ -27,6 +27,7 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     wk.append(el('h2', '', 'WORKSHOP'));
     const names = (where) => W.items.filter((i) => i.where === where).map((i) => i.name);
     const line = (label, arr) => { if (arr.length) wk.append(el('p', '', `${label}: ${arr.join(', ')}.`)); };
+    if ((L.pack || []).length) wk.append(el('p', '', `In his pack: ${L.pack.map((p) => p.name).join(', ')}.`));
     line('Waiting for its decision', names('offered'));
     line('On the bench', names('bench'));
     line('Kept on the shelves', names('shelf'));

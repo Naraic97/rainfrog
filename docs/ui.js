@@ -405,16 +405,18 @@ function buildGiftBox() {
   const offName = document.createElement('input'); offName.placeholder = 'an object to leave on its workbench'; offName.maxLength = 60;
   const offNote = document.createElement('textarea'); offNote.rows = 3; offNote.placeholder = 'what it is like (optional, as long as you like)'; offNote.maxLength = 700;
   const offer = el('button', '', 'leave it there');
-  form.append(text, key, send, item, hand, offName, offNote, offer, msg);
+  const dest = document.createElement('select');
+  dest.append(new Option('leave it on his workbench (to look at and tinker with)', 'bench'), new Option('put it in his pack (a real item to use out on the island, like seeds)', 'pack'));
+  form.append(text, key, send, item, hand, offName, dest, offNote, offer, msg);
   offer.addEventListener('click', async () => {
     msg.textContent = '';
     if (!mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
     if (!offName.value.trim()) { msg.textContent = 'Say what the object is first.'; return; }
     offer.disabled = true;
     try {
-      const r = await fetch(mindUrl + '/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: offName.value, note: offNote.value, key: key.value }) });
+      const r = await fetch(mindUrl + '/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: offName.value, note: offNote.value, dest: dest.value, key: key.value }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { keySet(key.value); msg.textContent = 'Left on the offer table. It will decide what to do with it.'; offName.value = ''; offNote.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      if (r.ok) { keySet(key.value); msg.textContent = dest.value === 'pack' ? 'Put in his pack. He will decide when to use it.' : 'Left on the offer table. It will decide what to do with it.'; offName.value = ''; offNote.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
       else msg.textContent = j.error || 'That did not work.';
     } catch (e) { msg.textContent = 'Could not reach it just now.'; }
     offer.disabled = false;
