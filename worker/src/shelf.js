@@ -38,6 +38,10 @@ export function pressButton(w, now) {
   const sentence = `pressed the rain frog sound button. The label says: ${BUTTON_CAPTION}${spent ? ' Then it clicked once more and went silent for good' : ''}`;
   return { w: { ...w, items: w.items.map((i) => (i.id === item.id ? { ...i, ...patch } : i)), history: [...w.history, { at: now, action: 'use', item: item.name, text: sentence }].slice(-KEEP_HISTORY) }, sentence, spent, pressed };
 }
+// Leaving the radio on: he can let a station play in the workshop for a few hours while he does other things (RADIO: on / off in the live think)
+export const KEEP_MS = 3 * 3600_000;
+export const radioKept = (m, now) => !!(m.radio && m.radio.keep && m.radio.keep.until > now);
+export const radioStation = (m) => (m.radio && ((m.radio.house && m.radio.house.stream && m.radio.house) || m.radio.now)) || null;
 export const carriedButton = (m) => !!(m.workshop && m.workshop.items.some((i) => i.button && i.where === 'carried' && !i.worn));
 export const buttonLocked = (i) => !!(i && i.button && !i.worn);
 // leave the button on the offering table once (never again, even if it is later taken apart). He carries it to the bench himself.
@@ -167,6 +171,8 @@ export function promptLines(m, now) {
   const carried = w && w.items.find((i) => i.button && i.where === 'carried' && !i.worn);
   if (carried) out.push('In your pocket you carry the rain frog sound button, left for you at the shrine. A label on it says it plays a rain frog in the wild. You can press it whenever you like (the PRESS block).');
   if (m.voice === 'rainfrog') out.push('The button gave out, and now, when you speak, it is a real rain frog\'s call that comes out of you: a short bright chirp in a little group of three. It is yours now, and you do not have to keep wondering what a rain frog sounds like.');
+  if (radioKept(m, now)) { const st = radioStation(m); out.push(`Your radio is on in the workshop${st ? `, playing ${st.nowPlaying || st.title || (st.station && st.station.name) || 'a station'}` : ''}, and it will stay on while you do other things. You hear it when you are near the workshop. You can turn it off whenever you like (the RADIO block).`); }
+  else if (radioStation(m) && (m.radio.listens || 0) > 0) out.push('You can leave the radio playing while you go and do other things (the RADIO block), instead of only sitting beside it.');
   const heard = ((m.radio && m.radio.log) || []).filter((e) => e.station).slice(-3).map((e) => `${e.title && e.title !== e.station ? e.title + ' on ' : ''}${e.station}${e.country ? ` (from ${e.country})` : ''}`);
   if (heard.length) out.push(`On your radio lately you heard: ${heard.join('; ')}.`);
   const shows = (m.radio && m.radio.shows) || [];

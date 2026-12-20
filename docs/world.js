@@ -227,7 +227,8 @@ async function loadSnapshot() {
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
           quillState = d.quill || null;
           liveDream = d.dream && d.dream.text ? d.dream : null;
-          radioNow = (d.radio && d.radio.now) || null;
+          radioKeep = d.radio && d.radio.keep ? d.radio.keep : null; // he left the radio playing while he does other things
+          radioNow = (d.radio && d.radio.now) || (radioKeep && d.radio.house) || null;
           if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1, onAir: !!(d.radio && d.radio.house && d.radio.house.stream) };
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
@@ -274,6 +275,7 @@ const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene);
 const workshop = makeWorkshop(THREE, scene);
 let wsState = { items: [], radioLevel: 1 };
+let radioKeep = null;
 let radioNow = null; // what is on the radio he listens to, for dancing
 const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE, scene, 4, 0.6);
 // the burrow is a mound beyond its place; when it sleeps it crawls in through the mouth
@@ -348,7 +350,10 @@ renderer.setAnimationLoop(() => {
   shadow.visible = !swimHere && into < 0.5;
 
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
-  const dance = p.use === 'listen' && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.moodLabel(life.moodOf(sim.needs)), skills: sim.skills || [], t }) : null;
+  // with the radio left on he still hears it near the workshop, and sways a little (not while he is walking, swimming, or asleep)
+  const earshot = !!(radioKeep && radioKeep.until > nowMs() && radioNow && p.use !== 'listen' && !['sleep', 'walk', 'swim', 'soak', 'catch'].includes(p.mode) && Math.hypot(p.x - life.PLACES.radio.x, p.z - life.PLACES.radio.z) < 9);
+  let dance = (p.use === 'listen' || earshot) && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.moodLabel(life.moodOf(sim.needs)), skills: sim.skills || [], t }) : null;
+  if (dance && earshot) dance = { ...dance, amount: dance.amount * 0.4 };
   // he is making something: kneading clay, setting stones or lashing sticks, at the spot where it is about to appear
   let craftKind = null;
   if (p.mode === 'sit' || p.mode === 'idle' || p.mode === 'think' || p.mode === 'bench') {
@@ -372,10 +377,10 @@ renderer.setAnimationLoop(() => {
   flies.update(now, t, p, frog);
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
-  const frogListens = p.use === 'listen';
-  const qNow = life.quillAt(now, sim.seed, { frogListens });
+  const frogListens = p.use === 'listen' || earshot;
+  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen' });
   const quillListens = !!(qNow && qNow.radio && !qNow.visiting && !qNow.asleep && Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2);
-  workshop.update(t, { ...wsState, radioOn: frogListens || quillListens });
+  workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.update(now, t, life.daylight(now));

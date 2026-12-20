@@ -266,7 +266,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     radio = m.radio;
   }
   // the radio in the workshop is never silent: whether or not the frog is listening, a real station is kept tuned in for visitors
-  if (o.stationFn !== false && (!radio.house || !radio.house.stream || now - (radio.house.at || 0) > 25 * 60_000) && now >= (radio.houseTryAt || 0)) {
+  if (o.stationFn !== false && (!radio.house || !radio.house.stream || now - (radio.house.at || 0) > 25 * 60_000) && now >= (radio.houseTryAt || 0) && !(radio.keep && radio.keep.until > now)) {
     const hb = ['music', 'history', 'nature', 'music'][Math.floor(now / (25 * 60_000)) % 4];
     const ht = pickTopic(hb, radio, rnd());
     let real = null;
@@ -366,6 +366,7 @@ export function workshopPublic(sim, m, now) {
     workshop: { items: w.items, history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
+      keep: r.keep && r.keep.until > now ? { until: r.keep.until } : null,
       now: on, house: r.house && r.house.stream ? { id: r.house.id, band: r.house.band, freq: r.house.freq, wave: r.house.wave || 'FM', title: r.house.title, extract: r.house.extract, stream: r.house.stream, station: r.house.station, nowPlaying: r.house.nowPlaying } : null, dial: dialAt(now, level >= 4 ? r.found : []),
       favourites: favouritesOf(r), schedule: scheduleOf(r), found: level >= 4 ? r.found : [],
       shows: showsOf(r),

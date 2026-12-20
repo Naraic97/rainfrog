@@ -355,6 +355,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
+    ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | what you do with it or what it becomes, in a few plain words'] : []),
     ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).slice(-8).map((c) => `${c.id} | ${c.name || c.kind} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
@@ -422,13 +423,15 @@ export function readReply(text, maxSteps = 5) {
   const use = useLine[0] && /^p\d+$/i.test(useLine[0]) ? { item: useLine[0].toLowerCase(), where: (useLine[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(useLine.slice(2).join(' ')) } : null;
   const taLine = section('TAKE APART').split('\n')[0].split('|')[0].trim();
   const takeApart = taLine && !/^(none|no|nothing)\b/i.test(taLine) ? taLine : null;
+  const radioL = section('RADIO').split('\n')[0].trim().toLowerCase();
+  const radioKeep = /^(on|leave|keep|yes)\b/.test(radioL) ? 'on' : /^(off|turn|stop|no)\b/.test(radioL) ? 'off' : null;
   const press = /^\s*(yes|press)/i.test(section('PRESS').split('\n')[0]);
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -959,6 +962,9 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       btn = { workshop: pr.w, heard: [...(m.heard || []), { at: now, what: 'the rain frog sound button', desc: `a short bright pulsed chirp, in little groups of three, with rain behind it. The label said: ${shelf.BUTTON_CAPTION}`, kind: 'button' }].slice(-6), ...(pr.spent ? { voice: 'rainfrog' } : {}) };
     } else problems.push('PRESS: you have no rain frog sound button that still works');
   }
+  // the radio left on (or turned off) while he gets on with other things
+  if (r.radioKeep === 'on' && shelf.radioStation(m)) { const st = shelf.radioStation(m); btn = { ...btn, radio: { ...(m.radio || {}), house: st.stream ? { ...st, at: now } : (m.radio || {}).house, keep: { until: now + shelf.KEEP_MS, at: now } } }; add(`left the radio playing${st.station ? ` (${st.station.name})` : ''} and went on with other things`, 'radio'); }
+  else if (r.radioKeep === 'off' && m.radio && m.radio.keep) { btn = { ...btn, radio: { ...m.radio, keep: null } }; add('turned the radio off', 'radio'); }
   // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   if (r.gather) {

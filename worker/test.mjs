@@ -1693,3 +1693,17 @@ test('a live think that says PRESS plays the button once; the tenth press leaves
   assert.equal(r.m.voice, 'rainfrog');
   assert.ok(r.m.heard.some((h) => h.kind === 'button'));
 });
+
+test('RADIO on leaves the radio playing for hours; off turns it off; the page is told', async () => {
+  assert.equal(brain.readReply('=== THOUGHT ===\nhm\n=== RADIO ===\non').radioKeep, 'on');
+  assert.equal(brain.readReply('=== THOUGHT ===\nhm\n=== RADIO ===\noff').radioKeep, 'off');
+  const st = { id: 'x1', band: 'FM', stream: 'http://s.test/a', station: { name: 'Test FM' }, title: 'a song', at: T0 - 60000 };
+  const rad = { ...radio.emptyRadio(), listens: 3, house: st, now: st };
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nnice\n=== PLAN ===\nwait 1\n=== RADIO ===\non') }) });
+  const r = await brain.think(life.initialState(T0), { ...brain.emptyMind(), radio: rad }, T0, 0, {}, env());
+  assert.ok(r.m.radio.keep && r.m.radio.keep.until > T0 + 2 * 3600_000);
+  assert.ok(r.m.events.some((e) => /left the radio playing/.test(e.label)));
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nenough\n=== PLAN ===\nwait 1\n=== RADIO ===\noff') }) });
+  const r2 = await brain.think(life.initialState(T0 + 3600_000), r.m, T0 + 3600_000 + 13 * 60000, 0, {}, env());
+  assert.equal(r2.m.radio.keep, null);
+});
