@@ -5,7 +5,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
-import { MATERIALS, BASE_MATERIALS } from '../../docs/shapes.js';
+import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
 export const KEEP_EVENTS = 400;
@@ -756,7 +756,23 @@ export function mergeLiveInterests(prev, found, now) {
 
 // one live thought. Returns the new sim and mind.
 // two things once got the same id when made in the same moment; keep the one with a proper name and give the rest their own
+// things made of clay that were turned to grey stone by mistake (a part with no material used to default to stone): back to clay
+const CLAYISH = /clay|drum|bowl|hollow|pot\b|cup|dish|jar|rattle|whistle|pipe|horn/i;
+export function fixGreyClay(list) {
+  let changed = false;
+  const out = list.map((c) => {
+    const parts = c.model && c.model.parts;
+    if (c.kind !== 'own' || c.greyFix || !parts || !parts.length || !CLAYISH.test(c.name || '')) return c;
+    if (!parts.every((p) => p.mat === 'stone')) return c;
+    changed = true;
+    const fixed = applyMaterials(parts.map((p) => ({ ...p, mat: 'clay' })), ['clay']);
+    return { ...c, model: { ...c.model, parts: fixed }, mats: ['clay'], greyFix: 1 };
+  });
+  return changed ? out : list;
+}
 export function tidyCreations(m) {
+  const fixed = fixGreyClay(m.creations || []);
+  if (fixed !== (m.creations || [])) m = { ...m, creations: fixed };
   const list = m.creations || [];
   if (new Set(list.map((c) => c.id)).size === list.length) return m;
   const nameOk = (c) => !(sigWords(c.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(c.name || ''));

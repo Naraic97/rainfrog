@@ -16,7 +16,7 @@
   #hud.full::after { content: '▴'; }
 
   /* sound switch, small, above the bar */
-  #sound { top: auto !important; right: 10px !important; bottom: calc(var(--nav) + 10px); z-index: 4; background: rgba(247,244,236,0.9); border-radius: 18px; padding: 8px 14px; font-size: 14px; }
+  #sound { top: auto !important; right: 10px !important; bottom: calc(var(--nav) + 10px); z-index: 4; background: rgba(247,244,236,0.92); color: #2b332c !important; border-color: #9aa89a; border-radius: 18px; padding: 8px 14px; font-size: 14px; }
 
   /* the pages */
   #journal { top: 0; bottom: var(--nav); width: 100vw; border-left: 0; padding: calc(var(--top) + 12px) 14px 24px; transform: translateY(100%); visibility: hidden; transition: transform .25s, visibility 0s .25s; z-index: 5; }

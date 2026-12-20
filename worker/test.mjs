@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as life from '../docs/life.js';
 import * as brain from './src/brain.js';
+import { applyMaterials } from '../docs/shapes.js';
 import worker, { Frog } from './src/index.js';
 
 const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // midday UTC, awake
@@ -1580,4 +1581,15 @@ test('the instruments he makes have a sound that follows from what they are and 
     const c = sound.clean({ sounds: { x: { notes } } }).sounds.x.notes;
     assert.equal(c.length, notes.length, `${fam}: every note is a legal one`);
   }
+});
+
+test('a part with no material takes the nearest one by colour, and clay things that went grey are turned back to clay', () => {
+  const ok = ['sticks', 'reeds', 'clay', 'mud', 'stone', 'leaves'];
+  const parts = applyMaterials([{ shape: 'box', color: '#b3704a', size: [1, 1, 1], pos: [0, 0.5, 0] }, { shape: 'box', color: '#8a8a85', size: [1, 1, 1], pos: [0, 1.5, 0] }], ok);
+  assert.equal(parts[0].mat, 'clay'); assert.equal(parts[1].mat, 'stone');
+  const grey = { id: 'g1', kind: 'own', name: 'a small clay drum', model: { v: 1, parts: [{ shape: 'cylinder', mat: 'stone', color: '#86867e', size: [0.4, 0.3, 0.4], pos: [0, 0.15, 0] }] }, mats: ['stone'] };
+  const real = { id: 'g2', kind: 'own', name: 'a cairn of stones', model: { v: 1, parts: [{ shape: 'sphere', mat: 'stone', color: '#86867e', size: [0.4, 0.3, 0.4], pos: [0, 0.15, 0] }] }, mats: ['stone'] };
+  const out = brain.fixGreyClay([grey, real]);
+  assert.deepEqual(out[0].mats, ['clay']); assert.equal(out[0].model.parts[0].mat, 'clay'); assert.notEqual(out[0].model.parts[0].color, '#86867e');
+  assert.equal(out[1].mats[0], 'stone', 'a real stone thing stays stone');
 });

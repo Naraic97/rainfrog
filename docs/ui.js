@@ -3,8 +3,8 @@
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
 import { makeSound } from './sound.js';
 import { instrumentNotes } from './instruments.js';
-import { makeRadioUI } from './radioui.js?v=20261220e';
-import { dialText } from './dial.js';
+import { makeRadioUI } from './radioui.js?v=20261220f';
+import { dialText } from './dial.js?v=20261220f';
 import { addWorldSections, renderQuillTab, renderQuillCard } from './mindviews.js';
 
 

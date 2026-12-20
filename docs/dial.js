@@ -6,6 +6,9 @@
 // ukOnly: the BBC's home stations only play inside the UK. The Worker is outside the UK so it cannot test them;
 // they are taken on trust, each visitor's own browser tries them, and anyone abroad drops to the backup stations
 const S = (name, url, country, genre, ukOnly) => (ukOnly ? { name, url, country, genre, ukOnly: true } : { name, url, country, genre });
+// the BBC's own addresses keep changing, so its stations go through a public playlist that always points at the current one.
+// iPhones and Safari play these natively; where a browser cannot, the radio drops to a backup station and says so.
+const BBC = (id, br = 96000) => `https://lsn.lv/bbcradio.m3u8?station=${id}&bitrate=${br}`;
 const SOMA = (id, name, genre) => S(`SomaFM ${name}`, `https://ice1.somafm.com/${id}-128-mp3`, 'the United States', genre);
 export const CURATED = {
   music: [
@@ -33,7 +36,7 @@ export const CURATED = {
     S('Classic Vinyl HD', 'https://icecast.walmradio.com:8443/classic', 'the United States', 'oldies'),
     S('Radio Swiss Classic', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'Switzerland', 'classical'),
     S('BBC World Service', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'the United Kingdom', 'talk'),
-    S('BBC Radio 4', 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', 'the United Kingdom', 'talk', true),
+    S('BBC Radio 4', BBC('bbc_radio_fourfm'), 'the United Kingdom', 'talk', true),
     SOMA('7soul', 'Seven Inch Soul', 'oldies'), SOMA('seventies', 'Left Coast 70s', 'oldies'), SOMA('u80s', 'Underground 80s', 'oldies'),
     SOMA('bagel', 'BAGeL Radio', 'oldies'), SOMA('sf1033', 'SF 10-33', 'oldies'),
   ],
@@ -44,7 +47,7 @@ export const CURATED = {
     S('Radio Paradise Global', 'https://stream.radioparadise.com/global-128', 'the United States', 'world'),
     S('FIP World', 'https://icecast.radiofrance.fr/fipworld-midfi.mp3', 'France', 'world'),
     S('BBC World Service', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'the United Kingdom', 'talk'),
-    S('BBC Radio 4', 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', 'the United Kingdom', 'talk', true),
+    S('BBC Radio 4', BBC('bbc_radio_fourfm'), 'the United Kingdom', 'talk', true),
     SOMA('suburbsofgoa', 'Suburbs of Goa', 'world'), SOMA('thistle', 'Thistle Radio', 'world'), SOMA('reggae', 'Heavyweight Reggae', 'world'),
   ],
 };
@@ -117,6 +120,30 @@ const INTL = [
 ];
 CURATED.faraway.push(...INTL);
 
+// The United Kingdom on the medium wave. They keep their own spots from 531 kHz up, so no other station on the dial moves.
+const U = (name, url, genre) => S(name, url, 'the United Kingdom', genre, true);
+const B = (name, id, genre) => U(name, BBC(id), genre);
+const GLOBAL = (name, id, genre) => U(name, `https://media-ssl.musicradio.com/${id}`, genre);
+export const UK = [
+  B('BBC Radio 1', 'bbc_radio_one', 'pop'), B('BBC Radio 1Xtra', 'bbc_1xtra', 'urban'), B('BBC Radio 2', 'bbc_radio_two', 'pop'),
+  B('BBC Radio 3', 'bbc_radio_three', 'classical'), B('BBC Radio 4 Extra', 'bbc_radio_four_extra', 'drama'), B('BBC Radio 5 Live', 'bbc_radio_five_live', 'talk'),
+  B('BBC Radio 6 Music', 'bbc_6music', 'indie'), B('BBC Asian Network', 'bbc_asian_network', 'asian'),
+  B('BBC Radio Scotland', 'bbc_radio_scotland_fm', 'talk'), B('BBC Radio Wales', 'bbc_radio_wales_fm', 'talk'), B('BBC Radio Ulster', 'bbc_radio_ulster', 'talk'),
+  B('BBC Radio Cymru', 'bbc_radio_cymru', 'welsh'), B('BBC Radio nan Gaidheal', 'bbc_radio_nan_gaidheal', 'gaelic'),
+  B('BBC WM', 'bbc_wm', 'local'), B('BBC Coventry and Warwickshire', 'bbc_radio_coventry_warwickshire', 'local'), B('BBC Hereford and Worcester', 'bbc_radio_hereford_worcester', 'local'),
+  B('BBC Radio Shropshire', 'bbc_radio_shropshire', 'local'), B('BBC Radio Stoke', 'bbc_radio_stoke', 'local'), B('BBC Radio Derby', 'bbc_radio_derby', 'local'),
+  B('BBC Radio Leicester', 'bbc_radio_leicester', 'local'), B('BBC Radio Nottingham', 'bbc_radio_nottingham', 'local'), B('BBC Radio London', 'bbc_london', 'local'),
+  B('BBC Radio Manchester', 'bbc_radio_manchester', 'local'), B('BBC Radio Merseyside', 'bbc_radio_merseyside', 'local'), B('BBC Radio Leeds', 'bbc_radio_leeds', 'local'),
+  B('BBC Radio Sheffield', 'bbc_radio_sheffield', 'local'), B('BBC Newcastle', 'bbc_radio_newcastle', 'local'), B('BBC Radio Bristol', 'bbc_radio_bristol', 'local'),
+  B('BBC Radio Solent', 'bbc_radio_solent', 'local'), B('BBC Radio Oxford', 'bbc_radio_oxford', 'local'), B('BBC Radio Kent', 'bbc_radio_kent', 'local'),
+  B('BBC Radio Cornwall', 'bbc_radio_cornwall', 'local'), B('BBC Radio Devon', 'bbc_radio_devon', 'local'), B('BBC Radio Norfolk', 'bbc_radio_norfolk', 'local'),
+  GLOBAL('Classic FM', 'ClassicFM', 'classical'), GLOBAL('Capital', 'CapitalUK', 'pop'), GLOBAL('Capital Xtra', 'CapitalXTRA', 'urban'), GLOBAL('Heart', 'HeartUK', 'pop'),
+  GLOBAL('Heart 80s', 'Heart80s', 'oldies'), GLOBAL('Smooth', 'SmoothUK', 'mellow'), GLOBAL('Gold', 'Gold', 'oldies'),
+  U('Resonance FM', 'https://stream.resonance.fm/resonance', 'eclectic'),
+];
+const UK_NAMES = new Set(UK.map((u) => u.name));
+CURATED.faraway.push(...UK.filter((u) => !CURATED.faraway.some((x) => x.name === u.name)));
+
 export const WAVES = {
   LW: { name: 'LW', unit: 'kHz', min: 153, max: 279, step: 1, lock: 3 },
   MW: { name: 'MW', unit: 'kHz', min: 531, max: 1602, step: 9, lock: 8 },
@@ -127,7 +154,10 @@ const REAL = { 'BBC Radio 4': ['LW', 198], 'BBC World Service': ['MW', 648] };
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 // which wave a station is on
 const BASE_ONLY = new Set(['music', 'history', 'nature', 'sky', 'deep'].flatMap((b) => CURATED[b].map((s) => s.name)));
-export const waveOf = (s) => (REAL[s.name] ? REAL[s.name][0] : BASE_ONLY.has(s.name) ? 'FM' : 'SW');
+export const waveOf = (s) => (REAL[s.name] ? REAL[s.name][0] : UK_NAMES.has(s.name) ? 'MW' : BASE_ONLY.has(s.name) ? 'FM' : 'SW');
+// medium-wave spots for the UK set: from the name, nudged along when two land together (BBC World Service holds 648)
+const UK_FREQ = {};
+{ const taken = new Set([13]); for (const u of [...UK].sort((a, b) => hash(a.name) - hash(b.name) || a.name.localeCompare(b.name))) { let k = hash(u.name) % 120; while (taken.has(k)) k = (k + 1) % 120; taken.add(k); UK_FREQ[u.name] = 531 + 9 * k; } }
 // a stable, spread-out FM spot for each of the other stations (a fixed order, so it never moves)
 const UNIQUE = [];
 for (const list of Object.values(CURATED)) for (const s of list) if (!UNIQUE.some((u) => u.name === s.name)) UNIQUE.push(s);
@@ -138,6 +168,7 @@ const SLOT = Math.max(0.4, Math.floor(((107.7 - 88.1) / Math.max(1, FM_ORDER.len
 const SW_SLOT = Math.max(0.25, Math.floor(((19.7 - 6.0) / Math.max(1, SW_ORDER.length)) * 100) / 100);
 export const STATIONS = UNIQUE.map((s) => {
   if (REAL[s.name]) return { ...s, wave: REAL[s.name][0], freq: REAL[s.name][1] };
+  if (UK_NAMES.has(s.name)) return { ...s, wave: 'MW', freq: UK_FREQ[s.name] };
   if (waveOf(s) === 'SW') return { ...s, wave: 'SW', freq: Math.round((6.0 + SW_ORDER.indexOf(s) * SW_SLOT) * 100) / 100 };
   return { ...s, wave: 'FM', freq: Math.round((88.1 + FM_ORDER.indexOf(s) * SLOT) * 10) / 10 };
 });

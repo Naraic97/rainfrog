@@ -31,11 +31,20 @@ const shade = (hex, i) => {
   return '#' + [1, 3, 5].map((a) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(a, a + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
 };
 // every part made of one of the materials he has: its colour, shine and glow come from the material, not from the model's guess
+// a part that was not given a material takes the one whose colour it is closest to (never plain grey stone by default)
+const rgbOf = (hex) => (/^#[0-9a-f]{6}$/i.test(hex || '') ? [1, 3, 5].map((a) => parseInt(hex.slice(a, a + 2), 16)) : null);
+export function nearestMat(color, ok) {
+  const c = rgbOf(color);
+  if (!c) return ok.includes('clay') ? 'clay' : ok[0];
+  let best = ok[0], bd = Infinity;
+  for (const k of ok) { const m = rgbOf(MATERIALS[k].color); const d = m ? (m[0] - c[0]) ** 2 + (m[1] - c[1]) ** 2 + (m[2] - c[2]) ** 2 : Infinity; if (d < bd) { bd = d; best = k; } }
+  return best;
+}
 export function applyMaterials(parts, allowed) {
   const ok = (allowed || []).filter((k) => MATERIALS[k]);
   if (!ok.length) return parts;
   return parts.map((p, i) => {
-    let mat = MATERIALS[p.mat] ? p.mat : 'stone';
+    let mat = MATERIALS[p.mat] ? p.mat : nearestMat(p.color, ok);
     for (let n = 0; n < 3 && !ok.includes(mat); n++) mat = FALLBACK[mat] || 'stone';
     if (!ok.includes(mat)) mat = ok[0];
     const d = MATERIALS[mat];

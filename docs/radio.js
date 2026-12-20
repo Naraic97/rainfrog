@@ -172,6 +172,12 @@ export function broadcast(band, topic, r, ctx = {}) {
 
 // when nobody is listening the radio is still playing something: the dial wanders by itself, so this is what it is on
 // real streams that play almost everywhere, used when the chosen station will not play in a visitor's browser
+// SomaFM runs several servers and two formats; when one will not play on someone's phone, the others often do
+export function alternates(url) {
+  const m = /^https:\/\/ice\d\.somafm\.com\/([\w-]+?)-\d+-(?:mp3|aac)$/.exec(url || '');
+  if (!m) return [];
+  return [`https://ice2.somafm.com/${m[1]}-128-mp3`, `https://ice4.somafm.com/${m[1]}-128-mp3`, `https://ice1.somafm.com/${m[1]}-128-aac`].filter((u) => u !== url);
+}
 export const BACKUP_STREAMS = [
   { url: 'https://stream.radioparadise.com/mp3-128', name: 'Radio Paradise', country: 'the United States' },
   { url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', name: 'Radio Swiss Classic', country: 'Switzerland' },
@@ -347,7 +353,7 @@ export function makeRadioAudio() {
     // a real station: just play the stream. If it will not play here, fall back to something made up so it is never silent.
     // Some stations will not play in some browsers, so other real stations are tried before anything made up is used.
     if (st.stream && /^https:\/\//.test(st.stream) && typeof Audio !== 'undefined') {
-      const tries = [{ url: st.stream, name: null }, ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
+      const tries = [{ url: st.stream, name: null }, ...alternates(st.stream).map((url) => ({ url, name: null, alt: true })), ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
       let i = 0, el = null;
       const kill = () => { try { if (el && el === shared && sharedOwner !== T) { el = null; return; } if (el) { el.onerror = null; el.onplaying = null; el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
       T.add({ stop: kill, disconnect() {} });
@@ -364,7 +370,7 @@ export function makeRadioAudio() {
           mine.onerror = () => { if (el === mine && i === mark) next(); };
           mine.onplaying = () => { if (el === mine && i === mark) tell(t.name ? 'backup' : 'playing', t.name); };
           tell('connecting');
-          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) next(); }, 12000); // never waits for ever on a stream that goes nowhere
+          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) next(); }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
           const p = mine.play(); if (p && p.catch) p.catch((e) => { if (el !== mine || i !== mark) return; if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') giveUp(); else next(); });
           if (t.name && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('radio-backup', { detail: { name: t.name, country: t.country } }));
         } catch (e) { next(); }
