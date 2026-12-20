@@ -228,6 +228,12 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
 
 const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
 
+// What the island gives for free. Leather, metal, a recording and the like can only be brought by a visitor.
+const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?)\b/i;
+export const gatherable = (text) => GATHER_RE.test(String(text || ''));
+const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond' };
+const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
+
 export function shouldThink(sim, m, now, cfg) {
   const day = dayOf(now);
   const used = m.day === day ? m.thinksToday : 0;
@@ -264,7 +270,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | what you do with it or what it becomes, in a few plain words'] : []),
-    '=== WISH ===  (optional: something you wish you had, to use or make things with. Visitors can leave things for you, and they only will if they know what you would like. One line: what | why)',
+    ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something the island gives for free. Clay or mud at the pond or puddle; stones, flat stones and pebbles at the hill or pond; sticks, twigs and reeds at the burrow, hill or pond; seeds at the bug patch, hill or pond. One line: place | what. It goes in your pack, and you can USE it to make things. You can do this about every half hour. Do not wish for these, gather them yourself.)', 'place | what you pick up'] : []),
+    '=== WISH ===  (optional: something you cannot find on the island, that only a visitor could bring: leather, string, metal, a recording. Visitors can leave things for you, and they only will if they know what you would like. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
     ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
@@ -294,6 +301,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
+  if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
@@ -322,9 +330,11 @@ export function readReply(text, maxSteps = 5) {
   const useLine = section('USE').split('\n')[0].split('|').map((x) => x.trim());
   const use = useLine[0] && /^p\d+$/i.test(useLine[0]) ? { item: useLine[0].toLowerCase(), where: (useLine[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(useLine.slice(2).join(' ')) } : null;
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
+  const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
+  const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -720,8 +730,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   let wishes = m.wishes || [];
   const heardCall = (m.heard || []).length > 0;
   const callWish = (w) => heardCall && /frog|croak|call/i.test(w.name) && /\b(hear|heard|listen|recording|recorded|call|sound)\b/i.test(`${w.name} ${w.why || ''}`);
-  wishes = wishes.filter((w) => !callWish(w));
-  if (r.wish && !callWish(r.wish) && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase() || overlapOf(w.name, r.wish.name) >= 0.6)) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
+  wishes = wishes.filter((w) => !callWish(w) && !gatherable(w.name));
+  if (r.wish && !callWish(r.wish) && !gatherable(r.wish.name) && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase() || overlapOf(w.name, r.wish.name) >= 0.6)) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
   // using something from the pack: seeds are planted and used up; anything else becomes something of his own and is kept
   let pack = m.pack || [];
   if (r.use) {
@@ -739,9 +749,23 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       }
     }
   }
+  // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
+  let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
+  if (r.gather) {
+    const g = r.gather;
+    if (!GATHER_PLACES[g.where]) problems.push(`GATHER: you can gather at ${Object.values(GATHER_PLACES).join(', ')}`);
+    else if (!gatherable(g.name)) problems.push('GATHER: the island gives clay, stones, sticks, reeds and seeds. Anything else has to be brought by a visitor, so wish for it instead.');
+    else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you picked something up a little while ago, give it a while');
+    else if (pack.length >= MAX_PACK_G) problems.push('GATHER: your pack is full. Use something from it first.');
+    else {
+      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${GATHER_PLACES[g.where]}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
+      next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
+      add(`went to ${GATHER_PLACES[g.where]} to gather ${g.name}`, 'make');
+    }
+  }
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, pack, wishes, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, pack, packNext, gatherAt, wishes, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read

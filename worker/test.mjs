@@ -1381,3 +1381,31 @@ test('recordings he has heard are in his thinking, old "hear a real call" wishes
   assert.doesNotMatch(brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user, /You HAVE heard/);
   assert.match(brain.buildPrompt(sim, { ...brain.emptyMind(), heard }, T0, 3, {}, env()).system, /LOOK UP/);
 });
+
+test('he can gather what the island gives (clay, stones, sticks, seeds), not leather, and gatherable wishes are dropped', async () => {
+  assert.ok(brain.gatherable('a few spare wooden pegs') && brain.gatherable('a flat, smooth stone') && brain.gatherable('more soft clay') && brain.gatherable('a bag of seeds') && brain.gatherable('a second beater, soft-headed'));
+  assert.ok(!brain.gatherable('a piece of leather') && !brain.gatherable('a recording of a bird'));
+  const gatherReply = (line) => `=== THOUGHT ===\nI need clay.\n=== PLAN ===\nwait 5\n=== GATHER ===\n${line}\n=== END ===`;
+  const run = async (line, m0 = brain.emptyMind(), at = T0) => { net({ model: () => ({ status: 200, body: okBody(gatherReply(line)) }) }); return brain.think(life.initialState(T0), m0, at, 3, {}, env()); };
+  let r = await run('pond | soft clay from the bank');
+  assert.equal(r.m.pack.length, 1);
+  assert.match(r.m.pack[0].name, /soft clay/);
+  assert.equal(r.m.pack[0].id, 'p1');
+  assert.equal(r.sim.queue[0].a, 'go');
+  // only once in a while
+  r = await run('hill | a flat stone', r.m, T0 + 5 * 60_000);
+  assert.equal(r.m.pack.length, 1);
+  assert.match(r.problems.join(' '), /a little while ago/);
+  // not leather, not an odd place
+  r = await run('pond | a leather strap');
+  assert.equal(r.m.pack.length || 0, 0);
+  assert.match(r.problems.join(' '), /brought by a visitor/);
+  r = await run('cafe | a stick');
+  assert.match(r.problems.join(' '), /you can gather at/);
+  // a wish he already has for something gatherable is dropped, and he is told he can fetch it
+  const m = { ...brain.emptyMind(), wishes: [{ at: T0, name: 'more soft clay', why: 'drums' }, { at: T0, name: 'a piece of leather', why: 'skin' }] };
+  const p = brain.buildPrompt(life.initialState(T0), m, T0, 3, {}, env()).user;
+  assert.match(p, /Go and GATHER them yourself/);
+  r = await run('none', m);
+  assert.deepEqual(r.m.wishes.map((w) => w.name), ['a piece of leather']);
+});
