@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>a frog</title>
 <style>
   html, body { margin: 0; height: 100%; background: #dfe6dc; overflow: hidden; font-family: Georgia, serif; color: #2b332c; }
@@ -160,6 +160,8 @@
   .mrow { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: center; margin: 3px 0; font-size: 13px; } .mrow b { font-weight: 500; text-align: right; }
   .meter { height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 4px; transition: width .6s; }
 </style>
+<style>#mnav,#mtoast{display:none}</style>
+<link rel="stylesheet" href="mobile.css?v=20261220a">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -178,5 +180,6 @@
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
 <script type="module" src="world.js?v=20261219v"></script>
 <script type="module" src="ui.js?v=20261219v"></script>
+<script src="mobile.js?v=20261220a" defer></script>
 </body>
 </html>
