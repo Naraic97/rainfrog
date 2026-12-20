@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261220p';
 import { makeSound } from './sound.js?v=20261220m';
 import { instrumentNotes } from './instruments.js';
 import { makeRadioUI } from './radioui.js?v=20261220f';
@@ -129,7 +129,7 @@ function renderInterests() {
   const wake = (data.abilities && data.abilities.wake) || 0;
   view.append(el('p', 'quiet', 'What it says it is interested in, and what it wants. It restates these each reflection, so you can see them grow and fade.'));
   if (!d.interests.length && !((live && live.interests) || []).length) view.append(el('p', '', 'Nothing yet. It has not said it is interested in anything.'));
-  for (const i of d.interests) {
+  for (const i of mergeInterests(d.interests)) {
     const box = el('div', 'entry');
     const h = el('h2', '', `${dots(i.strength)} · since reflection ${i.first} · last said in reflection ${i.last}${wake && i.last < wake - 3 ? ' · fading' : ''}`);
     box.append(h, el('p', '', i.name));
@@ -233,14 +233,14 @@ function renderMind() {
   sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? `Its sound skill is level ${Math.max(1, soundLevel(skills))} of 5. It can write its own sounds, and better skill makes them richer.` : `It can only peep for now. To write its own sounds it needs ${snd.missing.join(' and ')}.`));
   if (sound.names.length) {
     const row = el('p', '', 'Sounds it has made:');
-    for (const n of sound.names) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
+    for (const n of sound.names.filter((x) => x !== 'wild' && x !== 'raincall')) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
     sk.append(row);
   }
   if (locked.length) { sk.append(el('p', 'k', 'Still locked:')); for (const l of locked) sk.append(el('p', 'quiet', l)); }
   view.append(sk);
 
   const ints = [...(data.interests.interests || []), ...((L.interests || []).filter((x) => !(data.interests.interests || []).some((y) => y.name.toLowerCase() === String(x.name).toLowerCase())))];
-  const top = ints.slice().sort((a, b2) => (b2.strength || 0) - (a.strength || 0)).slice(0, 5);
+  const top = mergeInterests(ints).sort((a, b2) => (b2.strength || 0) - (a.strength || 0)).slice(0, 5);
   const wants = data.interests.wants || [];
   const int = el('div', 'entry');
   int.append(el('h2', '', 'WHAT IT IS INTERESTED IN'));

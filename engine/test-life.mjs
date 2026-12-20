@@ -360,3 +360,12 @@ test('Quill goes to the radio only along with Mizzle: he joins most listens and 
   assert.equal(alone, 0, 'never alone at the radio');
   assert.ok(joined > on * 0.45 && joined < on, `joined ${joined}/${on}`);
 });
+
+test('near-duplicate interests are one skill, and where a lookup came from is not part of the name', () => {
+  const ints = ['rain frog calls', 'youtube: rain frog call recording', 'rain frogs', 'Strawberry rain frog calls', 'sounds: rain frog call', 'sounds', 'calls', 'soul'].map((name) => ({ name, strength: 3 }));
+  const xp = { 'rain frog calls': 200, 'youtube rain frog call recording': 190, 'rain frogs': 185, 'sounds rain frog call': 181, sounds: 185, calls: 60, soul: 30 };
+  const list = skillList(ints, xp, {});
+  assert.deepEqual(list.map((k) => k.name), ['rain frog calls', 'sounds', 'calls', 'soul']);
+  assert.equal(list[0].level, 5);
+  assert.deepEqual(skillList([{ name: 'youtube: snails', strength: 3 }], { 'youtube snails': 30 }, {}).map((k) => [k.name, k.level]), [['snails', 2]]);
+});

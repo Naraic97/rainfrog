@@ -115,7 +115,7 @@ export function allInterests(m, memory = null) {
     if (have) { have.mentions = Math.max(have.mentions || 0, i.mentions || 0); continue; }
     out.push({ name: i.name, strength: i.strength || 1, mentions: i.mentions || 0 });
   }
-  return out;
+  return life.mergeInterests(out);
 }
 export function skillsOf(sim, m, memory = null) {
   const list = allInterests(m, memory);
@@ -351,7 +351,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'Do not invent facts about the world beyond what you are told. Keep it small and natural. First person, plain words.',
     'Reply in exactly this form:',
     '=== THOUGHT ===',
-    'what is on your mind, as long or as short as it really is. Say all of it, do not cut it short',
+    'what is on your mind. Usually two to five sentences. Go longer only when you really have something to work through, and then put a blank line between one thought and the next. Do not go over everything you hold again each time: say what is new, or what you are deciding now. Never cut a thought off halfway',
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
@@ -415,7 +415,7 @@ export function readReply(text, maxSteps = 5) {
     const m = String(text || '').match(new RegExp(`=== ${name} ===\\s*([\\s\\S]*?)(?:\\n=== [A-Z ]+ ===|$)`));
     return m ? m[1].trim() : '';
   };
-  const thought = section('THOUGHT').replace(/\s+/g, ' ').slice(0, 3000);
+  const thought = section('THOUGHT').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000);
   const reply = section('REPLY').replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').slice(0, 3000);
   const { intents, problems } = mind.parsePlan(section('PLAN'), maxSteps);
   const interests = mind.parseInterests(section('INTERESTS')).list;

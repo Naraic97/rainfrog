@@ -144,17 +144,41 @@ export function skillExtra(interests, practice = {}, coding = 0) {
   return out;
 }
 // its skills: one per real interest, strongest first
+// Near-duplicates are one skill: "rain frog calls", "rain frogs", "youtube: rain frog call recording" and "sounds: rain frog call" are all the same
+// interest, written differently (where a lookup came from is not part of what the interest is). They are merged into one, keeping the best name and the most xp.
+const SOURCE_PREFIX = /^\s*(youtube|sounds?|wikipedia|news|books?|library|poetry|dictionary)\s*:\s*/i;
+const FILLER = new Set(['and', 'of', 'the', 'a', 'to', 'for', 'in', 'on', 'with', 'call', 'record', 'recording', 'sound', 'video', 'clip', 'noise', 'youtube']);
+const stemOf = (w) => (w.length > 4 ? w.replace(/(ings?|es|s)$/, '') : w.replace(/s$/, ''));
+export const cleanInterestName = (n) => String(n || '').replace(SOURCE_PREFIX, '').trim();
+const groupKey = (name) => {
+  const clean = cleanInterestName(name);
+  const stems = [...new Set(wordsOf(clean).map(stemOf))].filter((w) => !FILLER.has(w)).sort();
+  return stems.length ? stems.join(' ') : interestKey(clean);
+};
+// groups of items whose names are about the same thing: the same words once fillers and plurals are ignored, or one name is the other plus a word
+// ("rain frog" and "strawberry rain frog"). Returns arrays of the original items.
+export function groupSimilar(items) {
+  const info = items.map((it) => { const key = groupKey(it.name); return { it, key, stems: new Set(key.split(' ')) }; });
+  const parent = info.map((_, i) => i);
+  const find = (i) => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  const sub = (a, b) => a.stems.size >= 2 && b.stems.size - a.stems.size <= 1 && [...a.stems].every((w) => b.stems.has(w));
+  for (let i = 0; i < info.length; i++) for (let j = i + 1; j < info.length; j++) if (info[i].key === info[j].key || sub(info[i], info[j]) || sub(info[j], info[i])) parent[find(j)] = find(i);
+  const out = new Map();
+  info.forEach((x, i) => { const r = find(i); out.set(r, [...(out.get(r) || []), x.it]); });
+  return [...out.values()];
+}
 export function skillList(interests, xp = {}, extra = {}) {
-  const seen = new Set(), out = [];
-  for (const i of interests || []) {
-    const key = interestKey(i.name);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    if ((i.strength === undefined ? 3 : i.strength) < 2) continue;
-    const total = (xp[key] || 0) + (extra[key] || 0);
-    out.push({ key, name: i.name, xp: round2(total), level: levelOf(total) });
-  }
-  return out.sort((a, b) => b.xp - a.xp);
+  const real = (interests || []).filter((i) => interestKey(i.name) && (i.strength === undefined ? 3 : i.strength) >= 2)
+    .map((i) => { const key = interestKey(i.name); return { key, name: cleanInterestName(i.name) || i.name, xp: round2((xp[key] || 0) + (extra[key] || 0)), prefixed: SOURCE_PREFIX.test(String(i.name)) }; });
+  return groupSimilar(real).map((g) => {
+    const best = g.slice().sort((a, b) => (a.prefixed - b.prefixed) || (b.xp - a.xp) || (a.name.length - b.name.length))[0];
+    const total = Math.max(...g.map((x) => x.xp));
+    return { key: best.key, name: best.name, xp: total, level: levelOf(total) };
+  }).sort((a, b) => b.xp - a.xp);
+}
+// the same for the plain list of interests it holds: one entry per real interest, strongest first
+export function mergeInterests(list) {
+  return groupSimilar(list || []).map((g) => { const best = g.slice().sort((a, b) => ((b.strength || 0) - (a.strength || 0)) || (a.name.length - b.name.length))[0]; return { ...best, name: cleanInterestName(best.name) || best.name, strength: Math.max(...g.map((x) => x.strength || 0)) }; });
 }
 // bigger abilities that are earned the same way, from a level in an interest about the right thing
 export const SKILL_GATES = {
