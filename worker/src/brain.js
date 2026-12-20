@@ -247,18 +247,21 @@ const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
 const NEEDS = [
   { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made', topic: 'Knapping' } },
   { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|rawhide|leather|hides?|pelts?|drum ?skin|skin[- ]head)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made', topic: 'Bone needle' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
-  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard', prim: { learn: /pit fir|pit kiln|bonfire fir|clamp kiln|firing pottery|pottery is fired|earthenware|ceramic/i, lookup: 'how pottery was fired in a pit', topic: 'Earthenware' } },
-  { id: 'forge', for: /\b(metal|iron|copper|bronze|brass|steel|nails?|forged|wire|anvil)\b/i, have: /\b(forge|anvil|furnace)\b/i, need: 'a forge and some metal', why: 'work metal', material: /\b(metal|iron|copper|bronze|brass|steel)\b/i },
+  { id: 'fire', for: /\b(hearth|fire[- ]?pit|campfire|bonfire|fireplace|fire ring|torch|charcoal)\b/i, have: /\b(hearth|fire[- ]?pit|campfire|bonfire|fireplace|fire ring)\b/i, need: 'a fire (a hearth lit with flint and dry tinder)', why: 'keep a fire burning', prim: { learn: /control of fire|fire[- ]?mak|making fire|bow drill|fire drill|flint and steel|friction|tinder|strike[- ]a[- ]light|hearth/i, lookup: 'how people first made and kept fire', topic: 'Control of fire by early humans', requires: ['stone'] } },
+  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard', prim: { learn: /pit fir|pit kiln|bonfire fir|clamp kiln|firing pottery|pottery is fired|earthenware|ceramic/i, lookup: 'how pottery was fired in a pit', topic: 'Earthenware', requires: ['fire'] } },
+  { id: 'forge', for: /\b(metal|iron|copper|bronze|brass|steel|nails?|forged|wire|anvil)\b/i, have: /\b(forge|anvil|furnace)\b/i, need: 'a forge and some metal', why: 'work metal', prim: { learn: /forge|smelt|bloomery|blacksmith|bronze age|iron age|metallurg/i, lookup: 'how metal was first smelted and forged', topic: 'Bloomery', requires: ['kiln'] }, material: /\b(metal|iron|copper|bronze|brass|steel)\b/i },
 ];
 export const ownedNames = (m) => [...(m.pack || []).map((p) => `${p.name} ${p.note || ''}`), ...((m.workshop && m.workshop.items) || []).map((i) => `${i.name} ${i.note || ''}`), ...(m.creations || []).filter((c) => c.kind === 'own').map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.tools || [])].join(' | ');
 const learnedText = (m) => (m.learned || []).join(' | ');
-// making a tool itself by hand: only after he has read how it was done long ago, and not at all for a forge
+// making a tool itself by hand: only after he has read how it was done long ago, and only once the craft before it is his (fire, then a kiln, then a forge)
 export function toolMaking(m, text) {
   const t = String(text || '');
   for (const n of NEEDS) {
     if (!n.have.test(t)) continue;
     if (!n.prim) return { n, error: `MAKE: ${n.need} cannot be made by hand on this island. Put it under WISH and a visitor may bring it.` };
     if (!n.prim.learn.test(learnedText(m))) return { n, error: `MAKE: you do not know how to make ${n.need} by hand yet. Read about how people made a simple one long ago first (LOOK UP: ${n.prim.lookup}), then try.` };
+    const lack = (n.prim.requires || []).filter((id) => !techOf(m).steps.find((x) => x.id === id).done);
+    if (lack.length) return { n, error: `MAKE: you cannot make ${n.need} yet. Each craft is learned from the one before: first you need ${lack.map((id) => TECH.find((x) => x.id === id).label).join(' and ')}.` };
     return { n, ok: true };
   }
   return null;
@@ -284,7 +287,7 @@ export function materialsOf(m) {
   if (/\b(string|rope|cord|twine|thread)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'own' && /\b(cord|rope|twine)\b/i.test(`${c.name || ''} ${c.desc || ''}`))) out.push('cord');
   if (has('forge') && /\b(iron|steel|metal|brass|copper|bronze|nails?|wire)\b/i.test(own)) out.push('metal');
   if (/\b(glass|bottle|jar|lens|magnifying)\b/i.test(own)) out.push('glass');
-  if (/\b(lantern|lamp|candle)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'lantern')) out.push('light');
+  if (has('fire') || /\b(lantern|lamp|candle)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'lantern')) out.push('light');
   return out;
 }
 
@@ -296,19 +299,21 @@ export const TECH = [
   { id: 'carve', label: 'carved wood', re: /\b(carved|whittl\w*|tuning pegs?|wooden (?:spoon|bowl|handle))\b/i },
   { id: 'needle', label: 'a bone needle', re: /\b(needle|awl)\b/i },
   { id: 'skin', label: 'working a skin', re: /\b(leather|hide|stitched|sewn|drum ?skin)\b/i },
-  { id: 'fire', label: 'firing clay', re: /\b(kiln|pit[- ]?fir\w*|fired)\b/i },
+  { id: 'fire', label: 'fire, a hearth of his own', re: /\b(hearth|fire[- ]?pit|firepit|campfire|bonfire|fireplace|fire ring)\b/i },
+  { id: 'kiln', label: 'a kiln, firing clay hard', re: /\b(kiln|pit[- ]kiln|pit[- ]?fir\w*|fired)\b/i },
   { id: 'music', label: 'a made instrument', re: /\b(drum|whistle|flute|rattle|pipe|horn|shaker)\b/i },
   { id: 'home', label: 'a shelter of his own', built: true },
-  { id: 'metal', label: 'working metal', re: /\b(forge|iron|copper|bronze|metal)\b/i },
+  { id: 'smelt', label: 'smelting metal out of ore', re: /\b(smelt\w*|ingot|bloom(?:ery)?|slag)\b/i },
+  { id: 'metal', label: 'a forge, working metal', re: /\b(forge|anvil|forged)\b/i },
 ];
 export function techOf(m) {
   const made = (m.creations || []).filter((c) => c.kind === 'own' || c.kind === 'build');
   const texts = [...made.map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.pack || []).map((p) => p.name || '')];
   const steps = TECH.map((t) => ({ id: t.id, label: t.label, done: t.built ? made.some((c) => c.kind === 'build' && c.done) : texts.some((x) => t.re.test(x)) }));
   const has = (id) => steps.find((x) => x.id === id).done;
-  const crafts = ['cord', 'weave', 'carve', 'needle', 'skin', 'fire'].filter(has).length;
+  const crafts = ['cord', 'weave', 'carve', 'needle', 'skin', 'fire', 'kiln'].filter(has).length;
   const era = has('metal') ? 'Metal age' : crafts >= 3 ? 'Craft age' : has('stone') ? 'Stone age' : 'Hands only';
-  return { era, steps, next: steps.filter((x) => !x.done && x.id !== 'metal').slice(0, 3).map((x) => x.label) };
+  return { era, steps, next: steps.filter((x) => !x.done).slice(0, 3).map((x) => x.label) };
 }
 
 export function shouldThink(sim, m, now, cfg) {
@@ -380,7 +385,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
-  { const t = techOf(m); parts.push(`You make things the way the first people did, one craft learned from the last. Where you are in that: ${t.era}. People at this point often learned next: ${t.next.join(', ')}. You do not have to follow that; it is only what tended to come next, and what you find out for yourself is yours.`); }
+  { const t = techOf(m); parts.push(`You make things the way the first people did, one craft learned from the last. Where you are in that: ${t.era}. People at this point often learned next: ${t.next.join(', ')}. You do not have to follow that; it is only what tended to come next, and what you find out for yourself is yours. Fire is the great door: a hearth first (read about how people first made and kept fire, and you need a flint or stone tool to strike it), then a kiln to fire clay hard, then smelting metal out of ore and a forge. Each one has to come before the next, and ore itself only comes from a visitor, so wish for it when you are ready.`); }
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);

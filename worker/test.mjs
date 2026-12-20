@@ -1445,7 +1445,7 @@ test('what needs a tool cannot be made without it; he is told, and the tool goes
   assert.match(brain.buildPrompt(sim, withKnife, T0, 3, {}, env()).user, /You have: a small knife or a saw/);
 });
 
-test('he can make a rough tool by hand only after reading how it was done, never a forge, and the tool then unlocks the work', async () => {
+test('he can make a rough tool by hand only after reading how it was done, a forge only after fire and a kiln, and the tool then unlocks the work', async () => {
   const sim = life.initialState(T0, 1337, []);
   const m0 = brain.emptyMind();
   const knife = { kind: 'own', where: 'hill', name: 'flaked stone knife', desc: 'a sharp flake of stone with a wrapped reed grip' };
@@ -1454,8 +1454,8 @@ test('he can make a rough tool by hand only after reading how it was done, never
   let r = brain.placeCreation(sim, m0, knife, at, null, { force: true });
   assert.match(r.error, /do not know how to make a small knife or a saw by hand yet/);
   assert.match(r.error, /LOOK UP: how a flaked stone knife was made/);
-  // never a forge
-  assert.match(brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'forge', desc: 'a clay forge' }, at, null, { force: true }).error, /cannot be made by hand/);
+  // a forge only comes after reading about it, and only once fire and a kiln are his
+  assert.match(brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'forge', desc: 'a clay forge' }, at, null, { force: true }).error, /do not know how to make a forge and some metal by hand yet/);
   // after the cafe page about it
   const read = { ...m0, learned: ['wikipedia: stone tool Stone tool A stone tool is any tool made partially or wholly from stone. Flint knapping flakes stone into sharp blades.'] };
   r = brain.placeCreation(sim, read, knife, at, null, { force: true });
@@ -1623,4 +1623,20 @@ test('taking something he made apart: it stays until he is done, then goes and i
   const lost = brain.finishDismantle(full, 5);
   assert.equal(lost.pack.length, 6);
   assert.match(lost.events[0].label, /on the ground/);
+});
+
+test('fire comes before a kiln, and a kiln before a forge', () => {
+  const base = { learned: [], pack: [], creations: [], workshop: { items: [] }, tools: [] };
+  // no stone tool and nothing read: a hearth is refused for the right reason
+  const a = brain.toolMaking({ ...base, learned: ['Control of fire by early humans: flint, tinder, hearth'] }, 'a hearth of stones');
+  assert.match(a.error, /first you need a stone tool/);
+  const withStone = { ...base, creations: [{ kind: 'own', name: 'flint knife', desc: 'a stone knife' }], learned: ['Control of fire by early humans: tinder and hearth'] };
+  assert.equal(brain.toolMaking(withStone, 'a hearth of stones').ok, true);
+  // a kiln needs the hearth first, a forge needs the kiln first
+  const k = brain.toolMaking({ ...withStone, learned: [...withStone.learned, 'Earthenware: pit firing pottery'] }, 'a clay kiln');
+  assert.match(k.error, /first you need fire/);
+  const f = brain.toolMaking({ ...withStone, learned: ['Bloomery: smelt iron in a forge'] }, 'a small forge');
+  assert.match(f.error, /first you need a kiln/);
+  const steps = brain.techOf({ ...withStone, creations: [...withStone.creations, { kind: 'own', name: 'stone hearth' }] }).steps.map((x) => x.id + (x.done ? '+' : '-'));
+  assert.ok(steps.includes('fire+') && steps.includes('kiln-') && steps.includes('smelt-') && steps.includes('metal-'));
 });
