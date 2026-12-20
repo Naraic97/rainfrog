@@ -1,29 +1,29 @@
 {
- "t": 1797753414774,
+ "t": 1797759863984,
  "pos": {
-  "x": -1.0170424704867762,
-  "z": -8.277004409215316
+  "x": 12.317607151143607,
+  "z": -9.597450673589098
  },
- "yaw": 2.4907651739192485,
+ "yaw": 2.822149093769024,
  "needs": {
-  "belly": 80.5106369080946,
-  "rest": 95.03872940117733,
-  "social": 97.72769180591723,
-  "curiosity": 96.59153770887585,
-  "comfort": 97.09745462985569
+  "belly": 79.94659362521696,
+  "rest": 85.82188986599407,
+  "social": 84.64304790310322,
+  "curiosity": 97.65440010579427,
+  "comfort": 97.1843531351725
  },
  "cooldowns": {
   "wander": 1797749623524.1406,
-  "cafe:browse": 1797753909086.773,
-  "think": 1797752475086.773,
-  "bugpatch:feed": 1797753832799.4116,
-  "puddle:soak": 1797754785481.7505,
+  "cafe:browse": 1797758217448.848,
+  "think": 1797759654585.5366,
+  "bugpatch:feed": 1797760754370.8525,
+  "puddle:soak": 1797761945666.05,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
-  "workshop:workbench": 1797755069857.6667,
-  "radio:listen": 1797741693894.6282,
+  "workshop:workbench": 1797759264033.7463,
+  "radio:listen": 1797758117606.9338,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
@@ -39,88 +39,109 @@
   "greet:v332907": 1797710077145.833,
   "touch:cmxunxe1r": 1797703908405.0989,
   "greet:v332908": 1797715833240.8816,
-  "touch:cmxuijwhq": 1797718882354.5146,
+  "touch:cmxuijwhq": 1797761550351.1287,
   "greet:v332909": 1797720897868.0881,
   "greet:v332910": 1797727862432.1116,
   "greet:v332911": 1797731798907.6821,
   "greet:v332913": 1797742441890.1628,
   "greet:v332915": 1797753287790.4941,
-  "greet:v332917": 1797763601250.7876
+  "greet:v332917": 1797763601250.7876,
+  "touch:cmxv954kg": 1797756292318.4766
  },
  "queue": [
-  {
-   "a": "use",
-   "place": "puddle"
-  },
   {
    "a": "touch",
    "thing": "sprout"
   },
   {
-   "a": "wait",
-   "minutes": 5
-  },
-  {
    "a": "go",
-   "place": "hill"
+   "place": "puddle"
   },
   {
    "a": "think",
-   "text": "The rain frog call is still the thing I keep coming back to, and I will keep listening for it."
+   "text": "the drum might sound better in the rain than on a dry day"
+  },
+  {
+   "a": "wait",
+   "minutes": 5
   }
  ],
  "recent": [
-  "use:cafe",
-  "think",
-  "go",
-  "use:puddle",
-  "go",
   "use:workshop",
-  "greet",
-  "touch"
+  "go",
+  "think",
+  "use:puddle",
+  "touch",
+  "go",
+  "go",
+  "use:workshop"
  ],
  "act": {
-  "kind": "touch",
-  "place": null,
+  "kind": "use",
+  "place": "workshop",
   "segs": [
    {
     "k": "walk",
-    "start": 1797753401250.7876,
-    "end": 1797753412318.4766,
+    "start": 1797759441776.019,
+    "end": 1797759462460.466,
     "from": {
-     "x": -1.0170424704867762,
-     "z": -8.277004409215316
+     "x": 12.317607151143607,
+     "z": -9.597450673589098
     },
     "to": {
-     "x": -10.042377550291116,
-     "z": 1.466419768119364
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 45,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     }
    },
    {
     "k": "do",
-    "start": 1797753412318.4766,
-    "end": 1797753592318.4766,
+    "start": 1797759462460.466,
+    "end": 1797759942460.466,
     "at": {
-     "x": -10.042377550291116,
-     "z": 1.466419768119364
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 45,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     },
-    "planned": 180000,
-    "use": "tinker",
-    "doing": "looking over something it made itself (I will set the small hand drum on the gr)",
+    "planned": 480000,
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "curiosity": 12,
-     "comfort": 5
+     "curiosity": 22,
+     "comfort": 4
     },
-    "cooldownKey": "touch:cmxv954kg",
-    "cooldownMs": 2700000,
-    "thing": "cmxv954kg"
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 2700000
    }
   ],
-  "start": 1797753401250.7876,
-  "end": 1797753592318.4766,
+  "start": 1797759441776.019,
+  "end": 1797759942460.466,
   "intent": {
-   "a": "touch",
-   "thing": "small hand drum"
+   "a": "use",
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -134,14 +155,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797752365531,
+  "at": 1797759685217,
   "code": 3,
   "kind": "overcast",
-  "tempC": 3.3,
+  "tempC": 4.2,
   "rainMm": 0,
   "windKmh": 12,
-  "cloud": 95,
-  "day": false
+  "cloud": 88,
+  "day": true
  },
  "things": [
   {
@@ -762,7 +783,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1797716182354.5146,
+   "watered": 1797758850351.1287,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok"
@@ -7820,16 +7841,18 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 31.5,
-  "rain frog calls": 31.5,
-  "youtube rain frog call recording": 30,
+  "rain frogs": 33,
+  "rain frog calls": 33,
+  "youtube rain frog call recording": 31.5,
   "calls": 2.5,
   "sounds": 2.5,
-  "stones and sprouts": 17.5,
-  "sounds rain frog call": 26,
+  "stones and sprouts": 20,
+  "sounds rain frog call": 27.5,
   "clay shaping": 2.5,
-  "rain drums": 5.5,
-  "strawberry rain frog calls": 5.5
+  "rain drums": 9.5,
+  "strawberry rain frog calls": 7,
+  "sprout and stones": 2.5,
+  "seeds": 3
  },
  "interests": [
   {
@@ -7861,12 +7884,16 @@
    "name": "stones and sprouts"
   },
   {
+   "key": "rain drums",
+   "name": "rain drums"
+  },
+  {
    "key": "radio singing",
    "name": "radio singing"
   },
   {
-   "key": "rain drums",
-   "name": "rain drums"
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls"
   },
   {
    "key": "clay shaping",
@@ -7877,16 +7904,24 @@
    "name": "soul"
   },
   {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls"
+   "key": "seeds",
+   "name": "seeds"
   },
   {
    "key": "squeakers",
    "name": "squeakers"
   },
   {
-   "key": "seeds",
-   "name": "seeds"
+   "key": "sprout and stones",
+   "name": "sprout and stones"
+  },
+  {
+   "key": "drum sounds",
+   "name": "drum sounds"
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins"
   }
  ],
  "tended": {
@@ -7894,62 +7929,69 @@
   "cmxuhklsx": 1797689440735.7349,
   "cmxuk06gl": 1797744674793.5906,
   "cmxunxe1r": 1797701208405.0989,
-  "cmxuijwhq": 1797716182354.5146
+  "cmxuijwhq": 1797758850351.1287,
+  "cmxv954kg": 1797753592318.4766
  },
  "skills": [
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 317.7,
+   "xp": 333.8,
    "level": 5
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 290.6,
+   "xp": 304.7,
    "level": 5
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 285.1,
+   "xp": 299.2,
    "level": 5
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 240.2,
+   "xp": 258.9,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 174.3,
-   "level": 4
+   "xp": 186.9,
+   "level": 5
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 120.7,
+   "xp": 121.9,
    "level": 4
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 112.3,
+   "xp": 114.8,
    "level": 4
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing",
-   "xp": 76.4,
-   "level": 3
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 63.5,
+   "xp": 80.1,
    "level": 3
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "xp": 78.4,
+   "level": 3
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls",
+   "xp": 50.6,
+   "level": 2
   },
   {
    "key": "clay shaping",
@@ -7960,13 +8002,13 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 42.2,
+   "xp": 44.8,
    "level": 2
   },
   {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls",
-   "xp": 34.5,
+   "key": "seeds",
+   "name": "seeds",
+   "xp": 35,
    "level": 2
   },
   {
@@ -7976,11 +8018,23 @@
    "level": 2
   },
   {
-   "key": "seeds",
-   "name": "seeds",
-   "xp": 30,
-   "level": 2
+   "key": "sprout and stones",
+   "name": "sprout and stones",
+   "xp": 4.5,
+   "level": 0
+  },
+  {
+   "key": "drum sounds",
+   "name": "drum sounds",
+   "xp": 1.8,
+   "level": 0
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "xp": 0.6,
+   "level": 0
   }
  ],
- "plannedAt": 1797753423836
+ "plannedAt": 1797759870078
 }
