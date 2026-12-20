@@ -1,6 +1,6 @@
 // The radio on the page: the player bar, the dial (LW, MW and FM) and the sound. A visitor who switches the sound on hears what the frog
 // has on, or turns the dial and hears whatever really sits on that spot. Nothing here decides anything for the frog.
-import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261220q';
+import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261220t';
 import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261220f';
 import { weatherSentence } from './life.js?v=20261220r';
 
@@ -62,11 +62,11 @@ export function makeRadioUI({ getLive, getStatus }) {
   }
   let radioTick = null;
   // an honest line about what you are really hearing: a stream that does not play on this device is said so, and the bars only move when there is sound
-  let statusEl = null, rstate = { state: '', name: null };
+  let statusEl = null, rstate = { state: '', name: null, why: '' };
   function paintState() {
     if (!radioEl) return;
-    const { state, name } = rstate;
-    const msg = !radioAudio.enabled ? 'radio sound is off: press the play button to hear it' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
+    const { state, name, why } = rstate;
+    const msg = !radioAudio.enabled ? 'radio sound is off: press the play button to hear it' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead${why ? ' (' + why + ')' : ''}` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
     if (statusEl) statusEl.textContent = msg;
     radioEl.classList.toggle('live', radioAudio.enabled && state !== 'connecting');
   }

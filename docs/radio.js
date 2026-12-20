@@ -369,7 +369,9 @@ export function makeRadioAudio() {
       let i = 0, el = null, hls = null;
       const kill = () => { try { if (hls) { hls.destroy(); hls = null; } } catch (e) { /* gone */ } try { if (el && el === shared && sharedOwner !== T) { el = null; return; } if (el) { el.onerror = null; el.onplaying = null; el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
       T.add({ stop: kill, disconnect() {} });
-      const tell = (state, name) => { try { if (typeof window !== 'undefined' && cur && cur.T === T) window.dispatchEvent(new CustomEvent('radio-state', { detail: { state, name: name || null } })); } catch (e) { /* no page */ } };
+      let why = '';
+      const codeText = (e) => (e && e.code === 2 ? 'network error' : e && e.code === 3 ? 'could not decode' : e && e.code === 4 ? 'not supported or blocked' : e && e.code === 1 ? 'aborted' : 'failed');
+      const tell = (state, name) => { try { if (typeof window !== 'undefined' && cur && cur.T === T) window.dispatchEvent(new CustomEvent('radio-state', { detail: { state, name: name || null, why } })); } catch (e) { /* no page */ } };
       const giveUp = () => { if (cur && cur.T === T) { tell('fallback'); T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } };
       const next = () => {
         kill();
@@ -382,10 +384,10 @@ export function makeRadioAudio() {
           const needsHls = /\.m3u8(\?|$)/i.test(t.url) && !(mine.canPlayType && mine.canPlayType('application/vnd.apple.mpegurl'));
           if (!needsHls) mine.src = t.url;
           const mark = i; // which try this is, so a late error from an earlier one is ignored
-          mine.onerror = () => { if (el === mine && i === mark) next(); };
+          mine.onerror = () => { if (el === mine && i === mark) { if (!tries[mark - 1].name) why = `${new URL(t.url).host}: ${codeText(mine.error)}`; next(); } };
           mine.onplaying = () => { if (el === mine && i === mark) tell(t.name ? 'backup' : 'playing', t.name); };
           tell('connecting');
-          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) next(); }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
+          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) { if (!t.name) why = `${new URL(t.url).host}: no sound after ${t.alt ? 8 : 12}s`; next(); } }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
           if (needsHls) {
             loadHls().then((Hls) => {
               if (el !== mine || i !== mark) return;
