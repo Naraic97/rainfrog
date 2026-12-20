@@ -196,7 +196,7 @@ export function makeFrog() {
 
   // smoothed pose values, so changing activity blends instead of snapping
   let swimming = 0;
-  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0 };
+  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, craft: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -216,6 +216,7 @@ export function makeFrog() {
     tinker: { tinker: 1, crouch: 0.03, up: 0.2 },
     readsign: { read: 1, up: 0.35 },
     bench: { bench: 1, crouch: 0.03 },
+    craft: { craft: 1, crouch: 0.1, lean: 0.07 },
     idle: {},
   };
   const env = (u) => Math.sin(Math.PI * clamp(u, 0, 1));
@@ -225,7 +226,7 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, craft: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
@@ -360,6 +361,26 @@ export function makeFrog() {
     arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;
     arm[1].rx += (-2.4 + strike * 1.3) * cur.tinker; arm[1].rz += 0.25 * cur.tinker;
     pitchBody += (0.1 + strike * 0.06) * cur.tinker;
+    // making something: kneading clay, setting stones, or lashing sticks and reeds
+    if (cur.craft > 0.02) {
+      const c = cur.craft, K = motion.craftKind || 'knead';
+      if (K === 'stack') {
+        const up = Math.max(0, Math.sin(t * 1.5));
+        arm[0].rx += (-1.0 - up * 1.1) * c; arm[1].rx += (-1.0 - up * 1.1) * c;
+        arm[0].rz += 0.25 * c; arm[1].rz += -0.25 * c;
+        pitchBody += (0.12 - up * 0.1) * c;
+      } else if (K === 'bind') {
+        arm[0].rx += (-1.6 + Math.sin(t * 11) * 0.14) * c; arm[1].rx += (-1.6 + Math.sin(t * 11 + 1.6) * 0.14) * c;
+        arm[0].rz += 0.3 * c; arm[1].rz += -0.3 * c;
+        pitchBody += (0.1 + Math.sin(t * 5.5) * 0.03) * c; yawBody += Math.sin(t * 1.3) * 0.15 * c;
+      } else {
+        const a0 = Math.max(0, Math.sin(t * 4.5)), a1 = Math.max(0, Math.sin(t * 4.5 + Math.PI));
+        arm[0].rx += (-1.25 + a0 * 0.55) * c; arm[1].rx += (-1.25 + a1 * 0.55) * c;
+        arm[0].rz += (0.25 - a0 * 0.1) * c; arm[1].rz += (-0.25 + a1 * 0.1) * c;
+        pitchBody += (0.2 + (a0 + a1) * 0.05) * c; rollBody += Math.sin(t * 2.25) * 0.05 * c;
+        squash += (a0 + a1) * 0.025 * c;
+      }
+    }
     // reading a sign: standing tall, arms folded in, the head slides along the lines
     arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += -0.25 * cur.read;
     yawBody += Math.sin(t * 0.9) * 0.3 * cur.read; pitchBody += -0.05 * cur.read;

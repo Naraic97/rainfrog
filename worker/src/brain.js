@@ -858,7 +858,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       lastMakeAt = now;
       if (['own', 'build'].includes(r.make.kind) && placed.creation.name) madeNow = placed.creation.name;
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), r.make.kind, `${r.make.name || ''}`), MAKE_XP[r.make.kind] || 3);
-      if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
+      if (placed.go) next.queue = [{ a: 'go', place: placed.go }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }
   }
@@ -879,7 +879,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       else {
         creations = [...creations, { ...placed.creation, from: it.id }];
         if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id); else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1 } : p));
-        if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
+        if (placed.go) next.queue = [{ a: 'go', place: placed.go }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
         add(`${seedy ? 'planted' : 'used'} ${it.name}${placed.creation.name ? `: ${placed.creation.name}` : ''}`, 'make');
       }
     }

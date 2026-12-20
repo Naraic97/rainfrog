@@ -261,19 +261,56 @@ export function makeCreations(scene) {
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
+  }
+
+  const BUILD_MS = 14000;
+  const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+  function buildUp(it, p, t) {
+    const g = it.g;
+    g.visible = true; g.scale.setScalar(1); it.building = true; it.built = true;
+    const model = g.userData.designed ? g.children.find((c) => c.children && c.children.length) : null;
+    if (!model) { g.scale.setScalar(0.3 + 0.7 * ease(p)); g.scale.y *= 1 + Math.sin(t * 9) * 0.04 * (1 - p); return; }
+    const parts = model.children[0] && model.children[0].children ? model.children[0].children : model.children;
+    if (!it.ps) it.ps = parts.map((c) => c.scale.clone());
+    if (!it.lump) {
+      const first = (it.firstColor || '#b5714a');
+      it.lump = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), new THREE.MeshStandardMaterial({ color: first, roughness: 0.9 }));
+      it.lump.position.y = 0.16; g.add(it.lump);
+    }
+    const pressed = 0.5 + 0.5 * Math.sin(t * 9);
+    it.lump.visible = p < 0.5;
+    const shrink = Math.max(0, Math.min(1, (0.5 - p) / 0.2));
+    it.lump.scale.set((1 + 0.22 * pressed) * (0.6 + 0.4 * ease(p / 0.2)) * shrink, (1 - 0.28 * pressed) * (0.6 + 0.4 * ease(p / 0.2)) * shrink, (1 + 0.22 * pressed) * (0.6 + 0.4 * ease(p / 0.2)) * shrink);
+    const n = parts.length;
+    parts.forEach((c, i) => {
+      const a = ease((p - (0.22 + 0.7 * i / n)) / (1.4 / n * 0.7 + 0.05));
+      c.visible = a > 0.001;
+      c.scale.copy(it.ps[i]).multiplyScalar(Math.max(0.001, a));
+    });
+  }
+  function endBuild(it) {
+    it.building = false;
+    if (it.lump) it.lump.visible = false;
+    const model = it.g.userData.designed ? it.g.children.find((c) => c.children && c.children.length) : null;
+    if (model && it.ps) { const parts = model.children[0] && model.children[0].children ? model.children[0].children : model.children; parts.forEach((c, i) => { c.visible = true; c.scale.copy(it.ps[i]); }); }
+    it.g.scale.setScalar(1);
   }
 
   // it pops in with a little overshoot when the frog gets there; lanterns glow once it is dark
   function update(now, t, daylight) {
     for (const it of items.values()) {
+      // while he works at it, it grows in front of you: a lump first, then the parts one by one
+      if (it.kind !== 'plant' && it.at - it.madeAt <= 150000 && now >= it.at - BUILD_MS && now < it.at) { buildUp(it, (now - (it.at - BUILD_MS)) / BUILD_MS, t); continue; }
+      if (it.building) endBuild(it);
       const u = (now - it.at) / 1600;
       it.g.visible = u > 0;
       if (u <= 0) continue;
       const k = Math.min(1, u);
-      it.g.scale.setScalar(k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 * (1 - k) + (k - 1) : 1);
+      if (it.built) it.g.scale.setScalar(1);
+      else it.g.scale.setScalar(k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 * (1 - k) + (k - 1) : 1);
       const glow = it.g.getObjectByName('glow');
       if (glow) glow.material.emissiveIntensity = 0.3 + (1 - daylight) * 1.6;
       if (it.kind === 'plant') {

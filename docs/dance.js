@@ -32,3 +32,14 @@ export function danceFor({ genre, title, station, mood, skills = [], t = 0 }) {
   a *= 0.88 + 0.12 * Math.sin(t / 17 + (hash(key) % 7)); // it comes and goes a little through the song
   return { amount: clamp(a, 0.08, 1), bpm: tempoOf(g, key) };
 }
+
+// what his hands do while he makes something: shape clay and mud, set stones, or lash sticks and reeds
+export function craftKindOf(th) {
+  const count = {};
+  for (const q of (th.model && th.model.parts) || []) count[q.mat || ''] = (count[q.mat || ''] || 0) + 1;
+  const top = Object.keys(count).sort((a, b) => count[b] - count[a])[0] || (th.mats || [])[0] || '';
+  const k = th.kind || '';
+  if (top === 'stone' || k === 'cairn') return 'stack';
+  if (top === 'sticks' || top === 'reeds' || top === 'cord' || top === 'leaves' || k === 'bench' || k === 'sign') return 'bind';
+  return 'knead';
+}

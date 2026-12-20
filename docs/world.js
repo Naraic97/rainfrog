@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js';
+import { makeFrog } from './frog.js?v=20261220g';
 import * as life from './life.js';
-import { danceFor } from './dance.js?v=20261220g';
+import { danceFor, craftKindOf } from './dance.js?v=20261220g';
 import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js?v=20261220g';
 import { makeQuill } from './quill.js';
@@ -349,7 +349,17 @@ renderer.setAnimationLoop(() => {
 
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
   const dance = p.use === 'listen' && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.moodLabel(life.moodOf(sim.needs)), skills: sim.skills || [], t }) : null;
-  frog.update(t, dt, camera, { dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  // he is making something: kneading clay, setting stones or lashing sticks, at the spot where it is about to appear
+  let craftKind = null;
+  if (p.mode === 'sit' || p.mode === 'idle' || p.mode === 'think' || p.mode === 'bench') {
+    for (const th of sim.things || []) {
+      if (!th || th.kind === 'plant' || !th.at || now < th.at - 14000 || now >= th.at || th.at - (th.madeAt || 0) > 150000) continue;
+      if (Math.hypot(th.x - p.x, th.z - p.z) > 4.5) continue;
+      craftKind = craftKindOf(th);
+      break;
+    }
+  }
+  frog.update(t, dt, camera, { craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
