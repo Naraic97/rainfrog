@@ -98,6 +98,7 @@ export async function refreshWeather(m, now, env, fetchFn = fetch) {
 // so nothing it says can add code. Its position is picked here, so it cannot put things in the way of the places.
 export const CREATION_KINDS = Object.keys(life.MAKE_REQS);
 export const MAX_CREATIONS = 30;
+export const MAX_OWN = 14;
 export const MAKE_EVERY_MS = 45 * 60_000;
 const HOUR_MS = 3_600_000;
 export const WILT_AFTER_MS = 30 * HOUR_MS, DIE_AFTER_MS = 50 * HOUR_MS, TIDY_AFTER_MS = 6 * HOUR_MS;
@@ -166,6 +167,11 @@ export function tendPlants(sim, m, now) {
   }
   return { creations: out, events };
 }
+const STOP = new Set(['a', 'an', 'the', 'of', 'to', 'and', 'for', 'in', 'on', 'my', 'i', 'it', 'is', 'that', 'with', 'so', 'real', 'little', 'small', 'some', 'sounds', 'sound', 'calls', 'call', 'youtube', 'recording', 'press', 'shape', 'make']);
+const sigWords = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)))];
+// how much of the smaller of two phrases the other one already says (0 to 1)
+const overlapOf = (a, b) => { const A = sigWords(a), B = sigWords(b); if (!A.length || !B.length) return 0; const s = new Set(B); return A.filter((w) => s.has(w)).length / Math.min(A.length, B.length); };
+export { overlapOf };
 const cleanName = (x) => String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 export function parseMake(text) {
@@ -174,7 +180,9 @@ export function parseMake(text) {
   const parts = line.split('|').map((x) => x.trim());
   const kind = (parts[0] || '').toLowerCase().replace(/[^a-z]/g, '');
   if (!CREATION_KINDS.includes(kind)) return { error: `MAKE: "${parts[0]}" is not something you can make` };
-  return { kind, where: (parts[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(parts.slice(2).join(' ')) };
+  // a short name, and (for things of its own invention) a sentence about what it is, which is what the design is drawn from
+  const desc = parts.length > 3 ? String(parts.slice(3).join(' ')).replace(/\s+/g, ' ').trim().slice(0, 220) : '';
+  return { kind, where: (parts[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(parts[2] || ''), ...(desc ? { desc } : {}) };
 }
 
 export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
@@ -184,6 +192,13 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
+  if (spec.kind === 'own' && !opts.force) {
+    const owns = have.filter((c) => c.kind === 'own');
+    if (owns.length >= MAX_OWN) return { error: `MAKE: you already have ${MAX_OWN} things of your own invention out on the island. Make something of another kind, or do something else for a while.` };
+    const text = `${spec.name || ''} ${spec.desc || ''}`;
+    const alike = owns.filter((c) => overlapOf(text, `${c.name || ''} ${c.desc || ''}`) >= 0.5);
+    if (alike.length >= 2) return { error: `MAKE: you have already made ${alike.length} things very like that (${alike.slice(-2).map((c) => c.name || 'one').join(', ')}). Make something quite different, or use a different material.` };
+  }
   if (have.length >= MAX_CREATIONS) return { error: `MAKE: the island already holds ${MAX_CREATIONS} things you made` };
   const here = life.pose(sim, now);
   const placeId = Object.keys(life.PLACES).find((id) => id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where) || null;
@@ -205,7 +220,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const travelMs = (Math.hypot(here.x - x, here.z - z) / life.SPEED) * 1000;
     return {
       go: placeId,
-      creation: { id: `c${now.toString(36)}`, kind: spec.kind, name: spec.name, x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
+      creation: { id: `c${now.toString(36)}`, kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
     };
   }
   return { error: 'MAKE: there was no clear spot there' };
@@ -252,7 +267,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== WISH ===  (optional: something you wish you had, to use or make things with. Visitors can leave things for you, and they only will if they know what you would like. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
-    ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | a rain drum of flat stones. It is yours: nobody told you to make it, and it does not have to be useful.'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
+    ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
     ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). library: reads a real old book a page at a time and remembers where you got to; poetry: poems; sounds: real recordings, such as frog calls, rain or birds`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
@@ -263,6 +278,17 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     parts.push('What you are interested in: ' + memory.interests.interests.slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', '));
   }
   if (memory.interests && (memory.interests.wants || []).length) parts.push('What you want: ' + memory.interests.wants.map((w) => w.text).join('; '));
+  { // the same subject again and again: tell it how much it already knows, and what else it is curious about
+    const looks = (m.browsed || []).slice(-8);
+    const words = {};
+    for (const b of looks) for (const w of sigWords(`${b.topic || ''} ${b.title || ''}`)) words[w] = (words[w] || 0) + 1;
+    const top = Object.entries(words).sort((a, b) => b[1] - a[1])[0];
+    if (looks.length >= 5 && top && top[1] >= 5) {
+      const titles = [...new Set(looks.map((b) => b.title).filter(Boolean))].slice(0, 4).join(', ');
+      const others = (m.interests || []).filter((i) => overlapOf(i.name, top[0]) < 0.5 && (i.strength === undefined ? 3 : i.strength) >= 2).slice(0, 4).map((i) => i.name).join(', ');
+      parts.push(`${top[1]} of your last ${looks.length} visits to the cafe were about the same thing${titles ? ` (${titles})` : ''}. You know a good deal about it now, and a recording is a real thing heard, not a lesser one. Let it rest for a while and be curious about something else${others ? `: ${others}, or anything new that catches your eye` : ''}. Do not ask for the same thing again.`);
+    }
+  }
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
@@ -572,7 +598,11 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   if (!seg || now < seg.start) return m;
   if (m.browsing && m.browsing.actStart === act.start) return m;
   const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
-  const fromInterest = (m.interests || [])[0] && m.interests[0].name;
+  // not always its top interest: the one it has not looked at lately comes first, so one subject cannot take every visit
+  const recentLooks = (m.browsed || []).slice(-6).map((b) => `${b.topic || ''} ${b.title || ''}`);
+  const live = (m.interests || []).filter((i) => (i.strength === undefined ? 3 : i.strength) >= 2);
+  const rested = live.find((i) => !recentLooks.some((r) => overlapOf(i.name, r) > 0.5));
+  const fromInterest = (rested || live[0] || (m.interests || [])[0] || {}).name;
   let topic = fresh || fromInterest || 'rain frog';
   // wanting to hear something sends it to the listening booth even when it did not say so
   if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`;
@@ -681,7 +711,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     }
   }
   let wishes = m.wishes || [];
-  if (r.wish && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase())) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
+  if (r.wish && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase() || overlapOf(w.name, r.wish.name) >= 0.6)) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
   // using something from the pack: seeds are planted and used up; anything else becomes something of his own and is kept
   let pack = m.pack || [];
   if (r.use) {

@@ -52,7 +52,7 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
   const c = (m.creations || []).find((x) => x.kind === 'own' && (!x.model || x.model.v !== MODEL_VERSION) && triesOf(x) < 3);
   if (!c) return m;
   const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.';
-  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.`, env, fetchFn, { design: true });
+  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text) : null;
   const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model } : {}), designRev: MODEL_VERSION, designTries: triesOf(x) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };

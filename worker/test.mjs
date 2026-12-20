@@ -1336,3 +1336,38 @@ test('he can start a structure, it grows a few parts at a time until finished, o
   assert.equal(f.creations[0].stage, 0);
   assert.ok(f.creations[0].nextAddAt - (c0.nextAddAt + 1000) <= 11 * 60_000);
 });
+
+test('one subject cannot take every cafe visit, repeated wishes are folded, and things of its own invention need a name and some variety', async () => {
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 5 * 60000, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
+  const asked = [];
+  const look = async (q) => { asked.push(q); return { query: q, title: q, extract: 'x', thumb: null, url: null }; };
+  const interests = [{ name: 'rain frog calls', strength: 4 }, { name: 'clay shaping', strength: 3 }, { name: 'squeakers', strength: 2 }, { name: 'weak thing', strength: 1 }];
+  // the top interest was looked at on the last visits, so the next one goes to something else
+  const browsed = Array.from({ length: 6 }, (_, i) => ({ at: T0 - (6 - i) * 1000, topic: 'rain frog calls', title: 'a Strawberry Rain Frog', extract: '' }));
+  await brain.browseStep(sim, { ...brain.emptyMind(), interests, browsed }, T0 + 1000, look, env());
+  assert.match(asked[0], /clay/, 'not the rain frogs again');
+  // with nothing recent it still starts from its top interest
+  asked.length = 0;
+  await brain.browseStep(sim, { ...brain.emptyMind(), interests, browsed: [] }, T0 + 1000, look, env());
+  assert.match(asked[0], /rain frog/);
+  // told in its prompt how often it has looked, and what else it likes
+  const p = brain.buildPrompt(life.initialState(T0, 1337, ['cafe']), { ...brain.emptyMind(), interests, browsed }, T0, 3, {}, env()).user;
+  assert.match(p, /6 of your last 6 visits to the cafe were about the same thing/);
+  assert.match(p, /clay shaping/);
+  // the same wish in other words is not added again
+  const same = (a, b) => brain.overlapOf(a, b) >= 0.6;
+  assert.ok(same('a recording of a real rain frog call, please', 'a way to hear a real rain frog call'));
+  assert.ok(!same('a bag of seeds', 'a real rain frog call'));
+  // a made thing has a short name and a description of its own
+  const spec = brain.parseMake('own | near hill | rain drum | flat stones in a ring, each ringing a note');
+  assert.equal(spec.name, 'rain drum');
+  assert.match(spec.desc, /flat stones in a ring/);
+  // and it cannot fill the island with the same idea
+  const sim2 = life.initialState(T0, 1337, []);
+  const mk = (name, desc, i) => ({ id: 'c' + i, kind: 'own', name, desc, x: 1, z: 1, at: T0 });
+  const clay = [mk('clay bowl', 'a small damp clay bowl', 1), mk('clay drum', 'a small clay drum', 2)];
+  const r = brain.placeCreation(sim2, { ...brain.emptyMind(), creations: clay }, { kind: 'own', where: 'hill', name: 'clay hollow', desc: 'a small clay hollow' }, T0 + 99_000_000, null, {});
+  assert.match(r.error || '', /already made 2 things very like that|cannot make/);
+  const lots = Array.from({ length: 14 }, (_, i) => mk('thing ' + 'abcdefghijklmn'[i] + 'x', 'odd ' + 'qrstuvwxyzabcd'[i] + 'y', i));
+  assert.match(brain.placeCreation(sim2, { ...brain.emptyMind(), creations: lots }, { kind: 'own', where: 'hill', name: 'zebra', desc: 'striped' }, T0 + 99_000_000, null, { force: false }).error || '', /already have 14|cannot make/);
+});
