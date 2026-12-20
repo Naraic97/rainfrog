@@ -101,6 +101,21 @@ export function parseWants(text) {
   return out;
 }
 
+// Some wants can be met for good. Once he has really heard wild rain frog recordings he has heard a call, and he cannot hold his own
+// croak up next to them to compare, so those wants are settled and stop being carried from wake to wake.
+export const SETTLED_WANTS = [
+  { min: 1, re: /\bhear\w*\b[^.]*\bfrog\w*\b[^.]*\b(call|croak|recording|sound)/i },
+  { min: 1, re: /\b(croak|call|voice|sound)s?\b[^.]*\blike\b[^.]*\bfrogs?\b|\bsound\w* like\b[^.]*\bfrogs?\b/i },
+];
+export const isSettledWant = (text, heardCount) => SETTLED_WANTS.some((x) => heardCount >= x.min && x.re.test(String(text || '')));
+// takes the settled wants out of the list and into the ones he no longer wants
+export function dropSettledWants(data, heardCount) {
+  if (!data || !Array.isArray(data.wants) || !heardCount) return data;
+  const gone = data.wants.filter((w) => isSettledWant(w.text, heardCount));
+  if (!gone.length) return data;
+  return { ...data, wants: data.wants.filter((w) => !gone.includes(w)), pastWants: [...(data.pastWants || []), ...gone].slice(-20) };
+}
+
 export function emptyInterests() { return { interests: [], wants: [], pastWants: [] }; }
 
 export function mergeInterests(prev, newInterests, newWants, n, at) {

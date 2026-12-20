@@ -1671,16 +1671,6 @@
  ],
  "wants": [
   {
-   "text": "to hear a rain frog's call, in the wild or in a recording",
-   "first": 4,
-   "last": 39
-  },
-  {
-   "text": "to find out whether my croak sounds anything like a real rain frog",
-   "first": 29,
-   "last": 39
-  },
-  {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
    "last": 39
@@ -1746,6 +1736,16 @@
    "text": "to find out what \"soul\" means",
    "first": 9,
    "last": 38
+  },
+  {
+   "text": "to hear a rain frog's call, in the wild or in a recording",
+   "first": 4,
+   "last": 39
+  },
+  {
+   "text": "to find out whether my croak sounds anything like a real rain frog",
+   "first": 29,
+   "last": 39
   }
  ]
 }

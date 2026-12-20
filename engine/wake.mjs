@@ -240,6 +240,7 @@ function buildUserMessage(ctx, budget) {
   parts.push(`## Your notes\n${notes.trim() || '(empty)'}`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
+  if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
   if (ctx.heardText) parts.push(`## Real recordings you have heard at the listening booth\n${ctx.heardText}\nThese are real wild animals, recorded outdoors. The words for them were put together by something that listens, so they can sound odd or off. Real calls often do not sound the way you picture them. You HAVE heard real ones; you do not need to hear another before you decide anything.`);
   if ((state.quiet || 0) >= 2) parts.push(`## Your world has not changed from the inside lately\nFor ${state.quiet} reflections in a row you have written no file. That is allowed, but it is also a way of being stuck. Things you make out on the island (clay, a drum, a rain-cup) are made while you live there; this is about the code of your world. "I will not guess" is right about facts of things you have never met, but it is not a reason to make nothing: what you make is yours and is allowed to be a guess. Your croak is yours; it does not have to match any frog. One small, finished change this reflection is enough: change your croak or add a call in docs/sounds.json to something you like the sound of, or add one small thing in docs/things/ for something you keep coming back to (a rain-catcher, a stone cairn, something that shows what is growing). Then write what you did in your journal.`);
   if (ctx.foundText) parts.push(`## What you looked up at the cafe\n${ctx.foundText}`);
@@ -437,6 +438,8 @@ async function main() {
   // what caught its attention live since the last wake joins its interests
   const freshLive = ((live && live.interests) || []).filter((i) => i.at > (state.at || 0) && !/^=/.test(String(i.name).trim()));
   let prevInterests = readJson(path.join(MEM, 'interests.json'), mind.emptyInterests());
+  const heardCount = live && live.heard ? live.heard.length : 0;
+  prevInterests = mind.dropSettledWants(prevInterests, heardCount);
   if (freshLive.length) prevInterests = mind.mergeInterests(prevInterests, freshLive.map((i) => ({ name: i.name, strength: i.strength, why: i.why })), null, n - 1, stampNow);
   const found = readJson(path.join(MEM, 'found.json'), []);
   const lastFound = found.filter((f) => f.wake === n - 1);
@@ -460,6 +463,7 @@ async function main() {
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
     interestsText: interestsText(prevInterests, n),
+    heardCount,
     foundText,
     liveText: liveThoughtsText(live),
     unlocked: newlyUnlocked,
@@ -572,10 +576,10 @@ async function main() {
   if (interestsBlock || wantsBlock) {
     const ints = interestsBlock ? mind.parseInterests(interestsBlock.text) : { list: [], problems: [] };
     feedback.push(...ints.problems);
-    const wants = wantsBlock ? mind.parseWants(wantsBlock.text) : null;
+    const wants = wantsBlock ? mind.parseWants(wantsBlock.text).filter((w) => !mind.isSettledWant(w, heardCount)) : null;
     writeJson(path.join(MEM, 'interests.json'), mind.mergeInterests(prevInterests, ints.list, wants, n, stamp));
     interestNames = ints.list.map((i) => i.name);
-  } else if (freshLive.length || !fs.existsSync(path.join(MEM, 'interests.json'))) writeJson(path.join(MEM, 'interests.json'), prevInterests);
+  } else writeJson(path.join(MEM, 'interests.json'), prevInterests);
 
   // the cafe
   let looked = [];
