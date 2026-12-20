@@ -209,19 +209,37 @@ async function fetchMind() {
   } catch { return null; }
 }
 
-async function fetchDrift() {
+// What washes in with the rain: mostly something near what he is into, now and then something truly random, but never news, politics, people or companies.
+const DRIFT_SKIP = /\b(television|tv channel|news channel|broadcaster|politician|political party|election|member of parliament|footballer|cricketer|rugby|born \d|was an? .{0,40}(politician|footballer|actor|singer|businessman|journalist|soldier|racing driver)|is a (village|municipality|commune|town|census-designated)|company|corporation|album|single by|film|episode|season of|airport|railway station)\b/i;
+const wikiHead = { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)' };
+async function wikiSummary(title) {
+  const base = process.env.WIKI_BASE || 'https://en.wikipedia.org';
+  const r = await fetch(`${base}/api/rest_v1/page/summary/${encodeURIComponent(String(title).replace(/ /g, '_'))}`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
+  return r.ok ? r.json() : null;
+}
+export async function fetchDrift(interests = []) {
   if (process.env.NO_DRIFT) return null;
+  const base = process.env.WIKI_BASE || 'https://en.wikipedia.org';
+  const ok = (j) => j && j.title && j.extract && j.type !== 'disambiguation' && !DRIFT_SKIP.test(`${j.title} ${String(j.extract).slice(0, 300)}`);
+  const pack = (j) => ({ title: String(j.title).slice(0, 100), extract: String(j.extract).slice(0, 700) });
   try {
-    const r = await fetch(`${process.env.WIKI_BASE || 'https://en.wikipedia.org'}/api/rest_v1/page/random/summary`, {
-      signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)' },
-    });
-    if (!r.ok) return null;
-    const j = await r.json();
-    const title = String(j.title || '').slice(0, 100);
-    const extract = String(j.extract || '').slice(0, 700);
-    return title && extract ? { title, extract } : null;
-  } catch { return null; }
+    const names = (interests || []).map((x) => (typeof x === 'string' ? x : x && x.name)).filter(Boolean);
+    if (names.length && Math.random() < 0.75) {
+      const q = names[Math.floor(Math.random() * names.length)];
+      const r = await fetch(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=8`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
+      if (r.ok) {
+        const pages = ((await r.json()).pages || []).sort(() => Math.random() - 0.5);
+        for (const pg of pages.slice(0, 4)) { const j = await wikiSummary(pg.title); if (ok(j)) return pack(j); }
+      }
+    }
+    for (let i = 0; i < 6; i++) {
+      const r = await fetch(`${base}/api/rest_v1/page/random/summary`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
+      if (!r.ok) return null;
+      const j = await r.json();
+      if (ok(j)) return pack(j);
+    }
+  } catch { /* nothing washed in this time */ }
+  return null;
 }
 
 // ---------- prompt assembly ----------
@@ -459,7 +477,7 @@ async function main() {
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),
     offerings: [...issueGifts.map((g) => ({ file: g.file, text: g.text })), ...fileOfferings].slice(0, 5),
-    drift: await fetchDrift(),
+    drift: await fetchDrift((prevInterests && prevInterests.interests) || []),
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
     interestsText: interestsText(prevInterests, n),
