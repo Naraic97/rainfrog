@@ -270,6 +270,29 @@ export function missingFor(m, text) {
 }
 const addWish = (wishes, name, why, now) => (wishes.some((w) => overlapOf(w.name, name) >= 0.6) ? wishes : [...wishes, { at: now, name, why }].slice(-6));
 
+// How far his making has come, the way the first people's did: each new craft is learned from the last. Worked out from what he has made, so it tells the story as it happens.
+export const TECH = [
+  { id: 'stone', label: 'a stone tool', re: /\b(stone|flint|flake\w*)\b[^|]*\b(knife|blade|axe|hammer|scraper|chopper)\b|\b(knife|blade|axe|scraper)\b[^|]*\b(stone|flint|flake\w*)\b|\bhand ?axe\b/i },
+  { id: 'cord', label: 'cord or rope', re: /\b(cord|twine|rope|braid\w*)\b/i },
+  { id: 'weave', label: 'weaving', re: /\b(basket|woven|weav\w*)\b/i },
+  { id: 'carve', label: 'carved wood', re: /\b(carved|whittl\w*|tuning pegs?|wooden (?:spoon|bowl|handle))\b/i },
+  { id: 'needle', label: 'a bone needle', re: /\b(needle|awl)\b/i },
+  { id: 'skin', label: 'working a skin', re: /\b(leather|hide|stitched|sewn|drum ?skin)\b/i },
+  { id: 'fire', label: 'firing clay', re: /\b(kiln|pit[- ]?fir\w*|fired)\b/i },
+  { id: 'music', label: 'a made instrument', re: /\b(drum|whistle|flute|rattle|pipe|horn|shaker)\b/i },
+  { id: 'home', label: 'a shelter of his own', built: true },
+  { id: 'metal', label: 'working metal', re: /\b(forge|iron|copper|bronze|metal)\b/i },
+];
+export function techOf(m) {
+  const made = (m.creations || []).filter((c) => c.kind === 'own' || c.kind === 'build');
+  const texts = [...made.map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.pack || []).map((p) => p.name || '')];
+  const steps = TECH.map((t) => ({ id: t.id, label: t.label, done: t.built ? made.some((c) => c.kind === 'build' && c.done) : texts.some((x) => t.re.test(x)) }));
+  const has = (id) => steps.find((x) => x.id === id).done;
+  const crafts = ['cord', 'weave', 'carve', 'needle', 'skin', 'fire'].filter(has).length;
+  const era = has('metal') ? 'Metal age' : crafts >= 3 ? 'Craft age' : has('stone') ? 'Stone age' : 'Hands only';
+  return { era, steps, next: steps.filter((x) => !x.done && x.id !== 'metal').slice(0, 3).map((x) => x.label) };
+}
+
 export function shouldThink(sim, m, now, cfg) {
   const day = dayOf(now);
   const used = m.day === day ? m.thinksToday : 0;
@@ -338,6 +361,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
+  { const t = techOf(m); parts.push(`You make things the way the first people did, one craft learned from the last. Where you are in that: ${t.era}. People at this point often learned next: ${t.next.join(', ')}. You do not have to follow that; it is only what tended to come next, and what you find out for yourself is yours.`); }
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
@@ -823,6 +847,7 @@ export function publicState(sim, m, now) {
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
     wishes: (m.wishes || []).slice(-6),
+    tech: techOf(m),
     pack: (m.pack || []).slice(-6),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,

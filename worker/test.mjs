@@ -1481,3 +1481,21 @@ test('long words are cut at the end of a sentence, not in the middle of one', as
   const say = mind.parsePlan(`say "${t}"`, 5).intents[0].text;
   assert.ok(say.length > 120 && /foot\.$|log\.$/.test(say), say);
 });
+
+test('his place in the story of making grows from what he has made, and is shown to him and in the state', async () => {
+  const sim = life.initialState(T0, 1337, []);
+  const mk = (name, desc, kind = 'own', extra = {}) => ({ id: name, kind, name, desc, x: 1, z: 1, at: T0, ...extra });
+  let t = brain.techOf(brain.emptyMind());
+  assert.equal(t.era, 'Hands only');
+  assert.deepEqual(t.next, ['a stone tool', 'cord or rope', 'weaving']);
+  t = brain.techOf({ ...brain.emptyMind(), creations: [mk('flaked stone knife', 'a sharp flake of stone with a reed grip')] });
+  assert.equal(t.era, 'Stone age');
+  assert.ok(t.steps.find((x) => x.id === 'stone').done);
+  t = brain.techOf({ ...brain.emptyMind(), creations: [mk('flaked stone knife', 'sharp flint blade'), mk('reed cord', 'twisted reed cord'), mk('reed basket', 'a woven basket'), mk('bone needle', 'a thin bone awl'), mk('clay hollow', 'plain clay')] });
+  assert.equal(t.era, 'Craft age');
+  assert.ok(!t.steps.find((x) => x.id === 'fire').done && !t.steps.find((x) => x.id === 'carve').done);
+  assert.ok(brain.techOf({ ...brain.emptyMind(), creations: [mk('reed house', 'a shelter', 'build', { done: true })] }).steps.find((x) => x.id === 'home').done);
+  const p = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user;
+  assert.match(p, /Where you are in that: Hands only/);
+  assert.match(p, /often learned next: a stone tool/);
+});

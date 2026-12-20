@@ -44,6 +44,13 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     wi.append(el('p', 'quiet', 'You can leave it for him in the Gifts tab, on the offer table.'));
     view.append(wi);
   }
+  // how far his making has come, like the first people's, one craft from the last
+  if (L.tech) {
+    const te = el('div', 'entry'); te.append(el('h2', '', 'HOW FAR HE HAS COME'));
+    te.append(el('p', 'k', L.tech.era));
+    te.append(el('p', 'quiet', L.tech.steps.map((x) => `${x.done ? '✓' : '·'} ${x.label}`).join('   ')));
+    view.append(te);
+  }
   // real recordings it has listened to at the booth, and what it made of them
   if ((L.heard || []).length) {
     const hd = el('div', 'entry'); hd.append(el('h2', '', 'WHAT HE HAS HEARD AND WATCHED'));
