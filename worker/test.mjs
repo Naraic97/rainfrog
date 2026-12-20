@@ -1437,8 +1437,8 @@ test('what needs a tool cannot be made without it; he is told, and the tool goes
   const withKnife = { ...m0, pack: [{ id: 'p1', name: 'a small whittling knife', note: '', at: T0, uses: 0 }] };
   assert.equal(brain.missingFor(withKnife, 'tuning pegs carved from twigs'), null);
   assert.ok(!brain.placeCreation(sim, withKnife, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'pegs carved from twigs' }, T0 + 99_000_000, null, { force: true }).error);
-  // leather needs a needle AND leather
-  assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }] }, 'a drum skin').id, 'needle');
+  // a drum skin needs a hide or leather; stitching leather needs a needle too
+  assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }] }, 'a drum skin').id, 'hide');
   assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }, { name: 'a scrap of leather', note: '' }] }, 'a drum skin'), null);
   // and he is told what he can and cannot do
   assert.match(brain.buildPrompt(sim, m0, T0, 3, {}, env()).user, /You have none of these tools/);
@@ -1639,4 +1639,17 @@ test('fire comes before a kiln, and a kiln before a forge', () => {
   assert.match(f.error, /first you need a kiln/);
   const steps = brain.techOf({ ...withStone, creations: [...withStone.creations, { kind: 'own', name: 'stone hearth' }] }).steps.map((x) => x.id + (x.done ? '+' : '-'));
   assert.ok(steps.includes('fire+') && steps.includes('kiln-') && steps.includes('smelt-') && steps.includes('metal-'));
+});
+
+test('a raw hide makes drum skins but not leather, until he has learned tanning', () => {
+  const base = { learned: [], pack: [{ name: 'a raw goat hide', note: '' }], creations: [], workshop: { items: [] }, tools: [] };
+  const mats = brain.materialsOf(base);
+  assert.ok(mats.includes('rawhide') && !mats.includes('leather'));
+  assert.equal(brain.missingFor({ ...base, pack: [] }, 'a drum with a skin head').id, 'hide'); // no hide, no drum skin
+  assert.equal(brain.missingFor(base, 'a drum with a skin head'), null);
+  const t = brain.toolMaking({ ...base, learned: ['Tanning (leather): oak bark tannin'] }, 'a tanning rack');
+  assert.equal(t.ok, true); // reading about it, with a hide in hand, lets him build a rack
+  assert.match(brain.toolMaking(base, 'a tanning rack').error, /do not know how to make a tanning rack and a raw hide by hand yet/);
+  const racked = { ...base, creations: [{ kind: 'own', name: 'a tanning rack', desc: 'a frame of sticks' }] };
+  assert.ok(brain.materialsOf(racked).includes('leather')); // and then the hide can become leather
 });

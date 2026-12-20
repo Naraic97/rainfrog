@@ -246,7 +246,9 @@ const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
 // What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
 const NEEDS = [
   { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made', topic: 'Knapping' } },
-  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|rawhide|leather|hides?|pelts?|drum ?skin|skin[- ]head)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made', topic: 'Bone needle' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
+  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|leather|stitched)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made', topic: 'Bone needle' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
+  { id: 'hide', for: /\b(rawhide|drum ?skin|skin[- ]head|drum ?head|skin drum|hide drum)\b/i, have: /\b(hides?|pelts?|rawhide|leather)\b/i, need: 'a raw hide or some leather', why: 'stretch a skin over a drum', material: /\b(hides?|pelts?|rawhide|leather)\b/i },
+  { id: 'tan', for: /\b(tanned|tanning)\b/i, have: /\btanning (?:rack|pit|frame|vat|hide)\b|\btanned (?:hide|skin|leather)\b/i, need: 'a tanning rack and a raw hide', why: 'tan a hide into soft leather', prim: { learn: /tanning|tannin|tanned|oak bark|brain tan|curing hides/i, lookup: 'how hides were tanned into leather', topic: 'Tanning (leather)', requires: ['skin'] }, material: /\b(hides?|pelts?|rawhide)\b/i },
   { id: 'fire', for: /\b(hearth|fire[- ]?pit|campfire|bonfire|fireplace|fire ring|torch|charcoal)\b/i, have: /\b(hearth|fire[- ]?pit|campfire|bonfire|fireplace|fire ring)\b/i, need: 'a fire (a hearth lit with flint and dry tinder)', why: 'keep a fire burning', prim: { learn: /control of fire|fire[- ]?mak|making fire|bow drill|fire drill|flint and steel|friction|tinder|strike[- ]a[- ]light|hearth/i, lookup: 'how people first made and kept fire', topic: 'Control of fire by early humans', requires: ['stone'] } },
   { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard', prim: { learn: /pit fir|pit kiln|bonfire fir|clamp kiln|firing pottery|pottery is fired|earthenware|ceramic/i, lookup: 'how pottery was fired in a pit', topic: 'Earthenware', requires: ['fire'] } },
   { id: 'forge', for: /\b(metal|iron|copper|bronze|brass|steel|nails?|forged|wire|anvil)\b/i, have: /\b(forge|anvil|furnace)\b/i, need: 'a forge and some metal', why: 'work metal', prim: { learn: /forge|smelt|bloomery|blacksmith|bronze age|iron age|metallurg/i, lookup: 'how metal was first smelted and forged', topic: 'Bloomery', requires: ['kiln'] }, material: /\b(metal|iron|copper|bronze|brass|steel)\b/i },
@@ -283,7 +285,8 @@ export function materialsOf(m) {
   const out = [...BASE_MATERIALS];
   if (has('cutter')) out.push('planks');
   if (has('kiln')) out.push('firedclay');
-  if (/\b(leather|hide|pelt|rawhide)\b/i.test(own)) out.push('leather');
+  if (/\bleather\b/i.test(own)) out.push('leather'); // leather someone brought is already tanned
+  if (/\b(hides?|pelts?|rawhide)\b/i.test(own)) { out.push('rawhide'); if (has('tan') && !out.includes('leather')) out.push('leather'); }
   if (/\b(string|rope|cord|twine|thread)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'own' && /\b(cord|rope|twine)\b/i.test(`${c.name || ''} ${c.desc || ''}`))) out.push('cord');
   if (has('forge') && /\b(iron|steel|metal|brass|copper|bronze|nails?|wire)\b/i.test(own)) out.push('metal');
   if (/\b(glass|bottle|jar|lens|magnifying)\b/i.test(own)) out.push('glass');
@@ -299,6 +302,7 @@ export const TECH = [
   { id: 'carve', label: 'carved wood', re: /\b(carved|whittl\w*|tuning pegs?|wooden (?:spoon|bowl|handle))\b/i },
   { id: 'needle', label: 'a bone needle', re: /\b(needle|awl)\b/i },
   { id: 'skin', label: 'working a skin', re: /\b(leather|hide|stitched|sewn|drum ?skin)\b/i },
+  { id: 'tan', label: 'tanning a hide into leather', re: /\b(tanned|tanning)\b/i },
   { id: 'fire', label: 'fire, a hearth of his own', re: /\b(hearth|fire[- ]?pit|firepit|campfire|bonfire|fireplace|fire ring)\b/i },
   { id: 'kiln', label: 'a kiln, firing clay hard', re: /\b(kiln|pit[- ]kiln|pit[- ]?fir\w*|fired)\b/i },
   { id: 'music', label: 'a made instrument', re: /\b(drum|whistle|flute|rattle|pipe|horn|shaker)\b/i },
@@ -311,7 +315,7 @@ export function techOf(m) {
   const texts = [...made.map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.pack || []).map((p) => p.name || '')];
   const steps = TECH.map((t) => ({ id: t.id, label: t.label, done: t.built ? made.some((c) => c.kind === 'build' && c.done) : texts.some((x) => t.re.test(x)) }));
   const has = (id) => steps.find((x) => x.id === id).done;
-  const crafts = ['cord', 'weave', 'carve', 'needle', 'skin', 'fire', 'kiln'].filter(has).length;
+  const crafts = ['cord', 'weave', 'carve', 'needle', 'skin', 'tan', 'fire', 'kiln'].filter(has).length;
   const era = has('metal') ? 'Metal age' : crafts >= 3 ? 'Craft age' : has('stone') ? 'Stone age' : 'Hands only';
   return { era, steps, next: steps.filter((x) => !x.done).slice(0, 3).map((x) => x.label) };
 }
@@ -385,7 +389,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
-  { const t = techOf(m); parts.push(`You make things the way the first people did, one craft learned from the last. Where you are in that: ${t.era}. People at this point often learned next: ${t.next.join(', ')}. You do not have to follow that; it is only what tended to come next, and what you find out for yourself is yours. Fire is the great door: a hearth first (read about how people first made and kept fire, and you need a flint or stone tool to strike it), then a kiln to fire clay hard, then smelting metal out of ore and a forge. Each one has to come before the next, and ore itself only comes from a visitor, so wish for it when you are ready.`); }
+  { const t = techOf(m); parts.push(`You make things the way the first people did, one craft learned from the last. Where you are in that: ${t.era}. People at this point often learned next: ${t.next.join(', ')}. You do not have to follow that; it is only what tended to come next, and what you find out for yourself is yours. A raw hide is stiff and spoils: scraped, stretched and dried it makes a drum skin, but soft lasting leather only comes once you have learned tanning (read about it, then make a tanning rack). Fire is the great door: a hearth first (read about how people first made and kept fire, and you need a flint or stone tool to strike it), then a kiln to fire clay hard, then smelting metal out of ore and a forge. Each one has to come before the next, and ore itself only comes from a visitor, so wish for it when you are ready.`); }
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
@@ -803,7 +807,7 @@ export function renameJunk(list) {
 
 // ---------- taking things apart ----------
 // What comes back when something he made is taken apart: the materials it was made of, as things for his pack.
-export const RECOVER = { clay: 'a lump of clay', mud: 'a handful of mud', stone: 'a few stones', sticks: 'some sticks and twigs', reeds: 'a bundle of reeds', leaves: 'some leaves and moss', leather: 'a scrap of leather', cord: 'a length of cord', planks: 'a few planks', firedclay: 'a few pot shards' };
+export const RECOVER = { clay: 'a lump of clay', mud: 'a handful of mud', stone: 'a few stones', sticks: 'some sticks and twigs', rawhide: 'a piece of dried rawhide', reeds: 'a bundle of reeds', leaves: 'some leaves and moss', leather: 'a scrap of leather', cord: 'a length of cord', planks: 'a few planks', firedclay: 'a few pot shards' };
 const KIND_MATS = { cairn: ['stone'], bench: ['sticks'], mound: ['mud'], sign: ['sticks'], lantern: ['clay'], chime: ['sticks', 'stone'], hut: ['sticks', 'reeds', 'mud'] };
 export function partsMadeOf(c) {
   let mats = [];

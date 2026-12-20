@@ -18,6 +18,7 @@ export const MATERIALS = {
   mud: { label: 'dried mud', color: '#6b4f3a', hint: 'walls, floors, plaster' },
   stone: { label: 'stones', color: '#8f8f86', hint: 'heavy and solid: footings, cairns, hearths, weights' },
   leaves: { label: 'leaves and moss', color: '#5c8a47', hint: 'soft cover, bedding, a living roof' },
+  rawhide: { label: 'dried rawhide', color: '#cdb890', hint: 'a hide scraped, stretched and dried: drum heads and stiff lashings; pale and hard, and it spoils if it gets wet' },
   leather: { label: 'leather', color: '#8a5a3a', hint: 'skins stretched or stitched' },
   cord: { label: 'cord and string', color: '#d8c9a0', hint: 'thin ties, strings, bindings' },
   metal: { label: 'metal', color: '#9aa3ab', metal: 0.9, hint: 'worked metal, only with a forge' },
@@ -25,7 +26,7 @@ export const MATERIALS = {
   light: { label: 'a lit flame', color: '#ffd98a', glow: true, hint: 'only a small flame in a lantern or lamp' },
 };
 export const BASE_MATERIALS = ['sticks', 'reeds', 'clay', 'mud', 'stone', 'leaves'];
-const FALLBACK = { planks: 'sticks', firedclay: 'clay', leather: 'reeds', cord: 'reeds', metal: 'stone', glass: 'clay', light: 'clay' };
+const FALLBACK = { planks: 'sticks', firedclay: 'clay', rawhide: 'reeds', leather: 'reeds', cord: 'reeds', metal: 'stone', glass: 'clay', light: 'clay' };
 const shade = (hex, i) => {
   const k = 1 + (((i * 37) % 13) - 6) / 100; // a little natural variety, the same every time
   return '#' + [1, 3, 5].map((a) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(a, a + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
