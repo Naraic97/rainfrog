@@ -191,6 +191,10 @@ export function houseStation(now, ctx = {}) {
 // ---------- the sound ----------
 export function makeRadioAudio() {
   let ac = null, out = null, on = false, cur = null, pending = null;
+  // one audio element, started during a tap, is reused for every stream after: phones only let a tapped element play, so a station the frog tunes by himself would otherwise be refused
+  let shared = null, sharedOwner = null;
+  const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
+  function unlockShared() { try { if (typeof Audio === 'undefined') return; if (!shared) { shared = new Audio(); shared.preload = 'none'; } shared.src = SILENT; const p = shared.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no sound element */ } }
   const supportsSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -345,18 +349,23 @@ export function makeRadioAudio() {
     if (st.stream && /^https:\/\//.test(st.stream) && typeof Audio !== 'undefined') {
       const tries = [{ url: st.stream, name: null }, ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
       let i = 0, el = null;
-      const kill = () => { try { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
+      const kill = () => { try { if (el && el === shared && sharedOwner !== T) { el = null; return; } if (el) { el.onerror = null; el.onplaying = null; el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
       T.add({ stop: kill, disconnect() {} });
-      const giveUp = () => { if (cur && cur.T === T) { T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } };
+      const tell = (state, name) => { try { if (typeof window !== 'undefined' && cur && cur.T === T) window.dispatchEvent(new CustomEvent('radio-state', { detail: { state, name: name || null } })); } catch (e) { /* no page */ } };
+      const giveUp = () => { if (cur && cur.T === T) { tell('fallback'); T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } };
       const next = () => {
         kill();
         if (!cur || cur.T !== T) return;
         if (i >= tries.length) return giveUp();
         const t = tries[i++];
         try {
-          const mine = new Audio(); el = mine; mine.src = t.url; mine.volume = 0.75; mine.preload = 'none';
-          mine.addEventListener('error', () => { if (el === mine) next(); }, { once: true });
-          const p = mine.play(); if (p && p.catch) p.catch((e) => { if (el !== mine) return; if (e && e.name === 'NotAllowedError') giveUp(); else next(); });
+          const mine = shared || new Audio(); el = mine; if (mine === shared) sharedOwner = T; mine.onerror = null; mine.src = t.url; mine.volume = 0.75; mine.preload = 'none';
+          const mark = i; // which try this is, so a late error from an earlier one is ignored
+          mine.onerror = () => { if (el === mine && i === mark) next(); };
+          mine.onplaying = () => { if (el === mine && i === mark) tell(t.name ? 'backup' : 'playing', t.name); };
+          tell('connecting');
+          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) next(); }, 12000); // never waits for ever on a stream that goes nowhere
+          const p = mine.play(); if (p && p.catch) p.catch((e) => { if (el !== mine || i !== mark) return; if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') giveUp(); else next(); });
           if (t.name && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('radio-backup', { detail: { name: t.name, country: t.country } }));
         } catch (e) { next(); }
       };
@@ -407,6 +416,7 @@ export function makeRadioAudio() {
           const comp = ac.createDynamicsCompressor();
           out.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(ac.destination);
         }
+        unlockShared();
         try { await ac.resume(); } catch (e) { /* needs another tap */ }
         on = true;
         if (pending) { const p = pending; cur = null; tune(p); }

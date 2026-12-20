@@ -199,7 +199,8 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const miss = mk ? null : missingFor(m, `${spec.name || ''} ${spec.desc || ''}`);
     if (miss) return { error: `MAKE: that needs ${miss.need}, to ${miss.why}, and you do not have ${/^a (small|needle|kiln|forge)/.test(miss.need) ? 'them' : 'it'}. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. If you want to make this, put ${miss.need} under WISH and a visitor may bring it.${miss.prim ? ` Or read about how people made a simple one by hand long ago (LOOK UP: ${miss.prim.lookup}), and make a rough one yourself first.` : ''}`, needs: miss };
   }
-  if (spec.kind === 'own' && !opts.force) {
+  if (spec.kind === 'own' && spec.name && (sigWords(spec.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(spec.name))) return { error: `MAKE: give it a short name, like "a clay rain-cup" or "a hand drum", not a sentence about what you do. What you do goes in the last part, the description.` };
+  if (spec.kind === 'own') {
     const owns = have.filter((c) => c.kind === 'own');
     if (owns.length >= MAX_OWN) return { error: `MAKE: you already have ${MAX_OWN} things of your own invention out on the island. Make something of another kind, or do something else for a while.` };
     const text = `${spec.name || ''} ${spec.desc || ''}`;
@@ -227,12 +228,13 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const travelMs = (Math.hypot(here.x - x, here.z - z) / life.SPEED) * 1000;
     return {
       go: placeId,
-      creation: { id: `c${now.toString(36)}`, kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
+      creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
     };
   }
   return { error: 'MAKE: there was no clear spot there' };
 }
 
+const uniqueId = (have, now) => { let id = `c${now.toString(36)}`; while (have.some((c) => c.id === id)) id += 'x'; return id; };
 const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
 
 // What the island gives for free. Leather, metal, a recording and the like can only be brought by a visitor.
@@ -753,7 +755,23 @@ export function mergeLiveInterests(prev, found, now) {
 }
 
 // one live thought. Returns the new sim and mind.
+// two things once got the same id when made in the same moment; keep the one with a proper name and give the rest their own
+export function tidyCreations(m) {
+  const list = m.creations || [];
+  if (new Set(list.map((c) => c.id)).size === list.length) return m;
+  const nameOk = (c) => !(sigWords(c.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(c.name || ''));
+  const out = [];
+  for (const c of list) {
+    const i = out.findIndex((x) => x.id === c.id);
+    if (i < 0) { out.push(c); continue; }
+    // the same id twice: they are the same thing made twice, so keep the better named one
+    if (nameOk(c) && !nameOk(out[i])) out[i] = c;
+  }
+  return { ...m, creations: out };
+}
+
 export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
+  m = tidyCreations(m);
   const day = dayOf(now);
   const cfg = { every: Number(env.THINK_EVERY_MIN) || 12 };
   const { system, user } = buildPrompt(sim, m, now, wake, memory, env);

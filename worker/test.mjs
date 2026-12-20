@@ -1558,3 +1558,26 @@ test('his designs are made of materials he really has: colours come from the mat
   assert.equal(c.designOk, true);
   assert.equal((await ws.designOwnStep(m1, T0 + 3800_000, env(), async () => { throw new Error('no second call'); })).creations[0].designOk, true);
 });
+
+test('the instruments he makes have a sound that follows from what they are and what they are made of', async () => {
+  const inst = await import('../docs/instruments.js');
+  const sound = await import('../docs/sound.js');
+  assert.equal(inst.instrumentFamily({ name: 'a clay rain-drum that rings when tapped' }), 'drum');
+  assert.equal(inst.instrumentFamily({ name: 'a reed pipe' }), 'flute');
+  assert.equal(inst.instrumentFamily({ name: 'a clay rain-cup that catches the drips' }), null, 'a cup is not an instrument');
+  const clay = inst.instrumentNotes({ id: 'c1', name: 'a small hand drum', mats: ['clay'] });
+  const stone = inst.instrumentNotes({ id: 'c1', name: 'a small hand drum', mats: ['stone'] });
+  assert.ok(clay.length && clay.length <= 12 && stone.length <= 12);
+  const thump = (n) => n.find((x) => x.wave === 'sine').to;
+  assert.ok(thump(clay) < thump(stone), 'a clay drum is deeper than a stone one');
+  const big = inst.instrumentNotes({ id: 'c1', name: 'a hand drum', mats: ['clay'], model: { parts: [{ size: [1.2, 0.8, 1.2] }] } });
+  const small = inst.instrumentNotes({ id: 'c1', name: 'a hand drum', mats: ['clay'], model: { parts: [{ size: [0.25, 0.2, 0.25] }] } });
+  assert.ok(thump(big) < thump(small), 'a bigger drum is deeper');
+  // every note survives the safe cleaning that sound.js does, so nothing odd can reach the speakers
+  for (const fam of ['a drum', 'a whistle', 'a reed flute', 'a horn', 'a rattle', 'a wind chime', 'a lyre', 'a xylophone']) {
+    const notes = inst.instrumentNotes({ id: 'x', name: fam, mats: ['sticks'] });
+    assert.ok(notes && notes.length, fam);
+    const c = sound.clean({ sounds: { x: { notes } } }).sounds.x.notes;
+    assert.equal(c.length, notes.length, `${fam}: every note is a legal one`);
+  }
+});

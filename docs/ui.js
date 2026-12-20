@@ -2,7 +2,8 @@
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
 import { makeSound } from './sound.js';
-import { makeRadioUI } from './radioui.js';
+import { instrumentNotes } from './instruments.js';
+import { makeRadioUI } from './radioui.js?v=20261220e';
 import { dialText } from './dial.js';
 import { addWorldSections, renderQuillTab, renderQuillCard } from './mindviews.js';
 
@@ -623,12 +624,18 @@ if (soundBtn) soundBtn.addEventListener('click', async () => {
   soundBtn.classList.toggle('on', on);
 });
 let lastMode = null, lastRain = 0;
+const instrAt = {};
 window.addEventListener('frog-say', () => sound.trigger('say'));
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
   lastStatus = s;
   if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
   if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
+  // a thing he made that is an instrument: when he is at it, it plays its own sound every so often
+  if (s.mode === 'tinker' && s.thing && sound.enabled && sound.playNotes) {
+    const c = ((live && live.creations) || []).find((x) => x.id === s.thing), nowMs = Date.now();
+    if (c && nowMs - (instrAt[c.id] || 0) > 9000 + (c.id.length * 997) % 5000) { const notes = instrumentNotes(c); if (notes) { instrAt[c.id] = nowMs; sound.playNotes(notes); } }
+  }
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
   showCafe(s.mode === 'type');

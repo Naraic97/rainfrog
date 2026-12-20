@@ -155,6 +155,17 @@ export function makeSound() {
       setTimeout(() => { playing--; }, 1500);
       return true;
     },
+    // plain notes made elsewhere (what an instrument he made sounds like), kept safe the same way
+    playNotes(notes) {
+      if (!enabled || !ac || playing >= 6) return false;
+      const r = clean({ sounds: { x: { notes } } }).sounds.x;
+      if (!r || !r.notes.length) return false;
+      const t0 = ac.currentTime + 0.02;
+      for (const n of r.notes) note(n, t0);
+      playing++;
+      setTimeout(() => { playing--; }, 2000);
+      return true;
+    },
     // something happened (it spoke, it started swimming, it is raining): play whatever the frog tied to that
     trigger(key) {
       const name = recipes.on[key];
