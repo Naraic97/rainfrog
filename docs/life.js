@@ -41,7 +41,7 @@ export const PLACES = {
     workbench: { doing: 'working at the workbench', minutes: 8, cooldown: 45, restores: { curiosity: 22, comfort: 4 } },
   } },
   radio: { name: 'the radio', x: -7.3, z: 5.6, uses: {
-    listen: { doing: 'listening to the radio', minutes: 6, cooldown: 40, restores: { curiosity: 26, social: 8, comfort: 6 } },
+    listen: { doing: 'listening to the radio', minutes: 20, cooldown: 12, restores: { curiosity: 26, social: 8, comfort: 6 } },
   } },
   shrine: { name: 'the offering shrine', x: -4.5, z: -9.6, uses: {
     offerings: { doing: 'looking over what was left at the shrine', minutes: 4, cooldown: 30, restores: { curiosity: 14, comfort: 4 } },
