@@ -1427,8 +1427,9 @@ test('what needs a tool cannot be made without it; he is told, and the tool goes
   assert.match(refused.error, /WISH/);
   // the wish lands on its own list when he tries
   net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nPegs.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | tuning pegs carved from it\n=== END ===') }) });
-  const r = await brain.think(sim, { ...m0, pack: [{ id: 'p1', name: 'a straight stick', note: '', at: T0, uses: 0 }] }, T0 + 99_000_000, 3, {}, env());
+  const r = await brain.think(life.initialState(T0, 1337, ['cafe']), { ...m0, pack: [{ id: 'p1', name: 'a straight stick', note: '', at: T0, uses: 0 }] }, T0 + 99_000_000, 3, {}, env());
   assert.ok(r.m.wishes.some((w) => /knife/.test(w.name)), 'a knife is now on his wish list');
+  assert.equal(r.m.pendingLookup && r.m.pendingLookup.topic, 'wikipedia: Knapping', 'and the cafe is set to a page about how a knife was made by hand');
   assert.equal((r.m.creations || []).length, 0);
   // once a visitor has left him a knife, the same thing is allowed
   const withKnife = { ...m0, pack: [{ id: 'p1', name: 'a small whittling knife', note: '', at: T0, uses: 0 }] };

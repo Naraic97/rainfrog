@@ -242,9 +242,9 @@ const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
 
 // What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
 const NEEDS = [
-  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made' } },
-  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|rawhide|leather|hides?|pelts?|drum ?skin|skin[- ]head)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
-  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard', prim: { learn: /pit fir|pit kiln|bonfire fir|clamp kiln|firing pottery|pottery is fired|earthenware|ceramic/i, lookup: 'how pottery was fired in a pit' } },
+  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made', topic: 'Knapping' } },
+  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|rawhide|leather|hides?|pelts?|drum ?skin|skin[- ]head)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made', topic: 'Bone needle' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
+  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard', prim: { learn: /pit fir|pit kiln|bonfire fir|clamp kiln|firing pottery|pottery is fired|earthenware|ceramic/i, lookup: 'how pottery was fired in a pit', topic: 'Earthenware' } },
   { id: 'forge', for: /\b(metal|iron|copper|bronze|brass|steel|nails?|forged|wire|anvil)\b/i, have: /\b(forge|anvil|furnace)\b/i, need: 'a forge and some metal', why: 'work metal', material: /\b(metal|iron|copper|bronze|brass|steel)\b/i },
 ];
 export const ownedNames = (m) => [...(m.pack || []).map((p) => `${p.name} ${p.note || ''}`), ...((m.workshop && m.workshop.items) || []).map((i) => `${i.name} ${i.note || ''}`), ...(m.creations || []).filter((c) => c.kind === 'own').map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.tools || [])].join(' | ');
@@ -803,7 +803,9 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     }
   }
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
-  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
+  // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
+  const toolRead = toolWish && toolWish.prim && !toolWish.prim.learn.test((m.learned || []).join(' ')) && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${toolWish.prim.topic}`, at: now } : null;
+  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || toolRead || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   return { sim: next, m: { ...m, pack, packNext, gatherAt, wishes, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
