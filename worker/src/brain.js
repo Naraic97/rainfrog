@@ -402,6 +402,9 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(named ? `Your name is ${m.name || memory.name}. It is you, so in your thoughts and words you say "I" and "my", never ${m.name || memory.name}. A note from a visitor is from someone else, a person; it is not from you.` : 'You have no name yet. A name is yours to choose, and you may choose it whenever one feels right.');
   if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}`).join('; '));
   for (const l of shelf.promptLines(m, now)) parts.push(l);
+  // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
+  const lastUses = (m.events || []).filter((e) => e.kind === 'use').slice(-5);
+  if (lastUses.length === 5 && lastUses.every((e) => e.place && e.place === lastUses[0].place)) parts.push(`You have been at ${lastUses[0].place} five times in a row. Staying is fine if you want to; you may also like to do something else.`);
   if (m.thoughts.length) parts.push('Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => `- ${t.text}`).join('\n'));
   return { system, user: parts.join('\n\n') };
 }

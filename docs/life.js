@@ -23,31 +23,31 @@ export const PLACES = {
     feed: { doing: 'eating at the bug patch', minutes: 10, cooldown: 90, restores: { belly: 45 } },
   } },
   puddle: { name: 'the puddle', x: 4.2, z: 5.8, uses: {
-    soak: { doing: 'sitting in the puddle', minutes: 8, cooldown: 60, restores: { comfort: 35, belly: 5 } },
+    soak: { doing: 'sitting in the puddle', minutes: 15, cooldown: 5, restores: { comfort: 35, belly: 5 } },
   } },
   hill: { name: 'the hill', x: 7.2, z: 1.2, uses: {
-    lookout: { doing: 'looking out from the hill', minutes: 6, cooldown: 45, restores: { curiosity: 30 } },
+    lookout: { doing: 'looking out from the hill', minutes: 6, cooldown: 5, restores: { curiosity: 30 } },
   } },
   cafe: { name: 'the internet cafe', x: -5.2, z: -2.4, uses: {
-    browse: { doing: 'at the cafe, looking things up', minutes: 5, cooldown: 60, restores: { curiosity: 35, social: 10 }, requires: 'cafe' },
+    browse: { doing: 'at the cafe, looking things up', minutes: 5, cooldown: 5, restores: { curiosity: 35, social: 10 }, requires: 'cafe' },
   } },
   mirror: { name: 'the hand mirror', x: -1.7, z: 2.3, uses: {
-    gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 45, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
+    gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 5, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
   } },
   pond: { name: 'the pond', x: 9.0, z: -8.4, uses: {
-    swim: { doing: 'swimming in the pond', minutes: 7, cooldown: 60, restores: { comfort: 30, curiosity: 12, belly: 4 } },
+    swim: { doing: 'swimming in the pond', minutes: 10, cooldown: 5, restores: { comfort: 30, curiosity: 12, belly: 4 } },
   } },
   workshop: { name: 'the workshop', x: -9.3, z: 2.6, uses: {
-    workbench: { doing: 'working at the workbench', minutes: 8, cooldown: 45, restores: { curiosity: 22, comfort: 4 } },
+    workbench: { doing: 'working at the workbench', minutes: 8, cooldown: 5, restores: { curiosity: 22, comfort: 4 } },
   } },
   radio: { name: 'the radio', x: -7.3, z: 5.6, uses: {
-    listen: { doing: 'listening to the radio', minutes: 20, cooldown: 12, restores: { curiosity: 26, social: 8, comfort: 6 } },
+    listen: { doing: 'listening to the radio', minutes: 20, cooldown: 3, restores: { curiosity: 26, social: 8, comfort: 6 } },
   } },
   shrine: { name: 'the offering shrine', x: -4.5, z: -9.6, uses: {
-    offerings: { doing: 'looking over what was left at the shrine', minutes: 4, cooldown: 30, restores: { curiosity: 14, comfort: 4 } },
+    offerings: { doing: 'looking over what was left at the shrine', minutes: 4, cooldown: 5, restores: { curiosity: 14, comfort: 4 } },
   } },
   mailbox: { name: 'the mailbox', x: -0.6, z: -6.6, uses: {
-    mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 120, restores: { social: 20 } },
+    mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 30, restores: { social: 20 } },
   } },
 };
 
