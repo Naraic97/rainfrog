@@ -5,6 +5,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
+import { MATERIALS, BASE_MATERIALS } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
 export const KEEP_EVENTS = 400;
@@ -270,6 +271,21 @@ export function missingFor(m, text) {
 }
 const addWish = (wishes, name, why, now) => (wishes.some((w) => overlapOf(w.name, name) >= 0.6) ? wishes : [...wishes, { at: now, name, why }].slice(-6));
 
+// What he can really make things out of right now: the island gives clay, mud, stone, sticks, reeds and leaves; the rest needs a tool or something he has been given.
+export function materialsOf(m) {
+  const own = ownedNames(m);
+  const has = (id) => NEEDS.find((n) => n.id === id).have.test(own);
+  const out = [...BASE_MATERIALS];
+  if (has('cutter')) out.push('planks');
+  if (has('kiln')) out.push('firedclay');
+  if (/\b(leather|hide|pelt|rawhide)\b/i.test(own)) out.push('leather');
+  if (/\b(string|rope|cord|twine|thread)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'own' && /\b(cord|rope|twine)\b/i.test(`${c.name || ''} ${c.desc || ''}`))) out.push('cord');
+  if (has('forge') && /\b(iron|steel|metal|brass|copper|bronze|nails?|wire)\b/i.test(own)) out.push('metal');
+  if (/\b(glass|bottle|jar|lens|magnifying)\b/i.test(own)) out.push('glass');
+  if (/\b(lantern|lamp|candle)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'lantern')) out.push('light');
+  return out;
+}
+
 // How far his making has come, the way the first people's did: each new craft is learned from the last. Worked out from what he has made, so it tells the story as it happens.
 export const TECH = [
   { id: 'stone', label: 'a stone tool', re: /\b(stone|flint|flake\w*)\b[^|]*\b(knife|blade|axe|hammer|scraper|chopper)\b|\b(knife|blade|axe|scraper)\b[^|]*\b(stone|flint|flake\w*)\b|\bhand ?axe\b/i },
@@ -363,6 +379,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
   { const t = techOf(m); parts.push(`You make things the way the first people did, one craft learned from the last. Where you are in that: ${t.era}. People at this point often learned next: ${t.next.join(', ')}. You do not have to follow that; it is only what tended to come next, and what you find out for yourself is yours.`); }
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
+  parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
@@ -848,6 +865,7 @@ export function publicState(sim, m, now) {
     heard: (m.heard || []).slice(-6),
     wishes: (m.wishes || []).slice(-6),
     tech: techOf(m),
+    materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-6),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,

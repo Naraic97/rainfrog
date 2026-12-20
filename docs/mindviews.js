@@ -49,6 +49,14 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     const te = el('div', 'entry'); te.append(el('h2', '', 'HOW FAR HE HAS COME'));
     te.append(el('p', 'k', L.tech.era));
     te.append(el('p', 'quiet', L.tech.steps.map((x) => `${x.done ? '✓' : '·'} ${x.label}`).join('   ')));
+    if ((L.materials || []).length) {
+      const need = { planks: 'a knife or saw', firedclay: 'a kiln', leather: 'leather', cord: 'cord or string', metal: 'a forge and metal', glass: 'some glass', light: 'a lantern' };
+      const have = new Set(L.materials.map((x) => x.id));
+      te.append(el('h2', '', 'WHAT HE CAN MAKE THINGS FROM'));
+      te.append(el('p', 'k', L.materials.map((x) => x.label).join(', ')));
+      const lack = Object.keys(need).filter((k) => !have.has(k));
+      if (lack.length) te.append(el('p', 'quiet', 'Not yet: ' + lack.map((k) => ({ planks: 'planks', firedclay: 'fired clay', leather: 'leather', cord: 'cord', metal: 'metal', glass: 'glass', light: 'a lit flame' }[k] + ' (needs ' + need[k] + ')')).join(', ')));
+    }
     view.append(te);
   }
   // real recordings it has listened to at the booth, and what it made of them

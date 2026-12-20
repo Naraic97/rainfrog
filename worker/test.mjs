@@ -1302,7 +1302,8 @@ test('he can start a structure, it grows a few parts at a time until finished, o
   const big = shapes.cleanBuilding({ parts: [{ shape: 'box', size: [9, 1, 1], pos: [9, 9, 9] }, { shape: 'script' }, ...Array.from({ length: 60 }, () => ({ shape: 'box' }))] });
   assert.ok(big.parts.length >= 39 && big.parts.length <= shapes.MAX_BUILD_PARTS);
   assert.deepEqual(big.parts[0].size, [3, 1, 1]);
-  assert.deepEqual(big.parts[0].pos, [1.6, 3.2, 1.6]);
+  assert.ok(big.parts[0].pos[0] <= 1.6 && big.parts[0].pos[2] <= 1.6, 'clamped sideways');
+  assert.ok(big.parts[0].pos[1] < 3.2, 'and it does not hang in the air at the top');
   assert.equal(shapes.buildingPartsFromText('{"parts":[' + Array.from({ length: 9 }, () => '{"shape":"box"}').join(',') + ']}').length, 5, 'a stage adds only a few parts');
   // starting one: it needs the skill, only one unfinished at a time, and a finished one makes room for another
   const sim = life.initialState(T0, 1337, []);
@@ -1498,4 +1499,62 @@ test('his place in the story of making grows from what he has made, and is shown
   const p = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user;
   assert.match(p, /Where you are in that: Hands only/);
   assert.match(p, /often learned next: a stone tool/);
+});
+
+test('nothing he makes floats: a hovering part falls or is pulled to what it nearly touches, sunken things are lifted, sound things stay put', async () => {
+  const shapes = await import('../docs/shapes.js');
+  const P = (shape, size, pos, rot = [0, 0, 0]) => ({ shape, size, pos, rot, color: '#888888', metal: 0, glow: false, seg: 0 });
+  const bottom = (p) => p.pos[1] - p.size[1] / 2;
+  // a drum skin high above its drum falls onto it
+  const drum = shapes.settleParts([P('cylinder', [0.6, 0.4, 0.6], [0, 0.2, 0]), P('cylinder', [0.62, 0.04, 0.62], [0, 0.9, 0])]);
+  assert.ok(Math.abs(bottom(drum[1]) - 0.4) < 0.02, `skin rests on the drum: ${bottom(drum[1])}`);
+  // a roof hovering a little over the walls comes down onto them
+  const roof = shapes.settleParts([P('box', [1, 0.6, 1], [0, 0.3, 0]), P('cone', [1.2, 0.5, 1.2], [0, 0.93, 0])]);
+  assert.ok(Math.abs(bottom(roof[1]) - 0.6) < 0.02);
+  // something in the air with nothing under it lands on the ground
+  const air = shapes.settleParts([P('box', [0.4, 0.4, 0.4], [0, 0.2, 0]), P('sphere', [0.2, 0.2, 0.2], [0.8, 0.9, 0.8])]);
+  assert.ok(Math.abs(bottom(air[1])) < 0.02);
+  // something sunk into the ground is lifted out
+  assert.ok(Math.abs(bottom(shapes.settleParts([P('box', [1, 0.4, 1], [0, -0.3, 0])])[0])) < 0.02);
+  // a model that already stands is left exactly as it is
+  const ok = [P('box', [1, 0.2, 1], [0, 0.1, 0]), P('cylinder', [0.1, 0.5, 0.1], [0.4, 0.45, 0.4])];
+  assert.deepEqual(shapes.settleParts(ok).map((p) => p.pos), ok.map((p) => p.pos));
+  // the page uses the same pass for models stored long ago
+  const old = shapes.cleanModel({ parts: [{ shape: 'box', size: [0.5, 0.5, 0.5], pos: [0, 0.25, 0] }, { shape: 'sphere', size: [0.2, 0.2, 0.2], pos: [0, 1.2, 0] }] });
+  assert.ok(old.parts[1].pos[1] < 0.9, 'the floating ball came down');
+});
+
+test('his designs are made of materials he really has: colours come from the material, what he lacks falls back, and the lists follow his tools', async () => {
+  const shapes = await import('../docs/shapes.js');
+  const base = brain.emptyMind();
+  const mats = brain.materialsOf(base);
+  assert.deepEqual(mats, shapes.BASE_MATERIALS);
+  const raw = { parts: [{ shape: 'box', size: [0.5, 0.5, 0.5], pos: [0, 0.25, 0], mat: 'metal', color: '#ff0000', metal: 1 }, { shape: 'box', size: [0.5, 0.1, 0.5], pos: [0, 0.55, 0], mat: 'planks' }, { shape: 'box', size: [0.2, 0.2, 0.2], pos: [0, 0.7, 0], mat: 'clay', glow: true }] };
+  const d = shapes.cleanModel(raw, mats);
+  assert.equal(d.parts[0].mat, 'stone', 'no metal, so stone');
+  assert.equal(d.parts[1].mat, 'sticks', 'no knife, so no planks');
+  assert.equal(d.parts[2].glow, false, 'glow only for a lit flame');
+  assert.ok(d.parts.every((p) => p.metal === 0 && p.color !== '#ff0000'));
+  // tools and gifts unlock materials
+  const richer = { ...base, pack: [{ id: 'p1', name: 'a whittling knife', note: '' }, { id: 'p2', name: 'a hank of string', note: '' }], creations: [{ id: 'c1', kind: 'lantern' }] };
+  const more = brain.materialsOf(richer);
+  assert.ok(more.includes('planks') && more.includes('cord') && more.includes('light') && !more.includes('metal') && !more.includes('leather'));
+  assert.ok(brain.materialsOf({ ...base, pack: [{ id: 'p1', name: 'a forge', note: '' }, { id: 'p2', name: 'iron nails', note: '' }] }).includes('metal'));
+  // the brief and the state show it
+  assert.match(shapes.materialRules(mats), /Every part must touch the ground or touch another part/);
+  const sim = life.initialState(T0, 1337, []);
+  assert.deepEqual(brain.publicState(sim, base, T0).materials.map((x) => x.id), mats);
+  // a made thing is drawn from these rules and remembers what it is made of
+  const sim2 = { ...sim, interests: [{ key: 'drums', name: 'drums', strength: 4 }], abilities: ['cafe'] };
+  const placed = brain.placeCreation(sim2, { ...base, interests: [{ name: 'drums', strength: 4, why: 'x' }] }, brain.parseMake('own | near hill | a clay pot'), T0 + 3600_000, null, { force: true });
+  assert.ok(placed.creation, placed.error);
+  let asked = null;
+  const fetchFn = async (url, opts) => { asked = JSON.parse(opts.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ parts: [{ shape: 'cylinder', size: [0.4, 0.3, 0.4], pos: [0, 0.15, 0], mat: 'clay' }, { shape: 'torus', size: [0.3, 0.1, 0.3], pos: [0, 1.4, 0], mat: 'steel' }] }) }] } }] }), { status: 200 }); };
+  const m1 = await ws.designOwnStep({ ...base, creations: [placed.creation] }, T0 + 3700_000, env(), fetchFn);
+  const c = m1.creations[0];
+  assert.deepEqual(c.mats.sort(), ['clay', 'stone'], 'an unknown material falls back to what he has');
+  assert.ok(c.model.parts[1].pos[1] < 0.9, 'and the floating ring came down');
+  assert.match(JSON.stringify(asked), /soft clay/);
+  assert.equal(c.designOk, true);
+  assert.equal((await ws.designOwnStep(m1, T0 + 3800_000, env(), async () => { throw new Error('no second call'); })).creations[0].designOk, true);
 });

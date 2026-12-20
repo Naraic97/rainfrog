@@ -7,10 +7,127 @@ export const MODEL_VERSION = 2;
 const num = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 const vec = (v, lo, hi, d) => [0, 1, 2].map((i) => num(Array.isArray(v) ? v[i] : undefined, lo, hi, d[i]));
 
+// ---------- what things are made of ----------
+// Everything he makes is built from named materials, each with its own colour, so a made thing can only look like what he really has.
+export const MATERIALS = {
+  sticks: { label: 'sticks and twigs', color: '#7a5a3a', hint: 'thin: posts, rails, frames and legs no thicker than 0.12' },
+  planks: { label: 'cut planks', color: '#a9743f', hint: 'boards and beams, cut with a knife or saw' },
+  reeds: { label: 'reeds and grass', color: '#c9a85a', hint: 'thatch, mats, baskets, bundles' },
+  clay: { label: 'soft clay', color: '#b5714a', hint: 'pots, bowls, bricks, lumps, shaped by hand' },
+  firedclay: { label: 'fired clay', color: '#9b5b4a', hint: 'hard pots and tiles, only after a kiln' },
+  mud: { label: 'dried mud', color: '#6b4f3a', hint: 'walls, floors, plaster' },
+  stone: { label: 'stones', color: '#8f8f86', hint: 'heavy and solid: footings, cairns, hearths, weights' },
+  leaves: { label: 'leaves and moss', color: '#5c8a47', hint: 'soft cover, bedding, a living roof' },
+  leather: { label: 'leather', color: '#8a5a3a', hint: 'skins stretched or stitched' },
+  cord: { label: 'cord and string', color: '#d8c9a0', hint: 'thin ties, strings, bindings' },
+  metal: { label: 'metal', color: '#9aa3ab', metal: 0.9, hint: 'worked metal, only with a forge' },
+  glass: { label: 'glass', color: '#9fd3e6', hint: 'clear panes and lenses' },
+  light: { label: 'a lit flame', color: '#ffd98a', glow: true, hint: 'only a small flame in a lantern or lamp' },
+};
+export const BASE_MATERIALS = ['sticks', 'reeds', 'clay', 'mud', 'stone', 'leaves'];
+const FALLBACK = { planks: 'sticks', firedclay: 'clay', leather: 'reeds', cord: 'reeds', metal: 'stone', glass: 'clay', light: 'clay' };
+const shade = (hex, i) => {
+  const k = 1 + (((i * 37) % 13) - 6) / 100; // a little natural variety, the same every time
+  return '#' + [1, 3, 5].map((a) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(a, a + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+};
+// every part made of one of the materials he has: its colour, shine and glow come from the material, not from the model's guess
+export function applyMaterials(parts, allowed) {
+  const ok = (allowed || []).filter((k) => MATERIALS[k]);
+  if (!ok.length) return parts;
+  return parts.map((p, i) => {
+    let mat = MATERIALS[p.mat] ? p.mat : 'stone';
+    for (let n = 0; n < 3 && !ok.includes(mat); n++) mat = FALLBACK[mat] || 'stone';
+    if (!ok.includes(mat)) mat = ok[0];
+    const d = MATERIALS[mat];
+    return { ...p, mat, color: shade(d.color, i), metal: d.metal || 0, glow: !!d.glow };
+  });
+}
+// the rules added to a design brief when he made the thing himself
+export function materialRules(allowed) {
+  const ok = (allowed || []).filter((k) => MATERIALS[k]);
+  return [
+    'THE WORLD HE LIVES IN (these rules matter more than anything above, and where they disagree these win):',
+    'He is a small frog on an island with no shop. He can only make things from the materials he really has. Give every part a "mat" with exactly one of these names, and do not set colours, because the colour comes from the material:',
+    ...ok.map((k) => `- ${k}: ${MATERIALS[k].label}, ${MATERIALS[k].hint}`),
+    'Nothing is made of anything else: no paint, no plastic, no steel unless it is on the list. If the thing is usually made of something he does not have, make the nearest honest version out of what he does have (a clay pot instead of a metal one, a stick frame instead of a plank door).',
+    'Real-world rules: gravity works. Every part must touch the ground or touch another part that is held up, so nothing floats and nothing hangs in mid air. Roofs sit on walls, walls on a floor or footing, a heavy part sits on something wide enough to hold it. Joints overlap a little so they really connect. Stay simple and sturdy, built the way one small frog could build it by hand.',
+  ].join('\n');
+}
+
+// ---------- physics: nothing floats ----------
+// Each part is boxed in (turned the way it is turned); parts that touch are held together; a group that is not held up either is
+// nudged to the thing it nearly touches, or falls until it lands. Run on every model, so old and new ones are the same.
+function rotation(rot) {
+  const [a, b, c] = rot; const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+  return [[cb * cc, -cb * sc, sb], [ca * sc + cc * sa * sb, ca * cc - sa * sb * sc, -cb * sa], [sa * sc - ca * cc * sb, cc * sa + ca * sb * sc, ca * cb]];
+}
+function boxOf(p) {
+  const [x, y, z] = p.size;
+  let h, c = [0, 0, 0];
+  if (p.shape === 'box') h = [x / 2, y / 2, z / 2];
+  else if (p.shape === 'sphere') h = [x / 2, x / 2, x / 2];
+  else if (p.shape === 'dome') { h = [x / 2, y / 2, x / 2]; c = [0, y / 2, 0]; }
+  else if (p.shape === 'torus') { const t = Math.max(0.01, y / 5); h = [x / 2 + t, x / 2 + t, t]; }
+  else { const r = Math.max(x, z) / 2; h = [r, y / 2, r]; }
+  const R = rotation(p.rot || [0, 0, 0]);
+  const min = [], max = [];
+  for (let i = 0; i < 3; i++) {
+    const centre = p.pos[i] + R[i][0] * c[0] + R[i][1] * c[1] + R[i][2] * c[2];
+    const half = Math.abs(R[i][0]) * h[0] + Math.abs(R[i][1]) * h[1] + Math.abs(R[i][2]) * h[2];
+    min.push(centre - half); max.push(centre + half);
+  }
+  return { min, max };
+}
+const gapOf = (a, b) => [0, 1, 2].map((i) => Math.max(a.min[i] - b.max[i], b.min[i] - a.max[i]));
+export function settleParts(parts, tol = 0.03, snap = 0.14) {
+  if (!Array.isArray(parts) || !parts.length) return parts;
+  const P = parts.map((p) => ({ ...p, pos: [...p.pos] }));
+  let B = P.map(boxOf);
+  const low = Math.min(...B.map((b) => b.min[1]));
+  if (low < -tol) { for (const p of P) p.pos[1] -= low; B = P.map(boxOf); }
+  for (let it = 0; it < P.length * 3 + 5; it++) {
+    const root = P.map((_, i) => i);
+    const find = (i) => { while (root[i] !== i) { root[i] = root[root[i]]; i = root[i]; } return i; };
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (gapOf(B[i], B[j]).every((g) => g <= tol)) root[find(i)] = find(j);
+    const comps = new Map();
+    P.forEach((_, i) => { const r = find(i); if (!comps.has(r)) comps.set(r, []); comps.get(r).push(i); });
+    const floating = [...comps.values()].filter((c) => !c.some((i) => B[i].min[1] <= tol));
+    if (!floating.length) break;
+    floating.sort((a, b) => Math.min(...a.map((i) => B[i].min[1])) - Math.min(...b.map((i) => B[i].min[1])));
+    const C = floating[0], inC = new Set(C);
+    let best = null;
+    for (const i of C) for (let j = 0; j < P.length; j++) {
+      if (inC.has(j)) continue;
+      const g = gapOf(B[i], B[j]).map((v) => Math.max(0, v)), d = Math.hypot(...g);
+      if (!best || d < best.d) best = { i, j, d };
+    }
+    let move = [0, 0, 0];
+    if (best && best.d <= snap) {
+      for (let k = 0; k < 3; k++) {
+        const a = B[best.i], b = B[best.j];
+        if (a.min[k] > b.max[k]) move[k] = -(a.min[k] - b.max[k]) - 0.005;
+        else if (b.min[k] > a.max[k]) move[k] = b.min[k] - a.max[k] + 0.005;
+      }
+    } else {
+      let drop = Math.min(...C.map((i) => B[i].min[1]));
+      for (const i of C) for (let j = 0; j < P.length; j++) {
+        if (inC.has(j)) continue;
+        const a = B[i], b = B[j];
+        const over = a.min[0] < b.max[0] - 0.005 && a.max[0] > b.min[0] + 0.005 && a.min[2] < b.max[2] - 0.005 && a.max[2] > b.min[2] + 0.005;
+        if (over && b.max[1] <= a.min[1] + tol) drop = Math.min(drop, Math.max(0, a.min[1] - b.max[1]));
+      }
+      move = [0, -Math.max(0, drop) - 0.004, 0];
+    }
+    if (!move.some((v) => Math.abs(v) > 1e-6)) break;
+    for (const i of C) { for (let k = 0; k < 3; k++) P[i].pos[k] += move[k]; B[i] = boxOf(P[i]); }
+  }
+  return P.map((p) => ({ ...p, pos: p.pos.map((v) => Math.round(v * 1000) / 1000) }));
+}
+
 // whatever came back from the model, made safe. Returns null when there is nothing usable.
-function cleanWith(json, lim) {
+function cleanWith(json, lim, allowed) {
   const parts = json && Array.isArray(json.parts) ? json.parts : [];
-  const out = [];
+  let out = [];
   for (const p of parts.slice(0, lim.max)) {
     if (!p || !SHAPES.includes(p.shape)) continue;
     const pos = vec(p.pos, -lim.xz, lim.xz, [0, 0, 0]);
@@ -24,14 +141,17 @@ function cleanWith(json, lim) {
       metal: num(p.metal, 0, 1, 0.1),
       glow: p.glow === true,
       seg: Math.round(num(p.seg, 3, 24, 0)) || 0,
+      ...(typeof p.mat === 'string' && MATERIALS[p.mat] ? { mat: p.mat } : {}),
     });
   }
+  if (allowed) out = applyMaterials(out, allowed);
+  if (out.length && lim.settle) out = settleParts(out);
   return out.length ? { v: MODEL_VERSION, parts: out } : null;
 }
-export const cleanModel = (json) => cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2 });
+export const cleanModel = (json, allowed) => cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
 // a little building is bigger than an object: about 2.4 across and 2.4 tall, made at real size, grown a few parts at a time
 export const MAX_BUILD_PARTS = 40;
-export const cleanBuilding = (json) => cleanWith(json, { max: MAX_BUILD_PARTS, xz: 1.6, ylo: 0, yhi: 3.2, size: 3 });
+export const cleanBuilding = (json) => cleanWith(json, { max: MAX_BUILD_PARTS, xz: 1.6, ylo: 0, yhi: 3.2, size: 3, settle: true });
 
 // the first JSON object in a reply
 function jsonIn(text) {
@@ -40,10 +160,10 @@ function jsonIn(text) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
-export function modelFromText(text) { return cleanModel(jsonIn(text)); }
+export function modelFromText(text, allowed) { return cleanModel(jsonIn(text), allowed); }
 // the few new parts the model proposes for a building (the earlier parts are never touched)
-export function buildingPartsFromText(text, room = MAX_BUILD_PARTS) {
-  const m = cleanBuilding(jsonIn(text));
+export function buildingPartsFromText(text, room = MAX_BUILD_PARTS, allowed) {
+  const m = cleanWith(jsonIn(text), { max: MAX_BUILD_PARTS, xz: 1.6, ylo: 0, yhi: 3.2, size: 3 }, allowed);
   return m ? m.parts.slice(0, Math.max(0, Math.min(room, 5))) : null;
 }
 

@@ -2,9 +2,9 @@
 // so what the page shows (and what it hears) is what the frog is doing.
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation } from './brain.js';
+import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
-import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText } from '../../docs/shapes.js';
+import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
 // a frequency written in words or numbers, as someone might leave it in a note: 198 kHz, 93.5 FM, 648 MW, 198 lw
@@ -46,15 +46,18 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
 }
 
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
+export const OWN_REV = 3; // a new set of rules for what he can make things from: everything he has made gets drawn again once
 export async function designOwnStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
-  const triesOf = (x) => (x.designRev === MODEL_VERSION ? x.designTries || 0 : 0);
-  const c = (m.creations || []).find((x) => x.kind === 'own' && (!x.model || x.model.v !== MODEL_VERSION) && triesOf(x) < 3);
+  const triesOf = (x) => (x.designRev === OWN_REV ? x.designTries || 0 : 0);
+  const c = (m.creations || []).find((x) => x.kind === 'own' && !(x.designRev === OWN_REV && (x.designOk || triesOf(x) >= 3)));
   if (!c) return m;
-  const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.';
+  const allowed = materialsOf(m);
+  const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + materialRules(allowed);
   const res = await ask(system, `Design: ${c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(res.text) : null;
-  const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model } : {}), designRev: MODEL_VERSION, designTries: triesOf(x) + (model ? 0 : 1) } : x));
+  const model = res.text ? modelFromText(res.text, allowed) : null;
+  const mats = model ? [...new Set(model.parts.map((p) => p.mat).filter(Boolean))] : null;
+  const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model, mats, designOk: true } : {}), designRev: OWN_REV, designTries: triesOf(x) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };
 }
 
@@ -67,15 +70,16 @@ export async function buildStep(m, now, env, fetchFn = fetch) {
   const have = (c.model && c.model.parts) || [];
   const brief = (p) => `${p.shape} size ${p.size.map((v) => +v.toFixed(2)).join(',')} pos ${p.pos.map((v) => +v.toFixed(2)).join(',')}${p.rot.some((r) => r) ? ` rot ${p.rot.map((v) => +v.toFixed(2)).join(',')}` : ''} ${p.color}${p.glow ? ' glow' : ''}`;
   const user = `Structure: ${c.name || 'a small shelter'}.\nThis is stage ${stage} of ${BUILD_STAGES}.\nParts already built (${have.length}):\n${have.length ? have.map(brief).join('\n') : '(nothing yet)'}`;
-  const res = await ask(BUILD_SYSTEM, user, env, fetchFn, { design: true });
-  const add = res.text ? buildingPartsFromText(res.text, MAX_BUILD_PARTS - have.length) : null;
+  const allowed = materialsOf(m);
+  const res = await ask(BUILD_SYSTEM + '\n' + materialRules(allowed), user, env, fetchFn, { design: true });
+  const add = res.text ? buildingPartsFromText(res.text, MAX_BUILD_PARTS - have.length, allowed) : null;
   const wait = Number(env.BUILD_EVERY_MIN) > 0 ? Number(env.BUILD_EVERY_MIN) * 60_000 : 3 * 3600_000;
   if (!add || !add.length) {
     const fails = (c.buildFails || 0) + 1;
     return { ...m, creations: m.creations.map((x) => (x.id === c.id ? { ...x, buildFails: fails, nextAddAt: now + (fails % 3 ? 10 * 60_000 : wait) } : x)) };
   }
   const done = stage >= BUILD_STAGES || have.length + add.length >= MAX_BUILD_PARTS;
-  const next = { ...c, model: { v: MODEL_VERSION, parts: [...have, ...add] }, stage, buildFails: 0, nextAddAt: now + wait, done: done || undefined, finishedAt: done ? now : undefined };
+  const next = { ...c, model: { v: MODEL_VERSION, parts: settleParts([...have, ...add]) }, mats: [...new Set([...have, ...add].map((p) => p.mat).filter(Boolean))], stage, buildFails: 0, nextAddAt: now + wait, done: done || undefined, finishedAt: done ? now : undefined };
   const label = done ? `finished building ${c.name || 'the structure'}` : `added to ${c.name || 'the structure'} (${stage} of ${BUILD_STAGES})`;
   return addEvent({ ...m, creations: m.creations.map((x) => (x.id === c.id ? next : x)) }, { t: now, kind: 'make', label, text: null });
 }

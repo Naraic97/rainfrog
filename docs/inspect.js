@@ -44,6 +44,7 @@ function targetInfo(who) {
     if (!c) return { title: 'Something he made', now: [], rows: [] };
     const kind = c.kind === 'own' ? 'something he invented' : `a ${c.kind}`;
     now.push(`${c.name ? `"${c.name}", ` : ''}${kind}${c.near ? `, near ${c.near}` : ''}`);
+    if ((c.mats || []).length) { const lab = {}; for (const x of (L.materials || [])) lab[x.id] = x.label; now.push(`made of ${c.mats.map((k) => lab[k] || k).join(', ')}`); }
     if (c.madeAt) rows.push([c.madeAt, 'he made it']);
     for (const e of (L.events || [])) if (c.name && String(e.label || '').toLowerCase().includes(String(c.name).toLowerCase().slice(0, 14))) rows.push([e.t, e.label]);
     return { title: c.name || `A ${c.kind}`, now, rows, quill: quillRows(null, L.quill || {}, L, c) };
