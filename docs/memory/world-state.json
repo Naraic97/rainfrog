@@ -1,40 +1,28 @@
 {
- "t": 1797782351996,
+ "t": 1797787384028,
  "pos": {
-  "name": "the offering shrine",
-  "x": -4.5,
-  "z": -9.6,
-  "uses": {
-   "offerings": {
-    "doing": "looking over what was left at the shrine",
-    "minutes": 4,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 14,
-     "comfort": 4
-    }
-   }
-  }
+  "x": -1.0170424704867762,
+  "z": -8.277004409215316
  },
- "yaw": 3.04467502579543,
+ "yaw": -2.096049353106141,
  "needs": {
-  "belly": 80.97480413275832,
-  "rest": 78.70815426873114,
-  "social": 85.21134700249563,
-  "curiosity": 98.41054511718751,
-  "comfort": 83.47637834743924
+  "belly": 56.158374647081224,
+  "rest": 98.56902079060873,
+  "social": 97.7861075213397,
+  "curiosity": 90.31095555555552,
+  "comfort": 98.24153194444443
  },
  "cooldowns": {
-  "wander": 1797777123060.2844,
+  "wander": 1797784044688.3867,
   "cafe:browse": 1797782365894.121,
-  "think": 1797780283751.451,
+  "think": 1797784251922.411,
   "bugpatch:feed": 1797786607836.931,
   "puddle:soak": 1797772803492.205,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
   "greet:v332890": 1797617787230.558,
-  "burrow:nap": 1797620400000,
-  "workshop:workbench": 1797762642460.466,
+  "burrow:nap": 1797791760000,
+  "workshop:workbench": 1797783242847.6619,
   "radio:listen": 1797769233907.4226,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
@@ -60,83 +48,63 @@
   "greet:v332917": 1797763601250.7876,
   "touch:cmxv954kg": 1797756292318.4766,
   "greet:v332919": 1797774417619.0234,
-  "greet:v332921": 1797785174358.6233
+  "greet:v332921": 1797785174358.6233,
+  "greet:v332923": 1797797586277.0308
  },
  "queue": [
   {
    "a": "use",
-   "place": "workshop"
-  },
-  {
-   "a": "wait",
-   "minutes": 2
-  },
-  {
-   "a": "go",
-   "place": "shrine"
-  },
-  {
-   "a": "think"
-  },
-  {
-   "a": "go",
-   "place": "cafe"
+   "place": "bugpatch"
   },
   {
    "a": "use",
    "place": "cafe"
+  },
+  {
+   "a": "think",
+   "text": "the flint is a sharp edge I can read about, not yet a tool, and the rawhide will stay untouched until I know how it is scraped"
+  },
+  {
+   "a": "wait",
+   "minutes": 5
+  },
+  {
+   "a": "go",
+   "place": "shrine"
   }
  ],
  "recent": [
-  "use:shrine",
+  "go",
+  "think",
+  "use:workshop",
   "go",
   "go",
-  "use:bugpatch",
-  "use:shrine",
-  "use:cafe",
-  "go",
-  "think"
+  "wander",
+  "use:burrow",
+  "greet"
  ],
  "act": {
-  "kind": "think",
+  "kind": "wait",
   "place": null,
   "segs": [
    {
     "k": "do",
-    "start": 1797782091922.411,
-    "end": 1797782451922.411,
+    "start": 1797786786277.0308,
+    "end": 1797787686277.0308,
     "at": {
-     "name": "the offering shrine",
-     "x": -4.5,
-     "z": -9.6,
-     "uses": {
-      "offerings": {
-       "doing": "looking over what was left at the shrine",
-       "minutes": 4,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 14,
-        "comfort": 4
-       }
-      }
-     }
+     "x": -1.0170424704867762,
+     "z": -8.277004409215316
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
-    "restores": {
-     "curiosity": 8
-    },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"The flint cuts and the rawhide is stiff and pale. I will look at both before I touch either.\""
+    "planned": 900000,
+    "use": "wait",
+    "doing": "sitting quietly"
    }
   ],
-  "start": 1797782091922.411,
-  "end": 1797782451922.411,
+  "start": 1797786786277.0308,
+  "end": 1797787686277.0308,
   "intent": {
-   "a": "think",
-   "text": "\"The flint cuts and the rawhide is stiff and pale. I will look at both before I touch either.\""
+   "a": "wait",
+   "minutes": 15
   }
  },
  "seed": 1337,
@@ -150,14 +118,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797781713544,
+  "at": 1797787202017,
   "code": 3,
   "kind": "overcast",
-  "tempC": 7.4,
+  "tempC": 7.6,
   "rainMm": 0,
   "windKmh": 16,
-  "cloud": 100,
-  "day": true
+  "cloud": 98,
+  "day": false
  },
  "things": [
   {
@@ -400,7 +368,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1797758850351.1287,
+   "watered": 1797787141959,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok"
@@ -3579,12 +3547,12 @@
    "name": "stones and sprouts"
   },
   {
-   "key": "radio singing",
-   "name": "radio singing"
-  },
-  {
    "key": "rain drums",
    "name": "rain drums"
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing"
   },
   {
    "key": "soul",
@@ -3607,12 +3575,12 @@
    "name": "rawhide and drum skins"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
-  },
-  {
    "key": "drip sounds",
    "name": "drip sounds"
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "flint",
@@ -3631,19 +3599,19 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 313.8,
+   "xp": 316.8,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 198.9,
+   "xp": 201.9,
    "level": 5
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 125.5,
+   "xp": 128.5,
    "level": 4
   },
   {
@@ -3653,27 +3621,27 @@
    "level": 4
   },
   {
-   "key": "radio singing",
-   "name": "radio singing",
-   "xp": 97.8,
+   "key": "rain drums",
+   "name": "rain drums",
+   "xp": 100.3,
    "level": 3
   },
   {
-   "key": "rain drums",
-   "name": "rain drums",
-   "xp": 97.3,
+   "key": "radio singing",
+   "name": "radio singing",
+   "xp": 99.8,
    "level": 3
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 76.8,
+   "xp": 78.8,
    "level": 3
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 57.5,
+   "xp": 59.5,
    "level": 3
   },
   {
@@ -3685,33 +3653,33 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 30.8,
+   "xp": 33.8,
    "level": 2
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 18.2,
-   "level": 1
-  },
-  {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
-   "xp": 17.6,
+   "xp": 21.4,
    "level": 1
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 14,
+   "xp": 19,
+   "level": 1
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
+   "xp": 18.8,
    "level": 1
   },
   {
    "key": "flint",
    "name": "flint",
-   "xp": 7.6,
-   "level": 0
+   "xp": 10.8,
+   "level": 1
   }
  ],
- "plannedAt": 1797782364021
+ "plannedAt": 1797787395158
 }

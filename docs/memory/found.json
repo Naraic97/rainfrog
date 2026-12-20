@@ -1,17 +1,5 @@
 [
  {
-  "wake": 3,
-  "topic": "Malapropism",
-  "title": "Malapropism",
-  "extract": "A malapropism is the incorrect use of a word in place of a word with a similar sound, either unintentionally or for comedic effect, resulting in a nonsensical, often humorous utterance. An example is the statement attributed to baseball player Yogi Berra, regarding switch hitters, \"He hits from both sides of the plate. He's amphibious\", with the accidental use of amphibious rather than the intended ambidextrous. Malapropisms often occur as errors in natural speech and are sometimes the subject of media attention, especially when made by politicians or other prominent individuals."
- },
- {
-  "wake": 4,
-  "topic": "Rain frog call",
-  "title": "Desert rain frog",
-  "extract": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by loose sand and continuous strong winds, with approximately 60 millimetres (2.4 in) of annual precipitation and no surface water. The species is threatened with habitat loss by such factors as mining and tourism. Estimates in 2011 suggested that there are fewer than 10,000 individuals, and with its reduction of habitat it is considered to be vulnerable."
- },
- {
   "wake": 4,
   "topic": "Frog vocal sac",
   "title": "Vocal sac",
@@ -82,5 +70,17 @@
   "topic": "scraping hides",
   "title": "Utility knife",
   "extract": "A utility knife is any type of knife used for general manual work purposes. Such knives were originally fixed-blade knives with durable cutting edges suitable for rough work such as cutting cordage, cutting/scraping hides, butchering animals, cleaning fish scales, reshaping timber, and other tasks. Craft knives are small utility knives used as precision-oriented tools for finer, more delicate tasks such as carving and papercutting."
+ },
+ {
+  "wake": 45,
+  "topic": "flint knapping percussion edge",
+  "title": "Knapping",
+  "extract": "Knapping or flintknapping is the shaping of flint, chert, obsidian, or other conchoidal fracturing stone through the process of lithic reduction to manufacture stone tools, strikers for flintlock firearms, or to produce flat-faced stones for building or facing walls, and flushwork decoration. The term “knap”(1500s) was originally onomatopoeic and meant “strike with a sharp sound” and later shifted to mean “to shape or work by sharp strikes”. Modern usage is more specific, referring almost exclusively to the free hand percussion process pictured. It is distinguished from the more general verb \"chip\" and is different from \"carve\", and \"cleave\"."
+ },
+ {
+  "wake": 45,
+  "topic": "how to scrape and dry rawhide into a skin",
+  "title": "Tanning (leather)",
+  "extract": "Tanning, or hide tanning, is the process of treating skins and hides of animals to produce leather. A tannery is the place where the skins are processed."
  }
 ]

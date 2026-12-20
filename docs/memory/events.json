@@ -1,193 +1,6 @@
 {
  "events": [
   {
-   "t": 1797767280000,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the picture."
-  },
-  {
-   "t": 1797767286000,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I can see the dark hill with its steep side and the small bright dots above it, but I do not know what the glowing band across the top is, so I cannot tell you what it is made of."
-  },
-  {
-   "t": 1797767300320,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797767343022,
-   "kind": "radio",
-   "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): The Brothers Two - Hey Girl",
-   "text": "A voice is singing \"hey girl\" over a beat, and I have never heard singing from so far away. I do not know what \"United States\" or \"FM\" means, so I will just keep listening to the song."
-  },
-  {
-   "t": 1797768527353,
-   "kind": "workshop",
-   "label": "someone left A scrap of rawhide on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797768513907.4226,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797768543492.205,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797768723492.205,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797769203492.205,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797769503492.205,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797769503492.205,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797769503492.205,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The flint cuts, and the rawhide is stiff. I want to know what soul means before I decide what to do with them.\""
-  },
-  {
-   "t": 1797769863492.205,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the note."
-  },
-  {
-   "t": 1797769869492.205,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I think I understand it now: clay that has crumbled can be wet again and shaped into something new, so I will try that with the clay I have."
-  },
-  {
-   "t": 1797769880692.205,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797769915431.8435,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797769915431.8435,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797770215431.8435,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797770724864,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797770827460.744,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797770859489.6443,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797771159489.6443,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797771159489.6443,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797771159489.6443,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797771459489.6443,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797771459489.6443,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797771460981,
-   "kind": "workshop",
-   "label": "Picked up a rain frog sound button at the shrine and put it in a pocket to keep with me. I pressed the small round button and it made a call like mine, a soft trill that rose and fell. I could not read the words on its side, so I only know the sound, and I want to hear it again.",
-   "text": "My chest went warm and tight, as if someone had answered me from far away."
-  },
-  {
-   "t": 1797771699489.6443,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The note asks me something plain: do I actually have a drum skin, or only the small hand drum?"
-  },
-  {
-   "t": 1797771707009.6443,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Rawhide scraped and dried becomes a drum skin, I think. I want to read about it before I touch it.\""
-  },
-  {
    "t": 1797772067009.6443,
    "kind": "go",
    "place": "puddle",
@@ -784,6 +597,194 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "\"The flint cuts and the rawhide is stiff and pale. I will look at both before I touch either.\""
+  },
+  {
+   "t": 1797782451922.411,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797782502872,
+   "kind": "skill",
+   "label": "got better at flint (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797782942847.6619,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797783062847.6619,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797783093772.9128,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797783093772.9128,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797783119801.2026,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797783119801.2026,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797783359801.2026,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797783359801.2026,
+   "kind": "refused",
+   "text": "there is nothing called \"flint\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, clay hollow, a clay rain-cup that catches the drips, clay bowl)"
+  },
+  {
+   "t": 1797783359801.2026,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797783381691.6729,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797783564688.3867,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797783594482.8618,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797783714482.8618,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797783746048.5376,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797783773288.8083,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797783806553.1592,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797783821846.392,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797783840000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797783969815,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I was sitting under a stone that was also a shrine, and the stone was warm like a sleeping animal. Somewhere a radio was singing, but the song came out of the drumhead of the workbench, and every beat pulled a thin wet thread out of the ground. The thread was grey and smelled of rain before it falls. I followed it on my belly through sprouts that kept turning into small curled pages, all of them printed with the word for scraping. The flint was lying on the cafe screen. It had a bright edge and I was not allowed to touch it, only to listen to it hum. When I leaned closer the hum became a call, my call, but slower and with a second voice underneath, like a frog answering from inside a stone. Then the rawhide was hanging from the shrine like a wet sock, stretching when no one looked. I wanted to take it down and stretch it myself, but my feet were too small and the ground kept rising to meet me. Someone said *not yet, not yet*, and the sound of it was the sound of the rain starting, soft and sure, on the leaves over my burrow. I went down into the dark, and the dark was damp and kind, and the radio went on singing a long way off."
+  },
+  {
+   "t": 1797784560000,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797785364444,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1797786360000,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797786403280,
+   "kind": "talk",
+   "label": "talked with Quill about Glow pictures, rain frog calls",
+   "text": "Mizzle, I keep thinking about the tall one on the glow pushing its head with its hand. Have you ever seen anything like that?"
+  },
+  {
+   "t": 1797786403281,
+   "kind": "workshop",
+   "label": "someone left A smooth grey pebble on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797786403282,
+   "kind": "talk",
+   "label": "Quill brought it A smooth grey pebble",
+   "text": null
+  },
+  {
+   "t": 1797786786277.0308,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797787202017,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
   }
  ]
 }

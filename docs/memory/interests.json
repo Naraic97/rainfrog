@@ -4,11 +4,11 @@
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
    "strength": 3,
-   "why": "The cafe says rawhide is untanned hide. I want to know how it is scraped and dried into a skin, and how a skin changes a drum.",
+   "why": "Untanned hide that could become a skin. I want to know how it is scraped and dried.",
    "first": 41,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 44,
-   "mentions": 5,
+   "last": 45,
+   "mentions": 6,
    "history": [
     [
      41,
@@ -29,6 +29,10 @@
     [
      44,
      3
+    ],
+    [
+     45,
+     3
     ]
    ]
   },
@@ -36,11 +40,11 @@
    "key": "flint",
    "name": "flint",
    "strength": 3,
-   "why": "A sharp flake that cuts. It was once used for tools and fire, and I want to know how it is worked into an edge.",
+   "why": "A sharp flake that cuts. I want to know how it is struck into an edge.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 44,
-   "mentions": 3,
+   "last": 45,
+   "mentions": 4,
    "history": [
     [
      42,
@@ -53,177 +57,9 @@
     [
      44,
      3
-    ]
-   ]
-  },
-  {
-   "key": "rain frog calls",
-   "name": "rain frog calls",
-   "strength": 3,
-   "why": "I have heard them in words. My croak is my own guess, and I let the comparison go.",
-   "first": 3,
-   "firstAt": "2026-12-18 17:38 UTC",
-   "last": 40,
-   "mentions": 40,
-   "history": [
-    [
-     3,
-     2
     ],
     [
-     4,
-     3
-    ],
-    [
-     5,
-     4
-    ],
-    [
-     6,
-     4
-    ],
-    [
-     7,
-     4
-    ],
-    [
-     8,
-     4
-    ],
-    [
-     9,
-     4
-    ],
-    [
-     10,
-     4
-    ],
-    [
-     11,
-     4
-    ],
-    [
-     12,
-     4
-    ],
-    [
-     13,
-     4
-    ],
-    [
-     14,
-     4
-    ],
-    [
-     15,
-     4
-    ],
-    [
-     16,
-     4
-    ],
-    [
-     17,
-     4
-    ],
-    [
-     18,
-     4
-    ],
-    [
-     19,
-     4
-    ],
-    [
-     20,
-     3
-    ],
-    [
-     21,
-     3
-    ],
-    [
-     22,
-     3
-    ],
-    [
-     23,
-     3
-    ],
-    [
-     24,
-     3
-    ],
-    [
-     25,
-     3
-    ],
-    [
-     26,
-     3
-    ],
-    [
-     27,
-     3
-    ],
-    [
-     28,
-     3
-    ],
-    [
-     29,
-     4
-    ],
-    [
-     29,
-     4
-    ],
-    [
-     30,
-     4
-    ],
-    [
-     31,
-     4
-    ],
-    [
-     32,
-     4
-    ],
-    [
-     32,
-     4
-    ],
-    [
-     33,
-     4
-    ],
-    [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     37,
-     4
-    ],
-    [
-     38,
-     4
-    ],
-    [
-     39,
-     4
-    ],
-    [
-     40,
+     45,
      3
     ]
    ]
@@ -323,8 +159,8 @@
    "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 44,
-   "mentions": 36,
+   "last": 45,
+   "mentions": 37,
    "history": [
     [
      9,
@@ -469,6 +305,10 @@
     [
      44,
      2
+    ],
+    [
+     45,
+     2
     ]
    ]
   },
@@ -476,11 +316,11 @@
    "key": "drip sounds",
    "name": "drip sounds",
    "strength": 2,
-   "why": "Water falling off leaves into the puddle. My three-chirp drip is an untested guess.",
+   "why": "Water falling off leaves into the puddle. My three-chirp drip is still an untested guess.",
    "first": 40,
    "firstAt": "2026-12-20 11:57 UTC",
-   "last": 44,
-   "mentions": 5,
+   "last": 45,
+   "mentions": 6,
    "history": [
     [
      40,
@@ -501,6 +341,10 @@
     [
      44,
      2
+    ],
+    [
+     45,
+     2
     ]
    ]
   },
@@ -508,11 +352,11 @@
    "key": "drum skins",
    "name": "drum skins",
    "strength": 2,
-   "why": "The rawhide might be a skin, and I want to learn how a skin changes a drum's sound.",
+   "why": "A skin changes a drum's sound, and I want to know how.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 41,
-   "mentions": 2,
+   "last": 45,
+   "mentions": 3,
    "history": [
     [
      37,
@@ -520,6 +364,166 @@
     ],
     [
      41,
+     2
+    ],
+    [
+     45,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "stones and sprouts",
+   "name": "stones and sprouts",
+   "strength": 2,
+   "why": "The sprout by the stones grows by itself.",
+   "first": 3,
+   "firstAt": "2026-12-18 13:29 UTC",
+   "last": 45,
+   "mentions": 36,
+   "history": [
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     21,
+     3
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
+     2
+    ],
+    [
+     35,
+     2
+    ],
+    [
+     36,
+     2
+    ],
+    [
+     45,
      2
     ]
    ]
@@ -672,158 +676,6 @@
     ],
     [
      38,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "stones and sprouts",
-   "name": "stones and sprouts",
-   "strength": 2,
-   "why": "The sprout by the stones grows by itself.",
-   "first": 3,
-   "firstAt": "2026-12-18 13:29 UTC",
-   "last": 36,
-   "mentions": 35,
-   "history": [
-    [
-     3,
-     2
-    ],
-    [
-     4,
-     2
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     6,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     8,
-     2
-    ],
-    [
-     9,
-     2
-    ],
-    [
-     10,
-     2
-    ],
-    [
-     11,
-     2
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     13,
-     2
-    ],
-    [
-     14,
-     2
-    ],
-    [
-     15,
-     2
-    ],
-    [
-     16,
-     2
-    ],
-    [
-     17,
-     2
-    ],
-    [
-     18,
-     2
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     21,
-     2
-    ],
-    [
-     21,
-     3
-    ],
-    [
-     22,
-     2
-    ],
-    [
-     23,
-     2
-    ],
-    [
-     24,
-     2
-    ],
-    [
-     25,
-     2
-    ],
-    [
-     26,
-     2
-    ],
-    [
-     27,
-     2
-    ],
-    [
-     28,
-     2
-    ],
-    [
-     29,
-     2
-    ],
-    [
-     30,
-     2
-    ],
-    [
-     31,
-     2
-    ],
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ],
-    [
-     34,
-     2
-    ],
-    [
-     35,
-     2
-    ],
-    [
-     36,
      2
     ]
    ]
@@ -1245,14 +1097,186 @@
    ]
   },
   {
+   "key": "rain frog calls",
+   "name": "rain frog calls",
+   "strength": 1,
+   "why": "Closed for now. I heard six real recordings and I am letting them rest.",
+   "first": 3,
+   "firstAt": "2026-12-18 17:38 UTC",
+   "last": 45,
+   "mentions": 41,
+   "history": [
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     15,
+     4
+    ],
+    [
+     16,
+     4
+    ],
+    [
+     17,
+     4
+    ],
+    [
+     18,
+     4
+    ],
+    [
+     19,
+     4
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     21,
+     3
+    ],
+    [
+     22,
+     3
+    ],
+    [
+     23,
+     3
+    ],
+    [
+     24,
+     3
+    ],
+    [
+     25,
+     3
+    ],
+    [
+     26,
+     3
+    ],
+    [
+     27,
+     3
+    ],
+    [
+     28,
+     3
+    ],
+    [
+     29,
+     4
+    ],
+    [
+     29,
+     4
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     31,
+     4
+    ],
+    [
+     32,
+     4
+    ],
+    [
+     32,
+     4
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     37,
+     4
+    ],
+    [
+     38,
+     4
+    ],
+    [
+     39,
+     4
+    ],
+    [
+     40,
+     3
+    ],
+    [
+     45,
+     1
+    ]
+   ]
+  },
+  {
    "key": "soul",
    "name": "soul",
    "strength": 1,
    "why": "A word from the cafe for a person's spirit. I have never met it, so I will leave it there.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 44,
-   "mentions": 28,
+   "last": 45,
+   "mentions": 29,
    "history": [
     [
      19,
@@ -1365,6 +1389,10 @@
     [
      44,
      1
+    ],
+    [
+     45,
+     1
     ]
    ]
   },
@@ -1375,8 +1403,8 @@
    "why": "The clay is gone, and I wonder whether a thing can be made new.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 44,
-   "mentions": 21,
+   "last": 45,
+   "mentions": 22,
    "history": [
     [
      21,
@@ -1460,6 +1488,10 @@
     ],
     [
      44,
+     1
+    ],
+    [
+     45,
      1
     ]
    ]
@@ -1867,14 +1899,14 @@
  ],
  "wants": [
   {
-   "text": "to know how rawhide is scraped and dried into a skin, from something I have looked up or seen",
-   "first": 44,
-   "last": 44
+   "text": "to know how flint is struck into a sharp edge, from something I have looked up or seen",
+   "first": 45,
+   "last": 45
   },
   {
-   "text": "to learn how flint is worked into a sharp edge, from something I have looked up or seen",
+   "text": "to know how rawhide is scraped and dried into a skin, from something I have looked up or seen",
    "first": 44,
-   "last": 44
+   "last": 45
   }
  ],
  "pastWants": [
@@ -1972,6 +2004,11 @@
    "text": "to learn what flint is for, from something I have looked up or seen",
    "first": 43,
    "last": 43
+  },
+  {
+   "text": "to learn how flint is worked into a sharp edge, from something I have looked up or seen",
+   "first": 44,
+   "last": 44
   }
  ]
 }
