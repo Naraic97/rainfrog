@@ -1,6 +1,7 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
 import * as life from './life.js';
+const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -86,8 +87,8 @@ function showTip(who, x, y) {
     tip.append(el('b', '', t.title));
     for (const n of t.now.slice(0, 2)) tip.append(el('p', '', n));
     const n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
-    if (t.rows[0]) tip.append(el('small', '', `${n1}, ${ago(t.rows[0][0])}: ${String(t.rows[0][1]).slice(0, 80)}`));
-    if (t.quill && t.quill[0]) tip.append(el('small', '', `${n2}, ${ago(t.quill[0][0])}: ${String(t.quill[0][1]).slice(0, 80)}`));
+    if (t.rows[0]) tip.append(el('small', '', `${n1}, ${ago(t.rows[0][0])}: ${clip(t.rows[0][1], 100)}`));
+    if (t.quill && t.quill[0]) tip.append(el('small', '', `${n2}, ${ago(t.quill[0][0])}: ${clip(t.quill[0][1], 100)}`));
     if (!t.rows[0] && !(t.quill && t.quill[0])) tip.append(el('small', '', 'Nothing much here lately'));
     tip.append(el('small', '', 'click for more'));
   } else if (who === 'frog') {
@@ -134,7 +135,7 @@ function draw() {
     for (const [name, list, none] of [[who1, t.rows, 'Nothing much has happened here lately.'], [who2, t.quill || [], 'Has not been here lately.']]) {
       body.append(el('h4', '', name));
       if (!list.length) body.append(el('p', 'quiet', none));
-      for (const [at, text] of list) { const r = el('div', 'arow'); r.append(el('span', 'when', ago(at)), el('span', 'what', String(text).slice(0, 140))); body.append(r); }
+      for (const [at, text] of list) { const r = el('div', 'arow'); r.append(el('span', 'when', ago(at)), el('span', 'what', clip(text, 420))); body.append(r); }
     }
   } else if (mode === 'frog') {
     const f = frogInfo();

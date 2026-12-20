@@ -731,14 +731,14 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
   // his reply to the note is what he says; if he gave none, the start of his thought is said instead
-  const first = r.thought && (r.thought.match(/^.{1,140}?[.!?](?=\s|$)/) || [r.thought.slice(0, 140)])[0];
+  const first = r.thought && (r.thought.match(/^.{1,140}?[.!?](?=\s|$)/) || [mind.clip(r.thought, 140)])[0];
   const said = r.reply || first;
   if (read.size && said) {
     const sentences = (said.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [said]).map((s) => s.trim()).filter(Boolean);
     const lines = []; let cur = '';
     for (const s of sentences) { if ((cur + ' ' + s).trim().length > 150 && cur) { lines.push(cur); cur = s; } else cur = (cur + ' ' + s).trim(); }
     if (cur) lines.push(cur);
-    next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: x.slice(0, 170).replace(/"/g, "'") })), ...(next.queue || [])];
+    next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: mind.clip(x, 200).replace(/"/g, "'") })), ...(next.queue || [])];
   }
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
   const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => i.a + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);

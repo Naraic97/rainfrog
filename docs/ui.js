@@ -8,6 +8,7 @@ import { addWorldSections, renderQuillTab, renderQuillCard } from './mindviews.j
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
+const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const WAKES_UTC = ['00:17', '03:43', '06:17', '09:43', '12:17', '15:43', '18:17', '21:43'];
 
 const nameEl = document.getElementById('name');
@@ -517,7 +518,7 @@ function showNow(s) {
   else {
     const t = (L.thoughts || []).at(-1);
     const queue = ((L.sim && L.sim.queue) || []).slice(0, 2).map(stepWords).filter(Boolean);
-    if (t && Date.now() - t.at < 8 * 60000) sub = `“${t.text.length > 130 ? t.text.slice(0, 127) + '…' : t.text}”`;
+    if (t && Date.now() - t.at < 8 * 60000) sub = `“${clip(t.text, 150)}”`;
     else if (queue.length) sub = 'next: ' + queue.join(', then ');
   }
   nowBar.lastElementChild.textContent = sub;

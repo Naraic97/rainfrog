@@ -1,6 +1,7 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
 import { BANDS } from './radio.js';
+const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
   // the workshop and the radio
@@ -125,7 +126,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
 
   const you = box(`TALK TO ${Q.name.toUpperCase()}`);
   if (Q.waiting) you.append(el('p', 'quiet', `He has ${Q.waiting} thing${Q.waiting > 1 ? 's' : ''} to answer and is thinking about it.`));
-  for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${String(rp.to || '').slice(0, 120)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
+  for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${clip(rp.to || '', 220)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
   if (ctx.mindUrl) {
     const row = el('div', 'tellrow');
     const said = document.createElement('input'); said.placeholder = `say something to ${Q.name}`; said.maxLength = 300;

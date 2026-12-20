@@ -36,6 +36,7 @@ export function abilityReport(n) {
 
 // ---------- the plan: what it intends to do over the next few hours ----------
 
+export const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const clean = (s, max) => String(s || '').replace(/\s+/g, ' ').replace(/[<>]/g, '').trim().slice(0, max);
 
 export function parsePlan(text, maxSteps) {
@@ -58,9 +59,9 @@ export function parsePlan(text, maxSteps) {
       if (!name) { problems.push('plan: touch needs the name or kind of a thing you made'); continue; }
       intents.push({ a: 'touch', thing: name });
     } else if (verb === 'wander') intents.push({ a: 'wander' });
-    else if (verb === 'think') intents.push({ a: 'think', text: clean(rest, 160) || undefined });
+    else if (verb === 'think') intents.push({ a: 'think', text: clip(clean(rest, 400), 220) || undefined });
     else if (verb === 'say') {
-      const t = clean(rest.replace(/^["“]|["”]$/g, ''), 120);
+      const t = clip(clean(rest.replace(/^["“]|["”]$/g, ''), 400), 200);
       if (!t) { problems.push('plan: say needs something to say'); continue; }
       intents.push({ a: 'say', text: t });
     } else if (verb === 'wait') intents.push({ a: 'wait', minutes: Math.min(15, Math.max(1, parseInt(rest, 10) || 3)) });

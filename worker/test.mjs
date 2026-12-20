@@ -1469,3 +1469,14 @@ test('he can make a rough tool by hand only after reading how it was done, never
   const after = await brain.browseStep(sim2, m0, T0 + 1000, look, env());
   assert.match((after.learned || []).join(' '), /Flint knapping/);
 });
+
+test('long words are cut at the end of a sentence, not in the middle of one', async () => {
+  const mind = await import('../engine/mind.mjs');
+  const t = 'I sniff the round wooden thing with its pale skin, and I tap the top with my foot. It makes a soft deep thump, like a raindrop on a hollow log.';
+  assert.equal(mind.clip(t, 120), 'I sniff the round wooden thing with its pale skin, and I tap the top with my foot.');
+  assert.match(mind.clip(t, 60), /…$/);
+  assert.doesNotMatch(mind.clip(t, 60), /\b(I|my|the|with) …$/.source.length ? /^$/ : /x/);
+  assert.equal(mind.clip('short', 50), 'short');
+  const say = mind.parsePlan(`say "${t}"`, 5).intents[0].text;
+  assert.ok(say.length > 120 && /foot\.$|log\.$/.test(say), say);
+});

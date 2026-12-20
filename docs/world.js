@@ -7,6 +7,7 @@ import { makeQuill } from './quill.js';
 import './voice.js';
 import './inspect.js';
 import * as solidMod from './solid.js';
+const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
@@ -219,7 +220,7 @@ async function loadSnapshot() {
           curInterests = (d.interests || []).slice(0, 3).map((i) => i && i.name).filter(Boolean);
           if (th && th.at > lastThoughtShown && nowMs() - th.at < 5 * 60000) {
             lastThoughtShown = th.at;
-            liveBubble = { text: String(th.text).slice(0, 170), until: nowMs() + 14000 };
+            liveBubble = { text: clip(th.text, 320), until: nowMs() + 14000 };
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
           quillState = d.quill || null;
           liveDream = d.dream && d.dream.text ? d.dream : null;
@@ -431,7 +432,7 @@ renderer.setAnimationLoop(() => {
       qbubble.classList.toggle('thought', !qSays && !qReply);
       qbubble.replaceChildren();
       const nm = document.createElement('b'); nm.textContent = ((quillState && quillState.name) || 'Quill') + (qSays || qReply ? '' : ' thinks');
-      qbubble.append(nm, document.createTextNode(String(qText).slice(0, 190)));
+      qbubble.append(nm, document.createTextNode(clip(qText, 300)));
       qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else qbubble.style.display = 'none';
