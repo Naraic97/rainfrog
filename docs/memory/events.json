@@ -1,295 +1,6 @@
 {
  "events": [
   {
-   "t": 1797730928956,
-   "kind": "browse",
-   "label": "listened to a Strawberry Rain Frog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797730992401,
-   "kind": "skill",
-   "label": "got better at sounds: rain frog call (level 5)",
-   "text": null
-  },
-  {
-   "t": 1797730992401,
-   "kind": "skill",
-   "label": "got better at rain drums (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797731213831.1028,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797731232952,
-   "kind": "talk",
-   "label": "talked with Quill about Squeaky frogs and clay",
-   "text": "My nose is cold today, Mizzle. I saw a round brown thing with short legs on the glowing screen, making fast squeaks just like you."
-  },
-  {
-   "t": 1797731641890.1628,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797731673975.629,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Rain frog calls are the one thing I will learn about properly. I will go back to them and check my croak against a real call.\""
-  },
-  {
-   "t": 1797732000000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797732087022,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I croak into a bowl of wet clay on the hill, and the bowl croaks back in Quill's voice until the clay turns into a drum with no bottom. Somewhere under the hill the workshop bench is humming, waiting for me to find the frog that matches my croak."
-  },
-  {
-   "t": 1797732270519,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797732720000,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797733020000,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797733020000,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797733044956.7576,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797733344956.7576,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill. Did you hear any rain frogs on the way over?"
-  },
-  {
-   "t": 1797733350956.7576,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797733384225.612,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797733384225.612,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797733384225.612,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797733984225.612,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill. The sky is grey and the rain may come. Have you seen the drum at the shrine?"
-  },
-  {
-   "t": 1797733991425.612,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797733991425.612,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797734022800,
-   "kind": "workshop",
-   "label": "Took a small hand drum from the shrine and kept it in the pack. I sniff the round wooden thing with its pale skin, and I tap the top with my foot. It makes a soft deep thump, like a raindrop on a hollow log. I tuck it into my pack for when the rain comes.",
-   "text": "I feel curious and a little excited, because a sound I can carry with me might help me call in the rain."
-  },
-  {
-   "t": 1797734086403,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797734231425.612,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A round drum of warm brown wood with a pale skin across the top. It thumps when you hit it, and it sounds best in the rain, so I will wait for the rain before "
-  },
-  {
-   "t": 1797734506852,
-   "kind": "make",
-   "label": "used A lump of clay: I press some of the clay into a small fl",
-   "text": null
-  },
-  {
-   "t": 1797734591425.612,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797734591425.612,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I have a drum from the shrine. I will tap it when the rain comes."
-  },
-  {
-   "t": 1797734597425.612,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797734897425.612,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797734897425.612,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The clay might make a little rest so the drum sits still on the ground."
-  },
-  {
-   "t": 1797734903425.612,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797734939199.0735,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797734966398.2761,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797734989382.9238,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797735109382.9238,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797735145361.5537,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797735234400,
-   "kind": "make",
-   "label": "used a small hand drum: I will set the small hand drum on the gr",
-   "text": null
-  },
-  {
-   "t": 1797735756274.5515,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797735781443.9058,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797735781443.9058,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797735781443.9058,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797735781443.9058,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797735906921,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1797736381443.9058,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797736381443.9058,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
    "t": 1797736381443.9058,
    "kind": "wait",
    "place": null,
@@ -769,6 +480,309 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797746272631.5903,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797746303391.5986,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797746890779,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797746903391.5986,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797746903391.5986,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797746923391.5986,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I have no clay left, so I will wait and see what comes, and keep my croak as a guess until I hear a real call."
+  },
+  {
+   "t": 1797747283391.5986,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797747823391.5986,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797747823391.5986,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797748432799.4116,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797748462601.9766,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, are you near? I am still listening for a real rain frog."
+  },
+  {
+   "t": 1797748468601.9766,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, are you still near the hedgerow? It is cool out tonight, and I am still listening for a real rain frog."
+  },
+  {
+   "t": 1797748477401.9766,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797748837401.9766,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797748837401.9766,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797748837401.9766,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797748852882.9043,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797748885304.1404,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797748945304.1404,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797748961594.2007,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797749143524.1406,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797749164799.722,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797749199877.8862,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, are you near the hedgerow? It is cool tonight, and I still want to hear a real rain frog."
+  },
+  {
+   "t": 1797749207557.8862,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797749280000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797749382592,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I croak into a puddle that is also the hedgerow, and each croak comes back to me a little bigger and a little wrong. Quill is somewhere in the leaves, saying hello in a voice made of mist, and I can't tell if I am answering him or the hill."
+  },
+  {
+   "t": 1797750000000,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797750000000,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797750050217,
+   "kind": "browse",
+   "label": "listened to a Plaintive Rain Frog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797750115362,
+   "kind": "skill",
+   "label": "got better at rain drums (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797750115362,
+   "kind": "skill",
+   "label": "got better at Strawberry rain frog calls (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797750309086.773,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, robin. Are you just passing through the island tonight?"
+  },
+  {
+   "t": 1797750315086.773,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A real rain frog call would tell me more than the words on the screen do.\""
+  },
+  {
+   "t": 1797750536071,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797750675086.773,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797750705481.7505,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797751185481.7505,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797751210058.2605,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797751210058.2605,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797751570058.2605,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, are you near the hedgerow?"
+  },
+  {
+   "t": 1797751576058.2605,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797751876058.2605,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797752369857.6667,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797752425684,
+   "kind": "talk",
+   "label": "talked with Quill about Boxes and rain frog calls",
+   "text": "Cold roots today, Mizzle. Those tall ones dropped more light boxes by the dark doors again and just walked off without watching."
+  },
+  {
+   "t": 1797752801250.7876,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797753401250.7876,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (I will set the small hand drum on the gr)",
    "text": null
   }
  ]

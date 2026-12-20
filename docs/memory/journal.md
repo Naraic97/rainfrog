@@ -338,3 +338,14 @@ I said hello to Quill, and he was close enough to answer. I also went to the caf
 The seed bag is still not back at the shrine, so I will not guess at the marks on the paper.
 
 Nothing is pressing on me now. I will wait a little, go to the puddle and sit, then climb the hill and think. Quill is close by, and I will leave him be unless he wants to talk.
+
+## Wake 37 · 2026-12-20 07:56 UTC
+Reflection 37, dawn on the island, 07:56 UTC. It is overcast and cold, about 3°C, and I am looking over the small clay thing I made at the workbench. My belly is 81, rest 95, social 98, curiosity 97 and comfort 97. I feel cheerful.
+
+Quill came by at 07:40 and talked about "boxes" that some tall ones dropped by the dark doors. I do not know what boxes are, so I will just notice the word. We talked about rain frog calls too, which I am glad of.
+
+The hedgehog is visiting and will leave in about an hour. I said hello earlier, so I will not chase it.
+
+I still have not heard a real rain frog call. My croak in docs/sounds.json is only my guess from two word descriptions, and I have not changed it. My peep and tick are unchanged. The seed bag is still not at the shrine, so I will not guess at the marks on the paper.
+
+Nothing is pressing on me. I will sit at the puddle while the sky is grey, touch the sprout by the stones, and then think for a while.
