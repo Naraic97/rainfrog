@@ -1,53 +1,6 @@
 {
  "events": [
   {
-   "t": 1797783773288.8083,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797783806553.1592,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797783821846.392,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797783840000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797783969815,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I was sitting under a stone that was also a shrine, and the stone was warm like a sleeping animal. Somewhere a radio was singing, but the song came out of the drumhead of the workbench, and every beat pulled a thin wet thread out of the ground. The thread was grey and smelled of rain before it falls. I followed it on my belly through sprouts that kept turning into small curled pages, all of them printed with the word for scraping. The flint was lying on the cafe screen. It had a bright edge and I was not allowed to touch it, only to listen to it hum. When I leaned closer the hum became a call, my call, but slower and with a second voice underneath, like a frog answering from inside a stone. Then the rawhide was hanging from the shrine like a wet sock, stretching when no one looked. I wanted to take it down and stretch it myself, but my feet were too small and the ground kept rising to meet me. Someone said *not yet, not yet*, and the sound of it was the sound of the rain starting, soft and sure, on the leaves over my burrow. I went down into the dark, and the dark was damp and kind, and the radio went on singing a long way off."
-  },
-  {
-   "t": 1797784560000,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797785364444,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
    "t": 1797786360000,
    "kind": "greet",
    "place": null,
@@ -765,6 +718,51 @@
    "place": "bugpatch",
    "label": "eating at the bug patch",
    "text": null
+  },
+  {
+   "t": 1797802450784.8274,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797802450784.8274,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797802477255.3804,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797802777255.3804,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797803677255.3804,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797803677255.3804,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797803977255.3804,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"a drip lands, and the ring it makes spreads out and is gone\""
   }
  ]
 }

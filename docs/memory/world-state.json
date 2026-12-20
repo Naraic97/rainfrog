@@ -1,23 +1,35 @@
 {
- "t": 1797802303537,
+ "t": 1797804105415,
  "pos": {
-  "x": 5.5,
-  "z": -4.5
+  "name": "the puddle",
+  "x": 4.2,
+  "z": 5.8,
+  "uses": {
+   "soak": {
+    "doing": "sitting in the puddle",
+    "minutes": 15,
+    "cooldown": 5,
+    "restores": {
+     "comfort": 35,
+     "belly": 5
+    }
+   }
+  }
  },
- "yaw": 3.0160429164812674,
+ "yaw": 1.4416490366668766,
  "needs": {
-  "belly": 70.45309050238714,
-  "rest": 99.34121968417698,
-  "social": 89.33557842158565,
-  "curiosity": 87.2517814710829,
-  "comfort": 98.71239722222221
+  "belly": 95.80761015218103,
+  "rest": 96.8296244717068,
+  "social": 82.66195619936339,
+  "curiosity": 77.2413481377496,
+  "comfort": 98.81066772325305
  },
  "cooldowns": {
   "wander": 1797784044688.3867,
   "cafe:browse": 1797799724143.1738,
   "think": 1797801584143.1738,
-  "bugpatch:feed": 1797800916014.4336,
-  "puddle:soak": 1797801243177.1782,
+  "bugpatch:feed": 1797807850784.8274,
+  "puddle:soak": 1797803977255.3804,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
   "greet:v332890": 1797617787230.558,
@@ -55,99 +67,76 @@
  },
  "queue": [
   {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "go",
+   "place": "hill"
   },
   {
-   "a": "go",
-   "place": "puddle"
+   "a": "use",
+   "place": "hill"
   },
   {
    "a": "wait",
    "minutes": 5
   },
   {
-   "a": "use",
-   "place": "puddle"
+   "a": "think",
+   "text": "watching the drops fall into the bowl"
   },
   {
-   "a": "think",
-   "text": "the drip and the ripple are my own guesses, and I want to hear how they sit in the wet"
+   "a": "go",
+   "place": "puddle"
   }
  ],
  "recent": [
   "go",
-  "use:cafe",
-  "think",
-  "go",
   "touch",
   "go",
   "use:puddle",
-  "use:bugpatch"
+  "use:bugpatch",
+  "go",
+  "use:puddle",
+  "think"
  ],
  "act": {
-  "kind": "use",
-  "place": "bugpatch",
+  "kind": "think",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1797801840000,
-    "end": 1797801850784.8274,
-    "from": {
-     "x": 5.5,
-     "z": -4.5
-    },
-    "to": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1797801850784.8274,
-    "end": 1797802450784.8274,
+    "start": 1797803977255.3804,
+    "end": 1797804337255.3804,
     "at": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
+     "name": "the puddle",
+     "x": 4.2,
+     "z": 5.8,
      "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
+      "soak": {
+       "doing": "sitting in the puddle",
+       "minutes": 15,
+       "cooldown": 5,
        "restores": {
-        "belly": 45
+        "comfort": 35,
+        "belly": 5
        }
       }
      }
     },
-    "planned": 600000,
-    "use": "feed",
-    "place": "bugpatch",
-    "doing": "eating at the bug patch",
+    "planned": 360000,
+    "use": "think",
+    "doing": "sitting and thinking",
     "restores": {
-     "belly": 45
+     "curiosity": 8
     },
-    "cooldownKey": "bugpatch:feed",
-    "cooldownMs": 5400000
+    "cooldownKey": "think",
+    "cooldownMs": 1800000,
+    "text": "\"a drip lands, and the ring it makes spreads out and is gone\""
    }
   ],
-  "start": 1797801840000,
-  "end": 1797802450784.8274,
+  "start": 1797803977255.3804,
+  "end": 1797804337255.3804,
   "intent": {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "think",
+   "text": "\"a drip lands, and the ring it makes spreads out and is gone\""
   }
  },
  "seed": 1337,
@@ -161,13 +150,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797801834251,
+  "at": 1797803653934,
   "code": 3,
   "kind": "overcast",
   "tempC": 6.8,
   "rainMm": 0,
-  "windKmh": 12,
-  "cloud": 94,
+  "windKmh": 11,
+  "cloud": 100,
   "day": false
  },
  "things": [
@@ -3559,7 +3548,7 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 37.5,
+  "rain frogs": 39,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 2.5,
@@ -3567,11 +3556,11 @@
   "stones and sprouts": 22.5,
   "sounds rain frog call": 30.5,
   "clay shaping": 5,
-  "rain drums": 14,
+  "rain drums": 15.5,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 1.5
+  "rain drops": 3
  },
  "interests": [
   {
@@ -3611,16 +3600,16 @@
    "name": "flint and rawhide"
   },
   {
-   "key": "drum sounds",
-   "name": "drum sounds"
-  },
-  {
    "key": "flint",
    "name": "flint"
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins"
+  },
+  {
+   "key": "drum sounds",
+   "name": "drum sounds"
   },
   {
    "key": "squeakers",
@@ -3652,7 +3641,7 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 321.9,
+   "xp": 323.4,
    "level": 5
   },
   {
@@ -3664,7 +3653,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 134.9,
+   "xp": 136.9,
    "level": 4
   },
   {
@@ -3676,19 +3665,19 @@
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 107.8,
+   "xp": 109.8,
    "level": 4
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 105.4,
+   "xp": 106.9,
    "level": 4
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 86.8,
+   "xp": 88.8,
    "level": 3
   },
   {
@@ -3700,25 +3689,25 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 42.2,
+   "xp": 42.8,
+   "level": 2
+  },
+  {
+   "key": "flint",
+   "name": "flint",
+   "xp": 41.2,
+   "level": 2
+  },
+  {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins",
+   "xp": 40.4,
    "level": 2
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
    "xp": 38.6,
-   "level": 2
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "xp": 38.6,
-   "level": 2
-  },
-  {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins",
-   "xp": 37.8,
    "level": 2
   },
   {
@@ -3730,13 +3719,13 @@
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 31.8,
+   "xp": 34.4,
    "level": 2
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 11.1,
+   "xp": 14.6,
    "level": 1
   },
   {
@@ -3746,5 +3735,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797802313937
+ "plannedAt": 1797804114290
 }
