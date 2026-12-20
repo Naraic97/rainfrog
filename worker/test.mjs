@@ -350,7 +350,7 @@ test('the prompt offers MAKE and NAME only when they are open to it', () => {
   const shut = brain.buildPrompt(sim, { ...brain.emptyMind(), name: 'Mossy', lastMakeAt: T0 - 60000 }, T0, 3, {});
   assert.doesNotMatch(shut.system, /=== MAKE ===/);
   assert.doesNotMatch(shut.system, /=== NAME ===/);
-  assert.match(shut.user, /Your name: Mossy/);
+  assert.match(shut.user, /Your name is Mossy/);
 });
 
 test('a note that could not be answered is tried again in a few minutes, not every minute', async () => {
