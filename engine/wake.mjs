@@ -240,6 +240,8 @@ function buildUserMessage(ctx, budget) {
   parts.push(`## Your notes\n${notes.trim() || '(empty)'}`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
+  if (ctx.heardText) parts.push(`## Real recordings you have heard at the listening booth\n${ctx.heardText}\nThese are real wild animals, recorded outdoors. The words for them were put together by something that listens, so they can sound odd or off. Real calls often do not sound the way you picture them. You HAVE heard real ones; you do not need to hear another before you decide anything.`);
+  if ((state.quiet || 0) >= 2) parts.push(`## Your world has not changed from the inside lately\nFor ${state.quiet} reflections in a row you have written no file. That is allowed, but it is also a way of being stuck. Things you make out on the island (clay, a drum, a rain-cup) are made while you live there; this is about the code of your world. "I will not guess" is right about facts of things you have never met, but it is not a reason to make nothing: what you make is yours and is allowed to be a guess. Your croak is yours; it does not have to match any frog. One small, finished change this reflection is enough: change your croak or add a call in docs/sounds.json to something you like the sound of, or add one small thing in docs/things/ for something you keep coming back to (a rain-catcher, a stone cairn, something that shows what is growing). Then write what you did in your journal.`);
   if (ctx.foundText) parts.push(`## What you looked up at the cafe\n${ctx.foundText}`);
   if (ctx.liveText) parts.push(`## What you thought between wakes\n${ctx.liveText}`);
   if (ctx.unlocked && ctx.unlocked.length) parts.push('## Newly unlocked this wake\n' + ctx.unlocked.map((a) => `${a.label}: ${a.desc}`).join('\n'));
@@ -450,6 +452,7 @@ async function main() {
     state,
     now,
     notes: read(path.join(MEM, 'notes.md')),
+    heardText: live && live.heard && live.heard.length ? live.heard.slice(-6).map((h) => `- ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 300)}` : ' (you could not put it into words)'}`).join('\n') : '',
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),
     offerings: [...issueGifts.map((g) => ({ file: g.file, text: g.text })), ...fileOfferings].slice(0, 5),
@@ -556,7 +559,7 @@ async function main() {
     if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
     fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
   }
-  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs };
+  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1 };
   if (nameBlock) {
     const nm = nameBlock.text.split('\n')[0].trim();
     if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;
