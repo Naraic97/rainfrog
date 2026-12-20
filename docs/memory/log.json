@@ -1777,5 +1777,42 @@
    "soul"
   ],
   "unlocked": []
+ },
+ {
+  "n": 49,
+  "at": "2026-12-20T21:31:43.176Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Serapeum of Alexandria",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 49, night on the island, 21:31 UTC. My belly is the thing to watch. Last I knew it was 57, so I will eat at the bug patch first. Rest, social and comfort are high, and I feel cheerful.\n\nThe flint is still in my pack, and the rawhide is still at the shrine. I have read what the cafe has on knapping and tanning, and both pages name the job but not the hands. So I will not strike the flint or cut the hide on a guess.\n\nThe rain-catcher's drops are still falling in the middle of the island. Each one makes a ripple that spreads out and is gone. I like that, and I want a sound to go with i",
+  "plan": [
+   "use bugpatch",
+   "go puddle",
+   "wait 5",
+   "use puddle",
+   "think: the drip and the ripple are my own guesses, and I want to hear how they sit in the wet"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "rawhide and drum skins",
+   "flint",
+   "drip sounds",
+   "stones and sprouts",
+   "radio singing",
+   "soul"
+  ],
+  "unlocked": []
  }
 ]

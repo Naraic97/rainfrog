@@ -1,208 +1,6 @@
 {
  "events": [
   {
-   "t": 1797778743751.451,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797779643751.451,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797779669779.7407,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797780269779.7407,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797780295808.0305,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797780595808.0305,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797781207836.931,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797781207836.931,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797781223931,
-   "kind": "workshop",
-   "label": "Picked up sharp flake of flint at the shrine to take to the workshop bench. I turn the dark stone piece over with my front feet and feel how sharp its edge is, so I touch only its flat side. I lift it carefully in my mouth and set it aside to carry to my bench later.",
-   "text": "I like the cool, hard stone, but its sharp edge makes me want to be careful with it."
-  },
-  {
-   "t": 1797781459865.8313,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797781759865.8313,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797781759865.8313,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797781773682,
-   "kind": "browse",
-   "label": "read about Drumhead at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797782065894.121,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797782091922.411,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The flint cuts and the rawhide is stiff and pale. I will look at both before I touch either.\""
-  },
-  {
-   "t": 1797782451922.411,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797782502872,
-   "kind": "skill",
-   "label": "got better at flint (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797782942847.6619,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797783062847.6619,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797783093772.9128,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797783093772.9128,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797783119801.2026,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797783119801.2026,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797783359801.2026,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797783359801.2026,
-   "kind": "refused",
-   "text": "there is nothing called \"flint\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, clay hollow, a clay rain-cup that catches the drips, clay bowl)"
-  },
-  {
-   "t": 1797783359801.2026,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797783381691.6729,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797783564688.3867,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797783594482.8618,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797783714482.8618,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797783746048.5376,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
    "t": 1797783773288.8083,
    "kind": "amble",
    "place": null,
@@ -768,6 +566,204 @@
    "t": 1797796759066,
    "kind": "workshop",
    "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1797796880310,
+   "kind": "skill",
+   "label": "got better at rain drops (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797796986309.5186,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797796986309.5186,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797797006309.5186,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797797006309.5186,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I have the flint in my pack, and the rawhide is still at the shrine. I will not strike or cut either one on a guess."
+  },
+  {
+   "t": 1797797366309.5186,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797797857234.7695,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797797857234.7695,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797798157234.7695,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797798182623.1572,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797798245713,
+   "kind": "browse",
+   "label": "read about Knapping at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797798482623.1572,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797798482623.1572,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797798513383.1655,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797798513383.1655,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797799113383.1655,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797799158315,
+   "kind": "browse",
+   "label": "read about Flintlock: how it is done at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797799424143.1738,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A sharp edge is struck from flint. I want to know what the hands do, and I will not guess.\""
+  },
+  {
+   "t": 1797799784143.1738,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797799814538.1514,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (clay hollow)",
+   "text": null
+  },
+  {
+   "t": 1797799823612,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797800008857.6648,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797800043177.1782,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797800943177.1782,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797800943177.1782,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1797800949177.1782,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797800979005,
+   "kind": "skill",
+   "label": "got better at rain drums (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797800979005,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797801120000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797801223505,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under a leaf that is also a roof, and the roof is wet and very loud. Every drop that lands on it is a small stone clicking against a bigger stone, and I count them, and the count turns into the old radio singing from somewhere behind the sprouts, a voice that goes up and down like a finger tapping the edge of a puddle. The puddle has become a hollow of grey clay, and I am sitting in it with my legs folded like the inside of a shell. Something drips from above, once, twice. Each drip rings a little differently, as if the water is trying out the names of its own sounds. I try to make the same sound with my throat and it comes out as a chirp that is also a drip, and the clay hollow hums back. A pale scrap is tucked under my arm. It is soft, then it is hard, then it is a sharp grey stone that I am supposed to strike, but when I lift it the edge is only a leaf again. I try to remember how to hold it so it breaks clean, and my hands are too wet to know which way is the edge. Someone is calling from far off, and I answer, and the answer goes out across the rain and comes back smaller, as if it had taken the long way round a hill made of sleep. I do not mind. The drops keep counting, the clay keeps humming, and I am full and warm all the way down into the mud."
+  },
+  {
+   "t": 1797801840000,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
    "text": null
   }
  ]

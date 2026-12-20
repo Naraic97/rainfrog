@@ -7,8 +7,8 @@
    "why": "Untanned hide that could become a skin. I still do not know how it is scraped and dried.",
    "first": 41,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 48,
-   "mentions": 9,
+   "last": 49,
+   "mentions": 10,
    "history": [
     [
      41,
@@ -45,6 +45,10 @@
     [
      48,
      3
+    ],
+    [
+     49,
+     3
     ]
    ]
   },
@@ -55,8 +59,8 @@
    "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 48,
-   "mentions": 7,
+   "last": 49,
+   "mentions": 8,
    "history": [
     [
      42,
@@ -84,6 +88,38 @@
     ],
     [
      48,
+     3
+    ],
+    [
+     49,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "rain drops",
+   "name": "rain drops",
+   "strength": 3,
+   "why": "A drop falling into a bowl, and the ripple it makes. The rain-catcher keeps me watching.",
+   "first": 46,
+   "firstAt": "2026-12-20 17:59 UTC",
+   "last": 49,
+   "mentions": 4,
+   "history": [
+    [
+     46,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     48,
+     2
+    ],
+    [
+     49,
      3
     ]
    ]
@@ -199,13 +235,9 @@
    "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 48,
-   "mentions": 40,
+   "last": 49,
+   "mentions": 41,
    "history": [
-    [
-     9,
-     2
-    ],
     [
      10,
      2
@@ -361,6 +393,10 @@
     [
      48,
      2
+    ],
+    [
+     49,
+     2
     ]
    ]
   },
@@ -371,8 +407,8 @@
    "why": "Water falling off leaves into the puddle. My three-chirp drip is an untested guess.",
    "first": 40,
    "firstAt": "2026-12-20 11:57 UTC",
-   "last": 48,
-   "mentions": 9,
+   "last": 49,
+   "mentions": 10,
    "history": [
     [
      40,
@@ -409,6 +445,10 @@
     [
      48,
      2
+    ],
+    [
+     49,
+     2
     ]
    ]
   },
@@ -419,8 +459,8 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 48,
-   "mentions": 39,
+   "last": 49,
+   "mentions": 40,
    "history": [
     [
      3,
@@ -577,29 +617,9 @@
     [
      48,
      2
-    ]
-   ]
-  },
-  {
-   "key": "rain drops",
-   "name": "rain drops",
-   "strength": 2,
-   "why": "A drop falling into a bowl, and the ripple it makes. I made a rain-catcher to watch it.",
-   "first": 46,
-   "firstAt": "2026-12-20 17:59 UTC",
-   "last": 48,
-   "mentions": 3,
-   "history": [
-    [
-     46,
-     2
     ],
     [
-     47,
-     2
-    ],
-    [
-     48,
+     49,
      2
     ]
    ]
@@ -1211,8 +1231,8 @@
    "why": "A word from the cafe for a person's spirit. I have never met it, so I will leave it there.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 48,
-   "mentions": 32,
+   "last": 49,
+   "mentions": 33,
    "history": [
     [
      19,
@@ -1340,6 +1360,10 @@
     ],
     [
      48,
+     1
+    ],
+    [
+     49,
      1
     ]
    ]
@@ -2021,12 +2045,12 @@
   {
    "text": "to know how flint is struck into a sharp edge, from something I have looked up or seen",
    "first": 45,
-   "last": 48
+   "last": 49
   },
   {
    "text": "to know how rawhide is scraped and dried into a skin, from something I have looked up or seen",
    "first": 44,
-   "last": 48
+   "last": 49
   }
  ],
  "pastWants": [
