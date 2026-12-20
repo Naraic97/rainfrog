@@ -1,7 +1,7 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
-import { makeSound } from './sound.js';
+import { makeSound } from './sound.js?v=20261220j';
 import { instrumentNotes } from './instruments.js';
 import { makeRadioUI } from './radioui.js?v=20261220f';
 import { dialText } from './dial.js?v=20261220f';
@@ -596,6 +596,7 @@ let cafeTyper = 0;
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
+  buttonSounds(live);
   // a name it chose live shows straight away
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
@@ -623,6 +624,19 @@ if (soundBtn) soundBtn.addEventListener('click', async () => {
   soundBtn.textContent = on ? 'sound on' : 'sound off';
   soundBtn.classList.toggle('on', on);
 });
+// the rain frog sound button: each time he presses it the recording plays (one press, one recording); once it has given out his own voice is a rain frog's
+let buttonSeen = null;
+function buttonSounds(d) {
+  try {
+    sound.setTuned(d.voice === 'rainfrog');
+    const b = ((d.workshop && d.workshop.items) || []).find((i) => i.button);
+    if (!b || !b.pressedAt) return;
+    if (buttonSeen === null) { buttonSeen = b.pressedAt; return; } // already pressed before this page opened
+    if (b.pressedAt === buttonSeen) return;
+    buttonSeen = b.pressedAt;
+    if (sound.enabled) sound.play('wild');
+  } catch {}
+}
 let lastMode = null, lastRain = 0;
 const instrAt = {};
 window.addEventListener('frog-say', () => sound.trigger('say'));

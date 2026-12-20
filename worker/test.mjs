@@ -1653,3 +1653,43 @@ test('a raw hide makes drum skins but not leather, until he has learned tanning'
   const racked = { ...base, creations: [{ kind: 'own', name: 'a tanning rack', desc: 'a frame of sticks' }] };
   assert.ok(brain.materialsOf(racked).includes('leather')); // and then the hide can become leather
 });
+
+test('the rain frog sound button: offered at the shrine, kept in a pocket, pressed any time, gives out after ten, then his voice changes', () => {
+  let w = shelf.withButton(shelf.emptyWorkshop(T0), T0);
+  assert.equal(w.items.find((i) => i.id === 'rfb').where, 'offered');
+  assert.equal(shelf.withButton(w, T0 + 5), w, 'only ever left once');
+  assert.equal(shelf.pressButton(w, T0), null, 'cannot press it before he has picked it up');
+  w = { ...w, items: w.items.map((i) => (i.id === 'rfb' ? { ...i, where: 'carried' } : i)) };
+  assert.ok(shelf.carriedButton({ workshop: w }));
+  const act = (text) => shelf.applyDecision(w, shelf.parseDecision(text), T0 + 10);
+  for (const a of ['take apart', 'give away', 'collect', 'repair']) assert.match(act(`ACTION: ${a}\nITEM: rfb\nNEW: x`).error, /still working/);
+  for (let i = 1; i <= 9; i++) { const r = shelf.pressButton(w, T0 + i); assert.equal(r.pressed, i); assert.ok(!r.spent); assert.match(r.sentence, /rain frog in the wild/); w = r.w; }
+  const last = shelf.pressButton(w, T0 + 10); assert.ok(last.spent); w = last.w;
+  const b = w.items.find((i) => i.id === 'rfb');
+  assert.ok(b.worn); assert.equal(b.where, 'bench'); assert.match(b.name, /worn-out/);
+  assert.equal(shelf.pressButton(w, T0 + 11), null);
+  assert.ok(!shelf.carriedButton({ workshop: w }));
+  const t = act('ACTION: take apart\nITEM: rfb\nNEW: a tiny speaker; a coin cell');
+  assert.ok(!t.error, t.error);
+  assert.ok(!t.w.items.find((i) => i.id === 'rfb'));
+  assert.equal(t.w.items.filter((i) => i.from === 'made').length, 2);
+});
+
+test('PRESS in a reply presses the button once and the tenth press changes his voice', () => {
+  assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== PRESS ===\nyes').press);
+  assert.ok(!brain.readReply('=== THOUGHT ===\nhm\n=== PRESS ===\nno').press);
+});
+
+test('a live think that says PRESS plays the button once; the tenth press leaves him with a rain frog voice', async () => {
+  const body = () => ({ status: 200, body: okBody('=== THOUGHT ===\nlisten\n=== PLAN ===\nwait 1\n=== PRESS ===\nyes') });
+  let w = shelf.withButton(shelf.emptyWorkshop(T0), T0);
+  w = { ...w, items: w.items.map((i) => (i.id === 'rfb' ? { ...i, where: 'carried', pressed: 9 } : i)) };
+  net({ model: body });
+  const sim = life.initialState(T0);
+  const m0 = { ...brain.emptyMind(), workshop: w };
+  const r = await brain.think(sim, m0, T0, 0, {}, env());
+  const b = r.m.workshop.items.find((i) => i.id === 'rfb');
+  assert.ok(b.worn && b.pressed === 10 && b.where === 'bench');
+  assert.equal(r.m.voice, 'rainfrog');
+  assert.ok(r.m.heard.some((h) => h.kind === 'button'));
+});

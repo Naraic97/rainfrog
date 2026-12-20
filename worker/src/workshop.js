@@ -12,7 +12,7 @@ const unitWave = (num, unit) => { const u = String(unit || '').toLowerCase(); if
 export function frequenciesIn(text) { const out = []; for (const m of String(text || '').matchAll(/(\d{1,5}(?:\.\d+)?)\s*(khz|mhz|lw|mw|fm|sw)\b/gi)) { const n = Number(m[1]), w = unitWave(n, m[2]); if (w && n >= WAVES[w].min - 1 && n <= WAVES[w].max + 1) out.push({ wave: w, freq: n }); } return out; }
 // stations played lately, so a wider range comes round instead of the same few
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
-import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt } from './shelf.js';
+import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
 
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
 const addEvent = (m, e) => ({ ...m, events: [...m.events, e].slice(-KEEP_EVENTS) });
@@ -116,6 +116,7 @@ export function offerItem(m, name, note, now, dest = 'bench') {
 
 // ---------- the bench ----------
 export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
+  if (m.workshop && !m.workshop.buttonMade) m = { ...m, workshop: withButton(m.workshop, now) }; // the rain frog sound button, left at the shrine once
   const at = doSeg(sim, 'workbench');
   if (!at || now < at.seg.start) return m;
   const mine = m.workshopNow && m.workshopNow.actStart === at.act.start ? m.workshopNow : null;
@@ -191,8 +192,9 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   if (!res.text) return retry;
   const t = String(res.text);
   const line = (k) => { const x = t.match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; };
-  const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
+  let act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
   const it = there.find((i) => i.id === line('ITEM').replace(/[^a-z0-9]/gi, '').toLowerCase());
+  if (it && it.button) act = act.startsWith('workshop') || act.startsWith('keep') ? 'carry' : 'leave'; // the button is only ever picked up (it lives in his pocket); never planted, packed or used up here
   const nm = line('NEW').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
   const thought = line('THOUGHT').slice(0, 2000), result = line('RESULT').slice(0, 2000);
   if (!it) return retry;
@@ -201,7 +203,8 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const toPack = () => { if (pack.length < MAX_PACK) { pack = [...pack, { id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }]; return true; } return false; };
   const words = it.name.toLowerCase().split(/\W+/).filter((x) => x.length >= 4);
   wishes = wishes.filter((x) => !words.some((wd) => x.name.toLowerCase().includes(wd)));
-  if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `picked up ${it.name} at the shrine to take to the workshop bench`; }
+  if (act === 'carry') { items = items.map((i) => (i.id === it.id ? { ...i, where: 'carried' } : i)); sentence = `picked up ${it.name} at the shrine and put it in a pocket to keep with me`; }
+  else if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `picked up ${it.name} at the shrine to take to the workshop bench`; }
   else if (act.startsWith('keep')) { if (!toPack()) return retry; gone(); sentence = `took ${it.name} from the shrine and kept it in the pack`; }
   else if (act.startsWith('plant') || act.startsWith('use')) {
     const seedy = /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note}`);
@@ -211,7 +214,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
     creations = [...creations, { ...spot.creation, from: it.id }];
     if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) gone(); else { if (toPack()) gone(); }
     sentence = `${planting ? 'planted' : 'used'} ${it.name}${nm ? ` to make ${nm}` : ''}`;
-  } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5) gone(); sentence = `left ${it.name} on the shrine for now`; }
+  } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5 && !it.button) gone(); sentence = `left ${it.name} on the shrine for now`; }
   const label = sentence.charAt(0).toUpperCase() + sentence.slice(1) + (result ? `. ${result}` : '');
   return addEvent({ ...m, creations, pack, packNext, wishes, workshop: { ...w, items, history: [...w.history, { at: now, action: act, item: it.name, text: sentence }].slice(-25) }, shrineNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label, text: thought || null });
 }
@@ -359,6 +362,7 @@ export function workshopPublic(sim, m, now) {
   const on = r.now && act && r.now.actStart === act.start && now < r.now.until ? r.now : null;
   const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, solved: e.solved });
   return {
+    voice: m.voice || null,
     workshop: { items: w.items, history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),

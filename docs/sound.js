@@ -19,6 +19,21 @@ export const FIRST_CALL = { on: { say: 'peep', type: 'keys' }, sounds: { keys: {
   { wave: 'sine', from: 900, to: 1500, at: 0, dur: 0.12, gain: 0.5 },
   { wave: 'sine', from: 1500, to: 1100, at: 0.14, dur: 0.1, gain: 0.4 },
 ] } } };
+// What the rain frog sound button plays, and what his own voice becomes once it gives out. Built from the published measurements of the
+// southern African rain frogs (Breviceps): a short chirp of about a tenth of a second near 2 kHz, rapidly pulsed (two close tones beat against
+// each other to give the pulsing), repeated in a little group of three. Not a field recording: a sound drawn from what scientists measured.
+const chirp = (at, f, gain = 0.5) => [
+  { wave: 'sine', from: f, to: f * 1.07, at, dur: 0.11, gain },
+  { wave: 'sine', from: f + 55, to: f * 1.07 + 55, at, dur: 0.11, gain: gain * 0.9 },
+];
+const group = (at, f, gain) => [0, 0.19, 0.38].flatMap((d, i) => chirp(at + d, f - i * 25, gain));
+export const WILD_CALL = { notes: [
+  ...group(0.2, 2000, 0.5),
+  { wave: 'noise', at: 0, dur: 1.6, gain: 0.07, high: 3500 }, // rain behind it
+  ...chirp(1.0, 1750, 0.16), // another one, further off
+] };
+export const RAIN_FROG_CALL = { notes: [...group(0, 2000, 0.45), ...group(1.1, 1975, 0.4)].slice(0, 12) };
+
 // when a sound can play: when it says something, when its body starts one of these things, and while it rains
 export const TRIGGERS = ['say', 'catch', 'dig', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'smell', 'rain'];
 
@@ -87,7 +102,15 @@ export function clean(json) {
 }
 
 export function makeSound() {
-  let ac = null, master = null, enabled = false, recipes = { on: { ...FIRST_CALL.on }, sounds: { ...FIRST_CALL.sounds } };
+  let ac = null, master = null, enabled = false, tuned = false, recipes = { on: { ...FIRST_CALL.on }, sounds: { ...FIRST_CALL.sounds } };
+  let written = null;
+  const build = () => {
+    const r = clean(written);
+    recipes = { on: { ...FIRST_CALL.on, ...r.on }, sounds: { ...FIRST_CALL.sounds, ...r.sounds, wild: clean({ sounds: { wild: WILD_CALL } }).sounds.wild } };
+    // once the button has given out, his own voice is a rain frog's
+    if (tuned) { recipes.sounds.raincall = clean({ sounds: { raincall: RAIN_FROG_CALL } }).sounds.raincall; recipes.on.say = 'raincall'; }
+  };
+  build();
   const lastAt = {};
   let playing = 0;
 
@@ -131,7 +154,10 @@ export function makeSound() {
     get enabled() { return enabled; },
     get names() { return Object.keys(recipes.sounds); },
     // what it has written, on top of the little call it already has
-    load(json) { const r = clean(json); recipes = { on: { ...FIRST_CALL.on, ...r.on }, sounds: { ...FIRST_CALL.sounds, ...r.sounds } }; },
+    load(json) { written = json; build(); },
+    // true once the rain frog sound button has given out: what he says now sounds like a real rain frog
+    setTuned(v) { if (!!v !== tuned) { tuned = !!v; build(); } },
+    get tuned() { return tuned; },
     async enable(v) {
       enabled = !!v;
       if (enabled && !ac) {
