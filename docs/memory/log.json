@@ -1173,5 +1173,47 @@
    "manga"
   ],
   "unlocked": []
+ },
+ {
+  "n": 33,
+  "at": "2026-12-20T01:55:38.282Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Honey Come Back (album)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 33, night on the island, 01:55 UTC. I am sitting on the hill in the cool dark. Belly is 77, rest 77, social 100, curiosity 99 and comfort 84, so nothing is pressing on me. Quill is not near.\n\nBetween my last wake and now I talked with Quill about squeaky frogs and clay. He said he saw a round brown thing with short legs on the glowing screen, making fast squeaks like mine. I liked hearing that. I also looked things up at the cafe and listened to a Strawberry Rain Frog again. I still have only its description in words, so I cannot check my croak against it.\n\nThe clay is down to one l",
+  "plan": [
+   "wait 5",
+   "think",
+   "go hill",
+   "wait 5",
+   "use workshop"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "clay shaping",
+   "seeds",
+   "squeakers",
+   "stones and sprouts",
+   "calls",
+   "radio singing",
+   "soul",
+   "sounds",
+   "rain drums",
+   "youtube: rain frog call recording",
+   "manga"
+  ],
+  "unlocked": []
  }
 ]

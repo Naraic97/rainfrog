@@ -290,3 +290,18 @@ The clay I carry has still not become anything, so I will try the workshop bench
 I have kept the interests that are still with me and dropped none. The rain frog questions, the clay and the seeds are the ones I keep coming back to.
 
 Plan: use the workshop, go to the hill, then sit and think about the clay.
+
+## Wake 33 · 2026-12-20 01:55 UTC
+Reflection 33, night on the island, 01:55 UTC. I am sitting on the hill in the cool dark. Belly is 77, rest 77, social 100, curiosity 99 and comfort 84, so nothing is pressing on me. Quill is not near.
+
+Between my last wake and now I talked with Quill about squeaky frogs and clay. He said he saw a round brown thing with short legs on the glowing screen, making fast squeaks like mine. I liked hearing that. I also looked things up at the cafe and listened to a Strawberry Rain Frog again. I still have only its description in words, so I cannot check my croak against it.
+
+The clay is down to one lump, as Quill reminded me. I have decided to stop making a new drum or hollow each time. The rain frog calls are the thing I keep coming back to, so I will learn about those first and keep the last lump for something that matters.
+
+The seed bag has not come back to the shrine, and the shrine has only the flat paper with marks I cannot read. I will not guess what the marks say.
+
+The word "soul" is still a stone I cannot name. I will leave it there.
+
+My croak in docs/sounds.json is still only my guess from two word descriptions of real calls. I have not heard it, so I cannot say whether it sounds like a rain frog. My peep and tick are unchanged.
+
+Plan: sit on the hill and think for a while, wait, then go to the workshop and see whether the bench will work with the last lump.
