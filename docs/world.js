@@ -13,6 +13,7 @@ const { addSolids, pushOut } = solidMod;
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
+import { makeWaterFx } from './waterfx.js';
 import { makeFlora, pathDistance } from './flora.js';
 import { makeFlies } from './flies.js';
 import { makeWorkshop, makeNotes } from './workshop.js';
@@ -84,6 +85,7 @@ const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, tr
 rim.position.y = -0.8;
 scene.add(rim);
 const pondFx = makePond(THREE, scene);
+let waterFx = null; try { waterFx = makeWaterFx(THREE, scene); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
 addSolids(flora.solids);
 
@@ -342,13 +344,15 @@ renderer.setAnimationLoop(() => {
   shadow.position.y = gy + 0.01;
   shadow.visible = !swimHere && into < 0.5;
 
-  frog.update(t, dt, camera, { ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
+  frog.update(t, dt, camera, { swimLevel, ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
 
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
   pondFx.update(t, frog.group.position, frog.swimming);
+  if (waterFx) { try { const wi = life.weatherInfo(viewWeather || sim.weather); const sl = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0); waterFx.update(t, dt, { x: frog.group.position.x, z: frog.group.position.z }, frog.swimming, p.mode, !!(wi && wi.wet), sl); } catch (e) { waterFx = null; console.error('water effects off', e); } }
   flies.update(now, t, p, frog);
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };

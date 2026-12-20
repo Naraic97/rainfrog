@@ -300,9 +300,11 @@ export function makeFrog() {
     arm[0].rx += hopArm; arm[1].rx += hopArm;
     arm[0].rz += 0.25 * air; arm[1].rz += 0.25 * air;
     // swimming: a frog's breaststroke, arms sweeping out and round, kicking behind
-    const stroke = t * 3.2;
-    arm[0].rx += (-1.1 + Math.sin(stroke) * 0.55) * cur.swim; arm[1].rx += (-1.1 + Math.sin(stroke) * 0.55) * cur.swim;
-    arm[0].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6) * cur.swim; arm[1].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6) * cur.swim;
+    // a rain frog starts out a poor swimmer: it puffs up, floats high and paddles slowly and clumsily. With practice the stroke grows stronger and quicker.
+    const swimLvl = Math.max(0, Math.min(5, (motion && motion.swimLevel) || 0)), strength = 0.4 + swimLvl * 0.12, pace = 1.7 + swimLvl * 0.3;
+    const stroke = t * pace;
+    arm[0].rx += (-1.1 + Math.sin(stroke) * 0.55 * strength / 0.7) * cur.swim; arm[1].rx += (-1.1 + Math.sin(stroke + (swimLvl < 2 ? 0.7 : 0)) * 0.55 * strength / 0.7) * cur.swim;
+    arm[0].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim; arm[1].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim;
     arm[0].rx += -0.7 * cur.eat + Math.sin(t * 5) * 0.12 * cur.eat;
     arm[1].rx += -0.7 * cur.eat + Math.sin(t * 5 + 1) * 0.12 * cur.eat;
     arm[0].rx += -1.05 * cur.type + Math.max(0, Math.sin(t * 9)) * 0.22 * cur.type;
@@ -384,8 +386,9 @@ export function makeFrog() {
     const jelly = 1;
     const crouch = cur.crouch + squash + plop + 0.1 * cur.slump;
     const sy = breathe * jelly * (1 - crouch) * (1 + stretch + 0.1 * air);
-    body.scale.set(1 + crouch * 0.6, sy, 1 + crouch * 0.6);
-    body.position.y = -crouch * 0.9 - 0.42 * cur.swim + Math.sin(t * 2.1) * 0.03 * cur.swim;
+    const swimPuff = 1 + 0.12 * (1 - Math.min(5, (motion && motion.swimLevel) || 0) / 5) * cur.swim; // puffed with air while he is still learning
+    body.scale.set((1 + crouch * 0.6) * swimPuff, sy * swimPuff, (1 + crouch * 0.6) * swimPuff);
+    body.position.y = -crouch * 0.9 - (0.28 + 0.028 * Math.min(5, (motion && motion.swimLevel) || 0)) * cur.swim + Math.sin(t * 2.1) * 0.03 * cur.swim;
     body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep) + yawBody + 0.5 * Math.sin(t * 0.9) * cur.scan;
     // now and then it slowly tips over to one side, catches itself with a little hop of surprise
     const cyc = (t % 19) / 19, tip = cyc < 0.62 ? 0 : cyc < 0.86 ? Math.pow((cyc - 0.62) / 0.24, 2) * 0.26 : Math.max(0, 1 - (cyc - 0.86) / 0.04) * 0.26;
