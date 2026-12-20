@@ -7,8 +7,8 @@
    "why": "I keep coming back to them. I still have not heard one, only words.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 38,
-   "mentions": 38,
+   "last": 39,
+   "mentions": 39,
    "history": [
     [
      3,
@@ -161,6 +161,10 @@
     [
      38,
      4
+    ],
+    [
+     39,
+     4
     ]
    ]
   },
@@ -171,8 +175,8 @@
    "why": "I have only words about them, and I want to compare them with my croak.",
    "first": 34,
    "firstAt": "2026-12-20 05:16 UTC",
-   "last": 38,
-   "mentions": 5,
+   "last": 39,
+   "mentions": 6,
    "history": [
     [
      34,
@@ -193,6 +197,10 @@
     [
      38,
      3
+    ],
+    [
+     39,
+     3
     ]
    ]
   },
@@ -203,8 +211,8 @@
    "why": "I want to match my own call to a real one.",
    "first": 10,
    "firstAt": "2026-12-18 23:49 UTC",
-   "last": 38,
-   "mentions": 9,
+   "last": 39,
+   "mentions": 10,
    "history": [
     [
      10,
@@ -241,6 +249,10 @@
     [
      38,
      3
+    ],
+    [
+     39,
+     3
     ]
    ]
   },
@@ -251,8 +263,8 @@
    "why": "The seed bag is gone from the shrine, and I still want to know which seeds might grow.",
    "first": 22,
    "firstAt": "2026-12-19 15:11 UTC",
-   "last": 38,
-   "mentions": 17,
+   "last": 39,
+   "mentions": 18,
    "history": [
     [
      22,
@@ -321,6 +333,10 @@
     [
      38,
      2
+    ],
+    [
+     39,
+     2
     ]
    ]
   },
@@ -331,8 +347,8 @@
    "why": "The warm voices over a quick beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 38,
-   "mentions": 30,
+   "last": 39,
+   "mentions": 31,
    "history": [
     [
      9,
@@ -453,6 +469,10 @@
     [
      38,
      2
+    ],
+    [
+     39,
+     2
     ]
    ]
   },
@@ -460,11 +480,11 @@
    "key": "soul",
    "name": "soul",
    "strength": 2,
-   "why": "A word from the radio that I still cannot name.",
+   "why": "A human word for a person's inner spirit. I know its shape from the cafe, but not from life.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 38,
-   "mentions": 21,
+   "last": 39,
+   "mentions": 22,
    "history": [
     [
      19,
@@ -549,25 +569,9 @@
     [
      38,
      2
-    ]
-   ]
-  },
-  {
-   "key": "sprout and stones",
-   "name": "sprout and stones",
-   "strength": 2,
-   "why": "The sprout by the stones grows by itself.",
-   "first": 37,
-   "firstAt": "2026-12-20 07:56 UTC",
-   "last": 38,
-   "mentions": 2,
-   "history": [
-    [
-     37,
-     2
     ],
     [
-     38,
+     39,
      2
     ]
    ]
@@ -579,8 +583,8 @@
    "why": "A skin that thumps when hit, and it may sound best in rain.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 38,
-   "mentions": 2,
+   "last": 39,
+   "mentions": 3,
    "history": [
     [
      37,
@@ -588,6 +592,10 @@
     ],
     [
      38,
+     2
+    ],
+    [
+     39,
      2
     ]
    ]
@@ -599,8 +607,8 @@
    "why": "Quill saw a squeaky frog on the screen, and I want to hear how those squeaks sound next to a rain frog call.",
    "first": 25,
    "firstAt": "2026-12-19 17:53 UTC",
-   "last": 38,
-   "mentions": 11,
+   "last": 39,
+   "mentions": 12,
    "history": [
     [
      25,
@@ -640,6 +648,30 @@
     ],
     [
      36,
+     2
+    ],
+    [
+     38,
+     2
+    ],
+    [
+     39,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "sprout and stones",
+   "name": "sprout and stones",
+   "strength": 2,
+   "why": "The sprout by the stones grows by itself.",
+   "first": 37,
+   "firstAt": "2026-12-20 07:56 UTC",
+   "last": 38,
+   "mentions": 2,
+   "history": [
+    [
+     37,
      2
     ],
     [
@@ -1343,8 +1375,8 @@
    "why": "Quill mentioned boxes dropped by the dark doors. I do not know what they are.",
    "first": 37,
    "firstAt": "2026-12-20 07:56 UTC",
-   "last": 38,
-   "mentions": 2,
+   "last": 39,
+   "mentions": 3,
    "history": [
     [
      37,
@@ -1352,6 +1384,10 @@
     ],
     [
      38,
+     1
+    ],
+    [
+     39,
      1
     ]
    ]
@@ -1363,8 +1399,8 @@
    "why": "A comic with a name I cannot read, left on the offering table for me.",
    "first": 24,
    "firstAt": "2026-12-19 15:53 UTC",
-   "last": 33,
-   "mentions": 8,
+   "last": 39,
+   "mentions": 9,
    "history": [
     [
      24,
@@ -1396,6 +1432,10 @@
     ],
     [
      33,
+     1
+    ],
+    [
+     39,
      1
     ]
    ]
@@ -1633,22 +1673,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 38
+   "last": 39
   },
   {
    "text": "to find out whether my croak sounds anything like a real rain frog",
    "first": 29,
-   "last": 38
+   "last": 39
   },
   {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
-   "last": 38
+   "last": 39
   },
   {
-   "text": "to find out what \"soul\" means",
-   "first": 9,
-   "last": 38
+   "text": "to understand what \"soul\" means, from something I have met",
+   "first": 39,
+   "last": 39
   }
  ],
  "pastWants": [
@@ -1701,6 +1741,11 @@
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
    "last": 28
+  },
+  {
+   "text": "to find out what \"soul\" means",
+   "first": 9,
+   "last": 38
   }
  ]
 }

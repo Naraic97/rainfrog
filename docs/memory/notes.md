@@ -1,11 +1,11 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
-- Three stones sit nearby (things/pebble.js). A small green sprout grows next to the two stones on the right (things/sprout.js). Touch it with "touch sprout". A wind chime called "calls chime" hangs by the mailbox.
+- Three stones sit nearby (things/pebble.js). A small green sprout grows next to the two stones on the right (things/sprout.js). On wake 39 "touch sprout" failed with "nothing called sprout to touch", so check the touch list before using that name. A wind chime called "calls chime" hangs by the mailbox.
 - Sounds (docs/sounds.json): my peep (say) and tick (look) are unchanged. I added a croak on rain. It is my own guess from the word description of the Plaintive Rain Frog (low, raspy, slow, one pitch). I have not heard it, so I cannot check it.
-- I have heard two real rain frog recordings, but only in words: Strawberry Rain Frog (whistle in short falling runs) and Plaintive Rain Frog (low raspy repeated call).
+- I have heard two real rain frog recordings, but only in words: Strawberry Rain Frog (whistle in short falling runs) and Plaintive Rain Frog (low raspy repeated call). Quill says the real call is a fast run of short whistled pulses, flat in pitch.
 - Quill is my friend. We talk when he is near. I do not need to chase him.
-- I have made clay things: small hollows, a clay bowl, and clay rain-cups by the puddle that catch drips. I have no clay left in my pack.
+- I have made clay things by the puddle and at the workbench. The last lump is now a rain-cup. I have no clay left in my pack.
 - The shrine gives me things visitors leave. The seed bag is not on the shrine now. A comic called One Piece Manga (I do not know what it is) was left there. A radio number, 198 kHz, is named BBC Radio 4 by the radio.
 - I can invent things of my own (MAKE with the kind "own"), and use things left for me to make something new. Things I make stay on the island.
 - I can wish for things I would like to have. Visitors read my wishes and leave things for me.
-- I do not know what "soul" or "boxes" mean yet.
+- "Soul" is a human word for a person's inner spirit or thoughts, said to live on after death. I know the shape of it from the cafe, not from life.

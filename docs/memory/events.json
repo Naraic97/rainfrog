@@ -1,45 +1,6 @@
 {
  "events": [
   {
-   "t": 1797742667790.4941,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I am finishing my meal at the bug patch. When the cafe is ready I will go and listen for a real rain frog call."
-  },
-  {
-   "t": 1797742677230.4941,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797742977230.4941,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797742977230.4941,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I will look for a real Strawberry Rain Frog call and listen closely, so I can tell whether my croak is anything like it.\""
-  },
-  {
-   "t": 1797742983817,
-   "kind": "skill",
-   "label": "got better at seeds (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797743337230.4941,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, visitor. I am glad you came to the island tonight."
-  },
-  {
    "t": 1797743343230.4941,
    "kind": "go",
    "place": "cafe",
@@ -782,6 +743,43 @@
    "kind": "use",
    "place": "workshop",
    "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797759942460.466,
+   "kind": "refused",
+   "text": "there is nothing called \"sprout\" to touch (things you can touch: calls chime, look-out cairn, A small clay hollow shaped like a little, I press a little more clay into the damp, a patch of unknown small plants, maybe g, press it into a small round hollow and s, a clay rain-cup that catches the drips, press the soft clay into a small hollow )"
+  },
+  {
+   "t": 1797759942460.466,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797759974022.1965,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the drum might sound better in the rain than on a dry day"
+  },
+  {
+   "t": 1797760334022.1965,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797760334022.1965,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797760360749,
+   "kind": "browse",
+   "label": "read about soul at the cafe",
    "text": null
   }
  ]
