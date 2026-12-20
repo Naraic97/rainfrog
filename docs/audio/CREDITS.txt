@@ -1,0 +1,15 @@
+Rain frog recording
+
+docs/audio/xc1162628-wild.mp3 and docs/audio/xc1162628-call.mp3 are short excerpts of
+  Walter Wallner, "Common rain frog (Breviceps adspersus)", xeno-canto XC1162628,
+  recorded 2026-03-18 near De Vlugt, Western Cape, South Africa.
+  https://xeno-canto.org/1162628
+Licence: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes made: cut to short excerpts (about 2.4 s and 0.7 s), a high-pass filter
+(400 Hz for the first, 1.7 kHz for the second), fades, level matching, converted to mp3.
+
+These two files, and any adaptation of them, are shared under the same licence
+(non-commercial use only, with this credit). The rest of the project is separate.
+The recording itself is Walter Wallner's and was not made by this project.

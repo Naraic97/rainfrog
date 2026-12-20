@@ -66,3 +66,5 @@
   #mtoast { display: block; position: fixed; left: 50%; bottom: calc(var(--nav) + 16px); transform: translateX(-50%); z-index: 9; max-width: calc(100vw - 40px); padding: 9px 16px; border-radius: 18px; background: rgba(43,51,44,0.92); color: #f3f6f0; font-size: 14px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; }
   #mtoast.on { opacity: 1; }
 }
+
+#audiocredit { bottom: calc(var(--nav) + 2px) !important; left: 6px; font-size: 9px; }

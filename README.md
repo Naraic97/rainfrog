@@ -126,3 +126,5 @@ It starts with no sound. Once it has an interest about sound (sounds, music, cal
 - **It only knows its island.** Every prompt carries `mind.NAIVE`: it does not know atoms, chess, countries and so on, and says so when it is told about them.
 - Items on the workbench get small 3D models, and the frog's own typing makes little key sounds.
 - You can say something to Quill in the Mind tab (same passphrase as notes) and he answers in his own words.
+
+- **The rain frog sound button** is an offering left at the shrine. He can carry it in his pocket and press it whenever he likes; it plays a rain frog recording (with the caption "This is a rain frog in the wild") ten times and then stops working, after which it can be taken apart and his own voice becomes a rain frog's squeak. The sound is an excerpt of a real recording: Walter Wallner, xeno-canto XC1162628, CC BY-NC-SA 4.0 (credit and changes in `docs/audio/CREDITS.txt`; those two clips stay non-commercial and share-alike). Until the clips load, a synthesised squeak plays.

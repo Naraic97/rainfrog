@@ -36,6 +36,10 @@ export const WILD_CALL = { notes: [
 ] };
 export const RAIN_FROG_CALL = { notes: run(0, 2000, 0.45) };
 
+// Real recording behind the button and his voice: Walter Wallner, xeno-canto XC1162628 (Breviceps adspersus, South Africa), CC BY-NC-SA 4.0.
+// Trimmed, filtered and level-matched (see docs/audio/CREDITS.txt). Until the clips have loaded, or if they cannot, the synthesised versions above play.
+export const CLIPS = { wild: 'audio/xc1162628-wild.mp3?v=1', raincall: 'audio/xc1162628-call.mp3?v=1' };
+
 // when a sound can play: when it says something, when its body starts one of these things, and while it rains
 export const TRIGGERS = ['say', 'catch', 'dig', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'smell', 'rain'];
 
@@ -106,6 +110,13 @@ export function clean(json) {
 export function makeSound() {
   let ac = null, master = null, enabled = false, tuned = false, recipes = { on: { ...FIRST_CALL.on }, sounds: { ...FIRST_CALL.sounds } };
   let written = null;
+  const clipBuf = {};
+  async function loadClips() {
+    for (const [name, url] of Object.entries(CLIPS)) {
+      if (clipBuf[name] || !ac) continue;
+      try { const r = await fetch(url); if (r.ok) clipBuf[name] = await ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { /* the synthesised call stays */ }
+    }
+  }
   const build = () => {
     const r = clean(written);
     recipes = { on: { ...FIRST_CALL.on, ...r.on }, sounds: { ...FIRST_CALL.sounds, ...r.sounds, wild: clean({ sounds: { wild: WILD_CALL } }).sounds.wild } };
@@ -169,6 +180,7 @@ export function makeSound() {
         master = ac.createGain(); master.gain.value = 0.28; // kept quiet
         const lim = ac.createDynamicsCompressor();
         master.connect(lim); lim.connect(ac.destination);
+        loadClips();
       }
       if (ac && enabled && ac.state === 'suspended') await ac.resume();
       return enabled;
@@ -177,6 +189,13 @@ export function makeSound() {
       if ((!enabled && !force) || !ac || playing >= 6) return false;
       const r = recipes.sounds[name];
       if (!r) return false;
+      if (clipBuf[name] && (name === 'wild' || (name === 'raincall' && tuned))) { // the real recording
+        const src = ac.createBufferSource(); src.buffer = clipBuf[name];
+        const g = ac.createGain(); g.gain.value = name === 'wild' ? 2.2 : 3;
+        src.connect(g); g.connect(master); src.start(ac.currentTime + 0.02);
+        playing++; setTimeout(() => { playing--; }, 1500);
+        return true;
+      }
       const t0 = ac.currentTime + 0.02;
       for (const n of r.notes) note(n, t0);
       playing++;
