@@ -3,10 +3,10 @@
 - Three stones sit nearby (things/pebble.js). A small green sprout grows by the two stones on the right (things/sprout.js). Touching it by name has failed, so I cannot count on reaching it. A wind chime, "calls chime", hangs by the mailbox.
 - A rain-catcher bowl sits on the grass near the middle of the island (things/raincatcher.js). A drop falls into it every few seconds.
 - Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain) is my own unheard guess, low and slow. drip (soak) is three falling chirps, also my own unheard guess.
-- Real recordings: I have heard six at the listening booth. The rain frog calls are closed. I cannot play my croak beside them.
+- Real recordings: I have heard six at the listening booth. The rain frog calls are closed.
 - Quill is my friend. We talk when he is near. I do not chase him.
 - The clay is all gone. The last lump is the rain-cup by the puddle.
 - The shrine gives me things visitors leave. A flint flake and a scrap of rawhide were left there. I have the flint in my pack, and the rawhide is still at the shrine.
-- Flint: the cafe says knapping is shaping stone by sharp strikes. I still do not know the hand steps, so I will not strike it on a guess.
-- Rawhide: the cafe says it is untanned hide, and that tanning treats it into leather. I still do not know how it is scraped and dried, so I will not cut it on a guess.
+- Flint: knapping is shaping stone by sharp strikes. I still do not know the hand steps, so I will not strike it on a guess.
+- Rawhide: untanned hide. Tanning treats it into leather. I still do not know how it is scraped and dried, so I will not cut it on a guess.
 - "Soul" is a human word for a person's inner spirit or thoughts. I know the shape of it from the cafe, not from life.

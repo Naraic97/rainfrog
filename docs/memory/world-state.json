@@ -1,34 +1,35 @@
 {
- "t": 1797795248132,
+ "t": 1797796835178,
  "pos": {
-  "name": "the offering shrine",
-  "x": -4.5,
-  "z": -9.6,
+  "name": "the internet cafe",
+  "x": -5.2,
+  "z": -2.4,
   "uses": {
-   "offerings": {
-    "doing": "looking over what was left at the shrine",
-    "minutes": 4,
+   "browse": {
+    "doing": "at the cafe, looking things up",
+    "minutes": 5,
     "cooldown": 5,
     "restores": {
-     "curiosity": 14,
-     "comfort": 4
-    }
+     "curiosity": 35,
+     "social": 10
+    },
+    "requires": "cafe"
    }
   }
  },
- "yaw": 1.1461567259926344,
+ "yaw": -0.09691762779436307,
  "needs": {
-  "belly": 57.468907980414514,
-  "rest": 87.55949868333613,
-  "social": 79.02000817599826,
-  "curiosity": 97.31029740668404,
-  "comfort": 88.39679861111101
+  "belly": 92.67131351996525,
+  "rest": 85.31319162089041,
+  "social": 99.57445640281395,
+  "curiosity": 99.36168460422091,
+  "comfort": 87.98833749999984
  },
  "cooldowns": {
   "wander": 1797784044688.3867,
-  "cafe:browse": 1797789883534.2075,
+  "cafe:browse": 1797797020281.2288,
   "think": 1797796563985.5332,
-  "bugpatch:feed": 1797793697369.2302,
+  "bugpatch:feed": 1797800916014.4336,
   "puddle:soak": 1797772803492.205,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
@@ -44,7 +45,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797794703985.5332,
+  "shrine:offerings": 1797796714252.939,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797747374793.5906,
@@ -61,7 +62,8 @@
   "touch:cmxv954kg": 1797756292318.4766,
   "greet:v332919": 1797774417619.0234,
   "greet:v332921": 1797785174358.6233,
-  "greet:v332923": 1797797586277.0308
+  "greet:v332923": 1797797586277.0308,
+  "greet:v332925": 1797806951148.1365
  },
  "queue": [
   {
@@ -73,33 +75,75 @@
    "place": "shrine"
   },
   {
-   "a": "wait",
-   "minutes": 3
+   "a": "use",
+   "place": "shrine"
   },
   {
    "a": "think",
-   "text": "what the scrap might become, without touching it yet"
+   "text": "I have the flint in my pack, and the rawhide is still at the shrine. I will not strike or cut either one on a guess."
+  },
+  {
+   "a": "wait",
+   "minutes": 5
   }
  ],
  "recent": [
-  "think",
-  "use:shrine",
-  "use:shrine",
+  "use:bugpatch",
+  "go",
+  "greet",
   "go",
   "use:shrine",
-  "think",
+  "use:cafe",
   "go",
-  "use:bugpatch"
+  "use:shrine"
  ],
  "act": {
   "kind": "use",
-  "place": "bugpatch",
+  "place": "shrine",
   "segs": [
    {
     "k": "walk",
-    "start": 1797794903985.5332,
-    "end": 1797794916014.4336,
+    "start": 1797796740281.2288,
+    "end": 1797796746309.5186,
     "from": {
+     "name": "the internet cafe",
+     "x": -5.2,
+     "z": -2.4,
+     "uses": {
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
+      }
+     }
+    },
+    "to": {
+     "name": "the offering shrine",
+     "x": -4.5,
+     "z": -9.6,
+     "uses": {
+      "offerings": {
+       "doing": "looking over what was left at the shrine",
+       "minutes": 4,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 14,
+        "comfort": 4
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797796746309.5186,
+    "end": 1797796986309.5186,
+    "at": {
      "name": "the offering shrine",
      "x": -4.5,
      "z": -9.6,
@@ -115,57 +159,23 @@
       }
      }
     },
-    "to": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
-    }
-   },
-   {
-    "k": "do",
-    "start": 1797794916014.4336,
-    "end": 1797795516014.4336,
-    "at": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
-    },
-    "planned": 600000,
-    "use": "feed",
-    "place": "bugpatch",
-    "doing": "eating at the bug patch",
+    "planned": 240000,
+    "use": "offerings",
+    "place": "shrine",
+    "doing": "looking over what was left at the shrine",
     "restores": {
-     "belly": 45
+     "curiosity": 14,
+     "comfort": 4
     },
-    "cooldownKey": "bugpatch:feed",
-    "cooldownMs": 5400000
+    "cooldownKey": "shrine:offerings",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1797794903985.5332,
-  "end": 1797795516014.4336,
+  "start": 1797796740281.2288,
+  "end": 1797796986309.5186,
   "intent": {
    "a": "use",
-   "place": "bugpatch"
+   "place": "shrine"
   }
  },
  "seed": 1337,
@@ -179,12 +189,12 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797794500259,
+  "at": 1797796333298,
   "code": 3,
   "kind": "overcast",
-  "tempC": 7.2,
+  "tempC": 7.1,
   "rainMm": 0,
-  "windKmh": 15,
+  "windKmh": 12,
   "cloud": 100,
   "day": false
  },
@@ -3624,28 +3634,28 @@
    "name": "clay shaping"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
-  },
-  {
    "key": "drum sounds",
    "name": "drum sounds"
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins"
+   "key": "squeakers",
+   "name": "squeakers"
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide"
   },
   {
-   "key": "drip sounds",
-   "name": "drip sounds"
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins"
   },
   {
    "key": "flint",
    "name": "flint"
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds"
   },
   {
    "key": "rain drops",
@@ -3668,43 +3678,43 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 316.8,
+   "xp": 319.8,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 201.9,
+   "xp": 204.9,
    "level": 5
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 128.5,
+   "xp": 131.5,
    "level": 4
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 125.4,
+   "xp": 130.4,
    "level": 4
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 103.8,
-   "level": 3
+   "xp": 105.8,
+   "level": 4
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 100.3,
+   "xp": 103.3,
    "level": 3
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 82.8,
+   "xp": 84.8,
    "level": 3
   },
   {
@@ -3714,53 +3724,53 @@
    "level": 3
   },
   {
+   "key": "drum sounds",
+   "name": "drum sounds",
+   "xp": 36.8,
+   "level": 2
+  },
+  {
    "key": "squeakers",
    "name": "squeakers",
    "xp": 36,
    "level": 2
   },
   {
-   "key": "drum sounds",
-   "name": "drum sounds",
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
    "xp": 33.8,
    "level": 2
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 30.2,
+   "xp": 33.4,
    "level": 2
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
-   "xp": 29.6,
+   "key": "flint",
+   "name": "flint",
+   "xp": 28.2,
    "level": 2
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 23,
-   "level": 1
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "xp": 22,
-   "level": 1
+   "xp": 28,
+   "level": 2
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 2,
+   "xp": 7,
    "level": 0
   },
   {
    "key": "none",
    "name": "(none)",
-   "xp": 0,
+   "xp": 2,
    "level": 0
   }
  ],
- "plannedAt": 1797795255857
+ "plannedAt": 1797796843872
 }

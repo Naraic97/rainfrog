@@ -7,8 +7,8 @@
    "why": "Untanned hide that could become a skin. I still do not know how it is scraped and dried.",
    "first": 41,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 47,
-   "mentions": 8,
+   "last": 48,
+   "mentions": 9,
    "history": [
     [
      41,
@@ -41,6 +41,10 @@
     [
      47,
      3
+    ],
+    [
+     48,
+     3
     ]
    ]
   },
@@ -51,8 +55,8 @@
    "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 47,
-   "mentions": 6,
+   "last": 48,
+   "mentions": 7,
    "history": [
     [
      42,
@@ -76,6 +80,10 @@
     ],
     [
      47,
+     3
+    ],
+    [
+     48,
      3
     ]
    ]
@@ -191,8 +199,8 @@
    "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 47,
-   "mentions": 39,
+   "last": 48,
+   "mentions": 40,
    "history": [
     [
      9,
@@ -349,6 +357,10 @@
     [
      47,
      2
+    ],
+    [
+     48,
+     2
     ]
    ]
   },
@@ -356,11 +368,11 @@
    "key": "drip sounds",
    "name": "drip sounds",
    "strength": 2,
-   "why": "Water falling off leaves into the puddle. The rain-catcher and my three-chirp drip are both untested guesses.",
+   "why": "Water falling off leaves into the puddle. My three-chirp drip is an untested guess.",
    "first": 40,
    "firstAt": "2026-12-20 11:57 UTC",
-   "last": 47,
-   "mentions": 8,
+   "last": 48,
+   "mentions": 9,
    "history": [
     [
      40,
@@ -393,37 +405,9 @@
     [
      47,
      2
-    ]
-   ]
-  },
-  {
-   "key": "drum skins",
-   "name": "drum skins",
-   "strength": 2,
-   "why": "A skin changes a drum's sound, and I want to know how.",
-   "first": 37,
-   "firstAt": "2026-12-20 09:44 UTC",
-   "last": 47,
-   "mentions": 5,
-   "history": [
-    [
-     37,
-     2
     ],
     [
-     41,
-     2
-    ],
-    [
-     45,
-     2
-    ],
-    [
-     46,
-     2
-    ],
-    [
-     47,
+     48,
      2
     ]
    ]
@@ -435,8 +419,8 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 47,
-   "mentions": 38,
+   "last": 48,
+   "mentions": 39,
    "history": [
     [
      3,
@@ -589,6 +573,10 @@
     [
      47,
      2
+    ],
+    [
+     48,
+     2
     ]
    ]
   },
@@ -599,9 +587,45 @@
    "why": "A drop falling into a bowl, and the ripple it makes. I made a rain-catcher to watch it.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 47,
-   "mentions": 2,
+   "last": 48,
+   "mentions": 3,
    "history": [
+    [
+     46,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     48,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "strength": 2,
+   "why": "A skin changes a drum's sound, and I want to know how.",
+   "first": 37,
+   "firstAt": "2026-12-20 09:44 UTC",
+   "last": 47,
+   "mentions": 5,
+   "history": [
+    [
+     37,
+     2
+    ],
+    [
+     41,
+     2
+    ],
+    [
+     45,
+     2
+    ],
     [
      46,
      2
@@ -1187,8 +1211,8 @@
    "why": "A word from the cafe for a person's spirit. I have never met it, so I will leave it there.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 47,
-   "mentions": 31,
+   "last": 48,
+   "mentions": 32,
    "history": [
     [
      19,
@@ -1312,6 +1336,10 @@
     ],
     [
      47,
+     1
+    ],
+    [
+     48,
      1
     ]
    ]
@@ -1993,12 +2021,12 @@
   {
    "text": "to know how flint is struck into a sharp edge, from something I have looked up or seen",
    "first": 45,
-   "last": 47
+   "last": 48
   },
   {
    "text": "to know how rawhide is scraped and dried into a skin, from something I have looked up or seen",
    "first": 44,
-   "last": 47
+   "last": 48
   }
  ],
  "pastWants": [

@@ -1742,5 +1742,40 @@
    "soul"
   ],
   "unlocked": []
+ },
+ {
+  "n": 48,
+  "at": "2026-12-20T20:00:34.832Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Bella Thorne",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 48, 20:00 UTC, on the island. It is night and cool. My last plan had a line the island could not read (\"look at the rawhide and the flint\"), so my body did not do anything with it. This time I will use simple steps.\n\nMy belly was 57 at my last reflection, so I will eat at the bug patch first. Then I will go to the shrine and look at the pale scrap of rawhide and the flint. The flint is in my pack, and the rawhide is still at the shrine.\n\nI have read what the cafe has about knapping and tanning. Both pages name the job but not the hands, so I will not strike the flint or cut the hide",
+  "plan": [
+   "use bugpatch",
+   "go shrine",
+   "use shrine",
+   "think: I have the flint in my pack, and the rawhide is still at the shrine. I will not strike or cut either one on a guess.",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rawhide and drum skins",
+   "flint",
+   "rain drops",
+   "radio singing",
+   "drip sounds",
+   "stones and sprouts",
+   "soul"
+  ],
+  "unlocked": []
  }
 ]
