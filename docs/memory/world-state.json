@@ -1,41 +1,29 @@
 {
- "t": 1797760622267,
+ "t": 1797767848262,
  "pos": {
-  "name": "the puddle",
-  "x": 4.2,
-  "z": 5.8,
-  "uses": {
-   "soak": {
-    "doing": "sitting in the puddle",
-    "minutes": 8,
-    "cooldown": 60,
-    "restores": {
-     "comfort": 35,
-     "belly": 5
-    }
-   }
-  }
+  "x": 5.5,
+  "z": -4.5
  },
- "yaw": 1.3380548150400717,
+ "yaw": 2.2388323886509167,
  "needs": {
-  "belly": 75.73391029188363,
-  "rest": 84.73822360487215,
-  "social": 81.83459234754767,
-  "curiosity": 98.39863998074003,
-  "comfort": 98.11164851684569
+  "belly": 74.75676396837027,
+  "rest": 99.19187580193413,
+  "social": 93.95919324399594,
+  "curiosity": 92.84298888888885,
+  "comfort": 98.42149444444446
  },
  "cooldowns": {
   "wander": 1797749623524.1406,
-  "cafe:browse": 1797758217448.848,
-  "think": 1797762134022.1965,
-  "bugpatch:feed": 1797760754370.8525,
-  "puddle:soak": 1797761945666.05,
+  "cafe:browse": 1797764244417.174,
+  "think": 1797764943500.0054,
+  "bugpatch:feed": 1797767239349.4524,
+  "puddle:soak": 1797766383500.0054,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
   "workshop:workbench": 1797762642460.466,
-  "radio:listen": 1797758117606.9338,
+  "radio:listen": 1797767280000,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
@@ -58,7 +46,8 @@
   "greet:v332913": 1797742441890.1628,
   "greet:v332915": 1797753287790.4941,
   "greet:v332917": 1797763601250.7876,
-  "touch:cmxv954kg": 1797756292318.4766
+  "touch:cmxv954kg": 1797756292318.4766,
+  "greet:v332919": 1797774417619.0234
  },
  "queue": [
   {
@@ -67,107 +56,95 @@
   },
   {
    "a": "wait",
-   "minutes": 5
+   "minutes": 3
   },
   {
    "a": "use",
    "place": "puddle"
   },
   {
-   "a": "think",
-   "text": "the grey damp air is good for listening to the rain"
+   "a": "think"
   }
  ],
  "recent": [
-  "use:puddle",
-  "touch",
-  "go",
-  "go",
-  "use:workshop",
-  "go",
   "think",
-  "use:cafe"
+  "go",
+  "greet",
+  "use:radio",
+  "go",
+  "go",
+  "use:radio",
+  "use:radio"
  ],
  "act": {
   "kind": "use",
-  "place": "cafe",
+  "place": "radio",
   "segs": [
    {
     "k": "walk",
-    "start": 1797760334022.1965,
-    "end": 1797760344417.174,
+    "start": 1797767300320,
+    "end": 1797767313907.4226,
     "from": {
-     "name": "the puddle",
-     "x": 4.2,
-     "z": 5.8,
-     "uses": {
-      "soak": {
-       "doing": "sitting in the puddle",
-       "minutes": 8,
-       "cooldown": 60,
-       "restores": {
-        "comfort": 35,
-        "belly": 5
-       }
-      }
-     }
+     "x": 5.5,
+     "z": -4.5
     },
     "to": {
-     "name": "the internet cafe",
-     "x": -5.2,
-     "z": -2.4,
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
      "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 60,
+      "listen": {
+       "doing": "listening to the radio",
+       "minutes": 20,
+       "cooldown": 12,
        "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
+        "curiosity": 26,
+        "social": 8,
+        "comfort": 6
+       }
       }
      }
     }
    },
    {
     "k": "do",
-    "start": 1797760344417.174,
-    "end": 1797760644417.174,
+    "start": 1797767313907.4226,
+    "end": 1797768513907.4226,
     "at": {
-     "name": "the internet cafe",
-     "x": -5.2,
-     "z": -2.4,
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
      "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 60,
+      "listen": {
+       "doing": "listening to the radio",
+       "minutes": 20,
+       "cooldown": 12,
        "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
+        "curiosity": 26,
+        "social": 8,
+        "comfort": 6
+       }
       }
      }
     },
-    "planned": 300000,
-    "use": "browse",
-    "place": "cafe",
-    "doing": "at the cafe, looking things up",
+    "planned": 1200000,
+    "use": "listen",
+    "place": "radio",
+    "doing": "listening to the radio",
     "restores": {
-     "curiosity": 35,
-     "social": 10
+     "curiosity": 26,
+     "social": 8,
+     "comfort": 6
     },
-    "cooldownKey": "cafe:browse",
-    "cooldownMs": 3600000
+    "cooldownKey": "radio:listen",
+    "cooldownMs": 720000
    }
   ],
-  "start": 1797760334022.1965,
-  "end": 1797760644417.174,
+  "start": 1797767300320,
+  "end": 1797768513907.4226,
   "intent": {
    "a": "use",
-   "place": "cafe"
+   "place": "radio"
   }
  },
  "seed": 1337,
@@ -181,13 +158,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797759685217,
-  "code": 3,
-  "kind": "overcast",
-  "tempC": 4.2,
+  "at": 1797767042571,
+  "code": 2,
+  "kind": "partly",
+  "tempC": 6,
   "rainMm": 0,
   "windKmh": 12,
-  "cloud": 88,
+  "cloud": 56,
   "day": true
  },
  "things": [
@@ -216,7 +193,7 @@
   {
    "id": "cmxuh9spo",
    "kind": "own",
-   "name": "A small clay hollow shaped like a little",
+   "name": "clay hollow",
    "x": -6.8,
    "z": -8.49,
    "at": 1797688440196,
@@ -230,13 +207,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.6,
-       0.3,
-       0.6
+       0.7,
+       0.1,
+       0.7
       ],
       "pos": [
        0,
-       0.15,
+       0.05,
        0
       ],
       "rot": [
@@ -244,39 +221,18 @@
        0,
        0
       ],
-      "color": "#b4704c",
-      "metal": 0.1,
+      "color": "#aa6a46",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "frustum",
       "size": [
-       0.5,
-       0.25,
-       0.65
-      ],
-      "pos": [
-       0,
-       0.425,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b4704c",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
+       0.8,
        0.4,
-       0.02,
-       0.4
+       0.6
       ],
       "pos": [
        0,
@@ -288,21 +244,22 @@
        0,
        0
       ],
-      "color": "#8a4929",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "dome",
+      "shape": "torus",
       "size": [
        0.6,
-       0.2,
+       0.06,
        0.6
       ],
       "pos": [
        0,
-       0.55,
+       0.52,
        0
       ],
       "rot": [
@@ -310,240 +267,257 @@
        0,
        0
       ],
-      "color": "#b4704c",
-      "metal": 0.1,
+      "color": "#ba744c",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "cylinder",
+      "shape": "sphere",
+      "size": [
+       0.25,
+       0.25,
+       0.25
+      ],
+      "pos": [
+       0.42,
+       0.12,
+       0.15
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
       "size": [
        0.18,
-       0.1,
+       0.18,
        0.18
       ],
       "pos": [
-       0,
-       0.6,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b4704c",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.22,
-       0.06,
-       0.22
-      ],
-      "pos": [
-       0,
-       0.63,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#8a4929",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.08,
-       0.12,
-       0.08
-      ],
-      "pos": [
-       0.32,
-       0.2,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       -0.4
-      ],
-      "color": "#b4704c",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.05,
-       0.15
-      ],
-      "pos": [
-       0.38,
-       0.25,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b4704c",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.08,
-       0.12,
-       0.08
-      ],
-      "pos": [
-       -0.32,
-       0.2,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0.4
-      ],
-      "color": "#b4704c",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.05,
-       0.15
-      ],
-      "pos": [
        -0.38,
-       0.25,
-       0
+       0.1,
+       0.25
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#b4704c",
-      "metal": 0.1,
+      "color": "#b37049",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "box",
+      "shape": "cylinder",
       "size": [
-       0.12,
-       0.04,
-       0.08
+       0.06,
+       0.35,
+       0.06
       ],
       "pos": [
-       0.22,
-       0.42,
-       0
+       0.25,
+       0.175,
+       0.25
       ],
       "rot": [
        0,
        0,
        0.2
       ],
-      "color": "#598c3e",
-      "metal": 0.1,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       0.28,
-       0.44,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e24a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.05,
-       0.05,
-       0.05
-      ],
-      "pos": [
-       0.18,
-       0.43,
-       0.04
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e24a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.04,
-       0.1,
-       0.04
+       0.06,
+       0.35,
+       0.06
+      ],
+      "pos": [
+       -0.25,
+       0.175,
+       0.25
+      ],
+      "rot": [
+       0,
+       0,
+       -0.2
+      ],
+      "color": "#ac6b46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.35,
+       0.06
       ],
       "pos": [
        0,
-       0.02,
-       0.32
+       0.175,
+       -0.3
+      ],
+      "rot": [
+       -0.2,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.12,
+       0.25,
+       0.12
+      ],
+      "pos": [
+       0.28,
+       0.55,
+       -0.12
+      ],
+      "rot": [
+       0.2,
+       0,
+       -0.3
+      ],
+      "color": "#bc764d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.1,
+       0.2,
+       0.1
+      ],
+      "pos": [
+       -0.22,
+       0.52,
+       -0.18
+      ],
+      "rot": [
+       -0.1,
+       0,
+       0.4
+      ],
+      "color": "#b9734b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.09,
+       0.22,
+       0.09
+      ],
+      "pos": [
+       0.05,
+       0.54,
+       0.25
+      ],
+      "rot": [
+       0.3,
+       0,
+       0.1
+      ],
+      "color": "#b5714a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.45,
+       0.05,
+       0.45
+      ],
+      "pos": [
+       0,
+       0.3,
+       0
       ],
       "rot": [
        1.5708,
        0,
        0
       ],
-      "color": "#664229",
-      "metal": 0.1,
+      "color": "#b16f49",
+      "metal": 0,
       "glow": false,
-      "seg": 6
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.2,
+       0.04,
+       0.15
+      ],
+      "pos": [
+       0,
+       0.52,
+       0.32
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ae6c47",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay"
+   ],
+   "designOk": true,
+   "greyFix": 1,
+   "nameFix": 1
   },
   {
    "id": "cmxuhklsx",
    "kind": "own",
-   "name": "I press a little more clay into the damp",
+   "name": "clay thing",
    "x": -4.18,
    "z": -11.81,
    "at": 1797688943559,
@@ -571,21 +545,22 @@
        0,
        0
       ],
-      "color": "#8c5c3b",
-      "metal": 0.1,
+      "color": "#654a37",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 12,
+      "mat": "mud"
      },
      {
       "shape": "frustum",
       "size": [
-       0.6,
+       0.5,
+       0.4,
+       0.38
+      ],
+      "pos": [
+       0,
        0.3,
-       0.45
-      ],
-      "pos": [
-       0,
-       0.25,
        0
       ],
       "rot": [
@@ -593,213 +568,230 @@
        0,
        0
       ],
-      "color": "#a66e46",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "dome",
-      "size": [
-       0.45,
-       0.2,
-       0.45
-      ],
-      "pos": [
-       0,
-       0.45,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#bd7d52",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.18,
-       0.25,
-       0.18
+       0.3,
+       0.35,
+       0.3
       ],
       "pos": [
+       0,
+       0.575,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.32,
        0.15,
-       0.3,
+       0.38
+      ],
+      "pos": [
+       0,
+       0.825,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.42,
+       0.08,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.94,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b37049",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.24,
+       0.06,
+       0.24
+      ],
+      "pos": [
+       0,
+       1.01,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#684d38",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "mud"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       0,
+       1.06,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#664b37",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "mud"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.04,
+       0.08,
+       0.12
+      ],
+      "pos": [
+       0.18,
+       0.45,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       -0.2
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.04,
+       0.08,
+       0.12
+      ],
+      "pos": [
+       -0.18,
+       0.45,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0.2
+      ],
+      "color": "#bc764d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.2,
+       0.08
+      ],
+      "pos": [
+       0.25,
+       0.1,
        0.25
       ],
       "rot": [
-       0.3,
-       0.5,
+       0,
+       0,
        0
       ],
-      "color": "#8c5c3b",
-      "metal": 0.1,
+      "color": "#7c5c3b",
+      "metal": 0,
       "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.14,
-       0.22,
-       0.14
-      ],
-      "pos": [
-       -0.2,
-       0.28,
-       -0.15
-      ],
-      "rot": [
-       -0.4,
-       -0.2,
-       0
-      ],
-      "color": "#a66e46",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.15,
-       0.15,
-       0.15
-      ],
-      "pos": [
-       0.22,
-       0.42,
-       0.3
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#bd7d52",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.11,
-       0.11,
-       0.11
-      ],
-      "pos": [
-       -0.26,
-       0.38,
-       -0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8c5c3b",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.12,
-       0.12,
-       0.06
-      ],
-      "pos": [
-       0,
-       0.4,
-       0.24
-      ],
-      "rot": [
-       0.2,
-       0,
-       0
-      ],
-      "color": "#664228",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.4,
-       0.05,
-       0.4
-      ],
-      "pos": [
-       0,
-       0.57,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d49b6a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
+      "seg": 6,
+      "mat": "sticks"
      },
      {
       "shape": "cylinder",
       "size": [
        0.08,
-       0.3,
-       0.08
-      ],
-      "pos": [
-       0.28,
-       0.15,
-       -0.2
-      ],
-      "rot": [
        0.2,
-       0,
-       0.5
-      ],
-      "color": "#734c2e",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.08,
-       0.04,
        0.08
       ],
       "pos": [
-       0,
-       0.61,
-       0
+       -0.25,
+       0.1,
+       -0.25
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#734c2e",
-      "metal": 0.1,
+      "color": "#7a5a3a",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "sticks"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "mud",
+    "clay",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuijwhq",
@@ -817,7 +809,7 @@
   {
    "id": "cmxuivml4",
    "kind": "own",
-   "name": "press it into a small round hollow and s",
+   "name": "clay hollow",
    "x": -7.62,
    "z": -3.89,
    "at": 1797691138508,
@@ -845,10 +837,11 @@
        0,
        0
       ],
-      "color": "#333333",
-      "metal": 0.1,
+      "color": "#aa6a46",
+      "metal": 0,
       "glow": false,
-      "seg": 16
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
@@ -867,21 +860,22 @@
        0,
        0
       ],
-      "color": "#b4382f",
-      "metal": 0.2,
+      "color": "#96968d",
+      "metal": 0,
       "glow": false,
-      "seg": 16
+      "seg": 12,
+      "mat": "stone"
      },
      {
-      "shape": "dome",
+      "shape": "cylinder",
       "size": [
-       0.5,
-       0.15,
-       0.5
+       0.42,
+       0.3,
+       0.42
       ],
       "pos": [
        0,
-       0.18,
+       0.33,
        0
       ],
       "rot": [
@@ -889,21 +883,68 @@
        0,
        0
       ],
-      "color": "#e05246",
-      "metal": 0.3,
+      "color": "#ba744c",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.18,
+       0.38,
+       0.26,
+       0.38
+      ],
+      "pos": [
+       0,
+       0.35,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#6c503b",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "mud"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.46,
+       0.06,
+       0.46
+      ],
+      "pos": [
+       0,
+       0.51,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b37049",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.44,
        0.12,
-       0.18
+       0.44
       ],
       "pos": [
        0,
-       0.28,
+       0.6,
        0
       ],
       "rot": [
@@ -911,21 +952,22 @@
        0,
        0
       ],
-      "color": "#eef2f5",
-      "metal": 0.9,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "dome",
       "size": [
-       0.18,
-       0.08,
-       0.18
+       0.44,
+       0.2,
+       0.44
       ],
       "pos": [
        0,
-       0.34,
+       0.66,
        0
       ],
       "rot": [
@@ -933,21 +975,22 @@
        0,
        0
       ],
-      "color": "#ffffff",
-      "metal": 0.1,
+      "color": "#ac6b46",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.72,
-       0.04,
-       0.72
+       0.15,
+       0.08,
+       0.15
       ],
       "pos": [
        0,
-       0.02,
+       0.8,
        0
       ],
       "rot": [
@@ -955,37 +998,47 @@
        0,
        0
       ],
-      "color": "#222222",
-      "metal": 0.1,
+      "color": "#98988e",
+      "metal": 0,
       "glow": false,
-      "seg": 16
+      "seg": 8,
+      "mat": "stone"
      },
      {
-      "shape": "torus",
+      "shape": "cylinder",
       "size": [
-       0.5,
-       0.05,
-       0.5
+       0.06,
+       0.12,
+       0.06
       ],
       "pos": [
        0,
-       0.18,
+       0.9,
        0
       ],
       "rot": [
-       1.5708,
+       0,
        0,
        0
       ],
-      "color": "#9aa3ab",
-      "metal": 0.8,
+      "color": "#7f5e3c",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "sticks"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "stone",
+    "mud",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuk06gl",
@@ -1003,101 +1056,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.7,
-       0.4,
-       0.7
-      ],
-      "pos": [
-       0,
-       0.2,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b35a38",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.58,
-       0.34,
-       0.58
-      ],
-      "pos": [
-       0,
-       0.22,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8a3f25",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.72,
-       0.06,
-       0.72
-      ],
-      "pos": [
-       0,
-       0.38,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b35a38",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.75,
-       0.08,
-       0.75
-      ],
-      "pos": [
-       0,
-       0.04,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#70301a",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
        0.5,
-       0.02,
+       0.06,
        0.5
       ],
       "pos": [
        0,
-       0.07,
+       0.026,
        0
       ],
       "rot": [
@@ -1105,238 +1070,45 @@
        0,
        0
       ],
-      "color": "#5e7a63",
+      "color": "#aa6a46",
       "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "frustum",
       "size": [
-       0.15,
-       0.15,
-       0.15
-      ],
-      "pos": [
-       -0.4,
-       0.15,
-       0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.1,
-       0.1
-      ],
-      "pos": [
-       -0.45,
-       0.08,
-       0.15
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.12,
-       0.12
-      ],
-      "pos": [
-       0.35,
-       0.1,
-       -0.3
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.12,
-       0.18,
-       0.12
-      ],
-      "pos": [
        0.42,
-       0.28,
-       -0.25
-      ],
-      "rot": [
-       0,
-       0,
-       -0.3
-      ],
-      "color": "#b35a38",
-      "metal": 0,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
+       0.3,
+       0.34
       ],
       "pos": [
-       0.42,
-       0.32,
-       -0.25
-      ],
-      "rot": [
-       1.5708,
        0,
+       0.206,
        0
-      ],
-      "color": "#b35a38",
-      "metal": 0,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.08,
-       0.08,
-       0.08
-      ],
-      "pos": [
-       0.45,
-       0.37,
-       -0.25
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#4f8a4a",
+      "color": "#be774e",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.52,
-       0.02,
-       0.52
-      ],
-      "pos": [
-       0,
-       0.15,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9fd3e6",
-      "metal": 0.1,
-      "glow": true,
-      "seg": 12
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       0.05,
-       0.16,
-       0.1
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#ffffff",
-      "metal": 0,
-      "glow": true,
-      "seg": 0
-     }
-    ]
-   },
-   "designRev": 2,
-   "designTries": 0
-  },
-  {
-   "id": "cmxuk06gl",
-   "kind": "own",
-   "name": "press the soft clay into a small hollow ",
-   "x": 1.33,
-   "z": 6.9,
-   "at": 1797693037643,
-   "madeAt": 1797693013173,
-   "watered": 1797693013173,
-   "near": "the puddle",
-   "from": "p1",
-   "model": {
-    "v": 2,
-    "parts": [
-     {
-      "shape": "cylinder",
-      "size": [
-       0.7,
-       0.4,
-       0.7
-      ],
-      "pos": [
-       0,
-       0.2,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b35a38",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.58,
        0.34,
-       0.58
+       0.26,
+       0.34
       ],
       "pos": [
        0,
-       0.22,
+       0.186,
        0
       ],
       "rot": [
@@ -1344,21 +1116,22 @@
        0,
        0
       ],
-      "color": "#8a3f25",
+      "color": "#ba744c",
       "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "torus",
       "size": [
-       0.72,
+       0.44,
        0.06,
-       0.72
+       0.44
       ],
       "pos": [
        0,
-       0.38,
+       0.336,
        0
       ],
       "rot": [
@@ -1366,240 +1139,25 @@
        0,
        0
       ],
-      "color": "#b35a38",
+      "color": "#b7724b",
       "metal": 0,
       "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.75,
-       0.08,
-       0.75
-      ],
-      "pos": [
-       0,
-       0.04,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#70301a",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.5,
-       0.02,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.07,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#5e7a63",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.15,
-       0.15,
-       0.15
-      ],
-      "pos": [
-       -0.4,
-       0.15,
-       0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.1,
-       0.1
-      ],
-      "pos": [
-       -0.45,
-       0.08,
-       0.15
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.12,
-       0.12
-      ],
-      "pos": [
-       0.35,
-       0.1,
-       -0.3
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.12,
-       0.18,
-       0.12
-      ],
-      "pos": [
-       0.42,
-       0.28,
-       -0.25
-      ],
-      "rot": [
-       0,
-       0,
-       -0.3
-      ],
-      "color": "#b35a38",
-      "metal": 0,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       0.42,
-       0.32,
-       -0.25
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b35a38",
-      "metal": 0,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.08,
-       0.08,
-       0.08
-      ],
-      "pos": [
-       0.45,
-       0.37,
-       -0.25
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.52,
-       0.02,
-       0.52
-      ],
-      "pos": [
-       0,
-       0.15,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9fd3e6",
-      "metal": 0.1,
-      "glow": true,
-      "seg": 12
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       0.05,
-       0.16,
-       0.1
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#ffffff",
-      "metal": 0,
-      "glow": true,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 1,
+   "mats": [
+    "clay"
+   ],
+   "designOk": true
   },
   {
    "id": "cmxunxe1r",
    "kind": "own",
-   "name": "a little clay bowl with a frog-shaped ri",
+   "name": "clay bowl",
    "x": -4.67,
    "z": -6.66,
    "at": 1797699618465,
@@ -1610,11 +1168,11 @@
     "v": 2,
     "parts": [
      {
-      "shape": "frustum",
+      "shape": "cylinder",
       "size": [
-       0.7,
+       0.6,
        0.25,
-       0.5
+       0.6
       ],
       "pos": [
        0,
@@ -1626,21 +1184,22 @@
        0,
        0
       ],
-      "color": "#b8694a",
-      "metal": 0.1,
+      "color": "#aa6a46",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "frustum",
       "size": [
        0.58,
-       0.2,
-       0.42
+       0.22,
+       0.48
       ],
       "pos": [
        0,
-       0.14,
+       0.23,
        0
       ],
       "rot": [
@@ -1648,32 +1207,11 @@
        0,
        0
       ],
-      "color": "#9e5338",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.68,
-       0.12,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.25,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b8694a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
@@ -1685,6 +1223,29 @@
       "pos": [
        0,
        0.3,
+       0.27
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       0.06,
+       0.37,
        0.31
       ],
       "rot": [
@@ -1692,458 +1253,206 @@
        0,
        0
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#b7724b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.1,
-       0.1,
-       0.1
+       0.08,
+       0.08,
+       0.08
       ],
       "pos": [
-       0.09,
-       0.35,
-       0.33
+       -0.06,
+       0.37,
+       0.31
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#b37049",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.1,
-       0.1,
-       0.1
+       0.03,
+       0.03,
+       0.03
       ],
       "pos": [
-       -0.09,
-       0.35,
-       0.33
+       0.06,
+       0.39,
+       0.34
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.035,
-       0.035,
-       0.035
+       0.03,
+       0.03,
+       0.03
       ],
       "pos": [
-       0.09,
-       0.4,
-       0.37
+       -0.06,
+       0.39,
+       0.34
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
+      "color": "#ac6b46",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.035,
-       0.035,
-       0.035
-      ],
-      "pos": [
-       -0.09,
-       0.4,
-       0.37
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "box",
       "size": [
-       0.16,
-       0.03,
-       0.06
+       0.1,
+       0.04,
+       0.12
       ],
       "pos": [
        0,
        0.29,
-       0.34
+       0.22
       ],
       "rot": [
-       -0.2,
+       0,
        0,
        0
       ],
-      "color": "#3c6e38",
-      "metal": 0.1,
+      "color": "#c0784e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
        0.1,
-       0.1,
+       0.04,
        0.1
       ],
       "pos": [
-       0.22,
-       0.28,
-       0.21
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.1,
-       0.1
-      ],
-      "pos": [
-       -0.22,
-       0.28,
-       0.21
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.35,
-       0.15,
-       0.35
-      ],
-      "pos": [
-       0,
-       0.075,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#7a3f2b",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     }
-    ]
-   },
-   "designRev": 2,
-   "designTries": 0
-  },
-  {
-   "id": "cmxunxe1r",
-   "kind": "own",
-   "name": "press the lump of clay into a small damp",
-   "x": -7.41,
-   "z": -10.15,
-   "at": 1797699618574,
-   "madeAt": 1797699601503,
-   "watered": 1797699601503,
-   "near": null,
-   "from": "p1",
-   "model": {
-    "v": 2,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.7,
-       0.25,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.125,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b8694a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.58,
-       0.2,
-       0.42
-      ],
-      "pos": [
-       0,
        0.14,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9e5338",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.68,
-       0.12,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.25,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b8694a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.14,
-       0.14,
-       0.14
-      ],
-      "pos": [
-       0,
        0.3,
-       0.31
+       0.19
       ],
       "rot": [
        0,
        0,
-       0
+       1.5708
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#bc764d",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
        0.1,
-       0.1,
+       0.04,
        0.1
       ],
       "pos": [
-       0.09,
-       0.35,
-       0.33
+       -0.14,
+       0.3,
+       0.19
       ],
       "rot": [
        0,
        0,
-       0
+       1.5708
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#b9734b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
        0.1,
-       0.1,
+       0.04,
        0.1
       ],
       "pos": [
-       -0.09,
-       0.35,
-       0.33
+       0.18,
+       0.27,
+       0.26
       ],
       "rot": [
        0,
        0,
-       0
+       1.5708
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#b5714a",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
-      "size": [
-       0.035,
-       0.035,
-       0.035
-      ],
-      "pos": [
-       0.09,
-       0.4,
-       0.37
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.035,
-       0.035,
-       0.035
-      ],
-      "pos": [
-       -0.09,
-       0.4,
-       0.37
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.16,
-       0.03,
-       0.06
-      ],
-      "pos": [
-       0,
-       0.29,
-       0.34
-      ],
-      "rot": [
-       -0.2,
-       0,
-       0
-      ],
-      "color": "#3c6e38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
        0.1,
-       0.1,
+       0.04,
        0.1
       ],
       "pos": [
-       0.22,
-       0.28,
-       0.21
+       -0.18,
+       0.27,
+       0.26
       ],
       "rot": [
        0,
        0,
-       0
+       1.5708
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#b16f49",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
-       0.1,
-       0.1,
-       0.1
-      ],
-      "pos": [
-       -0.22,
-       0.28,
-       0.21
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.35,
-       0.15,
-       0.35
+       0.36,
+       0.18,
+       0.36
       ],
       "pos": [
        0,
-       0.075,
+       0.2,
        0
       ],
       "rot": [
@@ -2151,20 +1460,27 @@
        0,
        0
       ],
-      "color": "#7a3f2b",
-      "metal": 0.1,
+      "color": "#588444",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 10,
+      "mat": "leaves"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "leaves"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuoh11e",
    "kind": "own",
-   "name": "press the lump of clay into a small damp",
+   "name": "clay thing",
    "x": -11.24,
    "z": 3.29,
    "at": 1797700537181,
@@ -2192,21 +1508,68 @@
        0,
        0
       ],
-      "color": "#8c6239",
-      "metal": 0.1,
+      "color": "#86867e",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 8,
+      "mat": "stone"
      },
      {
-      "shape": "frustum",
+      "shape": "cylinder",
       "size": [
        0.5,
+       0.3,
+       0.5
+      ],
+      "pos": [
+       0,
        0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.58,
+       0.06,
+       0.58
+      ],
+      "pos": [
+       0,
+       0.38,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "dome",
+      "size": [
+       0.4,
+       0.15,
        0.4
       ],
       "pos": [
        0,
-       0.225,
+       0.35,
        0
       ],
       "rot": [
@@ -2214,219 +1577,91 @@
        0,
        0
       ],
-      "color": "#d48757",
-      "metal": 0.1,
+      "color": "#b7724b",
+      "metal": 0,
       "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "dome",
-      "size": [
-       0.42,
-       0.1,
-       0.42
-      ],
-      "pos": [
-       0,
-       0.4,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d48757",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.15,
-       0.05,
-       0.15
-      ],
-      "pos": [
-       0,
-       0.475,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d48757",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 8
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "torus",
       "size": [
-       0.46,
-       0.04,
-       0.46
-      ],
-      "pos": [
-       0,
-       0.12,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b86d42",
-      "metal": 0.2,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.12,
-       0.06
-      ],
-      "pos": [
-       -0.22,
-       0.06,
-       0.22
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#593b20",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.12,
-       0.06
-      ],
-      "pos": [
-       0.22,
-       0.06,
-       0.22
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#593b20",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.12,
-       0.06
-      ],
-      "pos": [
-       -0.22,
-       0.06,
-       -0.22
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#593b20",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.12,
-       0.06
-      ],
-      "pos": [
-       0.22,
-       0.06,
-       -0.22
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#593b20",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.5,
-       0.02,
-       0.08
-      ],
-      "pos": [
-       0,
-       0.25,
-       0.21
-      ],
-      "rot": [
        0.3,
-       0,
-       0
-      ],
-      "color": "#bf754a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.5,
-       0.02,
-       0.08
+       0.05,
+       0.3
       ],
       "pos": [
        0,
        0.25,
-       -0.21
+       0
       ],
       "rot": [
-       -0.3,
+       0,
        0,
        0
       ],
-      "color": "#bf754a",
-      "metal": 0.1,
+      "color": "#b37049",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "dome",
+      "shape": "sphere",
       "size": [
-       0.1,
-       0.05,
-       0.1
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       0.18,
+       0.42,
+       0.18
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b06e48",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "pos": [
+       -0.15,
+       0.41,
+       -0.12
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ac6b46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.15,
+       0.04
       ],
       "pos": [
        0,
-       0.5,
+       0.48,
        0
       ],
       "rot": [
@@ -2434,20 +1669,97 @@
        0,
        0
       ],
-      "color": "#e6a375",
-      "metal": 0.1,
+      "color": "#815f3d",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "sticks"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.07,
+       0.07,
+       0.07
+      ],
+      "pos": [
+       0,
+       0.57,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#bc764d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.06,
+       0.04,
+       0.02
+      ],
+      "pos": [
+       0.12,
+       0.3,
+       0.26
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b9734b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.02,
+       0.04,
+       0.06
+      ],
+      "pos": [
+       -0.26,
+       0.3,
+       -0.05
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b5714a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuphqck",
    "kind": "own",
-   "name": "press a little more of the clay into a s",
+   "name": "clay thing",
    "x": -2.98,
    "z": -8.62,
    "at": 1797702246696,
@@ -2455,8 +1767,8 @@
    "watered": 1797702230180,
    "near": null,
    "from": "p1",
-   "designRev": 2,
-   "designTries": 1,
+   "designRev": 3,
+   "designTries": 0,
    "model": {
     "v": 2,
     "parts": [
@@ -2477,43 +1789,22 @@
        0,
        0
       ],
-      "color": "#b36b39",
-      "metal": 0.1,
+      "color": "#86867e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.6,
-       0.3,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.25,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b36b39",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 8,
+      "mat": "stone"
      },
      {
       "shape": "cylinder",
       "size": [
        0.5,
-       0.05,
+       0.4,
        0.5
       ],
       "pos": [
        0,
-       0.425,
+       0.3,
        0
       ],
       "rot": [
@@ -2521,65 +1812,22 @@
        0,
        0
       ],
-      "color": "#b36b39",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "dome",
-      "size": [
-       0.4,
-       0.2,
-       0.4
-      ],
-      "pos": [
-       0,
-       0.55,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8c4d22",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.1,
-       0.15,
-       0.1
-      ],
-      "pos": [
-       0,
-       0.7,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8c4d22",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 8,
+      "mat": "clay"
      },
      {
       "shape": "torus",
       "size": [
-       0.18,
-       0.05,
-       0.18
+       0.55,
+       0.08,
+       0.55
       ],
       "pos": [
        0,
-       0.75,
+       0.52,
        0
       ],
       "rot": [
@@ -2587,150 +1835,210 @@
        0,
        0
       ],
-      "color": "#e0ac69",
-      "metal": 0.1,
+      "color": "#ba744c",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.15,
-       0.08,
-       0.15
-      ],
-      "pos": [
-       -0.3,
-       0.3,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       -0.5
-      ],
-      "color": "#b36b39",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.15,
-       0.08,
-       0.15
-      ],
-      "pos": [
-       0.3,
-       0.3,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0.5
-      ],
-      "color": "#b36b39",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.15,
-       0.15,
-       0.15
-      ],
-      "pos": [
-       -0.38,
-       0.26,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8c4d22",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.15,
-       0.15,
-       0.15
-      ],
-      "pos": [
-       0.38,
-       0.26,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8c4d22",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.06,
-       0.4,
-       0.06
+       0.3,
+       0.3,
+       0.3
       ],
       "pos": [
-       -0.2,
-       0.2,
-       0.2
+       0,
+       0.35,
+       0
       ],
       "rot": [
-       0.3,
        0,
-       0.2
+       0,
+       0
       ],
-      "color": "#d9c391",
-      "metal": 0.1,
+      "color": "#b7724b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "dome",
+      "size": [
+       0.48,
+       0.15,
+       0.48
+      ],
+      "pos": [
+       0,
+       0.531,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b37049",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
+       0.12,
+       0.1,
+       0.12
+      ],
+      "pos": [
+       0,
+       0.661,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b06e48",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       0,
+       0.741,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ac6b46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
        0.06,
-       0.4,
+       0.15,
        0.06
       ],
       "pos": [
-       0.2,
-       0.2,
-       -0.2
+       0.28,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       -0.3
+      ],
+      "color": "#815f3d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.06,
+       0.15,
+       0.06
+      ],
+      "pos": [
+       -0.28,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0.3
+      ],
+      "color": "#7f5e3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.06,
+       0.15,
+       0.06
+      ],
+      "pos": [
+       0,
+       0.25,
+       0.28
+      ],
+      "rot": [
+       0.3,
+       0,
+       0
+      ],
+      "color": "#7c5c3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.06,
+       0.15,
+       0.06
+      ],
+      "pos": [
+       0,
+       0.25,
+       -0.28
       ],
       "rot": [
        -0.3,
        0,
-       -0.2
+       0
       ],
-      "color": "#d9c391",
-      "metal": 0.1,
+      "color": "#7a5a3a",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "sticks"
      }
     ]
-   }
+   },
+   "mats": [
+    "stone",
+    "clay",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxupxl0x",
    "kind": "own",
-   "name": "press the clay into a small damp bowl fo",
+   "name": "clay bowl",
    "x": -9.8,
    "z": 0.35,
    "at": 1797702994172,
@@ -2744,13 +2052,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.7,
-       0.3,
-       0.7
+       0.6,
+       0.06,
+       0.6
       ],
       "pos": [
        0,
-       0.15,
+       0.03,
        0
       ],
       "rot": [
@@ -2758,21 +2066,22 @@
        0,
        0
       ],
-      "color": "#b58463",
+      "color": "#86867e",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "stone"
      },
      {
-      "shape": "cylinder",
+      "shape": "frustum",
       "size": [
-       0.58,
+       0.5,
        0.22,
-       0.58
+       0.35
       ],
       "pos": [
        0,
-       0.19,
+       0.17,
        0
       ],
       "rot": [
@@ -2780,152 +2089,191 @@
        0,
        0
       ],
-      "color": "#2a2a2a",
+      "color": "#be774e",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.2,
-       0.2,
-       0.2
-      ],
-      "pos": [
-       -0.1,
-       0.35,
-       0.05
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e6c289",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.18,
-       0.18,
-       0.18
-      ],
-      "pos": [
-       0.12,
-       0.34,
-       -0.08
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e6c289",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.15,
-       0.15,
-       0.15
-      ],
-      "pos": [
-       -0.05,
-       0.36,
-       -0.12
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e6c289",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.16,
-       0.16,
-       0.16
-      ],
-      "pos": [
-       0.08,
-       0.37,
-       0.1
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e6c289",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
+      "size": [
+       0.42,
+       0.18,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.18,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#6e513c",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "mud"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.54,
+       0.04,
+       0.54
+      ],
+      "pos": [
+       0,
+       0.29,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.14,
+       0.14,
+       0.14
+      ],
+      "pos": [
+       0.18,
+       0.33,
+       0.12
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#5b8946",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leaves"
+     },
+     {
+      "shape": "sphere",
       "size": [
        0.12,
        0.12,
        0.12
       ],
       "pos": [
-       0,
-       0.43,
-       0
+       -0.15,
+       0.32,
+       -0.14
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#d9a066",
+      "color": "#598645",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "leaves"
      },
      {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
        0.08,
-       0.08,
+       0.25,
        0.08
       ],
       "pos": [
-       0,
-       0.5,
-       0
+       0.22,
+       0.125,
+       -0.18
       ],
       "rot": [
        0,
        0,
-       0
+       0.3
       ],
-      "color": "#f0d3b6",
+      "color": "#745637",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.25,
+       0.08
+      ],
+      "pos": [
+       -0.2,
+       0.125,
+       0.2
+      ],
+      "rot": [
+       -0.2,
+       0,
+       0
+      ],
+      "color": "#815f3d",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.22,
+       0.06
+      ],
+      "pos": [
+       -0.22,
+       0.11,
+       -0.15
+      ],
+      "rot": [
+       0.2,
+       0,
+       -0.2
+      ],
+      "color": "#7f5e3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "sticks"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "mud",
+    "leaves",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxusc0qg",
    "kind": "own",
-   "name": "I press the lump of clay into a small da",
+   "name": "clay thing",
    "x": 4.57,
    "z": 4.25,
    "at": 1797707028778,
@@ -2939,13 +2287,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.4,
-       0.05,
-       0.4
+       0.7,
+       0.1,
+       0.7
       ],
       "pos": [
        0,
-       0.025,
+       0.05,
        0
       ],
       "rot": [
@@ -2953,39 +2301,18 @@
        0,
        0
       ],
-      "color": "#a36b43",
-      "metal": 0.1,
+      "color": "#86867e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 8,
+      "mat": "stone"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.35,
-       0.25,
-       0.35
-      ],
-      "pos": [
-       0,
-       0.175,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d99468",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "dome",
-      "size": [
-       0.35,
-       0.15,
-       0.35
+       0.5,
+       0.4,
+       0.5
       ],
       "pos": [
        0,
@@ -2997,219 +2324,68 @@
        0,
        0
       ],
-      "color": "#d99468",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.12,
-       0.1,
-       0.12
-      ],
-      "pos": [
-       0,
        0.35,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b55b38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.16,
-       0.03,
-       0.16
+       0.35,
+       0.35
       ],
       "pos": [
        0,
-       0.32,
+       0.525,
        0
       ],
       "rot": [
-       1.5708,
+       0,
        0,
        0
       ],
-      "color": "#9e4a27",
-      "metal": 0.1,
+      "color": "#ba744c",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 10,
+      "mat": "clay"
      },
      {
-      "shape": "box",
+      "shape": "dome",
       "size": [
-       0.06,
-       0.12,
-       0.04
+       0.45,
+       0.25,
+       0.45
       ],
       "pos": [
        0,
-       0.15,
-       0.19
+       0.825,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#b55b38",
-      "metal": 0.1,
+      "color": "#b7724b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.03,
-       0.08,
-       0.03
-      ],
-      "pos": [
-       0.15,
-       0.15,
-       0.14
-      ],
-      "rot": [
-       0,
-       0,
-       -0.785
-      ],
-      "color": "#b55b38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.03,
-       0.08,
-       0.03
-      ],
-      "pos": [
-       -0.15,
-       0.15,
-       0.14
-      ],
-      "rot": [
-       0,
-       0,
-       0.785
-      ],
-      "color": "#b55b38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       0,
-       0.22,
-       0.19
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#efe6cf",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.08,
-       0.03,
-       0.08
-      ],
-      "pos": [
-       0,
-       0.02,
-       0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e0b18d",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.03,
-       0.06
-      ],
-      "pos": [
-       0.18,
-       0.02,
+       0.1,
+       0.3,
        0.1
       ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e0b18d",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.05,
-       0.03,
-       0.05
-      ],
       "pos": [
-       -0.18,
-       0.02,
-       -0.1
-      ],
-      "rot": [
        0,
-       0,
-       0
-      ],
-      "color": "#e0b18d",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.07,
-       0.03,
-       0.07
-      ],
-      "pos": [
-       -0.12,
-       0.02,
+       0.85,
        0.15
       ],
       "rot": [
@@ -3217,20 +2393,97 @@
        0,
        0
       ],
-      "color": "#e0b18d",
-      "metal": 0.1,
+      "color": "#b37049",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       0,
+       1.01,
+       0.15
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b06e48",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.15,
+       0.08,
+       0.15
+      ],
+      "pos": [
+       -0.15,
+       0.755,
+       0.26
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.15,
+       0.08,
+       0.15
+      ],
+      "pos": [
+       0.15,
+       0.755,
+       0.26
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#815f3d",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "sticks"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuujya8",
    "kind": "own",
-   "name": "I press the clay into a small damp bowl,",
+   "name": "clay bowl",
    "x": -7.51,
    "z": 0.1,
    "at": 1797710755320,
@@ -3245,12 +2498,12 @@
       "shape": "cylinder",
       "size": [
        0.7,
-       0.3,
+       0.1,
        0.7
       ],
       "pos": [
        0,
-       0.15,
+       0.05,
        0
       ],
       "rot": [
@@ -3258,104 +2511,132 @@
        0,
        0
       ],
-      "color": "#d08855",
-      "metal": 0.1,
+      "color": "#86867e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 8,
+      "mat": "stone"
      },
      {
-      "shape": "cylinder",
+      "shape": "frustum",
       "size": [
-       0.58,
-       0.28,
-       0.58
-      ],
-      "pos": [
-       0,
-       0.16,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#f2e3c6",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.4,
-       0.18,
+       0.6,
+       0.3,
        0.4
       ],
       "pos": [
-       0.05,
-       0.22,
-       0.02
+       0,
+       0.25,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#8a9a86",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
-      "shape": "dome",
+      "shape": "frustum",
+      "size": [
+       0.5,
+       0.26,
+       0.38
+      ],
+      "pos": [
+       0,
+       0.27,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
       "size": [
        0.15,
        0.08,
        0.15
       ],
       "pos": [
-       -0.12,
-       0.29,
-       -0.12
+       -0.22,
+       0.12,
+       -0.22
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#8a9a86",
-      "metal": 0.1,
+      "color": "#b7724b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
      },
      {
-      "shape": "dome",
+      "shape": "cylinder",
+      "size": [
+       0.12,
+       0.06,
+       0.12
+      ],
+      "pos": [
+       0.25,
+       0.1,
+       0.18
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b37049",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
       "size": [
        0.1,
        0.05,
        0.1
       ],
       "pos": [
-       0.18,
-       0.27,
-       -0.1
+       -0.1,
+       0.1,
+       0.28
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#8a9a86",
-      "metal": 0.1,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
      },
      {
-      "shape": "cylinder",
+      "shape": "sphere",
       "size": [
        0.06,
-       0.04,
+       0.06,
        0.06
       ],
       "pos": [
@@ -3368,130 +2649,144 @@
        0,
        0
       ],
-      "color": "#5e6c5c",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.12,
-       0.03,
-       0.12
-      ],
-      "pos": [
-       -0.25,
-       0.08,
-       0.15
-      ],
-      "rot": [
-       1.1,
-       0.5,
-       0
-      ],
-      "color": "#6b4426",
+      "color": "#ac6b46",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.1,
-       0.025,
-       0.1
-      ],
-      "pos": [
-       0.22,
-       0.06,
-       -0.18
-      ],
-      "rot": [
-       0.4,
-       -0.8,
-       0.5
-      ],
-      "color": "#6b4426",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.08,
-       0.08,
-       0.08
+       0.05,
+       0.05,
+       0.05
       ],
       "pos": [
-       0.25,
-       0.04,
-       0.18
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d08855",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       -0.2,
        0.03,
-       -0.15
+       0.33,
+       -0.02
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#d08855",
-      "metal": 0.1,
+      "color": "#c0784e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.03,
+       0.08,
        0.12,
-       0.03
+       0.08
       ],
       "pos": [
-       -0.1,
-       0.3,
-       0.12
+       0.35,
+       0.22,
+       -0.12
       ],
       "rot": [
-       0.3,
        0,
-       0.7
+       0,
+       0
       ],
-      "color": "#c49a65",
-      "metal": 0.1,
+      "color": "#7f5e3c",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 4,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.15,
+       0.06
+      ],
+      "pos": [
+       0.38,
+       0.25,
+       -0.08
+      ],
+      "rot": [
+       0,
+       0,
+       0.3
+      ],
+      "color": "#7c5c3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.1,
+       0.05
+      ],
+      "pos": [
+       0.34,
+       0.3,
+       -0.15
+      ],
+      "rot": [
+       0.4,
+       0,
+       0
+      ],
+      "color": "#c9a85a",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "reeds"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.08,
+       0.04
+      ],
+      "pos": [
+       0.39,
+       0.32,
+       -0.1
+      ],
+      "rot": [
+       -0.2,
+       0,
+       0.2
+      ],
+      "color": "#c5a558",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "reeds"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "sticks",
+    "reeds"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuw81rq",
    "kind": "own",
-   "name": "I shape the clay into a small ridged hol",
+   "name": "clay thing",
    "x": -5.71,
    "z": -11.12,
    "at": 1797713552555,
@@ -3506,12 +2801,12 @@
       "shape": "cylinder",
       "size": [
        0.7,
-       0.5,
+       0.1,
        0.7
       ],
       "pos": [
        0,
-       0.25,
+       0.05,
        0
       ],
       "rot": [
@@ -3519,21 +2814,45 @@
        0,
        0
       ],
-      "color": "#b36b39",
+      "color": "#86867e",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 8,
+      "mat": "stone"
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.65,
+       0.45,
+       0.45
+      ],
+      "pos": [
+       0,
+       0.325,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.72,
-       0.06,
-       0.72
+       0.48,
+       0.35,
+       0.48
       ],
       "pos": [
        0,
-       0.28,
+       0.275,
        0
       ],
       "rot": [
@@ -3541,65 +2860,22 @@
        0,
        0
       ],
-      "color": "#9e5728",
+      "color": "#6e513c",
       "metal": 0,
       "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.72,
-       0.06,
-       0.72
-      ],
-      "pos": [
-       0,
-       0.18,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9e5728",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.72,
-       0.06,
-       0.72
-      ],
-      "pos": [
-       0,
-       0.08,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9e5728",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
+      "seg": 12,
+      "mat": "mud"
      },
      {
       "shape": "torus",
       "size": [
-       0.73,
-       0.04,
-       0.73
+       0.62,
+       0.05,
+       0.62
       ],
       "pos": [
        0,
-       0.48,
+       0.15,
        0
       ],
       "rot": [
@@ -3607,21 +2883,114 @@
        0,
        0
       ],
-      "color": "#8c4a1e",
+      "color": "#b7724b",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.58,
+       0.045,
+       0.58
+      ],
+      "pos": [
+       0,
+       0.3,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#b37049",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.54,
+       0.04,
+       0.54
+      ],
+      "pos": [
+       0,
+       0.42,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#b06e48",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.22,
+       0.3,
+       0.05
+      ],
+      "pos": [
+       0,
+       0.2,
+       0.23
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "dome",
+      "size": [
+       0.67,
+       0.18,
+       0.67
+      ],
+      "pos": [
+       0,
+       0.545,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.5,
-       0.42,
-       0.5
+       0.15,
+       0.1,
+       0.15
       ],
       "pos": [
        0,
-       0.25,
+       0.665,
        0
       ],
       "rot": [
@@ -3629,64 +2998,44 @@
        0,
        0
       ],
-      "color": "#4a2912",
+      "color": "#bc764d",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 8,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "box",
       "size": [
-       0.1,
-       0.1,
-       0.1
+       0.06,
+       0.12,
+       0.03
       ],
       "pos": [
+       0,
        0.2,
-       0.25,
-       0.2
+       0.26
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#8c4a1e",
+      "color": "#b9734b",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "box",
       "size": [
        0.08,
        0.08,
-       0.08
+       0.02
       ],
       "pos": [
-       -0.2,
-       0.2,
-       -0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8c4a1e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       -0.25,
+       0.18,
        0.3,
        0.15
       ],
@@ -3695,42 +3044,53 @@
        0,
        0
       ],
-      "color": "#8c4a1e",
+      "color": "#5c8a47",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "leaves"
      },
      {
       "shape": "box",
       "size": [
-       0.1,
+       0.07,
        0.06,
-       0.1
+       0.02
       ],
       "pos": [
-       0,
-       0.03,
-       0
+       -0.15,
+       0.25,
+       0.18
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#331b0a",
+      "color": "#5a8746",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "leaves"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "mud",
+    "sticks",
+    "leaves"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuwqby8",
    "kind": "own",
-   "name": "I press the clay into a small damp bowl ",
+   "name": "clay bowl",
    "x": -10.7,
    "z": 4.82,
    "at": 1797714407997,
@@ -3742,15 +3102,15 @@
     "v": 2,
     "parts": [
      {
-      "shape": "frustum",
+      "shape": "cylinder",
       "size": [
        0.7,
-       0.3,
-       0.5
+       0.4,
+       0.7
       ],
       "pos": [
        0,
-       0.15,
+       0.2,
        0
       ],
       "rot": [
@@ -3758,153 +3118,22 @@
        0,
        0
       ],
-      "color": "#334e68",
-      "metal": 0.2,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.62,
-       0.28,
-       0.42
-      ],
-      "pos": [
-       0,
-       0.16,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e0a96d",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "dome",
-      "size": [
-       0.6,
-       0.15,
-       0.6
-      ],
-      "pos": [
-       0,
-       0.22,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d99b5b",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.12,
-       0.12
-      ],
-      "pos": [
-       0.18,
-       0.27,
-       -0.12
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#c88642",
+      "color": "#aa6a46",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.1,
-       0.1
-      ],
-      "pos": [
-       -0.15,
-       0.26,
-       0.14
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d99b5b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       0.08,
-       0.27,
-       0.18
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#c88642",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.08,
-       0.08,
-       0.08
-      ],
-      "pos": [
-       -0.16,
-       0.25,
-       -0.1
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e0a96d",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.5,
-       0.04,
+       0.3,
        0.5
       ],
       "pos": [
        0,
-       0.02,
+       0.25,
        0
       ],
       "rot": [
@@ -3912,20 +3141,120 @@
        0,
        0
       ],
-      "color": "#b0c4de",
-      "metal": 0.8,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.2,
+       0.2,
+       0.2
+      ],
+      "pos": [
+       0,
+       0.1,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#5f8e49",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leaves"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.1,
+       0.08,
+       0.1
+      ],
+      "pos": [
+       0.35,
+       0.04,
+       -0.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#909087",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.14,
+       0.06,
+       0.14
+      ],
+      "pos": [
+       -0.28,
+       0.03,
+       0.3
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#8e8e85",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.05,
+       0.08
+      ],
+      "pos": [
+       0.25,
+       0.02,
+       0.28
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#8b8b82",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "leaves",
+    "stone"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuxj1zm",
    "kind": "own",
-   "name": "I press the clay into a small shallow di",
+   "name": "clay thing",
    "x": -1.53,
    "z": -9.27,
    "at": 1797715746340,
@@ -3953,142 +3282,57 @@
        0,
        0
       ],
-      "color": "#9e7b66",
+      "color": "#aa6a46",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.5,
-       0.04,
+       0.08,
        0.5
       ],
       "pos": [
        0,
-       0.1,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b58d74",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.12,
-       0.12
-      ],
-      "pos": [
-       -0.15,
-       0.14,
-       0.12
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#7d5c48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       -0.05,
        0.13,
-       0.18
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#7d5c48",
+      "color": "#be774e",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
-      "shape": "sphere",
+      "shape": "torus",
       "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
+       0.55,
        0.08,
-       0.12,
-       0.15
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#7d5c48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.1,
-       0.1
+       0.55
       ],
       "pos": [
-       0.16,
-       0.13,
-       0.03
+       0,
+       0.15,
+       0
       ],
       "rot": [
-       0,
+       1.5708,
        0,
        0
       ],
-      "color": "#7d5c48",
+      "color": "#ba744c",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       -0.18,
-       0.12,
-       -0.05
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#7d5c48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
@@ -4098,41 +3342,43 @@
        0.08
       ],
       "pos": [
-       -0.1,
+       -0.15,
        0.12,
-       -0.16
+       -0.12
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#7d5c48",
+      "color": "#b7724b",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.11,
-       0.11,
-       0.11
+       0.06,
+       0.06,
+       0.06
       ],
       "pos": [
-       0.05,
-       0.13,
-       -0.15
+       0.18,
+       0.12,
+       0.1
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#7d5c48",
+      "color": "#b37049",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
@@ -4142,30 +3388,31 @@
        0.05
       ],
       "pos": [
-       0.18,
-       0.11,
-       -0.08
+       0.05,
+       0.12,
+       -0.18
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#7d5c48",
+      "color": "#b06e48",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.7,
-       0.04,
-       0.7
+       0.12,
+       0.03,
+       0.12
       ],
       "pos": [
        0,
-       0.02,
+       0.18,
        0
       ],
       "rot": [
@@ -4173,20 +3420,73 @@
        0,
        0
       ],
-      "color": "#d4c4a8",
+      "color": "#ac6b46",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.05,
+       0.02,
+       0.05
+      ],
+      "pos": [
+       0,
+       0.2,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.02,
+       0.04,
+       0.02
+      ],
+      "pos": [
+       0,
+       0.22,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7f5e3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "sticks"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuxyrex",
    "kind": "own",
-   "name": "I press the lump of clay into a small da",
+   "name": "clay thing",
    "x": -6.03,
    "z": -6.85,
    "at": 1797716479014,
@@ -4200,13 +3500,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.5,
-       0.25,
-       0.5
+       0.7,
+       0.1,
+       0.7
       ],
       "pos": [
        0,
-       0.125,
+       0.05,
        0
       ],
       "rot": [
@@ -4214,21 +3514,68 @@
        0,
        0
       ],
-      "color": "#b57342",
+      "color": "#86867e",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.5,
+       0.4,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.3,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.54,
+       0.06,
+       0.54
+      ],
+      "pos": [
+       0,
+       0.53,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "dome",
       "size": [
        0.42,
-       0.18,
+       0.15,
        0.42
       ],
       "pos": [
        0,
-       0.34,
+       0.59,
        0
       ],
       "rot": [
@@ -4236,65 +3583,22 @@
        0,
        0
       ],
-      "color": "#b57342",
+      "color": "#b7724b",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.22,
-       0.06,
-       0.22
-      ],
-      "pos": [
-       0,
-       0.46,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8c4d23",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.14,
-       0.12,
-       0.14
-      ],
-      "pos": [
-       0,
-       0.55,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b57342",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
        0.1,
-       0.1,
+       0.15,
        0.1
       ],
       "pos": [
        0,
-       0.65,
+       0.73,
        0
       ],
       "rot": [
@@ -4302,109 +3606,45 @@
        0,
        0
       ],
-      "color": "#8c4d23",
+      "color": "#b37049",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "box",
+      "shape": "torus",
       "size": [
-       0.12,
+       0.15,
        0.04,
-       0.25
+       0.15
       ],
       "pos": [
        0,
-       0.22,
-       0.32
-      ],
-      "rot": [
-       0.4,
-       0,
-       0
-      ],
-      "color": "#9e5f35",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.12,
-       0.04,
-       0.25
-      ],
-      "pos": [
-       0,
-       0.22,
-       -0.32
-      ],
-      "rot": [
-       -0.4,
-       0,
-       0
-      ],
-      "color": "#9e5f35",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.18,
-       0.06
-      ],
-      "pos": [
-       0.32,
-       0.18,
+       0.67,
        0
       ],
       "rot": [
+       1.5708,
        0,
-       0,
-       1.5708
-      ],
-      "color": "#9e5f35",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.18,
-       0.06
-      ],
-      "pos": [
-       -0.32,
-       0.18,
        0
       ],
-      "rot": [
-       0,
-       0,
-       1.5708
-      ],
-      "color": "#9e5f35",
+      "color": "#b06e48",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "cylinder",
+      "shape": "torus",
       "size": [
-       0.38,
+       0.45,
        0.03,
-       0.38
+       0.45
       ],
       "pos": [
        0,
-       0.015,
+       0.25,
        0
       ],
       "rot": [
@@ -4412,64 +3652,51 @@
        0,
        0
       ],
-      "color": "#663518",
+      "color": "#bfa056",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "reeds"
      },
      {
-      "shape": "cylinder",
+      "shape": "torus",
       "size": [
-       0.04,
-       0.08,
-       0.04
+       0.45,
+       0.03,
+       0.45
       ],
       "pos": [
-       0.12,
-       0.48,
-       0.12
+       0,
+       0.35,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#4f2812",
+      "color": "#d5b25f",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.08,
-       0.04
-      ],
-      "pos": [
-       -0.12,
-       0.48,
-       0.12
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f2812",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "reeds"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "reeds"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuyef8a",
    "kind": "own",
-   "name": "I press the clay into a small damp bowl ",
+   "name": "clay bowl",
    "x": -6.2,
    "z": -3.83,
    "at": 1797717208815,
@@ -4483,79 +3710,13 @@
      {
       "shape": "frustum",
       "size": [
-       0.7,
-       0.3,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.15,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e3ceb3",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.66,
-       0.26,
-       0.48
-      ],
-      "pos": [
-       0,
-       0.17,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8b5a2b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "dome",
-      "size": [
-       0.62,
-       0.22,
-       0.62
-      ],
-      "pos": [
-       0,
-       0.11,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d9a066",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.45,
-       0.08,
+       0.6,
+       0.25,
        0.45
       ],
       "pos": [
        0,
-       0.28,
+       0.125,
        0
       ],
       "rot": [
@@ -4563,174 +3724,191 @@
        0,
        0
       ],
-      "color": "#b87a42",
+      "color": "#aa6a46",
       "metal": 0,
       "glow": false,
-      "seg": 8
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.42,
+       0.2,
+       0.32
+      ],
+      "pos": [
+       0,
+       0.14,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.5,
+       0.06,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.03,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#93938a",
+      "metal": 0,
+      "glow": false,
+      "seg": 8,
+      "mat": "stone"
      },
      {
       "shape": "sphere",
       "size": [
-       0.12,
-       0.12,
+       0.06,
+       0.06,
+       0.06
+      ],
+      "pos": [
+       0.18,
+       0.06,
        0.12
       ],
-      "pos": [
-       0.12,
-       0.33,
-       0.08
-      ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#c4864c",
+      "color": "#b7724b",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.1,
-       0.1,
-       0.1
+       0.04,
+       0.04,
+       0.04
       ],
       "pos": [
-       -0.1,
-       0.32,
-       -0.1
+       -0.15,
+       0.05,
+       0.15
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#a86834",
+      "color": "#b37049",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       0.08,
-       0.32,
-       -0.12
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b87a42",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.08,
-       0.08,
-       0.08
-      ],
-      "pos": [
-       -0.12,
-       0.33,
-       0.09
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#c4864c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.08,
-       0.03,
-       0.05
-      ],
-      "pos": [
-       0.02,
-       0.35,
-       0.01
-      ],
-      "rot": [
-       0.2,
-       0.4,
-       0.1
-      ],
-      "color": "#d9a066",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.04,
-       0.15,
+       0.25,
        0.04
       ],
       "pos": [
-       0.22,
-       0.1,
-       0.22
+       0.35,
+       0.125,
+       0
       ],
       "rot": [
-       0.4,
        0,
-       0.6
+       0,
+       0.3
       ],
-      "color": "#705030",
+      "color": "#765738",
       "metal": 0,
       "glow": false,
-      "seg": 5
+      "seg": 0,
+      "mat": "sticks"
      },
      {
-      "shape": "cylinder",
+      "shape": "sphere",
       "size": [
-       0.03,
-       0.12,
-       0.03
+       0.08,
+       0.08,
+       0.08
       ],
       "pos": [
-       -0.25,
-       0.08,
-       0.18
+       0.37,
+       0.26,
+       0
       ],
       "rot": [
-       -0.3,
        0,
-       -0.5
+       0,
+       0
       ],
-      "color": "#705030",
+      "color": "#664b37",
       "metal": 0,
       "glow": false,
-      "seg": 5
+      "seg": 0,
+      "mat": "mud"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.3,
+       0.02,
+       0.2
+      ],
+      "pos": [
+       -0.2,
+       0.01,
+       -0.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#62924b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leaves"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "stone",
+    "sticks",
+    "mud",
+    "leaves"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxuzdjzs",
    "kind": "own",
-   "name": "a clay rain-drum that rings when tapped",
+   "name": "clay drum",
    "x": -7.37,
    "z": 1.95,
    "at": 1797718849097,
@@ -4744,361 +3922,35 @@
       "shape": "cylinder",
       "size": [
        0.7,
-       0.45,
+       0.1,
        0.7
       ],
       "pos": [
        0,
-       0.225,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b85d38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 16
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.72,
-       0.06,
-       0.72
-      ],
-      "pos": [
-       0,
-       0.42,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b85d38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.74,
-       0.06,
-       0.74
-      ],
-      "pos": [
-       0,
        0.05,
        0
       ],
       "rot": [
-       1.5708,
+       0,
        0,
        0
       ],
-      "color": "#b85d38",
-      "metal": 0.1,
+      "color": "#aa6a46",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "frustum",
-      "size": [
-       0.72,
-       0.08,
-       0.6
-      ],
-      "pos": [
-       0,
-       0.48,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#cf7249",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 16
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.58,
-       0.02,
-       0.58
-      ],
-      "pos": [
-       0,
-       0.51,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#dfa878",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 16
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       0.32,
-       0.225,
-       0.32
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       -0.32,
-       0.225,
-       0.32
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       0.32,
-       0.225,
-       -0.32
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       -0.32,
-       0.225,
-       -0.32
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.3,
-       0.03,
-       0.05
-      ],
-      "pos": [
-       0,
-       0.525,
-       0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.3,
-       0.03,
-       0.05
-      ],
-      "pos": [
-       0,
-       0.525,
-       -0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.05,
-       0.03,
-       0.3
-      ],
-      "pos": [
-       0.2,
-       0.525,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.05,
-       0.03,
-       0.3
-      ],
-      "pos": [
-       -0.2,
-       0.525,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.5,
-       0.06
-      ],
-      "pos": [
-       0.4,
-       0.25,
-       0.4
-      ],
-      "rot": [
-       0.2,
-       0,
-       0.3
-      ],
-      "color": "#a9743f",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       0.43,
-       0.48,
-       0.46
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     }
-    ]
-   },
-   "designRev": 2,
-   "designTries": 0
-  },
-  {
-   "id": "cmxuzdjzs",
-   "kind": "own",
-   "name": "I press the lump into a shallow clay dru",
-   "x": -11.22,
-   "z": 0.95,
-   "at": 1797718852206,
-   "madeAt": 1797718831480,
-   "watered": 1797718831480,
-   "near": "the workshop",
-   "from": "p1",
-   "model": {
-    "v": 2,
-    "parts": [
-     {
-      "shape": "cylinder",
       "size": [
        0.7,
-       0.45,
-       0.7
+       0.4,
+       0.5
       ],
       "pos": [
        0,
-       0.225,
+       0.3,
        0
       ],
       "rot": [
@@ -5106,83 +3958,64 @@
        0,
        0
       ],
-      "color": "#b85d38",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 16
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.72,
-       0.06,
-       0.72
-      ],
-      "pos": [
-       0,
-       0.42,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b85d38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.74,
-       0.06,
-       0.74
-      ],
-      "pos": [
-       0,
-       0.05,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b85d38",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.72,
-       0.08,
-       0.6
-      ],
-      "pos": [
-       0,
-       0.48,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#cf7249",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 16
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.58,
-       0.02,
-       0.58
+       0.52,
+       0.04,
+       0.52
+      ],
+      "pos": [
+       0,
+       0.52,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.48,
+       0.38,
+       0.48
+      ],
+      "pos": [
+       0,
+       0.31,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.54,
+       0.04,
+       0.54
       ],
       "pos": [
        0,
@@ -5190,244 +4023,215 @@
        0
       ],
       "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#dfa878",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 16
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       0.32,
-       0.225,
-       0.32
-      ],
-      "rot": [
        1.5708,
        0,
        0
       ],
-      "color": "#944525",
-      "metal": 0.1,
+      "color": "#b37049",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       -0.32,
-       0.225,
-       0.32
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       0.32,
-       0.225,
-       -0.32
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.15,
-       0.04,
-       0.15
-      ],
-      "pos": [
-       -0.32,
-       0.225,
-       -0.32
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "box",
       "size": [
-       0.3,
-       0.03,
-       0.05
-      ],
-      "pos": [
-       0,
-       0.525,
-       0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.3,
-       0.03,
-       0.05
-      ],
-      "pos": [
-       0,
-       0.525,
-       -0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#944525",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.05,
-       0.03,
-       0.3
-      ],
-      "pos": [
+       0.06,
        0.2,
-       0.525,
-       0
+       0.06
+      ],
+      "pos": [
+       0.25,
+       0.2,
+       -0.25
       ],
       "rot": [
        0,
-       0,
+       0.785,
        0
       ],
-      "color": "#944525",
-      "metal": 0.1,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "box",
       "size": [
-       0.05,
-       0.03,
-       0.3
+       0.06,
+       0.2,
+       0.06
       ],
       "pos": [
-       -0.2,
-       0.525,
-       0
+       -0.25,
+       0.2,
+       -0.25
       ],
       "rot": [
        0,
-       0,
+       -0.785,
        0
       ],
-      "color": "#944525",
-      "metal": 0.1,
+      "color": "#ac6b46",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.06,
+       0.2,
+       0.06
+      ],
+      "pos": [
+       0.25,
+       0.2,
+       0.25
+      ],
+      "rot": [
+       0,
+       -0.785,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.06,
+       0.2,
+       0.06
+      ],
+      "pos": [
+       -0.25,
+       0.2,
+       0.25
+      ],
+      "rot": [
+       0,
+       0.785,
+       0
+      ],
+      "color": "#bc764d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.06,
-       0.5,
+       0.4,
        0.06
       ],
       "pos": [
-       0.4,
-       0.25,
-       0.4
+       0.38,
+       0.2,
+       0
       ],
       "rot": [
-       0.2,
        0,
-       0.3
+       0,
+       0.2
       ],
-      "color": "#a9743f",
-      "metal": 0.1,
+      "color": "#7c5c3b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "sticks"
      },
      {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
-       0.09,
-       0.09,
-       0.09
+       0.06,
+       0.4,
+       0.06
       ],
       "pos": [
-       0.43,
-       0.48,
-       0.46
+       -0.38,
+       0.2,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       -0.2
+      ],
+      "color": "#7a5a3a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.55,
+       0.08
+      ],
+      "pos": [
+       0.45,
+       0.275,
+       0.35
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
+      "color": "#785839",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.12,
+       0.12,
+       0.12
+      ],
+      "pos": [
+       0.45,
+       0.52,
+       0.35
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ae6c47",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxv19vsx",
    "kind": "own",
-   "name": "press the clay into a flat, damp face fo",
+   "name": "clay face",
    "x": -8.83,
    "z": 4.61,
    "at": 1797722045297,
@@ -5442,12 +4246,12 @@
       "shape": "cylinder",
       "size": [
        0.7,
-       0.08,
+       0.1,
        0.7
       ],
       "pos": [
        0,
-       0.04,
+       0.05,
        0
       ],
       "rot": [
@@ -5455,263 +4259,229 @@
        0,
        0
       ],
-      "color": "#b8926a",
-      "metal": 0.1,
+      "color": "#86867e",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 8,
+      "mat": "stone"
      },
      {
-      "shape": "dome",
+      "shape": "cylinder",
       "size": [
-       0.35,
-       0.12,
-       0.35
+       0.5,
+       0.4,
+       0.5
       ],
       "pos": [
        0,
-       0.1,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b8926a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       -0.1,
-       0.14,
-       -0.08
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9e7650",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       0.1,
-       0.14,
-       -0.08
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9e7650",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.04,
-       0.15,
-       0.04
-      ],
-      "pos": [
-       0,
-       0.12,
-       -0.02
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#9e7650",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.22,
-       0.03,
-       0.15
-      ],
-      "pos": [
-       0,
-       0.09,
-       0.08
-      ],
-      "rot": [
        0.3,
-       0,
        0
-      ],
-      "color": "#9e7650",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       -0.24,
-       0.12,
-       0.02
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#9e7650",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       0.24,
-       0.12,
-       0.02
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9e7650",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.05,
-       0.04,
-       0.05
-      ],
-      "pos": [
-       -0.25,
-       0.16,
-       0.03
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8a6342",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.05,
-       0.04,
-       0.05
-      ],
-      "pos": [
-       0.25,
-       0.16,
-       0.03
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8a6342",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.04,
-       0.04,
-       0.04
-      ],
-      "pos": [
-       -0.1,
-       0.16,
-       -0.09
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e2c4a8",
-      "metal": 0.2,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.04,
-       0.04,
-       0.04
-      ],
-      "pos": [
-       0.1,
-       0.16,
-       -0.09
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e2c4a8",
-      "metal": 0.2,
-      "glow": false,
-      "seg": 0
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "box",
       "size": [
-       0.75,
-       0.02,
-       0.75
+       0.12,
+       0.1,
+       0.06
+      ],
+      "pos": [
+       -0.1,
+       0.38,
+       0.18
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.12,
+       0.1,
+       0.06
+      ],
+      "pos": [
+       0.1,
+       0.38,
+       0.18
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.06,
+       0.08
+      ],
+      "pos": [
+       -0.1,
+       0.37,
+       0.19
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#8e8e85",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "stone"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.06,
+       0.08
+      ],
+      "pos": [
+       0.1,
+       0.37,
+       0.19
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#8b8b82",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.06,
+       0.12,
+       0.04
       ],
       "pos": [
        0,
-       0.01,
+       0.3,
+       0.22
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ac6b46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.2,
+       0.05,
+       0.1
+      ],
+      "pos": [
+       0,
+       0.22,
+       0.21
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 8,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.35,
+       0.06
+      ],
+      "pos": [
+       -0.22,
+       0.17,
+       -0.22
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7f5e3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.35,
+       0.06
+      ],
+      "pos": [
+       0.22,
+       0.17,
+       -0.22
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7c5c3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.45,
+       0.08,
+       0.45
+      ],
+      "pos": [
+       0,
+       0.38,
        0
       ],
       "rot": [
@@ -5719,20 +4489,29 @@
        0,
        0
       ],
-      "color": "#4f3a2c",
+      "color": "#5c8a47",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "leaves"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "sticks",
+    "leaves"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxv2zhs8",
    "kind": "own",
-   "name": "press the clay into a small damp drum sh",
+   "name": "clay drum",
    "x": -7.76,
    "z": 3.92,
    "at": 1797724912521,
@@ -5746,13 +4525,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.6,
-       0.5,
-       0.6
+       0.4,
+       0.3,
+       0.4
       ],
       "pos": [
        0,
-       0.25,
+       0.15,
        0
       ],
       "rot": [
@@ -5760,17 +4539,18 @@
        0,
        0
       ],
-      "color": "#b46a4f",
+      "color": "#aa6a46",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.62,
+       0.44,
        0.06,
-       0.62
+       0.44
       ],
       "pos": [
        0,
@@ -5782,350 +4562,257 @@
        0,
        0
       ],
-      "color": "#6b4426",
+      "color": "#be774e",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.62,
+       0.44,
        0.06,
-       0.62
+       0.44
       ],
       "pos": [
        0,
-       0.47,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#6b4426",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.58,
-       0.48,
-       0.58
-      ],
-      "pos": [
-       0,
-       0.25,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#efe6cf",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.55,
-       0.06
-      ],
-      "pos": [
        0.27,
-       0.25,
-       0.18
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#6b4426",
+      "color": "#ba744c",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.36,
+       0.02,
+       0.36
+      ],
+      "pos": [
+       0,
+       0.15,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.06,
-       0.55,
+       0.32,
        0.06
       ],
       "pos": [
-       -0.27,
-       0.25,
-       0.18
+       0.18,
+       0.16,
+       0.12
       ],
       "rot": [
        0,
        0,
-       0
+       0.1
       ],
-      "color": "#6b4426",
+      "color": "#b37049",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.06,
-       0.55,
+       0.32,
        0.06
       ],
       "pos": [
-       0,
-       0.25,
-       -0.32
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#6b4426",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.6,
-       0.04
-      ],
-      "pos": [
-       0.14,
-       0.25,
-       -0.26
-      ],
-      "rot": [
-       0,
-       0,
-       -0.2
-      ],
-      "color": "#9aa3ab",
-      "metal": 0.8,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.6,
-       0.04
-      ],
-      "pos": [
-       -0.14,
-       0.25,
-       -0.26
-      ],
-      "rot": [
-       0,
-       0,
-       0.2
-      ],
-      "color": "#9aa3ab",
-      "metal": 0.8,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.6,
-       0.04
-      ],
-      "pos": [
-       0.3,
-       0.25,
-       -0.05
-      ],
-      "rot": [
-       0,
-       0,
-       -0.15
-      ],
-      "color": "#9aa3ab",
-      "metal": 0.8,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.6,
-       0.04
-      ],
-      "pos": [
-       -0.3,
-       0.25,
-       -0.05
-      ],
-      "rot": [
-       0,
-       0,
-       0.15
-      ],
-      "color": "#9aa3ab",
-      "metal": 0.8,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.6,
-       0.04
-      ],
-      "pos": [
-       0.2,
-       0.25,
-       0.23
+       -0.18,
+       0.16,
+       0.12
       ],
       "rot": [
        0,
        0,
        -0.1
       ],
-      "color": "#9aa3ab",
-      "metal": 0.8,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.32,
+       0.06
+      ],
+      "pos": [
+       0.18,
+       0.16,
+       -0.12
+      ],
+      "rot": [
+       0,
+       0,
+       0.1
+      ],
+      "color": "#ac6b46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.32,
+       0.06
+      ],
+      "pos": [
+       -0.18,
+       0.16,
+       -0.12
+      ],
+      "rot": [
+       0,
+       0,
+       -0.1
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.42,
+       0.04,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.03,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#bc764d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.42,
+       0.04,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.27,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#b9734b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.04,
-       0.6,
+       0.34,
        0.04
       ],
       "pos": [
-       -0.2,
-       0.25,
-       0.23
-      ],
-      "rot": [
-       0,
-       0,
-       0.1
-      ],
-      "color": "#9aa3ab",
-      "metal": 0.8,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.05,
-       0.7,
-       0.05
-      ],
-      "pos": [
+       0.22,
        0.4,
-       0.6,
-       0.1
+       0
       ],
       "rot": [
-       0.8,
-       0.2,
-       0.5
+       0,
+       0,
+       -1.2
       ],
-      "color": "#a9743f",
+      "color": "#b5714a",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.12,
-       0.12,
-       0.12
+       0.06,
+       0.06,
+       0.06
       ],
       "pos": [
-       0.45,
-       0.7,
-       0.2
+       0.35,
+       0.4,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#6b4426",
+      "color": "#b16f49",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.05,
-       0.7,
-       0.05
-      ],
-      "pos": [
-       -0.4,
-       0.6,
-       0.1
-      ],
-      "rot": [
-       0.8,
-       -0.2,
-       -0.5
-      ],
-      "color": "#a9743f",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.12,
-       0.12
-      ],
-      "pos": [
-       -0.45,
-       0.7,
-       0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#6b4426",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay"
+   ],
+   "designOk": true,
+   "greyFix": 1,
+   "nameFix": 1
   },
   {
    "id": "cmxv3f77j",
    "kind": "own",
-   "name": "press the lump of clay into a small drum",
+   "name": "clay drum",
    "x": -8.41,
    "z": 1.28,
    "at": 1797725646721,
@@ -6139,145 +4826,128 @@
      {
       "shape": "cylinder",
       "size": [
-       0.6,
-       0.35,
-       0.6
-      ],
-      "pos": [
-       0,
-       0.175,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b4382f",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.62,
-       0.04,
-       0.62
-      ],
-      "pos": [
-       0,
-       0.33,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#efe6cf",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.62,
-       0.04,
-       0.62
-      ],
-      "pos": [
-       0,
-       0.02,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#efe6cf",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.58,
-       0.33,
-       0.58
-      ],
-      "pos": [
-       0,
-       0.175,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#f4efe0",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.64,
-       0.02,
-       0.64
-      ],
-      "pos": [
-       0,
-       0.35,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b5893b",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.64,
-       0.02,
-       0.64
-      ],
-      "pos": [
-       0,
-       0.01,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b5893b",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.02,
-       0.32,
-       0.02
-      ],
-      "pos": [
+       0.4,
        0.3,
-       0.175,
+       0.4
+      ],
+      "pos": [
+       0,
+       0.218,
+       0.065
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.44,
+       0.04,
+       0.44
+      ],
+      "pos": [
+       0,
+       0.088,
+       0.065
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.44,
+       0.04,
+       0.44
+      ],
+      "pos": [
+       0,
+       0.348,
+       0.065
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.42,
+       0.02,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.373,
+       0.065
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.42,
+       0.02,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.063,
+       0.065
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b37049",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.03,
+       0.32,
+       0.03
+      ],
+      "pos": [
+       0.42,
+       0.156,
        0
       ],
       "rot": [
@@ -6285,21 +4955,22 @@
        0,
        0
       ],
-      "color": "#b5893b",
-      "metal": 0.9,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.02,
+       0.03,
        0.32,
-       0.02
+       0.03
       ],
       "pos": [
-       -0.3,
-       0.175,
+       -0.42,
+       0.156,
        0
       ],
       "rot": [
@@ -6307,196 +4978,165 @@
        0,
        0
       ],
-      "color": "#b5893b",
-      "metal": 0.9,
+      "color": "#ac6b46",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.03,
+       0.32,
+       0.03
+      ],
+      "pos": [
+       0,
+       0.228,
+       0.42
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.03,
+       0.32,
+       0.03
+      ],
+      "pos": [
+       0,
+       0.228,
+       -0.29
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#bc764d",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.02,
-       0.32,
+       0.6,
        0.02
       ],
       "pos": [
-       0,
-       0.175,
+       0.5,
+       0.118,
        0.3
       ],
       "rot": [
        0,
        0,
+       1.2
+      ],
+      "color": "#b9734b",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "pos": [
+       0.75,
+       0.188,
+       0.335
+      ],
+      "rot": [
+       0,
+       0,
        0
       ],
-      "color": "#b5893b",
-      "metal": 0.9,
+      "color": "#b5714a",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.02,
-       0.32,
+       0.6,
        0.02
       ],
       "pos": [
-       0,
-       0.175,
+       0.5,
+       0.118,
        -0.3
       ],
       "rot": [
        0,
        0,
-       0
+       1.2
       ],
-      "color": "#b5893b",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.02,
-       0.32,
-       0.02
-      ],
-      "pos": [
-       0.21,
-       0.175,
-       0.21
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b5893b",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.02,
-       0.32,
-       0.02
-      ],
-      "pos": [
-       -0.21,
-       0.175,
-       -0.21
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b5893b",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.02,
-       0.32,
-       0.02
-      ],
-      "pos": [
-       0.21,
-       0.175,
-       -0.21
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b5893b",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.02,
-       0.32,
-       0.02
-      ],
-      "pos": [
-       -0.21,
-       0.175,
-       0.21
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b5893b",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.5,
-       0.06
-      ],
-      "pos": [
-       0.5,
-       0.25,
-       0.3
-      ],
-      "rot": [
-       0,
-       0,
-       0.785
-      ],
-      "color": "#a9743f",
+      "color": "#b16f49",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 6,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.09,
-       0.09,
-       0.09
+       0.06,
+       0.06,
+       0.06
       ],
       "pos": [
-       0.65,
-       0.35,
-       0.39
+       0.75,
+       0.188,
+       -0.335
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#a9743f",
+      "color": "#ae6c47",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay"
+   ],
+   "designOk": true,
+   "greyFix": 1,
+   "nameFix": 1
   },
   {
    "id": "cmxv4zfr7",
    "kind": "own",
-   "name": "press some of the soft clay into a flat ",
+   "name": "clay thing",
    "x": -11.98,
    "z": 2.07,
    "at": 1797728284812,
@@ -6511,12 +5151,12 @@
       "shape": "cylinder",
       "size": [
        0.7,
-       0.12,
+       0.06,
        0.7
       ],
       "pos": [
        0,
-       0.06,
+       0.03,
        0
       ],
       "rot": [
@@ -6524,240 +5164,211 @@
        0,
        0
       ],
-      "color": "#d49b6a",
+      "color": "#aa6a46",
       "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 12,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.5,
-       0.06,
-       0.5
+       0.45,
+       0.03,
+       0.45
       ],
       "pos": [
+       -0.05,
+       0.075,
+       -0.05
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 8,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.12,
+       0.06
+      ],
+      "pos": [
+       0.18,
+       0.18,
+       0.15
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7e5d3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "sticks"
+     },
+     {
+      "shape": "sphere",
+      "size": [
        0.05,
-       0.14,
+       0.05,
        0.05
       ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e2b184",
-      "metal": 0,
-      "glow": false,
-      "seg": 8
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.3,
-       0.15,
-       0.25
-      ],
       "pos": [
-       -0.15,
-       0.1,
-       0.1
-      ],
-      "rot": [
-       0,
-       0.4,
-       0
-      ],
-      "color": "#c58753",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.22,
-       0.22,
-       0.22
-      ],
-      "pos": [
-       0.2,
-       0.15,
-       -0.15
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#e2b184",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
        0.18,
-       0.08,
-       0.18
-      ],
-      "pos": [
-       0.1,
-       0.16,
-       -0.12
-      ],
-      "rot": [
-       0,
-       0.2,
-       -0.2
-      ],
-      "color": "#b87440",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.12,
-       0.18,
-       0.12
-      ],
-      "pos": [
-       -0.22,
-       0.14,
-       -0.15
-      ],
-      "rot": [
-       0.2,
-       0,
-       -0.4
-      ],
-      "color": "#e2b184",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.08,
-       0.08,
-       0.08
-      ],
-      "pos": [
-       -0.25,
-       0.23,
-       -0.18
+       0.25,
+       0.15
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#c58753",
+      "color": "#b7724b",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.04,
-       0.3,
+       0.08,
        0.04
       ],
       "pos": [
-       0,
-       0.2,
-       -0.32
+       -0.2,
+       0.08,
+       0.2
       ],
       "rot": [
-       1.2,
-       0.2,
+       0,
+       0,
+       0.4
+      ],
+      "color": "#795939",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.03,
+       0.07,
+       0.03
+      ],
+      "pos": [
+       -0.24,
+       0.07,
+       0.15
+      ],
+      "rot": [
+       0.3,
+       0,
+       -0.2
+      ],
+      "color": "#765738",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.035,
+       0.09,
+       0.035
+      ],
+      "pos": [
+       -0.17,
+       0.08,
+       0.25
+      ],
+      "rot": [
+       -0.2,
+       0,
+       0.3
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 4,
+      "mat": "sticks"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.12,
+       0.02,
+       0.08
+      ],
+      "pos": [
+       -0.15,
+       0.07,
+       -0.2
+      ],
+      "rot": [
+       0,
+       0.5,
        0
       ],
-      "color": "#9aa3ab",
-      "metal": 0.9,
+      "color": "#c0784e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       0,
-       0.35,
-       -0.38
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b4382f",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.06,
-       0.25,
-       0.06
-      ],
-      "pos": [
-       0.35,
-       0.18,
-       0.15
-      ],
-      "rot": [
-       -0.4,
-       0,
-       0.8
-      ],
-      "color": "#9aa3ab",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.55,
        0.03,
-       0.55
+       0.03,
+       0.03
       ],
       "pos": [
-       0,
        0.02,
-       0
+       0.07,
+       -0.25
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#b87440",
+      "color": "#bc764d",
       "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxv63ox9",
    "kind": "own",
-   "name": "I will shape the lump of clay on the ben",
+   "name": "clay bench",
    "x": -6.57,
    "z": 4.23,
    "at": 1797730146271,
@@ -6771,13 +5382,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.6,
-       0.1,
-       0.6
+       0.4,
+       0.05,
+       0.4
       ],
       "pos": [
        0,
-       0.05,
+       0.025,
        0
       ],
       "rot": [
@@ -6785,120 +5396,80 @@
        0,
        0
       ],
-      "color": "#8c715b",
+      "color": "#86867e",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 8,
+      "mat": "stone"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.35,
-       0.4,
-       0.35
-      ],
-      "pos": [
-       -0.05,
        0.3,
-       0.05
-      ],
-      "rot": [
-       0.1,
-       0,
-       0.2
-      ],
-      "color": "#b36b39",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "dome",
-      "size": [
-       0.45,
-       0.25,
-       0.45
-      ],
-      "pos": [
-       0.05,
-       0.55,
-       -0.05
-      ],
-      "rot": [
-       -0.1,
-       0,
-       -0.1
-      ],
-      "color": "#c47c47",
-      "metal": 0,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.05,
-       0.6,
-       0.05
-      ],
-      "pos": [
-       0.4,
-       0.3,
+       0.08,
        0.3
       ],
-      "rot": [
-       0,
-       0,
-       0.2
-      ],
-      "color": "#d4a373",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.05,
-       0.5,
-       0.05
-      ],
       "pos": [
-       -0.4,
-       0.25,
-       0.2
-      ],
-      "rot": [
-       -0.2,
        0,
-       -0.1
-      ],
-      "color": "#d4a373",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.08,
-       0.2,
-       0.08
-      ],
-      "pos": [
-       0.3,
-       0.65,
-       -0.2
-      ],
-      "rot": [
-       1.2,
-       0.5,
+       0.09,
        0
       ],
-      "color": "#8c715b",
-      "metal": 0.9,
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#805f3d",
+      "metal": 0,
       "glow": false,
-      "seg": 8
+      "seg": 8,
+      "mat": "sticks"
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.22,
+       0.12,
+       0.28
+      ],
+      "pos": [
+       0,
+       0.19,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       -0.08,
+       0.27,
+       0.05
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
@@ -6908,95 +5479,130 @@
        0.06
       ],
       "pos": [
-       0.35,
-       0.78,
-       -0.22
-      ],
-      "rot": [
-       1.2,
-       0.5,
-       0
-      ],
-      "color": "#f4efe0",
-      "metal": 0.9,
-      "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.12,
-       0.12
-      ],
-      "pos": [
-       -0.2,
-       0.6,
-       -0.1
+       0.1,
+       0.2,
+       0.05
       ],
       "rot": [
        0,
        0,
-       0
+       -0.4
       ],
-      "color": "#9e5328",
+      "color": "#795939",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "sticks"
      },
      {
       "shape": "torus",
       "size": [
-       0.15,
-       0.05,
-       0.15
+       0.14,
+       0.03,
+       0.14
       ],
       "pos": [
-       -0.2,
-       0.68,
-       -0.1
+       0,
+       0.14,
+       0
       ],
       "rot": [
-       1.57,
+       1.5708,
        0,
        0
       ],
-      "color": "#e6ccb2",
+      "color": "#b06e48",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.05,
+       0.05,
+       0.05
+      ],
+      "pos": [
+       0.05,
+       0.28,
+       -0.06
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ac6b46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.08,
+       0.02,
+       0.12
+      ],
+      "pos": [
+       0,
+       0.01,
+       0.22
+      ],
+      "rot": [
+       0,
+       0.4,
+       0
+      ],
+      "color": "#d5b25f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.5,
+       0.05,
        0.04,
-       0.5
+       0.05
       ],
       "pos": [
-       0,
-       0.02,
-       0
+       -0.15,
+       0.04,
+       0.15
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#5c4033",
+      "color": "#bc764d",
       "metal": 0,
       "glow": false,
-      "seg": 16
+      "seg": 6,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "sticks",
+    "clay",
+    "reeds"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxv8pj6s",
    "kind": "own",
-   "name": "I press some of the clay into a small fl",
+   "name": "clay thing",
    "x": -9.54,
    "z": 5.79,
    "at": 1797734535347,
@@ -7010,57 +5616,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.6,
-       0.05,
-       0.6
-      ],
-      "pos": [
-       0,
-       0.025,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b46338",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.5,
-       0.25,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.175,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b46338",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 12
-     },
-     {
-      "shape": "cylinder",
-      "size": [
        0.4,
-       0.05,
+       0.06,
        0.4
       ],
       "pos": [
        0,
-       0.325,
+       0.03,
        0
       ],
       "rot": [
@@ -7068,21 +5630,22 @@
        0,
        0
       ],
-      "color": "#b46338",
-      "metal": 0.1,
+      "color": "#86867e",
+      "metal": 0,
       "glow": false,
-      "seg": 12
+      "seg": 0,
+      "mat": "stone"
      },
      {
-      "shape": "box",
+      "shape": "frustum",
       "size": [
-       0.15,
-       0.06,
-       0.35
+       0.3,
+       0.35,
+       0.22
       ],
       "pos": [
        0,
-       0.38,
+       0.205,
        0
       ],
       "rot": [
@@ -7090,43 +5653,22 @@
        0,
        0
       ],
-      "color": "#efe6cf",
-      "metal": 0.2,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.1,
-       0.04,
-       0.38
-      ],
-      "pos": [
-       0,
-       0.42,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#efe6cf",
-      "metal": 0.2,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.06,
-       0.08,
-       0.06
+       0.22,
+       0.32,
+       0.22
       ],
       "pos": [
        0,
-       0.48,
+       0.2,
        0
       ],
       "rot": [
@@ -7134,43 +5676,22 @@
        0,
        0
       ],
-      "color": "#9aa3ab",
-      "metal": 0.9,
+      "color": "#ba744c",
+      "metal": 0,
       "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.08,
-       0.08,
-       0.08
-      ],
-      "pos": [
-       0,
-       0.54,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b4382f",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "torus",
       "size": [
-       0.55,
-       0.06,
-       0.55
+       0.26,
+       0.04,
+       0.26
       ],
       "pos": [
        0,
-       0.06,
+       0.35,
        0
       ],
       "rot": [
@@ -7178,64 +5699,27 @@
        0,
        0
       ],
-      "color": "#8c4a25",
-      "metal": 0.1,
+      "color": "#b7724b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.18,
-       0.02,
-       0.18
-      ],
-      "pos": [
-       0,
-       0.35,
-       0.12
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.12,
-       0.02,
-       0.12
-      ],
-      "pos": [
-       -0.12,
-       0.35,
-       -0.1
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4f8a4a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 1,
+   "mats": [
+    "stone",
+    "clay"
+   ],
+   "designOk": true,
+   "nameFix": 1
   },
   {
    "id": "cmxv954kg",
    "kind": "own",
-   "name": "I will set the small hand drum on the gr",
+   "name": "clay drum",
    "x": -10.62,
    "z": 2.09,
    "at": 1797735255749,
@@ -7249,13 +5733,13 @@
      {
       "shape": "cylinder",
       "size": [
-       0.6,
-       0.5,
-       0.6
+       0.4,
+       0.3,
+       0.4
       ],
       "pos": [
        0,
-       0.25,
+       0.15,
        0
       ],
       "rot": [
@@ -7263,39 +5747,18 @@
        0,
        0
       ],
-      "color": "#8b4513",
-      "metal": 0.1,
+      "color": "#aa6a46",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.64,
+       0.42,
        0.06,
-       0.64
-      ],
-      "pos": [
-       0,
-       0.47,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#f5deb3",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.64,
-       0.06,
-       0.64
+       0.42
       ],
       "pos": [
        0,
@@ -7307,21 +5770,22 @@
        0,
        0
       ],
-      "color": "#f5deb3",
-      "metal": 0.1,
+      "color": "#be774e",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.58,
-       0.44,
-       0.58
+       0.42,
+       0.06,
+       0.42
       ],
       "pos": [
        0,
-       0.25,
+       0.27,
        0
       ],
       "rot": [
@@ -7329,284 +5793,211 @@
        0,
        0
       ],
-      "color": "#deb887",
-      "metal": 0.1,
+      "color": "#ba744c",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
-      "shape": "torus",
+      "shape": "cylinder",
       "size": [
-       0.65,
-       0.04,
-       0.65
-      ],
-      "pos": [
-       0,
-       0.48,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#a0522d",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.65,
-       0.04,
-       0.65
-      ],
-      "pos": [
-       0,
+       0.38,
        0.02,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#a0522d",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.48,
-       0.04
+       0.38
       ],
       "pos": [
-       0.2,
-       0.25,
-       0.2
+       0,
+       0.3,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
+      "color": "#b7724b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.04,
-       0.48,
-       0.04
+       0.38,
+       0.02,
+       0.38
       ],
       "pos": [
-       -0.2,
-       0.25,
-       0.2
+       0,
+       0,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
+      "color": "#b37049",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.04,
-       0.48,
+       0.32,
        0.04
       ],
       "pos": [
-       0.2,
-       0.25,
-       -0.2
+       0.18,
+       0.16,
+       0.12
       ],
       "rot": [
        0,
        0,
-       0
+       0.1
       ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
+      "color": "#b06e48",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.04,
-       0.48,
+       0.32,
        0.04
       ],
       "pos": [
-       -0.2,
-       0.25,
-       -0.2
+       -0.18,
+       0.16,
+       -0.12
       ],
       "rot": [
        0,
        0,
-       0
+       -0.1
       ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
+      "color": "#ac6b46",
+      "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
        0.04,
-       0.48,
+       0.32,
        0.04
       ],
       "pos": [
+       0.12,
+       0.16,
+       -0.18
+      ],
+      "rot": [
+       0.1,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.32,
+       0.04
+      ],
+      "pos": [
+       -0.12,
+       0.16,
+       0.18
+      ],
+      "rot": [
+       -0.1,
+       0,
+       0
+      ],
+      "color": "#bc764d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.03,
        0.28,
-       0.25,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.48,
-       0.04
+       0.03
       ],
       "pos": [
-       -0.28,
-       0.25,
+       0.3,
+       0.14,
        0
       ],
       "rot": [
        0,
        0,
-       0
+       1.5708
       ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
+      "color": "#b9734b",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.48,
-       0.04
-      ],
-      "pos": [
-       0,
-       0.25,
-       0.28
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.04,
-       0.48,
-       0.04
-      ],
-      "pos": [
-       0,
-       0.25,
-       -0.28
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#2a2a2a",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      },
      {
       "shape": "sphere",
       "size": [
-       0.1,
-       0.1,
-       0.1
+       0.06,
+       0.06,
+       0.06
       ],
       "pos": [
-       0.4,
-       0.05,
-       0.3
+       0.42,
+       0.14,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#a0522d",
-      "metal": 0.1,
+      "color": "#b5714a",
+      "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.03,
-       0.5,
-       0.03
-      ],
-      "pos": [
-       0.35,
-       0.25,
-       0.35
-      ],
-      "rot": [
-       0,
-       0,
-       0.785
-      ],
-      "color": "#a0522d",
-      "metal": 0.1,
-      "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "clay"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "clay"
+   ],
+   "designOk": true,
+   "greyFix": 1,
+   "nameFix": 1
   },
   {
    "id": "cmxvavolx",
    "kind": "own",
-   "name": "I will keep the lump of clay for the ben",
+   "name": "clay bench",
    "x": -4.74,
    "z": -0.33,
    "at": 1797738169812,
@@ -7618,15 +6009,38 @@
     "v": 2,
     "parts": [
      {
+      "shape": "box",
+      "size": [
+       0.7,
+       0.06,
+       0.7
+      ],
+      "pos": [
+       0,
+       0.03,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#86867e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
       "shape": "cylinder",
       "size": [
        0.6,
-       0.3,
+       0.25,
        0.6
       ],
       "pos": [
        0,
-       0.15,
+       0.2,
        0
       ],
       "rot": [
@@ -7634,249 +6048,271 @@
        0,
        0
       ],
-      "color": "#b36b39",
+      "color": "#be774e",
       "metal": 0,
       "glow": false,
-      "seg": 8
+      "seg": 8,
+      "mat": "clay"
      },
      {
       "shape": "cylinder",
       "size": [
-       0.25,
-       0.25,
+       0.5,
+       0.22,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.44,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#6e513c",
+      "metal": 0,
+      "glow": false,
+      "seg": 8,
+      "mat": "mud"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.4,
+       0.18,
+       0.3
+      ],
+      "pos": [
+       0,
+       0.61,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#5d8b48",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leaves"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.3,
+       0.15,
        0.25
       ],
       "pos": [
-       0.18,
-       0.32,
-       -0.12
+       0,
+       0.74,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#b36b39",
+      "color": "#895939",
       "metal": 0,
       "glow": false,
-      "seg": 6
+      "seg": 0,
+      "mat": "leather"
      },
      {
-      "shape": "sphere",
+      "shape": "cylinder",
       "size": [
-       0.18,
-       0.18,
-       0.18
-      ],
-      "pos": [
-       0.18,
-       0.47,
-       -0.12
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#9e5c32",
-      "metal": 0,
-      "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.12,
-       0.15,
+       0.06,
+       0.2,
        0.06
       ],
       "pos": [
-       -0.22,
-       0.18,
-       0.18
+       -0.32,
+       0.4,
+       0.32
       ],
       "rot": [
-       0.2,
-       0.4,
-       0.1
+       0,
+       0,
+       0
       ],
-      "color": "#8a522c",
+      "color": "#765738",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.2,
+       0.06
+      ],
+      "pos": [
+       0.32,
+       0.4,
+       0.32
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.2,
+       0.06
+      ],
+      "pos": [
+       -0.32,
+       0.4,
+       -0.32
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#815f3d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.2,
+       0.06
+      ],
+      "pos": [
+       0.32,
+       0.4,
+       -0.32
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7f5e3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
      },
      {
       "shape": "box",
       "size": [
-       0.09,
-       0.08,
-       0.05
-      ],
-      "pos": [
-       -0.28,
-       0.12,
-       0.12
-      ],
-      "rot": [
-       0.1,
-       0.5,
-       -0.2
-      ],
-      "color": "#8a522c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.08,
-       0.35,
-       0.08
-      ],
-      "pos": [
-       0.22,
-       0.17,
-       0.22
-      ],
-      "rot": [
-       0.2,
-       0,
-       -0.2
-      ],
-      "color": "#c47e4b",
-      "metal": 0,
-      "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.12,
-       0.12
-      ],
-      "pos": [
-       0.25,
-       0.36,
-       0.26
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d9925f",
-      "metal": 0,
-      "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
+       0.75,
        0.05,
-       0.25,
-       0.05
+       0.75
       ],
       "pos": [
-       -0.22,
-       0.12,
-       -0.22
-      ],
-      "rot": [
-       -0.3,
        0,
-       -0.2
-      ],
-      "color": "#c47e4b",
-      "metal": 0,
-      "glow": false,
-      "seg": 6
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.08,
-       0.08,
-       0.08
-      ],
-      "pos": [
-       -0.26,
-       0.26,
-       -0.27
+       0.52,
+       0
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#d9925f",
+      "color": "#cdab5c",
       "metal": 0,
       "glow": false,
-      "seg": 0
+      "seg": 0,
+      "mat": "reeds"
      },
      {
-      "shape": "dome",
+      "shape": "sphere",
       "size": [
-       0.4,
-       0.08,
+       0.18,
+       0.18,
+       0.18
+      ],
+      "pos": [
+       0.12,
+       0.85,
+       -0.05
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b5714a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.15,
+       0.04
+      ],
+      "pos": [
+       -0.2,
+       0.58,
+       0
+      ],
+      "rot": [
+       0,
+       0,
        0.4
       ],
-      "pos": [
-       0,
-       0.34,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#d9925f",
+      "color": "#c5a558",
       "metal": 0,
       "glow": false,
-      "seg": 0
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.1,
-       0.05,
-       0.1
-      ],
-      "pos": [
-       0,
-       0.38,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#8a522c",
-      "metal": 0,
-      "glow": false,
-      "seg": 8
+      "seg": 0,
+      "mat": "reeds"
      }
     ]
    },
-   "designRev": 2,
-   "designTries": 0
+   "designRev": 3,
+   "designTries": 0,
+   "mats": [
+    "stone",
+    "clay",
+    "mud",
+    "leaves",
+    "leather",
+    "sticks",
+    "reeds"
+   ],
+   "designOk": true,
+   "nameFix": 1
   }
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 33,
-  "rain frog calls": 33,
-  "youtube rain frog call recording": 31.5,
+  "rain frogs": 34.5,
+  "rain frog calls": 34.5,
+  "youtube rain frog call recording": 33,
   "calls": 2.5,
   "sounds": 2.5,
   "stones and sprouts": 20,
-  "sounds rain frog call": 27.5,
+  "sounds rain frog call": 29,
   "clay shaping": 2.5,
-  "rain drums": 9.5,
-  "strawberry rain frog calls": 7,
+  "rain drums": 11,
+  "strawberry rain frog calls": 8.5,
   "sprout and stones": 2.5,
   "seeds": 3
  },
@@ -7918,12 +6354,12 @@
    "name": "radio singing"
   },
   {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls"
-  },
-  {
    "key": "soul",
    "name": "soul"
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls"
   },
   {
    "key": "clay shaping",
@@ -7942,12 +6378,12 @@
    "name": "drum sounds"
   },
   {
-   "key": "sprout and stones",
-   "name": "sprout and stones"
-  },
-  {
    "key": "drum skins",
    "name": "drum skins"
+  },
+  {
+   "key": "sprout and stones",
+   "name": "sprout and stones"
   }
  ],
  "tended": {
@@ -7962,31 +6398,31 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 337,
+   "xp": 345.5,
    "level": 5
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 305.9,
+   "xp": 317.4,
    "level": 5
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 299.8,
+   "xp": 306.3,
    "level": 5
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 262.1,
+   "xp": 275.6,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 188.1,
+   "xp": 192.9,
    "level": 5
   },
   {
@@ -8004,63 +6440,63 @@
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 80.7,
+   "xp": 87.2,
    "level": 3
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 80.4,
+   "xp": 86.8,
+   "level": 3
+  },
+  {
+   "key": "soul",
+   "name": "soul",
+   "xp": 63.8,
    "level": 3
   },
   {
    "key": "strawberry rain frog calls",
    "name": "Strawberry rain frog calls",
-   "xp": 53.8,
-   "level": 2
-  },
-  {
-   "key": "soul",
-   "name": "soul",
-   "xp": 50.4,
-   "level": 2
+   "xp": 62.3,
+   "level": 3
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 44.9,
+   "xp": 45.5,
    "level": 2
   },
   {
    "key": "seeds",
    "name": "seeds",
-   "xp": 37,
+   "xp": 39,
    "level": 2
   },
   {
    "key": "squeakers",
    "name": "squeakers",
-   "xp": 34,
+   "xp": 36,
    "level": 2
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 7,
-   "level": 0
+   "xp": 14.4,
+   "level": 1
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "xp": 8.6,
+   "level": 1
   },
   {
    "key": "sprout and stones",
    "name": "sprout and stones",
    "xp": 6.5,
    "level": 0
-  },
-  {
-   "key": "drum skins",
-   "name": "drum skins",
-   "xp": 3.8,
-   "level": 0
   }
  ],
- "plannedAt": 1797760632789
+ "plannedAt": 1797767861409
 }

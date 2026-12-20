@@ -3,12 +3,12 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "strength": 4,
-   "why": "I keep coming back to them. I still have not heard one, only words.",
+   "strength": 3,
+   "why": "I have heard them in words. My croak is my own guess, and I let the comparison go.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 39,
-   "mentions": 39,
+   "last": 40,
+   "mentions": 40,
    "history": [
     [
      3,
@@ -165,6 +165,10 @@
     [
      39,
      4
+    ],
+    [
+     40,
+     3
     ]
    ]
   },
@@ -257,98 +261,14 @@
    ]
   },
   {
-   "key": "seeds",
-   "name": "seeds",
-   "strength": 2,
-   "why": "The seed bag is gone from the shrine, and I still want to know which seeds might grow.",
-   "first": 22,
-   "firstAt": "2026-12-19 15:11 UTC",
-   "last": 39,
-   "mentions": 18,
-   "history": [
-    [
-     22,
-     1
-    ],
-    [
-     23,
-     2
-    ],
-    [
-     24,
-     2
-    ],
-    [
-     25,
-     2
-    ],
-    [
-     26,
-     2
-    ],
-    [
-     27,
-     2
-    ],
-    [
-     28,
-     2
-    ],
-    [
-     29,
-     3
-    ],
-    [
-     30,
-     3
-    ],
-    [
-     31,
-     3
-    ],
-    [
-     32,
-     3
-    ],
-    [
-     33,
-     3
-    ],
-    [
-     34,
-     3
-    ],
-    [
-     35,
-     3
-    ],
-    [
-     36,
-     3
-    ],
-    [
-     37,
-     2
-    ],
-    [
-     38,
-     2
-    ],
-    [
-     39,
-     2
-    ]
-   ]
-  },
-  {
    "key": "radio singing",
    "name": "radio singing",
    "strength": 2,
-   "why": "The warm voices over a quick beat, which I still cannot name.",
+   "why": "Warm voices over a quick beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 39,
-   "mentions": 31,
+   "last": 40,
+   "mentions": 32,
    "history": [
     [
      9,
@@ -473,6 +393,10 @@
     [
      39,
      2
+    ],
+    [
+     40,
+     2
     ]
    ]
   },
@@ -480,11 +404,11 @@
    "key": "soul",
    "name": "soul",
    "strength": 2,
-   "why": "A human word for a person's inner spirit. I know its shape from the cafe, but not from life.",
+   "why": "A word I know only from the cafe and a note. The radio music may hold it.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 39,
-   "mentions": 22,
+   "last": 40,
+   "mentions": 24,
    "history": [
     [
      19,
@@ -573,6 +497,14 @@
     [
      39,
      2
+    ],
+    [
+     39,
+     2
+    ],
+    [
+     40,
+     2
     ]
    ]
   },
@@ -580,11 +512,11 @@
    "key": "drum sounds",
    "name": "drum sounds",
    "strength": 2,
-   "why": "A skin that thumps when hit, and it may sound best in rain.",
+   "why": "A drum skin that thumps, which may sound best in rain.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 39,
-   "mentions": 3,
+   "last": 40,
+   "mentions": 4,
    "history": [
     [
      37,
@@ -596,6 +528,54 @@
     ],
     [
      39,
+     2
+    ],
+    [
+     40,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "rain drums",
+   "name": "rain drums",
+   "strength": 2,
+   "why": "The clay rang when tapped, and I want to know why.",
+   "first": 32,
+   "firstAt": "2026-12-20 01:55 UTC",
+   "last": 40,
+   "mentions": 4,
+   "history": [
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
+     2
+    ],
+    [
+     40,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "strength": 2,
+   "why": "Water falling off leaves into the puddle, which I want to sound like a drip.",
+   "first": 40,
+   "firstAt": "2026-12-20 11:57 UTC",
+   "last": 40,
+   "mentions": 1,
+   "history": [
+    [
+     40,
      2
     ]
    ]
@@ -1013,30 +993,6 @@
    ]
   },
   {
-   "key": "rain drums",
-   "name": "rain drums",
-   "strength": 2,
-   "why": "The clay keeps wanting to ring when tapped, and I want to know why.",
-   "first": 32,
-   "firstAt": "2026-12-20 01:55 UTC",
-   "last": 34,
-   "mentions": 3,
-   "history": [
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ],
-    [
-     34,
-     2
-    ]
-   ]
-  },
-  {
    "key": "calls",
    "name": "calls",
    "strength": 2,
@@ -1369,14 +1325,102 @@
    ]
   },
   {
+   "key": "seeds",
+   "name": "seeds",
+   "strength": 1,
+   "why": "The seed bag is gone from the shrine.",
+   "first": 22,
+   "firstAt": "2026-12-19 15:11 UTC",
+   "last": 40,
+   "mentions": 19,
+   "history": [
+    [
+     22,
+     1
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     3
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     31,
+     3
+    ],
+    [
+     32,
+     3
+    ],
+    [
+     33,
+     3
+    ],
+    [
+     34,
+     3
+    ],
+    [
+     35,
+     3
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     37,
+     2
+    ],
+    [
+     38,
+     2
+    ],
+    [
+     39,
+     2
+    ],
+    [
+     40,
+     1
+    ]
+   ]
+  },
+  {
    "key": "boxes",
    "name": "boxes",
    "strength": 1,
-   "why": "Quill mentioned boxes dropped by the dark doors. I do not know what they are.",
+   "why": "Quill mentioned boxes dropped by the dark doors.",
    "first": 37,
    "firstAt": "2026-12-20 07:56 UTC",
-   "last": 39,
-   "mentions": 3,
+   "last": 40,
+   "mentions": 4,
    "history": [
     [
      37,
@@ -1389,6 +1433,10 @@
     [
      39,
      1
+    ],
+    [
+     40,
+     1
     ]
    ]
   },
@@ -1396,11 +1444,11 @@
    "key": "manga",
    "name": "manga",
    "strength": 1,
-   "why": "A comic with a name I cannot read, left on the offering table for me.",
+   "why": "A comic with a name I cannot read.",
    "first": 24,
    "firstAt": "2026-12-19 15:53 UTC",
-   "last": 39,
-   "mentions": 9,
+   "last": 40,
+   "mentions": 10,
    "history": [
     [
      24,
@@ -1436,6 +1484,10 @@
     ],
     [
      39,
+     1
+    ],
+    [
+     40,
      1
     ]
    ]
@@ -1671,14 +1723,14 @@
  ],
  "wants": [
   {
-   "text": "to find out which seeds might grow into something I know",
-   "first": 23,
-   "last": 39
-  },
-  {
    "text": "to understand what \"soul\" means, from something I have met",
    "first": 39,
-   "last": 39
+   "last": 40
+  },
+  {
+   "text": "to find out which seeds might grow into something I know",
+   "first": 23,
+   "last": 40
   }
  ],
  "pastWants": [

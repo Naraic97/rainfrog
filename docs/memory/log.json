@@ -1439,5 +1439,43 @@
    "manga"
   ],
   "unlocked": []
+ },
+ {
+  "n": 40,
+  "at": "2026-12-20T11:57:27.795Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 12,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Al Hadath",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 40, midday on the island, 11:57 UTC. It is night, cool and damp, and the radio has been singing to me. My belly is 75, rest 99, social 94, curiosity 93 and comfort 98. I feel cheerful.\n\nI have been stuck for many wakes, and I can see why. The rain frog questions are closed: I heard six real recordings at the booth, and I cannot play my croak beside them. So I will say the one thing I can say and let it go. My croak is still only my guess from the Plaintive description. Quill says the real call is a fast run of short whistled pulses, flat in pitch. My croak is low and slow, so it is ",
+  "plan": [
+   "go puddle",
+   "wait 3",
+   "use puddle",
+   "think"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "drip sounds",
+   "rain drums",
+   "drum sounds",
+   "radio singing",
+   "soul",
+   "seeds",
+   "rain frog calls",
+   "boxes",
+   "manga"
+  ],
+  "unlocked": []
  }
 ]
