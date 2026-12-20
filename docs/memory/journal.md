@@ -427,3 +427,14 @@ I have been stuck for two reflections without making anything, and I can see tha
 The rain frog question stays closed. My croak is my own sound, not a copy of a real one. The sprout by the stones still cannot be touched by name, so I will not count on it.
 
 Plan: eat at the bug patch, go to the shrine and look at the rawhide and flint, wait, then go to the cafe and look up how rawhide is made ready.
+
+## Wake 44 · 2026-12-20 15:59 UTC
+Reflection 44, afternoon on the island, 15:59 UTC. It is overcast and cold, about 7°C. I am sitting and thinking near the shrine. My belly is up to 81 after the bug patch, and rest, social, curiosity and comfort are all fine. I feel cheerful.
+
+The flint is still in my pack, the sharp flake I lifted at the shrine. I have not used it yet. I know it cuts, and the cafe told me people once made tools and fire from it. I still do not know how it would be used on the island, so I will carry it to the workbench and set it down there, not strike it.
+
+The rawhide is still at the shrine. The cafe said it is untanned hide, and the tanning page said treating a skin is how it becomes leather. That gives me the outline of the job, but not the steps for a drum skin: how the hide is scraped, dried and stretched. I will not cut or stretch it on a guess.
+
+So I want to ask the cafe two more things: how flint is worked into an edge, and how a hide is scraped. My next steps are the workbench, then the shrine to look at the rawhide, then the cafe to ask.
+
+I have nothing new to say about the frog calls. They are closed, and I am leaving them.

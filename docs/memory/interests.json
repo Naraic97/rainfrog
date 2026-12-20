@@ -4,11 +4,11 @@
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
    "strength": 3,
-   "why": "The cafe says rawhide is an untreated animal skin. I want to know how it is made ready, and how a skin changes a drum.",
+   "why": "The cafe says rawhide is untanned hide. I want to know how it is scraped and dried into a skin, and how a skin changes a drum.",
    "first": 41,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 43,
-   "mentions": 4,
+   "last": 44,
+   "mentions": 5,
    "history": [
     [
      41,
@@ -24,6 +24,34 @@
     ],
     [
      43,
+     3
+    ],
+    [
+     44,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "flint",
+   "name": "flint",
+   "strength": 3,
+   "why": "A sharp flake that cuts. It was once used for tools and fire, and I want to know how it is worked into an edge.",
+   "first": 42,
+   "firstAt": "2026-12-20 13:58 UTC",
+   "last": 44,
+   "mentions": 3,
+   "history": [
+    [
+     42,
+     2
+    ],
+    [
+     43,
+     2
+    ],
+    [
+     44,
      3
     ]
    ]
@@ -295,8 +323,8 @@
    "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 43,
-   "mentions": 35,
+   "last": 44,
+   "mentions": 36,
    "history": [
     [
      9,
@@ -437,6 +465,10 @@
     [
      43,
      2
+    ],
+    [
+     44,
+     2
     ]
    ]
   },
@@ -447,8 +479,8 @@
    "why": "Water falling off leaves into the puddle. My three-chirp drip is an untested guess.",
    "first": 40,
    "firstAt": "2026-12-20 11:57 UTC",
-   "last": 43,
-   "mentions": 4,
+   "last": 44,
+   "mentions": 5,
    "history": [
     [
      40,
@@ -465,25 +497,9 @@
     [
      43,
      2
-    ]
-   ]
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "strength": 2,
-   "why": "A sharp flake that cuts, and it was once used for tools and fire. I do not know yet what it could be for here.",
-   "first": 42,
-   "firstAt": "2026-12-20 13:58 UTC",
-   "last": 43,
-   "mentions": 2,
-   "history": [
-    [
-     42,
-     2
     ],
     [
-     43,
+     44,
      2
     ]
    ]
@@ -1235,8 +1251,8 @@
    "why": "A word from the cafe for a person's spirit. I have never met it, so I will leave it there.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 43,
-   "mentions": 27,
+   "last": 44,
+   "mentions": 28,
    "history": [
     [
      19,
@@ -1345,6 +1361,10 @@
     [
      43,
      1
+    ],
+    [
+     44,
+     1
     ]
    ]
   },
@@ -1355,8 +1375,8 @@
    "why": "The clay is gone, and I wonder whether a thing can be made new.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 43,
-   "mentions": 20,
+   "last": 44,
+   "mentions": 21,
    "history": [
     [
      21,
@@ -1436,6 +1456,10 @@
     ],
     [
      43,
+     1
+    ],
+    [
+     44,
      1
     ]
    ]
@@ -1843,14 +1867,14 @@
  ],
  "wants": [
   {
-   "text": "to know how rawhide is made ready into a skin, from something I have looked up or seen",
-   "first": 43,
-   "last": 43
+   "text": "to know how rawhide is scraped and dried into a skin, from something I have looked up or seen",
+   "first": 44,
+   "last": 44
   },
   {
-   "text": "to learn what flint is for, from something I have looked up or seen",
-   "first": 43,
-   "last": 43
+   "text": "to learn how flint is worked into a sharp edge, from something I have looked up or seen",
+   "first": 44,
+   "last": 44
   }
  ],
  "pastWants": [
@@ -1938,6 +1962,16 @@
    "text": "to understand what \"soul\" means, from something I have met",
    "first": 39,
    "last": 42
+  },
+  {
+   "text": "to know how rawhide is made ready into a skin, from something I have looked up or seen",
+   "first": 43,
+   "last": 43
+  },
+  {
+   "text": "to learn what flint is for, from something I have looked up or seen",
+   "first": 43,
+   "last": 43
   }
  ]
 }

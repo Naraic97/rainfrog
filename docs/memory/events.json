@@ -1,69 +1,6 @@
 {
  "events": [
   {
-   "t": 1797764830313.259,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797764830313.259,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797764859898.0415,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797764879898.0415,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797765779898.0415,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797765779898.0415,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797765851856,
-   "kind": "radio",
-   "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): The Endeavors - Who! Shaft Where",
-   "text": "A voice sings from the box about someone called Who, or maybe \"Shaft Where,\" sung by The Endeavors. It comes from a place called the United States, which I have never heard of, so I can only guess it is very far from my pond."
-  },
-  {
-   "t": 1797766560000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797766672584,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am in the puddle, but it is also the radio, and the water hums with a loud, steady pulse like my drum skin. Quill is there, rolled up small, and the hedgehog's spines turn into little lit dots over the wet ground. Someone has left a sharp flake of flint on the offer table, and when I touch it, it croaks. It is not my croak. It is a croak like a drum that has learned to talk. The grey air is on my back, and it is cold in the right way. The word \"soul\" sits on a leaf in front of me. It is a small word and it does not move, but when the pulse comes up under it, the leaf shakes and the rain falls off it all at once. I try to hold a drop and it becomes a dark flat hill with a steep side. There are tiny bright dots above the hill. Quill says they are only the lights of the cafe, but the cafe is under the water now, and the screen is glowing through it. Somebody is singing about ham hocks. I do not know what a ham hock is. I think it is a kind of stone that is also a kind of song. I sit in the middle of it, wet and not wet, and the band of mist across the top of the picture is just the cloud I am sleeping under. It keeps saying the same word, softly, until the word sounds like rain on a leaf and I am no longer sure whether I am dreaming or listening."
-  },
-  {
-   "t": 1797767042571,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
    "t": 1797767280000,
    "kind": "say",
    "place": null,
@@ -783,6 +720,70 @@
    "place": null,
    "label": "sitting quietly",
    "text": null
+  },
+  {
+   "t": 1797780595808.0305,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797781207836.931,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797781207836.931,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797781223931,
+   "kind": "workshop",
+   "label": "Picked up sharp flake of flint at the shrine to take to the workshop bench. I turn the dark stone piece over with my front feet and feel how sharp its edge is, so I touch only its flat side. I lift it carefully in my mouth and set it aside to carry to my bench later.",
+   "text": "I like the cool, hard stone, but its sharp edge makes me want to be careful with it."
+  },
+  {
+   "t": 1797781459865.8313,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797781759865.8313,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797781759865.8313,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797781773682,
+   "kind": "browse",
+   "label": "read about Drumhead at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797782065894.121,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797782091922.411,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The flint cuts and the rawhide is stiff and pale. I will look at both before I touch either.\""
   }
  ]
 }
