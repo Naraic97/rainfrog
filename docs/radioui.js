@@ -66,7 +66,7 @@ export function makeRadioUI({ getLive, getStatus }) {
   function paintState() {
     if (!radioEl) return;
     const { state, name } = rstate;
-    const msg = !radioAudio.enabled ? '' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
+    const msg = !radioAudio.enabled ? 'radio sound is off: press the play button to hear it' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
     if (statusEl) statusEl.textContent = msg;
     radioEl.classList.toggle('live', radioAudio.enabled && state !== 'connecting');
   }
@@ -120,5 +120,5 @@ export function makeRadioUI({ getLive, getStatus }) {
     radioKey = '';
     showRadio();
   });
-  return { show: showRadio };
+  return { show: showRadio, listen() { if (!radioAudio.enabled && radioBtn) radioBtn.click(); } };
 }

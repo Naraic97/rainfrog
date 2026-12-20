@@ -3,7 +3,7 @@
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261220r';
 import { makeSound } from './sound.js?v=20261220r';
 import { instrumentNotes } from './instruments.js';
-import { makeRadioUI } from './radioui.js?v=20261220q';
+import { makeRadioUI } from './radioui.js?v=20261220s';
 import { dialText } from './dial.js?v=20261220f';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes } from './mindviews.js?v=20261220r';
 
@@ -624,6 +624,7 @@ if (soundBtn) soundBtn.addEventListener('click', async () => {
   const on = await sound.enable(!sound.enabled);
   soundBtn.textContent = on ? 'sound on' : 'sound off';
   soundBtn.classList.toggle('on', on);
+  if (on && radioUI.listen) radioUI.listen(); // one press for all the sound, the radio too
 });
 // the rain frog sound button: each time he presses it the recording plays (one press, one recording); once it has given out his own voice is a rain frog's
 let buttonSeen = null;
