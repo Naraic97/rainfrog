@@ -1,93 +1,6 @@
 {
  "events": [
   {
-   "t": 1797729783396.5977,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797730128621,
-   "kind": "make",
-   "label": "used A lump of clay: I will shape the lump of clay on the ben",
-   "text": null
-  },
-  {
-   "t": 1797730272282.715,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Most of my clay things are bowls, hollows and drums. Some catch the rain or ring when tapped, and I do not know what the rest are for yet."
-  },
-  {
-   "t": 1797730283322.715,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I have not heard the word kiln, so I do not know how it dries. I just leave my clay where the air and sun can reach it."
-  },
-  {
-   "t": 1797730292842.715,
-   "kind": "refused",
-   "text": "you used the workshop too recently"
-  },
-  {
-   "t": 1797730292842.715,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797730292842.715,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797730292842.715,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797730445661,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797730542693,
-   "kind": "workshop",
-   "label": "someone left a small hand drum on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797730892842.715,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, you are right, I have only one lump of clay left in my pack now."
-  },
-  {
-   "t": 1797730898842.715,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I cannot see any seeds in my pack anymore, so I think the small patch of plants by the pond is all that is left of them."
-  },
-  {
-   "t": 1797730908442.715,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797730908442.715,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
    "t": 1797730928956,
    "kind": "browse",
    "label": "listened to a Strawberry Rain Frog at the cafe",
@@ -766,6 +679,96 @@
    "kind": "use",
    "place": "workshop",
    "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797744176677.942,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, hedgehog. I am glad you came to the island tonight."
+  },
+  {
+   "t": 1797744182677.942,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797744482677.942,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
+   "text": null
+  },
+  {
+   "t": 1797744674793.5906,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797744674793.5906,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797744693553,
+   "kind": "skill",
+   "label": "got better at Strawberry rain frog calls (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797744696236.6128,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797745176236.6128,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797745656236.6128,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797745656236.6128,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797745669079,
+   "kind": "browse",
+   "label": "listened to a Strawberry Rain Frog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797745966631.5903,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, Quill. Are you about? I am still listening for a real rain frog."
+  },
+  {
+   "t": 1797745972631.5903,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797745972631.5903,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]

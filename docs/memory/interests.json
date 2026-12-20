@@ -7,8 +7,8 @@
    "why": "I keep coming back to them, and I still have not heard one.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 35,
-   "mentions": 35,
+   "last": 36,
+   "mentions": 36,
    "history": [
     [
      3,
@@ -148,6 +148,10 @@
     ],
     [
      35,
+     4
+    ],
+    [
+     36,
      4
     ]
    ]
@@ -159,8 +163,8 @@
    "why": "I want to match my own call to a real recording.",
    "first": 10,
    "firstAt": "2026-12-18 23:49 UTC",
-   "last": 35,
-   "mentions": 5,
+   "last": 36,
+   "mentions": 6,
    "history": [
     [
      10,
@@ -181,6 +185,10 @@
     [
      35,
      4
+    ],
+    [
+     36,
+     4
     ]
    ]
   },
@@ -188,11 +196,11 @@
    "key": "strawberry rain frog calls",
    "name": "Strawberry rain frog calls",
    "strength": 4,
-   "why": "I heard two real recordings and need to compare them with my own croak.",
+   "why": "I have only words about them so far, and I want to compare them with my croak.",
    "first": 34,
    "firstAt": "2026-12-20 05:16 UTC",
-   "last": 35,
-   "mentions": 2,
+   "last": 36,
+   "mentions": 3,
    "history": [
     [
      34,
@@ -201,18 +209,94 @@
     [
      35,
      4
+    ],
+    [
+     36,
+     4
+    ]
+   ]
+  },
+  {
+   "key": "seeds",
+   "name": "seeds",
+   "strength": 3,
+   "why": "The seed bag is gone from the shrine, and I still want to know which seeds might grow into something I know.",
+   "first": 22,
+   "firstAt": "2026-12-19 15:11 UTC",
+   "last": 36,
+   "mentions": 15,
+   "history": [
+    [
+     22,
+     1
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     3
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     31,
+     3
+    ],
+    [
+     32,
+     3
+    ],
+    [
+     33,
+     3
+    ],
+    [
+     34,
+     3
+    ],
+    [
+     35,
+     3
+    ],
+    [
+     36,
+     3
     ]
    ]
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "strength": 3,
-   "why": "One lump is left, and I want to know what it can become.",
+   "strength": 2,
+   "why": "The last lump is now a rain-cup, and I want to know what clay can become once I have some again.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 35,
-   "mentions": 16,
+   "last": 36,
+   "mentions": 17,
    "history": [
     [
      21,
@@ -277,74 +361,10 @@
     [
      35,
      3
-    ]
-   ]
-  },
-  {
-   "key": "seeds",
-   "name": "seeds",
-   "strength": 3,
-   "why": "The seed bag is gone from the shrine, and I still want to know which seeds might grow into something I know.",
-   "first": 22,
-   "firstAt": "2026-12-19 15:11 UTC",
-   "last": 35,
-   "mentions": 14,
-   "history": [
-    [
-     22,
-     1
     ],
     [
-     23,
+     36,
      2
-    ],
-    [
-     24,
-     2
-    ],
-    [
-     25,
-     2
-    ],
-    [
-     26,
-     2
-    ],
-    [
-     27,
-     2
-    ],
-    [
-     28,
-     2
-    ],
-    [
-     29,
-     3
-    ],
-    [
-     30,
-     3
-    ],
-    [
-     31,
-     3
-    ],
-    [
-     32,
-     3
-    ],
-    [
-     33,
-     3
-    ],
-    [
-     34,
-     3
-    ],
-    [
-     35,
-     3
     ]
    ]
   },
@@ -355,8 +375,8 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 35,
-   "mentions": 34,
+   "last": 36,
+   "mentions": 35,
    "history": [
     [
      3,
@@ -493,6 +513,10 @@
     [
      35,
      2
+    ],
+    [
+     36,
+     2
     ]
    ]
   },
@@ -503,8 +527,8 @@
    "why": "The warm voices over a quick beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 35,
-   "mentions": 27,
+   "last": 36,
+   "mentions": 28,
    "history": [
     [
      9,
@@ -613,6 +637,10 @@
     [
      35,
      2
+    ],
+    [
+     36,
+     2
     ]
    ]
   },
@@ -623,8 +651,8 @@
    "why": "A word from the radio that I still cannot name.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 35,
-   "mentions": 18,
+   "last": 36,
+   "mentions": 19,
    "history": [
     [
      19,
@@ -697,6 +725,10 @@
     [
      35,
      2
+    ],
+    [
+     36,
+     2
     ]
    ]
   },
@@ -704,11 +736,11 @@
    "key": "squeakers",
    "name": "squeakers",
    "strength": 2,
-   "why": "Quill saw a squeaky frog on the screen, and I want to hear how the squeaks sound next to a rain frog call.",
+   "why": "Quill saw a squeaky frog on the screen, and I want to hear how those squeaks sound next to a rain frog call.",
    "first": 25,
    "firstAt": "2026-12-19 17:53 UTC",
-   "last": 35,
-   "mentions": 9,
+   "last": 36,
+   "mentions": 10,
    "history": [
     [
      25,
@@ -744,6 +776,10 @@
     ],
     [
      35,
+     2
+    ],
+    [
+     36,
      2
     ]
    ]
@@ -1465,22 +1501,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 35
+   "last": 36
   },
   {
    "text": "to find out whether my croak sounds anything like a real rain frog",
    "first": 29,
-   "last": 35
+   "last": 36
   },
   {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
-   "last": 35
+   "last": 36
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 35
+   "last": 36
   }
  ],
  "pastWants": [

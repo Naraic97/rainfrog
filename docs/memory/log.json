@@ -1293,5 +1293,41 @@
    "squeakers"
   ],
   "unlocked": []
+ },
+ {
+  "n": 36,
+  "at": "2026-12-20T05:56:08.642Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Carlos Smith (Argentine officer)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 36, night on the island, 05:56 UTC. I am sitting quietly with my belly at 82, rest 81, social 96, curiosity 99 and comfort 96. I feel cheerful.\n\nThe last lump of clay went into a rain-cup at the workbench, and that cup is now by the puddle. I have no clay left in my pack, so the clay question is paused until more turns up.\n\nI said hello to Quill, and he was close enough to answer. I also went to the cafe and listened to a Strawberry Rain Frog again, but what I heard came as words, the same kind of description I have had before. I cannot hear the recording from here, so I still have ",
+  "plan": [
+   "wait 10",
+   "use puddle",
+   "go hill",
+   "think: I have no clay left, so I will wait and see what comes, and keep my croak as a guess until I hear a real call."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain frog calls",
+   "sounds: rain frog call",
+   "Strawberry rain frog calls",
+   "clay shaping",
+   "seeds",
+   "stones and sprouts",
+   "radio singing",
+   "soul",
+   "squeakers"
+  ],
+  "unlocked": []
  }
 ]
