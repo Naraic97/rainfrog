@@ -324,7 +324,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'Do not invent facts about the world beyond what you are told. Keep it small and natural. First person, plain words.',
     'Reply in exactly this form:',
     '=== THOUGHT ===',
-    'one or two sentences about what is on your mind',
+    'what is on your mind, as long or as short as it really is. Say all of it, do not cut it short',
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
@@ -381,8 +381,8 @@ export function readReply(text, maxSteps = 5) {
     const m = String(text || '').match(new RegExp(`=== ${name} ===\\s*([\\s\\S]*?)(?:\\n=== [A-Z ]+ ===|$)`));
     return m ? m[1].trim() : '';
   };
-  const thought = section('THOUGHT').replace(/\s+/g, ' ').slice(0, 400);
-  const reply = section('REPLY').replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').slice(0, 420);
+  const thought = section('THOUGHT').replace(/\s+/g, ' ').slice(0, 3000);
+  const reply = section('REPLY').replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').slice(0, 3000);
   const { intents, problems } = mind.parsePlan(section('PLAN'), maxSteps);
   const interests = mind.parseInterests(section('INTERESTS')).list;
   const nameLine = section('NAME').split('\n')[0].trim();
@@ -404,7 +404,7 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 1200, temperature: opts.design ? 0.7 : 1, system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 3000, temperature: opts.design ? 0.7 : 1, system, messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();
@@ -433,7 +433,7 @@ export async function ask(system, user, env, fetchFn = fetch, opts = {}) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: opts.design ? 3500 : 1500, temperature: opts.design ? 0.7 : 1 },
+          generationConfig: { maxOutputTokens: opts.design ? 3500 : 3000, temperature: opts.design ? 0.7 : 1 },
         }),
         signal: AbortSignal.timeout(90_000),
       });
@@ -516,7 +516,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
   const thoughts = (m.thoughts || []).slice(-4).map((t) => t.text).filter(Boolean);
   const events = (m.events || []).filter((e) => !['amble', 'wait', 'refused', 'sleep'].includes(e.kind)).slice(-8).map((e) => e.label).filter(Boolean);
   const system = [
-    'You are a small rain frog, asleep in your burrow. Write what you dream, in one or two short sentences, in the first person. Dream only of things you know from your island.',
+    'You are a small rain frog, asleep in your burrow. Write what you dream, as long or as short as the dream is, in the first person. Dream only of things you know from your island.',
     'Dreams are loose and a little strange: they mix what has been on your mind into something that does not quite make sense, with odd turns and feelings. Plain words. No title, no quotes, no explaining.',
   ].join('\n');
   const user = [
@@ -528,7 +528,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
     'Now dream.',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
-  const text = res.text ? res.text.replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 260) : null;
+  const text = res.text ? res.text.replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 2000) : null;
   if (!text) return { ...m, dream: { actStart: act.start, at: now, text: null, tries: (mine ? mine.tries || 0 : 0) + 1, tryAt: now + 10 * 60_000 } };
   const events2 = [...m.events, { t: now, kind: 'dream', label: 'dreamed', text }].slice(-KEEP_EVENTS);
   return { ...m, events: events2, dream: { actStart: act.start, at: now, text }, dreams: [...(m.dreams || []), { at: now, text }].slice(-20) };

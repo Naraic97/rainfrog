@@ -22,8 +22,8 @@ const LIMITS = {
   maxFileBytes: 40_000,
   maxFilesPerWake: 6,
   maxWorldBytes: 1_500_000,
-  notesChars: 4000,
-  journalChars: 3000,
+  notesChars: 8000,
+  journalChars: 30000,
   journalRotateBytes: 120_000,
 };
 const ALLOWED_EXT = new Set(['.html', '.css', '.js', '.svg', '.json', '.md', '.txt']);

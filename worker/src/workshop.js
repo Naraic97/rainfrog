@@ -185,7 +185,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
   const it = there.find((i) => i.id === line('ITEM').replace(/[^a-z0-9]/gi, '').toLowerCase());
   const nm = line('NEW').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
-  const thought = line('THOUGHT').slice(0, 240), result = line('RESULT').slice(0, 300);
+  const thought = line('THOUGHT').slice(0, 2000), result = line('RESULT').slice(0, 2000);
   if (!it) return retry;
   let items = w.items, pack = m.pack || [], creations = m.creations || [], wishes = m.wishes || [], sentence = null, packNext = m.packNext || 1;
   const gone = () => { items = items.filter((i) => i.id !== it.id); };
@@ -309,7 +309,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     const user = `You are tuned to ${st.station ? st.station.name : BANDS[band].name} (${st.station ? 'a real station' : BANDS[band].blurb}) at ${dialText(st.wave || 'FM', st.freq)}.\n${st.title}\n${st.extract || '(just static and a little hum)'}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
     const res = await ask(system, user, env, fetchFn);
     if (res.text) {
-      thought = res.text.replace(/\n?\s*NOTABLE:.*$/is, '').replace(/\s+/g, ' ').trim().slice(0, 300) || null;
+      thought = res.text.replace(/\n?\s*NOTABLE:.*$/is, '').replace(/\s+/g, ' ').trim().slice(0, 2000) || null;
       notable = /NOTABLE:\s*yes/i.test(res.text);
     }
   }

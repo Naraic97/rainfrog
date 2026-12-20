@@ -80,7 +80,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
   if (!res.text) return { ...m, quill: { ...q, thinkTryAt: now + 20 * 60_000 } };
-  const thought = clean(section(res.text, 'THOUGHT') || res.text, 300);
+  const thought = clean(section(res.text, 'THOUGHT') || res.text, 2000);
   const found = mind.parseInterests(section(res.text, 'INTERESTS')).list.filter((i) => !/^=/.test(String(i.name)) && !STRAY.test(i.name));
   const interests = [...q.interests.map((i) => ({ ...i }))];
   // everything stays at most a strong interest for a while: an old one that nothing new feeds slowly fades, so new ones can come up
@@ -99,7 +99,7 @@ export function parseTalk(text) {
   const lines = [];
   for (const raw of String(text || '').split('\n')) {
     const mm = raw.match(/^\s*(QUILL|FROG)\s*:\s*(.+)$/i);
-    if (mm && lines.length < 6) { const t = clean(mm[2].replace(/^["“]|["”]$/g, ''), 170); if (t) lines.push({ who: mm[1].toLowerCase() === 'quill' ? 'quill' : 'frog', text: t }); }
+    if (mm && lines.length < 6) { const t = clean(mm[2].replace(/^["“]|["”]$/g, ''), 600); if (t) lines.push({ who: mm[1].toLowerCase() === 'quill' ? 'quill' : 'frog', text: t }); }
   }
   const line = (k) => { const mm = String(text || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return mm ? mm[1].trim() : ''; };
   const [gname, gnote] = line('GIFT').split('|').map((s) => s.trim());
@@ -216,7 +216,7 @@ export async function quillReply(sim, m, now, env, fetchFn = fetch) {
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
   if (!res.text) return { ...m, quill: { ...q, replyTryAt: now + 2 * 60_000 } };
-  const text = clean(res.text, 280);
+  const text = clean(res.text, 2000);
   const reply = { at: now, to: msg.text, text };
   const out = { ...m, quill: { ...q, inbox: q.inbox.slice(1), replyTryAt: 0, reply: { at: now, text }, replies: [...(q.replies || []), reply].slice(-8) } };
   out.events = [...out.events, { t: now, kind: 'talk', label: `${q.name} answered what he was told`, text }].slice(-KEEP_EVENTS);
