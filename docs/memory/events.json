@@ -1,301 +1,6 @@
 {
  "events": [
   {
-   "t": 1797772807730.1472,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797772837004.1245,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797772865858.7754,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797772891106.0325,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797772916603.5676,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797772952178.3801,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797772987135,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
-   "text": null
-  },
-  {
-   "t": 1797772987135,
-   "kind": "radio",
-   "label": "left the radio playing (Nature Radio Rain) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797773135858.1526,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797773171253.8208,
-   "kind": "refused",
-   "text": "there is nothing called \"shrine\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, clay hollow, a clay rain-cup that catches the drips, clay bowl)"
-  },
-  {
-   "t": 1797773171253.8208,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797773171253.8208,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797773771253.8208,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797773891253.8208,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797773951253.8208,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797773963077,
-   "kind": "talk",
-   "label": "talked with Quill about Glow sounds, knots, and rawhide",
-   "text": "Mizzle, I was snuffling in the grey cold and kept thinking about the tall ones on the glow. They twist their head-fur into a high knot with sticks and loops. What do you make of that?"
-  },
-  {
-   "t": 1797774031022,
-   "kind": "skill",
-   "label": "got better at sprout and stones (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797774031022,
-   "kind": "skill",
-   "label": "got better at drip sounds (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797774374358.6233,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797774390328.096,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797774426619.0815,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797774464618,
-   "kind": "skill",
-   "label": "got better at flint and rawhide (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797774546619.0815,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797774546619.0815,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797774793031.401,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The flint cuts and the rawhide is stiff. I want to learn how rawhide becomes a drum skin before I touch it.\""
-  },
-  {
-   "t": 1797775153031.401,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797775173031.401,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797775194965,
-   "kind": "skill",
-   "label": "got better at clay shaping (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797775353031.401,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797775375630,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797775383236,
-   "kind": "skill",
-   "label": "got better at drum sounds (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797775375630,
-   "kind": "browse",
-   "label": "read about Hide (skin) at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797775449112,
-   "kind": "skill",
-   "label": "got better at rawhide and drum skins (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797775659059.6907,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797775685087.9805,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797775985087.9805,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797776011116.2703,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797776011116.2703,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797776036495.0276,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797776064411.265,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797776098831.434,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797776130505.2644,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797776130505.2644,
-   "kind": "refused",
-   "text": "you used the offering shrine too recently"
-  },
-  {
-   "t": 1797776130505.2644,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797776310505.2644,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797776310505.2644,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
    "t": 1797776310505.2644,
    "kind": "amble",
    "place": null,
@@ -782,6 +487,299 @@
    "t": 1797789386215,
    "kind": "skill",
    "label": "got better at flint and rawhide (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797789583534.2075,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797789583534.2075,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797789883534.2075,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797790183534.2075,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797790209562.4973,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797790209562.4973,
+   "kind": "refused",
+   "text": "there is nothing called \"rain-catcher\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, clay hollow, a clay rain-cup that catches the drips, clay bowl)"
+  },
+  {
+   "t": 1797790209562.4973,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797790231923.8481,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797790261084.7034,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797790561084.7034,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797790584370.9358,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797790584370.9358,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797790970265,
+   "kind": "radio",
+   "label": "left the radio playing (Halk Radyo) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797791184370.9358,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797791364370.9358,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797791364370.9358,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The scrap is still pale and stiff. I know it is untanned hide, but I do not know how it is scraped and dried, so I will leave it alone for now.\""
+  },
+  {
+   "t": 1797791724370.9358,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797791758688,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797792024370.9358,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797792204370.9358,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797792204370.9358,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797792444370.9358,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797792444370.9358,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797792476685.711,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797792508867.526,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797792808867.526,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797792808867.526,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797793049976.5454,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797793049976.5454,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797793229976.5454,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797793469976.5454,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797793489976.5454,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797793489976.5454,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797793789976.5454,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797793824875.552,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797793944875.552,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797793949837,
+   "kind": "radio",
+   "label": "left the radio playing (Radyo Şiran) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797793980233.5796,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797794160233.5796,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797794160233.5796,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797794403985.5332,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The pale scrap is still stiff and faintly see-through. I will look at it and wait until I know what it wants from me.\""
+  },
+  {
+   "t": 1797794763985.5332,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797794883985.5332,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797794903985.5332,
+   "kind": "refused",
+   "text": "you have done use:shrine too often just now"
+  },
+  {
+   "t": 1797794903985.5332,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797794903985.5332,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
    "text": null
   }
  ]

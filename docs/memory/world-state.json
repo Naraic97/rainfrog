@@ -1,34 +1,33 @@
 {
- "t": 1797789579652,
+ "t": 1797795248132,
  "pos": {
-  "name": "the internet cafe",
-  "x": -5.2,
-  "z": -2.4,
+  "name": "the offering shrine",
+  "x": -4.5,
+  "z": -9.6,
   "uses": {
-   "browse": {
-    "doing": "at the cafe, looking things up",
-    "minutes": 5,
+   "offerings": {
+    "doing": "looking over what was left at the shrine",
+    "minutes": 4,
     "cooldown": 5,
     "restores": {
-     "curiosity": 35,
-     "social": 10
-    },
-    "requires": "cafe"
+     "curiosity": 14,
+     "comfort": 4
+    }
    }
   }
  },
- "yaw": -2.9097279927404043,
+ "yaw": 1.1461567259926344,
  "needs": {
-  "belly": 88.9604635359701,
-  "rest": 95.4955747117785,
-  "social": 96.38474891673901,
-  "curiosity": 96.5771233751085,
-  "comfort": 92.14257638888883
+  "belly": 57.468907980414514,
+  "rest": 87.55949868333613,
+  "social": 79.02000817599826,
+  "curiosity": 97.31029740668404,
+  "comfort": 88.39679861111101
  },
  "cooldowns": {
   "wander": 1797784044688.3867,
-  "cafe:browse": 1797788903534.2075,
-  "think": 1797790763534.2075,
+  "cafe:browse": 1797789883534.2075,
+  "think": 1797796563985.5332,
   "bugpatch:feed": 1797793697369.2302,
   "puddle:soak": 1797772803492.205,
   "mailbox:mail": 1797685320008.8777,
@@ -45,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797781759865.8313,
+  "shrine:offerings": 1797794703985.5332,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797747374793.5906,
@@ -66,74 +65,107 @@
  },
  "queue": [
   {
-   "a": "wait",
-   "minutes": 5
+   "a": "use",
+   "place": "bugpatch"
   },
   {
    "a": "go",
    "place": "shrine"
   },
   {
-   "a": "think",
-   "text": "looking at the rawhide and flint, and not cutting or striking them"
+   "a": "wait",
+   "minutes": 3
   },
   {
-   "a": "touch",
-   "thing": "rain-catcher"
+   "a": "think",
+   "text": "what the scrap might become, without touching it yet"
   }
  ],
  "recent": [
-  "wander",
-  "use:burrow",
-  "greet",
-  "use:bugpatch",
-  "use:cafe",
+  "think",
+  "use:shrine",
+  "use:shrine",
+  "go",
+  "use:shrine",
   "think",
   "go",
-  "use:cafe"
+  "use:bugpatch"
  ],
  "act": {
   "kind": "use",
-  "place": "cafe",
+  "place": "bugpatch",
   "segs": [
    {
-    "k": "do",
-    "start": 1797789283534.2075,
-    "end": 1797789583534.2075,
-    "at": {
-     "name": "the internet cafe",
-     "x": -5.2,
-     "z": -2.4,
+    "k": "walk",
+    "start": 1797794903985.5332,
+    "end": 1797794916014.4336,
+    "from": {
+     "name": "the offering shrine",
+     "x": -4.5,
+     "z": -9.6,
      "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
+      "offerings": {
+       "doing": "looking over what was left at the shrine",
+       "minutes": 4,
        "cooldown": 5,
        "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
+        "curiosity": 14,
+        "comfort": 4
+       }
       }
      }
     },
-    "planned": 300000,
-    "use": "browse",
-    "place": "cafe",
-    "doing": "at the cafe, looking things up",
-    "restores": {
-     "curiosity": 35,
-     "social": 10
+    "to": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797794916014.4336,
+    "end": 1797795516014.4336,
+    "at": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
     },
-    "cooldownKey": "cafe:browse",
-    "cooldownMs": 300000
+    "planned": 600000,
+    "use": "feed",
+    "place": "bugpatch",
+    "doing": "eating at the bug patch",
+    "restores": {
+     "belly": 45
+    },
+    "cooldownKey": "bugpatch:feed",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1797789283534.2075,
-  "end": 1797789583534.2075,
+  "start": 1797794903985.5332,
+  "end": 1797795516014.4336,
   "intent": {
    "a": "use",
-   "place": "cafe"
+   "place": "bugpatch"
   }
  },
  "seed": 1337,
@@ -147,13 +179,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797789020114,
+  "at": 1797794500259,
   "code": 3,
   "kind": "overcast",
-  "tempC": 7.4,
+  "tempC": 7.2,
   "rainMm": 0,
   "windKmh": 15,
-  "cloud": 99,
+  "cloud": 100,
   "day": false
  },
  "things": [
@@ -3614,6 +3646,14 @@
   {
    "key": "flint",
    "name": "flint"
+  },
+  {
+   "key": "rain drops",
+   "name": "rain drops"
+  },
+  {
+   "key": "none",
+   "name": "(none)"
   }
  ],
  "tended": {
@@ -3646,13 +3686,13 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 122.2,
+   "xp": 125.4,
    "level": 4
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 101.8,
+   "xp": 103.8,
    "level": 3
   },
   {
@@ -3664,13 +3704,13 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 80.8,
+   "xp": 82.8,
    "level": 3
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 61.5,
+   "xp": 62.7,
    "level": 3
   },
   {
@@ -3688,27 +3728,39 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 27,
+   "xp": 30.2,
    "level": 2
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 25.4,
+   "xp": 29.6,
    "level": 2
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 21,
+   "xp": 23,
    "level": 1
   },
   {
    "key": "flint",
    "name": "flint",
-   "xp": 15.8,
+   "xp": 22,
    "level": 1
+  },
+  {
+   "key": "rain drops",
+   "name": "rain drops",
+   "xp": 2,
+   "level": 0
+  },
+  {
+   "key": "none",
+   "name": "(none)",
+   "xp": 0,
+   "level": 0
   }
  ],
- "plannedAt": 1797789596068
+ "plannedAt": 1797795255857
 }

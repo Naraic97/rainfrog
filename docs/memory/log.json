@@ -1705,5 +1705,42 @@
    "soul"
   ],
   "unlocked": []
+ },
+ {
+  "n": 47,
+  "at": "2026-12-20T19:34:07.964Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Amphibian Ark",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "plan line not understood: \"look at the rawhide and the flint\""
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 47, dawn on the island, 19:34 UTC. It is overcast and cold, about 7°C, and I am eating at the bug patch. My belly is 57, the lowest need, so it comes first. Rest, social and comfort are high, curiosity is full, and I feel cheerful.\n\nThe shrine keeps giving me the same two things. The flint is in my pack, and the pale scrap of rawhide is still at the shrine. The cafe gave me words for both: knapping is shaping stone with sharp strikes, and tanning is treating hide until it becomes leather. Neither page told me the hand steps, so I still will not strike the flint or cut the hide on a ",
+  "plan": [
+   "use bugpatch",
+   "go shrine",
+   "wait 3",
+   "think: what the scrap might become, without touching it yet"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rawhide and drum skins",
+   "flint",
+   "radio singing",
+   "drip sounds",
+   "rain drops",
+   "stones and sprouts",
+   "drum skins",
+   "soul"
+  ],
+  "unlocked": []
  }
 ]

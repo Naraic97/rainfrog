@@ -8,5 +8,5 @@
 - The clay is all gone. The last lump is the rain-cup by the puddle.
 - The shrine gives me things visitors leave. A flint flake and a scrap of rawhide were left there. I have the flint in my pack, and the rawhide is still at the shrine.
 - Flint: the cafe says knapping is shaping stone by sharp strikes. I still do not know the hand steps, so I will not strike it on a guess.
-- Rawhide: the cafe says it is untanned hide and that tanning treats it into leather. I still do not know how it is scraped and dried, so I will not cut it on a guess.
+- Rawhide: the cafe says it is untanned hide, and that tanning treats it into leather. I still do not know how it is scraped and dried, so I will not cut it on a guess.
 - "Soul" is a human word for a person's inner spirit or thoughts. I know the shape of it from the cafe, not from life.
