@@ -122,6 +122,13 @@ export function benchPrompt(w) {
 }
 
 // what the live prompt tells it about its workshop and radio
+// things that get used up as you work with them, a portion at a time (a tool or a keepsake is not one)
+export const MATERIAL = /\b(clay|wood|timber|wool|paint|dye|string|rope|twine|cloth|fabric|paper|wax|sand|metal|glass|resin|bark|reed|thread|ink|chalk|charcoal|plaster|mud|feathers?|leaves|stones?|pebbles?)\b/i;
+export const START_PORTIONS = 3;
+export const isMaterial = (it) => MATERIAL.test(`${it.name || ''}`);
+// an item with no count yet (one handed over before portions existed) gets what is left of a lump after its past uses, at least one
+export const portionsLeft = (it) => (!isMaterial(it) ? null : Number.isFinite(it.left) ? it.left : Math.max(1, START_PORTIONS - (it.uses || 0)));
+
 export function promptLines(m, now) {
   const out = [];
   const w = m.workshop;
@@ -133,7 +140,7 @@ export function promptLines(m, now) {
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
     if (b.offered.length) out.push(`At the offering shrine (use shrine) ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }
-  if ((m.pack || []).length) out.push(`In your pack, things someone left for you to use out on the island (the USE block, with the id in square brackets): ${m.pack.map((p) => `[${p.id}] ${p.name}${p.note ? ` (${p.note})` : ''}`).join('; ')}. Seeds can be planted and grow into something you do not know yet. Other things you can use to make something, or give a place.`);
+  if ((m.pack || []).length) out.push(`In your pack, things someone left for you to use out on the island (the USE block, with the id in square brackets): ${m.pack.map((p) => `[${p.id}] ${p.name}${p.note ? ` (${p.note})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make uses one]` : ''}`).join('; ')}. Seeds can be planted and grow into something you do not know yet. Other things you can use to make something, or give a place.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);
   const fav = favouritesOf(r).map((b) => BANDS[b].name);

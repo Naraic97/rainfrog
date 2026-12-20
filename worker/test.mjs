@@ -1131,6 +1131,119 @@ test('he can say what he wishes he had; leaving something like it meets the wish
   assert.deepEqual(o.m.wishes.map((w) => w.name), ['a bell']);
 });
 
+test('wishes: coming back to one counts, a new one waits, only three can be open, and a no stays a no for a day', () => {
+  const H = 3600_000;
+  let r = brain.mergeWish([], 0, { name: 'a real rain frog croak', why: 'to check mine' }, T0);
+  assert.equal(r.wishes.length, 1);
+  assert.equal(r.wishes[0].times, 1);
+  assert.equal(r.wishes[0].id, 'w1');
+  // the same wish in other words, within the hour: no change; after the hour: it counts
+  assert.equal(brain.mergeWish(r.wishes, r.lastWishAt, { name: 'to hear a real croak from a rain frog', why: '' }, T0 + 600_000).wishes[0].times, 1);
+  const again = brain.mergeWish(r.wishes, r.lastWishAt, { name: 'to hear a real croak from a rain frog', why: '' }, T0 + 2 * H);
+  assert.equal(again.wishes.length, 1);
+  assert.equal(again.wishes[0].times, 2);
+  // a different new wish too soon is ignored, later it is kept
+  assert.equal(brain.mergeWish(again.wishes, again.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 2.5 * H).wishes.length, 1);
+  let w = brain.mergeWish(again.wishes, again.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 6 * H);
+  w = brain.mergeWish(w.wishes, w.lastWishAt, { name: 'a lantern that never goes out', why: '' }, T0 + 10 * H);
+  w = brain.mergeWish(w.wishes, w.lastWishAt, { name: 'a warm stone to sit on', why: '' }, T0 + 14 * H);
+  assert.equal(w.wishes.length, 3, 'a fourth open wish is not taken');
+  assert.deepEqual(w.wishes.map((x) => x.id), ['w1', 'w2', 'w3']);
+  // said no: it cannot be raised again for a day
+  const no = brain.answerWish({ ...brain.emptyMind(), wishes: w.wishes }, 'w2', 'decline', '', T0 + 15 * H);
+  assert.equal(no.m.wishes.find((x) => x.id === 'w2').status, 'declined');
+  assert.equal(brain.mergeWish(no.m.wishes, w.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 20 * H).wishes.find((x) => x.id === 'w2').times, 1);
+  assert.equal(brain.mergeWish(no.m.wishes, w.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 40 * H).wishes.find((x) => x.id === 'w2').times, 2);
+});
+
+test('answering a wish tells it, as something that happened, and it sees the answer in its next prompt', () => {
+  const m0 = { ...brain.emptyMind(), wishes: brain.mergeWish([], 0, { name: 'a real croak', why: '' }, T0).wishes };
+  assert.match(brain.answerWish(m0, 'w9', 'grant', 'x', T0).error, /no such wish/);
+  assert.match(brain.answerWish(m0, 'w1', 'grant', '', T0).error, /what has happened/);
+  assert.match(brain.answerWish(m0, 'w1', 'dance', 'x', T0).error, /not a thing/);
+  const r = brain.answerWish(m0, 'w1', 'grant', 'A frog has started calling from the reeds.', T0 + 60_000);
+  const ev = r.m.events.at(-1);
+  assert.equal(ev.kind, 'wish');
+  assert.match(ev.label, /your wish came true \(a real croak\): A frog has started calling/);
+  assert.equal(r.m.wishes[0].status, 'granted');
+  const lines = brain.wishLines(r.m, T0 + 120_000).join('\n');
+  assert.match(lines, /About your wish for a real croak: A frog has started calling/);
+  assert.doesNotMatch(brain.wishLines(r.m, T0 + 30 * 3600_000).join('\n'), /About your wish/, 'a day later it is no longer pressed on it');
+  const waiting = brain.wishLines(m0, T0).join('\n');
+  assert.match(waiting, /still waiting on: a real croak/);
+  assert.match(brain.answerWish(m0, 'w1', 'later', '', T0).m.events.at(-1).label, /not yet/i);
+});
+
+test('answering a wish needs the passphrase', async () => {
+  net();
+  const { frog } = makeFrog(env({ GIFT_KEY: 'pass' }));
+  await frog.state.storage.put('mind', { ...brain.emptyMind(), wishes: brain.mergeWish([], 0, { name: 'a real croak', why: '' }, T0).wishes });
+  const req = (body) => new Request('http://x/wish-reply', { method: 'POST', body: JSON.stringify(body) });
+  assert.equal((await frog.receiveWishReply(req({ key: 'nope', id: 'w1', action: 'decline' }))).status, 401);
+  assert.equal((await frog.receiveWishReply(req({ key: 'pass', id: 'w7', action: 'decline' }))).status, 400);
+  const ok = await frog.receiveWishReply(req({ key: 'pass', id: 'w1', action: 'grant', text: 'It is by the pond now.' }));
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).wishes[0].status, 'granted');
+  assert.equal((await frog.state.storage.get('mind')).events.at(-1).kind, 'wish');
+  const off = makeFrog(env());
+  assert.equal((await off.frog.receiveWishReply(req({ key: 'x', id: 'w1', action: 'decline' }))).status, 503);
+});
+
+test('a lump of clay is used up a portion at a time, and each thing made from it needs a purpose and cannot repeat', async () => {
+  const sim = life.initialState(T0);
+  const clay = { id: 'p1', name: 'A lump of clay', note: '', at: T0, uses: 0 };
+  assert.equal(shelf.portionsLeft(clay), 3);
+  assert.equal(shelf.portionsLeft({ id: 'p2', name: 'a pencil' }), null, 'a tool is not used up');
+  assert.equal(shelf.portionsLeft({ ...clay, uses: 40 }), 1, 'clay used many times before portions existed keeps one last portion');
+  assert.match(shelf.promptLines({ ...brain.emptyMind(), pack: [clay] }, T0).join('\n'), /\[p1\] A lump of clay \[3 portions left/);
+  const rr = brain.readReply('=== THOUGHT ===\nClay.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | a small drum | to tap out the rhythm of rain', 5);
+  assert.deepEqual(rr.use, { item: 'p1', where: 'hill', name: 'a small drum', purpose: 'to tap out the rhythm of rain' });
+  const memory = { interests: { interests: [], wants: [] }, found: [], journal: '' };
+  let said = '';
+  net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nClay.\n=== PLAN ===\nwait 5\n=== USE ===\n${said}\n=== END ===`) }) });
+  let m = { ...brain.emptyMind(), pack: [clay] };
+  const go = async (use, at) => { said = use; const r = await brain.think(sim, m, at, 3, memory, env()); m = r.m; return r; };
+  // no purpose: nothing is made and nothing is spent
+  let r = await go('p1 | here | a small drum', T0 + 3600_000);
+  assert.ok(r.problems.some((p) => /what it is for/.test(p)), JSON.stringify(r.problems));
+  assert.equal((m.creations || []).length, 0);
+  assert.equal(m.pack[0].left, undefined);
+  // with a purpose: one portion goes
+  r = await go('p1 | here | a small drum | to tap out the rhythm of rain', T0 + 3600_000);
+  const made = m.creations.find((c) => c.kind === 'own');
+  assert.ok(made && made.for === 'to tap out the rhythm of rain', JSON.stringify(m.creations));
+  assert.equal(m.pack[0].left, 2);
+  assert.match(brain.buildPrompt(sim, m, T0 + 3600_000, 3, memory, {}).user, /\(for: to tap out the rhythm of rain\)/);
+  // the same clay again too soon
+  r = await go('p1 | here | a rain cup | to catch the drips', T0 + 3600_000 + 600_000);
+  assert.ok(r.problems.some((p) => /a little while ago/.test(p)), JSON.stringify(r.problems));
+  // later, but a copy of the drum
+  r = await go('p1 | here | a small damp drum | for the rain', T0 + 3 * 3600_000);
+  assert.ok(r.problems.some((p) => /already made/.test(p)), JSON.stringify(r.problems));
+  assert.equal(m.pack[0].left, 2);
+  // something different, twice more, and the clay is gone
+  await go('p1 | here | a rain cup | to catch the drips', T0 + 3 * 3600_000);
+  assert.equal(m.pack[0].left, 1);
+  await go('p1 | here | a stone shelf | to keep the cup off the wet ground', T0 + 5 * 3600_000);
+  assert.equal(m.pack.length, 0, 'the clay is all used up');
+  assert.ok(m.events.some((e) => /all used up/.test(e.label || '')));
+});
+
+test('using clay counts towards the clay skill, and what a made thing is for decides what using it does', async () => {
+  const sim = life.initialState(T0);
+  const memory = { interests: { interests: [], wants: [] }, found: [], journal: '' };
+  const base = { ...brain.emptyMind(), interests: [{ key: 'clay shaping', name: 'clay shaping', strength: 3, why: '', at: T0 }], pack: [{ id: 'p1', name: 'A lump of clay', note: '', at: T0, uses: 0 }] };
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nClay.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | here | a rain cup | to catch the rain\n=== END ===') }) });
+  const r = await brain.think(sim, base, T0 + 3600_000, 3, memory, env());
+  assert.ok(r.m.creations.some((c) => c.name === 'a rain cup' && c.for === 'to catch the rain'), JSON.stringify(r.problems));
+  assert.ok(Object.values(r.m.practice || {}).some((v) => v >= 4), 'practice: ' + JSON.stringify(r.m.practice));
+  // what it is for decides what using it does
+  assert.match(life.usesOf({ kind: 'own', name: 'a rain cup', for: 'to catch the rain' }).doing, /catching the rain with a rain cup/);
+  assert.deepEqual(life.usesOf({ kind: 'own', name: 'a small drum', for: 'to tap out the rhythm of rain' }).restores, { social: 10, curiosity: 12, comfort: 4 });
+  assert.equal(life.usesOf({ kind: 'own', name: 'a thing' }), life.THING_USES.own, 'no purpose: the plain default');
+  assert.equal(life.usesOf({ kind: 'bench', name: 'b', for: 'rest' }), life.THING_USES.bench, 'only its own inventions are judged by purpose');
+});
+
 test('Quill does not get stuck on a word he cannot know: it is dropped from his interests and thoughts, never fed back, and he is told to move on', async () => {
   const q = { ...quill.emptyQuill(T0), interests: [{ name: 'youtube (the unknown word)', strength: 5, why: '', at: T0 }, { name: 'the word "youtube"', strength: 5, why: '', at: T0 }, { name: 'rain frog calls', strength: 5, why: '', at: T0 }, { name: 'beetles', strength: 3, why: '', at: T0 }], thoughts: [{ at: T0, text: 'the word "youtube" still nags at me' }, { at: T0, text: 'I found a good root' }] };
   const pub = quill.quillPublic({ ...brain.emptyMind(), quill: q }, T0 + 1000).quill;
@@ -1335,4 +1448,72 @@ test('he can start a structure, it grows a few parts at a time until finished, o
   const f = await ws.buildStep({ ...skilled, creations: [c0] }, c0.nextAddAt + 1000, env());
   assert.equal(f.creations[0].stage, 0);
   assert.ok(f.creations[0].nextAddAt - (c0.nextAddAt + 1000) <= 11 * 60_000);
+});
+
+test('the radio re-reads what is playing about once a minute, for the house station and for what the frog has on', async () => {
+  const sim = life.initialState(T0);
+  const house = { id: 'house1', at: T0, band: 'nature', freq: 100.5, wave: 'FM', topic: 'x', title: 'Old Song', nowPlaying: 'Old Song', stream: 'https://s.example/a', station: { name: 'Groove', country: 'the United States', genre: 'ambient' }, extract: 'x' };
+  const m0 = { ...brain.emptyMind(), radio: { ...radio.emptyRadio(), house, now: { ...house, id: 'n1', actStart: 1, until: T0 + 6 * 60000 } } };
+  const calls = [];
+  const nowFn = async (url) => { calls.push(url); return { nowPlaying: 'Led Zeppelin - Kashmir' }; };
+  // too soon: nothing is read
+  let r = await ws.radioStep(sim, m0, T0 + 20_000, env(), { nowFn });
+  assert.equal(calls.length, 0);
+  assert.equal(r.radio.house.nowPlaying, 'Old Song');
+  // a minute on: both are updated, so the bar and what the frog heard agree
+  r = await ws.radioStep(sim, m0, T0 + 70_000, env(), { nowFn });
+  assert.equal(calls.length, 1);
+  assert.equal(r.radio.house.nowPlaying, 'Led Zeppelin - Kashmir');
+  assert.equal(r.radio.house.title, 'Led Zeppelin - Kashmir');
+  assert.match(r.radio.house.extract, /Playing now: Led Zeppelin - Kashmir/);
+  assert.equal(r.radio.now.nowPlaying, 'Led Zeppelin - Kashmir');
+  // the same track again, or a stream that gives no title: nothing changes except when it was last looked at
+  const again = await ws.radioStep(sim, r, T0 + 140_000, env(), { nowFn: async () => ({ nowPlaying: null }) });
+  assert.equal(again.radio.house.nowPlaying, 'Led Zeppelin - Kashmir');
+});
+
+import * as wild from './src/wildfrog.js';
+
+test('a wild frog in the reeds calls on its own in the rain and at night, and is heard only near the pond', () => {
+  const P = life.PLACES.pond;
+  const base = life.initialState(T0);
+  const at = (x, z, extra = {}) => ({ ...base, pos: { ...base.pos, x, z }, act: null, weather: { at: T0, code: 61, kind: 'rain', tempC: 6, rainMm: 1, windKmh: 5, cloud: 90, day: true }, ...extra });
+  const m0 = brain.emptyMind();
+  // by the water, in the rain: it calls, and he is told in plain words
+  let m = wild.wildFrogStep(at(P.x - 3, P.z), m0, T0, () => 0.1);
+  const ev = m.events.at(-1);
+  assert.equal(ev.kind, 'wildfrog');
+  assert.match(ev.label, /reeds|pond|water/);
+  assert.doesNotMatch(ev.label, /frog/i, 'no name or meaning is given with the sound');
+  // not again straight away
+  assert.equal(wild.wildFrogStep(at(P.x - 3, P.z), m, T0 + 60_000, () => 0.1).events.length, m.events.length);
+  // far from the pond it still calls, but he does not hear it
+  const far = wild.wildFrogStep(at(-12, 8), m0, T0, () => 0.1);
+  assert.equal(far.events.length, 0);
+  assert.equal(far.wild.lastCallAt, T0);
+  // dry daytime calls are rare: a long gap is needed
+  const dry = at(P.x - 3, P.z, { weather: { ...at(0, 0).weather, kind: 'clear', code: 0, rainMm: 0 } });
+  assert.equal(wild.wildFrogStep(dry, { ...m0, wild: { lastCallAt: T0 - 60 * 60_000, lastAnswerAt: 0, heard: 0, answers: 0 } }, T0, () => 0.1).events.length, 0);
+  // asleep, he hears nothing
+  assert.equal(wild.wildFrogStep(at(P.x - 3, P.z, { act: { kind: 'sleep', segs: [], start: T0, end: T0 + 1000 } }), m0, T0, () => 0.1).events.length, 0);
+});
+
+test('the wild frog sometimes answers when he calls from near the pond, and not when he calls from far away', () => {
+  const P = life.PLACES.pond;
+  const calling = (x, z) => {
+    const s = life.initialState(T0);
+    return life.advance({ ...s, pos: { ...s.pos, x, z }, queue: [{ a: 'say', text: 'hoo-oo' }], weather: null }, T0 + 1000).state;
+  };
+  const fresh = () => ({ ...brain.emptyMind(), wild: { lastCallAt: T0, lastAnswerAt: 0, heard: 0, answers: 0, seenText: null } });
+  const sim = calling(P.x - 3, P.z);
+  assert.equal(life.pose(sim, T0 + 1000).text, 'hoo-oo', 'the body really is calling');
+  const m = wild.wildFrogStep(sim, fresh(), T0 + 1000, () => 0.1);
+  assert.equal(m.events.at(-1).kind, 'wildfrog');
+  assert.equal(m.wild.answers, 1);
+  // the same call is not answered twice
+  assert.equal(wild.wildFrogStep(sim, m, T0 + 2000, () => 0.1).events.length, m.events.length);
+  // a chance, not a certainty
+  assert.equal(wild.wildFrogStep(sim, fresh(), T0 + 1000, () => 0.99).events.length, 0);
+  // from far away it cannot hear
+  assert.equal(wild.wildFrogStep(calling(-12, 8), fresh(), T0 + 1000, () => 0.1).events.length, 0);
 });

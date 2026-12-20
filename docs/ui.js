@@ -271,7 +271,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend' };
+const KIND_LABEL = { thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend' };
 
 function renderLife() {
   view.replaceChildren();
@@ -347,8 +347,49 @@ function renderWorld() {
   view.append(box);
 }
 
+// what it has wished for, with a way to answer: it came true, not yet, or no. It hears back as something that happened to it.
+function renderWishes() {
+  const list = ((live && live.wishes) || []).filter((w) => w.id).slice().reverse();
+  if (!list.length) return;
+  const wrap = el('div', 'entry');
+  wrap.append(el('h2', '', 'WISHES'));
+  const key = document.createElement('input');
+  key.type = 'password'; key.placeholder = 'passphrase'; key.autocomplete = 'off'; key.value = keyGet();
+  wrap.append(key);
+  const msg = el('div', 'quiet');
+  const STATUS = { open: 'waiting', later: 'told: not yet', granted: 'came true', declined: 'told: no' };
+  for (const w of list) {
+    const box = el('div', 'entry');
+    box.append(el('p', 'k', `${w.name}${w.times > 1 ? ` (wished ${w.times} times)` : ''} · ${STATUS[w.status || 'open'] || w.status}`));
+    if (w.why) box.append(el('p', '', w.why));
+    if (w.reply) box.append(el('p', 'quiet', 'Told: ' + w.reply));
+    const text = document.createElement('input'); text.maxLength = 240; text.placeholder = w.status === 'granted' ? 'already came true' : 'what happened, or what to tell it (needed for "came true")';
+    box.append(text);
+    for (const [action, label] of [['grant', 'it came true'], ['later', 'not yet'], ['decline', 'no']]) {
+      const b = el('button', '', label);
+      b.addEventListener('click', async () => {
+        msg.textContent = '';
+        if (!mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
+        b.disabled = true;
+        try {
+          const r = await fetch(mindUrl + '/wish-reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: w.id, action, text: text.value, key: key.value }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) { keySet(key.value); msg.textContent = 'Told. It will find out.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+          else msg.textContent = j.error || 'That did not work.';
+        } catch (e) { msg.textContent = 'Could not reach it just now.'; }
+        b.disabled = false;
+      });
+      box.append(b);
+    }
+    wrap.append(box);
+  }
+  wrap.append(msg);
+  view.append(wrap);
+}
+
 function renderGifts() {
   view.replaceChildren();
+  renderWishes();
   view.append(el('p', 'quiet', 'Notes that have been left for it, and what it made of them.'));
   const list = ((live && live.gifts) || []).slice().reverse();
   if (!list.length) { view.append(el('p', '', 'Nothing has been left yet.')); return; }

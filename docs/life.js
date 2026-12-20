@@ -182,10 +182,26 @@ function meets(r, skills) {
   else need = `your interest in ${top.name} practised up to level ${r.level} (it is at ${top.lv})`;
   return { ok: false, missing: [need] };
 }
+// What using something it invented does follows what it said the thing is for, not just that it made one.
+// the first that matches wins, so the most specific come first
+const PURPOSE_USES = [
+  { words: ['drum', 'tap', 'beat', 'rhythm', 'play', 'music', 'sound', 'song', 'call', 'sing', 'tune', 'listen'], use: 'tinker', doing: 'playing', restores: { social: 10, curiosity: 12, comfort: 4 } },
+  { words: ['rest', 'sit', 'sleep', 'nap', 'lie', 'warm', 'shelter', 'cosy', 'cozy'], use: 'sitbench', doing: 'resting at', restores: { rest: 16, comfort: 12 } },
+  { words: ['drink', 'water', 'catch', 'collect', 'rain', 'puddle', 'wet', 'cup', 'bowl'], use: 'tinker', doing: 'catching the rain with', restores: { comfort: 14, curiosity: 6 } },
+  { words: ['keep', 'store', 'hold', 'save', 'shelf', 'carry', 'hide'], use: 'tinker', doing: 'tidying things into', restores: { comfort: 12, curiosity: 4 } },
+  { words: ['look', 'watch', 'see', 'mirror', 'view', 'reflect'], use: 'smell', doing: 'looking closely at', restores: { curiosity: 16, comfort: 4 } },
+];
+export function usesOf(th) {
+  const base = THING_USES[th.kind];
+  if (th.kind !== 'own' || !th.for) return base;
+  const said = wordsOf(`${th.for}`);
+  const hit = PURPOSE_USES.find((p) => p.words.some((w) => said.some((x) => x.startsWith(w))));
+  return hit ? { use: hit.use, doing: `${hit.doing} ${th.name || 'something it made'}`, minutes: 3, restores: hit.restores } : base;
+}
 function practise(s, use, done, thing) {
   const t = USE_TOPICS[use];
   if (!t || !(s.interests && s.interests.length)) return;
-  const extra = thing ? [thing.kind, ...((MAKE_REQS[thing.kind] && MAKE_REQS[thing.kind].words) || []), ...wordsOf(thing.name).filter((w) => w.length >= 4)] : [];
+  const extra = thing ? [thing.kind, ...((MAKE_REQS[thing.kind] && MAKE_REQS[thing.kind].words) || []), ...wordsOf(thing.name).filter((w) => w.length >= 4), ...wordsOf(thing.for).filter((w) => w.length >= 4)] : [];
   const stems = [...t.words, ...extra];
   s.xp = s.xp || {};
   for (const it of s.interests) if (relatesTo(it.name, stems)) s.xp[it.key] = round2((s.xp[it.key] || 0) + t.xp * done);
@@ -196,7 +212,7 @@ export function thingsList(s, now) {
   if (!here.length) return [];
   return ['Things you made or were given, which you can touch with a step like "touch bench" or "touch <its name>":',
     ...here.slice(0, 14).map((x) => {
-      const u = THING_USES[x.kind];
+      const u = usesOf(x);
       const wait = Math.max(0, Math.ceil(((s.cooldowns[`touch:${x.id}`] || 0) - now) / 60000));
       return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}${wait ? ` [used recently, wait ${wait} min]` : ''}`;
     })];
@@ -466,7 +482,7 @@ function buildAct(s, intent, cap) {
     addDo({ ms: u.minutes * MIN, extra: { use: useId, place, doing: u.doing, restores: u.restores, cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
-    const u = THING_USES[th.kind];
+    const u = usesOf(th);
     const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
     addWalk({ x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 });
     addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id } });
@@ -564,7 +580,7 @@ function autopilot(s) {
   // things it has made are worth a visit too
   for (const th of thingsHere(s)) {
     if ((s.cooldowns[`touch:${th.id}`] || 0) > t) continue;
-    const u = THING_USES[th.kind];
+    const u = usesOf(th);
     let value = 1.5 + (th.state === 'wilting' ? 11 : 0);
     for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
     value -= dist(s.pos, th) * 0.15;

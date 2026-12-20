@@ -4,7 +4,8 @@
 
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { wildFrogStep } from './wildfrog.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, buildStep, shrineStep } from './workshop.js';
 
@@ -90,6 +91,7 @@ export class Frog {
     ({ sim, m } = peepStep(sim, m, now));
     ({ sim, m } = showStep(sim, m, now));
     m = await radioStep(sim, m, now, this.env);
+    m = wildFrogStep(sim, m, now);
     m = await workshopStep(sim, m, now, this.env);
     if (allowThink) m = await modelStep(m, now, this.env);
     if (allowThink) m = await designOwnStep(m, now, this.env);
@@ -123,6 +125,7 @@ export class Frog {
     if (request.method === 'POST' && url.pathname === '/gift') return this.receiveGift(request);
     if (request.method === 'POST' && url.pathname === '/picture') return this.receivePicture(request);
     if (request.method === 'POST' && url.pathname === '/grant') return this.receiveGrant(request);
+    if (request.method === 'POST' && url.pathname === '/wish-reply') return this.receiveWishReply(request);
     if (request.method === 'POST' && url.pathname === '/offer') return this.receiveOffer(request);
     if (request.method === 'POST' && url.pathname === '/tell-quill') return this.receiveTellQuill(request);
     // a light read for the page: advance the body, never call the model from here
@@ -210,6 +213,19 @@ export class Frog {
     return json({ ok: true, granted: r.m.granted });
   }
 
+  // answering something it wished for (same passphrase as notes): met, not yet, or no
+  async receiveWishReply(request) {
+    if (!this.env.GIFT_KEY) return json({ error: 'Answering wishes is not switched on yet.' }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
+    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    const m = (await this.state.storage.get('mind')) || emptyMind();
+    const r = answerWish(m, String(body.id || ''), String(body.action || ''), body.text, Date.now());
+    if (r.error) return json({ error: r.error }, 400);
+    await this.state.storage.put('mind', r.m);
+    return json({ ok: true, wishes: r.m.wishes });
+  }
+
   async snapshot() {
     const s = this.state.storage;
     let sim = await s.get('sim');
@@ -230,7 +246,7 @@ export default {
       if (text.length > 700_000) return json({ error: 'That picture is too big.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
     }
-    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/offer' || url.pathname === '/tell-quill')) {
+    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/wish-reply' || url.pathname === '/offer' || url.pathname === '/tell-quill')) {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));

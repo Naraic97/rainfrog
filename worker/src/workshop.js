@@ -237,6 +237,7 @@ async function tuneStep(sim, radio, now, env, rnd, fetchFn, o, notes = []) {
   return { station, real, band: bandOfStation(station.name) };
 }
 
+const NOW_PLAYING_EVERY_MS = 60_000;
 export async function radioStep(sim, m, now, env, o = {}) {
   const rnd = o.rnd || Math.random, browseFn = o.browseFn || mind.browse, fetchFn = o.fetchFn || fetch;
   let radio = m.radio || emptyRadio();
@@ -265,6 +266,22 @@ export async function radioStep(sim, m, now, env, o = {}) {
         extract: `${real.name}${real.country ? `, from ${real.country}` : ''}. ${np ? `Playing now: ${np}.` : ''}` } };
     } else radio = { ...radio, houseTryAt: now + 4 * 60_000 };
     m = { ...m, radio };
+  }
+  // what is playing changes every few minutes while the station plays on, so the title is read again from the stream about once a minute
+  if (o.stationFn === undefined && o.nowFn !== false) {
+    const nowFn = o.nowFn || ((url, name) => probe({ url, name }, fetchFn));
+    const fresh = async (st) => {
+      if (!st || !st.stream || now - (st.npAt || st.at || 0) < NOW_PLAYING_EVERY_MS) return st;
+      let p = null;
+      try { p = await nowFn(st.stream, st.station && st.station.name); } catch (e) { p = null; }
+      const np = p && p.nowPlaying ? String(p.nowPlaying) : null;
+      if (!np || np === st.nowPlaying) return { ...st, npAt: now };
+      const nm = st.station && st.station.name;
+      return { ...st, npAt: now, nowPlaying: np, title: np, ...(nm ? { extract: `${nm}${st.station.country ? `, from ${st.station.country}` : ''}. Playing now: ${np}.` } : {}) };
+    };
+    const house = await fresh(radio.house);
+    const nowSt = radio.now && radio.now.stream && radio.now.stream === (house && house.stream) ? { ...radio.now, nowPlaying: house.nowPlaying, title: house.title, npAt: house.npAt } : radio.now;
+    if (house !== radio.house || nowSt !== radio.now) { radio = { ...radio, house, now: nowSt }; m = { ...m, radio }; }
   }
   const at = doSeg(sim, 'listen');
   if (!at || now < at.seg.start) return m;

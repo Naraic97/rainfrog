@@ -33,8 +33,10 @@ export function makeRadioUI({ getLive, getStatus }) {
     if (radioEl) radioEl.classList.toggle('on', !!st);
     if (!st) { radioKey = ''; radioAudio.stop(); return; }
     radioAudio.tune(st);
-    if (radioKey === st.id) return;
-    radioKey = st.id;
+    // the bar is redrawn when the track changes too, not only when the station does
+    const key = `${st.id}|${st.nowPlaying || st.title || ''}`;
+    if (radioKey === key) return;
+    radioKey = key;
     const band = BANDS[st.band] || { name: st.band === 'static' ? 'Static' : 'Radio', blurb: '' };
     // a slim player bar, like a station playing online: play button, what is on, and a little live equalizer
     const playBtn = el('button', 'play', radioAudio.enabled ? '■' : '▶');
