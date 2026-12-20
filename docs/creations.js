@@ -249,6 +249,9 @@ export function makeCreations(scene) {
     for (const c of Array.isArray(list) ? list : []) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
+      // a design that was recoloured or redrawn since last time (grey clay turned to clay, say) is built again
+      const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}`).join('') : '';
+      if (items.has(c.id) && c.kind === 'own' && c.model && items.get(c.id).msig !== msig) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
       if (items.has(c.id) && c.kind === 'build' && (c.stage || 0) !== items.get(c.id).stage) { scene.remove(items.get(c.id).g); items.delete(c.id); }
@@ -258,7 +261,7 @@ export function makeCreations(scene) {
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }

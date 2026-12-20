@@ -3,7 +3,7 @@ import { makeFrog } from './frog.js';
 import * as life from './life.js';
 import { danceFor } from './dance.js?v=20261220g';
 import { makeWeather } from './weather.js';
-import { makeCreations, makeVisitors } from './creations.js';
+import { makeCreations, makeVisitors } from './creations.js?v=20261220g';
 import { makeQuill } from './quill.js';
 import './voice.js';
 import './inspect.js';
