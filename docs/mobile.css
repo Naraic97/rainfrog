@@ -37,6 +37,11 @@
   /* radio and cafe: hidden until opened from the bar, then a full page */
   #radiobox, #cafe { display: none !important; }
   .m-radio #radiobox { display: flex !important; position: fixed; left: 0; right: 0; top: 0; bottom: var(--nav); width: auto; max-width: none; border-radius: 0; border: 0; transform: none; opacity: 1; pointer-events: auto; z-index: 5; padding: calc(var(--top) + 18px) 16px 24px; align-content: flex-start; overflow-y: auto; box-sizing: border-box; font-size: 15px; }
+  .m-radio #radiobox { overflow-x: hidden; box-sizing: border-box; }
+  .m-radio #radiobox .meta { overflow: hidden; }
+  .m-radio #radiobox .top { flex-wrap: wrap; row-gap: 2px; }
+  .m-radio #radiobox .top span { white-space: normal; }
+  .m-radio #radiobox .rstate { white-space: normal; }
   .m-radio #radiobox .play { width: 56px; height: 56px; font-size: 22px; }
   .m-radio #radiobox h3 { font-size: 18px; white-space: normal; }
   .m-radio #radiobox .line { white-space: normal; font-size: 14px; }
