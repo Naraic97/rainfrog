@@ -1383,7 +1383,7 @@ test('recordings he has heard are in his thinking, old "hear a real call" wishes
 });
 
 test('he can gather what the island gives (clay, stones, sticks, seeds), not leather, and gatherable wishes are dropped', async () => {
-  assert.ok(brain.gatherable('a few spare wooden pegs') && brain.gatherable('a flat, smooth stone') && brain.gatherable('more soft clay') && brain.gatherable('a bag of seeds') && brain.gatherable('a second beater, soft-headed'));
+  assert.ok(!brain.gatherable('a few spare wooden pegs') && brain.gatherable('a flat, smooth stone') && brain.gatherable('more soft clay') && brain.gatherable('a bag of seeds') && brain.gatherable('a second beater, soft-headed'));
   assert.ok(!brain.gatherable('a piece of leather') && !brain.gatherable('a recording of a bird'));
   const gatherReply = (line) => `=== THOUGHT ===\nI need clay.\n=== PLAN ===\nwait 5\n=== GATHER ===\n${line}\n=== END ===`;
   const run = async (line, m0 = brain.emptyMind(), at = T0) => { net({ model: () => ({ status: 200, body: okBody(gatherReply(line)) }) }); return brain.think(life.initialState(T0), m0, at, 3, {}, env()); };
@@ -1408,4 +1408,36 @@ test('he can gather what the island gives (clay, stones, sticks, seeds), not lea
   assert.match(p, /Go and GATHER them yourself/);
   r = await run('none', m);
   assert.deepEqual(r.m.wishes.map((w) => w.name), ['a piece of leather']);
+});
+
+test('what needs a tool cannot be made without it; he is told, and the tool goes on his wish list; a visitor\'s tool unlocks it', async () => {
+  const sim = life.initialState(T0, 1337, []);
+  const m0 = brain.emptyMind();
+  assert.ok(!brain.gatherable('a few spare wooden pegs'), 'pegs are carved, not picked up');
+  assert.ok(brain.gatherable('a straight stick'));
+  // by hand: fine
+  assert.equal(brain.missingFor(m0, 'a ring of flat stones, each ringing a note'), null);
+  // needs tools
+  assert.equal(brain.missingFor(m0, 'tuning pegs carved from twigs').id, 'cutter');
+  assert.equal(brain.missingFor(m0, 'a stitched leather pouch').id, 'needle');
+  assert.equal(brain.missingFor(m0, 'a fired clay jug').id, 'kiln');
+  assert.equal(brain.missingFor(m0, 'a small iron bell').id, 'forge');
+  const refused = brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'pegs carved from twigs' }, T0 + 99_000_000, null, { force: true });
+  assert.match(refused.error, /needs a small knife or a saw/);
+  assert.match(refused.error, /WISH/);
+  // the wish lands on its own list when he tries
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nPegs.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | tuning pegs carved from it\n=== END ===') }) });
+  const r = await brain.think(sim, { ...m0, pack: [{ id: 'p1', name: 'a straight stick', note: '', at: T0, uses: 0 }] }, T0 + 99_000_000, 3, {}, env());
+  assert.ok(r.m.wishes.some((w) => /knife/.test(w.name)), 'a knife is now on his wish list');
+  assert.equal((r.m.creations || []).length, 0);
+  // once a visitor has left him a knife, the same thing is allowed
+  const withKnife = { ...m0, pack: [{ id: 'p1', name: 'a small whittling knife', note: '', at: T0, uses: 0 }] };
+  assert.equal(brain.missingFor(withKnife, 'tuning pegs carved from twigs'), null);
+  assert.ok(!brain.placeCreation(sim, withKnife, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'pegs carved from twigs' }, T0 + 99_000_000, null, { force: true }).error);
+  // leather needs a needle AND leather
+  assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }] }, 'a drum skin').id, 'needle');
+  assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }, { name: 'a scrap of leather', note: '' }] }, 'a drum skin'), null);
+  // and he is told what he can and cannot do
+  assert.match(brain.buildPrompt(sim, m0, T0, 3, {}, env()).user, /You have none of these tools/);
+  assert.match(brain.buildPrompt(sim, withKnife, T0, 3, {}, env()).user, /You have: a small knife or a saw/);
 });

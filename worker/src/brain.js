@@ -192,6 +192,10 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
+  if (spec.kind === 'own' || spec.kind === 'build') {
+    const miss = missingFor(m, `${spec.name || ''} ${spec.desc || ''}`);
+    if (miss) return { error: `MAKE: that needs ${miss.need}, to ${miss.why}, and you do not have ${/^a (small|needle|kiln|forge)/.test(miss.need) ? 'them' : 'it'}. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. If you want to make this, put ${miss.need} under WISH and a visitor may bring it.`, needs: miss };
+  }
   if (spec.kind === 'own' && !opts.force) {
     const owns = have.filter((c) => c.kind === 'own');
     if (owns.length >= MAX_OWN) return { error: `MAKE: you already have ${MAX_OWN} things of your own invention out on the island. Make something of another kind, or do something else for a while.` };
@@ -230,9 +234,27 @@ const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
 
 // What the island gives for free. Leather, metal, a recording and the like can only be brought by a visitor.
 const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?)\b/i;
-export const gatherable = (text) => GATHER_RE.test(String(text || ''));
+export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond' };
 const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
+
+// What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
+const NEEDS = [
+  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel|whittling|carving)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood' },
+  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|rawhide|leather|hides?|pelts?|drum ?skin|skin[- ]head)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', material: /\b(leather|hide|pelt|rawhide)\b/i },
+  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard' },
+  { id: 'forge', for: /\b(metal|iron|copper|bronze|brass|steel|nails?|forged|wire|anvil)\b/i, have: /\b(forge|anvil|furnace)\b/i, need: 'a forge and some metal', why: 'work metal', material: /\b(metal|iron|copper|bronze|brass|steel)\b/i },
+];
+export const ownedNames = (m) => [...(m.pack || []).map((p) => `${p.name} ${p.note || ''}`), ...((m.workshop && m.workshop.items) || []).map((i) => `${i.name} ${i.note || ''}`), ...(m.tools || [])].join(' | ');
+export function missingFor(m, text) {
+  const owned = ownedNames(m);
+  for (const n of NEEDS) {
+    if (!n.for.test(String(text || ''))) continue;
+    if (!n.have.test(owned) || (n.material && !n.material.test(owned))) return n;
+  }
+  return null;
+}
+const addWish = (wishes, name, why, now) => (wishes.some((w) => overlapOf(w.name, name) >= 0.6) ? wishes : [...wishes, { at: now, name, why }].slice(-6));
 
 export function shouldThink(sim, m, now, cfg) {
   const day = dayOf(now);
@@ -302,6 +324,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
+  { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for; WISH for the tool and wait for a visitor.`); }
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
@@ -713,11 +736,11 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0.6);
   let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0;
   const problems = [...r.problems];
-  let madeNow = null;
+  let madeNow = null, toolWish = null;
   if (r.make && r.make.error) problems.push(r.make.error);
   else if (r.make) {
     const placed = placeCreation(next, m, r.make, now, memory);
-    if (placed.error) problems.push(placed.error);
+    if (placed.error) { problems.push(placed.error); if (placed.needs) toolWish = placed.needs; }
     else {
       creations = [...creations, placed.creation];
       lastMakeAt = now;
@@ -740,7 +763,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else {
       const seedy = /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note}`);
       const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name: r.use.name || (seedy ? 'something from the seeds' : it.name) }, now, memory, { force: true });
-      if (placed.error) problems.push(placed.error.replace(/^MAKE/, 'USE'));
+      if (placed.error) { problems.push(placed.error.replace(/^MAKE/, 'USE')); if (placed.needs) toolWish = placed.needs; }
       else {
         creations = [...creations, { ...placed.creation, from: it.id }];
         if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id); else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1 } : p));
@@ -749,6 +772,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       }
     }
   }
+  if (toolWish) wishes = addWish(wishes, toolWish.need, `to ${toolWish.why}, so I can make what I was thinking of`, now);
   // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   if (r.gather) {
