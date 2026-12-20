@@ -19,20 +19,22 @@ export const FIRST_CALL = { on: { say: 'peep', type: 'keys' }, sounds: { keys: {
   { wave: 'sine', from: 900, to: 1500, at: 0, dur: 0.12, gain: 0.5 },
   { wave: 'sine', from: 1500, to: 1100, at: 0.14, dur: 0.1, gain: 0.4 },
 ] } } };
-// What the rain frog sound button plays, and what his own voice becomes once it gives out. Built from the published measurements of the
-// southern African rain frogs (Breviceps): a short chirp of about a tenth of a second near 2 kHz, rapidly pulsed (two close tones beat against
-// each other to give the pulsing), repeated in a little group of three. Not a field recording: a sound drawn from what scientists measured.
-const chirp = (at, f, gain = 0.5) => [
-  { wave: 'sine', from: f, to: f * 1.07, at, dur: 0.11, gain },
-  { wave: 'sine', from: f + 55, to: f * 1.07 + 55, at, dur: 0.11, gain: gain * 0.9 },
+// What the rain frog sound button plays, and what his own voice becomes once it gives out. Not a field recording: a sound built from
+// measurements of a squeaking rain frog (pitch near 2 kHz that rises and then falls over a third of a second, a second tone near 3.5 kHz
+// above it, a fast pulsing at about 25 times a second, squeaks a quarter to half a second apart, usually in a little run of three).
+const squeak = (at, f, gain = 0.5) => [
+  { wave: 'sine', from: f * 0.85, to: f * 1.1, at, dur: 0.14, gain, trill: 25 },
+  { wave: 'sine', from: f * 1.1, to: f * 0.9, at: at + 0.14, dur: 0.17, gain, trill: 25 },
+  { wave: 'sine', from: f * 1.75, to: f * 1.65, at, dur: 0.31, gain: gain * 0.45, trill: 25 },
 ];
-const group = (at, f, gain) => [0, 0.19, 0.38].flatMap((d, i) => chirp(at + d, f - i * 25, gain));
+const run = (at, f, gain) => [[0, 1], [0.58, 0.97], [1.16, 1.03]].flatMap(([d, k]) => squeak(at + d, f * k, gain));
 export const WILD_CALL = { notes: [
-  ...group(0.2, 2000, 0.5),
-  { wave: 'noise', at: 0, dur: 1.6, gain: 0.07, high: 3500 }, // rain behind it
-  ...chirp(1.0, 1750, 0.16), // another one, further off
+  ...run(0.2, 2000, 0.5),
+  { wave: 'noise', at: 0, dur: 2, gain: 0.07, high: 3500 }, // rain behind it
+  { wave: 'sine', from: 1500, to: 1900, at: 1.9, dur: 0.14, gain: 0.12, trill: 25 }, // another one, further off
+  { wave: 'sine', from: 1900, to: 1600, at: 2.04, dur: 0.17, gain: 0.12, trill: 25 },
 ] };
-export const RAIN_FROG_CALL = { notes: [...group(0, 2000, 0.45), ...group(1.1, 1975, 0.4)].slice(0, 12) };
+export const RAIN_FROG_CALL = { notes: run(0, 2000, 0.45) };
 
 // when a sound can play: when it says something, when its body starts one of these things, and while it rains
 export const TRIGGERS = ['say', 'catch', 'dig', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'smell', 'rain'];
