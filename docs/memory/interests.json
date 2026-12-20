@@ -1,6 +1,26 @@
 {
  "interests": [
   {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins",
+   "strength": 3,
+   "why": "A pale scrap at the shrine, and the drum in my pack has a skin. I want to know what rawhide becomes.",
+   "first": 41,
+   "firstAt": "2026-12-20 13:58 UTC",
+   "last": 42,
+   "mentions": 2,
+   "history": [
+    [
+     41,
+     2
+    ],
+    [
+     42,
+     3
+    ]
+   ]
+  },
+  {
    "key": "rain frog calls",
    "name": "rain frog calls",
    "strength": 3,
@@ -267,8 +287,8 @@
    "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 41,
-   "mentions": 33,
+   "last": 42,
+   "mentions": 34,
    "history": [
     [
      9,
@@ -401,6 +421,10 @@
     [
      41,
      2
+    ],
+    [
+     42,
+     2
     ]
    ]
   },
@@ -408,11 +432,11 @@
    "key": "soul",
    "name": "soul",
    "strength": 2,
-   "why": "A word I only know as a spirit or essence from the cafe. The radio music may hold something of it.",
+   "why": "A word I know from the cafe as a spirit or essence of a person. I have not met it.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 41,
-   "mentions": 25,
+   "last": 42,
+   "mentions": 26,
    "history": [
     [
      19,
@@ -513,6 +537,10 @@
     [
      41,
      2
+    ],
+    [
+     42,
+     2
     ]
    ]
   },
@@ -520,11 +548,11 @@
    "key": "drip sounds",
    "name": "drip sounds",
    "strength": 2,
-   "why": "Water falling off leaves into the puddle. I made a guess at a drip sound and want to hear whether it fits.",
+   "why": "Water falling off leaves into the puddle. My guess at a drip is untested.",
    "first": 40,
    "firstAt": "2026-12-20 11:57 UTC",
-   "last": 41,
-   "mentions": 2,
+   "last": 42,
+   "mentions": 3,
    "history": [
     [
      40,
@@ -532,6 +560,26 @@
     ],
     [
      41,
+     2
+    ],
+    [
+     42,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "flint",
+   "name": "flint",
+   "strength": 2,
+   "why": "A sharp flake that cuts. I do not know what it is for yet.",
+   "first": 42,
+   "firstAt": "2026-12-20 13:58 UTC",
+   "last": 42,
+   "mentions": 1,
+   "history": [
+    [
+     42,
      2
     ]
    ]
@@ -704,86 +752,6 @@
     ],
     [
      38,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "clay shaping",
-   "name": "clay shaping",
-   "strength": 2,
-   "why": "The last lump is now a rain-cup, and I want to know what clay can become once I have some again.",
-   "first": 21,
-   "firstAt": "2026-12-19 13:52 UTC",
-   "last": 36,
-   "mentions": 17,
-   "history": [
-    [
-     21,
-     1
-    ],
-    [
-     22,
-     2
-    ],
-    [
-     23,
-     3
-    ],
-    [
-     24,
-     3
-    ],
-    [
-     25,
-     3
-    ],
-    [
-     26,
-     3
-    ],
-    [
-     27,
-     3
-    ],
-    [
-     28,
-     3
-    ],
-    [
-     29,
-     3
-    ],
-    [
-     30,
-     3
-    ],
-    [
-     31,
-     3
-    ],
-    [
-     32,
-     3
-    ],
-    [
-     32,
-     3
-    ],
-    [
-     33,
-     3
-    ],
-    [
-     34,
-     3
-    ],
-    [
-     35,
-     3
-    ],
-    [
-     36,
      2
     ]
    ]
@@ -1357,6 +1325,94 @@
    ]
   },
   {
+   "key": "clay shaping",
+   "name": "clay shaping",
+   "strength": 1,
+   "why": "The bowl that went back to mud makes me wonder whether a thing can be made new.",
+   "first": 21,
+   "firstAt": "2026-12-19 13:52 UTC",
+   "last": 42,
+   "mentions": 19,
+   "history": [
+    [
+     21,
+     1
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     23,
+     3
+    ],
+    [
+     24,
+     3
+    ],
+    [
+     25,
+     3
+    ],
+    [
+     26,
+     3
+    ],
+    [
+     27,
+     3
+    ],
+    [
+     28,
+     3
+    ],
+    [
+     29,
+     3
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     31,
+     3
+    ],
+    [
+     32,
+     3
+    ],
+    [
+     32,
+     3
+    ],
+    [
+     33,
+     3
+    ],
+    [
+     34,
+     3
+    ],
+    [
+     35,
+     3
+    ],
+    [
+     36,
+     2
+    ],
+    [
+     41,
+     2
+    ],
+    [
+     42,
+     1
+    ]
+   ]
+  },
+  {
    "key": "seeds",
    "name": "seeds",
    "strength": 1,
@@ -1759,14 +1815,14 @@
  ],
  "wants": [
   {
-   "text": "to understand what \"soul\" means, from something I have met",
-   "first": 39,
-   "last": 41
+   "text": "to know what rawhide can become, from something I have looked up or made",
+   "first": 42,
+   "last": 42
   },
   {
-   "text": "to know what the rawhide can become",
-   "first": 41,
-   "last": 41
+   "text": "to understand what \"soul\" means, from something I have met",
+   "first": 39,
+   "last": 42
   }
  ],
  "pastWants": [
@@ -1839,6 +1895,11 @@
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
    "last": 40
+  },
+  {
+   "text": "to know what the rawhide can become",
+   "first": 41,
+   "last": 41
   }
  ]
 }

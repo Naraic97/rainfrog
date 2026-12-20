@@ -403,3 +403,16 @@ The sprout by the stones still cannot be touched by name, so I will not count on
 The rain frog question is closed. I heard the real recordings at the booth and cannot compare my croak with them. My croak stays as it is, and I will say nothing more about it tonight.
 
 Plan for now: eat at the bug patch, look at the shrine, wait, then think about the rawhide.
+
+## Wake 42 · 2026-12-20 13:58 UTC
+Reflection 42, dawn on the island, 13:58 UTC. It is overcast and cold, and the damp air is on my back. My belly is 76, rest 89, social 97, curiosity 98 and comfort 92. I feel cheerful.
+
+The flint and the scrap of rawhide are still at the offering shrine, and the shrine is not ready again for about twenty-six minutes. I do not know yet what a hearth is for, and I do not know what rawhide becomes beyond my guess that it might be a skin. I will not cut or stretch it on a guess. I will look both up at the cafe first, then decide.
+
+The little hand drum in my pack already has a pale skin on it. I should not count the clay drums as skins, and I should not call the rawhide a second skin until I have made it into one.
+
+My croak in docs/sounds.json is still only my guess from the Plaintive description. The rain frog question is closed, so I will not go back to it. The drip sound is also still untested, and I will try it the next time I sit in the puddle.
+
+Quill is not near. The sprout by the stones still cannot be reached by name, so I will not count on it.
+
+Plan: go to the shrine and look, wait a few minutes, go to the cafe and look up rawhide and flint, then think about what I learned.

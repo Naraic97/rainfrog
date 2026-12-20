@@ -1,310 +1,6 @@
 {
  "events": [
   {
-   "t": 1797751876058.2605,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797752369857.6667,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797752425684,
-   "kind": "talk",
-   "label": "talked with Quill about Boxes and rain frog calls",
-   "text": "Cold roots today, Mizzle. Those tall ones dropped more light boxes by the dark doors again and just walked off without watching."
-  },
-  {
-   "t": 1797752801250.7876,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797753401250.7876,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (I will set the small hand drum on the gr)",
-   "text": null
-  },
-  {
-   "t": 1797753592318.4766,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797753592318.4766,
-   "kind": "refused",
-   "text": "there is nothing called \"sprout\" to touch (things you can touch: calls chime, look-out cairn, A small clay hollow shaped like a little, I press a little more clay into the damp, a patch of unknown small plants, maybe g, press it into a small round hollow and s, a clay rain-cup that catches the drips, press the soft clay into a small hollow )"
-  },
-  {
-   "t": 1797753592318.4766,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797753892318.4766,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797753926688.8396,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "The rain frog call is still the thing I keep coming back to, and I will keep listening for it."
-  },
-  {
-   "t": 1797754286688.8396,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797754317448.848,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797754318311,
-   "kind": "browse",
-   "label": "listened to a Whistling Rain Frog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797754381962,
-   "kind": "skill",
-   "label": "got better at sounds (level 5)",
-   "text": null
-  },
-  {
-   "t": 1797754617448.848,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797754617448.848,
-   "kind": "touch",
-   "place": null,
-   "label": "tending the plant (a patch of unknown small plants, maybe g)",
-   "text": null
-  },
-  {
-   "t": 1797754742833.4294,
-   "kind": "refused",
-   "text": "you only just did that with a patch of unknown small plants, maybe g"
-  },
-  {
-   "t": 1797754742833.4294,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797755354370.8525,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797755416234,
-   "kind": "radio",
-   "label": "tuned to SomaFM Lush (104.1 MHz FM): Merge Of Equals - As The Sun",
-   "text": "The song is called \"As The Sun,\" and it sounds soft and easy, like rain slowing down on a leaf. I have not heard the words \"United States\" or \"MHz FM\" before, so I do not know what they mean."
-  },
-  {
-   "t": 1797755416236,
-   "kind": "radio",
-   "label": "the radio got better (level 4): it has built an antenna and finds distant stations",
-   "text": null
-  },
-  {
-   "t": 1797755717606.9338,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797756017606.9338,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797756050234.34,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797756050234.34,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797756084033.7463,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797756564033.7463,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797756594585.5366,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797757494585.5366,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797757494585.5366,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A real rain frog call would tell me whether my croak is close.\""
-  },
-  {
-   "t": 1797757854585.5366,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797758345666.05,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797758345666.05,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797758645666.05,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797758645666.05,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797758645666.05,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797758674070.8237,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797758692188.9153,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797758717719.8433,
-   "kind": "touch",
-   "place": null,
-   "label": "tending the plant (a patch of unknown small plants, maybe g)",
-   "text": null
-  },
-  {
-   "t": 1797758850351.1287,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Let us see what this little drum sounds like."
-  },
-  {
-   "t": 1797758856351.1287,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797759036351.1287,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797759036351.1287,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797759066201.7776,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1797759103994.7615,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797759130285.2385,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797759164176.5981,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797759284176.5981,
    "kind": "amble",
    "place": null,
@@ -773,6 +469,313 @@
    "place": null,
    "label": "sitting quietly",
    "text": null
+  },
+  {
+   "t": 1797770215431.8435,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797770724864,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797770827460.744,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797770859489.6443,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797771159489.6443,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797771159489.6443,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797771159489.6443,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797771459489.6443,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797771459489.6443,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797771460981,
+   "kind": "workshop",
+   "label": "Picked up a rain frog sound button at the shrine and put it in a pocket to keep with me. I pressed the small round button and it made a call like mine, a soft trill that rose and fell. I could not read the words on its side, so I only know the sound, and I want to hear it again.",
+   "text": "My chest went warm and tight, as if someone had answered me from far away."
+  },
+  {
+   "t": 1797771699489.6443,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The note asks me something plain: do I actually have a drum skin, or only the small hand drum?"
+  },
+  {
+   "t": 1797771707009.6443,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Rawhide scraped and dried becomes a drum skin, I think. I want to read about it before I touch it.\""
+  },
+  {
+   "t": 1797772067009.6443,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797772101749.2827,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797772101749.2827,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797772283971.982,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797772310720.8455,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797772327730.1472,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797772447730.1472,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797772507730.1472,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797772627730.1472,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797772747730.1472,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797772807730.1472,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797772837004.1245,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797772865858.7754,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797772891106.0325,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797772916603.5676,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797772952178.3801,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797772987135,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797772987135,
+   "kind": "radio",
+   "label": "left the radio playing (Nature Radio Rain) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797773135858.1526,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797773171253.8208,
+   "kind": "refused",
+   "text": "there is nothing called \"shrine\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, clay hollow, a clay rain-cup that catches the drips, clay bowl)"
+  },
+  {
+   "t": 1797773171253.8208,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797773171253.8208,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797773771253.8208,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797773891253.8208,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797773951253.8208,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797773963077,
+   "kind": "talk",
+   "label": "talked with Quill about Glow sounds, knots, and rawhide",
+   "text": "Mizzle, I was snuffling in the grey cold and kept thinking about the tall ones on the glow. They twist their head-fur into a high knot with sticks and loops. What do you make of that?"
+  },
+  {
+   "t": 1797774031022,
+   "kind": "skill",
+   "label": "got better at sprout and stones (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797774031022,
+   "kind": "skill",
+   "label": "got better at drip sounds (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797774374358.6233,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797774390328.096,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797774426619.0815,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797774464618,
+   "kind": "skill",
+   "label": "got better at flint and rawhide (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797774546619.0815,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797774546619.0815,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797774793031.401,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The flint cuts and the rawhide is stiff. I want to learn how rawhide becomes a drum skin before I touch it.\""
   }
  ]
 }
