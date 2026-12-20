@@ -3,7 +3,7 @@ import { makeFrog } from './frog.js?v=20261220g';
 import * as life from './life.js';
 import { danceFor, craftKindOf } from './dance.js?v=20261220g';
 import { makeWeather } from './weather.js';
-import { makeCreations, makeVisitors } from './creations.js?v=20261220g';
+import { makeCreations, makeVisitors } from './creations.js?v=20261220h';
 import { makeQuill } from './quill.js';
 import './voice.js';
 import './inspect.js';
@@ -353,7 +353,9 @@ renderer.setAnimationLoop(() => {
   let craftKind = null;
   if (p.mode === 'sit' || p.mode === 'idle' || p.mode === 'think' || p.mode === 'bench') {
     for (const th of sim.things || []) {
-      if (!th || th.kind === 'plant' || !th.at || now < th.at - 14000 || now >= th.at || th.at - (th.madeAt || 0) > 150000) continue;
+      if (!th || th.kind === 'plant') continue;
+      const endAt = th.dismantleAt || th.at; // making it, or taking it apart
+      if (!endAt || now < endAt - 14000 || now >= endAt || (!th.dismantleAt && th.at - (th.madeAt || 0) > 150000)) continue;
       if (Math.hypot(th.x - p.x, th.z - p.z) > 4.5) continue;
       craftKind = craftKindOf(th);
       break;

@@ -1602,3 +1602,25 @@ test('sentence-named and cut-off creations get short plain names, real names are
   const again = brain.tidyCreations(m);
   assert.equal(again.creations, m.creations, 'nothing changes the second time');
 });
+
+test('taking something he made apart: it stays until he is done, then goes and its materials land in the pack', () => {
+  const c1 = { id: 'c1', kind: 'own', name: 'clay bowl', x: 1, z: 1, at: 1, madeAt: 0, mats: ['clay', 'sticks'], model: { parts: [{ mat: 'clay' }, { mat: 'sticks' }] } };
+  const c2 = { id: 'c2', kind: 'cairn', name: 'look-out cairn', x: 2, z: 2, at: 1, madeAt: 0 };
+  assert.deepEqual(brain.partsMadeOf(c1).sort(), ['clay', 'sticks']);
+  assert.deepEqual(brain.partsMadeOf(c2), ['stone']);
+  assert.equal(brain.findTakeApart([c1, c2], 'c2').id, 'c2');
+  assert.equal(brain.findTakeApart([c1, c2], 'clay bowl').id, 'c1');
+  assert.equal(brain.findTakeApart([c1, c2], 'nothing like it'), null);
+  const reply = brain.readReply('=== THOUGHT ===\nhm\n=== PLAN ===\nwait 1\n=== TAKE APART ===\nc1 | I want the clay back');
+  assert.equal(reply.takeApart, 'c1');
+  const waiting = { creations: [{ ...c1, dismantleAt: 5000 }, c2], pack: [{ id: 'p1', name: 'a lump of clay' }], packNext: 2, events: [] };
+  assert.equal(brain.finishDismantle(waiting, 4000), waiting); // not done yet
+  const after = brain.finishDismantle(waiting, 6000);
+  assert.deepEqual(after.creations.map((c) => c.id), ['c2']);
+  assert.deepEqual(after.pack.map((p) => p.name), ['a lump of clay', 'some sticks and twigs']); // clay was already in the pack
+  assert.match(after.events[0].label, /took apart clay bowl/);
+  const full = { creations: [{ ...c1, dismantleAt: 1 }], pack: Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, name: `x${i}` })), packNext: 9, events: [] };
+  const lost = brain.finishDismantle(full, 5);
+  assert.equal(lost.pack.length, 6);
+  assert.match(lost.events[0].label, /on the ground/);
+});

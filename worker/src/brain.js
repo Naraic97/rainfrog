@@ -347,6 +347,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | what you do with it or what it becomes, in a few plain words'] : []),
+    ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).slice(-8).map((c) => `${c.id} | ${c.name || c.kind} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
     ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something the island gives for free. Clay or mud at the pond or puddle; stones, flat stones and pebbles at the hill or pond; sticks, twigs and reeds at the burrow, hill or pond; seeds at the bug patch, hill or pond. One line: place | what. It goes in your pack, and you can USE it to make things. You can do this about every half hour. Do not wish for these, gather them yourself.)', 'place | what you pick up'] : []),
     '=== WISH ===  (optional: something you cannot find on the island, that only a visitor could bring: leather, string, metal, a recording. Visitors can leave things for you, and they only will if they know what you would like. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
@@ -409,12 +410,14 @@ export function readReply(text, maxSteps = 5) {
   const make = parseMake(section('MAKE'));
   const useLine = section('USE').split('\n')[0].split('|').map((x) => x.trim());
   const use = useLine[0] && /^p\d+$/i.test(useLine[0]) ? { item: useLine[0].toLowerCase(), where: (useLine[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(useLine.slice(2).join(' ')) } : null;
+  const taLine = section('TAKE APART').split('\n')[0].split('|')[0].trim();
+  const takeApart = taLine && !/^(none|no|nothing)\b/i.test(taLine) ? taLine : null;
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -792,7 +795,45 @@ export function renameJunk(list) {
   });
   return changed ? out : list;
 }
+
+// ---------- taking things apart ----------
+// What comes back when something he made is taken apart: the materials it was made of, as things for his pack.
+export const RECOVER = { clay: 'a lump of clay', mud: 'a handful of mud', stone: 'a few stones', sticks: 'some sticks and twigs', reeds: 'a bundle of reeds', leaves: 'some leaves and moss', leather: 'a scrap of leather', cord: 'a length of cord', planks: 'a few planks', firedclay: 'a few pot shards' };
+const KIND_MATS = { cairn: ['stone'], bench: ['sticks'], mound: ['mud'], sign: ['sticks'], lantern: ['clay'], chime: ['sticks', 'stone'], hut: ['sticks', 'reeds', 'mud'] };
+export function partsMadeOf(c) {
+  let mats = [];
+  if (c.kind === 'own') mats = [...new Set([...(c.mats || []), ...(((c.model && c.model.parts) || []).map((q) => q.mat))])];
+  else mats = KIND_MATS[c.kind] || [];
+  return mats.filter((x) => RECOVER[x]);
+}
+export const canTakeApart = (c) => !!c && !c.dismantleAt && !c.done && (c.kind === 'own' || !!KIND_MATS[c.kind]) && partsMadeOf(c).length > 0;
+export function findTakeApart(list, key) {
+  const k = String(key || '').toLowerCase().trim().replace(/^["'“]|["'”]$/g, '');
+  if (!k) return null;
+  const ok = (list || []).filter(canTakeApart);
+  return ok.find((c) => c.id.toLowerCase() === k) || ok.find((c) => String(c.name || '').toLowerCase() === k) || ok.find((c) => k.length >= 4 && String(c.name || '').toLowerCase().includes(k)) || null;
+}
+const nearestPlaceId = (x, z) => Object.keys(life.PLACES).sort((a, b) => Math.hypot(life.PLACES[a].x - x, life.PLACES[a].z - z) - Math.hypot(life.PLACES[b].x - x, life.PLACES[b].z - z))[0];
+// once the time he spent at it is up, it is gone and its materials are in his pack (what does not fit is left on the ground)
+export function finishDismantle(m, now) {
+  const list = m.creations || [];
+  const done = list.filter((c) => c.dismantleAt && now >= c.dismantleAt);
+  if (!done.length) return m;
+  let pack = m.pack || [], packNext = m.packNext || 1, events = m.events || [];
+  for (const c of done) {
+    const got = [], left = [];
+    for (const mat of partsMadeOf(c)) {
+      const nm = RECOVER[mat];
+      if (pack.some((p) => p.name === nm)) { got.push(nm); continue; }
+      if (pack.length >= 6) { left.push(nm); continue; }
+      pack = [...pack, { id: `p${packNext}`, name: nm, note: `from taking apart ${c.name || 'something I made'}`, at: now, uses: 0 }]; packNext += 1; got.push(nm);
+    }
+    events = [...events, { t: now, kind: 'make', label: `took apart ${c.name || 'something'} and kept ${got.join(', ') || 'nothing'}${left.length ? `, leaving ${left.join(', ')} on the ground` : ''}`, text: null }].slice(-30);
+  }
+  return { ...m, creations: list.filter((c) => !done.includes(c)), pack, packNext, events };
+}
 export function tidyCreations(m) {
+  m = finishDismantle(m, Date.now());
   const fixed = renameJunk(fixGreyClay(m.creations || []));
   if (fixed !== (m.creations || [])) m = { ...m, creations: fixed };
   const list = m.creations || [];
@@ -885,6 +926,19 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     }
   }
   if (toolWish) wishes = addWish(wishes, toolWish.need, `to ${toolWish.why}, so I can make what I was thinking of`, now);
+  // taking something he made apart: he walks over, takes it down piece by piece, and keeps what it was made of
+  if (r.takeApart) {
+    const c = findTakeApart(creations, r.takeApart);
+    if (!c) problems.push('TAKE APART: you have nothing of that name to take apart');
+    else if ((m.pack || []).length >= MAX_PACK_G) problems.push('TAKE APART: your pack is full. Use something from it first.');
+    else {
+      const here = life.pose(next, now);
+      const travelMs = (Math.hypot(here.x - c.x, here.z - c.z) / life.SPEED) * 1000;
+      creations = creations.map((x) => (x.id === c.id ? { ...x, dismantleAt: Math.round(now + travelMs + 15000) } : x));
+      next.queue = [{ a: 'go', place: nearestPlaceId(c.x, c.z) }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
+      add(`went to take apart ${c.name || 'something I made'}`, 'make');
+    }
+  }
   // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   if (r.gather) {

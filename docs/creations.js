@@ -255,13 +255,13 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
       if (items.has(c.id) && c.kind === 'build' && (c.stage || 0) !== items.get(c.id).stage) { scene.remove(items.get(c.id).g); items.delete(c.id); }
-      if (items.has(c.id)) { items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
+      if (items.has(c.id)) { items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       g.position.set(c.x, heightAt(c.x, c.z), c.z);
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }
@@ -302,6 +302,11 @@ export function makeCreations(scene) {
   // it pops in with a little overshoot when the frog gets there; lanterns glow once it is dark
   function update(now, t, daylight) {
     for (const it of items.values()) {
+      // being taken apart: the build-up played backwards, ending as the lump of what it was made of
+      if (it.dis) {
+        if (now >= it.dis) { it.g.visible = false; continue; }
+        if (now >= it.dis - BUILD_MS) { buildUp(it, 1 - (now - (it.dis - BUILD_MS)) / BUILD_MS, t); continue; }
+      }
       // while he works at it, it grows in front of you: a lump first, then the parts one by one
       if (it.kind !== 'plant' && it.at - it.madeAt <= 150000 && now >= it.at - BUILD_MS && now < it.at) { buildUp(it, (now - (it.at - BUILD_MS)) / BUILD_MS, t); continue; }
       if (it.building) endBuild(it);
