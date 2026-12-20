@@ -1441,3 +1441,31 @@ test('what needs a tool cannot be made without it; he is told, and the tool goes
   assert.match(brain.buildPrompt(sim, m0, T0, 3, {}, env()).user, /You have none of these tools/);
   assert.match(brain.buildPrompt(sim, withKnife, T0, 3, {}, env()).user, /You have: a small knife or a saw/);
 });
+
+test('he can make a rough tool by hand only after reading how it was done, never a forge, and the tool then unlocks the work', async () => {
+  const sim = life.initialState(T0, 1337, []);
+  const m0 = brain.emptyMind();
+  const knife = { kind: 'own', where: 'hill', name: 'flaked stone knife', desc: 'a sharp flake of stone with a wrapped reed grip' };
+  const at = T0 + 99_000_000;
+  // not before reading
+  let r = brain.placeCreation(sim, m0, knife, at, null, { force: true });
+  assert.match(r.error, /do not know how to make a small knife or a saw by hand yet/);
+  assert.match(r.error, /LOOK UP: how a flaked stone knife was made/);
+  // never a forge
+  assert.match(brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'forge', desc: 'a clay forge' }, at, null, { force: true }).error, /cannot be made by hand/);
+  // after the cafe page about it
+  const read = { ...m0, learned: ['wikipedia: stone tool Stone tool A stone tool is any tool made partially or wholly from stone. Flint knapping flakes stone into sharp blades.'] };
+  r = brain.placeCreation(sim, read, knife, at, null, { force: true });
+  assert.ok(!r.error, r.error);
+  // and the made knife now counts, so carving pegs is allowed
+  const hasKnife = { ...read, creations: [{ ...r.creation, kind: 'own', name: knife.name, desc: knife.desc }] };
+  assert.equal(brain.missingFor(hasKnife, 'tuning pegs carved from twigs'), null);
+  assert.equal(brain.missingFor(read, 'tuning pegs carved from twigs').id, 'cutter');
+  // the refusal for the pegs points at both ways
+  assert.match(brain.placeCreation(sim, read, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'carved twigs' }, at, null, { force: true }).error, /LOOK UP: how a flaked stone knife was made/);
+  // what he reads at the cafe is remembered for this
+  const sim2 = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 5 * 60000, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
+  const look = async (q) => ({ query: q, title: 'Stone tool', extract: 'Flint knapping makes sharp flakes.', thumb: null, url: null });
+  const after = await brain.browseStep(sim2, m0, T0 + 1000, look, env());
+  assert.match((after.learned || []).join(' '), /Flint knapping/);
+});

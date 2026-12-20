@@ -193,8 +193,10 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
   if (spec.kind === 'own' || spec.kind === 'build') {
-    const miss = missingFor(m, `${spec.name || ''} ${spec.desc || ''}`);
-    if (miss) return { error: `MAKE: that needs ${miss.need}, to ${miss.why}, and you do not have ${/^a (small|needle|kiln|forge)/.test(miss.need) ? 'them' : 'it'}. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. If you want to make this, put ${miss.need} under WISH and a visitor may bring it.`, needs: miss };
+    const mk = toolMaking(m, `${spec.name || ''} ${spec.desc || ''}`);
+    if (mk && mk.error) return { error: mk.error };
+    const miss = mk ? null : missingFor(m, `${spec.name || ''} ${spec.desc || ''}`);
+    if (miss) return { error: `MAKE: that needs ${miss.need}, to ${miss.why}, and you do not have ${/^a (small|needle|kiln|forge)/.test(miss.need) ? 'them' : 'it'}. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. If you want to make this, put ${miss.need} under WISH and a visitor may bring it.${miss.prim ? ` Or read about how people made a simple one by hand long ago (LOOK UP: ${miss.prim.lookup}), and make a rough one yourself first.` : ''}`, needs: miss };
   }
   if (spec.kind === 'own' && !opts.force) {
     const owns = have.filter((c) => c.kind === 'own');
@@ -240,12 +242,24 @@ const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
 
 // What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
 const NEEDS = [
-  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel|whittling|carving)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood' },
-  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|rawhide|leather|hides?|pelts?|drum ?skin|skin[- ]head)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', material: /\b(leather|hide|pelt|rawhide)\b/i },
-  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard' },
+  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made' } },
+  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|rawhide|leather|hides?|pelts?|drum ?skin|skin[- ]head)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
+  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard', prim: { learn: /pit fir|pit kiln|bonfire fir|clamp kiln|firing pottery|pottery is fired|earthenware|ceramic/i, lookup: 'how pottery was fired in a pit' } },
   { id: 'forge', for: /\b(metal|iron|copper|bronze|brass|steel|nails?|forged|wire|anvil)\b/i, have: /\b(forge|anvil|furnace)\b/i, need: 'a forge and some metal', why: 'work metal', material: /\b(metal|iron|copper|bronze|brass|steel)\b/i },
 ];
-export const ownedNames = (m) => [...(m.pack || []).map((p) => `${p.name} ${p.note || ''}`), ...((m.workshop && m.workshop.items) || []).map((i) => `${i.name} ${i.note || ''}`), ...(m.tools || [])].join(' | ');
+export const ownedNames = (m) => [...(m.pack || []).map((p) => `${p.name} ${p.note || ''}`), ...((m.workshop && m.workshop.items) || []).map((i) => `${i.name} ${i.note || ''}`), ...(m.creations || []).filter((c) => c.kind === 'own').map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.tools || [])].join(' | ');
+const learnedText = (m) => (m.learned || []).join(' | ');
+// making a tool itself by hand: only after he has read how it was done long ago, and not at all for a forge
+export function toolMaking(m, text) {
+  const t = String(text || '');
+  for (const n of NEEDS) {
+    if (!n.have.test(t)) continue;
+    if (!n.prim) return { n, error: `MAKE: ${n.need} cannot be made by hand on this island. Put it under WISH and a visitor may bring it.` };
+    if (!n.prim.learn.test(learnedText(m))) return { n, error: `MAKE: you do not know how to make ${n.need} by hand yet. Read about how people made a simple one long ago first (LOOK UP: ${n.prim.lookup}), then try.` };
+    return { n, ok: true };
+  }
+  return null;
+}
 export function missingFor(m, text) {
   const owned = ownedNames(m);
   for (const n of NEEDS) {
@@ -324,7 +338,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
-  { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for; WISH for the tool and wait for a visitor.`); }
+  { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
@@ -682,7 +696,8 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, at: now } };
   const verb = page.audio ? 'listened to' : page.book ? 'read a bit of' : 'read about';
   const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
-  return { ...m, browsing, browsed, events, reading, heard, pendingLookup: null };
+  const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').slice(0, 500)}`].slice(-30);
+  return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: null };
 }
 
 // interests it noticed live; the next wake folds them into its interests file
