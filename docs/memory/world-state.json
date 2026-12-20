@@ -1,33 +1,22 @@
 {
- "t": 1797731738675,
+ "t": 1797738960450,
  "pos": {
-  "name": "the hill",
-  "x": 7.2,
-  "z": 1.2,
-  "uses": {
-   "lookout": {
-    "doing": "looking out from the hill",
-    "minutes": 6,
-    "cooldown": 45,
-    "restores": {
-     "curiosity": 30
-    }
-   }
-  }
+  "x": 11.390195020651285,
+  "z": 11.23670135722805
  },
- "yaw": 2.0002828805836805,
+ "yaw": 1.723536008428217,
  "needs": {
-  "belly": 76.61851348605684,
-  "rest": 77.04521692810059,
-  "social": 99.6415376401548,
-  "curiosity": 99.46230646023221,
-  "comfort": 83.60069013943148
+  "belly": 82.19902528618704,
+  "rest": 91.21199378153489,
+  "social": 82.89422282533991,
+  "curiosity": 99.68609203152127,
+  "comfort": 83.43005386013462
  },
  "cooldowns": {
-  "wander": 1797729981411.7905,
-  "cafe:browse": 1797734813831.1028,
-  "think": 1797730789136.037,
-  "bugpatch:feed": 1797733627986.5505,
+  "wander": 1797739288851.9653,
+  "cafe:browse": 1797741881312.2935,
+  "think": 1797739141443.9058,
+  "bugpatch:feed": 1797741156274.5515,
   "puddle:soak": 1797726043361.7197,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
@@ -43,7 +32,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797717495354.5146,
+  "shrine:offerings": 1797736031425.612,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797722587292.4304,
@@ -58,19 +47,28 @@
  },
  "queue": [
   {
-   "a": "wait",
-   "minutes": 5
+   "a": "say",
+   "text": "Hello, robin, if you are still here."
   },
   {
-   "a": "think"
+   "a": "think",
+   "text": "I will wait a few minutes by the radio, then go up the hill and think about the last lump of clay."
+  },
+  {
+   "a": "wait",
+   "minutes": 5
   },
   {
    "a": "go",
    "place": "hill"
   },
   {
-   "a": "wait",
-   "minutes": 5
+   "a": "think",
+   "text": "Quill's rain frog description is a fast run of flat whistled pulses. I want to hear one, but I will not invent it."
+  },
+  {
+   "a": "go",
+   "place": "workshop"
   },
   {
    "a": "use",
@@ -78,54 +76,84 @@
   }
  ],
  "recent": [
+  "use:bugpatch",
+  "go",
+  "think",
+  "go",
+  "use:cafe",
   "go",
   "wander",
-  "go",
-  "use:workshop",
-  "use:cafe",
-  "greet",
-  "go",
-  "think"
+  "use:radio"
  ],
  "act": {
-  "kind": "think",
-  "place": null,
+  "kind": "use",
+  "place": "radio",
   "segs": [
    {
-    "k": "do",
-    "start": 1797731673975.629,
-    "end": 1797732000000,
-    "at": {
-     "name": "the hill",
-     "x": 7.2,
-     "z": 1.2,
+    "k": "walk",
+    "start": 1797738917626.5657,
+    "end": 1797738933894.6282,
+    "from": {
+     "x": 11.390195020651285,
+     "z": 11.23670135722805
+    },
+    "to": {
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
      "uses": {
-      "lookout": {
-       "doing": "looking out from the hill",
+      "listen": {
+       "doing": "listening to the radio",
        "minutes": 6,
-       "cooldown": 45,
+       "cooldown": 40,
        "restores": {
-        "curiosity": 30
+        "curiosity": 26,
+        "social": 8,
+        "comfort": 6
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797738933894.6282,
+    "end": 1797739293894.6282,
+    "at": {
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
+     "uses": {
+      "listen": {
+       "doing": "listening to the radio",
+       "minutes": 6,
+       "cooldown": 40,
+       "restores": {
+        "curiosity": 26,
+        "social": 8,
+        "comfort": 6
        }
       }
      }
     },
     "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
+    "use": "listen",
+    "place": "radio",
+    "doing": "listening to the radio",
     "restores": {
-     "curiosity": 8
+     "curiosity": 26,
+     "social": 8,
+     "comfort": 6
     },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"Rain frog calls are the one thing I will learn about properly. I will go back to them and check my croak against a real call.\""
+    "cooldownKey": "radio:listen",
+    "cooldownMs": 2400000
    }
   ],
-  "start": 1797731673975.629,
-  "end": 1797732000000,
+  "start": 1797738917626.5657,
+  "end": 1797739293894.6282,
   "intent": {
-   "a": "think",
-   "text": "\"Rain frog calls are the one thing I will learn about properly. I will go back to them and check my croak against a real call.\""
+   "a": "use",
+   "place": "radio"
   }
  },
  "seed": 1337,
@@ -139,13 +167,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797730445661,
-  "code": 2,
-  "kind": "partly",
-  "tempC": 4.3,
+  "at": 1797737723198,
+  "code": 1,
+  "kind": "clear",
+  "tempC": 3.6,
   "rainMm": 0,
-  "windKmh": 7,
-  "cloud": 65,
+  "windKmh": 9,
+  "cloud": 25,
   "day": false
  },
  "things": [
@@ -6950,6 +6978,877 @@
    },
    "designRev": 2,
    "designTries": 0
+  },
+  {
+   "id": "cmxv8pj6s",
+   "kind": "own",
+   "name": "I press some of the clay into a small fl",
+   "x": -9.54,
+   "z": 5.79,
+   "at": 1797734535347,
+   "madeAt": 1797734506852,
+   "watered": 1797734506852,
+   "near": "the workshop",
+   "from": "p1",
+   "model": {
+    "v": 2,
+    "parts": [
+     {
+      "shape": "cylinder",
+      "size": [
+       0.6,
+       0.05,
+       0.6
+      ],
+      "pos": [
+       0,
+       0.025,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b46338",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 12
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.5,
+       0.25,
+       0.5
+      ],
+      "pos": [
+       0,
+       0.175,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b46338",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 12
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.4,
+       0.05,
+       0.4
+      ],
+      "pos": [
+       0,
+       0.325,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b46338",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 12
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.15,
+       0.06,
+       0.35
+      ],
+      "pos": [
+       0,
+       0.38,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#efe6cf",
+      "metal": 0.2,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.1,
+       0.04,
+       0.38
+      ],
+      "pos": [
+       0,
+       0.42,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#efe6cf",
+      "metal": 0.2,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.08,
+       0.06
+      ],
+      "pos": [
+       0,
+       0.48,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#9aa3ab",
+      "metal": 0.9,
+      "glow": false,
+      "seg": 6
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       0,
+       0.54,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b4382f",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.55,
+       0.06,
+       0.55
+      ],
+      "pos": [
+       0,
+       0.06,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#8c4a25",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.18,
+       0.02,
+       0.18
+      ],
+      "pos": [
+       0,
+       0.35,
+       0.12
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.12,
+       0.02,
+       0.12
+      ],
+      "pos": [
+       -0.12,
+       0.35,
+       -0.1
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#4f8a4a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     }
+    ]
+   },
+   "designRev": 2,
+   "designTries": 0
+  },
+  {
+   "id": "cmxv954kg",
+   "kind": "own",
+   "name": "I will set the small hand drum on the gr",
+   "x": -10.62,
+   "z": 2.09,
+   "at": 1797735255749,
+   "madeAt": 1797735234400,
+   "watered": 1797735234400,
+   "near": "the workshop",
+   "from": "p2",
+   "model": {
+    "v": 2,
+    "parts": [
+     {
+      "shape": "cylinder",
+      "size": [
+       0.6,
+       0.5,
+       0.6
+      ],
+      "pos": [
+       0,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#8b4513",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.64,
+       0.06,
+       0.64
+      ],
+      "pos": [
+       0,
+       0.47,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#f5deb3",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.64,
+       0.06,
+       0.64
+      ],
+      "pos": [
+       0,
+       0.03,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#f5deb3",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.58,
+       0.44,
+       0.58
+      ],
+      "pos": [
+       0,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#deb887",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.65,
+       0.04,
+       0.65
+      ],
+      "pos": [
+       0,
+       0.48,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#a0522d",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.65,
+       0.04,
+       0.65
+      ],
+      "pos": [
+       0,
+       0.02,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#a0522d",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       0.2,
+       0.25,
+       0.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       -0.2,
+       0.25,
+       0.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       0.2,
+       0.25,
+       -0.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       -0.2,
+       0.25,
+       -0.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       0.28,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       -0.28,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       0,
+       0.25,
+       0.28
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.48,
+       0.04
+      ],
+      "pos": [
+       0,
+       0.25,
+       -0.28
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#2a2a2a",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       0.4,
+       0.05,
+       0.3
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#a0522d",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.03,
+       0.5,
+       0.03
+      ],
+      "pos": [
+       0.35,
+       0.25,
+       0.35
+      ],
+      "rot": [
+       0,
+       0,
+       0.785
+      ],
+      "color": "#a0522d",
+      "metal": 0.1,
+      "glow": false,
+      "seg": 0
+     }
+    ]
+   },
+   "designRev": 2,
+   "designTries": 0
+  },
+  {
+   "id": "cmxvavolx",
+   "kind": "own",
+   "name": "I will keep the lump of clay for the ben",
+   "x": -4.74,
+   "z": -0.33,
+   "at": 1797738169812,
+   "madeAt": 1797738153045,
+   "watered": 1797738153045,
+   "near": null,
+   "from": "p1",
+   "model": {
+    "v": 2,
+    "parts": [
+     {
+      "shape": "cylinder",
+      "size": [
+       0.6,
+       0.3,
+       0.6
+      ],
+      "pos": [
+       0,
+       0.15,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b36b39",
+      "metal": 0,
+      "glow": false,
+      "seg": 8
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.25,
+       0.25,
+       0.25
+      ],
+      "pos": [
+       0.18,
+       0.32,
+       -0.12
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b36b39",
+      "metal": 0,
+      "glow": false,
+      "seg": 6
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.18,
+       0.18,
+       0.18
+      ],
+      "pos": [
+       0.18,
+       0.47,
+       -0.12
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#9e5c32",
+      "metal": 0,
+      "glow": false,
+      "seg": 6
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.12,
+       0.15,
+       0.06
+      ],
+      "pos": [
+       -0.22,
+       0.18,
+       0.18
+      ],
+      "rot": [
+       0.2,
+       0.4,
+       0.1
+      ],
+      "color": "#8a522c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.09,
+       0.08,
+       0.05
+      ],
+      "pos": [
+       -0.28,
+       0.12,
+       0.12
+      ],
+      "rot": [
+       0.1,
+       0.5,
+       -0.2
+      ],
+      "color": "#8a522c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.35,
+       0.08
+      ],
+      "pos": [
+       0.22,
+       0.17,
+       0.22
+      ],
+      "rot": [
+       0.2,
+       0,
+       -0.2
+      ],
+      "color": "#c47e4b",
+      "metal": 0,
+      "glow": false,
+      "seg": 6
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.12,
+       0.12,
+       0.12
+      ],
+      "pos": [
+       0.25,
+       0.36,
+       0.26
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d9925f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.25,
+       0.05
+      ],
+      "pos": [
+       -0.22,
+       0.12,
+       -0.22
+      ],
+      "rot": [
+       -0.3,
+       0,
+       -0.2
+      ],
+      "color": "#c47e4b",
+      "metal": 0,
+      "glow": false,
+      "seg": 6
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       -0.26,
+       0.26,
+       -0.27
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d9925f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "dome",
+      "size": [
+       0.4,
+       0.08,
+       0.4
+      ],
+      "pos": [
+       0,
+       0.34,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d9925f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.1,
+       0.05,
+       0.1
+      ],
+      "pos": [
+       0,
+       0.38,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#8a522c",
+      "metal": 0,
+      "glow": false,
+      "seg": 8
+     }
+    ]
+   },
+   "designRev": 2,
+   "designTries": 0
   }
  ],
  "xp": {
@@ -7004,12 +7903,12 @@
    "name": "clay shaping"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
-  },
-  {
    "key": "rain drums",
    "name": "rain drums"
+  },
+  {
+   "key": "squeakers",
+   "name": "squeakers"
   }
  ],
  "tended": {
@@ -7023,75 +7922,75 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 262,
+   "xp": 278.4,
    "level": 5
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 240.9,
+   "xp": 257.3,
    "level": 5
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 239.4,
+   "xp": 251.8,
    "level": 5
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 184.5,
+   "xp": 198.9,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 142.7,
+   "xp": 154.1,
    "level": 4
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 108.7,
+   "xp": 110.7,
    "level": 4
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 101.8,
+   "xp": 103.8,
    "level": 3
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 66.4,
+   "xp": 70.4,
    "level": 3
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 34.2,
+   "xp": 36.2,
    "level": 2
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 31.2,
+   "xp": 35.2,
+   "level": 2
+  },
+  {
+   "key": "rain drums",
+   "name": "rain drums",
+   "xp": 28.2,
    "level": 2
   },
   {
    "key": "squeakers",
    "name": "squeakers",
-   "xp": 18,
-   "level": 1
-  },
-  {
-   "key": "rain drums",
-   "name": "rain drums",
-   "xp": 11.8,
+   "xp": 20,
    "level": 1
   }
  ],
- "plannedAt": 1797731746552
+ "plannedAt": 1797738967985
 }

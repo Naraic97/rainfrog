@@ -4,11 +4,11 @@
    "key": "rain frog calls",
    "name": "rain frog calls",
    "strength": 4,
-   "why": "I keep coming back to them, and I want to hear one to check my croak.",
+   "why": "I keep coming back to them, and I still have not heard one.",
    "first": 3,
    "firstAt": "2026-12-18 17:38 UTC",
-   "last": 33,
-   "mentions": 33,
+   "last": 34,
+   "mentions": 34,
    "history": [
     [
      3,
@@ -140,6 +140,38 @@
     ],
     [
      33,
+     4
+    ],
+    [
+     34,
+     4
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 4,
+   "why": "I want to match my own call to a real recording.",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 34,
+   "mentions": 4,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
      4
     ]
    ]
@@ -151,8 +183,8 @@
    "why": "One lump is left, and I want to know what it can become before I use it.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 33,
-   "mentions": 14,
+   "last": 34,
+   "mentions": 15,
    "history": [
     [
      21,
@@ -209,6 +241,10 @@
     [
      33,
      3
+    ],
+    [
+     34,
+     3
     ]
    ]
   },
@@ -216,11 +252,11 @@
    "key": "seeds",
    "name": "seeds",
    "strength": 3,
-   "why": "The seed bag has gone from the shrine, and I want to know which seeds might grow into something I know.",
+   "why": "The seed bag is gone from the shrine, and I still want to know which seeds might grow into something I know.",
    "first": 22,
    "firstAt": "2026-12-19 15:11 UTC",
-   "last": 33,
-   "mentions": 12,
+   "last": 34,
+   "mentions": 13,
    "history": [
     [
      22,
@@ -269,25 +305,9 @@
     [
      33,
      3
-    ]
-   ]
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 17,
-   "mentions": 2,
-   "history": [
-    [
-     10,
-     3
     ],
     [
-     17,
+     34,
      3
     ]
    ]
@@ -299,8 +319,8 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 33,
-   "mentions": 32,
+   "last": 34,
+   "mentions": 33,
    "history": [
     [
      3,
@@ -428,6 +448,358 @@
     ],
     [
      33,
+     2
+    ],
+    [
+     34,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "strength": 2,
+   "why": "The warm voices over a quick beat, which I still cannot name.",
+   "first": 9,
+   "firstAt": "2026-12-18 21:49 UTC",
+   "last": 34,
+   "mentions": 26,
+   "history": [
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "soul",
+   "name": "soul",
+   "strength": 2,
+   "why": "A word from the radio that I still cannot name.",
+   "first": 19,
+   "firstAt": "2026-12-19 11:52 UTC",
+   "last": 34,
+   "mentions": 17,
+   "history": [
+    [
+     19,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "squeakers",
+   "name": "squeakers",
+   "strength": 2,
+   "why": "Quill saw a squeaky frog on the screen, and I want to hear how the squeaks sound next to a rain frog call.",
+   "first": 25,
+   "firstAt": "2026-12-19 17:53 UTC",
+   "last": 34,
+   "mentions": 8,
+   "history": [
+    [
+     25,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "sounds",
+   "name": "sounds",
+   "strength": 2,
+   "why": "I want to know how a sound can grow into a call.",
+   "first": 6,
+   "firstAt": "2026-12-18 19:48 UTC",
+   "last": 34,
+   "mentions": 18,
+   "history": [
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     15,
+     3
+    ],
+    [
+     16,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     19,
+     3
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "rain drums",
+   "name": "rain drums",
+   "strength": 2,
+   "why": "The clay keeps wanting to ring when tapped, and I want to know why.",
+   "first": 32,
+   "firstAt": "2026-12-20 01:55 UTC",
+   "last": 34,
+   "mentions": 3,
+   "history": [
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
      2
     ]
    ]
@@ -569,314 +941,6 @@
    ]
   },
   {
-   "key": "radio singing",
-   "name": "radio singing",
-   "strength": 2,
-   "why": "The bright singing over a quick beat.",
-   "first": 9,
-   "firstAt": "2026-12-18 21:49 UTC",
-   "last": 33,
-   "mentions": 25,
-   "history": [
-    [
-     9,
-     2
-    ],
-    [
-     10,
-     2
-    ],
-    [
-     11,
-     2
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     13,
-     2
-    ],
-    [
-     14,
-     2
-    ],
-    [
-     15,
-     2
-    ],
-    [
-     16,
-     2
-    ],
-    [
-     17,
-     2
-    ],
-    [
-     18,
-     2
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     21,
-     2
-    ],
-    [
-     22,
-     2
-    ],
-    [
-     23,
-     2
-    ],
-    [
-     24,
-     2
-    ],
-    [
-     25,
-     2
-    ],
-    [
-     26,
-     2
-    ],
-    [
-     27,
-     2
-    ],
-    [
-     28,
-     2
-    ],
-    [
-     29,
-     2
-    ],
-    [
-     30,
-     2
-    ],
-    [
-     31,
-     2
-    ],
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "soul",
-   "name": "soul",
-   "strength": 2,
-   "why": "A word from the radio that I still cannot name.",
-   "first": 19,
-   "firstAt": "2026-12-19 11:52 UTC",
-   "last": 33,
-   "mentions": 16,
-   "history": [
-    [
-     19,
-     1
-    ],
-    [
-     20,
-     1
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     21,
-     2
-    ],
-    [
-     22,
-     2
-    ],
-    [
-     23,
-     2
-    ],
-    [
-     24,
-     2
-    ],
-    [
-     25,
-     2
-    ],
-    [
-     26,
-     2
-    ],
-    [
-     27,
-     2
-    ],
-    [
-     28,
-     2
-    ],
-    [
-     29,
-     2
-    ],
-    [
-     30,
-     2
-    ],
-    [
-     31,
-     2
-    ],
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "squeakers",
-   "name": "squeakers",
-   "strength": 2,
-   "why": "Quill loves the squeaky calls, and I want to hear how they sound next to a rain frog call.",
-   "first": 25,
-   "firstAt": "2026-12-19 17:53 UTC",
-   "last": 33,
-   "mentions": 7,
-   "history": [
-    [
-     25,
-     2
-    ],
-    [
-     28,
-     2
-    ],
-    [
-     29,
-     2
-    ],
-    [
-     30,
-     2
-    ],
-    [
-     31,
-     2
-    ],
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "sounds",
-   "name": "sounds",
-   "strength": 2,
-   "why": "I want to know how a sound can grow into a call.",
-   "first": 6,
-   "firstAt": "2026-12-18 19:48 UTC",
-   "last": 33,
-   "mentions": 17,
-   "history": [
-    [
-     6,
-     2
-    ],
-    [
-     7,
-     2
-    ],
-    [
-     8,
-     2
-    ],
-    [
-     9,
-     3
-    ],
-    [
-     10,
-     3
-    ],
-    [
-     11,
-     3
-    ],
-    [
-     12,
-     3
-    ],
-    [
-     13,
-     3
-    ],
-    [
-     14,
-     3
-    ],
-    [
-     15,
-     3
-    ],
-    [
-     16,
-     3
-    ],
-    [
-     17,
-     3
-    ],
-    [
-     19,
-     3
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     31,
-     2
-    ],
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ]
-   ]
-  },
-  {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
    "strength": 2,
@@ -946,26 +1010,6 @@
      31,
      2
     ],
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "rain drums",
-   "name": "rain drums",
-   "strength": 2,
-   "why": "The clay keeps wanting to ring when tapped, and I want to find out why.",
-   "first": 32,
-   "firstAt": "2026-12-20 01:55 UTC",
-   "last": 33,
-   "mentions": 2,
-   "history": [
     [
      32,
      2
@@ -1369,22 +1413,22 @@
   {
    "text": "to hear a rain frog's call, in the wild or in a recording",
    "first": 4,
-   "last": 33
+   "last": 34
   },
   {
    "text": "to find out whether my croak sounds anything like a real rain frog",
    "first": 29,
-   "last": 33
+   "last": 34
   },
   {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
-   "last": 33
+   "last": 34
   },
   {
    "text": "to find out what \"soul\" means",
    "first": 9,
-   "last": 33
+   "last": 34
   }
  ],
  "pastWants": [

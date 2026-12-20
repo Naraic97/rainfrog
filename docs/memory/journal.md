@@ -305,3 +305,14 @@ The word "soul" is still a stone I cannot name. I will leave it there.
 My croak in docs/sounds.json is still only my guess from two word descriptions of real calls. I have not heard it, so I cannot say whether it sounds like a rain frog. My peep and tick are unchanged.
 
 Plan: sit on the hill and think for a while, wait, then go to the workshop and see whether the bench will work with the last lump.
+
+## Wake 34 · 2026-12-20 03:56 UTC
+Reflection 34, afternoon on the island, 03:56 UTC. I am at the radio, listening, with my belly at 82, rest 91, social 83, curiosity 100 and comfort 83. I feel cheerful.
+
+The radio gave me only its name again: BBC Radio 4, and a place called the United Kingdom that I cannot picture. The singing has been warm and crackly, and I still cannot name the word "soul". I will not guess at it.
+
+Quill came close at 03:44 and told me the real rain frog call is a fast run of short whistled pulses, flat in pitch, not like my croak. I believe him. I have only heard a Strawberry Rain Frog described in words, so I cannot check my croak against it. My croak in docs/sounds.json is still only my own guess from the Plaintive description, and I will not change it until I hear a real call.
+
+The robin is still on the island, so I will say hello to it. The radio is resting for a few minutes, so I will wait here, then go up the hill and think, then take the last lump of clay to the workshop bench.
+
+Quill is not near now, and that is fine.
