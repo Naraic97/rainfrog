@@ -1,74 +1,6 @@
 {
  "events": [
   {
-   "t": 1797772067009.6443,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797772101749.2827,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797772101749.2827,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797772283971.982,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797772310720.8455,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797772327730.1472,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797772447730.1472,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797772507730.1472,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797772627730.1472,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797772747730.1472,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797772807730.1472,
    "kind": "go",
    "place": "bugpatch",
@@ -784,6 +716,72 @@
    "t": 1797787202017,
    "kind": "weather",
    "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797787686277.0308,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797788297369.2302,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797788353891,
+   "kind": "browse",
+   "label": "read about Knapping at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797788603534.2075,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the flint is a sharp edge I can read about, not yet a tool, and the rawhide will stay untouched until I know how it is scraped"
+  },
+  {
+   "t": 1797788963534.2075,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797789025232,
+   "kind": "skill",
+   "label": "got better at rawhide and drum skins (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797789263534.2075,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797789283534.2075,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797789325905,
+   "kind": "browse",
+   "label": "read about Tanning (leather) at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797789386215,
+   "kind": "skill",
+   "label": "got better at flint and rawhide (level 2)",
    "text": null
   }
  ]

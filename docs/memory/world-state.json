@@ -1,22 +1,35 @@
 {
- "t": 1797787384028,
+ "t": 1797789579652,
  "pos": {
-  "x": -1.0170424704867762,
-  "z": -8.277004409215316
+  "name": "the internet cafe",
+  "x": -5.2,
+  "z": -2.4,
+  "uses": {
+   "browse": {
+    "doing": "at the cafe, looking things up",
+    "minutes": 5,
+    "cooldown": 5,
+    "restores": {
+     "curiosity": 35,
+     "social": 10
+    },
+    "requires": "cafe"
+   }
+  }
  },
- "yaw": -2.096049353106141,
+ "yaw": -2.9097279927404043,
  "needs": {
-  "belly": 56.158374647081224,
-  "rest": 98.56902079060873,
-  "social": 97.7861075213397,
-  "curiosity": 90.31095555555552,
-  "comfort": 98.24153194444443
+  "belly": 88.9604635359701,
+  "rest": 95.4955747117785,
+  "social": 96.38474891673901,
+  "curiosity": 96.5771233751085,
+  "comfort": 92.14257638888883
  },
  "cooldowns": {
   "wander": 1797784044688.3867,
-  "cafe:browse": 1797782365894.121,
-  "think": 1797784251922.411,
-  "bugpatch:feed": 1797786607836.931,
+  "cafe:browse": 1797788903534.2075,
+  "think": 1797790763534.2075,
+  "bugpatch:feed": 1797793697369.2302,
   "puddle:soak": 1797772803492.205,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
@@ -53,58 +66,74 @@
  },
  "queue": [
   {
-   "a": "use",
-   "place": "bugpatch"
-  },
-  {
-   "a": "use",
-   "place": "cafe"
-  },
-  {
-   "a": "think",
-   "text": "the flint is a sharp edge I can read about, not yet a tool, and the rawhide will stay untouched until I know how it is scraped"
-  },
-  {
    "a": "wait",
    "minutes": 5
   },
   {
    "a": "go",
    "place": "shrine"
+  },
+  {
+   "a": "think",
+   "text": "looking at the rawhide and flint, and not cutting or striking them"
+  },
+  {
+   "a": "touch",
+   "thing": "rain-catcher"
   }
  ],
  "recent": [
-  "go",
-  "think",
-  "use:workshop",
-  "go",
-  "go",
   "wander",
   "use:burrow",
-  "greet"
+  "greet",
+  "use:bugpatch",
+  "use:cafe",
+  "think",
+  "go",
+  "use:cafe"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "use",
+  "place": "cafe",
   "segs": [
    {
     "k": "do",
-    "start": 1797786786277.0308,
-    "end": 1797787686277.0308,
+    "start": 1797789283534.2075,
+    "end": 1797789583534.2075,
     "at": {
-     "x": -1.0170424704867762,
-     "z": -8.277004409215316
+     "name": "the internet cafe",
+     "x": -5.2,
+     "z": -2.4,
+     "uses": {
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
+      }
+     }
     },
-    "planned": 900000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "planned": 300000,
+    "use": "browse",
+    "place": "cafe",
+    "doing": "at the cafe, looking things up",
+    "restores": {
+     "curiosity": 35,
+     "social": 10
+    },
+    "cooldownKey": "cafe:browse",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1797786786277.0308,
-  "end": 1797787686277.0308,
+  "start": 1797789283534.2075,
+  "end": 1797789583534.2075,
   "intent": {
-   "a": "wait",
-   "minutes": 15
+   "a": "use",
+   "place": "cafe"
   }
  },
  "seed": 1337,
@@ -118,13 +147,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797787202017,
+  "at": 1797789020114,
   "code": 3,
   "kind": "overcast",
-  "tempC": 7.6,
+  "tempC": 7.4,
   "rainMm": 0,
-  "windKmh": 16,
-  "cloud": 98,
+  "windKmh": 15,
+  "cloud": 99,
   "day": false
  },
  "things": [
@@ -3547,12 +3576,12 @@
    "name": "stones and sprouts"
   },
   {
-   "key": "rain drums",
-   "name": "rain drums"
-  },
-  {
    "key": "radio singing",
    "name": "radio singing"
+  },
+  {
+   "key": "rain drums",
+   "name": "rain drums"
   },
   {
    "key": "soul",
@@ -3575,12 +3604,12 @@
    "name": "rawhide and drum skins"
   },
   {
-   "key": "drip sounds",
-   "name": "drip sounds"
-  },
-  {
    "key": "flint and rawhide",
    "name": "flint and rawhide"
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds"
   },
   {
    "key": "flint",
@@ -3617,8 +3646,14 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 120.2,
+   "xp": 122.2,
    "level": 4
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "xp": 101.8,
+   "level": 3
   },
   {
    "key": "rain drums",
@@ -3627,21 +3662,15 @@
    "level": 3
   },
   {
-   "key": "radio singing",
-   "name": "radio singing",
-   "xp": 99.8,
-   "level": 3
-  },
-  {
    "key": "soul",
    "name": "soul",
-   "xp": 78.8,
+   "xp": 80.8,
    "level": 3
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 59.5,
+   "xp": 61.5,
    "level": 3
   },
   {
@@ -3659,27 +3688,27 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 21.4,
-   "level": 1
-  },
-  {
-   "key": "drip sounds",
-   "name": "drip sounds",
-   "xp": 19,
-   "level": 1
+   "xp": 27,
+   "level": 2
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 18.8,
+   "xp": 25.4,
+   "level": 2
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "xp": 21,
    "level": 1
   },
   {
    "key": "flint",
    "name": "flint",
-   "xp": 10.8,
+   "xp": 15.8,
    "level": 1
   }
  ],
- "plannedAt": 1797787395158
+ "plannedAt": 1797789596068
 }
