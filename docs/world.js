@@ -17,7 +17,7 @@ import { makePond } from './pond.js';
 import { makeWaterFx } from './waterfx.js';
 import { makeFlora, pathDistance } from './flora.js';
 import { makeFlies } from './flies.js';
-import { makeWorkshop, makeNotes } from './workshop.js';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261220i';
 import { topicsFor, makeThoughtCloud } from './thoughtcloud.js';
 import './picture.js';
 
