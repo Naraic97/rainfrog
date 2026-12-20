@@ -1,6 +1,6 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js';
+import { PLACES } from './life.js?v=20261220r';
 import { heightAt } from './terrain.js';
 import { buildModel } from './shapes.js';
 
@@ -35,7 +35,7 @@ export function makeWorkshop(THREE, scene) {
   box(hut, 0.1, 1.7, 2.2, wood, -1.35, 0.9, 0); // sides
   box(hut, 0.1, 1.7, 2.2, wood, 1.35, 0.9, 0);
   for (const sx of [-1.35, 1.35]) box(hut, 0.12, 1.9, 0.12, dark, sx, 0.95, 1.05); // front posts
-  const roof = box(hut, 3.2, 0.1, 2.7, roofM, 0, 1.95, 0.05);
+  const roof = box(hut, 3.2, 0.1, 2.7, std(0x6b4a3a, 0.85, { transparent: true, opacity: 0.35, depthWrite: false }), 0, 1.95, 0.05); // see-through, so the bench can be seen from above
   roof.rotation.x = -0.14;
   // bench along the back, two shelves above it
   box(hut, 2.3, 0.1, 0.7, dark, 0, 0.82, -0.62);
@@ -64,7 +64,7 @@ export function makeWorkshop(THREE, scene) {
   shrineGlow.position.set(0, 1.7, -0.3); tableG.add(shrineGlow);
 
   const spots = {
-    bench: Array.from({ length: 6 }, (_, i) => ({ g: hut, x: -0.85 + i * 0.34, y: 0.87, z: -0.62 })),
+    bench: Array.from({ length: 12 }, (_, i) => ({ g: hut, x: -0.9 + (i % 6) * 0.36, y: 0.87, z: i < 6 ? -0.4 : -0.8 })),
     shelf: Array.from({ length: 14 }, (_, i) => ({ g: hut, x: -1.0 + (i % 7) * 0.33, y: i < 7 ? 1.24 : 1.59, z: -0.88 })),
     offered: Array.from({ length: 4 }, (_, i) => ({ g: tableG, x: -0.48 + i * 0.32, y: 0.78, z: 0.02 })),
   };
@@ -80,7 +80,7 @@ export function makeWorkshop(THREE, scene) {
       const slot = spots[it.where] && spots[it.where][used[it.where]++];
       if (!slot) continue;
       if (it.model && it.model.parts) {
-        const mm = buildModel(THREE, it.model, it.where === 'shelf' ? 0.22 : 0.27);
+        const mm = buildModel(THREE, it.model, it.where === 'shelf' ? 0.24 : 0.32);
         mm.position.set(slot.x, slot.y, slot.z);
         mm.rotation.y = (hash(it.id) % 360) * 0.0174;
         mm.userData.item = true;

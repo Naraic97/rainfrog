@@ -4,7 +4,7 @@
 
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, buildStep, shrineStep } from './workshop.js';
@@ -105,6 +105,8 @@ export class Frog {
       const due = diaryDue(m, now);
       if (due) m = await writeDiary(m, due, now, this.env);
     }
+    m = tidyClay(sim, m, now);
+    m = tidyCreations(m);
     await s.put('sim', sim);
     await s.put('mind', m);
     return { sim, m, now };

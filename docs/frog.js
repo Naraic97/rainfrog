@@ -190,13 +190,13 @@ export function makeFrog() {
   let nextBlink = 2.5;
   let blinkUntil = 0;
   let phase = 0;
-  let sitTime = 0;
+  let sitTime = 0, danceCur = 0, danceBeat = 0;
   const look = { x: 0, y: 0 };
   const tmp = new THREE.Vector3();
 
   // smoothed pose values, so changing activity blends instead of snapping
   let swimming = 0;
-  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0 };
+  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, craft: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -216,6 +216,7 @@ export function makeFrog() {
     tinker: { tinker: 1, crouch: 0.03, up: 0.2 },
     readsign: { read: 1, up: 0.35 },
     bench: { bench: 1, crouch: 0.03 },
+    craft: { craft: 1, crouch: 0.1, lean: 0.07 },
     idle: {},
   };
   const env = (u) => Math.sin(Math.PI * clamp(u, 0, 1));
@@ -225,12 +226,12 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, craft: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
     sitTime = motion.mode === 'sit' && !motion.fidget ? sitTime + dt : (motion.mode === 'sit' ? sitTime : 0);
-    target.slump = sitTime > 3.5 ? 1 : 0;
+    target.slump = sitTime > 3.5 && danceCur < 0.18 ? 1 : 0;
     const k = 1 - Math.exp(-dt * 6);
     for (const key of Object.keys(cur)) cur[key] += (target[key] - cur[key]) * k;
 
@@ -300,9 +301,11 @@ export function makeFrog() {
     arm[0].rx += hopArm; arm[1].rx += hopArm;
     arm[0].rz += 0.25 * air; arm[1].rz += 0.25 * air;
     // swimming: a frog's breaststroke, arms sweeping out and round, kicking behind
-    const stroke = t * 3.2;
-    arm[0].rx += (-1.1 + Math.sin(stroke) * 0.55) * cur.swim; arm[1].rx += (-1.1 + Math.sin(stroke) * 0.55) * cur.swim;
-    arm[0].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6) * cur.swim; arm[1].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6) * cur.swim;
+    // a rain frog starts out a poor swimmer: it puffs up, floats high and paddles slowly and clumsily. With practice the stroke grows stronger and quicker.
+    const swimLvl = Math.max(0, Math.min(5, (motion && motion.swimLevel) || 0)), strength = 0.4 + swimLvl * 0.12, pace = 1.7 + swimLvl * 0.3;
+    const stroke = t * pace;
+    arm[0].rx += (-1.1 + Math.sin(stroke) * 0.55 * strength / 0.7) * cur.swim; arm[1].rx += (-1.1 + Math.sin(stroke + (swimLvl < 2 ? 0.7 : 0)) * 0.55 * strength / 0.7) * cur.swim;
+    arm[0].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim; arm[1].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim;
     arm[0].rx += -0.7 * cur.eat + Math.sin(t * 5) * 0.12 * cur.eat;
     arm[1].rx += -0.7 * cur.eat + Math.sin(t * 5 + 1) * 0.12 * cur.eat;
     arm[0].rx += -1.05 * cur.type + Math.max(0, Math.sin(t * 9)) * 0.22 * cur.type;
@@ -325,6 +328,25 @@ export function makeFrog() {
     tongueExt = Math.max(tongueExt, 0.8 * bleh);
     rollBody += Math.sin(t * 0.9) * 0.1 * cur.mirror;
     yawBody += Math.sin(t * 0.6) * 0.18 * cur.mirror;
+    // dancing to the radio: a sway for a tune he is lukewarm about, a head-bob and tapping foot for one he likes, a proper bounce for one he loves
+    const D = motion.dance || null;
+    danceCur += ((D && motion.mode !== 'swim' ? D.amount : 0) - danceCur) * (1 - Math.exp(-dt * 2.5));
+    if (D) danceBeat += dt * (D.bpm || 96) / 60;
+    if (danceCur > 0.03) {
+      const a = danceCur, b = danceBeat * Math.PI * 2, hi = clamp((a - 0.5) / 0.4, 0, 1);
+      const bounce = Math.pow(Math.abs(Math.sin(b * 0.5)), 0.85);
+      lift += bounce * (0.015 + 0.17 * a * a);
+      squash += (1 - bounce) * 0.05 * a;
+      rollBody += Math.sin(b * 0.5) * (0.06 + 0.1 * a) * a;
+      yawBody += Math.sin(b * 0.25) * 0.28 * a;
+      pitchBody += Math.sin(b) * 0.05 * a;
+      for (let i = 0; i < 2; i++) {
+        const side = i ? 1 : -1;
+        arm[i].rx += Math.sin(b * 0.5 + i * Math.PI) * 0.3 * a - 1.5 * hi + Math.sin(b + i) * 0.35 * hi;
+        arm[i].rz += side * (0.12 * a + 0.5 * hi) + side * Math.sin(b * 0.5 + i * Math.PI) * 0.2 * hi;
+      }
+      mouth = Math.max(mouth, 0.32 * hi * (0.5 + 0.5 * Math.sin(b * 2.0)));
+    }
     // sat down: arms flop out to the sides and a hand sometimes pats the belly
     // smelling a flower: nose down to it, little sniffs
     pitchBody += cur.smell * (0.3 + Math.max(0, Math.sin(t * 8)) * 0.07);
@@ -339,6 +361,26 @@ export function makeFrog() {
     arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;
     arm[1].rx += (-2.4 + strike * 1.3) * cur.tinker; arm[1].rz += 0.25 * cur.tinker;
     pitchBody += (0.1 + strike * 0.06) * cur.tinker;
+    // making something: kneading clay, setting stones, or lashing sticks and reeds
+    if (cur.craft > 0.02) {
+      const c = cur.craft, K = motion.craftKind || 'knead';
+      if (K === 'stack') {
+        const up = Math.max(0, Math.sin(t * 1.5));
+        arm[0].rx += (-1.0 - up * 1.1) * c; arm[1].rx += (-1.0 - up * 1.1) * c;
+        arm[0].rz += 0.25 * c; arm[1].rz += -0.25 * c;
+        pitchBody += (0.12 - up * 0.1) * c;
+      } else if (K === 'bind') {
+        arm[0].rx += (-1.6 + Math.sin(t * 11) * 0.14) * c; arm[1].rx += (-1.6 + Math.sin(t * 11 + 1.6) * 0.14) * c;
+        arm[0].rz += 0.3 * c; arm[1].rz += -0.3 * c;
+        pitchBody += (0.1 + Math.sin(t * 5.5) * 0.03) * c; yawBody += Math.sin(t * 1.3) * 0.15 * c;
+      } else {
+        const a0 = Math.max(0, Math.sin(t * 4.5)), a1 = Math.max(0, Math.sin(t * 4.5 + Math.PI));
+        arm[0].rx += (-1.25 + a0 * 0.55) * c; arm[1].rx += (-1.25 + a1 * 0.55) * c;
+        arm[0].rz += (0.25 - a0 * 0.1) * c; arm[1].rz += (-0.25 + a1 * 0.1) * c;
+        pitchBody += (0.2 + (a0 + a1) * 0.05) * c; rollBody += Math.sin(t * 2.25) * 0.05 * c;
+        squash += (a0 + a1) * 0.025 * c;
+      }
+    }
     // reading a sign: standing tall, arms folded in, the head slides along the lines
     arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += -0.25 * cur.read;
     yawBody += Math.sin(t * 0.9) * 0.3 * cur.read; pitchBody += -0.05 * cur.read;
@@ -384,8 +426,9 @@ export function makeFrog() {
     const jelly = 1;
     const crouch = cur.crouch + squash + plop + 0.1 * cur.slump;
     const sy = breathe * jelly * (1 - crouch) * (1 + stretch + 0.1 * air);
-    body.scale.set(1 + crouch * 0.6, sy, 1 + crouch * 0.6);
-    body.position.y = -crouch * 0.9 - 0.42 * cur.swim + Math.sin(t * 2.1) * 0.03 * cur.swim;
+    const swimPuff = 1 + 0.12 * (1 - Math.min(5, (motion && motion.swimLevel) || 0) / 5) * cur.swim; // puffed with air while he is still learning
+    body.scale.set((1 + crouch * 0.6) * swimPuff, sy * swimPuff, (1 + crouch * 0.6) * swimPuff);
+    body.position.y = -crouch * 0.9 - (0.28 + 0.028 * Math.min(5, (motion && motion.swimLevel) || 0)) * cur.swim + Math.sin(t * 2.1) * 0.03 * cur.swim;
     body.rotation.y = (0.1 * Math.sin(t * 0.4)) * (1 - cur.walk) * (1 - cur.sleep) + yawBody + 0.5 * Math.sin(t * 0.9) * cur.scan;
     // now and then it slowly tips over to one side, catches itself with a little hop of surprise
     const cyc = (t % 19) / 19, tip = cyc < 0.62 ? 0 : cyc < 0.86 ? Math.pow((cyc - 0.62) / 0.24, 2) * 0.26 : Math.max(0, 1 - (cyc - 0.86) / 0.04) * 0.26;

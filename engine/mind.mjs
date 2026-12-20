@@ -36,6 +36,7 @@ export function abilityReport(n) {
 
 // ---------- the plan: what it intends to do over the next few hours ----------
 
+export const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const clean = (s, max) => String(s || '').replace(/\s+/g, ' ').replace(/[<>]/g, '').trim().slice(0, max);
 
 export function parsePlan(text, maxSteps) {
@@ -58,9 +59,9 @@ export function parsePlan(text, maxSteps) {
       if (!name) { problems.push('plan: touch needs the name or kind of a thing you made'); continue; }
       intents.push({ a: 'touch', thing: name });
     } else if (verb === 'wander') intents.push({ a: 'wander' });
-    else if (verb === 'think') intents.push({ a: 'think', text: clean(rest, 160) || undefined });
+    else if (verb === 'think') intents.push({ a: 'think', text: clip(clean(rest, 1500), 800) || undefined });
     else if (verb === 'say') {
-      const t = clean(rest.replace(/^["“]|["”]$/g, ''), 120);
+      const t = clip(clean(rest.replace(/^["“]|["”]$/g, ''), 1000), 400);
       if (!t) { problems.push('plan: say needs something to say'); continue; }
       intents.push({ a: 'say', text: t });
     } else if (verb === 'wait') intents.push({ a: 'wait', minutes: Math.min(15, Math.max(1, parseInt(rest, 10) || 3)) });
@@ -98,6 +99,21 @@ export function parseWants(text) {
     if (out.length >= 6) break;
   }
   return out;
+}
+
+// Some wants can be met for good. Once he has really heard wild rain frog recordings he has heard a call, and he cannot hold his own
+// croak up next to them to compare, so those wants are settled and stop being carried from wake to wake.
+export const SETTLED_WANTS = [
+  { min: 1, re: /\bhear\w*\b[^.]*\bfrog\w*\b[^.]*\b(call|croak|recording|sound)/i },
+  { min: 1, re: /\b(croak|call|voice|sound)s?\b[^.]*\blike\b[^.]*\bfrogs?\b|\bsound\w* like\b[^.]*\bfrogs?\b/i },
+];
+export const isSettledWant = (text, heardCount) => SETTLED_WANTS.some((x) => heardCount >= x.min && x.re.test(String(text || '')));
+// takes the settled wants out of the list and into the ones he no longer wants
+export function dropSettledWants(data, heardCount) {
+  if (!data || !Array.isArray(data.wants) || !heardCount) return data;
+  const gone = data.wants.filter((w) => isSettledWant(w.text, heardCount));
+  if (!gone.length) return data;
+  return { ...data, wants: data.wants.filter((w) => !gone.includes(w)), pastWants: [...(data.pastWants || []), ...gone].slice(-20) };
 }
 
 export function emptyInterests() { return { interests: [], wants: [], pastWants: [] }; }
@@ -164,16 +180,16 @@ export async function lookUp(topics, base = process.env.WIKI_BASE || 'https://en
 
 // What the frog sees on its screen at the cafe: a search, the first few results, and the page it opens.
 // Sources are a short fixed list of sites with proper APIs. It only ever gets back plain text, never a page.
-export const SOURCES = ['wikipedia', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
+export const SOURCES = ['wikipedia', 'how', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
 // some places in the cafe only open once the frog has grown into them
 export const SOURCE_NEEDS = { library: 'library', poetry: 'library', sounds: 'listening' };
 export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube));
 export function parseSource(topic) {
-  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube)\s*[:\-]\s*(.+)$/i);
+  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]\s*(.+)$/i);
   return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
 }
 // does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
-export const soundish = (topic) => !/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
+export const soundish = (topic) => !/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
 const SOUND_FILLER = /\b(the|a|an|of|real|recordings?|recorded|calls?|sounds?|songs?|noises?|voices?|hear|listen\w*|sing\w*|croak\w*|what|does|do|like|how)\b/gi;
 const WILD_AUDIO = /^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/sounds\/[\w.\-]+\.(mp3|m4a|wav|ogg|aac)(\?\d+)?$/i;
 // real recordings of wild animals, from iNaturalist (only ones their makers shared openly)
@@ -215,6 +231,20 @@ export function nextPassage(full, offset, size = 1000) {
 const okThumb = (t) => (typeof t === 'string' && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(t) ? t : null);
 const text = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 
+// the part of an article that says how something is done (a section on method, technique, process, making...), as plain text
+export function methodPassage(plain) {
+  const t = String(plain || '').replace(/\r/g, '');
+  if (!t) return '';
+  const parts = t.split(/\n=+\s*([^=\n]+?)\s*=+\s*\n/);
+  const secs = [];
+  for (let i = 1; i < parts.length; i += 2) secs.push({ h: parts[i], b: (parts[i + 1] || '').trim() });
+  const long = secs.filter((x) => x.b.length > 150);
+  const skip = /history|etymology|origin|see also|references|notes|external|further|bibliography|gallery|sources|legal|culture|in popular|name/i;
+  const pick = long.find((x) => /method|technique|process|production|making|manufactur|preparation|procedure|construction|how|use|usage|working|build|strik|tool/i.test(x.h)) || long.find((x) => !skip.test(x.h));
+  if (pick) return text(`${pick.h}. ${pick.b}`, 1100);
+  return '';
+}
+
 export async function browse(topic, opts = {}) {
   const { source, q } = parseSource(topic);
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
@@ -232,6 +262,20 @@ export async function browse(topic, opts = {}) {
       out.thumb = okThumb(sum.thumbnail && sum.thumbnail.source);
       const link = sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page;
       out.url = typeof link === 'string' && /^https:\/\/[a-z.]*wikipedia\.org\//.test(link) ? link : null;
+    } else if (source === 'how') {
+      // how people actually do a thing: the method / technique / process part of the best matching articles, not the opening summary
+      const base = opts.wikiBase || 'https://en.wikipedia.org';
+      const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=4`);
+      const pages = (s.pages || []).slice(0, 4);
+      if (!pages.length) return none();
+      out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
+      for (const pg of pages.slice(0, 3)) {
+        const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(pg.title)}`).catch(() => null);
+        const page = d && d.query && Object.values(d.query.pages || {})[0];
+        const passage = methodPassage(page && page.extract);
+        if (passage) { out.title = `${text(page.title, 80)}: how it is done`; out.extract = passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, '_'))}`; break; }
+      }
+      if (!out.extract) return none();
     } else if (source === 'dictionary') {
       const base = opts.dictBase || 'https://en.wiktionary.org';
       const word = q.split(/\s+/)[0].toLowerCase();

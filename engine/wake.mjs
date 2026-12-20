@@ -22,8 +22,8 @@ const LIMITS = {
   maxFileBytes: 40_000,
   maxFilesPerWake: 6,
   maxWorldBytes: 1_500_000,
-  notesChars: 4000,
-  journalChars: 3000,
+  notesChars: 8000,
+  journalChars: 30000,
   journalRotateBytes: 120_000,
 };
 const ALLOWED_EXT = new Set(['.html', '.css', '.js', '.svg', '.json', '.md', '.txt']);
@@ -46,7 +46,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/flies.js') return 'docs/flies.js draws the flying insects it hunts and cannot be changed';
   if (p === 'docs/frog.js') return 'docs/frog.js is your own body and cannot be changed. Make new things and places in docs/things/ instead';
-  if (p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
+  if (p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || p === 'docs/dance.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
   if (p === 'docs/sounds.json' && skills) {
@@ -209,19 +209,58 @@ async function fetchMind() {
   } catch { return null; }
 }
 
-async function fetchDrift() {
+// A wider world than whatever he is into this week: history, writing, the sky, the earth, numbers, how machines and programs work, music, ideas.
+// Each wake takes the next area in turn, so it cannot settle on one.
+const CURRICULUM = [
+  { area: 'history', queries: ['ancient Egypt', 'Roman roads', 'history of writing', 'Silk Road', 'medieval cathedrals', 'age of sail navigation', 'Bronze Age collapse', 'Industrial Revolution', 'Viking ships', 'library of Alexandria'] },
+  { area: 'literature', queries: ['fable', 'epic poem', 'folk tale', 'Greek mythology', 'haiku', 'Aesop', 'Arabian Nights', 'Norse sagas', 'novel history', 'storytelling oral tradition'] },
+  { area: 'computing', queries: ['history of computing', 'Ada Lovelace', 'algorithm', 'binary numbers', 'programming language', 'Alan Turing', 'logic gate', 'compiler', 'cryptography history', 'Charles Babbage analytical engine'] },
+  { area: 'the sky and the earth', queries: ['constellation', 'phases of the moon', 'volcano', 'fossil', 'tides', 'weather and clouds', 'solar system', 'rock cycle', 'glacier', 'seasons'] },
+  { area: 'numbers and ideas', queries: ['prime number', 'geometry', 'Fibonacci sequence', 'probability', 'logic', 'infinity', 'calendar history', 'philosophy of mind', 'scientific method', 'maps and cartography'] },
+  { area: 'living things', queries: ['mycelium', 'bird migration', 'bees', 'amphibian', 'evolution', 'ecosystem', 'tree rings', 'bioluminescence', 'animal tools', 'seed dispersal'] },
+  { area: 'music and making', queries: ['music theory', 'history of the drum', 'scale (music)', 'pottery history', 'architecture', 'weaving history', 'printing press', 'clockwork', 'bridge engineering', 'musical instrument'] },
+];
+const DRIFT_SKIP = /\b(television|tv channel|news channel|broadcaster|politician|political party|election|member of parliament|footballer|cricketer|rugby|born \d|was an? .{0,40}(politician|footballer|actor|singer|businessman|journalist|soldier|racing driver)|is a (village|municipality|commune|town|census-designated)|company|corporation|album|single by|film|episode|season of|airport|railway station)\b/i;
+const wikiHead = { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)' };
+async function wikiSummary(title) {
+  const base = process.env.WIKI_BASE || 'https://en.wikipedia.org';
+  const r = await fetch(`${base}/api/rest_v1/page/summary/${encodeURIComponent(String(title).replace(/ /g, '_'))}`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
+  return r.ok ? r.json() : null;
+}
+export async function fetchDrift(interests = [], n = 0) {
   if (process.env.NO_DRIFT) return null;
-  try {
-    const r = await fetch(`${process.env.WIKI_BASE || 'https://en.wikipedia.org'}/api/rest_v1/page/random/summary`, {
-      signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)' },
-    });
+  const base = process.env.WIKI_BASE || 'https://en.wikipedia.org';
+  const ok = (j) => j && j.title && j.extract && j.type !== 'disambiguation' && !DRIFT_SKIP.test(`${j.title} ${String(j.extract).slice(0, 300)}`);
+  const pack = (j, area) => ({ title: String(j.title).slice(0, 100), extract: String(j.extract).slice(0, 700), area });
+  const fromSearch = async (q, area) => {
+    const r = await fetch(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=8`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
     if (!r.ok) return null;
-    const j = await r.json();
-    const title = String(j.title || '').slice(0, 100);
-    const extract = String(j.extract || '').slice(0, 700);
-    return title && extract ? { title, extract } : null;
-  } catch { return null; }
+    const pages = ((await r.json()).pages || []).sort(() => Math.random() - 0.5);
+    for (const pg of pages.slice(0, 4)) { const j = await wikiSummary(pg.title); if (ok(j)) return pack(j, area); }
+    return null;
+  };
+  try {
+    const roll = Math.random();
+    if (roll < 0.5) { // a wider world, one area at a time
+      const c = CURRICULUM[Math.abs(n) % CURRICULUM.length];
+      const d = await fromSearch(c.queries[Math.floor(Math.random() * c.queries.length)], c.area);
+      if (d) return d;
+    }
+    const names = (interests || []).map((x) => (typeof x === 'string' ? x : x && x.name)).filter(Boolean);
+    if (roll < 0.85 && names.length) { // something near what he is into
+      const d = await fromSearch(names[Math.floor(Math.random() * names.length)], null);
+      if (d) return d;
+    }
+    if (roll >= 0.85 || roll < 0.5) { // now and then, something truly random
+      for (let i = 0; i < 6; i++) {
+        const r = await fetch(`${base}/api/rest_v1/page/random/summary`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
+        if (!r.ok) return null;
+        const j = await r.json();
+        if (ok(j)) return pack(j, null);
+      }
+    }
+  } catch { /* nothing washed in this time */ }
+  return null;
 }
 
 // ---------- prompt assembly ----------
@@ -240,11 +279,14 @@ function buildUserMessage(ctx, budget) {
   parts.push(`## Your notes\n${notes.trim() || '(empty)'}`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
+  if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
+  if (ctx.heardText) parts.push(`## Real recordings you have heard at the listening booth\n${ctx.heardText}\nThese are real wild animals, recorded outdoors. The words for them were put together by something that listens, so they can sound odd or off. Real calls often do not sound the way you picture them. You HAVE heard real ones; you do not need to hear another before you decide anything.`);
+  if ((state.quiet || 0) >= 2) parts.push(`## Your world has not changed from the inside lately\nFor ${state.quiet} reflections in a row you have written no file. That is allowed, but it is also a way of being stuck. Things you make out on the island (clay, a drum, a rain-cup) are made while you live there; this is about the code of your world. "I will not guess" is right about facts of things you have never met, but it is not a reason to make nothing: what you make is yours and is allowed to be a guess. Your croak is yours; it does not have to match any frog. One small, finished change this reflection is enough: change your croak or add a call in docs/sounds.json to something you like the sound of, or add one small thing in docs/things/ for something you keep coming back to (a rain-catcher, a stone cairn, something that shows what is growing). Then write what you did in your journal.`);
   if (ctx.foundText) parts.push(`## What you looked up at the cafe\n${ctx.foundText}`);
   if (ctx.liveText) parts.push(`## What you thought between wakes\n${ctx.liveText}`);
   if (ctx.unlocked && ctx.unlocked.length) parts.push('## Newly unlocked this wake\n' + ctx.unlocked.map((a) => `${a.label}: ${a.desc}`).join('\n'));
   if (offerings.length) parts.push('## Left for you\n' + offerings.map((o) => `[${o.file}]\n${o.text}`).join('\n\n'));
-  if (drift) parts.push(`## Washed in with the rain\n${drift.title}: ${drift.extract}`);
+  if (drift) parts.push(`## Washed in with the rain${drift.area ? ` (from ${drift.area})` : ''}\n${drift.title}: ${drift.extract}\nThe world is wider than what you are into right now. If this opens something (a question, a way of thinking, something to try), follow it; history, stories, the sky, numbers, and how machines and programs work are all yours to learn, and the more you know, the more you will be able to make and, one day, to write for yourself.`);
 
   let used = parts.join('\n\n').length;
   const listing = files.map((f) => `${f.rel} (${f.size} bytes)`).join('\n');
@@ -435,6 +477,8 @@ async function main() {
   // what caught its attention live since the last wake joins its interests
   const freshLive = ((live && live.interests) || []).filter((i) => i.at > (state.at || 0) && !/^=/.test(String(i.name).trim()));
   let prevInterests = readJson(path.join(MEM, 'interests.json'), mind.emptyInterests());
+  const heardCount = live && live.heard ? live.heard.length : 0;
+  prevInterests = mind.dropSettledWants(prevInterests, heardCount);
   if (freshLive.length) prevInterests = mind.mergeInterests(prevInterests, freshLive.map((i) => ({ name: i.name, strength: i.strength, why: i.why })), null, n - 1, stampNow);
   const found = readJson(path.join(MEM, 'found.json'), []);
   const lastFound = found.filter((f) => f.wake === n - 1);
@@ -450,13 +494,15 @@ async function main() {
     state,
     now,
     notes: read(path.join(MEM, 'notes.md')),
+    heardText: live && live.heard && live.heard.length ? live.heard.slice(-6).map((h) => `- ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 300)}` : ' (you could not put it into words)'}`).join('\n') : '',
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),
     offerings: [...issueGifts.map((g) => ({ file: g.file, text: g.text })), ...fileOfferings].slice(0, 5),
-    drift: await fetchDrift(),
+    drift: await fetchDrift((prevInterests && prevInterests.interests) || [], n),
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
     interestsText: interestsText(prevInterests, n),
+    heardCount,
     foundText,
     liveText: liveThoughtsText(live),
     unlocked: newlyUnlocked,
@@ -556,7 +602,7 @@ async function main() {
     if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
     fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
   }
-  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs };
+  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1 };
   if (nameBlock) {
     const nm = nameBlock.text.split('\n')[0].trim();
     if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;
@@ -569,10 +615,10 @@ async function main() {
   if (interestsBlock || wantsBlock) {
     const ints = interestsBlock ? mind.parseInterests(interestsBlock.text) : { list: [], problems: [] };
     feedback.push(...ints.problems);
-    const wants = wantsBlock ? mind.parseWants(wantsBlock.text) : null;
+    const wants = wantsBlock ? mind.parseWants(wantsBlock.text).filter((w) => !mind.isSettledWant(w, heardCount)) : null;
     writeJson(path.join(MEM, 'interests.json'), mind.mergeInterests(prevInterests, ints.list, wants, n, stamp));
     interestNames = ints.list.map((i) => i.name);
-  } else if (freshLive.length || !fs.existsSync(path.join(MEM, 'interests.json'))) writeJson(path.join(MEM, 'interests.json'), prevInterests);
+  } else writeJson(path.join(MEM, 'interests.json'), prevInterests);
 
   // the cafe
   let looked = [];

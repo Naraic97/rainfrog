@@ -1,8 +1,8 @@
 // The radio on the page: the player bar, the dial (LW, MW and FM) and the sound. A visitor who switches the sound on hears what the frog
 // has on, or turns the dial and hears whatever really sits on that spot. Nothing here decides anything for the frog.
-import { makeRadioAudio, BANDS, houseStation, period } from './radio.js';
-import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js';
-import { weatherSentence } from './life.js';
+import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261220q';
+import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261220f';
+import { weatherSentence } from './life.js?v=20261220r';
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -45,9 +45,11 @@ export function makeRadioUI({ getLive, getStatus }) {
     const meta = el('div', 'meta');
     const top = el('div', 'top'); top.append(el('span', 'air'), el('span', '', st.station ? st.station.name : band.name), el('span', '', st.station ? (st.station.country || '') : dialText(st.wave || 'FM', st.freq)), el('span', '', userTune ? '· tuned by you' : radioPlay ? '· replay' : frogOn ? '· the frog is listening' : '· playing by itself'));
     const lineEl = el('div', 'line', '');
-    meta.append(top, el('h3', '', st.nowPlaying || st.title || band.name), lineEl);
+    statusEl = el('div', 'rstate', '');
+    rstate = { state: radioAudio.enabled && st.stream ? 'connecting' : '', name: null };
+    meta.append(top, el('h3', '', st.nowPlaying || st.title || band.name), lineEl, statusEl);
     const eq = el('div', 'eq'); for (let i = 0; i < 5; i++) eq.append(el('i'));
-    radioEl.classList.toggle('live', radioAudio.enabled);
+    paintState();
     // the dial stays put while the rest is rebuilt, so dragging it is never interrupted
     for (const c of Array.from(radioEl.children)) if (c !== dialEl) c.remove();
     if (dialEl.parentNode !== radioEl) radioEl.append(dialEl);
@@ -59,6 +61,16 @@ export function makeRadioUI({ getLive, getStatus }) {
     say(); clearInterval(radioTick); radioTick = setInterval(say, 3000);
   }
   let radioTick = null;
+  // an honest line about what you are really hearing: a stream that does not play on this device is said so, and the bars only move when there is sound
+  let statusEl = null, rstate = { state: '', name: null };
+  function paintState() {
+    if (!radioEl) return;
+    const { state, name } = rstate;
+    const msg = !radioAudio.enabled ? '' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
+    if (statusEl) statusEl.textContent = msg;
+    radioEl.classList.toggle('live', radioAudio.enabled && state !== 'connecting');
+  }
+  window.addEventListener('radio-state', (e) => { rstate = e.detail || { state: '', name: null }; paintState(); });
   // ----- the dial: LW, MW and FM, a slider, and a readout. Moving it plays whatever really sits on that spot, or static between stations. -----
   let userTune = null;
   const dialEl = el('div', 'dial');

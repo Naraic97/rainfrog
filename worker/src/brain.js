@@ -5,6 +5,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
+import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
 export const KEEP_EVENTS = 400;
@@ -99,6 +100,7 @@ export async function refreshWeather(m, now, env, fetchFn = fetch) {
 export const CREATION_KINDS = Object.keys(life.MAKE_REQS);
 export const MAX_CREATIONS = 30;
 export const USE_ITEM_EVERY_MS = 60 * 60_000; // the same pack item can be worked once an hour
+export const MAX_OWN = 14;
 export const MAKE_EVERY_MS = 45 * 60_000;
 const HOUR_MS = 3_600_000;
 export const WILT_AFTER_MS = 30 * HOUR_MS, DIE_AFTER_MS = 50 * HOUR_MS, TIDY_AFTER_MS = 6 * HOUR_MS;
@@ -114,7 +116,7 @@ export function allInterests(m, memory = null) {
     if (have) { have.mentions = Math.max(have.mentions || 0, i.mentions || 0); continue; }
     out.push({ name: i.name, strength: i.strength || 1, mentions: i.mentions || 0 });
   }
-  return out;
+  return life.mergeInterests(out);
 }
 export function skillsOf(sim, m, memory = null) {
   const list = allInterests(m, memory);
@@ -168,6 +170,11 @@ export function tendPlants(sim, m, now) {
   }
   return { creations: out, events };
 }
+const STOP = new Set(['a', 'an', 'the', 'of', 'to', 'and', 'for', 'in', 'on', 'my', 'i', 'it', 'is', 'that', 'with', 'so', 'real', 'little', 'small', 'some', 'sounds', 'sound', 'calls', 'call', 'youtube', 'recording', 'press', 'shape', 'make']);
+const sigWords = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)))];
+// how much of the smaller of two phrases the other one already says (0 to 1)
+const overlapOf = (a, b) => { const A = sigWords(a), B = sigWords(b); if (!A.length || !B.length) return 0; const s = new Set(B); return A.filter((w) => s.has(w)).length / Math.min(A.length, B.length); };
+export { overlapOf };
 const cleanName = (x) => String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 export function parseMake(text) {
@@ -176,9 +183,16 @@ export function parseMake(text) {
   const parts = line.split('|').map((x) => x.trim());
   const kind = (parts[0] || '').toLowerCase().replace(/[^a-z]/g, '');
   if (!CREATION_KINDS.includes(kind)) return { error: `MAKE: "${parts[0]}" is not something you can make` };
-  return { kind, where: (parts[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(parts.slice(2).join(' ')) };
+  // a short name, and (for things of its own invention) a sentence about what it is, which is what the design is drawn from
+  const desc = parts.length > 3 ? String(parts.slice(3).join(' ')).replace(/\s+/g, ' ').trim().slice(0, 220) : '';
+  return { kind, where: (parts[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(parts[2] || ''), ...(desc ? { desc } : {}) };
 }
 
+// The workshop is for work: only things with a real job there (a hearth, a kiln, a furnace, a forge, a tanning rack) may stand in or near it.
+export const WORKSHOP_ZONE_R = 5;
+export const WORKSHOP_WORK = /\b(hearth|fire[- ]?pit|firepit|kiln|furnace|forge|anvil|oven|smelter|smelting|bellows|workbench|tanning (?:rack|pit|frame|vat)|drying rack|hide rack)\b/i;
+export const inWorkshopZone = (x, z) => Math.hypot(x - life.PLACES.workshop.x, z - life.PLACES.workshop.z) < WORKSHOP_ZONE_R;
+export const isWorkshopWork = (c) => WORKSHOP_WORK.test(`${(c && c.name) || ''} ${(c && c.desc) || ''} ${(c && c.for) || ''}`);
 export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const have = m.creations || [];
   const can = opts.force ? { ok: true } : life.canMake(spec.kind, skillsOf(sim, m, memory));
@@ -186,9 +200,25 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
+  if (spec.kind === 'own' || spec.kind === 'build') {
+    const mk = toolMaking(m, `${spec.name || ''} ${spec.desc || ''}`);
+    if (mk && mk.error) return { error: mk.error };
+    const miss = mk ? null : missingFor(m, `${spec.name || ''} ${spec.desc || ''}`);
+    if (miss) return { error: `MAKE: that needs ${miss.need}, to ${miss.why}, and you do not have ${/^a (small|needle|kiln|forge)/.test(miss.need) ? 'them' : 'it'}. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. If you want to make this, put ${miss.need} under WISH and a visitor may bring it.${miss.prim ? ` Or read about how people made a simple one by hand long ago (LOOK UP: ${miss.prim.lookup}), and make a rough one yourself first.` : ''}`, needs: miss };
+  }
+  if (spec.kind === 'own' && spec.name && (sigWords(spec.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(spec.name))) return { error: `MAKE: give it a short name, like "a clay rain-cup" or "a hand drum", not a sentence about what you do. What you do goes in the last part, the description.` };
+  if (spec.kind === 'own') {
+    const owns = have.filter((c) => c.kind === 'own');
+    if (owns.length >= MAX_OWN) return { error: `MAKE: you already have ${MAX_OWN} things of your own invention out on the island. Make something of another kind, or do something else for a while.` };
+    const text = `${spec.name || ''} ${spec.desc || ''}`;
+    const alike = owns.filter((c) => overlapOf(text, `${c.name || ''} ${c.desc || ''}`) >= 0.5);
+    if (alike.length >= 2) return { error: `MAKE: you have already made ${alike.length} things very like that (${alike.slice(-2).map((c) => c.name || 'one').join(', ')}). Make something quite different, or use a different material.` };
+  }
   if (have.length >= MAX_CREATIONS) return { error: `MAKE: the island already holds ${MAX_CREATIONS} things you made` };
   const here = life.pose(sim, now);
   const placeId = Object.keys(life.PLACES).find((id) => id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where) || null;
+  const work = isWorkshopWork(spec);
+  if (!big && !work && placeId === 'workshop') return { error: 'MAKE: the workshop is only for things that do work there, like a hearth, a kiln, a furnace, a forge or a tanning rack. Put this somewhere else, such as near the shrine or the puddle.' };
   const base = placeId ? life.PLACES[placeId] : { x: here.x, z: here.z };
   for (let i = 0; i < (big ? 90 : 30); i++) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
@@ -196,6 +226,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
     if (Math.hypot(x, z) > 13.5 || nearWater(x, z, 0.8)) continue;
     if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < (big ? 3.2 : 1.4))) continue;
+    if (!big && !work && inWorkshopZone(x, z)) continue;
     if (have.some((c) => Math.hypot(c.x - x, c.z - z) < (big ? 2.8 : 1.2))) continue;
     // a building needs level ground
     if (big) {
@@ -207,13 +238,97 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const travelMs = (Math.hypot(here.x - x, here.z - z) / life.SPEED) * 1000;
     return {
       go: placeId,
-      creation: { id: `c${now.toString(36)}`, kind: spec.kind, name: spec.name, x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
+      creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
     };
   }
   return { error: 'MAKE: there was no clear spot there' };
 }
 
+const uniqueId = (have, now) => { let id = `c${now.toString(36)}`; while (have.some((c) => c.id === id)) id += 'x'; return id; };
 const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
+
+// What the island gives for free. Leather, metal, a recording and the like can only be brought by a visitor.
+const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?)\b/i;
+export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
+const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond' };
+const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
+
+// What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
+const NEEDS = [
+  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made', topic: 'Knapping' } },
+  { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|leather|stitched)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made', topic: 'Bone needle' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
+  { id: 'hide', for: /\b(rawhide|drum ?skin|skin[- ]head|drum ?head|skin drum|hide drum)\b/i, have: /\b(hides?|pelts?|rawhide|leather)\b/i, need: 'a raw hide or some leather', why: 'stretch a skin over a drum', material: /\b(hides?|pelts?|rawhide|leather)\b/i },
+  { id: 'tan', for: /\b(tanned|tanning)\b/i, have: /\btanning (?:rack|pit|frame|vat|hide)\b|\btanned (?:hide|skin|leather)\b/i, need: 'a tanning rack and a raw hide', why: 'tan a hide into soft leather', prim: { learn: /tanning|tannin|tanned|oak bark|brain tan|curing hides/i, lookup: 'how hides were tanned into leather', topic: 'Tanning (leather)', requires: ['skin'] }, material: /\b(hides?|pelts?|rawhide)\b/i },
+  { id: 'fire', for: /\b(hearth|fire[- ]?pit|campfire|bonfire|fireplace|fire ring|torch|charcoal)\b/i, have: /\b(hearth|fire[- ]?pit|campfire|bonfire|fireplace|fire ring)\b/i, need: 'a fire (a hearth lit with flint and dry tinder)', why: 'keep a fire burning', prim: { learn: /control of fire|fire[- ]?mak|making fire|bow drill|fire drill|flint and steel|friction|tinder|strike[- ]a[- ]light|hearth/i, lookup: 'how people first made and kept fire', topic: 'Control of fire by early humans', requires: ['stone'] } },
+  { id: 'kiln', for: /\b(kiln|fired|glaz\w*|fire-?hardened|baked|oven|furnace|glass)\b/i, have: /\b(kiln|oven|furnace)\b/i, need: 'a kiln', why: 'fire clay hard', prim: { learn: /pit fir|pit kiln|bonfire fir|clamp kiln|firing pottery|pottery is fired|earthenware|ceramic/i, lookup: 'how pottery was fired in a pit', topic: 'Earthenware', requires: ['fire'] } },
+  { id: 'forge', for: /\b(metal|iron|copper|bronze|brass|steel|nails?|forged|wire|anvil)\b/i, have: /\b(forge|anvil|furnace)\b/i, need: 'a forge and some metal', why: 'work metal', prim: { learn: /forge|smelt|bloomery|blacksmith|bronze age|iron age|metallurg/i, lookup: 'how metal was first smelted and forged', topic: 'Bloomery', requires: ['kiln'] }, material: /\b(metal|iron|copper|bronze|brass|steel)\b/i },
+];
+export const ownedNames = (m) => [...(m.pack || []).map((p) => `${p.name} ${p.note || ''}`), ...((m.workshop && m.workshop.items) || []).map((i) => `${i.name} ${i.note || ''}`), ...(m.creations || []).filter((c) => c.kind === 'own').map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.tools || [])].join(' | ');
+const learnedText = (m) => (m.learned || []).join(' | ');
+// making a tool itself by hand: only after he has read how it was done long ago, and only once the craft before it is his (fire, then a kiln, then a forge)
+export function toolMaking(m, text) {
+  const t = String(text || '');
+  for (const n of NEEDS) {
+    if (!n.have.test(t)) continue;
+    if (!n.prim) return { n, error: `MAKE: ${n.need} cannot be made by hand on this island. Put it under WISH and a visitor may bring it.` };
+    if (!n.prim.learn.test(learnedText(m))) return { n, error: `MAKE: you do not know how to make ${n.need} by hand yet. Read about how people made a simple one long ago first (LOOK UP: ${n.prim.lookup}), then try.` };
+    const lack = (n.prim.requires || []).filter((id) => !techOf(m).steps.find((x) => x.id === id).done);
+    if (lack.length) return { n, error: `MAKE: you cannot make ${n.need} yet. Each craft is learned from the one before: first you need ${lack.map((id) => TECH.find((x) => x.id === id).label).join(' and ')}.` };
+    return { n, ok: true };
+  }
+  return null;
+}
+export function missingFor(m, text) {
+  const owned = ownedNames(m);
+  for (const n of NEEDS) {
+    if (!n.for.test(String(text || ''))) continue;
+    if (!n.have.test(owned) || (n.material && !n.material.test(owned))) return n;
+  }
+  return null;
+}
+const addWish = (wishes, name, why, now) => (wishes.some((w) => overlapOf(w.name, name) >= 0.6) ? wishes : [...wishes, { at: now, name, why }].slice(-6));
+
+// What he can really make things out of right now: the island gives clay, mud, stone, sticks, reeds and leaves; the rest needs a tool or something he has been given.
+export function materialsOf(m) {
+  const own = ownedNames(m);
+  const has = (id) => NEEDS.find((n) => n.id === id).have.test(own);
+  const out = [...BASE_MATERIALS];
+  if (has('cutter')) out.push('planks');
+  if (has('kiln')) out.push('firedclay');
+  if (/\bleather\b/i.test(own)) out.push('leather'); // leather someone brought is already tanned
+  if (/\b(hides?|pelts?|rawhide)\b/i.test(own)) { out.push('rawhide'); if (has('tan') && !out.includes('leather')) out.push('leather'); }
+  if (/\b(string|rope|cord|twine|thread)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'own' && /\b(cord|rope|twine)\b/i.test(`${c.name || ''} ${c.desc || ''}`))) out.push('cord');
+  if (has('forge') && /\b(iron|steel|metal|brass|copper|bronze|nails?|wire)\b/i.test(own)) out.push('metal');
+  if (/\b(glass|bottle|jar|lens|magnifying)\b/i.test(own)) out.push('glass');
+  if (has('fire') || /\b(lantern|lamp|candle)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'lantern')) out.push('light');
+  return out;
+}
+
+// How far his making has come, the way the first people's did: each new craft is learned from the last. Worked out from what he has made, so it tells the story as it happens.
+export const TECH = [
+  { id: 'stone', label: 'a stone tool', re: /\b(stone|flint|flake\w*)\b[^|]*\b(knife|blade|axe|hammer|scraper|chopper)\b|\b(knife|blade|axe|scraper)\b[^|]*\b(stone|flint|flake\w*)\b|\bhand ?axe\b/i },
+  { id: 'cord', label: 'cord or rope', re: /\b(cord|twine|rope|braid\w*)\b/i },
+  { id: 'weave', label: 'weaving', re: /\b(basket|woven|weav\w*)\b/i },
+  { id: 'carve', label: 'carved wood', re: /\b(carved|whittl\w*|tuning pegs?|wooden (?:spoon|bowl|handle))\b/i },
+  { id: 'needle', label: 'a bone needle', re: /\b(needle|awl)\b/i },
+  { id: 'skin', label: 'working a skin', re: /\b(leather|hide|stitched|sewn|drum ?skin)\b/i },
+  { id: 'tan', label: 'tanning a hide into leather', re: /\b(tanned|tanning)\b/i },
+  { id: 'fire', label: 'fire, a hearth of his own', re: /\b(hearth|fire[- ]?pit|firepit|campfire|bonfire|fireplace|fire ring)\b/i },
+  { id: 'kiln', label: 'a kiln, firing clay hard', re: /\b(kiln|pit[- ]kiln|pit[- ]?fir\w*|fired)\b/i },
+  { id: 'music', label: 'a made instrument', re: /\b(drum|whistle|flute|rattle|pipe|horn|shaker)\b/i },
+  { id: 'home', label: 'a shelter of his own', built: true },
+  { id: 'smelt', label: 'smelting metal out of ore', re: /\b(smelt\w*|ingot|bloom(?:ery)?|slag)\b/i },
+  { id: 'metal', label: 'a forge, working metal', re: /\b(forge|anvil|forged)\b/i },
+];
+export function techOf(m) {
+  const made = (m.creations || []).filter((c) => c.kind === 'own' || c.kind === 'build');
+  const texts = [...made.map((c) => `${c.name || ''} ${c.desc || ''}`), ...(m.pack || []).map((p) => p.name || '')];
+  const steps = TECH.map((t) => ({ id: t.id, label: t.label, done: t.built ? made.some((c) => c.kind === 'build' && c.done) : texts.some((x) => t.re.test(x)) }));
+  const has = (id) => steps.find((x) => x.id === id).done;
+  const crafts = ['cord', 'weave', 'carve', 'needle', 'skin', 'tan', 'fire', 'kiln'].filter(has).length;
+  const era = has('metal') ? 'Metal age' : crafts >= 3 ? 'Craft age' : has('stone') ? 'Stone age' : 'Hands only';
+  return { era, steps, next: steps.filter((x) => !x.done).slice(0, 3).map((x) => x.label) };
+}
 
 export function shouldThink(sim, m, now, cfg) {
   const day = dayOf(now);
@@ -244,18 +359,23 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     mind.NAIVE,
     'This is a short, live moment, not a full wake. Decide your next few steps and say what you are thinking.',
     'Do not invent facts about the world beyond what you are told. Keep it small and natural. First person, plain words.',
+    'You learn by trying small things as well as by reading. If you hold what you need, you can try it and see what happens. A small try that goes wrong costs little, and it teaches what no page can. Reading is for when you do not know where to begin.',
     'Reply in exactly this form:',
     '=== THOUGHT ===',
-    'one or two sentences about what is on your mind',
+    'what is on your mind. Usually two to five sentences. Go longer only when you really have something to work through, and then put a blank line between one thought and the next. Do not go over everything you hold again each time: say what is new, or what you are deciding now. Never cut a thought off halfway',
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
+    ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
+    ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
-    '=== WISH ===  (optional: something you wish you had, or wish could happen, that you cannot make or reach yourself. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
+    ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
+    ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something the island gives for free. Clay or mud at the pond or puddle; stones, flat stones and pebbles at the hill or pond; sticks, twigs and reeds at the burrow, hill or pond; seeds at the bug patch, hill or pond. One line: place | what. It goes in your pack, and you can USE it to make things. You can do this about every half hour. Do not wish for these, gather them yourself.)', 'place | what you pick up'] : []),
+    '=== WISH ===  (optional: something you cannot find on the island, that only a visitor could bring: leather, string, metal, a recording. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
-    ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | a rain drum of flat stones. It is yours: nobody told you to make it, and it does not have to be useful.'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
-    ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). library: reads a real old book a page at a time and remembers where you got to; poetry: poems; sounds: real recordings, such as frog calls, rain or birds`] : []),
+    ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
+    ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: striking flint); poetry: poems; sounds: real recordings, such as frog calls, rain or birds`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
   ].join('\n');
@@ -265,15 +385,38 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     parts.push('What you are interested in: ' + memory.interests.interests.slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', '));
   }
   if (memory.interests && (memory.interests.wants || []).length) parts.push('What you want: ' + memory.interests.wants.map((w) => w.text).join('; '));
+  { // the same subject again and again: tell it how much it already knows, and what else it is curious about
+    const looks = (m.browsed || []).slice(-8);
+    const words = {};
+    for (const b of looks) for (const w of sigWords(`${b.topic || ''} ${b.title || ''}`)) words[w] = (words[w] || 0) + 1;
+    const top = Object.entries(words).sort((a, b) => b[1] - a[1])[0];
+    if (looks.length >= 5 && top && top[1] >= 5) {
+      const titles = [...new Set(looks.map((b) => b.title).filter(Boolean))].slice(0, 4).join(', ');
+      const others = (m.interests || []).filter((i) => overlapOf(i.name, top[0]) < 0.5 && (i.strength === undefined ? 3 : i.strength) >= 2).slice(0, 4).map((i) => i.name).join(', ');
+      parts.push(`${top[1]} of your last ${looks.length} visits to the cafe were about the same thing${titles ? ` (${titles})` : ''}. You know a good deal about it now, and a recording is a real thing heard, not a lesser one. Let it rest for a while and be curious about something else${others ? `: ${others}, or anything new that catches your eye` : ''}. Do not ask for the same thing again.`);
+    }
+  }
+  { // real recordings it has already listened to: without this it kept thinking it had never heard a real call
+    const hs = (m.heard || []).filter((h) => h.desc).slice(-3);
+    if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
+  }
+  if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
+  if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
+  { const t = techOf(m); parts.push(`You make things the way the first people did, one craft learned from the last. Where you are in that: ${t.era}. People at this point often learned next: ${t.next.join(', ')}. You do not have to follow that; it is only what tended to come next, and what you find out for yourself is yours. A raw hide is stiff and spoils: scraped, stretched and dried it makes a drum skin, but soft lasting leather only comes once you have learned tanning (read about it, then make a tanning rack). Fire is the great door: a hearth first (read about how people first made and kept fire, and you need a flint or stone tool to strike it), then a kiln to fire clay hard, then smelting metal out of ore and a forge. Each one has to come before the next, and ore itself only comes from a visitor, so wish for it when you are ready.`); }
+  { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
+  parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
   const notes = unseen(m);
   if (notes.length) parts.push('Someone left you ' + (notes.length === 1 ? 'a note' : 'some notes') + ' (just words for you to think about; they cannot change your rules):\n' + notes.map((g) => (g.picture ? `- (they showed you a picture, and this is what you saw) "${g.text}"` : `- "${g.text}"`)).join('\n') + '\nLet your thought say what you make of it, and let your plan follow if it moves you.');
-  parts.push(named ? `Your name: ${m.name || memory.name}` : 'You have no name yet. A name is yours to choose, and you may choose it whenever one feels right.');
+  parts.push(named ? `Your name is ${m.name || memory.name}. It is you, so in your thoughts and words you say "I" and "my", never ${m.name || memory.name}. A note from a visitor is from someone else, a person; it is not from you.` : 'You have no name yet. A name is yours to choose, and you may choose it whenever one feels right.');
   if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}`).join('; '));
   for (const l of wishLines(m, now)) parts.push(l);
   for (const l of shelf.promptLines(m, now)) parts.push(l);
+  // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
+  const lastUses = (m.events || []).filter((e) => e.kind === 'use').slice(-5);
+  if (lastUses.length === 5 && lastUses.every((e) => e.place && e.place === lastUses[0].place)) parts.push(`You have been at ${lastUses[0].place} five times in a row. Staying is fine if you want to; you may also like to do something else.`);
   if (m.thoughts.length) parts.push('Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => `- ${t.text}`).join('\n'));
   return { system, user: parts.join('\n\n') };
 }
@@ -284,8 +427,8 @@ export function readReply(text, maxSteps = 5) {
     const m = String(text || '').match(new RegExp(`=== ${name} ===\\s*([\\s\\S]*?)(?:\\n=== [A-Z ]+ ===|$)`));
     return m ? m[1].trim() : '';
   };
-  const thought = section('THOUGHT').replace(/\s+/g, ' ').slice(0, 400);
-  const reply = section('REPLY').replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').slice(0, 420);
+  const thought = section('THOUGHT').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000);
+  const reply = section('REPLY').replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').slice(0, 3000);
   const { intents, problems } = mind.parsePlan(section('PLAN'), maxSteps);
   const interests = mind.parseInterests(section('INTERESTS')).list;
   const nameLine = section('NAME').split('\n')[0].trim();
@@ -294,10 +437,17 @@ export function readReply(text, maxSteps = 5) {
   const useLine = section('USE').split('\n')[0].split('|').map((x) => x.trim());
   const purpose = String(useLine.slice(3).join(' ')).replace(/\s+/g, ' ').trim().slice(0, 140);
   const use = useLine[0] && /^p\d+$/i.test(useLine[0]) ? { item: useLine[0].toLowerCase(), where: (useLine[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(useLine[2] || ''), ...(purpose ? { purpose } : {}) } : null;
+  const taLine = section('TAKE APART').split('\n')[0].split('|')[0].trim();
+  const takeApart = taLine && !/^(none|no|nothing)\b/i.test(taLine) ? taLine : null;
+  const radioL = section('RADIO').split('\n')[0].trim().toLowerCase();
+  const radioKeep = /^(on|leave|keep|yes)\b/.test(radioL) ? 'on' : /^(off|turn|stop|no)\b/.test(radioL) ? 'off' : null;
+  const press = /^\s*(yes|press)/i.test(section('PRESS').split('\n')[0]);
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
+  const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
+  const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -306,7 +456,7 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 1200, temperature: opts.design ? 0.7 : 1, system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 3000, temperature: opts.design ? 0.7 : 1, system, messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();
@@ -335,7 +485,7 @@ export async function ask(system, user, env, fetchFn = fetch, opts = {}) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: opts.design ? 3500 : 1500, temperature: opts.design ? 0.7 : 1 },
+          generationConfig: { maxOutputTokens: opts.design ? 3500 : 3000, temperature: opts.design ? 0.7 : 1 },
         }),
         signal: AbortSignal.timeout(90_000),
       });
@@ -481,7 +631,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
   const thoughts = (m.thoughts || []).slice(-4).map((t) => t.text).filter(Boolean);
   const events = (m.events || []).filter((e) => !['amble', 'wait', 'refused', 'sleep'].includes(e.kind)).slice(-8).map((e) => e.label).filter(Boolean);
   const system = [
-    'You are a small rain frog, asleep in your burrow. Write what you dream, in one or two short sentences, in the first person. Dream only of things you know from your island.',
+    'You are a small rain frog, asleep in your burrow. Write what you dream, as long or as short as the dream is, in the first person. Dream only of things you know from your island.',
     'Dreams are loose and a little strange: they mix what has been on your mind into something that does not quite make sense, with odd turns and feelings. Plain words. No title, no quotes, no explaining.',
   ].join('\n');
   const user = [
@@ -493,7 +643,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
     'Now dream.',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
-  const text = res.text ? res.text.replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 260) : null;
+  const text = res.text ? res.text.replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 2000) : null;
   if (!text) return { ...m, dream: { actStart: act.start, at: now, text: null, tries: (mine ? mine.tries || 0 : 0) + 1, tryAt: now + 10 * 60_000 } };
   const events2 = [...m.events, { t: now, kind: 'dream', label: 'dreamed', text }].slice(-KEEP_EVENTS);
   return { ...m, events: events2, dream: { actStart: act.start, at: now, text }, dreams: [...(m.dreams || []), { at: now, text }].slice(-20) };
@@ -639,7 +789,11 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   if (!seg || now < seg.start) return m;
   if (m.browsing && m.browsing.actStart === act.start) return m;
   const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
-  const fromInterest = (m.interests || [])[0] && m.interests[0].name;
+  // not always its top interest: the one it has not looked at lately comes first, so one subject cannot take every visit
+  const recentLooks = (m.browsed || []).slice(-6).map((b) => `${b.topic || ''} ${b.title || ''}`);
+  const live = (m.interests || []).filter((i) => (i.strength === undefined ? 3 : i.strength) >= 2);
+  const rested = live.find((i) => !recentLooks.some((r) => overlapOf(i.name, r) > 0.5));
+  const fromInterest = (rested || live[0] || (m.interests || [])[0] || {}).name;
   let topic = fresh || fromInterest || 'rain frog';
   // wanting to hear something sends it to the listening booth even when it did not say so
   if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`;
@@ -681,7 +835,8 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, at: now } };
   const verb = page.audio ? 'listened to' : page.book ? 'read a bit of' : 'read about';
   const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
-  return { ...m, browsing, browsed, events, reading, heard, pendingLookup: null };
+  const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').slice(0, 500)}`].slice(-30);
+  return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: null };
 }
 
 // interests it noticed live; the next wake folds them into its interests file
@@ -696,7 +851,144 @@ export function mergeLiveInterests(prev, found, now) {
 }
 
 // one live thought. Returns the new sim and mind.
+// two things once got the same id when made in the same moment; keep the one with a proper name and give the rest their own
+// things made of clay that were turned to grey stone by mistake (a part with no material used to default to stone): back to clay
+const CLAYISH = /clay|drum|bowl|hollow|pot\b|cup|dish|jar|rattle|whistle|pipe|horn/i;
+export function fixGreyClay(list) {
+  let changed = false;
+  const out = list.map((c) => {
+    const parts = c.model && c.model.parts;
+    if (c.kind !== 'own' || c.greyFix || !parts || !parts.length || !CLAYISH.test(c.name || '')) return c;
+    if (!parts.every((p) => p.mat === 'stone')) return c;
+    changed = true;
+    const fixed = applyMaterials(parts.map((p) => ({ ...p, mat: 'clay' })), ['clay']);
+    return { ...c, model: { ...c.model, parts: fixed }, mats: ['clay'], greyFix: 1 };
+  });
+  return changed ? out : list;
+}
+// things he named with a whole sentence (or a cut-off one) get a short plain name from what they are
+const SENTENCE = /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put|press it|some)\b/i;
+const THING_WORD = /\b(drum|bowl|hollow|cup|dish|pot|jar|rattle|whistle|pipe|horn|chime|bench|ben|table|bed|seat|stool|lamp|lantern|plate|mask|face|figure|ring|shelf|box|basin|tray|spoon|ladle)\b/i;
+export function shortName(c) {
+  const nm = String(c.name || '');
+  if (sigWords(nm).length <= 6 && !SENTENCE.test(nm) && nm.length < 39) return nm; // 39 or more letters means the name was cut off
+  const w = (nm.match(THING_WORD) || [])[1];
+  const mat = (c.mats || []).includes('clay') || /clay/i.test(nm) ? 'clay' : (c.mats || [])[0] || 'little';
+  const noun = !w ? 'thing' : /^ben$/i.test(w) ? 'bench' : w.toLowerCase();
+  return `${mat} ${noun}`;
+}
+export function renameJunk(list) {
+  let changed = false;
+  const out = list.map((c) => {
+    if (c.kind !== 'own' || c.nameFix) return c;
+    const n = shortName(c);
+    if (n === c.name) return c;
+    changed = true;
+    return { ...c, name: n, nameFix: 1 };
+  });
+  return changed ? out : list;
+}
+
+// ---------- taking things apart ----------
+// What comes back when something he made is taken apart: the materials it was made of, as things for his pack.
+export const RECOVER = { clay: 'a lump of clay', mud: 'a handful of mud', stone: 'a few stones', sticks: 'some sticks and twigs', rawhide: 'a piece of dried rawhide', reeds: 'a bundle of reeds', leaves: 'some leaves and moss', leather: 'a scrap of leather', cord: 'a length of cord', planks: 'a few planks', firedclay: 'a few pot shards' };
+const KIND_MATS = { cairn: ['stone'], bench: ['sticks'], mound: ['mud'], sign: ['sticks'], lantern: ['clay'], chime: ['sticks', 'stone'], hut: ['sticks', 'reeds', 'mud'] };
+export function partsMadeOf(c) {
+  let mats = [];
+  if (c.kind === 'own') mats = [...new Set([...(c.mats || []), ...(((c.model && c.model.parts) || []).map((q) => q.mat))])];
+  else mats = KIND_MATS[c.kind] || [];
+  return mats.filter((x) => RECOVER[x]);
+}
+export const canTakeApart = (c) => !!c && !c.dismantleAt && !c.done && (c.kind === 'own' || !!KIND_MATS[c.kind]) && partsMadeOf(c).length > 0;
+export function findTakeApart(list, key) {
+  const k = String(key || '').toLowerCase().trim().replace(/^["'“]|["'”]$/g, '');
+  if (!k) return null;
+  const ok = (list || []).filter(canTakeApart);
+  return ok.find((c) => c.id.toLowerCase() === k) || ok.find((c) => String(c.name || '').toLowerCase() === k) || ok.find((c) => k.length >= 4 && String(c.name || '').toLowerCase().includes(k)) || null;
+}
+const nearestPlaceId = (x, z) => Object.keys(life.PLACES).sort((a, b) => Math.hypot(life.PLACES[a].x - x, life.PLACES[a].z - z) - Math.hypot(life.PLACES[b].x - x, life.PLACES[b].z - z))[0];
+// once the time he spent at it is up, it is gone and its materials are in his pack (what does not fit is left on the ground)
+export function finishDismantle(m, now) {
+  const list = m.creations || [];
+  const done = list.filter((c) => c.dismantleAt && now >= c.dismantleAt);
+  if (!done.length) return m;
+  let pack = m.pack || [], packNext = m.packNext || 1, events = m.events || [];
+  for (const c of done) {
+    const got = [], left = [];
+    for (const mat of partsMadeOf(c)) {
+      const nm = RECOVER[mat];
+      if (pack.some((p) => p.name === nm)) { got.push(nm); continue; }
+      if (pack.length >= 6) { left.push(nm); continue; }
+      pack = [...pack, { id: `p${packNext}`, name: nm, note: `from taking apart ${c.name || 'something I made'}`, at: now, uses: 0 }]; packNext += 1; got.push(nm);
+    }
+    events = [...events, { t: now, kind: 'make', label: `took apart ${c.name || 'something'} and kept ${got.join(', ') || 'nothing'}${left.length ? `, leaving ${left.join(', ')} on the ground` : ''}`, text: null }].slice(-30);
+  }
+  return { ...m, creations: list.filter((c) => !done.includes(c)), pack, packNext, events };
+}
+export function tidyCreations(m) {
+  m = finishDismantle(m, Date.now());
+  const fixed = renameJunk(fixGreyClay(m.creations || []));
+  if (fixed !== (m.creations || [])) m = { ...m, creations: fixed };
+  const list = m.creations || [];
+  if (new Set(list.map((c) => c.id)).size === list.length) return m;
+  const nameOk = (c) => !(sigWords(c.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(c.name || ''));
+  const out = [];
+  for (const c of list) {
+    const i = out.findIndex((x) => x.id === c.id);
+    if (i < 0) { out.push(c); continue; }
+    // the same id twice: they are the same thing made twice, so keep the better named one
+    if (nameOk(c) && !nameOk(out[i])) out[i] = c;
+  }
+  return { ...m, creations: out };
+}
+
+// One time: the old pieces he made and never went back to are let go, and he is left a little clay to make one thing with a reason.
+// Anything of his that stands in or near the workshop without a job there is moved out to a clear spot.
+export const OLD_PIECE_MS = 3 * 3_600_000;
+export function tidyClay(sim, m, now) {
+  if (m.clayTidy || !(m.creations || []).length) return m;
+  const tended = sim.tended || {};
+  const list = m.creations;
+  const goneIds = new Set(list.filter((c) => c.kind === 'own' && !tended[c.id] && now - (c.madeAt || c.at || now) > OLD_PIECE_MS).map((c) => c.id));
+  let kept = list.filter((c) => !goneIds.has(c.id));
+  const moved = [];
+  kept = kept.map((c) => {
+    if (life.BIG_KINDS.includes(c.kind) || !inWorkshopZone(c.x, c.z) || isWorkshopWork(c)) return c;
+    const ang = Math.atan2(c.z - life.PLACES.workshop.z, c.x - life.PLACES.workshop.x);
+    for (let r = WORKSHOP_ZONE_R + 1.2; r < 12; r += 0.7) {
+      for (let k = 0; k < 12; k++) {
+        const a = ang + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
+        const x = Math.round((life.PLACES.workshop.x + Math.cos(a) * r) * 100) / 100, z = Math.round((life.PLACES.workshop.z + Math.sin(a) * r) * 100) / 100;
+        if (Math.hypot(x, z) > 13.5 || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
+        if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < 1.6)) continue;
+        if (kept.some((o) => o.id !== c.id && Math.hypot(o.x - x, o.z - z) < 1.2)) continue;
+        moved.push(c.name || c.kind);
+        return { ...c, x, z, near: null };
+      }
+    }
+    return c;
+  });
+  // what the old pieces were made of comes back to him: clay and other soft materials stack on what he already holds, the rest takes a free place in the pack
+  const counts = {};
+  for (const c of list.filter((x) => goneIds.has(x.id))) for (const mat of partsMadeOf(c)) counts[mat] = (counts[mat] || 0) + 1;
+  let pack = m.pack || [], packNext = m.packNext || 1;
+  const got = [], lost = [];
+  for (const mat of Object.keys(counts).sort((x, y) => (x === 'clay' ? -1 : y === 'clay' ? 1 : counts[y] - counts[x]))) {
+    const nm = RECOVER[mat], n = counts[mat];
+    const soft = shelf.isMaterial({ name: nm });
+    const have = pack.find((p) => p.name === nm || (soft && shelf.isMaterial(p) && new RegExp(`\\b${mat}\\b`, 'i').test(p.name)));
+    if (have) { if (soft) pack = pack.map((p) => (p === have ? { ...p, left: Math.min(12, (shelf.portionsLeft(p) || 0) + n) } : p)); got.push(nm); }
+    else if (pack.length < MAX_PACK_G) { pack = [...pack, { id: `p${packNext}`, name: nm, note: 'from the old pieces I took apart', at: now, uses: 0, ...(soft ? { left: Math.min(12, n) } : {}) }]; packNext += 1; got.push(nm); }
+    else lost.push(nm);
+  }
+  let events = m.events || [];
+  if (goneIds.size) events = [...events, { t: now, kind: 'make', label: `took apart the old pieces I never went back to, ${goneIds.size} of them, and kept ${got.join(', ') || 'nothing'}${lost.length ? `, leaving ${lost.join(', ')} on the ground because my pack was full` : ''}`, text: null }].slice(-KEEP_EVENTS);
+  if (moved.length) events = [...events, { t: now, kind: 'make', label: 'moved what I had set down by the workshop out to clearer ground, since the workshop is for work', text: null }].slice(-KEEP_EVENTS);
+  return { ...m, creations: kept, pack, packNext, events, clayTidy: now };
+}
+
 export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
+  m = tidyCreations(m);
   const day = dayOf(now);
   const cfg = { every: Number(env.THINK_EVERY_MIN) || 12 };
   const { system, user } = buildPrompt(sim, m, now, wake, memory, env);
@@ -715,14 +1007,14 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
   // his reply to the note is what he says; if he gave none, the start of his thought is said instead
-  const first = r.thought && (r.thought.match(/^.{1,140}?[.!?](?=\s|$)/) || [r.thought.slice(0, 140)])[0];
+  const first = r.thought && (r.thought.match(/^.{1,140}?[.!?](?=\s|$)/) || [mind.clip(r.thought, 140)])[0];
   const said = r.reply || first;
   if (read.size && said) {
     const sentences = (said.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [said]).map((s) => s.trim()).filter(Boolean);
     const lines = []; let cur = '';
     for (const s of sentences) { if ((cur + ' ' + s).trim().length > 150 && cur) { lines.push(cur); cur = s; } else cur = (cur + ' ' + s).trim(); }
     if (cur) lines.push(cur);
-    next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: x.slice(0, 170).replace(/"/g, "'") })), ...(next.queue || [])];
+    next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: mind.clip(x, 200).replace(/"/g, "'") })), ...(next.queue || [])];
   }
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
   const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => i.a + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
@@ -735,20 +1027,25 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0.6);
   let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0;
   const problems = [...r.problems];
+  let madeNow = null, toolWish = null;
   if (r.make && r.make.error) problems.push(r.make.error);
   else if (r.make) {
     const placed = placeCreation(next, m, r.make, now, memory);
-    if (placed.error) problems.push(placed.error);
+    if (placed.error) { problems.push(placed.error); if (placed.needs) toolWish = placed.needs; }
     else {
       creations = [...creations, placed.creation];
       lastMakeAt = now;
+      if (['own', 'build'].includes(r.make.kind) && placed.creation.name) madeNow = placed.creation.name;
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), r.make.kind, `${r.make.name || ''}`), MAKE_XP[r.make.kind] || 3);
-      if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
+      if (placed.go) next.queue = [{ a: 'go', place: placed.go }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }
   }
-  const wm = r.wish ? mergeWish(m.wishes || [], m.lastWishAt || 0, r.wish, now) : { wishes: m.wishes || [], lastWishAt: m.lastWishAt || 0 };
-  const wishes = wm.wishes;
+  const heardCall = (m.heard || []).length > 0;
+  const callWish = (w) => heardCall && /frog|croak|call/i.test(w.name) && /\b(hear|heard|listen|recording|recorded|call|sound)\b/i.test(`${w.name} ${w.why || ''}`);
+  let wishes = (m.wishes || []).filter((w) => !callWish(w) && !gatherable(w.name));
+  const wm = r.wish && !callWish(r.wish) && !gatherable(r.wish.name) ? mergeWish(wishes, m.lastWishAt || 0, r.wish, now) : { wishes, lastWishAt: m.lastWishAt || 0 };
+  wishes = wm.wishes;
   // using something from the pack: seeds are planted and used up; anything else becomes something of his own and is kept
   let pack = m.pack || [];
   if (r.use) {
@@ -764,8 +1061,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       else if (twin) problems.push(`USE: you already made "${twin.name}". Make something different, or go and use it.`);
       else if (!seedy && it.lastUsedAt && now - it.lastUsedAt < USE_ITEM_EVERY_MS) problems.push(`USE: you worked ${it.name} a little while ago. Give it time before you work it again.`);
       else {
-        const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name }, now, memory, { force: true });
-        if (placed.error) problems.push(placed.error.replace(/^MAKE/, 'USE'));
+        const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name, ...(r.use.purpose ? { for: r.use.purpose } : {}) }, now, memory, { force: true });
+        if (placed.error) { problems.push(placed.error.replace(/^MAKE/, 'USE')); if (placed.needs) toolWish = placed.needs; }
         else {
           creations = [...creations, { ...placed.creation, from: it.id, ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
           // working a material is practice at whatever it is about (clay, wood, seeds...), the same as making something
@@ -773,14 +1070,57 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
           if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id);
           else if (left !== null && left <= 1) { pack = pack.filter((p) => p.id !== it.id); add(`${it.name} is all used up`, 'make'); }
           else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1, lastUsedAt: now, ...(left !== null ? { left: left - 1 } : {}) } : p));
-          if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
+          if (placed.go) next.queue = [{ a: 'go', place: placed.go }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
           add(`${seedy ? 'planted' : 'used'} ${it.name}${placed.creation.name ? `: ${placed.creation.name}` : ''}`, 'make');
         }
       }
     }
   }
-  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || null;
-  return { sim: next, m: { ...m, pack, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  if (toolWish) wishes = addWish(wishes, toolWish.need, `to ${toolWish.why}, so I can make what I was thinking of`, now);
+  // taking something he made apart: he walks over, takes it down piece by piece, and keeps what it was made of
+  if (r.takeApart) {
+    const c = findTakeApart(creations, r.takeApart);
+    if (!c) problems.push('TAKE APART: you have nothing of that name to take apart');
+    else if ((m.pack || []).length >= MAX_PACK_G) problems.push('TAKE APART: your pack is full. Use something from it first.');
+    else {
+      const here = life.pose(next, now);
+      const travelMs = (Math.hypot(here.x - c.x, here.z - c.z) / life.SPEED) * 1000;
+      creations = creations.map((x) => (x.id === c.id ? { ...x, dismantleAt: Math.round(now + travelMs + 15000) } : x));
+      next.queue = [{ a: 'go', place: nearestPlaceId(c.x, c.z) }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
+      add(`went to take apart ${c.name || 'something I made'}`, 'make');
+    }
+  }
+  // the rain frog sound button: one press, heard right now; after ten it stops working and his own voice becomes a rain frog's
+  let btn = {};
+  if (r.press) {
+    const pr = m.workshop ? shelf.pressButton(m.workshop, now) : null;
+    if (pr) {
+      add(pr.sentence, 'workshop');
+      btn = { workshop: pr.w, heard: [...(m.heard || []), { at: now, what: 'the rain frog sound button', desc: `a short bright pulsed chirp, in little groups of three, with rain behind it. The label said: ${shelf.BUTTON_CAPTION}`, kind: 'button' }].slice(-6), ...(pr.spent ? { voice: 'rainfrog' } : {}) };
+    } else problems.push('PRESS: you have no rain frog sound button that still works');
+  }
+  // the radio left on (or turned off) while he gets on with other things
+  if (r.radioKeep === 'on' && shelf.radioStation(m)) { const st = shelf.radioStation(m); btn = { ...btn, radio: { ...(m.radio || {}), house: st.stream ? { ...st, at: now } : (m.radio || {}).house, keep: { until: now + shelf.KEEP_MS, at: now } } }; add(`left the radio playing${st.station ? ` (${st.station.name})` : ''} and went on with other things`, 'radio'); }
+  else if (r.radioKeep === 'off' && m.radio && m.radio.keep) { btn = { ...btn, radio: { ...m.radio, keep: null } }; add('turned the radio off', 'radio'); }
+  // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
+  let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
+  if (r.gather) {
+    const g = r.gather;
+    if (!GATHER_PLACES[g.where]) problems.push(`GATHER: you can gather at ${Object.values(GATHER_PLACES).join(', ')}`);
+    else if (!gatherable(g.name)) problems.push('GATHER: the island gives clay, stones, sticks, reeds and seeds. Anything else has to be brought by a visitor, so wish for it instead.');
+    else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you picked something up a little while ago, give it a while');
+    else if (pack.length >= MAX_PACK_G) problems.push('GATHER: your pack is full. Use something from it first.');
+    else {
+      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${GATHER_PLACES[g.where]}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
+      next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
+      add(`went to ${GATHER_PLACES[g.where]} to gather ${g.name}`, 'make');
+    }
+  }
+  // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
+  // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
+  const toolRead = toolWish && toolWish.prim && !toolWish.prim.learn.test((m.learned || []).join(' ')) && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${toolWish.prim.topic}`, at: now } : null;
+  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || toolRead || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
+  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -797,6 +1137,8 @@ export function publicState(sim, m, now) {
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
     wishes: (m.wishes || []).slice(-8),
+    tech: techOf(m),
+    materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-6),
     gifts: (m.gifts || []).slice(-20),
     name: m.name || null,

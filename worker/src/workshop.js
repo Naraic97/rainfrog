@@ -2,9 +2,9 @@
 // so what the page shows (and what it hears) is what the frog is doing.
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation } from './brain.js';
+import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
-import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText } from '../../docs/shapes.js';
+import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
 // a frequency written in words or numbers, as someone might leave it in a note: 198 kHz, 93.5 FM, 648 MW, 198 lw
@@ -12,7 +12,7 @@ const unitWave = (num, unit) => { const u = String(unit || '').toLowerCase(); if
 export function frequenciesIn(text) { const out = []; for (const m of String(text || '').matchAll(/(\d{1,5}(?:\.\d+)?)\s*(khz|mhz|lw|mw|fm|sw)\b/gi)) { const n = Number(m[1]), w = unitWave(n, m[2]); if (w && n >= WAVES[w].min - 1 && n <= WAVES[w].max + 1) out.push({ wave: w, freq: n }); } return out; }
 // stations played lately, so a wider range comes round instead of the same few
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
-import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt } from './shelf.js';
+import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
 
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
 const addEvent = (m, e) => ({ ...m, events: [...m.events, e].slice(-KEEP_EVENTS) });
@@ -46,15 +46,23 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
 }
 
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
+export const OWN_REV = 4; // a new set of rules for what he can make things from: everything he has made gets drawn again once
+// how hand-made things really look, so they come out simple and believable rather than busy
+const OWN_BRIEF = [
+  'FOR THIS ONE (this overrides the part count above): keep it a simple, believable object with ONE clear silhouette, 6 to 12 parts, shaped by hand. Nothing floats, no stray sticks poking out, no cages, no legs or arms unless the name says so, and no flat stone disc under it unless it really is a stand.',
+  'How hand-made things really look: a clay drum is a barrel (a squat or tall cylinder of clay, slightly wider in the middle if you can) with a flat round skin stretched over the open top, held by a ring around the rim, and a small stick beater lying beside it; nothing else. A clay bowl is a wide frustum, narrower at the bottom, with a thick rim. A rain-cup is a narrow tall frustum with a thick lip. A hollow or dish is a shallow bowl pressed into a low mound. A bench is a flat seat on two to four legs. A face is a rounded lump with two eyes, a nose and a mouth pressed in. A rattle is a small hollow ball on a short handle. A whistle or pipe is a short tube with a mouthpiece end and small holes. A lump of clay is just a lump.',
+].join('\n');
 export async function designOwnStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
-  const triesOf = (x) => (x.designRev === MODEL_VERSION ? x.designTries || 0 : 0);
-  const c = (m.creations || []).find((x) => x.kind === 'own' && (!x.model || x.model.v !== MODEL_VERSION) && triesOf(x) < 3);
+  const triesOf = (x) => (x.designRev === OWN_REV ? x.designTries || 0 : 0);
+  const c = (m.creations || []).find((x) => x.kind === 'own' && !(x.designRev === OWN_REV && (x.designOk || triesOf(x) >= 3)));
   if (!c) return m;
-  const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.';
-  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(res.text) : null;
-  const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model } : {}), designRev: MODEL_VERSION, designTries: triesOf(x) + (model ? 0 : 1) } : x));
+  const allowed = materialsOf(m);
+  const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + OWN_BRIEF + '\n' + materialRules(allowed);
+  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
+  const model = res.text ? modelFromText(res.text, allowed) : null;
+  const mats = model ? [...new Set(model.parts.map((p) => p.mat).filter(Boolean))] : null;
+  const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model, mats, designOk: true } : {}), designRev: OWN_REV, designTries: triesOf(x) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };
 }
 
@@ -67,15 +75,16 @@ export async function buildStep(m, now, env, fetchFn = fetch) {
   const have = (c.model && c.model.parts) || [];
   const brief = (p) => `${p.shape} size ${p.size.map((v) => +v.toFixed(2)).join(',')} pos ${p.pos.map((v) => +v.toFixed(2)).join(',')}${p.rot.some((r) => r) ? ` rot ${p.rot.map((v) => +v.toFixed(2)).join(',')}` : ''} ${p.color}${p.glow ? ' glow' : ''}`;
   const user = `Structure: ${c.name || 'a small shelter'}.\nThis is stage ${stage} of ${BUILD_STAGES}.\nParts already built (${have.length}):\n${have.length ? have.map(brief).join('\n') : '(nothing yet)'}`;
-  const res = await ask(BUILD_SYSTEM, user, env, fetchFn, { design: true });
-  const add = res.text ? buildingPartsFromText(res.text, MAX_BUILD_PARTS - have.length) : null;
+  const allowed = materialsOf(m);
+  const res = await ask(BUILD_SYSTEM + '\n' + materialRules(allowed), user, env, fetchFn, { design: true });
+  const add = res.text ? buildingPartsFromText(res.text, MAX_BUILD_PARTS - have.length, allowed) : null;
   const wait = Number(env.BUILD_EVERY_MIN) > 0 ? Number(env.BUILD_EVERY_MIN) * 60_000 : 3 * 3600_000;
   if (!add || !add.length) {
     const fails = (c.buildFails || 0) + 1;
     return { ...m, creations: m.creations.map((x) => (x.id === c.id ? { ...x, buildFails: fails, nextAddAt: now + (fails % 3 ? 10 * 60_000 : wait) } : x)) };
   }
   const done = stage >= BUILD_STAGES || have.length + add.length >= MAX_BUILD_PARTS;
-  const next = { ...c, model: { v: MODEL_VERSION, parts: [...have, ...add] }, stage, buildFails: 0, nextAddAt: now + wait, done: done || undefined, finishedAt: done ? now : undefined };
+  const next = { ...c, model: { v: MODEL_VERSION, parts: settleParts([...have, ...add]) }, mats: [...new Set([...have, ...add].map((p) => p.mat).filter(Boolean))], stage, buildFails: 0, nextAddAt: now + wait, done: done || undefined, finishedAt: done ? now : undefined };
   const label = done ? `finished building ${c.name || 'the structure'}` : `added to ${c.name || 'the structure'} (${stage} of ${BUILD_STAGES})`;
   return addEvent({ ...m, creations: m.creations.map((x) => (x.id === c.id ? next : x)) }, { t: now, kind: 'make', label, text: null });
 }
@@ -107,6 +116,7 @@ export function offerItem(m, name, note, now, dest = 'bench') {
 
 // ---------- the bench ----------
 export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
+  if (m.workshop && !m.workshop.buttonMade) m = { ...m, workshop: withButton(m.workshop, now) }; // the rain frog sound button, left at the shrine once
   const at = doSeg(sim, 'workbench');
   if (!at || now < at.seg.start) return m;
   const mine = m.workshopNow && m.workshopNow.actStart === at.act.start ? m.workshopNow : null;
@@ -182,17 +192,19 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   if (!res.text) return retry;
   const t = String(res.text);
   const line = (k) => { const x = t.match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; };
-  const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
+  let act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
   const it = there.find((i) => i.id === line('ITEM').replace(/[^a-z0-9]/gi, '').toLowerCase());
+  if (it && it.button) act = act.startsWith('workshop') || act.startsWith('keep') ? 'carry' : 'leave'; // the button is only ever picked up (it lives in his pocket); never planted, packed or used up here
   const nm = line('NEW').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
-  const thought = line('THOUGHT').slice(0, 240), result = line('RESULT').slice(0, 300);
+  const thought = line('THOUGHT').slice(0, 2000), result = line('RESULT').slice(0, 2000);
   if (!it) return retry;
   let items = w.items, pack = m.pack || [], creations = m.creations || [], wishes = m.wishes || [], sentence = null, packNext = m.packNext || 1;
   const gone = () => { items = items.filter((i) => i.id !== it.id); };
   const toPack = () => { if (pack.length < MAX_PACK) { pack = [...pack, { id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }]; return true; } return false; };
   const words = it.name.toLowerCase().split(/\W+/).filter((x) => x.length >= 4);
   wishes = wishes.filter((x) => !words.some((wd) => x.name.toLowerCase().includes(wd)));
-  if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `picked up ${it.name} at the shrine to take to the workshop bench`; }
+  if (act === 'carry') { items = items.map((i) => (i.id === it.id ? { ...i, where: 'carried' } : i)); sentence = `picked up ${it.name} at the shrine and put it in a pocket to keep with me`; }
+  else if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `picked up ${it.name} at the shrine to take to the workshop bench`; }
   else if (act.startsWith('keep')) { if (!toPack()) return retry; gone(); sentence = `took ${it.name} from the shrine and kept it in the pack`; }
   else if (act.startsWith('plant') || act.startsWith('use')) {
     const seedy = /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note}`);
@@ -202,7 +214,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
     creations = [...creations, { ...spot.creation, from: it.id }];
     if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) gone(); else { if (toPack()) gone(); }
     sentence = `${planting ? 'planted' : 'used'} ${it.name}${nm ? ` to make ${nm}` : ''}`;
-  } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5) gone(); sentence = `left ${it.name} on the shrine for now`; }
+  } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5 && !it.button) gone(); sentence = `left ${it.name} on the shrine for now`; }
   const label = sentence.charAt(0).toUpperCase() + sentence.slice(1) + (result ? `. ${result}` : '');
   return addEvent({ ...m, creations, pack, packNext, wishes, workshop: { ...w, items, history: [...w.history, { at: now, action: act, item: it.name, text: sentence }].slice(-25) }, shrineNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label, text: thought || null });
 }
@@ -255,7 +267,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     radio = m.radio;
   }
   // the radio in the workshop is never silent: whether or not the frog is listening, a real station is kept tuned in for visitors
-  if (o.stationFn !== false && (!radio.house || !radio.house.stream || now - (radio.house.at || 0) > 25 * 60_000) && now >= (radio.houseTryAt || 0)) {
+  if (o.stationFn !== false && (!radio.house || !radio.house.stream || now - (radio.house.at || 0) > 25 * 60_000) && now >= (radio.houseTryAt || 0) && !(radio.keep && radio.keep.until > now)) {
     const hb = ['music', 'history', 'nature', 'music'][Math.floor(now / (25 * 60_000)) % 4];
     const ht = pickTopic(hb, radio, rnd());
     let real = null;
@@ -326,7 +338,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     const user = `You are tuned to ${st.station ? st.station.name : BANDS[band].name} (${st.station ? 'a real station' : BANDS[band].blurb}) at ${dialText(st.wave || 'FM', st.freq)}.\n${st.title}\n${st.extract || '(just static and a little hum)'}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
     const res = await ask(system, user, env, fetchFn);
     if (res.text) {
-      thought = res.text.replace(/\n?\s*NOTABLE:.*$/is, '').replace(/\s+/g, ' ').trim().slice(0, 300) || null;
+      thought = res.text.replace(/\n?\s*NOTABLE:.*$/is, '').replace(/\s+/g, ' ').trim().slice(0, 2000) || null;
       notable = /NOTABLE:\s*yes/i.test(res.text);
     }
   }
@@ -367,9 +379,11 @@ export function workshopPublic(sim, m, now) {
   const on = r.now && act && r.now.actStart === act.start && now < r.now.until ? r.now : null;
   const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, solved: e.solved });
   return {
+    voice: m.voice || null,
     workshop: { items: w.items, history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
+      keep: r.keep && r.keep.until > now ? { until: r.keep.until } : null,
       now: on, house: r.house && r.house.stream ? { id: r.house.id, band: r.house.band, freq: r.house.freq, wave: r.house.wave || 'FM', title: r.house.title, extract: r.house.extract, stream: r.house.stream, station: r.house.station, nowPlaying: r.house.nowPlaying } : null, dial: dialAt(now, level >= 4 ? r.found : []),
       favourites: favouritesOf(r), schedule: scheduleOf(r), found: level >= 4 ? r.found : [],
       shows: showsOf(r),

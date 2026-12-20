@@ -1,6 +1,7 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
 import { BANDS } from './radio.js';
+const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
   // the workshop and the radio
@@ -43,6 +44,21 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     wi.append(el('p', 'quiet', 'Answer a wish, or leave something for him on the offer table, in the Gifts tab.'));
     view.append(wi);
   }
+  // how far his making has come, like the first people's, one craft from the last
+  if (L.tech) {
+    const te = el('div', 'entry'); te.append(el('h2', '', 'HOW FAR HE HAS COME'));
+    te.append(el('p', 'k', L.tech.era));
+    te.append(el('p', 'quiet', L.tech.steps.map((x) => `${x.done ? '✓' : '·'} ${x.label}`).join('   ')));
+    if ((L.materials || []).length) {
+      const need = { planks: 'a knife or saw', firedclay: 'a kiln', leather: 'leather', cord: 'cord or string', metal: 'a forge and metal', glass: 'some glass', light: 'a lantern' };
+      const have = new Set(L.materials.map((x) => x.id));
+      te.append(el('h2', '', 'WHAT HE CAN MAKE THINGS FROM'));
+      te.append(el('p', 'k', L.materials.map((x) => x.label).join(', ')));
+      const lack = Object.keys(need).filter((k) => !have.has(k));
+      if (lack.length) te.append(el('p', 'quiet', 'Not yet: ' + lack.map((k) => ({ planks: 'planks', firedclay: 'fired clay', leather: 'leather', cord: 'cord', metal: 'metal', glass: 'glass', light: 'a lit flame' }[k] + ' (needs ' + need[k] + ')')).join(', ')));
+    }
+    view.append(te);
+  }
   // real recordings it has listened to at the booth, and what it made of them
   if ((L.heard || []).length) {
     const hd = el('div', 'entry'); hd.append(el('h2', '', 'WHAT HE HAS HEARD AND WATCHED'));
@@ -69,7 +85,7 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js';
+import * as life from './life.js?v=20261220r';
 import { voiceSupported, voiceOn, setVoice } from './voice.js';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
@@ -125,7 +141,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
 
   const you = box(`TALK TO ${Q.name.toUpperCase()}`);
   if (Q.waiting) you.append(el('p', 'quiet', `He has ${Q.waiting} thing${Q.waiting > 1 ? 's' : ''} to answer and is thinking about it.`));
-  for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${String(rp.to || '').slice(0, 120)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
+  for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${clip(rp.to || '', 220)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
   if (ctx.mindUrl) {
     const row = el('div', 'tellrow');
     const said = document.createElement('input'); said.placeholder = `say something to ${Q.name}`; said.maxLength = 300;
@@ -170,4 +186,44 @@ function drawCard(card, el, ago) {
   if (top.length) { const c = el('div', 'chips'); for (const i of top) { const sp = el('span', '', i.name); sp.append(el('em', '', '●'.repeat(i.strength))); c.append(sp); } card.append(c); }
   const t = Q.thought;
   if (t) { card.append(el('q', '', `“${t.text}”`)); card.append(el('small', '', `thought ${ago(t.at)}${Q.waiting ? ` · ${Q.waiting} to answer` : ''}`)); }
+}
+
+// what it has wished for, with a way to answer: it came true, not yet, or no. It hears back as something that happened to it.
+export function renderWishes(view, L, el, ctx = {}) {
+  const list = ((L && L.wishes) || []).filter((w) => w.id).slice().reverse();
+  if (!list.length) return;
+  const wrap = el('div', 'entry');
+  wrap.append(el('h2', '', 'WISHES'));
+  const key = document.createElement('input');
+  key.type = 'password'; key.placeholder = 'passphrase'; key.autocomplete = 'off'; key.value = ctx.getKey();
+  wrap.append(key);
+  const msg = el('div', 'quiet');
+  const STATUS = { open: 'waiting', later: 'told: not yet', granted: 'came true', declined: 'told: no' };
+  for (const w of list) {
+    const box = el('div', 'entry');
+    box.append(el('p', 'k', `${w.name}${w.times > 1 ? ` (wished ${w.times} times)` : ''} · ${STATUS[w.status || 'open'] || w.status}`));
+    if (w.why) box.append(el('p', '', w.why));
+    if (w.reply) box.append(el('p', 'quiet', 'Told: ' + w.reply));
+    const text = document.createElement('input'); text.maxLength = 240; text.placeholder = w.status === 'granted' ? 'already came true' : 'what happened, or what to tell it (needed for "came true")';
+    box.append(text);
+    for (const [action, label] of [['grant', 'it came true'], ['later', 'not yet'], ['decline', 'no']]) {
+      const b = el('button', '', label);
+      b.addEventListener('click', async () => {
+        msg.textContent = '';
+        if (!ctx.mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
+        b.disabled = true;
+        try {
+          const r = await fetch(ctx.mindUrl + '/wish-reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: w.id, action, text: text.value, key: key.value }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) { ctx.setKey(key.value); msg.textContent = 'Told. It will find out.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+          else msg.textContent = j.error || 'That did not work.';
+        } catch (e) { msg.textContent = 'Could not reach it just now.'; }
+        b.disabled = false;
+      });
+      box.append(b);
+    }
+    wrap.append(box);
+  }
+  wrap.append(msg);
+  view.append(wrap);
 }

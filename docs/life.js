@@ -23,31 +23,31 @@ export const PLACES = {
     feed: { doing: 'eating at the bug patch', minutes: 10, cooldown: 90, restores: { belly: 45 } },
   } },
   puddle: { name: 'the puddle', x: 4.2, z: 5.8, uses: {
-    soak: { doing: 'sitting in the puddle', minutes: 8, cooldown: 60, restores: { comfort: 35, belly: 5 } },
+    soak: { doing: 'sitting in the puddle', minutes: 15, cooldown: 5, restores: { comfort: 35, belly: 5 } },
   } },
   hill: { name: 'the hill', x: 7.2, z: 1.2, uses: {
-    lookout: { doing: 'looking out from the hill', minutes: 6, cooldown: 45, restores: { curiosity: 30 } },
+    lookout: { doing: 'looking out from the hill', minutes: 6, cooldown: 5, restores: { curiosity: 30 } },
   } },
   cafe: { name: 'the internet cafe', x: -5.2, z: -2.4, uses: {
-    browse: { doing: 'at the cafe, looking things up', minutes: 5, cooldown: 60, restores: { curiosity: 35, social: 10 }, requires: 'cafe' },
+    browse: { doing: 'at the cafe, looking things up', minutes: 5, cooldown: 5, restores: { curiosity: 35, social: 10 }, requires: 'cafe' },
   } },
   mirror: { name: 'the hand mirror', x: -1.7, z: 2.3, uses: {
-    gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 45, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
+    gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 5, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
   } },
   pond: { name: 'the pond', x: 9.0, z: -8.4, uses: {
-    swim: { doing: 'swimming in the pond', minutes: 7, cooldown: 60, restores: { comfort: 30, curiosity: 12, belly: 4 } },
+    swim: { doing: 'swimming in the pond', minutes: 10, cooldown: 5, restores: { comfort: 30, curiosity: 12, belly: 4 } },
   } },
   workshop: { name: 'the workshop', x: -9.3, z: 2.6, uses: {
-    workbench: { doing: 'working at the workbench', minutes: 8, cooldown: 45, restores: { curiosity: 22, comfort: 4 } },
+    workbench: { doing: 'working at the workbench', minutes: 8, cooldown: 5, restores: { curiosity: 22, comfort: 4 } },
   } },
   radio: { name: 'the radio', x: -7.3, z: 5.6, uses: {
-    listen: { doing: 'listening to the radio', minutes: 6, cooldown: 40, restores: { curiosity: 26, social: 8, comfort: 6 } },
+    listen: { doing: 'listening to the radio', minutes: 20, cooldown: 3, restores: { curiosity: 26, social: 8, comfort: 6 } },
   } },
   shrine: { name: 'the offering shrine', x: -4.5, z: -9.6, uses: {
-    offerings: { doing: 'looking over what was left at the shrine', minutes: 4, cooldown: 30, restores: { curiosity: 14, comfort: 4 } },
+    offerings: { doing: 'looking over what was left at the shrine', minutes: 4, cooldown: 5, restores: { curiosity: 14, comfort: 4 } },
   } },
   mailbox: { name: 'the mailbox', x: -0.6, z: -6.6, uses: {
-    mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 120, restores: { social: 20 } },
+    mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 30, restores: { social: 20 } },
   } },
 };
 
@@ -144,17 +144,41 @@ export function skillExtra(interests, practice = {}, coding = 0) {
   return out;
 }
 // its skills: one per real interest, strongest first
+// Near-duplicates are one skill: "rain frog calls", "rain frogs", "youtube: rain frog call recording" and "sounds: rain frog call" are all the same
+// interest, written differently (where a lookup came from is not part of what the interest is). They are merged into one, keeping the best name and the most xp.
+const SOURCE_PREFIX = /^\s*(youtube|sounds?|wikipedia|news|books?|library|poetry|dictionary)\s*:\s*/i;
+const FILLER = new Set(['and', 'of', 'the', 'a', 'to', 'for', 'in', 'on', 'with', 'call', 'record', 'recording', 'sound', 'video', 'clip', 'noise', 'youtube']);
+const stemOf = (w) => (w.length > 4 ? w.replace(/(ings?|es|s)$/, '') : w.replace(/s$/, ''));
+export const cleanInterestName = (n) => String(n || '').replace(SOURCE_PREFIX, '').trim();
+const groupKey = (name) => {
+  const clean = cleanInterestName(name);
+  const stems = [...new Set(wordsOf(clean).map(stemOf))].filter((w) => !FILLER.has(w)).sort();
+  return stems.length ? stems.join(' ') : interestKey(clean);
+};
+// groups of items whose names are about the same thing: the same words once fillers and plurals are ignored, or one name is the other plus a word
+// ("rain frog" and "strawberry rain frog"). Returns arrays of the original items.
+export function groupSimilar(items) {
+  const info = items.map((it) => { const key = groupKey(it.name); return { it, key, stems: new Set(key.split(' ')) }; });
+  const parent = info.map((_, i) => i);
+  const find = (i) => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  const sub = (a, b) => a.stems.size >= 2 && b.stems.size - a.stems.size <= 1 && [...a.stems].every((w) => b.stems.has(w));
+  for (let i = 0; i < info.length; i++) for (let j = i + 1; j < info.length; j++) if (info[i].key === info[j].key || sub(info[i], info[j]) || sub(info[j], info[i])) parent[find(j)] = find(i);
+  const out = new Map();
+  info.forEach((x, i) => { const r = find(i); out.set(r, [...(out.get(r) || []), x.it]); });
+  return [...out.values()];
+}
 export function skillList(interests, xp = {}, extra = {}) {
-  const seen = new Set(), out = [];
-  for (const i of interests || []) {
-    const key = interestKey(i.name);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    if ((i.strength === undefined ? 3 : i.strength) < 2) continue;
-    const total = (xp[key] || 0) + (extra[key] || 0);
-    out.push({ key, name: i.name, xp: round2(total), level: levelOf(total) });
-  }
-  return out.sort((a, b) => b.xp - a.xp);
+  const real = (interests || []).filter((i) => interestKey(i.name) && (i.strength === undefined ? 3 : i.strength) >= 2)
+    .map((i) => { const key = interestKey(i.name); return { key, name: cleanInterestName(i.name) || i.name, xp: round2((xp[key] || 0) + (extra[key] || 0)), prefixed: SOURCE_PREFIX.test(String(i.name)) }; });
+  return groupSimilar(real).map((g) => {
+    const best = g.slice().sort((a, b) => (a.prefixed - b.prefixed) || (b.xp - a.xp) || (a.name.length - b.name.length))[0];
+    const total = Math.max(...g.map((x) => x.xp));
+    return { key: best.key, name: best.name, xp: total, level: levelOf(total) };
+  }).sort((a, b) => b.xp - a.xp);
+}
+// the same for the plain list of interests it holds: one entry per real interest, strongest first
+export function mergeInterests(list) {
+  return groupSimilar(list || []).map((g) => { const best = g.slice().sort((a, b) => ((b.strength || 0) - (a.strength || 0)) || (a.name.length - b.name.length))[0]; return { ...best, name: cleanInterestName(best.name) || best.name, strength: Math.max(...g.map((x) => x.strength || 0)) }; });
 }
 // bigger abilities that are earned the same way, from a level in an interest about the right thing
 export const SKILL_GATES = {
@@ -485,7 +509,7 @@ function buildAct(s, intent, cap) {
     const u = usesOf(th);
     const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
     addWalk({ x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 });
-    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id } });
+    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? 'making music on it' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id } });
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     const to = { x: v.x * 0.88, z: v.z * 0.88 };

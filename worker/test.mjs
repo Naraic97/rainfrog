@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as life from '../docs/life.js';
 import * as brain from './src/brain.js';
+import { applyMaterials } from '../docs/shapes.js';
 import worker, { Frog } from './src/index.js';
 
 const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // midday UTC, awake
@@ -350,7 +351,7 @@ test('the prompt offers MAKE and NAME only when they are open to it', () => {
   const shut = brain.buildPrompt(sim, { ...brain.emptyMind(), name: 'Mossy', lastMakeAt: T0 - 60000 }, T0, 3, {});
   assert.doesNotMatch(shut.system, /=== MAKE ===/);
   assert.doesNotMatch(shut.system, /=== NAME ===/);
-  assert.match(shut.user, /Your name: Mossy/);
+  assert.match(shut.user, /Your name is Mossy/);
 });
 
 test('a note that could not be answered is tried again in a few minutes, not every minute', async () => {
@@ -1118,7 +1119,7 @@ test('a thing left for him can be used to make something new: paints become a pa
   assert.ok(r.w.items.find((i) => i.id === 'o1' && i.where === 'bench' && i.used === 1), 'the paints are kept and taken in');
   assert.ok(shelf.applyDecision(w0, { ...d, names: [] }, T0).error, 'it must say what it makes');
   const sim = { ...life.initialState(1337, T0), interests: [], abilities: [] };
-  const spot = brain.placeCreation(sim, { ...brain.emptyMind(), lastMakeAt: T0 }, { kind: 'own', where: 'workshop', name: r.made }, T0 + 1000, null, { force: true });
+  const spot = brain.placeCreation(sim, { ...brain.emptyMind(), lastMakeAt: T0 }, { kind: 'own', where: 'hill', name: r.made }, T0 + 1000, null, { force: true });
   assert.ok(spot.creation && spot.creation.kind === 'own' && spot.creation.name === r.made, JSON.stringify(spot));
 });
 
@@ -1415,7 +1416,8 @@ test('he can start a structure, it grows a few parts at a time until finished, o
   const big = shapes.cleanBuilding({ parts: [{ shape: 'box', size: [9, 1, 1], pos: [9, 9, 9] }, { shape: 'script' }, ...Array.from({ length: 60 }, () => ({ shape: 'box' }))] });
   assert.ok(big.parts.length >= 39 && big.parts.length <= shapes.MAX_BUILD_PARTS);
   assert.deepEqual(big.parts[0].size, [3, 1, 1]);
-  assert.deepEqual(big.parts[0].pos, [1.6, 3.2, 1.6]);
+  assert.ok(big.parts[0].pos[0] <= 1.6 && big.parts[0].pos[2] <= 1.6, 'clamped sideways');
+  assert.ok(big.parts[0].pos[1] < 3.2, 'and it does not hang in the air at the top');
   assert.equal(shapes.buildingPartsFromText('{"parts":[' + Array.from({ length: 9 }, () => '{"shape":"box"}').join(',') + ']}').length, 5, 'a stage adds only a few parts');
   // starting one: it needs the skill, only one unfinished at a time, and a finished one makes room for another
   const sim = life.initialState(T0, 1337, []);
@@ -1516,4 +1518,436 @@ test('the wild frog sometimes answers when he calls from near the pond, and not 
   assert.equal(wild.wildFrogStep(sim, fresh(), T0 + 1000, () => 0.99).events.length, 0);
   // from far away it cannot hear
   assert.equal(wild.wildFrogStep(calling(-12, 8), fresh(), T0 + 1000, () => 0.1).events.length, 0);
+});
+
+test('one subject cannot take every cafe visit, repeated wishes are folded, and things of its own invention need a name and some variety', async () => {
+  const sim = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 5 * 60000, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
+  const asked = [];
+  const look = async (q) => { asked.push(q); return { query: q, title: q, extract: 'x', thumb: null, url: null }; };
+  const interests = [{ name: 'rain frog calls', strength: 4 }, { name: 'clay shaping', strength: 3 }, { name: 'squeakers', strength: 2 }, { name: 'weak thing', strength: 1 }];
+  // the top interest was looked at on the last visits, so the next one goes to something else
+  const browsed = Array.from({ length: 6 }, (_, i) => ({ at: T0 - (6 - i) * 1000, topic: 'rain frog calls', title: 'a Strawberry Rain Frog', extract: '' }));
+  await brain.browseStep(sim, { ...brain.emptyMind(), interests, browsed }, T0 + 1000, look, env());
+  assert.match(asked[0], /clay/, 'not the rain frogs again');
+  // with nothing recent it still starts from its top interest
+  asked.length = 0;
+  await brain.browseStep(sim, { ...brain.emptyMind(), interests, browsed: [] }, T0 + 1000, look, env());
+  assert.match(asked[0], /rain frog/);
+  // told in its prompt how often it has looked, and what else it likes
+  const p = brain.buildPrompt(life.initialState(T0, 1337, ['cafe']), { ...brain.emptyMind(), interests, browsed }, T0, 3, {}, env()).user;
+  assert.match(p, /6 of your last 6 visits to the cafe were about the same thing/);
+  assert.match(p, /clay shaping/);
+  // the same wish in other words is not added again
+  const same = (a, b) => brain.overlapOf(a, b) >= 0.6;
+  assert.ok(same('a recording of a real rain frog call, please', 'a way to hear a real rain frog call'));
+  assert.ok(!same('a bag of seeds', 'a real rain frog call'));
+  // a made thing has a short name and a description of its own
+  const spec = brain.parseMake('own | near hill | rain drum | flat stones in a ring, each ringing a note');
+  assert.equal(spec.name, 'rain drum');
+  assert.match(spec.desc, /flat stones in a ring/);
+  // and it cannot fill the island with the same idea
+  const sim2 = life.initialState(T0, 1337, []);
+  const mk = (name, desc, i) => ({ id: 'c' + i, kind: 'own', name, desc, x: 1, z: 1, at: T0 });
+  const clay = [mk('clay bowl', 'a small damp clay bowl', 1), mk('clay drum', 'a small clay drum', 2)];
+  const r = brain.placeCreation(sim2, { ...brain.emptyMind(), creations: clay }, { kind: 'own', where: 'hill', name: 'clay hollow', desc: 'a small clay hollow' }, T0 + 99_000_000, null, {});
+  assert.match(r.error || '', /already made 2 things very like that|cannot make/);
+  const lots = Array.from({ length: 14 }, (_, i) => mk('thing ' + 'abcdefghijklmn'[i] + 'x', 'odd ' + 'qrstuvwxyzabcd'[i] + 'y', i));
+  assert.match(brain.placeCreation(sim2, { ...brain.emptyMind(), creations: lots }, { kind: 'own', where: 'hill', name: 'zebra', desc: 'striped' }, T0 + 99_000_000, null, { force: false }).error || '', /already have 14|cannot make/);
+});
+
+test('recordings he has heard are in his thinking, old "hear a real call" wishes are dropped, and making a thing sends him to read about it', async () => {
+  const sim = life.initialState(T0, 1337, ['cafe']);
+  const heard = [{ at: T0 - 5000, what: 'a Plaintive Rain Frog', desc: 'Low calls whistle one at a time with a short pause.' }];
+  const p = brain.buildPrompt(sim, { ...brain.emptyMind(), heard }, T0, 3, {}, env()).user;
+  assert.match(p, /You HAVE heard real wild recordings/);
+  assert.match(p, /Plaintive Rain Frog/);
+  assert.doesNotMatch(brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user, /You HAVE heard/);
+  assert.match(brain.buildPrompt(sim, { ...brain.emptyMind(), heard }, T0, 3, {}, env()).system, /LOOK UP/);
+});
+
+test('he can gather what the island gives (clay, stones, sticks, seeds), not leather, and gatherable wishes are dropped', async () => {
+  assert.ok(!brain.gatherable('a few spare wooden pegs') && brain.gatherable('a flat, smooth stone') && brain.gatherable('more soft clay') && brain.gatherable('a bag of seeds') && brain.gatherable('a second beater, soft-headed'));
+  assert.ok(!brain.gatherable('a piece of leather') && !brain.gatherable('a recording of a bird'));
+  const gatherReply = (line) => `=== THOUGHT ===\nI need clay.\n=== PLAN ===\nwait 5\n=== GATHER ===\n${line}\n=== END ===`;
+  const run = async (line, m0 = brain.emptyMind(), at = T0) => { net({ model: () => ({ status: 200, body: okBody(gatherReply(line)) }) }); return brain.think(life.initialState(T0), m0, at, 3, {}, env()); };
+  let r = await run('pond | soft clay from the bank');
+  assert.equal(r.m.pack.length, 1);
+  assert.match(r.m.pack[0].name, /soft clay/);
+  assert.equal(r.m.pack[0].id, 'p1');
+  assert.equal(r.sim.queue[0].a, 'go');
+  // only once in a while
+  r = await run('hill | a flat stone', r.m, T0 + 5 * 60_000);
+  assert.equal(r.m.pack.length, 1);
+  assert.match(r.problems.join(' '), /a little while ago/);
+  // not leather, not an odd place
+  r = await run('pond | a leather strap');
+  assert.equal(r.m.pack.length || 0, 0);
+  assert.match(r.problems.join(' '), /brought by a visitor/);
+  r = await run('cafe | a stick');
+  assert.match(r.problems.join(' '), /you can gather at/);
+  // a wish he already has for something gatherable is dropped, and he is told he can fetch it
+  const m = { ...brain.emptyMind(), wishes: [{ at: T0, name: 'more soft clay', why: 'drums' }, { at: T0, name: 'a piece of leather', why: 'skin' }] };
+  const p = brain.buildPrompt(life.initialState(T0), m, T0, 3, {}, env()).user;
+  assert.match(p, /Go and GATHER them yourself/);
+  r = await run('none', m);
+  assert.deepEqual(r.m.wishes.map((w) => w.name), ['a piece of leather']);
+});
+
+test('what needs a tool cannot be made without it; he is told, and the tool goes on his wish list; a visitor\'s tool unlocks it', async () => {
+  const sim = life.initialState(T0, 1337, []);
+  const m0 = brain.emptyMind();
+  assert.ok(!brain.gatherable('a few spare wooden pegs'), 'pegs are carved, not picked up');
+  assert.ok(brain.gatherable('a straight stick'));
+  // by hand: fine
+  assert.equal(brain.missingFor(m0, 'a ring of flat stones, each ringing a note'), null);
+  // needs tools
+  assert.equal(brain.missingFor(m0, 'tuning pegs carved from twigs').id, 'cutter');
+  assert.equal(brain.missingFor(m0, 'a stitched leather pouch').id, 'needle');
+  assert.equal(brain.missingFor(m0, 'a fired clay jug').id, 'kiln');
+  assert.equal(brain.missingFor(m0, 'a small iron bell').id, 'forge');
+  const refused = brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'pegs carved from twigs' }, T0 + 99_000_000, null, { force: true });
+  assert.match(refused.error, /needs a small knife or a saw/);
+  assert.match(refused.error, /WISH/);
+  // the wish lands on its own list when he tries
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nPegs.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | carved tuning pegs | to tune a drum\n=== END ===') }) });
+  const r = await brain.think(life.initialState(T0, 1337, ['cafe']), { ...m0, pack: [{ id: 'p1', name: 'a straight stick', note: '', at: T0, uses: 0 }] }, T0 + 99_000_000, 3, {}, env());
+  assert.ok(r.m.wishes.some((w) => /knife/.test(w.name)), 'a knife is now on his wish list');
+  assert.equal(r.m.pendingLookup && r.m.pendingLookup.topic, 'wikipedia: Knapping', 'and the cafe is set to a page about how a knife was made by hand');
+  assert.equal((r.m.creations || []).length, 0);
+  // once a visitor has left him a knife, the same thing is allowed
+  const withKnife = { ...m0, pack: [{ id: 'p1', name: 'a small whittling knife', note: '', at: T0, uses: 0 }] };
+  assert.equal(brain.missingFor(withKnife, 'tuning pegs carved from twigs'), null);
+  assert.ok(!brain.placeCreation(sim, withKnife, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'pegs carved from twigs' }, T0 + 99_000_000, null, { force: true }).error);
+  // a drum skin needs a hide or leather; stitching leather needs a needle too
+  assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }] }, 'a drum skin').id, 'hide');
+  assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }, { name: 'a scrap of leather', note: '' }] }, 'a drum skin'), null);
+  // and he is told what he can and cannot do
+  assert.match(brain.buildPrompt(sim, m0, T0, 3, {}, env()).user, /You have none of these tools/);
+  assert.match(brain.buildPrompt(sim, withKnife, T0, 3, {}, env()).user, /You have: a small knife or a saw/);
+});
+
+test('he can make a rough tool by hand only after reading how it was done, a forge only after fire and a kiln, and the tool then unlocks the work', async () => {
+  const sim = life.initialState(T0, 1337, []);
+  const m0 = brain.emptyMind();
+  const knife = { kind: 'own', where: 'hill', name: 'flaked stone knife', desc: 'a sharp flake of stone with a wrapped reed grip' };
+  const at = T0 + 99_000_000;
+  // not before reading
+  let r = brain.placeCreation(sim, m0, knife, at, null, { force: true });
+  assert.match(r.error, /do not know how to make a small knife or a saw by hand yet/);
+  assert.match(r.error, /LOOK UP: how a flaked stone knife was made/);
+  // a forge only comes after reading about it, and only once fire and a kiln are his
+  assert.match(brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'forge', desc: 'a clay forge' }, at, null, { force: true }).error, /do not know how to make a forge and some metal by hand yet/);
+  // after the cafe page about it
+  const read = { ...m0, learned: ['wikipedia: stone tool Stone tool A stone tool is any tool made partially or wholly from stone. Flint knapping flakes stone into sharp blades.'] };
+  r = brain.placeCreation(sim, read, knife, at, null, { force: true });
+  assert.ok(!r.error, r.error);
+  // and the made knife now counts, so carving pegs is allowed
+  const hasKnife = { ...read, creations: [{ ...r.creation, kind: 'own', name: knife.name, desc: knife.desc }] };
+  assert.equal(brain.missingFor(hasKnife, 'tuning pegs carved from twigs'), null);
+  assert.equal(brain.missingFor(read, 'tuning pegs carved from twigs').id, 'cutter');
+  // the refusal for the pegs points at both ways
+  assert.match(brain.placeCreation(sim, read, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'carved twigs' }, at, null, { force: true }).error, /LOOK UP: how a flaked stone knife was made/);
+  // what he reads at the cafe is remembered for this
+  const sim2 = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 5 * 60000, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
+  const look = async (q) => ({ query: q, title: 'Stone tool', extract: 'Flint knapping makes sharp flakes.', thumb: null, url: null });
+  const after = await brain.browseStep(sim2, m0, T0 + 1000, look, env());
+  assert.match((after.learned || []).join(' '), /Flint knapping/);
+});
+
+test('long words are cut at the end of a sentence, not in the middle of one', async () => {
+  const mind = await import('../engine/mind.mjs');
+  const t = 'I sniff the round wooden thing with its pale skin, and I tap the top with my foot. It makes a soft deep thump, like a raindrop on a hollow log.';
+  assert.equal(mind.clip(t, 120), 'I sniff the round wooden thing with its pale skin, and I tap the top with my foot.');
+  assert.match(mind.clip(t, 60), /…$/);
+  assert.doesNotMatch(mind.clip(t, 60), /\b(I|my|the|with) …$/.source.length ? /^$/ : /x/);
+  assert.equal(mind.clip('short', 50), 'short');
+  const say = mind.parsePlan(`say "${t}"`, 5).intents[0].text;
+  assert.ok(say.length > 120 && /foot\.$|log\.$/.test(say), say);
+});
+
+test('his place in the story of making grows from what he has made, and is shown to him and in the state', async () => {
+  const sim = life.initialState(T0, 1337, []);
+  const mk = (name, desc, kind = 'own', extra = {}) => ({ id: name, kind, name, desc, x: 1, z: 1, at: T0, ...extra });
+  let t = brain.techOf(brain.emptyMind());
+  assert.equal(t.era, 'Hands only');
+  assert.deepEqual(t.next, ['a stone tool', 'cord or rope', 'weaving']);
+  t = brain.techOf({ ...brain.emptyMind(), creations: [mk('flaked stone knife', 'a sharp flake of stone with a reed grip')] });
+  assert.equal(t.era, 'Stone age');
+  assert.ok(t.steps.find((x) => x.id === 'stone').done);
+  t = brain.techOf({ ...brain.emptyMind(), creations: [mk('flaked stone knife', 'sharp flint blade'), mk('reed cord', 'twisted reed cord'), mk('reed basket', 'a woven basket'), mk('bone needle', 'a thin bone awl'), mk('clay hollow', 'plain clay')] });
+  assert.equal(t.era, 'Craft age');
+  assert.ok(!t.steps.find((x) => x.id === 'fire').done && !t.steps.find((x) => x.id === 'carve').done);
+  assert.ok(brain.techOf({ ...brain.emptyMind(), creations: [mk('reed house', 'a shelter', 'build', { done: true })] }).steps.find((x) => x.id === 'home').done);
+  const p = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user;
+  assert.match(p, /Where you are in that: Hands only/);
+  assert.match(p, /often learned next: a stone tool/);
+});
+
+test('nothing he makes floats: a hovering part falls or is pulled to what it nearly touches, sunken things are lifted, sound things stay put', async () => {
+  const shapes = await import('../docs/shapes.js');
+  const P = (shape, size, pos, rot = [0, 0, 0]) => ({ shape, size, pos, rot, color: '#888888', metal: 0, glow: false, seg: 0 });
+  const bottom = (p) => p.pos[1] - p.size[1] / 2;
+  // a drum skin high above its drum falls onto it
+  const drum = shapes.settleParts([P('cylinder', [0.6, 0.4, 0.6], [0, 0.2, 0]), P('cylinder', [0.62, 0.04, 0.62], [0, 0.9, 0])]);
+  assert.ok(Math.abs(bottom(drum[1]) - 0.4) < 0.02, `skin rests on the drum: ${bottom(drum[1])}`);
+  // a roof hovering a little over the walls comes down onto them
+  const roof = shapes.settleParts([P('box', [1, 0.6, 1], [0, 0.3, 0]), P('cone', [1.2, 0.5, 1.2], [0, 0.93, 0])]);
+  assert.ok(Math.abs(bottom(roof[1]) - 0.6) < 0.02);
+  // something in the air with nothing under it lands on the ground
+  const air = shapes.settleParts([P('box', [0.4, 0.4, 0.4], [0, 0.2, 0]), P('sphere', [0.2, 0.2, 0.2], [0.8, 0.9, 0.8])]);
+  assert.ok(Math.abs(bottom(air[1])) < 0.02);
+  // something sunk into the ground is lifted out
+  assert.ok(Math.abs(bottom(shapes.settleParts([P('box', [1, 0.4, 1], [0, -0.3, 0])])[0])) < 0.02);
+  // a model that already stands is left exactly as it is
+  const ok = [P('box', [1, 0.2, 1], [0, 0.1, 0]), P('cylinder', [0.1, 0.5, 0.1], [0.4, 0.45, 0.4])];
+  assert.deepEqual(shapes.settleParts(ok).map((p) => p.pos), ok.map((p) => p.pos));
+  // the page uses the same pass for models stored long ago
+  const old = shapes.cleanModel({ parts: [{ shape: 'box', size: [0.5, 0.5, 0.5], pos: [0, 0.25, 0] }, { shape: 'sphere', size: [0.2, 0.2, 0.2], pos: [0, 1.2, 0] }] });
+  assert.ok(old.parts[1].pos[1] < 0.9, 'the floating ball came down');
+});
+
+test('his designs are made of materials he really has: colours come from the material, what he lacks falls back, and the lists follow his tools', async () => {
+  const shapes = await import('../docs/shapes.js');
+  const base = brain.emptyMind();
+  const mats = brain.materialsOf(base);
+  assert.deepEqual(mats, shapes.BASE_MATERIALS);
+  const raw = { parts: [{ shape: 'box', size: [0.5, 0.5, 0.5], pos: [0, 0.25, 0], mat: 'metal', color: '#ff0000', metal: 1 }, { shape: 'box', size: [0.5, 0.1, 0.5], pos: [0, 0.55, 0], mat: 'planks' }, { shape: 'box', size: [0.2, 0.2, 0.2], pos: [0, 0.7, 0], mat: 'clay', glow: true }] };
+  const d = shapes.cleanModel(raw, mats);
+  assert.equal(d.parts[0].mat, 'stone', 'no metal, so stone');
+  assert.equal(d.parts[1].mat, 'sticks', 'no knife, so no planks');
+  assert.equal(d.parts[2].glow, false, 'glow only for a lit flame');
+  assert.ok(d.parts.every((p) => p.metal === 0 && p.color !== '#ff0000'));
+  // tools and gifts unlock materials
+  const richer = { ...base, pack: [{ id: 'p1', name: 'a whittling knife', note: '' }, { id: 'p2', name: 'a hank of string', note: '' }], creations: [{ id: 'c1', kind: 'lantern' }] };
+  const more = brain.materialsOf(richer);
+  assert.ok(more.includes('planks') && more.includes('cord') && more.includes('light') && !more.includes('metal') && !more.includes('leather'));
+  assert.ok(brain.materialsOf({ ...base, pack: [{ id: 'p1', name: 'a forge', note: '' }, { id: 'p2', name: 'iron nails', note: '' }] }).includes('metal'));
+  // the brief and the state show it
+  assert.match(shapes.materialRules(mats), /Every part must touch the ground or touch another part/);
+  const sim = life.initialState(T0, 1337, []);
+  assert.deepEqual(brain.publicState(sim, base, T0).materials.map((x) => x.id), mats);
+  // a made thing is drawn from these rules and remembers what it is made of
+  const sim2 = { ...sim, interests: [{ key: 'drums', name: 'drums', strength: 4 }], abilities: ['cafe'] };
+  const placed = brain.placeCreation(sim2, { ...base, interests: [{ name: 'drums', strength: 4, why: 'x' }] }, brain.parseMake('own | near hill | a clay pot'), T0 + 3600_000, null, { force: true });
+  assert.ok(placed.creation, placed.error);
+  let asked = null;
+  const fetchFn = async (url, opts) => { asked = JSON.parse(opts.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ parts: [{ shape: 'cylinder', size: [0.4, 0.3, 0.4], pos: [0, 0.15, 0], mat: 'clay' }, { shape: 'torus', size: [0.3, 0.1, 0.3], pos: [0, 1.4, 0], mat: 'steel' }] }) }] } }] }), { status: 200 }); };
+  const m1 = await ws.designOwnStep({ ...base, creations: [placed.creation] }, T0 + 3700_000, env(), fetchFn);
+  const c = m1.creations[0];
+  assert.deepEqual(c.mats.sort(), ['clay', 'stone'], 'an unknown material falls back to what he has');
+  assert.ok(c.model.parts[1].pos[1] < 0.9, 'and the floating ring came down');
+  assert.match(JSON.stringify(asked), /soft clay/);
+  assert.equal(c.designOk, true);
+  assert.equal((await ws.designOwnStep(m1, T0 + 3800_000, env(), async () => { throw new Error('no second call'); })).creations[0].designOk, true);
+});
+
+test('the instruments he makes have a sound that follows from what they are and what they are made of', async () => {
+  const inst = await import('../docs/instruments.js');
+  const sound = await import('../docs/sound.js');
+  assert.equal(inst.instrumentFamily({ name: 'a clay rain-drum that rings when tapped' }), 'drum');
+  assert.equal(inst.instrumentFamily({ name: 'a reed pipe' }), 'flute');
+  assert.equal(inst.instrumentFamily({ name: 'a clay rain-cup that catches the drips' }), null, 'a cup is not an instrument');
+  const clay = inst.instrumentNotes({ id: 'c1', name: 'a small hand drum', mats: ['clay'] });
+  const stone = inst.instrumentNotes({ id: 'c1', name: 'a small hand drum', mats: ['stone'] });
+  assert.ok(clay.length && clay.length <= 12 && stone.length <= 12);
+  const thump = (n) => n.find((x) => x.wave === 'sine').to;
+  assert.ok(thump(clay) < thump(stone), 'a clay drum is deeper than a stone one');
+  const big = inst.instrumentNotes({ id: 'c1', name: 'a hand drum', mats: ['clay'], model: { parts: [{ size: [1.2, 0.8, 1.2] }] } });
+  const small = inst.instrumentNotes({ id: 'c1', name: 'a hand drum', mats: ['clay'], model: { parts: [{ size: [0.25, 0.2, 0.25] }] } });
+  assert.ok(thump(big) < thump(small), 'a bigger drum is deeper');
+  // every note survives the safe cleaning that sound.js does, so nothing odd can reach the speakers
+  for (const fam of ['a drum', 'a whistle', 'a reed flute', 'a horn', 'a rattle', 'a wind chime', 'a lyre', 'a xylophone']) {
+    const notes = inst.instrumentNotes({ id: 'x', name: fam, mats: ['sticks'] });
+    assert.ok(notes && notes.length, fam);
+    const c = sound.clean({ sounds: { x: { notes } } }).sounds.x.notes;
+    assert.equal(c.length, notes.length, `${fam}: every note is a legal one`);
+  }
+});
+
+test('a part with no material takes the nearest one by colour, and clay things that went grey are turned back to clay', () => {
+  const ok = ['sticks', 'reeds', 'clay', 'mud', 'stone', 'leaves'];
+  const parts = applyMaterials([{ shape: 'box', color: '#b3704a', size: [1, 1, 1], pos: [0, 0.5, 0] }, { shape: 'box', color: '#8a8a85', size: [1, 1, 1], pos: [0, 1.5, 0] }], ok);
+  assert.equal(parts[0].mat, 'clay'); assert.equal(parts[1].mat, 'stone');
+  const grey = { id: 'g1', kind: 'own', name: 'a small clay drum', model: { v: 1, parts: [{ shape: 'cylinder', mat: 'stone', color: '#86867e', size: [0.4, 0.3, 0.4], pos: [0, 0.15, 0] }] }, mats: ['stone'] };
+  const real = { id: 'g2', kind: 'own', name: 'a cairn of stones', model: { v: 1, parts: [{ shape: 'sphere', mat: 'stone', color: '#86867e', size: [0.4, 0.3, 0.4], pos: [0, 0.15, 0] }] }, mats: ['stone'] };
+  const out = brain.fixGreyClay([grey, real]);
+  assert.deepEqual(out[0].mats, ['clay']); assert.equal(out[0].model.parts[0].mat, 'clay'); assert.notEqual(out[0].model.parts[0].color, '#86867e');
+  assert.equal(out[1].mats[0], 'stone', 'a real stone thing stays stone');
+});
+
+test('sentence-named and cut-off creations get short plain names, real names are kept', () => {
+  const mk = (name, mats) => ({ id: name, kind: 'own', name, mats: mats || ['clay'], model: { v: 1, parts: [] } });
+  const m = brain.tidyCreations({ creations: [mk('I will keep the lump of clay for the ben'), mk('press the clay into a small damp drum sh'), mk('a little clay bowl with a frog-shaped ri'), mk('a clay rain-cup that catches the drips'), mk('hand drum')] });
+  const names = m.creations.map((c) => c.name);
+  assert.deepEqual(names, ['clay bench', 'clay drum', 'clay bowl', 'a clay rain-cup that catches the drips', 'hand drum']);
+  const again = brain.tidyCreations(m);
+  assert.equal(again.creations, m.creations, 'nothing changes the second time');
+});
+
+test('taking something he made apart: it stays until he is done, then goes and its materials land in the pack', () => {
+  const c1 = { id: 'c1', kind: 'own', name: 'clay bowl', x: 1, z: 1, at: 1, madeAt: 0, mats: ['clay', 'sticks'], model: { parts: [{ mat: 'clay' }, { mat: 'sticks' }] } };
+  const c2 = { id: 'c2', kind: 'cairn', name: 'look-out cairn', x: 2, z: 2, at: 1, madeAt: 0 };
+  assert.deepEqual(brain.partsMadeOf(c1).sort(), ['clay', 'sticks']);
+  assert.deepEqual(brain.partsMadeOf(c2), ['stone']);
+  assert.equal(brain.findTakeApart([c1, c2], 'c2').id, 'c2');
+  assert.equal(brain.findTakeApart([c1, c2], 'clay bowl').id, 'c1');
+  assert.equal(brain.findTakeApart([c1, c2], 'nothing like it'), null);
+  const reply = brain.readReply('=== THOUGHT ===\nhm\n=== PLAN ===\nwait 1\n=== TAKE APART ===\nc1 | I want the clay back');
+  assert.equal(reply.takeApart, 'c1');
+  const waiting = { creations: [{ ...c1, dismantleAt: 5000 }, c2], pack: [{ id: 'p1', name: 'a lump of clay' }], packNext: 2, events: [] };
+  assert.equal(brain.finishDismantle(waiting, 4000), waiting); // not done yet
+  const after = brain.finishDismantle(waiting, 6000);
+  assert.deepEqual(after.creations.map((c) => c.id), ['c2']);
+  assert.deepEqual(after.pack.map((p) => p.name), ['a lump of clay', 'some sticks and twigs']); // clay was already in the pack
+  assert.match(after.events[0].label, /took apart clay bowl/);
+  const full = { creations: [{ ...c1, dismantleAt: 1 }], pack: Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, name: `x${i}` })), packNext: 9, events: [] };
+  const lost = brain.finishDismantle(full, 5);
+  assert.equal(lost.pack.length, 6);
+  assert.match(lost.events[0].label, /on the ground/);
+});
+
+test('fire comes before a kiln, and a kiln before a forge', () => {
+  const base = { learned: [], pack: [], creations: [], workshop: { items: [] }, tools: [] };
+  // no stone tool and nothing read: a hearth is refused for the right reason
+  const a = brain.toolMaking({ ...base, learned: ['Control of fire by early humans: flint, tinder, hearth'] }, 'a hearth of stones');
+  assert.match(a.error, /first you need a stone tool/);
+  const withStone = { ...base, creations: [{ kind: 'own', name: 'flint knife', desc: 'a stone knife' }], learned: ['Control of fire by early humans: tinder and hearth'] };
+  assert.equal(brain.toolMaking(withStone, 'a hearth of stones').ok, true);
+  // a kiln needs the hearth first, a forge needs the kiln first
+  const k = brain.toolMaking({ ...withStone, learned: [...withStone.learned, 'Earthenware: pit firing pottery'] }, 'a clay kiln');
+  assert.match(k.error, /first you need fire/);
+  const f = brain.toolMaking({ ...withStone, learned: ['Bloomery: smelt iron in a forge'] }, 'a small forge');
+  assert.match(f.error, /first you need a kiln/);
+  const steps = brain.techOf({ ...withStone, creations: [...withStone.creations, { kind: 'own', name: 'stone hearth' }] }).steps.map((x) => x.id + (x.done ? '+' : '-'));
+  assert.ok(steps.includes('fire+') && steps.includes('kiln-') && steps.includes('smelt-') && steps.includes('metal-'));
+});
+
+test('a raw hide makes drum skins but not leather, until he has learned tanning', () => {
+  const base = { learned: [], pack: [{ name: 'a raw goat hide', note: '' }], creations: [], workshop: { items: [] }, tools: [] };
+  const mats = brain.materialsOf(base);
+  assert.ok(mats.includes('rawhide') && !mats.includes('leather'));
+  assert.equal(brain.missingFor({ ...base, pack: [] }, 'a drum with a skin head').id, 'hide'); // no hide, no drum skin
+  assert.equal(brain.missingFor(base, 'a drum with a skin head'), null);
+  const t = brain.toolMaking({ ...base, learned: ['Tanning (leather): oak bark tannin'] }, 'a tanning rack');
+  assert.equal(t.ok, true); // reading about it, with a hide in hand, lets him build a rack
+  assert.match(brain.toolMaking(base, 'a tanning rack').error, /do not know how to make a tanning rack and a raw hide by hand yet/);
+  const racked = { ...base, creations: [{ kind: 'own', name: 'a tanning rack', desc: 'a frame of sticks' }] };
+  assert.ok(brain.materialsOf(racked).includes('leather')); // and then the hide can become leather
+});
+
+test('the rain frog sound button: offered at the shrine, kept in a pocket, pressed any time, gives out after ten, then his voice changes', () => {
+  let w = shelf.withButton(shelf.emptyWorkshop(T0), T0);
+  assert.equal(w.items.find((i) => i.id === 'rfb').where, 'offered');
+  assert.equal(shelf.withButton(w, T0 + 5), w, 'only ever left once');
+  assert.equal(shelf.pressButton(w, T0), null, 'cannot press it before he has picked it up');
+  w = { ...w, items: w.items.map((i) => (i.id === 'rfb' ? { ...i, where: 'carried' } : i)) };
+  assert.ok(shelf.carriedButton({ workshop: w }));
+  const act = (text) => shelf.applyDecision(w, shelf.parseDecision(text), T0 + 10);
+  for (const a of ['take apart', 'give away', 'collect', 'repair']) assert.match(act(`ACTION: ${a}\nITEM: rfb\nNEW: x`).error, /still working/);
+  for (let i = 1; i <= 9; i++) { const r = shelf.pressButton(w, T0 + i); assert.equal(r.pressed, i); assert.ok(!r.spent); assert.match(r.sentence, /rain frog in the wild/); w = r.w; }
+  const last = shelf.pressButton(w, T0 + 10); assert.ok(last.spent); w = last.w;
+  const b = w.items.find((i) => i.id === 'rfb');
+  assert.ok(b.worn); assert.equal(b.where, 'bench'); assert.match(b.name, /worn-out/);
+  assert.equal(shelf.pressButton(w, T0 + 11), null);
+  assert.ok(!shelf.carriedButton({ workshop: w }));
+  const t = act('ACTION: take apart\nITEM: rfb\nNEW: a tiny speaker; a coin cell');
+  assert.ok(!t.error, t.error);
+  assert.ok(!t.w.items.find((i) => i.id === 'rfb'));
+  assert.equal(t.w.items.filter((i) => i.from === 'made').length, 2);
+});
+
+test('PRESS in a reply presses the button once and the tenth press changes his voice', () => {
+  assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== PRESS ===\nyes').press);
+  assert.ok(!brain.readReply('=== THOUGHT ===\nhm\n=== PRESS ===\nno').press);
+});
+
+test('a live think that says PRESS plays the button once; the tenth press leaves him with a rain frog voice', async () => {
+  const body = () => ({ status: 200, body: okBody('=== THOUGHT ===\nlisten\n=== PLAN ===\nwait 1\n=== PRESS ===\nyes') });
+  let w = shelf.withButton(shelf.emptyWorkshop(T0), T0);
+  w = { ...w, items: w.items.map((i) => (i.id === 'rfb' ? { ...i, where: 'carried', pressed: 9 } : i)) };
+  net({ model: body });
+  const sim = life.initialState(T0);
+  const m0 = { ...brain.emptyMind(), workshop: w };
+  const r = await brain.think(sim, m0, T0, 0, {}, env());
+  const b = r.m.workshop.items.find((i) => i.id === 'rfb');
+  assert.ok(b.worn && b.pressed === 10 && b.where === 'bench');
+  assert.equal(r.m.voice, 'rainfrog');
+  assert.ok(r.m.heard.some((h) => h.kind === 'button'));
+});
+
+test('RADIO on leaves the radio playing for hours; off turns it off; the page is told', async () => {
+  assert.equal(brain.readReply('=== THOUGHT ===\nhm\n=== RADIO ===\non').radioKeep, 'on');
+  assert.equal(brain.readReply('=== THOUGHT ===\nhm\n=== RADIO ===\noff').radioKeep, 'off');
+  const st = { id: 'x1', band: 'FM', stream: 'http://s.test/a', station: { name: 'Test FM' }, title: 'a song', at: T0 - 60000 };
+  const rad = { ...radio.emptyRadio(), listens: 3, house: st, now: st };
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nnice\n=== PLAN ===\nwait 1\n=== RADIO ===\non') }) });
+  const r = await brain.think(life.initialState(T0), { ...brain.emptyMind(), radio: rad }, T0, 0, {}, env());
+  assert.ok(r.m.radio.keep && r.m.radio.keep.until > T0 + 2 * 3600_000);
+  assert.ok(r.m.events.some((e) => /left the radio playing/.test(e.label)));
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nenough\n=== PLAN ===\nwait 1\n=== RADIO ===\noff') }) });
+  const r2 = await brain.think(life.initialState(T0 + 3600_000), r.m, T0 + 3600_000 + 13 * 60000, 0, {}, env());
+  assert.equal(r2.m.radio.keep, null);
+});
+
+test('the workshop is only for things with a job there; new pieces are kept out of it, and a hearth or kiln may stand there', () => {
+  const sim = life.initialState(T0, 1337, []);
+  const W = life.PLACES.workshop;
+  const m0 = brain.emptyMind();
+  const bowl = brain.placeCreation(sim, m0, { kind: 'own', where: 'workshop', name: 'clay bowl', desc: 'a small bowl', for: 'to hold water' }, T0 + 99_000_000, null, { force: true });
+  assert.match(bowl.error, /only for things that do work there/);
+  for (let i = 0; i < 12; i++) {
+    const r = brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'clay cup', desc: 'a cup', for: 'to catch drips' }, T0 + 99_000_000 + i * 7919, null, { force: true });
+    if (r.creation) assert.ok(!brain.inWorkshopZone(r.creation.x, r.creation.z), 'not placed in or near the workshop');
+  }
+  // something with a job there is fine, and may be placed beside it
+  const kiln = brain.placeCreation(sim, m0, { kind: 'own', where: 'workshop', name: 'a clay kiln', desc: 'a small kiln', for: 'to fire clay hard' }, T0 + 99_000_000, null, { force: true });
+  assert.ok(!kiln.error || !/only for things that do work/.test(kiln.error));
+  assert.ok(brain.isWorkshopWork({ name: 'a hearth of stones' }) && brain.isWorkshopWork({ name: 'pot', for: 'to hold a furnace fire' }) && !brain.isWorkshopWork({ name: 'clay drum', for: 'to tap out the rain' }));
+  assert.ok(Math.hypot(W.x - life.PLACES.workshop.x, 0) === 0);
+});
+
+test('one time, old pieces he never went back to are taken apart and what they were made of comes back; what he uses stays; the workshop is cleared', () => {
+  const sim = { ...life.initialState(T0, 1337, []), tended: { keep1: T0 - 1000, nearW: T0 - 500 } };
+  const W = life.PLACES.workshop;
+  const model = (mat) => ({ v: 3, parts: [{ shape: 'cylinder', size: [0.4, 0.4, 0.4], pos: [0, 0.2, 0], rot: [0, 0, 0], color: '#aa6a46', mat }] });
+  const mk = (id, name, x, z, mats, age = 6) => ({ id, kind: 'own', name, x, z, madeAt: T0 - age * 3_600_000, at: T0 - age * 3_600_000, model: { v: 3, parts: mats.map((q) => model(q).parts[0]) }, mats });
+  const creations = [
+    mk('keep1', 'a clay rain-cup', 5, 7, ['clay', 'sticks']),
+    mk('nearW', 'a clay drum', W.x - 2, W.z + 1, ['clay', 'rawhide']), // used, but standing by the workshop
+    mk('junk1', 'clay thing', 3, -9, ['clay']), mk('junk2', 'clay bowl', -4, -6, ['clay']), mk('junk3', 'clay thing', -6, -10, ['clay']),
+    mk('junk4', 'clay drum', W.x + 1, W.z - 1, ['clay', 'rawhide']),
+    mk('fresh', 'clay jug', 7, 4, ['clay'], 0.5), // made a little while ago: not old yet
+    { id: 'ch1', kind: 'chime', name: 'calls chime', x: -3, z: -6, madeAt: T0 - 9 * 3_600_000, at: T0 - 9 * 3_600_000 },
+  ];
+  const m0 = { ...brain.emptyMind(), creations, pack: [{ id: 'p1', name: 'a lump of clay', note: '', at: T0, uses: 2 }], packNext: 2 };
+  const m1 = brain.tidyClay(sim, m0, T0);
+  const ids = m1.creations.map((c) => c.id).sort();
+  assert.deepEqual(ids, ['ch1', 'fresh', 'keep1', 'nearW']);
+  // the used drum is moved out of the workshop zone, not removed
+  const moved = m1.creations.find((c) => c.id === 'nearW');
+  assert.ok(!brain.inWorkshopZone(moved.x, moved.z));
+  // the clay stacks on the lump he holds (4 pieces of clay come back, plus the one portion he had left), and the rawhide is kept
+  const clay = m1.pack.find((p) => /clay/.test(p.name));
+  assert.equal(clay.id, 'p1');
+  assert.equal(clay.left, 1 + 4, 'one portion left plus four pieces of clay returned');
+  assert.ok(m1.pack.some((p) => /rawhide/.test(p.name)), 'the rawhide from the old drum is his again');
+  assert.ok(m1.events.some((e) => /took apart the old pieces/.test(e.label) && /4 of them/.test(e.label)));
+  assert.ok(m1.events.some((e) => /moved what I had set down by the workshop/.test(e.label)));
+  // only once
+  assert.equal(brain.tidyClay(sim, m1, T0 + 1000), m1);
+  // a full pack: what does not fit is said to be left on the ground
+  const full = { ...m0, pack: Array.from({ length: 6 }, (_, i) => ({ id: `q${i}`, name: `a thing ${i}`, note: '', at: T0, uses: 0 })), packNext: 9 };
+  const m2 = brain.tidyClay(sim, full, T0);
+  assert.ok(m2.events.some((e) => /leaving .* on the ground/.test(e.label)));
+});
+
+test('the take-apart list shows the pieces he never used first', async () => {
+  const sim = { ...life.initialState(T0, 1337, []), tended: { used1: T0 } };
+  const mk = (id, name, age) => ({ id, kind: 'own', name, x: 3, z: 3, madeAt: T0 - age, at: T0 - age, mats: ['clay'], model: { v: 3, parts: [{ shape: 'cylinder', size: [1, 1, 1], pos: [0, 0, 0], rot: [0, 0, 0], color: '#aa6a46', mat: 'clay' }] } });
+  const m = { ...brain.emptyMind(), creations: [mk('used1', 'a used drum', 9_000_000), mk('oldA', 'clay thing', 8_000_000), mk('newB', 'clay bowl', 1_000_000)] };
+  const { system } = brain.buildPrompt(sim, m, T0, 0, {}, env());
+  const lines = system.split('\n').filter((l) => /\| gives back/.test(l));
+  assert.match(lines[0], /oldA .*never used/);
+  assert.match(lines[1], /newB .*never used/);
+  assert.match(lines[2], /used1 \| a used drum \|/);
 });

@@ -1,11 +1,12 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
-- Three stones sit nearby (things/pebble.js). A small green sprout grows next to the two stones on the right (things/sprout.js). Touch it with "touch sprout". A wind chime called "calls chime" hangs by the mailbox.
-- Sounds (docs/sounds.json): my peep (say) and tick (look) are unchanged. I added a croak on rain. It is my own guess from the word description of the Plaintive Rain Frog (low, raspy, slow, one pitch). I have not heard it, so I cannot check it.
-- I have heard two real rain frog recordings, but only in words: Strawberry Rain Frog (whistle in short falling runs) and Plaintive Rain Frog (low raspy repeated call).
-- Quill the hedgehog is my friend. We talk when he is near. I said goodbye to him properly and do not need to chase him.
-- I have made clay things: small hollows by the offering shrine and a clay rain-cup by the puddle that catches drips.
-- The shrine gives me things visitors leave: soft clay, a seed bag (not on the shrine now), a comic called One Piece Manga (I do not know what it is), and a radio number, 198 kHz, which the radio names as BBC Radio 4.
-- I can invent things of my own out of what I am interested in (MAKE with the kind "own"), and use things left for me to make something new. Things I make stay on the island.
-- I can wish for things I would like to have. Visitors read my wishes and leave things for me.
-- I do not know what "soul" means yet (the radio singing).
+- Three stones sit nearby (things/pebble.js). A small green sprout grows by the two stones on the right (things/sprout.js). Touching it by name has failed, so I cannot count on reaching it. A wind chime, "calls chime", hangs by the mailbox.
+- A rain-catcher bowl sits on the grass near the middle of the island (things/raincatcher.js). A drop falls into it every few seconds, and each one makes a ripple.
+- Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain) is my own unheard guess, low and slow. drip (soak) is three falling chirps, also my own unheard guess. ripple (swim) is two low falling tones, also unheard.
+- Real recordings: I have heard six at the listening booth. The rain frog calls are closed, and I am leaving them there.
+- Quill is my friend. We talk when he is near. I do not chase him.
+- The clay is all gone. The last lump is the rain-cup by the puddle.
+- The shrine gives me things visitors leave. A flint flake and a scrap of rawhide were left there. I have the flint in my pack, and the rawhide is still at the shrine.
+- Flint: knapping is shaping stone by sharp strikes. I still do not know the hand steps, so I will not strike it on a guess.
+- Rawhide: untanned hide. Tanning treats it into leather. I still do not know how it is scraped and dried, so I will not cut it on a guess.
+- "Soul" is a human word for a person's inner spirit or thoughts. I know the shape of it from the cafe, not from life.

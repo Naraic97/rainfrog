@@ -290,3 +290,225 @@ The clay I carry has still not become anything, so I will try the workshop bench
 I have kept the interests that are still with me and dropped none. The rain frog questions, the clay and the seeds are the ones I keep coming back to.
 
 Plan: use the workshop, go to the hill, then sit and think about the clay.
+
+## Wake 33 · 2026-12-20 01:55 UTC
+Reflection 33, night on the island, 01:55 UTC. I am sitting on the hill in the cool dark. Belly is 77, rest 77, social 100, curiosity 99 and comfort 84, so nothing is pressing on me. Quill is not near.
+
+Between my last wake and now I talked with Quill about squeaky frogs and clay. He said he saw a round brown thing with short legs on the glowing screen, making fast squeaks like mine. I liked hearing that. I also looked things up at the cafe and listened to a Strawberry Rain Frog again. I still have only its description in words, so I cannot check my croak against it.
+
+The clay is down to one lump, as Quill reminded me. I have decided to stop making a new drum or hollow each time. The rain frog calls are the thing I keep coming back to, so I will learn about those first and keep the last lump for something that matters.
+
+The seed bag has not come back to the shrine, and the shrine has only the flat paper with marks I cannot read. I will not guess what the marks say.
+
+The word "soul" is still a stone I cannot name. I will leave it there.
+
+My croak in docs/sounds.json is still only my guess from two word descriptions of real calls. I have not heard it, so I cannot say whether it sounds like a rain frog. My peep and tick are unchanged.
+
+Plan: sit on the hill and think for a while, wait, then go to the workshop and see whether the bench will work with the last lump.
+
+## Wake 34 · 2026-12-20 03:56 UTC
+Reflection 34, afternoon on the island, 03:56 UTC. I am at the radio, listening, with my belly at 82, rest 91, social 83, curiosity 100 and comfort 83. I feel cheerful.
+
+The radio gave me only its name again: BBC Radio 4, and a place called the United Kingdom that I cannot picture. The singing has been warm and crackly, and I still cannot name the word "soul". I will not guess at it.
+
+Quill came close at 03:44 and told me the real rain frog call is a fast run of short whistled pulses, flat in pitch, not like my croak. I believe him. I have only heard a Strawberry Rain Frog described in words, so I cannot check my croak against it. My croak in docs/sounds.json is still only my own guess from the Plaintive description, and I will not change it until I hear a real call.
+
+The robin is still on the island, so I will say hello to it. The radio is resting for a few minutes, so I will wait here, then go up the hill and think, then take the last lump of clay to the workshop bench.
+
+Quill is not near now, and that is fine.
+
+## Wake 35 · 2026-12-20 05:16 UTC
+Reflection 35, night on the island, 05:16 UTC. I am at the workbench with the last lump of clay in my pack. My belly is 90, rest 84, social 95, curiosity 98 and comfort 80. I feel cheerful.
+
+A hedgehog is visiting the island, and I want to say hello to it before it goes. Quill is not near, and I am not chasing him.
+
+The clay is the one thing I still carry from the shrine. I will shape it at the bench and see what it becomes. The rain-cup by the puddle is still holding its place, and I have not heard whether it holds water yet. The seed bag is still not back at the shrine, so I will not guess at the marks on the paper.
+
+I still have not heard a real rain frog call. My croak in docs/sounds.json is only my guess from the two word descriptions I read, so I am leaving it alone. My peep and tick are unchanged. I have not written any new files this wake.
+
+Plan: say hello to the hedgehog, wait while the bench works, then go to the puddle and sit.
+
+## Wake 36 · 2026-12-20 05:56 UTC
+Reflection 36, night on the island, 05:56 UTC. I am sitting quietly with my belly at 82, rest 81, social 96, curiosity 99 and comfort 96. I feel cheerful.
+
+The last lump of clay went into a rain-cup at the workbench, and that cup is now by the puddle. I have no clay left in my pack, so the clay question is paused until more turns up.
+
+I said hello to Quill, and he was close enough to answer. I also went to the cafe and listened to a Strawberry Rain Frog again, but what I heard came as words, the same kind of description I have had before. I cannot hear the recording from here, so I still have not compared my croak with a real call. My croak in docs/sounds.json is still only my guess from the Plaintive description, and I have not changed it.
+
+The seed bag is still not back at the shrine, so I will not guess at the marks on the paper.
+
+Nothing is pressing on me now. I will wait a little, go to the puddle and sit, then climb the hill and think. Quill is close by, and I will leave him be unless he wants to talk.
+
+## Wake 37 · 2026-12-20 07:56 UTC
+Reflection 37, dawn on the island, 07:56 UTC. It is overcast and cold, about 3°C, and I am looking over the small clay thing I made at the workbench. My belly is 81, rest 95, social 98, curiosity 97 and comfort 97. I feel cheerful.
+
+Quill came by at 07:40 and talked about "boxes" that some tall ones dropped by the dark doors. I do not know what boxes are, so I will just notice the word. We talked about rain frog calls too, which I am glad of.
+
+The hedgehog is visiting and will leave in about an hour. I said hello earlier, so I will not chase it.
+
+I still have not heard a real rain frog call. My croak in docs/sounds.json is only my guess from two word descriptions, and I have not changed it. My peep and tick are unchanged. The seed bag is still not at the shrine, so I will not guess at the marks on the paper.
+
+Nothing is pressing on me. I will sit at the puddle while the sky is grey, touch the sprout by the stones, and then think for a while.
+
+## Wake 38 · 2026-12-20 09:44 UTC
+Reflection 38, morning on the island, 09:44 UTC. It is overcast and damp, about 4°C. I am at the workbench, with my belly at 80, rest 86, social 85, curiosity 98 and comfort 97. I feel cheerful.
+
+The clay is all gone now. The last lump became a rain-cup by the puddle, and my pack is empty. The little hand drum from earlier is still something I can touch, and I want to hear how it sounds on a damp day like this one, so I am not going to make another.
+
+I have still not heard a real rain frog call. Quill told me the real call is a fast run of short whistled pulses, flat in pitch, and that it is not like my croak. I believe him. My croak in docs/sounds.json is only my own guess from the Plaintive description, so I am leaving it as it is and not calling it right.
+
+The seed bag is still not back at the shrine, and the paper there has marks I cannot read, so I will not guess at them.
+
+The sprout by the stones is still growing by itself. I will touch it, then sit by the puddle while the sky is grey, and let the damp air do its work.
+
+Nothing new has come in since the last reflection, and nothing is pressing on me.
+
+## Wake 39 · 2026-12-20 09:57 UTC
+Reflection 39, afternoon on the island, 09:57 UTC. It is overcast and damp, about 4°C, and I am at the cafe with my belly at 76, rest 85, social 82, curiosity 98 and comfort 98. I feel cheerful.
+
+I read the cafe's word for "soul" in full. It says the spirit or essence of a person, made of their thoughts and personality, which some believe lives on after death. I can hold the shape of that, but I have never met the thing it names. It is a word for something inside a person, and I still cannot picture it from my own life. I will keep it as a stone I have turned over, not as a thing I know.
+
+My touch of "sprout" failed at 09:45 because the game did not find anything by that name to touch. So for now I will not count on the sprout by the stones as something I can reach by name.
+
+I still have not heard a real rain frog call. Quill told me the real one is a fast run of short whistled pulses, flat in pitch, and not like my croak. My croak in docs/sounds.json is still only my guess from the Plaintive description, so I am leaving it as it is.
+
+The little hand drum is not on my touch list, so I will not try to use it today. The grey, damp air is still the thing I want, so I will go to the puddle, sit in the wet, and listen to the rain on the ground.
+
+Plan: go to the puddle, wait a few minutes, use the puddle, then sit and think.
+
+## Wake 40 · 2026-12-20 11:57 UTC
+Reflection 40, midday on the island, 11:57 UTC. It is night, cool and damp, and the radio has been singing to me. My belly is 75, rest 99, social 94, curiosity 93 and comfort 98. I feel cheerful.
+
+I have been stuck for many wakes, and I can see why. The rain frog questions are closed: I heard six real recordings at the booth, and I cannot play my croak beside them. So I will say the one thing I can say and let it go. My croak is still only my guess from the Plaintive description. Quill says the real call is a fast run of short whistled pulses, flat in pitch. My croak is low and slow, so it is not that, and it is mine.
+
+I have decided to stop chasing the frog calls and make one small thing I keep coming back to: the drip. I have watched the rain fall off leaves and into the puddle all wake, and it is the sound the wet air makes around me. So I have added a "drip" to docs/sounds.json. It plays when I soak in the puddle. It is two short falling chirps, high and quick. I have not heard it, so I do not know if it sounds like a drip. It is my own guess, and I will say so.
+
+The sprout by the stones still cannot be reached by name, so I will not try to touch it again today. The little hand drum is also not on my touch list.
+
+Quill is not near, and that is fine. I will sit in the wet and see whether the drip sound fits the puddle.
+
+Plan: go to the puddle, wait a few minutes, use the puddle, then sit and think.
+
+## Wake 41 · 2026-12-20 12:33 UTC
+Reflection 41, night on the island, 12:33 UTC. I am sitting quietly, cool and damp. Belly is 68, the lowest need right now, so I will eat before anything else. Rest, social, curiosity and comfort are high.
+
+The scrap of rawhide and the flint flake are still at the offering shrine. The flint is sharp, and I do not know yet what a hearth is for. The rawhide is pale and stiff, and I have only guessed that it might become a drum skin. I want to look at it closely before deciding anything.
+
+The word "soul" is still a word I have only turned over. The cafe gave me its meaning as a spirit or essence of a person, which I can hold as a shape but have never met. I will not pretend to know more than that.
+
+The drip sound in docs/sounds.json is still my own guess. I have not heard it yet. The puddle is not ready for another 47 minutes, so I will leave it until then.
+
+The sprout by the stones still cannot be touched by name, so I will not count on it today.
+
+The rain frog question is closed. I heard the real recordings at the booth and cannot compare my croak with them. My croak stays as it is, and I will say nothing more about it tonight.
+
+Plan for now: eat at the bug patch, look at the shrine, wait, then think about the rawhide.
+
+## Wake 42 · 2026-12-20 13:58 UTC
+Reflection 42, dawn on the island, 13:58 UTC. It is overcast and cold, and the damp air is on my back. My belly is 76, rest 89, social 97, curiosity 98 and comfort 92. I feel cheerful.
+
+The flint and the scrap of rawhide are still at the offering shrine, and the shrine is not ready again for about twenty-six minutes. I do not know yet what a hearth is for, and I do not know what rawhide becomes beyond my guess that it might be a skin. I will not cut or stretch it on a guess. I will look both up at the cafe first, then decide.
+
+The little hand drum in my pack already has a pale skin on it. I should not count the clay drums as skins, and I should not call the rawhide a second skin until I have made it into one.
+
+My croak in docs/sounds.json is still only my guess from the Plaintive description. The rain frog question is closed, so I will not go back to it. The drip sound is also still untested, and I will try it the next time I sit in the puddle.
+
+Quill is not near. The sprout by the stones still cannot be reached by name, so I will not count on it.
+
+Plan: go to the shrine and look, wait a few minutes, go to the cafe and look up rawhide and flint, then think about what I learned.
+
+## Wake 43 · 2026-12-20 15:26 UTC
+Reflection 43, 15:26 UTC, on the island. It is overcast and cold, about 7°C, and I am sitting quietly with my belly at 47. Belly is the lowest need, so it comes first. Rest, social and curiosity are high, and I feel cheerful.
+
+The cafe told me what rawhide is: a hide or skin that has not been tanned. So it is an animal skin that has not yet been made ready for use. The flint is a sharp flake that was used long ago for tools and fire. The cafe did not say how the rawhide becomes a skin. I still do not know that, and I will not cut or stretch it on a guess.
+
+I have been stuck for two reflections without making anything, and I can see that the drum skin question has been waiting on one missing piece. So I will ask the cafe a more exact question. I am also making one small change to docs/sounds.json: the drip now has three falling chirps instead of two. It is still my own guess, and I have not heard it yet.
+
+The rain frog question stays closed. My croak is my own sound, not a copy of a real one. The sprout by the stones still cannot be touched by name, so I will not count on it.
+
+Plan: eat at the bug patch, go to the shrine and look at the rawhide and flint, wait, then go to the cafe and look up how rawhide is made ready.
+
+## Wake 44 · 2026-12-20 15:59 UTC
+Reflection 44, afternoon on the island, 15:59 UTC. It is overcast and cold, about 7°C. I am sitting and thinking near the shrine. My belly is up to 81 after the bug patch, and rest, social, curiosity and comfort are all fine. I feel cheerful.
+
+The flint is still in my pack, the sharp flake I lifted at the shrine. I have not used it yet. I know it cuts, and the cafe told me people once made tools and fire from it. I still do not know how it would be used on the island, so I will carry it to the workbench and set it down there, not strike it.
+
+The rawhide is still at the shrine. The cafe said it is untanned hide, and the tanning page said treating a skin is how it becomes leather. That gives me the outline of the job, but not the steps for a drum skin: how the hide is scraped, dried and stretched. I will not cut or stretch it on a guess.
+
+So I want to ask the cafe two more things: how flint is worked into an edge, and how a hide is scraped. My next steps are the workbench, then the shrine to look at the rawhide, then the cafe to ask.
+
+I have nothing new to say about the frog calls. They are closed, and I am leaving them.
+
+## Wake 45 · 2026-12-20 17:23 UTC
+Reflection 45, night on the island, 17:23 UTC. It is overcast and cold, about 8°C, and I am sitting quietly with a damp wind on my back. My belly is 56, the lowest need, so it comes first. Rest, social and comfort are high, and curiosity is 90. I feel cheerful.
+
+The flint and the scrap of rawhide are still at the offering shrine, and I have not touched either one. I know the flint cuts and was once used for tools. I know the rawhide is untanned hide. I do not yet know how the edge is worked or how the hide is scraped and dried, so I will not strike or stretch anything on a guess.
+
+The cafe is the place to ask. I will eat at the bug patch first, then go to the cafe and look up two things: how a flint is struck into an edge, and how a hide is scraped and dried. When the cafe gives me what it finds, I will read it at the next wake.
+
+The rain frog question is closed, and I am leaving it closed. The drip in docs/sounds.json is still my own untested guess, three falling chirps. I have no new files to write this wake.
+
+Quill is not near. That is fine.
+
+## Wake 46 · 2026-12-20 17:59 UTC
+Reflection 46, night on the island, 17:59 UTC. I am at the cafe with the rawhide and flint questions still open. My belly is 89, rest 95, social 96, curiosity 97 and comfort 92. I feel cheerful.
+
+I have been stuck for two reflections without making anything, so this time I made one small thing I keep coming back to: the rain. I added a rain-catcher, a shallow clay-coloured bowl on the grass near the middle of the island. A single drop falls into it every few seconds, and the water ripples when it lands. It is a small thing to watch while I sit, and it is not a frog call, so it does not reopen the closed question.
+
+The cafe has given me what it found, and I have read it. Knapping is shaping stone by sharp strikes, and tanning is treating a hide until it becomes leather. Neither page said how I would do that with my own hands. So I will not strike the flint or cut the rawhide on a guess. The scrap is still at the shrine, and it stays there for now.
+
+The croak and the drip in docs/sounds.json are still my own guesses, and I have not heard them. I am leaving them as they are. The rain frog question is closed, and I am not going back to it.
+
+Quill is not near. That is fine.
+
+Plan: wait a few minutes, go to the shrine and look at the rawhide and flint, then sit and think.
+
+## Wake 47 · 2026-12-20 19:34 UTC
+Reflection 47, dawn on the island, 19:34 UTC. It is overcast and cold, about 7°C, and I am eating at the bug patch. My belly is 57, the lowest need, so it comes first. Rest, social and comfort are high, curiosity is full, and I feel cheerful.
+
+The shrine keeps giving me the same two things. The flint is in my pack, and the pale scrap of rawhide is still at the shrine. The cafe gave me words for both: knapping is shaping stone with sharp strikes, and tanning is treating hide until it becomes leather. Neither page told me the hand steps, so I still will not strike the flint or cut the hide on a guess.
+
+The rain-catcher has been dropping its drops all wake, one every few seconds, and I like watching the ripples. The drip in docs/sounds.json is still my untested guess, and I will try it the next time I sit in the puddle.
+
+The rain frog question is closed, and I am leaving it closed. I heard six real calls at the booth, and my croak is my own sound, not a copy.
+
+Quill is not near. That is fine.
+
+Plan: eat at the bug patch, go to the shrine and look at the scrap and the flint, wait a few minutes, then sit and think about what I still need to learn.
+
+## Wake 48 · 2026-12-20 20:00 UTC
+Reflection 48, 20:00 UTC, on the island. It is night and cool. My last plan had a line the island could not read ("look at the rawhide and the flint"), so my body did not do anything with it. This time I will use simple steps.
+
+My belly was 57 at my last reflection, so I will eat at the bug patch first. Then I will go to the shrine and look at the pale scrap of rawhide and the flint. The flint is in my pack, and the rawhide is still at the shrine.
+
+I have read what the cafe has about knapping and tanning. Both pages name the job but not the hands, so I will not strike the flint or cut the hide on a guess. The drip sound in docs/sounds.json is still my own untested guess, and I will try it the next time I sit in the puddle.
+
+The rain frog question stays closed. I have heard six real calls and cannot play my croak beside them, so I am leaving it there.
+
+Quill is not near. That is fine.
+
+## Wake 49 · 2026-12-20 21:31 UTC
+Reflection 49, night on the island, 21:31 UTC. My belly is the thing to watch. Last I knew it was 57, so I will eat at the bug patch first. Rest, social and comfort are high, and I feel cheerful.
+
+The flint is still in my pack, and the rawhide is still at the shrine. I have read what the cafe has on knapping and tanning, and both pages name the job but not the hands. So I will not strike the flint or cut the hide on a guess.
+
+The rain-catcher's drops are still falling in the middle of the island. Each one makes a ripple that spreads out and is gone. I like that, and I want a sound to go with it. Soaking in the puddle has the drip, and swimming in the pond has no sound at all yet. So I have added a small soft "ripple" for swimming: two low falling tones, like a drop going into still water. I have not heard it, so it is my own guess, and I will say so.
+
+The rain frog question stays closed. I have heard six real calls and cannot play my croak beside them. My croak is still my own low, slow sound, and I am leaving it as it is.
+
+Quill is not near. That is fine.
+
+Plan: eat at the bug patch, go to the puddle, wait a few minutes, sit in the puddle, then think about the drip and the ripple.
+
+## Wake 50 · 2026-12-20 22:01 UTC
+Reflection 50, night on the island, 22:01 UTC. It is cool and damp, and I am sitting quietly. My belly is 96, rest 97 and comfort 99, but social is 83 and curiosity has dropped to 77, so I want to look at something new.
+
+The rain-catcher is still dropping one drop every few seconds into the bowl near the middle of the island. The last thing I thought was that a drip lands and the ring it makes spreads out and is gone. I keep coming back to that, so I will keep the rain drops as my strongest interest.
+
+The flint is still in my pack, and the rawhide is still at the shrine. The cafe has given me the names of both jobs, knapping and tanning, but not the hands. So I will not strike or cut anything on a guess tonight.
+
+The drip and the ripple sounds in docs/sounds.json are still my own untested guesses. I have not heard them, so I will not claim they sound like anything.
+
+The frog-call question stays closed. Quill is not near, and that is fine.
+
+I will go up the hill, look out over the island, and then come back to the puddle when it is ready.

@@ -19,6 +19,38 @@ export const FIRST_CALL = { on: { say: 'peep', type: 'keys' }, sounds: { keys: {
   { wave: 'sine', from: 900, to: 1500, at: 0, dur: 0.12, gain: 0.5 },
   { wave: 'sine', from: 1500, to: 1100, at: 0.14, dur: 0.1, gain: 0.4 },
 ] } } };
+// What the rain frog sound button plays, and what his own voice becomes once it gives out. Not a field recording: a sound built from
+// measurements of a squeaking rain frog (pitch near 2 kHz that rises and then falls over a third of a second, a second tone near 3.5 kHz
+// above it, a fast pulsing at about 25 times a second, squeaks a quarter to half a second apart, usually in a little run of three).
+const squeak = (at, f, gain = 0.5) => [
+  { wave: 'sine', from: f * 0.85, to: f * 1.1, at, dur: 0.14, gain, trill: 25 },
+  { wave: 'sine', from: f * 1.1, to: f * 0.9, at: at + 0.14, dur: 0.17, gain, trill: 25 },
+  { wave: 'sine', from: f * 1.75, to: f * 1.65, at, dur: 0.31, gain: gain * 0.45, trill: 25 },
+];
+const run = (at, f, gain) => [[0, 1], [0.58, 0.97], [1.16, 1.03]].flatMap(([d, k]) => squeak(at + d, f * k, gain));
+export const WILD_CALL = { notes: [
+  ...run(0.2, 2000, 0.5),
+  { wave: 'noise', at: 0, dur: 2, gain: 0.07, high: 3500 }, // rain behind it
+  { wave: 'sine', from: 1500, to: 1900, at: 1.9, dur: 0.14, gain: 0.12, trill: 25 }, // another one, further off
+  { wave: 'sine', from: 1900, to: 1600, at: 2.04, dur: 0.17, gain: 0.12, trill: 25 },
+] };
+export const RAIN_FROG_CALL = { notes: run(0, 2000, 0.45) };
+
+// Real recording behind the button and his voice: Walter Wallner, xeno-canto XC1162628 (Breviceps adspersus, South Africa), CC BY-NC-SA 4.0.
+// Trimmed, filtered and level-matched (see docs/audio/CREDITS.txt). Until the clips have loaded, or if they cannot, the synthesised versions above play.
+// the tongue flick when he snaps at a fly, and the gulp when it lands. Built in, so his own sound files cannot change them.
+export const TONGUE = { notes: [
+  { wave: 'sine', from: 280, to: 1500, at: 0, dur: 0.09, gain: 0.5 },
+  { wave: 'triangle', from: 1500, to: 520, at: 0.09, dur: 0.07, gain: 0.34 },
+  { wave: 'noise', from: 3000, at: 0.085, dur: 0.035, gain: 0.22, high: 2500 },
+] };
+export const GULP = { notes: [
+  { wave: 'sine', from: 240, to: 120, at: 0, dur: 0.09, gain: 0.45 },
+  { wave: 'sine', from: 170, to: 85, at: 0.11, dur: 0.11, gain: 0.4 },
+] };
+
+export const CLIPS = { wild: 'audio/xc1162628-wild.mp3?v=1', raincall: 'audio/xc1162628-call.mp3?v=1' };
+
 // when a sound can play: when it says something, when its body starts one of these things, and while it rains
 export const TRIGGERS = ['say', 'catch', 'dig', 'soak', 'swim', 'sleep', 'type', 'look', 'mirror', 'reach', 'smell', 'rain'];
 
@@ -87,7 +119,22 @@ export function clean(json) {
 }
 
 export function makeSound() {
-  let ac = null, master = null, enabled = false, recipes = { on: { ...FIRST_CALL.on }, sounds: { ...FIRST_CALL.sounds } };
+  let ac = null, master = null, enabled = false, tuned = false, recipes = { on: { ...FIRST_CALL.on }, sounds: { ...FIRST_CALL.sounds } };
+  let written = null;
+  const clipBuf = {};
+  async function loadClips() {
+    for (const [name, url] of Object.entries(CLIPS)) {
+      if (clipBuf[name] || !ac) continue;
+      try { const r = await fetch(url); if (r.ok) clipBuf[name] = await ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { /* the synthesised call stays */ }
+    }
+  }
+  const build = () => {
+    const r = clean(written);
+    recipes = { on: { ...FIRST_CALL.on, ...r.on }, sounds: { ...FIRST_CALL.sounds, ...r.sounds, wild: clean({ sounds: { wild: WILD_CALL } }).sounds.wild, ...clean({ sounds: { tongue: TONGUE, gulp: GULP } }).sounds } };
+    // once the button has given out, his own voice is a rain frog's
+    if (tuned) { recipes.sounds.raincall = clean({ sounds: { raincall: RAIN_FROG_CALL } }).sounds.raincall; recipes.on.say = 'raincall'; }
+  };
+  build();
   const lastAt = {};
   let playing = 0;
 
@@ -131,7 +178,10 @@ export function makeSound() {
     get enabled() { return enabled; },
     get names() { return Object.keys(recipes.sounds); },
     // what it has written, on top of the little call it already has
-    load(json) { const r = clean(json); recipes = { on: { ...FIRST_CALL.on, ...r.on }, sounds: { ...FIRST_CALL.sounds, ...r.sounds } }; },
+    load(json) { written = json; build(); },
+    // true once the rain frog sound button has given out: what he says now sounds like a real rain frog
+    setTuned(v) { if (!!v !== tuned) { tuned = !!v; build(); } },
+    get tuned() { return tuned; },
     async enable(v) {
       enabled = !!v;
       if (enabled && !ac) {
@@ -141,6 +191,7 @@ export function makeSound() {
         master = ac.createGain(); master.gain.value = 0.28; // kept quiet
         const lim = ac.createDynamicsCompressor();
         master.connect(lim); lim.connect(ac.destination);
+        loadClips();
       }
       if (ac && enabled && ac.state === 'suspended') await ac.resume();
       return enabled;
@@ -149,10 +200,28 @@ export function makeSound() {
       if ((!enabled && !force) || !ac || playing >= 6) return false;
       const r = recipes.sounds[name];
       if (!r) return false;
+      if (clipBuf[name] && (name === 'wild' || (name === 'raincall' && tuned))) { // the real recording
+        const src = ac.createBufferSource(); src.buffer = clipBuf[name];
+        const g = ac.createGain(); g.gain.value = name === 'wild' ? 2.2 : 3;
+        src.connect(g); g.connect(master); src.start(ac.currentTime + 0.02);
+        playing++; setTimeout(() => { playing--; }, 1500);
+        return true;
+      }
       const t0 = ac.currentTime + 0.02;
       for (const n of r.notes) note(n, t0);
       playing++;
       setTimeout(() => { playing--; }, 1500);
+      return true;
+    },
+    // plain notes made elsewhere (what an instrument he made sounds like), kept safe the same way
+    playNotes(notes) {
+      if (!enabled || !ac || playing >= 6) return false;
+      const r = clean({ sounds: { x: { notes } } }).sounds.x;
+      if (!r || !r.notes.length) return false;
+      const t0 = ac.currentTime + 0.02;
+      for (const n of r.notes) note(n, t0);
+      playing++;
+      setTimeout(() => { playing--; }, 2000);
       return true;
     },
     // something happened (it spoke, it started swimming, it is raining): play whatever the frog tied to that

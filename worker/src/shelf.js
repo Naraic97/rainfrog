@@ -22,6 +22,34 @@ const START = [
   { name: 'a cracked pocket compass', note: 'The needle swings and settles in a direction that is not quite north.' },
 ];
 
+// The rain frog sound button: a thing that plays what the label says is a rain frog in the wild. It only has so many presses in it (BUTTON_MAX);
+// when it gives out he can take it apart, and his own call changes to the rain frog's (m.voice = 'rainfrog').
+export const BUTTON_MAX = 10, BUTTON_PER_PRESS = 1;
+export const BUTTON_CAPTION = 'This is a rain frog in the wild.';
+const BUTTON = { id: 'rfb', name: 'a rain frog sound button', note: 'A small round button with a speaker grille. A label on the side reads: THIS IS A RAIN FROG IN THE WILD. It feels like there are only so many presses in it.', button: true, pressed: 0 };
+// pressing the button: one press plays the recording; after BUTTON_MAX it gives out for good and ends up on the bench, where it can be taken apart
+export function pressButton(w, now) {
+  const item = w.items.find((i) => i.button && !i.worn && i.where === 'carried');
+  if (!item) return null;
+  const pressed = Math.min(BUTTON_MAX, (item.pressed || 0) + BUTTON_PER_PRESS), spent = pressed >= BUTTON_MAX;
+  const patch = spent
+    ? { pressed, worn: true, pressedAt: now, where: 'bench', name: 'a worn-out rain frog sound button', note: 'The button does not click any more and the speaker is silent. The label on the side still reads: THIS IS A RAIN FROG IN THE WILD. It would come apart quite easily.' }
+    : { pressed, pressedAt: now, note: `A small round button with a speaker grille. The label on the side reads: THIS IS A RAIN FROG IN THE WILD. Pressed ${pressed} time${pressed === 1 ? '' : 's'} so far.` };
+  const sentence = `pressed the rain frog sound button. The label says: ${BUTTON_CAPTION}${spent ? ' Then it clicked once more and went silent for good' : ''}`;
+  return { w: { ...w, items: w.items.map((i) => (i.id === item.id ? { ...i, ...patch } : i)), history: [...w.history, { at: now, action: 'use', item: item.name, text: sentence }].slice(-KEEP_HISTORY) }, sentence, spent, pressed };
+}
+// Leaving the radio on: he can let a station play in the workshop for a few hours while he does other things (RADIO: on / off in the live think)
+export const KEEP_MS = 3 * 3600_000;
+export const radioKept = (m, now) => !!(m.radio && m.radio.keep && m.radio.keep.until > now);
+export const radioStation = (m) => (m.radio && ((m.radio.house && m.radio.house.stream && m.radio.house) || m.radio.now)) || null;
+export const carriedButton = (m) => !!(m.workshop && m.workshop.items.some((i) => i.button && i.where === 'carried' && !i.worn));
+export const buttonLocked = (i) => !!(i && i.button && !i.worn);
+// leave the button on the offering table once (never again, even if it is later taken apart). He carries it to the bench himself.
+export function withButton(w, now) {
+  if (w.buttonMade) return w;
+  return { ...w, buttonMade: true, items: [...w.items, { ...BUTTON, from: 'offering', where: 'offered', at: now, looked: 0, ignored: 0 }] };
+}
+
 export function emptyWorkshop(now) {
   return { items: START.map((s, i) => ({ id: `s${i}`, ...s, from: 'workshop', where: 'bench', at: now, looked: 0, ignored: 0 })), history: [], nextId: 1 };
 }
@@ -64,6 +92,7 @@ export function applyDecision(w, d, now) {
   const make = (name, note, where = 'bench') => { items = [...items, { id: `n${nextId++}`, name, note: note || '', from: 'made', where, at: now, looked: 0, ignored: 0 }]; };
   let sentence;
   const res = d.result;
+  if (buttonLocked(item) && !['investigate', 'ignore', 'accept'].includes(d.action)) return { error: 'the button is still working, so it stays as it is' };
   if (item.where === 'offered' && !['accept', 'decline', 'ignore'].includes(d.action)) set(item.id, { where: 'bench' }); // it took it in by working on it
   switch (d.action) {
     case 'accept': set(item.id, { where: 'bench' }); sentence = `took in ${item.name}`; break;
@@ -105,13 +134,13 @@ export function applyDecision(w, d, now) {
     case 'give away': drop(item.id); sentence = `gave away ${item.name}${res ? `. ${res}` : ''}`; break;
     case 'ignore': {
       const ignored = item.ignored + 1;
-      if (ignored >= 3) { drop(item.id); sentence = `left ${item.name} alone for so long that it was taken away`; } else { set(item.id, { ignored }); sentence = `left ${item.name} where it was`; }
+      if (ignored >= 3 && !item.button) { drop(item.id); sentence = `left ${item.name} alone for so long that it was taken away`; } else { set(item.id, { ignored }); sentence = `left ${item.name} where it was`; }
       break;
     }
     default: return { error: 'unknown action' };
   }
   // the bench only holds so much; the oldest things drift onto the shelf, then out
-  const bench = items.filter((i) => i.where === 'bench');
+  const bench = items.filter((i) => i.where === 'bench' && !buttonLocked(i));
   if (bench.length > MAX_BENCH) { const old = bench.sort((a, b) => a.at - b.at)[0]; items = items.map((i) => (i.id === old.id ? { ...i, where: 'shelf' } : i)); }
   return { w: { ...w, items, nextId, history: [...w.history, log(sentence)].slice(-KEEP_HISTORY) }, sentence };
 }
@@ -146,6 +175,11 @@ export function promptLines(m, now) {
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
   out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]} (level ${lvl} of 7${untilNext(r.listens) ? `, ${untilNext(r.listens)} more listens to the next` : ''}).${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
   if (m.peeped && now - m.peeped < 6 * 3600_000) out.push('You have just found out that you can make a sound: a little peep came out of you when you spoke, and it surprised you. You can learn to make richer calls as you get better at anything to do with sound.');
+  const carried = w && w.items.find((i) => i.button && i.where === 'carried' && !i.worn);
+  if (carried) out.push('In your pocket you carry the rain frog sound button, left for you at the shrine. A label on it says it plays a rain frog in the wild. You can press it whenever you like (the PRESS block).');
+  if (m.voice === 'rainfrog') out.push('The button gave out, and now, when you speak, it is a real rain frog\'s call that comes out of you: a short bright chirp in a little group of three. It is yours now, and you do not have to keep wondering what a rain frog sounds like.');
+  if (radioKept(m, now)) { const st = radioStation(m); out.push(`Your radio is on in the workshop${st ? `, playing ${st.nowPlaying || st.title || (st.station && st.station.name) || 'a station'}` : ''}, and it will stay on while you do other things. You hear it when you are near the workshop. You can turn it off whenever you like (the RADIO block).`); }
+  else if (radioStation(m) && (m.radio.listens || 0) > 0) out.push('You can leave the radio playing while you go and do other things (the RADIO block), instead of only sitting beside it.');
   const heard = ((m.radio && m.radio.log) || []).filter((e) => e.station).slice(-3).map((e) => `${e.title && e.title !== e.station ? e.title + ' on ' : ''}${e.station}${e.country ? ` (from ${e.country})` : ''}`);
   if (heard.length) out.push(`On your radio lately you heard: ${heard.join('; ')}.`);
   const shows = (m.radio && m.radio.shows) || [];

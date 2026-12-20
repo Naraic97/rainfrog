@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>a frog</title>
 <style>
   html, body { margin: 0; height: 100%; background: #dfe6dc; overflow: hidden; font-family: Georgia, serif; color: #2b332c; }
@@ -90,6 +90,7 @@
   @keyframes pulse { 50% { opacity: .3; } }
   #radiobox h3 { margin: 1px 0 1px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #radiobox .line { font-size: 12px; color: #cdbd9f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
+  #radiobox .rstate { font-size: 12px; color: #e6b86a; line-height: 1.3; }
   #radiobox .eq { flex: none; display: flex; gap: 2px; align-items: flex-end; height: 26px; }
   #radiobox .eq i { width: 3px; height: 4px; background: #6b5a48; border-radius: 1px; }
   #radiobox.live .eq i { background: #e6b86a; animation: eq 0.9s ease-in-out infinite; }
@@ -110,6 +111,7 @@
   /* with the activity panel open the sound buttons step out of its way */
   .panelopen #sound, .panelopen #radiosound { right: calc(min(400px, 94vw) + 14px); }
   @media (max-width: 760px) { .panelopen #sound, .panelopen #radiosound { display: none !important; } }
+  #audiocredit { position: fixed; left: 8px; bottom: 3px; z-index: 1; font-size: 10px; opacity: 0.55; } #audiocredit a { color: inherit; }
   #sound.on { background: rgba(120,160,120,0.25); } .night #sound { color: #dfe6dc; border-color: #7d8aa6; }
   .play { margin-left: 6px; padding: 1px 8px; font: inherit; font-size: 12px; border: 1px solid #9aa89a; border-radius: 4px; background: none; cursor: pointer; color: inherit; }
   #cafe { position: fixed; left: 16px; bottom: 80px; width: 330px; max-width: calc(100vw - 32px); background: #f7f4ec; border: 2px solid #3b2318; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,20,0.35); font-size: 12px; color: #2a2a26; overflow: hidden; transform: translateY(12px) scale(0.96); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; }
@@ -160,6 +162,8 @@
   .mrow { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: center; margin: 3px 0; font-size: 13px; } .mrow b { font-weight: 500; text-align: right; }
   .meter { height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 4px; transition: width .6s; }
 </style>
+<style>#mnav,#mtoast{display:none}</style>
+<link rel="stylesheet" href="mobile.css?v=20261220d">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -171,12 +175,14 @@
 <div id="cafe" aria-live="polite"></div>
 <div id="radiobox" aria-live="polite"></div>
 <button id="open">journal</button>
-<button id="sound" title="Sounds the frog has made">sound off</button>
+<button id="sound" title="Sounds the frog has made. Rain frog recording: Walter Wallner, xeno-canto XC1162628, CC BY-NC-SA 4.0">sound off</button>
 <button id="radiosound" title="Hear what it is listening to on its radio">radio sound off</button>
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=20261219v"></script>
-<script type="module" src="ui.js?v=20261219v"></script>
+<script type="module" src="world.js?v=20261220r"></script>
+<script type="module" src="ui.js?v=20261220r"></script>
+<script src="mobile.js?v=20261220a" defer></script>
+<div id="audiocredit">Rain frog recording: <a href="https://xeno-canto.org/1162628" target="_blank" rel="noopener">Walter Wallner, XC1162628</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (shortened and filtered)</div>
 </body>
 </html>

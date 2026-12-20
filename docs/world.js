@@ -1,20 +1,23 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js';
-import * as life from './life.js';
+import { makeFrog } from './frog.js?v=20261220g';
+import * as life from './life.js?v=20261220r';
+import { danceFor, craftKindOf } from './dance.js?v=20261220g';
 import { makeWeather } from './weather.js';
-import { makeCreations, makeVisitors } from './creations.js';
+import { makeCreations, makeVisitors } from './creations.js?v=20261220h';
 import { makeQuill } from './quill.js';
 import './voice.js';
 import './inspect.js';
 import * as solidMod from './solid.js';
+const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
 import { heightAt, inWater, POND } from './terrain.js';
 import { makePond } from './pond.js';
+import { makeWaterFx } from './waterfx.js';
 import { makeFlora, pathDistance } from './flora.js';
 import { makeFlies } from './flies.js';
-import { makeWorkshop, makeNotes } from './workshop.js';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261220i';
 import { topicsFor, makeThoughtCloud } from './thoughtcloud.js';
 import './picture.js';
 
@@ -83,6 +86,7 @@ const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, tr
 rim.position.y = -0.8;
 scene.add(rim);
 const pondFx = makePond(THREE, scene);
+let waterFx = null; try { waterFx = makeWaterFx(THREE, scene); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
 addSolids(flora.solids);
 
@@ -219,10 +223,12 @@ async function loadSnapshot() {
           curInterests = (d.interests || []).slice(0, 3).map((i) => i && i.name).filter(Boolean);
           if (th && th.at > lastThoughtShown && nowMs() - th.at < 5 * 60000) {
             lastThoughtShown = th.at;
-            liveBubble = { text: String(th.text).slice(0, 170), until: nowMs() + 14000 };
+            liveBubble = { text: clip(th.text, 320), until: nowMs() + 14000 };
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
           quillState = d.quill || null;
           liveDream = d.dream && d.dream.text ? d.dream : null;
+          radioKeep = d.radio && d.radio.keep ? d.radio.keep : null; // he left the radio playing while he does other things
+          radioNow = (d.radio && d.radio.now) || (radioKeep && d.radio.house) || null;
           if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1, onAir: !!(d.radio && d.radio.house && d.radio.house.stream) };
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
@@ -269,11 +275,14 @@ const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene);
 const workshop = makeWorkshop(THREE, scene);
 let wsState = { items: [], radioLevel: 1 };
+let radioKeep = null;
+let radioNow = null; // what is on the radio he listens to, for dancing
 const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE, scene, 4, 0.6);
 // the burrow is a mound beyond its place; when it sleeps it crawls in through the mouth
 const burrowC = (() => { const b = life.PLACES.burrow, r = Math.hypot(b.x, b.z) || 1; return { x: b.x + (b.x / r) * 2.7, z: b.z + (b.z / r) * 2.7, ox: b.x / r, oz: b.z / r }; })();
 let sleepIn = 0, benchLift = 0, liveDream = null;
 const zzz = document.getElementById('zzz');
+let huntStageSeen = null;
 let lastStatus = 0;
 
 const dayCol = new THREE.Color(0xdfe6dc), duskCol = new THREE.Color(0xe3a77a), nightCol = new THREE.Color(0x232d47);
@@ -317,6 +326,8 @@ renderer.setAnimationLoop(() => {
   // buildings, the radio, trees and boulders are solid: it slides round them
   if (!p.sleeping) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
 
+  // the tongue flicks, then maybe a gulp: the page plays the sounds for those
+  { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
   // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
   if (p.hunt && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = life.flyAt(p.hunt.fly, now / 1000); p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
   if (p.sleeping) p.yaw = Math.atan2(burrowC.ox, burrowC.oz);
@@ -341,20 +352,38 @@ renderer.setAnimationLoop(() => {
   shadow.position.y = gy + 0.01;
   shadow.visible = !swimHere && into < 0.5;
 
-  frog.update(t, dt, camera, { ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
+  // with the radio left on he still hears it near the workshop, and sways a little (not while he is walking, swimming, or asleep)
+  const earshot = !!(radioKeep && radioKeep.until > nowMs() && radioNow && p.use !== 'listen' && !['sleep', 'walk', 'swim', 'soak', 'catch'].includes(p.mode) && Math.hypot(p.x - life.PLACES.radio.x, p.z - life.PLACES.radio.z) < 9);
+  let dance = (p.use === 'listen' || earshot) && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.moodLabel(life.moodOf(sim.needs)), skills: sim.skills || [], t }) : null;
+  if (dance && earshot) dance = { ...dance, amount: dance.amount * 0.4 };
+  // he is making something: kneading clay, setting stones or lashing sticks, at the spot where it is about to appear
+  let craftKind = null;
+  if (p.mode === 'sit' || p.mode === 'idle' || p.mode === 'think' || p.mode === 'bench') {
+    for (const th of sim.things || []) {
+      if (!th || th.kind === 'plant') continue;
+      const endAt = th.dismantleAt || th.at; // making it, or taking it apart
+      if (!endAt || now < endAt - 14000 || now >= endAt || (!th.dismantleAt && th.at - (th.madeAt || 0) > 150000)) continue;
+      if (Math.hypot(th.x - p.x, th.z - p.z) > 4.5) continue;
+      craftKind = craftKindOf(th);
+      break;
+    }
+  }
+  frog.update(t, dt, camera, { craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
 
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
   pondFx.update(t, frog.group.position, frog.swimming);
+  if (waterFx) { try { const wi = life.weatherInfo(viewWeather || sim.weather); const sl = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0); waterFx.update(t, dt, { x: frog.group.position.x, z: frog.group.position.z }, frog.swimming, p.mode, !!(wi && wi.wet), sl); } catch (e) { waterFx = null; console.error('water effects off', e); } }
   flies.update(now, t, p, frog);
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
-  const frogListens = p.use === 'listen';
-  const qNow = life.quillAt(now, sim.seed, { frogListens });
+  const frogListens = p.use === 'listen' || earshot;
+  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen' });
   const quillListens = !!(qNow && qNow.radio && !qNow.visiting && !qNow.asleep && Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2);
-  workshop.update(t, { ...wsState, radioOn: frogListens || quillListens });
+  workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.update(now, t, life.daylight(now));
@@ -431,7 +460,7 @@ renderer.setAnimationLoop(() => {
       qbubble.classList.toggle('thought', !qSays && !qReply);
       qbubble.replaceChildren();
       const nm = document.createElement('b'); nm.textContent = ((quillState && quillState.name) || 'Quill') + (qSays || qReply ? '' : ' thinks');
-      qbubble.append(nm, document.createTextNode(String(qText).slice(0, 190)));
+      qbubble.append(nm, document.createTextNode(clip(qText, 300)));
       qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else qbubble.style.display = 'none';
@@ -447,7 +476,7 @@ renderer.setAnimationLoop(() => {
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
-      label: p.label, mode: p.mode, sleeping: p.sleeping, needs: sim.needs, mood: life.moodLabel(life.moodOf(sim.needs)), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+      label: p.label, mode: p.mode, thing: p.thing || null, sleeping: p.sleeping, needs: sim.needs, mood: life.moodLabel(life.moodOf(sim.needs)), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
     } }));
   }
 });

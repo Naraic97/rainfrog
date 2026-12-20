@@ -1,13 +1,15 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js';
-import { makeSound } from './sound.js';
-import { makeRadioUI } from './radioui.js';
-import { dialText } from './dial.js';
-import { addWorldSections, renderQuillTab, renderQuillCard } from './mindviews.js';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261220r';
+import { makeSound } from './sound.js?v=20261220r';
+import { instrumentNotes } from './instruments.js';
+import { makeRadioUI } from './radioui.js?v=20261220q';
+import { dialText } from './dial.js?v=20261220f';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes } from './mindviews.js?v=20261220r';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
+const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const WAKES_UTC = ['00:17', '03:43', '06:17', '09:43', '12:17', '15:43', '18:17', '21:43'];
 
 const nameEl = document.getElementById('name');
@@ -127,7 +129,7 @@ function renderInterests() {
   const wake = (data.abilities && data.abilities.wake) || 0;
   view.append(el('p', 'quiet', 'What it says it is interested in, and what it wants. It restates these each reflection, so you can see them grow and fade.'));
   if (!d.interests.length && !((live && live.interests) || []).length) view.append(el('p', '', 'Nothing yet. It has not said it is interested in anything.'));
-  for (const i of d.interests) {
+  for (const i of mergeInterests(d.interests)) {
     const box = el('div', 'entry');
     const h = el('h2', '', `${dots(i.strength)} · since reflection ${i.first} · last said in reflection ${i.last}${wake && i.last < wake - 3 ? ' · fading' : ''}`);
     box.append(h, el('p', '', i.name));
@@ -231,14 +233,14 @@ function renderMind() {
   sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? `Its sound skill is level ${Math.max(1, soundLevel(skills))} of 5. It can write its own sounds, and better skill makes them richer.` : `It can only peep for now. To write its own sounds it needs ${snd.missing.join(' and ')}.`));
   if (sound.names.length) {
     const row = el('p', '', 'Sounds it has made:');
-    for (const n of sound.names) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
+    for (const n of sound.names.filter((x) => x !== 'wild' && x !== 'raincall' && x !== 'tongue' && x !== 'gulp')) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
     sk.append(row);
   }
   if (locked.length) { sk.append(el('p', 'k', 'Still locked:')); for (const l of locked) sk.append(el('p', 'quiet', l)); }
   view.append(sk);
 
   const ints = [...(data.interests.interests || []), ...((L.interests || []).filter((x) => !(data.interests.interests || []).some((y) => y.name.toLowerCase() === String(x.name).toLowerCase())))];
-  const top = ints.slice().sort((a, b2) => (b2.strength || 0) - (a.strength || 0)).slice(0, 5);
+  const top = mergeInterests(ints).sort((a, b2) => (b2.strength || 0) - (a.strength || 0)).slice(0, 5);
   const wants = data.interests.wants || [];
   const int = el('div', 'entry');
   int.append(el('h2', '', 'WHAT IT IS INTERESTED IN'));
@@ -347,49 +349,9 @@ function renderWorld() {
   view.append(box);
 }
 
-// what it has wished for, with a way to answer: it came true, not yet, or no. It hears back as something that happened to it.
-function renderWishes() {
-  const list = ((live && live.wishes) || []).filter((w) => w.id).slice().reverse();
-  if (!list.length) return;
-  const wrap = el('div', 'entry');
-  wrap.append(el('h2', '', 'WISHES'));
-  const key = document.createElement('input');
-  key.type = 'password'; key.placeholder = 'passphrase'; key.autocomplete = 'off'; key.value = keyGet();
-  wrap.append(key);
-  const msg = el('div', 'quiet');
-  const STATUS = { open: 'waiting', later: 'told: not yet', granted: 'came true', declined: 'told: no' };
-  for (const w of list) {
-    const box = el('div', 'entry');
-    box.append(el('p', 'k', `${w.name}${w.times > 1 ? ` (wished ${w.times} times)` : ''} · ${STATUS[w.status || 'open'] || w.status}`));
-    if (w.why) box.append(el('p', '', w.why));
-    if (w.reply) box.append(el('p', 'quiet', 'Told: ' + w.reply));
-    const text = document.createElement('input'); text.maxLength = 240; text.placeholder = w.status === 'granted' ? 'already came true' : 'what happened, or what to tell it (needed for "came true")';
-    box.append(text);
-    for (const [action, label] of [['grant', 'it came true'], ['later', 'not yet'], ['decline', 'no']]) {
-      const b = el('button', '', label);
-      b.addEventListener('click', async () => {
-        msg.textContent = '';
-        if (!mindUrl) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
-        b.disabled = true;
-        try {
-          const r = await fetch(mindUrl + '/wish-reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: w.id, action, text: text.value, key: key.value }) });
-          const j = await r.json().catch(() => ({}));
-          if (r.ok) { keySet(key.value); msg.textContent = 'Told. It will find out.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
-          else msg.textContent = j.error || 'That did not work.';
-        } catch (e) { msg.textContent = 'Could not reach it just now.'; }
-        b.disabled = false;
-      });
-      box.append(b);
-    }
-    wrap.append(box);
-  }
-  wrap.append(msg);
-  view.append(wrap);
-}
-
 function renderGifts() {
   view.replaceChildren();
-  renderWishes();
+  renderWishes(view, live || {}, el, { mindUrl, getKey: keyGet, setKey: keySet });
   view.append(el('p', 'quiet', 'Notes that have been left for it, and what it made of them.'));
   const list = ((live && live.gifts) || []).slice().reverse();
   if (!list.length) { view.append(el('p', '', 'Nothing has been left yet.')); return; }
@@ -558,7 +520,7 @@ function showNow(s) {
   else {
     const t = (L.thoughts || []).at(-1);
     const queue = ((L.sim && L.sim.queue) || []).slice(0, 2).map(stepWords).filter(Boolean);
-    if (t && Date.now() - t.at < 8 * 60000) sub = `“${t.text.length > 130 ? t.text.slice(0, 127) + '…' : t.text}”`;
+    if (t && Date.now() - t.at < 8 * 60000) sub = `“${clip(t.text, 150)}”`;
     else if (queue.length) sub = 'next: ' + queue.join(', then ');
   }
   nowBar.lastElementChild.textContent = sub;
@@ -635,6 +597,7 @@ let cafeTyper = 0;
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
+  buttonSounds(live);
   // a name it chose live shows straight away
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
@@ -662,13 +625,34 @@ if (soundBtn) soundBtn.addEventListener('click', async () => {
   soundBtn.textContent = on ? 'sound on' : 'sound off';
   soundBtn.classList.toggle('on', on);
 });
+// the rain frog sound button: each time he presses it the recording plays (one press, one recording); once it has given out his own voice is a rain frog's
+let buttonSeen = null;
+function buttonSounds(d) {
+  try {
+    sound.setTuned(d.voice === 'rainfrog');
+    const b = ((d.workshop && d.workshop.items) || []).find((i) => i.button);
+    if (!b || !b.pressedAt) return;
+    if (buttonSeen === null) { buttonSeen = b.pressedAt; return; } // already pressed before this page opened
+    if (b.pressedAt === buttonSeen) return;
+    buttonSeen = b.pressedAt;
+    if (sound.enabled) sound.play('wild');
+  } catch {}
+}
 let lastMode = null, lastRain = 0;
+const instrAt = {};
 window.addEventListener('frog-say', () => sound.trigger('say'));
+window.addEventListener('frog-tongue', () => sound.play('tongue'));
+window.addEventListener('frog-gulp', () => sound.play('gulp'));
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
   lastStatus = s;
   if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
   if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
+  // a thing he made that is an instrument: when he is at it, it plays its own sound every so often
+  if (s.mode === 'tinker' && s.thing && sound.enabled && sound.playNotes) {
+    const c = ((live && live.creations) || []).find((x) => x.id === s.thing), nowMs = Date.now();
+    if (c && nowMs - (instrAt[c.id] || 0) > 9000 + (c.id.length * 997) % 5000) { const notes = instrumentNotes(c); if (notes) { instrAt[c.id] = nowMs; sound.playNotes(notes); } }
+  }
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
   showCafe(s.mode === 'type');

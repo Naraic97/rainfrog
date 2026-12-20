@@ -172,6 +172,24 @@ export function broadcast(band, topic, r, ctx = {}) {
 
 // when nobody is listening the radio is still playing something: the dial wanders by itself, so this is what it is on
 // real streams that play almost everywhere, used when the chosen station will not play in a visitor's browser
+// SomaFM runs several servers and two formats; when one will not play on someone's phone, the others often do
+export function alternates(url) {
+  const m = /^https:\/\/ice\d\.somafm\.com\/([\w-]+?)-\d+-(?:mp3|aac)$/.exec(url || '');
+  if (!m) return [];
+  return [`https://ice2.somafm.com/${m[1]}-128-mp3`, `https://ice4.somafm.com/${m[1]}-128-mp3`, `https://ice1.somafm.com/${m[1]}-128-aac`].filter((u) => u !== url);
+}
+// hls.js, fetched only when a station needs it (a BBC one in a browser that cannot play HLS itself)
+let hlsLoad = null;
+const loadHls = () => hlsLoad || (hlsLoad = new Promise((res) => {
+  try {
+    if (typeof window === 'undefined') return res(null);
+    if (window.Hls) return res(window.Hls);
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.light.min.js';
+    sc.onload = () => res(window.Hls || null); sc.onerror = () => { hlsLoad = null; res(null); };
+    document.head.append(sc);
+  } catch (e) { res(null); }
+}));
 export const BACKUP_STREAMS = [
   { url: 'https://stream.radioparadise.com/mp3-128', name: 'Radio Paradise', country: 'the United States' },
   { url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', name: 'Radio Swiss Classic', country: 'Switzerland' },
@@ -191,6 +209,10 @@ export function houseStation(now, ctx = {}) {
 // ---------- the sound ----------
 export function makeRadioAudio() {
   let ac = null, out = null, on = false, cur = null, pending = null;
+  // one audio element, started during a tap, is reused for every stream after: phones only let a tapped element play, so a station the frog tunes by himself would otherwise be refused
+  let shared = null, sharedOwner = null;
+  const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
+  function unlockShared() { try { if (typeof Audio === 'undefined') return; if (!shared) { shared = new Audio(); shared.preload = 'none'; } shared.src = SILENT; const p = shared.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no sound element */ } }
   const supportsSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -343,20 +365,39 @@ export function makeRadioAudio() {
     // a real station: just play the stream. If it will not play here, fall back to something made up so it is never silent.
     // Some stations will not play in some browsers, so other real stations are tried before anything made up is used.
     if (st.stream && /^https:\/\//.test(st.stream) && typeof Audio !== 'undefined') {
-      const tries = [{ url: st.stream, name: null }, ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
-      let i = 0, el = null;
-      const kill = () => { try { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
+      const tries = [{ url: st.stream, name: null }, ...alternates(st.stream).map((url) => ({ url, name: null, alt: true })), ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
+      let i = 0, el = null, hls = null;
+      const kill = () => { try { if (hls) { hls.destroy(); hls = null; } } catch (e) { /* gone */ } try { if (el && el === shared && sharedOwner !== T) { el = null; return; } if (el) { el.onerror = null; el.onplaying = null; el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
       T.add({ stop: kill, disconnect() {} });
-      const giveUp = () => { if (cur && cur.T === T) { T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } };
+      const tell = (state, name) => { try { if (typeof window !== 'undefined' && cur && cur.T === T) window.dispatchEvent(new CustomEvent('radio-state', { detail: { state, name: name || null } })); } catch (e) { /* no page */ } };
+      const giveUp = () => { if (cur && cur.T === T) { tell('fallback'); T.stop(); start({ ...st, stream: null, topic: st.topic || st.band }); } };
       const next = () => {
         kill();
         if (!cur || cur.T !== T) return;
         if (i >= tries.length) return giveUp();
         const t = tries[i++];
         try {
-          const mine = new Audio(); el = mine; mine.src = t.url; mine.volume = 0.75; mine.preload = 'none';
-          mine.addEventListener('error', () => { if (el === mine) next(); }, { once: true });
-          const p = mine.play(); if (p && p.catch) p.catch((e) => { if (el !== mine) return; if (e && e.name === 'NotAllowedError') giveUp(); else next(); });
+          const mine = shared || new Audio(); el = mine; if (mine === shared) sharedOwner = T; mine.onerror = null; mine.volume = 0.75; mine.preload = 'none';
+          // the BBC's stations are HLS playlists: Safari and iPhones play them as they are, other browsers need a small helper
+          const needsHls = /\.m3u8(\?|$)/i.test(t.url) && !(mine.canPlayType && mine.canPlayType('application/vnd.apple.mpegurl'));
+          if (!needsHls) mine.src = t.url;
+          const mark = i; // which try this is, so a late error from an earlier one is ignored
+          mine.onerror = () => { if (el === mine && i === mark) next(); };
+          mine.onplaying = () => { if (el === mine && i === mark) tell(t.name ? 'backup' : 'playing', t.name); };
+          tell('connecting');
+          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) next(); }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
+          if (needsHls) {
+            loadHls().then((Hls) => {
+              if (el !== mine || i !== mark) return;
+              if (!Hls || !Hls.isSupported()) return next();
+              const h = new Hls({ lowLatencyMode: false }); hls = h;
+              h.on(Hls.Events.ERROR, (ev, d) => { if (d && d.fatal && el === mine && i === mark) next(); });
+              h.on(Hls.Events.MANIFEST_PARSED, () => { const q = mine.play(); if (q && q.catch) q.catch((e) => { if (el !== mine || i !== mark) return; if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') giveUp(); else next(); }); });
+              h.loadSource(t.url); h.attachMedia(mine);
+            });
+          } else {
+          const p = mine.play(); if (p && p.catch) p.catch((e) => { if (el !== mine || i !== mark) return; if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') giveUp(); else next(); });
+          }
           if (t.name && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('radio-backup', { detail: { name: t.name, country: t.country } }));
         } catch (e) { next(); }
       };
@@ -407,6 +448,7 @@ export function makeRadioAudio() {
           const comp = ac.createDynamicsCompressor();
           out.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(ac.destination);
         }
+        unlockShared();
         try { await ac.resume(); } catch (e) { /* needs another tap */ }
         on = true;
         if (pending) { const p = pending; cur = null; tune(p); }
