@@ -190,7 +190,7 @@ export function makeFrog() {
   let nextBlink = 2.5;
   let blinkUntil = 0;
   let phase = 0;
-  let sitTime = 0;
+  let sitTime = 0, danceCur = 0, danceBeat = 0;
   const look = { x: 0, y: 0 };
   const tmp = new THREE.Vector3();
 
@@ -230,7 +230,7 @@ export function makeFrog() {
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
     sitTime = motion.mode === 'sit' && !motion.fidget ? sitTime + dt : (motion.mode === 'sit' ? sitTime : 0);
-    target.slump = sitTime > 3.5 ? 1 : 0;
+    target.slump = sitTime > 3.5 && danceCur < 0.18 ? 1 : 0;
     const k = 1 - Math.exp(-dt * 6);
     for (const key of Object.keys(cur)) cur[key] += (target[key] - cur[key]) * k;
 
@@ -327,6 +327,25 @@ export function makeFrog() {
     tongueExt = Math.max(tongueExt, 0.8 * bleh);
     rollBody += Math.sin(t * 0.9) * 0.1 * cur.mirror;
     yawBody += Math.sin(t * 0.6) * 0.18 * cur.mirror;
+    // dancing to the radio: a sway for a tune he is lukewarm about, a head-bob and tapping foot for one he likes, a proper bounce for one he loves
+    const D = motion.dance || null;
+    danceCur += ((D && motion.mode !== 'swim' ? D.amount : 0) - danceCur) * (1 - Math.exp(-dt * 2.5));
+    if (D) danceBeat += dt * (D.bpm || 96) / 60;
+    if (danceCur > 0.03) {
+      const a = danceCur, b = danceBeat * Math.PI * 2, hi = clamp((a - 0.5) / 0.4, 0, 1);
+      const bounce = Math.pow(Math.abs(Math.sin(b * 0.5)), 0.85);
+      lift += bounce * (0.015 + 0.17 * a * a);
+      squash += (1 - bounce) * 0.05 * a;
+      rollBody += Math.sin(b * 0.5) * (0.06 + 0.1 * a) * a;
+      yawBody += Math.sin(b * 0.25) * 0.28 * a;
+      pitchBody += Math.sin(b) * 0.05 * a;
+      for (let i = 0; i < 2; i++) {
+        const side = i ? 1 : -1;
+        arm[i].rx += Math.sin(b * 0.5 + i * Math.PI) * 0.3 * a - 1.5 * hi + Math.sin(b + i) * 0.35 * hi;
+        arm[i].rz += side * (0.12 * a + 0.5 * hi) + side * Math.sin(b * 0.5 + i * Math.PI) * 0.2 * hi;
+      }
+      mouth = Math.max(mouth, 0.32 * hi * (0.5 + 0.5 * Math.sin(b * 2.0)));
+    }
     // sat down: arms flop out to the sides and a hand sometimes pats the belly
     // smelling a flower: nose down to it, little sniffs
     pitchBody += cur.smell * (0.3 + Math.max(0, Math.sin(t * 8)) * 0.07);

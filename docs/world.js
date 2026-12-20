@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makeFrog } from './frog.js';
 import * as life from './life.js';
+import { danceFor } from './dance.js?v=20261220g';
 import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js';
 import { makeQuill } from './quill.js';
@@ -226,6 +227,7 @@ async function loadSnapshot() {
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
           quillState = d.quill || null;
           liveDream = d.dream && d.dream.text ? d.dream : null;
+          radioNow = (d.radio && d.radio.now) || null;
           if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1, onAir: !!(d.radio && d.radio.house && d.radio.house.stream) };
           window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
@@ -272,6 +274,7 @@ const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene);
 const workshop = makeWorkshop(THREE, scene);
 let wsState = { items: [], radioLevel: 1 };
+let radioNow = null; // what is on the radio he listens to, for dancing
 const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE, scene, 4, 0.6);
 // the burrow is a mound beyond its place; when it sleeps it crawls in through the mouth
 const burrowC = (() => { const b = life.PLACES.burrow, r = Math.hypot(b.x, b.z) || 1; return { x: b.x + (b.x / r) * 2.7, z: b.z + (b.z / r) * 2.7, ox: b.x / r, oz: b.z / r }; })();
@@ -345,7 +348,8 @@ renderer.setAnimationLoop(() => {
   shadow.visible = !swimHere && into < 0.5;
 
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
-  frog.update(t, dt, camera, { swimLevel, ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  const dance = p.use === 'listen' && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.moodLabel(life.moodOf(sim.needs)), skills: sim.skills || [], t }) : null;
+  frog.update(t, dt, camera, { dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
