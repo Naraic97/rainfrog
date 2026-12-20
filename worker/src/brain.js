@@ -770,8 +770,30 @@ export function fixGreyClay(list) {
   });
   return changed ? out : list;
 }
+// things he named with a whole sentence (or a cut-off one) get a short plain name from what they are
+const SENTENCE = /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put|press it|some)\b/i;
+const THING_WORD = /\b(drum|bowl|hollow|cup|dish|pot|jar|rattle|whistle|pipe|horn|chime|bench|ben|table|bed|seat|stool|lamp|lantern|plate|mask|face|figure|ring|shelf|box|basin|tray|spoon|ladle)\b/i;
+export function shortName(c) {
+  const nm = String(c.name || '');
+  if (sigWords(nm).length <= 6 && !SENTENCE.test(nm) && nm.length < 39) return nm; // 39 or more letters means the name was cut off
+  const w = (nm.match(THING_WORD) || [])[1];
+  const mat = (c.mats || []).includes('clay') || /clay/i.test(nm) ? 'clay' : (c.mats || [])[0] || 'little';
+  const noun = !w ? 'thing' : /^ben$/i.test(w) ? 'bench' : w.toLowerCase();
+  return `${mat} ${noun}`;
+}
+export function renameJunk(list) {
+  let changed = false;
+  const out = list.map((c) => {
+    if (c.kind !== 'own' || c.nameFix) return c;
+    const n = shortName(c);
+    if (n === c.name) return c;
+    changed = true;
+    return { ...c, name: n, nameFix: 1 };
+  });
+  return changed ? out : list;
+}
 export function tidyCreations(m) {
-  const fixed = fixGreyClay(m.creations || []);
+  const fixed = renameJunk(fixGreyClay(m.creations || []));
   if (fixed !== (m.creations || [])) m = { ...m, creations: fixed };
   const list = m.creations || [];
   if (new Set(list.map((c) => c.id)).size === list.length) return m;

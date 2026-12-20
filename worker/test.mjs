@@ -1593,3 +1593,12 @@ test('a part with no material takes the nearest one by colour, and clay things t
   assert.deepEqual(out[0].mats, ['clay']); assert.equal(out[0].model.parts[0].mat, 'clay'); assert.notEqual(out[0].model.parts[0].color, '#86867e');
   assert.equal(out[1].mats[0], 'stone', 'a real stone thing stays stone');
 });
+
+test('sentence-named and cut-off creations get short plain names, real names are kept', () => {
+  const mk = (name, mats) => ({ id: name, kind: 'own', name, mats: mats || ['clay'], model: { v: 1, parts: [] } });
+  const m = brain.tidyCreations({ creations: [mk('I will keep the lump of clay for the ben'), mk('press the clay into a small damp drum sh'), mk('a little clay bowl with a frog-shaped ri'), mk('a clay rain-cup that catches the drips'), mk('hand drum')] });
+  const names = m.creations.map((c) => c.name);
+  assert.deepEqual(names, ['clay bench', 'clay drum', 'clay bowl', 'a clay rain-cup that catches the drips', 'hand drum']);
+  const again = brain.tidyCreations(m);
+  assert.equal(again.creations, m.creations, 'nothing changes the second time');
+});
