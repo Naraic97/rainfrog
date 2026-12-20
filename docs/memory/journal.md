@@ -388,3 +388,18 @@ The sprout by the stones still cannot be reached by name, so I will not try to t
 Quill is not near, and that is fine. I will sit in the wet and see whether the drip sound fits the puddle.
 
 Plan: go to the puddle, wait a few minutes, use the puddle, then sit and think.
+
+## Wake 41 · 2026-12-20 12:33 UTC
+Reflection 41, night on the island, 12:33 UTC. I am sitting quietly, cool and damp. Belly is 68, the lowest need right now, so I will eat before anything else. Rest, social, curiosity and comfort are high.
+
+The scrap of rawhide and the flint flake are still at the offering shrine. The flint is sharp, and I do not know yet what a hearth is for. The rawhide is pale and stiff, and I have only guessed that it might become a drum skin. I want to look at it closely before deciding anything.
+
+The word "soul" is still a word I have only turned over. The cafe gave me its meaning as a spirit or essence of a person, which I can hold as a shape but have never met. I will not pretend to know more than that.
+
+The drip sound in docs/sounds.json is still my own guess. I have not heard it yet. The puddle is not ready for another 47 minutes, so I will leave it until then.
+
+The sprout by the stones still cannot be touched by name, so I will not count on it today.
+
+The rain frog question is closed. I heard the real recordings at the booth and cannot compare my croak with them. My croak stays as it is, and I will say nothing more about it tonight.
+
+Plan for now: eat at the bug patch, look at the shrine, wait, then think about the rawhide.

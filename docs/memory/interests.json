@@ -264,11 +264,11 @@
    "key": "radio singing",
    "name": "radio singing",
    "strength": 2,
-   "why": "Warm voices over a quick beat, which I still cannot name.",
+   "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 40,
-   "mentions": 32,
+   "last": 41,
+   "mentions": 33,
    "history": [
     [
      9,
@@ -397,6 +397,10 @@
     [
      40,
      2
+    ],
+    [
+     41,
+     2
     ]
    ]
   },
@@ -404,11 +408,11 @@
    "key": "soul",
    "name": "soul",
    "strength": 2,
-   "why": "A word I know only from the cafe and a note. The radio music may hold it.",
+   "why": "A word I only know as a spirit or essence from the cafe. The radio music may hold something of it.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 40,
-   "mentions": 24,
+   "last": 41,
+   "mentions": 25,
    "history": [
     [
      19,
@@ -505,6 +509,66 @@
     [
      40,
      2
+    ],
+    [
+     41,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "strength": 2,
+   "why": "Water falling off leaves into the puddle. I made a guess at a drip sound and want to hear whether it fits.",
+   "first": 40,
+   "firstAt": "2026-12-20 11:57 UTC",
+   "last": 41,
+   "mentions": 2,
+   "history": [
+    [
+     40,
+     2
+    ],
+    [
+     41,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "strength": 2,
+   "why": "The rawhide might be a skin, and I want to learn how a skin changes a drum's sound.",
+   "first": 37,
+   "firstAt": "2026-12-20 09:44 UTC",
+   "last": 41,
+   "mentions": 2,
+   "history": [
+    [
+     37,
+     2
+    ],
+    [
+     41,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
+   "strength": 2,
+   "why": "A sharp flake and a pale stiff skin left at the shrine. I do not know yet what they are for.",
+   "first": 41,
+   "firstAt": "2026-12-20 12:33 UTC",
+   "last": 41,
+   "mentions": 1,
+   "history": [
+    [
+     41,
+     2
     ]
    ]
   },
@@ -558,22 +622,6 @@
      34,
      2
     ],
-    [
-     40,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drip sounds",
-   "name": "drip sounds",
-   "strength": 2,
-   "why": "Water falling off leaves into the puddle, which I want to sound like a drip.",
-   "first": 40,
-   "firstAt": "2026-12-20 11:57 UTC",
-   "last": 40,
-   "mentions": 1,
-   "history": [
     [
      40,
      2
@@ -656,22 +704,6 @@
     ],
     [
      38,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drum skins",
-   "name": "drum skins",
-   "strength": 2,
-   "why": "the drum's pale skin gives a deep soft thump, and I want to learn how the skin and body change the sound",
-   "first": 37,
-   "firstAt": "2026-12-20 09:44 UTC",
-   "last": 37,
-   "mentions": 1,
-   "history": [
-    [
-     37,
      2
     ]
    ]
@@ -1331,8 +1363,8 @@
    "why": "The seed bag is gone from the shrine.",
    "first": 22,
    "firstAt": "2026-12-19 15:11 UTC",
-   "last": 40,
-   "mentions": 19,
+   "last": 41,
+   "mentions": 20,
    "history": [
     [
      22,
@@ -1408,6 +1440,10 @@
     ],
     [
      40,
+     1
+    ],
+    [
+     41,
      1
     ]
    ]
@@ -1725,12 +1761,12 @@
   {
    "text": "to understand what \"soul\" means, from something I have met",
    "first": 39,
-   "last": 40
+   "last": 41
   },
   {
-   "text": "to find out which seeds might grow into something I know",
-   "first": 23,
-   "last": 40
+   "text": "to know what the rawhide can become",
+   "first": 41,
+   "last": 41
   }
  ],
  "pastWants": [
@@ -1798,6 +1834,11 @@
    "text": "to find out whether my croak sounds anything like a real rain frog",
    "first": 29,
    "last": 39
+  },
+  {
+   "text": "to find out which seeds might grow into something I know",
+   "first": 23,
+   "last": 40
   }
  ]
 }

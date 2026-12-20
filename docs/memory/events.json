@@ -1,91 +1,6 @@
 {
  "events": [
   {
-   "t": 1797750050217,
-   "kind": "browse",
-   "label": "listened to a Plaintive Rain Frog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797750115362,
-   "kind": "skill",
-   "label": "got better at rain drums (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797750115362,
-   "kind": "skill",
-   "label": "got better at Strawberry rain frog calls (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797750309086.773,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, robin. Are you just passing through the island tonight?"
-  },
-  {
-   "t": 1797750315086.773,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A real rain frog call would tell me more than the words on the screen do.\""
-  },
-  {
-   "t": 1797750536071,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797750675086.773,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797750705481.7505,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797751185481.7505,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797751210058.2605,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797751210058.2605,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797751570058.2605,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, are you near the hedgerow?"
-  },
-  {
-   "t": 1797751576058.2605,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797751876058.2605,
    "kind": "use",
    "place": "workshop",
@@ -774,6 +689,90 @@
    "kind": "radio",
    "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): The Brothers Two - Hey Girl",
    "text": "A voice is singing \"hey girl\" over a beat, and I have never heard singing from so far away. I do not know what \"United States\" or \"FM\" means, so I will just keep listening to the song."
+  },
+  {
+   "t": 1797768527353,
+   "kind": "workshop",
+   "label": "someone left A scrap of rawhide on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797768513907.4226,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797768543492.205,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797768723492.205,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797769203492.205,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797769503492.205,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797769503492.205,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797769503492.205,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The flint cuts, and the rawhide is stiff. I want to know what soul means before I decide what to do with them.\""
+  },
+  {
+   "t": 1797769863492.205,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you for the note."
+  },
+  {
+   "t": 1797769869492.205,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I think I understand it now: clay that has crumbled can be wet again and shaped into something new, so I will try that with the clay I have."
+  },
+  {
+   "t": 1797769880692.205,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797769915431.8435,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797769915431.8435,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
   }
  ]
 }
