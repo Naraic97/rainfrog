@@ -4,11 +4,11 @@
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
    "strength": 3,
-   "why": "A pale scrap at the shrine, and the drum in my pack has a skin. I want to know what rawhide becomes.",
+   "why": "The cafe says rawhide is an untreated animal skin. I want to know how it is made ready, and how a skin changes a drum.",
    "first": 41,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 42,
-   "mentions": 2,
+   "last": 43,
+   "mentions": 4,
    "history": [
     [
      41,
@@ -16,6 +16,14 @@
     ],
     [
      42,
+     3
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     43,
      3
     ]
    ]
@@ -287,8 +295,8 @@
    "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 42,
-   "mentions": 34,
+   "last": 43,
+   "mentions": 35,
    "history": [
     [
      9,
@@ -425,121 +433,9 @@
     [
      42,
      2
-    ]
-   ]
-  },
-  {
-   "key": "soul",
-   "name": "soul",
-   "strength": 2,
-   "why": "A word I know from the cafe as a spirit or essence of a person. I have not met it.",
-   "first": 19,
-   "firstAt": "2026-12-19 11:52 UTC",
-   "last": 42,
-   "mentions": 26,
-   "history": [
-    [
-     19,
-     1
     ],
     [
-     20,
-     1
-    ],
-    [
-     20,
-     2
-    ],
-    [
-     21,
-     2
-    ],
-    [
-     22,
-     2
-    ],
-    [
-     23,
-     2
-    ],
-    [
-     24,
-     2
-    ],
-    [
-     25,
-     2
-    ],
-    [
-     26,
-     2
-    ],
-    [
-     27,
-     2
-    ],
-    [
-     28,
-     2
-    ],
-    [
-     29,
-     2
-    ],
-    [
-     30,
-     2
-    ],
-    [
-     31,
-     2
-    ],
-    [
-     32,
-     2
-    ],
-    [
-     33,
-     2
-    ],
-    [
-     34,
-     2
-    ],
-    [
-     35,
-     2
-    ],
-    [
-     36,
-     2
-    ],
-    [
-     37,
-     2
-    ],
-    [
-     38,
-     2
-    ],
-    [
-     39,
-     2
-    ],
-    [
-     39,
-     2
-    ],
-    [
-     40,
-     2
-    ],
-    [
-     41,
-     2
-    ],
-    [
-     42,
+     43,
      2
     ]
    ]
@@ -548,11 +444,11 @@
    "key": "drip sounds",
    "name": "drip sounds",
    "strength": 2,
-   "why": "Water falling off leaves into the puddle. My guess at a drip is untested.",
+   "why": "Water falling off leaves into the puddle. My three-chirp drip is an untested guess.",
    "first": 40,
    "firstAt": "2026-12-20 11:57 UTC",
-   "last": 42,
-   "mentions": 3,
+   "last": 43,
+   "mentions": 4,
    "history": [
     [
      40,
@@ -565,6 +461,10 @@
     [
      42,
      2
+    ],
+    [
+     43,
+     2
     ]
    ]
   },
@@ -572,14 +472,18 @@
    "key": "flint",
    "name": "flint",
    "strength": 2,
-   "why": "A sharp flake that cuts. I do not know what it is for yet.",
+   "why": "A sharp flake that cuts, and it was once used for tools and fire. I do not know yet what it could be for here.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 42,
-   "mentions": 1,
+   "last": 43,
+   "mentions": 2,
    "history": [
     [
      42,
+     2
+    ],
+    [
+     43,
      2
     ]
    ]
@@ -1325,14 +1229,134 @@
    ]
   },
   {
+   "key": "soul",
+   "name": "soul",
+   "strength": 1,
+   "why": "A word from the cafe for a person's spirit. I have never met it, so I will leave it there.",
+   "first": 19,
+   "firstAt": "2026-12-19 11:52 UTC",
+   "last": 43,
+   "mentions": 27,
+   "history": [
+    [
+     19,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     34,
+     2
+    ],
+    [
+     35,
+     2
+    ],
+    [
+     36,
+     2
+    ],
+    [
+     37,
+     2
+    ],
+    [
+     38,
+     2
+    ],
+    [
+     39,
+     2
+    ],
+    [
+     39,
+     2
+    ],
+    [
+     40,
+     2
+    ],
+    [
+     41,
+     2
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     43,
+     1
+    ]
+   ]
+  },
+  {
    "key": "clay shaping",
    "name": "clay shaping",
    "strength": 1,
-   "why": "The bowl that went back to mud makes me wonder whether a thing can be made new.",
+   "why": "The clay is gone, and I wonder whether a thing can be made new.",
    "first": 21,
    "firstAt": "2026-12-19 13:52 UTC",
-   "last": 42,
-   "mentions": 19,
+   "last": 43,
+   "mentions": 20,
    "history": [
     [
      21,
@@ -1408,6 +1432,10 @@
     ],
     [
      42,
+     1
+    ],
+    [
+     43,
      1
     ]
    ]
@@ -1815,14 +1843,14 @@
  ],
  "wants": [
   {
-   "text": "to know what rawhide can become, from something I have looked up or made",
-   "first": 42,
-   "last": 42
+   "text": "to know how rawhide is made ready into a skin, from something I have looked up or seen",
+   "first": 43,
+   "last": 43
   },
   {
-   "text": "to understand what \"soul\" means, from something I have met",
-   "first": 39,
-   "last": 42
+   "text": "to learn what flint is for, from something I have looked up or seen",
+   "first": 43,
+   "last": 43
   }
  ],
  "pastWants": [
@@ -1900,6 +1928,16 @@
    "text": "to know what the rawhide can become",
    "first": 41,
    "last": 41
+  },
+  {
+   "text": "to know what rawhide can become, from something I have looked up or made",
+   "first": 42,
+   "last": 42
+  },
+  {
+   "text": "to understand what \"soul\" means, from something I have met",
+   "first": 39,
+   "last": 42
   }
  ]
 }
