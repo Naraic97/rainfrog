@@ -46,14 +46,19 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
 }
 
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
-export const OWN_REV = 3; // a new set of rules for what he can make things from: everything he has made gets drawn again once
+export const OWN_REV = 4; // a new set of rules for what he can make things from: everything he has made gets drawn again once
+// how hand-made things really look, so they come out simple and believable rather than busy
+const OWN_BRIEF = [
+  'FOR THIS ONE (this overrides the part count above): keep it a simple, believable object with ONE clear silhouette, 6 to 12 parts, shaped by hand. Nothing floats, no stray sticks poking out, no cages, no legs or arms unless the name says so, and no flat stone disc under it unless it really is a stand.',
+  'How hand-made things really look: a clay drum is a barrel (a squat or tall cylinder of clay, slightly wider in the middle if you can) with a flat round skin stretched over the open top, held by a ring around the rim, and a small stick beater lying beside it; nothing else. A clay bowl is a wide frustum, narrower at the bottom, with a thick rim. A rain-cup is a narrow tall frustum with a thick lip. A hollow or dish is a shallow bowl pressed into a low mound. A bench is a flat seat on two to four legs. A face is a rounded lump with two eyes, a nose and a mouth pressed in. A rattle is a small hollow ball on a short handle. A whistle or pipe is a short tube with a mouthpiece end and small holes. A lump of clay is just a lump.',
+].join('\n');
 export async function designOwnStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
   const triesOf = (x) => (x.designRev === OWN_REV ? x.designTries || 0 : 0);
   const c = (m.creations || []).find((x) => x.kind === 'own' && !(x.designRev === OWN_REV && (x.designOk || triesOf(x) >= 3)));
   if (!c) return m;
   const allowed = materialsOf(m);
-  const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + materialRules(allowed);
+  const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + OWN_BRIEF + '\n' + materialRules(allowed);
   const res = await ask(system, `Design: ${c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text, allowed) : null;
   const mats = model ? [...new Set(model.parts.map((p) => p.mat).filter(Boolean))] : null;
