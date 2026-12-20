@@ -209,7 +209,17 @@ async function fetchMind() {
   } catch { return null; }
 }
 
-// What washes in with the rain: mostly something near what he is into, now and then something truly random, but never news, politics, people or companies.
+// A wider world than whatever he is into this week: history, writing, the sky, the earth, numbers, how machines and programs work, music, ideas.
+// Each wake takes the next area in turn, so it cannot settle on one.
+const CURRICULUM = [
+  { area: 'history', queries: ['ancient Egypt', 'Roman roads', 'history of writing', 'Silk Road', 'medieval cathedrals', 'age of sail navigation', 'Bronze Age collapse', 'Industrial Revolution', 'Viking ships', 'library of Alexandria'] },
+  { area: 'literature', queries: ['fable', 'epic poem', 'folk tale', 'Greek mythology', 'haiku', 'Aesop', 'Arabian Nights', 'Norse sagas', 'novel history', 'storytelling oral tradition'] },
+  { area: 'computing', queries: ['history of computing', 'Ada Lovelace', 'algorithm', 'binary numbers', 'programming language', 'Alan Turing', 'logic gate', 'compiler', 'cryptography history', 'Charles Babbage analytical engine'] },
+  { area: 'the sky and the earth', queries: ['constellation', 'phases of the moon', 'volcano', 'fossil', 'tides', 'weather and clouds', 'solar system', 'rock cycle', 'glacier', 'seasons'] },
+  { area: 'numbers and ideas', queries: ['prime number', 'geometry', 'Fibonacci sequence', 'probability', 'logic', 'infinity', 'calendar history', 'philosophy of mind', 'scientific method', 'maps and cartography'] },
+  { area: 'living things', queries: ['mycelium', 'bird migration', 'bees', 'amphibian', 'evolution', 'ecosystem', 'tree rings', 'bioluminescence', 'animal tools', 'seed dispersal'] },
+  { area: 'music and making', queries: ['music theory', 'history of the drum', 'scale (music)', 'pottery history', 'architecture', 'weaving history', 'printing press', 'clockwork', 'bridge engineering', 'musical instrument'] },
+];
 const DRIFT_SKIP = /\b(television|tv channel|news channel|broadcaster|politician|political party|election|member of parliament|footballer|cricketer|rugby|born \d|was an? .{0,40}(politician|footballer|actor|singer|businessman|journalist|soldier|racing driver)|is a (village|municipality|commune|town|census-designated)|company|corporation|album|single by|film|episode|season of|airport|railway station)\b/i;
 const wikiHead = { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)' };
 async function wikiSummary(title) {
@@ -217,26 +227,37 @@ async function wikiSummary(title) {
   const r = await fetch(`${base}/api/rest_v1/page/summary/${encodeURIComponent(String(title).replace(/ /g, '_'))}`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
   return r.ok ? r.json() : null;
 }
-export async function fetchDrift(interests = []) {
+export async function fetchDrift(interests = [], n = 0) {
   if (process.env.NO_DRIFT) return null;
   const base = process.env.WIKI_BASE || 'https://en.wikipedia.org';
   const ok = (j) => j && j.title && j.extract && j.type !== 'disambiguation' && !DRIFT_SKIP.test(`${j.title} ${String(j.extract).slice(0, 300)}`);
-  const pack = (j) => ({ title: String(j.title).slice(0, 100), extract: String(j.extract).slice(0, 700) });
+  const pack = (j, area) => ({ title: String(j.title).slice(0, 100), extract: String(j.extract).slice(0, 700), area });
+  const fromSearch = async (q, area) => {
+    const r = await fetch(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=8`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
+    if (!r.ok) return null;
+    const pages = ((await r.json()).pages || []).sort(() => Math.random() - 0.5);
+    for (const pg of pages.slice(0, 4)) { const j = await wikiSummary(pg.title); if (ok(j)) return pack(j, area); }
+    return null;
+  };
   try {
-    const names = (interests || []).map((x) => (typeof x === 'string' ? x : x && x.name)).filter(Boolean);
-    if (names.length && Math.random() < 0.75) {
-      const q = names[Math.floor(Math.random() * names.length)];
-      const r = await fetch(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=8`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
-      if (r.ok) {
-        const pages = ((await r.json()).pages || []).sort(() => Math.random() - 0.5);
-        for (const pg of pages.slice(0, 4)) { const j = await wikiSummary(pg.title); if (ok(j)) return pack(j); }
-      }
+    const roll = Math.random();
+    if (roll < 0.5) { // a wider world, one area at a time
+      const c = CURRICULUM[Math.abs(n) % CURRICULUM.length];
+      const d = await fromSearch(c.queries[Math.floor(Math.random() * c.queries.length)], c.area);
+      if (d) return d;
     }
-    for (let i = 0; i < 6; i++) {
-      const r = await fetch(`${base}/api/rest_v1/page/random/summary`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
-      if (!r.ok) return null;
-      const j = await r.json();
-      if (ok(j)) return pack(j);
+    const names = (interests || []).map((x) => (typeof x === 'string' ? x : x && x.name)).filter(Boolean);
+    if (roll < 0.85 && names.length) { // something near what he is into
+      const d = await fromSearch(names[Math.floor(Math.random() * names.length)], null);
+      if (d) return d;
+    }
+    if (roll >= 0.85 || roll < 0.5) { // now and then, something truly random
+      for (let i = 0; i < 6; i++) {
+        const r = await fetch(`${base}/api/rest_v1/page/random/summary`, { signal: AbortSignal.timeout(8000), headers: wikiHead });
+        if (!r.ok) return null;
+        const j = await r.json();
+        if (ok(j)) return pack(j, null);
+      }
     }
   } catch { /* nothing washed in this time */ }
   return null;
@@ -265,7 +286,7 @@ function buildUserMessage(ctx, budget) {
   if (ctx.liveText) parts.push(`## What you thought between wakes\n${ctx.liveText}`);
   if (ctx.unlocked && ctx.unlocked.length) parts.push('## Newly unlocked this wake\n' + ctx.unlocked.map((a) => `${a.label}: ${a.desc}`).join('\n'));
   if (offerings.length) parts.push('## Left for you\n' + offerings.map((o) => `[${o.file}]\n${o.text}`).join('\n\n'));
-  if (drift) parts.push(`## Washed in with the rain\n${drift.title}: ${drift.extract}`);
+  if (drift) parts.push(`## Washed in with the rain${drift.area ? ` (from ${drift.area})` : ''}\n${drift.title}: ${drift.extract}\nThe world is wider than what you are into right now. If this opens something (a question, a way of thinking, something to try), follow it; history, stories, the sky, numbers, and how machines and programs work are all yours to learn, and the more you know, the more you will be able to make and, one day, to write for yourself.`);
 
   let used = parts.join('\n\n').length;
   const listing = files.map((f) => `${f.rel} (${f.size} bytes)`).join('\n');
@@ -477,7 +498,7 @@ async function main() {
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),
     offerings: [...issueGifts.map((g) => ({ file: g.file, text: g.text })), ...fileOfferings].slice(0, 5),
-    drift: await fetchDrift((prevInterests && prevInterests.interests) || []),
+    drift: await fetchDrift((prevInterests && prevInterests.interests) || [], n),
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
     interestsText: interestsText(prevInterests, n),
