@@ -289,6 +289,11 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
       parts.push(`${top[1]} of your last ${looks.length} visits to the cafe were about the same thing${titles ? ` (${titles})` : ''}. You know a good deal about it now, and a recording is a real thing heard, not a lesser one. Let it rest for a while and be curious about something else${others ? `: ${others}, or anything new that catches your eye` : ''}. Do not ask for the same thing again.`);
     }
   }
+  { // real recordings it has already listened to: without this it kept thinking it had never heard a real call
+    const hs = (m.heard || []).filter((h) => h.desc).slice(-3);
+    if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
+  }
+  if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
@@ -698,6 +703,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0.6);
   let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0;
   const problems = [...r.problems];
+  let madeNow = null;
   if (r.make && r.make.error) problems.push(r.make.error);
   else if (r.make) {
     const placed = placeCreation(next, m, r.make, now, memory);
@@ -705,13 +711,17 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else {
       creations = [...creations, placed.creation];
       lastMakeAt = now;
+      if (['own', 'build'].includes(r.make.kind) && placed.creation.name) madeNow = placed.creation.name;
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), r.make.kind, `${r.make.name || ''}`), MAKE_XP[r.make.kind] || 3);
       if (placed.go) next.queue = [{ a: 'go', place: placed.go }, ...(next.queue || [])].slice(0, maxSteps);
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }
   }
   let wishes = m.wishes || [];
-  if (r.wish && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase() || overlapOf(w.name, r.wish.name) >= 0.6)) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
+  const heardCall = (m.heard || []).length > 0;
+  const callWish = (w) => heardCall && /frog|croak|call/i.test(w.name) && /\b(hear|heard|listen|recording|recorded|call|sound)\b/i.test(`${w.name} ${w.why || ''}`);
+  wishes = wishes.filter((w) => !callWish(w));
+  if (r.wish && !callWish(r.wish) && !wishes.some((w) => w.name.toLowerCase() === r.wish.name.toLowerCase() || overlapOf(w.name, r.wish.name) >= 0.6)) wishes = [...wishes, { at: now, ...r.wish }].slice(-6);
   // using something from the pack: seeds are planted and used up; anything else becomes something of his own and is kept
   let pack = m.pack || [];
   if (r.use) {
@@ -729,7 +739,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       }
     }
   }
-  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || null;
+  // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
+  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   return { sim: next, m: { ...m, pack, wishes, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 

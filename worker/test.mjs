@@ -1371,3 +1371,13 @@ test('one subject cannot take every cafe visit, repeated wishes are folded, and 
   const lots = Array.from({ length: 14 }, (_, i) => mk('thing ' + 'abcdefghijklmn'[i] + 'x', 'odd ' + 'qrstuvwxyzabcd'[i] + 'y', i));
   assert.match(brain.placeCreation(sim2, { ...brain.emptyMind(), creations: lots }, { kind: 'own', where: 'hill', name: 'zebra', desc: 'striped' }, T0 + 99_000_000, null, { force: false }).error || '', /already have 14|cannot make/);
 });
+
+test('recordings he has heard are in his thinking, old "hear a real call" wishes are dropped, and making a thing sends him to read about it', async () => {
+  const sim = life.initialState(T0, 1337, ['cafe']);
+  const heard = [{ at: T0 - 5000, what: 'a Plaintive Rain Frog', desc: 'Low calls whistle one at a time with a short pause.' }];
+  const p = brain.buildPrompt(sim, { ...brain.emptyMind(), heard }, T0, 3, {}, env()).user;
+  assert.match(p, /You HAVE heard real wild recordings/);
+  assert.match(p, /Plaintive Rain Frog/);
+  assert.doesNotMatch(brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user, /You HAVE heard/);
+  assert.match(brain.buildPrompt(sim, { ...brain.emptyMind(), heard }, T0, 3, {}, env()).system, /LOOK UP/);
+});
