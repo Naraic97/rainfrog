@@ -1,29 +1,41 @@
 {
- "t": 1797738960450,
+ "t": 1797743786181,
  "pos": {
-  "x": 11.390195020651285,
-  "z": 11.23670135722805
+  "name": "the workshop",
+  "x": -9.3,
+  "z": 2.6,
+  "uses": {
+   "workbench": {
+    "doing": "working at the workbench",
+    "minutes": 8,
+    "cooldown": 45,
+    "restores": {
+     "curiosity": 22,
+     "comfort": 4
+    }
+   }
+  }
  },
- "yaw": 1.723536008428217,
+ "yaw": -0.6868176497586453,
  "needs": {
-  "belly": 82.19902528618704,
-  "rest": 91.21199378153489,
-  "social": 82.89422282533991,
-  "curiosity": 99.68609203152127,
-  "comfort": 83.43005386013462
+  "belly": 90.43726477728949,
+  "rest": 84.41794612358946,
+  "social": 95.19114627459489,
+  "curiosity": 97.50583052300347,
+  "comfort": 80.0252455268013
  },
  "cooldowns": {
   "wander": 1797739288851.9653,
   "cafe:browse": 1797741881312.2935,
-  "think": 1797739141443.9058,
-  "bugpatch:feed": 1797741156274.5515,
+  "think": 1797745137230.4941,
+  "bugpatch:feed": 1797747464888.66,
   "puddle:soak": 1797726043361.7197,
   "mailbox:mail": 1797685320008.8777,
   "hill:lookout": 1797709401606.4946,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797620400000,
-  "workshop:workbench": 1797732972282.715,
-  "radio:listen": 1797722977156.8564,
+  "workshop:workbench": 1797743206321.4407,
+  "radio:listen": 1797741693894.6282,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
@@ -43,117 +55,86 @@
   "greet:v332909": 1797720897868.0881,
   "greet:v332910": 1797727862432.1116,
   "greet:v332911": 1797731798907.6821,
-  "greet:v332913": 1797742441890.1628
+  "greet:v332913": 1797742441890.1628,
+  "greet:v332915": 1797753287790.4941
  },
  "queue": [
   {
    "a": "say",
-   "text": "Hello, robin, if you are still here."
-  },
-  {
-   "a": "think",
-   "text": "I will wait a few minutes by the radio, then go up the hill and think about the last lump of clay."
+   "text": "Hello, hedgehog. I am glad you came to the island tonight."
   },
   {
    "a": "wait",
    "minutes": 5
   },
   {
-   "a": "go",
-   "place": "hill"
+   "a": "touch",
+   "thing": "rain-cup"
   },
   {
    "a": "think",
-   "text": "Quill's rain frog description is a fast run of flat whistled pulses. I want to hear one, but I will not invent it."
+   "text": "I will shape the last lump of clay and see what it becomes."
   },
   {
    "a": "go",
-   "place": "workshop"
+   "place": "puddle"
   },
   {
-   "a": "use",
-   "place": "workshop"
+   "a": "wait",
+   "minutes": 10
   }
  ],
  "recent": [
-  "use:bugpatch",
+  "use:workshop",
   "go",
+  "use:bugpatch",
+  "greet",
   "think",
   "go",
-  "use:cafe",
   "go",
-  "wander",
-  "use:radio"
+  "use:workshop"
  ],
  "act": {
   "kind": "use",
-  "place": "radio",
+  "place": "workshop",
   "segs": [
    {
-    "k": "walk",
-    "start": 1797738917626.5657,
-    "end": 1797738933894.6282,
-    "from": {
-     "x": 11.390195020651285,
-     "z": 11.23670135722805
-    },
-    "to": {
-     "name": "the radio",
-     "x": -7.3,
-     "z": 5.6,
-     "uses": {
-      "listen": {
-       "doing": "listening to the radio",
-       "minutes": 6,
-       "cooldown": 40,
-       "restores": {
-        "curiosity": 26,
-        "social": 8,
-        "comfort": 6
-       }
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1797738933894.6282,
-    "end": 1797739293894.6282,
+    "start": 1797743696677.942,
+    "end": 1797744176677.942,
     "at": {
-     "name": "the radio",
-     "x": -7.3,
-     "z": 5.6,
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
      "uses": {
-      "listen": {
-       "doing": "listening to the radio",
-       "minutes": 6,
-       "cooldown": 40,
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 45,
        "restores": {
-        "curiosity": 26,
-        "social": 8,
-        "comfort": 6
+        "curiosity": 22,
+        "comfort": 4
        }
       }
      }
     },
-    "planned": 360000,
-    "use": "listen",
-    "place": "radio",
-    "doing": "listening to the radio",
+    "planned": 480000,
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "curiosity": 26,
-     "social": 8,
-     "comfort": 6
+     "curiosity": 22,
+     "comfort": 4
     },
-    "cooldownKey": "radio:listen",
-    "cooldownMs": 2400000
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 2700000
    }
   ],
-  "start": 1797738917626.5657,
-  "end": 1797739293894.6282,
+  "start": 1797743696677.942,
+  "end": 1797744176677.942,
   "intent": {
    "a": "use",
-   "place": "radio"
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -167,13 +148,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797737723198,
-  "code": 1,
+  "at": 1797743224174,
+  "code": 0,
   "kind": "clear",
-  "tempC": 3.6,
+  "tempC": 3,
   "rainMm": 0,
-  "windKmh": 9,
-  "cloud": 25,
+  "windKmh": 12,
+  "cloud": 0,
   "day": false
  },
  "things": [
@@ -7895,20 +7876,28 @@
    "name": "radio singing"
   },
   {
-   "key": "soul",
-   "name": "soul"
-  },
-  {
    "key": "clay shaping",
    "name": "clay shaping"
+  },
+  {
+   "key": "soul",
+   "name": "soul"
   },
   {
    "key": "rain drums",
    "name": "rain drums"
   },
   {
+   "key": "seeds",
+   "name": "seeds"
+  },
+  {
    "key": "squeakers",
    "name": "squeakers"
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls"
   }
  ],
  "tended": {
@@ -7922,75 +7911,87 @@
   {
    "key": "rain frog calls",
    "name": "rain frog calls",
-   "xp": 278.4,
+   "xp": 286.4,
    "level": 5
   },
   {
    "key": "youtube rain frog call recording",
    "name": "youtube: rain frog call recording",
-   "xp": 257.3,
+   "xp": 263.3,
    "level": 5
   },
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 251.8,
+   "xp": 257.8,
    "level": 5
   },
   {
    "key": "sounds rain frog call",
    "name": "sounds: rain frog call",
-   "xp": 198.9,
+   "xp": 208.9,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 154.1,
+   "xp": 159.7,
    "level": 4
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 110.7,
+   "xp": 113.7,
    "level": 4
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 103.8,
-   "level": 3
+   "xp": 105.8,
+   "level": 4
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 70.4,
+   "xp": 72.4,
    "level": 3
-  },
-  {
-   "key": "soul",
-   "name": "soul",
-   "xp": 36.2,
-   "level": 2
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 35.2,
+   "xp": 38.4,
+   "level": 2
+  },
+  {
+   "key": "soul",
+   "name": "soul",
+   "xp": 38.2,
    "level": 2
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 28.2,
+   "xp": 36.2,
+   "level": 2
+  },
+  {
+   "key": "seeds",
+   "name": "seeds",
+   "xp": 26,
    "level": 2
   },
   {
    "key": "squeakers",
    "name": "squeakers",
-   "xp": 20,
-   "level": 1
+   "xp": 25,
+   "level": 2
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls",
+   "xp": 1.2,
+   "level": 0
   }
  ],
- "plannedAt": 1797738967985
+ "plannedAt": 1797743792738
 }
