@@ -494,3 +494,11 @@ test('wants about hearing a rain frog are settled for good once he has heard rea
   assert.ok(mind.isSettledWant('to hear a real frog call again', 1));
   assert.ok(!mind.isSettledWant('to hear the rain on the leaves', 5));
 });
+
+test('the how source reads the method section of an article, not the opening summary', () => {
+  const art = 'Flint is a rock.\n\n== History ==\nUsed long ago.\n\n== Striking a spark ==\n' + 'Hold the flint firmly and strike the steel at a glancing angle so that sparks fall onto dry tinder. '.repeat(3);
+  assert.deepEqual(mind.parseSource('how: striking flint'), { source: 'how', q: 'striking flint' });
+  assert.match(mind.methodPassage(art), /^Striking a spark\. Hold the flint firmly/);
+  assert.equal(mind.methodPassage('Just an intro with no sections.'), '');
+  assert.ok(mind.sourcesFor([], false).includes('how'));
+});

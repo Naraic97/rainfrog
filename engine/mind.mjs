@@ -180,16 +180,16 @@ export async function lookUp(topics, base = process.env.WIKI_BASE || 'https://en
 
 // What the frog sees on its screen at the cafe: a search, the first few results, and the page it opens.
 // Sources are a short fixed list of sites with proper APIs. It only ever gets back plain text, never a page.
-export const SOURCES = ['wikipedia', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
+export const SOURCES = ['wikipedia', 'how', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
 // some places in the cafe only open once the frog has grown into them
 export const SOURCE_NEEDS = { library: 'library', poetry: 'library', sounds: 'listening' };
 export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube));
 export function parseSource(topic) {
-  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube)\s*[:\-]\s*(.+)$/i);
+  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]\s*(.+)$/i);
   return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
 }
 // does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
-export const soundish = (topic) => !/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
+export const soundish = (topic) => !/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
 const SOUND_FILLER = /\b(the|a|an|of|real|recordings?|recorded|calls?|sounds?|songs?|noises?|voices?|hear|listen\w*|sing\w*|croak\w*|what|does|do|like|how)\b/gi;
 const WILD_AUDIO = /^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/sounds\/[\w.\-]+\.(mp3|m4a|wav|ogg|aac)(\?\d+)?$/i;
 // real recordings of wild animals, from iNaturalist (only ones their makers shared openly)
@@ -231,6 +231,20 @@ export function nextPassage(full, offset, size = 1000) {
 const okThumb = (t) => (typeof t === 'string' && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(t) ? t : null);
 const text = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 
+// the part of an article that says how something is done (a section on method, technique, process, making...), as plain text
+export function methodPassage(plain) {
+  const t = String(plain || '').replace(/\r/g, '');
+  if (!t) return '';
+  const parts = t.split(/\n=+\s*([^=\n]+?)\s*=+\s*\n/);
+  const secs = [];
+  for (let i = 1; i < parts.length; i += 2) secs.push({ h: parts[i], b: (parts[i + 1] || '').trim() });
+  const long = secs.filter((x) => x.b.length > 150);
+  const skip = /history|etymology|origin|see also|references|notes|external|further|bibliography|gallery|sources|legal|culture|in popular|name/i;
+  const pick = long.find((x) => /method|technique|process|production|making|manufactur|preparation|procedure|construction|how|use|usage|working|build|strik|tool/i.test(x.h)) || long.find((x) => !skip.test(x.h));
+  if (pick) return text(`${pick.h}. ${pick.b}`, 1100);
+  return '';
+}
+
 export async function browse(topic, opts = {}) {
   const { source, q } = parseSource(topic);
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
@@ -248,6 +262,20 @@ export async function browse(topic, opts = {}) {
       out.thumb = okThumb(sum.thumbnail && sum.thumbnail.source);
       const link = sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page;
       out.url = typeof link === 'string' && /^https:\/\/[a-z.]*wikipedia\.org\//.test(link) ? link : null;
+    } else if (source === 'how') {
+      // how people actually do a thing: the method / technique / process part of the best matching articles, not the opening summary
+      const base = opts.wikiBase || 'https://en.wikipedia.org';
+      const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=4`);
+      const pages = (s.pages || []).slice(0, 4);
+      if (!pages.length) return none();
+      out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
+      for (const pg of pages.slice(0, 3)) {
+        const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(pg.title)}`).catch(() => null);
+        const page = d && d.query && Object.values(d.query.pages || {})[0];
+        const passage = methodPassage(page && page.extract);
+        if (passage) { out.title = `${text(page.title, 80)}: how it is done`; out.extract = passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, '_'))}`; break; }
+      }
+      if (!out.extract) return none();
     } else if (source === 'dictionary') {
       const base = opts.dictBase || 'https://en.wiktionary.org';
       const word = q.split(/\s+/)[0].toLowerCase();
