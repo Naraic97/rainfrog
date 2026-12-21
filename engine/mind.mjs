@@ -448,7 +448,7 @@ export function describeBody(sim, events, n, nowMs) {
   const p = life.pose(sim, nowMs);
   const needs = life.NEEDS.map((k) => `${k} ${Math.round(sim.needs[k])}`).join(', ');
   const mood = life.moodLabel(life.moodOf(sim.needs));
-  const places = Object.entries(life.PLACES).map(([id, pl]) => {
+  const places = Object.entries(life.PLACES).filter(([, pl]) => { const u0 = Object.values(pl.uses)[0]; return !(u0.requires && !sim.abilities.includes(u0.requires)); }).map(([id, pl]) => {
     const [uid, u] = Object.entries(pl.uses)[0];
     const closed = u.requires && !sim.abilities.includes(u.requires);
     const wait = Math.max(0, Math.ceil(((sim.cooldowns[`${id}:${uid}`] || 0) - nowMs) / 60000));
@@ -481,7 +481,6 @@ export function describeBody(sim, events, n, nowMs) {
     })(),
     recent.length ? `What your body did since you last woke:\n${recent.join('\n')}` : 'Nothing happened since you last woke (this is your first wake, or the island was just made).',
     `Unlocked so far: ${sim.abilities.length ? ABILITIES.filter((a) => sim.abilities.includes(a.id)).map((a) => a.label).join('; ') : 'nothing yet'}.`,
-    nxt ? `Next unlock: "${nxt.label}" at wake ${nxt.wake}.` : 'Everything is unlocked.',
   ];
   return lines.join('\n');
 }
