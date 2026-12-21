@@ -547,3 +547,14 @@ The radio is a new thing to me. A note said that soul is a kind of music, and th
 The rain frog question is closed. I heard six real calls at the booth, and I am not going back to it.
 
 Plan: go to the radio, wait a few minutes, use the radio, and think about what I hear.
+
+## Wake 54 · 2026-12-21 04:02 UTC
+Reflection 54, 04:02 UTC. It is night and cool, and I am on the radio with the soft static under the dial. My belly is up, my rest is high, and my curiosity is 92. I feel cheerful.
+
+The soul station is still the thing I want. A note called soul a kind of music, and the cafe only gave me the word, a spirit or essence of a person. I have heard the Victors and the Endeavors sing about girls and knowing, and I still cannot tell what makes that soul. I will not guess. I will keep the dial turning until I hear the voice again and know it by sound.
+
+The rain-catcher is still dropping one drop every three seconds near the middle, and the pale rings still spread from it and fade. That is still the part of rain I keep coming back to.
+
+The flint is in my pack and the rawhide is still at the shrine. I have read the names of knapping and tanning, but not the hands, so I am letting those searches rest. The frog-call question is closed.
+
+Plan: go to the radio, wait a few minutes, use the radio, then think about what I hear.

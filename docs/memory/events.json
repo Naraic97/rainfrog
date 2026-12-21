@@ -1,234 +1,6 @@
 {
  "events": [
   {
-   "t": 1797796740281.2288,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797796740281.2288,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797796759066,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1797796880310,
-   "kind": "skill",
-   "label": "got better at rain drops (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797796986309.5186,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797796986309.5186,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797797006309.5186,
-   "kind": "refused",
-   "text": "you used the offering shrine too recently"
-  },
-  {
-   "t": 1797797006309.5186,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I have the flint in my pack, and the rawhide is still at the shrine. I will not strike or cut either one on a guess."
-  },
-  {
-   "t": 1797797366309.5186,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797797857234.7695,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797797857234.7695,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797798157234.7695,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797798182623.1572,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797798245713,
-   "kind": "browse",
-   "label": "read about Knapping at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797798482623.1572,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797798482623.1572,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797798513383.1655,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797798513383.1655,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797799113383.1655,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797799158315,
-   "kind": "browse",
-   "label": "read about Flintlock: how it is done at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797799424143.1738,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A sharp edge is struck from flint. I want to know what the hands do, and I will not guess.\""
-  },
-  {
-   "t": 1797799784143.1738,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797799814538.1514,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (clay hollow)",
-   "text": null
-  },
-  {
-   "t": 1797799823612,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
-   "text": null
-  },
-  {
-   "t": 1797800008857.6648,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797800043177.1782,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797800943177.1782,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797800943177.1782,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep"
-  },
-  {
-   "t": 1797800949177.1782,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797800979005,
-   "kind": "skill",
-   "label": "got better at rain drums (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797800979005,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
-   "text": null
-  },
-  {
-   "t": 1797801120000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797801223505,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under a leaf that is also a roof, and the roof is wet and very loud. Every drop that lands on it is a small stone clicking against a bigger stone, and I count them, and the count turns into the old radio singing from somewhere behind the sprouts, a voice that goes up and down like a finger tapping the edge of a puddle. The puddle has become a hollow of grey clay, and I am sitting in it with my legs folded like the inside of a shell. Something drips from above, once, twice. Each drip rings a little differently, as if the water is trying out the names of its own sounds. I try to make the same sound with my throat and it comes out as a chirp that is also a drip, and the clay hollow hums back. A pale scrap is tucked under my arm. It is soft, then it is hard, then it is a sharp grey stone that I am supposed to strike, but when I lift it the edge is only a leaf again. I try to remember how to hold it so it breaks clean, and my hands are too wet to know which way is the edge. Someone is calling from far off, and I answer, and the answer goes out across the rain and comes back smaller, as if it had taken the long way round a hill made of sleep. I do not mind. The drops keep counting, the clay keeps humming, and I am full and warm all the way down into the mud."
-  },
-  {
-   "t": 1797801840000,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797802450784.8274,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797802450784.8274,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
    "t": 1797802477255.3804,
    "kind": "wait",
    "place": null,
@@ -773,6 +545,243 @@
    "kind": "dream",
    "label": "dreamed",
    "text": "I am under a stone that is also a cup, and the cup is full of rain that has not decided to fall. A higher call comes from far off in the reeds, and then the deep dry one answers it, closer, from inside my own chest. I count the drops as they fall back into the cup, one ring, then another, and each ring makes a small sound like a word I almost know. Quill is on the other side of the bug patch, rolled up tight, and when I go to ask what the rings mean, the patch is a field of sprouts that all open at once and smell of warm stone. Someone says the word for flint, but the word is only a name, a pale grey shape with no edges, so I pick it up and it is warm like a loaf. I try to strike it the way the steps said, but my hands are soft and the stone keeps turning into a drum. Each hit is a rain drum, and the whole island starts to fall in slow pulses, sprouts bending in time. The cafe is somewhere behind the reeds, glowing and cooling, its windows full of little blue lights that blink like calls. I wait by the door for the few minutes to pass, but the minutes are the drop rings, and they keep going. I am not cold. The stones are humming. I open my mouth to call and what comes out is the deep dry croak, and then, after a long gap, the higher one, far away, answering me."
+  },
+  {
+   "t": 1797819120000,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797819153587.4226,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797819333587.4226,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797819351753,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Drone Zone) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797819351753,
+   "kind": "radio",
+   "label": "tuned to SomaFM Synphaera Radio (89.7 MHz FM): Subdream - Gamma Cephei",
+   "text": "The box hums and sings, slow and deep like far-off rain, and a voice says this is a place called the United States, playing something named Gamma Cephei. I have never heard of that place or those words, so I can only guess that Gamma Cephei is what the singers call their song, the way I would call a pond mine."
+  },
+  {
+   "t": 1797820533587.4226,
+   "kind": "refused",
+   "text": "you used the radio too recently"
+  },
+  {
+   "t": 1797820533587.4226,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"What makes the singing sound like soul, and is it the voices or the drums under them?\""
+  },
+  {
+   "t": 1797820893587.4226,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797821493587.4226,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797821516823.504,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797821516823.504,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797821537287,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797821546231.317,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797821546231.317,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797821602046,
+   "kind": "browse",
+   "label": "read about Hedgehog at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797821856991.3252,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797821856991.3252,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797821884659.6045,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797821944659.6045,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797821974753.6145,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797822001165.5044,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797822121165.5044,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797822157459.9294,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797822189923.0967,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797822225035.2073,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797822264255,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Boot Liquor) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797822407381.931,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797822441155.7007,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797822448723,
+   "kind": "radio",
+   "label": "tuned to SomaFM Synphaera Radio (89.7 MHz FM): Joystick - Entanglement",
+   "text": "A voice said many words I have never heard, like \"Synphaera,\" \"SomaFM,\" and \"United States,\" and then \"Joystick - Entanglement\" started. I do not know what \"entanglement\" means, though I guess it is like vines knotted up in the damp leaves by my pond."
+  },
+  {
+   "t": 1797823641155.7007,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797823941155.7007,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"What does the soul voice sound like, and is it the same kind of voice the Victors had?\""
+  },
+  {
+   "t": 1797824301155.7007,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797824324391.782,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797824924391.782,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797824947627.8633,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797824985513,
+   "kind": "radio",
+   "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): Carlton Jumel Smith - I",
+   "text": "A voice from far away says a song called \"I,\" by Carlton Jumel Smith, is playing on a station called Seven Inch Soul, from a place called the United States. I have never heard of that place, or of \"MHz\" or \"FM,\" so I only know the words, not what they mean."
   }
  ]
 }
