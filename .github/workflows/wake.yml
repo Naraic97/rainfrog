@@ -31,6 +31,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install browser tools
+        run: npm ci --prefix engine --no-audit --no-fund
+      - name: Look around (pictures from where he stands, described in words)
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          CLAUDE_FAST_MODEL: ${{ vars.CLAUDE_FAST_MODEL }}
+        run: node engine/snap.mjs
       - name: Wake the frog
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -43,8 +52,6 @@ jobs:
           NO_DRIFT: ${{ vars.NO_DRIFT }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node engine/wake.mjs
-      - name: Install browser check tool
-        run: npm ci --prefix engine --no-audit --no-fund
       - name: Check the world still loads
         run: node engine/smoke.mjs
       - name: Save what changed

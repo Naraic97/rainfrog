@@ -44,6 +44,15 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     wi.append(el('p', 'quiet', 'Answer a wish, or leave something for him on the offer table, in the Gifts tab.'));
     view.append(wi);
   }
+  // what the pictures from his last look round showed, in words (taken each wake, from where he stood)
+  if (!addWorldSections.sight && !addWorldSections.asked) { addWorldSections.asked = true; fetch('memory/sight.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { addWorldSections.sight = j; }).catch(() => {}); }
+  if (addWorldSections.sight && addWorldSections.sight.views) {
+    const sg = addWorldSections.sight, se = el('div', 'entry'); se.append(el('h2', '', 'WHAT HE LAST SAW'));
+    se.append(el('p', 'k', `${ago(sg.at)}, ${sg.inCafe ? 'inside the cafe' : sg.near ? `near ${sg.near}` : 'out on the island'}`));
+    for (const [k, t] of Object.entries(sg.views)) se.append(el('p', '', `${k === 'above' ? 'from above' : k}: ${t}`));
+    for (const mk of sg.made || []) se.append(el('p', '', `his ${mk.kind}${mk.name ? ` “${mk.name}”` : ''}: ${mk.text}`));
+    view.append(se);
+  }
   // the slate: the small programs he has written and what they did
   if (L.lab) {
     const sl = el('div', 'entry'); sl.append(el('h2', '', 'THE SLATE'));

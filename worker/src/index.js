@@ -74,10 +74,10 @@ export class Frog {
     const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120 };
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY) && shouldThink(sim, m, now, cfg)) {
       const base = this.env.PAGES_BASE;
-      const [interests, found, journal] = await Promise.all([
-        getJson(`${base}/memory/interests.json`), getJson(`${base}/memory/found.json`), getText(`${base}/memory/journal.md`),
+      const [interests, found, journal, sightFile] = await Promise.all([
+        getJson(`${base}/memory/interests.json`), getJson(`${base}/memory/found.json`), getText(`${base}/memory/journal.md`), getJson(`${base}/memory/sight.json`),
       ]);
-      const r = await think(sim, m, now, wake, { interests, found, journal, name: wakeInfo && wakeInfo.name }, this.env);
+      const r = await think(sim, m, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name }, this.env);
       sim = r.sim; m = r.m;
       // the body may have a new plan: bring it up to the moment before saving
       ({ sim, m } = tick(sim, m, Date.now(), wake));

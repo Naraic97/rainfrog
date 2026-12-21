@@ -435,3 +435,25 @@ test('what he can see: direction and distance from where he stands and faces, in
   assert.match(outside, /a round green hill, straight ahead/);
   assert.doesNotMatch(outside, /You are inside the cafe/);
 });
+
+test('pictures: four ways round, the island from above, a close look at what he made; words kept per picture; read back as seeing', async () => {
+  const { viewList, parseDescriptions } = await import('./snap.mjs');
+  const { seenText } = await import('./sight.mjs');
+  const now = T0;
+  const views = viewList({ x: 1, z: 2, yaw: 0.5 }, [{ id: 'c1', kind: 'bench', name: 'low bench', x: -2, z: 1 }, { kind: 'hut', x: 3, z: 3, at: now + 1e6 }], now);
+  assert.deepEqual(views.map((v) => v.id), ['ahead', 'to your right', 'behind you', 'to your left', 'above', 'made:low bench']);
+  assert.match(views[0].q, /shot=eye&x=1\.00&z=2\.00&yaw=0\.500/);
+  assert.match(views[1].q, /yaw=-1\.071/);
+  assert.match(views[5].q, /shot=focus/);
+  const said = parseDescriptions('### 1\nA wide green slope with a hut far off.\n### 2\nTall trees.\n### 6\nA flat wooden board on two stumps.\n### 9\nignored', views);
+  assert.equal(said.ahead, 'A wide green slope with a hut far off.');
+  assert.equal(said['made:low bench'], 'A flat wooden board on two stumps.');
+  assert.equal(Object.keys(said).length, 3);
+  const file = { at: now - 40 * 60000, inCafe: false, near: 'the hill', views: { ahead: 'A green slope.', above: 'A round island.' }, made: [{ kind: 'bench', name: 'low bench', text: 'A board on stumps.' }] };
+  const text = seenText(file, now);
+  assert.match(text, /40 minutes ago, near the hill/);
+  assert.match(text, /- ahead: A green slope\./);
+  assert.match(text, /your bench "low bench", close up: A board on stumps\./);
+  assert.equal(seenText(file, now + 20 * 3600_000), '', 'old pictures are not offered');
+  assert.equal(seenText(null, now), '');
+});

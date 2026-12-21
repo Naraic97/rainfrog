@@ -2,6 +2,7 @@
 // Wakes the frog once. No dependencies. Needs Node 18+.
 // Reads memory + world, asks a model what the frog does, checks it, applies it.
 
+import { seenText } from './sight.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -281,6 +282,7 @@ function buildUserMessage(ctx, budget) {
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
   if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
   if (ctx.packText) parts.push(`## What you are carrying right now\n${ctx.packText}\nThis is what is really in your pack today. If your notes say otherwise (that something is gone, or that you have nothing to work with), the notes are out of date: trust this and fix the notes.`);
+  if (ctx.seenText) parts.push(`## What you can see\n${ctx.seenText}`);
   if (ctx.heardText) parts.push(`## Real recordings you have heard at the listening booth\n${ctx.heardText}\nThese are real wild animals, recorded outdoors. The words for them were put together by something that listens, so they can sound odd or off. Real calls often do not sound the way you picture them. You HAVE heard real ones; you do not need to hear another before you decide anything.`);
   if ((state.quiet || 0) >= 2) parts.push(`## Your world has not changed from the inside lately\nFor ${state.quiet} reflections in a row you have written no file. That is allowed, but it is also a way of being stuck. Things you make out on the island (clay, a drum, a rain-cup) are made while you live there; this is about the code of your world. "I will not guess" is right about facts of things you have never met, but it is not a reason to make nothing: what you make is yours and is allowed to be a guess. Your croak is yours; it does not have to match any frog. One small, finished change this reflection is enough: change your croak or add a call in docs/sounds.json to something you like the sound of, or add one small thing in docs/things/ for something you keep coming back to (a rain-catcher, a stone cairn, something that shows what is growing). Then write what you did in your journal.`);
   if (ctx.foundText) parts.push(`## What you looked up at the cafe\n${ctx.foundText}`);
@@ -503,6 +505,7 @@ async function main() {
     drift: await fetchDrift((prevInterests && prevInterests.interests) || [], n),
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
+    seenText: seenText(readJson(path.join(MEM, 'sight.json'), null), nowMs),
     interestsText: interestsText(prevInterests, n),
     heardCount,
     foundText,

@@ -305,6 +305,15 @@ function applyDaylight(d, wx) {
 const viewWeatherKind = new URLSearchParams(location.search).get('weather');
 const viewWeather = viewWeatherKind ? { kind: viewWeatherKind, tempC: viewWeatherKind === 'snow' ? -1 : 8 } : null; // ?weather=rain to preview
 const clock = new THREE.Clock();
+// a camera for taking pictures from his point of view (used by a script, not by people): ?shot=eye|focus|top&x=&z=&yaw=
+const shot = (() => {
+  const q = new URLSearchParams(location.search), kind = q.get('shot');
+  if (!['eye', 'focus', 'top'].includes(kind)) return null;
+  document.documentElement.classList.add('shot');
+  const n = (k, d) => { const v = Number(q.get(k)); return q.get(k) !== null && Number.isFinite(v) ? v : d; };
+  return { kind, x: n('x', 0), z: n('z', 0), yaw: n('yaw', 0), pitch: n('pitch', -0.04), fov: kind === 'eye' ? 82 : kind === 'top' ? 44 : 50 };
+})();
+if (shot) { camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shot = { ready: false }; setTimeout(() => { window.__shot.ready = true; }, 3500); }
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
 const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos') }; })();
 const viewAidOn = !!(viewAid.fidget || viewAid.mode);
@@ -408,6 +417,18 @@ renderer.setAnimationLoop(() => {
   // never dip into a hill: stay above the ground at the camera's own spot
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(view.pitch), heightAt(cx, cz) + 0.7), cz);
   camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z);
+  if (shot) {
+    // a view from his eyes, a close look at something, or the whole island from above
+    if (shot.kind === 'eye') {
+      frog.group.visible = false;
+      camera.position.set(shot.x, heightAt(shot.x, shot.z) + 0.75, shot.z);
+      camera.lookAt(shot.x + Math.sin(shot.yaw) * Math.cos(shot.pitch), camera.position.y + Math.sin(shot.pitch), shot.z + Math.cos(shot.yaw) * Math.cos(shot.pitch));
+    } else if (shot.kind === 'focus') {
+      const ay = shot.yaw, cx = shot.x + Math.sin(ay) * 3.4, cz = shot.z + Math.cos(ay) * 3.4;
+      camera.position.set(cx, Math.max(heightAt(shot.x, shot.z) + 1.9, heightAt(cx, cz) + 1.0), cz);
+      camera.lookAt(shot.x, heightAt(shot.x, shot.z) + 0.5, shot.z);
+    } else { camera.position.set(0, 38, 0.01); camera.lookAt(0, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
+  }
   flora.update(camera.position, frog.group.position, dt);
   renderer.render(scene, camera);
 

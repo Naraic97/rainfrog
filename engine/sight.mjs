@@ -95,3 +95,16 @@ export function lookAround(sim, m, now, opts = {}) {
   else lines.push('Nothing but open ground and grass around you.');
   return `What you can see from where you stand: ${lines.filter(Boolean).join(' ')}`;
 }
+
+// what the last pictures showed, as words he can read (from docs/memory/sight.json); nothing if they are old or missing
+export function seenText(file, now) {
+  if (!file || !file.views || !Number.isFinite(file.at) || now - file.at > 14 * 3600_000) return '';
+  const mins = Math.max(1, Math.round((now - file.at) / 60000));
+  const ago = mins < 90 ? `${mins} minutes ago` : `${Math.round(mins / 60)} hours ago`;
+  const where = file.inCafe ? 'inside the cafe' : file.near ? `near ${file.near}` : 'out on the island';
+  const order = ['ahead', 'to your right', 'behind you', 'to your left', 'above'];
+  const lines = order.filter((k) => file.views[k]).map((k) => `- ${k === 'above' ? 'the whole island from high above' : k}: ${file.views[k]}`);
+  for (const mk of file.made || []) lines.push(`- your ${mk.kind}${mk.name ? ` "${mk.name}"` : ''}, close up: ${mk.text}`);
+  if (!lines.length) return '';
+  return `What you really saw when you last looked about you (${ago}, ${where}; you may have moved since). This is seeing, not being told:\n${lines.join('\n')}`;
+}

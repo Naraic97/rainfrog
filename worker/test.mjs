@@ -513,6 +513,9 @@ test('his live thought is told what he can see round him, with directions and no
   const p = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {});
   assert.match(p.user, /What you can see from where you stand: You are inside the cafe\./);
   assert.match(p.user, /doorway, behind you/);
+  const withPics = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, { sight: { at: T0 - 20 * 60000, inCafe: true, views: { ahead: 'A wooden desk with a bright screen.' }, made: [] } });
+  assert.match(withPics.user, /What you really saw when you last looked about you \(20 minutes ago, inside the cafe/);
+  assert.match(withPics.user, /- ahead: A wooden desk with a bright screen\./);
 });
 
 test('a LOOK UP line in a thought is kept for the next cafe visit, only if it has the cafe', () => {
