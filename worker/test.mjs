@@ -1606,6 +1606,13 @@ test('he can gather what the island gives (clay, stones, sticks, seeds), not lea
   assert.match(r.m.pack[0].name, /soft clay/);
   assert.equal(r.m.pack[0].id, 'p1');
   assert.equal(r.sim.queue[0].a, 'go');
+  // he can cut his own grown hemp plant: stalks and flowers, nothing from a young one
+  const hempMind = (age) => ({ ...brain.emptyMind(), creations: [{ id: 'h1', kind: 'plant', name: 'the cannabis patch', madeAt: T0 - age, cond: 'ok', x: 0, z: 0 }] });
+  const young = await run('garden | hemp stalks', hempMind(3600_000));
+  assert.ok(!young.m.pack.some((p) => /hemp/.test(p.name)), 'a young plant gives nothing');
+  const grownRun = await run('garden | hemp stalks and flowers', hempMind(3 * 24 * 3600_000));
+  assert.deepEqual(grownRun.m.pack.map((p) => p.name), ['hemp stalks', 'cannabis flowers (fresh)']);
+  assert.ok(grownRun.m.creations[0].cutAt, 'the plant is marked as cut');
   // only once in a while
   r = await run('hill | a flat stone', r.m, T0 + 5 * 60_000);
   assert.equal(r.m.pack.length, 1);
@@ -2312,4 +2319,50 @@ test('an empty section stays empty and does not swallow the header after it', ()
   const c = brain.readReply('=== THOUGHT ===\nhm\n=== CODE ===\nlab\nif (a === b) { print(1); }\n=== PLAN ===\nwait 1');
   assert.match(c.code.code, /a === b/);
   assert.equal(c.code.name, 'lab');
+});
+
+// ---- hemp and cannabis ----
+import * as hemp from './src/high.js';
+import * as props from './src/props.js';
+import * as cordage from './src/cordage.js';
+test('hemp: seeds, stalks and flowers have the right traits; stalks are good fibre', () => {
+  assert.ok(props.traitsOf({ name: 'Cannabis Seeds', note: '' }).includes('small'));
+  assert.ok(props.traitsOf({ name: 'hemp stalks', note: 'long, green' }).includes('fibrous'));
+  assert.ok(props.traitsOf({ name: 'dried cannabis flowers', note: '' }).includes('burns'));
+  assert.ok(!props.traitsOf({ name: 'cannabis flowers (fresh)', note: '' }).includes('burns'), 'fresh flowers do not burn');
+  assert.ok(cordage.isFibre({ name: 'hemp stalks' }));
+});
+test('hemp: a grown plant gives stalks and flowers once, then has to regrow', () => {
+  const T = 1_700_000_000_000, DAY = 24 * 3600_000;
+  const plant = { id: 'c1', kind: 'plant', name: 'the cannabis patch', madeAt: T, cond: 'ok' };
+  assert.equal(hemp.harvest({ creations: [plant], packNext: 3 }, T + DAY), null, 'too young');
+  const h = hemp.harvest({ creations: [plant], packNext: 3 }, T + 3 * DAY);
+  assert.deepEqual(h.items.map((i) => i.id), ['p3', 'p4']);
+  assert.equal(hemp.harvest({ creations: [{ ...plant, cutAt: T + 3 * DAY }], packNext: 5 }, T + 3 * DAY + 3600_000), null, 'just cut');
+  assert.ok(hemp.harvest({ creations: [{ ...plant, cutAt: T + 3 * DAY }], packNext: 5 }, T + 5 * DAY));
+});
+test('high: needs a fire and dried flowers; goes through giggles, munchies, unease and dozy, then clears', () => {
+  const T = 1_700_000_000_000, MIN = 60_000;
+  assert.ok(!hemp.hasFire([{ kind: 'own', name: 'a basket' }]) && hemp.hasFire([{ kind: 'own', name: 'a stone fire pit' }]));
+  assert.ok(hemp.isDriedFlowers({ name: 'dried cannabis flowers' }) && !hemp.isDriedFlowers({ name: 'cannabis flowers (fresh)' }));
+  let m = hemp.begin({ events: [] }, T);
+  let needs = { belly: 80, comfort: 50, curiosity: 50, rest: 50, social: 50 };
+  const seen = [];
+  for (const min of [1, 20, 45, 110, 160, 200]) {
+    const r = hemp.step(needs, m, T + min * MIN); m = r.m; needs = r.needs; seen.push(m.high && m.high.phase);
+  }
+  assert.deepEqual(seen, ['giggles', 'giggles', 'munchies', 'uneasy', 'dozy', null]);
+  assert.ok(needs.belly < 80, 'the munchies emptied his belly');
+  assert.ok(m.events.some((e) => /ravenously hungry/.test(e.label)) && m.events.some((e) => /head is his own again/.test(e.label)));
+  assert.match(hemp.lines({ ...m, high: null, highs: 1 }, T).join(' '), /once before/);
+});
+test('hemp: planting the cannabis seeds marks the plant as hemp whatever he calls it', async () => {
+  let m = brain.emptyMind();
+  m = ws.offerItem(m, 'Cannabis Seeds', 'small brown seeds', T0).m;
+  const sim = life.initialState(1337, T0);
+  const seg = { k: 'do', use: 'offerings', place: 'shrine', at: { x: life.PLACES.shrine.x, z: life.PLACES.shrine.z }, start: T0 + 1000, end: T0 + 300000 };
+  const there = { ...sim, act: { start: T0, segs: [seg] } };
+  const r0 = await ws.shrineStep(there, m, T0 + 2000, env(), async () => { throw new Error('seeds are picked up without a call'); });
+  assert.ok(r0.pack.some((p) => /Cannabis/.test(p.name)), 'the seeds went into the pack on arrival');
+  assert.ok(hemp.isHempPlant({ kind: 'plant', species: 'hemp', name: 'a little green patch' }));
 });

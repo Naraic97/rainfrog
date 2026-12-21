@@ -57,13 +57,15 @@ export function judgePrompt(m, items, intent, ctx) {
     '- Things can be used up, broken or worn. Say which (by id). Use the ids given and no others.',
     `- A new thing gets a short plain name, a short note on how it looks and feels (and how well it came out), and 2 to 5 traits chosen only from: ${TRAITS.join(', ')}. At most 2 new things, and he has room for ${Math.max(0, space)} in his pack after the used-up ones go.`,
     '- If what he does would really feed, comfort or interest a frog here, with something that lives here, you may give a small effect (belly, comfort, curiosity). Only when it truly fits the place, the thing he made and a fair chance; many tries catch nothing. Crafting alone gives no effect. Put what he gets in "catch", plainly.',
+    '- Fire only exists if the user message says he has a fire here. Dried cannabis (hemp) flowers burn; if he burns some at a fire and breathes the smoke, it really does make a small animal feel strange in the head. Describe the smell and the first tingling only. Then set "high": true. Only for that, only with a fire, and never for green or fresh flowers. Hemp stalks are just tough fibre. Fresh things dry in the sun over a day or so, not at once.',
     '- "what_happens" is one to three plain sentences, past tense, from his point of view. No game words, no numbers.',
     'Reply with strict JSON only, no other text:',
-    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "catch": ""}',
+    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "catch": "", "high": false}',
   ].join('\n');
   const user = [
     `He is at ${ctx.placeName || 'a spot on the island'}. ${ctx.weather ? `The weather: ${ctx.weather}.` : ''}`,
     `What lives or lies here: ${ctx.life || 'nothing in particular'}.`,
+    ctx.fire ? 'He has a fire of his own here to use.' : 'He has no fire here.',
     'What he is working:',
     ...items.map((i) => `- ${i.id}: ${i.name}${i.note ? ` (${i.note})` : ''}. Traits: ${traitsOf(i).join(', ') || 'unknown'}.${i.strikes ? ` Struck ${i.strikes} times.` : ''}`),
     `What he hopes to make or find out: ${intent}`,
@@ -99,7 +101,7 @@ export function readJudge(text, ids) {
     if (v > 0) effect[k] = Math.min(MAX_EFFECT[k], v);
   }
   const catchText = clip(j.catch, 160);
-  return { what, usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText };
+  return { what, usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
 }
 
 // apply the verdict to his pack. Used-up things go first so the new ones have room.

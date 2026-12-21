@@ -9,6 +9,10 @@ export const TRAITS = [
 
 // first match wins; each row is [what the name looks like, its traits]
 const BASE = [
+  [/\b(hemp|cannabis|marijuana|weed)\b.*\bseeds?\b|\bseeds?\b.*\b(hemp|cannabis|marijuana)\b/i, ['small', 'hard', 'round']],
+  [/\b(hemp|cannabis|marijuana|weed)\b.*\b(dried|dry|cured)\b.*\b(flowers?|buds?|leaf|leaves)\b|\b(dried|dry|cured)\b.*\b(hemp|cannabis|marijuana|weed)\b/i, ['light', 'dry', 'burns']],
+  [/\b(hemp|cannabis|marijuana|weed)\b.*\b(flowers?|buds?|leaf|leaves)\b|\bfresh flowers\b/i, ['soft', 'light', 'sticky']],
+  [/\bhemp\b/i, ['fibrous', 'tough', 'long']],
   [/\bflint\b.*\b(flake|blade|edge)\b|\b(flake|blade)\b.*\bflint\b|\bsharp flint flake\b/i, ['sharp', 'hard', 'brittle']],
   [/\bflint chips?\b|\bchips? of flint\b/i, ['sharp', 'hard', 'brittle', 'small']],
   [/\b(small )?piece of flint\b/i, ['hard', 'sharp', 'brittle', 'small']],

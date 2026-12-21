@@ -1,7 +1,7 @@
 // Making cord by hand: plant fibres worked into a length that holds a knot. Mostly it works; sometimes the fibres just come apart.
 export const TWIST_EVERY_MS = 15 * 60_000;
 export const CORD = { name: 'a length of twisted cord', note: 'twisted from plant fibre. It holds a knot' };
-const GOOD = /\b(vines?|fibres?|fibers?|nettles?|bast|flax|inner bark|roots?)\b/i; // long tough fibres
+const GOOD = /\b(hemp|vines?|fibres?|fibers?|nettles?|bast|flax|inner bark|roots?)\b/i; // long tough fibres
 const POOR = /\b(grass\w*|reeds?|rush\w*)\b/i; // they can be twisted, but they break more
 export const isFibre = (p) => (GOOD.test(p.name || '') || POOR.test(p.name || '')) && !/cord|rope|string|twine/i.test(p.name || '');
 export const fibreIn = (m) => (m.pack || []).find(isFibre) || null;

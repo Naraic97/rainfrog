@@ -238,7 +238,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
     const planting = act.startsWith('plant') && seedy;
     const spot = placeCreation(sim, { ...m, creations }, { kind: planting ? 'plant' : 'own', where: 'shrine', name: nm || (planting ? 'something from the seeds' : it.name) }, now, null, { force: true });
     if (spot.error) return retry;
-    creations = [...creations, { ...spot.creation, from: it.id }];
+    creations = [...creations, { ...spot.creation, from: it.id, ...(planting && /\b(hemp|cannabis|marijuana|weed)\b/i.test(it.name) ? { species: 'hemp' } : {}) }];
     if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) gone(); else { if (toPack()) gone(); }
     sentence = `${planting ? 'planted' : 'used'} ${it.name}${nm ? ` to make ${nm}` : ''}`;
   } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5 && !it.button) gone(); sentence = `left ${it.name} on the shrine for now`; }

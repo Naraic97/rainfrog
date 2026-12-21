@@ -12,6 +12,7 @@ import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
 import * as lab from './lab.js';
+import * as high from './high.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
@@ -33,13 +34,15 @@ export function tick(sim, m, now, wake) {
   const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests };
   const r = life.advance(body, now);
   let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
+  let mHigh = m;
+  if (m.high) { const hs = high.step(r.state.needs, { ...m, events }, now, KEEP_EVENTS); mHigh = hs.m; r.state = { ...r.state, needs: hs.needs }; events = hs.m.events; }
   // getting better at the things it is interested in
   const levels = { ...(m.levels || {}) };
   for (const k of skillsOf(r.state, m)) {
     if (m.levels && k.level > (levels[k.key] || 0)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k.name} (level ${k.level})`, text: null }].slice(-KEEP_EVENTS);
     levels[k.key] = k.level;
   }
-  return { sim: r.state, m: { ...m, creations: care.creations, events, levels } };
+  return { sim: r.state, m: { ...m, high: mHigh.high || null, creations: care.creations, events, levels } };
 }
 
 // the wake writes a plan into the published memory; if that is newer than anything the live mind did, take it
@@ -438,6 +441,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
+  parts.push(...high.lines(m, now));
+  { const hp = high.matureHemp(m.creations, now); if (hp) parts.push(`The ${hp.name || 'plant'} you grew has grown tall and its flower heads have come. You can GATHER from it (name what you take: stalks, flowers).`); }
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
   parts.push('You have only what the first people had: your hands, what the island gives, and what you work out or read about for yourself. Nobody tells you what to make or learn next, and there is no right order. What you find out is yours. The things you handle are real things: water wets and softens what is left in it, the sun dries, fire burns, a hard thing scratches a soft one. When you wonder whether an idea would work, you do not have to read about it first. Hold the thing in your pack and TRY it.');
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
@@ -1137,7 +1142,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name, ...(r.use.purpose ? { for: r.use.purpose } : {}) }, now, memory, { force: true });
         if (placed.error) { problems.push(placed.error.replace(/^MAKE/, 'USE')); if (placed.needs) toolWish = placed.needs; }
         else {
-          creations = [...creations, { ...placed.creation, from: it.id, ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
+          creations = [...creations, { ...placed.creation, from: it.id, ...(seedy && high.HEMP_RE.test(it.name) ? { species: 'hemp' } : {}), ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
           // working a material is practice at whatever it is about (clay, wood, seeds...), the same as making something
           m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), seedy ? 'plant' : 'own', `${it.name} ${name} ${r.use.purpose || ''}`), seedy ? MAKE_XP.plant : USE_XP);
           if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id);
@@ -1179,7 +1184,17 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   if (r.gather) {
     const g = r.gather;
-    if (!GATHER_PLACES[g.where]) problems.push(`GATHER: you can gather at ${Object.values(GATHER_PLACES).join(', ')}`);
+    const wantsHemp = high.HEMP_RE.test(g.name) || /\b(stalks?|flowers?|buds?)\b/i.test(g.name);
+    const grown = wantsHemp ? high.harvest({ ...m, creations, packNext }, now) : null;
+    if (grown) {
+      if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you picked something up a little while ago, give it a while');
+      else if (pack.length + grown.items.length > MAX_PACK_G + 1) problems.push('GATHER: your pack is too full for that. Use something from it first.');
+      else {
+        pack = [...pack, ...grown.items]; packNext = grown.packNext; gatherAt = now;
+        creations = creations.map((x) => (x.id === grown.plant.id ? { ...x, cutAt: now } : x));
+        add(`cut stalks and picked the flowers from the ${grown.plant.name || 'plant'} he grew`, 'make');
+      }
+    } else if (!GATHER_PLACES[g.where]) problems.push(`GATHER: you can gather at ${Object.values(GATHER_PLACES).join(', ')}`);
     else if (!gatherable(g.name)) problems.push('GATHER: the island gives clay, stones, sticks, reeds and seeds. Anything else has to be brought by a visitor, so wish for it instead.');
     else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you picked something up a little while ago, give it a while');
     else if (pack.length >= MAX_PACK_G) problems.push('GATHER: your pack is full. Use something from it first.');
@@ -1222,7 +1237,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else {
       const here = life.pose(next, now);
       const placeId = trial.placeNear(life.PLACES, here.x, here.z);
-      const ctx = { placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: next.weather ? life.weatherSentence(next.weather) : '', life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks' };
+      const ctx = { placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: next.weather ? life.weatherSentence(next.weather) : '', life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(creations) };
       const jp = trial.judgePrompt({ ...m, pack }, can.items, r.try.intent, ctx);
       let verdict = null;
       try {
@@ -1238,6 +1253,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
           for (const [k, v] of Object.entries(verdict.effect)) if (typeof needs[k] === 'number') needs[k] = Math.min(100, needs[k] + v);
           next.needs = needs;
         }
+        if (verdict.high && !m.high && can.items.some(high.isDriedFlowers) && high.hasFire(creations)) { m = high.begin(m, now); }
         const head = mind.clip(`tried ${r.try.intent.replace(/^to\s+/i, '')}`, 110);
         const tail = [verdict.what, out.made.length ? `Now holding: ${out.made.map((x) => x.name).join(', ')}.` : '', verdict.catchText && verdict.effect ? `Caught: ${verdict.catchText}.` : ''].filter(Boolean).join(' ');
         events = [...events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS);
@@ -1300,6 +1316,7 @@ export function publicState(sim, m, now) {
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
     wishes: (m.wishes || []).slice(-8),
+    high: m.high && high.phaseOf(m.high, Date.now()) ? { phase: m.high.phase } : null,
     tech: techOf(m),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
