@@ -64,10 +64,13 @@ export function addOffer(w, name, note, now) {
   if (!nm) return { error: 'Say what it is.' };
   const offered = w.items.filter((i) => i.where === 'offered').length;
   if (offered >= 4) return { error: 'There are already a few things waiting for it to look at. Give it a little while.' };
-  if (w.items.length >= 24) return { error: 'The workshop is full for now.' };
+  if (w.items.filter((i) => i.where !== 'shelf').length >= 24) return { error: 'The workshop is full for now.' };
   const id = `o${w.nextId}`;
   const item = { id, name: nm, note: nt, from: 'visitor', where: 'offered', at: now, looked: 0, ignored: 0 };
-  return { w: { ...w, nextId: w.nextId + 1, items: [...w.items, item] }, item };
+  // things long since put away on the shelf make way for new ones, oldest first, so the table never stays closed for good
+  let items = [...w.items, item];
+  while (items.length > 60) { const i = items.findIndex((x) => x.where === 'shelf'); if (i < 0) break; items = items.filter((_, j) => j !== i); }
+  return { w: { ...w, nextId: w.nextId + 1, items }, item };
 }
 
 const findItem = (w, id) => w.items.find((i) => i.id === id) || null;

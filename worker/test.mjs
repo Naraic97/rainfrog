@@ -1296,7 +1296,7 @@ test('an item left in his pack (not the workbench) can be planted: seeds become 
   const b = ws.offerItem(a.m, 'a stub of pencil', 'soft lead', T0 + 1, 'pack');
   assert.equal(b.m.pack[1].id, 'p2');
   let n = 0; while (n < 6) { const x = ws.offerItem(b.m, 'thing', '', T0, 'pack'); if (x.error) break; n++; }
-  assert.ok(ws.offerItem({ ...b.m, pack: new Array(6).fill({ id: 'x', name: 'y' }) }, 'z', '', T0, 'pack').error, 'the pack holds only so much');
+  { const full = ws.offerItem({ ...b.m, pack: new Array(6).fill({ id: 'x', name: 'y' }) }, 'z', '', T0, 'pack'); assert.ok(!full.error && full.m.pack.length === 6, 'a full pack sends it to the offer table'); }
   const prompt = shelf.promptLines(b.m, T0).join('\n');
   assert.match(prompt, /\[p1\] a small bag of mixed seeds/);
   const rr = brain.readReply('=== THOUGHT ===\nSeeds.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | a patch of the mixed seeds', 5);
@@ -2479,4 +2479,12 @@ test('what he reads is put into plain words: the page keeps nothing like bacteri
   assert.doesNotMatch(out.extract, /bacteri/i);
   const song = { source: 'poetry', title: 'x', extract: 'a'.repeat(300) };
   assert.equal((await brain.inHisWords(song, env())).extract, song.extract);
+});
+test('a gift meant for a full pack goes on the offer table instead of being turned away', () => {
+  let m = brain.emptyMind();
+  for (let i = 0; i < 6; i++) m = ws.offerItem(m, `stone ${i}`, '', 1000 + i, 'pack').m;
+  assert.equal((m.pack || []).length, 6);
+  const r = ws.offerItem(m, 'two pieces of flint', 'grey and hard', 2000, 'pack');
+  assert.ok(!r.error);
+  assert.ok(r.m.workshop.items.some((i) => /flint/.test(i.name) && i.where === 'offered'));
 });

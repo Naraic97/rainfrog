@@ -112,7 +112,8 @@ export function packItem(m, name, note, now) {
   return { m: addEvent({ ...m, wishes, pack: [...pack, item], packNext: (m.packNext || 1) + 1 }, { t: now, kind: 'workshop', label: `someone left ${nm} in your pack`, text: null }), item };
 }
 export function offerItem(m, name, note, now, dest = 'bench') {
-  if (dest === 'pack') return packItem(m, name, note, now);
+  // a full pack does not turn a gift away: it goes on the offer table instead, where he finds it
+  if (dest === 'pack') { const r = packItem(m, name, note, now); if (!r.error || !/pack is full/.test(r.error)) return r; }
   const w = m.workshop || emptyWorkshop(m.started || 0);
   const r = addOffer(w, name, note, now);
   if (r.error) return r;
