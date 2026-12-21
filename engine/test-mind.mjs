@@ -540,3 +540,30 @@ test('a sound search with nothing to hear falls back to reading about it', async
   assert.ok(page.error || page.extract);
   void getJsonMock;
 });
+
+test('a search that finds nothing is retried from the encyclopedia in plainer words, so he never sits on a blank page', async () => {
+  const seen = [];
+  const srv = http.createServer((req, res) => {
+    seen.push(req.url);
+    res.setHeader('content-type', 'application/json');
+    if (req.url.startsWith('/search.json')) return res.end(JSON.stringify({ docs: [] }));
+    if (req.url.startsWith('/w/rest.php/v1/search/page')) {
+      const q = decodeURIComponent(new URL(req.url, 'http://x').searchParams.get('q'));
+      return res.end(JSON.stringify({ pages: q === 'hedgehog' ? [{ title: 'Hedgehog', key: 'Hedgehog', description: 'a small spiny animal' }] : [] }));
+    }
+    if (req.url.startsWith('/api/rest_v1/page/summary/')) return res.end(JSON.stringify({ title: 'Hedgehog', extract: 'Hedgehogs are small spiny animals that snuffle and huff.' }));
+    res.end('{}');
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const page = await mind.browse('books: hedgehog calls', { booksBase: base, wikiBase: base });
+    assert.equal(page.error, null);
+    assert.equal(page.fellBack, true);
+    assert.match(page.extract, /Nothing came up for "hedgehog calls"/);
+    assert.match(page.extract, /snuffle and huff/);
+    // and when nothing at all can be found, the error is still reported plainly rather than thrown
+    const none = await mind.browse('books: zzzz', { booksBase: base, wikiBase: base });
+    assert.match(none.error, /Nothing came up/);
+  } finally { srv.close(); }
+});

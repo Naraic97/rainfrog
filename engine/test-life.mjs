@@ -479,3 +479,12 @@ test('a working drum can be played with a chosen rhythm; one with no skin cannot
   assert.match(String(refusal(s, { a: 'touch', thing: 'd2', pattern: 'x.x' }, s.t) || ''), /no real sound/);
   assert.equal(refusal(s, { a: 'touch', thing: 'd1', pattern: 'x.x' }, s.t), null);
 });
+
+test('every file in docs/ is either protected from him or deliberately writable (so a new module cannot be forgotten)', async () => {
+  const fs = await import('node:fs');
+  const wake = await import('./wake.mjs');
+  const WRITABLE = new Set(['docs/world.js', 'docs/ui.js', 'docs/index.html', 'docs/sounds.json', 'docs/things.json']); // core files unlock with an ability; sounds.json with a skill
+  const files = fs.readdirSync(new URL('../docs/', import.meta.url)).filter((f) => /\.(js|css|json|html|md|txt|svg)$/.test(f));
+  const open = files.map((f) => `docs/${f}`).filter((p) => !p.startsWith('docs/memory') && !WRITABLE.has(p) && wake.checkPath(p) === null);
+  assert.deepEqual(open, [], `these files can be changed by the frog but are not on the writable list: ${open.join(', ')}`);
+});

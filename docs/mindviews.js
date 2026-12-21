@@ -1,6 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { BANDS } from './radio.js?v=20261221n';
+import { BANDS } from './radio.js?v=20261221p';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -107,8 +107,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221n';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221n';
+import * as life from './life.js?v=20261221p';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221p';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -281,5 +281,20 @@ export function renderTastes(view, L, el) {
   if (!list.length) return;
   const d = el('div', 'entry'); d.append(el('h2', '', 'WHAT HE THINKS OF HIS FOOD'));
   for (const t of list) d.append(el('p', '', `${t.place}: ${t.note}`));
+  view.append(d);
+}
+
+// how the model calls are going today: which are failing, what answered, how many were made
+export function renderHealth(view, L, el) {
+  const h = L && L.health;
+  if (!h || !h.day) return;
+  const d = el('div', 'entry'); d.append(el('h2', '', 'HOW THINGS ARE RUNNING'));
+  const counts = Object.entries(h.counts || {}).map(([k, n]) => `${k} ${n}`).join(' · ');
+  d.append(el('p', 'quiet', `Model calls today: ${counts || 'none yet'}. Tries today: ${h.triesToday || 0} (${h.triesKept || 0} kept).`));
+  const errs = Object.entries(h.errors || {});
+  if (!errs.length) d.append(el('p', 'quiet', 'No problems with the last call of each kind.'));
+  for (const [k, e] of errs) d.append(el('p', '', `${k}: ${e.msg}`));
+  const models = Object.entries(h.models || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
+  if (models) d.append(el('p', 'quiet', `Answered by ${models}`));
   view.append(d);
 }

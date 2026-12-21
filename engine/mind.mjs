@@ -295,7 +295,23 @@ export function methodPassage(plain, q = '') {
   return '';
 }
 
+// a search that finds nothing is tried again in plainer words, and from the encyclopedia, so he is not left looking at an empty page
 export async function browse(topic, opts = {}) {
+  const first = await browseOnce(topic, opts);
+  if (!first.error || opts.noRetry) return first;
+  const { source, q } = parseSource(topic);
+  const words = q.split(/\s+/).filter((w) => w.length > 3);
+  const tries = [];
+  if (source !== 'wikipedia') tries.push(`wikipedia: ${q}`);
+  if (words.length > 2) { tries.push(`wikipedia: ${words.slice(0, 2).join(' ')}`); tries.push(`wikipedia: ${words.slice(-2).join(' ')}`); }
+  if (words.length) tries.push(`wikipedia: ${words[0]}`);
+  for (const t of [...new Set(tries)]) {
+    const r = await browseOnce(t, { ...opts, noRetry: true });
+    if (!r.error && r.extract) return { ...r, extract: `Nothing came up for "${q}", so this is the nearest thing.\n\n${r.extract}`, fellBack: true };
+  }
+  return first;
+}
+async function browseOnce(topic, opts = {}) {
   const { source, q } = parseSource(topic);
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
   const none = () => { out.error = 'Nothing came up for that.'; return out; };

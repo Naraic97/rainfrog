@@ -560,7 +560,28 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   return text.trim() ? { text, model } : { error: `${model}: empty answer` };
 }
 
+// How the model calls are going, kept as the Worker runs and saved with his mind each step, so a quiet failure shows up on the Mind tab
+// instead of days later. Each kind of call also has a daily ceiling so a bug cannot run up the bill.
+export const HEALTH = { day: '', counts: {}, errors: {}, models: {} };
+const CAPS = { mind: 1500, quill: 200, plain: 80 };
+const dayNow = () => new Date().toISOString().slice(0, 10);
+export function loadHealth(h) { const d = dayNow(); HEALTH.day = d; HEALTH.counts = h && h.day === d ? { ...(h.counts || {}) } : {}; HEALTH.errors = { ...((h && h.errors) || {}) }; HEALTH.models = { ...((h && h.models) || {}) }; }
+export const healthSnapshot = () => ({ day: HEALTH.day || dayNow(), counts: { ...HEALTH.counts }, errors: { ...HEALTH.errors }, models: { ...HEALTH.models } });
+function noteCall(f, r) {
+  if (HEALTH.day !== dayNow()) { HEALTH.day = dayNow(); HEALTH.counts = {}; }
+  if (r.text) { HEALTH.models[f] = r.model; if (r.errors && r.errors.length) HEALTH.errors[f] = { at: Date.now(), msg: `answered by ${r.model} after: ${r.errors[0]}`.slice(0, 160) }; else delete HEALTH.errors[f]; }
+  else HEALTH.errors[f] = { at: Date.now(), msg: (r.errors || ['no answer']).join('; ').slice(0, 160) };
+}
 export async function ask(system, user, env, fetchFn = fetch, opts = {}) {
+  const f = opts.feature || 'mind';
+  if (HEALTH.day !== dayNow()) { HEALTH.day = dayNow(); HEALTH.counts = {}; }
+  if ((HEALTH.counts[f] || 0) >= (CAPS[f] || 400)) return { text: null, model: null, errors: [`daily limit for ${f} reached`] };
+  HEALTH.counts[f] = (HEALTH.counts[f] || 0) + 1;
+  const r = await askInner(system, user, env, fetchFn, opts);
+  noteCall(f, r);
+  return r;
+}
+async function askInner(system, user, env, fetchFn = fetch, opts = {}) {
   const errors = [];
   if (env.ANTHROPIC_API_KEY) {
     try {
@@ -841,7 +862,7 @@ export async function inHisWords(page, env, fetchFn = fetch) {
     'Do not use words like bacteria, microbe, chemical, enzyme, molecule, cell, acid, temperature in degrees, percent, machine, factory, industry, plastic, electricity, or the names of modern countries or companies. If an idea has no plain version, leave it out.',
     'Plain short sentences, no headings, no lists. About as long as the original but never over 3000 characters. Reply with the rewritten text only.',
   ].join('\n');
-  const r = await ask(system, `Page title: ${page.title || ''}\n\n${String(page.extract).slice(0, 8000)}`, env, fetchFn);
+  const r = await ask(system, `Page title: ${page.title || ''}\n\n${String(page.extract).slice(0, 8000)}`, env, fetchFn, { feature: 'plain' });
   const t = r && r.text ? String(r.text).replace(/\s+\n/g, '\n').trim() : '';
   if (t.length < 80) return page;
   return { ...page, extract: mind.readable(t, 3000), plain: true };
@@ -1380,6 +1401,7 @@ export function publicState(sim, m, now) {
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
     wishes: realWishes(m.wishes).slice(-8),
+    health: { ...(m.health || {}), triesToday: (m.tries || []).filter((t) => t && t.t && new Date(t.t).toISOString().slice(0, 10) === dayNow()).length, triesKept: (m.tries || []).length },
     tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
     tech: techOf(m),

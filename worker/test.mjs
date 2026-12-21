@@ -2504,3 +2504,19 @@ test('quill looks back over his days: a journal, a plan, and sometimes he makes 
   assert.equal(quill.quillPublic(out, NOON).quill.plan, 'gather moss near the hedge');
   assert.equal((await quill.quillReflect(sim, out, NOON + 60_000, env())).quill.journal.length, 1);
 });
+test('model calls are counted per kind, failures are kept for the Mind tab and a daily limit stops runaway calls', async () => {
+  brain.loadHealth(null);
+  net({ model: () => ({ status: 200, body: okBody('hello') }) });
+  const r = await brain.ask('s', 'u', env(), fetch, { feature: 'plain' });
+  assert.ok(r.text);
+  assert.equal(brain.healthSnapshot().counts.plain, 1);
+  net({ model: () => ({ status: 500, body: '{}' }) });
+  const bad = await brain.ask('s', 'u', env(), fetch, { feature: 'quill' });
+  assert.equal(bad.text, null);
+  assert.match(brain.healthSnapshot().errors.quill.msg, /HTTP 500|no answer/);
+  brain.loadHealth({ day: new Date().toISOString().slice(0, 10), counts: { plain: 80 } });
+  const capped = await brain.ask('s', 'u', env(), fetch, { feature: 'plain' });
+  assert.equal(capped.text, null);
+  assert.match(capped.errors[0], /daily limit/);
+  brain.loadHealth(null);
+});
