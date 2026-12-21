@@ -49,6 +49,15 @@ export const PLACES = {
   mirror: { name: 'the hand mirror', x: -1.7, z: 2.3, uses: {
     gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 5, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
   } },
+  shallows: { name: 'the pond shallows', x: 6.6, z: -11.2, uses: {
+    forage: { doing: 'hunting tadpoles and water beetles in the shallows', minutes: 8, cooldown: 60, restores: { belly: 24, curiosity: 4 } },
+  } },
+  log: { name: 'the old log', x: 12, z: -3, uses: {
+    grub: { doing: 'turning over the bark on the old log for grubs and snails', minutes: 5, cooldown: 50, restores: { belly: 16, curiosity: 6 } },
+  } },
+  berrybush: { name: 'the berry bush', x: 10.5, z: 6, uses: {
+    pick: { doing: 'picking berries from the bush', minutes: 6, cooldown: 75, restores: { belly: 14, comfort: 6 } },
+  } },
   pond: { name: 'the pond', x: 9.0, z: -8.4, uses: {
     swim: { doing: 'swimming in the pond', minutes: 10, cooldown: 5, restores: { comfort: 30, curiosity: 12, belly: 4 } },
   } },
@@ -881,7 +890,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

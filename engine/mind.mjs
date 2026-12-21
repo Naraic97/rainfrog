@@ -72,6 +72,14 @@ export function parsePlan(text, maxSteps) {
 
 // ---------- interests and wants ----------
 
+// "no", "(none)", "nothing new": an empty answer is not an interest or a want
+const EMPTY_ANSWER = /^\(?\s*(no|none|nothing|nil|n\/?a|nothing new|nothing yet|same|unchanged|no change|nope)\s*\)?\.?$/i;
+export const isEmptyAnswer = (s) => { const t = String(s || '').trim(); return t.length < 3 || EMPTY_ANSWER.test(t); };
+const STOPW = new Set('the a an to of and or in on at for with from i my me is it be that this as by up out how what into have has been something seen looked told know find learn see'.split(' '));
+const sig = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOPW.has(w)))];
+// two wants are the same if their plain words mostly overlap ("to know how flint is struck" / "to learn how flint is worked")
+export const sameWant = (a, b) => { const A = sig(a), B = sig(b); if (!A.length || !B.length) return false; const t = new Set(B); return A.filter((w) => t.has(w)).length / Math.min(A.length, B.length) >= 0.6; };
+const dedupeWants = (list, textOf = (x) => x) => { const out = []; for (const x of list) { const i = out.findIndex((y) => sameWant(textOf(x), textOf(y))); if (i < 0) out.push(x); else out[i] = x; } return out; };
 const keyOf = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 export function parseInterests(text) {
@@ -82,7 +90,7 @@ export function parseInterests(text) {
     if (!line || /^=+/.test(line) || /===/.test(line)) continue; // a section marker is never an interest
     const parts = line.split('|').map((x) => x.trim());
     const name = clean(parts[0], 40);
-    if (!name) continue;
+    if (!name || isEmptyAnswer(name)) continue;
     let strength = parseInt(parts[1], 10);
     if (!Number.isFinite(strength)) strength = 3;
     strength = Math.min(5, Math.max(1, strength));
@@ -96,10 +104,9 @@ export function parseWants(text) {
   const out = [];
   for (const raw of String(text || '').split('\n')) {
     const line = clean(raw.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, ''), 140);
-    if (line) out.push(line);
-    if (out.length >= 6) break;
+    if (line && !isEmptyAnswer(line)) out.push(line);
   }
-  return out;
+  return dedupeWants(out).slice(0, 6);
 }
 
 // Some wants can be met for good. Once he has really heard wild rain frog recordings he has heard a call, and he cannot hold his own
@@ -138,15 +145,19 @@ export function mergeInterests(prev, newInterests, newWants, n, at) {
     const keep = [];
     for (const text of newWants) {
       const key = keyOf(text);
-      const old = data.wants.find((w) => keyOf(w.text) === key);
+      const old = data.wants.find((w) => keyOf(w.text) === key || sameWant(w.text, text));
       keep.push({ text, first: old ? old.first : n, last: n });
     }
     for (const w of data.wants) {
-      if (!keep.some((k) => keyOf(k.text) === keyOf(w.text))) data.pastWants.push({ text: w.text, first: w.first, last: w.last });
+      if (!keep.some((k) => keyOf(k.text) === keyOf(w.text) || sameWant(k.text, w.text))) data.pastWants.push({ text: w.text, first: w.first, last: w.last });
     }
     data.pastWants = data.pastWants.slice(-20);
     data.wants = keep;
   }
+  data.interests = data.interests.filter((i) => !isEmptyAnswer(i.name));
+  data.wants = dedupeWants(data.wants.filter((w) => !isEmptyAnswer(w.text)), (w) => w.text);
+  const nowKept = data.wants;
+  data.pastWants = dedupeWants((data.pastWants || []).filter((w) => !isEmptyAnswer(w.text) && !nowKept.some((k) => sameWant(k.text, w.text))), (w) => w.text).slice(-20);
   data.interests.sort((a, b) => b.strength - a.strength || b.last - a.last);
   return data;
 }

@@ -507,3 +507,17 @@ test('the how source reads the method section of an article, not the opening sum
   assert.deepEqual(mind.queryStems('how soaking and stripping vine fibre is done'), ['soaki', 'strip', 'vine', 'fibre']);
   assert.ok(mind.sourcesFor([], false).includes('how'));
 });
+
+test('empty answers are not interests or wants, and a reworded want is the same want, not a lost one', () => {
+  assert.deepEqual(mind.parseInterests('no\n(none)\nnone | 3\nmoss | 2').list.map((i) => i.name), ['moss']);
+  assert.deepEqual(mind.parseWants('(none)\nto know how flint is struck into a sharp edge\nto learn how flint is worked into a sharp edge\nto hear a storm'), ['to learn how flint is worked into a sharp edge', 'to hear a storm']);
+  let d = mind.mergeInterests(null, [], ['to know how rawhide is scraped and dried into a skin'], 5, 'a');
+  d = mind.mergeInterests(d, [{ name: 'no', strength: 3, why: '' }], ['to learn how rawhide is scraped into a skin'], 6, 'b');
+  assert.equal(d.wants.length, 1);
+  assert.equal(d.wants[0].first, 5, 'it is still the want he had at reflection 5');
+  assert.equal(d.pastWants.length, 0, 'a reworded want does not turn into one he no longer wants');
+  assert.equal(d.interests.length, 0);
+  const old = { interests: [{ key: 'no', name: 'no', strength: 3, last: 1, mentions: 1, history: [] }], wants: [], pastWants: [{ text: 'to see how strong the vines are, by pulling them slowly', first: 1, last: 2 }, { text: 'to find out how strong the shrine vines are, by pulling them slowly', first: 2, last: 3 }] };
+  const cleaned = mind.mergeInterests(old, [], null, 7, 'c');
+  assert.equal(cleaned.interests.length, 0); assert.equal(cleaned.pastWants.length, 1);
+});

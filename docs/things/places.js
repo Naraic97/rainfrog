@@ -1,5 +1,6 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221d';
+import { PLACES, CAFE } from '../life.js?v=20261221e';
+import { heightAt } from '../terrain.js?v=20261221e';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -46,6 +47,40 @@ export default function (ctx) {
     const o = out(PLACES.hill, 3.7);
     const h = add(new THREE.Mesh(new THREE.SphereGeometry(1, 36, 16, 0, Math.PI * 2, 0, Math.PI / 2), std(0x8fae7b)), o.x, 0, o.z);
     h.scale.set(2.6, 1.3, 2.6);
+  }
+
+  // the pond shallows: a muddy bank with reeds and a few flat stepping stones
+  {
+    const P = PLACES.shallows, y = heightAt(P.x, P.z);
+    const mud = add(new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), std(0x6b5a44, 1)), P.x, y + 0.03, P.z); mud.rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 14; i++) {
+      const a = i * 0.9, r = 1.0 + ((i * 37) % 7) * 0.12, h = 0.7 + ((i * 53) % 5) * 0.14;
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, h, 5), std(0x7f9a4f)), P.x + Math.cos(a) * r, y + h / 2, P.z + Math.sin(a) * r);
+      if (i % 3 === 0) add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 6), std(0x5b4030)), P.x + Math.cos(a) * r, y + h, P.z + Math.sin(a) * r);
+    }
+    for (const [dx, dz] of [[-0.3, 0.2], [0.35, -0.1], [0.05, -0.55]]) { const st = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.08, 9), std(0x8a8a84)), P.x + dx, y + 0.06, P.z + dz); st.scale.z = 0.8; }
+  }
+  // the old log: moss on top, small toadstools down its side
+  {
+    const P = PLACES.log, y = heightAt(P.x, P.z);
+    const g = new THREE.Group(); g.position.set(P.x, y, P.z); g.rotation.y = 0.5; scene.add(g);
+    const put = (geo, mat, x, yy, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, yy, z); g.add(m); return m; };
+    put(new THREE.CylinderGeometry(0.3, 0.34, 2.0, 12), std(0x6b4a32), 0, 0.3, 0).rotation.z = Math.PI / 2;
+    for (const x of [-0.7, 0.2, 0.75]) { const mo = put(new THREE.SphereGeometry(0.2, 8, 6), std(0x5f8a45), x, 0.55, 0); mo.scale.set(1.5, 0.45, 1); }
+    put(new THREE.CircleGeometry(0.3, 12), std(0xc9a77a), 1.0, 0.3, 0).rotation.y = Math.PI / 2;
+    for (const [x, z, k] of [[-0.4, 0.34, 1], [0.4, 0.36, 0.8], [0.9, 0.3, 0.6]]) {
+      put(new THREE.CylinderGeometry(0.03, 0.04, 0.14 * k, 6), std(0xe9e2cf), x, 0.07 * k, z);
+      put(new THREE.SphereGeometry(0.09 * k, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), std(0xc4573f), x, 0.14 * k, z);
+    }
+  }
+  // the berry bush: dark leaves, small red and purple berries
+  {
+    const P = PLACES.berrybush, y = heightAt(P.x, P.z);
+    const b = add(new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10), std(0x3f6b3a)), P.x, y + 0.5, P.z); b.scale.set(1.3, 0.85, 1.2);
+    for (let i = 0; i < 22; i++) {
+      const a = i * 2.4, el = 0.2 + ((i * 17) % 9) * 0.09, r = 0.95;
+      add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 7, 6), std(i % 3 ? 0xb83a4a : 0x5a3a8a, 0.5)), P.x + Math.cos(a) * r * 1.2 * Math.cos(el), y + 0.5 + Math.sin(el) * 0.7, P.z + Math.sin(a) * r * 1.1 * Math.cos(el));
+    }
   }
 
   // the internet cafe: a building he can walk into, with a computer desk at the back and a reading nook along the side

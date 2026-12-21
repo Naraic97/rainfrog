@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221d';
-import * as life from './life.js?v=20261221d';
-import { danceFor, craftKindOf } from './dance.js?v=20261221d';
-import { makeWeather } from './weather.js?v=20261221d';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221d';
-import { makeQuill } from './quill.js?v=20261221d';
-import './voice.js?v=20261221d';
-import './inspect.js?v=20261221d';
-import * as solidMod from './solid.js?v=20261221d';
+import { makeFrog } from './frog.js?v=20261221e';
+import * as life from './life.js?v=20261221e';
+import { danceFor, craftKindOf } from './dance.js?v=20261221e';
+import { makeWeather } from './weather.js?v=20261221e';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221e';
+import { makeQuill } from './quill.js?v=20261221e';
+import './voice.js?v=20261221e';
+import './inspect.js?v=20261221e';
+import * as solidMod from './solid.js?v=20261221e';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221d';
-import { makePond } from './pond.js?v=20261221d';
-import { makeWaterFx } from './waterfx.js?v=20261221d';
-import { makeFlora, pathDistance } from './flora.js?v=20261221d';
-import { makeFlies } from './flies.js?v=20261221d';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221d';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221d';
-import './picture.js?v=20261221d';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221e';
+import { makePond } from './pond.js?v=20261221e';
+import { makeWaterFx } from './waterfx.js?v=20261221e';
+import { makeFlora, pathDistance } from './flora.js?v=20261221e';
+import { makeFlies } from './flies.js?v=20261221e';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221e';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221e';
+import './picture.js?v=20261221e';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -119,7 +119,7 @@ let hoverWho = null;
 const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, build: 1.1, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
 let liveCreations = [];
 // the buildings and places that can be pointed at: where, how far out the thing stands, how big, how high
-const PLACE_HIT = { cafe: [0, 3.2, 1.0], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };
+const PLACE_HIT = { cafe: [0, 3.2, 1.0], shallows: [0, 1.3, 0.3], log: [0, 1.2, 0.3], berrybush: [0, 1.2, 0.7], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };
 const tmpV = new THREE.Vector3();
 function pickPlaceOrThing() {
   let best = null;
@@ -262,7 +262,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221d'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221e'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();

@@ -15,6 +15,7 @@ export function frequenciesIn(text) { const out = []; for (const m of String(tex
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
 
+const RAW_THINGS = /\b(seeds?|bulbs?|vines?|fib(?:re|er)s?|hemp|cannabis|nettles?|flax|leaf|leaves|herbs?|stones?|flint|clay|wood\w*|bark|reeds?|roots?|bones?|hides?|shells?|feathers?|berr(?:y|ies)|flowers?|cuttings?|moss|sand|salt|sticks?|twigs?|grass|bamboo|rope|cord|string|ore|metal|copper|iron|mud|fruit|nuts?|acorns?)\b/i;
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
 const addEvent = (m, e) => ({ ...m, events: [...m.events, e].slice(-KEEP_EVENTS) });
 const learnedFrom = (sim, m, text) => skillsOf(sim, m).filter((k) => life.mentions(text, k.name)).map((k) => k.key);
@@ -180,9 +181,27 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   if (!at || now < at.seg.start) return m;
   const mine = m.shrineNow && m.shrineNow.actStart === at.act.start ? m.shrineNow : null;
   if (mine && (mine.done || (mine.tries || 0) >= 2 || now < (mine.tryAt || 0))) return m;
-  const w = m.workshop || emptyWorkshop(m.started || 0);
-  const there = w.items.filter((i) => i.where === 'offered');
+  let w = m.workshop || emptyWorkshop(m.started || 0);
+  let there = w.items.filter((i) => i.where === 'offered');
   if (!there.length) return addEvent({ ...m, shrineNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: 'looked over the shrine, and nothing new had been left', text: null });
+  // a frog picks things up: raw things (seeds, fibres, stones, clay, plants) go straight into his pack, and anything he has now seen twice does too.
+  // What to do with them is for later, with them in his hands.
+  {
+    const grab = there.filter((i) => !i.button && (RAW_THINGS.test(`${i.name} ${i.note || ''}`) || (i.visits || 0) >= 1));
+    let pack = m.pack || [], packNext = m.packNext || 1, items = w.items, taken = [];
+    for (const it of grab) {
+      if (pack.length >= MAX_PACK) break;
+      pack = [...pack, { id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }];
+      items = items.filter((x) => x.id !== it.id); taken.push(it.name);
+    }
+    items = items.map((x) => (x.where === 'offered' ? { ...x, visits: (x.visits || 0) + 1 } : x));
+    if (taken.length) {
+      const left = items.filter((i) => i.where === 'offered');
+      const m2 = addEvent({ ...m, pack, packNext, workshop: { ...w, items }, ...(left.length ? {} : { shrineNow: { actStart: at.act.start, done: true } }) }, { t: now, kind: 'workshop', label: `picked up ${taken.join(', ')} at the shrine and put ${taken.length > 1 ? 'them' : 'it'} in the pack`, text: null });
+      if (!left.length) return m2;
+      m = m2; there = left; w = { ...w, items };
+    } else if (items !== w.items) { w = { ...w, items }; m = { ...m, workshop: w }; }
+  }
   if (!hasModel(env)) return m;
   const system = [
     'You are a small rain frog at a little stone shrine where things appear that someone has left for you. You do not have to take anything. You decide.',

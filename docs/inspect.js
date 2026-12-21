@@ -1,6 +1,6 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221d';
+import * as life from './life.js?v=20261221e';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -16,7 +16,7 @@ const PLACE_WORDS = {
 };
 const PLACE_NAMES = { cafe: 'The internet cafe', workshop: 'The workshop', radio: 'The radio', shrine: 'The offering shrine', mailbox: 'The mailbox', pond: 'The pond', puddle: 'The puddle', bugpatch: 'The bug patch', burrow: 'The burrow', hill: 'The hill', mirror: 'The hand mirror' };
 // where Quill has been: his wandering is a pure function of the time, so the last few hours can be replayed
-const NEAR = { cafe: [0, 4.4], nook: [0, 2.4], workshop: [2.1, 3.5], radio: [0.9, 2.8], shrine: [0.9, 2.8], mailbox: [0.9, 2.5], burrow: [0, 2.8], puddle: [0, 2.8], pond: [0, 5], hill: [0, 3.2], bugpatch: [0, 2.8], mirror: [0, 2.2] };
+const NEAR = { cafe: [0, 4.4], shallows: [0, 3], log: [0, 2.8], berrybush: [0, 2.8], nook: [0, 2.4], workshop: [2.1, 3.5], radio: [0.9, 2.8], shrine: [0.9, 2.8], mailbox: [0.9, 2.5], burrow: [0, 2.8], puddle: [0, 2.8], pond: [0, 5], hill: [0, 3.2], bugpatch: [0, 2.8], mirror: [0, 2.2] };
 function quillRows(id, Q, L, thing) {
   const rows = [], seed = (L.sim && L.sim.seed) || 1337, nowT = Date.now();
   let cx, cz, rad;

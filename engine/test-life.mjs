@@ -169,7 +169,16 @@ test('instinct does not fire for a need that is fine, nor loop when the place is
   const t = fresh();
   t.needs.belly = 10;
   t.cooldowns['bugpatch:feed'] = T0 + 60 * MIN;
-  assert.ok(!advance(t, T0 + 2 * MIN).events.some((e) => e.kind === 'instinct'), 'bug patch was just used');
+  const alt = advance(t, T0 + 2 * MIN);
+  const inst = alt.events.find((e) => e.kind === 'instinct');
+  assert.ok(inst && alt.state.act.place !== 'bugpatch', 'bug patch was just used, so he looks for other food instead of waiting');
+  assert.ok(['shallows', 'log', 'berrybush', 'pond'].includes(alt.state.act.place) || PLACES[alt.state.act.place].uses, 'a different place');
+  const u = (id) => Object.values(PLACES[id].uses)[0];
+  for (const id of ['shallows', 'log', 'berrybush']) assert.ok(u(id).restores.belly >= 10, id + ' is food');
+  const none = fresh();
+  none.needs.belly = 10;
+  for (const id of ['bugpatch', 'shallows', 'log', 'berrybush']) none.cooldowns[`${id}:${Object.keys(PLACES[id].uses)[0]}`] = T0 + 90 * MIN;
+  assert.ok(!advance(none, T0 + 2 * MIN).events.some((e) => e.kind === 'instinct'), 'all the food is on cooldown: no loop');
 });
 
 test('with nothing to do it potters about: it moves and visits places instead of sitting', () => {
