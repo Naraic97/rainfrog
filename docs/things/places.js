@@ -1,6 +1,6 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221i';
-import { heightAt } from '../terrain.js?v=20261221i';
+import { PLACES, CAFE } from '../life.js?v=20261221j';
+import { heightAt } from '../terrain.js?v=20261221j';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -107,8 +107,8 @@ export default function (ctx) {
     box(2 * DOOR + 0.2, 0.1, 0.12, darkwood, 0, TOP - 0.05, HD);                // beam over the door
     for (const z of [-HD, HD]) box(2 * HW + 0.2, 0.1, 0.12, darkwood, 0, TOP, z);
     for (const x of [-HW, HW]) box(0.12, 0.1, 2 * HD + 0.2, darkwood, x, TOP, 0);
-    for (let i = 0; i < 7; i++) box(0.09, 0.09, 2 * HD + 0.3, darkwood, -HW + 0.1 + i * ((2 * HW - 0.2) / 6), TOP + 0.05, 0);
-    for (const z of [-HD, 0, HD]) box(2 * HW + 0.3, 0.1, 0.1, darkwood, 0, TOP + 0.12, z);
+    // only a few thin rafters, so the roof does not hide him when you look down from above
+    for (let i = 0; i < 4; i++) box(0.07, 0.07, 2 * HD + 0.3, darkwood, -HW + 0.1 + i * ((2 * HW - 0.2) / 3), TOP + 0.05, 0);
     const glass = new THREE.MeshStandardMaterial({ color: 0xbfe0f5, roughness: 0.2, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
     put(new THREE.PlaneGeometry(2 * HW + 0.3, 2 * HD + 0.3), glass, 0, TOP + 0.17, 0).rotation.x = -Math.PI / 2;
     // glass above the low walls, all round (the front has the door gap)

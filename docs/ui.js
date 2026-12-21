@@ -1,11 +1,11 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221i';
-import { makeSound } from './sound.js?v=20261221i';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221i';
-import { makeRadioUI } from './radioui.js?v=20261221i';
-import { dialText } from './dial.js?v=20261221i';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes } from './mindviews.js?v=20261221i';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221j';
+import { makeSound } from './sound.js?v=20261221j';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221j';
+import { makeRadioUI } from './radioui.js?v=20261221j';
+import { dialText } from './dial.js?v=20261221j';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes } from './mindviews.js?v=20261221j';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -661,7 +661,7 @@ window.addEventListener('frog-status', (e) => {
   }
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
-  showCafe(s.mode === 'type');
+  showCafe(s.mode === 'type' || !!s.atScreen);
   showRadio();
   showNow(s);
   if (live) showMind(); // keeps the "thought 3 min ago" fresh
