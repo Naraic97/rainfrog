@@ -1958,11 +1958,11 @@ test('restoreClay puts back the drums once, and only after the tidy has run', as
   assert.ok(RESTORE_CLAY.filter((c) => c.name === 'clay drum').length === 3);
   const before = { creations: [], events: [] };
   assert.equal(brain.restoreClay(before, 5), before, 'nothing to restore before the tidy ran');
-  const m1 = brain.restoreClay({ creations: [{ id: 'cmxv3f77j', name: 'clay drum' }], events: [], clayTidy: Date.UTC(2026, 11, 20, 22, 19) }, 5);
+  const m1 = brain.restoreClay({ creations: [{ id: 'cmxv3f77j', name: 'clay drum' }], events: [{ label: 'took apart the old pieces I never went back to, 19 of them, and kept a lump of clay' }], clayTidy: 1 }, 5);
   assert.equal(m1.creations.length, 7);
   assert.equal(m1.creations.filter((c) => c.id === 'cmxv3f77j').length, 1);
   assert.ok(m1.clayRestored);
   assert.equal(brain.restoreClay(m1, 9), m1);
-  const fresh = { creations: [{ id: 'x' }], events: [], clayTidy: Date.UTC(2026, 11, 22) };
+  const fresh = { creations: [{ id: 'x' }], events: [{ label: 'took apart the old pieces I never went back to, 2 of them' }], clayTidy: 1 };
   assert.equal(brain.restoreClay(fresh, 9), fresh, 'a new frog tidied later gets nothing put back');
 });

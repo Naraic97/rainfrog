@@ -989,9 +989,8 @@ export function tidyClay(sim, m, now) {
 }
 
 // One time: put back the pieces the tidy above should have left alone (see restore.js). Anything already there is left as it is.
-export const RESTORE_IF_TIDIED_BEFORE = Date.UTC(2026, 11, 21, 0, 0);
 export function restoreClay(m, now) {
-  if (m.clayRestored || !m.clayTidy || m.clayTidy > RESTORE_IF_TIDIED_BEFORE) return m; // only for a frog whose tidy ran in the first hours, before this fix
+  if (m.clayRestored || !m.clayTidy || !(m.events || []).some((e) => /took apart the old pieces I never went back to, 19 of them/.test(e.label || ''))) return m; // only the frog whose tidy took these 19 pieces
   const have = new Set((m.creations || []).map((c) => c.id));
   const back = RESTORE_CLAY.filter((c) => !have.has(c.id)).map((c) => ({ ...c, at: now, watered: now }));
   const events = [...(m.events || []), ...(back.length ? [{ t: now, kind: 'make', label: `found ${back.length} of the pieces I made earlier were still standing where I left them: the drums, the face and the benches`, text: null }] : [])].slice(-KEEP_EVENTS);
