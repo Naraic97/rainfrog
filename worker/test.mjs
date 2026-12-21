@@ -1895,14 +1895,14 @@ test('the workshop is only for things with a job there; new pieces are kept out 
   const W = life.PLACES.workshop;
   const m0 = brain.emptyMind();
   const bowl = brain.placeCreation(sim, m0, { kind: 'own', where: 'workshop', name: 'clay bowl', desc: 'a small bowl', for: 'to hold water' }, T0 + 99_000_000, null, { force: true });
-  assert.match(bowl.error, /only for things that do work there/);
+  assert.match(bowl.error, /only for things that do a job there/);
   for (let i = 0; i < 12; i++) {
     const r = brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'clay cup', desc: 'a cup', for: 'to catch drips' }, T0 + 99_000_000 + i * 7919, null, { force: true });
     if (r.creation) assert.ok(!brain.inWorkshopZone(r.creation.x, r.creation.z), 'not placed in or near the workshop');
   }
   // something with a job there is fine, and may be placed beside it
   const kiln = brain.placeCreation(sim, m0, { kind: 'own', where: 'workshop', name: 'a clay kiln', desc: 'a small kiln', for: 'to fire clay hard' }, T0 + 99_000_000, null, { force: true });
-  assert.ok(!kiln.error || !/only for things that do work/.test(kiln.error));
+  assert.ok(!kiln.error || !/only for things that do a job/.test(kiln.error));
   assert.ok(brain.isWorkshopWork({ name: 'a hearth of stones' }) && brain.isWorkshopWork({ name: 'pot', for: 'to hold a furnace fire' }) && !brain.isWorkshopWork({ name: 'clay drum', for: 'to tap out the rain' }));
   assert.ok(Math.hypot(W.x - life.PLACES.workshop.x, 0) === 0);
 });

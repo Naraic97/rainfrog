@@ -221,7 +221,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const here = life.pose(sim, now);
   const placeId = Object.keys(life.PLACES).find((id) => id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where) || null;
   const work = isWorkshopWork(spec);
-  if (!big && !work && placeId === 'workshop') return { error: 'MAKE: the workshop is only for things that do work there, like a hearth, a kiln, a furnace, a forge or a tanning rack. Put this somewhere else, such as near the shrine or the puddle.' };
+  if (!big && !work && placeId === 'workshop') return { error: 'MAKE: the workshop is only for things that do a job there. Put this somewhere else, such as near the shrine or the puddle.' };
   const base = placeId ? life.PLACES[placeId] : { x: here.x, z: here.z };
   for (let i = 0; i < (big ? 90 : 30); i++) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
