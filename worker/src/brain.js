@@ -370,6 +370,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
+    ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(cordage.fibreIn(m) ? ['=== TWIST ===  (optional: work the plant fibre in your pack into something you can tie with. It may hold, or it may fray. Write: yes)', 'yes'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
@@ -450,13 +451,14 @@ export function readReply(text, maxSteps = 5) {
   const radioKeep = /^(on|leave|keep|yes)\b/.test(radioL) ? 'on' : /^(off|turn|stop|no)\b/.test(radioL) ? 'off' : null;
   const press = /^\s*(yes|press)/i.test(section('PRESS').split('\n')[0]);
   const strike = /^\s*(yes|strike)/i.test(section('STRIKE').split('\n')[0]);
+  const took = section('TOOK').replace(/\s+/g, ' ').trim().slice(0, 420);
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -792,6 +794,17 @@ export async function describeSound(audioUrl, env = {}, fetchFn = fetch) {
   } catch (e) { return null; }
 }
 
+// a short, plain account of what a page said, for the log
+export const lookText = (page) => { const t = String((page && page.extract) || '').replace(/\s+/g, ' ').trim(); return t ? (t.length > 320 ? t.slice(0, 317).replace(/\s+\S*$/, '') + '…' : t) : null; };
+
+// one time: the cafe visits already in the log get what the page said, from the lookups he kept
+export function fillLooks(m) {
+  if (m.looksFilled) return m;
+  const by = new Map((m.browsed || []).map((b) => [b.at, b]));
+  const events = (m.events || []).map((e) => (e.kind === 'browse' && !e.text && by.has(e.t) ? { ...e, text: lookText(by.get(e.t)) } : e));
+  return { ...m, events, looksFilled: true };
+}
+
 export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, fetchFn = fetch) {
   const act = sim.act;
   const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && g.use === 'browse');
@@ -843,7 +856,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   let reading = m.reading || {};
   if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, at: now } };
   const verb = page.audio ? 'listened to' : page.book ? 'read a bit of' : 'read about';
-  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} at the cafe` : `searched for ${topic} at the cafe`, text: null }].slice(-KEEP_EVENTS);
+  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} at the cafe (looked up “${String(topic).slice(0, 60)}”)` : `searched for ${topic} at the cafe`, text: lookText(page) }].slice(-KEEP_EVENTS);
   const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').slice(0, 500)}`].slice(-30);
   return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: null };
 }
@@ -1159,6 +1172,14 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'cord string fibre'), USE_XP * (out.outcome === 'cord' ? 2 : 1));
     }
   }
+  // what he made of what he just read: kept with the lookup and shown in the log
+  let browsedNow = m.browsed, browsingNow = m.browsing;
+  if (r.took && m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 && r.took.length > 12 && !/^what i took from it$/i.test(r.took)) {
+    const title = String(m.browsing.title || m.browsing.topic || 'what I read').slice(0, 70);
+    events = [...events, { t: now, kind: 'learned', label: `took from “${title}”`, text: r.took }].slice(-KEEP_EVENTS);
+    browsedNow = (m.browsed || []).map((b) => (b.at === m.browsing.at ? { ...b, took: r.took } : b));
+    browsingNow = { ...m.browsing, tookAt: now };
+  }
   // what did not work is kept for his next thought, and shows in the day log
   const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
@@ -1166,7 +1187,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
   const toolRead = toolWish && toolWish.prim && !toolWish.prim.learn.test((m.learned || []).join(' ')) && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${toolWish.prim.topic}`, at: now } : null;
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || toolRead || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read

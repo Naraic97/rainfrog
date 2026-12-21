@@ -2070,3 +2070,29 @@ test('vines are drawn by hand, replacing any earlier drawing of them, once', asy
   const again = await ws.modelStep(m, T0 + 1, env());
   assert.equal(again.workshop.items.find((i) => /vines/.test(i.name)).model, it.model, 'only done once');
 });
+
+test('the cafe log says what was looked up and what it said, and what he took from it', async () => {
+  const start = T0, end = T0 + 5 * 60000;
+  const sim = { act: { start, segs: [{ k: 'do', start, end, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
+  const m0 = { ...brain.emptyMind(), interests: [{ name: 'rope' }], pendingLookup: { topic: 'how: making cord', at: T0 - 60000 } };
+  const fake = async (topic) => ({ query: topic, results: ['Rope'], title: 'Rope: how it is done', extract: 'Rope may be made of any long, fibrous material. Strands are twisted one way and then twisted together the other way so they hold.', thumb: null, url: 'https://x', source: 'how' });
+  const a = await brain.browseStep(sim, m0, T0 + 1000, fake);
+  const ev = a.events.find((e) => e.kind === 'browse');
+  assert.match(ev.label, /looked up “how: making cord”/);
+  assert.match(ev.text, /twisted one way/);
+  // what he made of it
+  const body = '=== THOUGHT ===\nhm\n=== PLAN ===\nwait 1\n=== TOOK ===\nTwo strands twisted against each other hold. I want to try it with something long.';
+  assert.match(JSON.stringify(brain.buildPrompt(life.initialState(T0), a, T0 + 60_000, 0, {}, env())), /=== TOOK ===/);
+  net({ model: () => ({ status: 200, body: okBody(body) }) });
+  const r = await brain.think(life.initialState(T0), a, T0 + 60_000, 0, {}, env());
+  const took = r.m.events.find((e) => e.kind === 'learned');
+  assert.match(took.text, /Two strands twisted/);
+  assert.match(took.label, /Rope: how it is done/);
+  assert.ok(r.m.browsing.tookAt && r.m.browsed.at(-1).took);
+  assert.doesNotMatch(JSON.stringify(brain.buildPrompt(life.initialState(T0), r.m, T0 + 120_000, 0, {}, env())), /=== TOOK ===/, 'asked once per lookup');
+  // old visits get what the page said, once
+  const old = { ...brain.emptyMind(), browsed: [{ at: 5, topic: 't', title: 'T', extract: 'Something the page said.' }], events: [{ t: 5, kind: 'browse', label: 'read about T at the cafe', text: null }] };
+  const f = brain.fillLooks(old);
+  assert.equal(f.events[0].text, 'Something the page said.');
+  assert.equal(brain.fillLooks(f), f);
+});
