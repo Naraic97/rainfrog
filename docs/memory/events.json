@@ -1,282 +1,6 @@
 {
  "events": [
   {
-   "t": 1797802477255.3804,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797802777255.3804,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797803677255.3804,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797803677255.3804,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797803977255.3804,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"a drip lands, and the ring it makes spreads out and is gone\""
-  },
-  {
-   "t": 1797804337255.3804,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797804361831.8904,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797804721831.8904,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797805021831.8904,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797805021831.8904,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797805041993,
-   "kind": "radio",
-   "label": "left the radio playing (France Musique) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797805046408.4004,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797805046408.4004,
-   "kind": "use",
-   "place": "mailbox",
-   "label": "checking the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797805169348,
-   "kind": "wildfrog",
-   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
-   "text": null
-  },
-  {
-   "t": 1797805169348,
-   "kind": "make",
-   "label": "took apart the old pieces I never went back to, 19 of them, and kept a lump of clay, some sticks and twigs, a piece of dried rawhide, a scrap of leather, leaving a handful of mud on the ground because my pack was full",
-   "text": null
-  },
-  {
-   "t": 1797805169348,
-   "kind": "make",
-   "label": "moved what I had set down by the workshop out to clearer ground, since the workshop is for work",
-   "text": null
-  },
-  {
-   "t": 1797805237488.9138,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797805269087.8242,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797805291702,
-   "kind": "radio",
-   "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): The Victors - Not Only The Girl Knows",
-   "text": "Singers I cannot see are making a bouncy song called Not Only The Girl Knows, and the beat makes my toes want to tap on the damp leaf. The voice says this comes from a place called the United States, through something called Seven Inch Soul, and I have never heard those words, so I do not know what they mean."
-  },
-  {
-   "t": 1797806469087.8242,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797806512223,
-   "kind": "talk",
-   "label": "talked with Quill about the tall thing on the glow",
-   "text": "Mizzle, you're soaked through. I've got news from the glow, if you can sit still long enough to hear it."
-  },
-  {
-   "t": 1797806512224,
-   "kind": "workshop",
-   "label": "someone left smooth grey pebble on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797806512225,
-   "kind": "talk",
-   "label": "Quill brought it smooth grey pebble",
-   "text": null
-  },
-  {
-   "t": 1797806901782.0598,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797806934292.5994,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
-   "text": null
-  },
-  {
-   "t": 1797807115447.7493,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797807415447.7493,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797808316602.8992,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"the rings a drop makes on still water spread out and then they are gone\""
-  },
-  {
-   "t": 1797808353066,
-   "kind": "skill",
-   "label": "got better at rain drops (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797808676602.8992,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797808706997.8767,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797809006997.8767,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797809037392.8542,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797809037392.8542,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797809401969.3643,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797809990433,
-   "kind": "wildfrog",
-   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
-   "text": null
-  },
-  {
-   "t": 1797810001969.3643,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797810026545.8743,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
-   "text": null
-  },
-  {
-   "t": 1797810050558,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797810207701.0242,
-   "kind": "refused",
-   "text": "you only just did that with a clay rain-cup that catches the drips"
-  },
-  {
-   "t": 1797810207701.0242,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797810207701.0242,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797810814872.4753,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
    "t": 1797810814872.4753,
    "kind": "use",
    "place": "puddle",
@@ -782,6 +506,281 @@
    "kind": "radio",
    "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): Carlton Jumel Smith - I",
    "text": "A voice from far away says a song called \"I,\" by Carlton Jumel Smith, is playing on a station called Seven Inch Soul, from a place called the United States. I have never heard of that place, or of \"MHz\" or \"FM,\" so I only know the words, not what they mean."
+  },
+  {
+   "t": 1797825840340,
+   "kind": "skill",
+   "label": "got better at soul (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797825840340,
+   "kind": "skill",
+   "label": "got better at hedgehogs (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797826147627.8633,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797826167627.8633,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797826467627.8633,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797826503520,
+   "kind": "make",
+   "label": "used a small hand drum: hill drum",
+   "text": null
+  },
+  {
+   "t": 1797826503520,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797826509531,
+   "kind": "skill",
+   "label": "got better at rawhide and drum skins (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797826509531,
+   "kind": "skill",
+   "label": "got better at drip and ripple sounds (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797826503520,
+   "kind": "radio",
+   "label": "tuned to SomaFM Secret Agent (91.3 MHz FM): meitz - mayibuye i africa",
+   "text": "A voice is singing words I do not know, something like \"may-ee-boo-yay,\" over a steady beat that makes my toes tap on the damp stone. I have not heard the word Africa before, so I cannot tell you where that is, but the singing sounds warm."
+  },
+  {
+   "t": 1797827667627.8633,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797827667627.8633,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797827727627.8633,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797827907627.8633,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797827907627.8633,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A deep soft thump, louder the harder I hit. Out in the open I will hear whether it is the same sound.\""
+  },
+  {
+   "t": 1797827961086,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Secret Agent) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797828267627.8633,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797828327951,
+   "kind": "talk",
+   "label": "talked with Quill about Tall ones' boxes, rain frog calls",
+   "text": "Mizzle, I'm on your damp stone and the cold is creeping through my prickles. Have you ever seen the tall ones rub their hands like that?"
+  },
+  {
+   "t": 1797828327952,
+   "kind": "workshop",
+   "label": "someone left a smooth flat stone on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797828327953,
+   "kind": "talk",
+   "label": "Quill brought it a smooth flat stone",
+   "text": null
+  },
+  {
+   "t": 1797828397514,
+   "kind": "skill",
+   "label": "got better at drum sounds (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797828700322.0989,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, Quill"
+  },
+  {
+   "t": 1797828700830,
+   "kind": "wildfrog",
+   "label": "something in the reeds answers you with one slow croak, then waits, as if listening",
+   "text": null
+  },
+  {
+   "t": 1797828706322.0989,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797828736774.8164,
+   "kind": "touch",
+   "place": null,
+   "label": "making music on it (hill drum)",
+   "text": null
+  },
+  {
+   "t": 1797828917774.8164,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797828944482,
+   "kind": "skill",
+   "label": "got better at drip sounds (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797829517774.8164,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, Quill"
+  },
+  {
+   "t": 1797829523774.8164,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797829544774.8164,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797829844774.8164,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797829844774.8164,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797829874182.6294,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797830354182.6294,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797830954182.6294,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797830954182.6294,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The drum should sound best out on the open hill, where the rain can carry its thump.\""
+  },
+  {
+   "t": 1797830960816,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797831314182.6294,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797831974182.6294,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797831974182.6294,
+   "kind": "touch",
+   "place": null,
+   "label": "making music on it (hill drum)",
+   "text": null
+  },
+  {
+   "t": 1797832162672.624,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797832216599,
+   "kind": "radio",
+   "label": "left the radio playing (RTÉ lyric fm) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797832342672.624,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
   }
  ]
 }

@@ -7,8 +7,8 @@
    "why": "Each drop makes a ring that spreads and fades, and I keep coming back to it.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 54,
-   "mentions": 9,
+   "last": 55,
+   "mentions": 10,
    "history": [
     [
      46,
@@ -45,6 +45,10 @@
     [
      54,
      4
+    ],
+    [
+     55,
+     4
     ]
    ]
   },
@@ -55,13 +59,9 @@
    "why": "A note pointed me to soul music on 90.5, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 54,
-   "mentions": 46,
+   "last": 55,
+   "mentions": 47,
    "history": [
-    [
-     15,
-     2
-    ],
     [
      16,
      2
@@ -217,6 +217,10 @@
     [
      54,
      3
+    ],
+    [
+     55,
+     3
     ]
    ]
   },
@@ -341,150 +345,14 @@
    ]
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins",
-   "strength": 2,
-   "why": "Untanned hide that could become a skin. I do not know how it is scraped and dried.",
-   "first": 41,
-   "firstAt": "2026-12-20 13:58 UTC",
-   "last": 54,
-   "mentions": 15,
-   "history": [
-    [
-     41,
-     2
-    ],
-    [
-     42,
-     3
-    ],
-    [
-     42,
-     3
-    ],
-    [
-     43,
-     3
-    ],
-    [
-     44,
-     3
-    ],
-    [
-     45,
-     3
-    ],
-    [
-     46,
-     3
-    ],
-    [
-     47,
-     3
-    ],
-    [
-     48,
-     3
-    ],
-    [
-     49,
-     3
-    ],
-    [
-     50,
-     3
-    ],
-    [
-     51,
-     3
-    ],
-    [
-     52,
-     3
-    ],
-    [
-     53,
-     2
-    ],
-    [
-     54,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "strength": 2,
-   "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
-   "first": 42,
-   "firstAt": "2026-12-20 13:58 UTC",
-   "last": 54,
-   "mentions": 13,
-   "history": [
-    [
-     42,
-     2
-    ],
-    [
-     43,
-     2
-    ],
-    [
-     44,
-     3
-    ],
-    [
-     45,
-     3
-    ],
-    [
-     46,
-     3
-    ],
-    [
-     47,
-     3
-    ],
-    [
-     48,
-     3
-    ],
-    [
-     49,
-     3
-    ],
-    [
-     50,
-     3
-    ],
-    [
-     51,
-     3
-    ],
-    [
-     52,
-     2
-    ],
-    [
-     53,
-     2
-    ],
-    [
-     54,
-     2
-    ]
-   ]
-  },
-  {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
    "strength": 2,
-   "why": "Water falling and water settling. My chirps are untested guesses.",
+   "why": "Water falling and settling. My chirps are untested guesses.",
    "first": 50,
    "firstAt": "2026-12-20 22:01 UTC",
-   "last": 54,
-   "mentions": 5,
+   "last": 55,
+   "mentions": 6,
    "history": [
     [
      50,
@@ -504,6 +372,10 @@
     ],
     [
      54,
+     2
+    ],
+    [
+     55,
      2
     ]
    ]
@@ -512,11 +384,11 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill lives in the hedgerow and visits often. I read about hedgehogs at the cafe, and I want to know what Quill is.",
+   "why": "Quill lives in the hedgerow. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 54,
-   "mentions": 2,
+   "last": 55,
+   "mentions": 3,
    "history": [
     [
      53,
@@ -524,6 +396,10 @@
     ],
     [
      54,
+     2
+    ],
+    [
+     55,
      2
     ]
    ]
@@ -535,8 +411,8 @@
    "why": "A kind of music a note named. I know the word, not the sound yet.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 54,
-   "mentions": 38,
+   "last": 55,
+   "mentions": 39,
    "history": [
     [
      19,
@@ -685,6 +561,146 @@
     [
      53,
      1
+    ],
+    [
+     54,
+     2
+    ],
+    [
+     55,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins",
+   "strength": 2,
+   "why": "Untanned hide that could become a skin. I do not know how it is scraped and dried.",
+   "first": 41,
+   "firstAt": "2026-12-20 13:58 UTC",
+   "last": 54,
+   "mentions": 15,
+   "history": [
+    [
+     41,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     43,
+     3
+    ],
+    [
+     44,
+     3
+    ],
+    [
+     45,
+     3
+    ],
+    [
+     46,
+     3
+    ],
+    [
+     47,
+     3
+    ],
+    [
+     48,
+     3
+    ],
+    [
+     49,
+     3
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     51,
+     3
+    ],
+    [
+     52,
+     3
+    ],
+    [
+     53,
+     2
+    ],
+    [
+     54,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "flint",
+   "name": "flint",
+   "strength": 2,
+   "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
+   "first": 42,
+   "firstAt": "2026-12-20 13:58 UTC",
+   "last": 54,
+   "mentions": 13,
+   "history": [
+    [
+     42,
+     2
+    ],
+    [
+     43,
+     2
+    ],
+    [
+     44,
+     3
+    ],
+    [
+     45,
+     3
+    ],
+    [
+     46,
+     3
+    ],
+    [
+     47,
+     3
+    ],
+    [
+     48,
+     3
+    ],
+    [
+     49,
+     3
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     51,
+     3
+    ],
+    [
+     52,
+     2
+    ],
+    [
+     53,
+     2
     ],
     [
      54,
@@ -2197,17 +2213,17 @@
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 54
+   "last": 55
   },
   {
    "text": "to know how flint is struck into a sharp edge, from something I have seen or been told by a visitor",
    "first": 52,
-   "last": 54
+   "last": 55
   },
   {
    "text": "to know how rawhide is scraped and dried into a skin, from something I have seen or been told by a visitor",
    "first": 52,
-   "last": 54
+   "last": 55
   }
  ],
  "pastWants": [
