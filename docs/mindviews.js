@@ -1,6 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { BANDS } from './radio.js?v=20261221l';
+import { BANDS } from './radio.js?v=20261221m';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -107,8 +107,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221l';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221l';
+import * as life from './life.js?v=20261221m';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221m';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -202,6 +202,8 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
     });
     grow.append(gname, gnote, ggo, gmsg); gift.append(grow);
   }
+  if (Q.plan) { const pl = box(`WHAT ${Q.name.toUpperCase()} MEANS TO DO`); pl.append(el('p', '', Q.plan)); }
+  if ((Q.journal || []).length) { const jn = box(`${Q.name.toUpperCase()}'S JOURNAL`); for (const j of Q.journal.slice().reverse()) jn.append(el('p', 'quiet', `${ago(j.at)}: ${j.text}`)); }
   if ((Q.things || []).length) { const th = box(`WHAT ${Q.name.toUpperCase()} KEEPS`); th.append(el('p', '', Q.things.map((t) => t.name).join(', ') + '.')); }
   if ((Q.read || []).length) { const rd = box(`WHAT ${Q.name.toUpperCase()} READ`); for (const r of Q.read.slice().reverse()) rd.append(el('p', 'quiet', `${ago(r.at)}: ${r.title}`)); }
 }

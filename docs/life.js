@@ -396,14 +396,14 @@ export function quillAt(t, seed = 1337, ctx = {}) {
     const R = PLACES.radio, d = Math.hypot(R.x, R.z) || 1, off = 1.5;
     return { id: `qr${Math.floor(t / (6 * MIN))}`, x: R.x + (R.x / d) * off, z: R.z + (R.z / d) * off, mode: 'sit', label: 'sitting by the radio, listening with the frog', visiting: false, asleep: false, radio: true };
   }
-  // he never stays put long: every 70 seconds he picks a new spot a few steps from the last, drifting around the hedgerow ring
-  const STEP = 70000, leg = Math.floor(t / STEP);
+  // he never stays put long: every half minute or so he picks a new spot a few steps from the last, drifting around the hedgerow ring
+  const STEP = 28000, leg = Math.floor(t / STEP);
   const ang0 = rnd(seed, 9002, 85) * Math.PI * 2;
   const a = ang0 + (Math.floor(t / (20 * MIN)) * 0.9) + Math.sin(leg * 0.7) * 0.5 + rnd(seed, leg * 60000, 82) * 0.5;
   const r = H ? 1.6 + rnd(seed, leg * 60000, 83) * 2.4 : 10 + rnd(seed, leg * 60000, 83) * 3.2;
   const [x, z] = H ? [H.x + Math.cos(a) * r, H.z + Math.sin(a) * r] : outsidePond(Math.cos(a) * r, Math.sin(a) * r);
   const k = Math.floor(rnd(seed, leg * 60000, 84) * 6);
-  const M = ['forage', 'forage', 'sniff', 'sit', 'forage', 'sniff'][k], Lb = (H ? ['foraging near his home', 'turning over leaves by his home', 'sniffing about', 'having a sit by his door', 'tidying round his home', 'sniffing at the roots'] : ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'])[k];
+  const M = ['forage', 'forage', 'sniff', 'forage', 'forage', 'sit'][k], Lb = (H ? ['foraging near his home', 'turning over leaves by his home', 'sniffing about', 'having a sit by his door', 'tidying round his home', 'sniffing at the roots'] : ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'])[k];
   return { id: `q${leg}`, x, z, mode: M, label: Lb, visiting: false, asleep: false };
 }
 export function visitorAt(t, seed = 1337) {

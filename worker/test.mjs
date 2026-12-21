@@ -2488,3 +2488,19 @@ test('a gift meant for a full pack goes on the offer table instead of being turn
   assert.ok(!r.error);
   assert.ok(r.m.workshop.items.some((i) => /flint/.test(i.name) && i.where === 'offered'));
 });
+test('quill looks back over his days: a journal, a plan, and sometimes he makes something and gives it away', async () => {
+  const T = 1_700_000_000_000;
+  const sim = life.initialState(1337, T + 12 * 3600_000);
+  const NOON = T + 12 * 3600_000 - ((T + 12 * 3600_000) % 86400_000) + 12 * 3600_000;
+  const r = quill.parseReflection('JOURNAL: I found a nice stick today. It was quiet.\nPLAN: look for more moss by the hedge\nMAKE: a moss bundle | soft and green\nGIVE: yes');
+  assert.deepEqual([r.plan, r.make.name, r.give], ['look for more moss by the hedge', 'a moss bundle', true]);
+  assert.equal(quill.parseReflection('JOURNAL: ok\nPLAN: rest\nMAKE: none').make, null);
+  const base = { ...brain.emptyMind(), quill: { ...quill.emptyQuill(NOON), bond: 40, talks: [{ topic: 'moss', at: NOON }], finds: [{ name: 'a curly twig', at: NOON }], interests: [{ name: 'moss', strength: 4, why: '', at: NOON }] } };
+  net({ model: () => ({ status: 200, body: okBody('JOURNAL: I found a curly twig and thought about moss.\nPLAN: gather moss near the hedge\nMAKE: a moss bundle | soft and green\nGIVE: yes') }) });
+  const out = await quill.quillReflect(sim, base, NOON, env());
+  assert.equal(out.quill.journal.length, 1);
+  assert.equal(out.quill.plan.text, 'gather moss near the hedge');
+  assert.ok(out.workshop.items.some((i) => i.name === 'a moss bundle' && i.from === 'quill'));
+  assert.equal(quill.quillPublic(out, NOON).quill.plan, 'gather moss near the hedge');
+  assert.equal((await quill.quillReflect(sim, out, NOON + 60_000, env())).quill.journal.length, 1);
+});

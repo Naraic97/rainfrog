@@ -6,7 +6,7 @@ import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
 import { fillLooks, restoreClay, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
-import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead } from './quill.js';
+import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
@@ -100,7 +100,7 @@ export class Frog {
     // the hedgehog has thoughts of its own, and when it visits they really talk
     m = quillHomeStep(m, now);
     ({ sim, m } = quillVisitStep(sim, m, now));
-    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillWatch(sim, m, now, this.env); m = await quillRead(sim, m, now, this.env); m = await quillDecide(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
+    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillWatch(sim, m, now, this.env); m = await quillRead(sim, m, now, this.env); m = await quillDecide(sim, m, now, this.env); m = await quillReflect(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
       const due = diaryDue(m, now);
@@ -120,20 +120,28 @@ export class Frog {
     if (!at) await this.state.storage.setAlarm(Date.now() + TICK_MS);
   }
 
+  // one thing at a time touches his stored mind: a gift or offer that arrives while a long step (with its model calls) is running
+  // used to be written and then overwritten when that step finished, so some things never showed up
+  locked(fn) {
+    const run = (this._q || Promise.resolve()).then(fn, fn);
+    this._q = run.catch(() => {});
+    return run;
+  }
+
   async alarm() {
-    try { await this.step(); } finally { await this.state.storage.setAlarm(Date.now() + TICK_MS); }
+    try { await this.locked(() => this.step()); } finally { await this.state.storage.setAlarm(Date.now() + TICK_MS); }
   }
 
   async fetch(request) {
     const url = new URL(request.url);
     await this.ensureAlarm();
-    if (request.method === 'POST' && url.pathname === '/gift') return this.receiveGift(request);
-    if (request.method === 'POST' && url.pathname === '/picture') return this.receivePicture(request);
-    if (request.method === 'POST' && url.pathname === '/grant') return this.receiveGrant(request);
-    if (request.method === 'POST' && url.pathname === '/wish-reply') return this.receiveWishReply(request);
-    if (request.method === 'POST' && url.pathname === '/offer') return this.receiveOffer(request);
-    if (request.method === 'POST' && url.pathname === '/tell-quill') return this.receiveTellQuill(request);
-    if (request.method === 'POST' && url.pathname === '/offer-quill') return this.receiveOfferQuill(request);
+    if (request.method === 'POST' && url.pathname === '/gift') return this.locked(() => this.receiveGift(request));
+    if (request.method === 'POST' && url.pathname === '/picture') return this.locked(() => this.receivePicture(request));
+    if (request.method === 'POST' && url.pathname === '/grant') return this.locked(() => this.receiveGrant(request));
+    if (request.method === 'POST' && url.pathname === '/wish-reply') return this.locked(() => this.receiveWishReply(request));
+    if (request.method === 'POST' && url.pathname === '/offer') return this.locked(() => this.receiveOffer(request));
+    if (request.method === 'POST' && url.pathname === '/tell-quill') return this.locked(() => this.receiveTellQuill(request));
+    if (request.method === 'POST' && url.pathname === '/offer-quill') return this.locked(() => this.receiveOfferQuill(request));
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
     if (url.pathname === '/state') { const now = Date.now(); return json({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now) }); }
