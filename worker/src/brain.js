@@ -411,7 +411,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
     ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
     ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something the island gives for free. Clay or mud at the pond or puddle; stones, flat stones and pebbles at the hill or pond; sticks, twigs and reeds at the burrow, hill or pond; seeds at the bug patch, hill or pond. One line: place | what. It goes in your pack, and you can USE it to make things. You can do this about every half hour. Do not wish for these, gather them yourself.)', 'place | what you pick up'] : []),
-    '=== WISH ===  (optional: something you cannot find on the island, that only a visitor could bring: leather, string, metal, a recording. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
+    '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
     ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
@@ -500,7 +500,7 @@ export function readReply(text, maxSteps = 5) {
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
-  const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
+  const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
   return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
@@ -556,8 +556,8 @@ export async function ask(system, user, env, fetchFn = fetch, opts = {}) {
 
 
 // ---------- wishes: what it asks for, and what it is told back ----------
-export const MAX_OPEN_WISHES = 3;
-export const NEW_WISH_EVERY_MS = 3 * 3600_000; // a new wish at most every three hours
+export const MAX_OPEN_WISHES = 5;
+export const NEW_WISH_EVERY_MS = 90 * 60_000; // a new wish at most every hour and a half
 export const REWISH_EVERY_MS = 3600_000; // coming back to the same wish counts at most once an hour
 export const REOPEN_DECLINED_MS = 24 * 3600_000; // a declined wish can only be raised again after a day
 const KEEP_WISHES = 8;
@@ -572,9 +572,13 @@ export function sameWish(a, b) {
   return both / Math.min(x.size, y.size) >= 0.6;
 }
 const isOpen = (w) => (w.status || 'open') === 'open' || w.status === 'later';
+// "none", "(nothing)" or a section heading is not a wish
+export const badWishName = (n) => mind.isEmptyAnswer(n) || /^(interests?|wants?|wish|plan|thought|reply|gather|make|try|use|name|look up|code)$/i.test(String(n || '').trim().replace(/[=:()]/g, '').trim());
+export const realWishes = (wishes) => (wishes || []).filter((w) => !badWishName(w.name));
 
 export function mergeWish(wishes, lastWishAt, wish, now) {
-  const list = (wishes || []).map((w) => ({ times: 1, status: 'open', last: w.at, ...w }));
+  if (badWishName(wish.name)) return { wishes: realWishes(wishes), lastWishAt };
+  const list = realWishes(wishes).map((w) => ({ times: 1, status: 'open', last: w.at, ...w }));
   const i = list.findIndex((w) => sameWish(w.name, wish.name));
   if (i >= 0) {
     const w = list[i];
@@ -1317,7 +1321,7 @@ export function publicState(sim, m, now) {
     browsed: (m.browsed || []).slice(-10),
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
-    wishes: (m.wishes || []).slice(-8),
+    wishes: realWishes(m.wishes).slice(-8),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
     tech: techOf(m),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,

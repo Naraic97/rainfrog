@@ -1159,7 +1159,7 @@ test('he can say what he wishes he had; leaving something like it meets the wish
   assert.deepEqual(o.m.wishes.map((w) => w.name), ['a bell']);
 });
 
-test('wishes: coming back to one counts, a new one waits, only three can be open, and a no stays a no for a day', () => {
+test('wishes: coming back to one counts, a new one waits, only five can be open, and a no stays a no for a day', () => {
   const H = 3600_000;
   let r = brain.mergeWish([], 0, { name: 'a real rain frog croak', why: 'to check mine' }, T0);
   assert.equal(r.wishes.length, 1);
@@ -1171,17 +1171,20 @@ test('wishes: coming back to one counts, a new one waits, only three can be open
   assert.equal(again.wishes.length, 1);
   assert.equal(again.wishes[0].times, 2);
   // a different new wish too soon is ignored, later it is kept
-  assert.equal(brain.mergeWish(again.wishes, again.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 2.5 * H).wishes.length, 1);
+  assert.equal(brain.mergeWish(again.wishes, again.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 1.2 * H).wishes.length, 1);
   let w = brain.mergeWish(again.wishes, again.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 6 * H);
   w = brain.mergeWish(w.wishes, w.lastWishAt, { name: 'a lantern that never goes out', why: '' }, T0 + 10 * H);
   w = brain.mergeWish(w.wishes, w.lastWishAt, { name: 'a warm stone to sit on', why: '' }, T0 + 14 * H);
-  assert.equal(w.wishes.length, 3, 'a fourth open wish is not taken');
-  assert.deepEqual(w.wishes.map((x) => x.id), ['w1', 'w2', 'w3']);
+  w = brain.mergeWish(w.wishes, w.lastWishAt, { name: 'a long smooth reed whistle', why: '' }, T0 + 17 * H);
+  w = brain.mergeWish(w.wishes, w.lastWishAt, { name: 'a basket of dry moss', why: '' }, T0 + 20 * H);
+  w = brain.mergeWish(w.wishes, w.lastWishAt, { name: 'a sixth fresh idea', why: '' }, T0 + 23 * H);
+  assert.equal(w.wishes.length, 5, 'a sixth open wish is not taken');
+  assert.deepEqual(w.wishes.map((x) => x.id), ['w1', 'w2', 'w3', 'w4', 'w5']);
   // said no: it cannot be raised again for a day
-  const no = brain.answerWish({ ...brain.emptyMind(), wishes: w.wishes }, 'w2', 'decline', '', T0 + 15 * H);
+  const no = brain.answerWish({ ...brain.emptyMind(), wishes: w.wishes }, 'w2', 'decline', '', T0 + 24 * H);
   assert.equal(no.m.wishes.find((x) => x.id === 'w2').status, 'declined');
-  assert.equal(brain.mergeWish(no.m.wishes, w.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 20 * H).wishes.find((x) => x.id === 'w2').times, 1);
-  assert.equal(brain.mergeWish(no.m.wishes, w.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 40 * H).wishes.find((x) => x.id === 'w2').times, 2);
+  assert.equal(brain.mergeWish(no.m.wishes, w.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 30 * H).wishes.find((x) => x.id === 'w2').times, 1);
+  assert.equal(brain.mergeWish(no.m.wishes, w.lastWishAt, { name: 'a bridge over the stream', why: '' }, T0 + 60 * H).wishes.find((x) => x.id === 'w2').times, 2);
 });
 
 test('answering a wish tells it, as something that happened, and it sees the answer in its next prompt', () => {
@@ -2389,4 +2392,11 @@ test('things left on the offer table show up in the Gifts list, not only the log
   const m = ws.offerItem(brain.emptyMind(), 'Cannabis Seeds', 'small brown seeds', T).m;
   const g = brain.publicState(life.initialState(1, T), m, T).gifts;
   assert.equal(g.length, 1); assert.ok(g[0].item); assert.match(g[0].text, /Cannabis Seeds, left on the offer table: small brown seeds/);
+});
+test('wishes: "none" and section headings are not wishes, and a real wish can still be made', () => {
+  const T = 1_700_000_000_000;
+  const dirty = [{ id: 'w1', at: T, name: 'none', why: '', times: 1, status: 'open' }, { id: 'w2', at: T, name: 'INTERESTS', why: '', times: 10, status: 'open' }, { id: 'w3', at: T, name: 'a bone needle', why: 'to stitch', times: 1, status: 'open' }];
+  assert.deepEqual(brain.realWishes(dirty).map((w) => w.name), ['a bone needle']);
+  assert.equal(brain.mergeWish(dirty, 0, { name: '(none)', why: '' }, T + 1e7).wishes.length, 1);
+  assert.equal(brain.mergeWish(dirty, 0, { name: 'some good string', why: 'to tie' }, T + 1e7).wishes.length, 2);
 });
