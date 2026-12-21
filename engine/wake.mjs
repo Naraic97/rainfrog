@@ -673,7 +673,7 @@ async function main() {
     removed: removals,
     turnedAway: feedback.map((f) => String(f).slice(0, 240)),
     name: newState.name,
-    journal: entry.slice(0, 600),
+    journal: entry.slice(0, 4000),
     plan: intents.map((i) => (i.a === 'use' || i.a === 'go' ? `${i.a} ${i.place}` : i.text ? `${i.a}: ${i.text}` : i.a === 'wait' ? `wait ${i.minutes}` : i.a)),
     lookedUp: looked.map((f) => f.title || f.topic),
     interests: interestNames,
