@@ -1,0 +1,26 @@
+name: backup
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save a copy of his state
+        run: |
+          mkdir -p backups
+          curl -fsS --max-time 60 "https://rainfrog-mind.rainfrog-92634a.workers.dev/state" -o backups/state-latest.json
+          python3 -c "import json;json.load(open('backups/state-latest.json'))"
+          cp backups/state-latest.json "backups/state-$(date -u +%Y-%m-%d).json"
+          ls -1t backups/state-20*.json | tail -n +15 | xargs -r rm -f
+      - name: Commit
+        run: |
+          git config user.name "rainfrog backup"
+          git config user.email "backup@users.noreply.github.com"
+          git add backups
+          git diff --cached --quiet || git commit -m "Daily backup of his state"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
