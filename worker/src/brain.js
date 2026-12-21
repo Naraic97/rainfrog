@@ -1,6 +1,7 @@
 // The always-on part of the frog's mind, written so it has no Cloudflare in it and can be tested anywhere.
 // index.js gives it storage and the clock; this file decides what to do.
 
+import { RESTORE_CLAY } from './restore.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt } from '../../docs/terrain.js';
@@ -985,6 +986,15 @@ export function tidyClay(sim, m, now) {
   if (goneIds.size) events = [...events, { t: now, kind: 'make', label: `took apart the old pieces I never went back to, ${goneIds.size} of them, and kept ${got.join(', ') || 'nothing'}${lost.length ? `, leaving ${lost.join(', ')} on the ground because my pack was full` : ''}`, text: null }].slice(-KEEP_EVENTS);
   if (moved.length) events = [...events, { t: now, kind: 'make', label: 'moved what I had set down by the workshop out to clearer ground, since the workshop is for work', text: null }].slice(-KEEP_EVENTS);
   return { ...m, creations: kept, pack, packNext, events, clayTidy: now };
+}
+
+// One time: put back the pieces the tidy above should have left alone (see restore.js). Anything already there is left as it is.
+export function restoreClay(m, now) {
+  if (m.clayRestored || !m.clayTidy) return m;
+  const have = new Set((m.creations || []).map((c) => c.id));
+  const back = RESTORE_CLAY.filter((c) => !have.has(c.id)).map((c) => ({ ...c, at: now, watered: now }));
+  const events = [...(m.events || []), ...(back.length ? [{ t: now, kind: 'make', label: `found ${back.length} of the pieces I made earlier were still standing where I left them: the drums, the face and the benches`, text: null }] : [])].slice(-KEEP_EVENTS);
+  return { ...m, creations: [...(m.creations || []), ...back], events, clayRestored: now };
 }
 
 export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {

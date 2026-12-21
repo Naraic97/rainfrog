@@ -1951,3 +1951,16 @@ test('the take-apart list shows the pieces he never used first', async () => {
   assert.match(lines[1], /newB .*never used/);
   assert.match(lines[2], /used1 \| a used drum \|/);
 });
+
+test('restoreClay puts back the drums once, and only after the tidy has run', async () => {
+  const { RESTORE_CLAY } = await import('./src/restore.js');
+  assert.equal(RESTORE_CLAY.length, 7);
+  assert.ok(RESTORE_CLAY.filter((c) => c.name === 'clay drum').length === 3);
+  const before = { creations: [], events: [] };
+  assert.equal(brain.restoreClay(before, 5), before, 'nothing to restore before the tidy ran');
+  const m1 = brain.restoreClay({ creations: [{ id: 'cmxv3f77j', name: 'clay drum' }], events: [], clayTidy: 1 }, 5);
+  assert.equal(m1.creations.length, 7);
+  assert.equal(m1.creations.filter((c) => c.id === 'cmxv3f77j').length, 1);
+  assert.ok(m1.clayRestored);
+  assert.equal(brain.restoreClay(m1, 9), m1);
+});
