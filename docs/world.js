@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221f';
-import * as life from './life.js?v=20261221f';
-import { danceFor, craftKindOf } from './dance.js?v=20261221f';
-import { makeWeather } from './weather.js?v=20261221f';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221f';
-import { makeQuill } from './quill.js?v=20261221f';
-import './voice.js?v=20261221f';
-import './inspect.js?v=20261221f';
-import * as solidMod from './solid.js?v=20261221f';
+import { makeFrog } from './frog.js?v=20261221g';
+import * as life from './life.js?v=20261221g';
+import { danceFor, craftKindOf } from './dance.js?v=20261221g';
+import { makeWeather } from './weather.js?v=20261221g';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221g';
+import { makeQuill } from './quill.js?v=20261221g';
+import './voice.js?v=20261221g';
+import './inspect.js?v=20261221g';
+import * as solidMod from './solid.js?v=20261221g';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221f';
-import { makePond } from './pond.js?v=20261221f';
-import { makeWaterFx } from './waterfx.js?v=20261221f';
-import { makeFlora, pathDistance } from './flora.js?v=20261221f';
-import { makeFlies } from './flies.js?v=20261221f';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221f';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221f';
-import './picture.js?v=20261221f';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221g';
+import { makePond } from './pond.js?v=20261221g';
+import { makeWaterFx } from './waterfx.js?v=20261221g';
+import { makeFlora, pathDistance } from './flora.js?v=20261221g';
+import { makeFlies } from './flies.js?v=20261221g';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221g';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221g';
+import './picture.js?v=20261221g';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -262,7 +262,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221f'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221g'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -391,14 +391,14 @@ renderer.setAnimationLoop(() => {
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
   const frogListens = p.use === 'listen' || earshot;
-  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen' });
+  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen', home: quillState && quillState.home });
   const quillListens = !!(qNow && qNow.radio && !qNow.visiting && !qNow.asleep && Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2);
   workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);
-  const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
+  const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', home: quillState && quillState.home, seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
   { const sq = pushOut(quillChar.group.position.x, quillChar.group.position.z, 0.34); quillChar.group.position.x = sq.x; quillChar.group.position.z = sq.z; }
   applyDaylight(life.daylight(now), wx);
 

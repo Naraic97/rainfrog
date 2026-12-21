@@ -1,5 +1,5 @@
 // The pond: water that shimmers, lily pads, reeds on the bank, and ripples where the frog swims.
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221f';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221g';
 
 export function makePond(THREE, scene) {
   const g = new THREE.Group();

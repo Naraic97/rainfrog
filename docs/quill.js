@@ -2,7 +2,7 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221f';
+import { heightAt } from './terrain.js?v=20261221g';
 
 const SPEED = 1.5;
 
@@ -73,7 +73,7 @@ export function makeQuill(THREE, scene, life) {
 
   // returns where he is now and what he is doing, so the page can put his words above him
   function update(now, t, dt, o = {}) {
-    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens });
+    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home });
     if (!pos) pos = { x: q.x, z: q.z };
     const dx = q.x - pos.x, dz = q.z - pos.z, dist = Math.hypot(dx, dz);
     let moving = false;

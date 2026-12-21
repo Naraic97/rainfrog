@@ -2400,3 +2400,38 @@ test('wishes: "none" and section headings are not wishes, and a real wish can st
   assert.equal(brain.mergeWish(dirty, 0, { name: '(none)', why: '' }, T + 1e7).wishes.length, 1);
   assert.equal(brain.mergeWish(dirty, 0, { name: 'some good string', why: 'to tie' }, T + 1e7).wishes.length, 2);
 });
+// ---- Quill staying ----
+test('quill: a home made for him makes him move in, and the page puts him there', () => {
+  const T = 1_700_000_000_000;
+  const q0 = { ...quill.emptyQuill(T), bond: 60, stay: { state: 'asked', at: T } };
+  let m = { ...brain.emptyMind(), quill: q0, creations: [{ id: 'c1', kind: 'own', name: 'a pile of dry leaves', x: 3, z: 4 }] };
+  assert.equal(quill.quillHomeStep(m, T).quill.stay.state, 'asked', 'an unrelated thing is not his home');
+  m = { ...m, creations: [...m.creations, { id: 'c2', kind: 'own', name: 'a nest for Quill', desc: 'a round home of moss and sticks', x: 5, z: -6 }] };
+  const moved = quill.quillHomeStep(m, T + 1000);
+  assert.equal(moved.quill.stay.state, 'settled'); assert.deepEqual([moved.quill.stay.home.x, moved.quill.stay.home.z], [5, -6]);
+  assert.ok(moved.events.some((e) => /moved into/.test(e.label)));
+  const home = quill.homeOf(moved);
+  const at = life.quillAt(T + 8 * 3600_000, 1337, { home });
+  assert.ok(Math.hypot(at.x - 5, at.z + 6) < 5, 'he is near his home, not out on the hedgerow ring');
+  assert.match(shelf.promptLines(moved, T).join(' '), /lives on the island now/);
+  // the home is taken away: he is looking again
+  const gone = quill.quillHomeStep({ ...moved, creations: m.creations.slice(0, 1) }, T + 5000);
+  assert.equal(gone.quill.stay.state, 'asked');
+  assert.equal(quill.quillPublic(moved, T).quill.home.x, 5);
+});
+test('quill: good friends can have the stay moment at a visit, once, and the frog is told', async () => {
+  const T = 1_700_000_000_000;
+  const sim0 = life.initialState(1337, T);
+  let slotStart = null;
+  for (let t = T; t < T + 3 * 86400_000; t += 60_000) { const v = life.visitorAt(t, 1337); if (v && v.kind === 'hedgehog') { slotStart = v; break; } }
+  const now = slotStart.start + 120_000;
+  const sim = { ...sim0, act: { start: now - 60_000, segs: [{ k: 'do', use: 'greet', visitor: slotStart.id, start: now - 60_000, end: now + 600_000 }] } };
+  const q = { ...quill.emptyQuill(now), bond: 80, talks: [{ at: 1, topic: 'moss', lines: [] }, { at: 2, topic: 'rain', lines: [] }, { at: 3, topic: 'snails', lines: [] }] };
+  const reply = 'QUILL: I like it here.\nFROG: Me too.\nQUILL: Could I stay?\nFROG: I would like that.\nTOPIC: staying\nSTAY: yes';
+  net({ model: () => ({ status: 200, body: okBody(reply) }) });
+  const m = await quill.quillTalk(sim, { ...brain.emptyMind(), quill: q }, now, env());
+  assert.equal(m.quill.stay.state, 'asked');
+  assert.ok(m.events.some((e) => /would like to stay/.test(e.label)));
+  assert.match(shelf.promptLines(m, now).join(' '), /nowhere to live/);
+  assert.ok(m.interests.some((i) => /staying/.test(i.name)), 'the frog picks up the topic as a faint interest');
+});

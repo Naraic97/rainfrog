@@ -1,6 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { BANDS } from './radio.js?v=20261221f';
+import { BANDS } from './radio.js?v=20261221g';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -107,8 +107,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221f';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221f';
+import * as life from './life.js?v=20261221g';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221g';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -137,6 +137,8 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
 
   const fr = box('FRIENDSHIP');
   const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill);
+  if (Q.stay === 'asked') fr.append(el('p', '', `${Q.name} has said he would like to stay on the island, and has nowhere to live yet.`));
+  if (Q.home) fr.append(el('p', '', `${Q.name} lives on the island now, in ${Q.home.name || 'a home made for him'}.`));
   fr.append(el('p', '', `They ${Q.stage}.`), bar, el('p', 'quiet', `${Q.bond} of 100. It grows when they talk and fades if they do not meet for a long time.${Q.gifts ? ` He has brought ${Q.gifts} gift${Q.gifts > 1 ? 's' : ''}.` : ''}`));
 
   const it = box('WHAT HE IS INTO');

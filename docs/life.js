@@ -367,7 +367,9 @@ export function quillAt(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
   if (v && v.kind === 'hedgehog') return { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
-  const [dx, dz] = outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
+  // once he lives on the island his den is the home that was made for him, and he potters about close to it
+  const H = ctx.home && Number.isFinite(ctx.home.x) && Number.isFinite(ctx.home.z) ? ctx.home : null;
+  const [dx, dz] = H ? [H.x + 0.9, H.z + 0.6] : outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
   const hour = new Date(t).getUTCHours();
   if (hour >= 1 && hour < 5) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
   // when Mizzle is listening to the radio, Quill usually wanders over and listens with him
@@ -379,10 +381,10 @@ export function quillAt(t, seed = 1337, ctx = {}) {
   const STEP = 70000, leg = Math.floor(t / STEP);
   const ang0 = rnd(seed, 9002, 85) * Math.PI * 2;
   const a = ang0 + (Math.floor(t / (20 * MIN)) * 0.9) + Math.sin(leg * 0.7) * 0.5 + rnd(seed, leg * 60000, 82) * 0.5;
-  const r = 10 + rnd(seed, leg * 60000, 83) * 3.2;
-  const [x, z] = outsidePond(Math.cos(a) * r, Math.sin(a) * r);
+  const r = H ? 1.6 + rnd(seed, leg * 60000, 83) * 2.4 : 10 + rnd(seed, leg * 60000, 83) * 3.2;
+  const [x, z] = H ? [H.x + Math.cos(a) * r, H.z + Math.sin(a) * r] : outsidePond(Math.cos(a) * r, Math.sin(a) * r);
   const k = Math.floor(rnd(seed, leg * 60000, 84) * 6);
-  const M = ['forage', 'forage', 'sniff', 'sit', 'forage', 'sniff'][k], Lb = ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'][k];
+  const M = ['forage', 'forage', 'sniff', 'sit', 'forage', 'sniff'][k], Lb = (H ? ['foraging near his home', 'turning over leaves by his home', 'sniffing about', 'having a sit by his door', 'tidying round his home', 'sniffing at the roots'] : ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'])[k];
   return { id: `q${leg}`, x, z, mode: M, label: Lb, visiting: false, asleep: false };
 }
 export function visitorAt(t, seed = 1337) {
