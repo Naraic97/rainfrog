@@ -68,3 +68,4 @@ Use these markers, each on its own line. Only the journal is needed.
 (the complete new contents of that file)
 === DELETE docs/things/OTHERNAME.js ===
 === END ===
+- Not being sure is not a reason to wait. If you have read how something is done and have something close to it (a vine for flax), try it on that and see what comes of it. Little is lost if it goes wrong, and each try tells you something a page cannot. Be willing to get it wrong.
