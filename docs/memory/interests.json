@@ -4,11 +4,11 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "Each drop sends a ring out, with a fainter ring trailing it, and now the wet spots mark where they land. I keep coming back to it.",
+   "why": "Each drop sends out a clear ring with a fainter one behind it, and the wet spots by the bowl mark where they land. I keep coming back to it.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 65,
-   "mentions": 20,
+   "last": 66,
+   "mentions": 21,
    "history": [
     [
      46,
@@ -88,6 +88,10 @@
     ],
     [
      65,
+     5
+    ],
+    [
+     66,
      5
     ]
    ]
@@ -213,59 +217,15 @@
    ]
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "strength": 2,
-   "why": "The shrine vines bend and peel. I have looked at them enough for now.",
-   "first": 60,
-   "firstAt": "2026-12-21 12:03 UTC",
-   "last": 65,
-   "mentions": 7,
-   "history": [
-    [
-     60,
-     2
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     62,
-     3
-    ],
-    [
-     63,
-     3
-    ],
-    [
-     64,
-     3
-    ],
-    [
-     65,
-     2
-    ]
-   ]
-  },
-  {
    "key": "radio singing",
    "name": "radio singing",
    "strength": 2,
    "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 65,
-   "mentions": 57,
+   "last": 66,
+   "mentions": 58,
    "history": [
-    [
-     26,
-     2
-    ],
     [
      27,
      2
@@ -421,6 +381,10 @@
     [
      65,
      2
+    ],
+    [
+     66,
+     2
     ]
    ]
   },
@@ -431,8 +395,8 @@
    "why": "Quill lives in the hedgerow, and I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 65,
-   "mentions": 13,
+   "last": 66,
+   "mentions": 14,
    "history": [
     [
      53,
@@ -485,6 +449,10 @@
     [
      65,
      2
+    ],
+    [
+     66,
+     2
     ]
    ]
   },
@@ -495,8 +463,8 @@
    "why": "A sharp flake and a pale stiff skin left at the shrine. I do not know yet what they are for.",
    "first": 41,
    "firstAt": "2026-12-20 12:33 UTC",
-   "last": 65,
-   "mentions": 3,
+   "last": 66,
+   "mentions": 4,
    "history": [
     [
      41,
@@ -509,6 +477,10 @@
     [
      65,
      2
+    ],
+    [
+     66,
+     2
     ]
    ]
   },
@@ -519,13 +491,9 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 65,
-   "mentions": 53,
+   "last": 66,
+   "mentions": 54,
    "history": [
-    [
-     16,
-     2
-    ],
     [
      17,
      2
@@ -680,6 +648,10 @@
     ],
     [
      65,
+     2
+    ],
+    [
+     66,
      2
     ]
    ]
@@ -1737,6 +1709,50 @@
    ]
   },
   {
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "strength": 1,
+   "why": "The shrine vines bend and peel. I have looked at them enough for now.",
+   "first": 60,
+   "firstAt": "2026-12-21 12:03 UTC",
+   "last": 66,
+   "mentions": 8,
+   "history": [
+    [
+     60,
+     2
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     64,
+     3
+    ],
+    [
+     65,
+     2
+    ],
+    [
+     66,
+     1
+    ]
+   ]
+  },
+  {
    "key": "rain frog calls",
    "name": "rain frog calls",
    "strength": 1,
@@ -2413,20 +2429,15 @@
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 65
+   "last": 66
   },
   {
-   "text": "to see how far the shrine vines bend, by looking at them where they hang",
-   "first": 63,
-   "last": 65
+   "text": "to ask Quill what tall ones' coverings are, when he is near",
+   "first": 66,
+   "last": 66
   }
  ],
  "pastWants": [
-  {
-   "text": "to find out what the soft clay can become",
-   "first": 22,
-   "last": 22
-  },
   {
    "text": "to find out whether I sound like other rain frogs",
    "first": 4,
@@ -2521,6 +2532,11 @@
    "text": "to see how strong the shrine vines are, by looking at them closely and pulling them slowly",
    "first": 62,
    "last": 62
+  },
+  {
+   "text": "to see how far the shrine vines bend, by looking at them where they hang",
+   "first": 63,
+   "last": 65
   }
  ]
 }

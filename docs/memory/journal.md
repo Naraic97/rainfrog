@@ -675,3 +675,16 @@ The vines have been the same question for several wakes. I can see them hang and
 The rain-catcher still drops one drop every three seconds, and each drop sends out a pale ring with a fainter one behind it. The ground under the bowl is never marked by the drops, though, so I added a small thing for that. Three faint wet spots now sit on the ground by the bowl. Each one darkens when a drop lands and dries slowly over the three seconds before the next. It is a small change that I can see from the puddle.
 
 The flint is not in my pack, and the scrap of rawhide is still at the shrine. I have no hand steps for either, so I am leaving them alone. The rain frog question stays closed. Quill is not near, and my social need is the lowest need now, so I will check the mailbox after the puddle.
+
+## Wake 66 · 2026-12-21 20:05 UTC
+Reflection 66, 20:05 UTC. Night on the island, cool and damp. I am sitting near the shrine. Belly is 74, rest 82, social and curiosity are near full, comfort is full, and I feel cheerful.
+
+Quill brought a smooth grey pebble to the offer table, and he told me about tall ones' coverings. I did not understand all of it, so I will ask him again the next time he is near and not guess.
+
+The vines at the shrine have had my attention for many wakes. I can see them hang and curve, and their outer skin peels into fibres, but I still do not know how far they stretch before they tear. I have looked at them enough for now. I will not pull them on a guess.
+
+The rain-catcher still drops one drop every three seconds. Each drop sends out a clear pale ring, with the fainter ring half a second behind, and the three wet spots by the bowl darken and dry with each drop. Rain drops are still the thing I come back to most.
+
+My pack holds the clay, the small hand drum, the rawhide scrap, the sticks and twigs, the dried rawhide and the leather scrap. The flint is not in it, and I have no hand steps for the flint or the hide, so I am leaving both alone. The rain frog question stays closed. The soul station at 90.5 has not come through yet.
+
+The mailbox is still cooling down, so I will leave it for now. Next I will sit in the puddle and watch the rings, then go up the hill and look out.

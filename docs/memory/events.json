@@ -1,96 +1,6 @@
 {
  "events": [
   {
-   "t": 1797861487706.8018,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797861516843.7856,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797861543008.763,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797861575037.6633,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797861815037.6633,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797861841065.9531,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797861911094,
-   "kind": "skill",
-   "label": "got better at plant fibres (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797862141065.9531,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797862441065.9531,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797862467094.243,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797862707094.243,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I want to know how far the shrine vines stretch before they tear. I will look at them properly and not guess."
-  },
-  {
-   "t": 1797863067094.243,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797863101833.8813,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797863401833.8813,
    "kind": "use",
    "place": "shrine",
@@ -797,6 +707,93 @@
   },
   {
    "t": 1797880959393.9072,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797881199393.9072,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"I will look at how far the vine bends before I decide anything about its fibres.\""
+  },
+  {
+   "t": 1797881360816,
+   "kind": "skill",
+   "label": "got better at rain drops (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797881559393.9072,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797881594133.5457,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797881774133.5457,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797882674133.5457,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797882712906,
+   "kind": "talk",
+   "label": "talked with Quill about tall ones' coverings, rain frog sounds",
+   "text": "Mizzle. The hedge bottom is soggy, but I'm here. I've got news, and it's about tall ones again."
+  },
+  {
+   "t": 1797882712907,
+   "kind": "workshop",
+   "label": "someone left smooth grey pebble on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797882712908,
+   "kind": "talk",
+   "label": "Quill brought it smooth grey pebble",
+   "text": null
+  },
+  {
+   "t": 1797883102444.25,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797883135693.5857,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797883315693.5857,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797883339793.8906,
    "kind": "use",
    "place": "shrine",
    "label": "looking over what was left at the shrine",
