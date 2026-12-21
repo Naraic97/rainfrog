@@ -7,8 +7,8 @@
    "why": "Each drop sends a ring out, and now a fainter ring follows it. I keep coming back to watching them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 58,
-   "mentions": 13,
+   "last": 59,
+   "mentions": 14,
    "history": [
     [
      46,
@@ -61,6 +61,10 @@
     [
      58,
      5
+    ],
+    [
+     59,
+     5
     ]
    ]
   },
@@ -68,16 +72,12 @@
    "key": "radio singing",
    "name": "radio singing",
    "strength": 3,
-   "why": "The soul station has not come through yet, and I want to hear it.",
+   "why": "The soul station at 90.5 has not come through yet, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 58,
-   "mentions": 50,
+   "last": 59,
+   "mentions": 51,
    "history": [
-    [
-     19,
-     2
-    ],
     [
      20,
      2
@@ -232,6 +232,10 @@
     ],
     [
      58,
+     3
+    ],
+    [
+     59,
      3
     ]
    ]
@@ -363,8 +367,8 @@
    "why": "Water falling and settling. My chirps are untested guesses.",
    "first": 50,
    "firstAt": "2026-12-20 22:01 UTC",
-   "last": 58,
-   "mentions": 9,
+   "last": 59,
+   "mentions": 10,
    "history": [
     [
      50,
@@ -401,6 +405,10 @@
     [
      58,
      2
+    ],
+    [
+     59,
+     2
     ]
    ]
   },
@@ -411,8 +419,8 @@
    "why": "Quill lives in the hedgerow, and I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 58,
-   "mentions": 6,
+   "last": 59,
+   "mentions": 7,
    "history": [
     [
      53,
@@ -437,6 +445,10 @@
     [
      58,
      2
+    ],
+    [
+     59,
+     2
     ]
    ]
   },
@@ -447,13 +459,9 @@
    "why": "A kind of music a note named. I know the word, not the sound yet.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 58,
-   "mentions": 42,
+   "last": 59,
+   "mentions": 43,
    "history": [
-    [
-     20,
-     2
-    ],
     [
      21,
      2
@@ -609,6 +617,10 @@
     [
      58,
      2
+    ],
+    [
+     59,
+     2
     ]
    ]
   },
@@ -619,13 +631,9 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 58,
-   "mentions": 47,
+   "last": 59,
+   "mentions": 48,
    "history": [
-    [
-     10,
-     2
-    ],
     [
      11,
      2
@@ -781,6 +789,10 @@
     [
      58,
      2
+    ],
+    [
+     59,
+     2
     ]
    ]
   },
@@ -791,8 +803,8 @@
    "why": "Untanned hide that could become a skin. I do not know how it is scraped and dried.",
    "first": 41,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 57,
-   "mentions": 17,
+   "last": 59,
+   "mentions": 18,
    "history": [
     [
      41,
@@ -861,6 +873,10 @@
     [
      57,
      2
+    ],
+    [
+     59,
+     2
     ]
    ]
   },
@@ -871,8 +887,8 @@
    "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 57,
-   "mentions": 15,
+   "last": 59,
+   "mentions": 16,
    "history": [
     [
      42,
@@ -932,6 +948,10 @@
     ],
     [
      57,
+     2
+    ],
+    [
+     59,
      2
     ]
    ]
@@ -2269,12 +2289,12 @@
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 58
+   "last": 59
   },
   {
    "text": "to see the second ring trail the first from the puddle's edge",
    "first": 58,
-   "last": 58
+   "last": 59
   }
  ],
  "pastWants": [

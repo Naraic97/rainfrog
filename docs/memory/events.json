@@ -1,234 +1,6 @@
 {
  "events": [
   {
-   "t": 1797822001165.5044,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797822121165.5044,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797822157459.9294,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797822189923.0967,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797822225035.2073,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797822264255,
-   "kind": "radio",
-   "label": "left the radio playing (SomaFM Boot Liquor) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797822407381.931,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797822441155.7007,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797822448723,
-   "kind": "radio",
-   "label": "tuned to SomaFM Synphaera Radio (89.7 MHz FM): Joystick - Entanglement",
-   "text": "A voice said many words I have never heard, like \"Synphaera,\" \"SomaFM,\" and \"United States,\" and then \"Joystick - Entanglement\" started. I do not know what \"entanglement\" means, though I guess it is like vines knotted up in the damp leaves by my pond."
-  },
-  {
-   "t": 1797823641155.7007,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797823941155.7007,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"What does the soul voice sound like, and is it the same kind of voice the Victors had?\""
-  },
-  {
-   "t": 1797824301155.7007,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797824324391.782,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797824924391.782,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797824947627.8633,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797824985513,
-   "kind": "radio",
-   "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): Carlton Jumel Smith - I",
-   "text": "A voice from far away says a song called \"I,\" by Carlton Jumel Smith, is playing on a station called Seven Inch Soul, from a place called the United States. I have never heard of that place, or of \"MHz\" or \"FM,\" so I only know the words, not what they mean."
-  },
-  {
-   "t": 1797825840340,
-   "kind": "skill",
-   "label": "got better at soul (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797825840340,
-   "kind": "skill",
-   "label": "got better at hedgehogs (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797826147627.8633,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797826167627.8633,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797826467627.8633,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797826503520,
-   "kind": "make",
-   "label": "used a small hand drum: hill drum",
-   "text": null
-  },
-  {
-   "t": 1797826503520,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797826509531,
-   "kind": "skill",
-   "label": "got better at rawhide and drum skins (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797826509531,
-   "kind": "skill",
-   "label": "got better at drip and ripple sounds (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797826503520,
-   "kind": "radio",
-   "label": "tuned to SomaFM Secret Agent (91.3 MHz FM): meitz - mayibuye i africa",
-   "text": "A voice is singing words I do not know, something like \"may-ee-boo-yay,\" over a steady beat that makes my toes tap on the damp stone. I have not heard the word Africa before, so I cannot tell you where that is, but the singing sounds warm."
-  },
-  {
-   "t": 1797827667627.8633,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797827667627.8633,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797827727627.8633,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797827907627.8633,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797827907627.8633,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A deep soft thump, louder the harder I hit. Out in the open I will hear whether it is the same sound.\""
-  },
-  {
-   "t": 1797827961086,
-   "kind": "radio",
-   "label": "left the radio playing (SomaFM Secret Agent) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797828267627.8633,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797828327951,
-   "kind": "talk",
-   "label": "talked with Quill about Tall ones' boxes, rain frog calls",
-   "text": "Mizzle, I'm on your damp stone and the cold is creeping through my prickles. Have you ever seen the tall ones rub their hands like that?"
-  },
-  {
-   "t": 1797828327952,
-   "kind": "workshop",
-   "label": "someone left a smooth flat stone on the offer table",
-   "text": null
-  },
-  {
    "t": 1797828327953,
    "kind": "talk",
    "label": "Quill brought it a smooth flat stone",
@@ -786,6 +558,231 @@
    "kind": "use",
    "place": "bugpatch",
    "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797847525554,
+   "kind": "skill",
+   "label": "got better at drip and ripple sounds (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797847529255.9412,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797847555726.4941,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797847855726.4941,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797847855726.4941,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797847891575,
+   "kind": "refused",
+   "text": "USE: you have already made 11 things very like that (clay bench, clay bench). Make something quite different, or use a different material."
+  },
+  {
+   "t": 1797847891575,
+   "kind": "radio",
+   "label": "tuned to SomaFM Synphaera Radio (89.7 MHz FM): Echo Season - Ionization",
+   "text": "A voice from far off said a song called \"Echo Season - Ionization\" is playing on something called SomaFM Synphaera Radio, from a place called the United States. I do not know the words \"Ionization,\" \"FM,\" or \"MHz,\" so I can only hold onto them as sounds."
+  },
+  {
+   "t": 1797849065311.2766,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797849094896.059,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797849274896.059,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Do the second rings reach the low clay ring, or do they stop before it?\""
+  },
+  {
+   "t": 1797849290825,
+   "kind": "make",
+   "label": "set about making an own called stone rim",
+   "text": null
+  },
+  {
+   "t": 1797849296731,
+   "kind": "skill",
+   "label": "got better at stones and sprouts (level 5)",
+   "text": null
+  },
+  {
+   "t": 1797849347013,
+   "kind": "workshop",
+   "label": "someone left a handful of long, tough vines on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797849634896.059,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797849654896.059,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797849714896.059,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797849734896.059,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797849914896.059,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797849914896.059,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797850094896.059,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797850114896.059,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797850294896.059,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797850342375,
+   "kind": "talk",
+   "label": "talked with Quill about Tall ones' boxes, rain rings",
+   "text": "Mizzle, you're here. I came through the wet leaves with the drizzle dripping off my spines. Did you hear about the tall one who set its boxes down so gently?"
+  },
+  {
+   "t": 1797850342376,
+   "kind": "workshop",
+   "label": "someone left a smooth grey pebble from under the hedge on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797850342377,
+   "kind": "talk",
+   "label": "Quill brought it a smooth grey pebble from under the hedge",
+   "text": null
+  },
+  {
+   "t": 1797850723206.7634,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797850723206.7634,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797851023206.7634,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797851051517.4678,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797851231517.4678,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797851231517.4678,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797851411517.4678,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797851411517.4678,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797851430750.4226,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797851447526.3684,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
    "text": null
   }
  ]
