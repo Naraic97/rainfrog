@@ -42,6 +42,9 @@
   #fxread { position: fixed; display: none; z-index: 1; width: 60px; height: 60px; transform: translate(-30%, -100%); pointer-events: none; }
   #fxread i { position: absolute; left: 0; bottom: 0; font-style: normal; font-size: 17px; opacity: 0; animation: zz 3.6s ease-in infinite; }
   #fxread i:nth-child(2) { animation-delay: 1.2s; left: 18px; } #fxread i:nth-child(3) { animation-delay: 2.4s; left: 8px; }
+  #fxline { position: fixed; display: none; z-index: 2; transform: translate(-50%, -150%); max-width: 230px; padding: 4px 9px; border-radius: 9px; background: rgba(250,248,240,0.93); color: #3a2a20; font: 12px ui-monospace, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+  #fxline.typing::after { content: '▌'; margin-left: 1px; animation: blink 0.9s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
   #zzz i:nth-child(2) { animation-delay: 1.2s; } #zzz i:nth-child(3) { animation-delay: 2.4s; }
   @keyframes zz { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); font-size: 14px; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -52px) scale(1.5); font-size: 22px; } }
   .night #zzz i { color: #b9c4f0; }
@@ -178,6 +181,7 @@
 <div id="qbubble"></div>
 <div id="nowbar"><b></b><span></span></div>
 <div id="zzz"><i>z</i><i>z</i><i>Z</i></div>
+<div id="fxline"></div>
 <div id="fxread"><i>•</i><i>•</i><i>•</i></div>
 <div id="cafe" aria-live="polite"></div>
 <div id="radiobox" aria-live="polite"></div>
@@ -187,8 +191,8 @@
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=20261221j"></script>
-<script type="module" src="ui.js?v=20261221o"></script>
+<script type="module" src="world.js?v=20261221k"></script>
+<script type="module" src="ui.js?v=20261221p"></script>
 <script src="mobile.js?v=20261220a" defer></script>
 <div id="audiocredit">Rain frog recording: <a href="https://xeno-canto.org/1162628" target="_blank" rel="noopener">Walter Wallner, XC1162628</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (shortened and filtered)</div>
 </body>
