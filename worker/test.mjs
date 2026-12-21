@@ -2271,3 +2271,14 @@ test('the slate opens when he makes something to write or count on, then he can 
   const full = await brain.think(r2.sim, fullLab, later + 3600_000, 0, {}, env());
   assert.equal(full.m.lab.files.length, 8); assert.ok(full.m.events.some((e) => e.kind === 'refused' && /slate is full/.test(e.text)));
 });
+
+test('an empty section stays empty and does not swallow the header after it', () => {
+  const r = brain.readReply('=== THOUGHT ===\nhm\n=== MAKE ===\n=== LOOK UP ===\nwikipedia: Knapping\n=== TRY ===\n=== PLAN ===\nwait 1');
+  assert.equal(r.make || '', '');
+  assert.ok(!r.try, 'an empty TRY is no request');
+  assert.match(JSON.stringify(r.lookUp || r.look || r), /Knapping/);
+  // a program with === inside still reads whole, and sections after it are found
+  const c = brain.readReply('=== THOUGHT ===\nhm\n=== CODE ===\nlab\nif (a === b) { print(1); }\n=== PLAN ===\nwait 1');
+  assert.match(c.code.code, /a === b/);
+  assert.equal(c.code.name, 'lab');
+});

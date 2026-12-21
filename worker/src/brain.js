@@ -463,7 +463,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
 // turn the model's reply into a plan and a thought
 export function readReply(text, maxSteps = 5) {
   const section = (name) => {
-    const m = String(text || '').match(new RegExp(`=== ${name} ===\\s*([\\s\\S]*?)(?:\\n=== [A-Z ]+ ===|$)`));
+    // a section runs to the next header that starts a line; an empty section is empty and does not swallow the next header
+    const m = String(text || '').match(new RegExp(`=== ${name} ===[ \\t]*\\n?((?:(?!^=== [A-Z ]+ ===)[\\s\\S])*)`, 'm'));
     return m ? m[1].trim() : '';
   };
   const thought = section('THOUGHT').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000);
