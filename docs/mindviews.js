@@ -1,6 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { BANDS } from './radio.js?v=20261221h';
+import { BANDS } from './radio.js?v=20261221i';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -107,8 +107,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221h';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221h';
+import * as life from './life.js?v=20261221i';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221i';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -271,4 +271,13 @@ export function renderWishes(view, L, el, ctx = {}) {
   }
   wrap.append(msg);
   view.append(wrap);
+}
+
+// what he thinks of his food, in his own words
+export function renderTastes(view, L, el) {
+  const list = ((L && L.tastes) || []).filter((t) => t.note);
+  if (!list.length) return;
+  const d = el('div', 'entry'); d.append(el('h2', '', 'WHAT HE THINKS OF HIS FOOD'));
+  for (const t of list) d.append(el('p', '', `${t.place}: ${t.note}`));
+  view.append(d);
 }

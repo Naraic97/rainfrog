@@ -2459,3 +2459,24 @@ test('quill: something left for him is his to decide on: keep, give, bench or wa
   assert.equal(read.quill.read[0].title, 'Moss');
   assert.equal(quill.quillPublic(kept, NOON).quill.things[0].name, 'a smooth green pebble');
 });
+test('food memory: meals are noted, his own tastes parsed, and they steer where he eats when hungry', () => {
+  assert.ok(brain.FOOD_IDS.length >= 3);
+  const evs = brain.FOOD_IDS.slice(0, 2).map((p, i) => ({ t: 1000 + i, kind: 'use', place: p }));
+  const meals = brain.noteMeals({}, [...evs, ...evs, { t: 5, kind: 'use', place: 'workbench' }]);
+  assert.equal(meals.length, 2);
+  const f = brain.parseTaste('bug patch | a bit dull now | tired of\nthe berry bush | sweet and nice | like\nnonsense | whatever | like');
+  assert.deepEqual(f.map((x) => [x.id, x.bias]), [[f[0].id, -6], [f[1].id, 6]]);
+  const m = { meals, tastes: brain.mergeTastes({}, f, 9) };
+  assert.match(brain.eatenLine(m), /What you made of your food so far/);
+  assert.equal(brain.tasteMap(m)[f[0].id], -6);
+  assert.equal(brain.publicState(life.initialState(1337, 1_700_000_000_000), { ...brain.emptyMind(), tastes: m.tastes }, 1_700_000_000_000).tastes.length, 2);
+});
+test('what he reads is put into plain words: the page keeps nothing like bacteria', async () => {
+  net({ model: () => ({ status: 200, body: okBody('Left in water, the stems go soft and smell bad. The hard outside comes loose and you can pull the soft strands out. Dry them in the sun.') }) });
+  const page = { source: 'wikipedia', title: 'Retting', extract: 'Anaerobic bacteria degrade the pectin in the stems. '.repeat(6), error: null };
+  const out = await brain.inHisWords(page, env());
+  assert.equal(out.plain, true);
+  assert.doesNotMatch(out.extract, /bacteri/i);
+  const song = { source: 'poetry', title: 'x', extract: 'a'.repeat(300) };
+  assert.equal((await brain.inHisWords(song, env())).extract, song.extract);
+});

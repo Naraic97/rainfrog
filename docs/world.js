@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221h';
-import * as life from './life.js?v=20261221h';
-import { danceFor, craftKindOf } from './dance.js?v=20261221h';
-import { makeWeather } from './weather.js?v=20261221h';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221h';
-import { makeQuill } from './quill.js?v=20261221h';
-import './voice.js?v=20261221h';
-import './inspect.js?v=20261221h';
-import * as solidMod from './solid.js?v=20261221h';
+import { makeFrog } from './frog.js?v=20261221i';
+import * as life from './life.js?v=20261221i';
+import { danceFor, craftKindOf } from './dance.js?v=20261221i';
+import { makeWeather } from './weather.js?v=20261221i';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221i';
+import { makeQuill } from './quill.js?v=20261221i';
+import './voice.js?v=20261221i';
+import './inspect.js?v=20261221i';
+import * as solidMod from './solid.js?v=20261221i';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221h';
-import { makePond } from './pond.js?v=20261221h';
-import { makeWaterFx } from './waterfx.js?v=20261221h';
-import { makeFlora, pathDistance } from './flora.js?v=20261221h';
-import { makeFlies } from './flies.js?v=20261221h';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221h';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221h';
-import './picture.js?v=20261221h';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221i';
+import { makePond } from './pond.js?v=20261221i';
+import { makeWaterFx } from './waterfx.js?v=20261221i';
+import { makeFlora, pathDistance } from './flora.js?v=20261221i';
+import { makeFlies } from './flies.js?v=20261221i';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221i';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221i';
+import './picture.js?v=20261221i';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -262,7 +262,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221h'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221i'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -282,6 +282,7 @@ const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE,
 const burrowC = (() => { const b = life.PLACES.burrow, r = Math.hypot(b.x, b.z) || 1; return { x: b.x + (b.x / r) * 2.7, z: b.z + (b.z / r) * 2.7, ox: b.x / r, oz: b.z / r }; })();
 let sleepIn = 0, benchLift = 0, liveDream = null;
 const zzz = document.getElementById('zzz');
+const fxread = document.getElementById('fxread');
 let huntStageSeen = null;
 let lastStatus = 0;
 
@@ -494,6 +495,18 @@ renderer.setAnimationLoop(() => {
       zzz.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       zzz.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
     } else zzz.style.display = 'none';
+  }
+  if (fxread) {
+    // at the cafe screen, or reading: little marks drift up above his head, the way z's do when he sleeps
+    const lab = String(p.label || '');
+    const kind = p.mode === 'type' || /cafe screen|looking things up/.test(lab) ? '💻' : p.mode === 'readbook' || /nook|reading a book/.test(lab) ? '📖' : '';
+    if (kind && !p.sleeping) {
+      if (fxread.dataset.k !== kind) { fxread.dataset.k = kind; for (const i of fxread.children) i.textContent = kind; }
+      headPos.set(fx, 1.5, fz).project(camera);
+      fxread.style.display = 'block';
+      fxread.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+      fxread.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+    } else fxread.style.display = 'none';
   }
   if (t - lastStatus > 1) {
     lastStatus = t;

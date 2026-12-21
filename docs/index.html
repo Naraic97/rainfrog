@@ -39,6 +39,9 @@
   .night #open { color: #dfe6dc; border-color: #7d8aa6; }
   #zzz { position: fixed; display: none; z-index: 1; width: 60px; height: 60px; transform: translate(-30%, -100%); pointer-events: none; }
   #zzz i { position: absolute; left: 0; bottom: 0; font-style: normal; font-weight: 700; color: #4a5a8a; opacity: 0; animation: zz 3.6s ease-in infinite; text-shadow: 0 1px 0 rgba(255,255,255,0.7); }
+  #fxread { position: fixed; display: none; z-index: 1; width: 60px; height: 60px; transform: translate(-30%, -100%); pointer-events: none; }
+  #fxread i { position: absolute; left: 0; bottom: 0; font-style: normal; font-size: 17px; opacity: 0; animation: zz 3.6s ease-in infinite; }
+  #fxread i:nth-child(2) { animation-delay: 1.2s; left: 18px; } #fxread i:nth-child(3) { animation-delay: 2.4s; left: 8px; }
   #zzz i:nth-child(2) { animation-delay: 1.2s; } #zzz i:nth-child(3) { animation-delay: 2.4s; }
   @keyframes zz { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); font-size: 14px; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -52px) scale(1.5); font-size: 22px; } }
   .night #zzz i { color: #b9c4f0; }
@@ -175,6 +178,7 @@
 <div id="qbubble"></div>
 <div id="nowbar"><b></b><span></span></div>
 <div id="zzz"><i>z</i><i>z</i><i>Z</i></div>
+<div id="fxread"><i>•</i><i>•</i><i>•</i></div>
 <div id="cafe" aria-live="polite"></div>
 <div id="radiobox" aria-live="polite"></div>
 <button id="open">journal</button>
@@ -183,8 +187,8 @@
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=20261221h"></script>
-<script type="module" src="ui.js?v=20261221m"></script>
+<script type="module" src="world.js?v=20261221i"></script>
+<script type="module" src="ui.js?v=20261221n"></script>
 <script src="mobile.js?v=20261220a" defer></script>
 <div id="audiocredit">Rain frog recording: <a href="https://xeno-canto.org/1162628" target="_blank" rel="noopener">Walter Wallner, XC1162628</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (shortened and filtered)</div>
 </body>

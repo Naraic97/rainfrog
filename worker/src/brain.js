@@ -26,12 +26,48 @@ export function emptyMind() {
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 // bring the body forward and note what happened
+// what he eats, and what he makes of it. The meals are noted as he eats; the tastes are his own words, and they gently steer which food he walks to when he is hungry.
+export const FOOD_IDS = Object.keys(life.PLACES).filter((id) => { const u = life.PLACES[id].uses && life.PLACES[id].uses[Object.keys(life.PLACES[id].uses)[0]]; return u && (u.restores.belly || 0) >= 10; });
+const foodOf = (id) => life.PLACES[id] ? life.PLACES[id].name : id;
+export function tasteMap(m) { const out = {}; for (const [id, t] of Object.entries(m.tastes || {})) out[id] = t.bias || 0; return out; }
+export function noteMeals(m, evs) {
+  const meals = [...(m.meals || [])];
+  for (const e of evs || []) if (e.place && FOOD_IDS.includes(e.place) && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.place });
+  return meals.slice(-14);
+}
+export function parseTaste(text) {
+  const out = [];
+  for (const raw of String(text || '').split('\n').slice(0, 4)) {
+    const parts = raw.replace(/^\s*[-*•]\s*/, '').split('|').map((x) => x.trim());
+    if (parts.length < 2 || !parts[0] || /^(none|no|nothing)\b/i.test(parts[0])) continue;
+    const key = parts[0].toLowerCase().replace(/^(the|at the)\s+/, '');
+    const id = FOOD_IDS.find((i) => i === key.replace(/[^a-z]/g, '') || foodOf(i).toLowerCase() === key || foodOf(i).toLowerCase().includes(key) || key.includes(foodOf(i).toLowerCase()));
+    if (!id) continue;
+    const verdict = `${parts[2] || ''} ${parts[1]}`.toLowerCase();
+    const bias = /tired of|sick of|bored of|dislike|do not like|don't like|hate|never again|not again|dull|too much/.test(verdict) ? -6 : /\blike|love|favou?rite|good|nice|best|enjoy|tasty|delicious/.test(verdict) ? 6 : 0;
+    out.push({ id, note: String(parts[1]).slice(0, 120), bias });
+  }
+  return out;
+}
+export function mergeTastes(m, found, now) {
+  const tastes = { ...(m.tastes || {}) };
+  for (const f of found || []) tastes[f.id] = { note: f.note, bias: f.bias, at: now };
+  return tastes;
+}
+export function eatenLine(m) {
+  const meals = (m.meals || []).slice(-8);
+  if (!meals.length) return '';
+  const count = {}; for (const x of meals) count[x.place] = (count[x.place] || 0) + 1;
+  const mine = Object.entries(m.tastes || {}).map(([id, t]) => `${foodOf(id)}: ${t.note}`).slice(-5);
+  return `What you have eaten lately (last ${meals.length} meals): ${Object.entries(count).map(([id, n]) => `${foodOf(id)} x${n}`).join(', ')}.${mine.length ? ` What you made of your food so far: ${mine.join('; ')}.` : ''}`;
+}
+
 export function tick(sim, m, now, wake) {
   // `wake` is the number of wakes so far; leave it out to keep the abilities the body already has
   const care = tendPlants(sim, m, now);
   const things = care.creations.map((c) => ({ ...c, state: plantState(c, now) }));
   const interests = skillsOf(sim, m).map((k) => ({ key: k.key, name: k.name }));
-  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: high.slowOf(m, now) };
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: high.slowOf(m, now), taste: tasteMap(m) };
   const r = life.advance(body, now);
   let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
   let mHigh = m;
@@ -42,7 +78,7 @@ export function tick(sim, m, now, wake) {
     if (m.levels && k.level > (levels[k.key] || 0)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k.name} (level ${k.level})`, text: null }].slice(-KEEP_EVENTS);
     levels[k.key] = k.level;
   }
-  return { sim: r.state, m: { ...m, interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), high: mHigh.high || null, creations: care.creations, events, levels } };
+  return { sim: r.state, m: { ...m, interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), high: mHigh.high || null, meals: noteMeals(m, r.events), creations: care.creations, events, levels } };
 }
 
 // the wake writes a plan into the published memory; if that is newer than anything the live mind did, take it
@@ -400,6 +436,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== THOUGHT ===',
     'what is on your mind. Usually two to five sentences. Go longer only when you really have something to work through, and then put a blank line between one thought and the next. Do not go over everything you hold again each time: say what is new, or what you are deciding now. Never cut a thought off halfway',
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
+    ...((m.meals || []).length >= 3 && now - (m.tasteAt || 0) > 3 * 3600_000 ? [`=== TASTE ===  (optional: what you make of the food you have been eating, one line each: <the place, one of ${FOOD_IDS.map(foodOf).join(', ')}> | <how it sits with you, in a few plain words> | like, so-so or tired of. Say only what you really feel, or leave it out)`, 'bug patch | a bit dull now | tired of'] : []),
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
@@ -447,6 +484,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push('You have only what the first people had: your hands, what the island gives, and what you work out or read about for yourself. Nobody tells you what to make or learn next, and there is no right order. What you find out is yours. The things you handle are real things: water wets and softens what is left in it, the sun dries, fire burns, a hard thing scratches a soft one. When you wonder whether an idea would work, you do not have to read about it first. Hold the thing in your pack and TRY it.');
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
+  if (eatenLine(m)) parts.push(eatenLine(m));
   if (m.browsing && m.browsing.extract && now - (m.browsing.at || 0) < 40 * 60_000) parts.push(`What you have just been reading on the cafe screen (${String(m.browsing.title || m.browsing.topic || '').slice(0, 80)}):\n${mind.readable(m.browsing.extract, 3500)}`);
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
@@ -500,9 +538,10 @@ export function readReply(text, maxSteps = 5) {
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
+  const taste = parseTaste(section('TASTE'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -791,6 +830,22 @@ export async function seeBytes(b64, mime, kind, env = {}, fetchFn = fetch, conte
 
 const toB64 = (buf) => { let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(bin); };
 // the picture on a cafe page: only from the two places the cafe screen takes pictures from
+// What he reads is put into things the first people could have noticed: nothing about bacteria, chemicals or machines, only what can be seen, smelt, touched and done.
+const PLAIN_SOURCES = new Set(['wikipedia', 'wikibooks', 'how', 'dictionary', 'news']);
+export async function inHisWords(page, env, fetchFn = fetch) {
+  if (!page || !PLAIN_SOURCES.has(page.source) || !page.extract || page.extract.length < 120 || page.error) return page;
+  const system = [
+    'You rewrite a page for a small animal who has only what the first people had: its hands, stones, sticks, clay, skins, water and the island around it. It has no words for science or modern things.',
+    'Keep everything practical that can be seen, smelt, touched or done: what to do, in what order, what it looks and feels like, how long it takes, what goes wrong. Where the page explains something with a science idea, say only what a person could notice by eye or nose (for example, instead of "bacteria break down the stems", say "left in water the stems go soft and smell bad, and the hard outside comes loose").',
+    'Do not use words like bacteria, microbe, chemical, enzyme, molecule, cell, acid, temperature in degrees, percent, machine, factory, industry, plastic, electricity, or the names of modern countries or companies. If an idea has no plain version, leave it out.',
+    'Plain short sentences, no headings, no lists. About as long as the original but never over 3000 characters. Reply with the rewritten text only.',
+  ].join('\n');
+  const r = await ask(system, `Page title: ${page.title || ''}\n\n${String(page.extract).slice(0, 8000)}`, env, fetchFn);
+  const t = r && r.text ? String(r.text).replace(/\s+\n/g, '\n').trim() : '';
+  if (t.length < 80) return page;
+  return { ...page, extract: mind.readable(t, 3000), plain: true };
+}
+
 export async function seeUrl(url, kind, env = {}, fetchFn = fetch, context = '') {
   if (!/^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(String(url || ''))) return null;
   try {
@@ -875,7 +930,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   // a source it has not grown into yet falls back to the encyclopedia
   const asked = mind.parseSource(topic);
   const closed = mind.SOURCE_NEEDS[asked.source] && !sim.abilities.includes(mind.SOURCE_NEEDS[asked.source]);
-  const page = await browseFn(closed ? asked.q : topic, { youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])) });
+  const page = await inHisWords(await browseFn(closed ? asked.q : topic, { youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])) }), env, fetchFn);
   // a real recording is listened to, and what it sounded like is remembered
   let heard = m.heard || [];
   if (page.audio && page.wild) {
@@ -1306,7 +1361,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
+  return { sim: next, m: { ...m, ...btn, ...tasteNow, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -1323,6 +1379,7 @@ export function publicState(sim, m, now) {
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
     wishes: realWishes(m.wishes).slice(-8),
+    tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
     tech: techOf(m),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,

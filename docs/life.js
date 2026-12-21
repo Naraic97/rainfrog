@@ -739,7 +739,7 @@ function instinct(s) {
       if (refusal(s, intent)) continue;
       const gain = p.uses[firstUse(pid)].restores[need] || 0;
       if (gain < 10) continue;
-      const score = gain - dist(s.pos, p) * 0.8;
+      const score = gain - dist(s.pos, p) * 0.8 + (need === 'belly' && s.taste ? s.taste[pid] || 0 : 0);
       if (!best || score > best.score) best = { score, intent };
     }
     if (!best) continue;
