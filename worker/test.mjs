@@ -2435,3 +2435,9 @@ test('quill: good friends can have the stay moment at a visit, once, and the fro
   assert.match(shelf.promptLines(m, now).join(' '), /nowhere to live/);
   assert.ok(m.interests.some((i) => /staying/.test(i.name)), 'the frog picks up the topic as a faint interest');
 });
+test('interests: "no" and "(none)" already saved are dropped on the next tick and never shown', () => {
+  const T = 1_700_000_000_000;
+  const m = { ...brain.emptyMind(), interests: [{ name: 'no', strength: 3, at: T }, { name: '(none)', strength: 3, at: T }, { name: 'moss', strength: 2, at: T }] };
+  assert.deepEqual(brain.publicState(life.initialState(1, T), m, T).interests.map((i) => i.name), ['moss']);
+  assert.deepEqual(brain.tick(life.initialState(1, T), m, T + 1000).m.interests.map((i) => i.name), ['moss']);
+});

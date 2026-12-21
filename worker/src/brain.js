@@ -42,7 +42,7 @@ export function tick(sim, m, now, wake) {
     if (m.levels && k.level > (levels[k.key] || 0)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k.name} (level ${k.level})`, text: null }].slice(-KEEP_EVENTS);
     levels[k.key] = k.level;
   }
-  return { sim: r.state, m: { ...m, high: mHigh.high || null, creations: care.creations, events, levels } };
+  return { sim: r.state, m: { ...m, interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), high: mHigh.high || null, creations: care.creations, events, levels } };
 }
 
 // the wake writes a plan into the published memory; if that is newer than anything the live mind did, take it
@@ -916,7 +916,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
 // interests it noticed live; the next wake folds them into its interests file
 export function mergeLiveInterests(prev, found, now) {
   const key = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const out = prev.filter((i) => !/^=/.test(String(i.name).trim())).map((i) => ({ ...i }));
+  const out = prev.filter((i) => !/^=/.test(String(i.name).trim()) && !mind.isEmptyAnswer(i.name)).map((i) => ({ ...i }));
   for (const f of found || []) {
     const cur = out.find((i) => key(i.name) === key(f.name));
     if (cur) { cur.strength = f.strength; if (f.why) cur.why = f.why; cur.at = now; } else out.push({ name: f.name, strength: f.strength, why: f.why || '', at: now });
@@ -1336,7 +1336,7 @@ export function publicState(sim, m, now) {
     name: m.name || null,
     weather: m.weather || null,
     creations: (m.creations || []).slice(-30),
-    interests: m.interests || [],
+    interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)),
     skills: skillsOf(sim, m),
     dream: m.dream && m.dream.text ? m.dream : null,
     dreams: (m.dreams || []).slice(-10),
