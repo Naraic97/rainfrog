@@ -1,42 +1,29 @@
 {
- "t": 1797832978714,
+ "t": 1797840201268,
  "pos": {
-  "name": "the radio",
-  "x": -7.3,
-  "z": 5.6,
-  "uses": {
-   "listen": {
-    "doing": "listening to the radio",
-    "minutes": 20,
-    "cooldown": 3,
-    "restores": {
-     "curiosity": 26,
-     "social": 8,
-     "comfort": 6
-    }
-   }
-  }
+  "x": 5.591550763101422,
+  "z": 0.11965270188647635
  },
- "yaw": -1.1861280829645555,
+ "yaw": 1.7358419114263834,
  "needs": {
-  "belly": 88.75260349663624,
-  "rest": 80.56711557956265,
-  "social": 94.9594845052083,
-  "curiosity": 95.46643680013018,
-  "comfort": 91.43020395168725
+  "belly": 93.01404449462889,
+  "rest": 94.60868809238012,
+  "social": 99.99108857150608,
+  "curiosity": 99.98663285725911,
+  "comfort": 97.89025774943036
  },
  "cooldowns": {
   "wander": 1797822887381.931,
   "cafe:browse": 1797822156991.3252,
-  "think": 1797833114182.6294,
-  "bugpatch:feed": 1797836354182.6294,
+  "think": 1797836066956.2693,
+  "bugpatch:feed": 1797844343796.009,
   "puddle:soak": 1797812021343.0283,
   "mailbox:mail": 1797814032423.5417,
-  "hill:lookout": 1797809701969.3643,
+  "hill:lookout": 1797837064956.7576,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797821944610.3792,
   "workshop:workbench": 1797798157234.7695,
-  "radio:listen": 1797827847627.8633,
+  "radio:listen": 1797838181760.7898,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
@@ -68,7 +55,8 @@
   "greet:v332927": 1797817701782.0598,
   "greet:v332929": 1797828399708.5022,
   "greet:v332931": 1797839500322.0989,
-  "touch:cmxwrhc9s": 1797834862672.624
+  "touch:cmxwrhc9s": 1797842898861.9143,
+  "greet:v332933": 1797850174888.2085
  },
  "queue": [
   {
@@ -76,66 +64,90 @@
    "minutes": 5
   },
   {
-   "a": "go",
+   "a": "use",
    "place": "hill"
   },
   {
-   "a": "think"
+   "a": "think",
+   "text": "the rain is soft on the hill and the rings are down in the middle"
+  },
+  {
+   "a": "go",
+   "place": "radio"
+  },
+  {
+   "a": "use",
+   "place": "radio"
   }
  ],
  "recent": [
-  "touch",
   "go",
+  "use:radio",
   "go",
   "use:bugpatch",
-  "think",
-  "touch",
+  "greet",
   "go",
-  "use:radio"
+  "touch",
+  "go"
  ],
  "act": {
-  "kind": "use",
-  "place": "radio",
+  "kind": "go",
+  "place": "hill",
   "segs": [
    {
-    "k": "do",
-    "start": 1797832374328.863,
-    "end": 1797833574328.863,
-    "at": {
-     "name": "the radio",
-     "x": -7.3,
-     "z": 5.6,
+    "k": "walk",
+    "start": 1797840198861.9143,
+    "end": 1797840200476.5735,
+    "from": {
+     "x": 5.591550763101422,
+     "z": 0.11965270188647635
+    },
+    "to": {
+     "name": "the hill",
+     "x": 7.2,
+     "z": 1.2,
      "uses": {
-      "listen": {
-       "doing": "listening to the radio",
-       "minutes": 20,
-       "cooldown": 3,
+      "lookout": {
+       "doing": "looking out from the hill",
+       "minutes": 6,
+       "cooldown": 5,
        "restores": {
-        "curiosity": 26,
-        "social": 8,
-        "comfort": 6
+        "curiosity": 30
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797840200476.5735,
+    "end": 1797840220476.5735,
+    "at": {
+     "name": "the hill",
+     "x": 7.2,
+     "z": 1.2,
+     "uses": {
+      "lookout": {
+       "doing": "looking out from the hill",
+       "minutes": 6,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 30
        }
       }
      }
     },
-    "planned": 1200000,
-    "use": "listen",
-    "place": "radio",
-    "doing": "listening to the radio",
-    "restores": {
-     "curiosity": 26,
-     "social": 8,
-     "comfort": 6
-    },
-    "cooldownKey": "radio:listen",
-    "cooldownMs": 180000
+    "planned": 20000,
+    "use": "look",
+    "place": "hill",
+    "doing": "having a look around at the hill"
    }
   ],
-  "start": 1797832374328.863,
-  "end": 1797833574328.863,
+  "start": 1797840198861.9143,
+  "end": 1797840220476.5735,
   "intent": {
-   "a": "use",
-   "place": "radio"
+   "a": "go",
+   "place": "hill"
   }
  },
  "seed": 1337,
@@ -149,12 +161,12 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797832902768,
+  "at": 1797838391399,
   "code": 3,
   "kind": "overcast",
-  "tempC": 4.9,
+  "tempC": 4.2,
   "rainMm": 0,
-  "windKmh": 8,
+  "windKmh": 10,
   "cloud": 100,
   "day": false
  },
@@ -1107,19 +1119,19 @@
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 2.5,
-  "sounds": 7.5,
-  "stones and sprouts": 32.5,
+  "sounds": 10,
+  "stones and sprouts": 35,
   "sounds rain frog call": 30.5,
   "clay shaping": 10,
-  "rain drums": 28.5,
+  "rain drums": 31,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
   "rain drops": 11,
-  "rawhide and drum skins": 5,
-  "drum sounds": 5,
-  "drip sounds": 5,
-  "drip and ripple sounds": 5
+  "rawhide and drum skins": 7.5,
+  "drum sounds": 7.5,
+  "drip sounds": 7.5,
+  "drip and ripple sounds": 7.5
  },
  "interests": [
   {
@@ -1139,28 +1151,28 @@
    "name": "radio singing"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "rain drums",
    "name": "rain drums"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   },
   {
    "key": "soul",
    "name": "soul"
   },
   {
-   "key": "clay shaping",
-   "name": "clay shaping"
+   "key": "drum sounds",
+   "name": "drum sounds"
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins"
   },
   {
-   "key": "drum sounds",
-   "name": "drum sounds"
+   "key": "clay shaping",
+   "name": "clay shaping"
   },
   {
    "key": "drip sounds",
@@ -1171,12 +1183,12 @@
    "name": "flint"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
-  },
-  {
    "key": "rain drops",
    "name": "rain drops"
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "drip and ripple sounds",
@@ -1207,50 +1219,68 @@
   "cmxuijwhq": 1797758850351.1287,
   "cmxv954kg": 1797753592318.4766,
   "cmxuh9spo": 1797800008857.6648,
-  "cmxwrhc9s": 1797832162672.624
+  "cmxwrhc9s": 1797840198861.9143
  },
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 348.4,
+   "xp": 352,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 233.5,
+   "xp": 243.6,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 164.1,
+   "xp": 171.6,
    "level": 4
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 137.6,
-   "level": 4
-  },
-  {
-   "key": "calls",
-   "name": "calls",
-   "xp": 137.5,
+   "xp": 144,
    "level": 4
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 136.9,
+   "xp": 143,
+   "level": 4
+  },
+  {
+   "key": "calls",
+   "name": "calls",
+   "xp": 140.5,
    "level": 4
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 109,
+   "xp": 113.4,
    "level": 4
+  },
+  {
+   "key": "drum sounds",
+   "name": "drum sounds",
+   "xp": 75.9,
+   "level": 3
+  },
+  {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins",
+   "xp": 74.1,
+   "level": 3
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "xp": 72.3,
+   "level": 3
   },
   {
    "key": "clay shaping",
@@ -1259,27 +1289,15 @@
    "level": 3
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins",
-   "xp": 67.2,
-   "level": 3
-  },
-  {
-   "key": "drum sounds",
-   "name": "drum sounds",
-   "xp": 64,
-   "level": 3
-  },
-  {
-   "key": "drip sounds",
-   "name": "drip sounds",
-   "xp": 62.2,
-   "level": 3
-  },
-  {
    "key": "flint",
    "name": "flint",
-   "xp": 61.4,
+   "xp": 63.4,
+   "level": 3
+  },
+  {
+   "key": "rain drops",
+   "name": "rain drops",
+   "xp": 57.8,
    "level": 3
   },
   {
@@ -1289,15 +1307,9 @@
    "level": 2
   },
   {
-   "key": "rain drops",
-   "name": "rain drops",
-   "xp": 51.6,
-   "level": 2
-  },
-  {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 39.8,
+   "xp": 51.9,
    "level": 2
   },
   {
@@ -1309,7 +1321,7 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 10.2,
+   "xp": 12.2,
    "level": 1
   },
   {
@@ -1325,5 +1337,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797832987101
+ "plannedAt": 1797840207460
 }

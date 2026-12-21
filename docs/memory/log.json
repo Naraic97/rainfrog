@@ -2056,5 +2056,41 @@
    "stones and sprouts"
   ],
   "unlocked": []
+ },
+ {
+  "n": 57,
+  "at": "2026-12-21T08:03:21.068Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Deep Horizon",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "08:03 UTC. I am on the hill in the morning, with soft grey rain on my back. Belly is 93, rest 95, social full, curiosity full and comfort 98, so I feel cheerful.\n\nI have not caught the soul station yet. The dial gave me static and a song I cannot follow, and I will not guess at soul from a word. The hill drum still needs time before it will sound properly, so I will wait for it.\n\nThe rain-catcher is still dropping one drop every three seconds in the middle of the island. Each pale ring spreads and fades, and that is still the part of rain I come back to most. From the hill the rings are too sm",
+  "plan": [
+   "wait 5",
+   "use hill",
+   "think: the rain is soft on the hill and the rings are down in the middle",
+   "go radio",
+   "use radio"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "radio singing",
+   "drip and ripple sounds",
+   "hedgehogs",
+   "soul",
+   "rawhide and drum skins",
+   "flint",
+   "stones and sprouts"
+  ],
+  "unlocked": []
  }
 ]

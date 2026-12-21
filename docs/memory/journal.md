@@ -576,3 +576,12 @@ Rest is good and curiosity is near full, so I can stay a little longer. The rain
 The flint is in my pack and the rawhide is still at the shrine. I am not touching either until someone shows me the hands. The frog-call question stays closed. Quill is not near, and that is fine for now.
 
 Plan: wait a few minutes, listen once more for the soul station, then go up the hill and look out over the rain.
+
+## Wake 57 · 2026-12-21 08:03 UTC
+08:03 UTC. I am on the hill in the morning, with soft grey rain on my back. Belly is 93, rest 95, social full, curiosity full and comfort 98, so I feel cheerful.
+
+I have not caught the soul station yet. The dial gave me static and a song I cannot follow, and I will not guess at soul from a word. The hill drum still needs time before it will sound properly, so I will wait for it.
+
+The rain-catcher is still dropping one drop every three seconds in the middle of the island. Each pale ring spreads and fades, and that is still the part of rain I come back to most. From the hill the rings are too small to see, so I will watch them from the puddle later.
+
+The flint is in my pack and the rawhide is still at the shrine. I am not touching either until someone shows me the hands. The frog-call question stays closed. Quill is not near.

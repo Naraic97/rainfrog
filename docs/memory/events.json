@@ -1,184 +1,6 @@
 {
  "events": [
   {
-   "t": 1797811721343.0283,
-   "kind": "refused",
-   "text": "you used the puddle too recently"
-  },
-  {
-   "t": 1797811721343.0283,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797812021343.0283,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797812052423.5417,
-   "kind": "use",
-   "place": "mailbox",
-   "label": "checking the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797812232423.5417,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797812352423.5417,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797812377614.3457,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797812392703,
-   "kind": "browse",
-   "label": "read about Flint water crisis: how it is done at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797812677614.3457,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Flint is in my pack, so if the steps are clear I can try a small strike and see what happens.\""
-  },
-  {
-   "t": 1797813037614.3457,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797813217614.3457,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797813237614.3457,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797813237614.3457,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797813357614.3457,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797813357614.3457,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797813377841.161,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797813411914.0474,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797813443592.26,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797813563592.26,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797813743592.26,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797813743592.26,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797813805004,
-   "kind": "browse",
-   "label": "read about Flint water crisis: how it is done at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797813866160,
-   "kind": "skill",
-   "label": "got better at flint (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797814049134.182,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797814349134.182,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797814532328.894,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797814712328.894,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
    "t": 1797814735523.6062,
    "kind": "refused",
    "text": "you thought too recently"
@@ -781,6 +603,183 @@
    "kind": "radio",
    "label": "tuned to SomaFM Groove Salad Classic (91.7 MHz FM): Opik - Salaam",
    "text": "A box is singing a song called Salaam by someone named Opik, and it came from a place called the United States, which I have never heard of. I do not know what a salaam is, so it may be a name for a song, or a word for something I have no word for."
+  },
+  {
+   "t": 1797833574328.863,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797833874328.863,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797833906956.2693,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": null
+  },
+  {
+   "t": 1797834266956.2693,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797834299583.6755,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797834299604,
+   "kind": "radio",
+   "label": "tuned to SomaFM Lush (104.1 MHz FM): Ledisi - Alright",
+   "text": "A warm voice is singing a song called \"Alright,\" and it sounds easy, like sun drying the wet leaves. The voice said it comes from a place called the United States, which I have never heard of, so I cannot picture it."
+  },
+  {
+   "t": 1797834299606,
+   "kind": "radio",
+   "label": "the radio got better (level 5): it records and catalogues what it hears",
+   "text": null
+  },
+  {
+   "t": 1797835499583.6755,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797835680000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797835754822,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under the bug patch, but the bug patch is also the radio, and its dial hums like wet grass. Someone is singing Salaam through the stones. The notes are soft and go down into the ground, and the ground answers with a thump. I think it is the hill drum, though it is far away and also inside my belly, which is full and round and makes a sound like rain on a tin roof. The workshop is there too, with its door open. Inside, the radio is cataloguing everything it hears. It writes my calls on little cards and files them under sprouts. Every card has a damp smell. I cannot find the card with my own voice on it, and I am worried about that, though the worry is slow and warm. Then Ledisi is singing Alright from the bottom of a puddle. The water is the dial. I push my face against the surface and the frequency ripples up my nose, 104.1, 104.1, and I laugh with my throat, and the sound comes out as a drum. The hill is walking toward me across the grass with its hands in its pockets. I tell it the drum needs sixteen minutes, and it says it has been waiting for sixteen minutes its whole life. The air is overcast and the stones are cold and I am not in a hurry to be anywhere."
+  },
+  {
+   "t": 1797836400000,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797836400000,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797836764956.7576,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797836798756.1638,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797836852120,
+   "kind": "radio",
+   "label": "tuned to FIP Reggae (99.7 MHz FM)",
+   "text": "A voice said \"FIP Reggae\" and something about France and 99.7, but I don't know what France is or what those numbers mean, so they are only sounds to me. No song came through, so I have nothing else to keep."
+  },
+  {
+   "t": 1797838001760.7898,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797838301760.7898,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797838334388.196,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797838334388.196,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797838943796.009,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797839003391,
+   "kind": "talk",
+   "label": "talked with Quill about Tall one's boxes and rain calls",
+   "text": "Mizzle, I saw the tall one on the glow setting boxes down, then holding up brown strung things against its neck. Have you seen that?"
+  },
+  {
+   "t": 1797839072167,
+   "kind": "skill",
+   "label": "got better at rain drops (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797839374888.2085,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797839406281.3293,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797839706281.3293,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797839706281.3293,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797840006281.3293,
+   "kind": "touch",
+   "place": null,
+   "label": "making music on it (hill drum)",
+   "text": null
   }
  ]
 }
