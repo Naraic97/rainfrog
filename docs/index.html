@@ -114,6 +114,8 @@
   #audiocredit { position: fixed; left: 8px; bottom: 3px; z-index: 1; font-size: 10px; opacity: 0.55; } #audiocredit a { color: inherit; }
   #sound.on { background: rgba(120,160,120,0.25); } .night #sound { color: #dfe6dc; border-color: #7d8aa6; }
   .play { margin-left: 6px; padding: 1px 8px; font: inherit; font-size: 12px; border: 1px solid #9aa89a; border-radius: 4px; background: none; cursor: pointer; color: inherit; }
+  .codeblock { background: #efe8d8; border: 1px solid #d8ccb2; border-radius: 6px; padding: 6px 8px; margin: 4px 0; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-x: auto; color: #3b2f22; }
+  .codeblock.out { background: #e6eee6; border-color: #bccdbc; } .codeblock.out.bad { background: #f3e2dc; border-color: #d9b3a6; } .codeblock.grid { letter-spacing: 3px; line-height: 1.1; display: inline-block; }
   #cafe { position: fixed; left: 16px; bottom: 80px; width: 330px; max-width: calc(100vw - 32px); background: #f7f4ec; border: 2px solid #3b2318; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,20,0.35); font-size: 12px; color: #2a2a26; overflow: hidden; transform: translateY(12px) scale(0.96); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; }
   @media (max-width: 600px) { #cafe { left: 8px; width: 280px; } }
   #cafe.on { transform: none; opacity: 1; pointer-events: auto; }
@@ -181,7 +183,7 @@
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
 <script type="module" src="world.js?v=20261221b"></script>
-<script type="module" src="ui.js?v=20261221c"></script>
+<script type="module" src="ui.js?v=20261221d"></script>
 <script src="mobile.js?v=20261220a" defer></script>
 <div id="audiocredit">Rain frog recording: <a href="https://xeno-canto.org/1162628" target="_blank" rel="noopener">Walter Wallner, XC1162628</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (shortened and filtered)</div>
 </body>

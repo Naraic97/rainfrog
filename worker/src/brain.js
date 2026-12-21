@@ -10,6 +10,7 @@ import * as knap from './knap.js';
 import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
+import * as lab from './lab.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
@@ -348,6 +349,30 @@ export function shouldThink(sim, m, now, cfg) {
   return (sim.queue || []).length < 2;
 }
 
+
+// The slate. It exists for him once he has made something to write or count on; nobody tells him that is what opens it.
+export const LAB_EVERY_MS = 4 * 60_000;
+const LAB_MADE = /\b(tablet|slate|tally|tallies|abacus|counting (?:stones?|board|sticks?)|scratch(?:ed|ing)? (?:board|stone|slate|tablet)|marking (?:stone|stick)|writing (?:stone|slab|board|tablet))\b/i;
+const LAB_PURPOSE = /\b(write|writing|tally|tallies|keep count|counting with|record(?:s|ing)? (?:numbers|counts))\b/i;
+export const labOpened = (m) => !!(m.lab && m.lab.open) || (m.creations || []).some((c) => (c.kind === 'own' || c.kind === 'build') && (LAB_MADE.test(c.name || '') || LAB_PURPOSE.test(`${c.desc || ''} ${c.for || ''}`)));
+export function parseCode(raw) {
+  let t = String(raw || '').replace(/^```[a-z]*\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+  if (!t) return null;
+  const lines = t.split('\n');
+  const first = lines[0].replace(/^(name|program)\s*:\s*/i, '').replace(/^[#/ ]+/, '').replace(/\.js$/i, '').trim();
+  if (lines.length > 1 && /^[\p{L}\p{N} _'\-]{1,30}$/u.test(first)) return { name: first.toLowerCase(), code: lines.slice(1).join('\n').trim() };
+  return { name: 'program', code: t };
+}
+const LAB_MANUAL = 'Your slate can hold small programs for a tiny machine. It does exactly what the words say and nothing else, and it tells you what it printed or where it got lost. Its words: let x = 5; const w = "rain"; if (x > 3) { } else { }; while (x < 9) { x++; }; for (let i = 0; i < 10; i++) { }; for (const item of list) { }; function f(a, b) { return a + b; }; lists [1, 2, 3] with list.push(4), list.length, list[0], list.map(x => x * 2), list.filter(x => x > 1), list.join(","); things {size: 3} read as t.size; print(...); range(5); len(x); Math.floor, Math.random(), Math.abs, Math.min, Math.max, Math.sqrt, Math.pow; dot(x, y) marks a square on a 16 by 16 grid (0 to 15); tone(hz, ms) makes a note; and facts you can read: island.belly, island.rest, island.social, island.curiosity, island.comfort (0 to 100), island.hour (0 to 23 of the island day), island.weather, island.things (how many things you have made).';
+function labLines(m) {
+  const files = (m.lab && m.lab.files) || [];
+  const out = [LAB_MANUAL];
+  if (files.length) {
+    out.push('On your slate now:\n' + files.slice().sort((a, b) => b.at - a.at).map((f, i) => `- "${f.name}" (run ${f.runs}x): ${f.error ? `it stopped with: ${f.error}` : f.out.length ? `it printed: ${f.out.slice(0, 4).join(' / ')}` : 'it printed nothing'}${f.dots ? '; it marked squares on the grid' : ''}${f.notes && f.notes.length ? '; it made notes' : ''}${i < 2 ? `\n  ${f.code.replace(/\n/g, '\n  ')}` : ''}`).join('\n'));
+  } else out.push('Nothing is written on your slate yet.');
+  return out.join('\n\n');
+}
+
 export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const canMake = now - (m.lastMakeAt || 0) >= MAKE_EVERY_MS && (m.creations || []).length < MAX_CREATIONS;
   const sk = skillsOf(sim, m, memory);
@@ -374,6 +399,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
+    ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
     ...((m.pack || []).length && now - (m.tryAt || 0) >= trial.TRY_EVERY_MS ? ['=== TRY ===  (optional: work things from your pack, alone or together, with your hands, to see what comes of it. Nobody can tell you in advance; the island decides, and it may not work, or only half work. Different from USE, which is for making something to stand on the island. Write: the pack ids, then | then what you hope to make or find out)', 'p1, p2 | what I hope to find out'] : []),
     ...(cordage.fibreIn(m) ? ['=== TWIST ===  (optional: work the plant fibre in your pack into something you can tie with. It may hold, or it may fray. Write: yes)', 'yes'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
@@ -424,6 +450,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}`).join('; '));
   for (const l of wishLines(m, now)) parts.push(l);
   for (const l of shelf.promptLines(m, now)) parts.push(l);
+  if (labOpened(m)) parts.push(labLines(m));
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
   const lastUses = (m.events || []).filter((e) => e.kind === 'use').slice(-5);
   if (lastUses.length === 5 && lastUses.every((e) => e.place && e.place === lastUses[0].place)) parts.push(`You have been at ${lastUses[0].place} five times in a row. Staying is fine if you want to; you may also like to do something else.`);
@@ -458,12 +485,13 @@ export function readReply(text, maxSteps = 5) {
   const took = section('TOOK').replace(/\s+/g, ' ').trim().slice(0, 420);
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const tryReq = trial.parseTry(section('TRY'));
+  const codeReq = parseCode(section('CODE'));
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, try: tryReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1208,6 +1236,31 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       }
     }
   }
+  // the slate: a small program is run in the sealed machine and what it did is kept, shown to him, and shown on the page
+  let labNow = m.lab || null, codeAt = m.codeAt || 0;
+  if (labOpened({ ...m, creations }) && !(labNow && labNow.open)) {
+    labNow = { open: true, openedAt: now, files: (labNow && labNow.files) || [] };
+    events = [...events, { t: now, kind: 'learned', label: 'found his slate can hold small programs', text: null }].slice(-KEEP_EVENTS);
+  }
+  if (r.code && labNow && labNow.open) {
+    const files = labNow.files || [];
+    const same = files.find((f) => f.name === r.code.name);
+    if (now - codeAt < LAB_EVERY_MS) problems.push('CODE: you wrote a program a little while ago. Give it a while.');
+    else if (!r.code.code) problems.push('CODE: there was no program under the name');
+    else if (r.code.code.length > lab.MAX_CODE) problems.push(`CODE: the slate only has room for ${lab.MAX_CODE} marks in one program`);
+    else if (!same && files.length >= lab.MAX_FILES) problems.push('CODE: your slate is full. Use the name of a program you already have to change that one.');
+    else {
+      const hour = Math.floor(((now % (6 * 3600_000)) / (6 * 3600_000)) * 24);
+      const nd = next.needs || {};
+      const island = { belly: Math.round(nd.belly || 0), rest: Math.round(nd.rest || 0), social: Math.round(nd.social || 0), curiosity: Math.round(nd.curiosity || 0), comfort: Math.round(nd.comfort || 0), hour, weather: next.weather ? life.weatherSentence(next.weather) : '', things: creations.length };
+      const res = lab.run(r.code.code, island);
+      const file = { name: r.code.name, code: r.code.code, prev: same ? same.code : null, out: res.out, error: res.error, dots: res.dots, notes: res.notes, at: now, runs: (same ? same.runs : 0) + 1 };
+      labNow = { ...labNow, files: [...files.filter((f) => f.name !== file.name), file].slice(-lab.MAX_FILES) };
+      codeAt = now;
+      events = [...events, { t: now, kind: 'make', label: `ran “${file.name}” on the slate`, text: res.error ? `It stopped: ${res.error}` : res.out.length ? `It printed: ${res.out.slice(0, 6).join(' / ')}` : 'It printed nothing.' }].slice(-KEEP_EVENTS);
+      m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'code program slate script'), USE_XP * (res.error ? 1 : 2));
+    }
+  }
   // what he made of what he just read: kept with the lookup and shown in the log
   let browsedNow = m.browsed, browsingNow = m.browsing;
   if (r.took && m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 && r.took.length > 12 && !/^what i took from it$/i.test(r.took)) {
@@ -1217,12 +1270,11 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
-  // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -1240,6 +1292,7 @@ export function publicState(sim, m, now) {
     heard: (m.heard || []).slice(-6),
     wishes: (m.wishes || []).slice(-8),
     tech: techOf(m),
+    lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-6),
     gifts: (m.gifts || []).slice(-20),

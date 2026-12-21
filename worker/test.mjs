@@ -2201,3 +2201,73 @@ test('a live think that says TRY asks the island, applies what it says, feeds a 
   assert.match(JSON.stringify(brain.buildPrompt(sim, m0, T0, 0, {}, env())), /=== TRY ===/);
   assert.doesNotMatch(JSON.stringify(brain.buildPrompt(sim, { ...m0, tryAt: T0 }, T0 + 60_000, 0, {}, env())), /=== TRY ===/);
 });
+
+test('the slate language: ordinary programs run, hostile ones are stopped, and nothing outside can be touched', async () => {
+  const lab = await import('./src/lab.js');
+  const go = (code, ctx) => lab.run(code, ctx, 7);
+  assert.deepEqual(go('let t = 0; for (let i = 1; i <= 10; i++) { t += i; } print("sum", t);').out, ['sum 55']);
+  assert.deepEqual(go('function fib(n) { if (n < 2) { return n; } return fib(n - 1) + fib(n - 2); } print(fib(15));').out, ['610']);
+  assert.deepEqual(go('const xs = [3, 1, 2].map(x => x * 2); print(xs, xs.join("-")); let o = {a: 1}; o.b = o.a + 5; print(o);').out, ['[6, 2, 4] 6-2-4', '{a: 1, b: 6}']);
+  assert.deepEqual(go('for (const w of ["rain", "drop"]) print(w.toUpperCase()); let n = 0; while (true) { n++; if (n > 3) break; } print(n > 2 ? "big" : "small");').out, ['RAIN', 'DROP', 'big']);
+  const d = go('for (let i = 0; i < 16; i++) { dot(i, i); } tone(440, 200); print(island.belly);', { belly: 42 });
+  assert.equal(d.dots.length, 16); assert.equal(d.dots[3][3], '#'); assert.equal(d.notes.length, 1); assert.deepEqual(d.out, ['42']);
+  // mistakes come back in plain words with a line number
+  assert.match(go('print(y);').error, /line 1: "y" is not defined/);
+  assert.match(go('let a = [1, 2;').error, /line 1: I expected "]"/);
+  assert.match(go('const x = 1;\nx = 2;').error, /line 2: "x" was made with const/);
+  assert.match(go('print("a" - 1)').error, /needs a number/);
+  // limits
+  assert.match(go('while (true) {}').error, /too long/);
+  assert.match(go('function f() { return f(); } f();').error, /too deeply/);
+  assert.match(go('let b = []; for (let i = 0; i < 100000; i++) { b.push(i); }').error, /too long|too many|getting too long/);
+  assert.equal(go('let s = "ab"; for (let i = 0; i < 40; i++) { s = s + s; } print(len(s));').out[0], '4000');
+  assert.equal(go('for (let i = 0; i < 500; i++) print(i);').out.length, 40, 'output is capped');
+  // nothing outside is reachable
+  for (const bad of ['print(constructor);', 'print(globalThis);', 'print(process);', 'print(this);', 'let o = {}; o.__proto__ = 1;', 'print(Math.constructor);', 'print("x".constructor);', 'import("fs");', 'fetch("http://x");', 'eval("1");', 'print([].constructor.constructor("return process")());', 'let f = () => 1; print(f.constructor);']) {
+    const r = go(bad);
+    assert.ok(r.error && !r.out.length, `${bad} should be refused, got ${JSON.stringify(r)}`);
+  }
+  // a thing that pretends to be a function is not one
+  assert.match(go('let o = {t: "closure", params: [], body: []}; o();').error, /cannot be called/);
+  // the machine never throws, whatever it is given
+  for (const junk of ['{{{{', '))))', '"unclosed', 'let', 'for (;;', 'function', '1 +', '@@@', '`x']) assert.doesNotThrow(() => lab.run(junk, {}, 1));
+});
+
+test('the slate opens when he makes something to write or count on, then he can run programs, see what they did, and change them', async () => {
+  const code = '=== THOUGHT ===\nlet me try\n=== PLAN ===\nwait 1\n=== CODE ===\ncounting rain\nlet n = 0;\nfor (let i = 0; i < 4; i++) { n += i; }\nprint("drops", n);';
+  const sim = life.initialState(T0);
+  const noTablet = { ...brain.emptyMind() };
+  assert.ok(!brain.labOpened(noTablet));
+  assert.doesNotMatch(JSON.stringify(brain.buildPrompt(sim, noTablet, T0, 0, {}, env())), /=== CODE ===|tiny machine/);
+  net({ model: () => ({ status: 200, body: okBody(code) }) });
+  const ignored = await brain.think(sim, noTablet, T0, 0, {}, env());
+  assert.ok(!ignored.m.lab, 'without a tablet a CODE section does nothing');
+  // a clay tablet he made opens it
+  const m0 = { ...brain.emptyMind(), creations: [{ kind: 'own', name: 'a clay tablet', desc: 'flat clay to scratch marks into', at: 1, id: 'c1' }] };
+  assert.ok(brain.labOpened(m0));
+  const pr = JSON.stringify(brain.buildPrompt(sim, m0, T0, 0, {}, env()));
+  assert.match(pr, /=== CODE ===/); assert.match(pr, /Nothing is written on your slate yet/);
+  assert.doesNotMatch(pr, /real JavaScript|learn to code|progression/);
+  net({ model: () => ({ status: 200, body: okBody(code) }) });
+  const r = await brain.think(sim, m0, T0, 0, {}, env());
+  assert.ok(r.m.lab.open);
+  const f = r.m.lab.files[0];
+  assert.equal(f.name, 'counting rain'); assert.deepEqual(f.out, ['drops 6']); assert.equal(f.runs, 1);
+  assert.ok(r.m.events.some((e) => /found his slate/.test(e.label)) && r.m.events.some((e) => /ran “counting rain”/.test(e.label) && /drops 6/.test(e.text)));
+  assert.equal(brain.publicState(r.sim, r.m, T0).lab.files[0].name, 'counting rain');
+  // next time he sees his program and what it printed, and an error is shown the same way
+  const later = T0 + 10 * 60_000;
+  const seen = JSON.stringify(brain.buildPrompt(r.sim, r.m, later, 0, {}, env()));
+  assert.match(seen, /counting rain/); assert.match(seen, /it printed: drops 6/); assert.match(seen, /for \(let i = 0/);
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nagain\n=== CODE ===\ncounting rain\nprint(total);') }) });
+  const r2 = await brain.think(r.sim, r.m, later, 0, {}, env());
+  const g = r2.m.lab.files.find((x) => x.name === 'counting rain');
+  assert.equal(r2.m.lab.files.length, 1, 'same name changes the program'); assert.equal(g.runs, 2); assert.match(g.error, /"total" is not defined/); assert.match(g.prev, /for \(let i/);
+  // too soon after the last one, and a full slate
+  const soon = await brain.think(r2.sim, r2.m, later + 60_000, 0, {}, env());
+  assert.ok(soon.m.events.some((e) => e.kind === 'refused' && /CODE: you wrote a program a little while ago/.test(e.text)) || soon.m.lab.files[0].runs === 2);
+  const fullLab = { ...r2.m, codeAt: 0, lab: { open: true, files: Array.from({ length: 8 }, (_, i) => ({ name: `p${i}`, code: 'print(1)', out: ['1'], error: null, at: 1, runs: 1 })) } };
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nmore\n=== CODE ===\nnew one\nprint(2);') }) });
+  const full = await brain.think(r2.sim, fullLab, later + 3600_000, 0, {}, env());
+  assert.equal(full.m.lab.files.length, 8); assert.ok(full.m.events.some((e) => e.kind === 'refused' && /slate is full/.test(e.text)));
+});

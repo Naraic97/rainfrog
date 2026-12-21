@@ -44,6 +44,19 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     wi.append(el('p', 'quiet', 'Answer a wish, or leave something for him on the offer table, in the Gifts tab.'));
     view.append(wi);
   }
+  // the slate: the small programs he has written and what they did
+  if (L.lab) {
+    const sl = el('div', 'entry'); sl.append(el('h2', '', 'THE SLATE'));
+    if (!L.lab.files.length) sl.append(el('p', 'quiet', 'Nothing written on it yet.'));
+    for (const f of L.lab.files.slice().sort((a, b) => b.at - a.at)) {
+      sl.append(el('p', 'k', `${f.name} · run ${f.runs}x · ${ago(f.at)}`));
+      sl.append(el('pre', 'codeblock', f.code));
+      sl.append(el('pre', 'codeblock out' + (f.error ? ' bad' : ''), f.error ? `stopped: ${f.error}` : f.out.length ? f.out.join('\n') : '(it printed nothing)'));
+      if (f.dots) sl.append(el('pre', 'codeblock grid', f.dots.join('\n').replace(/\./g, '·')));
+      if (f.notes && f.notes.length) sl.append(el('p', 'quiet', '♪ ' + f.notes.map((n) => `${n.hz} Hz for ${n.ms} ms`).join(', ')));
+    }
+    view.append(sl);
+  }
   // how far his making has come, like the first people's, one craft from the last
   if (L.tech) {
     const te = el('div', 'entry'); te.append(el('h2', '', 'HOW FAR HE HAS COME'));
