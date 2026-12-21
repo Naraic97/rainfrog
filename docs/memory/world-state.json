@@ -1,34 +1,34 @@
 {
- "t": 1797887288519,
+ "t": 1797890748833,
  "pos": {
-  "name": "the workshop",
-  "x": -9.3,
-  "z": 2.6,
+  "name": "the offering shrine",
+  "x": -4.5,
+  "z": -9.6,
   "uses": {
-   "workbench": {
-    "doing": "working at the workbench",
-    "minutes": 8,
+   "offerings": {
+    "doing": "looking over what was left at the shrine",
+    "minutes": 4,
     "cooldown": 5,
     "restores": {
-     "curiosity": 22,
+     "curiosity": 14,
      "comfort": 4
     }
    }
   }
  },
- "yaw": -0.3748407153555979,
+ "yaw": 3.04467502579543,
  "needs": {
-  "belly": 57.687130759006045,
-  "rest": 76.79850165947806,
-  "social": 95.2858317988643,
-  "curiosity": 98.92207569851344,
-  "comfort": 96.64976957261824
+  "belly": 42.145544569363004,
+  "rest": 96.48068375515406,
+  "social": 92.46985402108648,
+  "curiosity": 98.3346760904948,
+  "comfort": 97.03101944444441
  },
  "cooldowns": {
   "wander": 1797860307890.4167,
-  "cafe:browse": 1797886708464.336,
-  "think": 1797888894492.6257,
-  "bugpatch:feed": 1797882372202.5366,
+  "cafe:browse": 1797889199046.4065,
+  "think": 1797891083046.4065,
+  "bugpatch:feed": 1797892920000,
   "puddle:soak": 1797885114533.529,
   "mailbox:mail": 1797885115693.5857,
   "hill:lookout": 1797886109167.1917,
@@ -44,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797886382436.0461,
+  "shrine:offerings": 1797890749074.6963,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -91,18 +91,18 @@
   },
   {
    "a": "think",
-   "text": "the second ring trails the first, and I can see it from the stone rim"
+   "text": "the rings are still the part of rain I keep coming back to"
   }
  ],
  "recent": [
   "go",
-  "use:cafe",
+  "use:bugpatch",
   "go",
+  "go",
+  "use:cafe",
   "think",
   "go",
-  "go",
-  "go",
-  "go"
+  "use:shrine"
  ],
  "act": {
   "kind": "wait",
@@ -110,34 +110,34 @@
   "segs": [
    {
     "k": "do",
-    "start": 1797887207759.8052,
-    "end": 1797887507759.8052,
+    "start": 1797890449074.6963,
+    "end": 1797891349074.6963,
     "at": {
-     "name": "the workshop",
-     "x": -9.3,
-     "z": 2.6,
+     "name": "the offering shrine",
+     "x": -4.5,
+     "z": -9.6,
      "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
+      "offerings": {
+       "doing": "looking over what was left at the shrine",
+       "minutes": 4,
        "cooldown": 5,
        "restores": {
-        "curiosity": 22,
+        "curiosity": 14,
         "comfort": 4
        }
       }
      }
     },
-    "planned": 300000,
+    "planned": 900000,
     "use": "wait",
     "doing": "sitting quietly"
    }
   ],
-  "start": 1797887207759.8052,
-  "end": 1797887507759.8052,
+  "start": 1797890449074.6963,
+  "end": 1797891349074.6963,
   "intent": {
    "a": "wait",
-   "minutes": 5
+   "minutes": 15
   }
  },
  "seed": 1337,
@@ -151,13 +151,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797886052500,
+  "at": 1797889762329,
   "code": 1,
   "kind": "clear",
-  "tempC": 5.6,
+  "tempC": 5.5,
   "rainMm": 0,
-  "windKmh": 17,
-  "cloud": 32,
+  "windKmh": 18,
+  "cloud": 26,
   "day": false
  },
  "things": [
@@ -2538,12 +2538,12 @@
    "name": "flint and rawhide"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
-  },
-  {
    "key": "plant fibres",
    "name": "plant fibres"
+  },
+  {
+   "key": "squeakers",
+   "name": "squeakers"
   },
   {
    "key": "hedgehogs",
@@ -2578,13 +2578,13 @@
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 255.2,
+   "xp": 257.2,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 204.8,
+   "xp": 206.8,
    "level": 5
   },
   {
@@ -2596,7 +2596,7 @@
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 169.8,
+   "xp": 171.8,
    "level": 4
   },
   {
@@ -2614,7 +2614,7 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 114.52,
+   "xp": 116.52,
    "level": 4
   },
   {
@@ -2656,8 +2656,14 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 61.4,
+   "xp": 63.4,
    "level": 3
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 41.4,
+   "level": 2
   },
   {
    "key": "squeakers",
@@ -2666,15 +2672,9 @@
    "level": 2
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 35.2,
-   "level": 2
-  },
-  {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 32.2,
+   "xp": 34.2,
    "level": 2
   },
   {
@@ -2690,5 +2690,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797887298517
+ "plannedAt": 1797890761348
 }

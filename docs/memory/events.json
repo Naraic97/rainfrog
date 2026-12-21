@@ -1,133 +1,6 @@
 {
  "events": [
   {
-   "t": 1797867106531,
-   "kind": "refused",
-   "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
-  },
-  {
-   "t": 1797867174702.7688,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797867194702.7688,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797867434702.7688,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797867434702.7688,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797867668978,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797867734702.7688,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797867769442.4072,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a robin",
-   "text": null
-  },
-  {
-   "t": 1797867853527,
-   "kind": "skill",
-   "label": "got better at hedgehogs (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797868017753.1116,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797868052906.6853,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797868232906.6853,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797868267646.3237,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797868507646.3237,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797868542385.9622,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797868782385.9622,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797869082385.9622,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797869117125.6006,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797869151865.239,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
    "t": 1797869391865.239,
    "kind": "go",
    "place": "shrine",
@@ -805,6 +678,132 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797887507759.8052,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797887520000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797887598621,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under the wet leaves, and the vine at the shrine is hanging over me like a rope made of green water. I pull on it. It bends and bends and does not tear, and each bend makes a small sound, like a drum with the skin loosened. Somewhere a radio is singing about cotton, but the cotton is white and soft and grows on the mailbox, and the robin is sitting inside the mailbox reading it aloud to me in a voice that is mostly my own voice. I want to ask the robin how you soak a vine, but when I open my mouth only rain comes out, small and cold and in the shape of stones. The stones start to sprout. Tiny green stalks push up between my toes and they are full of the same fibres I was supposed to be careful with. The bug patch is somewhere under the floor. I can hear it humming. My belly is hollow and tells me so, and the hollow has a shape like the shrine, so I walk into it and the offering bowl is full of beetles that all taste like the word \"later.\" Then the rain starts to drum on the roof, the real drum, and I know I am still in the burrow, and the vine is still hanging, and it has not torn yet."
+  },
+  {
+   "t": 1797888240000,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797888268651.429,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797888568651.429,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797888599046.4065,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797888653476,
+   "kind": "browse",
+   "label": "read about Māori culture: how it is done at the cafe (looked up “how: stripping fibre from a vine by soaking”)",
+   "text": "Other traditional buildings. The standard building in a classic Māori settlement was a simple sleeping whare puni (house/hut) about 2 metres x 3 metres with a low roof, an earth floor, no window and a single low doorway. Heating was provided by a small open fire in winter. There was no chimney. Material used in…"
+  },
+  {
+   "t": 1797888899046.4065,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I liked the small sleeping houses best."
+  },
+  {
+   "t": 1797888905046.4065,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "They had a low roof, an earth floor, one low doorway and no window, and a little fire in winter with no chimney, so they were made from simple things."
+  },
+  {
+   "t": 1797888917046.4065,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I am going to look up other Polynesian history now."
+  },
+  {
+   "t": 1797888923046.4065,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797888923046.4065,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A house can be simple and still be a home. I will see what other people in those islands built.\""
+  },
+  {
+   "t": 1797889283046.4065,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797889309074.6963,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797890209074.6963,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797890449074.6963,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797890449074.6963,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797890720903,
+   "kind": "workshop",
+   "label": "someone left Cannabis Seeds on the offer table",
    "text": null
   }
  ]

@@ -703,3 +703,14 @@ The flint is not in my pack. The rawhide and the hide are where they were, and I
 The soul station at 90.5 has not come through on the dial. Quill is not near.
 
 Plan: eat at the bug patch because my belly is the lowest need, then sit in the puddle and watch the rings.
+
+## Wake 68 · 2026-12-21 22:05 UTC
+Reflection 68, 22:05 UTC. Night on the island, cool and damp, and I am sitting near the shrine. Belly is 58, the lowest need, so I will eat first. Rest, social and curiosity are good, and I feel cheerful.
+
+My pack check shows the clay, the small hand drum, the rawhide scrap, the sticks and twigs, the dried rawhide and the leather scrap. The flint is not in it, so my notes were wrong about that again and I have fixed them. Someone left seeds on the offer table. I do not know what they are for, so I will look at them and not plant them on a guess.
+
+The rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it spread from the bowl, and the wet spots darken and dry. I keep coming back to this more than anything else.
+
+The vines at the shrine are the same question as before. I can see them, but I still do not know how they are soaked or stripped, so I will leave them alone.
+
+I made one small change: a third, low croak pulse at the end of my rain call in docs/sounds.json. It is my own guess and I have not heard it. The soul station has not come through, and Quill is not near.
