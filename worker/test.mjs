@@ -2124,3 +2124,80 @@ test('flint chips help him make cord: one is used up, the cord holds more often,
   const last = cordage.twist({ pack: [vine, { ...heap, chips: 1 }], packNext: 3 }, 5, 0.9);
   assert.ok(!last.pack.some((p) => /flint chips/.test(p.name)));
 });
+
+test('traits: what things are like comes from their names or from the judge, and a sharp hard thing that is not a chip is a cutter', async () => {
+  const props = await import('./src/props.js');
+  const t = (name, extra = {}) => props.traitsOf({ name, note: '', ...extra });
+  assert.ok(t('a few flint chips').includes('small') && t('a few flint chips').includes('sharp'));
+  assert.ok(t('a green vine').includes('springy') && t('a green vine').includes('fibrous'));
+  assert.ok(t('a length of twisted cord').includes('tough'));
+  assert.deepEqual(t('a strange thing', { traits: ['springy', 'nonsense', 'long'] }), ['springy', 'long']);
+  assert.ok(props.isCutter({ name: 'a sharp flint flake' }));
+  assert.ok(!props.isCutter({ name: 'a few flint chips' }), 'chips are too small to work wood');
+  assert.ok(!props.isCutter({ name: 'a lump of flint' }));
+  assert.ok(props.isCutter({ name: 'a crude bone blade', traits: ['sharp', 'hard', 'light'] }), 'anything sharp and hard counts, whatever it is called');
+  // so carving is allowed by a made edge, and not by chips
+  const base = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a few flint chips', note: '' }] };
+  assert.equal(brain.missingFor(base, 'tuning pegs carved from twigs').id, 'cutter');
+  assert.equal(brain.missingFor({ ...base, pack: [{ id: 'p1', name: 'a crude blade', note: '', traits: ['sharp', 'hard'] }] }, 'tuning pegs carved from twigs'), null);
+});
+
+test('TRY: parsing, checks, and the judge reply is cleaned before it touches his pack', async () => {
+  const trial = await import('./src/trial.js');
+  assert.deepEqual(trial.parseTry('p1, p3 | to see if it throws'), { ids: ['p1', 'p3'], intent: 'to see if it throws' });
+  assert.equal(trial.parseTry('none'), null);
+  const m = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a green stick', note: '' }, { id: 'p2', name: 'a green vine', note: '' }], packNext: 3 };
+  assert.match(trial.canTry(m, { ids: ['p9'], intent: 'to see what happens' }, T0).error, /nothing in your pack with the id p9/);
+  assert.match(trial.canTry(m, { ids: ['p1'], intent: 'hm' }, T0).error, /say what you hope/);
+  assert.match(trial.canTry({ ...m, tryAt: T0 }, { ids: ['p1'], intent: 'to see what happens' }, T0 + 60_000).error, /a little while ago/);
+  const ok = trial.canTry(m, { ids: ['p1', 'p2'], intent: 'to see what they do together' }, T0);
+  assert.equal(ok.items.length, 2);
+  // the prompt shows traits, forbids recipes, and never names what he should try
+  const jp = trial.judgePrompt(m, ok.items, 'to see what they do together', { placeName: 'the pond', weather: 'raining', life: trial.ISLAND_LIFE.pond });
+  assert.match(jp.user, /springy/);
+  assert.match(jp.system, /Never say what would have worked/);
+  // a messy reply: ids he does not hold, made-up traits, huge effects and extra items are all trimmed
+  const v = trial.readJudge('Sure!\n{"what_happens":"The stick bent and the vine slipped off.","used_up":["p2","p7"],"worn":["p1"],"new_items":[{"name":"a crude bow!!","note":"weak","traits":["springy","magic","long"]},{"name":"x","note":"","traits":[]},{"name":"a second thing","note":"","traits":["hard"]},{"name":"a third","note":"","traits":[]}],"effect":{"belly":900,"comfort":-5,"mana":3},"catch":"a small fish"}', ['p1', 'p2']);
+  assert.deepEqual(v.usedUp, ['p2']);
+  assert.deepEqual(v.worn, ['p1']);
+  assert.equal(v.items.length, 1, 'bad names dropped and at most two considered');
+  assert.deepEqual(v.items[0].traits, ['springy', 'long']);
+  assert.equal(v.items[0].name, 'a crude bow');
+  assert.deepEqual(v.effect, { belly: 25 });
+  assert.ok(trial.readJudge('no json here', ['p1']).error);
+  // applying: used-up things go, new ones are added with room, and the try is remembered
+  const out = trial.applyTry(m, { intent: 'to see what they do together' }, ok.items, v, T0);
+  assert.ok(!out.pack.some((p) => p.id === 'p2') && out.pack.some((p) => p.name === 'a crude bow' && p.traits.includes('springy')));
+  assert.equal(out.tries.length, 1);
+  // a full pack leaves new things out rather than overflowing
+  const full = { ...m, pack: Array.from({ length: 6 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 7 };
+  const o2 = trial.applyTry(full, { intent: 'to see' }, [full.pack[0]], { what: 'x', usedUp: [], worn: [], items: [{ name: 'a new thing', note: '', traits: [] }] }, T0);
+  assert.equal(o2.pack.length, 6);
+});
+
+test('a live think that says TRY asks the island, applies what it says, feeds a hungry frog a little, and a quiet island costs him nothing', async () => {
+  assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== TRY ===\np1, p2 | to see what they do together').try);
+  const judge = '{"what_happens":"The green stick bent, but the vine slid off the end.","used_up":[],"worn":["p1"],"new_items":[{"name":"a crude bent stick","note":"it springs back, but weakly","traits":["springy","long"]}],"effect":{"belly":40},"catch":"a water beetle"}';
+  const think = '=== THOUGHT ===\ntry\n=== PLAN ===\nwait 1\n=== TRY ===\np1, p2 | to see what a bent stick and a vine do together';
+  const m0 = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a green stick', note: '', at: 1, uses: 0 }, { id: 'p2', name: 'a green vine', note: '', at: 1, uses: 0 }], packNext: 3 };
+  const sim = life.initialState(T0);
+  sim.needs = { ...sim.needs, belly: 20 };
+  const calls = net({ model: (n) => ({ status: 200, body: okBody(n === 1 ? think : judge) }) });
+  const r = await brain.think(sim, m0, T0, 0, {}, env());
+  assert.equal(calls.model.length, 2, 'one call to think, one to the island');
+  assert.ok(r.m.pack.some((p) => p.name === 'a crude bent stick' && p.made) && r.m.pack.length === 3);
+  assert.equal(r.m.tryAt, T0);
+  assert.equal(r.m.tries.length, 1);
+  assert.equal(r.sim.needs.belly, 45, 'a small catch fed him, capped');
+  const ev = r.m.events.find((e) => /tried/.test(e.label || ''));
+  assert.ok(ev && /vine slid off/.test(ev.text) && /a water beetle/.test(ev.text));
+  // the island does not answer: nothing changes and he can try again soon
+  net({ model: (n) => (n === 1 ? { status: 200, body: okBody(think) } : { status: 500, body: 'x' }) });
+  const q = await brain.think(sim, m0, T0, 0, {}, env());
+  assert.equal(q.m.pack.length, 2);
+  assert.ok(!q.m.tryAt);
+  assert.ok(q.m.events.some((e) => e.kind === 'refused' && /TRY: nothing came of it/.test(e.text)));
+  // the section is offered with things in the pack, and not straight after a try
+  assert.match(JSON.stringify(brain.buildPrompt(sim, m0, T0, 0, {}, env())), /=== TRY ===/);
+  assert.doesNotMatch(JSON.stringify(brain.buildPrompt(sim, { ...m0, tryAt: T0 }, T0 + 60_000, 0, {}, env())), /=== TRY ===/);
+});

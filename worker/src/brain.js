@@ -8,6 +8,8 @@ import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
 import * as knap from './knap.js';
 import * as cordage from './cordage.js';
+import * as props from './props.js';
+import * as trial from './trial.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
@@ -285,7 +287,8 @@ export function missingFor(m, text) {
   const owned = ownedNames(m);
   for (const n of NEEDS) {
     if (!n.for.test(String(text || ''))) continue;
-    if (!n.have.test(owned) || (n.material && !n.material.test(owned))) return n;
+    const byTraits = n.id === 'cutter' && props.cutterIn(m);
+    if ((!n.have.test(owned) && !byTraits) || (n.material && !n.material.test(owned))) return n;
   }
   return null;
 }
@@ -371,6 +374,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
+    ...((m.pack || []).length && now - (m.tryAt || 0) >= trial.TRY_EVERY_MS ? ['=== TRY ===  (optional: work things from your pack, alone or together, with your hands, to see what comes of it. Nobody can tell you in advance; the island decides, and it may not work, or only half work. Different from USE, which is for making something to stand on the island. Write: the pack ids, then | then what you hope to make or find out)', 'p1, p2 | what I hope to find out'] : []),
     ...(cordage.fibreIn(m) ? ['=== TWIST ===  (optional: work the plant fibre in your pack into something you can tie with. It may hold, or it may fray. Write: yes)', 'yes'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
@@ -453,12 +457,13 @@ export function readReply(text, maxSteps = 5) {
   const strike = /^\s*(yes|strike)/i.test(section('STRIKE').split('\n')[0]);
   const took = section('TOOK').replace(/\s+/g, ' ').trim().slice(0, 420);
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
+  const tryReq = trial.parseTry(section('TRY'));
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, try: tryReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -467,7 +472,7 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 3000, temperature: opts.design ? 0.7 : 1, system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 3000, temperature: opts.temp ?? (opts.design ? 0.7 : 1), system, messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();
@@ -1172,6 +1177,37 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'cord string fibre'), USE_XP * (out.outcome === 'cord' ? 2 : 1));
     }
   }
+  // trying things from the pack: the island decides what comes of it, from what the things are like and where he is
+  let tryAt = m.tryAt || 0, tries = m.tries || [];
+  if (r.try) {
+    const can = trial.canTry({ ...m, pack }, r.try, now);
+    if (can.error) problems.push(can.error);
+    else {
+      const here = life.pose(next, now);
+      const placeId = trial.placeNear(life.PLACES, here.x, here.z);
+      const ctx = { placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: next.weather ? life.weatherSentence(next.weather) : '', life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks' };
+      const jp = trial.judgePrompt({ ...m, pack }, can.items, r.try.intent, ctx);
+      let verdict = null;
+      try {
+        const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 });
+        if (jr.text) { const v = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!v.error) verdict = v; }
+      } catch { /* the island is quiet this time */ }
+      if (!verdict) problems.push('TRY: nothing came of it this time. You can try again soon.');
+      else {
+        const out = trial.applyTry({ ...m, pack, packNext, tries }, r.try, can.items, verdict, now);
+        pack = out.pack; packNext = out.packNext; tryAt = out.tryAt; tries = out.tries;
+        if (verdict.effect) {
+          const needs = { ...next.needs };
+          for (const [k, v] of Object.entries(verdict.effect)) if (typeof needs[k] === 'number') needs[k] = Math.min(100, needs[k] + v);
+          next.needs = needs;
+        }
+        const head = mind.clip(`tried ${r.try.intent.replace(/^to\s+/i, '')}`, 110);
+        const tail = [verdict.what, out.made.length ? `Now holding: ${out.made.map((x) => x.name).join(', ')}.` : '', verdict.catchText && verdict.effect ? `Caught: ${verdict.catchText}.` : ''].filter(Boolean).join(' ');
+        events = [...events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS);
+        m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', `${r.try.intent} ${can.items.map((i) => i.name).join(' ')}`), USE_XP * (out.made.length ? 2 : 1));
+      }
+    }
+  }
   // what he made of what he just read: kept with the lookup and shown in the log
   let browsedNow = m.browsed, browsingNow = m.browsing;
   if (r.took && m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 && r.took.length > 12 && !/^what i took from it$/i.test(r.took)) {
@@ -1181,12 +1217,12 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
