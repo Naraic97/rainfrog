@@ -1,214 +1,6 @@
 {
  "events": [
   {
-   "t": 1797858472317.1333,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797858478317.1333,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797858513470.707,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797858513470.707,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797858813470.707,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797858833017.2092,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797858868300.1863,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797858898119.6982,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797858912515.0151,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797858933304.9392,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797858956469.983,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797858986516.0989,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797859019395.885,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797859049490.6663,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797859055490.6663,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797859299492.8164,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797859299492.8164,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797859325521.1062,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797859625521.1062,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797859644495.6978,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797859827890.4167,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797859860496.6484,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797860100496.6484,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"slowly, how far before they tear?\""
-  },
-  {
-   "t": 1797860460496.6484,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797860486524.9382,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797860786524.9382,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797860812553.228,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797861052553.228,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797861088401,
-   "kind": "talk",
-   "label": "talked with Quill about tall ones' coverings, rain frog sounds",
-   "text": "Mizzle, did you see the tall ones step out from behind the white panel, each in a different covering?"
-  },
-  {
-   "t": 1797861487706.8018,
-   "kind": "refused",
-   "text": "there is nothing called \"vines\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
-  },
-  {
-   "t": 1797861487706.8018,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
    "t": 1797861487706.8018,
    "kind": "go",
    "place": "cafe",
@@ -800,6 +592,214 @@
    "kind": "use",
    "place": "puddle",
    "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797876345731.9836,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797876372202.5366,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797876972202.5366,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797877004231.437,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797877244231.437,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797877364231.437,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797877364231.437,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797878278971.0754,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797878313710.7139,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797878493710.7139,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797878733710.7139,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797878768450.3523,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797878782905,
+   "kind": "skill",
+   "label": "got better at plant fibres (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797879368450.3523,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797879403189.9907,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797879703189.9907,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797879943189.9907,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1797879949189.9907,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797879969189.9907,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797879969189.9907,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797880209189.9907,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1797880215189.9907,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797880249929.6292,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a robin",
+   "text": null
+  },
+  {
+   "t": 1797880498240.3335,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797880618240.3335,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797880688475,
+   "kind": "refused",
+   "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
+  },
+  {
+   "t": 1797880688475,
+   "kind": "refused",
+   "text": "TRY: say which things from your pack, by id, like p1"
+  },
+  {
+   "t": 1797880738240.3335,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1797880744240.3335,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797880779393.9072,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797880959393.9072,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
    "text": null
   }
  ]

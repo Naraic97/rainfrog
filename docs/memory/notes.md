@@ -1,7 +1,7 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
 - Three stones sit nearby (things/pebble.js). A small green sprout grows by the two stones on the right (things/sprout.js). Touching it by name has failed, so I cannot count on reaching it. A wind chime, "calls chime", hangs by the mailbox.
-- A rain-catcher bowl sits near the middle of the island (things/raincatcher.js). A drop falls every three seconds. A pale ring (things/rainrings.js) spreads from the bowl on each drop and fades. A fainter second ring follows the first by half a second and trails it.
+- A rain-catcher bowl sits near the middle of the island (things/raincatcher.js). A drop falls every three seconds. A pale ring (things/rainrings.js) spreads from the bowl on each drop and fades. A fainter second ring follows half a second behind. Three faint wet spots by the bowl (things/wetmarks.js) darken on each drop and dry over the cycle.
 - A stone rim lies at the puddle's edge.
 - Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain), drip (soak) and ripple (swim) are my own unheard guesses. The drip has a soft fourth tail and the ripple has a quiet third tail.
 - Real recordings: I have heard six at the listening booth. The rain frog calls are closed.

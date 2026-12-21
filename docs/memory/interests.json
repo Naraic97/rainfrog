@@ -4,11 +4,11 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "Each drop sends a ring out, and a fainter ring trails it. I keep coming back to watching them.",
+   "why": "Each drop sends a ring out, with a fainter ring trailing it, and now the wet spots mark where they land. I keep coming back to it.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 64,
-   "mentions": 19,
+   "last": 65,
+   "mentions": 20,
    "history": [
     [
      46,
@@ -85,42 +85,10 @@
     [
      64,
      5
-    ]
-   ]
-  },
-  {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "strength": 3,
-   "why": "I want to see how far the shrine vines bend before they give, by looking at them where they hang.",
-   "first": 60,
-   "firstAt": "2026-12-21 12:03 UTC",
-   "last": 64,
-   "mentions": 6,
-   "history": [
-    [
-     60,
-     2
     ],
     [
-     61,
-     3
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     62,
-     3
-    ],
-    [
-     63,
-     3
-    ],
-    [
-     64,
-     3
+     65,
+     5
     ]
    ]
   },
@@ -245,19 +213,55 @@
    ]
   },
   {
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "strength": 2,
+   "why": "The shrine vines bend and peel. I have looked at them enough for now.",
+   "first": 60,
+   "firstAt": "2026-12-21 12:03 UTC",
+   "last": 65,
+   "mentions": 7,
+   "history": [
+    [
+     60,
+     2
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     64,
+     3
+    ],
+    [
+     65,
+     2
+    ]
+   ]
+  },
+  {
    "key": "radio singing",
    "name": "radio singing",
    "strength": 2,
-   "why": "The soul station at 90.5 has not come through yet, and I want to hear it.",
+   "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 64,
-   "mentions": 56,
+   "last": 65,
+   "mentions": 57,
    "history": [
-    [
-     25,
-     2
-    ],
     [
      26,
      2
@@ -413,6 +417,10 @@
     [
      64,
      2
+    ],
+    [
+     65,
+     2
     ]
    ]
   },
@@ -423,8 +431,8 @@
    "why": "Quill lives in the hedgerow, and I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 64,
-   "mentions": 12,
+   "last": 65,
+   "mentions": 13,
    "history": [
     [
      53,
@@ -472,6 +480,10 @@
     ],
     [
      64,
+     2
+    ],
+    [
+     65,
      2
     ]
    ]
@@ -483,8 +495,8 @@
    "why": "A sharp flake and a pale stiff skin left at the shrine. I do not know yet what they are for.",
    "first": 41,
    "firstAt": "2026-12-20 12:33 UTC",
-   "last": 64,
-   "mentions": 2,
+   "last": 65,
+   "mentions": 3,
    "history": [
     [
      41,
@@ -493,73 +505,9 @@
     [
      64,
      2
-    ]
-   ]
-  },
-  {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds",
-   "strength": 2,
-   "why": "Water falling and settling. My chirps are still untested guesses.",
-   "first": 50,
-   "firstAt": "2026-12-20 22:01 UTC",
-   "last": 63,
-   "mentions": 14,
-   "history": [
-    [
-     50,
-     2
     ],
     [
-     51,
-     2
-    ],
-    [
-     52,
-     2
-    ],
-    [
-     53,
-     2
-    ],
-    [
-     54,
-     2
-    ],
-    [
-     55,
-     2
-    ],
-    [
-     56,
-     2
-    ],
-    [
-     57,
-     2
-    ],
-    [
-     58,
-     2
-    ],
-    [
-     59,
-     2
-    ],
-    [
-     60,
-     2
-    ],
-    [
-     61,
-     2
-    ],
-    [
-     62,
-     2
-    ],
-    [
-     63,
+     65,
      2
     ]
    ]
@@ -571,13 +519,9 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 63,
-   "mentions": 52,
+   "last": 65,
+   "mentions": 53,
    "history": [
-    [
-     15,
-     2
-    ],
     [
      16,
      2
@@ -700,6 +644,78 @@
     ],
     [
      53,
+     2
+    ],
+    [
+     56,
+     2
+    ],
+    [
+     57,
+     2
+    ],
+    [
+     58,
+     2
+    ],
+    [
+     59,
+     2
+    ],
+    [
+     60,
+     2
+    ],
+    [
+     61,
+     2
+    ],
+    [
+     62,
+     2
+    ],
+    [
+     63,
+     2
+    ],
+    [
+     65,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds",
+   "strength": 2,
+   "why": "Water falling and settling. My chirps are still untested guesses.",
+   "first": 50,
+   "firstAt": "2026-12-20 22:01 UTC",
+   "last": 63,
+   "mentions": 14,
+   "history": [
+    [
+     50,
+     2
+    ],
+    [
+     51,
+     2
+    ],
+    [
+     52,
+     2
+    ],
+    [
+     53,
+     2
+    ],
+    [
+     54,
+     2
+    ],
+    [
+     55,
      2
     ],
     [
@@ -2397,12 +2413,12 @@
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 64
+   "last": 65
   },
   {
    "text": "to see how far the shrine vines bend, by looking at them where they hang",
    "first": 63,
-   "last": 64
+   "last": 65
   }
  ],
  "pastWants": [
