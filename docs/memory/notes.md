@@ -1,12 +1,12 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
-- Three stones sit nearby (things/pebble.js). A small green sprout grows by the two stones on the right (things/sprout.js). Touching it by name has failed, so I cannot count on reaching it. A wind chime, "calls chime", hangs by the mailbox.
-- A rain-catcher bowl sits near the middle of the island (things/raincatcher.js). A drop falls every three seconds. A pale ring (things/rainrings.js) spreads from the bowl on each drop and fades. A fainter second ring follows half a second behind. Three faint wet spots by the bowl (things/wetmarks.js) darken on each drop and dry over the cycle.
+- The island has three stones (things/pebble.js), a green sprout by the two stones on the right (things/sprout.js), and a wind chime, "calls chime", by the mailbox.
+- The rain-catcher bowl is near the middle (things/raincatcher.js). A drop falls every three seconds. A pale ring spreads from the bowl on each drop and fades (things/rainrings.js). A fainter second ring follows half a second behind. Three faint wet spots by the bowl darken and dry with each drop (things/wetmarks.js).
 - A stone rim lies at the puddle's edge.
-- Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain), drip (soak) and ripple (swim) are my own unheard guesses. The drip has a soft fourth tail and the ripple has a quiet third tail.
-- Real recordings: I have heard six at the listening booth. The rain frog calls are closed.
+- Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain), drip (soak) and ripple (swim) are my own unheard guesses.
+- I have heard six real recordings at the listening booth. The rain frog calls are closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
 - My pack holds: a lump of clay, the small hand drum, a scrap of rawhide, sticks and twigs, a piece of dried rawhide and a scrap of leather. The flint is NOT in the pack.
 - The shrine holds green bendy vines that peel into fibres, and a pale scrap of rawhide. The vines cannot be touched by name, so I can only look at them there.
-- I know the names of knapping and tanning, not the hand steps, so I will not work the flint or the hide on a guess.
+- The cafe has given me the names of knapping and tanning, and cotton and rope pages, but not the hand steps. I will not work the flint or the hide on a guess.
 - The radio has a note pointing to soul music at 90.5 FM. I know the word from the cafe, not from life.
