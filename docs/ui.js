@@ -1,11 +1,11 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221e';
-import { makeSound } from './sound.js?v=20261221e';
-import { instrumentNotes } from './instruments.js?v=20261221e';
-import { makeRadioUI } from './radioui.js?v=20261221e';
-import { dialText } from './dial.js?v=20261221e';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes } from './mindviews.js?v=20261221e';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221f';
+import { makeSound } from './sound.js?v=20261221f';
+import { instrumentNotes } from './instruments.js?v=20261221f';
+import { makeRadioUI } from './radioui.js?v=20261221f';
+import { dialText } from './dial.js?v=20261221f';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes } from './mindviews.js?v=20261221f';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -352,13 +352,13 @@ function renderWorld() {
 function renderGifts() {
   view.replaceChildren();
   renderWishes(view, live || {}, el, { mindUrl, getKey: keyGet, setKey: keySet });
-  view.append(el('p', 'quiet', 'Notes that have been left for it, and what it made of them.'));
+  view.append(el('p', 'quiet', 'Notes and things that have been left for it, and what it made of them.'));
   const list = ((live && live.gifts) || []).slice().reverse();
   if (!list.length) { view.append(el('p', '', 'Nothing has been left yet.')); return; }
   for (const g of list) {
     const box = el('div', 'entry');
     const when = new Date(g.at).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-    box.append(el('h2', '', g.seenAt ? `${when} · read` : `${when} · waiting`));
+    box.append(el('h2', '', g.item ? `${when} · something left for it` : g.seenAt ? `${when} · read` : `${when} · waiting`));
     box.append(el('p', '', g.text));
     if (g.answer) box.append(el('p', '', 'It answered: ' + g.answer));
     if (g.reaction) box.append(el('p', 'quiet', 'It thought: ' + g.reaction));

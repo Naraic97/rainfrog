@@ -24,12 +24,15 @@ export function harvest(m, now) {
 }
 
 const PHASES = [
-  { from: 0, id: 'giggles', label: 'laughing at nothing: everything small seems very funny', line: 'Your head feels light and strange. Everything small seems very funny, and you keep wanting to laugh.', effect: { comfort: 10, curiosity: 6 } },
-  { from: 40, id: 'munchies', label: 'ravenously hungry all at once', line: 'You are suddenly and enormously hungry, for anything at all.', effect: { belly: -18 } },
-  { from: 100, id: 'uneasy', label: 'sure that something in the grass is watching him', line: 'Every rustle seems to be watching you. You know it is probably nothing, but the feeling will not go.', effect: { comfort: -8 } },
-  { from: 150, id: 'dozy', label: 'heavy-eyed and dozy as the strangeness thins out', line: 'You are heavy and slow and dozy, and the strangeness is thinning out.', effect: { comfort: 4 } },
+  { from: 0, id: 'giggles', label: 'laughing at nothing: everything small seems very funny', slow: 0.85, line: 'Your head feels light and strange. Everything small seems very funny, and you keep wanting to laugh.', style: 'Your thoughts wander and get silly. You lose the end of a thought halfway through and find that funny too. Small things (a leaf, your own hand, a drip) are hilarious. Write short, loose, giggly thoughts that drift off topic. You cannot be bothered with big plans.', effect: { comfort: 10, curiosity: 6 } },
+  { from: 40, id: 'munchies', label: 'ravenously hungry all at once', slow: 0.8, line: 'You are suddenly and enormously hungry, for anything at all.', style: 'All you can think about is food. Every thought circles back to your belly, to what you could eat and how much. You would eat anything. You are only half listening to everything else.', effect: { belly: -18 } },
+  { from: 100, id: 'uneasy', label: 'sure that something in the grass is watching him', slow: 0.9, line: 'Every rustle seems to be watching you. You know it is probably nothing, but the feeling will not go.', style: 'You are suspicious of everything. Rustles, shadows, the quiet itself, and the way anyone looked at you seem to mean something. You second-guess what you just thought. You want to hide, or check behind you, or keep very still. You half know it is silly and cannot shake it.', effect: { comfort: -8 } },
+  { from: 150, id: 'dozy', label: 'heavy-eyed and dozy as the strangeness thins out', slow: 0.55, line: 'You are heavy and slow and dozy, and the strangeness is thinning out.', style: 'Your thoughts are thick and slow. You keep losing the end of them. You cannot be bothered to do anything. You want to lie down where you are and let things drift. Write very short, sleepy thoughts.', effect: { comfort: 4 } },
 ];
 export const phaseOf = (high, now) => { if (!high) return null; const min = (now - high.at) / 60_000; if (min >= HIGH_MS / 60_000) return null; let p = PHASES[0]; for (const x of PHASES) if (min >= x.from) p = x; return p; };
+
+export const slowOf = (m, now) => { const p = phaseOf(m && m.high, now); return p ? p.slow : 1; };
+export const foggy = (m, now) => !!phaseOf(m && m.high, now); // a foggy memory: he cannot recall much of what he did lately
 
 export function begin(m, now) { return { ...m, high: { at: now, phase: null }, highs: (m.highs || 0) + 1 }; }
 
@@ -49,7 +52,7 @@ export function step(needs, m, now, keep = 80) {
 export function lines(m, now) {
   const out = [];
   const p = phaseOf(m.high, now);
-  if (p) out.push(`Something is happening to your head (it began a while ago after you breathed smoke from a burning plant). ${p.line} It will pass. You decide whether you like it.`);
+  if (p) out.push(`Something is happening to your head (it began a while ago after you breathed smoke from a burning plant). ${p.line} How your thoughts go right now: ${p.style} Your memory is foggy too: you cannot quite remember what you were doing a minute ago or what you meant to do next. This will pass. You decide whether you like it.`);
   else if ((m.highs || 0) > 0) out.push(`You have felt your head go strange from burning those dried flowers ${m.highs === 1 ? 'once' : m.highs + ' times'} before. What you made of it is yours to decide.`);
   return out;
 }

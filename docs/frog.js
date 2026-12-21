@@ -79,6 +79,11 @@ export function makeFrog() {
   const toeSkin = std({ color: 0xdcae7c });
   const white = std({ color: 0xffffff, roughness: 0.3 });
   const ink = std({ color: 0x1d1a1a, roughness: 0.2 });
+  const eyeWhite = std({ color: 0xffffff, roughness: 0.3 });
+  const veinRed = std({ color: 0xc0262b, roughness: 0.6 });
+  // how his head is right now (from the live mind): which phase, and how strongly each shows
+  const hi = { phase: null, red: 0, w: { giggles: 0, munchies: 0, uneasy: 0, dozy: 0 } };
+  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const h = e.detail && e.detail.high; hi.phase = h && h.phase ? h.phase : null; });
   const pink = std({ color: 0xee9d8c, roughness: 0.9 });
   const mouthMat = std({ color: 0x4a2c20, roughness: 0.5 });
 
@@ -91,7 +96,19 @@ export function makeFrog() {
   for (const side of [-1, 1]) {
     const eye = new THREE.Group();
     stick(eye, side * 0.37, 1.4, 0.05);
-    eye.add(ball(white, 0.21, [0, 0, 0]));
+    eye.add(ball(eyeWhite, 0.21, [0, 0, 0]));
+    // thin red veins round the sides of the eye, only shown when his eyes go bloodshot
+    const veins = new THREE.Group();
+    for (let k = 0; k < 7; k++) {
+      const az = (0.85 + (k % 4) * 0.22) * (k % 2 ? 1 : -1), el = ((k * 37) % 9 - 4) * 0.12;
+      const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+      const v = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 4), veinRed);
+      v.scale.set(1, 1, 9); v.position.copy(dir).multiplyScalar(0.208);
+      v.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0.3, 1, 0)).normalize());
+      veins.add(v);
+    }
+    veins.visible = false;
+    eye.add(veins);
     const pupil = new THREE.Group();
     pupil.add(ball(ink, 0.155, [0, 0, 0.085]));
     pupil.add(ball(white, 0.038, [0.055, 0.062, 0.216], [1, 1, 0.6]));
@@ -102,7 +119,7 @@ export function makeFrog() {
     lid.visible = false;
     eye.add(lid);
     body.add(eye);
-    eyes.push({ eye, pupil, lid });
+    eyes.push({ eye, pupil, lid, veins });
   }
 
   // small smile and nostrils, on the skin above the belly
@@ -441,6 +458,29 @@ export function makeFrog() {
         yawBody += Math.sin(v * Math.PI * 4) * 0.35 * (1 - v); pitchBody -= 0.04;
       }
     }
+    // a strange head (burnt cannabis): the eyes go red and wide, and each phase shows in how he moves
+    for (const k of Object.keys(hi.w)) hi.w[k] += ((hi.phase === k ? 1 : 0) - hi.w[k]) * (1 - Math.exp(-dt * 0.8));
+    hi.red += ((hi.phase ? 1 : 0) - hi.red) * (1 - Math.exp(-dt * 0.5));
+    const hg = hi.w.giggles, hm = hi.w.munchies, hu = hi.w.uneasy, hd = hi.w.dozy;
+    if (hg > 0.01) { // giggle fits: shaking shoulders, a bounce and a wide open mouth
+      const fit = Math.pow(Math.max(0, Math.sin(t * 0.9)), 2) * hg, ha = Math.abs(Math.sin(t * 9));
+      rollBody += Math.sin(t * 18) * 0.07 * fit; lift += ha * 0.05 * fit; mouth = Math.max(mouth, 0.85 * fit * (0.5 + 0.5 * ha)); puff = Math.max(puff, 0.5 * fit * ha);
+    }
+    if (hm > 0.01) { // munchies: chewing at nothing, tongue flicking, a gurgling belly
+      const chew = 0.5 + 0.5 * Math.sin(t * 6), lick = Math.pow(Math.max(0, Math.sin(t * 0.8)), 6);
+      mouth = Math.max(mouth, 0.4 * chew * hm); tongueExt = Math.max(tongueExt, lick * hm * 0.9); pitchBody += 0.1 * hm; puff = Math.max(puff, 0.25 * hm * (0.5 + 0.5 * Math.sin(t * 2.3)));
+    }
+    if (hu > 0.01) { // unease: crouched low, flinching, glancing round behind
+      const flinch = Math.pow(Math.max(0, Math.sin(t * 0.55 + 1)), 18);
+      squash += 0.07 * hu; pitchBody -= 0.14 * flinch * hu; yawBody += (Math.sin(t * 1.1) * 0.3 + Math.sin(t * 2.7) * 0.12) * hu; rollBody += Math.sin(t * 13) * 0.02 * flinch * hu;
+    }
+    if (hd > 0.01) { // dozy: heavy lids, a slow sway, the head nodding
+      droopEyes = Math.max(droopEyes, 0.7 * hd + (Math.sin(t * 0.45) > 0.75 ? 0.3 * hd : 0));
+      rollBody += Math.sin(t * 0.7) * 0.08 * hd; pitchBody += (0.08 + 0.12 * Math.max(0, Math.sin(t * 0.4))) * hd;
+    }
+    const redden = clamp(hi.red, 0, 1);
+    eyeWhite.color.setRGB(1, 1 - 0.38 * redden, 1 - 0.42 * redden);
+    for (const ey of eyes) { ey.veins.visible = redden > 0.12; ey.veins.scale.setScalar(0.6 + 0.4 * redden); ey.pupil.scale.setScalar(1 + 0.22 * redden + 0.12 * hm); }
     // dreaming: twitches of the feet and hands, a small mouth, a soft croak now and then
     const dreamy = motion.sleepPhase === 'dreaming' ? cur.sleep : 0;
     const twitch = Math.pow(Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 0.53 + 1)), 2) * dreamy;
@@ -509,6 +549,8 @@ export function makeFrog() {
     ty = ty * (1 - cur.up) + 0.35 * cur.up;
     if (kind === 'look') { tx += Math.sin(f.u * Math.PI * 2 + 0.6) * 0.5 * e; }
     if (kind === 'sniff') ty -= 0.25 * e;
+    if (hu > 0.01) { tx += (Math.sin(t * 3.1) * 0.35 + Math.sin(t * 7.7) * 0.15) * hu; ty += Math.sin(t * 2.3) * 0.15 * hu; }
+    if (hg > 0.01) { tx += Math.sin(t * 0.7) * 0.2 * hg; ty += 0.1 * hg; }
     const kk = 1 - Math.exp(-dt * 6);
     look.x += (tx - look.x) * kk;
     look.y += (ty - look.y) * kk;

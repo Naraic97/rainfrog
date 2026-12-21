@@ -7,6 +7,7 @@ export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
 export const SPEED = 1.2; // walking speed, units per second
+let SLOW = 1; // 1 normally; less when his head is strange (set from the state at the start of advance)
 export const ISLAND_RADIUS = 16;
 
 export const NEEDS = ['belly', 'rest', 'social', 'curiosity', 'comfort'];
@@ -503,11 +504,13 @@ function stepNeeds(s, act, a, b) {
     if (y <= x) continue;
     const r = stepRates(s, seg);
     for (const n of NEEDS) s.needs[n] = Math.max(0, s.needs[n] - r[n] * (y - x));
+    // eating, resting and the rest give their benefit as it happens, so the bars climb while he does it
+    if (seg.k === 'do' && seg.restores) { const f = (y - x) / (seg.planned || 1); for (const n of NEEDS) if (seg.restores[n]) s.needs[n] = Math.min(100, s.needs[n] + seg.restores[n] * f); }
   }
 }
 
 function walkSeg(from, to, start) {
-  const ms = Math.max(1000, (dist(from, to) / SPEED) * 1000);
+  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000);
   return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to } };
 }
 
@@ -754,7 +757,6 @@ function finish(s, act) {
   for (const seg of act.segs) {
     if (seg.k !== 'do') continue;
     const done = Math.min(1, Math.max(0, (seg.end - seg.start) / (seg.planned || 1)));
-    if (seg.restores && done > 0) for (const n of NEEDS) if (seg.restores[n]) s.needs[n] = Math.min(100, s.needs[n] + seg.restores[n] * done);
     if (seg.cooldownKey && done > 0) s.cooldowns[seg.cooldownKey] = seg.end + seg.cooldownMs;
     if (done > 0.5 && seg.use) practise(s, seg.use, done, seg.thing ? (s.things || []).find((x) => x && x.id === seg.thing) : null);
     if (done > 0.5 && seg.thing) { s.tended = s.tended || {}; s.tended[seg.thing] = seg.end; }
@@ -769,6 +771,7 @@ function finish(s, act) {
 // Bring the state forward to `now`. Returns a new state and the things that happened on the way.
 export function advance(state, now) {
   const s = structuredClone(state);
+  SLOW = Math.min(1, Math.max(0.3, Number(s.slow) || 1));
   const events = [];
   if (now - s.t > 3 * DAY) { s.t = now - 3 * DAY; s.act = null; }
   let guard = 0;
@@ -886,7 +889,7 @@ export function pose(state, now) {
     const f = Math.min(1, Math.max(0, (now - seg.start) / (seg.end - seg.start)));
     const dx = seg.to.x - seg.from.x, dz = seg.to.z - seg.from.z;
     const where = a.place ? PLACES[a.place].name : null;
-    return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: SPEED };
+    return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;

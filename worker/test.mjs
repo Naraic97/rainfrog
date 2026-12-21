@@ -2366,3 +2366,27 @@ test('hemp: planting the cannabis seeds marks the plant as hemp whatever he call
   assert.ok(r0.pack.some((p) => /Cannabis/.test(p.name)), 'the seeds went into the pack on arrival');
   assert.ok(hemp.isHempPlant({ kind: 'plant', species: 'hemp', name: 'a little green patch' }));
 });
+test('high: it changes how he thinks (style, foggy memory), slows him down, and shows on the page', () => {
+  const T = 1_700_000_000_000, MIN = 60_000;
+  const sim = life.initialState(1337, T);
+  let m = { ...brain.emptyMind(), thoughts: [{ at: T, text: 'first thought' }, { at: T, text: 'second thought' }, { at: T, text: 'third thought' }] };
+  const calm = brain.buildPrompt(sim, m, T, 3, {}).user;
+  assert.match(calm, /first thought/);
+  m = hemp.step({ belly: 50, comfort: 50, curiosity: 50, rest: 50, social: 50 }, hemp.begin(m, T), T + MIN).m;
+  const up = brain.buildPrompt(sim, m, T + MIN, 3, { journal: 'a long journal entry' }).user;
+  assert.match(up, /giggly|silly/i); assert.match(up, /memory is foggy/);
+  assert.ok(!/first thought/.test(up) && /third thought/.test(up) && !/a long journal entry/.test(up));
+  assert.equal(hemp.slowOf(m, T + MIN), 0.85); assert.equal(hemp.slowOf(m, T + 4 * 3600_000), 1);
+  assert.equal(brain.publicState(sim, m, T + MIN, {}).high.phase, 'giggles');
+  // slower: the same walk takes longer
+  const go = (slow) => { let st = { ...sim, slow, queue: [{ a: 'use', place: 'hill' }] }; for (let i = 1; i < 40; i++) { st = life.advance(st, T + i * 20 * MIN).state; st.slow = slow; const w = st.act && st.act.segs && st.act.segs.find((g) => g.k === 'walk'); if (w) return w; } return null; };
+  const a = go(1), b = go(0.5);
+  const walk = (w) => w;
+  assert.ok(a && b && walk(b).end - walk(b).start > 1.8 * (walk(a).end - walk(a).start), 'half speed doubles the walk');
+});
+test('things left on the offer table show up in the Gifts list, not only the log', () => {
+  const T = 1_700_000_000_000;
+  const m = ws.offerItem(brain.emptyMind(), 'Cannabis Seeds', 'small brown seeds', T).m;
+  const g = brain.publicState(life.initialState(1, T), m, T).gifts;
+  assert.equal(g.length, 1); assert.ok(g[0].item); assert.match(g[0].text, /Cannabis Seeds, left on the offer table: small brown seeds/);
+});

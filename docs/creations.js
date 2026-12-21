@@ -1,9 +1,9 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221e';
-import * as shapesMod from './shapes.js?v=20261221e';
-import { cleanModel, buildModel } from './shapes.js?v=20261221e';
+import { heightAt } from './terrain.js?v=20261221f';
+import * as shapesMod from './shapes.js?v=20261221f';
+import { cleanModel, buildModel } from './shapes.js?v=20261221f';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
