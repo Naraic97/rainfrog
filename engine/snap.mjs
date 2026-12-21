@@ -48,7 +48,7 @@ async function describe(images, views, env) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: env.CLAUDE_FAST_MODEL || env.CLAUDE_MODEL || 'claude-haiku-5-5', max_tokens: 1400, temperature: 0.2, system: SYSTEM, messages: [{ role: 'user', content }] }),
+    body: JSON.stringify({ model: env.CLAUDE_FAST_MODEL || env.CLAUDE_MODEL || 'claude-haiku-5-5', max_tokens: 1400, system: SYSTEM, messages: [{ role: 'user', content }] }),
     signal: AbortSignal.timeout(90_000),
   });
   if (!r.ok) throw new Error(`vision call failed: ${r.status} ${(await r.text()).slice(0, 200)}`);

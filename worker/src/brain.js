@@ -550,7 +550,7 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: opts.design ? 3000 : 3000, temperature: opts.temp ?? (opts.design ? 0.7 : 1), system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: 3000, system, messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();

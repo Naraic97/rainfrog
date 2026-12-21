@@ -372,7 +372,7 @@ const PROVIDERS = {
       const j = await postJson(
         `${process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`,
         { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-        { model: process.env.CLAUDE_MODEL || 'claude-haiku-5-5', max_tokens: 12000, system, messages: [{ role: 'user', content: user }], temperature: Number(process.env.TEMPERATURE) || 1 },
+        { model: process.env.CLAUDE_MODEL || 'claude-haiku-5-5', max_tokens: 12000, system, messages: [{ role: 'user', content: user }] },
       );
       return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
     },
