@@ -1,213 +1,6 @@
 {
  "events": [
   {
-   "t": 1797814735523.6062,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797814735523.6062,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797816544610.3792,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797816676057,
-   "kind": "wildfrog",
-   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
-   "text": null
-  },
-  {
-   "t": 1797816784610.3792,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797816813697.152,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I want the steps of how a stone is struck into a sharp edge, step by step, not only its name\""
-  },
-  {
-   "t": 1797817173697.152,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797817235142,
-   "kind": "talk",
-   "label": "talked with Quill about Tall ones, rain frog calls",
-   "text": "Mizzle, I am snuffling through cold leaves, and my nose keeps going back to the tall ones on the glow throwing their boxes by the dark doors."
-  },
-  {
-   "t": 1797817599708.5022,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797817899708.5022,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797818400000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797818486341,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under a stone that is also a cup, and the cup is full of rain that has not decided to fall. A higher call comes from far off in the reeds, and then the deep dry one answers it, closer, from inside my own chest. I count the drops as they fall back into the cup, one ring, then another, and each ring makes a small sound like a word I almost know. Quill is on the other side of the bug patch, rolled up tight, and when I go to ask what the rings mean, the patch is a field of sprouts that all open at once and smell of warm stone. Someone says the word for flint, but the word is only a name, a pale grey shape with no edges, so I pick it up and it is warm like a loaf. I try to strike it the way the steps said, but my hands are soft and the stone keeps turning into a drum. Each hit is a rain drum, and the whole island starts to fall in slow pulses, sprouts bending in time. The cafe is somewhere behind the reeds, glowing and cooling, its windows full of little blue lights that blink like calls. I wait by the door for the few minutes to pass, but the minutes are the drop rings, and they keep going. I am not cold. The stones are humming. I open my mouth to call and what comes out is the deep dry croak, and then, after a long gap, the higher one, far away, answering me."
-  },
-  {
-   "t": 1797819120000,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797819153587.4226,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797819333587.4226,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797819351753,
-   "kind": "radio",
-   "label": "left the radio playing (SomaFM Drone Zone) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797819351753,
-   "kind": "radio",
-   "label": "tuned to SomaFM Synphaera Radio (89.7 MHz FM): Subdream - Gamma Cephei",
-   "text": "The box hums and sings, slow and deep like far-off rain, and a voice says this is a place called the United States, playing something named Gamma Cephei. I have never heard of that place or those words, so I can only guess that Gamma Cephei is what the singers call their song, the way I would call a pond mine."
-  },
-  {
-   "t": 1797820533587.4226,
-   "kind": "refused",
-   "text": "you used the radio too recently"
-  },
-  {
-   "t": 1797820533587.4226,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"What makes the singing sound like soul, and is it the voices or the drums under them?\""
-  },
-  {
-   "t": 1797820893587.4226,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797821493587.4226,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797821516823.504,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797821516823.504,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797821537287,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797821546231.317,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797821546231.317,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797821602046,
-   "kind": "browse",
-   "label": "read about Hedgehog at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797821856991.3252,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797821856991.3252,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797821884659.6045,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797821944659.6045,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797821974753.6145,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
    "t": 1797822001165.5044,
    "kind": "wait",
    "place": null,
@@ -779,6 +572,220 @@
    "kind": "touch",
    "place": null,
    "label": "making music on it (hill drum)",
+   "text": null
+  },
+  {
+   "t": 1797840198861.9143,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797840220476.5735,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797840400476.5735,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797840700476.5735,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797840807997,
+   "kind": "make",
+   "label": "found 7 of the pieces I made earlier were still standing where I left them: the drums, the face and the benches",
+   "text": null
+  },
+  {
+   "t": 1797840929926,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797841060476.5735,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I have not tried to fix the radio yet, but I will look at it closely on the bench before I touch the dial."
+  },
+  {
+   "t": 1797841068956.5735,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Today I want to shape a ring of clay and set it round the puddle, so the rain rings show up where I can watch them."
+  },
+  {
+   "t": 1797841078156.5735,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797841111955.9797,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797841591955.9797,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I do not know yet what happens when two hard things meet, because I have only seen stones lie still."
+  },
+  {
+   "t": 1797841599955.9797,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will look at the stones and the flint closely first, and then I will knock them gently together and listen to what comes back."
+  },
+  {
+   "t": 1797841610195.9797,
+   "kind": "refused",
+   "text": "you used the workshop too recently"
+  },
+  {
+   "t": 1797841610195.9797,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Two hard things might sound different when they meet. I will listen first and touch nothing I have not seen.\""
+  },
+  {
+   "t": 1797841970195.9797,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797842570195.9797,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797842584430,
+   "kind": "radio",
+   "label": "left the radio playing (Radio Swiss Classic) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797842590195.9797,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797842654003,
+   "kind": "radio",
+   "label": "tuned to SomaFM Thistle Radio (103.7 MHz FM): Dervish - Donal Og",
+   "text": "I hear a lively tune with fiddles and a voice singing, and it makes my feet want to tap on the damp stones. The voice says it comes from a place called the United States, which I have never heard of, so I cannot picture it."
+  },
+  {
+   "t": 1797843793200.6057,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797843822785.3882,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797844122785.3882,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797844122785.3882,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797845022785.3882,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797845322785.3882,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797845342785.3882,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797845753136,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1797846242785.3882,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Once the ring is pressed down, I will watch each drop and see where its rings stop.\""
+  },
+  {
+   "t": 1797846602785.3882,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797846661040,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797846902785.3882,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797846929255.9412,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
    "text": null
   }
  ]

@@ -1,29 +1,40 @@
 {
- "t": 1797840201268,
+ "t": 1797847414516,
  "pos": {
-  "x": 5.591550763101422,
-  "z": 0.11965270188647635
+  "name": "the bug patch",
+  "x": -3.5,
+  "z": 4.8,
+  "uses": {
+   "feed": {
+    "doing": "eating at the bug patch",
+    "minutes": 10,
+    "cooldown": 90,
+    "restores": {
+     "belly": 45
+    }
+   }
+  }
  },
- "yaw": 1.7358419114263834,
+ "yaw": -1.6999436169229167,
  "needs": {
-  "belly": 93.01404449462889,
-  "rest": 94.60868809238012,
-  "social": 99.99108857150608,
-  "curiosity": 99.98663285725911,
-  "comfort": 97.89025774943036
+  "belly": 62.940444494628935,
+  "rest": 84.5446500817193,
+  "social": 81.27535523817276,
+  "curiosity": 87.88158114284941,
+  "comfort": 98.37259637247723
  },
  "cooldowns": {
   "wander": 1797822887381.931,
   "cafe:browse": 1797822156991.3252,
-  "think": 1797836066956.2693,
+  "think": 1797848402785.3882,
   "bugpatch:feed": 1797844343796.009,
-  "puddle:soak": 1797812021343.0283,
+  "puddle:soak": 1797846542785.3882,
   "mailbox:mail": 1797814032423.5417,
-  "hill:lookout": 1797837064956.7576,
+  "hill:lookout": 1797841360476.5735,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797821944610.3792,
-  "workshop:workbench": 1797798157234.7695,
-  "radio:listen": 1797838181760.7898,
+  "workshop:workbench": 1797841891955.9797,
+  "radio:listen": 1797843973200.6057,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
@@ -60,20 +71,16 @@
  },
  "queue": [
   {
+   "a": "go",
+   "place": "puddle"
+  },
+  {
    "a": "wait",
    "minutes": 5
   },
   {
-   "a": "use",
-   "place": "hill"
-  },
-  {
    "a": "think",
-   "text": "the rain is soft on the hill and the rings are down in the middle"
-  },
-  {
-   "a": "go",
-   "place": "radio"
+   "text": "watching the rings with the second one trailing"
   },
   {
    "a": "use",
@@ -81,73 +88,54 @@
   }
  ],
  "recent": [
-  "go",
   "use:radio",
   "go",
-  "use:bugpatch",
-  "greet",
+  "use:puddle",
   "go",
-  "touch",
-  "go"
+  "use:puddle",
+  "think",
+  "go",
+  "use:bugpatch"
  ],
  "act": {
-  "kind": "go",
-  "place": "hill",
+  "kind": "use",
+  "place": "bugpatch",
   "segs": [
    {
-    "k": "walk",
-    "start": 1797840198861.9143,
-    "end": 1797840200476.5735,
-    "from": {
-     "x": 5.591550763101422,
-     "z": 0.11965270188647635
-    },
-    "to": {
-     "name": "the hill",
-     "x": 7.2,
-     "z": 1.2,
-     "uses": {
-      "lookout": {
-       "doing": "looking out from the hill",
-       "minutes": 6,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 30
-       }
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1797840200476.5735,
-    "end": 1797840220476.5735,
+    "start": 1797846929255.9412,
+    "end": 1797847529255.9412,
     "at": {
-     "name": "the hill",
-     "x": 7.2,
-     "z": 1.2,
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
      "uses": {
-      "lookout": {
-       "doing": "looking out from the hill",
-       "minutes": 6,
-       "cooldown": 5,
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
        "restores": {
-        "curiosity": 30
+        "belly": 45
        }
       }
      }
     },
-    "planned": 20000,
-    "use": "look",
-    "place": "hill",
-    "doing": "having a look around at the hill"
+    "planned": 600000,
+    "use": "feed",
+    "place": "bugpatch",
+    "doing": "eating at the bug patch",
+    "restores": {
+     "belly": 45
+    },
+    "cooldownKey": "bugpatch:feed",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1797840198861.9143,
-  "end": 1797840220476.5735,
+  "start": 1797846929255.9412,
+  "end": 1797847529255.9412,
   "intent": {
-   "a": "go",
-   "place": "hill"
+   "a": "use",
+   "place": "bugpatch"
   }
  },
  "seed": 1337,
@@ -161,14 +149,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797838391399,
-  "code": 3,
-  "kind": "overcast",
-  "tempC": 4.2,
-  "rainMm": 0,
-  "windKmh": 10,
+  "at": 1797845753136,
+  "code": 51,
+  "kind": "drizzle",
+  "tempC": 4.9,
+  "rainMm": 0.08,
+  "windKmh": 14,
   "cloud": 100,
-  "day": false
+  "day": true
  },
  "things": [
   {
@@ -411,7 +399,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1797787141959,
+   "watered": 1797847402004,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok"
@@ -1111,11 +1099,1086 @@
    "designOk": true,
    "designRev": 4,
    "designTries": 0
+  },
+  {
+   "id": "cmxuphqck",
+   "kind": "own",
+   "name": "clay thing",
+   "x": -2.98,
+   "z": -8.62,
+   "at": 1797840807997,
+   "madeAt": 1797702230180,
+   "watered": 1797840807997,
+   "near": null,
+   "from": "p1",
+   "designRev": 4,
+   "designTries": 0,
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "frustum",
+      "size": [
+       0.5,
+       0.4,
+       0.35
+      ],
+      "pos": [
+       0,
+       0.2,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.42,
+       0.06,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.41,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.45,
+       0.08,
+       0.45
+      ],
+      "pos": [
+       0,
+       0.42,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#8e5d3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leather"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.12,
+       0.08,
+       0.03
+      ],
+      "pos": [
+       -0.15,
+       0.22,
+       0.18
+      ],
+      "rot": [
+       0,
+       0.3,
+       0.1
+      ],
+      "color": "#8b5b3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leather"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.1,
+       0.07,
+       0.03
+      ],
+      "pos": [
+       0.12,
+       0.18,
+       0.19
+      ],
+      "rot": [
+       0,
+       -0.2,
+       -0.1
+      ],
+      "color": "#895939",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leather"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       0,
+       0.45,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#865738",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leather"
+     }
+    ]
+   },
+   "mats": [
+    "clay",
+    "leather"
+   ],
+   "designOk": true,
+   "nameFix": 1
+  },
+  {
+   "id": "cmxuzdjzs",
+   "kind": "own",
+   "name": "clay drum",
+   "x": -7.37,
+   "z": 1.95,
+   "at": 1797840807997,
+   "madeAt": 1797718831480,
+   "watered": 1797840807997,
+   "near": "the workshop",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "cylinder",
+      "size": [
+       0.4,
+       0.5,
+       0.4
+      ],
+      "pos": [
+       0,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.42,
+       0.06,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.5,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d7c197",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "rawhide"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.44,
+       0.04,
+       0.44
+      ],
+      "pos": [
+       0,
+       0.5,
+       0
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.45,
+       0.05
+      ],
+      "pos": [
+       0.35,
+       0.22,
+       0.25
+      ],
+      "rot": [
+       0,
+       0,
+       1.5708
+      ],
+      "color": "#7b5b3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "sticks"
+     }
+    ]
+   },
+   "designRev": 4,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "rawhide",
+    "sticks"
+   ],
+   "designOk": true,
+   "nameFix": 1
+  },
+  {
+   "id": "cmxv19vsx",
+   "kind": "own",
+   "name": "clay face",
+   "x": -8.83,
+   "z": 4.61,
+   "at": 1797840807997,
+   "madeAt": 1797722019393,
+   "watered": 1797840807997,
+   "near": "the workshop",
+   "from": "p1",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "dome",
+      "size": [
+       0.7,
+       0.5,
+       0.7
+      ],
+      "pos": [
+       0,
+       0.071,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.15,
+       0.08,
+       0.1
+      ],
+      "pos": [
+       0,
+       0.121,
+       -0.32
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       -0.15,
+       0.171,
+       -0.3
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#6e513c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "mud"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "pos": [
+       0.15,
+       0.171,
+       -0.3
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#6c503b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "mud"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.15,
+       0.06
+      ],
+      "pos": [
+       0,
+       0.071,
+       -0.36
+      ],
+      "rot": [
+       1.5708,
+       0,
+       0
+      ],
+      "color": "#b37049",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.25,
+       0.05,
+       0.08
+      ],
+      "pos": [
+       0,
+       0.021,
+       -0.33
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b06e48",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "pos": [
+       -0.38,
+       0.071,
+       -0.1
+      ],
+      "rot": [
+       0,
+       0,
+       1.5708
+      ],
+      "color": "#ac6b46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "pos": [
+       0.38,
+       0.071,
+       -0.1
+      ],
+      "rot": [
+       0,
+       0,
+       1.5708
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     }
+    ]
+   },
+   "designRev": 4,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "mud"
+   ],
+   "designOk": true,
+   "nameFix": 1
+  },
+  {
+   "id": "cmxv2zhs8",
+   "kind": "own",
+   "name": "clay drum",
+   "x": -7.76,
+   "z": 3.92,
+   "at": 1797840807997,
+   "madeAt": 1797724893896,
+   "watered": 1797840807997,
+   "near": "the workshop",
+   "from": "p1",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "cylinder",
+      "size": [
+       0.4,
+       0.5,
+       0.4
+      ],
+      "pos": [
+       0,
+       0.25,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.44,
+       0.06,
+       0.44
+      ],
+      "pos": [
+       0,
+       0.47,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.38,
+       0.02,
+       0.38
+      ],
+      "pos": [
+       0,
+       0.5,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d3be94",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "rawhide"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.42,
+       0.04,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.5,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#8b5b3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "leather"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.04,
+       0.4,
+       0.04
+      ],
+      "pos": [
+       0.3,
+       0.2,
+       -0.215
+      ],
+      "rot": [
+       0,
+       0,
+       1.5708
+      ],
+      "color": "#795939",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.08,
+       0.08
+      ],
+      "pos": [
+       0.48,
+       0.2,
+       -0.215
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b06e48",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     }
+    ]
+   },
+   "designRev": 4,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "rawhide",
+    "leather",
+    "sticks"
+   ],
+   "designOk": true,
+   "greyFix": 1,
+   "nameFix": 1
+  },
+  {
+   "id": "cmxv3f77j",
+   "kind": "own",
+   "name": "clay drum",
+   "x": -8.41,
+   "z": 1.28,
+   "at": 1797840807997,
+   "madeAt": 1797725626687,
+   "watered": 1797840807997,
+   "near": "the workshop",
+   "from": "p1",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "cylinder",
+      "size": [
+       0.4,
+       0.5,
+       0.4
+      ],
+      "pos": [
+       0,
+       0.475,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.38,
+       0.06,
+       0.44
+      ],
+      "pos": [
+       0,
+       0.725,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "clay"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.44,
+       0.03,
+       0.44
+      ],
+      "pos": [
+       0,
+       0.725,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d3be94",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "rawhide"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.42,
+       0.03,
+       0.42
+      ],
+      "pos": [
+       0,
+       0.245,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#cfba91",
+      "metal": 0,
+      "glow": false,
+      "seg": 12,
+      "mat": "rawhide"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.45,
+       0.04,
+       0.45
+      ],
+      "pos": [
+       0,
+       0.735,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#cbb68f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "rawhide"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.45,
+       0.04,
+       0.45
+      ],
+      "pos": [
+       0,
+       0.235,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c7b28c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "rawhide"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.45,
+       0.05
+      ],
+      "pos": [
+       0.35,
+       0.255,
+       -0.2
+      ],
+      "rot": [
+       0,
+       0,
+       1.5708
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 6,
+      "mat": "sticks"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.09,
+       0.09,
+       0.09
+      ],
+      "pos": [
+       0.55,
+       0.255,
+       -0.2
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     }
+    ]
+   },
+   "designRev": 4,
+   "designTries": 0,
+   "mats": [
+    "clay",
+    "rawhide",
+    "sticks"
+   ],
+   "designOk": true,
+   "greyFix": 1,
+   "nameFix": 1
+  },
+  {
+   "id": "cmxv63ox9",
+   "kind": "own",
+   "name": "clay bench",
+   "x": -6.57,
+   "z": 4.23,
+   "at": 1797840807997,
+   "madeAt": 1797730128621,
+   "watered": 1797840807997,
+   "near": null,
+   "from": "p1",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "box",
+      "size": [
+       0.8,
+       0.12,
+       0.3
+      ],
+      "pos": [
+       0,
+       0.06,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.15,
+       0.3,
+       0.25
+      ],
+      "pos": [
+       -0.3,
+       0.21,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.15,
+       0.3,
+       0.25
+      ],
+      "pos": [
+       0.3,
+       0.21,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     }
+    ]
+   },
+   "designRev": 4,
+   "designTries": 0,
+   "mats": [
+    "clay"
+   ],
+   "designOk": true,
+   "nameFix": 1
+  },
+  {
+   "id": "cmxvavolx",
+   "kind": "own",
+   "name": "clay bench",
+   "x": -4.74,
+   "z": -0.33,
+   "at": 1797840807997,
+   "madeAt": 1797738153045,
+   "watered": 1797840807997,
+   "near": null,
+   "from": "p1",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "box",
+      "size": [
+       0.7,
+       0.12,
+       0.3
+      ],
+      "pos": [
+       0,
+       0.06,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.14,
+       0.3,
+       0.22
+      ],
+      "pos": [
+       -0.26,
+       0.27,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.14,
+       0.3,
+       0.22
+      ],
+      "pos": [
+       0.26,
+       0.27,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.62,
+       0.06,
+       0.26
+      ],
+      "pos": [
+       0,
+       0.45,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     }
+    ]
+   },
+   "designRev": 4,
+   "designTries": 0,
+   "mats": [
+    "clay"
+   ],
+   "designOk": true,
+   "nameFix": 1
   }
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 47,
+  "rain frogs": 50,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 2.5,
@@ -1123,11 +2186,11 @@
   "stones and sprouts": 35,
   "sounds rain frog call": 30.5,
   "clay shaping": 10,
-  "rain drums": 31,
+  "rain drums": 34,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 11,
+  "rain drops": 14,
   "rawhide and drum skins": 7.5,
   "drum sounds": 7.5,
   "drip sounds": 7.5,
@@ -1171,12 +2234,12 @@
    "name": "rawhide and drum skins"
   },
   {
-   "key": "clay shaping",
-   "name": "clay shaping"
-  },
-  {
    "key": "drip sounds",
    "name": "drip sounds"
+  },
+  {
+   "key": "clay shaping",
+   "name": "clay shaping"
   },
   {
    "key": "flint",
@@ -1187,12 +2250,12 @@
    "name": "rain drops"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
-  },
-  {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds"
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "squeakers",
@@ -1225,31 +2288,31 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 352,
+   "xp": 357.4,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 243.6,
+   "xp": 244.2,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 171.6,
+   "xp": 176.8,
    "level": 4
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 144,
+   "xp": 149.8,
    "level": 4
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 143,
+   "xp": 148.4,
    "level": 4
   },
   {
@@ -1261,55 +2324,55 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 113.4,
+   "xp": 116.6,
    "level": 4
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 75.9,
+   "xp": 77.7,
    "level": 3
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 74.1,
+   "xp": 77.3,
    "level": 3
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 72.3,
+   "xp": 72.9,
    "level": 3
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 70.2,
+   "xp": 72.6,
    "level": 3
   },
   {
    "key": "flint",
    "name": "flint",
-   "xp": 63.4,
+   "xp": 66.6,
    "level": 3
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 57.8,
+   "xp": 65.8,
    "level": 3
-  },
-  {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
-   "xp": 53,
-   "level": 2
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 51.9,
+   "xp": 54.5,
+   "level": 2
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
+   "xp": 54.2,
    "level": 2
   },
   {
@@ -1321,7 +2384,7 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 12.2,
+   "xp": 14.2,
    "level": 1
   },
   {
@@ -1337,5 +2400,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797840207460
+ "plannedAt": 1797847424965
 }
