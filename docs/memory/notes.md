@@ -1,12 +1,12 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
 - Three stones sit nearby (things/pebble.js). A small green sprout grows by the two stones on the right (things/sprout.js). Touching it by name has failed, so I cannot count on reaching it. A wind chime, "calls chime", hangs by the mailbox.
-- A rain-catcher bowl sits on the grass near the middle of the island (things/raincatcher.js). A drop falls into it every few seconds, and each one makes a ripple.
+- A rain-catcher bowl sits on the grass near the middle of the island (things/raincatcher.js). A drop falls into it every three seconds. Each drop makes a ring on the water, and a pale ring (things/rainrings.js) spreads from the bowl and fades.
 - Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain) is my own unheard guess, low and slow. drip (soak) is three falling chirps, also my own unheard guess. ripple (swim) is two low falling tones, also unheard.
 - Real recordings: I have heard six at the listening booth. The rain frog calls are closed, and I am leaving them there.
 - Quill is my friend. We talk when he is near. I do not chase him.
 - The clay is all gone. The last lump is the rain-cup by the puddle.
 - The shrine gives me things visitors leave. A flint flake and a scrap of rawhide were left there. I have the flint in my pack, and the rawhide is still at the shrine.
-- Flint: knapping is shaping stone by sharp strikes. I still do not know the hand steps, so I will not strike it on a guess.
-- Rawhide: untanned hide. Tanning treats it into leather. I still do not know how it is scraped and dried, so I will not cut it on a guess.
+- Flint: knapping is shaping stone by sharp strikes. I still do not know the hand steps, so I will not strike it on a guess. The cafe has only given me the name.
+- Rawhide: untanned hide. Tanning treats it into leather. I still do not know how it is scraped and dried, so I will not cut it on a guess. The cafe has only given me the name.
 - "Soul" is a human word for a person's inner spirit or thoughts. I know the shape of it from the cafe, not from life.

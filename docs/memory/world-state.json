@@ -1,35 +1,24 @@
 {
- "t": 1797811298533,
+ "t": 1797813743108,
  "pos": {
-  "name": "the bug patch",
-  "x": -3.5,
-  "z": 4.8,
-  "uses": {
-   "feed": {
-    "doing": "eating at the bug patch",
-    "minutes": 10,
-    "cooldown": 90,
-    "restores": {
-     "belly": 45
-    }
-   }
-  }
+  "x": -9.441297196269135,
+  "z": -7.522301407448241
  },
- "yaw": -1.8348392792268904,
+ "yaw": -2.1289790295049573,
  "needs": {
-  "belly": 97.3129970852322,
-  "rest": 86.69461662733285,
-  "social": 83.71573725857202,
-  "curiosity": 93.93982235649956,
-  "comfort": 96.7168608310275
+  "belly": 88.73202486300998,
+  "rest": 83.25994970635304,
+  "social": 96.05372720630784,
+  "curiosity": 98.33602366672092,
+  "comfort": 94.38398618977862
  },
  "cooldowns": {
   "wander": 1797784044688.3867,
-  "cafe:browse": 1797799724143.1738,
-  "think": 1797810476602.8992,
+  "cafe:browse": 1797812977614.3457,
+  "think": 1797814837614.3457,
   "bugpatch:feed": 1797816214872.4753,
-  "puddle:soak": 1797808616602.8992,
-  "mailbox:mail": 1797807037488.9138,
+  "puddle:soak": 1797812021343.0283,
+  "mailbox:mail": 1797814032423.5417,
   "hill:lookout": 1797809701969.3643,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797791760000,
@@ -67,112 +56,49 @@
  },
  "queue": [
   {
-   "a": "use",
-   "place": "puddle"
-  },
-  {
    "a": "wait",
    "minutes": 5
   },
   {
-   "a": "go",
-   "place": "mailbox"
+   "a": "wander"
   },
   {
-   "a": "use",
-   "place": "mailbox"
-  },
-  {
-   "a": "think"
+   "a": "think",
+   "text": "watching the rings from the rain-catcher, drop by drop"
   }
  ],
  "recent": [
-  "think",
-  "go",
-  "go",
-  "use:hill",
-  "go",
-  "touch",
   "use:bugpatch",
-  "use:puddle"
+  "use:puddle",
+  "go",
+  "use:mailbox",
+  "go",
+  "use:cafe",
+  "think",
+  "go"
  ],
  "act": {
-  "kind": "use",
-  "place": "puddle",
+  "kind": "wait",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1797810814872.4753,
-    "end": 1797810821343.0283,
-    "from": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
-    },
-    "to": {
-     "name": "the puddle",
-     "x": 4.2,
-     "z": 5.8,
-     "uses": {
-      "soak": {
-       "doing": "sitting in the puddle",
-       "minutes": 15,
-       "cooldown": 5,
-       "restores": {
-        "comfort": 35,
-        "belly": 5
-       }
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1797810821343.0283,
-    "end": 1797811721343.0283,
+    "start": 1797813563592.26,
+    "end": 1797813743592.26,
     "at": {
-     "name": "the puddle",
-     "x": 4.2,
-     "z": 5.8,
-     "uses": {
-      "soak": {
-       "doing": "sitting in the puddle",
-       "minutes": 15,
-       "cooldown": 5,
-       "restores": {
-        "comfort": 35,
-        "belly": 5
-       }
-      }
-     }
+     "x": -9.441297196269135,
+     "z": -7.522301407448241
     },
-    "planned": 900000,
-    "use": "soak",
-    "place": "puddle",
-    "doing": "sitting in the puddle",
-    "restores": {
-     "comfort": 35,
-     "belly": 5
-    },
-    "cooldownKey": "puddle:soak",
-    "cooldownMs": 300000
+    "planned": 180000,
+    "use": "wait",
+    "doing": "sitting quietly"
    }
   ],
-  "start": 1797810814872.4753,
-  "end": 1797811721343.0283,
+  "start": 1797813563592.26,
+  "end": 1797813743592.26,
   "intent": {
-   "a": "use",
-   "place": "puddle"
+   "a": "wait",
+   "minutes": 3
   }
  },
  "seed": 1337,
@@ -186,13 +112,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797810978879,
+  "at": 1797812822688,
   "code": 3,
   "kind": "overcast",
-  "tempC": 6.3,
+  "tempC": 6,
   "rainMm": 0,
-  "windKmh": 9,
-  "cloud": 88,
+  "windKmh": 8,
+  "cloud": 92,
   "day": false
  },
  "things": [
@@ -932,7 +858,7 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 45.5,
+  "rain frogs": 47,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 2.5,
@@ -940,11 +866,11 @@
   "stones and sprouts": 27.5,
   "sounds rain frog call": 30.5,
   "clay shaping": 10,
-  "rain drums": 22,
+  "rain drums": 23.5,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 9.5
+  "rain drops": 11
  },
  "interests": [
   {
@@ -1029,7 +955,7 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 335.3,
+   "xp": 338,
    "level": 5
   },
   {
@@ -1041,7 +967,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 143.9,
+   "xp": 145.9,
    "level": 4
   },
   {
@@ -1053,19 +979,19 @@
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 118.8,
+   "xp": 121.5,
    "level": 4
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 116,
+   "xp": 118,
    "level": 4
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 92.8,
+   "xp": 94.8,
    "level": 3
   },
   {
@@ -1077,19 +1003,19 @@
   {
    "key": "flint",
    "name": "flint",
-   "xp": 43.2,
+   "xp": 50,
    "level": 2
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 42.8,
+   "xp": 47.6,
    "level": 2
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 42.4,
+   "xp": 44.4,
    "level": 2
   },
   {
@@ -1113,13 +1039,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 28.5,
+   "xp": 33.2,
    "level": 2
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 8,
+   "xp": 10,
    "level": 1
   },
   {
@@ -1129,5 +1055,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797811306522
+ "plannedAt": 1797813762061
 }

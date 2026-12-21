@@ -1,130 +1,6 @@
 {
  "events": [
   {
-   "t": 1797792508867.526,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797792808867.526,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797792808867.526,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797793049976.5454,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797793049976.5454,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797793229976.5454,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797793469976.5454,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797793489976.5454,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797793489976.5454,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797793789976.5454,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797793824875.552,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797793944875.552,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797793949837,
-   "kind": "radio",
-   "label": "left the radio playing (Radyo Şiran) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797793980233.5796,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797794160233.5796,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797794160233.5796,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797794403985.5332,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The pale scrap is still stiff and faintly see-through. I will look at it and wait until I know what it wants from me.\""
-  },
-  {
-   "t": 1797794763985.5332,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797794883985.5332,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
    "t": 1797794903985.5332,
    "kind": "refused",
    "text": "you have done use:shrine too often just now"
@@ -762,6 +638,132 @@
    "t": 1797810855000,
    "kind": "skill",
    "label": "got better at drip and ripple sounds (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797811721343.0283,
+   "kind": "refused",
+   "text": "you used the puddle too recently"
+  },
+  {
+   "t": 1797811721343.0283,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797812021343.0283,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797812052423.5417,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797812232423.5417,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797812352423.5417,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797812377614.3457,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797812392703,
+   "kind": "browse",
+   "label": "read about Flint water crisis: how it is done at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797812677614.3457,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Flint is in my pack, so if the steps are clear I can try a small strike and see what happens.\""
+  },
+  {
+   "t": 1797813037614.3457,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797813217614.3457,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797813237614.3457,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797813237614.3457,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797813357614.3457,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797813357614.3457,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797813377841.161,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797813411914.0474,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797813443592.26,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797813563592.26,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]

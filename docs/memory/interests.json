@@ -4,11 +4,11 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 4,
-   "why": "A drop falls into a bowl and the ring it makes spreads out and is gone. I keep coming back to it.",
+   "why": "Each drop makes a ring that spreads and fades. I keep coming back to it, and now I can see the ring.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 51,
-   "mentions": 6,
+   "last": 52,
+   "mentions": 7,
    "history": [
     [
      46,
@@ -33,6 +33,10 @@
     [
      51,
      4
+    ],
+    [
+     52,
+     4
     ]
    ]
   },
@@ -43,8 +47,8 @@
    "why": "Untanned hide that could become a skin. I still do not know how it is scraped and dried.",
    "first": 41,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 51,
-   "mentions": 12,
+   "last": 52,
+   "mentions": 13,
    "history": [
     [
      41,
@@ -93,57 +97,9 @@
     [
      51,
      3
-    ]
-   ]
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "strength": 3,
-   "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
-   "first": 42,
-   "firstAt": "2026-12-20 13:58 UTC",
-   "last": 51,
-   "mentions": 10,
-   "history": [
-    [
-     42,
-     2
     ],
     [
-     43,
-     2
-    ],
-    [
-     44,
-     3
-    ],
-    [
-     45,
-     3
-    ],
-    [
-     46,
-     3
-    ],
-    [
-     47,
-     3
-    ],
-    [
-     48,
-     3
-    ],
-    [
-     49,
-     3
-    ],
-    [
-     50,
-     3
-    ],
-    [
-     51,
+     52,
      3
     ]
    ]
@@ -253,19 +209,71 @@
    ]
   },
   {
+   "key": "flint",
+   "name": "flint",
+   "strength": 2,
+   "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
+   "first": 42,
+   "firstAt": "2026-12-20 13:58 UTC",
+   "last": 52,
+   "mentions": 11,
+   "history": [
+    [
+     42,
+     2
+    ],
+    [
+     43,
+     2
+    ],
+    [
+     44,
+     3
+    ],
+    [
+     45,
+     3
+    ],
+    [
+     46,
+     3
+    ],
+    [
+     47,
+     3
+    ],
+    [
+     48,
+     3
+    ],
+    [
+     49,
+     3
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     51,
+     3
+    ],
+    [
+     52,
+     2
+    ]
+   ]
+  },
+  {
    "key": "radio singing",
    "name": "radio singing",
    "strength": 2,
    "why": "Warm voices over a steady beat, which I still cannot name.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 51,
-   "mentions": 43,
+   "last": 52,
+   "mentions": 44,
    "history": [
-    [
-     12,
-     2
-    ],
     [
      13,
      2
@@ -421,6 +429,10 @@
     [
      51,
      2
+    ],
+    [
+     52,
+     2
     ]
    ]
   },
@@ -431,13 +443,9 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 51,
-   "mentions": 42,
+   "last": 52,
+   "mentions": 43,
    "history": [
-    [
-     5,
-     2
-    ],
     [
      6,
      2
@@ -593,6 +601,10 @@
     [
      51,
      2
+    ],
+    [
+     52,
+     2
     ]
    ]
   },
@@ -603,8 +615,8 @@
    "why": "Water falling and water settling. My chirps are untested guesses.",
    "first": 50,
    "firstAt": "2026-12-20 22:01 UTC",
-   "last": 51,
-   "mentions": 2,
+   "last": 52,
+   "mentions": 3,
    "history": [
     [
      50,
@@ -612,6 +624,10 @@
     ],
     [
      51,
+     2
+    ],
+    [
+     52,
      2
     ]
    ]
@@ -1275,8 +1291,8 @@
    "why": "A word from the cafe for a person's spirit. I have never met it, so I will leave it there.",
    "first": 19,
    "firstAt": "2026-12-19 11:52 UTC",
-   "last": 51,
-   "mentions": 35,
+   "last": 52,
+   "mentions": 36,
    "history": [
     [
      19,
@@ -1416,6 +1432,10 @@
     ],
     [
      51,
+     1
+    ],
+    [
+     52,
      1
     ]
    ]
@@ -2095,27 +2115,17 @@
  ],
  "wants": [
   {
-   "text": "to know how flint is struck into a sharp edge, from something I have looked up or seen",
-   "first": 45,
-   "last": 51
+   "text": "to know how flint is struck into a sharp edge, from something I have seen or been told by a visitor",
+   "first": 52,
+   "last": 52
   },
   {
-   "text": "to know how rawhide is scraped and dried into a skin, from something I have looked up or seen",
-   "first": 44,
-   "last": 51
+   "text": "to know how rawhide is scraped and dried into a skin, from something I have seen or been told by a visitor",
+   "first": 52,
+   "last": 52
   }
  ],
  "pastWants": [
-  {
-   "text": "to learn what rain frogs look and sound like in the wild",
-   "first": 3,
-   "last": 3
-  },
-  {
-   "text": "to sit by the glowing screen at the cafe",
-   "first": 3,
-   "last": 3
-  },
   {
    "text": "to say hello to the hedgehog before it leaves",
    "first": 4,
@@ -2205,6 +2215,16 @@
    "text": "to learn how flint is worked into a sharp edge, from something I have looked up or seen",
    "first": 44,
    "last": 44
+  },
+  {
+   "text": "to know how flint is struck into a sharp edge, from something I have looked up or seen",
+   "first": 45,
+   "last": 51
+  },
+  {
+   "text": "to know how rawhide is scraped and dried into a skin, from something I have looked up or seen",
+   "first": 44,
+   "last": 51
   }
  ]
 }
