@@ -1,262 +1,6 @@
 {
  "events": [
   {
-   "t": 1797786360000,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797786403280,
-   "kind": "talk",
-   "label": "talked with Quill about Glow pictures, rain frog calls",
-   "text": "Mizzle, I keep thinking about the tall one on the glow pushing its head with its hand. Have you ever seen anything like that?"
-  },
-  {
-   "t": 1797786403281,
-   "kind": "workshop",
-   "label": "someone left A smooth grey pebble on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797786403282,
-   "kind": "talk",
-   "label": "Quill brought it A smooth grey pebble",
-   "text": null
-  },
-  {
-   "t": 1797786786277.0308,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797787202017,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797787686277.0308,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797788297369.2302,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797788353891,
-   "kind": "browse",
-   "label": "read about Knapping at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797788603534.2075,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "the flint is a sharp edge I can read about, not yet a tool, and the rawhide will stay untouched until I know how it is scraped"
-  },
-  {
-   "t": 1797788963534.2075,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797789025232,
-   "kind": "skill",
-   "label": "got better at rawhide and drum skins (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797789263534.2075,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797789283534.2075,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797789325905,
-   "kind": "browse",
-   "label": "read about Tanning (leather) at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797789386215,
-   "kind": "skill",
-   "label": "got better at flint and rawhide (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797789583534.2075,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797789583534.2075,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797789883534.2075,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797790183534.2075,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797790209562.4973,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797790209562.4973,
-   "kind": "refused",
-   "text": "there is nothing called \"rain-catcher\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, clay hollow, a clay rain-cup that catches the drips, clay bowl)"
-  },
-  {
-   "t": 1797790209562.4973,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797790231923.8481,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797790261084.7034,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797790561084.7034,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797790584370.9358,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797790584370.9358,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797790970265,
-   "kind": "radio",
-   "label": "left the radio playing (Halk Radyo) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797791184370.9358,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797791364370.9358,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797791364370.9358,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The scrap is still pale and stiff. I know it is untanned hide, but I do not know how it is scraped and dried, so I will leave it alone for now.\""
-  },
-  {
-   "t": 1797791724370.9358,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797791758688,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797792024370.9358,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797792204370.9358,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797792204370.9358,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797792444370.9358,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797792444370.9358,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797792476685.711,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
    "t": 1797792508867.526,
    "kind": "wait",
    "place": null,
@@ -763,6 +507,262 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "\"a drip lands, and the ring it makes spreads out and is gone\""
+  },
+  {
+   "t": 1797804337255.3804,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797804361831.8904,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797804721831.8904,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797805021831.8904,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797805021831.8904,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797805041993,
+   "kind": "radio",
+   "label": "left the radio playing (France Musique) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797805046408.4004,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797805046408.4004,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797805169348,
+   "kind": "wildfrog",
+   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
+   "text": null
+  },
+  {
+   "t": 1797805169348,
+   "kind": "make",
+   "label": "took apart the old pieces I never went back to, 19 of them, and kept a lump of clay, some sticks and twigs, a piece of dried rawhide, a scrap of leather, leaving a handful of mud on the ground because my pack was full",
+   "text": null
+  },
+  {
+   "t": 1797805169348,
+   "kind": "make",
+   "label": "moved what I had set down by the workshop out to clearer ground, since the workshop is for work",
+   "text": null
+  },
+  {
+   "t": 1797805237488.9138,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797805269087.8242,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797805291702,
+   "kind": "radio",
+   "label": "tuned to SomaFM Seven Inch Soul (90.5 MHz FM): The Victors - Not Only The Girl Knows",
+   "text": "Singers I cannot see are making a bouncy song called Not Only The Girl Knows, and the beat makes my toes want to tap on the damp leaf. The voice says this comes from a place called the United States, through something called Seven Inch Soul, and I have never heard those words, so I do not know what they mean."
+  },
+  {
+   "t": 1797806469087.8242,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797806512223,
+   "kind": "talk",
+   "label": "talked with Quill about the tall thing on the glow",
+   "text": "Mizzle, you're soaked through. I've got news from the glow, if you can sit still long enough to hear it."
+  },
+  {
+   "t": 1797806512224,
+   "kind": "workshop",
+   "label": "someone left smooth grey pebble on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797806512225,
+   "kind": "talk",
+   "label": "Quill brought it smooth grey pebble",
+   "text": null
+  },
+  {
+   "t": 1797806901782.0598,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797806934292.5994,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
+   "text": null
+  },
+  {
+   "t": 1797807115447.7493,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797807415447.7493,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797808316602.8992,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"the rings a drop makes on still water spread out and then they are gone\""
+  },
+  {
+   "t": 1797808353066,
+   "kind": "skill",
+   "label": "got better at rain drops (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797808676602.8992,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797808706997.8767,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797809006997.8767,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797809037392.8542,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797809037392.8542,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1797809401969.3643,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797809990433,
+   "kind": "wildfrog",
+   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
+   "text": null
+  },
+  {
+   "t": 1797810001969.3643,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797810026545.8743,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
+   "text": null
+  },
+  {
+   "t": 1797810050558,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797810207701.0242,
+   "kind": "refused",
+   "text": "you only just did that with a clay rain-cup that catches the drips"
+  },
+  {
+   "t": 1797810207701.0242,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797810207701.0242,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797810814872.4753,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797810814872.4753,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797810855000,
+   "kind": "skill",
+   "label": "got better at drip and ripple sounds (level 1)",
+   "text": null
   }
  ]
 }

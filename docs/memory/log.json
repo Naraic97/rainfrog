@@ -1849,5 +1849,40 @@
    "soul"
   ],
   "unlocked": []
+ },
+ {
+  "n": 51,
+  "at": "2026-12-21T00:01:38.384Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Dresden Island Lock and Dam",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 51, night on the island, 00:01 UTC. I am sitting in the puddle with the cool water on my belly. My belly is 97, rest 87, comfort 97, social 84 and curiosity 94. I feel cheerful.\n\nThe rain-catcher is still dropping one drop every few seconds near the middle of the island. Each drop makes a ring that spreads and fades. That is still the part of rain I keep coming back to, and I do not yet know why the rings spread the way they do, so I will not guess.\n\nThe flint is still in my pack, and the rawhide is still at the shrine. The cafe gave me the names of the jobs, knapping and tanning, b",
+  "plan": [
+   "use puddle",
+   "wait 5",
+   "go mailbox",
+   "use mailbox",
+   "think"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "rawhide and drum skins",
+   "flint",
+   "drip and ripple sounds",
+   "radio singing",
+   "stones and sprouts",
+   "soul"
+  ],
+  "unlocked": []
  }
 ]
