@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, quillAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
+import { refusal } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake (the naps are at 02:00, 06:48, 11:36, 16:24 and 21:12)
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -368,4 +369,12 @@ test('near-duplicate interests are one skill, and where a lookup came from is no
   assert.deepEqual(list.map((k) => k.name), ['rain frog calls', 'sounds', 'calls', 'soul']);
   assert.equal(list[0].level, 5);
   assert.deepEqual(skillList([{ name: 'youtube: snails', strength: 3 }], { 'youtube snails': 30 }, {}).map((k) => [k.name, k.level]), [['snails', 2]]);
+});
+
+test('walking somewhere is never "too often": only repeating the same use is', () => {
+  const s = initialState(1_000_000);
+  s.recent = ['go', 'use:radio', 'go', 'use:hill', 'go', 'go'];
+  assert.equal(refusal(s, { a: 'go', place: 'hill' }), null);
+  s.recent = ['use:radio', 'use:hill', 'use:radio', 'use:radio', 'use:radio', 'go'];
+  assert.match(refusal(s, { a: 'use', place: 'radio' }) || '', /too often/);
 });

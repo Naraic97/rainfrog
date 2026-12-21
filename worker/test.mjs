@@ -2011,3 +2011,16 @@ test('a live think that says STRIKE turns flint into a flake, once, and not with
     assert.equal(r.m.strikeAt, T0);
   } finally { Math.random = real; }
 });
+
+test('what could not be done is logged and put in front of him on the next thought', async () => {
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\ntry\n=== PLAN ===\nwait 1\n=== STRIKE ===\nyes') }) });
+  const sim = life.initialState(T0);
+  const r = await brain.think(sim, { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'flint', note: '', at: 1, uses: 0 }], packNext: 2 }, T0, 0, {}, env());
+  assert.ok(r.m.lastProblems.some((x) => /STRIKE: you have no stone/.test(x)));
+  assert.ok(r.m.events.some((e) => e.kind === 'refused' && /no stone/.test(e.text)));
+  const p = brain.buildPrompt(sim, r.m, T0 + 60_000, 0, {}, env());
+  assert.match(p.user, /Last time these did not work out, and why/);
+  assert.match(p.user, /no stone to strike it with/);
+  const later = brain.buildPrompt(sim, r.m, T0 + 4 * 3_600_000, 0, {}, env());
+  assert.doesNotMatch(later.user, /did not work out/);
+});

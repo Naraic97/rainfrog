@@ -428,7 +428,7 @@ const clampIsland = (p) => {
 function useOf(placeId, useId) { return PLACES[placeId]?.uses?.[useId]; }
 function firstUse(placeId) { const u = PLACES[placeId]?.uses; return u ? Object.keys(u)[0] : null; }
 
-function refusal(s, intent) {
+export function refusal(s, intent) {
   const t = s.t;
   if (intent.a === 'amble') return null;
   if (intent.a === 'use') {
@@ -450,7 +450,7 @@ function refusal(s, intent) {
   } else if (intent.a === 'wander' || intent.a === 'think') {
     if ((s.cooldowns[intent.a] || 0) > t) return `you ${intent.a === 'think' ? 'thought' : 'wandered'} too recently`;
   }
-  if (['use', 'wander', 'think', 'go'].includes(intent.a)) {
+  if (['use', 'wander', 'think'].includes(intent.a)) { // walking somewhere is not repeating oneself
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (s.recent.slice(-6).filter((k) => k === kind).length >= 3) return `you have done ${kind} too often just now`;
   }

@@ -420,6 +420,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
   const lastUses = (m.events || []).filter((e) => e.kind === 'use').slice(-5);
   if (lastUses.length === 5 && lastUses.every((e) => e.place && e.place === lastUses[0].place)) parts.push(`You have been at ${lastUses[0].place} five times in a row. Staying is fine if you want to; you may also like to do something else.`);
+  // what he tried last time and could not do, and why, so he does not keep planning the same thing blind
+  if ((m.lastProblems || []).length && now - (m.lastProblemsAt || 0) < 3 * 3_600_000) parts.push('Last time these did not work out, and why:\n' + m.lastProblems.map((x) => `- ${x}`).join('\n') + '\nChange what you try, or leave it for now.');
   if (m.thoughts.length) parts.push('Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => `- ${t.text}`).join('\n'));
   return { system, user: parts.join('\n\n') };
 }
@@ -1142,11 +1144,14 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'flint stone tool'), USE_XP * (out.outcome === 'flake' ? 2 : 1));
     }
   }
+  // what did not work is kept for his next thought, and shows in the day log
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
   const toolRead = toolWish && toolWish.prim && !toolWish.prim.learn.test((m.learned || []).join(' ')) && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${toolWish.prim.topic}`, at: now } : null;
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || toolRead || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
