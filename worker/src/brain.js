@@ -362,7 +362,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     mind.NAIVE,
     'This is a short, live moment, not a full wake. Decide your next few steps and say what you are thinking.',
     'Do not invent facts about the world beyond what you are told. Keep it small and natural. First person, plain words.',
-    'You learn by trying small things as well as by reading. If you hold what you need, you can try it and see what happens. A small try that goes wrong costs little, and it teaches what no page can. Reading is for when you do not know where to begin.',
+    'You learn by trying small things as well as by reading. If you hold what you need, you can try it and see what happens. A small try that goes wrong costs little, and it teaches what no page can. Reading at the cafe is how you find out how things are done, and it is open to you any time. Reading and trying go together: read a little, try, then go back and read more.',
     'Reply in exactly this form:',
     '=== THOUGHT ===',
     'what is on your mind. Usually two to five sentences. Go longer only when you really have something to work through, and then put a blank line between one thought and the next. Do not go over everything you hold again each time: say what is new, or what you are deciding now. Never cut a thought off halfway',

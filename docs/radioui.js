@@ -2,7 +2,7 @@
 // has on, or turns the dial and hears whatever really sits on that spot. Nothing here decides anything for the frog.
 import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261220t';
 import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261220f';
-import { weatherSentence } from './life.js?v=20261221a';
+import { weatherSentence } from './life.js?v=20261221b';
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 

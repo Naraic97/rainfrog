@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeFrog } from './frog.js?v=20261220g';
-import * as life from './life.js?v=20261221a';
+import * as life from './life.js?v=20261221b';
 import { danceFor, craftKindOf } from './dance.js?v=20261220g';
 import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js?v=20261220h';

@@ -26,7 +26,7 @@ export const PLACES = {
     soak: { doing: 'sitting in the puddle', minutes: 15, cooldown: 5, restores: { comfort: 35, belly: 5 } },
   } },
   hill: { name: 'the hill', x: 7.2, z: 1.2, uses: {
-    lookout: { doing: 'looking out from the hill', minutes: 6, cooldown: 5, restores: { curiosity: 30 } },
+    lookout: { doing: 'looking out from the hill', minutes: 6, cooldown: 5, restores: { curiosity: 18 } },
   } },
   cafe: { name: 'the internet cafe', x: -5.2, z: -2.4, uses: {
     browse: { doing: 'at the cafe, looking things up', minutes: 5, cooldown: 5, restores: { curiosity: 35, social: 10 }, requires: 'cafe' },
@@ -41,7 +41,7 @@ export const PLACES = {
     workbench: { doing: 'working at the workbench', minutes: 8, cooldown: 5, restores: { curiosity: 22, comfort: 4 } },
   } },
   radio: { name: 'the radio', x: -7.3, z: 5.6, uses: {
-    listen: { doing: 'listening to the radio', minutes: 20, cooldown: 3, restores: { curiosity: 26, social: 8, comfort: 6 } },
+    listen: { doing: 'listening to the radio', minutes: 20, cooldown: 3, restores: { curiosity: 10, social: 8, comfort: 6 } },
   } },
   shrine: { name: 'the offering shrine', x: -4.5, z: -9.6, uses: {
     offerings: { doing: 'looking over what was left at the shrine', minutes: 4, cooldown: 5, restores: { curiosity: 14, comfort: 4 } },

@@ -2055,3 +2055,18 @@ test('twisting plant fibre: mostly a length of cord, sometimes it frays; cord th
     assert.ok(brain.materialsOf(r.m).includes('cord'), 'cord is now something he can build with');
   } finally { Math.random = real; }
 });
+
+test('vines are drawn by hand, replacing any earlier drawing of them, once', async () => {
+  const hm = await import('./src/handmodels.js');
+  assert.ok(hm.handParts('a handful of long, tough vines').length >= 10);
+  assert.equal(hm.handParts('a smooth pebble'), null);
+  const w = shelf.emptyWorkshop(T0);
+  const r = shelf.addOffer(w, 'a handful of long, tough vines', 'green and bendy', T0);
+  const items = r.w.items.map((i) => ({ ...i, model: { v: 3, parts: [{ shape: 'cylinder', size: [0.1, 1, 0.1], pos: [0, 0.5, 0], rot: [0, 0, 0], color: '#4f8a4a' }] }, modelRev: 3 }));
+  net({ model: () => ({ status: 500, body: 'no' }) });
+  const m = await ws.modelStep({ ...brain.emptyMind(), workshop: { ...r.w, items } }, T0, env());
+  const it = m.workshop.items.find((i) => /vines/.test(i.name));
+  assert.ok(it.hand && it.model.parts.length >= 10 && it.model.parts.some((p) => p.shape === 'torus'));
+  const again = await ws.modelStep(m, T0 + 1, env());
+  assert.equal(again.workshop.items.find((i) => /vines/.test(i.name)).model, it.model, 'only done once');
+});
