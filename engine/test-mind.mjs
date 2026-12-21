@@ -521,3 +521,15 @@ test('empty answers are not interests or wants, and a reworded want is the same 
   const cleaned = mind.mergeInterests(old, [], null, 7, 'c');
   assert.equal(cleaned.interests.length, 0); assert.equal(cleaned.pastWants.length, 1);
 });
+
+test('a whole article is kept, reference sections dropped, and nothing is cut halfway through a word', () => {
+  const plain = 'Opening lines about retting. It is a process.\n\n\n== Methods ==\nWater retting is done in ponds. Dew retting is done in fields.\n\n== References ==\nSmith 1999.\n';
+  const t = mind.articleText(plain);
+  assert.match(t, /Methods\nWater retting/);
+  assert.doesNotMatch(t, /Smith 1999/);
+  const long = 'Water retting is done in ponds. '.repeat(500);
+  const cut = mind.readable(long, 1000);
+  assert.ok(cut.length <= 1001 && /\.$/.test(cut));
+  assert.deepEqual(mind.parseSource('wikibooks: pottery'), { source: 'wikibooks', q: 'pottery' });
+  assert.deepEqual(mind.parsePlan('play clay drum "x.xX.o.x"', 5).intents, [{ a: 'touch', thing: 'clay drum', pattern: 'x.xX.o.x' }]);
+});

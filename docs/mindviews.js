@@ -1,6 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { BANDS } from './radio.js?v=20261221g';
+import { BANDS } from './radio.js?v=20261221h';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -107,8 +107,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221g';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221g';
+import * as life from './life.js?v=20261221h';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221h';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -182,7 +182,28 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
       go.disabled = false;
     });
     row.append(said, key, go, note); you.append(row);
+    // leave something for him in particular: he decides whether to keep it, give it to the frog, take it to the frog's bench or wait
+    const gift = box(`LEAVE SOMETHING FOR ${Q.name.toUpperCase()}`);
+    gift.append(el('p', 'quiet', `He chooses what to do with it: keep it, give it to the frog, take it to the workshop bench, or wait.${Q.shelf ? ` He has ${Q.shelf} waiting to think about.` : ''}`));
+    const grow = el('div', 'tellrow');
+    const gname = document.createElement('input'); gname.placeholder = 'what is it'; gname.maxLength = 60;
+    const gnote = document.createElement('input'); gnote.placeholder = 'what it is like (optional)'; gnote.maxLength = 300;
+    const ggo = el('button', '', 'leave it'); const gmsg = el('span', 'quiet', '');
+    ggo.addEventListener('click', async () => {
+      if (!gname.value.trim()) return;
+      ggo.disabled = true; gmsg.textContent = '';
+      try {
+        const r = await fetch(ctx.mindUrl + '/offer-quill', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: gname.value, note: gnote.value, key: key.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { if (ctx.setKey) ctx.setKey(key.value); gname.value = ''; gnote.value = ''; gmsg.textContent = 'Left. He will look at it when he next wakes his mind.'; }
+        else gmsg.textContent = j.error || 'That did not work.';
+      } catch (e) { gmsg.textContent = 'Could not reach him just now.'; }
+      ggo.disabled = false;
+    });
+    grow.append(gname, gnote, ggo, gmsg); gift.append(grow);
   }
+  if ((Q.things || []).length) { const th = box(`WHAT ${Q.name.toUpperCase()} KEEPS`); th.append(el('p', '', Q.things.map((t) => t.name).join(', ') + '.')); }
+  if ((Q.read || []).length) { const rd = box(`WHAT ${Q.name.toUpperCase()} READ`); for (const r of Q.read.slice().reverse()) rd.append(el('p', 'quiet', `${ago(r.at)}: ${r.title}`)); }
 }
 
 // The little card on screen: who Quill is right now at a glance. Click it for his whole page.

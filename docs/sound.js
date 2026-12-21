@@ -120,7 +120,7 @@ export function clean(json) {
 
 export function makeSound() {
   let ac = null, master = null, enabled = false, tuned = false, recipes = { on: { ...FIRST_CALL.on }, sounds: { ...FIRST_CALL.sounds } };
-  let written = null;
+  let written = null, busyUntil = 0;
   const clipBuf = {};
   async function loadClips() {
     for (const [name, url] of Object.entries(CLIPS)) {
@@ -222,6 +222,22 @@ export function makeSound() {
       for (const n of r.notes) note(n, t0);
       playing++;
       setTimeout(() => { playing--; }, 2000);
+      return true;
+    },
+    // a rhythm he chose: a handful of separate strikes laid out in time, kept as safe as any other sound
+    playPattern(hits) {
+      if (!enabled || !ac || busyUntil > Date.now()) return false;
+      const list = (Array.isArray(hits) ? hits : []).slice(0, 16);
+      if (!list.length) return false;
+      const t0 = ac.currentTime + 0.03;
+      let last = 0;
+      for (const h of list) {
+        const at = clamp(h && h.at, 0, 5, 0);
+        const r = clean({ sounds: { x: { notes: (h && h.notes) || [] } } }).sounds.x;
+        for (const n of r.notes) note({ ...n, at: n.at + at }, t0);
+        last = Math.max(last, at);
+      }
+      busyUntil = Date.now() + (last + 0.5) * 1000;
       return true;
     },
     // something happened (it spoke, it started swimming, it is raining): play whatever the frog tied to that

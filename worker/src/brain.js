@@ -401,7 +401,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'what is on your mind. Usually two to five sentences. Go longer only when you really have something to work through, and then put a blank line between one thought and the next. Do not go over everything you hold again each time: say what is new, or what you are deciding now. Never cut a thought off halfway',
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     '=== PLAN ===',
-    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
+    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
@@ -447,6 +447,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push('You have only what the first people had: your hands, what the island gives, and what you work out or read about for yourself. Nobody tells you what to make or learn next, and there is no right order. What you find out is yours. The things you handle are real things: water wets and softens what is left in it, the sun dries, fire burns, a hard thing scratches a soft one. When you wonder whether an idea would work, you do not have to read about it first. Hold the thing in your pack and TRY it.');
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
+  if (m.browsing && m.browsing.extract && now - (m.browsing.at || 0) < 40 * 60_000) parts.push(`What you have just been reading on the cafe screen (${String(m.browsing.title || m.browsing.topic || '').slice(0, 80)}):\n${mind.readable(m.browsing.extract, 3500)}`);
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
   if (memory.journal && !high.foggy(m, now)) parts.push('Your latest journal entry:\n' + memory.journal.slice(-700));
@@ -899,7 +900,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     if (seen) { page.seen = seen; m = { ...m, sawAt: now }; }
   }
   const browsing = { actStart: act.start, at: now, topic, ...(isRead ? { reading: true } : {}), ...page };
-  const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: page.extract }].slice(-20);
+  const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: mind.readable(page.extract, 2500) }].slice(-20);
   // looking something up is practice at whatever interest it is about
   const learned = skillsOf(sim, m).filter((k) => life.mentions(`${topic} ${page.title || ''}`, k.name) || (!fresh && fromInterest && life.interestKey(fromInterest) === k.key)).map((k) => k.key);
   m = practiseOn(m, learned, 3);
@@ -909,7 +910,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, at: now } };
   const verb = page.audio ? 'listened to' : page.book ? 'read a bit of' : 'read about';
   const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} ${isRead ? 'in the cafe reading nook' : 'at the cafe'} (looked up “${String(topic).slice(0, 60)}”)` : `searched for ${topic} at the cafe`, text: lookText(page) }].slice(-KEEP_EVENTS);
-  const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').slice(0, 500)}`].slice(-30);
+  const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').replace(/\s+/g, ' ').slice(0, 1200)}`].slice(-30);
   return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: null };
 }
 

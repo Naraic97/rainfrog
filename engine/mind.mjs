@@ -46,7 +46,7 @@ export function parsePlan(text, maxSteps) {
   for (const raw of String(text || '').split('\n')) {
     const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
     if (!line) continue;
-    const m = line.match(/^(use|go|touch|wander|think|say|wait)\b\s*(.*)$/i);
+    const m = line.match(/^(use|go|touch|play|wander|think|say|wait)\b\s*(.*)$/i);
     if (!m) { problems.push(`plan line not understood: "${line.slice(0, 60)}"`); continue; }
     const verb = m[1].toLowerCase();
     const rest = m[2].trim();
@@ -59,6 +59,11 @@ export function parsePlan(text, maxSteps) {
       const name = clean(rest.replace(/^(the|a|an)\s+/i, '').replace(/^["“]|["”]$/g, ''), 40);
       if (!name) { problems.push('plan: touch needs the name or kind of a thing you made'); continue; }
       intents.push({ a: 'touch', thing: name });
+    } else if (verb === 'play') {
+      const pm = rest.match(/^(.*?)(?:\s+["“]?([xXo.\- ]{3,20})["”]?)?$/);
+      const name = clean((pm ? pm[1] : rest).replace(/^(the|a|an|my)\s+/i, '').replace(/^["“]|["”]$/g, ''), 40);
+      if (!name) { problems.push('plan: play needs the name of something you made'); continue; }
+      intents.push({ a: 'touch', thing: name, pattern: pm && pm[2] ? pm[2].trim() : '' });
     } else if (verb === 'wander') intents.push({ a: 'wander' });
     else if (verb === 'think') intents.push({ a: 'think', text: clip(clean(rest, 1500), 800) || undefined });
     else if (verb === 'say') {
@@ -192,16 +197,16 @@ export async function lookUp(topics, base = process.env.WIKI_BASE || 'https://en
 
 // What the frog sees on its screen at the cafe: a search, the first few results, and the page it opens.
 // Sources are a short fixed list of sites with proper APIs. It only ever gets back plain text, never a page.
-export const SOURCES = ['wikipedia', 'how', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
+export const SOURCES = ['wikipedia', 'wikibooks', 'how', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
 // some places in the cafe only open once the frog has grown into them
 export const SOURCE_NEEDS = { library: 'library', poetry: 'library', sounds: 'listening' };
 export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube));
 export function parseSource(topic) {
-  const m = String(topic || '').match(/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]\s*(.+)$/i);
+  const m = String(topic || '').match(/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]\s*(.+)$/i);
   return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
 }
 // does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
-export const soundish = (topic) => !/^\s*(wikipedia|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
+export const soundish = (topic) => !/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
 const SOUND_FILLER = /\b(the|a|an|of|real|recordings?|recorded|calls?|sounds?|songs?|noises?|voices?|hear|listen\w*|sing\w*|croak\w*|what|does|do|like|how)\b/gi;
 const WILD_AUDIO = /^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/sounds\/[\w.\-]+\.(mp3|m4a|wav|ogg|aac)(\?\d+)?$/i;
 // real recordings of wild animals, from iNaturalist (only ones their makers shared openly)
@@ -242,6 +247,30 @@ export function nextPassage(full, offset, size = 1000) {
 }
 const okThumb = (t) => (typeof t === 'string' && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(t) ? t : null);
 const text = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+// plain text cut at the end of a sentence (or at least a word), never halfway through one
+export function readable(v, n) {
+  const t = String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  if (t.length <= n) return t;
+  const c = t.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? '), c.lastIndexOf('.\n'));
+  return i > n * 0.5 ? c.slice(0, i + 1) : c.replace(/\s+\S*$/, '') + '…';
+}
+// a whole article as plain text, headings kept as short lines and the reference sections left out
+const SKIP_SECTION = /^(see also|references|notes|footnotes|external links|further reading|bibliography|sources|citations|gallery|works cited)$/i;
+export function articleText(plain, max = 9000) {
+  const parts = String(plain || '').replace(/\r/g, '').split(/\n=+\s*([^=\n]+?)\s*=+\s*\n/);
+  const out = [parts[0].trim()];
+  for (let i = 1; i < parts.length; i += 2) {
+    if (SKIP_SECTION.test(parts[i].trim())) continue;
+    const body = (parts[i + 1] || '').trim();
+    if (body) out.push(`${parts[i].trim()}\n${body}`);
+  }
+  return readable(out.filter(Boolean).join('\n\n'), max);
+}
+async function fullArticle(base, title, getJson, max) {
+  const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(title)}`).catch(() => null);
+  const page = d && d.query && Object.values(d.query.pages || {})[0];
+  return page && page.extract ? articleText(page.extract, max) : '';
+}
 
 // the part of an article that says how something is done (a section on method, technique, process, making...), as plain text
 // the words in a question that carry its meaning, cut to a stem so "soaking" finds "soaked"
@@ -262,7 +291,7 @@ export function methodPassage(plain, q = '') {
   const onTopic = stems.length ? long.filter((x) => stemHits(stems, `${x.h} ${x.b}`) > 0).sort((a, b) => stemHits(stems, `${b.h} ${b.b}`) - stemHits(stems, `${a.h} ${a.b}`)) : long;
   if (stems.length && !onTopic.length) return '';
   const pick = onTopic.find((x) => /method|technique|process|production|making|manufactur|preparation|procedure|construction|how|use|usage|working|build|strik|tool/i.test(x.h)) || onTopic.find((x) => !skip.test(x.h)) || (stems.length ? onTopic[0] : null);
-  if (pick) return text(`${pick.h}. ${pick.b}`, 1100);
+  if (pick) return readable(`${pick.h}. ${pick.b}`, 4500);
   return '';
 }
 
@@ -271,8 +300,8 @@ export async function browse(topic, opts = {}) {
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
   const none = () => { out.error = 'Nothing came up for that.'; return out; };
   try {
-    if (source === 'wikipedia') {
-      const base = opts.wikiBase || 'https://en.wikipedia.org';
+    if (source === 'wikipedia' || source === 'wikibooks') {
+      const base = source === 'wikibooks' ? (opts.wikibooksBase || 'https://en.wikibooks.org') : (opts.wikiBase || 'https://en.wikipedia.org');
       const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=4`);
       const pages = (s.pages || []).slice(0, 4);
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
@@ -280,9 +309,12 @@ export async function browse(topic, opts = {}) {
       const sum = await getJson(`${base}/api/rest_v1/page/summary/${encodeURIComponent(pages[0].key)}`);
       out.title = text(sum.title || pages[0].title, 100);
       out.extract = text(sum.extract || pages[0].description, 700);
+      // the whole article, not just its opening lines
+      const whole = await fullArticle(base, sum.title || pages[0].title, getJson, 9000);
+      if (whole && whole.length > out.extract.length) out.extract = whole;
       out.thumb = okThumb(sum.thumbnail && sum.thumbnail.source);
       const link = sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page;
-      out.url = typeof link === 'string' && /^https:\/\/[a-z.]*wikipedia\.org\//.test(link) ? link : null;
+      out.url = typeof link === 'string' && /^https:\/\/[a-z.]*wiki(pedia|books)\.org\//.test(link) ? link : null;
     } else if (source === 'how') {
       // how people actually do a thing: the method / technique / process part of the best matching articles, not the opening summary
       const base = opts.wikiBase || 'https://en.wikipedia.org';

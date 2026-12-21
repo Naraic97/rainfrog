@@ -240,6 +240,25 @@ const PURPOSE_USES = [
   { words: ['keep', 'store', 'hold', 'save', 'shelf', 'carry', 'hide'], use: 'tinker', doing: 'tidying things into', restores: { comfort: 12, curiosity: 4 } },
   { words: ['look', 'watch', 'see', 'mirror', 'view', 'reflect'], use: 'smell', doing: 'looking closely at', restores: { curiosity: 16, comfort: 4 } },
 ];
+// An instrument he made that really works. A drum needs a hollow body, a skin stretched over it and something holding the skin on; the rest play as they are.
+const INSTR_RE = /\b(drum|tabor|tom-?tom|bodhran|darbuka|udu|djembe|bongos?|whistle|ocarina|flute|pipes?|panpipes?|recorder|rattle|shaker|maracas?|chimes?|bells?|gong|horn|lyre|harp|zither|clappers?|xylophone|marimba)\b/i;
+export function drumBits(c) {
+  const parts = (c && c.model && c.model.parts) || [];
+  const mats = new Set([...((c && c.mats) || []), ...parts.map((q) => q.mat)]);
+  const t = `${(c && c.name) || ''} ${(c && c.desc) || ''}`;
+  const has = (re) => re.test(t);
+  return {
+    body: ['clay', 'firedclay', 'planks', 'stone', 'sticks'].some((k) => mats.has(k)) || has(/\b(hollow|log|pot|bowl|body|shell|frame)\b/i),
+    head: mats.has('rawhide') || mats.has('leather') || has(/\b(skin|hide|rawhide|head|membrane|stretched)\b/i),
+    lashing: mats.has('cord') || has(/\b(cord|lash\w*|lac\w*|sinew|thong|string|tied|bound)\b/i),
+  };
+}
+export function playable(c) {
+  if (!c || !INSTR_RE.test(`${c.name || ''}`)) return false;
+  if (/\b(drum|tabor|tom-?tom|bodhran|darbuka|udu|djembe|bongos?)\b/i.test(c.name || '')) { const b = drumBits(c); return !!(b.body && b.head && b.lashing); }
+  return true;
+}
+export function cleanPattern(p) { return String(p || '').replace(/[^xXo.\- ]/g, '').replace(/[ \-]/g, '.').slice(0, 16); }
 export function usesOf(th) {
   const base = THING_USES[th.kind];
   if (th.kind !== 'own' || !th.for) return base;
@@ -263,7 +282,7 @@ export function thingsList(s, now) {
     ...here.slice(0, 14).map((x) => {
       const u = usesOf(x);
       const wait = Math.max(0, Math.ceil(((s.cooldowns[`touch:${x.id}`] || 0) - now) / 60000));
-      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}${wait ? ` [used recently, wait ${wait} min]` : ''}`;
+      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${playable(x) ? ' [it really plays: "play <its name> x.xX.x.o." lets you choose the rhythm, x a beat, X a hard one, o a soft tap, . a rest]' : ''}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}${wait ? ` [used recently, wait ${wait} min]` : ''}`;
     })];
 }
 // find a thing by its id, its name, or its kind (the nearest one that is free)
@@ -474,6 +493,7 @@ export function refusal(s, intent) {
     const th = findThing(s, intent.thing);
     if (!th) return `there is nothing called "${String(intent.thing || '').slice(0, 30)}" to touch${thingsHere(s).length ? ` (things you can touch: ${thingsHere(s).map((x) => x.name || x.kind).slice(0, 8).join(', ')})` : ' (you have not made anything yet)'}`;
     if ((s.cooldowns[`touch:${th.id}`] || 0) > t) return `you only just did that with ${th.name || 'the ' + th.kind}`;
+    if (intent.pattern !== undefined && !playable(th)) return `${th.name || 'that'} makes no real sound to play a rhythm on (it only goes thud, or nothing)`;
   } else if (intent.a === 'wander' || intent.a === 'think') {
     if ((s.cooldowns[intent.a] || 0) > t) return `you ${intent.a === 'think' ? 'thought' : 'wandered'} too recently`;
   }
@@ -549,6 +569,12 @@ function detour(a, b) {
   for (let i = 0; i < 4; i++) { tryPath([corners[i]]); tryPath([corners[i], corners[(i + 1) % 4]]); tryPath([corners[(i + 1) % 4], corners[i]]); }
   return best ? [...best.mid, b] : [b];
 }
+// what sitting still looks like depends on where he is: at the cafe screen he is reading it, not idling
+function waitingAt(p) {
+  if (p && inCafe(p) && dist(p, CAFE.pc) < 1.2) return 'reading what is on the cafe screen';
+  if (p && inCafe(p) && dist(p, CAFE.nook) < 1.4) return 'sitting in the nook, thinking over what he read';
+  return 'sitting quietly';
+}
 function cafeRoute(from, to) {
   const inF = inCafe(from), inT = inCafe(to);
   const via = dist(to, CAFE.pc) < 0.2 ? [CAFE.pcVia] : dist(to, CAFE.nook) < 0.2 ? [CAFE.nookVia] : [];
@@ -581,10 +607,11 @@ function buildAct(s, intent, cap) {
     addDo({ ms: u.minutes * MIN, extra: { use: useId, place, doing: u.doing, restores: u.restores, cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
-    const u = usesOf(th);
+    const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
+    const u = pat ? { use: 'tinker', doing: `playing a rhythm (${pat}) on`, minutes: 4, restores: { social: 12, curiosity: 14, comfort: 6 } } : usesOf(th);
     const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
     addWalk({ x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 });
-    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? 'making music on it' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id } });
+    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? 'making music on it' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(pat ? { pattern: pat } : {}) } });
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     const to = { x: v.x * 0.88, z: v.z * 0.88 };
@@ -615,7 +642,7 @@ function buildAct(s, intent, cap) {
     addDo({ ms: Math.min(16000, Math.max(6000, String(intent.text || '').length * 80)), extra: { use: 'say', doing: 'saying something', text: intent.text || '' } });
   } else {
     const m = Math.min(15, Math.max(1, intent.minutes || 3));
-    addDo({ ms: m * MIN, extra: { use: 'wait', doing: 'sitting quietly' } });
+    addDo({ ms: m * MIN, extra: { use: 'wait', doing: waitingAt(at) } });
   }
 
   // nothing runs into a sleep: cut the activity at the start of the next one
@@ -624,7 +651,7 @@ function buildAct(s, intent, cap) {
     else if (seg.end > cap) seg.end = cap;
   }
   const live = segs.filter((g) => !g.dead);
-  if (!live.length) live.push({ k: 'do', start: t, end: Math.min(cap, t + MIN), at: { ...s.pos }, planned: MIN, use: 'wait', doing: 'sitting quietly' });
+  if (!live.length) live.push({ k: 'do', start: t, end: Math.min(cap, t + MIN), at: { ...s.pos }, planned: MIN, use: 'wait', doing: waitingAt(s.pos) });
   const last = live[live.length - 1];
   return { kind: intent.a, place, segs: live, start: t, end: last.end, intent };
 }
@@ -905,6 +932,7 @@ export function pose(state, now) {
     sleeping: seg.use === 'sleep',
     use: seg.use,
     thing: seg.thing || null,
+    pattern: seg.pattern || null,
   };
   if (seg.use === 'feed') out.hunt = huntAt(seg, now, state.seed);
   if (out.sleeping) {

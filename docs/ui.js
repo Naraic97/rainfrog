@@ -1,11 +1,11 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221g';
-import { makeSound } from './sound.js?v=20261221g';
-import { instrumentNotes } from './instruments.js?v=20261221g';
-import { makeRadioUI } from './radioui.js?v=20261221g';
-import { dialText } from './dial.js?v=20261221g';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes } from './mindviews.js?v=20261221g';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221h';
+import { makeSound } from './sound.js?v=20261221h';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221h';
+import { makeRadioUI } from './radioui.js?v=20261221h';
+import { dialText } from './dial.js?v=20261221h';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes } from './mindviews.js?v=20261221h';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -650,7 +650,11 @@ window.addEventListener('frog-status', (e) => {
   if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
   if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
   // a thing he made that is an instrument: when he is at it, it plays its own sound every so often
-  if (s.mode === 'tinker' && s.thing && sound.enabled && sound.playNotes) {
+  if (s.mode === 'tinker' && s.thing && s.pattern && sound.enabled && sound.playPattern) {
+    // he chose a rhythm for it: play exactly that, over and over while he is at it
+    const c = ((live && live.creations) || []).find((x) => x.id === s.thing);
+    if (c && Date.now() - (instrAt['p' + c.id] || 0) > 600) { const hits = rhythmHits(c, s.pattern); if (hits.length && sound.playPattern(hits)) instrAt['p' + c.id] = Date.now(); }
+  } else if (s.mode === 'tinker' && s.thing && sound.enabled && sound.playNotes) {
     const c = ((live && live.creations) || []).find((x) => x.id === s.thing), nowMs = Date.now();
     if (c && nowMs - (instrAt[c.id] || 0) > 9000 + (c.id.length * 997) % 5000) { const notes = instrumentNotes(c); if (notes) { instrAt[c.id] = nowMs; sound.playNotes(notes); } }
   }

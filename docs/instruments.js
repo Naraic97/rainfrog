@@ -77,3 +77,31 @@ export function instrumentNotes(c) {
   }
   return N.slice(0, 12);
 }
+
+// A rhythm he chose, as separate strikes: x a beat, X a hard one, o a soft tap on the rim, . a rest.
+// Drums use their own voice (clay deep, wood tighter, stone clacky); other instruments play their usual notes on each beat.
+export const STEP = 0.24;
+export function rhythmHits(c, pattern) {
+  const fam = instrumentFamily(c);
+  if (!fam) return [];
+  const stuff = stuffOf(c), k = sizeK(c);
+  const hits = [];
+  const base = ({ clay: 125, wood: 165, stone: 230, reed: 150, other: 145 })[stuff] * k;
+  const ring = stuff === 'clay' ? 0.4 : stuff === 'stone' ? 0.15 : 0.28;
+  const one = instrumentNotes(c) || [];
+  String(pattern || '').slice(0, 16).split('').forEach((ch, i) => {
+    if (ch === '.' || !'xXo'.includes(ch)) return;
+    const vel = ch === 'X' ? 1 : ch === 'o' ? 0.35 : 0.7, at = i * STEP;
+    if (fam === 'drum') {
+      const f = ch === 'o' ? base * 1.9 : base;
+      hits.push({ at, notes: [
+        { wave: 'sine', from: f * 2.1, to: f, at: 0, dur: ch === 'o' ? 0.1 : ring, gain: 0.8 * vel, low: stuff === 'clay' ? 500 : 900 },
+        { wave: 'noise', from: 0, to: 0, at: 0, dur: 0.05, gain: 0.24 * vel, low: stuff === 'clay' ? 1100 : 2600, high: 200 },
+      ] });
+    } else {
+      const n = one[(i % Math.max(1, one.length))];
+      if (n) hits.push({ at, notes: [{ ...n, at: 0, gain: Math.min(1, (n.gain || 0.3) * (0.6 + vel * 0.6)) }] });
+    }
+  });
+  return hits.slice(0, 16);
+}

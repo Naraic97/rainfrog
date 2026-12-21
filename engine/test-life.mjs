@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, quillAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
-import { refusal, CAFE, inCafe } from '../docs/life.js';
+import { refusal, CAFE, inCafe, playable, cleanPattern } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake (the naps are at 02:00, 06:48, 11:36, 16:24 and 21:12)
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -465,4 +465,17 @@ test('pictures: four ways round, the island from above, a close look at what he 
   assert.match(text, /your bench "low bench", close up: A board on stumps\./);
   assert.equal(seenText(file, now + 20 * 3600_000), '', 'old pictures are not offered');
   assert.equal(seenText(null, now), '');
+});
+
+test('a working drum can be played with a chosen rhythm; one with no skin cannot', () => {
+  const parts = (mats) => ({ parts: mats.map((m) => ({ mat: m, size: [0.3, 0.3, 0.3] })) });
+  const good = { id: 'd1', kind: 'own', name: 'clay drum', desc: 'a clay pot with a rawhide skin laced on with cord', x: 2, z: 2, mats: ['clay', 'rawhide', 'cord'], model: parts(['clay', 'rawhide', 'cord']) };
+  const bare = { id: 'd2', kind: 'own', name: 'clay drum', desc: 'a hollow clay pot', x: 3, z: 3, mats: ['clay'], model: parts(['clay']) };
+  assert.equal(playable(good), true);
+  assert.equal(playable(bare), false);
+  assert.equal(cleanPattern('x.X o-x!!'), 'x.X.o.x');
+  const s = fresh();
+  s.things = [good, bare];
+  assert.match(String(refusal(s, { a: 'touch', thing: 'd2', pattern: 'x.x' }, s.t) || ''), /no real sound/);
+  assert.equal(refusal(s, { a: 'touch', thing: 'd1', pattern: 'x.x' }, s.t), null);
 });

@@ -6,7 +6,7 @@ import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
 import { fillLooks, restoreClay, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
-import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep } from './quill.js';
+import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
@@ -100,7 +100,7 @@ export class Frog {
     // the hedgehog has thoughts of its own, and when it visits they really talk
     m = quillHomeStep(m, now);
     ({ sim, m } = quillVisitStep(sim, m, now));
-    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillWatch(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
+    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillWatch(sim, m, now, this.env); m = await quillRead(sim, m, now, this.env); m = await quillDecide(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
       const due = diaryDue(m, now);
@@ -133,6 +133,7 @@ export class Frog {
     if (request.method === 'POST' && url.pathname === '/wish-reply') return this.receiveWishReply(request);
     if (request.method === 'POST' && url.pathname === '/offer') return this.receiveOffer(request);
     if (request.method === 'POST' && url.pathname === '/tell-quill') return this.receiveTellQuill(request);
+    if (request.method === 'POST' && url.pathname === '/offer-quill') return this.receiveOfferQuill(request);
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
     if (url.pathname === '/state') { const now = Date.now(); return json({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now) }); }
@@ -204,6 +205,20 @@ export class Frog {
     return json({ ok: true });
   }
 
+  // leaving something for Quill himself (same passphrase as notes)
+  async receiveOfferQuill(request) {
+    if (!this.env.GIFT_KEY) return json({ error: 'Leaving things for Quill is not switched on yet.' }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
+    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    const s = this.state.storage;
+    const m = (await s.get('mind')) || emptyMind();
+    const r = offerQuill(m, body.name, body.note, Date.now());
+    if (r.error) return json({ error: r.error }, 400);
+    await s.put('mind', r.m);
+    return json({ ok: true, item: r.item });
+  }
+
   // handing it an object it asked for (same passphrase as notes)
   async receiveGrant(request) {
     if (!this.env.GIFT_KEY) return json({ error: 'Giving things is not switched on yet.' }, 503);
@@ -251,7 +266,7 @@ export default {
       if (text.length > 700_000) return json({ error: 'That picture is too big.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
     }
-    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/wish-reply' || url.pathname === '/offer' || url.pathname === '/tell-quill')) {
+    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/wish-reply' || url.pathname === '/offer' || url.pathname === '/tell-quill' || url.pathname === '/offer-quill')) {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));

@@ -2441,3 +2441,21 @@ test('interests: "no" and "(none)" already saved are dropped on the next tick an
   assert.deepEqual(brain.publicState(life.initialState(1, T), m, T).interests.map((i) => i.name), ['moss']);
   assert.deepEqual(brain.tick(life.initialState(1, T), m, T + 1000).m.interests.map((i) => i.name), ['moss']);
 });
+test('quill: something left for him is his to decide on: keep, give, bench or wait; and he reads from the library', async () => {
+  const T = 1_700_000_000_000;
+  const sim = life.initialState(1337, T + 12 * 3600_000);
+  const NOON = T + 12 * 3600_000 - ((T + 12 * 3600_000) % 86400_000) + 12 * 3600_000;
+  const base = { ...brain.emptyMind(), quill: { ...quill.emptyQuill(NOON), bond: 30, interests: [{ name: 'moss', strength: 4, why: '', at: NOON }] } };
+  const left = quill.offerQuill(base, 'a smooth green pebble', 'cool and round', NOON);
+  assert.equal(left.m.quill.shelf.length, 1);
+  assert.ok(left.m.events.some((e) => /left a smooth green pebble for Quill/.test(e.label)));
+  assert.ok(quill.offerQuill(base, '', '', NOON).error);
+  const run = async (action) => { net({ model: () => ({ status: 200, body: okBody(`ACTION: ${action}\nSAY: it feels right.`) }) }); return quill.quillDecide(sim, left.m, NOON, env()); };
+  const kept = await run('keep'); assert.equal(kept.quill.things[0].name, 'a smooth green pebble'); assert.equal(kept.quill.shelf.length, 0);
+  const gave = await run('give'); assert.ok(gave.workshop.items.some((i) => i.name === 'a smooth green pebble' && i.from === 'quill' && i.where === 'offered'));
+  const bench = await run('bench'); assert.ok(bench.workshop.items.some((i) => i.name === 'a smooth green pebble' && i.where === 'bench'));
+  const wait = await run('leave'); assert.equal(wait.quill.shelf[0].ignored, 1);
+  const read = await quill.quillRead(sim, base, NOON, env(), fetch, async (t) => ({ title: 'Moss', extract: 'Moss is a small soft plant.', source: 'wikipedia' }));
+  assert.equal(read.quill.read[0].title, 'Moss');
+  assert.equal(quill.quillPublic(kept, NOON).quill.things[0].name, 'a smooth green pebble');
+});

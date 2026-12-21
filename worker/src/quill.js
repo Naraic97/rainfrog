@@ -81,6 +81,8 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     q.talks.length ? `Last time you talked with the frog you spoke about ${q.talks.at(-1).topic}.` : 'You have hardly talked to the frog yet.',
     q.thoughts.length ? `Your last thoughts: ${q.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
     (q.watched || []).length ? `Something you watched on a glowing screen lately: ${q.watched.at(-1).title}. ${q.watched.at(-1).desc}` : '',
+    (q.read || []).length ? `Something you read lately in the library: ${q.read.at(-1).title}. ${q.read.at(-1).extract}` : '',
+    (q.things || []).length ? `Things you keep: ${q.things.slice(-5).map((t) => t.name).join(', ')}.` : '',
     'What is on your mind?',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
@@ -152,6 +154,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     (q.watched || []).length ? `Quill watched a video lately and could tell the frog about it: ${q.watched.at(-1).title}. ${q.watched.at(-1).desc}` : '',
     (m.heard || []).length ? `The frog lately listened to or watched ${m.heard.at(-1).what}${m.heard.at(-1).desc ? `: ${m.heard.at(-1).desc}` : ''}` : '',
     (q.finds || []).length ? `Quill found lately: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.` : '',
+    (q.read || []).length ? `Quill read lately: ${q.read.at(-1).title}. ${String(q.read.at(-1).extract).slice(0, 200)}` : '',
     q.talks.length ? `Last time they talked about ${q.talks.at(-1).topic}.` : 'They have only just met.',
     weatherLine(sim),
     'Write the conversation.',
@@ -193,7 +196,7 @@ export function quillPublic(m, now) {
   const last = q.talks.at(-1) || null;
   return {
     quill: {
-      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), stay: q.stay ? q.stay.state : null, home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
+      name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), shelf: (q.shelf || []).length, things: (q.things || []).slice(-8).map((t) => ({ name: t.name, note: t.note })), read: (q.read || []).slice(-3).map((r) => ({ at: r.at, title: r.title })), stay: q.stay ? q.stay.state : null, home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337, { home: q.stay && q.stay.state === 'settled' ? q.stay.home : null }).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },
   };
@@ -261,4 +264,82 @@ export function quillHomeStep(m, now) {
   }
   if (!home && q.stay && q.stay.state === 'settled') return { ...m, quill: { ...q, stay: { state: 'asked', at: q.stay.at } }, events: [...m.events, { t: now, kind: 'talk', label: `${q.name}'s home is gone, and he is out looking for a place again`, text: null }].slice(-KEEP_EVENTS) };
   return m;
+}
+
+// ---------- things left for Quill himself ----------
+// A visitor can leave something for him in particular. He decides what to do with it from what he is into and what the frog seems to need:
+// keep it for himself, give it to the frog (it goes on the frog's offer table), take it to the frog's workshop bench, or leave it for now.
+export const MAX_QSHELF = 4, MAX_QTHINGS = 12;
+export function offerQuill(m, name, note, now) {
+  const nm = clean(name, 60), nt = clean(note, 400);
+  if (!nm) return { error: 'Say what it is.' };
+  const q = m.quill || emptyQuill(now);
+  if ((q.shelf || []).length >= MAX_QSHELF) return { error: 'He already has a few things to think about. Give him a little while.' };
+  const item = { id: `qo${now.toString(36)}`, name: nm, note: nt, at: now, ignored: 0 };
+  return { m: { ...m, quill: { ...q, shelf: [...(q.shelf || []), item] }, events: [...m.events, { t: now, kind: 'workshop', label: `someone left ${nm} for ${q.name}`, text: null }].slice(-KEEP_EVENTS) }, item };
+}
+export function parseDecision(text) {
+  const line = (k) => { const mm = String(text || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return mm ? mm[1].trim() : ''; };
+  const a = line('ACTION').toLowerCase();
+  const action = /^give|^frog/.test(a) ? 'give' : /^bench|^work/.test(a) ? 'bench' : /^keep|^mine|^own/.test(a) ? 'keep' : /^leave|^wait|^later/.test(a) ? 'leave' : null;
+  return { action, say: clean(line('SAY'), 300) };
+}
+export async function quillDecide(sim, m, now, env, fetchFn = fetch) {
+  const q = m.quill;
+  if (!q || !(q.shelf || []).length || !hasModel(env) || now < (q.decideTryAt || 0) || qat(m, now, sim).asleep) return m;
+  const it = q.shelf[0];
+  const system = [
+    `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island (or on it, if you have been given a home there). You are gruff and shy but warm underneath, and you have a life and interests of your own. A friend of yours, a rain frog${m.name ? ` called ${m.name}` : ''}, lives on the island.`,
+    mind.NAIVE.replace('on this island', 'in your hedgerow and the fields around it'),
+    'Someone has left something for you. It is yours to decide what to do with it, from what you are into and what you think the frog would want. Choose one:',
+    'keep: keep it for yourself. give: give it to the frog, who can choose what to do with it. bench: carry it to the frog\'s workshop bench because it is the kind of thing worked on there. leave: you are not sure yet.',
+    'Reply in exactly this form, nothing else:',
+    'ACTION: keep | give | bench | leave',
+    'SAY: <one plain sentence, first person, about why>',
+  ].join('\n');
+  const user = [
+    `They left: ${it.name}${it.note ? ` (${it.note})` : ''}.`,
+    q.interests.length ? `You are into: ${q.interests.slice(0, 5).map((i) => i.name).join(', ')}.` : '',
+    (q.things || []).length ? `What you already keep: ${q.things.slice(-5).map((t) => t.name).join(', ')}.` : '',
+    skillsOf(sim, m).length ? `What the frog seems into: ${skillsOf(sim, m).slice(0, 4).map((k) => scrub(k.name)).join(', ')}.` : '',
+    (m.wishes || []).filter((w) => (w.status || 'open') === 'open').length ? `Things the frog has wished for: ${m.wishes.filter((w) => (w.status || 'open') === 'open').slice(-3).map((w) => w.name).join('; ')}.` : '',
+    q.read && q.read.length ? `You read lately about: ${q.read.at(-1).title}.` : '',
+  ].filter(Boolean).join('\n');
+  const res = await ask(system, user, env, fetchFn);
+  const d = res.text ? parseDecision(res.text) : null;
+  if (!d || !d.action) return { ...m, quill: { ...q, decideTryAt: now + 5 * 60_000 } };
+  let out = { ...m, quill: { ...q, shelf: q.shelf.slice(1), decideTryAt: 0 } };
+  const say = d.say || '';
+  if (d.action === 'leave') {
+    const ignored = (it.ignored || 0) + 1;
+    out = { ...out, quill: { ...out.quill, shelf: ignored >= 3 ? out.quill.shelf : [...out.quill.shelf, { ...it, ignored }] } };
+    if (ignored >= 3) out = { ...out, quill: { ...out.quill, things: [...(q.things || []), { name: it.name, note: it.note, at: now, from: 'a visitor' }].slice(-MAX_QTHINGS) } };
+  } else if (d.action === 'keep') {
+    out = { ...out, quill: { ...out.quill, things: [...(q.things || []), { name: it.name, note: it.note, at: now, from: 'a visitor' }].slice(-MAX_QTHINGS) } };
+    out.events = [...out.events, { t: now, kind: 'talk', label: `${q.name} kept ${it.name} for himself`, text: say || null }].slice(-KEEP_EVENTS);
+  } else {
+    const r = offerItem(out, it.name, `${it.note ? it.note + ' ' : ''}A gift from ${q.name}.`, now + 1);
+    if (r.error) return { ...m, quill: { ...q, decideTryAt: now + 30 * 60_000 } };
+    const items = r.m.workshop.items.map((i) => (i.id === r.item.id ? { ...i, from: 'quill', ...(d.action === 'bench' ? { where: 'bench' } : {}) } : i));
+    out = { ...r.m, workshop: { ...r.m.workshop, items }, quill: out.quill };
+    out.events = [...out.events, { t: now + 2, kind: 'talk', label: `${q.name} ${d.action === 'bench' ? 'took' : 'brought'} ${it.name} ${d.action === 'bench' ? 'to the workshop bench' : 'for the frog'}`, text: say || null }].slice(-KEEP_EVENTS);
+  }
+  out = { ...out, quill: { ...out.quill, thoughts: [...out.quill.thoughts, { at: now, text: say || `${d.action}: ${it.name}` }].slice(-12) } };
+  return out;
+}
+
+// ---------- the library ----------
+// Every few hours he reads about something he is into, from the same library the frog uses at the cafe. What he read stays with him and comes up in what he thinks and says.
+export async function quillRead(sim, m, now, env, fetchFn = fetch, browseFn = mind.browse) {
+  const q = m.quill;
+  if (!q || now - (q.readAt || 0) < 4 * 3600_000) return m;
+  const hour = new Date(now).getUTCHours();
+  if (hour >= 1 && hour < 5) return m;
+  const topic = (q.interests || []).filter((i) => !STRAY.test(i.name)).sort((a, b) => b.strength - a.strength)[0];
+  if (!topic) return m;
+  let page = null;
+  try { page = await browseFn(topic.name, { reading: {} }); } catch { page = null; }
+  const next = { ...q, readAt: now };
+  if (page && page.extract && page.source !== 'youtube' && !STRAY.test(page.title || '')) next.read = [...(q.read || []), { at: now, title: clean(page.title || topic.name, 80), about: topic.name, extract: clean(page.extract, 360) }].slice(-5);
+  return { ...m, quill: next };
 }
