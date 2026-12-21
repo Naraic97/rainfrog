@@ -26,12 +26,12 @@ export function updateReadFx(live, s) {
     return;
   }
   const book = reading || !!b.reading;
-  const query = `🔎 ${String(b.query || b.topic || '').slice(0, 40)}`;
+  const query = String(b.query || b.topic || '').slice(0, 40);
   const k = `${b.at}|${book}`;
   if (k !== key) { key = k; page = false; shown = ''; doneAt = 0; }
   // once the search has been typed and left a moment, the page he opened takes its place
   if (!book && !page && shown === query && Date.now() - doneAt > 1800 && b.title) page = true;
-  target = book ? `📖 ${String(b.title || b.topic || '').slice(0, 48)}` : page ? `📄 ${String(b.title || '').slice(0, 44)}` : query;
+  target = book ? String(b.title || b.topic || '').slice(0, 48) : page ? String(b.title || '').slice(0, 44) : query;
   el.style.display = 'block';
   if (!timer) timer = setInterval(tick, 70);
 }
