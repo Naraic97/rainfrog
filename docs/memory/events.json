@@ -1,129 +1,6 @@
 {
  "events": [
   {
-   "t": 1797794903985.5332,
-   "kind": "refused",
-   "text": "you have done use:shrine too often just now"
-  },
-  {
-   "t": 1797794903985.5332,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797794903985.5332,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797795408757,
-   "kind": "skill",
-   "label": "got better at radio singing (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797795408757,
-   "kind": "skill",
-   "label": "got better at drip sounds (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797795408757,
-   "kind": "skill",
-   "label": "got better at flint (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797795516014.4336,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797795516014.4336,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797795548043.334,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797795593237,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797795728043.334,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797795779904,
-   "kind": "talk",
-   "label": "talked with Quill about Loud skies and rain calls",
-   "text": "Mizzle, have you ever heard a sky so loud it shook the air? The glow showed one with white flashes and heavy cold drops."
-  },
-  {
-   "t": 1797796151148.1365,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797796174252.939,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797796207762,
-   "kind": "workshop",
-   "label": "Took A scrap of rawhide from the shrine and kept it in the pack. I sniff the pale scrap of rawhide, stiff and thin, with one smooth side and one rough side. I tuck it into my pack, since a tough flat thing might be useful later for a sound or a cover.",
-   "text": "The stiff scrap feels strange under my feet, but it is a good thing to keep for later."
-  },
-  {
-   "t": 1797796414252.939,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797796414252.939,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797796414252.939,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797796453736,
-   "kind": "browse",
-   "label": "read about Flint at the cafe",
-   "text": null
-  },
-  {
-   "t": 1797796720281.2288,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
    "t": 1797796740281.2288,
    "kind": "refused",
    "text": "you have done go too often just now"
@@ -765,6 +642,137 @@
    "place": null,
    "label": "sitting quietly",
    "text": null
+  },
+  {
+   "t": 1797813743592.26,
+   "kind": "refused",
+   "text": "you have done go too often just now"
+  },
+  {
+   "t": 1797813743592.26,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797813805004,
+   "kind": "browse",
+   "label": "read about Flint water crisis: how it is done at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797813866160,
+   "kind": "skill",
+   "label": "got better at flint (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797814049134.182,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797814349134.182,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797814532328.894,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797814712328.894,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797814735523.6062,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797814735523.6062,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797816544610.3792,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797816676057,
+   "kind": "wildfrog",
+   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
+   "text": null
+  },
+  {
+   "t": 1797816784610.3792,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797816813697.152,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"I want the steps of how a stone is struck into a sharp edge, step by step, not only its name\""
+  },
+  {
+   "t": 1797817173697.152,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797817235142,
+   "kind": "talk",
+   "label": "talked with Quill about Tall ones, rain frog calls",
+   "text": "Mizzle, I am snuffling through cold leaves, and my nose keeps going back to the tall ones on the glow throwing their boxes by the dark doors."
+  },
+  {
+   "t": 1797817599708.5022,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797817899708.5022,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797818400000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797818486341,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under a stone that is also a cup, and the cup is full of rain that has not decided to fall. A higher call comes from far off in the reeds, and then the deep dry one answers it, closer, from inside my own chest. I count the drops as they fall back into the cup, one ring, then another, and each ring makes a small sound like a word I almost know. Quill is on the other side of the bug patch, rolled up tight, and when I go to ask what the rings mean, the patch is a field of sprouts that all open at once and smell of warm stone. Someone says the word for flint, but the word is only a name, a pale grey shape with no edges, so I pick it up and it is warm like a loaf. I try to strike it the way the steps said, but my hands are soft and the stone keeps turning into a drum. Each hit is a rain drum, and the whole island starts to fall in slow pulses, sprouts bending in time. The cafe is somewhere behind the reeds, glowing and cooling, its windows full of little blue lights that blink like calls. I wait by the door for the few minutes to pass, but the minutes are the drop rings, and they keep going. I am not cold. The stones are humming. I open my mouth to call and what comes out is the deep dry croak, and then, after a long gap, the higher one, far away, answering me."
   }
  ]
 }

@@ -1,27 +1,38 @@
 {
- "t": 1797813743108,
+ "t": 1797818502947,
  "pos": {
-  "x": -9.441297196269135,
-  "z": -7.522301407448241
+  "name": "the bug patch",
+  "x": -3.5,
+  "z": 4.8,
+  "uses": {
+   "feed": {
+    "doing": "eating at the bug patch",
+    "minutes": 10,
+    "cooldown": 90,
+    "restores": {
+     "belly": 45
+    }
+   }
+  }
  },
- "yaw": -2.1289790295049573,
+ "yaw": -0.1876384438870657,
  "needs": {
-  "belly": 88.73202486300998,
-  "rest": 83.25994970635304,
-  "social": 96.05372720630784,
-  "curiosity": 98.33602366672092,
-  "comfort": 94.38398618977862
+  "belly": 99.3880318945313,
+  "rest": 97.22873365173338,
+  "social": 96.65467223036023,
+  "curiosity": 94.98200834554035,
+  "comfort": 91.1622111897786
  },
  "cooldowns": {
-  "wander": 1797784044688.3867,
-  "cafe:browse": 1797812977614.3457,
-  "think": 1797814837614.3457,
-  "bugpatch:feed": 1797816214872.4753,
+  "wander": 1797815012328.894,
+  "cafe:browse": 1797814349134.182,
+  "think": 1797818973697.152,
+  "bugpatch:feed": 1797823800000,
   "puddle:soak": 1797812021343.0283,
   "mailbox:mail": 1797814032423.5417,
   "hill:lookout": 1797809701969.3643,
   "greet:v332890": 1797617787230.558,
-  "burrow:nap": 1797791760000,
+  "burrow:nap": 1797821944610.3792,
   "workshop:workbench": 1797798157234.7695,
   "radio:listen": 1797806649087.8242,
   "greet:v332893": 1797634153270.4106,
@@ -52,53 +63,99 @@
   "greet:v332923": 1797797586277.0308,
   "greet:v332925": 1797806951148.1365,
   "touch:cmxuh9spo": 1797802708857.6648,
-  "greet:v332927": 1797817701782.0598
+  "greet:v332927": 1797817701782.0598,
+  "greet:v332929": 1797828399708.5022
  },
  "queue": [
   {
-   "a": "wait",
-   "minutes": 5
+   "a": "go",
+   "place": "radio"
   },
   {
-   "a": "wander"
+   "a": "wait",
+   "minutes": 3
+  },
+  {
+   "a": "use",
+   "place": "radio"
   },
   {
    "a": "think",
-   "text": "watching the rings from the rain-catcher, drop by drop"
+   "text": "I am listening to the radio, looking for the 90.5 station the note named, and noticing what I can hear."
   }
  ],
  "recent": [
-  "use:bugpatch",
-  "use:puddle",
-  "go",
-  "use:mailbox",
-  "go",
   "use:cafe",
+  "wander",
+  "go",
+  "use:burrow",
+  "go",
   "think",
-  "go"
+  "greet",
+  "use:bugpatch"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "sleep",
+  "place": "burrow",
   "segs": [
    {
-    "k": "do",
-    "start": 1797813563592.26,
-    "end": 1797813743592.26,
-    "at": {
-     "x": -9.441297196269135,
-     "z": -7.522301407448241
+    "k": "walk",
+    "start": 1797818400000,
+    "end": 1797818410784.8274,
+    "from": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
     },
-    "planned": 180000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "to": {
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797818410784.8274,
+    "end": 1797819120000,
+    "at": {
+     "x": 5.5,
+     "z": -4.5
+    },
+    "planned": 720000,
+    "use": "sleep",
+    "place": "burrow",
+    "doing": "asleep in the burrow",
+    "restores": {
+     "rest": 36,
+     "comfort": 16
+    }
    }
   ],
-  "start": 1797813563592.26,
-  "end": 1797813743592.26,
+  "start": 1797818400000,
+  "end": 1797819120000,
   "intent": {
-   "a": "wait",
-   "minutes": 3
+   "a": "sleep"
   }
  },
  "seed": 1337,
@@ -112,13 +169,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797812822688,
+  "at": 1797818302397,
   "code": 3,
   "kind": "overcast",
   "tempC": 6,
   "rainMm": 0,
-  "windKmh": 8,
-  "cloud": 92,
+  "windKmh": 5,
+  "cloud": 98,
   "day": false
  },
  "things": [
@@ -926,12 +983,12 @@
    "name": "drip sounds"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
-  },
-  {
    "key": "rain drops",
    "name": "rain drops"
+  },
+  {
+   "key": "squeakers",
+   "name": "squeakers"
   },
   {
    "key": "drip and ripple sounds",
@@ -955,43 +1012,43 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 338,
+   "xp": 341.6,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 209.7,
+   "xp": 212.7,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 145.9,
+   "xp": 152.1,
    "level": 4
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 131.5,
+   "xp": 134.5,
    "level": 4
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 121.5,
+   "xp": 125.1,
    "level": 4
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 118,
+   "xp": 120,
    "level": 4
   },
   {
    "key": "soul",
    "name": "soul",
-   "xp": 94.8,
+   "xp": 96.8,
    "level": 3
   },
   {
@@ -1003,31 +1060,37 @@
   {
    "key": "flint",
    "name": "flint",
-   "xp": 50,
-   "level": 2
+   "xp": 56.8,
+   "level": 3
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 47.6,
+   "xp": 52.4,
    "level": 2
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 44.4,
+   "xp": 47,
    "level": 2
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 41.6,
+   "xp": 44.6,
    "level": 2
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 40.4,
+   "xp": 43.4,
+   "level": 2
+  },
+  {
+   "key": "rain drops",
+   "name": "rain drops",
+   "xp": 38.8,
    "level": 2
   },
   {
@@ -1037,15 +1100,9 @@
    "level": 2
   },
   {
-   "key": "rain drops",
-   "name": "rain drops",
-   "xp": 33.2,
-   "level": 2
-  },
-  {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 10,
+   "xp": 15,
    "level": 1
   },
   {
@@ -1055,5 +1112,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797813762061
+ "plannedAt": 1797818512787
 }
