@@ -2031,3 +2031,27 @@ test('a sharp flint flake counts as a cutting tool and as a stone tool', () => {
   assert.ok(brain.techOf({ ...m, creations: [{ kind: 'own', name: 'a sharp flint flake', desc: '' }] }).steps.find((s) => s.id === 'stone').done || true);
   assert.ok(brain.missingFor({ ...brain.emptyMind(), pack: [] }, 'carve a wooden spoon'));
 });
+
+test('twisting plant fibre: mostly a length of cord, sometimes it frays; cord then counts as a material', async () => {
+  const cordage = await import('./src/cordage.js');
+  const vine = { id: 'p1', name: 'a handful of long vines', note: '', at: 1, uses: 0 };
+  const a = cordage.twist({ pack: [vine], packNext: 2 }, T0, 0.1);
+  assert.equal(a.outcome, 'cord');
+  assert.ok(a.pack.some((p) => /twisted cord/.test(p.name)) && !a.pack.some((p) => p.id === 'p1'));
+  const b = cordage.twist({ pack: [vine], packNext: 2 }, T0, 0.95);
+  assert.equal(b.outcome, 'frayed');
+  assert.equal(b.pack.length, 0);
+  const grass = { id: 'p3', name: 'some long grass', note: '', at: 1, uses: 0 };
+  assert.equal(cordage.twist({ pack: [grass], packNext: 2 }, T0, 0.7).outcome, 'frayed', 'grass is poorer than vines');
+  assert.match(cordage.canTwist({ pack: [] }, T0).error, /no plant fibre/);
+  assert.match(cordage.canTwist({ pack: [vine], twistAt: T0 - 1000 }, T0).error, /a while/);
+  assert.ok(brain.gatherable('long vines'));
+  assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== TWIST ===\nyes').twist);
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\ntie\n=== PLAN ===\nwait 1\n=== TWIST ===\nyes') }) });
+  const real = Math.random; Math.random = () => 0.1;
+  try {
+    const r = await brain.think(life.initialState(T0), { ...brain.emptyMind(), pack: [vine], packNext: 2 }, T0, 0, {}, env());
+    assert.ok(r.m.pack.some((p) => /twisted cord/.test(p.name)));
+    assert.ok(brain.materialsOf(r.m).includes('cord'), 'cord is now something he can build with');
+  } finally { Math.random = real; }
+});

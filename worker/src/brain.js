@@ -7,6 +7,7 @@ import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
 import * as knap from './knap.js';
+import * as cordage from './cordage.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
@@ -250,7 +251,7 @@ const uniqueId = (have, now) => { let id = `c${now.toString(36)}`; while (have.s
 const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
 
 // What the island gives for free. Leather, metal, a recording and the like can only be brought by a visitor.
-const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?)\b/i;
+const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?|vines?|fibres?|fibers?|nettles?|bast|flax|roots?)\b/i;
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond' };
 const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
@@ -369,6 +370,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
+    ...(cordage.fibreIn(m) ? ['=== TWIST ===  (optional: work the plant fibre in your pack into something you can tie with. It may hold, or it may fray. Write: yes)', 'yes'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
@@ -448,12 +450,13 @@ export function readReply(text, maxSteps = 5) {
   const radioKeep = /^(on|leave|keep|yes)\b/.test(radioL) ? 'on' : /^(off|turn|stop|no)\b/.test(radioL) ? 'off' : null;
   const press = /^\s*(yes|press)/i.test(section('PRESS').split('\n')[0]);
   const strike = /^\s*(yes|strike)/i.test(section('STRIKE').split('\n')[0]);
+  const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, twist, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1144,14 +1147,26 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'flint stone tool'), USE_XP * (out.outcome === 'flake' ? 2 : 1));
     }
   }
+  // twisting plant fibre into cord: mostly it holds, sometimes it frays
+  let twistAt = m.twistAt || 0;
+  if (r.twist) {
+    const can = cordage.canTwist({ ...m, pack }, now);
+    if (can.error) problems.push(can.error);
+    else {
+      const out = cordage.twist({ ...m, pack, packNext }, now, Math.random(), can.fibre);
+      pack = out.pack; packNext = out.packNext; twistAt = out.twistAt;
+      add(out.sentence, 'make');
+      m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'cord string fibre'), USE_XP * (out.outcome === 'cord' ? 2 : 1));
+    }
+  }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TAKE APART|PRESS|WISH)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
   const toolRead = toolWish && toolWish.prim && !toolWish.prim.learn.test((m.learned || []).join(' ')) && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${toolWish.prim.topic}`, at: now } : null;
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || toolRead || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read

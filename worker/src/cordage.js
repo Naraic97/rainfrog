@@ -1,0 +1,34 @@
+// Making cord by hand: plant fibres worked into a length that holds a knot. Mostly it works; sometimes the fibres just come apart.
+export const TWIST_EVERY_MS = 15 * 60_000;
+export const CORD = { name: 'a length of twisted cord', note: 'twisted from plant fibre. It holds a knot' };
+const GOOD = /\b(vines?|fibres?|fibers?|nettles?|bast|flax|inner bark|roots?)\b/i; // long tough fibres
+const POOR = /\b(grass\w*|reeds?|rush\w*)\b/i; // they can be twisted, but they break more
+export const isFibre = (p) => (GOOD.test(p.name || '') || POOR.test(p.name || '')) && !/cord|rope|string|twine/i.test(p.name || '');
+export const fibreIn = (m) => (m.pack || []).find(isFibre) || null;
+
+export function canTwist(m, now) {
+  const f = fibreIn(m);
+  if (!f) return { error: 'TWIST: you have no plant fibre in your pack' };
+  if (now - (m.twistAt || 0) < TWIST_EVERY_MS) return { error: 'TWIST: you worked fibre a little while ago. Give it a while.' };
+  return { fibre: f };
+}
+
+// roll is a number from 0 up to 1
+export function twist(m, now, roll, fibre = fibreIn(m)) {
+  let pack = m.pack || [], packNext = m.packNext || 1;
+  const chance = GOOD.test(fibre.name) ? 0.8 : 0.55;
+  const left = typeof fibre.left === 'number' ? fibre.left : null;
+  pack = left !== null && left > 1 ? pack.map((p) => (p.id === fibre.id ? { ...p, left: left - 1, lastUsedAt: now } : p)) : pack.filter((p) => p.id !== fibre.id);
+  let sentence, outcome;
+  if (roll < chance) {
+    outcome = 'cord';
+    const have = pack.find((p) => p.name === CORD.name);
+    if (have) pack = pack.map((p) => (p === have ? { ...p, left: Math.min(6, (p.left || 1) + 1) } : p));
+    else { pack = [...pack, { id: `p${packNext}`, name: CORD.name, note: CORD.note, at: now, uses: 0, left: 1 }]; packNext += 1; }
+    sentence = `twisted ${fibre.name.replace(/^an? /, '')} into a length of cord that held a knot`;
+  } else {
+    outcome = 'frayed';
+    sentence = `twisted ${fibre.name.replace(/^an? /, '')}, but the fibres frayed and came apart`;
+  }
+  return { pack, packNext, sentence, outcome, twistAt: now };
+}
