@@ -507,6 +507,14 @@ test('in the reading nook he reads a book: the one he was in the middle of, in t
   assert.equal(asked[1], 'library: puddles');
 });
 
+test('his live thought is told what he can see round him, with directions and no hints', () => {
+  const sim = life.initialState(T0, 42, ['cafe']);
+  sim.pos = { ...life.CAFE.pc }; sim.yaw = Math.atan2(life.CAFE.pc.x - life.CAFE.doorIn.x, life.CAFE.pc.z - life.CAFE.doorIn.z);
+  const p = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {});
+  assert.match(p.user, /What you can see from where you stand: You are inside the cafe\./);
+  assert.match(p.user, /doorway, behind you/);
+});
+
 test('a LOOK UP line in a thought is kept for the next cafe visit, only if it has the cafe', () => {
   const sim = { abilities: ['cafe'] };
   const r = brain.readReply ? brain.readReply('=== THOUGHT ===\nhm\n=== LOOK UP ===\nrain frog calls\n=== END ===', 4) : null;

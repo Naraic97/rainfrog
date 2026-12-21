@@ -4,6 +4,7 @@
 
 import * as life from '../docs/life.js';
 import { WILD_SETS } from './wildsounds.mjs';
+import * as sight from './sight.mjs';
 
 // ---------- abilities that unlock as it goes ----------
 
@@ -456,6 +457,7 @@ export function describeBody(sim, events, n, nowMs) {
     'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
     (sim.things || []).length ? null : 'You have not made anything for the island yet. Things you make stay and make it yours. If something you keep coming back to suggests one, make one small thing this wake: write a little module in docs/things/ (and list it in docs/things.json), or a sound in docs/sounds.json if your skills allow it. Small and finished is better than big.',
     life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. It is real weather from the real world. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
+    sight.lookAround(sim, null, nowMs),
     'Places you can use:',
     ...places,
     ...(life.thingsList ? life.thingsList(sim, nowMs) : []),

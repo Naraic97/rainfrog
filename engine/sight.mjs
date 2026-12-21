@@ -1,0 +1,97 @@
+// What Mizzle can see around him right now, in plain words, worked out from where he stands and which way he faces.
+// It says only what is there and how far, never what any of it is for.
+import * as life from '../docs/life.js';
+import { POND, heightAt, nearWater } from '../docs/terrain.js';
+
+// how each fixed thing looks (appearance only)
+const LOOKS = {
+  burrow: 'a mound of earth with a dark round mouth',
+  bugpatch: 'a patch of long grass with small flies drifting over it',
+  puddle: 'a shallow puddle in the grass',
+  hill: 'a round green hill',
+  pond: 'the pond, still water with reeds round the edge',
+  mirror: 'a hand mirror',
+  workshop: 'a low shed with a bench in front of it',
+  radio: 'a box with a dial and a speaker, sitting on a crate',
+  shrine: 'a small stone shrine with a flat ledge',
+  mailbox: 'a post with a box on top',
+};
+const CAFE_LOOK = 'a little hut with low walls, glass above them, a striped awning and a door; light glows inside';
+
+const rad = (d) => (d * Math.PI) / 180;
+export function bearing(from, yaw, to) {
+  const dx = to.x - from.x, dz = to.z - from.z, d = Math.hypot(dx, dz);
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  const rx = -fz, rz = fx; // his right hand (x grows to the left when facing +z)
+  const rel = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz) * (180 / Math.PI); // + is right
+  return { d, rel };
+}
+export function side(rel) {
+  const a = Math.abs(rel), s = rel >= 0 ? 'right' : 'left';
+  if (a < 30) return 'straight ahead';
+  if (a < 75) return `ahead to your ${s}`;
+  if (a < 115) return `off to your ${s}`;
+  if (a < 160) return `behind you to the ${s}`;
+  return 'behind you';
+}
+export function far(d) {
+  if (d < 1.3) return 'right beside you';
+  if (d < 3.5) return 'a few hops away';
+  if (d < 7) return 'a little way off';
+  return 'a long way off';
+}
+
+export function lookAround(sim, m, now, opts = {}) {
+  const p = life.pose(sim, now);
+  if (!p || !Number.isFinite(p.x)) return null;
+  if (p.sleeping) return 'You are asleep, so you cannot see anything.';
+  const pos = { x: p.x, z: p.z }, yaw = p.yaw || 0;
+  const dark = life.daylight(now) < 0.22 && !life.inCafe(life.pose(sim, now), 0);
+  const reach = dark ? 4 : 11;
+  const inside = life.inCafe(pos, 0);
+  const out = [];
+  const add = (what, at, extra = '') => {
+    const { d, rel } = bearing(pos, yaw, at);
+    if (d > reach) return;
+    out.push({ d, text: `${what}, ${side(rel)}, ${far(d)}${extra}` });
+  };
+
+  if (inside) {
+    add('the doorway', life.CAFE.doorIn);
+    add('a desk with a glowing screen and a stool', life.CAFE.pc);
+    add('a corner with a rug, a pouf and a full bookcase', life.CAFE.nook);
+    add('a counter with a kettle and cups', life.CAFE.w(-life.CAFE.hw + 0.45, 1.0));
+  } else {
+    add(`the cafe: ${CAFE_LOOK}`, life.CAFE.c);
+  }
+  for (const [id, look] of Object.entries(LOOKS)) {
+    const pl = life.PLACES[id];
+    if (!pl) continue;
+    if (id === 'pond') { add(look, { x: POND.x, z: POND.z }); continue; }
+    add(look, pl);
+  }
+  for (const t of (sim.things || [])) {
+    if (!t || !Number.isFinite(t.x) || (t.at && t.at > now)) continue;
+    add(`your ${t.kind}${t.name ? ` "${t.name}"` : ''}${t.state === 'wilting' ? ', drooping' : ''}`, t);
+  }
+  try {
+    const q = life.quillAt(now, sim.seed || 1337, {});
+    if (q && Number.isFinite(q.x)) add('Quill, the hedgehog', q);
+    const v = life.visitorAt(now, sim.seed || 1337);
+    if (v && v.kind !== 'hedgehog' && Number.isFinite(v.x)) add(`a visitor (${v.kind})`, v);
+  } catch (e) { /* no visitors to see */ }
+
+  out.sort((a, b) => a.d - b.d);
+  const lines = [];
+  const r = Math.hypot(pos.x, pos.z);
+  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : r > 13.2 ? 'You are near the edge of the island; open water lies beyond.' : null);
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  const hereH = heightAt(pos.x, pos.z), aheadH = heightAt(pos.x + fx * 2.2, pos.z + fz * 2.2);
+  if (!inside && aheadH - hereH > 0.35) lines.push('The ground rises ahead of you.');
+  else if (!inside && hereH - aheadH > 0.35) lines.push('The ground slopes away ahead of you.');
+  if (dark) lines.push('It is dark; you can only make out what is close.');
+  const seen = out.slice(0, opts.max || 7).map((o) => o.text);
+  if (seen.length) lines.push(`Around you: ${seen.join('; ')}.`);
+  else lines.push('Nothing but open ground and grass around you.');
+  return `What you can see from where you stand: ${lines.filter(Boolean).join(' ')}`;
+}

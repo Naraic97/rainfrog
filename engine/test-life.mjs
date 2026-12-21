@@ -413,3 +413,25 @@ test('the reading nook is for reading a book, and needs the library', () => {
   const closed = run(['cafe']);
   assert.equal(closed.kind, 'go');
 });
+
+test('what he can see: direction and distance from where he stands and faces, inside and out', async () => {
+  const { lookAround, side, far } = await import('./sight.mjs');
+  const { daylight } = await import('../docs/life.js');
+  let day = T0; while (daylight(day) < 0.99) day += 20 * MIN;
+  assert.equal(side(0), 'straight ahead'); assert.equal(side(50), 'ahead to your right'); assert.equal(side(-90), 'off to your left'); assert.equal(side(175), 'behind you');
+  assert.equal(far(0.5), 'right beside you'); assert.equal(far(9), 'a long way off');
+  // standing at the door of the cafe facing the desk: the desk is ahead, the doorway behind, no talk of what anything is for
+  const s = fresh(['cafe']);
+  s.pos = { ...CAFE.pc }; s.yaw = Math.atan2(CAFE.pc.x - CAFE.doorIn.x, CAFE.pc.z - CAFE.doorIn.z);
+  s.act = null;
+  const inside = lookAround(s, null, day);
+  assert.match(inside, /You are inside the cafe/);
+  assert.match(inside, /doorway, behind you/);
+  assert.doesNotMatch(inside, /look things up|restores|helps|unlock/i);
+  // out on the grass facing the hill: the hill is ahead
+  const t = fresh(['cafe']);
+  t.pos = { x: 0, z: 1.2 }; t.yaw = Math.atan2(PLACES.hill.x - t.pos.x, PLACES.hill.z - t.pos.z); t.act = null;
+  const outside = lookAround(t, null, day);
+  assert.match(outside, /a round green hill, straight ahead/);
+  assert.doesNotMatch(outside, /You are inside the cafe/);
+});
