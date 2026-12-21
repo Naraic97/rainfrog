@@ -1,35 +1,35 @@
 {
- "t": 1797869105104,
+ "t": 1797876321287,
  "pos": {
-  "name": "the offering shrine",
-  "x": -4.5,
-  "z": -9.6,
+  "name": "the puddle",
+  "x": 4.2,
+  "z": 5.8,
   "uses": {
-   "offerings": {
-    "doing": "looking over what was left at the shrine",
-    "minutes": 4,
+   "soak": {
+    "doing": "sitting in the puddle",
+    "minutes": 15,
     "cooldown": 5,
     "restores": {
-     "curiosity": 14,
-     "comfort": 4
+     "comfort": 35,
+     "belly": 5
     }
    }
   }
  },
- "yaw": -2.6273553358196025,
+ "yaw": 0.5142373177701908,
  "needs": {
-  "belly": 73.29379179334859,
-  "rest": 77.91847427469884,
-  "social": 95.97277448730466,
-  "curiosity": 98.20712201199001,
-  "comfort": 99.103561005995
+  "belly": 54.773186123318226,
+  "rest": 92.39747363382973,
+  "social": 69.24617078360089,
+  "curiosity": 94.27614080674911,
+  "comfort": 97.13807040337454
  },
  "cooldowns": {
   "wander": 1797860307890.4167,
   "cafe:browse": 1797865466823.977,
-  "think": 1797867592852.2668,
+  "think": 1797874552033.7915,
   "bugpatch:feed": 1797869868766.7869,
-  "puddle:soak": 1797846542785.3882,
+  "puddle:soak": 1797875196252.7068,
   "mailbox:mail": 1797814032423.5417,
   "hill:lookout": 1797841360476.5735,
   "greet:v332890": 1797617787230.558,
@@ -44,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797869082385.9622,
+  "shrine:offerings": 1797875590992.3452,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -85,11 +85,11 @@
   },
   {
    "a": "wait",
-   "minutes": 3
+   "minutes": 2
   },
   {
-   "a": "go",
-   "place": "puddle"
+   "a": "use",
+   "place": "bugpatch"
   },
   {
    "a": "use",
@@ -97,60 +97,23 @@
   }
  ],
  "recent": [
-  "use:shrine",
-  "go",
-  "greet",
-  "go",
-  "go",
   "go",
   "use:shrine",
-  "go"
+  "go",
+  "use:puddle",
+  "go",
+  "use:shrine",
+  "go",
+  "use:puddle"
  ],
  "act": {
-  "kind": "go",
+  "kind": "use",
   "place": "puddle",
   "segs": [
    {
-    "k": "walk",
-    "start": 1797869082385.9622,
-    "end": 1797869097125.6006,
-    "from": {
-     "name": "the offering shrine",
-     "x": -4.5,
-     "z": -9.6,
-     "uses": {
-      "offerings": {
-       "doing": "looking over what was left at the shrine",
-       "minutes": 4,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 14,
-        "comfort": 4
-       }
-      }
-     }
-    },
-    "to": {
-     "name": "the puddle",
-     "x": 4.2,
-     "z": 5.8,
-     "uses": {
-      "soak": {
-       "doing": "sitting in the puddle",
-       "minutes": 15,
-       "cooldown": 5,
-       "restores": {
-        "comfort": 35,
-        "belly": 5
-       }
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1797869097125.6006,
-    "end": 1797869117125.6006,
+    "start": 1797875445731.9836,
+    "end": 1797876345731.9836,
     "at": {
      "name": "the puddle",
      "x": 4.2,
@@ -167,16 +130,22 @@
       }
      }
     },
-    "planned": 20000,
-    "use": "look",
+    "planned": 900000,
+    "use": "soak",
     "place": "puddle",
-    "doing": "having a look around at the puddle"
+    "doing": "sitting in the puddle",
+    "restores": {
+     "comfort": 35,
+     "belly": 5
+    },
+    "cooldownKey": "puddle:soak",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1797869082385.9622,
-  "end": 1797869117125.6006,
+  "start": 1797875445731.9836,
+  "end": 1797876345731.9836,
   "intent": {
-   "a": "go",
+   "a": "use",
    "place": "puddle"
   }
  },
@@ -191,14 +160,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797867668978,
+  "at": 1797875015198,
   "code": 3,
   "kind": "overcast",
-  "tempC": 6.8,
+  "tempC": 7,
   "rainMm": 0,
-  "windKmh": 12,
+  "windKmh": 14,
   "cloud": 100,
-  "day": true
+  "day": false
  },
  "things": [
   {
@@ -2498,7 +2467,7 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 50,
+  "rain frogs": 55.52,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 2.5,
@@ -2506,11 +2475,11 @@
   "stones and sprouts": 35,
   "sounds rain frog call": 30.5,
   "clay shaping": 10,
-  "rain drums": 34,
+  "rain drums": 39.52,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 14,
+  "rain drops": 19.52,
   "rawhide and drum skins": 7.5,
   "drum sounds": 7.5,
   "drip sounds": 7.5,
@@ -2530,12 +2499,12 @@
    "name": "stones and sprouts"
   },
   {
-   "key": "radio singing",
-   "name": "radio singing"
-  },
-  {
    "key": "rain drums",
    "name": "rain drums"
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing"
   },
   {
    "key": "calls",
@@ -2562,12 +2531,12 @@
    "name": "drip sounds"
   },
   {
-   "key": "clay shaping",
-   "name": "clay shaping"
-  },
-  {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds"
+  },
+  {
+   "key": "clay shaping",
+   "name": "clay shaping"
   },
   {
    "key": "flint",
@@ -2612,7 +2581,7 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 368.8,
+   "xp": 376.12,
    "level": 5
   },
   {
@@ -2624,19 +2593,19 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 195.2,
+   "xp": 197.8,
    "level": 5
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing",
-   "xp": 161.8,
-   "level": 4
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 159.8,
+   "xp": 167.12,
+   "level": 4
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "xp": 163.8,
    "level": 4
   },
   {
@@ -2648,25 +2617,25 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 122.6,
+   "xp": 123.2,
    "level": 4
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 90.2,
+   "xp": 99.52,
    "level": 3
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 85.7,
+   "xp": 86.3,
    "level": 3
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 83.3,
+   "xp": 83.9,
    "level": 3
   },
   {
@@ -2676,28 +2645,28 @@
    "level": 3
   },
   {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds",
+   "xp": 74.5,
+   "level": 3
+  },
+  {
    "key": "clay shaping",
    "name": "clay shaping",
    "xp": 73.8,
    "level": 3
   },
   {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds",
-   "xp": 72.5,
-   "level": 3
-  },
-  {
    "key": "flint",
    "name": "flint",
-   "xp": 70.6,
+   "xp": 71.8,
    "level": 3
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 54.2,
-   "level": 2
+   "xp": 55.4,
+   "level": 3
   },
   {
    "key": "squeakers",
@@ -2708,19 +2677,19 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 24.2,
+   "xp": 26.2,
    "level": 2
   },
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 18.8,
+   "xp": 21.4,
    "level": 1
   },
   {
    "key": "none",
    "name": "(none)",
-   "xp": 5,
+   "xp": 5.6,
    "level": 0
   },
   {
@@ -2730,5 +2699,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797869111997
+ "plannedAt": 1797876329833
 }

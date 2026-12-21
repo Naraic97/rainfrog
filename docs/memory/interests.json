@@ -7,8 +7,8 @@
    "why": "Each drop sends a ring out, and a fainter ring trails it. I keep coming back to watching them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 63,
-   "mentions": 18,
+   "last": 64,
+   "mentions": 19,
    "history": [
     [
      46,
@@ -81,6 +81,10 @@
     [
      63,
      5
+    ],
+    [
+     64,
+     5
     ]
    ]
   },
@@ -91,8 +95,8 @@
    "why": "I want to see how far the shrine vines bend before they give, by looking at them where they hang.",
    "first": 60,
    "firstAt": "2026-12-21 12:03 UTC",
-   "last": 63,
-   "mentions": 5,
+   "last": 64,
+   "mentions": 6,
    "history": [
     [
      60,
@@ -112,6 +116,10 @@
     ],
     [
      63,
+     3
+    ],
+    [
+     64,
      3
     ]
    ]
@@ -243,13 +251,9 @@
    "why": "The soul station at 90.5 has not come through yet, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 63,
-   "mentions": 55,
+   "last": 64,
+   "mentions": 56,
    "history": [
-    [
-     24,
-     2
-    ],
     [
      25,
      2
@@ -405,31 +409,23 @@
     [
      63,
      2
+    ],
+    [
+     64,
+     2
     ]
    ]
   },
   {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds",
+   "key": "hedgehogs",
+   "name": "hedgehogs",
    "strength": 2,
-   "why": "Water falling and settling. My chirps are still untested guesses.",
-   "first": 50,
-   "firstAt": "2026-12-20 22:01 UTC",
-   "last": 63,
-   "mentions": 14,
+   "why": "Quill lives in the hedgerow, and I want to know what Quill is.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 64,
+   "mentions": 12,
    "history": [
-    [
-     50,
-     2
-    ],
-    [
-     51,
-     2
-    ],
-    [
-     52,
-     2
-    ],
     [
      53,
      2
@@ -473,19 +469,55 @@
     [
      63,
      2
+    ],
+    [
+     64,
+     2
     ]
    ]
   },
   {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
    "strength": 2,
-   "why": "Quill lives in the hedgerow, and I want to know what Quill is.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 63,
-   "mentions": 11,
+   "why": "A sharp flake and a pale stiff skin left at the shrine. I do not know yet what they are for.",
+   "first": 41,
+   "firstAt": "2026-12-20 12:33 UTC",
+   "last": 64,
+   "mentions": 2,
    "history": [
+    [
+     41,
+     2
+    ],
+    [
+     64,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds",
+   "strength": 2,
+   "why": "Water falling and settling. My chirps are still untested guesses.",
+   "first": 50,
+   "firstAt": "2026-12-20 22:01 UTC",
+   "last": 63,
+   "mentions": 14,
+   "history": [
+    [
+     50,
+     2
+    ],
+    [
+     51,
+     2
+    ],
+    [
+     52,
+     2
+    ],
     [
      53,
      2
@@ -1216,22 +1248,6 @@
     ],
     [
      47,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
-   "strength": 2,
-   "why": "A sharp flake and a pale stiff skin left at the shrine. I do not know yet what they are for.",
-   "first": 41,
-   "firstAt": "2026-12-20 12:33 UTC",
-   "last": 41,
-   "mentions": 1,
-   "history": [
-    [
-     41,
      2
     ]
    ]
@@ -2381,12 +2397,12 @@
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 63
+   "last": 64
   },
   {
    "text": "to see how far the shrine vines bend, by looking at them where they hang",
    "first": 63,
-   "last": 63
+   "last": 64
   }
  ],
  "pastWants": [

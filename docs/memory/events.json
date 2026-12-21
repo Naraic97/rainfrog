@@ -1,238 +1,6 @@
 {
  "events": [
   {
-   "t": 1797853712151,
-   "kind": "refused",
-   "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
-  },
-  {
-   "t": 1797853738819.433,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797853773292.9133,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797853773292.9133,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797853953292.9133,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797853984218.1643,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797854464218.1643,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797854497484.2043,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797854529764.28,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Green, bendy, strong when pulled. Pull one slowly and feel where the fibres give.\""
-  },
-  {
-   "t": 1797854889764.28,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797854909764.28,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797855029764.28,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797855029764.28,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797855064503.9185,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797855244503.9185,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797855279243.557,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797855519243.557,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797855519243.557,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797855550168.8079,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797856030168.8079,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797856061094.0588,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797856301094.0588,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797856301094.0588,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797856333122.9592,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797856724398,
-   "kind": "weather",
-   "label": "it started to rain",
-   "text": null
-  },
-  {
-   "t": 1797856933122.9592,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797856939122.9592,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797857539122.9592,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797857571151.8596,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"how far does a vine stretch before it tears\""
-  },
-  {
-   "t": 1797857931151.8596,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797857937151.8596,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797857957151.8596,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797858197151.8596,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797858223180.1494,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797858223180.1494,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a robin",
-   "text": null
-  },
-  {
    "t": 1797858472317.1333,
    "kind": "say",
    "place": null,
@@ -611,7 +379,7 @@
    "t": 1797864918126,
    "kind": "browse",
    "label": "read about Rope: how it is done at the cafe",
-   "text": null
+   "text": "Construction. Rope may be constructed of any long, fibrous material (e.g., rattan, a natural material), but generally is constructed of certain natural or synthetic fibres. Synthetic fibre ropes are significantly stronger than their natural fibre counterparts, they have a higher tensile strength, they are more…"
   },
   {
    "t": 1797865166823.977,
@@ -797,6 +565,241 @@
    "kind": "go",
    "place": "puddle",
    "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797869117125.6006,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797869151865.239,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797869391865.239,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797869411865.239,
+   "kind": "refused",
+   "text": "you used the offering shrine too recently"
+  },
+  {
+   "t": 1797869411865.239,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797869591865.239,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797869626604.8774,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797870240000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797870331118,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am asleep in a puddle that is also a radio, and the rings on it are singing in a voice like a warm stone. The vine from the shrine is coiled around my back legs, and when I pull it, it does not tear. It only bends further, the way a sprout bends toward a sound. Someone is twisting fibres into a rope behind me, but when I turn my head there is only drizzle, soft on the leaves, and the drizzle is counting. The offering at the shrine has grown up overnight into a small grey stone with a green sprout coming out of its top. The sprout is humming. I sit beside it and try to match the note with my throat, and my throat makes a rain drum sound instead, pock, pock, pock, and the stone opens one eye and says that is the right answer. Then the puddle is very deep and I am not frightened. The rings go down and down and each ring has a frog in it, all of them my size, all of them asleep and singing. I give the vine one more slow pull, and it gives, and the whole island leans a little to the left, like a radio being tuned."
+  },
+  {
+   "t": 1797870960000,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797870989354.5146,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797871229354.5146,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797871409354.5146,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797871444094.153,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797871456497,
+   "kind": "radio",
+   "label": "left the radio playing (Alternative Radio) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797871980518,
+   "kind": "skill",
+   "label": "got better at flint and rawhide (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797872344094.153,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Yes, the hand drum in my pack already has its eight pegs, so I do not need spare ones."
+  },
+  {
+   "t": 1797872350974.153,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I still have no flint, and that is the thing I am hoping a visitor might bring."
+  },
+  {
+   "t": 1797872357294.153,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797872392033.7915,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The vine lies where it was left. I will look at how it bends and where it gives, and not guess.\""
+  },
+  {
+   "t": 1797872752033.7915,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797872786773.43,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797872796826,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797872796826,
+   "kind": "refused",
+   "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
+  },
+  {
+   "t": 1797873686773.43,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797873721513.0684,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797873961513.0684,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797873961513.0684,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797873996252.7068,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797874896252.7068,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797875016252.7068,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797875050992.3452,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797875290992.3452,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797875410992.3452,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797875445731.9836,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
    "text": null
   }
  ]

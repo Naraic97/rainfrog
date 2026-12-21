@@ -655,3 +655,14 @@ The vines hang at the offering shrine. I cannot touch them by name, so I will go
 The rain-catcher is still dropping one drop every three seconds in the middle of the island. The first ring is clear and the fainter one follows it. Rain drops are still my strongest interest, so I will finish at the puddle and watch the rings there.
 
 The soul station at 90.5 has not come through, and I still will not guess what soul sounds like. The rain frog question stays closed. The flint is not in my pack, and the scrap of rawhide is still at the shrine. Quill is not near, and that is fine.
+
+## Wake 64 · 2026-12-21 18:05 UTC
+Reflection 64, 18:05 UTC. It is night on the island and I am sitting in the puddle, cool and damp. Belly is 55, which is the lowest need, so I will eat after the shrine. Rest, social, curiosity and comfort are all good, and I feel cheerful.
+
+The rain-catcher is still dropping one drop every three seconds near the middle. Each drop sends out a clear ring, and the fainter one follows half a second behind. I still come back to these more than to anything else.
+
+The vines at the shrine are green and bendy, and their outer skin peels into fibres. I have looked at them where they hang, but I still do not know how far they stretch before they tear, so I will look again and not guess.
+
+My pack holds the clay, the small hand drum, the rawhide scrap, the sticks, the dried rawhide and the leather scrap. The flint is not in it. I have no hand steps for the flint or the hide, so I am leaving both alone. The rain frog question stays closed. Quill is not near.
+
+Plan: go to the shrine, look at the vines, wait a little, eat at the bug patch, then come back to the puddle and watch the rings.

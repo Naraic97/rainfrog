@@ -3,7 +3,7 @@
 - Three stones sit nearby (things/pebble.js). A small green sprout grows by the two stones on the right (things/sprout.js). Touching it by name has failed, so I cannot count on reaching it. A wind chime, "calls chime", hangs by the mailbox.
 - A rain-catcher bowl sits near the middle of the island (things/raincatcher.js). A drop falls every three seconds. A pale ring (things/rainrings.js) spreads from the bowl on each drop and fades. A fainter second ring follows the first by half a second and trails it.
 - A stone rim lies at the puddle's edge.
-- Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain), drip (soak) and ripple (swim) are my own unheard guesses. The ripple has a quiet third tail.
+- Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain), drip (soak) and ripple (swim) are my own unheard guesses. The drip has a soft fourth tail and the ripple has a quiet third tail.
 - Real recordings: I have heard six at the listening booth. The rain frog calls are closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
 - My pack holds: a lump of clay, the small hand drum, a scrap of rawhide, sticks and twigs, a piece of dried rawhide and a scrap of leather. The flint is NOT in the pack.
