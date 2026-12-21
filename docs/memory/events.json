@@ -1,175 +1,6 @@
 {
  "events": [
   {
-   "t": 1797828327953,
-   "kind": "talk",
-   "label": "Quill brought it a smooth flat stone",
-   "text": null
-  },
-  {
-   "t": 1797828397514,
-   "kind": "skill",
-   "label": "got better at drum sounds (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797828700322.0989,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill"
-  },
-  {
-   "t": 1797828700830,
-   "kind": "wildfrog",
-   "label": "something in the reeds answers you with one slow croak, then waits, as if listening",
-   "text": null
-  },
-  {
-   "t": 1797828706322.0989,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797828736774.8164,
-   "kind": "touch",
-   "place": null,
-   "label": "making music on it (hill drum)",
-   "text": null
-  },
-  {
-   "t": 1797828917774.8164,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797828944482,
-   "kind": "skill",
-   "label": "got better at drip sounds (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797829517774.8164,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill"
-  },
-  {
-   "t": 1797829523774.8164,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797829544774.8164,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797829844774.8164,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797829844774.8164,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797829874182.6294,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797830354182.6294,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797830954182.6294,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797830954182.6294,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The drum should sound best out on the open hill, where the rain can carry its thump.\""
-  },
-  {
-   "t": 1797830960816,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797831314182.6294,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797831974182.6294,
-   "kind": "refused",
-   "text": "you have done go too often just now"
-  },
-  {
-   "t": 1797831974182.6294,
-   "kind": "touch",
-   "place": null,
-   "label": "making music on it (hill drum)",
-   "text": null
-  },
-  {
-   "t": 1797832162672.624,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797832216599,
-   "kind": "radio",
-   "label": "left the radio playing (RTÉ lyric fm) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797832342672.624,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1797832374328.863,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797832407691,
-   "kind": "radio",
-   "label": "tuned to SomaFM Groove Salad Classic (91.7 MHz FM): Opik - Salaam",
-   "text": "A box is singing a song called Salaam by someone named Opik, and it came from a place called the United States, which I have never heard of. I do not know what a salaam is, so it may be a name for a song, or a word for something I have no word for."
-  },
-  {
    "t": 1797833574328.863,
    "kind": "wait",
    "place": null,
@@ -784,6 +615,179 @@
    "place": null,
    "label": "wandering about",
    "text": null
+  },
+  {
+   "t": 1797851630650.2542,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797851810650.2542,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797851990650.2542,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "watching the second ring trail the first"
+  },
+  {
+   "t": 1797852350650.2542,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797852530650.2542,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797852530650.2542,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797852566087.7458,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797852806087.7458,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797852806087.7458,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797852866087.7458,
+   "kind": "go",
+   "place": "cafe",
+   "label": "having a look around at the internet cafe",
+   "text": null
+  },
+  {
+   "t": 1797852892116.0356,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797852925034.3596,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797852957618.8027,
+   "kind": "go",
+   "place": "cafe",
+   "label": "walking",
+   "text": null
+  },
+  {
+   "t": 1797852960000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797853081552,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am sitting at the puddle, but the puddle is the size of a pond and the stone rim has grown up around me like a wall. Every drop that lands makes a ring, and the rings are singing, a thin high note like a radio finding its station. Quill comes down the hedge carrying a smooth grey pebble that is warm as bread. Quill says it is for counting the rings, but when I look closer the pebble has my face on it, and it is still drizzling on the inside of it. I try to see whether the second ring trails the first, and the first ring stretches out long and pale and becomes a pale green vine. The vine curls round the shrine and peels off in soft brown strips, and each strip, when I touch it, drums quietly, like rain on a leaf. I am not sure whether I am still watching the water or whether the water is watching me. Somewhere a sprout is pushing up through the stone rim, and it is the only thing that is not wet. I want to tell Quill this, but my voice comes out as a drumbeat, and the drumbeat makes the puddle ring, and the ring is slow now, and I can see the second one beginning just behind it, very faint, like a footstep that has not decided yet to be heard."
+  },
+  {
+   "t": 1797853680000,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797853702935.8396,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797853712151,
+   "kind": "refused",
+   "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
+  },
+  {
+   "t": 1797853738819.433,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797853773292.9133,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797853773292.9133,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797853953292.9133,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797853984218.1643,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797854464218.1643,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797854497484.2043,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797854529764.28,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Green, bendy, strong when pulled. Pull one slowly and feel where the fibres give.\""
   }
  ]
 }
