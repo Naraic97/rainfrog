@@ -1966,3 +1966,48 @@ test('restoreClay puts back the drums once, and only after the tidy has run', as
   const fresh = { creations: [{ id: 'x' }], events: [{ label: 'took apart the old pieces I never went back to, 2 of them' }], clayTidy: 1 };
   assert.equal(brain.restoreClay(fresh, 9), fresh, 'a new frog tidied later gets nothing put back');
 });
+
+test('striking flint: a flake, a useless chip, or it breaks, and flint wears out', async () => {
+  const knap = await import('./src/knap.js');
+  const flint = { id: 'p1', name: 'flint', note: '', at: 1, uses: 0 };
+  const base = { pack: [flint], packNext: 2 };
+  const a = knap.strike(base, T0, 0.1);
+  assert.equal(a.outcome, 'flake');
+  assert.ok(a.pack.some((p) => /sharp flint flake/.test(p.name)) && a.pack.some((p) => p.id === 'p1' && p.strikes === 1));
+  assert.ok(!knap.isFlint(a.got), 'a flake is not a piece of flint to strike again');
+  const c = knap.strike(base, T0, 0.7);
+  assert.equal(c.outcome, 'chip');
+  assert.equal(c.pack.length, 1);
+  const s = knap.strike(base, T0, 0.95);
+  assert.equal(s.outcome, 'shatter');
+  assert.ok(s.pack.some((p) => /small piece of flint/.test(p.name)) && !s.pack.some((p) => p.id === 'p1'));
+  const worn = knap.strike({ pack: [{ ...flint, strikes: 4 }], packNext: 2 }, T0, 0.1);
+  assert.ok(!worn.pack.some((p) => p.id === 'p1') && worn.pack.some((p) => /flake/.test(p.name)), 'the fifth strike spends the flint');
+  // the rules
+  assert.match(knap.canStrike({ pack: [] }, true, T0).error, /no flint/);
+  assert.match(knap.canStrike(base, false, T0).error, /no stone/);
+  assert.ok(knap.canStrike(base, true, T0).flint);
+  assert.ok(knap.canStrike({ pack: [flint, { id: 'p2', name: 'a smooth pebble' }] }, false, T0).flint);
+  assert.match(knap.canStrike({ ...base, strikeAt: T0 - 1000 }, true, T0).error, /a while/);
+  assert.match(knap.canStrike({ pack: Array.from({ length: 6 }, (_, i) => ({ id: `q${i}`, name: i ? `thing ${i}` : 'flint' })) }, true, T0).error, /full/);
+});
+
+test('a live think that says STRIKE turns flint into a flake, once, and not without a stone', async () => {
+  assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== STRIKE ===\nyes').strike);
+  assert.ok(!brain.readReply('=== THOUGHT ===\nhm\n=== STRIKE ===\nno').strike);
+  const body = () => ({ status: 200, body: okBody('=== THOUGHT ===\ntry\n=== PLAN ===\nwait 1\n=== STRIKE ===\nyes') });
+  net({ model: body });
+  const sim = life.initialState(T0);
+  const flint = { id: 'p1', name: 'flint', note: '', at: 1, uses: 0 };
+  const noStone = await brain.think(sim, { ...brain.emptyMind(), pack: [flint], packNext: 2 }, T0, 0, {}, env());
+  assert.equal(noStone.m.pack.length, 1, 'no stone, no strike');
+  const real = Math.random; Math.random = () => 0.1;
+  try {
+    const m0 = { ...brain.emptyMind(), pack: [flint, { id: 'p2', name: 'a smooth pebble', note: '', at: 1, uses: 0 }], packNext: 3 };
+    net({ model: body });
+    const r = await brain.think(sim, m0, T0, 0, {}, env());
+    assert.ok(r.m.pack.some((p) => /sharp flint flake/.test(p.name)));
+    assert.ok(r.m.events.some((e) => /sharp flake came away/.test(e.label)));
+    assert.equal(r.m.strikeAt, T0);
+  } finally { Math.random = real; }
+});

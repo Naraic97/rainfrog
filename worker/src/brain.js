@@ -6,6 +6,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
+import * as knap from './knap.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
@@ -368,6 +369,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | wander | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
+    ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
     ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
@@ -443,12 +445,13 @@ export function readReply(text, maxSteps = 5) {
   const radioL = section('RADIO').split('\n')[0].trim().toLowerCase();
   const radioKeep = /^(on|leave|keep|yes)\b/.test(radioL) ? 'on' : /^(off|turn|stop|no)\b/.test(radioL) ? 'off' : null;
   const press = /^\s*(yes|press)/i.test(section('PRESS').split('\n')[0]);
+  const strike = /^\s*(yes|strike)/i.test(section('STRIKE').split('\n')[0]);
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, use, takeApart, press, strike, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1126,11 +1129,24 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       add(`went to ${GATHER_PLACES[g.where]} to gather ${g.name}`, 'make');
     }
   }
+  // striking flint with a harder stone: the island decides whether it gives a sharp flake, a useless chip, or breaks
+  let strikeAt = m.strikeAt || 0;
+  if (r.strike) {
+    const here = life.pose(next, now), ws = life.PLACES.workshop;
+    const can = knap.canStrike({ ...m, pack }, Math.hypot(here.x - ws.x, here.z - ws.z) <= knap.HAMMER_NEAR, now);
+    if (can.error) problems.push(can.error);
+    else {
+      const out = knap.strike({ ...m, pack, packNext }, now, Math.random(), can.flint);
+      pack = out.pack; packNext = out.packNext; strikeAt = out.strikeAt;
+      add(out.sentence, 'make');
+      m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'flint stone tool'), USE_XP * (out.outcome === 'flake' ? 2 : 1));
+    }
+  }
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
   const toolRead = toolWish && toolWish.prim && !toolWish.prim.learn.test((m.learned || []).join(' ')) && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${toolWish.prim.topic}`, at: now } : null;
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || toolRead || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
-  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
