@@ -1606,13 +1606,13 @@ test('what needs a tool cannot be made without it; he is told, and the tool goes
   assert.equal(brain.missingFor(m0, 'a fired clay jug').id, 'kiln');
   assert.equal(brain.missingFor(m0, 'a small iron bell').id, 'forge');
   const refused = brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'pegs carved from twigs' }, T0 + 99_000_000, null, { force: true });
-  assert.match(refused.error, /needs a small knife or a saw/);
-  assert.match(refused.error, /WISH/);
+  assert.match(refused.error, /cannot make that yet/);
+  assert.doesNotMatch(refused.error, /knife|saw|WISH/); // the refusal does not say what he lacks; the tool still lands on his wish list for visitors
   // the wish lands on its own list when he tries
   net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nPegs.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | carved tuning pegs | to tune a drum\n=== END ===') }) });
   const r = await brain.think(life.initialState(T0, 1337, ['cafe']), { ...m0, pack: [{ id: 'p1', name: 'a straight stick', note: '', at: T0, uses: 0 }] }, T0 + 99_000_000, 3, {}, env());
   assert.ok(r.m.wishes.some((w) => /knife/.test(w.name)), 'a knife is now on his wish list');
-  assert.equal(r.m.pendingLookup && r.m.pendingLookup.topic, 'wikipedia: Knapping', 'and the cafe is set to a page about how a knife was made by hand');
+  assert.ok(!r.m.pendingLookup || !/Knapping/.test(r.m.pendingLookup.topic), 'and the cafe is NOT pointed at the page about how it is done; he works that out himself');
   assert.equal((r.m.creations || []).length, 0);
   // once a visitor has left him a knife, the same thing is allowed
   const withKnife = { ...m0, pack: [{ id: 'p1', name: 'a small whittling knife', note: '', at: T0, uses: 0 }] };
@@ -1633,10 +1633,10 @@ test('he can make a rough tool by hand only after reading how it was done, a for
   const at = T0 + 99_000_000;
   // not before reading
   let r = brain.placeCreation(sim, m0, knife, at, null, { force: true });
-  assert.match(r.error, /do not know how to make a small knife or a saw by hand yet/);
-  assert.match(r.error, /LOOK UP: how a flaked stone knife was made/);
+  assert.match(r.error, /do not know how to do that by hand yet/);
+  assert.doesNotMatch(r.error, /LOOK UP|knife|saw/); // he is not told what to read or what he lacks
   // a forge only comes after reading about it, and only once fire and a kiln are his
-  assert.match(brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'forge', desc: 'a clay forge' }, at, null, { force: true }).error, /do not know how to make a forge and some metal by hand yet/);
+  assert.match(brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'forge', desc: 'a clay forge' }, at, null, { force: true }).error, /do not know how to do that by hand yet/);
   // after the cafe page about it
   const read = { ...m0, learned: ['wikipedia: stone tool Stone tool A stone tool is any tool made partially or wholly from stone. Flint knapping flakes stone into sharp blades.'] };
   r = brain.placeCreation(sim, read, knife, at, null, { force: true });
@@ -1645,8 +1645,10 @@ test('he can make a rough tool by hand only after reading how it was done, a for
   const hasKnife = { ...read, creations: [{ ...r.creation, kind: 'own', name: knife.name, desc: knife.desc }] };
   assert.equal(brain.missingFor(hasKnife, 'tuning pegs carved from twigs'), null);
   assert.equal(brain.missingFor(read, 'tuning pegs carved from twigs').id, 'cutter');
-  // the refusal for the pegs points at both ways
-  assert.match(brain.placeCreation(sim, read, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'carved twigs' }, at, null, { force: true }).error, /LOOK UP: how a flaked stone knife was made/);
+  // the refusal for the pegs says he cannot yet, and nothing about what to make or read
+  const pegs = brain.placeCreation(sim, read, { kind: 'own', where: 'hill', name: 'tuning pegs', desc: 'carved twigs' }, at, null, { force: true }).error;
+  assert.match(pegs, /cannot make that yet/);
+  assert.doesNotMatch(pegs, /LOOK UP|knife|saw|WISH/);
   // what he reads at the cafe is remembered for this
   const sim2 = { act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 5 * 60000, use: 'browse', place: 'cafe' }] }, abilities: ['cafe'] };
   const look = async (q) => ({ query: q, title: 'Stone tool', extract: 'Flint knapping makes sharp flakes.', thumb: null, url: null });
@@ -1811,14 +1813,17 @@ test('fire comes before a kiln, and a kiln before a forge', () => {
   const base = { learned: [], pack: [], creations: [], workshop: { items: [] }, tools: [] };
   // no stone tool and nothing read: a hearth is refused for the right reason
   const a = brain.toolMaking({ ...base, learned: ['Control of fire by early humans: flint, tinder, hearth'] }, 'a hearth of stones');
-  assert.match(a.error, /first you need a stone tool/);
+  assert.match(a.error, /cannot do that yet/);
+  assert.doesNotMatch(a.error, /stone tool|first you need/);
   const withStone = { ...base, creations: [{ kind: 'own', name: 'flint knife', desc: 'a stone knife' }], learned: ['Control of fire by early humans: tinder and hearth'] };
   assert.equal(brain.toolMaking(withStone, 'a hearth of stones').ok, true);
   // a kiln needs the hearth first, a forge needs the kiln first
   const k = brain.toolMaking({ ...withStone, learned: [...withStone.learned, 'Earthenware: pit firing pottery'] }, 'a clay kiln');
-  assert.match(k.error, /first you need fire/);
+  assert.match(k.error, /cannot do that yet/);
+  assert.doesNotMatch(k.error, /fire|hearth/);
   const f = brain.toolMaking({ ...withStone, learned: ['Bloomery: smelt iron in a forge'] }, 'a small forge');
-  assert.match(f.error, /first you need a kiln/);
+  assert.match(f.error, /cannot do that yet/);
+  assert.doesNotMatch(f.error, /kiln/);
   const steps = brain.techOf({ ...withStone, creations: [...withStone.creations, { kind: 'own', name: 'stone hearth' }] }).steps.map((x) => x.id + (x.done ? '+' : '-'));
   assert.ok(steps.includes('fire+') && steps.includes('kiln-') && steps.includes('smelt-') && steps.includes('metal-'));
 });
@@ -1831,7 +1836,7 @@ test('a raw hide makes drum skins but not leather, until he has learned tanning'
   assert.equal(brain.missingFor(base, 'a drum with a skin head'), null);
   const t = brain.toolMaking({ ...base, learned: ['Tanning (leather): oak bark tannin'] }, 'a tanning rack');
   assert.equal(t.ok, true); // reading about it, with a hide in hand, lets him build a rack
-  assert.match(brain.toolMaking(base, 'a tanning rack').error, /do not know how to make a tanning rack and a raw hide by hand yet/);
+  assert.match(brain.toolMaking(base, 'a tanning rack').error, /do not know how to do that by hand yet/);
   const racked = { ...base, creations: [{ kind: 'own', name: 'a tanning rack', desc: 'a frame of sticks' }] };
   assert.ok(brain.materialsOf(racked).includes('leather')); // and then the hide can become leather
 });
@@ -2102,4 +2107,20 @@ test('the cafe log says what was looked up and what it said, and what he took fr
   const f = brain.fillLooks(old);
   assert.equal(f.events[0].text, 'Something the page said.');
   assert.equal(brain.fillLooks(f), f);
+});
+
+test('flint chips help him make cord: one is used up, the cord holds more often, and without chips nothing changes', async () => {
+  const cordage = await import('./src/cordage.js');
+  const vine = { id: 'p1', name: 'a green vine', note: '', at: 1, uses: 0 };
+  const heap = { id: 'p2', name: 'a few flint chips', note: '', at: 1, uses: 0, chips: 2 };
+  // a roll of 0.9 frays a vine on its own (80%) but holds with a chip (92%)
+  const plain = cordage.twist({ pack: [vine], packNext: 3 }, 5, 0.9);
+  assert.equal(plain.outcome, 'frayed');
+  const aided = cordage.twist({ pack: [vine, heap], packNext: 3 }, 5, 0.9);
+  assert.equal(aided.outcome, 'cord');
+  assert.match(aided.sentence, /flint chip/);
+  assert.equal(aided.pack.find((p) => /flint chips/.test(p.name)).chips, 1);
+  // the last chip is used up and the heap is gone
+  const last = cordage.twist({ pack: [vine, { ...heap, chips: 1 }], packNext: 3 }, 5, 0.9);
+  assert.ok(!last.pack.some((p) => /flint chips/.test(p.name)));
 });

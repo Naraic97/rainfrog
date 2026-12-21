@@ -207,7 +207,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const mk = toolMaking(m, `${spec.name || ''} ${spec.desc || ''}`);
     if (mk && mk.error) return { error: mk.error };
     const miss = mk ? null : missingFor(m, `${spec.name || ''} ${spec.desc || ''}`);
-    if (miss) return { error: `MAKE: that needs ${miss.need}, to ${miss.why}, and you do not have ${/^a (small|needle|kiln|forge)/.test(miss.need) ? 'them' : 'it'}. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. If you want to make this, put ${miss.need} under WISH and a visitor may bring it.${miss.prim ? ` Or read about how people made a simple one by hand long ago (LOOK UP: ${miss.prim.lookup}), and make a rough one yourself first.` : ''}`, needs: miss };
+    if (miss) return { error: 'MAKE: you cannot make that yet, not with what you have. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. Anything past that you will have to find a way to do, or find out how.', needs: miss };
   }
   if (spec.kind === 'own' && spec.name && (sigWords(spec.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(spec.name))) return { error: `MAKE: give it a short name, like "a clay rain-cup" or "a hand drum", not a sentence about what you do. What you do goes in the last part, the description.` };
   if (spec.kind === 'own') {
@@ -273,10 +273,10 @@ export function toolMaking(m, text) {
   const t = String(text || '');
   for (const n of NEEDS) {
     if (!n.have.test(t)) continue;
-    if (!n.prim) return { n, error: `MAKE: ${n.need} cannot be made by hand on this island. Put it under WISH and a visitor may bring it.` };
-    if (!n.prim.learn.test(learnedText(m))) return { n, error: `MAKE: you do not know how to make ${n.need} by hand yet. Read about how people made a simple one long ago first (LOOK UP: ${n.prim.lookup}), then try.` };
+    if (!n.prim) return { n, error: 'MAKE: that cannot be made by hand on this island. A visitor may be able to bring such a thing if you wish for it.' };
+    if (!n.prim.learn.test(learnedText(m))) return { n, error: 'MAKE: you do not know how to do that by hand yet.' };
     const lack = (n.prim.requires || []).filter((id) => !techOf(m).steps.find((x) => x.id === id).done);
-    if (lack.length) return { n, error: `MAKE: you cannot make ${n.need} yet. Each craft is learned from the one before: first you need ${lack.map((id) => TECH.find((x) => x.id === id).label).join(' and ')}.` };
+    if (lack.length) return { n, error: 'MAKE: you cannot do that yet. Something it depends on is not yours yet.' };
     return { n, ok: true };
   }
   return null;
@@ -1185,8 +1185,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // refused for lack of a tool that people once made by hand: the cafe's next page is about how, so he can learn it himself
-  const toolRead = toolWish && toolWish.prim && !toolWish.prim.learn.test((m.learned || []).join(' ')) && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${toolWish.prim.topic}`, at: now } : null;
-  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || toolRead || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
+  const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   return { sim: next, m: { ...m, ...btn, pack, packNext, gatherAt, strikeAt, twistAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
