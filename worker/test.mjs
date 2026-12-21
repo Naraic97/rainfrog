@@ -1978,7 +1978,13 @@ test('striking flint: a flake, a useless chip, or it breaks, and flint wears out
   assert.ok(!knap.isFlint(a.got), 'a flake is not a piece of flint to strike again');
   const c = knap.strike(base, T0, 0.7);
   assert.equal(c.outcome, 'chip');
-  assert.equal(c.pack.length, 1);
+  // chips are kept, in one small heap that grows, and are not flint to strike again
+  assert.equal(c.pack.length, 2);
+  const heap = c.pack.find((p) => /flint chips/.test(p.name));
+  assert.ok(heap && heap.chips === 2 && !knap.isFlint(heap));
+  const c2 = knap.strike({ pack: c.pack, packNext: c.packNext }, T0 + 1, 0.7);
+  assert.equal(c2.pack.length, 2);
+  assert.equal(c2.pack.find((p) => /flint chips/.test(p.name)).chips, 3);
   const s = knap.strike(base, T0, 0.95);
   assert.equal(s.outcome, 'shatter');
   assert.ok(s.pack.some((p) => /small piece of flint/.test(p.name)) && !s.pack.some((p) => p.id === 'p1'));

@@ -38,7 +38,16 @@ export function strike(m, now, roll, flint = flintIn(m)) {
   } else if (roll < 0.85) {
     outcome = 'chip';
     pack = wear();
-    sentence = 'struck my flint with a stone and only a thin chip came off, too small to hold';
+    // a chip is too small to be a blade, but it is not nothing: they gather into one small heap in the pack
+    const heap = pack.find((x) => /\bflint chips\b/i.test(x.name || ''));
+    if (heap) {
+      const n = (heap.chips || 2) + 1;
+      pack = pack.map((x) => (x.id === heap.id ? { ...x, chips: n, note: `${n} thin chips knocked off flint. Too small to hold as a blade, but each has an edge`, lastUsedAt: now } : x));
+    } else {
+      pack = [...pack, { id: `p${packNext}`, name: 'a few flint chips', note: '2 thin chips knocked off flint. Too small to hold as a blade, but each has an edge', chips: 2, at: now, uses: 0 }];
+      packNext += 1;
+    }
+    sentence = 'struck my flint with a stone and only thin chips came off. Too small for a blade, but I kept them';
   } else {
     outcome = 'shatter';
     pack = pack.filter((x) => x.id !== flint.id);
