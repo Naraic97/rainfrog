@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeFrog } from './frog.js?v=20261220g';
-import * as life from './life.js?v=20261221b';
+import * as life from './life.js?v=20261221c';
 import { danceFor, craftKindOf } from './dance.js?v=20261220g';
 import { makeWeather } from './weather.js';
 import { makeCreations, makeVisitors } from './creations.js?v=20261220h';
@@ -119,7 +119,7 @@ let hoverWho = null;
 const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, build: 1.1, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
 let liveCreations = [];
 // the buildings and places that can be pointed at: where, how far out the thing stands, how big, how high
-const PLACE_HIT = { cafe: [2.9, 2.0, 1.0], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };
+const PLACE_HIT = { cafe: [0, 3.2, 1.0], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };
 const tmpV = new THREE.Vector3();
 function pickPlaceOrThing() {
   let best = null;
@@ -308,6 +308,7 @@ const clock = new THREE.Clock();
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
 const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos') }; })();
 const viewAidOn = !!(viewAid.fidget || viewAid.mode);
+{ const q = new URLSearchParams(location.search); if (viewAidOn) { if (q.get('yaw')) view.yaw = Number(q.get('yaw')); if (q.get('pitch')) view.pitch = Number(q.get('pitch')); if (q.get('dist')) view.dist = Number(q.get('dist')); } } // a viewing aid for looking at one spot
 let heading = 0.5;
 const camTarget = new THREE.Vector3(0, 1, 0);
 

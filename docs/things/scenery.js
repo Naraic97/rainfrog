@@ -1,5 +1,5 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
-import { PLACES } from '../life.js';
+import { PLACES } from '../life.js?v=20261221c';
 import { heightAt, nearWater } from '../terrain.js';
 import { addSolids } from '../solid.js';
 

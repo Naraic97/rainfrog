@@ -15,6 +15,18 @@ export const START_NEED = 80;
 export const NEED_HOURS = { belly: 4, rest: 16, social: 6, curiosity: 4, comfort: 8 };
 
 // Where the frog stands for each place. Each use is something the place is for.
+// The internet cafe is a building he can walk into. It faces the middle of the island; this is its frame, so the page, the world
+// and the solid walls all agree where the door, the computer desk and the reading nook are.
+const CAFE_FRONT = { x: -5.2, z: -2.4 }; // where the cafe door used to be
+export const CAFE = (() => {
+  const r = Math.hypot(CAFE_FRONT.x, CAFE_FRONT.z), ox = CAFE_FRONT.x / r, oz = CAFE_FRONT.z / r;
+  const c = { x: CAFE_FRONT.x + ox * 2.9, z: CAFE_FRONT.z + oz * 2.9 }, a = Math.atan2(-ox, -oz), cs = Math.cos(a), sn = Math.sin(a);
+  const w = (lx, lz) => ({ x: Math.round((c.x + lx * cs + lz * sn) * 100) / 100, z: Math.round((c.z - lx * sn + lz * cs) * 100) / 100 });
+  const local = (p) => { const dx = p.x - c.x, dz = p.z - c.z; return { x: dx * cs - dz * sn, z: dx * sn + dz * cs }; };
+  return { c, a, hw: 3.0, hd: 2.2, door: 0.7, w, local, pc: w(-1.5, -0.85), pcVia: w(-1.5, 0.3), nook: w(1.95, -0.1), nookVia: w(0.9, -0.1), doorIn: w(0, 1.2), doorOut: w(0, 3.4) };
+})();
+export const inCafe = (p, pad = 0.25) => { const l = CAFE.local(p); return Math.abs(l.x) < CAFE.hw - pad && Math.abs(l.z) < CAFE.hd - pad; };
+
 export const PLACES = {
   burrow: { name: 'the burrow', x: 5.5, z: -4.5, uses: {
     nap: { doing: 'napping in the burrow', minutes: 30, cooldown: 90, restores: { rest: 35, comfort: 10 } },
@@ -28,8 +40,11 @@ export const PLACES = {
   hill: { name: 'the hill', x: 7.2, z: 1.2, uses: {
     lookout: { doing: 'looking out from the hill', minutes: 6, cooldown: 5, restores: { curiosity: 18 } },
   } },
-  cafe: { name: 'the internet cafe', x: -5.2, z: -2.4, uses: {
+  cafe: { name: 'the internet cafe', x: CAFE.pc.x, z: CAFE.pc.z, uses: {
     browse: { doing: 'at the cafe, looking things up', minutes: 5, cooldown: 5, restores: { curiosity: 35, social: 10 }, requires: 'cafe' },
+  } },
+  nook: { name: 'the reading nook', x: CAFE.nook.x, z: CAFE.nook.z, uses: {
+    readbook: { doing: 'reading a book in the cafe', minutes: 8, cooldown: 10, restores: { curiosity: 30, comfort: 12, social: 4 }, requires: 'library' },
   } },
   mirror: { name: 'the hand mirror', x: -1.7, z: 2.3, uses: {
     gaze: { doing: 'looking in the hand mirror', minutes: 4, cooldown: 5, restores: { curiosity: 25, social: 15, comfort: 5 }, requires: 'mirror' },
@@ -489,21 +504,32 @@ function walkSeg(from, to, start) {
 
 // going to the internet cafe is going to use it: he does not have to say "use" for the screen to be of any use to him,
 // unless he has only just used it, when it is just a visit
-function cafeReady(s) {
-  const id = firstUse('cafe'), u = useOf('cafe', id);
-  return !!u && (!u.requires || s.abilities.includes(u.requires)) && !((s.cooldowns[`cafe:${id}`] || 0) > s.t);
+function cafeReady(s, place = 'cafe') {
+  const id = firstUse(place), u = useOf(place, id);
+  return !!u && (!u.requires || s.abilities.includes(u.requires)) && !((s.cooldowns[`${place}:${id}`] || 0) > s.t);
+}
+
+function cafeRoute(from, to) {
+  const inF = inCafe(from), inT = inCafe(to);
+  const via = dist(to, CAFE.pc) < 0.2 ? [CAFE.pcVia] : dist(to, CAFE.nook) < 0.2 ? [CAFE.nookVia] : [];
+  if (inT && !inF) return [CAFE.doorOut, CAFE.doorIn, ...via, to];
+  if (inT && inF) return [...via, to];
+  if (!inT && inF) return [CAFE.doorIn, CAFE.doorOut, to];
+  return [to];
 }
 
 function buildAct(s, intent, cap) {
   const t = s.t;
-  if (intent.a === 'go' && intent.place === 'cafe' && cafeReady(s)) intent = { ...intent, a: 'use' };
+  if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
   const segs = [];
   let at = { ...s.pos };
   let cursor = t;
   let place = null;
-  const addWalk = (to) => {
+  const walkTo = (to) => {
     if (dist(at, to) > 0.3) { const w = walkSeg(at, to, cursor); segs.push(w); cursor = w.end; at = { ...to }; }
   };
+  // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
+  const addWalk = (to) => { for (const p of cafeRoute(at, to)) walkTo(p); };
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
   if (intent.a === 'use') {
@@ -828,7 +854,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

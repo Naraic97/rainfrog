@@ -491,6 +491,22 @@ test('sitting at the cafe it looks something up once, and the page gets what is 
   assert.equal(asked[1], 'puddles');
 });
 
+test('in the reading nook he reads a book: the one he was in the middle of, in the library', async () => {
+  const start = T0, end = T0 + 8 * 60000;
+  const sim = { act: { start, segs: [{ k: 'do', start, end, use: 'readbook', place: 'nook' }] }, abilities: ['cafe', 'library'] };
+  const asked = [];
+  const fake = async (topic) => { asked.push(topic); return { query: topic, results: ['Walden'], title: 'Walden, by Henry David Thoreau', extract: 'From the start: When I wrote the following pages…', thumb: null, url: null, error: null, book: { id: '205', title: 'Walden', next: 400, done: false } }; };
+  const base = { events: [], thoughts: [], interests: [{ name: 'puddles' }] };
+  const a = await brain.browseStep(sim, { ...base, reading: { 205: { title: 'Walden', next: 120, done: false, at: T0 - 1e6 } } }, T0 + 1000, fake);
+  assert.deepEqual(asked, ['library: Walden']);
+  assert.equal(a.browsing.reading, true);
+  assert.ok(a.events.some((e) => /read a bit of Walden in the cafe reading nook/.test(e.label)));
+  assert.equal(a.reading['205'].next, 400);
+  // with no book under way it picks one from what it is curious about
+  const b = await brain.browseStep(sim, base, T0 + 1000, fake);
+  assert.equal(asked[1], 'library: puddles');
+});
+
 test('a LOOK UP line in a thought is kept for the next cafe visit, only if it has the cafe', () => {
   const sim = { abilities: ['cafe'] };
   const r = brain.readReply ? brain.readReply('=== THOUGHT ===\nhm\n=== LOOK UP ===\nrain frog calls\n=== END ===', 4) : null;

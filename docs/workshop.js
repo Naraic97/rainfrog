@@ -1,6 +1,6 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221b';
+import { PLACES } from './life.js?v=20261221c';
 import { heightAt } from './terrain.js';
 import { buildModel } from './shapes.js';
 

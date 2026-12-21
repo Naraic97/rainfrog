@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, quillAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
-import { refusal } from '../docs/life.js';
+import { refusal, CAFE, inCafe } from '../docs/life.js';
 
 const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake (the naps are at 02:00, 06:48, 11:36, 16:24 and 21:12)
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
@@ -386,4 +386,30 @@ test('going to the internet cafe is using it, unless it is closed to him', () =>
   const closed = run([], 'cafe');
   assert.equal(closed.kind, 'go'); assert.match(JSON.stringify(closed), /having a look around/);
   assert.equal(run(['cafe'], 'hill').kind, 'go');
+});
+
+test('the cafe is a building with a door: he walks in and out through it, never through a wall', () => {
+  const inside = (p) => inCafe(p, 0);
+  const frontOfDoor = CAFE.doorOut, behindDoor = CAFE.doorIn;
+  assert.ok(!inside(frontOfDoor) && inside(behindDoor), 'door points are outside and inside');
+  assert.ok(inside(CAFE.pc) && inside(CAFE.nook), 'the desk and the nook are inside');
+  // the straight line from outside to the desk would cross a wall; the plan goes through the door first
+  const s = fresh(['cafe']); s.queue = [{ a: 'go', place: 'cafe' }];
+  const act = advance(s, T0 + 3 * MIN);
+  const walks = (act.state.act?.segs || []).filter((g) => g.k === 'walk');
+  assert.ok(walks.length >= 2, 'more than one leg: via the door');
+  const legIn = walks.find((g) => Math.hypot(g.to.x - CAFE.doorIn.x, g.to.z - CAFE.doorIn.z) < 0.05);
+  assert.ok(legIn, 'one leg ends just inside the door');
+  const first = walks.find((g) => Math.hypot(g.to.x - CAFE.doorOut.x, g.to.z - CAFE.doorOut.z) < 0.05);
+  assert.ok(first, 'and one ends at the door outside');
+  // every leg that starts outside and ends inside goes through the door gap
+  for (const g of walks) if (!inside(g.from) && inside(g.to)) assert.ok(Math.abs(CAFE.local(g.from).x) < CAFE.door + 0.01, 'enters at the door');
+});
+
+test('the reading nook is for reading a book, and needs the library', () => {
+  const run = (ab) => { const s = fresh(ab); s.queue = [{ a: 'go', place: 'nook' }]; return advance(s, T0 + 3 * MIN).events[0]; };
+  const open = run(['cafe', 'library']);
+  assert.equal(open.kind, 'use'); assert.match(JSON.stringify(open), /reading a book in the cafe/);
+  const closed = run(['cafe']);
+  assert.equal(closed.kind, 'go');
 });

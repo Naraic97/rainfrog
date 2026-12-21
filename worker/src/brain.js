@@ -232,6 +232,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
     if (Math.hypot(x, z) > 13.5 || nearWater(x, z, 0.8)) continue;
     if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < (big ? 3.2 : 1.4))) continue;
+    if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue; // not on or inside the cafe
     if (!big && !work && inWorkshopZone(x, z)) continue;
     if (have.some((c) => Math.hypot(c.x - x, c.z - z) < (big ? 2.8 : 1.2))) continue;
     // a building needs level ground
@@ -840,7 +841,8 @@ export function fillLooks(m) {
 
 export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, fetchFn = fetch) {
   const act = sim.act;
-  const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && g.use === 'browse');
+  const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && (g.use === 'browse' || g.use === 'readbook'));
+  const isRead = !!seg && seg.use === 'readbook';
   if (!seg || now < seg.start) return m;
   if (m.browsing && m.browsing.actStart === act.start) return m;
   const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
@@ -850,8 +852,12 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   const rested = live.find((i) => !recentLooks.some((r) => overlapOf(i.name, r) > 0.5));
   const fromInterest = (rested || live[0] || (m.interests || [])[0] || {}).name;
   let topic = fresh || fromInterest || 'rain frog';
-  // wanting to hear something sends it to the listening booth even when it did not say so
-  if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`;
+  if (isRead) {
+    // in the reading nook he reads a book: the one he was in the middle of, or a new one from what he is curious about
+    const midway = Object.values(m.reading || {}).filter((b) => b && !b.done && b.title).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+    const named = fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
+    topic = named || (midway ? `library: ${midway.title}` : `library: ${fresh ? mind.parseSource(fresh).q : fromInterest || 'nature'}`);
+  } else if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`; // wanting to hear something sends it to the listening booth
   // a source it has not grown into yet falls back to the encyclopedia
   const asked = mind.parseSource(topic);
   const closed = mind.SOURCE_NEEDS[asked.source] && !sim.abilities.includes(mind.SOURCE_NEEDS[asked.source]);
@@ -879,7 +885,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     const seen = await seeUrl(page.thumb, 'web', env, fetchFn, page.title);
     if (seen) { page.seen = seen; m = { ...m, sawAt: now }; }
   }
-  const browsing = { actStart: act.start, at: now, topic, ...page };
+  const browsing = { actStart: act.start, at: now, topic, ...(isRead ? { reading: true } : {}), ...page };
   const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, extract: page.extract }].slice(-20);
   // looking something up is practice at whatever interest it is about
   const learned = skillsOf(sim, m).filter((k) => life.mentions(`${topic} ${page.title || ''}`, k.name) || (!fresh && fromInterest && life.interestKey(fromInterest) === k.key)).map((k) => k.key);
@@ -889,7 +895,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   let reading = m.reading || {};
   if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, at: now } };
   const verb = page.audio ? 'listened to' : page.book ? 'read a bit of' : 'read about';
-  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} at the cafe (looked up “${String(topic).slice(0, 60)}”)` : `searched for ${topic} at the cafe`, text: lookText(page) }].slice(-KEEP_EVENTS);
+  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? page.book.title : page.title} ${isRead ? 'in the cafe reading nook' : 'at the cafe'} (looked up “${String(topic).slice(0, 60)}”)` : `searched for ${topic} at the cafe`, text: lookText(page) }].slice(-KEEP_EVENTS);
   const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').slice(0, 500)}`].slice(-30);
   return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: null };
 }
@@ -1016,6 +1022,7 @@ export function tidyClay(sim, m, now) {
         const x = Math.round((life.PLACES.workshop.x + Math.cos(a) * r) * 100) / 100, z = Math.round((life.PLACES.workshop.z + Math.sin(a) * r) * 100) / 100;
         if (Math.hypot(x, z) > 13.5 || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
         if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < 1.6)) continue;
+        if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue;
         if (kept.some((o) => o.id !== c.id && Math.hypot(o.x - x, o.z - z) < 1.2)) continue;
         moved.push(c.name || c.kind);
         return { ...c, x, z, near: null };

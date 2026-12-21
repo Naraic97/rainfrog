@@ -150,6 +150,35 @@ export function makeFrog() {
   handMirror.rotation.set(-0.3, 0.8, 0.1);
   handMirror.scale.setScalar(1.7);
 
+  // a book it holds open in front of its chest when it is reading one, with the title on the cover
+  const bookCanvas = document.createElement('canvas'); bookCanvas.width = 128; bookCanvas.height = 176;
+  const bookTex = new THREE.CanvasTexture(bookCanvas);
+  const bookCover = (title) => {
+    const c = bookCanvas.getContext('2d');
+    c.fillStyle = '#7a2f36'; c.fillRect(0, 0, 128, 176);
+    c.strokeStyle = '#d9b45a'; c.lineWidth = 3; c.strokeRect(8, 8, 112, 160);
+    c.fillStyle = '#f3e3b0'; c.font = 'bold 15px serif'; c.textAlign = 'center';
+    const words = String(title || 'a book').split(/\s+/); let line = '', y = 64; const lines = [];
+    for (const w of words) { if (c.measureText(`${line} ${w}`).width > 98 && line) { lines.push(line); line = w; } else line = line ? `${line} ${w}` : w; }
+    lines.push(line);
+    for (const l of lines.slice(0, 5)) { c.fillText(l.slice(0, 18), 64, y); y += 20; }
+    bookTex.needsUpdate = true;
+  };
+  bookCover('');
+  const book = new THREE.Group();
+  {
+    const cover = std({ color: 0x7a2f36 }), pages = std({ color: 0xf1e7cf });
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.84, 0.05), cover); back.position.z = 0.05; book.add(back);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.78, 0.07), pages); book.add(block);
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.82), new THREE.MeshBasicMaterial({ map: bookTex })); front.position.z = 0.0755; book.add(front);
+  }
+  book.visible = false;
+  body.add(book);
+  book.position.set(0, 1.22, 1.02);
+  book.scale.setScalar(1.3);
+  book.rotation.set(-0.35, 0, 0);
+  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const b = e.detail && e.detail.browsing; if (b && b.book && b.book.title) bookCover(b.book.title); else if (b && b.title) bookCover(b.title); });
+
   // chunky thighs at the sides, so it looks like it has back legs when it sits
   for (const side of [-1, 1]) {
     const thigh = ball(skin, 0.34, [side * 0.78, 0.33, 0.12], [0.62, 0.72, 1.0]);
@@ -196,7 +225,7 @@ export function makeFrog() {
 
   // smoothed pose values, so changing activity blends instead of snapping
   let swimming = 0;
-  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, craft: 0 };
+  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -215,6 +244,7 @@ export function makeFrog() {
     dig: { dig: 1, crouch: 0.12 },
     tinker: { tinker: 1, crouch: 0.03, up: 0.2 },
     readsign: { read: 1, up: 0.35 },
+    readbook: { book: 1, crouch: 0.05, lean: 0.03 },
     bench: { bench: 1, crouch: 0.03 },
     craft: { craft: 1, crouch: 0.1, lean: 0.07 },
     idle: {},
@@ -226,7 +256,7 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, bench: 0, hunt: 0, craft: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
@@ -384,6 +414,11 @@ export function makeFrog() {
     // reading a sign: standing tall, arms folded in, the head slides along the lines
     arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += -0.25 * cur.read;
     yawBody += Math.sin(t * 0.9) * 0.3 * cur.read; pitchBody += -0.05 * cur.read;
+    // reading a book: it holds it open in front of its chest, head bowed over the pages, and turns the odd page
+    arm[0].rx += -1.15 * cur.book; arm[1].rx += -1.15 * cur.book; arm[0].rz += 0.55 * cur.book; arm[1].rz += -0.55 * cur.book;
+    pitchBody += 0.12 * cur.book; yawBody += Math.sin(t * 0.7) * 0.08 * cur.book;
+    book.visible = cur.book > 0.25;
+    book.rotation.x = -0.35 + Math.max(0, Math.sin(t * 0.45)) * 0.05 * cur.book;
     // sitting on a bench: hands on its edge, the feet swinging
     arm[0].rz += 0.35 * cur.bench; arm[1].rz += 0.35 * cur.bench; arm[0].rx += -0.25 * cur.bench; arm[1].rx += -0.25 * cur.bench;
     // hunting a fly: low and still while it stalks, then a lunge with the tongue, then a gulp or a sulk

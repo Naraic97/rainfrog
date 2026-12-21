@@ -1,10 +1,17 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES } from './life.js?v=20261221b';
+import { PLACES, CAFE } from './life.js?v=20261221c';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
 function addBox(place, d, w, depth) { const o = out(place, d); boxes.push({ x: o.x, z: o.z, hw: w / 2, hd: depth / 2, a: Math.atan2(-o.ox, -o.oz) }); }
-addBox(PLACES.cafe, 2.9, 3.0, 2.1);       // the internet cafe
+// the internet cafe: four walls and a door gap in the front one, so he can walk in
+{
+  const T = 0.1, W = CAFE.hw, D = CAFE.hd, G = CAFE.door;
+  const wall = (lx, lz, hw, hd) => { const p = CAFE.w(lx, lz); boxes.push({ x: p.x, z: p.z, hw, hd, a: CAFE.a }); };
+  wall(0, -D, W, T); wall(-W, 0, T, D); wall(W, 0, T, D);
+  wall(-(W + G) / 2, D, (W - G) / 2, T); wall((W + G) / 2, D, (W - G) / 2, T);
+  const bk = CAFE.w(W - 0.25, CAFE.local(CAFE.nook).z); boxes.push({ x: bk.x, z: bk.z, hw: 0.17, hd: 1.3, a: CAFE.a }); // the bookcase
+}
 addBox(PLACES.workshop, 2.1, 2.8, 2.2);   // the workshop shed
 addBox(PLACES.radio, 0.9, 0.9, 0.7);      // the radio on its crate
 { const s = out(PLACES.shrine, 0.9); circles.push({ x: s.x, z: s.z, r: 0.7 }); } // the offering shrine

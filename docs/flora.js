@@ -1,10 +1,10 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
 import { heightAt, nearWater } from './terrain.js';
-import { PLACES } from './life.js?v=20261221b';
+import { PLACES, CAFE } from './life.js?v=20261221c';
 
 // the paths people (and frogs) wear: from the middle to each place that is used
-export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['cafe'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] }));
+export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
 export function pathDistance(x, z) {
   let best = 9;
   for (const { a, b } of PATHS) {
@@ -18,8 +18,9 @@ export function pathDistance(x, z) {
 export function makeFlora(THREE, scene) {
   let seed = 11;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const spots = Object.values(PLACES);
-  const free = (x, z, pad = 2.6) => Math.hypot(x, z) < 15.2 && Math.hypot(x, z) > 2.6 && !nearWater(x, z, 1.6) && pathDistance(x, z) > 0.9 && spots.every((p) => Math.hypot(p.x - x, p.z - z) > pad);
+  const spots = Object.values(PLACES).filter((p) => p !== PLACES.cafe && p !== PLACES.nook).concat([{ x: CAFE.c.x, z: CAFE.c.z }, { x: CAFE.c.x, z: CAFE.c.z }]);
+  const inCafeZone = (x, z) => Math.hypot(x - CAFE.c.x, z - CAFE.c.z) < 5.2;
+  const free = (x, z, pad = 2.6) => Math.hypot(x, z) < 15.2 && Math.hypot(x, z) > 2.6 && !nearWater(x, z, 1.6) && pathDistance(x, z) > 0.9 && spots.every((p) => Math.hypot(p.x - x, p.z - z) > pad) && !inCafeZone(x, z);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
   const std = (c, r = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
 
