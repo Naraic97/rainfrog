@@ -1679,8 +1679,9 @@ test('his place in the story of making grows from what he has made, and is shown
   assert.ok(!t.steps.find((x) => x.id === 'fire').done && !t.steps.find((x) => x.id === 'carve').done);
   assert.ok(brain.techOf({ ...brain.emptyMind(), creations: [mk('reed house', 'a shelter', 'build', { done: true })] }).steps.find((x) => x.id === 'home').done);
   const p = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user;
-  assert.match(p, /Where you are in that: Hands only/);
-  assert.match(p, /often learned next: a stone tool/);
+  // he is never told a ladder of crafts, what usually comes next, or which door opens which
+  assert.doesNotMatch(p, /Where you are in that|learned next|great door|hearth first|one craft learned from the last|tanning \(read about it/);
+  assert.match(p, /Nobody tells you what to make or learn next/);
 });
 
 test('nothing he makes floats: a hovering part falls or is pulled to what it nearly touches, sunken things are lifted, sound things stay put', async () => {
