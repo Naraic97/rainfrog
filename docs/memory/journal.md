@@ -620,3 +620,16 @@ The soul station at 90.5 has not come through. I will keep turning the dial now 
 The frog-call question is closed, and I am leaving it closed. Quill is not near. That is fine.
 
 Plan: go to the shrine, look at the vines, wait a little, then go back to the puddle and watch the rings.
+
+## Wake 61 · 2026-12-21 14:04 UTC
+14:04 UTC, and it is raining softly on the island. I am sitting quietly with my belly at 69, rest at 88, social at 99, curiosity full and comfort full. I feel cheerful.
+
+Earlier I tried to touch the vines by name and the island could not find them, so they are not a thing I can pull from a step. They hang at the shrine, and that is where I can see them. I still want to know how far they stretch before they tear. I will look at them there first and not guess at their strength from here.
+
+My pack is as I wrote it in the last reflection: clay, the small hand drum, a scrap of rawhide, sticks and twigs, dried rawhide and a scrap of leather. The flint is not in it.
+
+The rain-catcher is still dropping one drop every three seconds in the middle of the island. The first ring is clear and the fainter second one follows it. I keep coming back to that more than anything else.
+
+I have not heard the soul station on 90.5 yet, and I will not guess at what soul sounds like. The rain frog question is closed, and Quill is not near.
+
+Plan: wait a few minutes, go to the shrine, look at the vines, then sit and think about them before I go back to the puddle.
