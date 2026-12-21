@@ -1,5 +1,5 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221c';
+import { PLACES, CAFE } from '../life.js?v=20261221d';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -108,7 +108,7 @@ export default function (ctx) {
       put(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.4 }), -2.9 + i * 0.483, TOP - 0.05 - Math.sin((i / 12) * Math.PI) * 0.12, HD + 0.2);
     }
     // planters by the door and a chalkboard
-    for (const x of [-1.15, 1.15]) {
+    for (const x of [-1.7, 1.7]) {
       put(new THREE.CylinderGeometry(0.2, 0.15, 0.28, 12), std(0xb5704f), x, 0.14, HD + 0.35);
       put(new THREE.SphereGeometry(0.22, 10, 8), std(0x5c8a47), x, 0.42, HD + 0.35);
       put(new THREE.SphereGeometry(0.07, 8, 6), std(0xf6a8c0), x + 0.08, 0.6, HD + 0.4);
@@ -120,8 +120,8 @@ export default function (ctx) {
       x2.fillStyle = '#f1efe6'; x2.font = 'bold 22px sans-serif'; x2.textAlign = 'center';
       x2.fillText('OPEN', 64, 36); x2.font = '15px sans-serif';
       x2.fillText('free wifi', 64, 70); x2.fillText('tea & books', 64, 96); x2.fillText('no croaking', 64, 122);
-      put(new THREE.BoxGeometry(0.5, 0.62, 0.04), std(wood), 1.9, 0.4, HD + 0.55);
-      const board = put(new THREE.PlaneGeometry(0.45, 0.56), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c2) }), 1.9, 0.4, HD + 0.575);
+      put(new THREE.BoxGeometry(0.5, 0.62, 0.04), std(wood), 2.5, 0.4, HD + 0.55);
+      const board = put(new THREE.PlaneGeometry(0.45, 0.56), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c2) }), 2.5, 0.4, HD + 0.575);
       board.rotation.x = -0.12;
     }
     // little tables with parasols out the front, either side of the path

@@ -188,6 +188,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
     'You are a small rain frog at a little stone shrine where things appear that someone has left for you. You do not have to take anything. You decide.',
     mind.NAIVE,
     'For ONE thing, choose one of: workshop (pick it up to take to your workshop bench later; you are at the shrine now, not at the workshop), keep (put it in your pack to use later), plant (put seeds or a cutting into the ground out on the island), use (use it to make something new, set out on the island), leave (leave it on the shrine for now).',
+    'Keeping a thing costs nothing, and holding it is how you find out what it can do. If you are not sure what you would do with it, that is a reason to keep it, not to leave it.',
     'Never invent facts about the real world. Plain words, first person. Reply in exactly this form, nothing else:',
     'ACTION: <one choice>', 'ITEM: <the id in square brackets>', 'NEW: <for plant or use: what grows or what you make, in a few plain words>', 'RESULT: <one or two sentences: what you noticed and did just now, here at the shrine. Do not say you have already reached another place>', 'THOUGHT: <one sentence about how it felt>',
   ].join('\n');

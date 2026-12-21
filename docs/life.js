@@ -23,7 +23,7 @@ export const CAFE = (() => {
   const c = { x: CAFE_FRONT.x + ox * 2.9, z: CAFE_FRONT.z + oz * 2.9 }, a = Math.atan2(-ox, -oz), cs = Math.cos(a), sn = Math.sin(a);
   const w = (lx, lz) => ({ x: Math.round((c.x + lx * cs + lz * sn) * 100) / 100, z: Math.round((c.z - lx * sn + lz * cs) * 100) / 100 });
   const local = (p) => { const dx = p.x - c.x, dz = p.z - c.z; return { x: dx * cs - dz * sn, z: dx * sn + dz * cs }; };
-  return { c, a, hw: 3.0, hd: 2.2, door: 0.7, w, local, pc: w(-1.5, -0.85), pcVia: w(-1.5, 0.3), nook: w(1.95, -0.1), nookVia: w(0.9, -0.1), doorIn: w(0, 1.2), doorOut: w(0, 3.4) };
+  return { c, a, hw: 3.0, hd: 2.2, door: 1.15, w, local, pc: w(-1.5, -0.7), pcVia: w(-1.5, 0.4), nook: w(1.8, -0.1), nookVia: w(0.8, -0.1), doorIn: w(0, 1.2), doorOut: w(0, 3.4) };
 })();
 export const inCafe = (p, pad = 0.25) => { const l = CAFE.local(p); return Math.abs(l.x) < CAFE.hw - pad && Math.abs(l.z) < CAFE.hd - pad; };
 
@@ -509,13 +509,40 @@ function cafeReady(s, place = 'cafe') {
   return !!u && (!u.requires || s.abilities.includes(u.requires)) && !((s.cooldowns[`${place}:${id}`] || 0) > s.t);
 }
 
+// does the straight walk a -> b cross the cafe's walls (a box a little bigger than the building)?
+function crossesCafe(a, b, pad = 0.55) {
+  const A = CAFE.local(a), B = CAFE.local(b), hx = CAFE.hw + pad, hz = CAFE.hd + pad;
+  let t0 = 0, t1 = 1;
+  for (const [p, d, h] of [[A.x, B.x - A.x, hx], [A.z, B.z - A.z, hz]]) {
+    if (Math.abs(d) < 1e-9) { if (Math.abs(p) > h) return false; continue; }
+    let u = (-h - p) / d, v = (h - p) / d; if (u > v) [u, v] = [v, u];
+    t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false;
+  }
+  return true;
+}
+// walk round the outside of the building instead of through it (round one corner, or two when it is the far side)
+function detour(a, b) {
+  if (!crossesCafe(a, b)) return [b];
+  const cx = CAFE.hw + 0.95, cz = CAFE.hd + 0.95;
+  const corners = [[-cx, -cz], [cx, -cz], [cx, cz], [-cx, cz]].map(([x, z]) => CAFE.w(x, z));
+  const len = (pts) => pts.reduce((sum, p, i) => sum + (i ? dist(pts[i - 1], p) : 0), 0);
+  let best = null;
+  const tryPath = (mid) => {
+    const pts = [a, ...mid, b];
+    for (let i = 1; i < pts.length; i++) if (crossesCafe(pts[i - 1], pts[i], 0.3)) return;
+    const l = len(pts); if (!best || l < best.l) best = { l, mid };
+  };
+  for (let i = 0; i < 4; i++) { tryPath([corners[i]]); tryPath([corners[i], corners[(i + 1) % 4]]); tryPath([corners[(i + 1) % 4], corners[i]]); }
+  return best ? [...best.mid, b] : [b];
+}
 function cafeRoute(from, to) {
   const inF = inCafe(from), inT = inCafe(to);
   const via = dist(to, CAFE.pc) < 0.2 ? [CAFE.pcVia] : dist(to, CAFE.nook) < 0.2 ? [CAFE.nookVia] : [];
-  if (inT && !inF) return [CAFE.doorOut, CAFE.doorIn, ...via, to];
+  const around = (pts) => { const out = []; let at = from; for (const p of pts) { if (!inCafe(at) && !inCafe(p)) out.push(...detour(at, p)); else out.push(p); at = p; } return out; };
+  if (inT && !inF) return around([CAFE.doorOut, CAFE.doorIn, ...via, to]);
   if (inT && inF) return [...via, to];
-  if (!inT && inF) return [CAFE.doorIn, CAFE.doorOut, to];
-  return [to];
+  if (!inT && inF) return around([CAFE.doorIn, CAFE.doorOut, to]);
+  return around([to]);
 }
 
 function buildAct(s, intent, cap) {
@@ -529,7 +556,7 @@ function buildAct(s, intent, cap) {
     if (dist(at, to) > 0.3) { const w = walkSeg(at, to, cursor); segs.push(w); cursor = w.end; at = { ...to }; }
   };
   // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
-  const addWalk = (to) => { for (const p of cafeRoute(at, to)) walkTo(p); };
+  const addWalk = (to) => { if (dist(at, to) < 0.3) return; for (const p of cafeRoute(at, to)) walkTo(p); };
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
   if (intent.a === 'use') {

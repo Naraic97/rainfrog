@@ -1,14 +1,14 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
-import { PLACES } from '../life.js?v=20261221c';
-import { heightAt, nearWater } from '../terrain.js';
-import { addSolids } from '../solid.js';
+import { PLACES, CAFE } from '../life.js?v=20261221d';
+import { heightAt, nearWater } from '../terrain.js?v=20261221d';
+import { addSolids } from '../solid.js?v=20261221d';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
   let seed = 7;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const spots = Object.values(PLACES);
-  const clear = (x, z) => Math.hypot(x, z) > 2.2 && !nearWater(x, z, 0.4) && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2);
+  const clear = (x, z) => Math.hypot(x, z) > 2.2 && !nearWater(x, z, 0.4) && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2) && Math.hypot(x - CAFE.c.x, z - CAFE.c.z) > 6.2 && Math.hypot(x - CAFE.doorOut.x, z - CAFE.doorOut.z) > 3.2; // nothing grows in the cafe's yard or across its doorstep
 
   const tuft = new THREE.ConeGeometry(0.05, 0.26, 5);
   const grass = new THREE.InstancedMesh(tuft, new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1 }), 560);
