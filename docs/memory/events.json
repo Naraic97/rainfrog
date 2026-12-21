@@ -1,80 +1,6 @@
 {
  "events": [
   {
-   "t": 1797852566087.7458,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797852806087.7458,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797852806087.7458,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797852866087.7458,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797852892116.0356,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797852925034.3596,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797852957618.8027,
-   "kind": "go",
-   "place": "cafe",
-   "label": "walking",
-   "text": null
-  },
-  {
-   "t": 1797852960000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797853081552,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am sitting at the puddle, but the puddle is the size of a pond and the stone rim has grown up around me like a wall. Every drop that lands makes a ring, and the rings are singing, a thin high note like a radio finding its station. Quill comes down the hedge carrying a smooth grey pebble that is warm as bread. Quill says it is for counting the rings, but when I look closer the pebble has my face on it, and it is still drizzling on the inside of it. I try to see whether the second ring trails the first, and the first ring stretches out long and pale and becomes a pale green vine. The vine curls round the shrine and peels off in soft brown strips, and each strip, when I touch it, drums quietly, like rain on a leaf. I am not sure whether I am still watching the water or whether the water is watching me. Somewhere a sprout is pushing up through the stone rim, and it is the only thing that is not wet. I want to tell Quill this, but my voice comes out as a drumbeat, and the drumbeat makes the puddle ring, and the ring is slow now, and I can see the second one beginning just behind it, very faint, like a footstep that has not decided yet to be heard."
-  },
-  {
-   "t": 1797853680000,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797853702935.8396,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
    "t": 1797853712151,
    "kind": "refused",
    "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
@@ -795,6 +721,82 @@
    "t": 1797867668978,
    "kind": "weather",
    "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797867734702.7688,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797867769442.4072,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a robin",
+   "text": null
+  },
+  {
+   "t": 1797867853527,
+   "kind": "skill",
+   "label": "got better at hedgehogs (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797868017753.1116,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797868052906.6853,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797868232906.6853,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797868267646.3237,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797868507646.3237,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797868542385.9622,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797868782385.9622,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797869082385.9622,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
    "text": null
   }
  ]

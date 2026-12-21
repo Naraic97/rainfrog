@@ -7,8 +7,8 @@
    "why": "Each drop sends a ring out, and a fainter ring trails it. I keep coming back to watching them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 62,
-   "mentions": 17,
+   "last": 63,
+   "mentions": 18,
    "history": [
     [
      46,
@@ -77,6 +77,10 @@
     [
      62,
      5
+    ],
+    [
+     63,
+     5
     ]
    ]
   },
@@ -84,11 +88,11 @@
    "key": "plant fibres",
    "name": "plant fibres",
    "strength": 3,
-   "why": "I want to see how far the shrine vines bend and stretch before they give.",
+   "why": "I want to see how far the shrine vines bend before they give, by looking at them where they hang.",
    "first": 60,
    "firstAt": "2026-12-21 12:03 UTC",
-   "last": 62,
-   "mentions": 4,
+   "last": 63,
+   "mentions": 5,
    "history": [
     [
      60,
@@ -104,6 +108,10 @@
     ],
     [
      62,
+     3
+    ],
+    [
+     63,
      3
     ]
    ]
@@ -235,13 +243,9 @@
    "why": "The soul station at 90.5 has not come through yet, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 62,
-   "mentions": 54,
+   "last": 63,
+   "mentions": 55,
    "history": [
-    [
-     23,
-     2
-    ],
     [
      24,
      2
@@ -397,6 +401,10 @@
     [
      62,
      2
+    ],
+    [
+     63,
+     2
     ]
    ]
   },
@@ -407,8 +415,8 @@
    "why": "Water falling and settling. My chirps are still untested guesses.",
    "first": 50,
    "firstAt": "2026-12-20 22:01 UTC",
-   "last": 62,
-   "mentions": 13,
+   "last": 63,
+   "mentions": 14,
    "history": [
     [
      50,
@@ -461,6 +469,10 @@
     [
      62,
      2
+    ],
+    [
+     63,
+     2
     ]
    ]
   },
@@ -471,8 +483,8 @@
    "why": "Quill lives in the hedgerow, and I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 62,
-   "mentions": 10,
+   "last": 63,
+   "mentions": 11,
    "history": [
     [
      53,
@@ -513,6 +525,10 @@
     [
      62,
      2
+    ],
+    [
+     63,
+     2
     ]
    ]
   },
@@ -523,13 +539,9 @@
    "why": "The sprout by the stones grows by itself.",
    "first": 3,
    "firstAt": "2026-12-18 13:29 UTC",
-   "last": 62,
-   "mentions": 51,
+   "last": 63,
+   "mentions": 52,
    "history": [
-    [
-     14,
-     2
-    ],
     [
      15,
      2
@@ -684,6 +696,10 @@
     ],
     [
      62,
+     2
+    ],
+    [
+     63,
      2
     ]
    ]
@@ -2365,20 +2381,15 @@
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 62
+   "last": 63
   },
   {
-   "text": "to see how strong the shrine vines are, by looking at them closely and pulling them slowly",
-   "first": 62,
-   "last": 62
+   "text": "to see how far the shrine vines bend, by looking at them where they hang",
+   "first": 63,
+   "last": 63
   }
  ],
  "pastWants": [
-  {
-   "text": "to sit by the glowing screen at the cafe for a while and listen",
-   "first": 8,
-   "last": 17
-  },
   {
    "text": "to find out what the soft clay can become",
    "first": 22,
@@ -2473,6 +2484,11 @@
    "text": "to find out how strong the shrine vines are, by looking at them closely and pulling them slowly",
    "first": 61,
    "last": 61
+  },
+  {
+   "text": "to see how strong the shrine vines are, by looking at them closely and pulling them slowly",
+   "first": 62,
+   "last": 62
   }
  ]
 }
