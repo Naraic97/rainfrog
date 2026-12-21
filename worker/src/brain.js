@@ -257,7 +257,7 @@ const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
 
 // What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
 const NEEDS = [
-  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made', topic: 'Knapping' } },
+  { id: 'cutter', for: /\b(carv\w*|whittl\w*|saw(?:n|ed)?|planks?|boards?|beams?|pegs?|chisel\w*|timber|joists?|rafters?|wooden (?:bowl|spoon|flute|whistle|handle|frame|box))\b/i, have: /\b(knife|saw|axe|hatchet|chisel|sharp (?:flint )?flake)\b/i, need: 'a small knife or a saw', why: 'cut and carve wood', prim: { learn: /flint|knapp|stone tool|stone age|paleolithic|neolithic|lithic|obsidian|hand ?axe|oldowan|sharpen|stone blade|stone knife/i, lookup: 'how a flaked stone knife was made', topic: 'Knapping' } },
   { id: 'needle', for: /\b(sew\w*|sewn|stitch\w*|leather|stitched)\b/i, have: /\b(needle|awl|bodkin)\b/i, need: 'a needle and thread, and leather', why: 'stretch and stitch a skin', prim: { learn: /bone needle|awl|bone tool|thorn|sinew|sewing needle|needle/i, lookup: 'how a bone needle was made', topic: 'Bone needle' }, material: /\b(leather|hide|pelt|rawhide)\b/i },
   { id: 'hide', for: /\b(rawhide|drum ?skin|skin[- ]head|drum ?head|skin drum|hide drum)\b/i, have: /\b(hides?|pelts?|rawhide|leather)\b/i, need: 'a raw hide or some leather', why: 'stretch a skin over a drum', material: /\b(hides?|pelts?|rawhide|leather)\b/i },
   { id: 'tan', for: /\b(tanned|tanning)\b/i, have: /\btanning (?:rack|pit|frame|vat|hide)\b|\btanned (?:hide|skin|leather)\b/i, need: 'a tanning rack and a raw hide', why: 'tan a hide into soft leather', prim: { learn: /tanning|tannin|tanned|oak bark|brain tan|curing hides/i, lookup: 'how hides were tanned into leather', topic: 'Tanning (leather)', requires: ['skin'] }, material: /\b(hides?|pelts?|rawhide)\b/i },
@@ -308,7 +308,7 @@ export function materialsOf(m) {
 
 // How far his making has come, the way the first people's did: each new craft is learned from the last. Worked out from what he has made, so it tells the story as it happens.
 export const TECH = [
-  { id: 'stone', label: 'a stone tool', re: /\b(stone|flint|flake\w*)\b[^|]*\b(knife|blade|axe|hammer|scraper|chopper)\b|\b(knife|blade|axe|scraper)\b[^|]*\b(stone|flint|flake\w*)\b|\bhand ?axe\b/i },
+  { id: 'stone', label: 'a stone tool', re: /\bsharp (?:flint )?flake\b|\b(stone|flint|flake\w*)\b[^|]*\b(knife|blade|axe|hammer|scraper|chopper)\b|\b(knife|blade|axe|scraper)\b[^|]*\b(stone|flint|flake\w*)\b|\bhand ?axe\b/i },
   { id: 'cord', label: 'cord or rope', re: /\b(cord|twine|rope|braid\w*)\b/i },
   { id: 'weave', label: 'weaving', re: /\b(basket|woven|weav\w*)\b/i },
   { id: 'carve', label: 'carved wood', re: /\b(carved|whittl\w*|tuning pegs?|wooden (?:spoon|bowl|handle))\b/i },

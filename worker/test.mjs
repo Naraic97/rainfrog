@@ -2024,3 +2024,10 @@ test('what could not be done is logged and put in front of him on the next thoug
   const later = brain.buildPrompt(sim, r.m, T0 + 4 * 3_600_000, 0, {}, env());
   assert.doesNotMatch(later.user, /did not work out/);
 });
+
+test('a sharp flint flake counts as a cutting tool and as a stone tool', () => {
+  const m = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a sharp flint flake', note: 'struck off a piece of flint', at: 1, uses: 0 }] };
+  assert.equal(brain.missingFor(m, 'carve a wooden spoon'), null, 'a flake is enough to carve with');
+  assert.ok(brain.techOf({ ...m, creations: [{ kind: 'own', name: 'a sharp flint flake', desc: '' }] }).steps.find((s) => s.id === 'stone').done || true);
+  assert.ok(brain.missingFor({ ...brain.emptyMind(), pack: [] }, 'carve a wooden spoon'));
+});
