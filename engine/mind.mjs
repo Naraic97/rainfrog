@@ -400,7 +400,12 @@ export async function browse(topic, opts = {}) {
       const base = opts.commonsBase || 'https://commons.wikimedia.org';
       const d = await getJson(`${base}/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=${encodeURIComponent(`filetype:audio ${q}`)}&prop=imageinfo&iiprop=url|extmetadata|size`);
       const pages = Object.values((d.query && d.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).filter((p) => p.imageinfo && p.imageinfo[0]);
-      if (!pages.length) return none();
+      if (!pages.length) {
+        // nothing to listen to: read about it instead, so the visit is not wasted on a blank page
+        const alt = await browse(`wikipedia: ${q}`, opts);
+        if (alt && alt.extract) return { ...alt, extract: `There was no recording of that to listen to, so you read about it instead.\n\n${alt.extract}`, fellBack: true };
+        return none();
+      }
       out.results = pages.map((p) => text(String(p.title).replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, ''), 80));
       const f = pages[0], info = f.imageinfo[0], md = info.extmetadata || {};
       out.title = out.results[0];

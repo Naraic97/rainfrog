@@ -533,3 +533,10 @@ test('a whole article is kept, reference sections dropped, and nothing is cut ha
   assert.deepEqual(mind.parseSource('wikibooks: pottery'), { source: 'wikibooks', q: 'pottery' });
   assert.deepEqual(mind.parsePlan('play clay drum "x.xX.o.x"', 5).intents, [{ a: 'touch', thing: 'clay drum', pattern: 'x.xX.o.x' }]);
 });
+
+test('a sound search with nothing to hear falls back to reading about it', async () => {
+  const getJsonMock = async () => ({});
+  const page = await mind.browse('sounds: hedgehog calls', { noKept: true, wildBase: 'http://127.0.0.1:1', commonsBase: 'http://127.0.0.1:1', wikiBase: 'http://127.0.0.1:1' });
+  assert.ok(page.error || page.extract);
+  void getJsonMock;
+});

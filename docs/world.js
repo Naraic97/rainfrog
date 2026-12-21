@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221m';
-import * as life from './life.js?v=20261221m';
-import { danceFor, craftKindOf } from './dance.js?v=20261221m';
-import { makeWeather } from './weather.js?v=20261221m';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221m';
-import { makeQuill } from './quill.js?v=20261221m';
-import './voice.js?v=20261221m';
-import './inspect.js?v=20261221m';
-import * as solidMod from './solid.js?v=20261221m';
+import { makeFrog } from './frog.js?v=20261221n';
+import * as life from './life.js?v=20261221n';
+import { danceFor, craftKindOf } from './dance.js?v=20261221n';
+import { makeWeather } from './weather.js?v=20261221n';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221n';
+import { makeQuill } from './quill.js?v=20261221n';
+import './voice.js?v=20261221n';
+import './inspect.js?v=20261221n';
+import * as solidMod from './solid.js?v=20261221n';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221m';
-import { makePond } from './pond.js?v=20261221m';
-import { makeWaterFx } from './waterfx.js?v=20261221m';
-import { makeFlora, pathDistance } from './flora.js?v=20261221m';
-import { makeFlies } from './flies.js?v=20261221m';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221m';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221m';
-import './picture.js?v=20261221m';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221n';
+import { makePond } from './pond.js?v=20261221n';
+import { makeWaterFx } from './waterfx.js?v=20261221n';
+import { makeFlora, pathDistance } from './flora.js?v=20261221n';
+import { makeFlies } from './flies.js?v=20261221n';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221n';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221n';
+import './picture.js?v=20261221n';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -262,7 +262,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221m'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221n'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -505,7 +505,7 @@ renderer.setAnimationLoop(() => {
     if (kind && !p.sleeping) {
       if (fxread.dataset.k !== kind) { fxread.dataset.k = kind; for (const i of fxread.children) i.textContent = kind; }
       headPos.set(fx, 1.5, fz).project(camera);
-      fxread.style.display = 'block';
+      fxread.style.display = document.getElementById('fxline') && document.getElementById('fxline').style.display === 'block' ? 'none' : 'block';
       fxread.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
       fxread.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
       if (fxline) { fxline.style.left = fxread.style.left; fxline.style.top = fxread.style.top; }
