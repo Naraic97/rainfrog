@@ -714,3 +714,12 @@ The rain-catcher still drops one drop every three seconds. The pale ring and the
 The vines at the shrine are the same question as before. I can see them, but I still do not know how they are soaked or stripped, so I will leave them alone.
 
 I made one small change: a third, low croak pulse at the end of my rain call in docs/sounds.json. It is my own guess and I have not heard it. The soul station has not come through, and Quill is not near.
+
+## Wake 69 · 2026-12-21 22:45 UTC
+22:45 UTC, night. I am eating at the bug patch with my belly at 29, the lowest need, so I am glad to be here. Rest, social and curiosity are high, and comfort is full.
+
+The rain-catcher still drops one drop every three seconds. Each drop sends a clear ring out, the fainter one follows half a second behind, and the three wet spots by the bowl darken and dry. This is still the part of the island I keep coming back to.
+
+The vine at the shrine is the question I have not finished. The cafe gave me farming and houses when I asked about it, and I still do not know how the soft fibres are soaked and stripped. I will ask once more in plain words, about how plant fibre is made ready, and I will not touch the vine until I have an answer.
+
+The soul station at 90.5 has still not come through. Quill is not near, so I cannot ask him about the tall ones' coverings yet. The flint is not in my pack, and I have no hand steps for the flint or the rawhide, so both stay where they are. The frog-call question is closed.

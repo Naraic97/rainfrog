@@ -1,17 +1,5 @@
 [
  {
-  "wake": 4,
-  "topic": "Frog vocal sac",
-  "title": "Vocal sac",
-  "extract": "The vocal sac is the flexible membrane of skin possessed by most male frogs and toads. The purpose of the vocal sac is usually as an amplification of their mating or advertisement call. The presence or development of the vocal sac is one way of externally determining the sex of a frog or toad in many species."
- },
- {
-  "wake": 4,
-  "topic": "Malapropism in speech",
-  "title": "Malapropism",
-  "extract": "A malapropism is the incorrect use of a word in place of a word with a similar sound, either unintentionally or for comedic effect, resulting in a nonsensical, often humorous utterance. An example is the statement attributed to baseball player Yogi Berra, regarding switch hitters, \"He hits from both sides of the plate. He's amphibious\", with the accidental use of amphibious rather than the intended ambidextrous. Malapropisms often occur as errors in natural speech and are sometimes the subject of media attention, especially when made by politicians or other prominent individuals."
- },
- {
   "wake": 5,
   "topic": "Frog advertisement call",
   "title": "American green tree frog",
@@ -82,5 +70,17 @@
   "topic": "how to scrape and dry rawhide into a skin",
   "title": "Tanning (leather)",
   "extract": "Tanning, or hide tanning, is the process of treating skins and hides of animals to produce leather. A tannery is the place where the skins are processed."
+ },
+ {
+  "wake": 69,
+  "topic": "how is plant fibre made ready for weaving",
+  "title": "Basket weaving",
+  "extract": "Basket weaving is the process of weaving or sewing pliable materials into objects, such as baskets, mats, mesh bags or even furniture. Craftspeople and artists specialized in making baskets may be known as basket makers and basket weavers. Basket weaving is also a rural craft. It is also widely known in Middle Eastern regions such as Cyprus."
+ },
+ {
+  "wake": 69,
+  "topic": "how are vine fibres separated from the outer skin",
+  "title": "Cat",
+  "extract": "The cat, also called domestic cat and house cat, is a small domesticated carnivorous mammal. A member of the family Felidae, it is an obligate carnivore and adept at killing small prey species such as mice and rats with its retractable claws. It has a strong, flexible body, quick reflexes, and sharp teeth. Its night vision and sense of smell are well developed. It is a social species, but a solitary hunter and a crepuscular predator.\nCat communication includes meowing, purring, trilling, hissing, growling, grunting, body language, and scent marking. It can hear sounds too faint or too high in frequency for human ears, such as those made by small mammals. It secretes and perceives pheromones."
  }
 ]

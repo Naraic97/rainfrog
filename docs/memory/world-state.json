@@ -1,32 +1,31 @@
 {
- "t": 1797890748833,
+ "t": 1797893107792,
  "pos": {
-  "name": "the offering shrine",
-  "x": -4.5,
-  "z": -9.6,
+  "name": "the bug patch",
+  "x": -3.5,
+  "z": 4.8,
   "uses": {
-   "offerings": {
-    "doing": "looking over what was left at the shrine",
-    "minutes": 4,
-    "cooldown": 5,
+   "feed": {
+    "doing": "eating at the bug patch",
+    "minutes": 10,
+    "cooldown": 90,
     "restores": {
-     "curiosity": 14,
-     "comfort": 4
+     "belly": 45
     }
    }
   }
  },
- "yaw": 3.04467502579543,
+ "yaw": 0.17695641758401667,
  "needs": {
-  "belly": 42.145544569363004,
-  "rest": 96.48068375515406,
-  "social": 92.46985402108648,
-  "curiosity": 98.3346760904948,
-  "comfort": 97.03101944444441
+  "belly": 29.04021679158521,
+  "rest": 93.13517958780922,
+  "social": 93.73296883590122,
+  "curiosity": 95.34014384765625,
+  "comfort": 94.47835555555552
  },
  "cooldowns": {
   "wander": 1797860307890.4167,
-  "cafe:browse": 1797889199046.4065,
+  "cafe:browse": 1797892569017.8926,
   "think": 1797891083046.4065,
   "bugpatch:feed": 1797892920000,
   "puddle:soak": 1797885114533.529,
@@ -44,7 +43,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797890749074.6963,
+  "shrine:offerings": 1797892258553.9731,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -79,65 +78,78 @@
  "queue": [
   {
    "a": "use",
-   "place": "bugpatch"
-  },
-  {
-   "a": "go",
-   "place": "puddle"
+   "place": "cafe"
   },
   {
    "a": "wait",
    "minutes": 5
   },
   {
+   "a": "use",
+   "place": "bugpatch"
+  },
+  {
+   "a": "go",
+   "place": "cafe"
+  },
+  {
    "a": "think",
-   "text": "the rings are still the part of rain I keep coming back to"
+   "text": "I will ask about plant fibre in plain words, then look at the vine"
+  },
+  {
+   "a": "wait",
+   "minutes": 10
   }
  ],
  "recent": [
   "go",
-  "use:bugpatch",
+  "use:shrine",
   "go",
   "go",
-  "use:cafe",
-  "think",
+  "use:shrine",
   "go",
-  "use:shrine"
+  "go",
+  "use:bugpatch"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "use",
+  "place": "bugpatch",
   "segs": [
    {
     "k": "do",
-    "start": 1797890449074.6963,
-    "end": 1797891349074.6963,
+    "start": 1797892958878.6968,
+    "end": 1797893558878.6968,
     "at": {
-     "name": "the offering shrine",
-     "x": -4.5,
-     "z": -9.6,
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
      "uses": {
-      "offerings": {
-       "doing": "looking over what was left at the shrine",
-       "minutes": 4,
-       "cooldown": 5,
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
        "restores": {
-        "curiosity": 14,
-        "comfort": 4
+        "belly": 45
        }
       }
      }
     },
-    "planned": 900000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "planned": 600000,
+    "use": "feed",
+    "place": "bugpatch",
+    "doing": "eating at the bug patch",
+    "restores": {
+     "belly": 45
+    },
+    "cooldownKey": "bugpatch:feed",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1797890449074.6963,
-  "end": 1797891349074.6963,
+  "start": 1797892958878.6968,
+  "end": 1797893558878.6968,
   "intent": {
-   "a": "wait",
-   "minutes": 15
+   "a": "use",
+   "place": "bugpatch"
   }
  },
  "seed": 1337,
@@ -151,13 +163,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797889762329,
+  "at": 1797891604098,
   "code": 1,
   "kind": "clear",
-  "tempC": 5.5,
+  "tempC": 5.4,
   "rainMm": 0,
   "windKmh": 18,
-  "cloud": 26,
+  "cloud": 39,
   "day": false
  },
  "things": [
@@ -2514,12 +2526,12 @@
    "name": "drum sounds"
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins"
-  },
-  {
    "key": "drip sounds",
    "name": "drip sounds"
+  },
+  {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins"
   },
   {
    "key": "drip and ripple sounds",
@@ -2542,12 +2554,12 @@
    "name": "plant fibres"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
-  },
-  {
    "key": "hedgehogs",
    "name": "hedgehogs"
+  },
+  {
+   "key": "squeakers",
+   "name": "squeakers"
   },
   {
    "key": "none",
@@ -2578,13 +2590,13 @@
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 257.2,
+   "xp": 259.2,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 206.8,
+   "xp": 208.8,
    "level": 5
   },
   {
@@ -2596,7 +2608,7 @@
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 171.8,
+   "xp": 173.8,
    "level": 4
   },
   {
@@ -2608,13 +2620,13 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 123.2,
+   "xp": 125.2,
    "level": 4
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 116.52,
+   "xp": 118.52,
    "level": 4
   },
   {
@@ -2624,21 +2636,21 @@
    "level": 3
   },
   {
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "xp": 84.5,
+   "level": 3
+  },
+  {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
    "xp": 83.9,
    "level": 3
   },
   {
-   "key": "drip sounds",
-   "name": "drip sounds",
-   "xp": 83.9,
-   "level": 3
-  },
-  {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 77.5,
+   "xp": 78.1,
    "level": 3
   },
   {
@@ -2656,25 +2668,25 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 63.4,
+   "xp": 65.4,
    "level": 3
   },
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 41.4,
+   "xp": 49.6,
+   "level": 2
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "xp": 36.2,
    "level": 2
   },
   {
    "key": "squeakers",
    "name": "squeakers",
    "xp": 36,
-   "level": 2
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "xp": 34.2,
    "level": 2
   },
   {
@@ -2690,5 +2702,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797890761348
+ "plannedAt": 1797893116796
 }

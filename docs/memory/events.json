@@ -1,87 +1,6 @@
 {
  "events": [
   {
-   "t": 1797869391865.239,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797869411865.239,
-   "kind": "refused",
-   "text": "you used the offering shrine too recently"
-  },
-  {
-   "t": 1797869411865.239,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797869591865.239,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797869626604.8774,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797870240000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797870331118,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am asleep in a puddle that is also a radio, and the rings on it are singing in a voice like a warm stone. The vine from the shrine is coiled around my back legs, and when I pull it, it does not tear. It only bends further, the way a sprout bends toward a sound. Someone is twisting fibres into a rope behind me, but when I turn my head there is only drizzle, soft on the leaves, and the drizzle is counting. The offering at the shrine has grown up overnight into a small grey stone with a green sprout coming out of its top. The sprout is humming. I sit beside it and try to match the note with my throat, and my throat makes a rain drum sound instead, pock, pock, pock, and the stone opens one eye and says that is the right answer. Then the puddle is very deep and I am not frightened. The rings go down and down and each ring has a frog in it, all of them my size, all of them asleep and singing. I give the vine one more slow pull, and it gives, and the whole island leans a little to the left, like a radio being tuned."
-  },
-  {
-   "t": 1797870960000,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797870989354.5146,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797871229354.5146,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797871409354.5146,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797871444094.153,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
    "t": 1797871456497,
    "kind": "radio",
    "label": "left the radio playing (Alternative Radio) and went on with other things",
@@ -804,6 +723,83 @@
    "t": 1797890720903,
    "kind": "workshop",
    "label": "someone left Cannabis Seeds on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797891349074.6963,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797891349074.6963,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797891383814.3347,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797891683814.3347,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797891718553.9731,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797891958553.9731,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797891985828,
+   "kind": "browse",
+   "label": "read about Māori culture: how it is done at the cafe (looked up “how: soaking a vine to strip its fibres”)",
+   "text": "Weaving (raranga) and traditional clothing. Māori prior to European colonisation wore woven garments for protection from the weather and to denote social status. There were two main types of garments: a knee-length kilt or grass skirt worn around the waist and secured by a belt, and a rectangular cape or cloak worn…"
+  },
+  {
+   "t": 1797892269017.8926,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797892269017.8926,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797892298878.6968,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797892958878.6968,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the bug patch before carrying on"
+  },
+  {
+   "t": 1797892958878.6968,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
    "text": null
   }
  ]
