@@ -232,7 +232,12 @@ const okThumb = (t) => (typeof t === 'string' && /^https:\/\/(upload\.wikimedia\
 const text = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 // the part of an article that says how something is done (a section on method, technique, process, making...), as plain text
-export function methodPassage(plain) {
+// the words in a question that carry its meaning, cut to a stem so "soaking" finds "soaked"
+const HOW_STOP = new Set(['how', 'what', 'the', 'and', 'with', 'from', 'into', 'that', 'this', 'made', 'make', 'making', 'done', 'does', 'people', 'first', 'long', 'ago', 'simple', 'simply', 'way', 'ways', 'about', 'using', 'used', 'get', 'getting']);
+export const queryStems = (q) => [...new Set(String(q || '').toLowerCase().match(/[a-z]{4,}/g) || [])].filter((w) => !HOW_STOP.has(w)).map((w) => w.slice(0, 5));
+const stemHits = (stems, t) => { const x = String(t || '').toLowerCase(); return stems.filter((w) => x.includes(w)).length; };
+
+export function methodPassage(plain, q = '') {
   const t = String(plain || '').replace(/\r/g, '');
   if (!t) return '';
   const parts = t.split(/\n=+\s*([^=\n]+?)\s*=+\s*\n/);
@@ -240,7 +245,11 @@ export function methodPassage(plain) {
   for (let i = 1; i < parts.length; i += 2) secs.push({ h: parts[i], b: (parts[i + 1] || '').trim() });
   const long = secs.filter((x) => x.b.length > 150);
   const skip = /history|etymology|origin|see also|references|notes|external|further|bibliography|gallery|sources|legal|culture|in popular|name/i;
-  const pick = long.find((x) => /method|technique|process|production|making|manufactur|preparation|procedure|construction|how|use|usage|working|build|strik|tool/i.test(x.h)) || long.find((x) => !skip.test(x.h));
+  const stems = queryStems(q);
+  // when the question has words in it, the section that talks about them comes first; a section that does not is not an answer
+  const onTopic = stems.length ? long.filter((x) => stemHits(stems, `${x.h} ${x.b}`) > 0).sort((a, b) => stemHits(stems, `${b.h} ${b.b}`) - stemHits(stems, `${a.h} ${a.b}`)) : long;
+  if (stems.length && !onTopic.length) return '';
+  const pick = onTopic.find((x) => /method|technique|process|production|making|manufactur|preparation|procedure|construction|how|use|usage|working|build|strik|tool/i.test(x.h)) || onTopic.find((x) => !skip.test(x.h)) || (stems.length ? onTopic[0] : null);
   if (pick) return text(`${pick.h}. ${pick.b}`, 1100);
   return '';
 }
@@ -269,12 +278,18 @@ export async function browse(topic, opts = {}) {
       const pages = (s.pages || []).slice(0, 4);
       if (!pages.length) return none();
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
-      for (const pg of pages.slice(0, 3)) {
+      const stems = queryStems(q);
+      let best = null;
+      for (const pg of pages.slice(0, 4)) {
         const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(pg.title)}`).catch(() => null);
         const page = d && d.query && Object.values(d.query.pages || {})[0];
-        const passage = methodPassage(page && page.extract);
-        if (passage) { out.title = `${text(page.title, 80)}: how it is done`; out.extract = passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g, '_'))}`; break; }
+        const passage = methodPassage(page && page.extract, q);
+        if (!passage) continue;
+        const score = stems.length ? stemHits(stems, `${page.title} ${passage}`) : 1;
+        if (!best || score > best.score) best = { score, page, passage };
+        if (score >= Math.max(2, stems.length)) break;
       }
+      if (best) { out.title = `${text(best.page.title, 80)}: how it is done`; out.extract = best.passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(best.page.title).replace(/ /g, '_'))}`; }
       if (!out.extract) return none();
     } else if (source === 'dictionary') {
       const base = opts.dictBase || 'https://en.wiktionary.org';

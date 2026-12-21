@@ -500,5 +500,10 @@ test('the how source reads the method section of an article, not the opening sum
   assert.deepEqual(mind.parseSource('how: striking flint'), { source: 'how', q: 'striking flint' });
   assert.match(mind.methodPassage(art), /^Striking a spark\. Hold the flint firmly/);
   assert.equal(mind.methodPassage('Just an intro with no sections.'), '');
+  // a broad article that does not talk about what he asked is not an answer, and the section that does is chosen
+  const broad = 'Culture.\n\n== Houses ==\n' + 'The sleeping house has a low roof, an earth floor and one low doorway for the family. '.repeat(3) + '\n\n== Fibre work ==\n' + 'Strips of the plant are soaked in water for days, then scraped and stripped, and the fibre is dried and twisted. '.repeat(3);
+  assert.match(mind.methodPassage(broad, 'soaking and stripping vine fibre'), /^Fibre work\. Strips of the plant are soaked/);
+  assert.equal(mind.methodPassage('Culture.\n\n== Houses ==\n' + 'The sleeping house has a low roof and an earth floor and one low doorway for all of the family to share. '.repeat(3), 'soaking and stripping vine fibre'), '');
+  assert.deepEqual(mind.queryStems('how soaking and stripping vine fibre is done'), ['soaki', 'strip', 'vine', 'fibre']);
   assert.ok(mind.sourcesFor([], false).includes('how'));
 });

@@ -378,3 +378,12 @@ test('walking somewhere is never "too often": only repeating the same use is', (
   s.recent = ['use:radio', 'use:hill', 'use:radio', 'use:radio', 'use:radio', 'go'];
   assert.match(refusal(s, { a: 'use', place: 'radio' }) || '', /too often/);
 });
+
+test('going to the internet cafe is using it, unless it is closed to him', () => {
+  const run = (ab, place) => { const s = fresh(ab); s.queue = [{ a: 'go', place }]; return advance(s, T0 + 3 * MIN).events[0]; };
+  const open = run(['cafe'], 'cafe');
+  assert.equal(open.kind, 'use'); assert.match(JSON.stringify(open), /looking things up/);
+  const closed = run([], 'cafe');
+  assert.equal(closed.kind, 'go'); assert.match(JSON.stringify(closed), /having a look around/);
+  assert.equal(run(['cafe'], 'hill').kind, 'go');
+});

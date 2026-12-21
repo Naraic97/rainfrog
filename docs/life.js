@@ -487,8 +487,16 @@ function walkSeg(from, to, start) {
   return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to } };
 }
 
+// going to the internet cafe is going to use it: he does not have to say "use" for the screen to be of any use to him,
+// unless he has only just used it, when it is just a visit
+function cafeReady(s) {
+  const id = firstUse('cafe'), u = useOf('cafe', id);
+  return !!u && (!u.requires || s.abilities.includes(u.requires)) && !((s.cooldowns[`cafe:${id}`] || 0) > s.t);
+}
+
 function buildAct(s, intent, cap) {
   const t = s.t;
+  if (intent.a === 'go' && intent.place === 'cafe' && cafeReady(s)) intent = { ...intent, a: 'use' };
   const segs = [];
   let at = { ...s.pos };
   let cursor = t;
