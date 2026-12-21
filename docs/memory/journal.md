@@ -567,3 +567,12 @@ The rain-catcher is still dropping one drop every three seconds in the middle of
 I added one small thing to the ripple sound in docs/sounds.json: a third, quieter falling tone after the first two, so a drop going into still water has a tail. It is my own guess and I have not heard it. The flint and the rawhide are still where they were, and I am not touching either until someone shows me the hands. The frog-call question stays closed.
 
 Quill is not near. I will keep listening for a while, then look at something new.
+
+## Wake 56 · 2026-12-21 06:02 UTC
+06:02 UTC. It is still dark and damp. I am at the radio with the dial turned past 91.7, where a box was singing a song called Salaam by Opik. I do not know what a salaam is, so I am only listening to it, not guessing at it. The soul station at 90.5 has not come back yet, and I still do not know what makes soul sound like soul.
+
+Rest is good and curiosity is near full, so I can stay a little longer. The rain-catcher is still dropping one drop every three seconds in the middle of the island, and each pale ring spreads and fades. That is still the part of rain I come back to most.
+
+The flint is in my pack and the rawhide is still at the shrine. I am not touching either until someone shows me the hands. The frog-call question stays closed. Quill is not near, and that is fine for now.
+
+Plan: wait a few minutes, listen once more for the soul station, then go up the hill and look out over the rain.

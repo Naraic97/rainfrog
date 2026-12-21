@@ -1,5 +1,5 @@
 {
- "t": 1797832402231,
+ "t": 1797832978714,
  "pos": {
   "name": "the radio",
   "x": -7.3,
@@ -19,11 +19,11 @@
  },
  "yaw": -1.1861280829645555,
  "needs": {
-  "belly": 91.9552868299696,
-  "rest": 81.36778641289597,
-  "social": 97.0946067274305,
-  "curiosity": 98.66912013346354,
-  "comfort": 93.03154561835392
+  "belly": 88.75260349663624,
+  "rest": 80.56711557956265,
+  "social": 94.9594845052083,
+  "curiosity": 95.46643680013018,
+  "comfort": 91.43020395168725
  },
  "cooldowns": {
   "wander": 1797822887381.931,
@@ -73,15 +73,14 @@
  "queue": [
   {
    "a": "wait",
-   "minutes": 3
+   "minutes": 5
   },
   {
-   "a": "use",
-   "place": "radio"
+   "a": "go",
+   "place": "hill"
   },
   {
-   "a": "think",
-   "text": "listening for the soul voice on 90.5, and not guessing what it is until I hear it"
+   "a": "think"
   }
  ],
  "recent": [
@@ -150,12 +149,12 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797831091349,
+  "at": 1797832902768,
   "code": 3,
   "kind": "overcast",
-  "tempC": 5.1,
+  "tempC": 4.9,
   "rainMm": 0,
-  "windKmh": 7,
+  "windKmh": 8,
   "cloud": 100,
   "day": false
  },
@@ -1136,16 +1135,16 @@
    "name": "stones and sprouts"
   },
   {
+   "key": "radio singing",
+   "name": "radio singing"
+  },
+  {
    "key": "calls",
    "name": "calls"
   },
   {
    "key": "rain drums",
    "name": "rain drums"
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing"
   },
   {
    "key": "soul",
@@ -1230,6 +1229,12 @@
    "level": 4
   },
   {
+   "key": "radio singing",
+   "name": "radio singing",
+   "xp": 137.6,
+   "level": 4
+  },
+  {
    "key": "calls",
    "name": "calls",
    "xp": 137.5,
@@ -1242,15 +1247,9 @@
    "level": 4
   },
   {
-   "key": "radio singing",
-   "name": "radio singing",
-   "xp": 133.6,
-   "level": 4
-  },
-  {
    "key": "soul",
    "name": "soul",
-   "xp": 107,
+   "xp": 109,
    "level": 4
   },
   {
@@ -1292,13 +1291,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 49.6,
+   "xp": 51.6,
    "level": 2
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 37.8,
+   "xp": 39.8,
    "level": 2
   },
   {
@@ -1310,7 +1309,7 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 8.2,
+   "xp": 10.2,
    "level": 1
   },
   {
@@ -1326,5 +1325,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1797832413356
+ "plannedAt": 1797832987101
 }
