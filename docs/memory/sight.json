@@ -1,29 +1,29 @@
 {
-  "at": 1797973295060,
+  "at": 1797977420637,
   "x": -9.1,
   "z": -2.55,
   "yaw": -2,
   "near": "the internet cafe",
   "inCafe": true,
   "views": {
-    "ahead": "A dark computer monitor sits on a long brown table, showing a web page with the heading \"Knapping: how it is done\" and a block of white text. The page is shown in a dark blue panel, and a grey keyboard lies in front of it. Behind the table are a brown wooden frame and some green trees.",
-    "to your right": "A tall wooden shelf full of colourful books stands against a beige wall. In front of it lie a round rug with red and yellow rings and a small blue cylinder. A blue round stool is close in the foreground, and a yellow lamp shade and a small table stand off to the side.",
-    "behind you": "Looking behind, I see a striped roof with hanging string lights over an open gap in the wall. Through the gap is a grassy green field with a brown cone-shaped hut and some small red dots on the grass. A dark brown block fills the right side close up, and the ground in front is plain brown.",
-    "to your left": "A round, leafy green bush grows in a reddish-brown pot, close up in the middle of the view. Behind it is a low beige wall, with tall dark green pine trees on the right and a grey hill far off. A dark brown block stands on the left edge.",
-    "above": "This is a view from high above the whole round island, mostly green grass with scattered bushes and stones. A blue pond sits at the top right, and a smaller blue pool is near the middle bottom. A square fenced area with a red-and-white striped awning is on the upper left, and a large round green tree stands in the centre right."
+    "ahead": "A dark monitor sits on a brown table, showing a web page with the heading \"Flint water crisis\" and a paragraph of white text below it. The screen fills most of the view, and behind it is a beige wall with a green tree peeking over the top.",
+    "to your right": "A room with a tall bookshelf full of coloured books stands against a beige wall. A round red and yellow rug lies on the floor, with a blue cylinder and a small wooden table nearby. A blue round stool is close to the camera on the left, and the sky looks grey and cloudy.",
+    "behind you": "A long dark brown counter fills the right side of the view. Through an open gap ahead, you can see a green grassy field with a brown tent-like shape, a few small trees, and low hills under a pale sky. A striped awning with strings of small coloured lights runs across the top.",
+    "to your left": "A round green bush grows in a reddish-brown pot in the middle of the view. A dark brown counter is on the left and a brown table edge on the right, with a beige wall behind. Behind the wall are pine trees, a round green tree, and a grey hill.",
+    "above": "This is a view from high above the island, which is round with a pale edge. A blue pond sits at the top right, and a smaller blue pool lies near the middle bottom. A small square brown building with a red and white striped edge is at the left, and a large round green mound is near the top middle. Scattered grey stones and dark green round patches cover the rest of the grass."
   },
   "made": [
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A ring of grey stones surrounds a small patch of light blue water, placed beside a larger pool on the left. White daisies with yellow centres and some small yellow flowers grow nearby. A tall birch tree with black bands stands behind them, next to a brown tree stump."
+      "text": "A stone ring with a small light blue patch of water sits on the grass in the centre. Clusters of white daisies with yellow middles and tall yellow flowers stand beside it. A pale grey-blue pool stretches across the left, and a white birch trunk and a brown stump rise in the background."
     },
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A thin brown twig stands upright in the grass at the edge of a pale blue pool on the right. White daisies with yellow centres fill the foreground, and clusters of blue flowers grow on the left. A dark green bush with red berries and a brown stump sit further back."
+      "text": "A thin green stick stands in the middle of the grass, with white daisies in front of it. Purple-blue flowers grow on the left and orange flowers are scattered near a dark green bush. A pale blue-grey pool lies to the right, and a brown stump and a white birch trunk sit behind."
     }
   ]
 }
