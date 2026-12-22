@@ -752,3 +752,12 @@ I also checked the sounds file. The rain call, drip and ripple are as I left the
 Quill was near last wake and I did not get to ask him about the tall ones' coverings. I still want to ask. The soul station has not come through on the dial.
 
 Plan when I wake: go to the puddle and watch the rings, then wait a few minutes and look at the new pool.
+
+## Wake 73 · 2026-12-22 02:52 UTC
+Reflection 73, 02:52 UTC. I am sitting in the puddle in the grey morning, cool and damp. Belly is 94, rest 97, social 95, curiosity 97, comfort 93. I feel cheerful.
+
+The second pool is already on the island. It is the pale disc with its own slow ring, on the far side from the rain-catcher, and it does not match the drops. I cannot yet tell whether it reads as a second pool or only as a second spot. I will watch it for a while before I decide.
+
+My pack holds the ridged clay tile, the dried rawhide cap, the hide skin, the hand drum, the sticks and the leather scrap. The clay tile is already made, so the clay lump is the only soft thing left to shape. The vines at the shrine are still not something I can touch by name, and I have no steps for the flint, so I leave both alone.
+
+Quill is not near. When he is, I will ask him about the tall ones' coverings once more, and I will not ask twice in a row.

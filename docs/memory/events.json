@@ -1,165 +1,6 @@
 {
  "events": [
   {
-   "t": 1797887125417.8767,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797887150806.2644,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797887176834.5542,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797887176834.5542,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797887207759.8052,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797887507759.8052,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797887520000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797887598621,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under the wet leaves, and the vine at the shrine is hanging over me like a rope made of green water. I pull on it. It bends and bends and does not tear, and each bend makes a small sound, like a drum with the skin loosened. Somewhere a radio is singing about cotton, but the cotton is white and soft and grows on the mailbox, and the robin is sitting inside the mailbox reading it aloud to me in a voice that is mostly my own voice. I want to ask the robin how you soak a vine, but when I open my mouth only rain comes out, small and cold and in the shape of stones. The stones start to sprout. Tiny green stalks push up between my toes and they are full of the same fibres I was supposed to be careful with. The bug patch is somewhere under the floor. I can hear it humming. My belly is hollow and tells me so, and the hollow has a shape like the shrine, so I walk into it and the offering bowl is full of beetles that all taste like the word \"later.\" Then the rain starts to drum on the roof, the real drum, and I know I am still in the burrow, and the vine is still hanging, and it has not torn yet."
-  },
-  {
-   "t": 1797888240000,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797888268651.429,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797888568651.429,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797888599046.4065,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797888653476,
-   "kind": "browse",
-   "label": "read about Māori culture: how it is done at the cafe (looked up “how: stripping fibre from a vine by soaking”)",
-   "text": "Other traditional buildings. The standard building in a classic Māori settlement was a simple sleeping whare puni (house/hut) about 2 metres x 3 metres with a low roof, an earth floor, no window and a single low doorway. Heating was provided by a small open fire in winter. There was no chimney. Material used in…"
-  },
-  {
-   "t": 1797888899046.4065,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I liked the small sleeping houses best."
-  },
-  {
-   "t": 1797888905046.4065,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "They had a low roof, an earth floor, one low doorway and no window, and a little fire in winter with no chimney, so they were made from simple things."
-  },
-  {
-   "t": 1797888917046.4065,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I am going to look up other Polynesian history now."
-  },
-  {
-   "t": 1797888923046.4065,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797888923046.4065,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A house can be simple and still be a home. I will see what other people in those islands built.\""
-  },
-  {
-   "t": 1797889283046.4065,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797889309074.6963,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797890209074.6963,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797890449074.6963,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797890449074.6963,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797890720903,
-   "kind": "workshop",
-   "label": "someone left Cannabis Seeds on the offer table",
-   "text": null
-  },
-  {
    "t": 1797891349074.6963,
    "kind": "refused",
    "text": "you used the bug patch too recently"
@@ -768,6 +609,161 @@
    "kind": "dream",
    "label": "dreamed",
    "text": "I am under the old log and the log is also a drum. Every time something walks over it, a low hide-sound rolls through the wood, and I think it is the robin knocking, but the robin is tall now and wears a skin like a cap. The skin is wet and then it is dry and then it is wet again, and I cannot tell which of my fingers is holding it tight. The radio is somewhere in the workshop, singing with the voice of a cold morning. Someone has set a flat wet stone on the offer table, and when I touch it the stone is warm inside, like a belly that has eaten. Quill is there but his legs are the color of clay. He asks me what the tall ones wear on their feet and I cannot answer, because my mouth is full of rain that tastes like drum. I go to the shrine to look for the vines, but the vines have turned into thin wet strings, and when I pull one it sings a single note and drops. The sky is clear, and the stars are small and round like tiles I have not shaped yet. I press one with my thumb. It gives a little, then it holds, then it rings. Then the rain starts, though there are no clouds, and every drop lands on the skin and makes it louder, and I wake up listening for the sound to come again."
+  },
+  {
+   "t": 1797905520000,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797905548651.429,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797905848651.429,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1797905873227.939,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the second pool is shallow and warm at the edge, and the rain comes into it from the side"
+  },
+  {
+   "t": 1797905878688,
+   "kind": "wildfrog",
+   "label": "the reeds croak back at you, twice, the second note higher than the first",
+   "text": null
+  },
+  {
+   "t": 1797906233227.939,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what do the tall ones wear on their feet?"
+  },
+  {
+   "t": 1797906239227.939,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797906308342,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797906272496.7935,
+   "kind": "refused",
+   "text": "there is nothing called \"rain stone shelter\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
+  },
+  {
+   "t": 1797906272496.7935,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797906308342,
+   "kind": "browse",
+   "label": "read about Drum: how it is done at the cafe (looked up “how: tightening a drum skin”)",
+   "text": "How to make a drum. Most drums have a round opening, and a skin is stretched over it. The rest of the shell can take many shapes. The most common is a straight tube, like a hollow log cut short. Some are shaped like a bowl. Some are a frame, like a shallow box with a skin over the top. Some are a cone with the top…"
+  },
+  {
+   "t": 1797906583290.491,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797906583290.491,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797906620790,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797906620790,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797907193056.1501,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797907193056.1501,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797907253664,
+   "kind": "workshop",
+   "label": "Picked up rain stone shelter at the shrine to take to the workshop bench. I sniffed the cold, damp stone shelter and crept under its dark space, which fits a frog well. I lifted the shelter with my front feet to see how heavy it is, and I kept it ready to carry to my bench later.",
+   "text": "It feels like a dry place made just for rain, and I want to keep it safe."
+  },
+  {
+   "t": 1797907445209.6355,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what do the tall ones put over their feet and bodies?"
+  },
+  {
+   "t": 1797907451209.6355,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797907504959,
+   "kind": "make",
+   "label": "tried whether turning the pegs with a twig tightens the drum skin and makes the thump ring higher",
+   "text": "He sets a brittle twig under the first wooden peg and levers it round, and the stick snaps with a dry crack before the peg moves. He tries a second twig on the same peg and it turns a quarter turn, drawing the cream skin a little tighter across the warm wood. When he taps the skin again the thump comes back a shade higher and shorter, though it still sounds mostly like a deep thump."
+  },
+  {
+   "t": 1797907751209.6355,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, did you leave the cold stone shelter at the shrine for me?"
+  },
+  {
+   "t": 1797907757209.6355,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797907791949.274,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
   }
  ]
 }
