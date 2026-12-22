@@ -1295,8 +1295,8 @@ test('an item left in his pack (not the workbench) can be planted: seeds become 
   assert.equal(a.m.pack.length, 1); assert.equal(a.m.pack[0].id, 'p1'); assert.equal((a.m.workshop || { items: [] }).items.filter((i) => i.where === 'offered').length, 0, 'not on the offer table');
   const b = ws.offerItem(a.m, 'a stub of pencil', 'soft lead', T0 + 1, 'pack');
   assert.equal(b.m.pack[1].id, 'p2');
-  let n = 0; while (n < 6) { const x = ws.offerItem(b.m, 'thing', '', T0, 'pack'); if (x.error) break; n++; }
-  { const full = ws.offerItem({ ...b.m, pack: new Array(6).fill({ id: 'x', name: 'y' }) }, 'z', '', T0, 'pack'); assert.ok(!full.error && full.m.pack.length === 6, 'a full pack sends it to the offer table'); }
+  let n = 0; while (n < 8) { const x = ws.offerItem(b.m, 'thing', '', T0, 'pack'); if (x.error) break; n++; }
+  { const full = ws.offerItem({ ...b.m, pack: new Array(8).fill({ id: 'x', name: 'y' }) }, 'z', '', T0, 'pack'); assert.ok(!full.error && full.m.pack.length === 8, 'a full pack sends it to the offer table'); }
   const prompt = shelf.promptLines(b.m, T0).join('\n');
   assert.match(prompt, /\[p1\] a small bag of mixed seeds/);
   const rr = brain.readReply('=== THOUGHT ===\nSeeds.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | a patch of the mixed seeds', 5);
@@ -1844,9 +1844,9 @@ test('taking something he made apart: it stays until he is done, then goes and i
   assert.deepEqual(after.creations.map((c) => c.id), ['c2']);
   assert.deepEqual(after.pack.map((p) => p.name), ['a lump of clay', 'some sticks and twigs']); // clay was already in the pack
   assert.match(after.events[0].label, /took apart clay bowl/);
-  const full = { creations: [{ ...c1, dismantleAt: 1 }], pack: Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, name: `x${i}` })), packNext: 9, events: [] };
+  const full = { creations: [{ ...c1, dismantleAt: 1 }], pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, name: `x${i}` })), packNext: 9, events: [] };
   const lost = brain.finishDismantle(full, 5);
-  assert.equal(lost.pack.length, 6);
+  assert.equal(lost.pack.length, 8);
   assert.match(lost.events[0].label, /on the ground/);
 });
 
@@ -1983,7 +1983,7 @@ test('one time, old pieces he never went back to are taken apart and what they w
   // only once
   assert.equal(brain.tidyClay(sim, m1, T0 + 1000), m1);
   // a full pack: what does not fit is said to be left on the ground
-  const full = { ...m0, pack: Array.from({ length: 6 }, (_, i) => ({ id: `q${i}`, name: `a thing ${i}`, note: '', at: T0, uses: 0 })), packNext: 9 };
+  const full = { ...m0, pack: Array.from({ length: 8 }, (_, i) => ({ id: `q${i}`, name: `a thing ${i}`, note: '', at: T0, uses: 0 })), packNext: 9 };
   const m2 = brain.tidyClay(sim, full, T0);
   assert.ok(m2.events.some((e) => /leaving .* on the ground/.test(e.label)));
 });
@@ -2042,7 +2042,7 @@ test('striking flint: a flake, a useless chip, or it breaks, and flint wears out
   assert.ok(knap.canStrike(base, true, T0).flint);
   assert.ok(knap.canStrike({ pack: [flint, { id: 'p2', name: 'a smooth pebble' }] }, false, T0).flint);
   assert.match(knap.canStrike({ ...base, strikeAt: T0 - 1000 }, true, T0).error, /a while/);
-  assert.match(knap.canStrike({ pack: Array.from({ length: 6 }, (_, i) => ({ id: `q${i}`, name: i ? `thing ${i}` : 'flint' })) }, true, T0).error, /full/);
+  assert.match(knap.canStrike({ pack: Array.from({ length: 8 }, (_, i) => ({ id: `q${i}`, name: i ? `thing ${i}` : 'flint' })) }, true, T0).error, /full/);
 });
 
 test('a live think that says STRIKE turns flint into a flake, once, and not without a stone', async () => {
@@ -2211,9 +2211,9 @@ test('TRY: parsing, checks, and the judge reply is cleaned before it touches his
   assert.ok(!out.pack.some((p) => p.id === 'p2') && out.pack.some((p) => p.name === 'a crude bow' && p.traits.includes('springy')));
   assert.equal(out.tries.length, 1);
   // a full pack leaves new things out rather than overflowing
-  const full = { ...m, pack: Array.from({ length: 6 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 7 };
+  const full = { ...m, pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 9 };
   const o2 = trial.applyTry(full, { intent: 'to see' }, [full.pack[0]], { what: 'x', usedUp: [], worn: [], items: [{ name: 'a new thing', note: '', traits: [] }] }, T0);
-  assert.equal(o2.pack.length, 6);
+  assert.equal(o2.pack.length, 8);
 });
 
 test('a live think that says TRY asks the island, applies what it says, feeds a hungry frog a little, and a quiet island costs him nothing', async () => {
@@ -2482,8 +2482,8 @@ test('what he reads is put into plain words: the page keeps nothing like bacteri
 });
 test('a gift meant for a full pack goes on the offer table instead of being turned away', () => {
   let m = brain.emptyMind();
-  for (let i = 0; i < 6; i++) m = ws.offerItem(m, `stone ${i}`, '', 1000 + i, 'pack').m;
-  assert.equal((m.pack || []).length, 6);
+  for (let i = 0; i < 8; i++) m = ws.offerItem(m, `stone ${i}`, '', 1000 + i, 'pack').m;
+  assert.equal((m.pack || []).length, 8);
   const r = ws.offerItem(m, 'two pieces of flint', 'grey and hard', 2000, 'pack');
   assert.ok(!r.error);
   assert.ok(r.m.workshop.items.some((i) => /flint/.test(i.name) && i.where === 'offered'));
@@ -2537,4 +2537,21 @@ test('clay left in the rain does not come out as a hard tile, and the old tile g
   assert.equal(out.pack[1].name, 'sticks');
   assert.ok(out.events.some((e) => /never a tile/.test(e.label)));
   assert.equal(brain.slumpTile(out, 6), out);
+});
+
+test('a full pack: the shrine visit says so in his log, and he can set something down on the shelf to make room', async () => {
+  // reading the PUT DOWN section
+  const r = brain.readReply('=== THOUGHT ===\nMy pack is heavy.\n=== PUT DOWN ===\np3 | I am not using it\n=== PLAN ===\nwait');
+  assert.equal(r.putDown, 'p3');
+  assert.equal(brain.readReply('=== THOUGHT ===\nx\n=== PUT DOWN ===\nnone').putDown, null);
+  // the shrine with a full pack
+  let m = brain.emptyMind();
+  m = ws.offerItem(m, 'a bundle of green vines', 'long and strong, still with leaves', T0).m;
+  m = { ...m, pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 9 };
+  const sim = life.initialState(1337, T0);
+  const seg = { k: 'do', use: 'offerings', place: 'shrine', at: { x: life.PLACES.shrine.x, z: life.PLACES.shrine.z }, start: T0 + 1000, end: T0 + 300000 };
+  const there = { ...sim, act: { start: T0, segs: [seg] } };
+  const out = await ws.shrineStep(there, m, T0 + 2000, env(), async () => { throw new Error('no call needed'); });
+  assert.ok(out.events.some((e) => /my pack is full/.test(e.label) && /vines/.test(e.label)), 'the log says why he left them');
+  assert.equal(out.pack.length, 8);
 });

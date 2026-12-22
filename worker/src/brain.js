@@ -298,7 +298,7 @@ const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
 const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?|vines?|fibres?|fibers?|nettles?|bast|flax|roots?)\b/i;
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond' };
-const MAX_PACK_G = 6, GATHER_EVERY_MS = 25 * 60_000;
+const MAX_PACK_G = 8, GATHER_EVERY_MS = 25 * 60_000;
 
 // What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
 const NEEDS = [
@@ -447,6 +447,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
     ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
+    ...((m.pack || []).length >= MAX_PACK_G - 2 ? ['=== PUT DOWN ===  (optional: set one thing from your pack down on the workshop shelf, where it keeps safe until you want it again. It makes room in your pack. One line: its id | why)', 'p1 | a few words'] : []),
     ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something the island gives for free. Clay or mud at the pond or puddle; stones, flat stones and pebbles at the hill or pond; sticks, twigs and reeds at the burrow, hill or pond; seeds at the bug patch, hill or pond. One line: place | what. It goes in your pack, and you can USE it to make things. You can do this about every half hour. Do not wish for these, gather them yourself.)', 'place | what you pick up'] : []),
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
@@ -539,10 +540,12 @@ export function readReply(text, maxSteps = 5) {
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
+  const pdl = section('PUT DOWN').split('\n')[0].split('|').map((x) => x.trim());
+  const putDown = pdl[0] && /^p\d+$/i.test(pdl[0]) ? pdl[0].toLowerCase() : null;
   const taste = parseTaste(section('TASTE'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, putDown, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1274,6 +1277,20 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // the radio left on (or turned off) while he gets on with other things
   if (r.radioKeep === 'on' && shelf.radioStation(m)) { const st = shelf.radioStation(m); btn = { ...btn, radio: { ...(m.radio || {}), house: st.stream ? { ...st, at: now } : (m.radio || {}).house, keep: { until: now + shelf.KEEP_MS, at: now } } }; add(`left the radio playing${st.station ? ` (${st.station.name})` : ''} and went on with other things`, 'radio'); }
   else if (r.radioKeep === 'off' && m.radio && m.radio.keep) { btn = { ...btn, radio: { ...m.radio, keep: null } }; add('turned the radio off', 'radio'); }
+  // putting something down: it goes on the workshop shelf and keeps, and his pack has room again
+  let shelfed = null;
+  if (r.putDown) {
+    const it = pack.find((p) => p.id === r.putDown);
+    const w0 = btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
+    if (!it) problems.push('PUT DOWN: that is not in your pack');
+    else if (w0.items.filter((i) => i.where === 'shelf').length >= shelf.MAX_SHELF) problems.push('PUT DOWN: the shelf is full');
+    else {
+      pack = pack.filter((p) => p.id !== it.id);
+      const sid = `o${w0.nextId}`;
+      shelfed = { ...w0, nextId: w0.nextId + 1, items: [...w0.items, { id: sid, name: it.name, note: it.note || '', from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] };
+      add(`set ${it.name} down on the workshop shelf to keep it safe and make room in my pack`, 'make');
+    }
+  }
   // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   if (r.gather) {
@@ -1394,7 +1411,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
-  return { sim: next, m: { ...m, ...btn, ...tasteNow, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read

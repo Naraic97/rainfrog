@@ -6,7 +6,7 @@ import { TRAITS, cleanTraits, traitsOf } from './props.js';
 
 export const TRY_EVERY_MS = 8 * 60_000;
 export const MAX_TRY_ITEMS = 3;
-export const MAX_PACK = 6;
+export const MAX_PACK = 8;
 export const KEEP_TRIES = 14;
 export const MAX_EFFECT = { belly: 25, comfort: 20, curiosity: 15 };
 

@@ -4,7 +4,7 @@
 export const STRIKE_EVERY_MS = 20 * 60_000;
 export const HAMMER_NEAR = 7; // how close to the workshop's stones he has to be, if he is not holding one
 export const FLINT_STRIKES = 5; // a piece of flint gives out after this many strikes
-export const MAX_PACK = 6;
+export const MAX_PACK = 8;
 export const FLAKE = { name: 'a sharp flint flake', note: 'struck off a piece of flint. It has a thin, sharp edge' };
 
 export const isFlint = (p) => /\bflint\b/i.test(p.name || '') && !/flake|blade|edge|knife|scraper|splinter|chips?\b/i.test(p.name || '');

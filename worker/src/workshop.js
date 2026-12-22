@@ -99,7 +99,7 @@ export async function buildStep(m, now, env, fetchFn = fetch) {
 
 // ---------- things people leave for it ----------
 // an item for his pack: not for the bench, but a real thing to use out on the island (seeds to plant, a tool, a gift)
-export const MAX_PACK = 6;
+export const MAX_PACK = 8;
 export function packItem(m, name, note, now) {
   const nm = String(name || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   const nt = String(note || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
@@ -201,6 +201,9 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
       const m2 = addEvent({ ...m, pack, packNext, workshop: { ...w, items }, ...(left.length ? {} : { shrineNow: { actStart: at.act.start, done: true } }) }, { t: now, kind: 'workshop', label: `picked up ${taken.join(', ')} at the shrine and put ${taken.length > 1 ? 'them' : 'it'} in the pack`, text: null });
       if (!left.length) return m2;
       m = m2; there = left; w = { ...w, items };
+    } else if (grab.length && pack.length >= MAX_PACK) {
+      // nothing could be picked up because his pack is full: say so, so he can see why
+      return addEvent({ ...m, workshop: { ...w, items }, shrineNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: `looked over ${grab.slice(0, 3).map((i) => i.name).join(', ')} at the shrine, but my pack is full, so ${grab.length > 1 ? 'they stay' : 'it stays'} there until I make room`, text: null });
     } else if (items !== w.items) { w = { ...w, items }; m = { ...m, workshop: w }; }
   }
   if (!hasModel(env)) return m;

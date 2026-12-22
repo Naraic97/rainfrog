@@ -176,6 +176,7 @@ export function promptLines(m, now) {
     if (b.offered.length) out.push(`At the offering shrine (use shrine) ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }
   if ((m.pack || []).length) out.push(`In your pack, things someone left for you to use out on the island (the USE block, with the id in square brackets): ${m.pack.map((p) => `[${p.id}] ${p.name}${p.note ? ` (${p.note})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make uses one]` : ''}`).join('; ')}. Seeds can be planted and grow into something you do not know yet. Other things you can use to make something, or give a place.`);
+  if ((m.pack || []).length >= 8) out.push(`Your pack is full (8 things). Anything new, at the shrine or from the island, has to wait until you have used something up or set something down on the workshop shelf.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
