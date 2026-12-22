@@ -1,5 +1,5 @@
 {
- "t": 1797949120828,
+ "t": 1797955862836,
  "pos": {
   "name": "the workshop",
   "x": -9.3,
@@ -16,25 +16,25 @@
    }
   }
  },
- "yaw": -1.1146673731063945,
+ "yaw": -1.5313431256978571,
  "needs": {
-  "belly": 66.50434516194663,
-  "rest": 87.18217870517297,
-  "social": 94.84486720015913,
-  "curiosity": 99.23964205322265,
-  "comfort": 99.49844720458981
+  "belly": 74.04874516194661,
+  "rest": 77.61735447252055,
+  "social": 95.63395947808161,
+  "curiosity": 98.4625962483724,
+  "comfort": 98.23129812418621
  },
  "cooldowns": {
-  "wander": 1797939234069.7432,
-  "cafe:browse": 1797948028942.144,
-  "think": 1797949919340.4504,
-  "bugpatch:feed": 1797946691610.1292,
+  "wander": 1797954780560.9023,
+  "cafe:browse": 1797952500701.2925,
+  "think": 1797957386103.3247,
+  "bugpatch:feed": 1797958280789.095,
   "puddle:soak": 1797944206759.959,
   "mailbox:mail": 1797936776802.817,
   "hill:lookout": 1797913642795.7332,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797930000000,
-  "workshop:workbench": 1797933478473.277,
+  "workshop:workbench": 1797955526103.3247,
   "radio:listen": 1797946240268.9937,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797934915027.677,
@@ -44,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797949283963.5696,
+  "shrine:offerings": 1797954326291.8245,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -83,38 +83,32 @@
   "greet:v332949": 1797937026158.6616,
   "berrybush:pick": 1797938522302.523,
   "greet:v332951": 1797947416447.7722,
-  "greet:v332953": 1797958212945.0051
+  "greet:v332953": 1797958212945.0051,
+  "mirror:gaze": 1797954984005.059,
+  "greet:v332954": 1797964547564.83
  },
  "queue": [
   {
-   "a": "go",
+   "a": "use",
    "place": "workshop"
   },
   {
    "a": "wait",
-   "minutes": 3
+   "minutes": 5
   },
   {
-   "a": "say",
-   "text": "tap"
-  },
-  {
-   "a": "wait",
-   "minutes": 2
-  },
-  {
-   "a": "think",
-   "text": "a sharp edge might come off if I strike it right"
+   "a": "use",
+   "place": "puddle"
   }
  ],
  "recent": [
+  "use:shrine",
   "go",
+  "wander",
+  "use:mirror",
+  "go",
+  "use:workshop",
   "think",
-  "go",
-  "use:shrine",
-  "go",
-  "go",
-  "use:shrine",
   "go"
  ],
  "act": {
@@ -123,8 +117,8 @@
   "segs": [
    {
     "k": "do",
-    "start": 1797949016275.1292,
-    "end": 1797949316275.1292,
+    "start": 1797955606103.3247,
+    "end": 1797955906103.3247,
     "at": {
      "name": "the workshop",
      "x": -9.3,
@@ -146,8 +140,8 @@
     "doing": "sitting quietly"
    }
   ],
-  "start": 1797949016275.1292,
-  "end": 1797949316275.1292,
+  "start": 1797955606103.3247,
+  "end": 1797955906103.3247,
   "intent": {
    "a": "wait",
    "minutes": 5
@@ -164,15 +158,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797948366902,
+  "at": 1797955660187,
   "code": 0,
   "kind": "clear",
-  "tempC": 6.7,
+  "tempC": 6.1,
   "rainMm": 0,
-  "windKmh": 13,
-  "cloud": 3,
-  "day": true,
-  "humidity": 73
+  "windKmh": 10,
+  "cloud": 0,
+  "day": false,
+  "humidity": 76
  },
  "things": [
   {
@@ -2500,12 +2494,12 @@
    "name": "sounds"
   },
   {
-   "key": "rain drums",
-   "name": "rain drums"
-  },
-  {
    "key": "stones and sprouts",
    "name": "stones and sprouts"
+  },
+  {
+   "key": "rain drums",
+   "name": "rain drums"
   },
   {
    "key": "rain drops",
@@ -2514,6 +2508,10 @@
   {
    "key": "radio singing",
    "name": "radio singing"
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "drum sounds",
@@ -2532,6 +2530,10 @@
    "name": "soul"
   },
   {
+   "key": "flint",
+   "name": "flint"
+  },
+  {
    "key": "drip sounds",
    "name": "drip sounds"
   },
@@ -2540,20 +2542,12 @@
    "name": "drip and ripple sounds"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
-  },
-  {
    "key": "plant fibres",
    "name": "plant fibres"
   },
   {
    "key": "clay shaping",
    "name": "clay shaping"
-  },
-  {
-   "key": "flint",
-   "name": "flint"
   },
   {
    "key": "hedgehogs",
@@ -2583,47 +2577,54 @@
   "bugpatch": -6
  },
  "gear": null,
+ "flow": 0,
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 445.32,
+   "xp": 451.32,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 323.9,
-   "level": 5
-  },
-  {
-   "key": "rain drums",
-   "name": "rain drums",
-   "xp": 236.32,
+   "xp": 327.9,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 235.1,
+   "xp": 289.9,
+   "level": 5
+  },
+  {
+   "key": "rain drums",
+   "name": "rain drums",
+   "xp": 242.32,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 198.72,
+   "xp": 206.72,
    "level": 5
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 185.4,
+   "xp": 187.4,
    "level": 5
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
+   "xp": 173.6,
+   "level": 4
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 156,
+   "xp": 158,
    "level": 4
   },
   {
@@ -2645,21 +2646,21 @@
    "level": 4
   },
   {
+   "key": "flint",
+   "name": "flint",
+   "xp": 135.6,
+   "level": 4
+  },
+  {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 132.2,
+   "xp": 134.8,
    "level": 4
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 125.8,
-   "level": 4
-  },
-  {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
-   "xp": 114.4,
+   "xp": 130.4,
    "level": 4
   },
   {
@@ -2671,25 +2672,19 @@
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 91,
-   "level": 3
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "xp": 74.4,
+   "xp": 91.6,
    "level": 3
   },
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 64,
+   "xp": 66,
    "level": 3
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 46,
+   "xp": 52.6,
    "level": 2
   },
   {
@@ -2699,5 +2694,5 @@
    "level": 2
   }
  ],
- "plannedAt": 1797949128064
+ "plannedAt": 1797955873530
 }
