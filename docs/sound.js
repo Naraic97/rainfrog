@@ -176,6 +176,13 @@ export function makeSound() {
 
   const api = {
     get enabled() { return enabled; },
+    // running water, as loud as he is near it: a hiss with the bottom taken off, wobbling the way a brook does
+    brook(g) {
+      if (!ac || !enabled) { if (this.b) this.b.out.gain.value = 0; return; }
+      if (!this.b) { if (!(g > 0)) return; const n = ac.sampleRate * 3, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.86 + (Math.random() * 2 - 1) * 0.14; d[i] = v * (0.75 + 0.25 * Math.sin((i / n) * 6.2832 * 7) * Math.sin((i / n) * 6.2832 * 3)); }
+        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), out = ac.createGain(); src.buffer = buf; src.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6; f2.type = 'peaking'; f2.frequency.value = 2300; f2.gain.value = 7; out.gain.value = 0; src.connect(f); f.connect(f2); f2.connect(out); out.connect(master); src.start(); this.b = { out }; }
+      this.b.out.gain.setTargetAtTime(Math.min(0.5, 0.5 * g * g), ac.currentTime, 0.5);
+    },
     get names() { return Object.keys(recipes.sounds); },
     // what it has written, on top of the little call it already has
     load(json) { written = json; build(); },

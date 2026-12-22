@@ -14,6 +14,7 @@ import * as trial from './trial.js';
 import * as weathering from './weathering.js';
 import { hlsClip } from './hls.js';
 import * as artwork from './art.js';
+import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as high from './high.js';
@@ -193,9 +194,9 @@ export const plantedAs = (it) => ({ ...(high.HEMP_RE.test(it.name) ? { species: 
 // Water at its feet is what it likes best; cold slows it. Once it has its roots down it does not die of thirst.
 export const WILLOW_FULL_H = 14 * 24, WILLOW_ROOTED_H = 60;
 const nearDrink = (c) => nearWater(c.x, c.z, 3.2) || Math.hypot(c.x - life.PLACES.marsh.x, c.z - life.PLACES.marsh.z) < 6 || Math.hypot(c.x - life.PLACES.puddle.x, c.z - life.PLACES.puddle.z) < 4;
-export function willowRate(c, w) {
+export function willowRate(c, w, damp = nearDrink(c) ? 0.9 : 0) {
   const t = w && Number.isFinite(w.tempC) ? w.tempC : 10;
-  return (nearDrink(c) ? 1.3 : 0.8) * (t < 2 ? 0.4 : t < 8 ? 0.75 : 1);
+  return (0.8 + 0.55 * damp) * (t < 2 ? 0.4 : t < 8 ? 0.75 : 1);
 }
 // how a plant looks now, for him and for the judge of what his hands can do with it
 export function plantLook(c, now) {
@@ -229,9 +230,10 @@ export function tendPlants(sim, m, now) {
     const tended = (sim.tended && sim.tended[c.id]) || 0;
     let watered = Math.max(c.watered || c.madeAt || 0, tended);
     if (wet && c.at <= now) watered = now;
-    if (c.species === 'willow' && nearDrink(c) && c.at <= now) watered = now; // its feet are in wet ground
+    const damp = soilAt(m, c.x, c.z);
+    if (damp > 0.55 && c.at <= now) watered = now; // its feet are in damp ground
     let n = { ...c, watered };
-    if (c.species === 'willow' && !c.dud && c.at <= now) { n.grown = Math.min(WILLOW_FULL_H * 1.2, (c.grown || 0) + (Math.min(6 * HOUR_MS, Math.max(0, now - (c.grownAt || c.at || now))) / HOUR_MS) * (c.cond === 'wilting' ? 0 : willowRate(c, sim.weather))); n.grownAt = now; }
+    if (c.species === 'willow' && !c.dud && c.at <= now) { n.grown = Math.min(WILLOW_FULL_H * 1.2, (c.grown || 0) + (Math.min(6 * HOUR_MS, Math.max(0, now - (c.grownAt || c.at || now))) / HOUR_MS) * (c.cond === 'wilting' ? 0 : willowRate(c, sim.weather, damp))); n.grownAt = now; }
     const after = plantState(n, now);
     n.cond = after;
     if (after === 'dead' && !n.diedAt) n.diedAt = now;
@@ -338,7 +340,7 @@ const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond', shallows: 'the pond shallows', log: 'the old log', berrybush: 'the berry bush' };
 // what lies about in the places further out, on top of what can be picked up anywhere
-const WILD_THINGS = { shore: /\b(shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, ridge: /\b(chalk|ochre|flints?|quartz|crystals?|red earth|lichen|heather|slabs?)\b/i };
+const WILD_THINGS = { shore: /\b(shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, stream: /\b(stones?|pebbles?|gravel|clay|cress|watercress|reeds?|flints?)\b/i, ridge: /\b(chalk|ochre|flints?|quartz|crystals?|red earth|lichen|heather|slabs?)\b/i };
 export const wildThing = (where, name) => !!(WILD_THINGS[where] && WILD_THINGS[where].test(String(name || '')));
 const gatherAt2 = (sim) => ({ ...GATHER_PLACES, ...Object.fromEntries(life.WILDS.filter((id) => life.knows(sim, id)).map((id) => [id, life.PLACES[id].name])) });
 const MAX_PACK_G = 8, GATHER_EVERY_MS = 25 * 60_000;
@@ -539,6 +541,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (m.pendingTry) parts.push(`You are on your way to ${placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
   for (const l of wildLines(sim, m, now)) parts.push(l);
+  for (const l of waterLines(sim, m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}To read one, sit in the nook, or LOOK UP library: and its title.`);
   for (const l of programmeLines(m, now)) parts.push(l);
@@ -1299,7 +1302,7 @@ export function leaveSpot(text, creations, known) {
   const id = ids.find((k) => t === k) || ids.find((k) => t.includes(life.PLACES[k].name.replace(/^the /, ''))) || ids.find((k) => new RegExp(`\\b${k}\\b`).test(t));
   if (!id) return null;
   const nm = life.PLACES[id].name;
-  return { id, go: id, at: ['puddle', 'pond', 'shallows'].includes(id) ? `in the water of ${nm}` : ['burrow', 'cafe', 'mailbox', 'nook'].includes(id) ? `in ${nm}` : id === 'hill' ? `on ${nm}` : id === 'log' ? 'under the bark of the old log' : `by ${nm}` };
+  return { id, go: id, at: ['puddle', 'pond', 'shallows', 'stream'].includes(id) ? `in the water of ${nm}` : ['burrow', 'cafe', 'mailbox', 'nook'].includes(id) ? `in ${nm}` : id === 'hill' ? `on ${nm}` : id === 'log' ? 'under the bark of the old log' : `by ${nm}` };
 }
 // one try, judged and applied. Returns the mind, his needs, and a problem if nothing came of it.
 export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch) {
@@ -1311,7 +1314,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const ctx = {
     placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: sim.weather ? life.weatherSentence(sim.weather) : '',
     life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations),
-    targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => plantLook(c, now), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
+    targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => (c.kind === 'plant' ? `${plantLook(c, now)}, in ${soilWord(soilAt(m, c.x, c.z))}` : ''), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
@@ -1330,6 +1333,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '')}`, 110);
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
   o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${v.what}` }) };
+  { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
   const names = [...can.items.map((i) => i.name), ...targets.map((x) => x.name)].join(' ');
   o = practiseOn(o, makeLearners(skillsOf(sim, o, memory), 'own', `${req.intent} ${names}`), USE_XP * (t.made.length || (v.changes || []).length ? 2 : 1));
   return { m: o, needs };
@@ -1348,10 +1352,13 @@ export const unnamed = (sim) => ((sim && sim.found) || []).find((id) => life.PLA
 // walking somewhere new: it is his from the moment he gets there, and which ways he has been is remembered
 export function wildStep(sim, m, now) {
   const p = life.pose(sim, now), r = Math.hypot(p.x, p.z);
-  if (p.sleeping || r < 15) return { sim, m };
+  if (p.sleeping) return { sim, m };
+  // new water behind the shed: he hears it before he sees it
+  if (sim.flow > 0.02 && !life.knows(sim, 'stream') && Math.hypot(life.PLACES.stream.x - p.x, life.PLACES.stream.z - p.z) < 6.5) return { sim: { ...sim, found: [...(sim.found || []), 'stream'], queue: [{ a: 'go', place: 'stream' }, ...(sim.queue || [])].slice(0, 6) }, m: { ...m, newPlace: { id: 'stream', at: now }, events: [...m.events, { t: now, kind: 'found', label: 'heard water running where there was never any, and went to look', text: life.PLACES.stream.look }].slice(-KEEP_EVENTS) } };
+  if (r < 15) return { sim, m };
   const o = life.octant(p.x, p.z);
   if (r > 17.5 && !(m.ways || []).includes(o)) m = { ...m, ways: [...(m.ways || []), o] };
-  const id = life.WILDS.find((k) => !life.knows(sim, k) && Math.hypot(life.PLACES[k].x - p.x, life.PLACES[k].z - p.z) < 4.5);
+  const id = life.WILDS.find((k) => k !== 'stream' && !life.knows(sim, k) && Math.hypot(life.PLACES[k].x - p.x, life.PLACES[k].z - p.z) < 4.5);
   if (!id) return { sim, m };
   return { sim: { ...sim, found: [...(sim.found || []), id] }, m: { ...m, newPlace: { id, at: now }, events: [...m.events, { t: now, kind: 'found', label: 'came to a place he had never been before', text: life.PLACES[id].look }].slice(-KEEP_EVENTS) } };
 }
@@ -1693,6 +1700,7 @@ export function publicState(sim, m, now) {
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
     out: (m.out || []).map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
+    stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),
     books: Object.values(m.reading || {}).map((b) => ({ title: b.title, at: b.at, done: !!b.done })),
     // things people left (on the offer table or in his pack) are gifts too, so the Gifts tab shows them, back to the earliest still on record

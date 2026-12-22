@@ -2812,3 +2812,32 @@ test('Quill is his own creature, the soul station can be tuned to, and books ope
   const f = S.spotsWanted('The soul station at 90.5 has not come through'); assert.deepEqual(f, [{ wave: 'FM', freq: 90.5 }]); assert.match(D.stationAtDial('FM', 90.5).name, /Soul/);
   assert.equal(B.bookFor('hedgehogs').id, 15137); assert.equal(B.bookFor('The Wind in the Willows').id, 289); assert.equal(B.bookFor('zzz'), null);
 });
+
+// ---------- running water ----------
+{
+  const W = await import('./src/water.js'), L = await import('../docs/life.js'), T = await import('../docs/terrain.js'), B = await import('./src/brain.js');
+  const run = (m, hours, weather, sim0) => { let sim = sim0 || L.initialState(T0, 7), t = (m.stream && m.stream.at) || T0; for (let i = 0; i < hours * 4; i++) { t += 900000; ({ sim, m } = W.waterStep(sim, { ...m, weather }, t)); } return { sim, m, t }; };
+  test('the spring breaks out after real rain, rises in the wet and sinks in the dry', () => {
+    const dry = run({ events: [], out: [] }, 48, { kind: 'clear', tempC: 7 }); assert.equal(dry.m.stream.on, false); assert.equal(dry.sim.flow, 0);
+    const wet = run({ events: [], out: [] }, 6, { kind: 'rain', tempC: 7, rainMm: 0.5 }); assert.equal(wet.m.stream.on, true); assert.ok(wet.m.stream.level > 0.3);
+    const low = run(wet.m, 24 * 14, { kind: 'clear', tempC: 12, day: true }); assert.ok(low.m.stream.level < 0.15 && low.m.stream.level > 0.02); assert.ok(low.m.stream.ground < wet.m.stream.ground);
+    assert.equal(W.soilWord(W.soilAt(low.m, 0, 0)), 'dry, pale ground'); assert.ok(W.soilAt(wet.m, -14.9, 4.6) > 0.7);
+  });
+  test('he hears it, finds it, and nobody told him', () => {
+    const wet = run({ events: [], out: [] }, 6, { kind: 'rain', tempC: 7, rainMm: 0.5 }); let sim = { ...wet.sim, act: null, pos: { x: L.PLACES.workshop.x, z: L.PLACES.workshop.z } };
+    assert.ok(!B.wildLines(sim, wet.m, wet.t).join(' ').includes(L.PLACES.stream.look)); const r = B.wildStep(sim, wet.m, wet.t);
+    assert.ok(L.knows(r.sim, 'stream')); assert.equal(B.wildStep({ ...sim, flow: 0 }, wet.m, wet.t).sim.found, undefined);
+  });
+  test('a channel carries water as far as the ground lets it, and wets what is beside it', () => {
+    const wet = run({ events: [], out: [] }, 6, { kind: 'rain', tempC: 7, rainMm: 0.5 }).m, here = { x: -14, z: 4.6 };
+    assert.equal(W.digChannel(wet, here, 'see what the stone is like', [], [], T0), null);
+    let m = wet, saw = []; for (let i = 0; i < 5; i++) { const e = m.channels && m.channels[0] ? m.channels[0].pts.at(-1) : here, d = W.digChannel(m, e, 'dig a channel to lead the water to the bean plant', [{ type: 'made', x: -9.5, z: 7.5 }], [{ name: 'a digging stick' }], T0 + i); if (!d) break; m = { ...m, channels: d.channels }; saw.push(d.saw); }
+    const c = m.channels[0]; assert.ok(c.pts.length > 8, String(c.pts.length)); assert.equal(m.channels.length, 1); console.log('channel', c.pts.length, 'wet', c.wet, saw.at(-1));
+    assert.ok(c.wet > 1); const q = c.pts[Math.max(0, c.wet - 1)]; assert.ok(W.soilAt(m, q.x, q.z) > 0.6);
+    assert.equal(W.runWater(m.channels, { on: false, level: 0 })[0].wet, 0);
+  });
+  test('light things left in the stream are carried off; stones stay', () => {
+    const wet = run({ events: [], out: [{ id: 'p1', name: 'a dry stick', place: 'stream', x: -15, z: 4.6, leftAt: T0 }, { id: 'p2', name: 'a round stone', place: 'stream', x: -15, z: 4.7, leftAt: T0 }] }, 8, { kind: 'rain', tempC: 7, rainMm: 0.5 }).m;
+    assert.equal(wet.out[0].place, 'marsh'); assert.equal(wet.out[1].place, 'stream');
+  });
+}

@@ -85,6 +85,9 @@ export const PLACES = {
   marsh: { wild: true, name: 'the marsh', x: 3, z: 20.4, look: 'low soft ground with dark still pools, tall reeds and humps of coarse grass', uses: {
     wade: { doing: 'wading about between the pools', minutes: 8, cooldown: 20, restores: { comfort: 26, curiosity: 10 } },
   } },
+  stream: { wild: true, name: 'the running water', x: -14.0, z: 4.6, look: 'quick clear water running over stones in a narrow bed', uses: {
+    dip: { doing: 'sitting with his feet in the running water', minutes: 8, cooldown: 15, restores: { comfort: 24, curiosity: 10 } },
+  } },
   ridge: { wild: true, name: 'the high ridge', x: -19.8, z: -3, look: 'a high back of bare rock, banded grey, white and rusty red, with wind-bent trees', uses: {
     lookout: { doing: 'looking out from the high rocks', minutes: 7, cooldown: 15, restores: { curiosity: 26 } },
   } },
@@ -101,7 +104,7 @@ export const COMPASS = { north: [0, -1], northeast: [H, -H], east: [1, 0], south
 export const octant = (x, z) => Object.entries(COMPASS).sort((a, b) => (b[1][0] * x + b[1][1] * z) - (a[1][0] * x + a[1][1] * z))[0][0];
 // how far that way the ground goes: to the place that lies there if there is one, or else nearly to the water
 export function wayOut(dir) {
-  const [dx, dz] = COMPASS[dir], w = WILDS.map((id) => PLACES[id]).find((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9);
+  const [dx, dz] = COMPASS[dir], w = WILDS.filter((id) => id !== 'stream').map((id) => PLACES[id]).find((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9);
   return w ? { x: w.x, z: w.z } : { x: dx * 21, z: dz * 21 };
 }
 
@@ -1092,7 +1095,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

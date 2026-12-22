@@ -1,6 +1,6 @@
 // The shape of the island's ground. Pure maths, shared by the page, the Worker and the frog's own scenery,
 // so everything that sits on the ground agrees about how high the ground is.
-import { PLACES, CAFE } from './life.js?v=20261221zf';
+import { PLACES, CAFE } from './life.js?v=20261221zh';
 
 export const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -25,7 +25,7 @@ const HILLS = [
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d }; };
 const FLAT = [
   { x: 0, z: 0, r: 3.2 },
-  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge').map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
+  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream').map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
   { x: CAFE.c.x, z: CAFE.c.z, r: 5.6 },
   { ...out(PLACES.burrow, 2.7), r: 3.4 },
   { ...out(PLACES.hill, 3.7), r: 4.2 },
@@ -44,6 +44,14 @@ function rawHeight(x, z) {
 }
 
 export function heightAt(x, z) {
+  const h = landAt(x, z);
+  if (x > 5 || z < -5 || (x > -11 && z < 9)) return h; // nowhere near it
+  const s = streamAt(x, z); if (s.d > 2.8) return h;
+  const bank = s.y + 0.1 - 0.34 * (1 - smooth(0.24, 0.64, s.d)), k = 1 - smooth(0.7, 2.8, s.d);
+  return h * (1 - k) + bank * k;
+}
+
+function landAt(x, z) {
   let h = rawHeight(x, z);
   // level ground round the places
   let keep = 1;
@@ -62,10 +70,28 @@ export function heightAt(x, z) {
   return h;
 }
 
+// ---------- the stream ----------
+// It rises under the high rocks, comes down behind the shed and goes through the marsh to the sea. Its bed is always there. Whether there is
+// water in it is another matter. Every step of it is a little lower than the last, so water can really run along it.
+const COURSE = [[-17.6, -1.0], [-16.4, 1.6], [-15.3, 4.4], [-15.7, 7.8], [-14.6, 11.2], [-11.0, 13.6], [-7.0, 15.0], [-3.4, 17.0], [-0.6, 19.0], [0.9, 21.6], [1.6, 25.2]];
+export const STREAM = (() => {
+  const at = (i) => COURSE[Math.max(0, Math.min(COURSE.length - 1, i))], out = [];
+  for (let i = 0; i < COURSE.length - 1; i++) for (let k = 0; k < 9; k++) { const t = k / 9, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1) }); }
+  out.push({ x: COURSE.at(-1)[0], z: COURSE.at(-1)[1] });
+  const n = out.length - 1; let y = 9;
+  out.forEach((p, i) => { const end = 0.02 - 0.46 * (i / n) ** 2; y = Math.min(y - 0.003, Math.max(landAt(p.x, p.z) - 0.1, end)); p.y = Math.max(y, -0.44); });
+  return out;
+})();
+// the nearest bit of the stream: how far off it is, and how high its water stands there
+export function streamAt(x, z) {
+  let d2 = Infinity, y = 0, k = 0;
+  for (let i = 0; i < STREAM.length - 1; i++) { const a = STREAM[i], b = STREAM[i + 1], dx = b.x - a.x, dz = b.z - a.z, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))), ex = a.x + dx * u - x, ez = a.z + dz * u - z, e = ex * ex + ez * ez; if (e < d2) { d2 = e; y = a.y + (b.y - a.y) * u; k = i + u; } }
+  return { d: Math.sqrt(d2), y, k };
+}
 // the real footprints of the buildings, as they stand on the ground: [place, how far out it stands, half width, half depth] (a round one has no depth)
 const BUILT = [['workshop', 2.1, 1.45, 1.15], ['shrine', 0.9, 0.8, 0.55], ['radio', 0.9, 0.7], ['mailbox', 0.9, 0.35], ['burrow', 0, 2.6]]
   .map(([id, d, w, h]) => { const P = PLACES[id], r = Math.hypot(P.x, P.z) || 1; return { ...out(P, d), ux: P.x / r, uz: P.z / r, w, h }; });
-export const underBuilding = (x, z, pad = 0) => BUILT.some((b) => { const dx = x - b.x, dz = z - b.z; return b.h === undefined ? Math.hypot(dx, dz) < b.w + pad : Math.abs(dx * b.uz - dz * b.ux) < b.w + pad && Math.abs(dx * b.ux + dz * b.uz) < b.h + pad; });
+export const underBuilding = (x, z, pad = 0) => (x < 4 && z > -3 && streamAt(x, z).d < 0.7 + pad) || BUILT.some((b) => { const dx = x - b.x, dz = z - b.z; return b.h === undefined ? Math.hypot(dx, dz) < b.w + pad : Math.abs(dx * b.uz - dz * b.ux) < b.w + pad && Math.abs(dx * b.ux + dz * b.uz) < b.h + pad; });
 export const SEA_Y = -0.42;
 export const MARSH_POOLS = [[-2.6, -1.2, 1.25], [2.4, -1.7, 0.95], [-1.5, 2.1, 1.05], [2.9, 1.5, 1.35], [-4.6, 0.9, 0.8], [0.4, -3.6, 0.8]].map(([x, z, r]) => ({ x: PLACES.marsh.x + x, z: PLACES.marsh.z + z, r }));
 export const inWater = (x, z) => Math.hypot(x - POND.x, z - POND.z) < POND.r - 0.35 && heightAt(x, z) < WATER_Y + 0.05;

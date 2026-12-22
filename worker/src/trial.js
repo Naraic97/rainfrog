@@ -16,6 +16,7 @@ export const ISLAND_LIFE = {
   shore: 'grey beach stones of every size, some of them flint, sea water, wet and dried seaweed, driftwood, empty shells, sand between the stones, shore hoppers',
   wood: 'tall old trees, deep dead leaves, fallen branches, loose bark, dry pine cones, resin on the pine trunks, ivy, ferns, bracket fungus, beetles, dark soft earth',
   marsh: 'black peat, still brown pools, tall reeds and bulrushes, sedge tussocks, soft grey clay under the water, bog moss, midges, dead stumps',
+  stream: 'cold clear running water, round smooth stones, gravel, some grey clay in the bank, soft earth that is easy to dig, water beetles, cress',
   ridge: 'bare layered rock, slabs that split flat, a band of soft white chalk, a band of rusty red earth, flint lumps in the chalk, lichen, heather, two bent pines, strong wind',
   pond: 'small silver fish and tadpoles in the water, water beetles, pond snails, reeds at the edge, soft clay and mud at the margin',
   puddle: 'a shallow rain puddle with tiny water insects and a muddy rim',

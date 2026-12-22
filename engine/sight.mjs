@@ -75,6 +75,7 @@ export function lookAround(sim, m, now, opts = {}) {
   }
   for (const id of life.WILDS) {
     const pl = life.PLACES[id];
+    if (id === 'stream' && !(sim.flow > 0.02)) { add('a dry stony dip running down through the grass', pl); continue; }
     add(life.knows(sim, id) && sim.names && sim.names[id] ? `${pl.name}: ${pl.look}` : pl.look, pl);
   }
   for (const t of (sim.things || [])) {

@@ -7,6 +7,7 @@ import * as mindmod from '../../engine/mind.mjs';
 import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, wildStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
+import { waterStep } from './water.js';
 import { drawStep, artWeather } from './art.js';
 import { placeNear } from './trial.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
@@ -71,6 +72,7 @@ export class Frog {
     sim = { ...sim, weather: m.weather, gear: gearOf(m) };
     m = pondStep(sim, m, now);
     ({ sim, m } = tick(sim, m, now, wake));
+    ({ sim, m } = waterStep(sim, m, now));
     ({ sim, m } = wildStep(sim, m, now));
     m = routeNotes(m, now);
     // time and weather work on what he carries and what he has left lying about
