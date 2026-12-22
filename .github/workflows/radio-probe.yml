@@ -1,0 +1,13 @@
+name: radio-probe
+on:
+  workflow_dispatch:
+  push:
+    paths: ['worker/src/hls.js', 'tests/radio-probe.mjs', '.github/workflows/radio-probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/radio-probe.mjs
