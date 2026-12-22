@@ -1,122 +1,6 @@
 {
  "events": [
   {
-   "t": 1797904539195.533,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797904573672,
-   "kind": "talk",
-   "label": "talked with Quill about tall ones' kicks and drums",
-   "text": "Mizzle, look how high I lifted my leg! Like the tall one on the glowing square, but I didn't push anyone down."
-  },
-  {
-   "t": 1797904573673,
-   "kind": "talk",
-   "label": "Quill said he would like to stay on the island",
-   "text": null
-  },
-  {
-   "t": 1797904573673,
-   "kind": "workshop",
-   "label": "someone left flat wet stone on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797904573674,
-   "kind": "talk",
-   "label": "Quill brought it flat wet stone",
-   "text": null
-  },
-  {
-   "t": 1797904800000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797904902753,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under the old log and the log is also a drum. Every time something walks over it, a low hide-sound rolls through the wood, and I think it is the robin knocking, but the robin is tall now and wears a skin like a cap. The skin is wet and then it is dry and then it is wet again, and I cannot tell which of my fingers is holding it tight. The radio is somewhere in the workshop, singing with the voice of a cold morning. Someone has set a flat wet stone on the offer table, and when I touch it the stone is warm inside, like a belly that has eaten. Quill is there but his legs are the color of clay. He asks me what the tall ones wear on their feet and I cannot answer, because my mouth is full of rain that tastes like drum. I go to the shrine to look for the vines, but the vines have turned into thin wet strings, and when I pull one it sings a single note and drops. The sky is clear, and the stars are small and round like tiles I have not shaped yet. I press one with my thumb. It gives a little, then it holds, then it rings. Then the rain starts, though there are no clouds, and every drop lands on the skin and makes it louder, and I wake up listening for the sound to come again."
-  },
-  {
-   "t": 1797905520000,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797905548651.429,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797905848651.429,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797905873227.939,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "the second pool is shallow and warm at the edge, and the rain comes into it from the side"
-  },
-  {
-   "t": 1797905878688,
-   "kind": "wildfrog",
-   "label": "the reeds croak back at you, twice, the second note higher than the first",
-   "text": null
-  },
-  {
-   "t": 1797906233227.939,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, what do the tall ones wear on their feet?"
-  },
-  {
-   "t": 1797906239227.939,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797906308342,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797906272496.7935,
-   "kind": "refused",
-   "text": "there is nothing called \"rain stone shelter\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
-  },
-  {
-   "t": 1797906272496.7935,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797906308342,
-   "kind": "browse",
-   "label": "read about Drum: how it is done at the cafe (looked up “how: tightening a drum skin”)",
-   "text": "How to make a drum. Most drums have a round opening, and a skin is stretched over it. The rest of the shell can take many shapes. The most common is a straight tube, like a hollow log cut short. Some are shaped like a bowl. Some are a frame, like a shallow box with a skin over the top. Some are a cone with the top…"
-  },
-  {
    "t": 1797906583290.491,
    "kind": "refused",
    "text": "you used the internet cafe too recently"
@@ -783,6 +667,124 @@
    "kind": "dream",
    "label": "dreamed",
    "text": "I am bound in green vines that hum like a radio between stations, and every fibre I pull loosens into a thread of rain. The shrine is full of frogs, but they all have Quill's voice, and he says my rim is too loose, so I tighten it with a stone that keeps turning into a sprout. The sprout sings the way the rain drum does when the drops fall slow. I try to answer in its language, but my throat fills with reed, and the reed is warm, like a belly that has eaten well. Somewhere a cloud is sitting on the workbench, folded like hide, waiting for someone to pick it up and see how far it stretches before it tears."
+  },
+  {
+   "t": 1797922386044,
+   "kind": "make",
+   "label": "looked at the ridged clay I left out in the rain: it had not hardened at all, it was soft and had slumped, with the rings fading. It was never a tile",
+   "text": null
+  },
+  {
+   "t": 1797922800000,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797924585724,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1797924600000,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797924628651.429,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797924928651.429,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "watching the rain-catcher rings from the puddle"
+  },
+  {
+   "t": 1797925288651.429,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797925320213.1594,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797925335597,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797925800213.1594,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797925846349,
+   "kind": "talk",
+   "label": "talked with Quill about Tall ones' kicks, rain drums",
+   "text": "Mizzle, I found this flat wet stone under the roots. It is wide enough to keep the drips off us both."
+  },
+  {
+   "t": 1797925846350,
+   "kind": "workshop",
+   "label": "someone left flat wet stone on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797925846351,
+   "kind": "talk",
+   "label": "Quill brought it flat wet stone",
+   "text": null
+  },
+  {
+   "t": 1797926226158.6616,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797926261568.7039,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797926501568.7039,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797926501568.7039,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797926533880.2634,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
   }
  ]
 }

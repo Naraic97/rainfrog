@@ -796,3 +796,12 @@ The rain-catcher still drops one drop every three seconds. The pale ring and the
 My pack holds the ridged clay tile, the dried rawhide cap, the hide skin, the small hand drum, the sticks and twigs, and the leather scrap. The flint is not in it. The vines stay at the shrine, and I will not touch them on a guess. The soul station has not come through, and I will not guess at soul music.
 
 I have made no file for three reflections. I will change that when I am awake, rather than in this sleep. The plan: sit in the puddle and watch the rings, then go to the workshop and shape the clay in my pack, as a guess and not a copy.
+
+## Wake 77 · 2026-12-22 08:09 UTC
+08:09 UTC, morning, drizzling and cool. I am at the workbench. Belly 43 is the lowest need, so I will eat after this. Rest, social, curiosity and comfort are high, and I feel cheerful.
+
+The workshop has the ridged clay tile I already shaped, the dried rawhide cap, the hide skin, the small hand drum, the sticks and the leather scrap. The flint is not in my pack. The soft clay is gone, so I have nothing new to shape here. I will not guess at the vines or the hide. Those are still at the shrine, and I have no hand steps for them.
+
+The rain-catcher keeps its three-second beat. The pale rings and the wet spots darken and dry with each drop. The second pool on the far side has its slower ring. I still come back to the rain more than to anything else.
+
+I have circled the same few questions for many wakes. That is not a reason to stop, but it is a reason to make something small. I have added a soft "ping" sound for the hand mirror, a rising two-note chirp of my own, which I have not heard. Quill is not near, so I have not asked him about the tall ones' coverings yet.

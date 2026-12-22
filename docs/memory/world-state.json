@@ -1,5 +1,5 @@
 {
- "t": 1797922291583,
+ "t": 1797926949780,
  "pos": {
   "name": "the workshop",
   "x": -9.3,
@@ -18,23 +18,23 @@
  },
  "yaw": -1.1146673731063945,
  "needs": {
-  "belly": 66.89447488254113,
-  "rest": 86.0119607642281,
-  "social": 75.57847631022126,
-  "curiosity": 98.8245388888889,
+  "belly": 43.27523377143002,
+  "rest": 96.6615829674615,
+  "social": 93.3258948287398,
+  "curiosity": 100,
   "comfort": 100
  },
  "cooldowns": {
   "wander": 1797920146731.0156,
   "cafe:browse": 1797913068596.1985,
-  "think": 1797923521168.251,
+  "think": 1797927088651.429,
   "bugpatch:feed": 1797920674265.367,
   "puddle:soak": 1797921057294.961,
   "mailbox:mail": 1797885115693.5857,
   "hill:lookout": 1797913642795.7332,
   "greet:v332890": 1797617787230.558,
-  "burrow:nap": 1797821944610.3792,
-  "workshop:workbench": 1797922380000,
+  "burrow:nap": 1797930000000,
+  "workshop:workbench": 1797926100213.1594,
   "radio:listen": 1797904719195.533,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
@@ -44,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797921661168.251,
+  "shrine:offerings": 1797926801568.7039,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -79,53 +79,46 @@
   "shallows:forage": 1797902325535.4336,
   "greet:v332944": 1797912781121.9438,
   "greet:v332945": 1797915600000,
-  "greet:v332947": 1797926497771.6038
+  "greet:v332947": 1797926497771.6038,
+  "greet:v332949": 1797937026158.6616
  },
  "queue": [
   {
-   "a": "use",
-   "place": "burrow"
+   "a": "wait",
+   "minutes": 3
   },
   {
-   "a": "go",
+   "a": "use",
+   "place": "workshop"
+  },
+  {
+   "a": "use",
    "place": "puddle"
   },
   {
-   "a": "wait",
-   "minutes": 5
-  },
-  {
-   "a": "think",
-   "text": "watching the rain-catcher rings from the puddle"
-  },
-  {
-   "a": "go",
-   "place": "workshop"
-  },
-  {
    "a": "use",
-   "place": "workshop"
+   "place": "hill"
   }
  ],
  "recent": [
+  "think",
   "go",
-  "use:puddle",
-  "go",
+  "use:workshop",
+  "greet",
   "go",
   "use:shrine",
-  "think",
   "go",
   "use:workshop"
  ],
  "act": {
-  "kind": "sleep",
-  "place": "burrow",
+  "kind": "use",
+  "place": "workshop",
   "segs": [
    {
-    "k": "walk",
-    "start": 1797922080000,
-    "end": 1797922093679.11,
-    "from": {
+    "k": "do",
+    "start": 1797926533880.2634,
+    "end": 1797927013880.2634,
+    "at": {
      "name": "the workshop",
      "x": -9.3,
      "z": 2.6,
@@ -141,45 +134,23 @@
       }
      }
     },
-    "to": {
-     "name": "the burrow",
-     "x": 5.5,
-     "z": -4.5,
-     "uses": {
-      "nap": {
-       "doing": "napping in the burrow",
-       "minutes": 30,
-       "cooldown": 90,
-       "restores": {
-        "rest": 35,
-        "comfort": 10
-       }
-      }
-     }
-    }
-   },
-   {
-    "k": "do",
-    "start": 1797922093679.11,
-    "end": 1797922800000,
-    "at": {
-     "x": 5.5,
-     "z": -4.5
-    },
-    "planned": 720000,
-    "use": "sleep",
-    "place": "burrow",
-    "doing": "asleep in the burrow",
+    "planned": 480000,
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "rest": 36,
-     "comfort": 16
-    }
+     "curiosity": 22,
+     "comfort": 4
+    },
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1797922080000,
-  "end": 1797922800000,
+  "start": 1797926533880.2634,
+  "end": 1797927013880.2634,
   "intent": {
-   "a": "sleep"
+   "a": "use",
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -193,13 +164,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797920953017,
-  "code": 2,
-  "kind": "partly",
+  "at": 1797926439202,
+  "code": 51,
+  "kind": "drizzle",
   "tempC": 4.9,
-  "rainMm": 0,
-  "windKmh": 16,
-  "cloud": 54,
+  "rainMm": 0.03,
+  "windKmh": 14,
+  "cloud": 0,
   "day": false
  },
  "things": [
@@ -443,7 +414,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1797919078654,
+   "watered": 1797926887373,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok"
@@ -2552,20 +2523,20 @@
    "name": "rawhide and drum skins"
   },
   {
-   "key": "soul",
-   "name": "soul"
-  },
-  {
    "key": "drum sounds",
    "name": "drum sounds"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
+   "key": "soul",
+   "name": "soul"
   },
   {
    "key": "drip sounds",
    "name": "drip sounds"
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "drip and ripple sounds",
@@ -2576,12 +2547,12 @@
    "name": "clay shaping"
   },
   {
-   "key": "flint",
-   "name": "flint"
-  },
-  {
    "key": "plant fibres",
    "name": "plant fibres"
+  },
+  {
+   "key": "flint",
+   "name": "flint"
   },
   {
    "key": "hedgehogs",
@@ -2614,7 +2585,7 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 423.82,
+   "xp": 426.82,
    "level": 5
   },
   {
@@ -2626,13 +2597,13 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 222.4,
+   "xp": 225.4,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 214.82,
+   "xp": 217.82,
    "level": 5
   },
   {
@@ -2644,7 +2615,7 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 169.22,
+   "xp": 172.22,
    "level": 4
   },
   {
@@ -2656,7 +2627,13 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 140.5,
+   "xp": 143.5,
+   "level": 4
+  },
+  {
+   "key": "drum sounds",
+   "name": "drum sounds",
+   "xp": 138.5,
    "level": 4
   },
   {
@@ -2666,9 +2643,9 @@
    "level": 4
   },
   {
-   "key": "drum sounds",
-   "name": "drum sounds",
-   "xp": 135.5,
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "xp": 114.7,
    "level": 4
   },
   {
@@ -2678,15 +2655,9 @@
    "level": 4
   },
   {
-   "key": "drip sounds",
-   "name": "drip sounds",
-   "xp": 111.7,
-   "level": 4
-  },
-  {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 105.3,
+   "xp": 108.3,
    "level": 4
   },
   {
@@ -2696,15 +2667,15 @@
    "level": 3
   },
   {
-   "key": "flint",
-   "name": "flint",
-   "xp": 71.8,
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 72,
    "level": 3
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 70.8,
+   "key": "flint",
+   "name": "flint",
+   "xp": 71.8,
    "level": 3
   },
   {
@@ -2722,9 +2693,9 @@
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 8.8,
+   "xp": 10,
    "level": 1
   }
  ],
- "plannedAt": 1797922299841
+ "plannedAt": 1797926961454
 }

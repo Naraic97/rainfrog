@@ -7,8 +7,8 @@
    "why": "The rain-catcher's rings, the second ring, the wet spots and the second pool. I keep coming back to them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 75,
-   "mentions": 29,
+   "last": 77,
+   "mentions": 30,
    "history": [
     [
      46,
@@ -125,6 +125,10 @@
     [
      75,
      5
+    ],
+    [
+     77,
+     5
     ]
    ]
   },
@@ -132,11 +136,11 @@
    "key": "sounds",
    "name": "sounds",
    "strength": 3,
-   "why": "I want to know how a sound can grow into a call. My drip and ripple are still untested guesses.",
+   "why": "I want to know how a sound can grow into a call. My drip, ripple and ping are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 75,
-   "mentions": 27,
+   "last": 77,
+   "mentions": 28,
    "history": [
     [
      6,
@@ -245,6 +249,10 @@
     [
      75,
      3
+    ],
+    [
+     77,
+     3
     ]
    ]
   },
@@ -343,8 +351,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 75,
-   "mentions": 22,
+   "last": 77,
+   "mentions": 23,
    "history": [
     [
      53,
@@ -433,6 +441,10 @@
     [
      75,
      2
+    ],
+    [
+     77,
+     2
     ]
    ]
   },
@@ -443,8 +455,8 @@
    "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 75,
-   "mentions": 10,
+   "last": 77,
+   "mentions": 11,
    "history": [
     [
      37,
@@ -484,6 +496,86 @@
     ],
     [
      75,
+     2
+    ],
+    [
+     77,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "strength": 2,
+   "why": "The shrine vine peels into long fibres, and I still do not know how they are got out.",
+   "first": 60,
+   "firstAt": "2026-12-21 12:03 UTC",
+   "last": 77,
+   "mentions": 16,
+   "history": [
+    [
+     60,
+     2
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     64,
+     3
+    ],
+    [
+     65,
+     2
+    ],
+    [
+     66,
+     1
+    ],
+    [
+     67,
+     1
+    ],
+    [
+     67,
+     2
+    ],
+    [
+     68,
+     2
+    ],
+    [
+     69,
+     2
+    ],
+    [
+     71,
+     2
+    ],
+    [
+     72,
+     1
+    ],
+    [
+     74,
+     1
+    ],
+    [
+     77,
      2
     ]
    ]
@@ -672,38 +764,6 @@
    "history": [
     [
      74,
-     2
-    ],
-    [
-     75,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "clay and shaping",
-   "name": "clay and shaping",
-   "strength": 2,
-   "why": "The clay tile is shaped, and I want to see what my hands can make of more clay.",
-   "first": 21,
-   "firstAt": "2026-12-19 13:52 UTC",
-   "last": 75,
-   "mentions": 5,
-   "history": [
-    [
-     21,
-     1
-    ],
-    [
-     71,
-     2
-    ],
-    [
-     72,
-     2
-    ],
-    [
-     73,
      2
     ],
     [
@@ -1865,62 +1925,18 @@
    ]
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
+   "key": "clay and shaping",
+   "name": "clay and shaping",
    "strength": 1,
-   "why": "The shrine vine peels into fibres, and I have no steps for it yet.",
-   "first": 60,
-   "firstAt": "2026-12-21 12:03 UTC",
-   "last": 74,
-   "mentions": 15,
+   "why": "The tile is shaped, and I wonder what my hands can make next.",
+   "first": 21,
+   "firstAt": "2026-12-19 13:52 UTC",
+   "last": 77,
+   "mentions": 6,
    "history": [
     [
-     60,
-     2
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     62,
-     3
-    ],
-    [
-     63,
-     3
-    ],
-    [
-     64,
-     3
-    ],
-    [
-     65,
-     2
-    ],
-    [
-     66,
+     21,
      1
-    ],
-    [
-     67,
-     1
-    ],
-    [
-     67,
-     2
-    ],
-    [
-     68,
-     2
-    ],
-    [
-     69,
-     2
     ],
     [
      71,
@@ -1928,10 +1944,18 @@
     ],
     [
      72,
-     1
+     2
     ],
     [
-     74,
+     73,
+     2
+    ],
+    [
+     75,
+     2
+    ],
+    [
+     77,
      1
     ]
    ]
@@ -2597,12 +2621,12 @@
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 75
+   "last": 77
   },
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 75
+   "last": 77
   }
  ],
  "pastWants": [
