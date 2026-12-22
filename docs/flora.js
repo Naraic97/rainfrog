@@ -1,8 +1,8 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zb';
-import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zb';
-import { PLACES, CAFE } from './life.js?v=20261221zb';
+import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zc';
+import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zc';
+import { PLACES, CAFE } from './life.js?v=20261221zc';
 
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
@@ -44,7 +44,7 @@ export function makeFlora(THREE, scene) {
   const rounds = trees.filter((t) => !t.pine), pines = trees.filter((t) => t.pine);
   const roundM = new THREE.InstancedMesh(roundG, std(0x5f9a58), Math.max(1, rounds.length));
   const pineM = new THREE.InstancedMesh(pineG, std(0x3f7a56), Math.max(1, pines.length));
-  trees.forEach((t) => { t.k = underBuilding(t.x, t.z, 0.35) ? 0.0001 : 1; });
+  trees.forEach((t) => { const near = Math.hypot(t.x - CAFE.c.x, t.z - CAFE.c.z) < 7.8 || Math.hypot(t.x - PLACES.workshop.x, t.z - PLACES.workshop.z) < 5; t.k = underBuilding(t.x, t.z, 0.35) || (near && Math.floor(t.rot * 1000) % 5 < 3) ? 0.0001 : 1; /* some room round the cafe and the shed */ });
   const writeTrees = () => {
     const qr = new THREE.Quaternion(), qi = new THREE.Quaternion();
     trees.forEach((t, i) => { const k = t.k; qr.setFromEuler(e.set(0, t.rot, 0)); m.compose(pos.set(t.x, t.y + 0.5 * t.s * k, t.z), qr, sc.set(t.s * k, t.s * k * (t.pine ? 1.2 : 1.5), t.s * k)); trunks.setMatrixAt(i, m); });
@@ -106,6 +106,7 @@ export function makeFlora(THREE, scene) {
 
   // trees are solid: they never fade, shrink or move out of the way
   return {
+    tall: trees.filter((t) => t.k === 1).map((t) => ({ x: t.x, z: t.z, r: 0.62 * t.s })),
     update(cam, at, dt) { wind.value += dt || 0; },
     clear,
     solids: [...trees.filter((t) => t.k === 1).map((t) => ({ x: t.x, z: t.z, r: 0.2 * t.s + 0.05 })), ...rocks.filter((r) => !r.off).map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],

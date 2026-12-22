@@ -8,7 +8,7 @@ export const HOUR = 3600000;
 export const DAY = 86400000;
 export const SPEED = 1.2; // walking speed, units per second
 let SLOW = 1; // 1 normally; less when his head is strange (set from the state at the start of advance)
-export const ISLAND_RADIUS = 16;
+export const ISLAND_RADIUS = 24;
 
 export const NEEDS = ['belly', 'rest', 'social', 'curiosity', 'comfort'];
 export const START_NEED = 80;
@@ -74,7 +74,36 @@ export const PLACES = {
   mailbox: { name: 'the mailbox', x: -0.6, z: -6.6, uses: {
     mail: { doing: 'checking the mailbox', minutes: 3, cooldown: 30, restores: { social: 20 } },
   } },
+  // Further out. He does not know these are there until he has walked to them (see `knows`), and nothing may tell him first.
+  // `look` is only what anyone standing near would see. The name is what it is called until he gives it one of his own.
+  shore: { wild: true, name: 'the stony shore', x: 20.6, z: 4.4, look: 'a long bank of grey stones going down to moving water, with pale bent wood and dark wet weed along it', uses: {
+    comb: { doing: 'turning over stones along the water', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 14 } },
+  } },
+  wood: { wild: true, name: 'the deep wood', x: -6, z: -20, look: 'tall trees standing close together, dim underneath, with a deep floor of old leaves', uses: {
+    rootle: { doing: 'rootling through the deep leaves under the trees', minutes: 8, cooldown: 55, restores: { belly: 18, comfort: 8 } },
+  } },
+  marsh: { wild: true, name: 'the marsh', x: 3, z: 20.4, look: 'low soft ground with dark still pools, tall reeds and humps of coarse grass', uses: {
+    wade: { doing: 'wading about between the pools', minutes: 8, cooldown: 20, restores: { comfort: 26, curiosity: 10 } },
+  } },
+  ridge: { wild: true, name: 'the high ridge', x: -19.8, z: -3, look: 'a high back of bare rock, banded grey, white and rusty red, with wind-bent trees', uses: {
+    lookout: { doing: 'looking out from the high rocks', minutes: 7, cooldown: 15, restores: { curiosity: 26 } },
+  } },
 };
+// what he has found by walking there, and what he calls it
+export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
+const PLAIN_NAME = Object.fromEntries(WILDS.map((id) => [id, PLACES[id].name]));
+export const knows = (s, id) => !!PLACES[id] && (!PLACES[id].wild || ((s && s.found) || []).includes(id));
+export const knownPlaces = (s) => Object.fromEntries(Object.entries(PLACES).filter(([id]) => knows(s, id)));
+export function applyNames(s) { for (const id of WILDS) PLACES[id].name = (s && s.names && typeof s.names[id] === 'string' && s.names[id]) || PLAIN_NAME[id]; }
+// which way he can set off. x runs east, z runs south.
+const H = Math.SQRT1_2;
+export const COMPASS = { north: [0, -1], northeast: [H, -H], east: [1, 0], southeast: [H, H], south: [0, 1], southwest: [-H, H], west: [-1, 0], northwest: [-H, -H] };
+export const octant = (x, z) => Object.entries(COMPASS).sort((a, b) => (b[1][0] * x + b[1][1] * z) - (a[1][0] * x + a[1][1] * z))[0][0];
+// how far that way the ground goes: to the place that lies there if there is one, or else nearly to the water
+export function wayOut(dir) {
+  const [dx, dz] = COMPASS[dir], w = WILDS.map((id) => PLACES[id]).find((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9);
+  return w ? { x: w.x, z: w.z } : { x: dx * 21, z: dz * 21 };
+}
 
 // The burrow is his home, and it is hollow. ox, oz point away from the middle of the island, so the door is on the other side.
 export const HOME = (() => { const b = PLACES.burrow, r = Math.hypot(b.x, b.z); return { x: b.x, z: b.z, r: 2.5, lift: 0.1, ox: b.x / r, oz: b.z / r }; })();
@@ -491,11 +520,14 @@ export function refusal(s, intent) {
   if (intent.a === 'use') {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
-    if (!u) return `there is no place called ${intent.place}`;
+    if (!u || !knows(s, intent.place)) return `there is no place called ${intent.place}`;
     if (u.requires && !s.abilities.includes(u.requires)) return `${PLACES[intent.place].name} is not open to you yet`;
     if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t) return `you used ${PLACES[intent.place].name} too recently`;
   } else if (intent.a === 'go') {
-    if (!PLACES[intent.place]) return `there is no place called ${intent.place}`;
+    if (!knows(s, intent.place)) return `there is no place called ${intent.place}`;
+  } else if (intent.a === 'explore') {
+    if (!COMPASS[intent.dir]) return 'to set off somewhere you need a direction, such as north or south-west';
+    if ((s.cooldowns.explore || 0) > t) return 'you only just came back from a long walk';
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     if (!v) return 'nobody is visiting right now';
@@ -543,7 +575,9 @@ function stepNeeds(s, act, a, b) {
 }
 
 function walkSeg(from, to, start) {
-  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000);
+  // out past the ground he has worn flat it is rough going: thick grass, roots, stones
+  let rough = 0; for (let i = 0; i <= 8; i++) if (Math.hypot(from.x + (to.x - from.x) * i / 8, from.z + (to.z - from.z) * i / 8) > 15.5) rough += 1 / 9;
+  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough));
   return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to } };
 }
 
@@ -636,6 +670,12 @@ function buildAct(s, intent, cap) {
     place = intent.place;
     addWalk(PLACES[place]);
     addDo({ ms: 20000, extra: { use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
+  } else if (intent.a === 'explore') {
+    // a long walk: out to where the ground he knows stops, a pause, then on
+    const to = wayOut(intent.dir), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
+    if (dist(at, to) > 9) { addWalk({ x: to.x * 14.6 / r, z: to.z * 14.6 / r }); look(1, 'stopping to look at the ground ahead'); }
+    addWalk(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 }));
+    addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
   } else if (intent.a === 'wander') {
     const ang = rnd(s.seed, t, 7) * Math.PI * 2;
     const rad = 2 + rnd(s.seed, t, 8) * 3;
@@ -731,7 +771,7 @@ function autopilot(s) {
   const r = rnd(s.seed, t, 1);
   if (r < 0.5) return { a: 'amble' };
   if (r < 0.72) {
-    const ids = Object.keys(PLACES);
+    const ids = Object.keys(PLACES).filter((id) => knows(s, id));
     const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
     return refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
   }
@@ -783,7 +823,7 @@ function startNext(s, events) {
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
     act = buildAct(s, intent, nextSleepStart(s.t));
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
-    if (['use', 'wander', 'think', 'go', 'greet', 'touch'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
+    if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }
   s.act = act;
   const doSeg = act.segs.find((g) => g.k === 'do');
@@ -814,6 +854,7 @@ function finish(s, act) {
 // Bring the state forward to `now`. Returns a new state and the things that happened on the way.
 export function advance(state, now) {
   const s = structuredClone(state);
+  applyNames(s);
   SLOW = Math.min(1, Math.max(0.3, Number(s.slow) || 1));
   const events = [];
   if (now - s.t > 3 * DAY) { s.t = now - 3 * DAY; s.act = null; }
@@ -835,7 +876,7 @@ export function advance(state, now) {
 // Nothing here changes the state. It is all worked out from the clock, so every viewer sees the same frog.
 
 // how far it potters about while it waits, thinks, or has a look round (in island units)
-const STROLL = { greet: 0.35, wander: 1.8, look: 0.8, say: 0.3, amble: 1.0 }; // waiting and thinking are done sitting still
+const STROLL = { comb: 1.3, rootle: 1.1, wade: 1.6, greet: 0.35, wander: 1.8, look: 0.8, say: 0.3, amble: 1.0 }; // waiting and thinking are done sitting still
 const GAIT = 0.38; // how often it stops and starts while pottering (radians per second)
 
 // where it is, and which way it is heading, as it potters about around `seg.at`
@@ -930,6 +971,7 @@ const FIDGETS = {
   soak: [['splash', 50], ['croak', 25], ['look', 15]],
   swim: [['splash', 45], ['look', 25], ['croak', 15]],
   smell: [['sniff', 90]],
+  comb: [['sniff', 40], ['look', 25]], rootle: [['sniff', 60], ['hop', 8]], wade: [['splash', 40], ['croak', 15], ['look', 15]],
   read: [['look', 40]],
   lookout: [['croak', 20], ['hop', 8]],
   browse: [['look', 20]],
@@ -977,7 +1019,7 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

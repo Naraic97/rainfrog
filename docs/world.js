@@ -1,27 +1,28 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zb';
-import * as life from './life.js?v=20261221zb';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zb';
-import { makeWeather } from './weather.js?v=20261221zb';
-import { makeCritters } from './critters.js?v=20261221zb';
-import { makeHome } from './home.js?v=20261221zb';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221zb';
-import { makeQuill } from './quill.js?v=20261221zb';
-import './voice.js?v=20261221zb';
-import './inspect.js?v=20261221zb';
-import * as solidMod from './solid.js?v=20261221zb';
+import { makeFrog } from './frog.js?v=20261221zc';
+import * as life from './life.js?v=20261221zc';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zc';
+import { makeWeather } from './weather.js?v=20261221zc';
+import { makeCritters } from './critters.js?v=20261221zc';
+import { makeHome } from './home.js?v=20261221zc';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221zc';
+import { makeQuill } from './quill.js?v=20261221zc';
+import './voice.js?v=20261221zc';
+import './inspect.js?v=20261221zc';
+import * as solidMod from './solid.js?v=20261221zc';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221zb';
-import { makePond } from './pond.js?v=20261221zb';
-import { makeWaterFx } from './waterfx.js?v=20261221zb';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zb';
-import { makeFlies } from './flies.js?v=20261221zb';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zb';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zb';
-import './picture.js?v=20261221zb';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221zc';
+import { makePond } from './pond.js?v=20261221zc';
+import { makeWaterFx } from './waterfx.js?v=20261221zc';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zc';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zc';
+import { makeFlies } from './flies.js?v=20261221zc';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zc';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zc';
+import './picture.js?v=20261221zc';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -47,7 +48,7 @@ scene.add(sun);
 
 // the ground: a grid of points lifted by terrain.js, shaded so hills, banks and the pond read at a glance
 const R = life.ISLAND_RADIUS + 1;
-const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 150, 150);
+const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 200, 200);
 groundGeo.rotateX(-Math.PI / 2);
 {
   const pos = groundGeo.attributes.position;
@@ -58,13 +59,14 @@ groundGeo.rotateX(-Math.PI / 2);
     const r = Math.hypot(x, z);
     if (r > R) { x *= R / r; z *= R / r; pos.setX(i, x); pos.setZ(i, z); } // square corners fold into a round edge
     const h = heightAt(x, z);
-    pos.setY(i, r > R - 0.05 ? -0.35 : h);
+    pos.setY(i, h);
     // greener in the low ground, paler and drier on the tops, sandy at the pond, darker under the water
     const dp = Math.hypot(x - POND.x, z - POND.z);
     const hill = Math.min(1, Math.max(0, h / 1.6));
     c.setRGB(1.02 - 0.12 * hill + (Math.sin(x * 0.9) * Math.cos(z * 0.8)) * 0.03, 1.0 + 0.05 * hill, 0.98 - 0.1 * hill);
     if (dp < POND.r + 1.0) { const s = Math.min(1, Math.max(0, (POND.r + 1.0 - dp) / 1.2)); c.r += 0.28 * s; c.g += 0.05 * s; c.b -= 0.12 * s; }
     if (h < -0.15) { const d = Math.min(1, -h / 0.7); c.multiplyScalar(1 - 0.35 * d); }
+    wildTint(c, x, z, Math.min(r, R));
     col.set([c.r, c.g, c.b], i * 3);
   }
   groundGeo.computeVertexNormals();
@@ -86,11 +88,12 @@ scene.add(ground);
 // the rim and underside, so the island looks like a thick slab of turf
 const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x7d6a52, roughness: 1, side: THREE.DoubleSide }));
 rim.position.y = -0.8;
-scene.add(rim);
+rim.visible = false; // the sea comes up over it now
+const wilds = makeWilds(THREE, scene);
 const pondFx = makePond(THREE, scene);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
-addSolids(flora.solids);
+addSolids(flora.solids); addSolids(wilds.solids);
 
 const shadow = new THREE.Mesh(
   new THREE.CircleGeometry(1.35 * 0.7, 40),
@@ -107,6 +110,17 @@ const quillChar = makeQuill(THREE, scene, life);
 // pointing at a body: raycast against the frog and Quill. Hover shows a popup, a click opens the card.
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 
+// which way round to stand so that no tree is between the viewer and him: the smallest turn from the way it wants to look that gives a clear view
+let frame20 = 0, swing = 0;
+const tallThings = [...flora.tall, ...wilds.tall];
+function clearSide(want, far) {
+  const T = camTarget, D = far + (Math.min(far, 7) - far) * wilds.canopy(T.x, T.z), close = tallThings.filter((t) => Math.hypot(t.x - T.x, t.z - T.z) < D + 1.5);
+  if (!close.length) return 0;
+  const inWay = (yaw) => { const dx = Math.sin(yaw), dz = Math.cos(yaw); let n = 0; for (const t of close) { const u = (t.x - T.x) * dx + (t.z - T.z) * dz; if (u > 0.4 && u < D + 0.6 && Math.abs((t.x - T.x) * dz - (t.z - T.z) * dx) < t.r + 0.35 + 0.35 * (1 - u / D)) n += 1; } return n; };
+  let best = swing, score = inWay(want + swing) + Math.abs(swing) * 0.12 - 0.25; // it stays where it is unless somewhere is really better
+  for (let k = 0; k <= 15; k++) for (const o of k ? [k * 0.2, -k * 0.2] : [0]) { const c = inWay(want + o) + Math.abs(o) * 0.12; if (c < score) { score = c; best = o; } }
+  return best;
+}
 const pickAt = (ev) => {
   const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
@@ -214,7 +228,7 @@ async function loadSnapshot() {
       if (r.ok) {
         const d = await r.json();
         if (d && good(d.sim)) {
-          sim = d.sim; lastAdvance = 0;
+          sim = d.sim; lastAdvance = 0; life.applyNames(sim);
           creations.sync(d.creations);
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
@@ -268,7 +282,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zb'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zc'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -419,17 +433,18 @@ renderer.setAnimationLoop(() => {
   camTarget.z += (p.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
   camTarget.y += ((gy + 1) - camTarget.y) * (1 - Math.exp(-dt * 2.5));
   const aspect = camera.aspect;
-  const dist = view.dist * (aspect < 0.9 ? 1.5 : 1);
+  const under = wilds.canopy(camTarget.x, camTarget.z), dist0 = view.dist * (aspect < 0.9 ? 1.5 : 1), dist = dist0 + (Math.min(dist0, aspect < 0.9 ? 8.5 : 6.6) - dist0) * under, pitch = view.pitch + (Math.min(view.pitch, 0.15) - view.pitch) * under;
   // unless someone is steering, the camera drifts round to the front of the frog so its face and little habits can be seen
   if (!touched && !viewAidOn) {
     const look = home.lookIn(p.x, p.z) ?? heading + 0.4; // at home with pictures up, the view comes round to the wall
-    const d = Math.atan2(Math.sin(look - view.yaw), Math.cos(look - view.yaw));
+    if (frame20++ % 20 === 0) swing = clearSide(look, view.dist * (aspect < 0.9 ? 1.5 : 1));
+    const d = Math.atan2(Math.sin(look + swing - view.yaw), Math.cos(look + swing - view.yaw));
     view.yaw += d * (1 - Math.exp(-dt * 0.45));
   }
   const yaw = view.yaw + (touched ? 0 : Math.sin(t * 0.25) * 0.12);
-  const cx = camTarget.x + dist * Math.cos(view.pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(view.pitch) * Math.cos(yaw);
+  const cx = camTarget.x + dist * Math.cos(pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(pitch) * Math.cos(yaw);
   // never dip into a hill: stay above the ground at the camera's own spot
-  camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(view.pitch), heightAt(cx, cz) + 0.7), cz);
+  camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
   camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z);
   if (shot) {
     // a view from his eyes, a close look at something, or the whole island from above
@@ -443,7 +458,7 @@ renderer.setAnimationLoop(() => {
       camera.lookAt(shot.x, heightAt(shot.x, shot.z) + 0.5, shot.z);
     } else { camera.position.set(0, 38, 0.01); camera.lookAt(0, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
   }
-  flora.update(camera.position, frog.group.position, dt);
+  flora.update(camera.position, frog.group.position, dt); wilds.update(t);
   renderer.render(scene, camera);
 
   // when the hedgehog visits they really talk: one line at a time, each over the one who says it

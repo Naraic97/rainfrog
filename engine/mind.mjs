@@ -46,14 +46,14 @@ export function parsePlan(text, maxSteps) {
   for (const raw of String(text || '').split('\n')) {
     const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
     if (!line) continue;
-    const m = line.match(/^(use|go|touch|play|wander|think|say|wait)\b\s*(.*)$/i);
+    const m = line.match(/^(use|go|touch|play|wander|explore|think|say|wait)\b\s*(.*)$/i);
     if (!m) { problems.push(`plan line not understood: "${line.slice(0, 60)}"`); continue; }
     const verb = m[1].toLowerCase();
     const rest = m[2].trim();
     if (intents.length >= maxSteps) { problems.push(`plan: only ${maxSteps} steps are kept, the rest were dropped`); break; }
     if (verb === 'use' || verb === 'go') {
       const id = rest.toLowerCase().replace(/^(the|to)\s+/, '').replace(/[^a-z]/g, '');
-      if (!life.PLACES[id]) { problems.push(`plan: "${line.slice(0, 40)}" is not a place (places: ${Object.keys(life.PLACES).join(', ')})`); continue; }
+      if (!life.PLACES[id]) { problems.push(`plan: "${line.slice(0, 40)}" is not a place (places: ${Object.keys(life.PLACES).filter((x) => !life.PLACES[x].wild).join(', ')}, and anywhere else you have found)`); continue; }
       intents.push({ a: verb, place: id });
     } else if (verb === 'touch') {
       const name = clean(rest.replace(/^(the|a|an)\s+/i, '').replace(/^["“]|["”]$/g, ''), 40);
@@ -64,6 +64,10 @@ export function parsePlan(text, maxSteps) {
       const name = clean((pm ? pm[1] : rest).replace(/^(the|a|an|my)\s+/i, '').replace(/^["“]|["”]$/g, ''), 40);
       if (!name) { problems.push('plan: play needs the name of something you made'); continue; }
       intents.push({ a: 'touch', thing: name, pattern: pm && pm[2] ? pm[2].trim() : '' });
+    } else if (verb === 'explore') {
+      const dir = rest.toLowerCase().replace(/[^a-z]/g, '').match(/^(?:to|the)*(north(?:east|west)?|south(?:east|west)?|east|west)/);
+      if (!dir) { problems.push('plan: explore needs a direction, such as north or south-west'); continue; }
+      intents.push({ a: 'explore', dir: dir[1] });
     } else if (verb === 'wander') intents.push({ a: 'wander' });
     else if (verb === 'think') intents.push({ a: 'think', text: clip(clean(rest, 1500), 800) || undefined });
     else if (verb === 'say') {
@@ -501,7 +505,7 @@ export function describeBody(sim, events, n, nowMs) {
   const p = life.pose(sim, nowMs);
   const needs = life.NEEDS.map((k) => `${k} ${Math.round(sim.needs[k])}`).join(', ');
   const mood = life.moodLabel(life.moodOf(sim.needs));
-  const places = Object.entries(life.PLACES).filter(([, pl]) => { const u0 = Object.values(pl.uses)[0]; return !(u0.requires && !sim.abilities.includes(u0.requires)); }).map(([id, pl]) => {
+  const places = Object.entries(life.PLACES).filter(([id, pl]) => { if (!life.knows(sim, id)) return false; const u0 = Object.values(pl.uses)[0]; return !(u0.requires && !sim.abilities.includes(u0.requires)); }).map(([id, pl]) => {
     const [uid, u] = Object.entries(pl.uses)[0];
     const closed = u.requires && !sim.abilities.includes(u.requires);
     const wait = Math.max(0, Math.ceil(((sim.cooldowns[`${id}:${uid}`] || 0) - nowMs) / 60000));

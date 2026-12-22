@@ -1,6 +1,7 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { BANDS } from './radio.js?v=20261221zb';
+import { PLACES as LAND } from './life.js?v=20261221zc';
+import { BANDS } from './radio.js?v=20261221zc';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -110,8 +111,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zb';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zb';
+import * as life from './life.js?v=20261221zc';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zc';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -280,6 +281,14 @@ export function renderWishes(view, L, el, ctx = {}) {
 
 // what he thinks of his food, in his own words
 export function renderTastes(view, L, el) {
+  { // the places he found by walking out past what he knew, by the names he gave them
+    const sim = (L && L.sim) || {}, found = (sim.found || []).filter((id) => LAND[id]);
+    const d = el('div', 'entry'); d.append(el('h2', '', 'PLACES HE HAS FOUND'));
+    if (!found.length) d.append(el('p', 'quiet', 'He has not been past the ground he knows yet. There is more out there, and he has to walk to it to find it.'));
+    for (const id of found) d.append(el('p', '', `${(sim.names && sim.names[id]) || 'Not named yet'}: ${LAND[id].look}.`));
+    if (found.length && found.length < Object.values(LAND).filter((p) => p.wild).length) d.append(el('p', 'quiet', 'There is still more he has not found.'));
+    view.append(d);
+  }
   const list = ((L && L.tastes) || []).filter((t) => t.note);
   if (!list.length) return;
   const d = el('div', 'entry'); d.append(el('h2', '', 'WHAT HE THINKS OF HIS FOOD'));

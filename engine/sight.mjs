@@ -73,6 +73,10 @@ export function lookAround(sim, m, now, opts = {}) {
     if (id === 'pond') { add(look, { x: POND.x, z: POND.z }); continue; }
     add(look, pl);
   }
+  for (const id of life.WILDS) {
+    const pl = life.PLACES[id];
+    add(life.knows(sim, id) && sim.names && sim.names[id] ? `${pl.name}: ${pl.look}` : pl.look, pl);
+  }
   for (const t of (sim.things || [])) {
     if (!t || !Number.isFinite(t.x) || (t.at && t.at > now)) continue;
     add(`your ${t.kind}${t.name ? ` "${t.name}"` : ''}${t.state === 'wilting' ? ', drooping' : ''}`, t);
@@ -87,7 +91,7 @@ export function lookAround(sim, m, now, opts = {}) {
   out.sort((a, b) => a.d - b.d);
   const lines = [];
   const r = Math.hypot(pos.x, pos.z);
-  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : r > 13.2 ? 'You are near the edge of the island; open water lies beyond.' : null);
+  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : r > 21.5 ? 'You are at the far edge of the land; open water lies beyond.' : r > 15.5 ? 'You are out past the ground you know well. The grass is long and nothing has worn a path.' : null);
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
   const hereH = heightAt(pos.x, pos.z), aheadH = heightAt(pos.x + fx * 2.2, pos.z + fz * 2.2);
   if (!inside && aheadH - hereH > 0.35) lines.push('The ground rises ahead of you.');

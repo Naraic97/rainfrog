@@ -2765,3 +2765,33 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
     if (Math.hypot(far.x - life2.HOME.x, far.z - life2.HOME.z) > life2.HOME.r) assert.equal(n, 0); else assert.equal(out.pendingDraw.n, 1);
   });
 }
+
+// ---------- the land further out ----------
+{
+  const L = await import('../docs/life.js'), W = await import('./src/brain.js'), M = await import('../engine/mind.mjs'), S = await import('../engine/sight.mjs');
+  const now = Date.now();
+  test('he is never told of a place he has not walked to', () => {
+    const sim = L.initialState(now, 7), told = [M.describeBody(sim, [], 90, now), M.parsePlan('go nowhereland', 5).problems.join(' '), W.wildLines(sim, {}, now).join(' ')].join('\n');
+    for (const id of L.WILDS) { assert.ok(!told.includes(L.PLACES[id].name), id); assert.ok(L.refusal(sim, { a: 'go', place: id })); assert.ok(L.refusal(sim, { a: 'use', place: id })); assert.equal(W.leaveSpot(id, [], []), null); }
+    assert.ok(!Object.keys(L.knownPlaces(sim)).some((k) => L.WILDS.includes(k)));
+  });
+  test('setting off a way takes him there, he finds it once, and names it', () => {
+    for (const [dir, id] of [['east', 'shore'], ['north', 'wood'], ['south', 'marsh'], ['west', 'ridge']]) {
+      let t = now, sim = { ...L.initialState(t, 7), queue: M.parsePlan(`explore ${dir}`, 5).intents }, m = { events: [] }, n = 0;
+      for (let i = 0; i < 25 && !L.knows(sim, id); i++) { t += 60000; sim = L.advance(sim, t).state; ({ sim, m } = W.wildStep(sim, m, t)); n = i; }
+      assert.ok(L.knows(sim, id), `${dir} finds ${id}`); assert.ok(n < 15); assert.equal(m.events.filter((e) => e.kind === 'found').length, 1);
+      assert.equal(W.unnamed(sim), id); assert.ok(W.wildLines(sim, m, t).join(' ').includes('never been before'));
+      sim.names = { [id]: 'the long quiet' }; L.applyNames(sim); assert.equal(L.PLACES[id].name, 'the long quiet'); assert.equal(W.unnamed(sim), null); assert.equal(L.refusal(sim, { a: 'go', place: id }), null);
+      L.applyNames({}); assert.notEqual(L.PLACES[id].name, 'the long quiet');
+    }
+  });
+  test('names are plain words; things from further out are only out there', () => {
+    assert.equal(W.readName('The <b>Grumbling</b> Stones!'), 'The bGrumblingb Stones'); assert.equal(W.readName('none'), null);
+    assert.ok(W.wildThing('ridge', 'a lump of chalk') && !W.wildThing('hill', 'a lump of chalk'));
+    assert.equal(M.parsePlan('explore north-east', 5).intents[0].dir, 'northeast'); assert.equal(M.parsePlan('explore', 5).intents.length, 0);
+  });
+  test('from the rim he can see the ground goes on, but not what is there', () => {
+    const sim = { ...L.initialState(now, 7), pos: { x: L.PLACES.hill.x, z: L.PLACES.hill.z } }, a = W.wildLines(sim, { ways: ['north'] }, now).join(' ');
+    assert.match(a, /ground goes on past the trees/); assert.ok(!/ north,/.test(a)); assert.ok(S.lookAround(sim, {}, now));
+  });
+}

@@ -13,6 +13,10 @@ export const MAX_EFFECT = { belly: 25, comfort: 20, curiosity: 15 };
 
 // what lives where, so a trap or a line can really catch something. Only the judge sees this.
 export const ISLAND_LIFE = {
+  shore: 'grey beach stones of every size, some of them flint, sea water, wet and dried seaweed, driftwood, empty shells, sand between the stones, shore hoppers',
+  wood: 'tall old trees, deep dead leaves, fallen branches, loose bark, dry pine cones, resin on the pine trunks, ivy, ferns, bracket fungus, beetles, dark soft earth',
+  marsh: 'black peat, still brown pools, tall reeds and bulrushes, sedge tussocks, soft grey clay under the water, bog moss, midges, dead stumps',
+  ridge: 'bare layered rock, slabs that split flat, a band of soft white chalk, a band of rusty red earth, flint lumps in the chalk, lichen, heather, two bent pines, strong wind',
   pond: 'small silver fish and tadpoles in the water, water beetles, pond snails, reeds at the edge, soft clay and mud at the margin',
   puddle: 'a shallow rain puddle with tiny water insects and a muddy rim',
   bugpatch: 'flies, beetles and small crawling bugs among the stems',

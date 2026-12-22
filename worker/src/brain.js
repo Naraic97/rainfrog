@@ -30,7 +30,7 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 // bring the body forward and note what happened
 // what he eats, and what he makes of it. The meals are noted as he eats; the tastes are his own words, and they gently steer which food he walks to when he is hungry.
-export const FOOD_IDS = Object.keys(life.PLACES).filter((id) => { const u = life.PLACES[id].uses && life.PLACES[id].uses[Object.keys(life.PLACES[id].uses)[0]]; return u && (u.restores.belly || 0) >= 10; });
+export const FOOD_IDS = Object.keys(life.PLACES).filter((id) => { if (life.PLACES[id].wild) return false; const u = life.PLACES[id].uses && life.PLACES[id].uses[Object.keys(life.PLACES[id].uses)[0]]; return u && (u.restores.belly || 0) >= 10; });
 const foodOf = (id) => life.PLACES[id] ? life.PLACES[id].name : id;
 export function tasteMap(m) { const out = {}; for (const [id, t] of Object.entries(m.tastes || {})) out[id] = t.bias || 0; return out; }
 export function noteMeals(m, evs) {
@@ -191,7 +191,7 @@ export const plantedAs = (it) => ({ ...(high.HEMP_RE.test(it.name) ? { species: 
 // Willow: a cut twig that roots, throws up shoots, and over a few weeks becomes a weeping tree. `grown` counts its good hours.
 // Water at its feet is what it likes best; cold slows it. Once it has its roots down it does not die of thirst.
 export const WILLOW_FULL_H = 14 * 24, WILLOW_ROOTED_H = 60;
-const nearDrink = (c) => nearWater(c.x, c.z, 3.2) || Math.hypot(c.x - life.PLACES.puddle.x, c.z - life.PLACES.puddle.z) < 4;
+const nearDrink = (c) => nearWater(c.x, c.z, 3.2) || Math.hypot(c.x - life.PLACES.marsh.x, c.z - life.PLACES.marsh.z) < 6 || Math.hypot(c.x - life.PLACES.puddle.x, c.z - life.PLACES.puddle.z) < 4;
 export function willowRate(c, w) {
   const t = w && Number.isFinite(w.tempC) ? w.tempC : 10;
   return (nearDrink(c) ? 1.3 : 0.8) * (t < 2 ? 0.4 : t < 8 ? 0.75 : 1);
@@ -291,7 +291,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   }
   if (have.length >= MAX_CREATIONS) return { error: `MAKE: the island already holds ${MAX_CREATIONS} things you made` };
   const here = life.pose(sim, now);
-  const placeId = Object.keys(life.PLACES).find((id) => id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where) || null;
+  const placeId = Object.keys(life.PLACES).find((id) => life.knows(sim, id) && (id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where)) || null;
   const work = isWorkshopWork(spec);
   if (!big && !work && placeId === 'workshop') return { error: 'MAKE: the workshop is only for things that do a job there. Put this somewhere else, such as near the shrine or the puddle.' };
   const base = placeId ? life.PLACES[placeId] : { x: here.x, z: here.z };
@@ -308,7 +308,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
     const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8);
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
-    if (Math.hypot(x, z) > 13.5 || nearWater(x, z, 0.8)) continue;
+    if (Math.hypot(x, z) > 21 || nearWater(x, z, 0.8)) continue;
     if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < (big ? 3.2 : 1.4))) continue;
     if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue; // not on or inside the cafe
     if (!big && !work && inWorkshopZone(x, z)) continue;
@@ -336,6 +336,10 @@ const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
 const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?|vines?|fibres?|fibers?|nettles?|bast|flax|roots?|sand|gravel|shells?|feathers?|thorns?|resin|sap|worms?|grubs?|mushrooms?|flowers?|petals?|ferns?|dandelions?)\b/i;
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond', shallows: 'the pond shallows', log: 'the old log', berrybush: 'the berry bush' };
+// what lies about in the places further out, on top of what can be picked up anywhere
+const WILD_THINGS = { shore: /\b(shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, ridge: /\b(chalk|ochre|flints?|quartz|crystals?|red earth|lichen|heather|slabs?)\b/i };
+export const wildThing = (where, name) => !!(WILD_THINGS[where] && WILD_THINGS[where].test(String(name || '')));
+const gatherAt2 = (sim) => ({ ...GATHER_PLACES, ...Object.fromEntries(life.WILDS.filter((id) => life.knows(sim, id)).map((id) => [id, life.PLACES[id].name])) });
 const MAX_PACK_G = 8, GATHER_EVERY_MS = 25 * 60_000;
 
 // What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
@@ -424,6 +428,7 @@ export function shouldThink(sim, m, now, cfg) {
   // a note left for it is worth reacting to soon, even in the middle of a plan
   if (unseen(m).length && now >= (m.nextGiftThinkAt || 0)) return true;
   if (now < m.nextThinkAt) return false;
+  if (m.newPlace && !m.newPlace.thought) return true; // somewhere he has never been: he takes it in there and then
   // otherwise only when there is little left to do
   return (sim.queue || []).length < 2;
 }
@@ -477,11 +482,12 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     ...((m.meals || []).length >= 3 && now - (m.tasteAt || 0) > 3 * 3600_000 ? [`=== TASTE ===  (optional: what you make of the food you have been eating, one line each: <the place, one of ${FOOD_IDS.map(foodOf).join(', ')}> | <how it sits with you, in a few plain words> | like, so-so or tired of. Say only what you really feel, or leave it out)`, 'bug patch | a bit dull now | tired of'] : []),
     '=== PLAN ===',
-    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | wander | think "<words>" | say "<words>" | wait <minutes>',
+    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
     ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry ? [`=== TRY ===  (optional: ${now - (m.tryAt || 0) > 3 * 3600_000 ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. Up to three things, from your pack by id, or anything out on the island by its name: something you made, a place, the ground, a tree, the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, the pond | what I hope to find out'] : []),
+    ...(unnamed(sim) ? [`=== NAME ===  (optional: you have found a place that nobody has named: ${life.PLACES[unnamed(sim)].look}. What will you call it? A few plain words)`, 'what you call it'] : []),
     ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head)', 'wall | claws | what it shows'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
@@ -530,6 +536,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.pendingTry) parts.push(`You are on your way to ${placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
+  for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
   for (const l of programmeLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
@@ -585,6 +592,7 @@ export function readReply(text, maxSteps = 5) {
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const tryReq = trial.parseTry(section('TRY'));
   const draw = artwork.parseDraw(section('DRAW'));
+  const placeName2 = readName(section('NAME'));
   const codeReq = parseCode(section('CODE'));
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
@@ -597,7 +605,7 @@ export function readReply(text, maxSteps = 5) {
   const taste = parseTaste(section('TASTE'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, draw, putDown, putWhere, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, draw, placeName2, putDown, putWhere, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1201,7 +1209,7 @@ export function tidyClay(sim, m, now) {
       for (let k = 0; k < 12; k++) {
         const a = ang + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
         const x = Math.round((life.PLACES.workshop.x + Math.cos(a) * r) * 100) / 100, z = Math.round((life.PLACES.workshop.z + Math.sin(a) * r) * 100) / 100;
-        if (Math.hypot(x, z) > 13.5 || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
+        if (Math.hypot(x, z) > 21 || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
         if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < 1.6)) continue;
         if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue;
         if (kept.some((o) => o.id !== c.id && Math.hypot(o.x - x, o.z - z) < 1.2)) continue;
@@ -1280,11 +1288,11 @@ export function homeLine(m) {
   return `The burrow is your home: one round room with an earth floor, an earth ledge along the back wall, bare, dry and out of the rain. You sleep on the floor at the back. It is yours, and what is in it and how it looks is up to you. ${inIt.length ? `In it now: ${inIt.join(', ')}.` : 'There is nothing else in it.'}`;
 }
 // where he means to leave a thing: a place by its id or name, or by his fire if he has one. Nothing named means the workshop shelf.
-export function leaveSpot(text, creations) {
+export function leaveSpot(text, creations, known) {
   const t = String(text || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return null;
   if (/\b(fire|hearth|firepit|campfire)\b/.test(t) && high.hasFire(creations)) { const f = creations.find((c) => high.hasFire([c])); return { id: 'fire', at: 'by the fire', go: nearestPlaceId(f.x, f.z) }; }
-  const ids = Object.keys(life.PLACES);
+  const ids = Object.keys(life.PLACES).filter((k) => !life.PLACES[k].wild || (known || []).includes(k));
   const id = ids.find((k) => t === k) || ids.find((k) => t.includes(life.PLACES[k].name.replace(/^the /, ''))) || ids.find((k) => new RegExp(`\\b${k}\\b`).test(t));
   if (!id) return null;
   const nm = life.PLACES[id].name;
@@ -1296,7 +1304,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const can = trial.canTry(m, req, now);
   if (can.error) return same(can.error);
   const here = life.pose(sim, now), placeId = trial.placeNear(life.PLACES, here.x, here.z);
-  const targets = trial.targetsOf(req, m.creations, life.PLACES);
+  const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
   const ctx = {
     placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: sim.weather ? life.weatherSentence(sim.weather) : '',
     life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations),
@@ -1331,6 +1339,30 @@ export function programmeLines(m, now) {
   if (f && f.notes.length && !f.done && now - f.notes.at(-1).at < 6 * 60_000) return [`You are following a programme on ${f.station}, from beginning to end as it goes along. So far: ${f.notes.slice(-8).map((n) => n.text).join(' ')} It is still going. Using the radio again carries on with it.`];
   const p = ((m.radio && m.radio.programmes) || []).at(-1);
   return p && now - p.at < 36 * 3600_000 ? [`The last thing you sat and listened to all the way along (${p.station}, about ${p.minutes} minutes): ${p.text}`] : [];
+}
+// ---------- further out ----------
+export const unnamed = (sim) => ((sim && sim.found) || []).find((id) => life.PLACES[id] && !(sim.names && sim.names[id])) || null;
+// walking somewhere new: it is his from the moment he gets there, and which ways he has been is remembered
+export function wildStep(sim, m, now) {
+  const p = life.pose(sim, now), r = Math.hypot(p.x, p.z);
+  if (p.sleeping || r < 15) return { sim, m };
+  const o = life.octant(p.x, p.z);
+  if (r > 17.5 && !(m.ways || []).includes(o)) m = { ...m, ways: [...(m.ways || []), o] };
+  const id = life.WILDS.find((k) => !life.knows(sim, k) && Math.hypot(life.PLACES[k].x - p.x, life.PLACES[k].z - p.z) < 4.5);
+  if (!id) return { sim, m };
+  return { sim: { ...sim, found: [...(sim.found || []), id] }, m: { ...m, newPlace: { id, at: now }, events: [...m.events, { t: now, kind: 'found', label: 'came to a place he had never been before', text: life.PLACES[id].look }].slice(-KEEP_EVENTS) } };
+}
+export function readName(t) { const n = String(t || '').split('\n')[0].replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/\s+/g, ' ').trim(); return n.length >= 3 && n.length <= 34 && !/^(none|nothing|no name|not yet|what you call it)$/i.test(n) ? n : null; }
+export function wildLines(sim, m, now) {
+  const p = life.pose(sim, now), r = Math.hypot(p.x, p.z), out = [];
+  if (m.newPlace && !m.newPlace.thought && life.PLACES[m.newPlace.id]) out.push(`You have just come to somewhere you have never been before. Around you: ${life.PLACES[m.newPlace.id].look}.`);
+  const mine = (sim.found || []).filter((id) => life.PLACES[id]);
+  if (mine.length) out.push(`Places you found by walking out past the ground you knew: ${mine.map((id) => `${id} (you call it ${life.PLACES[id].name}): ${life.PLACES[id].look}`).join('; ')}. You can use, go to or gather at them like any other place, by the first word.`);
+  // from the rim of what he knows, or from up high, he can see that the ground goes on
+  const all = ['hill', 'ridge'].some((id) => Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 3), near = life.octant(p.x, p.z);
+  const ahead = Object.keys(life.COMPASS).filter((d) => !(m.ways || []).includes(d) && (all || (r > 7.5 && d === near)));
+  if (ahead.length && !p.sleeping) out.push(`From where you are you can see that the ground goes on past the trees to the ${ahead.map((d) => d.replace(/(north|south)(east|west)/, '$1-$2')).join(', ')}, further than you have ever walked.`);
+  return out;
 }
 // after a go at hunting in the shallows, how it went is written down, and he remembers it
 export function pondStep(sim, m, now) {
@@ -1494,7 +1526,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // setting something down: on the workshop shelf it keeps under cover; anywhere else it lies out in the weather until he comes back for it
   if (r.putDown) {
     const it = pack.find((p) => p.id === r.putDown);
-    const where = leaveSpot(r.putWhere, creations);
+    const where = leaveSpot(r.putWhere, creations, sim.found);
     const w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
     if (!it) problems.push('PUT DOWN: that is not in your pack');
     else if (where && where.id !== 'workshop') {
@@ -1529,14 +1561,14 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         creations = creations.map((x) => (x.id === grown.plant.id ? { ...x, cutAt: now } : x));
         add(`cut stalks and picked the flowers from the ${grown.plant.name || 'plant'} he grew`, 'make');
       }
-    } else if (!GATHER_PLACES[g.where]) problems.push(`GATHER: you can gather at ${Object.values(GATHER_PLACES).join(', ')}`);
-    else if (!gatherable(g.name)) problems.push('GATHER: you cannot find that lying about on the island.');
+    } else if (!gatherAt2(sim)[g.where]) problems.push(`GATHER: you can gather at ${Object.values(gatherAt2(sim)).join(', ')}`);
+    else if (!gatherable(g.name) && !wildThing(g.where, g.name)) problems.push('GATHER: you cannot find that lying about on the island.');
     else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you picked something up a little while ago, give it a while');
     else if (pack.length >= MAX_PACK_G) problems.push('GATHER: your pack is full. Use something from it first.');
     else {
-      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${GATHER_PLACES[g.where]}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
+      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${gatherAt2(sim)[g.where]}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
       next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
-      add(`went to ${GATHER_PLACES[g.where]} to gather ${g.name}`, 'make');
+      add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.name}`, 'make');
     }
   }
   // striking flint with a harder stone: the island decides whether it gives a sharp flake, a useless chip, or breaks
@@ -1569,7 +1601,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   let tryAt = m.tryAt || 0, tries = m.tries || [], pendingTry = m.pendingTry || null, placeMarks = m.placeMarks || {};
   if (r.try) {
     const can = trial.canTry({ ...m, pack }, r.try, now);
-    const targets = trial.targetsOf(r.try, creations, life.PLACES), far = targets.find((t) => t.x !== undefined);
+    const targets = trial.targetsOf(r.try, creations, life.knownPlaces(sim)), far = targets.find((t) => t.x !== undefined);
     const here = life.pose(next, now);
     if (can.error) problems.push(can.error);
     else if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) {
@@ -1583,6 +1615,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       m = t.m; next.needs = t.needs;
     }
   }
+  // a name for somewhere he found
+  { const u = unnamed(sim); if (r.placeName2 && u) { next.names = { ...(next.names || {}), [u]: r.placeName2 }; next.found = sim.found; life.applyNames(next); add(`named the place he found: ${r.placeName2}`, 'make'); } }
   // a picture: he goes to where he means to make it, and it is made there (art.js)
   let pendingDraw = m.pendingDraw || null;
   if (r.draw) {
@@ -1625,12 +1659,12 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
-  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read

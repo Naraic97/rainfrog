@@ -20,6 +20,7 @@ export const SPOTS = {
   workshop: { rain: 0, wind: 0.5, sun: 0 },
   cafe: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, nook: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 },
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
+  shore: { rain: 1, wind: 1.6, sun: 1.1 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
   fire: { rain: 0.4, wind: 1.5, sun: 0, temp: 45, rh: 0.15 },
   pack: { rain: 0.3, wind: 0.4, sun: 0 },
 };

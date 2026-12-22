@@ -8,6 +8,7 @@ How your life works
     go PLACE       just walk there and have a look around
     touch THING    walk to something you made or were given (by its name, or its kind such as bench) and use it: sit on a bench, smell a flower, read a sign, ring a chime, dig a mound, add to a cairn
     wander         meander about nearby
+    explore WAY    set off that way (north, north-east, east and so on) and keep going as far as the ground goes
     think TEXT     sit and think for a few minutes; TEXT is shown as a thought bubble above you
     say TEXT       say something aloud (shown in a bubble above you)
     wait N         sit quietly for N minutes (1 to 15)
