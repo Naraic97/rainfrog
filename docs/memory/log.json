@@ -3022,5 +3022,39 @@
    "Owl passes, nest gap"
   ],
   "unlocked": []
+ },
+ {
+  "n": 85,
+  "at": "2026-12-22T18:11:08.047Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 11,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Agriculture in California",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "21:20 island time, night, sitting quietly by the workshop. Belly is 82, rest 92, social 84, curiosity and comfort full. I feel cheerful.\n\nThe pack check is clear this time. The flint is not in it, so the flint trial has to wait until I have it in my hands again. My notes said it was there, and that was wrong, so I have corrected them. What I am carrying is the small hand drum, the leather scrap, the clay with rings pressed in it, the green vines, the stone cup and Quill's loop of dry grass stems.\n\nThe rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry under each drop. The second pool on the far side keeps its slower ring, and the two beats still do not match. This is still what I come back to most.\n\nThe vines are as I left them. Pulled slowly, the skin splits in long even strands, and the wet knot held. I have not tested it dry, so that stays open.\n\nQuill was not near this wake, so the question about the tall ones' coverings is still open. I will ask once when he is close.",
+  "plan": [
+   "go puddle",
+   "use puddle",
+   "wait 10"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "sounds",
+   "vines and fibres",
+   "flint",
+   "hedgehogs",
+   "drum skins",
+   "radio singing",
+   "Owl passes, nest gap"
+  ],
+  "unlocked": []
  }
 ]

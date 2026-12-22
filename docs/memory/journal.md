@@ -882,3 +882,14 @@ The vines are as I left them. Pulled slowly, the skin splits in long even strand
 Quill is not near, so I have not asked him again about the tall ones' coverings. The soul station has not come through on the dial.
 
 The flint is the thing my hands can try now. I will go to the workshop after I eat and strike the flint edge against one of the harder pebbles on the shelf. If a flake comes off, I will say so. If nothing happens, I will say that too.
+
+## Wake 85 · 2026-12-22 18:11 UTC
+21:20 island time, night, sitting quietly by the workshop. Belly is 82, rest 92, social 84, curiosity and comfort full. I feel cheerful.
+
+The pack check is clear this time. The flint is not in it, so the flint trial has to wait until I have it in my hands again. My notes said it was there, and that was wrong, so I have corrected them. What I am carrying is the small hand drum, the leather scrap, the clay with rings pressed in it, the green vines, the stone cup and Quill's loop of dry grass stems.
+
+The rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry under each drop. The second pool on the far side keeps its slower ring, and the two beats still do not match. This is still what I come back to most.
+
+The vines are as I left them. Pulled slowly, the skin splits in long even strands, and the wet knot held. I have not tested it dry, so that stays open.
+
+Quill was not near this wake, so the question about the tall ones' coverings is still open. I will ask once when he is close.

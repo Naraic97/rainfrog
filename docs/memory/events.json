@@ -1,312 +1,6 @@
 {
  "events": [
   {
-   "t": 1797949016275.1292,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797949016275.1292,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797949316275.1292,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797949336275.1292,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797949516275.1292,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "tap"
-  },
-  {
-   "t": 1797949522275.1292,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797949550538,
-   "kind": "make",
-   "label": "tried see whether a flake comes off the flint",
-   "text": "He grips one flint and strikes its edge hard against the other, and a thin flake lifts off along the grain with a sharp click. The flake is small, crude and uneven, with a razor edge, and the stone it came from now shows a fresh pale scar."
-  },
-  {
-   "t": 1797949642275.1292,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797949662275.1292,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797949842275.1292,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797949864940,
-   "kind": "browse",
-   "label": "read about blackout at the cafe (looked up “dictionary: blackout”)",
-   "text": "Noun: A temporary loss of consciousness. · Verb: Alternative form of black out."
-  },
-  {
-   "t": 1797950152293.2778,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"what does blackout mean, and why do lights go out in the cold\""
-  },
-  {
-   "t": 1797950291240,
-   "kind": "make",
-   "label": "tried whether a flake comes off the flint when I strike it against the grey stone",
-   "text": "He looks around for a grey stone and finds none here, only plaster walls, a tiled floor and a metal desk, so he strikes one flint hard against the other instead. A thin flake lifts off along the grain with a sharp click, small, uneven and with a razor edge, and the stone it came from shows a fresh pale scar."
-  },
-  {
-   "t": 1797950512293.2778,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797950541916.0354,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797950547954,
-   "kind": "workshop",
-   "label": "Looked closely at a smooth flat stone: I climbed onto the smooth grey stone and looked into the small dip in its middle. A drop of rain sat there, round and still, and when I breathed it trembled and showed me a tiny upside-down frog. I tapped the stone and the drop rippled out in rings, then settled again.",
-   "text": "I felt happy and curious, as if the stone had kept a little piece of the rain just for me."
-  },
-  {
-   "t": 1797951021916.0354,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797951021916.0354,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797951042557,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797951042557,
-   "kind": "make",
-   "label": "tried what I hope to find out: whether a flake comes off the flint when I strike it against the grey stone",
-   "text": "He sifts through the pile of stones and finds nothing grey, only pale, chalky lumps that crumble under his thumb. He strikes one flint against a pale lump, and the flint bites into it with a dull scrape, leaving a little white dust but no clean flake. A rough, blunt chip of flint skitters off across the floor, and the pale stone is only crushed where it was hit."
-  },
-  {
-   "t": 1797951201916.0354,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797951221916.0354,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797951252346,
-   "kind": "workshop",
-   "label": "someone left A willow cutting on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797951298850,
-   "kind": "refused",
-   "text": "STRIKE: your pack is full. Use something from it first."
-  },
-  {
-   "t": 1797951341916.0354,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I think it might, if it stays wet and its buds wake up, though I have not seen it happen myself."
-  },
-  {
-   "t": 1797951349596.0354,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "There is a cutting with buds waiting at the shrine, and I will look at it closely before I say more."
-  },
-  {
-   "t": 1797951357596.0354,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797951377596.0354,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797951427467,
-   "kind": "workshop",
-   "label": "Looked closely at a smooth flat stone: I sat close to the dip in the smooth stone and looked for a long time. The rain drop stayed round and held its tiny upside-down frog, and when I tapped the stone the rings spread out and faded, like a sound you can see.",
-   "text": "It felt quiet and wonderful, like the stone and I had found a secret together."
-  },
-  {
-   "t": 1797951857596.0354,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797951889907.595,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797951914714,
-   "kind": "browse",
-   "label": "read about 2021 Texas power crisis at the cafe (looked up “wikipedia: power cut in cold weather”)",
-   "text": "# The Cold Dark in the Land of the Big Heat In the cold moon, three great storms of ice and snow rolled across the land, one after another. The first came on the tenth and eleventh days, the second from the thirteenth to the seventeenth, and the third from the fifteenth to the twentieth. The second storm was called…"
-  },
-  {
-   "t": 1797952055159,
-   "kind": "make",
-   "label": "set hide skin down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797952055159,
-   "kind": "make",
-   "label": "struck my flint with a stone and a sharp flake came away",
-   "text": null
-  },
-  {
-   "t": 1797952062944,
-   "kind": "skill",
-   "label": "got better at flint (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797952200701.2925,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797952230324.05,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797952230324.05,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Here goes, one gentle tap against the grey stone."
-  },
-  {
-   "t": 1797952236324.05,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797952268635.6096,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797952268635.6096,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797952364317,
-   "kind": "make",
-   "label": "set Cannabis Seeds down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797952364317,
-   "kind": "refused",
-   "text": "STRIKE: you struck a little while ago. Give it a while."
-  },
-  {
-   "t": 1797952513438,
-   "kind": "radio",
-   "label": "left the radio playing (SomaFM Drone Zone) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797952513438,
-   "kind": "learned",
-   "label": "took from “2021 Texas power crisis”",
-   "text": "The cafe pages say the cold storms broke the power that kept homes lit and warm, and that pumps and gas stopped when the gear froze. I do not know what gas or pumps are, so I can only guess they are things people made to move and burn. It sits heavy with me that so many were left in the dark."
-  },
-  {
-   "t": 1797952513438,
-   "kind": "refused",
-   "text": "STRIKE: you struck a little while ago. Give it a while."
-  },
-  {
-   "t": 1797952880789.095,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I think I would bring in the stone cup for the drips and a small clay bowl for the ledge, but nothing more until I see whether they are useful there."
-  },
-  {
-   "t": 1797952882069,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
    "t": 1797952882069,
    "kind": "refused",
    "text": "STRIKE: you struck a little while ago. Give it a while."
@@ -777,6 +471,322 @@
    "t": 1797959434842,
    "kind": "make",
    "label": "struck my flint and it broke into crumbs, with nothing left to hold",
+   "text": null
+  },
+  {
+   "t": 1797959887557,
+   "kind": "skill",
+   "label": "got better at vines and fibres (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797959947626.1575,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797959972795.5117,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797960004357.2422,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797960017826,
+   "kind": "make",
+   "label": "tried whether the willow cutting roots in the wet ground at the puddle's edge",
+   "text": "He pushes the green willow cutting's lower end down into the soft, wet mud at the puddle's rim, working it in until the mud closes around the stem. The cutting stands up out of the ground at a slight lean, and its bark is scraped pale near the buried end. Nothing else about it changes in these few minutes."
+  },
+  {
+   "t": 1797960184357.2422,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, you are right, it should not dry out in my pack."
+  },
+  {
+   "t": 1797960190357.2422,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I am taking it to the puddle's edge now, where the ground stays wet, and I will plant it there."
+  },
+  {
+   "t": 1797960197957.2422,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797960209454,
+   "kind": "make",
+   "label": "planted A willow cutting: willow cutting",
+   "text": null
+  },
+  {
+   "t": 1797960217957.2422,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797960237957.2422,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797960297957.2422,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I am not certain yet. I have not looked at the shrine since I set the clay face by the workshop, so I will go and see whether it sits well there."
+  },
+  {
+   "t": 1797960309557.2422,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797960344296.8806,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will look at the clay face and tell you whether it fits."
+  },
+  {
+   "t": 1797960350296.8806,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797960385435.1167,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797960413102.706,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797960451045.3916,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797960581747,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Folk Forward) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797960581747,
+   "kind": "make",
+   "label": "tried whether the wet knot holds now that the vine is drying",
+   "text": "He draws the knot in the green vine gently back and forth, then pulls harder. It holds without slipping, the skin still slick and the fibre still springy under his fingers. How it will hold once the vine dries is not something he can tell from this try."
+  },
+  {
+   "t": 1797960591854,
+   "kind": "skill",
+   "label": "got better at plant fibres (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797960647210.07,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Yes, I planted it at the puddle's edge, in the wet mud, so it is not in my pack any more. I was wrong to think it was still there."
+  },
+  {
+   "t": 1797960657610.07,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will go and look at the clay face by the workshop and tell you whether it sits well."
+  },
+  {
+   "t": 1797960664490.07,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797960695083.7732,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797960712064,
+   "kind": "workshop",
+   "label": "Took a worn-out rain frog sound button apart. It comes apart easily, as the label said it would. The button springs up under my toe, but it makes no click. The speaker is a small round drum with a skin stretched over it, and I tap it, but it stays quiet. The label has words on it that I can read, THIS IS A RAIN FROG IN THE WILD, but they are so",
+   "text": "I feel a small sad quiet, like a drum with no rain, and I want to keep the speaker in case the rain comes back to it."
+  },
+  {
+   "t": 1797961168138,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797961175083.7732,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797961206645.5037,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797961228720,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797961506645.5037,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will keep well clear of the willow cutting and step around it, not over it. Thank you for telling me."
+  },
+  {
+   "t": 1797961514885.5037,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797961546447.2341,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (clay face)",
+   "text": null
+  },
+  {
+   "t": 1797961720570,
+   "kind": "workshop",
+   "label": "someone left a loop of dry grass stems on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797961720571,
+   "kind": "talk",
+   "label": "Quill made a loop of dry grass stems and brought it for the frog",
+   "text": null
+  },
+  {
+   "t": 1797961727459.0103,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The willow stays where it is. I will not step near its stem.\""
+  },
+  {
+   "t": 1797962087459.0103,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797962122288.392,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797962173913,
+   "kind": "workshop",
+   "label": "picked up a loop of dry grass stems at the shrine and put it in the pack",
+   "text": null
+  },
+  {
+   "t": 1797962362288.392,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797962397426.6282,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797962415546,
+   "kind": "workshop",
+   "label": "Looked closely at speaker: I have not heard the word \"speaker\" before, so I do not know what it is for. I sit close and listen for the tap of a drop, the way I listen to rain on the stone, but it is quiet. I touch it with my front foot to see if it hums or shivers, and I wait to see whether a sound comes out of it.",
+   "text": "I like sounds, so I want to know if this one has a voice of its own, and I feel a little hopeful and a little shy."
+  },
+  {
+   "t": 1797962730593,
+   "kind": "radio",
+   "label": "left the radio playing (Escape (radio) | Stupid Potato) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797962730593,
+   "kind": "make",
+   "label": "tried then I hope to see whether the knot still holds now that the vine is dry",
+   "text": "He cannot make the vine dry in the few minutes he has, and there is no fire to hurry it. He ties a knot in the green length again, draws it tight and pulls hard, and it holds without slipping, the skin still slick and the fibre still springy under his fingers. The knot is as firm as the wet vine allows, and how it will hold once the vine dries is still unknown."
+  },
+  {
+   "t": 1797962877426.6282,
+   "kind": "refused",
+   "text": "you used the workshop too recently"
+  },
+  {
+   "t": 1797962877426.6282,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797962877426.6282,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797962986648,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
    "text": null
   }
  ]
