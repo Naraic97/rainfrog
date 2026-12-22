@@ -151,6 +151,9 @@ export function applyDecision(w, d, now) {
   return { w: { ...w, items, nextId, history: [...w.history, log(sentence)].slice(-KEEP_HISTORY) }, sentence };
 }
 
+// what is on the bench or shelf, with ids, so it can be picked up again
+export const keptList = (w) => (w ? w.items.filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button) : []);
+
 export function benchPrompt(w) {
   const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}`);
   return { bench: list('bench'), offered: list('offered'), shelf: byWhere(w, 'shelf').map((i) => i.name) };
@@ -172,6 +175,8 @@ export function promptLines(m, now) {
     const bits = [];
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
+    const kept = keptList(w).slice(0, 10);
+    if (kept.length) bits.push(`there, with the id to pick it up: ${kept.map((i) => `[${i.id}] ${i.name}`).join('; ')}`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
     if (b.offered.length) out.push(`At the offering shrine (use shrine) ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }

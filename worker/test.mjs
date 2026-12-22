@@ -2555,3 +2555,20 @@ test('a full pack: the shrine visit says so in his log, and he can set something
   assert.ok(out.events.some((e) => /my pack is full/.test(e.label) && /vines/.test(e.label)), 'the log says why he left them');
   assert.equal(out.pack.length, 8);
 });
+
+test('PUT DOWN moves a pack item onto the workshop shelf; PICK UP brings it back, and both keep the pack within its limit', async () => {
+  const sim = life.initialState(T0);
+  const base = { ...brain.emptyMind(), pack: Array.from({ length: 7 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i + 1}`, note: '' })), packNext: 8, workshop: { items: [], history: [], nextId: 5 } };
+  const say = (extra) => `=== THOUGHT ===\nMy pack is heavy.\n${extra}\n=== PLAN ===\nwait`;
+  net({ model: () => ({ status: 200, body: okBody(say('=== PUT DOWN ===\np3 | not using it')) }) });
+  const down = await brain.think(sim, base, T0, 3, {}, env());
+  assert.equal(down.m.pack.some((p) => p.id === 'p3'), false, 'it left the pack');
+  const shelved = down.m.workshop.items.find((i) => i.name === 'thing 3');
+  assert.ok(shelved && shelved.where === 'shelf' && shelved.id === 'o5');
+  assert.ok(down.m.events.some((e) => /set thing 3 down on the workshop shelf/.test(e.label)));
+  net({ model: () => ({ status: 200, body: okBody(say('=== PICK UP ===\no5 | want it again')) }) });
+  const up = await brain.think(sim, { ...down.m, nextThinkAt: 0 }, T0 + 60 * 60000, 3, {}, env());
+  assert.ok(up.m.pack.some((p) => p.name === 'thing 3'), 'it came back to the pack');
+  assert.equal(up.m.workshop.items.some((i) => i.id === 'o5'), false);
+  assert.ok(up.m.pack.length <= 8);
+});

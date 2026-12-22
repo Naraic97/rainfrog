@@ -447,6 +447,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
     ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
+    ...((m.pack || []).length < MAX_PACK_G && shelf.keptList(m.workshop).length ? ['=== PICK UP ===  (optional: take something back from your workshop bench or shelf into your pack. One line: its id | why)', 'o1 | a few words'] : []),
     ...((m.pack || []).length >= MAX_PACK_G - 2 ? ['=== PUT DOWN ===  (optional: set one thing from your pack down on the workshop shelf, where it keeps safe until you want it again. It makes room in your pack. One line: its id | why)', 'p1 | a few words'] : []),
     ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something the island gives for free. Clay or mud at the pond or puddle; stones, flat stones and pebbles at the hill or pond; sticks, twigs and reeds at the burrow, hill or pond; seeds at the bug patch, hill or pond. One line: place | what. It goes in your pack, and you can USE it to make things. You can do this about every half hour. Do not wish for these, gather them yourself.)', 'place | what you pick up'] : []),
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
@@ -542,10 +543,12 @@ export function readReply(text, maxSteps = 5) {
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const pdl = section('PUT DOWN').split('\n')[0].split('|').map((x) => x.trim());
   const putDown = pdl[0] && /^p\d+$/i.test(pdl[0]) ? pdl[0].toLowerCase() : null;
+  const pul = section('PICK UP').split('\n')[0].split('|').map((x) => x.trim());
+  const pickUp = pul[0] && /^[os]\d+$/i.test(pul[0]) ? pul[0].toLowerCase() : null;
   const taste = parseTaste(section('TASTE'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, putDown, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, putDown, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1277,11 +1280,25 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // the radio left on (or turned off) while he gets on with other things
   if (r.radioKeep === 'on' && shelf.radioStation(m)) { const st = shelf.radioStation(m); btn = { ...btn, radio: { ...(m.radio || {}), house: st.stream ? { ...st, at: now } : (m.radio || {}).house, keep: { until: now + shelf.KEEP_MS, at: now } } }; add(`left the radio playing${st.station ? ` (${st.station.name})` : ''} and went on with other things`, 'radio'); }
   else if (r.radioKeep === 'off' && m.radio && m.radio.keep) { btn = { ...btn, radio: { ...m.radio, keep: null } }; add('turned the radio off', 'radio'); }
-  // putting something down: it goes on the workshop shelf and keeps, and his pack has room again
+  // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
+  let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
+  // picking something back up from the workshop
   let shelfed = null;
+  if (r.pickUp) {
+    const w1 = shelfed || btn.workshop || m.workshop;
+    const it = w1 && w1.items.find((i) => i.id === r.pickUp && (i.where === 'bench' || i.where === 'shelf') && !i.button);
+    if (!it) problems.push('PICK UP: that is not on your bench or shelf');
+    else if (pack.length >= MAX_PACK_G) problems.push('PICK UP: your pack is full. Set something down first.');
+    else {
+      pack = [...pack, { id: `p${packNext}`, name: it.name, note: it.note || '', at: now, uses: 0 }]; packNext += 1;
+      shelfed = { ...w1, items: w1.items.filter((i) => i.id !== it.id) };
+      add(`took ${it.name} back from the workshop into my pack`, 'make');
+    }
+  }
+  // putting something down: it goes on the workshop shelf and keeps, and his pack has room again
   if (r.putDown) {
     const it = pack.find((p) => p.id === r.putDown);
-    const w0 = btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
+    const w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
     if (!it) problems.push('PUT DOWN: that is not in your pack');
     else if (w0.items.filter((i) => i.where === 'shelf').length >= shelf.MAX_SHELF) problems.push('PUT DOWN: the shelf is full');
     else {
@@ -1291,8 +1308,6 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       add(`set ${it.name} down on the workshop shelf to keep it safe and make room in my pack`, 'make');
     }
   }
-  // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
-  let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   if (r.gather) {
     const g = r.gather;
     const wantsHemp = high.HEMP_RE.test(g.name) || /\b(stalks?|flowers?|buds?)\b/i.test(g.name);
