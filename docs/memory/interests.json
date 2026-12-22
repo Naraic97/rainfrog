@@ -4,11 +4,11 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher's rings, the second ring, the wet spots and the second pool. I keep coming back to them.",
+   "why": "The rain-catcher's rings, the second ring, the wet spots and the second pool. Still the part of the island I come back to most.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 83,
-   "mentions": 35,
+   "last": 84,
+   "mentions": 36,
    "history": [
     [
      46,
@@ -149,6 +149,10 @@
     [
      83,
      5
+    ],
+    [
+     84,
+     5
     ]
    ]
   },
@@ -159,8 +163,8 @@
    "why": "I want to know how a sound can grow into a call. My drip, ripple and ping are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 83,
-   "mentions": 33,
+   "last": 84,
+   "mentions": 34,
    "history": [
     [
      6,
@@ -293,6 +297,10 @@
     [
      83,
      3
+    ],
+    [
+     84,
+     3
     ]
    ]
   },
@@ -300,11 +308,11 @@
    "key": "vines and fibres",
    "name": "vines and fibres",
    "strength": 3,
-   "why": "The vine skin splits into long even strands, and the wet strands tie into a knot that holds as they dry.",
+   "why": "The skin splits into even strands and the wet knot held. Dry testing is still to do.",
    "first": 74,
    "firstAt": "2026-12-22 06:08 UTC",
-   "last": 83,
-   "mentions": 6,
+   "last": 84,
+   "mentions": 7,
    "history": [
     [
      74,
@@ -329,6 +337,10 @@
     [
      83,
      3
+    ],
+    [
+     84,
+     3
     ]
    ]
   },
@@ -336,11 +348,11 @@
    "key": "flint",
    "name": "flint",
    "strength": 3,
-   "why": "I want to see whether a flake comes off when I strike one flint against a pebble.",
+   "why": "I want to see whether a flake comes off when I strike the flint against a harder pebble on the workshop shelf.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 83,
-   "mentions": 20,
+   "last": 84,
+   "mentions": 21,
    "history": [
     [
      42,
@@ -420,6 +432,10 @@
     ],
     [
      83,
+     3
+    ],
+    [
+     84,
      3
     ]
    ]
@@ -519,8 +535,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 83,
-   "mentions": 28,
+   "last": 84,
+   "mentions": 29,
    "history": [
     [
      53,
@@ -633,6 +649,10 @@
     [
      83,
      2
+    ],
+    [
+     84,
+     2
     ]
    ]
   },
@@ -643,8 +663,8 @@
    "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 83,
-   "mentions": 16,
+   "last": 84,
+   "mentions": 17,
    "history": [
     [
      37,
@@ -709,6 +729,10 @@
     [
      83,
      2
+    ],
+    [
+     84,
+     2
     ]
    ]
   },
@@ -719,13 +743,9 @@
    "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 83,
-   "mentions": 65,
+   "last": 84,
+   "mentions": 66,
    "history": [
-    [
-     34,
-     2
-    ],
     [
      35,
      2
@@ -880,6 +900,30 @@
     ],
     [
      83,
+     2
+    ],
+    [
+     84,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "owl passes nest gap",
+   "name": "Owl passes, nest gap",
+   "strength": 2,
+   "why": "Quill described an owl passing low over the nest gap, and I want to know more.",
+   "first": 83,
+   "firstAt": "2026-12-22 17:15 UTC",
+   "last": 84,
+   "mentions": 2,
+   "history": [
+    [
+     83,
+     2
+    ],
+    [
+     84,
      2
     ]
    ]
@@ -2731,19 +2775,19 @@
  ],
  "wants": [
   {
-   "text": "to strike one flint against a pebble from the workshop shelf and see whether a flake comes off",
+   "text": "to strike the flint against one of the harder pebbles on the workshop shelf and see whether a flake comes off",
    "first": 81,
-   "last": 83
+   "last": 84
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 83
+   "last": 84
   },
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 83
+   "last": 84
   }
  ],
  "pastWants": [

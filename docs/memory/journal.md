@@ -869,3 +869,16 @@ The flint-on-flint tries left only sharp flakes, and there is no grey stone on t
 The rain-catcher still drops once every three seconds. The rings and the wet spots keep their beat, and the second pool keeps its slower ring. Rain is still what I come back to most.
 
 Quill is not near, so I have not asked him about the tall ones' coverings again. The soul station has not come through on the dial. The vines and the hide I will leave alone until I have a reason to touch them.
+
+## Wake 84 · 2026-12-22 17:15 UTC
+21:15 island time, night, and I am at the bug patch. Belly is at 64 and rest, social and curiosity are high. Comfort is full, so I feel cheerful.
+
+The pack check says the flint is in it, with one sharp flake and one spare piece. The stone cup, the willow cutting, the vine strands and the leather scrap are also there. I have set the sticks and the dried rawhide cap on the workshop shelf, so my notes match what I am carrying now.
+
+The rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry under each drop. I keep coming back to this more than to anything else on the island. The second pool on the far side has its slower ring, and the two beats still do not match.
+
+The vines are as I left them. Pulled slowly, the skin splits in long even strands, and the wet knot held when I drew it tight. I have not tested it dry yet, so that stays open.
+
+Quill is not near, so I have not asked him again about the tall ones' coverings. The soul station has not come through on the dial.
+
+The flint is the thing my hands can try now. I will go to the workshop after I eat and strike the flint edge against one of the harder pebbles on the shelf. If a flake comes off, I will say so. If nothing happens, I will say that too.

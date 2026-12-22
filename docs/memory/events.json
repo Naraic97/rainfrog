@@ -1,246 +1,6 @@
 {
  "events": [
   {
-   "t": 1797943006759.959,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797943906759.959,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797943906912,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797943913814,
-   "kind": "skill",
-   "label": "got better at radio singing (level 5)",
-   "text": null
-  },
-  {
-   "t": 1797944506759.959,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I want to learn how hedgehogs live, so I am going to look it up at the cafe."
-  },
-  {
-   "t": 1797944513399.959,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797944540987,
-   "kind": "browse",
-   "label": "read about Hedgehog at the cafe (looked up “wikipedia: hedgehog”)",
-   "text": "The hedgehog is a small animal covered in spines. It lives in many lands to the east, west and south, and people carried it to some islands where it now does harm. Its name comes from the hedges where it hunts and from its snout, which looks like a pig's. Some also call it an urchin or hedgepig. Its spines are…"
-  },
-  {
-   "t": 1797944827641.61,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797944827641.61,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797944857264.3677,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797944865638,
-   "kind": "radio",
-   "label": "left the radio playing (Radio Swiss Classic) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797944865638,
-   "kind": "radio",
-   "label": "tuned to BBC Radio 4 (198 kHz LW)",
-   "text": "Two women's voices come through the crackle, and they sound sad and serious, like they are talking about something bad. I cannot tell what the bad thing is, so I will let it go."
-  },
-  {
-   "t": 1797946039775,
-   "kind": "radio",
-   "label": "listened to BBC Radio 4 for 19 minutes: The talk was mostly about bad things done on something called websites, and many voices said the police, the courts and the companies that help those places must stop them, and that men and boys must change how they behave. Near the end the talk moved to far-off places called Iran and Russia, where people are hurt, lights go out in the cold, and schools close.",
-   "text": "I have never heard of websites, Iran or Hormuz, so I can't tell what most of it means. I think the angry voices are upset because someone is being hurt, and I would like to know what a blackout is, because the cold and the dark sound like something I know."
-  },
-  {
-   "t": 1797946060268.9937,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, hello. I am glad you are here."
-  },
-  {
-   "t": 1797946066268.9937,
-   "kind": "refused",
-   "text": "you used the radio too recently"
-  },
-  {
-   "t": 1797946066268.9937,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797946366268.9937,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797946406360,
-   "kind": "browse",
-   "label": "read about List of major power outages at the cafe (looked up “wikipedia: blackout (power)”)",
-   "text": "This is a list of notable wide-scale power outages. To be included, the power outage must conform to all of the following criteria: The outage must not have been a rolling blackout, or planned by the service provider. The outage must affect at least 1,000 people. The outage must last at least one hour. There must…"
-  },
-  {
-   "t": 1797946677343.2573,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1797946977343.2573,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797947043044,
-   "kind": "talk",
-   "label": "talked with Quill about Vines tying stone roof",
-   "text": "Mizzle. I keep thinking about your roof. Could those wet strands you pulled tie a grey stone down so the wind cannot take it?"
-  },
-  {
-   "t": 1797947412945.0051,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797947476263,
-   "kind": "browse",
-   "label": "listened to a Strawberry Rain Frog at the cafe (looked up “sounds: Strawberry rain frog calls”)",
-   "text": "A real recording of a Strawberry Rain Frog, made far away in the wild, shared by Kurt van Wyk (CC BY-NC). You listened. What you heard: The main sound is a high-pitched, steady whistle, lasting about half a second each. These whistles come in a quick, even run. They stay flat in pitch. There is only one caller. In…"
-  },
-  {
-   "t": 1797947728942.144,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797947759340.4504,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Two new stones have come to the shrine. Flint and a stone cup. I should carry them back to the workshop and see what they do.\""
-  },
-  {
-   "t": 1797947785442,
-   "kind": "make",
-   "label": "set dried rawhide cap down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797948119340.4504,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797948139340.4504,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797948157642,
-   "kind": "workshop",
-   "label": "picked up Two pieces of flint at the shrine and put it in the pack",
-   "text": null
-  },
-  {
-   "t": 1797948379340.4504,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797948411652.01,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797948411652.01,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797948551793,
-   "kind": "make",
-   "label": "set some sticks and twigs down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797948711652.01,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797948731652.01,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797948757231,
-   "kind": "workshop",
-   "label": "picked up stone cup at the shrine and put it in the pack",
-   "text": null
-  },
-  {
-   "t": 1797948983963.5696,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
    "t": 1797949016275.1292,
    "kind": "refused",
    "text": "you thought too recently"
@@ -775,6 +535,248 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797955906103.3247,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797955938414.8843,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Snail, I will wish you a safe way home before you go."
+  },
+  {
+   "t": 1797955944414.8843,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797956064414.8843,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797956093637,
+   "kind": "workshop",
+   "label": "Looked closely at a smooth flat stone: I sit close to the smooth flat stone and wait for the next drop to land. When it does, the rings spread out and fade, one after another, and each ring seems to sound a small tap against the wet stone. I put my front foot on the stone and feel the cold ripples run up my toes.",
+   "text": "The rings feel like the stone is talking back to the rain, and I want to listen for longer."
+  },
+  {
+   "t": 1797956219150,
+   "kind": "refused",
+   "text": "STRIKE: you struck a little while ago. Give it a while."
+  },
+  {
+   "t": 1797956556726.4438,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I have not heard the word Oldowan, so I do not know what it means yet."
+  },
+  {
+   "t": 1797956562726.4438,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will look it up at the cafe, and if you tell me what it is about, I will listen."
+  },
+  {
+   "t": 1797956569286.4438,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797956640000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797956719634,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am sitting under a leaf that is also the roof of the shrine, and the willow cutting is there but it has grown into a long grey stick that bends when I breathe on it. The flint in my pack is warm, warmer than a flint should be, and when I open the pack a drop falls out and lands on the smooth flat stone, and the ring it makes goes out and out until it is the size of the whole island. Each ring taps. I count the taps and lose count at nine. Quill is building a roof out of the rings, one flat ring stacked on another, and I tell him the roof is too wet, and he says that is what roofs are for. The vines are tied in a knot that keeps getting looser and then tighter, like breathing. In the mirror my face is a pool with a small frog sitting in it, and the frog is not sure which of us is looking. Someone says Oldowan somewhere behind the shelves, and the word comes out as a sound like rain on a drum, and I want to answer it but my throat is only full of drops. I strike the flint once against the stone and a flake comes off that is shaped like a raindrop, and it rolls away down the shelf and into the workshop and does not stop rolling, and I am glad, and then I am asleep again."
+  },
+  {
+   "t": 1797957360000,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797957397776,
+   "kind": "browse",
+   "label": "read about Oldowan at the cafe (looked up “wikipedia: Oldowan”)",
+   "text": "Long ago, in the warm lands by the big waters and rivers, the first people made simple stone tools. Later people who dig up old ground named this way of making tools after a deep cut in the earth where a man named Louis found the first ones in the 1930s. The tools are simple. You hold one stone, strike it with…"
+  },
+  {
+   "t": 1797957673392.4026,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797957673392.4026,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Did the old people strike stones the way I strike my flint?\""
+  },
+  {
+   "t": 1797957719016,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797957719016,
+   "kind": "make",
+   "label": "set a sharp flint flake down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1797957920445,
+   "kind": "make",
+   "label": "set flint flake down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1797958033392.4026,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I like that idea, thank you."
+  },
+  {
+   "t": 1797958039392.4026,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will look at the clay face by the workshop first, and if a frog face fits on the shrine, I will make one from my soft clay."
+  },
+  {
+   "t": 1797958049392.4026,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797958079015.1602,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (clay face)",
+   "text": null
+  },
+  {
+   "t": 1797958260026.9363,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797958292738.2336,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "a frog face for the shrine, I think"
+  },
+  {
+   "t": 1797958298738.2336,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797958358432,
+   "kind": "talk",
+   "label": "talked with Quill about Owl passes, nest gap",
+   "text": "Owl came over last night so low I felt it in my spines before I heard it. Nearly rolled up."
+  },
+  {
+   "t": 1797958676388,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild. Then it clicked once more and went silent for good",
+   "text": null
+  },
+  {
+   "t": 1797958676388,
+   "kind": "make",
+   "label": "struck my flint with a stone and only thin chips came off. Too small for a blade, but I kept them",
+   "text": null
+  },
+  {
+   "t": 1797958684175,
+   "kind": "skill",
+   "label": "got better at flint and rawhide (level 5)",
+   "text": null
+  },
+  {
+   "t": 1797958733028.4004,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797958767318.5671,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797958807268,
+   "kind": "workshop",
+   "label": "picked up A willow cutting at the shrine and put it in the pack",
+   "text": null
+  },
+  {
+   "t": 1797959007318.5671,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797959042456.8032,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797959342456.8032,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797959434842,
+   "kind": "make",
+   "label": "set a few flint chips down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1797959434842,
+   "kind": "make",
+   "label": "struck my flint and it broke into crumbs, with nothing left to hold",
    "text": null
   }
  ]

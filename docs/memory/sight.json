@@ -1,23 +1,29 @@
 {
-  "at": 1797955798130,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -1.53,
-  "near": "the workshop",
+  "at": 1797959679978,
+  "x": -3.5,
+  "z": 4.8,
+  "yaw": 1.21,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead is an open wooden booth with brown walls and a dark brown floor. A wooden table holds grey bowls, a white cup, and small jars, and a shelf above it holds more small objects. Through the right opening, green hills with purple-topped bushes and a tall pine can be seen under a grey sky with a small yellow glow.",
-    "to your right": "To your right is a long tan wall topped by a glass roof on dark brown posts. Behind it stand green round trees and dark green pines. In the foreground is a large rust-coloured bucket with a wire handle and a stick reaching toward you, and a grey rock sits at the left edge.",
-    "behind you": "Behind you, a flat dark grey shape fills the bottom right corner. Rust-coloured round pots stand on the grass, and a blue striped umbrella shades a small round table on the left. The green field is dotted with pink and yellow flowers, with tall pines and round trees beyond, and the top of the picture is mostly pale sky.",
-    "to your left": "To your left, a rounded rust-brown dome sits on the grass with two small dark marks on its front. Behind it are a tall wooden pole with crossbars, an orange box, and yellow flowers. Pines, round green trees, and a grey rock fill the background, with a rust bucket at the left edge.",
-    "above": "This is a view from high above the island, which is round with a pale blue ring at its edge. Two small blue ponds are visible, one at the top right and one at the bottom middle. A brown-roofed booth with a red and white striped awning sits on the left, a large pale green round patch lies on the right, and dark green tree clusters ring the edges."
+    "ahead": "Dark blue sky fills the top of the view. A tall dark green cone-shaped tree stands near the middle, with a round green tree and a hill behind it. Yellow flowers grow in the grass, and a dark green mound sits on the right. A black and white flying bug hovers low in the middle, close to the frog.",
+    "to your right": "A dark green bush runs along the left side, with tall cone trees behind it. Yellow flowers and small green spikes stand in the grass in front. On the right, a brown mound with a dark hole sits on the slope near a tall brown post. A black and white bug hangs in the air near the top middle, and another is above the view.",
+    "behind you": "A round blue-grey pool sits in a brown rim in the foreground, with small green cone shapes poking out of it. White daisies and pink flowers grow around it. Behind them are brown boxy shapes, a dark hut with a round opening on the left, and a long open-sided structure with coloured lights on the right. The sky is dark blue.",
+    "to your left": "A low, round green mound with a dark opening stands near the middle-right. On the left, a building with a sign reading \"NET CAFE\" has rows of small coloured lights strung along its front. A brown metal ring stands on a small brown mound in the foreground. Pink flowers and small green spikes lie in the grass, and tall dark trees line the back.",
+    "above": "Seen from high above, the island is a round patch of green with many small dark green dots, which look like trees and bushes. A large blue pond sits at the upper right, and a smaller blue pool sits lower in the middle. A striped-roofed square building with a brown roof is at the upper left, and a big round green bush stands near the centre-right."
   },
   "made": [
     {
       "id": "cmxvavolx",
       "kind": "own",
       "name": "clay bench",
-      "text": "This close-up shows a rust-coloured stacked block bench standing on grass beside a round table under a blue umbrella. Yellow flowers and red and pink flowers grow in the foreground, and a round green potted"
+      "text": "Close up, a blue umbrella sits over a small round table with a white cup. A tall brown block stands in the middle, with yellow flowers in front and red and pink flowers on the left. Behind it, a shop front has a red and white striped awning, string lights, and a small screen. A potted green plant and a brown barrel sit nearby."
+    },
+    {
+      "id": "cmxx51r2h",
+      "kind": "own",
+      "name": "stone rim",
+      "text": "A flat blue-grey pool fills the left side, with light ripples on its surface. A grey stone rim with a brown centre sits on the grass at its edge. Tall white daisies with yellow centres grow to the right, and a big brown tree trunk rises behind them. A brown stump-like shape sits further back on the left."
     }
   ]
 }
