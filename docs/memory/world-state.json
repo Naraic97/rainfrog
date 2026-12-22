@@ -1,5 +1,5 @@
 {
- "t": 1797907961130,
+ "t": 1797912503800,
  "pos": {
   "name": "the puddle",
   "x": 4.2,
@@ -16,25 +16,25 @@
    }
   }
  },
- "yaw": 0.5142373177701908,
+ "yaw": 1.3380548150400717,
  "needs": {
-  "belly": 94.07829725680872,
-  "rest": 96.50683434176976,
-  "social": 94.8968907072844,
-  "curiosity": 97.13377575276692,
-  "comfort": 93.48348243543829
+  "belly": 72.90134877861858,
+  "rest": 90.09111639099125,
+  "social": 96.76371952944154,
+  "curiosity": 100,
+  "comfort": 95.38808612331806
  },
  "cooldowns": {
   "wander": 1797860307890.4167,
-  "cafe:browse": 1797906883290.491,
-  "think": 1797908033227.939,
+  "cafe:browse": 1797911613170.0593,
+  "think": 1797911873529.153,
   "bugpatch:feed": 1797912593056.1501,
-  "puddle:soak": 1797885114533.529,
+  "puddle:soak": 1797908991949.274,
   "mailbox:mail": 1797885115693.5857,
   "hill:lookout": 1797886109167.1917,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797821944610.3792,
-  "workshop:workbench": 1797901306472.4146,
+  "workshop:workbench": 1797912122792.817,
   "radio:listen": 1797904719195.533,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
@@ -82,8 +82,8 @@
  },
  "queue": [
   {
-   "a": "go",
-   "place": "puddle"
+   "a": "use",
+   "place": "cafe"
   },
   {
    "a": "wait",
@@ -91,15 +91,19 @@
   },
   {
    "a": "go",
-   "place": "workshop"
+   "place": "hill"
   },
   {
    "a": "use",
-   "place": "workshop"
+   "place": "hill"
   },
   {
-   "a": "think",
-   "text": "shaping the clay lump into something new, by hand"
+   "a": "go",
+   "place": "puddle"
+  },
+  {
+   "a": "use",
+   "place": "puddle"
   }
  ],
  "recent": [
@@ -107,20 +111,20 @@
   "think",
   "go",
   "go",
-  "use:bugpatch",
-  "use:shrine",
   "go",
-  "use:puddle"
+  "use:workshop",
+  "go",
+  "go"
  ],
  "act": {
   "kind": "use",
-  "place": "puddle",
+  "place": "cafe",
   "segs": [
    {
-    "k": "do",
-    "start": 1797907791949.274,
-    "end": 1797908691949.274,
-    "at": {
+    "k": "walk",
+    "start": 1797912454354.5474,
+    "end": 1797912464352.5542,
+    "from": {
      "name": "the puddle",
      "x": 4.2,
      "z": 5.8,
@@ -136,23 +140,101 @@
       }
      }
     },
-    "planned": 900000,
-    "use": "soak",
-    "place": "puddle",
-    "doing": "sitting in the puddle",
-    "restores": {
-     "comfort": 35,
-     "belly": 5
+    "to": {
+     "x": -4.75,
+     "z": -2.19
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1797912464352.5542,
+    "end": 1797912466179.5317,
+    "from": {
+     "x": -4.75,
+     "z": -2.19
     },
-    "cooldownKey": "puddle:soak",
+    "to": {
+     "x": -6.74,
+     "z": -3.11
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1797912466179.5317,
+    "end": 1797912467596.1985,
+    "from": {
+     "x": -6.74,
+     "z": -3.11
+    },
+    "to": {
+     "x": -8.1,
+     "z": -2.09
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1797912467596.1985,
+    "end": 1797912468596.1985,
+    "from": {
+     "x": -8.1,
+     "z": -2.09
+    },
+    "to": {
+     "name": "the internet cafe",
+     "x": -9.1,
+     "z": -2.55,
+     "uses": {
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797912468596.1985,
+    "end": 1797912768596.1985,
+    "at": {
+     "name": "the internet cafe",
+     "x": -9.1,
+     "z": -2.55,
+     "uses": {
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
+      }
+     }
+    },
+    "planned": 300000,
+    "use": "browse",
+    "place": "cafe",
+    "doing": "at the cafe, looking things up",
+    "restores": {
+     "curiosity": 35,
+     "social": 10
+    },
+    "cooldownKey": "cafe:browse",
     "cooldownMs": 300000
    }
   ],
-  "start": 1797907791949.274,
-  "end": 1797908691949.274,
+  "start": 1797912454354.5474,
+  "end": 1797912768596.1985,
   "intent": {
    "a": "use",
-   "place": "puddle"
+   "place": "cafe"
   }
  },
  "seed": 1337,
@@ -166,13 +248,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797906308342,
+  "at": 1797911813768,
   "code": 3,
   "kind": "overcast",
-  "tempC": 4.4,
+  "tempC": 4.6,
   "rainMm": 0,
-  "windKmh": 13,
-  "cloud": 83,
+  "windKmh": 12,
+  "cloud": 100,
   "day": false
  },
  "things": [
@@ -2473,7 +2555,7 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 61.52,
+  "rain frogs": 63.02,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 2.5,
@@ -2481,11 +2563,11 @@
   "stones and sprouts": 35,
   "sounds rain frog call": 30.5,
   "clay shaping": 10,
-  "rain drums": 45.52,
+  "rain drums": 47.02,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 25.52,
+  "rain drops": 27.02,
   "rawhide and drum skins": 7.5,
   "drum sounds": 7.5,
   "drip sounds": 7.5,
@@ -2583,25 +2665,25 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 416.32,
+   "xp": 417.82,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 289.4,
+   "xp": 291.4,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 213.6,
+   "xp": 218.2,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 207.32,
+   "xp": 208.82,
    "level": 5
   },
   {
@@ -2613,7 +2695,7 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 155.72,
+   "xp": 159.22,
    "level": 4
   },
   {
@@ -2625,19 +2707,19 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 132.2,
+   "xp": 134.2,
    "level": 4
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 124.7,
+   "xp": 128.9,
    "level": 4
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 118.1,
+   "xp": 125.9,
    "level": 4
   },
   {
@@ -2655,7 +2737,7 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 96,
+   "xp": 100.2,
    "level": 3
   },
   {
@@ -2673,13 +2755,13 @@
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 64,
+   "xp": 64.6,
    "level": 3
   },
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 45.8,
+   "xp": 47.8,
    "level": 2
   },
   {
@@ -2689,5 +2771,5 @@
    "level": 2
   }
  ],
- "plannedAt": 1797907967805
+ "plannedAt": 1797912515687
 }

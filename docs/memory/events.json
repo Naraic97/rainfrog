@@ -1,127 +1,6 @@
 {
  "events": [
   {
-   "t": 1797891349074.6963,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797891349074.6963,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797891383814.3347,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797891683814.3347,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797891718553.9731,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797891958553.9731,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797891985828,
-   "kind": "browse",
-   "label": "read about Māori culture: how it is done at the cafe (looked up “how: soaking a vine to strip its fibres”)",
-   "text": "Weaving (raranga) and traditional clothing. Māori prior to European colonisation wore woven garments for protection from the weather and to denote social status. There were two main types of garments: a knee-length kilt or grass skirt worn around the waist and secured by a belt, and a rectangular cape or cloak worn…"
-  },
-  {
-   "t": 1797892269017.8926,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797892269017.8926,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797892298878.6968,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797892958878.6968,
-   "kind": "instinct",
-   "text": "feeling hungry, so it went to the bug patch before carrying on"
-  },
-  {
-   "t": 1797892958878.6968,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797893421178,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797893558878.6968,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797893608149,
-   "kind": "talk",
-   "label": "talked with Quill about Tall ones' kicks and coverings",
-   "text": "Mizzle, I keep thinking about that tall one with the brown boxes. It kicked its leg high, then danced, then walked off. Did you see it?"
-  },
-  {
-   "t": 1797893982384.9336,
-   "kind": "instinct",
-   "text": "feeling hungry, so it went to the pond shallows before carrying on"
-  },
-  {
-   "t": 1797893982384.9336,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "text": null
-  },
-  {
-   "t": 1797894481644.6882,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797894544985,
-   "kind": "browse",
-   "label": "read about Retting: how it is done at the cafe (looked up “how: retting plant fibre”)",
-   "text": "Water retting. The two main methods of microbial retting are water retting and dew (field) retting. In water retting, plant stems (e.g., flax) are harvested and submerged in natural bodies of water. While underwater, anaerobic bacteria degrade the cementing compounds, typically pectin, allowing the bast fibres to…"
-  },
-  {
    "t": 1797894610157,
    "kind": "skill",
    "label": "got better at plant fibres (level 3)",
@@ -763,6 +642,130 @@
    "kind": "use",
    "place": "puddle",
    "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797908691949.274,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797908711949.274,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797908891949.274,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797908923511.0044,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797909403511.0044,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797909456083,
+   "kind": "browse",
+   "label": "read about Friction drum: how it is done at the cafe (looked up “how: tightening a drum skin over a wooden body”)",
+   "text": "A friction drum is a pot or hollow vessel with a skin pulled tight over its top. A stick, a bundle of horsehair, or a reed is tied to the middle of the skin. You make the sound by rubbing the stick, not by hitting the skin. To make one, first find a clay pot, a hollow log, a wooden tub, or a bucket. Some have open…"
+  },
+  {
+   "t": 1797909713529.153,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797909713529.153,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A skin drawn over a wooden body must be pulled tight at the edge. I will read how it is done, then test it on the rawhide cap or the hide skin.\""
+  },
+  {
+   "t": 1797910073529.153,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797910103151.9106,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797910133265,
+   "kind": "refused",
+   "text": "TRY: nothing came of it this time. You can try again soon."
+  },
+  {
+   "t": 1797911003151.9106,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797911049269,
+   "kind": "browse",
+   "label": "read about Rawhide at the cafe (looked up “wikipedia: rawhide”)",
+   "text": "Rawhide is skin from an animal that has not been worked to make it soft. A hide is taken from the animal, the hair is scraped off with a sharp stone, and the skin is stretched on a frame of sticks and left in the sun to dry. When it is dry it is stiff, hard, and pale yellow. If it gets wet again it becomes soft for…"
+  },
+  {
+   "t": 1797911313170.0593,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797911313170.0593,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797911342792.817,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797911361733,
+   "kind": "make",
+   "label": "tried whether the wet hide skin, dried tight over its stone and pegged, gives a ring when tapped",
+   "text": "He wets the hide skin over its stone, lets it dry tight again in the cool air, and taps it with a fingertip. It gives the same short, dull knock as before, with no ring in it, and the rim still wrinkles slightly where the pegs hold it."
+  },
+  {
+   "t": 1797911822792.817,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797911854354.5474,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]

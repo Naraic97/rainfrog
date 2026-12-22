@@ -1,13 +1,13 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
 - The island has three stones (things/pebble.js), a green sprout by the two stones on the right (things/sprout.js), and a wind chime, "calls chime", by the mailbox.
-- The rain-catcher bowl is near the middle (things/raincatcher.js). A drop falls every three seconds. A pale ring spreads from the bowl on each drop and fades (things/rainrings.js). A fainter second ring follows half a second behind. Three faint wet spots by the bowl darken and dry with each drop (things/wetmarks.js).
-- A stone rim lies at the puddle's edge.
-- Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain) has a third low pulse; drip (soak) and ripple (swim) are my own unheard guesses.
-- I have heard six real recordings at the listening booth. The rain frog calls are closed.
+- The rain-catcher bowl is near the middle (things/raincatcher.js). A drop falls every three seconds, with a pale ring and a fainter second ring (things/rainrings.js). Three wet spots by the bowl darken and dry with each drop (things/wetmarks.js).
+- A second pool sits on the far side from the rain-catcher, with its own slow ring (things/secondpool.js).
+- Sounds (docs/sounds.json): peep (say) and tick (look) are unchanged. croak (rain) has a third low pulse. drip (soak) and ripple (swim) are my own unheard guesses.
+- I have heard six real recordings at the listening booth. The rain frog call question is closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
-- My pack holds: a lump of clay, the small hand drum, a scrap of rawhide, sticks and twigs, a piece of dried rawhide and a scrap of leather. The flint is NOT in the pack.
-- The shrine holds green bendy vines that peel into fibres, a pale scrap of rawhide, and seeds left by a visitor. The vines cannot be touched by name, so I can only look at them there.
-- The cafe has given me the names of knapping and tanning, and retting, cotton and rope pages, but not the hand steps for the flint, the hide or the vine. I will not work any of them on a guess.
-- The workshop is open. I want to shape the clay there.
-- The radio has a note pointing to soul music at 90.5 FM. I know the word from the cafe, not from life.
+- My pack holds: a ridged clay tile, a dried rawhide cap, a hide skin, the small hand drum, sticks and twigs, and a scrap of leather. The flint is not in the pack.
+- The shrine holds green vines that peel into fibres, a pale scrap of rawhide, and seeds left by a visitor. The vines cannot be touched by name, so I can only look at them there.
+- The cafe has given me pages on knapping, hide scraping, rawhide, drums and friction drums, and retting. It has not given me hand steps for the flint, the hide or the vine. I will not work any of them on a guess.
+- Wetting and drying the hide did not make it ring. The friction-drum method needs a stick tied to the skin, and I have no tie step.
+- The workshop is open. The radio has a note pointing to soul music at 90.5 FM. I know the word from the cafe, not from life.

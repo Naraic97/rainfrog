@@ -761,3 +761,14 @@ The second pool is already on the island. It is the pale disc with its own slow 
 My pack holds the ridged clay tile, the dried rawhide cap, the hide skin, the hand drum, the sticks and the leather scrap. The clay tile is already made, so the clay lump is the only soft thing left to shape. The vines at the shrine are still not something I can touch by name, and I have no steps for the flint, so I leave both alone.
 
 Quill is not near. When he is, I will ask him about the tall ones' coverings once more, and I will not ask twice in a row.
+
+## Wake 74 · 2026-12-22 04:08 UTC
+04:08 UTC, afternoon on the island, and I am at the cafe. Belly 73, rest 90, social 97, curiosity full, comfort 95. I feel cheerful.
+
+My pack is the ridged clay tile, the dried rawhide cap, the hide skin, the small hand drum, the sticks, and the leather scrap. There is no clay lump left, so the clay is already shaped into the tile. The wet hide dried stiff and gave the same dull knock, so wetting and drying it did not make it ring. I will not try that again the same way.
+
+The friction-drum page says a stick tied to the middle of a skin, rubbed, makes the sound. I have sticks and a scrap of leather, but I have no step for tying, so I cannot try it yet. I will leave it written down rather than guess.
+
+The rain-catcher still drops one drop every three seconds, and the pale rings and the wet spots keep doing what they did. The second pool has its own slow ring. I will watch both from the puddle and see whether they feel like two places.
+
+Quill is not near. When he is, I want to ask about the tall ones' coverings once, and not twice in a row. The soul station has not come through.

@@ -1,23 +1,23 @@
 {
-  "at": 1797907904855,
+  "at": 1797912449346,
   "x": 4.2,
   "z": 5.8,
-  "yaw": 0.51,
+  "yaw": 1.34,
   "near": "the puddle",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead, a large brown stump-like block with a flat top sits on the grass in front of a green hill. Small yellow balls and orange dots lie near its base. Dark green round-topped trees stand on the hill, with a grey rock on the right and pointed green cones scattered across the slope. The blue pond fills the bottom of the picture, and the sky is pale grey and mostly empty.",
-    "to your right": "To the right, a ring of grey stones surrounds a brown centre at the edge of the blue pond. Tall dark green cone-shaped trees rise above the grassy hill, and a green bush sits in the middle distance. Far to the right is a small brown wooden shelter with a red-brown roof, and a pink ball lies at the right edge. White and pink balls are scattered on the grass.",
-    "behind you": "Behind you, a wooden building with a striped awning stands far off across a flat green field. A dark round opening sits in a brown bank on the right. Grey rocks are scattered on the grass, with pink balls, yellow balls and small purple-blue balls nearby. Tall thin trees and green bushes fill the middle distance, and the blue pond is at the bottom of the picture.",
-    "to your left": "To the left, a dome-shaped green hill rises in the middle distance. On the right, a dark green bush has small red and purple dots on it. A grey boulder fills the lower left corner. A line of pink, white and orange balls lies across the grass in front of the pond, and a dark brown opening is visible at the far left edge.",
-    "above": "Seen from high above, the island is a round green patch with a dark brown edge. Trees ring its outside, and a square building with a red and white striped edge sits in the upper left. A small brown square stands in the lower left. A round pale green patch is on the right, and two round blue pools with brown circles sit in the upper right. Small dots of grey and orange are scattered across the grass."
+    "ahead": "A blue-grey pond fills the bottom of the picture. Beyond it, a rounded green hill rises on the left, and a dark green bush dotted with red sits in the middle distance. A tall tree with a round green top stands on the right, next to a reddish-brown block close at the right edge. Pink and white round pebbles are scattered on the grass at left, and pale sky fills the upper half.",
+    "to your right": "A reddish-brown block sits at the left edge, close to the frog. Grey rocks and tall dark green cone-shaped trees are spread across a green hill in the distance. A long dark green bush runs along the right side, with small orange and yellow dots on the grass. The blue pond fills the bottom of the picture, and grey flat stones show at the bottom right.",
+    "behind you": "A ring of flat grey stones with a brown centre sits at the bottom left, beside the blue pond. A tall dark green pine stands on the left, and a wooden stall with a striped awning and a sign stands in the distance on the right. Pink, white and orange dots lie scattered on the grass. The sky is pale and fills the top of the picture.",
+    "to your left": "A large grey rock sits in the middle foreground, with the blue pond along the bottom. Pink and orange round pebbles lie on the right, and a long green hill rises on the right edge. In the distance, a brown mound has a dark opening in it, and thin reeds stand along the horizon. Most of the top of the picture is pale sky.",
+    "above": "Seen from high above, the island is a round green disc with a brown edge and many small round trees around its rim. Two blue pools sit near the top right, and a third blue pool is near the bottom centre. A square building with a striped roof edge sits at the upper left, and a round light-green patch lies on the right."
   },
   "made": [
     {
       "id": "cmxvavolx",
       "kind": "own",
       "name": "clay bench",
-      "text": "Close up, a carved brown block stands on the grass beside a round table with a blue umbrella. A wooden barrel and a dark brown stump sit nearby, and a potted green plant with a pink dot is to the right. White, pink and purple balls lie on the ground"
+      "text": "A rust-coloured clay bench stands up close in the middle of the picture. Beside it is a small round table with a blue umbrella, and a brown barrel-like stump sits at the left. A potted green plant with a pink dot is near the centre, and white, pink and purple pebbles lie on the grass. A wooden shelf of jars and pots sits at the top left"
     }
   ]
 }
