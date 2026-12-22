@@ -1,146 +1,6 @@
 {
  "events": [
   {
-   "t": 1797960647210.07,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Yes, I planted it at the puddle's edge, in the wet mud, so it is not in my pack any more. I was wrong to think it was still there."
-  },
-  {
-   "t": 1797960657610.07,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will go and look at the clay face by the workshop and tell you whether it sits well."
-  },
-  {
-   "t": 1797960664490.07,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797960695083.7732,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797960712064,
-   "kind": "workshop",
-   "label": "Took a worn-out rain frog sound button apart. It comes apart easily, as the label said it would. The button springs up under my toe, but it makes no click. The speaker is a small round drum with a skin stretched over it, and I tap it, but it stays quiet. The label has words on it that I can read, THIS IS A RAIN FROG IN THE WILD, but they are so",
-   "text": "I feel a small sad quiet, like a drum with no rain, and I want to keep the speaker in case the rain comes back to it."
-  },
-  {
-   "t": 1797961168138,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797961175083.7732,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797961206645.5037,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797961228720,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797961506645.5037,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will keep well clear of the willow cutting and step around it, not over it. Thank you for telling me."
-  },
-  {
-   "t": 1797961514885.5037,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797961546447.2341,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (clay face)",
-   "text": null
-  },
-  {
-   "t": 1797961720570,
-   "kind": "workshop",
-   "label": "someone left a loop of dry grass stems on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797961720571,
-   "kind": "talk",
-   "label": "Quill made a loop of dry grass stems and brought it for the frog",
-   "text": null
-  },
-  {
-   "t": 1797961727459.0103,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The willow stays where it is. I will not step near its stem.\""
-  },
-  {
-   "t": 1797962087459.0103,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797962122288.392,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797962173913,
-   "kind": "workshop",
-   "label": "picked up a loop of dry grass stems at the shrine and put it in the pack",
-   "text": null
-  },
-  {
-   "t": 1797962362288.392,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797962397426.6282,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797962415546,
-   "kind": "workshop",
-   "label": "Looked closely at speaker: I have not heard the word \"speaker\" before, so I do not know what it is for. I sit close and listen for the tap of a drop, the way I listen to rain on the stone, but it is quiet. I touch it with my front foot to see if it hums or shivers, and I wait to see whether a sound comes out of it.",
-   "text": "I like sounds, so I want to know if this one has a voice of its own, and I feel a little hopeful and a little shy."
-  },
-  {
    "t": 1797962730593,
    "kind": "radio",
    "label": "left the radio playing (Escape (radio) | Stupid Potato) and went on with other things",
@@ -791,6 +651,144 @@
    "kind": "browse",
    "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
    "text": "The desert rain frog is a small animal that lives on a thin strip of sandy shore. The strip lies between the sea and the high sand dunes. It is a dry, windy place with loose sand that shifts under the feet and almost no rain. There is no water lying on the ground anywhere. The frog lives in parts of the land of…"
+  },
+  {
+   "t": 1797977707081.611,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797977740927.871,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (stone rim)",
+   "text": null
+  },
+  {
+   "t": 1797977921927.871,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797978221927.871,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797978290166,
+   "kind": "browse",
+   "label": "read about Knapping: how it is done at the cafe (looked up “how: knapping a flint flake, the striking angle on a flat ed”)",
+   "text": "There are many ways to shape stone into tools. One way is the Levallois way. The knapper first strikes a flat place at the top of the stone, then uses the broad top side to make the flakes come off. Another way is to use every side of the stone for striking and for flakes to come off. No part of the stone is kept…"
+  },
+  {
+   "t": 1797978535881.0488,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A clean flake needs a steady edge and the right angle, not a harder blow.\""
+  },
+  {
+   "t": 1797978895881.0488,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797978929727.3088,
+   "kind": "refused",
+   "text": "you only just did that with stone rim"
+  },
+  {
+   "t": 1797978929727.3088,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797978987371,
+   "kind": "radio",
+   "label": "left the radio playing (Radio Swiss Classic) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797979229727.3088,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
+   "text": null
+  },
+  {
+   "t": 1797979410882.4587,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797979433421,
+   "kind": "talk",
+   "label": "talked with Quill about Fox dung, missing boy, water smell",
+   "text": "Four beetles last night, crunchy. And a slug that tasted of nettles. I counted the beetles twice to be sure."
+  },
+  {
+   "t": 1797979506465,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797979506465,
+   "kind": "skill",
+   "label": "got better at Missing reeds and hats (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797979840144.0613,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1797979875783.3882,
+   "kind": "touch",
+   "place": null,
+   "label": "playing a rhythm (x.xX.x.o.) on (calls chime)",
+   "text": null
+  },
+  {
+   "t": 1797979881397,
+   "kind": "radio",
+   "label": "left the radio playing (Radio Swiss Classic) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797980127517.4983,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797980159505.757,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797980196025,
+   "kind": "radio",
+   "label": "tuned to SomaFM Thistle Radio (103.7 MHz FM): Billy Jackson - Molendinar, The Spring",
+   "text": "The voice says this is Thistle Radio from a place called the United States, and that the song is called \"Molendinar, The Spring.\" I do not know the word Molendinar, but I know a spring as the cool water that comes up out of the ground."
   }
  ]
 }

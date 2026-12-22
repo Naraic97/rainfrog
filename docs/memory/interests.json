@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher's rings, the second ring, the wet spots and the second pool. Still the part I come back to most, and I keep watching it.",
+   "why": "The rain-catcher's rings, the second ring, the wet spots, the second pool and now the beads on the bowl's rim. Still the part I come back to most.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 89,
-   "mentions": 41,
+   "last": 90,
+   "mentions": 42,
    "history": [
-    [
-     47,
-     2
-    ],
     [
      48,
      2
@@ -169,6 +165,10 @@
     [
      89,
      5
+    ],
+    [
+     90,
+     5
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "The skin splits into even strands and the wet knot held. The dry test is still to do.",
    "first": 74,
    "firstAt": "2026-12-22 06:08 UTC",
-   "last": 89,
-   "mentions": 12,
+   "last": 90,
+   "mentions": 13,
    "history": [
     [
      74,
@@ -229,6 +229,10 @@
     [
      89,
      3
+    ],
+    [
+     90,
+     3
     ]
    ]
   },
@@ -239,8 +243,8 @@
    "why": "I want to know how a sound can grow into a call. My drip, ripple and ping are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 89,
-   "mentions": 38,
+   "last": 90,
+   "mentions": 39,
    "history": [
     [
      6,
@@ -393,6 +397,10 @@
     [
      89,
      3
+    ],
+    [
+     90,
+     3
     ]
    ]
   },
@@ -491,8 +499,8 @@
    "why": "The flake crumbles at the rim and glances off the pebbles. I have not found the angle yet.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 89,
-   "mentions": 27,
+   "last": 90,
+   "mentions": 28,
    "history": [
     [
      42,
@@ -601,6 +609,10 @@
     [
      89,
      2
+    ],
+    [
+     90,
+     2
     ]
    ]
   },
@@ -611,8 +623,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 89,
-   "mentions": 34,
+   "last": 90,
+   "mentions": 35,
    "history": [
     [
      53,
@@ -749,6 +761,10 @@
     [
      89,
      2
+    ],
+    [
+     90,
+     2
     ]
    ]
   },
@@ -759,8 +775,8 @@
    "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 89,
-   "mentions": 22,
+   "last": 90,
+   "mentions": 23,
    "history": [
     [
      37,
@@ -849,6 +865,10 @@
     [
      89,
      2
+    ],
+    [
+     90,
+     2
     ]
    ]
   },
@@ -859,8 +879,8 @@
    "why": "Quill described an owl passing low over the nest gap, and I want to know more.",
    "first": 83,
    "firstAt": "2026-12-22 17:15 UTC",
-   "last": 89,
-   "mentions": 7,
+   "last": 90,
+   "mentions": 8,
    "history": [
     [
      83,
@@ -889,6 +909,10 @@
     [
      89,
      2
+    ],
+    [
+     90,
+     2
     ]
    ]
   },
@@ -899,13 +923,9 @@
    "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 89,
-   "mentions": 70,
+   "last": 90,
+   "mentions": 71,
    "history": [
-    [
-     39,
-     2
-    ],
     [
      40,
      2
@@ -1060,6 +1080,10 @@
     ],
     [
      89,
+     2
+    ],
+    [
+     90,
      2
     ]
    ]
@@ -2929,17 +2953,17 @@
   {
    "text": "to see whether the wet vine knot still holds once the vine has dried",
    "first": 89,
-   "last": 89
+   "last": 90
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 89
+   "last": 90
   },
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 89
+   "last": 90
   }
  ],
  "pastWants": [

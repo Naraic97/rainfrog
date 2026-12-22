@@ -1,21 +1,33 @@
 {
- "t": 1797977486665,
+ "t": 1797980484165,
  "pos": {
-  "x": 3.121919786574706,
-  "z": -3.317983109994616
+  "name": "the workshop",
+  "x": -9.3,
+  "z": 2.6,
+  "uses": {
+   "workbench": {
+    "doing": "working at the workbench",
+    "minutes": 8,
+    "cooldown": 5,
+    "restores": {
+     "curiosity": 22,
+     "comfort": 4
+    }
+   }
+  }
  },
- "yaw": -2.975235141018935,
+ "yaw": -1.4998148603680659,
  "needs": {
-  "belly": 93.58387499864361,
-  "rest": 95.90723873358826,
+  "belly": 76.93109722086581,
+  "rest": 91.61150432807068,
   "social": 100,
   "curiosity": 100,
-  "comfort": 92.09259722222215
+  "comfort": 100
  },
  "cooldowns": {
   "wander": 1797967738743.4158,
-  "cafe:browse": 1797977332474.7039,
-  "think": 1797978518233.0527,
+  "cafe:browse": 1797978835881.0488,
+  "think": 1797980695881.0488,
   "bugpatch:feed": 1797981731762.4998,
   "puddle:soak": 1797970830526.5728,
   "mailbox:mail": 1797936776802.817,
@@ -25,7 +37,7 @@
   "workshop:workbench": 1797965218137.6514,
   "radio:listen": 1797946240268.9937,
   "greet:v332893": 1797634153270.4106,
-  "touch:cmxtfg39i": 1797934915027.677,
+  "touch:cmxtfg39i": 1797982827517.4983,
   "greet:v332895": 1797645229646.1816,
   "greet:v332897": 1797655875306.7693,
   "greet:v332899": 1797666763250.9846,
@@ -35,7 +47,7 @@
   "shrine:offerings": 1797966305749.4644,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
-  "touch:cmxuk06gl": 1797812907701.0242,
+  "touch:cmxuk06gl": 1797982110882.4587,
   "greet:v332907": 1797710077145.833,
   "touch:cmxunxe1r": 1797703908405.0989,
   "greet:v332908": 1797715833240.8816,
@@ -78,12 +90,13 @@
   "greet:v332955": 1797969533028.4004,
   "greet:v332956": 1797974258011.479,
   "greet:v332957": 1797980401962.1309,
-  "touch:cmxx51r2h": 1797976416086.8364,
-  "greet:v332958": 1797985688765.6128
+  "touch:cmxx51r2h": 1797980621927.871,
+  "greet:v332958": 1797985688765.6128,
+  "greet:v332959": 1797990640144.0613
  },
  "queue": [
   {
-   "a": "go",
+   "a": "use",
    "place": "puddle"
   },
   {
@@ -93,129 +106,99 @@
   {
    "a": "wait",
    "minutes": 5
-  },
-  {
-   "a": "think",
-   "text": "the rain keeps its beat, and the flake may need a softer edge"
   }
  ],
  "recent": [
-  "go",
-  "go",
-  "use:bugpatch",
-  "go",
   "think",
   "go",
+  "touch",
+  "greet",
   "go",
-  "go"
+  "touch",
+  "go",
+  "use:radio"
  ],
  "act": {
   "kind": "use",
-  "place": "cafe",
+  "place": "radio",
   "segs": [
    {
     "k": "walk",
-    "start": 1797977396211.0295,
-    "end": 1797977402837.9668,
+    "start": 1797980159505.757,
+    "end": 1797980162510.383,
     "from": {
-     "x": 3.121919786574706,
-     "z": -3.317983109994616
-    },
-    "to": {
-     "x": -4.75,
-     "z": -2.19
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1797977402837.9668,
-    "end": 1797977404664.9443,
-    "from": {
-     "x": -4.75,
-     "z": -2.19
-    },
-    "to": {
-     "x": -6.74,
-     "z": -3.11
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1797977404664.9443,
-    "end": 1797977406081.611,
-    "from": {
-     "x": -6.74,
-     "z": -3.11
-    },
-    "to": {
-     "x": -8.1,
-     "z": -2.09
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1797977406081.611,
-    "end": 1797977407081.611,
-    "from": {
-     "x": -8.1,
-     "z": -2.09
-    },
-    "to": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
      "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
        "cooldown": 5,
        "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
+    },
+    "to": {
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
+     "uses": {
+      "listen": {
+       "doing": "listening to the radio",
+       "minutes": 20,
+       "cooldown": 3,
+       "restores": {
+        "curiosity": 10,
+        "social": 8,
+        "comfort": 6
+       }
       }
      }
     }
    },
    {
     "k": "do",
-    "start": 1797977407081.611,
-    "end": 1797977707081.611,
+    "start": 1797980162510.383,
+    "end": 1797981362510.383,
     "at": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
+     "name": "the radio",
+     "x": -7.3,
+     "z": 5.6,
      "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 5,
+      "listen": {
+       "doing": "listening to the radio",
+       "minutes": 20,
+       "cooldown": 3,
        "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
+        "curiosity": 10,
+        "social": 8,
+        "comfort": 6
+       }
       }
      }
     },
-    "planned": 300000,
-    "use": "browse",
-    "place": "cafe",
-    "doing": "at the cafe, looking things up",
+    "planned": 1200000,
+    "use": "listen",
+    "place": "radio",
+    "doing": "listening to the radio",
     "restores": {
-     "curiosity": 35,
-     "social": 10
+     "curiosity": 10,
+     "social": 8,
+     "comfort": 6
     },
-    "cooldownKey": "cafe:browse",
-    "cooldownMs": 300000
+    "cooldownKey": "radio:listen",
+    "cooldownMs": 180000
    }
   ],
-  "start": 1797977396211.0295,
-  "end": 1797977707081.611,
+  "start": 1797980159505.757,
+  "end": 1797981362510.383,
   "intent": {
    "a": "use",
-   "place": "cafe"
+   "place": "radio"
   }
  },
  "seed": 1337,
@@ -229,15 +212,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797975829197,
-  "code": 3,
-  "kind": "overcast",
-  "tempC": 5.9,
+  "at": 1797979506465,
+  "code": 2,
+  "kind": "partly",
+  "tempC": 5.7,
   "rainMm": 0,
   "windKmh": 12,
-  "cloud": 100,
+  "cloud": 74,
   "day": false,
-  "humidity": 79
+  "humidity": 82
  },
  "things": [
   {
@@ -2769,36 +2752,36 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1797977468098,
+   "watered": 1797980461931,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 4.661064367538302,
+   "grown": 5.4703690141838575,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1797977468098,
+   "grownAt": 1797980461931,
    "sawLook": "a bare twig standing in the ground, with small buds"
   }
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 77.52,
+  "rain frogs": 82.52,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
-  "calls": 5,
-  "sounds": 12.5,
-  "stones and sprouts": 47.5,
+  "calls": 7.5,
+  "sounds": 15,
+  "stones and sprouts": 55,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 61.52,
+  "rain drums": 66.52,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 41.52,
+  "rain drops": 46.52,
   "rawhide and drum skins": 7.5,
-  "drum sounds": 10,
-  "drip sounds": 10,
-  "drip and ripple sounds": 10
+  "drum sounds": 12.5,
+  "drip sounds": 12.5,
+  "drip and ripple sounds": 12.5
  },
  "interests": [
   {
@@ -2883,16 +2866,16 @@
   }
  ],
  "tended": {
-  "cmxtfg39i": 1797932215027.677,
+  "cmxtfg39i": 1797980127517.4983,
   "cmxuhklsx": 1797689440735.7349,
-  "cmxuk06gl": 1797810207701.0242,
+  "cmxuk06gl": 1797979410882.4587,
   "cmxunxe1r": 1797701208405.0989,
   "cmxuijwhq": 1797758850351.1287,
   "cmxv954kg": 1797753592318.4766,
   "cmxuh9spo": 1797800008857.6648,
   "cmxwrhc9s": 1797840198861.9143,
   "cmxv19vsx": 1797961727459.0103,
-  "cmxx51r2h": 1797973716086.8364
+  "cmxx51r2h": 1797977921927.871
  },
  "slow": 1,
  "taste": {
@@ -2902,16 +2885,7 @@
  "flow": 0,
  "qctx": {
   "home": null,
-  "doing": {
-   "kind": "follow",
-   "where": "marsh",
-   "x": 5.2,
-   "z": 20.48,
-   "start": 1797977144748,
-   "end": 1797977778383.8296,
-   "mode": "sniff",
-   "label": "following a smell"
-  }
+  "doing": null
  },
  "ate": [
   "bugpatch",
@@ -2919,66 +2893,66 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 59,
+ "chill": 53,
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 466.72,
+   "xp": 475.92,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 346.5,
+   "xp": 351,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 338.7,
+   "xp": 347.4,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 257.72,
+   "xp": 266.92,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 234.12,
+   "xp": 245.32,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 233.6,
+   "xp": 237.8,
    "level": 5
   },
   {
    "key": "flint",
    "name": "flint",
-   "xp": 209.6,
+   "xp": 215.8,
    "level": 5
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 197.4,
+   "xp": 202.6,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 166.6,
+   "xp": 169.1,
    "level": 4
   },
   {
    "key": "calls",
    "name": "calls",
-   "xp": 152.6,
+   "xp": 155.1,
    "level": 4
   },
   {
@@ -2990,13 +2964,13 @@
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 143.4,
+   "xp": 147.1,
    "level": 4
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 142,
+   "xp": 145.7,
    "level": 4
   },
   {
@@ -3014,13 +2988,13 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 78,
+   "xp": 80,
    "level": 3
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 72.6,
+   "xp": 74.6,
    "level": 3
   },
   {
@@ -3032,15 +3006,15 @@
   {
    "key": "owl passes nest gap",
    "name": "Owl passes, nest gap",
-   "xp": 16.2,
+   "xp": 18.2,
    "level": 1
   },
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats",
-   "xp": 5,
-   "level": 0
+   "xp": 8,
+   "level": 1
   }
  ],
- "plannedAt": 1797977496888
+ "plannedAt": 1797980500568
 }

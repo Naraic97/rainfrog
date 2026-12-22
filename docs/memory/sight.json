@@ -1,29 +1,23 @@
 {
-  "at": 1797977420637,
-  "x": -9.1,
-  "z": -2.55,
-  "yaw": -2,
-  "near": "the internet cafe",
-  "inCafe": true,
+  "at": 1797980412880,
+  "x": -7.3,
+  "z": 5.6,
+  "yaw": 0.59,
+  "near": "the radio",
+  "inCafe": false,
   "views": {
-    "ahead": "A dark monitor sits on a brown table, showing a web page with the heading \"Flint water crisis\" and a paragraph of white text below it. The screen fills most of the view, and behind it is a beige wall with a green tree peeking over the top.",
-    "to your right": "A room with a tall bookshelf full of coloured books stands against a beige wall. A round red and yellow rug lies on the floor, with a blue cylinder and a small wooden table nearby. A blue round stool is close to the camera on the left, and the sky looks grey and cloudy.",
-    "behind you": "A long dark brown counter fills the right side of the view. Through an open gap ahead, you can see a green grassy field with a brown tent-like shape, a few small trees, and low hills under a pale sky. A striped awning with strings of small coloured lights runs across the top.",
-    "to your left": "A round green bush grows in a reddish-brown pot in the middle of the view. A dark brown counter is on the left and a brown table edge on the right, with a beige wall behind. Behind the wall are pine trees, a round green tree, and a grey hill.",
-    "above": "This is a view from high above the island, which is round with a pale edge. A blue pond sits at the top right, and a smaller blue pool lies near the middle bottom. A small square brown building with a red and white striped edge is at the left, and a large round green mound is near the top middle. Scattered grey stones and dark green round patches cover the rest of the grass."
+    "ahead": "Green rounded bushes sit in the middle distance, with yellow flowers in front of them. Tall birch trees with white trunks and pale green leaves stand on a grassy hill that rises to the right. Dark pine trees line the back, under a deep blue night sky.",
+    "to your right": "A large brown block fills the foreground, with a dark brown slab on top. A brown board with a black round hole stands on it, and faint pale rings float around it. Small yellow flowers and green hills are behind, with a pine tree at the far right edge.",
+    "behind you": "A dark brown wooden wall stands on the left, and a rounded reddish-brown mound sits in front of it. A tall brown bucket with a loop handle and a stick lies on the grass, and a short brown stump is further right. Behind them are a dark mountain silhouette, pine trees, and a long roofed structure with small string lights under a dark sky.",
+    "to your left": "A green mound with a dark opening sits in the middle distance, and a large dark green pine tree stands on the right. A small brown ring stands on a base near a round, stone-edged pool ringed by dark green cones. Yellow and pink flowers are scattered across the grass, and a striped blue-roofed stall with string lights sits at the far left.",
+    "above": "Seen from above, the island is a round patch of grass edged with dark green and pale trees. A blue pond sits at the upper right, and a smaller pale blue pool is near the lower middle. A building with a red-and-white striped roof is at the upper left, and a large pale circle lies at the right."
   },
   "made": [
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A stone ring with a small light blue patch of water sits on the grass in the centre. Clusters of white daisies with yellow middles and tall yellow flowers stand beside it. A pale grey-blue pool stretches across the left, and a white birch trunk and a brown stump rise in the background."
-    },
-    {
-      "id": "cmxyz34fi",
-      "kind": "plant",
-      "name": "willow cutting",
-      "text": "A thin green stick stands in the middle of the grass, with white daisies in front of it. Purple-blue flowers grow on the left and orange flowers are scattered near a dark green bush. A pale blue-grey pool lies to the right, and a brown stump and a white birch trunk sit behind."
+      "text": "A small round ring of grey stones sits beside a pool of still blue water on the left. White daisies with yellow centres grow close by, and a brown tree stump and a pale birch trunk stand behind them. The light"
     }
   ]
 }
