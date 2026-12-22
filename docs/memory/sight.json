@@ -1,16 +1,23 @@
 {
-  "at": 1797941361859,
-  "x": 4.2,
-  "z": 5.8,
-  "yaw": 1.44,
-  "near": "the puddle",
+  "at": 1797948573535,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": -1.11,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "The top half of the picture is dark navy sky. A long, low olive-green hill sits on the left, and a dark green bush with small red dots stands in the middle distance. On the right, a tall tree with a round dark green crown rises beside a brown post, and the foreground holds a large dark blue-grey pool with pink, white, and yellow round stones along its edge.",
-    "to your right": "A large rust-brown block stands on the left, next to a grey rock and small orange dots on the grass. Tall pointed dark green trees with brown trunks rise on the hill behind, with rounded green trees mixed among them. Yellow and white round stones lie to the right, and the dark blue pool fills the bottom edge.",
-    "behind you": "A tall, pointed dark green tree with a brown trunk fills the left centre. Farther away, a row of open-sided buildings with string lights and a white sign sits on a flat area, and a yellow-orange umbrella stands at the right. In the foreground, a flat ring of grey stones surrounds a brown centre beside the dark blue pool, with pink and white stones scattered nearby.",
-    "to your left": "A large dome-shaped mound with a dark green top and a brown front stands in the centre, with small lights along its top edge. A big grey boulder sits in front of it, with pink and orange round stones around it. A smooth green hill fills the right edge, and the dark blue pool covers the bottom.",
-    "above": "This is a view from high above, showing a round green island ringed by dark blue water. A square fenced area with a red-and-white striped edge sits at the upper left, and a light blue pond with green dots is at the upper right. A large spiral-patterned green mound is near the centre right, and a small blue pond with one orange dot sits near the bottom. Many small round trees dot the island's edge."
+    "ahead": "A tall dark wooden wall stands at the left edge, and a brown wooden shelf runs along the back. On the shelf sit a white cylinder, a dark box, a grey dome shape, and a rounded brown lump. Yellow flowers grow on the left, a grey rock sits in the middle, and dark green pine trees stand in the distance under a pale sky with a faint sun.",
+    "to your right": "A brown wooden wall fills the left side, and grass stretches ahead under a pale sky. A small round green tree grows in a reddish pot in the distance. On the right is a low beige wall with a glass roof frame above it, and a brown stick reaches in from the lower right corner.",
+    "behind you": "A glass-roofed frame with a beige wall sits at the left edge. In the foreground is a copper-coloured bucket with a rope handle, with a brown stick lying near it. Further back are a blue umbrella on a post, a brown dome shape, and a hoop on a stand, with green hills and pine trees on the right.",
+    "to your left": "Tall dark green pine trees and round leafy trees rise against a pale sky on the left. In the foreground is a copper bucket with a loop handle and a brown stick with a round end. Beside them sits a rounded brown dome with a thin stick poking up, and green hills with small orange flowers fill the background.",
+    "above": "This is a view from high above, and the whole island is a round green disc ringed with small trees. A light blue pond sits near the top right, and a smaller blue pond sits near the bottom middle. A square fenced area with a red and white striped edge is at the upper left, and a dark brown square shape sits at the lower left."
   },
-  "made": []
+  "made": [
+    {
+      "id": "cmxvavolx",
+      "kind": "own",
+      "name": "clay bench",
+      "text": "White daisies with yellow centres and pink flowers fill the foreground. A blue umbrella stands over a small round table, and be"
+    }
+  ]
 }

@@ -7,8 +7,8 @@
    "why": "The rain-catcher's rings, the second ring, the wet spots and the second pool. I keep coming back to them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 80,
-   "mentions": 32,
+   "last": 81,
+   "mentions": 33,
    "history": [
     [
      46,
@@ -137,6 +137,10 @@
     [
      80,
      5
+    ],
+    [
+     81,
+     5
     ]
    ]
   },
@@ -147,8 +151,8 @@
    "why": "I want to know how a sound can grow into a call. My drip, ripple and ping are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 80,
-   "mentions": 30,
+   "last": 81,
+   "mentions": 31,
    "history": [
     [
      6,
@@ -269,6 +273,10 @@
     [
      80,
      3
+    ],
+    [
+     81,
+     3
     ]
    ]
   },
@@ -276,11 +284,11 @@
    "key": "vines and fibres",
    "name": "vines and fibres",
    "strength": 3,
-   "why": "The vine skin splits into long strands when pulled slowly. I want to see how far the fibres hold.",
+   "why": "The vine skin splits into long strands when pulled slowly, and the wet strands tie into a knot that holds.",
    "first": 74,
    "firstAt": "2026-12-22 06:08 UTC",
-   "last": 80,
-   "mentions": 3,
+   "last": 81,
+   "mentions": 4,
    "history": [
     [
      74,
@@ -292,6 +300,94 @@
     ],
     [
      80,
+     3
+    ],
+    [
+     81,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "flint",
+   "name": "flint",
+   "strength": 3,
+   "why": "I have two pieces in my pack now. I want to know whether a sharp edge can come off by striking one.",
+   "first": 42,
+   "firstAt": "2026-12-20 13:58 UTC",
+   "last": 81,
+   "mentions": 18,
+   "history": [
+    [
+     42,
+     2
+    ],
+    [
+     43,
+     2
+    ],
+    [
+     44,
+     3
+    ],
+    [
+     45,
+     3
+    ],
+    [
+     46,
+     3
+    ],
+    [
+     47,
+     3
+    ],
+    [
+     48,
+     3
+    ],
+    [
+     49,
+     3
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     51,
+     3
+    ],
+    [
+     52,
+     2
+    ],
+    [
+     53,
+     2
+    ],
+    [
+     54,
+     2
+    ],
+    [
+     56,
+     2
+    ],
+    [
+     57,
+     2
+    ],
+    [
+     59,
+     2
+    ],
+    [
+     60,
+     2
+    ],
+    [
+     81,
      3
     ]
    ]
@@ -391,8 +487,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 80,
-   "mentions": 25,
+   "last": 81,
+   "mentions": 26,
    "history": [
     [
      53,
@@ -493,6 +589,10 @@
     [
      80,
      2
+    ],
+    [
+     81,
+     2
     ]
    ]
   },
@@ -503,8 +603,8 @@
    "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 80,
-   "mentions": 13,
+   "last": 81,
+   "mentions": 14,
    "history": [
     [
      37,
@@ -557,6 +657,10 @@
     [
      80,
      2
+    ],
+    [
+     81,
+     2
     ]
    ]
   },
@@ -567,13 +671,9 @@
    "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 80,
-   "mentions": 62,
+   "last": 81,
+   "mentions": 63,
    "history": [
-    [
-     31,
-     2
-    ],
     [
      32,
      2
@@ -728,6 +828,10 @@
     ],
     [
      80,
+     2
+    ],
+    [
+     81,
      2
     ]
    ]
@@ -1360,86 +1464,6 @@
     ],
     [
      61,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "strength": 2,
-   "why": "A sharp flake that cuts. I still do not know how it is struck into an edge.",
-   "first": 42,
-   "firstAt": "2026-12-20 13:58 UTC",
-   "last": 60,
-   "mentions": 17,
-   "history": [
-    [
-     42,
-     2
-    ],
-    [
-     43,
-     2
-    ],
-    [
-     44,
-     3
-    ],
-    [
-     45,
-     3
-    ],
-    [
-     46,
-     3
-    ],
-    [
-     47,
-     3
-    ],
-    [
-     48,
-     3
-    ],
-    [
-     49,
-     3
-    ],
-    [
-     50,
-     3
-    ],
-    [
-     51,
-     3
-    ],
-    [
-     52,
-     2
-    ],
-    [
-     53,
-     2
-    ],
-    [
-     54,
-     2
-    ],
-    [
-     56,
-     2
-    ],
-    [
-     57,
-     2
-    ],
-    [
-     59,
-     2
-    ],
-    [
-     60,
      2
     ]
    ]
@@ -2659,19 +2683,19 @@
  ],
  "wants": [
   {
+   "text": "to strike one piece of flint against the grey stone and see whether a flake comes off",
+   "first": 81,
+   "last": 81
+  },
+  {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 80
+   "last": 81
   },
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 80
-  },
-  {
-   "text": "to tie two wet vine strands together by hand and see whether the knot holds",
-   "first": 80,
-   "last": 80
+   "last": 81
   }
  ],
  "pastWants": [
@@ -2734,6 +2758,11 @@
    "text": "to see how far the shrine vines bend, by looking at them where they hang",
    "first": 63,
    "last": 65
+  },
+  {
+   "text": "to tie two wet vine strands together by hand and see whether the knot holds",
+   "first": 80,
+   "last": 80
   }
  ]
 }
