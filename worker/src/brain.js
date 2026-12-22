@@ -35,7 +35,7 @@ const foodOf = (id) => life.PLACES[id] ? life.PLACES[id].name : id;
 export function tasteMap(m) { const out = {}; for (const [id, t] of Object.entries(m.tastes || {})) out[id] = t.bias || 0; return out; }
 export function noteMeals(m, evs) {
   const meals = [...(m.meals || [])];
-  for (const e of evs || []) if (e.place && FOOD_IDS.includes(e.place) && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.place });
+  for (const e of evs || []) if (e.place && life.PLACES[e.place] && life.isFood(e.place) && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.place });
   return meals.slice(-14);
 }
 export function parseTaste(text) {
@@ -44,7 +44,7 @@ export function parseTaste(text) {
     const parts = raw.replace(/^\s*[-*•]\s*/, '').split('|').map((x) => x.trim());
     if (parts.length < 2 || !parts[0] || /^(none|no|nothing)\b/i.test(parts[0])) continue;
     const key = parts[0].toLowerCase().replace(/^(the|at the)\s+/, '');
-    const id = FOOD_IDS.find((i) => i === key.replace(/[^a-z]/g, '') || foodOf(i).toLowerCase() === key || foodOf(i).toLowerCase().includes(key) || key.includes(foodOf(i).toLowerCase()));
+    const id = Object.keys(life.PLACES).filter(life.isFood).find((i) => i === key.replace(/[^a-z]/g, '') || foodOf(i).toLowerCase() === key || foodOf(i).toLowerCase().includes(key) || key.includes(foodOf(i).toLowerCase()));
     if (!id) continue;
     const verdict = `${parts[2] || ''} ${parts[1]}`.toLowerCase();
     const bias = /tired of|sick of|bored of|dislike|do not like|don't like|hate|never again|not again|dull|too much/.test(verdict) ? -6 : /\blike|love|favou?rite|good|nice|best|enjoy|tasty|delicious/.test(verdict) ? 6 : 0;
@@ -480,7 +480,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== THOUGHT ===',
     'what is on your mind. Usually two to five sentences. Go longer only when you really have something to work through, and then put a blank line between one thought and the next. Do not go over everything you hold again each time: say what is new, or what you are deciding now. Never cut a thought off halfway',
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
-    ...((m.meals || []).length >= 3 && now - (m.tasteAt || 0) > 3 * 3600_000 ? [`=== TASTE ===  (optional: what you make of the food you have been eating, one line each: <the place, one of ${FOOD_IDS.map(foodOf).join(', ')}> | <how it sits with you, in a few plain words> | like, so-so or tired of. Say only what you really feel, or leave it out)`, 'bug patch | a bit dull now | tired of'] : []),
+    ...((m.meals || []).length >= 3 && now - (m.tasteAt || 0) > 3 * 3600_000 ? [`=== TASTE ===  (optional: what you make of the food you have been eating, one line each: <the place, one of ${[...FOOD_IDS, ...life.WILDS.filter((x) => life.isFood(x) && life.knows(sim, x))].map(foodOf).join(', ')}> | <how it sits with you, in a few plain words> | like, so-so or tired of. Say only what you really feel, or leave it out)`, 'bug patch | a bit dull now | tired of'] : []),
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes>',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),

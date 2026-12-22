@@ -54,10 +54,10 @@ export const PLACES = {
     forage: { doing: 'hunting tadpoles and water beetles in the shallows', minutes: 8, cooldown: 60, restores: { belly: 24, curiosity: 12, comfort: 3 } },
   } },
   log: { name: 'the old log', x: 12, z: -3, uses: {
-    grub: { doing: 'turning over the bark on the old log for grubs and snails', minutes: 5, cooldown: 50, restores: { belly: 16, curiosity: 6 } },
+    grub: { doing: 'turning over the bark on the old log for grubs and snails', minutes: 5, cooldown: 50, restores: { belly: 20, curiosity: 6 } },
   } },
   berrybush: { name: 'the berry bush', x: 10.5, z: 6, uses: {
-    pick: { doing: 'picking berries from the bush', minutes: 6, cooldown: 75, restores: { belly: 14, comfort: 6 } },
+    pick: { doing: 'picking berries from the bush', minutes: 6, cooldown: 75, restores: { belly: 20, comfort: 6 } },
   } },
   pond: { name: 'the pond', x: 9.0, z: -8.4, uses: {
     swim: { doing: 'swimming in the pond', minutes: 10, cooldown: 5, restores: { comfort: 30, curiosity: 12, belly: 4 } },
@@ -736,6 +736,16 @@ function weatherPull(s, useId) {
   return 0;
 }
 
+// Where to eat is not only how filling it is. What he has had over and over is less tempting, what he says he is tired of less still,
+// and some days one thing just sounds better than another. Only when he is starving does he go for whatever fills him most.
+export const isFood = (id) => (PLACES[id].uses[firstUse(id)].restores.belly || 0) >= 10;
+function appetite(s, pid) {
+  const fill = PLACES[pid].uses[firstUse(pid)].restores.belly || 0;
+  if (s.needs.belly < 10) return fill;
+  const had = (s.ate || []).filter((x) => x === pid).length, last = (s.ate || []).at(-1) === pid ? 4 : 0;
+  return 10 + fill * 0.3 - had * 4 - last + (s.taste ? s.taste[pid] || 0 : 0) + rnd(s.seed, s.t, 300 + Object.keys(PLACES).indexOf(pid)) * 5;
+}
+
 function autopilot(s) {
   const t = s.t;
   let best = null;
@@ -745,7 +755,7 @@ function autopilot(s) {
       if (refusal(s, intent)) continue;
       const u = p.uses[uid];
       let value = 0;
-      for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
+      for (const n of NEEDS) value += (n === 'belly' && isFood(pid) ? Math.max(4, appetite(s, pid) * 1.7) : u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
       value -= dist(s.pos, p) * 0.15;
       value += weatherPull(s, uid);
       if (!best || value > best.value) best = { value, intent };
@@ -793,7 +803,7 @@ function instinct(s) {
       if (refusal(s, intent)) continue;
       const gain = p.uses[firstUse(pid)].restores[need] || 0;
       if (gain < 10) continue;
-      const score = gain - dist(s.pos, p) * 0.8 + (need === 'belly' && s.taste ? s.taste[pid] || 0 : 0);
+      const score = need === 'belly' ? appetite(s, pid) - dist(s.pos, p) * 0.35 : gain - dist(s.pos, p) * 0.8;
       if (!best || score > best.score) best = { score, intent };
     }
     if (!best) continue;
@@ -825,6 +835,7 @@ function startNext(s, events) {
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }
+  if (act.kind === 'use' && act.place && isFood(act.place)) s.ate = [...(s.ate || []), act.place].slice(-6);
   s.act = act;
   const doSeg = act.segs.find((g) => g.k === 'do');
   events.push({

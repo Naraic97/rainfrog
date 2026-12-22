@@ -488,3 +488,11 @@ test('every file in docs/ is either protected from him or deliberately writable 
   const open = files.map((f) => `docs/${f}`).filter((p) => !p.startsWith('docs/memory') && !WRITABLE.has(p) && wake.checkPath(p) === null);
   assert.deepEqual(open, [], `these files can be changed by the frog but are not on the writable list: ${open.join(', ')}`);
 });
+
+test('hungry, he eats in more than one place, and starving he goes for what fills him', () => {
+  const eaten = {}; let s = fresh(), t = T0;
+  for (let i = 0; i < 40; i++) { s = { ...s, act: null, queue: [], cooldowns: {}, needs: { belly: 25, rest: 80, social: 80, curiosity: 80, comfort: 80 } }; t += 50 * MIN; s.t = t - MIN; if (sleepWindowAt(s.t)) continue; const r = advance(s, t); s = r.state; const e = r.events.find((x) => x.kind === 'use'); if (e) eaten[e.place] = (eaten[e.place] || 0) + 1; }
+  assert.ok(Object.keys(eaten).length >= 3, JSON.stringify(eaten)); assert.ok(Math.max(...Object.values(eaten)) < 25, JSON.stringify(eaten));
+  s = { ...s, act: null, queue: [], cooldowns: {}, taste: { bugpatch: -6 }, needs: { ...s.needs, belly: 4 }, t: T0 + 20 * MIN };
+  assert.equal(advance(s, s.t + MIN).events.find((x) => x.kind === 'use').place, 'bugpatch');
+});
