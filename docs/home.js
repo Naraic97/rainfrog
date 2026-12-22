@@ -1,7 +1,8 @@
 // The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
 // melts away so his room can be seen: a packed earth floor and an earth ledge round the back wall, dug out of the mound itself. Nothing else is put in here: whatever stands in it, he brought or made.
-import { HOME } from './life.js?v=20261221z';
-import { heightAt } from './terrain.js?v=20261221z';
+import { pictureFlat, artSig } from './art.js?v=20261221za';
+import { HOME } from './life.js?v=20261221za';
+import { heightAt } from './terrain.js?v=20261221za';
 
 export function makeHome(THREE, scene) {
   const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -59,6 +60,23 @@ export function makeHome(THREE, scene) {
   g.add(ring(R - 0.78, R - 0.14, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
   const glow = new THREE.PointLight(0xffd9a6, 0, 5.5, 1.4); glow.position.set(0, 1.9, 0.2); g.add(glow);
 
+  // the inside of the back wall stays when the roof goes, so what he draws on it can be seen (from outside it is not there)
+  {
+    const NA = 60, NU = 10, r = R - 0.19, h = H - 0.19, pos = [], idx = [];
+    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NA; j++) { const k = (j / NA) * 2 - 1, a = Math.PI + k * 1.5, top = 0.2 + 0.36 * Math.pow(Math.cos(k * 1.5), 0.45) + 0.008 * Math.sin(j * 0.7), th = (i / NU) * top * Math.PI / 2, rr = Math.pow(Math.cos(th), 0.8) * r; pos.push(Math.sin(a) * rr, Math.sin(th) * h, Math.cos(a) * rr); }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NA; j++) { const p = i * (NA + 1) + j, q = p + NA + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo, std(0x8f7050, 1)));
+  }
+  const walls = new Map();
+  function setArt(list) {
+    const live = (list || []).filter((a) => a.on === 'wall' && !a.gone);
+    for (const [id, x] of walls) if (!live.some((a) => a.id === id && artSig(a) === x.s)) { g.remove(x.m); walls.delete(id); }
+    for (const a of live) if (!walls.has(a.id)) {
+      const an = Math.PI + [0, 0.45, -0.45, 0.9, -0.9][a.spot || 0], y = 1.1, th = Math.asin(y / (H - 0.19)), rr = Math.pow(Math.cos(th), 0.8) * (R - 0.19) - 0.09, m = pictureFlat(THREE, a, 0.88);
+      m.position.set(Math.sin(an) * rr, y, Math.cos(an) * rr); m.rotation.order = 'YXZ'; m.rotation.y = an + Math.PI; m.rotation.x = 0.36; g.add(m); walls.set(a.id, { m, s: artSig(a) });
+    }
+  }
   let see = 1;
   // open: he is inside, so the roof goes; a soft light stands in for the eyes getting used to the dark
   function update(dt, x, z, daylight) {
@@ -69,5 +87,5 @@ export function makeHome(THREE, scene) {
     for (const m of roofMats) { m.opacity = o; m.depthWrite = o > 0.95; }
     glow.intensity = (1 - see) * (0.5 + (1 - daylight) * 2.6);
   }
-  return { update };
+  return { update, setArt, lookIn: (x, z) => (walls.size && Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35 ? Math.atan2(-HOME.ox, -HOME.oz) + 0.5 : null) };
 }

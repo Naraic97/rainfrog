@@ -80,7 +80,7 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 // and not only read about. One at a time, once each, and never more than a dozen a day.
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
-  const want = (i) => !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
+  const want = (i) => !i.art && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
   const it = (m.out || []).find(want) || (m.pack || []).filter((i) => i.made).find(want);
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };

@@ -13,6 +13,7 @@ import * as props from './props.js';
 import * as trial from './trial.js';
 import * as weathering from './weathering.js';
 import { hlsClip } from './hls.js';
+import * as artwork from './art.js';
 import * as lab from './lab.js';
 import * as high from './high.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
@@ -481,6 +482,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
     ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry ? [`=== TRY ===  (optional: ${now - (m.tryAt || 0) > 3 * 3600_000 ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. Up to three things, from your pack by id, or anything out on the island by its name: something you made, a place, the ground, a tree, the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, the pond | what I hope to find out'] : []),
+    ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head)', 'wall | claws | what it shows'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
@@ -528,6 +530,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.pendingTry) parts.push(`You are on your way to ${placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
+  for (const l of artwork.artLines(m)) parts.push(l);
   for (const l of programmeLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
   for (const l of lessonLines(m)) parts.push(l);
@@ -581,6 +584,7 @@ export function readReply(text, maxSteps = 5) {
   const took = section('TOOK').replace(/\s+/g, ' ').trim().slice(0, 420);
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const tryReq = trial.parseTry(section('TRY'));
+  const draw = artwork.parseDraw(section('DRAW'));
   const codeReq = parseCode(section('CODE'));
   const lookup = mind.parseLookups(section('LOOK UP'))[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
@@ -593,7 +597,7 @@ export function readReply(text, maxSteps = 5) {
   const taste = parseTaste(section('TASTE'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, putDown, putWhere, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, draw, putDown, putWhere, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, code: codeReq, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1579,6 +1583,13 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       m = t.m; next.needs = t.needs;
     }
   }
+  // a picture: he goes to where he means to make it, and it is made there (art.js)
+  let pendingDraw = m.pendingDraw || null;
+  if (r.draw) {
+    const can = artwork.canDraw({ ...m, pack }, r.draw, now);
+    if (can.error) problems.push(can.error);
+    else { pendingDraw = { r: r.draw, at: now }; next.queue = [...(r.draw.on === 'wall' ? [{ a: 'go', place: 'burrow' }] : []), { a: 'wait', minutes: 6 }, ...(next.queue || [])].slice(0, maxSteps); }
+  }
   // the slate: a small program is run in the sealed machine and what it did is kept, shown to him, and shown on the page
   let labNow = m.lab || null, codeAt = m.codeAt || 0;
   if (labOpened({ ...m, creations }) && !(labNow && labNow.open)) {
@@ -1614,12 +1625,12 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
-  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, out, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -1643,8 +1654,9 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    out: (m.out || []).map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
+    out: (m.out || []).map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
+    art: (m.art || []).slice(-artwork.KEEP_ART),
     // things people left (on the offer table or in his pack) are gifts too, so the Gifts tab shows them, back to the earliest still on record
     gifts: [...(m.gifts || []).slice(-20), ...(m.events || []).filter((e) => e.kind === 'workshop' && /^someone left .+ (on the offer table|in your pack)$/.test(e.label || '')).slice(-20).map((e) => {
       const mm = /^someone left (.+) (on the offer table|in your pack)$/.exec(e.label);

@@ -4,9 +4,10 @@
 
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
+import { drawStep, artWeather } from './art.js';
 import { placeNear } from './trial.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
@@ -90,6 +91,8 @@ export class Frog {
       ({ sim, m } = tick(sim, m, Date.now(), wake));
     }
     if (allowThink) ({ sim, m } = await tryStep(sim, m, now, this.env));
+    m = artWeather(m, now);
+    if (allowThink) m = await drawStep(sim, m, now, this.env, ask);
     // sitting at the cafe it really looks something up, and the page shows what is on its screen
     m = offerFirstCall(sim, m, now);
     m = await browseStep(sim, m, now, undefined, this.env);

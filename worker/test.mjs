@@ -2728,3 +2728,40 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
   assert.match(e.m.events.at(-1).label, /listened to BBC Radio 4 for 18 minutes/); assert.equal(e.sim.queue[0].place, 'radio'); assert.ok(e.m.lessons.some((l) => l.by === 'radio' && /bees/.test(l.text)));
   assert.equal((await ws.followEnd(e.sim, e.m, seg.end - 30000, env())).m, e.m, 'not summed up twice');
 });
+
+// ---------- his pictures ----------
+{
+  const artwork = await import('./src/art.js'), { cleanMarks } = await import('../docs/art.js'), life2 = await import('../docs/life.js');
+  const now = Date.now(), item = (id, name, x = {}) => ({ id, name, desc: '', at: now, ...x });
+  test('drawing uses only what leaves a mark', () => {
+    const m = { pack: [item('p1', 'A lump of charcoal'), item('p2', 'A flat stone'), item('p3', 'A round pebble')], art: [], events: [] };
+    const p = artwork.parseDraw('p2 | p1 | the hill with rain coming over it');
+    assert.equal(p.on, 'p2'); assert.deepEqual(p.ids, ['p1']);
+    const c = artwork.canDraw(m, p, now); assert.equal(c.surface, 'stone'); assert.equal(c.scratch, false); assert.equal(c.colours.length, 1);
+    assert.ok(artwork.canDraw(m, artwork.parseDraw('p2 | p3 | the hill again'), now).error);
+    assert.ok(artwork.canDraw(m, artwork.parseDraw('p3 | p1 | the hill again'), now).error);
+    assert.ok(artwork.canDraw(m, artwork.parseDraw('wall | p9 | the hill again'), now).error);
+    assert.equal(artwork.canDraw(m, artwork.parseDraw('the wall | claws | the hill again'), now).scratch, true);
+    assert.equal(artwork.parseDraw('none'), null);
+  });
+  test('marks are data only, bounded and cleaned', () => {
+    const k = cleanMarks([{ t: 'line', p: [[0, 0], [999, 'x']], w: 99, c: 7 }, { t: 'script', p: [] }, { t: 'dot', x: 5, y: 5, r: 900 }, null], 10, 2);
+    assert.equal(k.length, 2); assert.equal(k[0].p[1][0], 105); assert.equal(k[0].c, 1); assert.equal(k[1].r, 14);
+  });
+  test('a picture is made once he is there, kept, and the rain takes it from the open', async () => {
+    const sim = life2.initialState(7, now), marks = [1, 2, 3, 4].map((i) => ({ t: 'line', p: [[i, 1], [i * 9, 50]], w: 2, c: 0 }));
+    const ask = async () => ({ text: '```json\n' + JSON.stringify({ title: 'Rain <b>coming', marks, mine: 'It leans.' }) + '\n```' });
+    let m = { pack: [], art: [], events: [], pendingDraw: { r: { on: 'ground', ids: [], what: 'the rain coming' }, at: now }, weather: { kind: "rain" } };
+    m = await artwork.drawStep(sim, m, now, {}, ask);
+    assert.equal(m.art.length, 1); assert.equal(m.pendingDraw, null); assert.equal(m.art[0].title.includes('<'), false); assert.equal(m.events.at(-1).kind, 'make');
+    m = artwork.artWeather({ ...m, artAt: now }, now + 6 * 3600_000); const f = m.art[0].fade; assert.ok(f > 0);
+    for (let i = 2; i < 60; i++) m = artwork.artWeather(m, now + i * 6 * 3600_000);
+    assert.equal(m.art[0].gone, true); assert.equal(m.events.filter((e) => /washed away/.test(e.label)).length, 1);
+  });
+  test('a picture on a wall waits until he is home', async () => {
+    const sim = life2.initialState(7, now); let n = 0;
+    const far = life2.pose(sim, now), m = { pack: [], art: [], events: [], pendingDraw: { r: { on: 'wall', ids: [], what: 'the pond' }, at: now } };
+    const out = await artwork.drawStep(sim, m, now, {}, async () => { n++; return { text: 'no' }; });
+    if (Math.hypot(far.x - life2.HOME.x, far.z - life2.HOME.z) > life2.HOME.r) assert.equal(n, 0); else assert.equal(out.pendingDraw.n, 1);
+  });
+}

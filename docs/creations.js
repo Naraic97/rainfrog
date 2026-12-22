@@ -1,12 +1,13 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221z';
-import { heightAt } from './terrain.js?v=20261221z';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221z';
-import * as shapesMod from './shapes.js?v=20261221z';
-import { cleanModel, buildModel } from './shapes.js?v=20261221z';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221z';
+import { HOME } from './life.js?v=20261221za';
+import { heightAt } from './terrain.js?v=20261221za';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221za';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221za';
+import * as shapesMod from './shapes.js?v=20261221za';
+import { cleanModel, buildModel } from './shapes.js?v=20261221za';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221za';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -335,10 +336,18 @@ export function makeCreations(scene) {
   // ---- small things: what he has left lying about, and what he has just been working with ----
   // wet things look darker and shinier, dry clay pales, a slumped thing sags, a rotten one browns
   const LOOK = { clay: 0xa8694a, mud: 0x5d4a38, hide: 0xcdb48c, leather: 0x7a5236, fibre: 0x6f8f4c, withy: 0x8a8f50, wood: 0x8a6a45, seed: 0xb79a62, stone: 0x92928a, grass: 0x8fae5c, moss: 0x5c8a47, food: 0x7b3b5a, feather: 0xe9e4d6, flower: 0x8bb06a, cord: 0xcdbb8c };
-  const small = new Map();
+  const small = new Map(), artById = new Map(), onGround = new Map();
+  // his pictures: those on things are drawn on the thing, those on the ground lie on the ground until the rain has them
+  function syncArt(list) {
+    artById.clear(); for (const a of list || []) artById.set(a.id, a);
+    const live = (list || []).filter((a) => a.on === 'ground' && !a.gone && Number.isFinite(a.x));
+    for (const [id, x] of onGround) if (!live.some((a) => a.id === id && artSig(a) === x.s)) { scene.remove(x.g); onGround.delete(id); }
+    for (const a of live) if (!onGround.has(a.id)) { const g = pictureFlat(THREE, a, 1.9); g.rotation.set(-Math.PI / 2, 0, hash(a.id) * 0.8 - 0.4); g.position.set(a.x, heightAt(a.x, a.z) + 0.05, a.z); scene.add(g); onGround.set(a.id, { g, s: artSig(a) }); }
+  }
   function smallThing(o) {
-    const model = cleanModel(o.model);
+    const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
+    if (art) return pictureSlab(THREE, art);
     if (model) g = buildModel(THREE, model, 0.62);
     else { g = new THREE.Group(); const b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); }
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
@@ -346,7 +355,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
+  const sig = (o) => `${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
   function syncSmall(list) {
     const ids = new Set();
     for (const o of Array.isArray(list) ? list : []) {
@@ -356,7 +365,7 @@ export function makeCreations(scene) {
       if (had && had.sig === sig(o)) continue;
       if (had) scene.remove(had.g);
       const g = smallThing(o);
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z), o.z); g.rotation.y = Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28;
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z), o.z); g.rotation.y = o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28;
       scene.add(g); small.set(o.id, { g, sig: sig(o) });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
@@ -390,7 +399,7 @@ export function makeCreations(scene) {
       it.g.traverse((x) => { if (x.material) { const tr = o < 1; if (x.material.transparent !== tr) { x.material.transparent = tr; x.material.depthWrite = !tr; x.material.needsUpdate = true; } x.material.opacity = o; } });
     }
   }
-  return { sync, update, setMirror, syncSmall, setHeld, placeHeld, clearView };
+  return { sync, update, setMirror, syncArt, syncSmall, setHeld, placeHeld, clearView };
 }
 
 // ---------- visitors ----------

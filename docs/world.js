@@ -1,27 +1,27 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221z';
-import * as life from './life.js?v=20261221z';
-import { danceFor, craftKindOf } from './dance.js?v=20261221z';
-import { makeWeather } from './weather.js?v=20261221z';
-import { makeCritters } from './critters.js?v=20261221z';
-import { makeHome } from './home.js?v=20261221z';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221z';
-import { makeQuill } from './quill.js?v=20261221z';
-import './voice.js?v=20261221z';
-import './inspect.js?v=20261221z';
-import * as solidMod from './solid.js?v=20261221z';
+import { makeFrog } from './frog.js?v=20261221za';
+import * as life from './life.js?v=20261221za';
+import { danceFor, craftKindOf } from './dance.js?v=20261221za';
+import { makeWeather } from './weather.js?v=20261221za';
+import { makeCritters } from './critters.js?v=20261221za';
+import { makeHome } from './home.js?v=20261221za';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221za';
+import { makeQuill } from './quill.js?v=20261221za';
+import './voice.js?v=20261221za';
+import './inspect.js?v=20261221za';
+import * as solidMod from './solid.js?v=20261221za';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221z';
-import { makePond } from './pond.js?v=20261221z';
-import { makeWaterFx } from './waterfx.js?v=20261221z';
-import { makeFlora, pathDistance } from './flora.js?v=20261221z';
-import { makeFlies } from './flies.js?v=20261221z';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221z';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221z';
-import './picture.js?v=20261221z';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221za';
+import { makePond } from './pond.js?v=20261221za';
+import { makeWaterFx } from './waterfx.js?v=20261221za';
+import { makeFlora, pathDistance } from './flora.js?v=20261221za';
+import { makeFlies } from './flies.js?v=20261221za';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221za';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221za';
+import './picture.js?v=20261221za';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -217,8 +217,9 @@ async function loadSnapshot() {
           sim = d.sim; lastAdvance = 0;
           creations.sync(d.creations);
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
+          creations.syncArt(d.art); home.setArt(d.art);
           creations.syncSmall(d.out);
-          { const h = (d.pack || []).filter((x) => x.model && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 25 * 60000).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; creations.setHeld(h || null); }
+          { const h = (d.pack || []).filter((x) => (x.model || x.art) && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 25 * 60000).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; creations.setHeld(h || null); }
           liveCreations = d.creations || [];
           setMadeSolids(liveCreations.filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && MADE_R[c.kind] && Math.hypot(c.x - life.HOME.x, c.z - life.HOME.z) > life.HOME.r).map((c) => ({ x: c.x, z: c.z, r: MADE_R[c.kind] })));
           creations.setMirror((d.sim.abilities || []).includes('mirror'), life.PLACES.mirror.x, life.PLACES.mirror.z);
@@ -267,7 +268,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221z'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221za'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -421,7 +422,8 @@ renderer.setAnimationLoop(() => {
   const dist = view.dist * (aspect < 0.9 ? 1.5 : 1);
   // unless someone is steering, the camera drifts round to the front of the frog so its face and little habits can be seen
   if (!touched && !viewAidOn) {
-    const d = Math.atan2(Math.sin(heading + 0.4 - view.yaw), Math.cos(heading + 0.4 - view.yaw));
+    const look = home.lookIn(p.x, p.z) ?? heading + 0.4; // at home with pictures up, the view comes round to the wall
+    const d = Math.atan2(Math.sin(look - view.yaw), Math.cos(look - view.yaw));
     view.yaw += d * (1 - Math.exp(-dt * 0.45));
   }
   const yaw = view.yaw + (touched ? 0 : Math.sin(t * 0.25) * 0.12);
