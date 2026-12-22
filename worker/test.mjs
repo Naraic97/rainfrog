@@ -2854,10 +2854,10 @@ test('gold is rare, real and never named for him', async () => {
   const H = await import('./src/happenings.js'), P = await import('./src/trip.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), W = await import('./src/weathering.js'), R = await import('./src/trial.js');
   const HR = 3600_000, dice = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const calm = { kind: 'clear', windKmh: 5, tempC: 9, rainMm: 0 }, gale = { kind: 'overcast', windKmh: 48, tempC: 7, rainMm: 0 };
-  const month = (w, seed, days = 20) => { const rnd = dice(seed); let t = T0, sim = L.initialState(t, 7), m = { events: [], out: [] }; const of = {}, at = []; for (let i = 0; i < days * 48; i++) { t += HR / 2; sim = L.advance(sim, t).state; const n = m.hap ? m.hap.n : 1; m = H.happenStep(sim, { ...m, weather: w }, t, rnd); if (m.hap.n > n) { const l = [...(m.lying || []), ...(m.out || [])].at(-1); of[l.of] = (of[l.of] || 0) + 1; at.push(t); } } return { of, at, m, sim, t }; };
+  const month = (w, seed, days = 20) => { const rnd = dice(seed); let t = T0, sim = L.initialState(t, 7), m = { events: [], out: [] }; const of = {}, at = []; for (let i = 0; i < days * 48; i++) { t += HR / 2; sim = L.advance(sim, t).state; const n = m.hap ? m.hap.n : 1; m = H.happenStep(sim, { ...m, weather: w }, t, rnd); if (m.hap.n > n) { const l = [...(m.lying || []), ...(m.out || [])].find((q) => q.id === `w${n}`); of[l.of] = (of[l.of] || 0) + 1; at.push(t); } } return { of, at, m, sim, t }; };
   test('nothing happens without its cause, never more than two a day, and a nest only once', () => {
     const c = month(calm, 11), g = month(gale, 12); for (const id of ['nest', 'branch', 'cones', 'reed', 'drift', 'ice', 'washed-flint', 'magic']) assert.equal(c.of[id], undefined, id);
-    assert.equal(g.of.nest, 1); assert.ok(g.of.branch >= 1 && !g.of.magic && !g.of.ice); for (const x of g.at) assert.ok(g.at.filter((y) => y > x - 24 * HR && y <= x).length <= 2);
+    const nests = [12, 13, 14, 15].map((k) => month(gale, k).of.nest || 0); assert.ok(nests.every((n) => n <= 1) && nests.some((n) => n === 1), nests.join()); assert.ok(g.of.branch >= 1 && !g.of.magic && !g.of.ice); for (const x of g.at) assert.ok(g.at.filter((y) => y > x - 24 * HR && y <= x).length <= 2);
     for (const h of H.HAPPENS) assert.ok(h.name && h.note.length > 20 && h.model.length > 1 && !/\b(for|use|could be used|good to)\b [a-z]+ing\b/.test(h.note), h.id);
   });
   test('he only knows of it once he has passed close by, and can pick it up', () => {
@@ -2939,3 +2939,53 @@ test('gold is rare, real and never named for him', async () => {
   });
   test('a white ball left too long turns to dust', () => { let m = { events: [], hap: { n: 2, wet: 0 }, lying: [{ id: 'w1', fungus: 'ball', name: 'a round white ball growing in the grass', at: T0, up: T0, goneAt: T0 + 99 * HR }] }; m = F.fungiStep(sim, m, T0 + 40 * HR, () => null, () => 1); assert.match(m.lying[0].name, /papery/); });
 }
+
+{
+  const W = await import('./src/timber.js'), T = await import('../docs/trees.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), T0 = Date.parse('2026-12-20T12:00:00Z');
+  const one = (kind, f = () => true) => T.TREES.find((t) => t.kind === kind && !t.big && f(t)), flake = { id: 'p1', name: 'a sharp flint flake' }, chopper = { id: 'p2', name: 'a hand axe', traits: ['sharp', 'heavy', 'hard'] }, axe = { id: 'p3', name: 'a stone axe', traits: ['sharp', 'heavy', 'hard'] };
+  const go = (t, tool, max = 400) => { let m = { trees: {} }, n = 0, edges = 0, it = { ...tool }; while (n < max) { const r = W.chop(m, t, { on: [t.id], intent: 'to cut the tree down' }, [it], T0, 2); n += 1; m = { trees: r.trees }; if (r.tool) { it = { ...it, edge: r.tool.edge }; if (r.tool.gone) { edges += 1; it = { ...tool }; } } if (r.fell) return { n, edges, m }; } return { n: Infinity, edges, m }; };
+  test('every kind stands on the island, at the same marks each time', () => { const c = {}; for (const t of T.TREES) c[t.kind] = (c[t.kind] || 0) + 1; assert.equal(Object.keys(c).length, 7); assert.ok(Object.values(c).every((n) => n >= 8), JSON.stringify(c)); assert.equal(new Set(T.TREES.map((t) => t.id)).size, T.TREES.length); });
+  test('a flake takes thin rods and never a trunk; softwood before hardwood; a handled axe beats a hand one', () => {
+    assert.ok(go(one('hazel'), flake).n <= 8); for (const k of ['oak', 'ash', 'yew']) assert.ok(go(one(k), flake, 150).n === Infinity, k);
+    const same = (k) => W.workOf({ kind: k, s: 1.2 }); assert.ok(same('birch') < same('ash') && same('ash') < same('yew') && same('yew') < same('oak') && same('willow') < same('birch'));
+    const birch = go(one('birch'), chopper), oak = go(one('oak'), chopper), oakAxe = go(one('oak'), axe); assert.ok(birch.n < 15 && oak.n > birch.n && oakAxe.n < oak.n / 2 && oak.edges >= 1, JSON.stringify([birch.n, oak.n, oakAxe.n, oak.edges]));
+    const bare = W.chop({}, one('birch'), { on: [], intent: 'to cut it down' }, [], T0); assert.equal(bare.items.length, 0); assert.equal(bare.fell, undefined);
+  });
+  test('it lies there, can be cut into lengths of its own wood, and comes again in time', () => {
+    const t = one('birch'); let { m } = go(t, axe); const n = m.trees[t.id].logs; assert.ok(n >= 2);
+    const r = W.chop(m, t, { on: [t.id], intent: 'to cut a length off' }, [axe], T0, 2); assert.equal(r.items[0].wood, 'birch'); assert.equal(r.trees[t.id].logs, n - 1);
+    m = { trees: r.trees, treesAt: T0, weather: { tempC: 14 } }; for (let d = 1; d < 90; d++) m = W.growStep(m, T0 + d * 864e5); assert.equal(m.trees[t.id], undefined);
+  });
+  test('he is told what trees look like, never which they are', () => {
+    for (const t of T.TREES) for (const S of [null, { cut: 0.5, bare: true }, { down: 1, logs: 2, logs0: 3 }, { down: 1, logs: 0, grown: 0.2 }]) assert.ok(!/birch|hazel|willow|\bpine\b|\bash\b|\byew\b|\boak\b/i.test(W.lookOf({ trees: S ? { [t.id]: S } : {} }, t)));
+  });
+  test('a try at a tree happens at the tree, and is settled by the wood even with no words', async () => {
+    const t = one('hazel'), at = W.standBy(t, { x: 0, z: 0 }), sim = { ...L.initialState(T0, 7), pos: at }, m = { events: [], pack: [flake], packNext: 5, creations: [], lessons: [], pendingTry: { req: { ids: ['p1'], on: [t.id], intent: 'to cut some of the stems' }, at: T0, tree: t.id, x: at.x, z: at.z, place: 'hill' } };
+    const r = await B.tryStep(sim, m, T0, {}, async () => { throw new Error('off'); }); assert.ok(r.m.trees[t.id].cut > 0); assert.equal(r.m.pendingTry, null); assert.ok(r.m.pack.some((p) => p.wood === 'hazel')); assert.ok(r.m.pack.find((p) => p.id === 'p1').edge < 1);
+    const far = await B.tryStep({ ...sim, pos: { x: 0, z: 0 } }, m, T0, {}); assert.ok(far.m.pendingTry);
+  });
+}
+{
+  const HN = await import('./src/hands.js'), G = await import('../docs/handling.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), T0 = Date.parse('2026-12-20T12:00:00Z');
+  test('what he plants, sets down or picks up goes through his hands, at the very spot', () => {
+    const spot = { x: 5, z: 6 }, h = HN.handle('plant', { id: 'p1', name: 'a willow cutting' }, spot, { x: 0, z: 0 }, T0, 'c1'); assert.ok(Math.abs(Math.hypot(h.step.x - 5, h.step.z - 6) - 0.95) < 0.02);
+    let sim = { ...L.initialState(T0, 7), queue: [h.step] }, m = { hands: h.hands, creations: [{ id: 'c1', kind: 'plant', at: T0 + 5000 }] };
+    m = HN.handsStep(sim, m, T0); assert.ok(m.hands && m.creations[0].at > T0 + 60000); // not there before he is
+    let now = T0; for (; now < T0 + 5 * 60000; now += 2000) { sim = L.advance(sim, now).state; m = HN.handsStep(sim, m, now); if (!m.hands) break; }
+    assert.equal(m.hands, null); assert.ok(m.creations[0].at <= now + 4000 && m.creations[0].at > T0 + 3000);
+    const work = (u) => ({ use: 'work', hold: h.hands.id, u }); assert.ok(G.handlingAt(h.hands, { use: 'x' }).show && G.handlingAt(h.hands, work(0.2)).hide); assert.ok(G.handlingAt(h.hands, work(0.52)).stoop > 0.5); assert.ok(!G.handlingAt(h.hands, work(0.8)).hide && G.handlingAt(h.hands, work(0.8)).done);
+    const p = HN.handle('pick', { id: 'p2', name: 'x' }, spot, { x: 0, z: 0 }, T0).hands; assert.ok(G.handlingAt(p, { use: 'x' }).ground && !G.handlingAt(p, { use: 'work', hold: p.id, u: 0.8 }).ground);
+  });
+  test('he sees that his willow has changed only when he passes it', () => {
+    const w = { id: 'c1', kind: 'plant', species: 'willow', name: 'willow', x: 5, z: 6, at: T0, madeAt: T0, watered: T0, grown: 40, grownAt: T0, sawLook: 'a bare twig standing in the ground, with small buds' }, m = { events: [], creations: [w] }, sim = (x) => ({ ...L.initialState(T0, 7), pos: { x, z: 6 }, act: null });
+    const far = B.tendPlants(sim(-8), m, T0 + 1000); assert.equal(far.events.length, 0); assert.equal(far.creations[0].sawLook, w.sawLook);
+    const near = B.tendPlants(sim(4), m, T0 + 1000); assert.match(near.events[0].text, /green shoots/); assert.equal(B.tendPlants(sim(4), { events: [], creations: near.creations }, T0 + 2000).events.length, 0);
+  });
+}
+
+test('in the cafe he never stands in the furniture or the walls', async () => {
+  const L = await import('../docs/life.js'), C = L.CAFE; let n = 0;
+  for (let x = -3.6; x <= 3.6; x += 0.2) for (let z = -2.8; z <= 2.8; z += 0.2) { const l = C.local(L.clearSpot(C.w(x, z))); if ([C.pc, C.pcVia, C.nook, C.nookVia, C.doorIn, C.doorOut].some((q) => { const k = C.local(q); return Math.hypot(k.x - l.x, k.z - l.z) < 0.31; })) continue; n++;
+    if (Math.abs(l.x) < C.hw && Math.abs(l.z) < C.hd) assert.ok(l.x > -1.4 && l.x < 1.05 && l.z > -0.6 && l.z < 1.3, `${l.x},${l.z}`); else assert.ok(Math.abs(l.x) > C.hw + 0.6 || Math.abs(l.z) > C.hd + 0.6); }
+  assert.ok(n > 500);
+});

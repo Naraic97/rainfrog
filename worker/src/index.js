@@ -8,6 +8,8 @@ import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, try
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
+import { handsStep } from './hands.js';
+import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf } from './quill.js';
@@ -80,6 +82,8 @@ export class Frog {
     ({ sim, m } = tick(sim, m, now, wake));
     ({ sim, m } = waterStep(sim, m, now));
     m = happenStep(sim, m, now);
+    m = handsStep(sim, m, now);
+    m = growStep(m, now);
     m = fungiStep(sim, m, now, restingPlace);
     { const t = sickNeeds(sim.needs, m, now); m = t.m; if (t.needs !== sim.needs) sim = { ...sim, needs: t.needs }; }
     ({ sim, m } = broodStep(sim, m, now));

@@ -1,8 +1,9 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { PLACES } from './life.js?v=20261221zr';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zr';
-import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zr';
+import { wildDice } from './trees.js?v=20261221zzb';
+import { PLACES } from './life.js?v=20261221zzb';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzb';
+import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzb';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -21,7 +22,7 @@ export function tint(c, x, z, r) {
 }
 
 export function makeWilds(THREE, scene, sky) {
-  let seed = 4242; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const rand = wildDice; // it goes on from where the trees left off (trees.js)
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 1, ...o });
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
   const solids = [];
@@ -35,23 +36,9 @@ export function makeWilds(THREE, scene, sky) {
   const ring = (n, p, r0, r1, f) => { const out = []; for (let i = 0; i < n; i++) { const a = rand() * 6.283, r = Math.sqrt(r0 * r0 + rand() * (r1 * r1 - r0 * r0)), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; if (Math.hypot(x, z) > 24.4) continue; const t = f(x, z, heightAt(x, z), r); if (t) out.push(...[].concat(t)); } return out; };
   const pick = (l) => l[Math.floor(rand() * l.length)];
 
-  // ---- trees: the rough ground between, and the wood ----
-  const trees = [];
-  const tryTree = (x, z, big) => {
-    if (trees.some((t) => Math.hypot(t.x - x, t.z - z) < (big ? 1.25 : 2.1))) return;
-    const y = heightAt(x, z); if (y < -0.15) return;
-    trees.push({ x, z, y, s: big ? 1.45 + rand() * 0.95 : 0.8 + rand() * 0.8, pine: rand() > (big ? 0.42 : 0.55), rot: rand() * 6, big, up: big ? (1.35 + rand() * 0.3) : 0 }); // in the wood the branches start high, so there is a floor to walk on
-  };
-  for (let i = 0; i < 900 && trees.length < 34; i++) { const a = rand() * 6.283, r = 2.7 + rand() * 4.6; const x = P.wood.x + Math.cos(a) * r, z = P.wood.z + Math.sin(a) * r, d = Math.hypot(x, z); if (d > 23.2 || d < 15.4) continue; if (Math.abs(x * P.wood.z - z * P.wood.x) / Math.hypot(P.wood.x, P.wood.z) < 1.35) continue; /* a way through between the trunks */ tryTree(x, z, true); }
   const wild = (x, z) => near(x, z, P.shore) > 6 && near(x, z, P.marsh) > 6.5 && near(x, z, P.ridge) > 5.5;
-  for (let i = 0; i < 1600 && trees.length < 84; i++) { const a = rand() * 6.283, r = 15.6 + rand() * 7, x = Math.cos(a) * r, z = Math.sin(a) * r; if (near(x, z, P.wood) < 7 || !wild(x, z)) continue; if (Math.sin(a * 5 + 1) + rand() < 0.5) continue; tryTree(x, z, false); }
-  for (const t of trees) solids.push({ x: t.x, z: t.z, r: 0.2 * t.s + 0.06 });
-  batch(new THREE.CylinderGeometry(0.08, 0.14, 1, 7), std(0xffffff), trees.map((t) => ({ x: t.x, y: t.y + (0.62 + t.up * 0.5) * t.s, z: t.z, sx: t.s, sy: t.s * (1.5 + t.up), ry: t.rot, c: t.big ? 0x57422f : 0x6a4d36 })));
-  const round = trees.filter((t) => !t.pine), pine = trees.filter((t) => t.pine), greens = [0x4f8049, 0x5b8c50, 0x47754a, 0x6a9455];
-  const blob = new THREE.IcosahedronGeometry(0.62, 2);
-  batch(blob, std(0xffffff), round.flatMap((t0) => { const c = pick(greens), t = { ...t0, y: t0.y + t0.up * t0.s }; return [{ x: t.x, y: t.y + 1.5 * t.s, z: t.z, sx: t.s * 1.05, sy: t.s * 0.9, c }, { x: t.x + Math.cos(t.rot) * 0.36 * t.s, y: t.y + 1.22 * t.s, z: t.z + Math.sin(t.rot) * 0.36 * t.s, sx: t.s * 0.75, c }, { x: t.x - Math.sin(t.rot) * 0.34 * t.s, y: t.y + 1.34 * t.s, z: t.z - Math.cos(t.rot) * 0.34 * t.s, sx: t.s * 0.7, c }]; }));
-  batch(new THREE.ConeGeometry(0.55, 0.95, 9), std(0xffffff), pine.flatMap((t) => { const c = pick([0x346a4b, 0x3b7452, 0x2f5f47]); return [0, 1, 2].map((k) => ({ x: t.x, y: t.y + (1.15 + t.up + k * 0.5) * t.s, z: t.z, sx: t.s * (1 - k * 0.24), sy: t.s * (1 - k * 0.1), ry: t.rot + k, c })); }));
 
+  const blob = new THREE.IcosahedronGeometry(0.62, 2);
   // ---- the floor of the wood: ferns, dead leaves, a fallen trunk, bracket fungus ----
   const leafG = new THREE.CircleGeometry(0.09, 5); leafG.rotateX(-Math.PI / 2);
   batch(leafG, std(0xffffff, { side: THREE.DoubleSide }), ring(420, P.wood, 0.3, 6.6, (x, z, y) => ({ x, y: y + 0.03 + rand() * 0.03, z, sx: 0.7 + rand() * 1.1, rx: (rand() - 0.5) * 0.7, ry: rand() * 6, c: pick([0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f]) })));
@@ -130,5 +117,5 @@ export function makeWilds(THREE, scene, sky) {
     const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.y = SEA_Y + 0.02; scene.add(f); return f;
   });
   // how far in under the trees somebody is, 0 to 1: the view comes down below the branches there
-  return { solids, tall: trees.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.66 * t.s })), canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t) { foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
+  return { solids, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t) { foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
 }

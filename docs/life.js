@@ -660,7 +660,13 @@ function roundLump(c, a, b) {
 }
 // a spot he can really stand on: anything inside a wall is moved out to its nearest side
 export function clearSpot(p) {
-  if (inCafe(p, 0) || inHome(p)) return p;
+  if (inHome(p)) return p;
+  { // in the cafe he keeps to the open floor, clear of the counter, the desk and the shelves, unless he is going to one of his own spots there; and nobody stands in its walls
+    const l = CAFE.local(p), own = [CAFE.pc, CAFE.pcVia, CAFE.nook, CAFE.nookVia, CAFE.doorIn, CAFE.doorOut].some((q) => dist(p, q) < 0.3), W = CAFE.hw + 0.7, D = CAFE.hd + 0.7;
+    if (own) return p;
+    if (Math.abs(l.x) < CAFE.hw && Math.abs(l.z) < CAFE.hd) return CAFE.w(Math.max(-1.35, Math.min(1.0, l.x)), Math.max(-0.55, Math.min(1.25, l.z)));
+    if (Math.abs(l.x) < W && Math.abs(l.z) < D) p = W - Math.abs(l.x) < D - Math.abs(l.z) ? CAFE.w(Math.sign(l.x || 1) * W, l.z) : CAFE.w(l.x, l.z > 0 && Math.abs(l.x) > 1.2 ? CAFE.hd + 2.95 : Math.sign(l.z || 1) * D); // in front, beyond the tables
+  }
   let { x, z } = p;
   if (inShed(p)) { const l = shedLocal(p), ex = SHED.hw - Math.abs(l.x), ez = SHED.hd - Math.abs(l.z), q = ex < ez ? shedWorld(Math.sign(l.x || 1) * SHED.hw, l.z) : shedWorld(l.x, Math.sign(l.z || 1) * SHED.hd); x = q.x; z = q.z; }
   for (const c of [...LUMPS, { x: HOME.x, z: HOME.z, r: HOME_WALL }]) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && !(c.r === HOME_WALL && atMouth({ x, z }))) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
@@ -738,6 +744,10 @@ function buildAct(s, intent, cap) {
     place = intent.place;
     addWalk(PLACES[place]);
     addDo({ ms: 20000, extra: { use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
+  } else if (intent.a === 'work') {
+    // up to something that stands somewhere, to work at it with his hands
+    addWalk(clampIsland({ x: Number(intent.x) || 0, z: Number(intent.z) || 0 }));
+    addDo({ ms: Math.min(12, Math.max(0.3, intent.minutes || 6)) * MIN, extra: { use: 'work', ...(intent.hold ? { hold: String(intent.hold), act: intent.act || null } : {}), doing: String(intent.doing || 'working at something').slice(0, 60) } });
   } else if (intent.a === 'explore') {
     // a long walk: out to where the ground he knows stops, a pause, then on
     const to = wayOut(intent.dir), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
@@ -1100,11 +1110,12 @@ export function pose(state, now) {
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
-    mode: modes[seg.use] || 'sit',
+    mode: seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
+    ...(seg.hold ? { hold: seg.hold, act: seg.act } : {}), u: Math.min(1, Math.max(0, (now - seg.start) / Math.max(1, seg.end - seg.start))),
     label: seg.doing,
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
     sleeping: seg.use === 'sleep',

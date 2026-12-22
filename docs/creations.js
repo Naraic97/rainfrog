@@ -1,13 +1,13 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zr';
-import { heightAt } from './terrain.js?v=20261221zr';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zr';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zr';
-import * as shapesMod from './shapes.js?v=20261221zr';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zr';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zr';
+import { HOME } from './life.js?v=20261221zzb';
+import { heightAt } from './terrain.js?v=20261221zzb';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzb';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzb';
+import * as shapesMod from './shapes.js?v=20261221zzb';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzb';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzb';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -243,7 +243,7 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.kind === 'build' && (c.stage || 0) !== items.get(c.id).stage) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a willow is drawn again each time it has grown a little
       if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
-      if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
+      if (items.has(c.id)) { items.get(c.id).cond = c.cond; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
       g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z) + (Number(c.up) || 0), c.z);
@@ -291,6 +291,7 @@ export function makeCreations(scene) {
   // it pops in with a little overshoot when the frog gets there; lanterns glow once it is dark
   function update(now, t, daylight) {
     for (const it of items.values()) {
+      if (it.wait) { it.g.visible = false; continue; }
       // being taken apart: the build-up played backwards, ending as the lump of what it was made of
       if (it.dis) {
         if (now >= it.dis) { it.g.visible = false; continue; }
@@ -401,7 +402,13 @@ export function makeCreations(scene) {
       it.g.traverse((x) => { if (x.material) { const tr = o < 1; if (x.material.transparent !== tr) { x.material.transparent = tr; x.material.depthWrite = !tr; x.material.needsUpdate = true; } x.material.opacity = o; } });
     }
   }
-  return { sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, clearView };
+  // a thing still in his hands is not to be seen where it is going yet; the moment it leaves them, it is there
+  let hiddenId = null;
+  function hideWhile(id, now) {
+    if (hiddenId && hiddenId !== id) { const it = items.get(hiddenId); if (it) { it.wait = false; if (it.at > now) it.at = now; } const s = small.get(hiddenId); if (s) s.g.visible = true; }
+    hiddenId = id; if (!id) return; const it = items.get(id), s = small.get(id); if (it) { it.wait = true; it.g.visible = false; } if (s) s.g.visible = false;
+  }
+  return { hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, clearView };
 }
 
 // ---------- visitors ----------

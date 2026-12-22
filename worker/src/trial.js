@@ -37,7 +37,7 @@ export function parseTry(section) {
   const ids = [...new Set((left.match(/\bp\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
   const hasIntent = rest.join(' ').trim().length > 0;
   const intent = rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 200) || left.replace(/\bp\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
-  const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\bp\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
+  const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\bp\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
   return { ids, intent, ...(on.length ? { on } : {}) };
 }
 
@@ -96,6 +96,8 @@ export function judgePrompt(m, items, intent, ctx) {
   const user = [
     `He is at ${ctx.placeName || 'a spot on the island'}. ${ctx.weather ? `The weather: ${ctx.weather}.` : ''}`,
     `What lives or lies here: ${ctx.life || 'nothing in particular'}.`,
+    ...(ctx.wood || []),
+    ctx.settled ? `WHAT CAME OF THIS WORK IS ALREADY DECIDED, tell exactly this and no more, in your own few words, and leave new_items, used_up, worn and changes empty: ${ctx.settled}` : '',
     ctx.fire ? 'He has a fire of his own here to use.' : 'He has no fire here.',
     'What he is working:',
     ...items.map((i) => `- ${i.id}: ${i.name}${i.note ? ` (${i.note})` : ''}. Traits: ${weathering.traitsNow(i).join(', ') || 'unknown'}. Right now: ${weathering.conditionOf(i).text}.${i.strikes ? ` Struck ${i.strikes} times.` : ''}`),
@@ -158,6 +160,7 @@ export function applyTry(m, req, items, verdict, now) {
     const it = softenClay(it0, items, `${req.intent} ${verdict.what}`);
     if (pack.length >= MAX_PACK) break;
     const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
+    { const w = [...new Set((items || []).map((i) => i.wood).filter(Boolean))]; if (it0.wood) item.wood = it0.wood; else if (w.length === 1 && !/\b(ash(?:es)?|charcoal|powder)\b/i.test(item.name)) item.wood = w[0]; }
     // it is as wet or dry as what went into it
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);

@@ -258,6 +258,7 @@ export function makeFrog() {
 
   // smoothed pose values, so changing activity blends instead of snapping
   let swimming = 0;
+  let holdCur = 0, stoopCur = 0, highCur = 0;
   const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
@@ -274,6 +275,7 @@ export function makeFrog() {
     mirror: { mirror: 1, up: 0.15, crouch: 0.02 },
     catch: { hunt: 1, crouch: 0.1, lean: 0.06 },
     smell: { smell: 1, crouch: 0.08 },
+    place: { up: 0.15 },
     dig: { dig: 1, crouch: 0.12 },
     tinker: { tinker: 1, crouch: 0.03, up: 0.2 },
     readsign: { read: 1, up: 0.35 },
@@ -427,6 +429,9 @@ export function makeFrog() {
     arm[0].rz += -0.25 * cur.dig; arm[1].rz += -0.25 * cur.dig;
     pitchBody += cur.dig * (0.26 + Math.sin(t * 6.5) * 0.05);
     rollBody += Math.sin(t * 3.25) * 0.05 * cur.dig;
+    // carrying something in front of him, stooping to put it down or take it up, or reaching to set it somewhere high
+    holdCur += ((motion.carry || 0) - holdCur) * (1 - Math.exp(-dt * 8)); stoopCur += ((motion.stoop || 0) - stoopCur) * (1 - Math.exp(-dt * 9)); highCur += ((motion.reachUp || 0) - highCur) * (1 - Math.exp(-dt * 9));
+    if (holdCur + stoopCur + highCur > 0.01) { for (const i of [0, 1]) { arm[i].rx += -1.35 * holdCur + 0.35 * stoopCur - 1.1 * highCur; arm[i].rz += 0.28 * holdCur; } pitchBody += 0.42 * stoopCur - 0.12 * highCur; squash += 0.1 * stoopCur - 0.06 * highCur; }
     // tinkering: one hand holds the thing, the other hammers at it
     const strike = Math.max(0, Math.sin(t * 5.2));
     arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;

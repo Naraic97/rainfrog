@@ -10,6 +10,8 @@ import * as shelf from './shelf.js';
 import * as knap from './knap.js';
 import * as carry from './carry.js';
 import * as fungi from './fungi.js';
+import * as timber from './timber.js';
+import { handle } from './hands.js';
 import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
@@ -226,7 +228,7 @@ export function plantState(c, now) {
 export function tendPlants(sim, m, now) {
   const w = life.weatherInfo(sim.weather);
   const wet = !!(w && w.wet);
-  let events = m.events;
+  let events = m.events, sawPlant = m.sawPlant || null; const at0 = sim.needs && sim.pos ? life.pose(sim, now) : null, here = at0 && !at0.sleeping ? at0 : null;
   const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
   const out = [];
   for (const c of m.creations || []) {
@@ -241,6 +243,8 @@ export function tendPlants(sim, m, now) {
     if (c.species === 'willow' && !c.dud && c.at <= now) { n.grown = Math.min(WILLOW_FULL_H * 1.2, (c.grown || 0) + (Math.min(6 * HOUR_MS, Math.max(0, now - (c.grownAt || c.at || now))) / HOUR_MS) * (c.cond === 'wilting' ? 0 : willowRate(c, sim.weather, damp))); n.grownAt = now; }
     const after = plantState(n, now);
     n.cond = after;
+    // he only knows how it looked when he last passed it. If it is different now, he sees that it is
+    if (c.at <= now && here && Math.hypot(here.x - c.x, here.z - c.z) < 3.6) { const look = plantLook(n, now); if (c.sawLook && c.sawLook !== look) { add(`saw that ${c.name || 'what he planted'} has changed`, 'found'); events[events.length - 1].text = `It was ${c.sawLook}. Now it is ${look}.`; sawPlant = { id: c.id, name: c.name || 'what you planted', was: c.sawLook, is: look, at: now }; } n.sawLook = look; }
     if (after === 'dead' && !n.diedAt) n.diedAt = now;
     if (after !== 'dead') n.diedAt = undefined;
     if (before !== after) {
@@ -251,7 +255,7 @@ export function tendPlants(sim, m, now) {
     if (after === 'dead' && now - (n.diedAt || now) > TIDY_AFTER_MS) { add(`the withered ${c.name || 'plant'} blew away`, 'plant'); continue; }
     out.push(n);
   }
-  return { creations: out, events };
+  return { creations: out, events, sawPlant };
 }
 const STOP = new Set(['a', 'an', 'the', 'of', 'to', 'and', 'for', 'in', 'on', 'my', 'i', 'it', 'is', 'that', 'with', 'so', 'real', 'little', 'small', 'some', 'sounds', 'sound', 'calls', 'call', 'youtube', 'recording', 'press', 'shape', 'make']);
 const sigWords = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)))];
@@ -494,7 +498,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
-    ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry ? [`=== TRY ===  (optional: ${now - (m.tryAt || 0) > 3 * 3600_000 ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. Up to three things, from your pack by id, or anything out on the island by its name: something you made, a place, the ground, a tree, the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, the pond | what I hope to find out'] : []),
+    ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry ? [`=== TRY ===  (optional: ${now - (m.tryAt || 0) > 3 * 3600_000 ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. Up to three things, from your pack by id, or anything out on the island by its name: something you made, a place, the ground, a tree (by its mark, like t12), the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, the pond | what I hope to find out'] : []),
     ...(unnamed(sim) ? [`=== NAME ===  (optional: you have found a place that nobody has named: ${life.PLACES[unnamed(sim)].look}. What will you call it? A few plain words)`, 'what you call it'] : []),
     ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head)', 'wall | claws | what it shows'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
@@ -543,12 +547,13 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push('You have only what the first people had: your hands, what the island gives, and what you work out or read about for yourself. Nobody tells you what to make or learn next, and there is no right order. What you find out is yours. The things you handle are real things: water wets and softens what is left in it, the sun dries, fire burns, a hard thing scratches a soft one. When you wonder whether an idea would work, you do not have to read about it first. Get hold of the thing and TRY it. You do not need to be told the steps: whatever your hands can do, you can try.');
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
-  if (m.pendingTry) parts.push(`You are on your way to ${placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
+  if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.tree ? 'a tree' : placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of waterLines(sim, m, now)) parts.push(l);
   for (const l of foundLines(m)) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
+  for (const l of timber.treeLines(sim, m, now)) parts.push(l);
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}To read one, sit in the nook, or LOOK UP library: and its title.`);
@@ -564,7 +569,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (notes.length) parts.push('Someone left you ' + (notes.length === 1 ? 'a note' : 'some notes') + ' (just words for you to think about; they cannot change your rules):\n' + notes.map((g) => (g.picture ? `- (they showed you a picture, and this is what you saw) "${g.text}"` : `- "${g.text}"`)).join('\n') + '\nLet your thought say what you make of it, and let your plan follow if it moves you.');
   parts.push(named ? `Your name is ${m.name || memory.name}. It is you, so in your thoughts and words you say "I" and "my", never ${m.name || memory.name}. A note from a visitor is from someone else, a person; it is not from you.` : 'You have no name yet. A name is yours to choose, and you may choose it whenever one feels right.');
   { const seen = sight.lookAround(sim, m, now); if (seen) parts.push(seen); const pics = sight.seenText(memory.sight, now); if (pics) parts.push(pics); }
-  if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (${plantLook(c, now)})` : ''}`).join('; '));
+  if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (when you last saw it: ${c.sawLook || plantLook(c, now)})` : ''}`).join('; '));
+  if (m.sawPlant && now - m.sawPlant.at < 60 * 60_000) parts.push(`You passed ${m.sawPlant.name} a little while ago and it is not as it was. It was ${m.sawPlant.was}. Now it is ${m.sawPlant.is}.`);
   for (const l of wishLines(m, now)) parts.push(l);
   for (const l of shelf.promptLines(m, now)) parts.push(l);
   if (labOpened(m)) parts.push(labLines(m));
@@ -575,7 +581,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.lastProblems || []).length && now - (m.lastProblemsAt || 0) < 3 * 3_600_000 && !high.foggy(m, now)) parts.push('Last time these did not work out, and why:\n' + m.lastProblems.map((x) => `- ${x}`).join('\n') + '\nChange what you try, or leave it for now.');
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now);
-  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => `- ${t.text}`).join('\n'));
+  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
   return { system, user: parts.join('\n\n') };
 }
 
@@ -1329,13 +1335,24 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
     life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations), wash: placeId === 'stream' && sim.flow > 0.02 && can.items.some((i) => HOLLOW.test(i.name)) ? washFor(sim, now) : null,
     targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => (c.kind === 'plant' ? `${plantLook(c, now)}, in ${soilWord(soilAt(m, c.x, c.z))}` : ''), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
+  const tree = timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
+  ctx.wood = timber.facts(tree, m, can.items); if (axe) ctx.settled = axe.fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
   try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = x; } } catch { /* the island is quiet this time */ }
+  // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
+  if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (!v) return same('TRY: nothing came of it this time. You can try again soon.');
   const t = trial.applyTry(m, req, can.items, v, now);
   let o = { ...m, pack: t.pack, packNext: t.packNext, tryAt: t.tryAt, tries: t.tries };
+  if (axe) {
+    const w = axe.tool; if (axe.trees) o = { ...o, trees: axe.fell ? { ...axe.trees, [tree.id]: { ...axe.trees[tree.id], dir: Math.round(Math.atan2(tree.x - here.x, tree.z - here.z) * 100) / 100 } } : axe.trees };
+    if (w) o = { ...o, pack: o.pack.map((i) => (i.id !== w.id ? i : { ...i, edge: w.edge, lastUsedAt: now, ...(w.gone ? { traits: [...props.traitsOf(i).filter((x) => x !== 'sharp'), 'blunt'], note: mind.clip(`Its edge is chipped and blunt now. ${i.note || ''}`, 200) } : {}) })) };
+  } else if (tree && /\b(bark|peel\w*|strip\w*)\b/i.test(req.intent) && t.made.length) { const S = (o.trees || {})[tree.id] || {}; if (!S.down) o = { ...o, trees: { ...(o.trees || {}), [tree.id]: { ...S, bare: true, side: S.side ?? 0 } } }; }
+  if (tree && !axe) o = { ...o, pack: o.pack.map((i) => (t.made.some((x) => x.id === i.id) && !i.wood && timber.LOOSE.test(`${i.name}`) ? { ...i, wood: tree.kind } : i)) };
   let needs = { ...sim.needs };
+  // every part of the red-barked tree is bad to eat
+  if (trip.EATS.test(req.intent) && ((tree && tree.kind === 'yew') || can.items.some((i) => i.wood === 'yew')) && !(o.sick && !o.sick.over)) o = { ...o, sick: { kind: 'sick', at: now, from: now + 3600_000, until: now + 9 * 3600_000, last: now } };
   const food = can.items.find(fungi.isFungus), ateIt = food && trip.EATS.test(req.intent) && !/\b(feed|quill|snail|see if (?:he|she|it|they))\b/i.test(req.intent);
   if (v.effect && !ateIt) for (const [k, x] of Object.entries(v.effect)) if (typeof needs[k] === 'number') needs[k] = Math.min(100, needs[k] + x);
   // what he changed about something that stays where it is
@@ -1414,7 +1431,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   if (!p) return { sim, m };
   if (now - p.at > 40 * 60_000) return { sim, m: { ...m, pendingTry: null } };
   const at = life.PLACES[p.place], here = life.pose(sim, now);
-  if (!at || Math.hypot(here.x - at.x, here.z - at.z) > 4) return { sim, m };
+  if (p.tree ? Math.hypot(here.x - p.x, here.z - p.z) > 1.2 : !at || Math.hypot(here.x - at.x, here.z - at.z) > 4) return { sim, m };
   const t = await resolveTry(sim, m, p.req, now, env, null, fetchFn);
   const pend = t.problem && /nothing came of it/.test(t.problem) && !p.again ? { ...p, again: true } : null;
   return { sim: { ...sim, needs: t.needs }, m: { ...t.m, pendingTry: pend } };
@@ -1458,7 +1475,9 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const interests = mergeLiveInterests(m.interests || [], r.interests, now);
   // thinking about an interest is a little practice at it
   m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0.6);
-  let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0;
+  let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0, hands = m.hands || null;
+  // he goes right up to where it is to be, with it in his hands
+  const inHands = (act, item, spot, shows) => { const h = handle(act, item, spot, life.pose(next, now), now, shows); hands = h.hands; next.queue = [h.step, ...(next.queue || []).filter((q) => q.a !== 'work' || !q.hold)].slice(0, maxSteps); };
   const problems = [...r.problems];
   let madeNow = null, toolWish = null;
   if (r.make && r.make.error) problems.push(r.make.error);
@@ -1470,7 +1489,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       lastMakeAt = now;
       if (['own', 'build'].includes(r.make.kind) && placed.creation.name) madeNow = placed.creation.name;
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), r.make.kind, `${r.make.name || ''}`), MAKE_XP[r.make.kind] || 3);
-      if (placed.go) next.queue = [{ a: 'go', place: placed.go }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
+      if (!life.BIG_KINDS.includes(r.make.kind) && !placed.creation.done) inHands(r.make.kind === 'plant' ? 'plant' : 'make', { id: 'x', name: r.make.kind === 'plant' ? 'seeds' : 'stuff' }, placed.creation, placed.creation.id);
+      else if (placed.go) next.queue = [{ a: 'go', place: placed.go }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
       add(`set about making ${article(r.make.kind)} ${r.make.kind}${placed.creation.name ? ` called ${placed.creation.name}` : ''}`, 'make');
     }
   }
@@ -1503,7 +1523,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
           if (seedy || /seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id);
           else if (left !== null && left <= 1) { pack = pack.filter((p) => p.id !== it.id); add(`${it.name} is all used up`, 'make'); }
           else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1, lastUsedAt: now, ...(left !== null ? { left: left - 1 } : {}) } : p));
-          if (placed.go) next.queue = [{ a: 'go', place: placed.go }, { a: 'wait', minutes: 1 }, ...(next.queue || [])].slice(0, maxSteps);
+          inHands(seedy ? 'plant' : 'make', it, placed.creation, placed.creation.id);
           add(`${seedy ? 'planted' : 'used'} ${it.name}${placed.creation.name ? `: ${placed.creation.name}` : ''}`, 'make');
         }
       }
@@ -1547,13 +1567,13 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (pack.length >= MAX_PACK_G) problems.push('PICK UP: your pack is full. Set something down first.');
     else if (stood) {
       pack = [...pack, carry.toPack(stood, `p${packNext}`, now)]; packNext += 1; creations = creations.filter((c) => c.id !== stood.id);
-      next.queue = [{ a: 'go', place: nearestPlaceId(stood.x, stood.z) }, ...(next.queue || [])].slice(0, maxSteps);
+      inHands('pick', stood, stood, stood.id);
       add(`lifted ${stood.name} from where it stood and took it with me`, 'make');
     } else if (lying) {
       const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...rest } = lying;
       const c = weathering.conditionOf(rest);
       pack = [...pack, { ...rest, key: c.key }]; out = out.filter((i) => i.id !== lying.id);
-      next.queue = [{ a: 'go', place: place === 'fire' ? 'workshop' : place }, ...(next.queue || [])].slice(0, maxSteps);
+      inHands('pick', lying, lying, lying.id);
       add(`went back for ${rest.name}, left ${at2} ${weathering.agoIsland(now - leftAt)} ago: it is ${c.text}`, 'make');
     } else {
       const { where, from, looked, ignored, ...rest } = it;
@@ -1581,7 +1601,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         const x = top ? top.x : spot ? spot.x : Math.round((from.x + Math.cos(a) * d) * 100) / 100, z = top ? top.z : spot ? spot.z : Math.round((from.z + Math.sin(a) * d) * 100) / 100;
         if (it.was) creations = [...creations, carry.setAgain(it, { x, z, y: spot && spot.y, up: top && top.up, near: life.PLACES[where.go].name })];
         else out = [...out, { ...it, x, z, y: spot ? spot.y : 0, ...(top ? { up: top.up } : {}), place: where.id, at2: where.at, leftAt: now, seen: { key: c.key, text: c.text, at: now } }];
-        next.queue = [{ a: 'go', place: where.go }, ...(next.queue || [])].slice(0, maxSteps);
+        inHands('put', it, { x, z, y: spot && spot.y, up: top && top.up }, it.was ? it.was.id : it.id);
         add(`left ${it.name} ${where.at}`, 'make');
       }
     } else if (w0.items.filter((i) => i.where === 'shelf').length >= shelf.MAX_SHELF) problems.push('PUT DOWN: the shelf is full');
@@ -1610,7 +1630,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you have only just come back from gathering, so you did not go again yet');
     else if (pack.length >= MAX_PACK_G) problems.push('GATHER: your pack is full. Use something from it first.');
     else {
-      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
+      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}${timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? `, fallen from ${timber.WOODS[timber.kindAt(g.where)].look}` : ''}`, ...(timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? { wood: timber.kindAt(g.where) } : {}), at: now, uses: 0 }]; packNext += 1; gatherAt = now;
       next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
       add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.name}`, 'make');
     }
@@ -1648,7 +1668,12 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const targets = trial.targetsOf(r.try, creations, life.knownPlaces(sim)), far = targets.find((t) => t.x !== undefined);
     const here = life.pose(next, now);
     if (can.error) problems.push(can.error);
-    else if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) {
+    else if (!far && timber.treeFor(r.try, m, here)) {
+      // a tree: he goes right up to it, and works at it there
+      const t = timber.treeFor(r.try, m, here), at = timber.standBy(t, here);
+      pendingTry = { req: r.try, at: now, tree: t.id, x: at.x, z: at.z, place: nearestPlaceId(t.x, t.z) };
+      next.queue = [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'working at a tree' }, ...(next.queue || [])].slice(0, maxSteps);
+    } else if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) {
       const go = far.type === 'place' ? far.id : nearestPlaceId(far.x, far.z);
       pendingTry = { req: r.try, at: now, place: go };
       next.queue = [{ a: 'go', place: go }, { a: 'wait', minutes: 3 }, ...(next.queue || [])].slice(0, maxSteps);
@@ -1708,7 +1733,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
-  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, hands, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -1735,7 +1760,7 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    brood: broodPublic(m),
+    brood: broodPublic(m), hands: m.hands || null, trees: m.trees || {},
     out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },

@@ -1,32 +1,35 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zr';
-import * as life from './life.js?v=20261221zr';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zr';
-import { makeWeather } from './weather.js?v=20261221zr';
-import { makeCritters } from './critters.js?v=20261221zr';
-import { makeHome } from './home.js?v=20261221zr';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221zr';
-import { makeQuill } from './quill.js?v=20261221zr';
-import './voice.js?v=20261221zr';
-import './inspect.js?v=20261221zr';
-import * as solidMod from './solid.js?v=20261221zr';
+import { makeFrog } from './frog.js?v=20261221zzb';
+import * as life from './life.js?v=20261221zzb';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzb';
+import { makeWeather } from './weather.js?v=20261221zzb';
+import { makeCritters } from './critters.js?v=20261221zzb';
+import { makeHome } from './home.js?v=20261221zzb';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221zzb';
+import { makeQuill } from './quill.js?v=20261221zzb';
+import './voice.js?v=20261221zzb';
+import './inspect.js?v=20261221zzb';
+import * as solidMod from './solid.js?v=20261221zzb';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zr';
-import { makePond } from './pond.js?v=20261221zr';
-import { makeFlutter } from './flutter.js?v=20261221zr';
-import { tickWater } from './water.js?v=20261221zr';
-import { makeWaterFx } from './waterfx.js?v=20261221zr';
-import { makeStream, streamTint } from './stream.js?v=20261221zr';
-import { makeMirror } from './mirror.js?v=20261221zr';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zr';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zr';
-import { makeFlies } from './flies.js?v=20261221zr';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zr';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zr';
-import './picture.js?v=20261221zr';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzb';
+import { makePond } from './pond.js?v=20261221zzb';
+import { makeFlutter } from './flutter.js?v=20261221zzb';
+import { tickWater } from './water.js?v=20261221zzb';
+import { makeWaterFx } from './waterfx.js?v=20261221zzb';
+import { makeStream, streamTint } from './stream.js?v=20261221zzb';
+import { makeMirror } from './mirror.js?v=20261221zzb';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzb';
+import { keepOnScreen, freeSide } from './screen.js?v=20261221zzb';
+import { makeHandling } from './handling.js?v=20261221zzb';
+import { makeTrees } from './trees.js?v=20261221zzb';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zzb';
+import { makeFlies } from './flies.js?v=20261221zzb';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzb';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzb';
+import './picture.js?v=20261221zzb';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -98,7 +101,7 @@ let brookAt = 0, tripNow = null, tripK = 0, tripCss = '';
 const pondFx = makePond(THREE, scene, sky);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
-addSolids(flora.solids); addSolids(wilds.solids);
+const forest = makeTrees(THREE, scene); addSolids(flora.solids); addSolids(wilds.solids); addSolids(forest.solids);
 
 const shadow = new THREE.Mesh(
   new THREE.CircleGeometry(1.35 * 0.7, 40),
@@ -113,22 +116,12 @@ const creations = makeCreations(scene);
 const mirrorFx = makeMirror(THREE, renderer, scene);
 let hopUntil = 0, wetWas = false, shownAt = null;
 const visitors = makeVisitors(scene, life);
-const quillChar = makeQuill(THREE, scene, life), flutter = makeFlutter(THREE, scene); let brood = [];
+const quillChar = makeQuill(THREE, scene, life), flutter = makeFlutter(THREE, scene); let brood = [], hands = null; const handling = makeHandling(THREE, scene, (o) => creations.smallThing(o));
 // pointing at a body: raycast against the frog and Quill. Hover shows a popup, a click opens the card.
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 
-// which way round to stand so that no tree is between the viewer and him: the smallest turn from the way it wants to look that gives a clear view
 let frame20 = 0, swing = 0, hidden = 0;
-const tallThings = [...flora.tall, ...wilds.tall];
-function clearSide(want, far) {
-  const T = camTarget, D = far + (Math.min(far, 7) - far) * wilds.canopy(T.x, T.z), close = tallThings.filter((t) => Math.hypot(t.x - T.x, t.z - T.z) < D + 1.5);
-  if (!close.length) { hidden = 0; return 0; }
-  const inWay = (yaw) => { const dx = Math.sin(yaw), dz = Math.cos(yaw); let n = 0; for (const t of close) { const u = (t.x - T.x) * dx + (t.z - T.z) * dz; if (u > 0.4 && u < D + 0.6 && Math.abs((t.x - T.x) * dz - (t.z - T.z) * dx) < t.r + 0.35 + 0.35 * (1 - u / D)) n += 1; } return n; };
-  hidden = inWay(view.yaw);
-  let best = swing, score = inWay(want + swing) + Math.abs(swing) * 0.12 - 0.25; // it stays where it is unless somewhere is really better
-  for (let k = 0; k <= 15; k++) for (const o of k ? [k * 0.2, -k * 0.2] : [0]) { const c = inWay(want + o) + Math.abs(o) * 0.12; if (c < score) { score = c; best = o; } }
-  return best;
-}
+function clearSide(want, far) { const c = freeSide(forest.tall, camTarget, want, far + (Math.min(far, 7) - far) * wilds.canopy(camTarget.x, camTarget.z), swing, view.yaw); hidden = c.hidden; return c.best; }
 const pickAt = (ev) => {
   const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
@@ -237,7 +230,7 @@ async function loadSnapshot() {
         const d = await r.json();
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
-          creations.sync(d.creations); brood = d.brood || [];
+          creations.sync(d.creations); brood = d.brood || []; hands = d.hands || null; forest.set(d.trees, nowMs());
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
           creations.syncSmall(d.out);
@@ -290,7 +283,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zr'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzb'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -298,15 +291,6 @@ loadThings();
 // ---------- speech bubble and status for the page ----------
 const bubble = document.getElementById('bubble');
 const qbubble = document.getElementById('qbubble');
-// a bubble stays wholly on the screen, under the card at the top: a long one gets wider first, and then scrolls itself slowly
-function keepOnScreen(el) {
-  const card = document.getElementById('hud'), r = card && card.getBoundingClientRect(), W = window.innerWidth, top = (r && r.height > 0 && r.height < 200 && r.width > W * 0.6 ? r.bottom : 0) + 8;
-  const long = el.textContent.length > 260; el.style.maxWidth = long ? `${Math.min(440, W - 48)}px` : ''; el.style.width = long ? 'max-content' : ''; el.style.fontSize = long ? '12px' : '';
-  const room = Math.max(120, window.innerHeight * 0.5 - top); el.style.maxHeight = `${room}px`; el.style.overflow = 'hidden';
-  const w = el.offsetWidth / 2, h = el.offsetHeight, x = parseFloat(el.style.left), y = parseFloat(el.style.top);
-  el.style.left = `${Math.max(w + 8, Math.min(W - w - 8, x))}px`; el.style.top = `${Math.max(top + h, y)}px`;
-  const over = el.scrollHeight - el.clientHeight; if (over > 2) { const u = (performance.now() / 1000) % (over / 14 + 10); el.scrollTop = Math.max(0, Math.min(over, (u - 5) * 14)); } else el.scrollTop = 0;
-}
 let lastSaid = null;
 const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene), critters = makeCritters(THREE, scene);
@@ -429,7 +413,8 @@ renderer.setAnimationLoop(() => {
     if (rise > 0.15 || rise < -0.24 || wetNow !== wetWas || (indoors > 0.05 && indoors < 0.95)) hopUntil = t + 0.75;
     wetWas = wetNow;
   }
-  frog.update(t, dt, camera, { hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  const held = handling.update(t, hands, p, frog.group.position, heading); creations.hideWhile(held.hidden, now);
+  frog.update(t, dt, camera, { carry: held.carry, stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -447,7 +432,7 @@ renderer.setAnimationLoop(() => {
   workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
-  creations.placeHeld({ x: fx, z: fz }, ['sit', 'idle', 'think', 'bench', 'look', 'talk'].includes(p.mode));
+  creations.placeHeld({ x: fx, z: fz }, !hands && ['sit', 'idle', 'think', 'bench', 'look', 'talk'].includes(p.mode));
   home.update(dt, fx, fz, life.daylight(now));
   creations.clearView(camera.position, { x: fx, z: fz });
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
@@ -489,7 +474,7 @@ renderer.setAnimationLoop(() => {
     tripK += ((tripNow && tripNow.phase === 'peak' ? 1 : tripNow && tripNow.phase !== 'before' ? 0.4 : 0) - tripK) * (1 - Math.exp(-dt * 0.35));
     const css = tripK < 0.02 ? '' : `saturate(${(1 + 0.55 * tripK).toFixed(2)}) hue-rotate(${Math.round(Math.sin(t * 0.35) * 16 * tripK)}deg)`; if (css !== tripCss) { tripCss = css; canvas.style.filter = css; }
   }
-  flora.update(camera.position, frog.group.position, dt); wilds.update(t);
+  flora.update(camera.position, frog.group.position, dt); wilds.update(t); forest.update(nowMs());
   { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it
     const holding = frog.handMirror.visible, stand = creations.mirrorTaken(holding);

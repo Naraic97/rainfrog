@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zr';
-import { makeSound } from './sound.js?v=20261221zr';
-import { updateReadFx } from './readfx.js?v=20261221zr';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zr';
-import { makeRadioUI } from './radioui.js?v=20261221zr';
-import { dialText } from './dial.js?v=20261221zr';
-import { renderArt } from './art.js?v=20261221zr';
-import { renderInterestsTab } from './interests.js?v=20261221zr';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zr';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzb';
+import { makeSound } from './sound.js?v=20261221zzb';
+import { updateReadFx } from './readfx.js?v=20261221zzb';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzb';
+import { makeRadioUI } from './radioui.js?v=20261221zzb';
+import { dialText } from './dial.js?v=20261221zzb';
+import { renderArt } from './art.js?v=20261221zzb';
+import { renderInterestsTab } from './interests.js?v=20261221zzb';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzb';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -472,6 +472,7 @@ function stepWords(i) {
   if (!i) return '';
   if (i.a === 'use') return `use ${i.place}`;
   if (i.a === 'go') return `go to ${i.place}`;
+  if (i.a === 'work') return i.doing || 'do something with his hands';
   if (i.a === 'think') return 'think';
   if (i.a === 'say') return 'say something';
   if (i.a === 'wait') return 'rest a while';
@@ -506,6 +507,8 @@ function showMind() {
   if (t) {
     mindEl.append(el('q', '', `“${t.text}”`));
     const next = q.slice(0, 3).map(stepWords).filter(Boolean);
+    const did = (live.events || []).filter((e) => e.kind === 'make' && e.label && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label);
+    if (did.length) mindEl.append(el('small', '', `then he ${did.slice(0, 2).join(', and ')}`)); // what came of the thought, so it does not read as if it were still to do
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next.length ? ' · next: ' + next.join(', then ') : ''}`));
   } else mindEl.append(el('small', '', 'no thoughts yet, it is just getting on with things'));
   renderQuillCard(document.getElementById('qcard'), live, el, ago, () => { panel.classList.add('open'); show(TABS.findIndex((x) => x[0] === 'Quill')); });
