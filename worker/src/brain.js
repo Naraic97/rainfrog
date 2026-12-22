@@ -1301,12 +1301,6 @@ export function leaveSpot(text, creations, known) {
   const nm = life.PLACES[id].name;
   return { id, go: id, at: ['puddle', 'pond', 'shallows'].includes(id) ? `in the water of ${nm}` : ['burrow', 'cafe', 'mailbox', 'nook'].includes(id) ? `in ${nm}` : id === 'hill' ? `on ${nm}` : id === 'log' ? 'under the bark of the old log' : `by ${nm}` };
 }
-// how strong the sun is, from the real sky and the time of year (his island is at about 52 degrees north)
-export function sunNow(w, now) {
-  const d = life.daylight(now), k = w && w.kind; if (d < 0.3 || !['clear', 'partly'].includes(k)) return 'none to speak of';
-  const mth = new Date(now).getUTCMonth(); if (d > 0.8 && mth >= 3 && mth <= 8) return k === 'clear' ? 'strong and high' : 'strong, between clouds';
-  return mth >= 10 || mth <= 1 ? 'low and weak, a winter sun' : 'bright but not strong';
-}
 // one try, judged and applied. Returns the mind, his needs, and a problem if nothing came of it.
 export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch) {
   const same = (problem) => ({ m, needs: sim.needs, problem });
@@ -1316,7 +1310,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
   const ctx = {
     placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: sim.weather ? life.weatherSentence(sim.weather) : '',
-    life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations), sun: sunNow(sim.weather, now),
+    life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations),
     targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => plantLook(c, now), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);

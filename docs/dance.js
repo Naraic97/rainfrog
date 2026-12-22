@@ -1,7 +1,7 @@
 // How much Mizzle moves to what is on the radio. Nothing here listens to the audio (a stream from another site cannot be
 // analysed), so it is worked out from what the station is, what the track is called, his mood and what he is into.
 // The same station and track always get the same answer, so it looks like taste, not noise.
-import { relatesTo } from './life.js?v=20261221ze';
+import { relatesTo } from './life.js?v=20261221zf';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const UPBEAT = /pop|soul|funk|reggae|oldies|indie|rock|disco|dance|urban|world|folk|salsa|latin|ska|swing|bollywood|african|cumbia|tango|anime|asian|eclectic|jazz|electronic|k-pop|music hall|waltz/i;

@@ -1,29 +1,29 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221ze';
-import * as life from './life.js?v=20261221ze';
-import { danceFor, craftKindOf } from './dance.js?v=20261221ze';
-import { makeWeather } from './weather.js?v=20261221ze';
-import { makeCritters } from './critters.js?v=20261221ze';
-import { makeHome } from './home.js?v=20261221ze';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221ze';
-import { makeQuill } from './quill.js?v=20261221ze';
-import './voice.js?v=20261221ze';
-import './inspect.js?v=20261221ze';
-import * as solidMod from './solid.js?v=20261221ze';
+import { makeFrog } from './frog.js?v=20261221zf';
+import * as life from './life.js?v=20261221zf';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zf';
+import { makeWeather } from './weather.js?v=20261221zf';
+import { makeCritters } from './critters.js?v=20261221zf';
+import { makeHome } from './home.js?v=20261221zf';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221zf';
+import { makeQuill } from './quill.js?v=20261221zf';
+import './voice.js?v=20261221zf';
+import './inspect.js?v=20261221zf';
+import * as solidMod from './solid.js?v=20261221zf';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221ze';
-import { makePond } from './pond.js?v=20261221ze';
-import { makeWaterFx } from './waterfx.js?v=20261221ze';
-import { makeMirror } from './mirror.js?v=20261221ze';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221ze';
-import { makeFlora, pathDistance } from './flora.js?v=20261221ze';
-import { makeFlies } from './flies.js?v=20261221ze';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221ze';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221ze';
-import './picture.js?v=20261221ze';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221zf';
+import { makePond } from './pond.js?v=20261221zf';
+import { makeWaterFx } from './waterfx.js?v=20261221zf';
+import { makeMirror } from './mirror.js?v=20261221zf';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zf';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zf';
+import { makeFlies } from './flies.js?v=20261221zf';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zf';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zf';
+import './picture.js?v=20261221zf';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -285,7 +285,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221ze'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zf'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -476,8 +476,6 @@ renderer.setAnimationLoop(() => {
     const holding = frog.handMirror.visible, stand = creations.mirrorTaken(holding);
     if (holding) mirrorFx.draw(frog.mirrorFace, frog.handMirror);
     else if (stand && camera.position.distanceTo(stand.position) < 13) mirrorFx.draw(stand.userData.face, stand);
-    const wi = life.weatherInfo(viewWeather || sim.weather);
-    mirrorFx.sunPatch(holding && wi && ['clear', 'partly'].includes(wi.kind) ? life.daylight(now) : 0, t, fx, fz, heading, heightAt);
   }
   renderer.render(scene, camera);
 
