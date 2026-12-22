@@ -967,6 +967,36 @@ export async function describeSound(audioUrl, env = {}, fetchFn = fetch) {
   } catch (e) { return null; }
 }
 
+// A little of what a real station is playing at this moment, really listened to: what is being talked about, or what the music is like.
+// The clip is heard and dropped; only a few words about it are kept. Stations meant only for the UK are not reached for from here.
+export const HEAR_PER_DAY = 40;
+export async function hearRadio(st, env = {}, fetchFn = fetch, ms = 14_000) {
+  if (!env.GEMINI_API_KEY || !st || !/^https:\/\//.test(st.stream || '') || /\.m3u8/i.test(st.stream)) return null;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms + 6000), t0 = Date.now();
+  try {
+    const r = await fetchFn(st.stream, { signal: ctl.signal, headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)' } });
+    if (!r.ok || !r.body) return null;
+    const type = r.headers.get('content-type') || '', mime = /aac/i.test(type) ? 'audio/aac' : /ogg/i.test(type) ? 'audio/ogg' : /mpeg|mp3/i.test(type) ? 'audio/mp3' : null;
+    if (!mime) return null;
+    const reader = r.body.getReader(), bits = []; let n = 0;
+    while (n < 480_000 && Date.now() - t0 < ms) { const { value, done } = await reader.read(); if (done) break; bits.push(value); n += value.length; }
+    try { await reader.cancel(); } catch (e) { /* closed */ }
+    if (n < 20_000) return null;
+    const buf = new Uint8Array(n); let at = 0; for (const b of bits) { buf.set(b, at); at += b.length; }
+    let bin = ''; for (let i = 0; i < n; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const model = String(env.AUDIO_MODEL || env.FAST_MODELS || 'gemini-3.8-flash').split(',')[0].trim(), base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
+    const g = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: btoa(bin) } }, { text: 'This is a few seconds of live radio. A small animal who has never met human things is listening. In two or three short plain sentences, tell it what is there. If people are talking: how many, how they sound, and the gist of what they are talking about, in your own simple words, explaining any hard word. If it is music: how fast, high or low, what kinds of sounds make it, and the feeling of it. Never write out words of a song or repeat what is said word for word. If it is an advert or unclear, say so. Do not guess at names.' }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 1500 } }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!g.ok) return null;
+    const j = await g.json();
+    const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p) => p.text || '').join('').replace(/\s+/g, ' ').trim();
+    return t ? mind.clip(t, 420) : null;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
 // a short, plain account of what a page said, for the log
 export const lookText = (page) => { const t = String((page && page.extract) || '').replace(/\s+/g, ' ').trim(); return t ? (t.length > 320 ? t.slice(0, 317).replace(/\s+\S*$/, '') + '…' : t) : null; };
 
@@ -1216,10 +1246,11 @@ export function addLesson(list, l) {
   return [...rest, { ...l, text: mind.clip(l.text, 260), times: old ? (old.times || 1) + 1 : 1 }].slice(-KEEP_LESSONS);
 }
 export function lessonLines(m) {
-  const hands = (m.lessons || []).filter((l) => l.by === 'hands').slice(-7), pages = (m.lessons || []).filter((l) => l.by === 'page').slice(-4), told = (m.lessons || []).filter((l) => l.by === 'friend').slice(-2);
+  const hands = (m.lessons || []).filter((l) => l.by === 'hands').slice(-7), pages = (m.lessons || []).filter((l) => l.by === 'page').slice(-4), told = (m.lessons || []).filter((l) => l.by === 'friend').slice(-2), radio = (m.lessons || []).filter((l) => l.by === 'radio').slice(-3);
   return [
     ...(hands.length ? ['What your own hands have found out (true, because it happened to you):\n' + hands.map((l) => `- ${l.text}${(l.times || 1) > 1 ? ` (you have done this ${l.times} times)` : ''}`).join('\n')] : []),
     ...(pages.length ? ['What you took from pages you read. A page is only words until you have held the thing or done it:\n' + pages.map((l) => `- ${l.text}`).join('\n')] : []),
+    ...(radio.length ? ['What you have heard people talk about on your radio, that you wanted to remember:\n' + radio.map((l) => `- ${l.text}`).join('\n')] : []),
     ...(told.length ? ['What a friend told you he found out:\n' + told.map((l) => `- ${l.text}`).join('\n')] : []),
   ];
 }

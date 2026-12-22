@@ -2689,3 +2689,15 @@ test('a note that starts @quill goes to Quill and not to the frog, and his answe
   const out = await quill.quillReply(life.initialState(T0), m, T0 + 2000, env());
   assert.match(out.gifts[0].answer, /\(Quill\) Now and then/); assert.equal(quill.routeNotes(out, T0 + 3000), out);
 });
+test('the radio: he knows a dial spot when someone writes one, and really hears a little of what is on', async () => {
+  const sh = await import('./src/shelf.js');
+  const m = { ...brain.emptyMind(), gifts: [{ id: 'g', at: T0, text: 'You should listen to bbc radio 4 (198 lw on radio)', seenAt: T0 }] };
+  const txt = sh.promptLines(m, T0 + 1000).join('\n');
+  assert.match(txt, /four marks/); assert.match(txt, /198 LW: that is a spot on your radio's dial/);
+  assert.doesNotMatch(sh.promptLines({ ...m, radio: { ...sh.emptyRadio(), log: [{ wave: 'LW', freq: 198, station: 'BBC Radio 4' }] } }, T0 + 1000).join('\n'), /You have not turned to it/);
+  const body = () => new ReadableStream({ start(c) { c.enqueue(new Uint8Array(30000)); c.close(); } });
+  let sent = '';
+  const f = async (u, o) => (String(u).includes('generateContent') ? (sent = o.body, new Response(okBody('Two people are talking about growing beans.'), { status: 200 })) : new Response(body(), { status: 200, headers: { 'content-type': 'audio/mpeg' } }));
+  assert.match(await brain.hearRadio({ stream: 'https://x.example/live' }, env(), f, 500), /growing beans/); assert.match(sent, /audio\/mp3/);
+  assert.equal(await brain.hearRadio({ stream: 'https://x.example/live.m3u8' }, env(), f), null, 'a UK-only playlist is left alone');
+});

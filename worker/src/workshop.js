@@ -4,17 +4,17 @@ import * as life from '../../docs/life.js';
 import { plantable } from './weathering.js';
 import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
-import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf } from './brain.js';
+import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
 // a frequency written in words or numbers, as someone might leave it in a note: 198 kHz, 93.5 FM, 648 MW, 198 lw
-const unitWave = (num, unit) => { const u = String(unit || '').toLowerCase(); if (u === 'lw') return 'LW'; if (u === 'mw') return 'MW'; if (u === 'fm') return 'FM'; if (u === 'sw') return 'SW'; if (u === 'khz') return num < 300 ? 'LW' : 'MW'; if (u === 'mhz') return num >= 87 ? 'FM' : 'SW'; return null; };
-export function frequenciesIn(text) { const out = []; for (const m of String(text || '').matchAll(/(\d{1,5}(?:\.\d+)?)\s*(khz|mhz|lw|mw|fm|sw)\b/gi)) { const n = Number(m[1]), w = unitWave(n, m[2]); if (w && n >= WAVES[w].min - 1 && n <= WAVES[w].max + 1) out.push({ wave: w, freq: n }); } return out; }
 // stations played lately, so a wider range comes round instead of the same few
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
+import { unitWave, frequenciesIn } from './spots.js';
+export { frequenciesIn };
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
 
 const RAW_THINGS = /\b(seeds?|bulbs?|vines?|fib(?:re|er)s?|hemp|cannabis|nettles?|flax|leaf|leaves|herbs?|stones?|flint|clay|wood\w*|bark|reeds?|roots?|bones?|hides?|shells?|feathers?|berr(?:y|ies)|flowers?|cuttings?|moss|sand|salt|sticks?|twigs?|grass|bamboo|rope|cord|string|ore|metal|copper|iron|mud|fruit|nuts?|acorns?)\b/i;
@@ -383,10 +383,14 @@ export async function radioStep(sim, m, now, env, o = {}) {
       st = { ...st, topic, title: b.title, extract: b.extract, lines: b.lines, speech: b.speech };
     }
   }
+  // he really listens for a little while: what is said, or what the music is like
+  let heardNow = null;
+  const hearsToday = radio.hearDay === day ? radio.hears || 0 : 0;
+  if (st.stream && o.hearFn !== false && hearsToday < HEAR_PER_DAY && !(tuned && tuned.station.ukOnly)) { heardNow = await (o.hearFn || hearRadio)(st, env, fetchFn); radio = { ...radio, hearDay: day, hears: hearsToday + 1 }; if (heardNow) st = { ...st, heard: heardNow }; }
   let thought = null, notable = false;
   if (hasModel(env)) {
     const system = `You are a small rain frog listening to a real radio in your workshop. It picks up real stations from around the world, and you can hear what is playing. Say what you make of what you hear, in one or two plain sentences, first person. Do not invent facts beyond what the broadcast says. Then on a new line write NOTABLE: yes if you would want to remember it, or NOTABLE: no.\n${mind.NAIVE}`;
-    const user = `You are tuned to ${st.station ? st.station.name : BANDS[band].name} (${st.station ? 'a real station' : BANDS[band].blurb}) at ${dialText(st.wave || 'FM', st.freq)}.\n${st.title}\n${st.extract || '(just static and a little hum)'}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
+    const user = `You are tuned to ${st.station ? st.station.name : BANDS[band].name} (${st.station ? 'a real station' : BANDS[band].blurb}) at ${dialText(st.wave || 'FM', st.freq)}.\n${st.title}\n${st.extract || '(just static and a little hum)'}${heardNow ? `\nWhat comes out of it as you listen: ${heardNow}` : ''}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
     const res = await ask(system, user, env, fetchFn);
     if (res.text) {
       thought = res.text.replace(/\n?\s*NOTABLE:.*$/is, '').replace(/\s+/g, ' ').trim().slice(0, 2000) || null;
@@ -394,7 +398,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
     }
   }
   const solved = !!(secret && thought && new RegExp(`\\b${secret}\\b`, 'i').test(thought));
-  const entry = { at: now, band, topic: st.topic || st.kind || null, title: st.title, station: st.station ? st.station.name : undefined, country: st.station ? st.station.country : undefined, thought, discovered: pick.discovered || null, solved: secret ? solved : undefined };
+  const entry = { at: now, band, topic: st.topic || st.kind || null, title: st.title, heard: heardNow || undefined, station: st.station ? st.station.name : undefined, country: st.station ? st.station.country : undefined, thought, wave: st.wave, freq: st.freq, discovered: pick.discovered || null, solved: secret ? solved : undefined };
   radio = noteListen({ ...radio, now: st }, entry, now);
   const level = radio.level;
   // the bits it liked are saved with what was said, so they can be played again
@@ -412,6 +416,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   if (level >= 6 && habit && band !== 'signal' && !show) { radio = addShow(radio, { band, topic: st.topic, title: st.title }, now); newShow = (radio.shows || []).find((s) => s.at === now) || null; }
   if (st.stream) radio = { ...radio, house: { ...st, at: now } };
   let out = { ...m, radio };
+  if (heardNow && notable) out = { ...out, lessons: addLesson(out.lessons, { at: now, by: 'radio', text: `${st.station ? st.station.name : 'the radio'}: ${heardNow}` }) };
   out = addEvent(out, { t: now, kind: 'radio', label: st.station ? `tuned to ${st.station.name} (${dialText(st.wave || 'FM', st.freq)})${st.nowPlaying ? `: ${st.nowPlaying}` : ''}` : `listened to ${BANDS[band].name}${st.title ? `: ${st.title}` : ''}`, text: thought });
   if (show) out = addEvent(out, { t: now + 1, kind: 'radio', label: `tuned in for its show, ${st.title}`, text: null });
   if (newShow) out = addEvent(out, { t: now + 1, kind: 'radio', label: `set its radio to play ${st.title} around ${String(newShow.hour).padStart(2, '0')}:00 every day`, text: null });
@@ -428,7 +433,7 @@ export function workshopPublic(sim, m, now) {
   const level = radioLevel(r.listens);
   const act = sim.act;
   const on = r.now && act && r.now.actStart === act.start && now < r.now.until ? r.now : null;
-  const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, solved: e.solved });
+  const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, heard: e.heard, solved: e.solved });
   return {
     voice: m.voice || null,
     workshop: { items: w.items, history: w.history.slice(-10) },

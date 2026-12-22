@@ -1,3 +1,4 @@
+import { frequenciesIn } from './spots.js';
 import * as weathering from './weathering.js';
 // The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
 // (plus a few it starts with); what happens to them is the frog's own choice.
@@ -190,6 +191,9 @@ export function promptLines(m, now) {
   const lvl = radioLevel(r.listens);
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
   out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]} (level ${lvl} of 7${untilNext(r.listens) ? `, ${untilNext(r.listens)} more listens to the next` : ''}).${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
+  // the marks on the radio itself, which he can see. A note that names a spot on it is recognised as one
+  out.push('The radio has a dial with numbers round it, and four marks you can switch between: LW, MW, FM and SW. A number and a mark together are one spot on the dial. At some spots there are voices, at some there is music, and between them only hiss. Each place that sends out sound has a name, called a station. Now and then a station plays people talking about things that happen, how things are done, or what they think.');
+  { const spots = (m.gifts || []).filter((g) => !g.toQuill && now - (g.at || 0) < 24 * 3600_000).flatMap((g) => frequenciesIn(g.text)); const tuned = new Set(((m.radio && m.radio.log) || []).filter((e) => e.wave).map((e) => `${e.wave}${e.freq}`)); const fresh = [...new Map(spots.map((f) => [`${f.wave}${f.freq}`, f])).values()].filter((f) => !tuned.has(`${f.wave}${f.freq}`)).slice(0, 3); if (fresh.length) out.push(`Someone wrote you ${fresh.map((f) => `${f.freq} ${f.wave}`).join(' and ')}: that is a spot on your radio's dial. You have not turned to it yet. When you next use the radio you could.`); }
   if (m.peeped && now - m.peeped < 6 * 3600_000) out.push('You have just found out that you can make a sound: a little peep came out of you when you spoke, and it surprised you. You can learn to make richer calls as you get better at anything to do with sound.');
   const carried = w && w.items.find((i) => i.button && i.where === 'carried' && !i.worn);
   if (carried) out.push('In your pocket you carry the rain frog sound button, left for you at the shrine. A label on it says it plays a rain frog in the wild. You can press it whenever you like (the PRESS block).');
@@ -198,6 +202,8 @@ export function promptLines(m, now) {
   else if (radioStation(m) && (m.radio.listens || 0) > 0) out.push('You can leave the radio playing while you go and do other things (the RADIO block), instead of only sitting beside it.');
   const heard = ((m.radio && m.radio.log) || []).filter((e) => e.station).slice(-3).map((e) => `${e.title && e.title !== e.station ? e.title + ' on ' : ''}${e.station}${e.country ? ` (from ${e.country})` : ''}`);
   if (heard.length) out.push(`On your radio lately you heard: ${heard.join('; ')}.`);
+  const lastHeard = ((m.radio && m.radio.log) || []).filter((e) => e.heard).at(-1);
+  if (lastHeard) out.push(`The last thing you really listened to on it (${lastHeard.station || 'a station'}): ${lastHeard.heard}`);
   const shows = (m.radio && m.radio.shows) || [];
   if (shows.length && (m.radio.listens || 0) >= LEVEL_AT[5]) out.push(`Your radio is set to play ${shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}, and you go over to hear it.`);
   const heardCalls = (m.heard || []).slice(-2).map((h) => `${h.what}${h.desc ? `: ${h.desc}` : ' (you could not put it into words)'}`);

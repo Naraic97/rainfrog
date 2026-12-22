@@ -501,7 +501,7 @@ async function main() {
     notes: read(path.join(MEM, 'notes.md')),
     packText: live && Array.isArray(live.pack) && live.pack.length ? live.pack.map((p) => `- ${String(p.name).slice(0, 60)}${p.now ? `: right now it is ${p.now}` : p.note ? ` (${String(p.note).slice(0, 80)})` : ''}`).join('\n') : '',
     outText: live && Array.isArray(live.out) && live.out.length ? live.out.map((p) => `- ${String(p.name).slice(0, 60)}, ${p.place}: ${p.seen || 'not looked at since'}`).join('\n') : '',
-    lessonsText: live && Array.isArray(live.lessons) && live.lessons.length ? live.lessons.slice(-12).map((l) => `- ${l.by === 'hands' ? 'By hand' : l.by === 'friend' ? 'From a friend' : 'From a page'}: ${l.text}`).join('\n') : '',
+    lessonsText: live && Array.isArray(live.lessons) && live.lessons.length ? live.lessons.slice(-12).map((l) => `- ${l.by === 'hands' ? 'By hand' : l.by === 'friend' ? 'From a friend' : l.by === 'radio' ? 'On the radio' : 'From a page'}: ${l.text}`).join('\n') : '',
     heardText: live && live.heard && live.heard.length ? live.heard.slice(-6).map((h) => `- ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 300)}` : ' (you could not put it into words)'}`).join('\n') : '',
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),
