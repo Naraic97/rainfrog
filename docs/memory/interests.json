@@ -7,8 +7,8 @@
    "why": "The rain-catcher's rings, the second ring, the wet spots and the second pool. I keep coming back to them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 78,
-   "mentions": 31,
+   "last": 80,
+   "mentions": 32,
    "history": [
     [
      46,
@@ -133,6 +133,10 @@
     [
      78,
      5
+    ],
+    [
+     80,
+     5
     ]
    ]
   },
@@ -143,8 +147,8 @@
    "why": "I want to know how a sound can grow into a call. My drip, ripple and ping are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 78,
-   "mentions": 29,
+   "last": 80,
+   "mentions": 30,
    "history": [
     [
      6,
@@ -261,6 +265,34 @@
     [
      78,
      3
+    ],
+    [
+     80,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "vines and fibres",
+   "name": "vines and fibres",
+   "strength": 3,
+   "why": "The vine skin splits into long strands when pulled slowly. I want to see how far the fibres hold.",
+   "first": 74,
+   "firstAt": "2026-12-22 06:08 UTC",
+   "last": 80,
+   "mentions": 3,
+   "history": [
+    [
+     74,
+     2
+    ],
+    [
+     75,
+     2
+    ],
+    [
+     80,
+     3
     ]
    ]
   },
@@ -359,8 +391,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 78,
-   "mentions": 24,
+   "last": 80,
+   "mentions": 25,
    "history": [
     [
      53,
@@ -457,6 +489,10 @@
     [
      78,
      2
+    ],
+    [
+     80,
+     2
     ]
    ]
   },
@@ -467,8 +503,8 @@
    "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 78,
-   "mentions": 12,
+   "last": 80,
+   "mentions": 13,
    "history": [
     [
      37,
@@ -517,85 +553,9 @@
     [
      78,
      2
-    ]
-   ]
-  },
-  {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "strength": 2,
-   "why": "The shrine vine peels into long fibres, and I still do not know how they are got out.",
-   "first": 60,
-   "firstAt": "2026-12-21 12:03 UTC",
-   "last": 78,
-   "mentions": 17,
-   "history": [
-    [
-     60,
-     2
     ],
     [
-     61,
-     3
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     62,
-     3
-    ],
-    [
-     63,
-     3
-    ],
-    [
-     64,
-     3
-    ],
-    [
-     65,
-     2
-    ],
-    [
-     66,
-     1
-    ],
-    [
-     67,
-     1
-    ],
-    [
-     67,
-     2
-    ],
-    [
-     68,
-     2
-    ],
-    [
-     69,
-     2
-    ],
-    [
-     71,
-     2
-    ],
-    [
-     72,
-     1
-    ],
-    [
-     74,
-     1
-    ],
-    [
-     77,
-     2
-    ],
-    [
-     78,
+     80,
      2
     ]
    ]
@@ -607,13 +567,9 @@
    "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 78,
-   "mentions": 61,
+   "last": 80,
+   "mentions": 62,
    "history": [
-    [
-     30,
-     2
-    ],
     [
      31,
      2
@@ -764,6 +720,90 @@
     ],
     [
      68,
+     2
+    ],
+    [
+     78,
+     2
+    ],
+    [
+     80,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "strength": 2,
+   "why": "The shrine vine peels into long fibres, and I still do not know how they are got out.",
+   "first": 60,
+   "firstAt": "2026-12-21 12:03 UTC",
+   "last": 78,
+   "mentions": 17,
+   "history": [
+    [
+     60,
+     2
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     64,
+     3
+    ],
+    [
+     65,
+     2
+    ],
+    [
+     66,
+     1
+    ],
+    [
+     67,
+     1
+    ],
+    [
+     67,
+     2
+    ],
+    [
+     68,
+     2
+    ],
+    [
+     69,
+     2
+    ],
+    [
+     71,
+     2
+    ],
+    [
+     72,
+     1
+    ],
+    [
+     74,
+     1
+    ],
+    [
+     77,
      2
     ],
     [
@@ -934,26 +974,6 @@
      73,
      2
     ],
-    [
-     74,
-     2
-    ],
-    [
-     75,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "vines and fibres",
-   "name": "vines and fibres",
-   "strength": 2,
-   "why": "The green vines at the shrine peel into long fibres, and I still do not know how they are made ready.",
-   "first": 74,
-   "firstAt": "2026-12-22 06:08 UTC",
-   "last": 75,
-   "mentions": 2,
-   "history": [
     [
      74,
      2
@@ -2641,12 +2661,17 @@
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 77
+   "last": 80
   },
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 77
+   "last": 80
+  },
+  {
+   "text": "to tie two wet vine strands together by hand and see whether the knot holds",
+   "first": 80,
+   "last": 80
   }
  ],
  "pastWants": [

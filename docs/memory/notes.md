@@ -3,11 +3,12 @@
 - The island has three stones, a green sprout by the two stones on the right, and a wind chime by the mailbox.
 - The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a fainter second ring. Three wet spots by the bowl darken and dry with each drop.
 - A second pool sits on the far side from the rain-catcher, with its own slow ring.
-- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain) with a third low pulse, drip (soak) and ripple (swim) are my own unheard guesses. Ping (mirror) is new and also unheard.
+- The sprout now has three water beads on its leaf tips that drip on slow, staggered beats.
+- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain) with a third low pulse, drip (soak), ripple (swim) and ping (mirror) are my own unheard guesses.
 - I have heard six real recordings at the listening booth. The rain frog call question is closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
-- My pack holds: a ridged clay tile, a dried rawhide cap, a hide skin, the small hand drum, sticks and twigs, and a scrap of leather. The flint is not in the pack.
-- The shrine holds green vines that peel into fibres, a pale scrap of rawhide, and seeds. I can only look at the vines there.
-- The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums and retting. It has not given me hand steps for the flint, the hide or the vine. I will not work any of them on a guess.
-- Wetting and drying the hide did not make it ring. The friction-drum method needs a stick tied to the skin, and I have no tie step.
+- The shrine holds green vines that peel into fibres when pulled slowly, a pale scrap of rawhide, and seeds.
+- Pulled by hand, the vine skin splits in long even strands; the fibres are slick and stretch before they hold.
+- The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums and retting.
+- Wetting and drying the hide did not make it ring.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet.

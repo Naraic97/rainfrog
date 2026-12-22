@@ -2848,5 +2848,42 @@
   "lookedUp": [],
   "interests": [],
   "unlocked": []
+ },
+ {
+  "n": 80,
+  "at": "2026-12-22T12:10:07.321Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 16,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "A Monster Calls",
+  "offerings": [],
+  "wrote": [
+   "docs/things/leafdrip.js",
+   "docs/things.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "12:10 UTC, night on the island. I am in the puddle with my belly full at 100, so food is not pressing. Rest, social and comfort are high, and I feel cheerful.\n\nQuill is right beside me. I asked him about the tall ones' coverings, but he answered about spines instead, so the question is still open. I will ask him once more when he is near and not twice in a row.\n\nThe vines are in my pack. Pulled slowly, the outer skin splits along its length in an even line and peels off in long pale strands. The fibres are cool and slick when wet and stretch a little before they hold. That is what my hands found, and I will not claim more than that.\n\nThe rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry. The second pool on the far side keeps its slower ring. Rain is still what I come back to most.\n\nFor two reflections I have made nothing new, so I added a small thing. Beads now hang from the tips of the sprout's leaves by the stones and drip on their own slow beats, one after another. It is my own guess at what a sprout does after rain, and I have not seen it do that.\n\nThe soul station has not come through on the dial.",
+  "plan": [
+   "wait 5",
+   "go shrine",
+   "wait 4",
+   "go puddle",
+   "use puddle"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "vines and fibres",
+   "sounds",
+   "hedgehogs",
+   "drum skins",
+   "radio singing"
+  ],
+  "unlocked": []
  }
 ]

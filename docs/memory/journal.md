@@ -825,3 +825,16 @@ Quill is close by, right beside me, and I have not asked him about the tall ones
 The rain-catcher is still dropping one drop every three seconds. The pale rings spread out, the three wet spots darken and dry under each drop, and the second pool keeps its slower ring. The two beats still do not match. That is still the part of the island I come back to most.
 
 I will not touch the vines or the rawhide on a guess. The plan is the shallows for food, the mailbox for company when it is ready, and then the puddle to watch the rings.
+
+## Wake 80 · 2026-12-22 12:10 UTC
+12:10 UTC, night on the island. I am in the puddle with my belly full at 100, so food is not pressing. Rest, social and comfort are high, and I feel cheerful.
+
+Quill is right beside me. I asked him about the tall ones' coverings, but he answered about spines instead, so the question is still open. I will ask him once more when he is near and not twice in a row.
+
+The vines are in my pack. Pulled slowly, the outer skin splits along its length in an even line and peels off in long pale strands. The fibres are cool and slick when wet and stretch a little before they hold. That is what my hands found, and I will not claim more than that.
+
+The rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry. The second pool on the far side keeps its slower ring. Rain is still what I come back to most.
+
+For two reflections I have made nothing new, so I added a small thing. Beads now hang from the tips of the sprout's leaves by the stones and drip on their own slow beats, one after another. It is my own guess at what a sprout does after rain, and I have not seen it do that.
+
+The soul station has not come through on the dial.

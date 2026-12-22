@@ -1,29 +1,16 @@
 {
-  "at": 1797936395281,
-  "x": 9.66,
-  "z": -2.83,
-  "yaw": -2.58,
-  "near": "the old log",
+  "at": 1797941361859,
+  "x": 4.2,
+  "z": 5.8,
+  "yaw": 1.44,
+  "near": "the puddle",
   "inCafe": false,
   "views": {
-    "ahead": "A long dark brown mound sits in the middle of the view, with a round blue-grey pool with green flat leaves to its right. Tall thin green reeds stand close by, and a few small huts and round trees are off in the distance under a dark blue sky.",
-    "to your right": "A round plush-like creature with big black eyes, a tan belly and brown fur stands close up in the middle of the picture. To its right lies a long brown log with green moss on top, and a small pool with a pink dot sits at the far left under a dark blue sky.",
-    "behind you": "A large smooth green-grey mound fills the right side of the view, with a dark brown slope at the left edge. Round green trees sit on the far right and small spiky green plants dot the flat ground in the distance under a dark sky.",
-    "to your left": "Many small pink, white and orange round shapes are scattered across the grass in front. A stacked grey mound stands near the middle, with a long building with a striped roof and string lights on the right side, and dark green trees fill the background under a dark blue sky.",
-    "above": "This is a view from high above the round island, with the sky-blue pond at upper right and a second dark round pond near the top. A square building with a red and white striped edge sits at the upper left, and round green trees ring the edge of the island. The island is a flat green disk on a dark blue background."
+    "ahead": "The top half of the picture is dark navy sky. A long, low olive-green hill sits on the left, and a dark green bush with small red dots stands in the middle distance. On the right, a tall tree with a round dark green crown rises beside a brown post, and the foreground holds a large dark blue-grey pool with pink, white, and yellow round stones along its edge.",
+    "to your right": "A large rust-brown block stands on the left, next to a grey rock and small orange dots on the grass. Tall pointed dark green trees with brown trunks rise on the hill behind, with rounded green trees mixed among them. Yellow and white round stones lie to the right, and the dark blue pool fills the bottom edge.",
+    "behind you": "A tall, pointed dark green tree with a brown trunk fills the left centre. Farther away, a row of open-sided buildings with string lights and a white sign sits on a flat area, and a yellow-orange umbrella stands at the right. In the foreground, a flat ring of grey stones surrounds a brown centre beside the dark blue pool, with pink and white stones scattered nearby.",
+    "to your left": "A large dome-shaped mound with a dark green top and a brown front stands in the centre, with small lights along its top edge. A big grey boulder sits in front of it, with pink and orange round stones around it. A smooth green hill fills the right edge, and the dark blue pool covers the bottom.",
+    "above": "This is a view from high above, showing a round green island ringed by dark blue water. A square fenced area with a red-and-white striped edge sits at the upper left, and a light blue pond with green dots is at the upper right. A large spiral-patterned green mound is near the centre right, and a small blue pond with one orange dot sits near the bottom. Many small round trees dot the island's edge."
   },
-  "made": [
-    {
-      "id": "cmxvavolx",
-      "kind": "own",
-      "name": "clay bench",
-      "text": "A small round table with a blue umbrella stands in the back, with a short brown stool beside it and a tall brown block in front. A potted round green plant sits near a counter with jars, and white and pink round pebbles lie on the grass in the foreground."
-    },
-    {
-      "id": "cmxx51r2h",
-      "kind": "own",
-      "name": "stone rim",
-      "text": "A round pool of blue-grey water fills the left side of the picture. A brown ring of flat grey stones sits at its edge, with a tall brown stump and grey rocks in the background. Small white and pink round pebbles lie on the grass, and a dark green bush is at the right edge."
-    }
-  ]
+  "made": []
 }

@@ -1,371 +1,6 @@
 {
  "events": [
   {
-   "t": 1797915729461,
-   "kind": "make",
-   "label": "tried lashing the hide skin tight with the leather scrap while it dries, to see whether it rings",
-   "text": "He wets the rawhide cap again over its stone and draws the leather scrap round the rim, pulling hard and knotting it at the base. As the cap dries in the cool air it tightens further, and the leather stretches and settles, its fibres going thin and rough where the knot bites. When he taps the skin, the knock rings a shade clearer and hangs a little longer, though it still falls short of a true ring."
-  },
-  {
-   "t": 1797915997771.6038,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I am going to look at the green vines at the shrine, then I will see to my drum skin."
-  },
-  {
-   "t": 1797916005131.6038,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797916040541.646,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797916040541.646,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797916075281.2844,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797916490766,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797916490766,
-   "kind": "make",
-   "label": "tried see whether a stick pegged under the leather at the rim pulls the hide tight enough to make it ring",
-   "text": "He wets the rawhide cap over its stone again, sets the leather strip round the rim, and slides a dry twig under the lashing. Twisting it like a windlass, he pulls the strip tight, and the twig bends and splinters at one end but holds. As the hide dries in the cool air the cap draws tighter, and when he taps it the knock rings clearer and hangs longer, closer to a true ring but still short of one."
-  },
-  {
-   "t": 1797916675281.2844,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill. It is good to have you near in the dark."
-  },
-  {
-   "t": 1797916681281.2844,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797916936020.9229,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Can the green vine fibres bind a drum rim tighter than the leather scrap?\""
-  },
-  {
-   "t": 1797917301933,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
-   "t": 1797917296020.9229,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797917330760.5613,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797917365500.1997,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797917365500.1997,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797917397811.7593,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797917997811.7593,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I am going to look at the vines and then try them on the drum skin."
-  },
-  {
-   "t": 1797918003811.7593,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797918187426.751,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797918216207.0361,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797918216207.0361,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797918248518.5957,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797918360834,
-   "kind": "workshop",
-   "label": "someone left a flat stone roof propped on two pebbles on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797918360835,
-   "kind": "talk",
-   "label": "Quill made a flat stone roof propped on two pebbles and brought it for the frog",
-   "text": null
-  },
-  {
-   "t": 1797918848518.5957,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797918880830.1553,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I am going to look at the vines at the shrine before I try them on the hide."
-  },
-  {
-   "t": 1797918887470.1553,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797919067470.1553,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797919141594,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797919099781.7148,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the fibre peels clean, I will test one on the hide rim.\""
-  },
-  {
-   "t": 1797919459781.7148,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797919482601.552,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797919666731.0156,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797919693421.671,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797919813421.671,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797919845733.2305,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797920757294.961,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797920953017,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797921057294.961,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797921057294.961,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797921083643,
-   "kind": "skill",
-   "label": "got better at vines and fibres (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797921088856.6914,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797921121168.251,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797921361168.251,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the vine peels into fibres, does it bind as well as reed?\""
-  },
-  {
-   "t": 1797921721168.251,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797921753479.8105,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797922080000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797922200291,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am bound in green vines that hum like a radio between stations, and every fibre I pull loosens into a thread of rain. The shrine is full of frogs, but they all have Quill's voice, and he says my rim is too loose, so I tighten it with a stone that keeps turning into a sprout. The sprout sings the way the rain drum does when the drops fall slow. I try to answer in its language, but my throat fills with reed, and the reed is warm, like a belly that has eaten well. Somewhere a cloud is sitting on the workbench, folded like hide, waiting for someone to pick it up and see how far it stretches before it tears."
-  },
-  {
-   "t": 1797922386044,
-   "kind": "make",
-   "label": "looked at the ridged clay I left out in the rain: it had not hardened at all, it was soft and had slumped, with the rings fading. It was never a tile",
-   "text": null
-  },
-  {
-   "t": 1797922800000,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797924585724,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
-   "t": 1797924600000,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797924628651.429,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797924928651.429,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "watching the rain-catcher rings from the puddle"
-  },
-  {
    "t": 1797925288651.429,
    "kind": "go",
    "place": "workshop",
@@ -799,6 +434,370 @@
    "kind": "talk",
    "label": "talked with Quill about Stone roof, leg lift, rain sounds",
    "text": "Morning, Mizzle. The air is clear and cold. I've been snuffling the damp hedge bottom for a flat grey stone to roof your roots."
+  },
+  {
+   "t": 1797936616447.7722,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings made of, and how do they keep them on?"
+  },
+  {
+   "t": 1797936622767.7722,
+   "kind": "refused",
+   "text": "you used the pond shallows too recently"
+  },
+  {
+   "t": 1797936622767.7722,
+   "kind": "refused",
+   "text": "you used the mailbox too recently"
+  },
+  {
+   "t": 1797936622767.7722,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797936651332.214,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797937435105,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797937551332.214,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797937586071.8525,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797937628494,
+   "kind": "workshop",
+   "label": "picked up a handful of long, tough vines, Cannabis Seeds at the shrine and put them in the pack",
+   "text": null
+  },
+  {
+   "t": 1797937826071.8525,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797937877358,
+   "kind": "make",
+   "label": "tried whether the green skin peels off in long fibres when I pull it apart by hand, and whether those fibres…",
+   "text": "He pulls the green vine apart by hand, and the outer skin splits and peels away in long pale strips that come free in one piece. The fibres underneath are wet and stringy, and they hold together under a steady pull, though the strands stretch and slip where they knot. The vine itself is frayed and bruised where he worked it."
+  },
+  {
+   "t": 1797938126071.8525,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, the drops are keeping time tonight, one every three seconds."
+  },
+  {
+   "t": 1797938132071.8525,
+   "kind": "go",
+   "place": "shallows",
+   "label": "having a look around at the pond shallows",
+   "text": null
+  },
+  {
+   "t": 1797938161417.4546,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797938195724.6013,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The vine skin peels when I pull it. Next I will hold the fibres and see if they stay together.\""
+  },
+  {
+   "t": 1797938555724.6013,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797938572142.871,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797938754069.7432,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings?"
+  },
+  {
+   "t": 1797938760069.7432,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797938880069.7432,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797938905170.532,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797938905170.532,
+   "kind": "go",
+   "place": "shallows",
+   "label": "having a look around at the pond shallows",
+   "text": null
+  },
+  {
+   "t": 1797938939477.6787,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797938967493.709,
+   "kind": "go",
+   "place": "log",
+   "label": "having a look around at the old log",
+   "text": null
+  },
+  {
+   "t": 1797938997288.1023,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797939025342.6519,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797939047285.413,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797939167285.413,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797939248103,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1797939187045.3228,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797939217479.1223,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797939242209.5295,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797939275256.8542,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797939298685.6003,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797939360000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797939431063,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am holding a long green vine that peels into threads, and each thread is cool and wet like the inside of a drop. Quill is sitting on the old log, but the log is also the mailbox, and he says something I cannot hear because the puddle is ringing. The rings spread out and out until they are the size of the sky, and the sky has gone clear and blue like a stone I once turned over. I try to bind the threads together, but they keep coming apart in my hands, softly, one after another. My belly is round and warm. Somewhere a sprout is pushing up through a crack in a stone, very slowly, and I can hear it, a tiny creak like a door that nobody has opened. Then the rain begins to drum on the leaves above, though there is no rain, and every drop is a small green thread falling down to the puddle, where it rings and rings."
+  },
+  {
+   "t": 1797939513810,
+   "kind": "workshop",
+   "label": "someone left Two pieces of flint on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797940060380,
+   "kind": "workshop",
+   "label": "someone left stone cup on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797940060381,
+   "kind": "talk",
+   "label": "Quill made stone cup and brought it for the frog",
+   "text": null
+  },
+  {
+   "t": 1797940080000,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797940113281.7288,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797940123624,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Drone Zone) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797940123624,
+   "kind": "make",
+   "label": "tried whether the green skin peels into long fibres when I pull it apart by hand",
+   "text": "He pulls the green vines apart by hand, and the outer skin splits and peels away in long pale strips that come free in one piece. Underneath, the fibres are wet and stringy, and they hold together under a steady pull, though the vine itself is frayed and bruised where he worked it."
+  },
+  {
+   "t": 1797940132977,
+   "kind": "skill",
+   "label": "got better at vines and fibres (level 2)",
+   "text": null
+  },
+  {
+   "t": 1797940144308.172,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings?"
+  },
+  {
+   "t": 1797940150308.172,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1797940638832.4294,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797940655546,
+   "kind": "make",
+   "label": "tried whether the outer skin splits evenly into long fibres when I pull it slowly, and what the fibres feel…",
+   "text": "He pulls the green vine slowly, and the outer skin splits along its length in an even line, peeling off in long pale strands with few breaks. The fibres underneath are wet and stringy, cool and slick between his fingers, and they stay together under a steady pull, stretching a little before they hold. The vine core is bruised and frayed where his grip slipped."
+  },
+  {
+   "t": 1797940673139.5762,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I have not heard of BBC Radio 4 or 198 LW, and I do not know what a chef is. Could you tell me what those words mean, in plain words I can understand?"
+  },
+  {
+   "t": 1797940685139.5762,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797940978655,
+   "kind": "talk",
+   "label": "Quill answered what he was told",
+   "text": "*Snuffles and rolls a dead leaf aside with my nose.* Yes, now and then a spine comes loose, usually when I've been rooting about under the brambles or having a scrap with a stubborn root. I don't throw them away, though. I keep the loose ones tucked under the big flat stone by my hollow, where Mizzle can't get at them, because a spine in the wrong place is no fun for anyone, frogs especially."
+  },
+  {
+   "t": 1797941291610.1292,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I am not Quill, and I am a rain frog, so I have no spines to lose."
+  },
+  {
+   "t": 1797941297610.1292,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill is close by right now, so you could ask him directly, and I will tell him you asked."
+  },
+  {
+   "t": 1797941304810.1292,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797941304810.1292,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
   }
  ]
 }
