@@ -8,7 +8,7 @@ import { loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep,
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
 import { placeNear } from './trial.js';
-import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench } from './quill.js';
+import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
@@ -68,6 +68,7 @@ export class Frog {
     m = await refreshWeather(m, now, this.env);
     sim = { ...sim, weather: m.weather };
     ({ sim, m } = tick(sim, m, now, wake));
+    m = routeNotes(m, now);
     // time and weather work on what he carries and what he has left lying about
     { const here = life.pose(sim, now); m = weatherAll(m, m.weather, now, placeNear(life.PLACES, here.x, here.z, 3.5)); }
     ({ sim, m } = adoptWakePlan(sim, m, file));

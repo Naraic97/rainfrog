@@ -275,6 +275,16 @@ export function tellQuill(m, text, now) {
   return { m: { ...m, quill: { ...q, inbox: [...(q.inbox || []), { at: now, text: t }] } } };
 }
 
+// a note that starts with his name (@quill ...) is his, wherever it was left: it goes to him and not to the frog, and his answer is shown under it
+const FOR_QUILL = /^\s*@\s*quill\b[\s,:;.!-]*/i;
+export function routeNotes(m, now) {
+  const g = (m.gifts || []).find((x) => !x.picture && !x.toQuill && FOR_QUILL.test(x.text || '') && now - (x.at || now) < 24 * 3600_000);
+  if (!g) return m;
+  const r = tellQuill(m, g.text.replace(FOR_QUILL, ''), now);
+  if (r.error) return m;
+  return { ...r.m, gifts: r.m.gifts.map((x) => (x.id === g.id ? { ...x, toQuill: true, seenAt: x.seenAt || now, reaction: null, answer: null } : x)) };
+}
+
 export async function quillReply(sim, m, now, env, fetchFn = fetch) {
   const q = m.quill;
   if (!q || !(q.inbox || []).length || !hasModel(env) || now < (q.replyTryAt || 0)) return m;
@@ -296,6 +306,7 @@ export async function quillReply(sim, m, now, env, fetchFn = fetch) {
   const text = clean(res.text, 2000);
   const reply = { at: now, to: msg.text, text };
   const out = { ...m, quill: { ...q, inbox: q.inbox.slice(1), replyTryAt: 0, reply: { at: now, text }, replies: [...(q.replies || []), reply].slice(-8) } };
+  out.gifts = (m.gifts || []).map((x) => (x.toQuill && !x.answer && clean(x.text.replace(FOR_QUILL, ''), 400) === msg.text ? { ...x, answer: `(${q.name}) ${text}` } : x));
   out.events = [...out.events, { t: now, kind: 'talk', label: `${q.name} answered what he was told`, text }].slice(-KEEP_EVENTS);
   return out;
 }

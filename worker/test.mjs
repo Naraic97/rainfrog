@@ -2680,3 +2680,11 @@ test('a code sent in place of a song name is not shown as one', async () => {
   const { isSongName } = await import('./src/realradio.js');
   assert.ok(!isSongName('58918012 - d0c2a2')); assert.ok(isSongName('Gimmik - La Paix')); assert.ok(isSongName('AC/DC - Back in Black'));
 });
+test('a note that starts @quill goes to Quill and not to the frog, and his answer shows under it', async () => {
+  let m = { ...brain.emptyMind(), gifts: [{ id: 'g1', at: T0, text: '@quill, do you ever lose some of your spines?' }, { id: 'g2', at: T0, text: 'Quill could be a chef' }] };
+  m = quill.routeNotes(m, T0 + 1000);
+  assert.equal(m.quill.inbox[0].text, 'do you ever lose some of your spines?'); assert.ok(m.gifts[0].toQuill && m.gifts[0].seenAt); assert.ok(!m.gifts[1].toQuill);
+  net({ model: () => ({ status: 200, body: okBody('Now and then. I leave them where they drop.') }) });
+  const out = await quill.quillReply(life.initialState(T0), m, T0 + 2000, env());
+  assert.match(out.gifts[0].answer, /\(Quill\) Now and then/); assert.equal(quill.routeNotes(out, T0 + 3000), out);
+});
