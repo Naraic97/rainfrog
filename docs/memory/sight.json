@@ -1,23 +1,23 @@
 {
-  "at": 1797912449346,
-  "x": 4.2,
-  "z": 5.8,
-  "yaw": 1.34,
-  "near": "the puddle",
+  "at": 1797919674282,
+  "x": -4.56,
+  "z": -9.54,
+  "yaw": -0.83,
+  "near": "the offering shrine",
   "inCafe": false,
   "views": {
-    "ahead": "A blue-grey pond fills the bottom of the picture. Beyond it, a rounded green hill rises on the left, and a dark green bush dotted with red sits in the middle distance. A tall tree with a round green top stands on the right, next to a reddish-brown block close at the right edge. Pink and white round pebbles are scattered on the grass at left, and pale sky fills the upper half.",
-    "to your right": "A reddish-brown block sits at the left edge, close to the frog. Grey rocks and tall dark green cone-shaped trees are spread across a green hill in the distance. A long dark green bush runs along the right side, with small orange and yellow dots on the grass. The blue pond fills the bottom of the picture, and grey flat stones show at the bottom right.",
-    "behind you": "A ring of flat grey stones with a brown centre sits at the bottom left, beside the blue pond. A tall dark green pine stands on the left, and a wooden stall with a striped awning and a sign stands in the distance on the right. Pink, white and orange dots lie scattered on the grass. The sky is pale and fills the top of the picture.",
-    "to your left": "A large grey rock sits in the middle foreground, with the blue pond along the bottom. Pink and orange round pebbles lie on the right, and a long green hill rises on the right edge. In the distance, a brown mound has a dark opening in it, and thin reeds stand along the horizon. Most of the top of the picture is pale sky.",
-    "above": "Seen from high above, the island is a round green disc with a brown edge and many small round trees around its rim. Two blue pools sit near the top right, and a third blue pool is near the bottom centre. A square building with a striped roof edge sits at the upper left, and a round light-green patch lies on the right."
+    "ahead": "A dark blue-grey sky sits above the scene. A low tan wall runs across the middle, with a wooden frame and small string lights to the left. A brown stepped mound stands in the centre, and a tall green pole with a red top leans at the right edge beside a round green tree.",
+    "to your right": "A large dark grey slab fills the lower right of the picture, and a dark wooden post rises at the top. A pale light hangs near the top centre. On the left, a green pole with a red top stands in front of a pointed dark green tree.",
+    "behind you": "A tall grey pillar and a grey slab edge fill the left foreground. Behind them, a green hill rises with several round-topped trees with brown trunks. Small lavender balls are scattered across the grass, and a dark green bush sits low in the middle.",
+    "to your left": "A tall reddish-brown mound with a flat top stands in the lower left foreground. Across the middle, an orange-brown canopy with a golden roof rises over a flat green ground. A pointed dark green tree is at the far left, and a frame with small lights is at the right edge.",
+    "above": "Seen from above, the island is a round green patch ringed with trees. A square building with a red-and-white striped edge sits at the upper left, and a brown square patch lies at the lower left. Two blue-tinted ponds sit on the right and centre, and a large pale green circle lies on the right."
   },
   "made": [
     {
       "id": "cmxvavolx",
       "kind": "own",
       "name": "clay bench",
-      "text": "A rust-coloured clay bench stands up close in the middle of the picture. Beside it is a small round table with a blue umbrella, and a brown barrel-like stump sits at the left. A potted green plant with a pink dot is near the centre, and white, pink and purple pebbles lie on the grass. A wooden shelf of jars and pots sits at the top left"
+      "text": "A blue umbrella stands on a pole over a pale round table. A reddish-brown block shape sits in the centre, with a dark brown cylinder be"
     }
   ]
 }

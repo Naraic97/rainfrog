@@ -1,0 +1,1 @@
+- plan: "go rain-catcher" is not a place (places: burrow, bugpatch, puddle, hill, cafe, nook, mirror, shallows, log, berrybush, pond, workshop, radio, shrine, mailbox)

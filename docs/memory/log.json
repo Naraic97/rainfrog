@@ -2687,5 +2687,42 @@
    "plant fibres"
   ],
   "unlocked": []
+ },
+ {
+  "n": 75,
+  "at": "2026-12-22T06:08:54.206Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Biological dispersal",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "plan: \"go rain-catcher\" is not a place (places: burrow, bugpatch, puddle, hill, cafe, nook, mirror, shallows, log, berrybush, pond, workshop, radio, shrine, mailbox)"
+  ],
+  "name": "Mizzle",
+  "journal": "06:08 UTC, night on the island, overcast and cool. I am sitting by the offering shrine. Belly 75, rest 80, social 85, curiosity full, comfort 91. I feel cheerful.\n\nI have been looking at the same things for many wakes: the green vines, the flint that is not in my pack, and the rawhide I cannot draw tight. I have no hand steps for any of them, so looking has turned into circling. I will not guess at the vines again tonight.\n\nThe rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry under each drop. The second pool on the far side has its own slow ring, and the two beats still do not match. I still keep coming back to the rain more than to anything else.\n\nMy pack holds the ridged clay tile, the dried rawhide cap, the hide skin, the small hand drum, the sticks and twigs, and the leather scrap. The flint is not in it. Quill is not near, so I have not asked him about the tall ones' coverings.\n\nI have not made a file this wake. That is the thing I should change. The clay is the one soft thing I can shape with my own hands, so I will go to the workshop and try it there, as a guess and not a copy.\n\nPlan: sit at the puddle, watch the rings from the rain-catcher, then go to the workshop and think about the clay.",
+  "plan": [
+   "use puddle",
+   "wait 5",
+   "think: I will watch the rings for a while before I decide anything else.",
+   "go workshop",
+   "think: Perhaps the clay can be shaped into something new."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "sounds",
+   "hedgehogs",
+   "drum skins",
+   "clay and shaping",
+   "vines and fibres",
+   "soul"
+  ],
+  "unlocked": []
  }
 ]
