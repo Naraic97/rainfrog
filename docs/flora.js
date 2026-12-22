@@ -1,8 +1,8 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { heightAt, nearWater } from './terrain.js?v=20261221za';
-import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221za';
-import { PLACES, CAFE } from './life.js?v=20261221za';
+import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zb';
+import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zb';
+import { PLACES, CAFE } from './life.js?v=20261221zb';
 
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
@@ -44,7 +44,7 @@ export function makeFlora(THREE, scene) {
   const rounds = trees.filter((t) => !t.pine), pines = trees.filter((t) => t.pine);
   const roundM = new THREE.InstancedMesh(roundG, std(0x5f9a58), Math.max(1, rounds.length));
   const pineM = new THREE.InstancedMesh(pineG, std(0x3f7a56), Math.max(1, pines.length));
-  trees.forEach((t) => { t.k = 1; });
+  trees.forEach((t) => { t.k = underBuilding(t.x, t.z, 0.35) ? 0.0001 : 1; });
   const writeTrees = () => {
     const qr = new THREE.Quaternion(), qi = new THREE.Quaternion();
     trees.forEach((t, i) => { const k = t.k; qr.setFromEuler(e.set(0, t.rot, 0)); m.compose(pos.set(t.x, t.y + 0.5 * t.s * k, t.z), qr, sc.set(t.s * k, t.s * k * (t.pine ? 1.2 : 1.5), t.s * k)); trunks.setMatrixAt(i, m); });
@@ -66,8 +66,9 @@ export function makeFlora(THREE, scene) {
     if (!free(x, z, 2.2)) continue;
     rocks.push({ x, z, y: heightAt(x, z), s: 0.35 + rand() * rand() * 1.6, rot: rand() * 6 });
   }
+  rocks.forEach((t) => { t.off = underBuilding(t.x, t.z, 0.5 * t.s); }); // hidden, not removed, so the rest of the island stays where it is
   const rockM = new THREE.InstancedMesh(rockG, std(0x8d8c84), rocks.length);
-  rocks.forEach((t, i) => { q.setFromEuler(e.set(rand() * 0.6, t.rot, rand() * 0.6)); m.compose(pos.set(t.x, t.y + 0.1 * t.s, t.z), q, sc.set(t.s * 1.3, t.s * 0.8, t.s)); rockM.setMatrixAt(i, m); });
+  rocks.forEach((t, i) => { q.setFromEuler(e.set(rand() * 0.6, t.rot, rand() * 0.6)); m.compose(pos.set(t.x, t.y + 0.1 * t.s, t.z), q, sc.set(t.s * 1.3, t.s * 0.8, t.s).multiplyScalar(t.off ? 0.0001 : 1)); rockM.setMatrixAt(i, m); });
   scene.add(rockM);
 
   // flower patches in the low, open ground
@@ -99,7 +100,7 @@ export function makeFlora(THREE, scene) {
     const key = (things || []).map((c) => `${c.x},${c.z}`).join('|') || 'none';
     if (key === kept) return;
     kept = key;
-    for (const { list, pair } of batches) list.forEach((f, i) => { const gone = (things || []).some((c) => Math.hypot(c.x - f.x, c.z - f.z) < 0.62), k = gone ? 0.0001 : f.s; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); for (const im of pair) { im.setMatrixAt(i, m); im.setColorAt(i, shade.setScalar(f.shade)); im.instanceMatrix.needsUpdate = true; } });
+    for (const { list, pair } of batches) list.forEach((f, i) => { const gone = underBuilding(f.x, f.z, 0.22) || (things || []).some((c) => Math.hypot(c.x - f.x, c.z - f.z) < 0.62), k = gone ? 0.0001 : f.s; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); for (const im of pair) { im.setMatrixAt(i, m); im.setColorAt(i, shade.setScalar(f.shade)); im.instanceMatrix.needsUpdate = true; } });
   }
   clear([]);
 
@@ -107,6 +108,6 @@ export function makeFlora(THREE, scene) {
   return {
     update(cam, at, dt) { wind.value += dt || 0; },
     clear,
-    solids: [...trees.map((t) => ({ x: t.x, z: t.z, r: 0.2 * t.s + 0.05 })), ...rocks.map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],
+    solids: [...trees.filter((t) => t.k === 1).map((t) => ({ x: t.x, z: t.z, r: 0.2 * t.s + 0.05 })), ...rocks.filter((r) => !r.off).map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],
   };
 }
