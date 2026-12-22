@@ -8,6 +8,9 @@ import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, try
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
+import { broodStep } from './brood.js';
+import { deedStep, unstick } from './quillife.js';
+import { giveFrom, homeOf } from './quill.js';
 import { happenStep, cropAt } from './happenings.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill, lookBack } from './trip.js';
 import { drawStep, artWeather } from './art.js';
@@ -76,8 +79,11 @@ export class Frog {
     ({ sim, m } = tick(sim, m, now, wake));
     ({ sim, m } = waterStep(sim, m, now));
     m = happenStep(sim, m, now);
+    ({ sim, m } = broodStep(sim, m, now));
     m = bedsStep(m, now, cropAt);
+    m = deedStep(sim, unstick(m, now), now, (mm, t) => giveFrom(mm, t, now));
     m = tripQuill(sim, m, now);
+    sim = { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } };
     { const t = tripStep(sim.needs, m, now); m = t.m; if (t.needs !== sim.needs) sim = { ...sim, needs: t.needs }; }
     ({ sim, m } = wildStep(sim, m, now));
     m = routeNotes(m, now);

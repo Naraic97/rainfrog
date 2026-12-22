@@ -1,6 +1,6 @@
 // The shape of the island's ground. Pure maths, shared by the page, the Worker and the frog's own scenery,
 // so everything that sits on the ground agrees about how high the ground is.
-import { PLACES, CAFE } from './life.js?v=20261221zj';
+import { PLACES, CAFE } from './life.js?v=20261221zn';
 
 export const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -61,7 +61,7 @@ function landAt(x, z) {
   const dp = Math.hypot(x - POND.x, z - POND.z);
   if (dp < POND.r + 2.5) {
     const bank = smooth(POND.r + 2.5, POND.r, dp);
-    const bowl = smooth(POND.r + 0.3, 0.2, dp);
+    const bowl = smooth(POND.r + 0.95, 1.4, dp) /* so the water really reaches POND.r */;
     h = h * (1 - bank) + 0.12 * bank - 0.7 * bowl;
   }
   // the island goes down softly into the sea

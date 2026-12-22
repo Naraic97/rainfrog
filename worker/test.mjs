@@ -311,7 +311,7 @@ test('MAKE is read, placed away from the places, and capped', () => {
   assert.ok(r.creation.at > T0, 'it appears once the frog has had time to get there');
   assert.equal(r.go, 'hill');
   const soon = brain.placeCreation(sim, { ...m, lastMakeAt: T0 - 10 * 60000 }, { kind: 'flower', where: 'hill', name: '' }, T0);
-  assert.match(soon.error, /a little while ago/);
+  assert.match(soon.error, /still tired/);
   const full = brain.placeCreation(sim, { ...m, creations: Array.from({ length: 30 }, (_, i) => ({ x: i, z: 9 })) }, { kind: 'flower', where: 'here', name: '' }, T0);
   assert.match(full.error, /already holds/);
 });
@@ -1250,7 +1250,7 @@ test('a lump of clay is used up a portion at a time, and each thing made from it
   assert.match(brain.buildPrompt(sim, m, T0 + 3600_000, 3, memory, {}).user, /\(for: to tap out the rhythm of rain\)/);
   // the same clay again too soon
   r = await go('p1 | here | a rain cup | to catch the drips', T0 + 3600_000 + 600_000);
-  assert.ok(r.problems.some((p) => /a little while ago/.test(p)), JSON.stringify(r.problems));
+  assert.ok(r.problems.some((p) => /hands are tired/.test(p)), JSON.stringify(r.problems));
   // later, but a copy of the drum
   r = await go('p1 | here | a small damp drum | for the rain', T0 + 3 * 3600_000);
   assert.ok(r.problems.some((p) => /already made/.test(p)), JSON.stringify(r.problems));
@@ -1622,7 +1622,7 @@ test('he can gather what the island gives (clay, stones, sticks, seeds), not lea
   // only once in a while
   r = await run('hill | a flat stone', r.m, T0 + 5 * 60_000);
   assert.equal(r.m.pack.length, 1);
-  assert.match(r.problems.join(' '), /a little while ago/);
+  assert.match(r.problems.join(' '), /only just come back/);
   // not leather, not an odd place
   r = await run('pond | a leather strap');
   assert.equal(r.m.pack.length || 0, 0);
@@ -2044,7 +2044,7 @@ test('striking flint: a flake, a useless chip, or it breaks, and flint wears out
   assert.match(knap.canStrike(base, false, T0).error, /no stone/);
   assert.ok(knap.canStrike(base, true, T0).flint);
   assert.ok(knap.canStrike({ pack: [flint, { id: 'p2', name: 'a smooth pebble' }] }, false, T0).flint);
-  assert.match(knap.canStrike({ ...base, strikeAt: T0 - 1000 }, true, T0).error, /a while/);
+  assert.match(knap.canStrike({ ...base, strikeAt: T0 - 1000 }, true, T0).error, /still (?:sting|sore)/);
   assert.match(knap.canStrike({ pack: Array.from({ length: 8 }, (_, i) => ({ id: `q${i}`, name: i ? `thing ${i}` : 'flint' })) }, true, T0).error, /full/);
 });
 
@@ -2100,7 +2100,7 @@ test('twisting plant fibre: mostly a length of cord, sometimes it frays; cord th
   const grass = { id: 'p3', name: 'some long grass', note: '', at: 1, uses: 0 };
   assert.equal(cordage.twist({ pack: [grass], packNext: 2 }, T0, 0.7).outcome, 'frayed', 'grass is poorer than vines');
   assert.match(cordage.canTwist({ pack: [] }, T0).error, /no plant fibre/);
-  assert.match(cordage.canTwist({ pack: [vine], twistAt: T0 - 1000 }, T0).error, /a while/);
+  assert.match(cordage.canTwist({ pack: [vine], twistAt: T0 - 1000 }, T0).error, /still (?:sting|sore)/);
   assert.ok(brain.gatherable('long vines'));
   assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== TWIST ===\nyes').twist);
   net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\ntie\n=== PLAN ===\nwait 1\n=== TWIST ===\nyes') }) });
@@ -2193,7 +2193,7 @@ test('TRY: parsing, checks, and the judge reply is cleaned before it touches his
   const m = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a green stick', note: '' }, { id: 'p2', name: 'a green vine', note: '' }], packNext: 3 };
   assert.match(trial.canTry(m, { ids: ['p9'], intent: 'to see what happens' }, T0).error, /nothing in your pack with the id p9/);
   assert.match(trial.canTry(m, { ids: ['p1'], intent: 'hm' }, T0).error, /say what you hope/);
-  assert.match(trial.canTry({ ...m, tryAt: T0 }, { ids: ['p1'], intent: 'to see what happens' }, T0 + 60_000).error, /a little while ago/);
+  assert.match(trial.canTry({ ...m, tryAt: T0 }, { ids: ['p1'], intent: 'to see what happens' }, T0 + 60_000).error, /still taking in/);
   const ok = trial.canTry(m, { ids: ['p1', 'p2'], intent: 'to see what they do together' }, T0);
   assert.equal(ok.items.length, 2);
   // the prompt shows traits, forbids recipes, and never names what he should try
@@ -2309,7 +2309,7 @@ test('the slate opens when he makes something to write or count on, then he can 
   assert.equal(r2.m.lab.files.length, 1, 'same name changes the program'); assert.equal(g.runs, 2); assert.match(g.error, /"total" is not defined/); assert.match(g.prev, /for \(let i/);
   // too soon after the last one, and a full slate
   const soon = await brain.think(r2.sim, r2.m, later + 60_000, 0, {}, env());
-  assert.ok(soon.m.events.some((e) => e.kind === 'refused' && /CODE: you wrote a program a little while ago/.test(e.text)) || soon.m.lab.files[0].runs === 2);
+  assert.ok(soon.m.events.some((e) => e.kind === 'refused' && /CODE: you wrote a program not long ago/.test(e.text)) || soon.m.lab.files[0].runs === 2);
   const fullLab = { ...r2.m, codeAt: 0, lab: { open: true, files: Array.from({ length: 8 }, (_, i) => ({ name: `p${i}`, code: 'print(1)', out: ['1'], error: null, at: 1, runs: 1 })) } };
   net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nmore\n=== CODE ===\nnew one\nprint(2);') }) });
   const full = await brain.think(r2.sim, fullLab, later + 3600_000, 0, {}, env());
@@ -2882,5 +2882,29 @@ test('gold is rare, real and never named for him', async () => {
     const at = (id) => B.wildLines({ ...L.initialState(T0, 7), found: ['ridge', 'shore'], pos: { x: L.PLACES[id].x, z: L.PLACES[id].z } }, {}, T0).join(' ');
     assert.match(at('ridge'), /soft and white/); assert.match(at('shore'), /shapes of shells/); assert.ok(!/chalk|slate|limestone/i.test(at('ridge') + at('shore')));
     assert.ok(R.ISLAND_LIFE.ridge.includes('slate') && R.ISLAND_LIFE.shore.includes('shells')); assert.ok(B.wildThing('ridge', 'a sheet of slate') && !B.wildThing('wood', 'a sheet of slate')); assert.equal(W.kindOf('a lump of chalk').id, 'stone');
+  });
+}
+
+{
+  const W = await import('./src/brood.js'), Y = await import('./src/quillife.js'), L = await import('../docs/life.js'), T0 = Date.parse('2026-12-20T00:00:00Z'), HR = 3600_000;
+  const dice = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const run = (tempC, days, seed) => { const rnd = dice(seed); let sim = L.initialState(T0, 7), m = { events: [], weather: { tempC, kind: 'clear' } }; const seen = {}, gone = new Set(); for (let i = 1; i < days * 48; i++) { ({ sim, m } = W.broodStep(sim, m, T0 + i * HR / 2, rnd)); for (const b of m.brood) { (seen[b.stage] = seen[b.stage] || new Set()).add(b.id + (b.g.cold ? 'c' : '')); assert.ok(m.brood.length <= 12); if (b.stage === 'adult' && !b.g.cold) gone.add(b.id); } } return { m, seen, warm: gone.size }; };
+  test('they live their whole lives at the pace of the weather, and butterflies wait for warmth', () => {
+    const hot = run(17, 40, 5), cold = run(4, 40, 6); for (const k of ['egg', 'cat', 'pupa', 'empty', 'adult']) assert.ok(hot.seen[k] && hot.seen[k].size, k);
+    assert.ok(hot.warm > 3); assert.equal(cold.warm, 0); assert.ok(cold.seen.adult.size > 0);
+  });
+  test('the young take after both, and he is never told what anything is', () => {
+    const r = dice(9), a = W.traits(r), b = W.traits(r); for (let i = 0; i < 40; i++) { const y = W.young(a, b, () => 0.4 + r() * 0.2); assert.ok([a.pat, b.pat].includes(y.pat) && [a.wing, b.wing].includes(y.wing)); }
+    for (let i = 0; i < 60; i++) for (const stage of ['cat', 'pupa', 'empty', 'adult']) assert.ok(!/butterfly|moth|caterpillar|chrysalis|pupa/i.test(W.look({ g: W.traits(r, i % 2 === 0), stage, grow: 0.5 })));
+  });
+  test('Quill does real things one at a time, never the same as just now, and lets go of the old stone', () => {
+    const rnd = dice(4); let now = T0, sim = L.initialState(T0, 7), m = Y.unstick({ events: [], weather: { tempC: 8 }, quill: { name: 'Quill', plan: { at: 1, text: 'second flat grey stone' }, thoughts: [{ at: 1, text: 'cold dust' }], interests: [{ name: 'Cold-dust roots' }, { name: 'Moths' }], journal: ['x'], things: [] } }, T0);
+    assert.equal(m.quill.plan, null); assert.deepEqual(m.quill.interests.map((i) => i.name), ['Moths']);
+    for (let i = 0; i < 40; i++) { const c = Y.choices(sim, m, m.quill, now, rnd), last = (m.quill.did || []).slice(-3).map((d) => d.kind); assert.ok(c.length && c.every((k) => !last.includes(k))); m = { ...m, quill: Y.begin(m.quill, c[0], sim, now, rnd) }; const at = L.quillAt(now + 1000, 7, { doing: m.quill.doing }); assert.ok(at.doing ? at.doing === c[0] : at.visiting || at.asleep); now = m.quill.doing.end + 1; m = Y.deedStep(sim, m, now, () => null, rnd); assert.equal(m.quill.doing, null); }
+    assert.equal(m.quill.did.length, 10);
+  });
+  test('a round stone from the stream strikes flint better', async () => {
+    const K = await import('./src/knap.js'), go = (note) => { let n = 0; for (let i = 0; i < 100; i++) n += K.strike({ pack: [{ id: 'p1', name: 'a lump of flint' }, { id: 'p2', name: 'a grey stone', note }], packNext: 3 }, T0, i / 100).outcome === 'flake' ? 1 : 0; return n; };
+    assert.ok(go('picked up at the running water, worn round and smooth by running water') >= go('picked up at the hill') + 12);
   });
 }

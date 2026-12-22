@@ -20,6 +20,7 @@ import * as lab from './lab.js';
 import * as high from './high.js';
 import * as trip from './trip.js';
 import { foundLines } from './happenings.js';
+import { wingLines, broodPublic } from './brood.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
@@ -279,7 +280,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   if (!can.ok) return { error: `MAKE: you cannot make ${article(spec.kind)} ${spec.kind} yet. You still need ${can.missing.join(' and ')}. You get better at the things you are interested in by doing things about them.` };
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
-  if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you made something a little while ago, give it time' };
+  if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you are still tired from the last thing you made, so you did not start' };
   if (spec.kind === 'own' || spec.kind === 'build') {
     const mk = toolMaking(m, `${spec.name || ''} ${spec.desc || ''}`);
     if (mk && mk.error) return { error: mk.error };
@@ -545,6 +546,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of waterLines(sim, m, now)) parts.push(l);
   for (const l of foundLines(m)) parts.push(l);
+  for (const l of wingLines(m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}To read one, sit in the nook, or LOOK UP library: and its title.`);
   for (const l of programmeLines(m, now)) parts.push(l);
@@ -1484,7 +1486,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       if (!seedy && !name) problems.push(`USE: say what you are making from ${it.name}`);
       else if (!seedy && !r.use.purpose) problems.push(`USE: say what it is for. Make something with a reason, not just something.`);
       else if (twin) problems.push(`USE: you already made "${twin.name}". Make something different, or go and use it.`);
-      else if (!seedy && it.lastUsedAt && now - it.lastUsedAt < USE_ITEM_EVERY_MS) problems.push(`USE: you worked ${it.name} a little while ago. Give it time before you work it again.`);
+      else if (!seedy && it.lastUsedAt && now - it.lastUsedAt < USE_ITEM_EVERY_MS) problems.push(`USE: your hands are tired of ${it.name} for now, so you left it. It is as you left it.`);
       else {
         const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name, ...(r.use.purpose ? { for: r.use.purpose } : {}) }, now, memory, { force: true });
         if (placed.error) { problems.push(placed.error.replace(/^MAKE/, 'USE')); if (placed.needs) toolWish = placed.needs; }
@@ -1582,7 +1584,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const wantsHemp = high.HEMP_RE.test(g.name) || /\b(stalks?|flowers?|buds?)\b/i.test(g.name);
     const grown = wantsHemp ? high.harvest({ ...m, creations, packNext }, now) : null;
     if (grown) {
-      if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you picked something up a little while ago, give it a while');
+      if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you have only just come back from gathering, so you did not go again yet');
       else if (pack.length + grown.items.length > MAX_PACK_G + 1) problems.push('GATHER: your pack is too full for that. Use something from it first.');
       else {
         pack = [...pack, ...grown.items]; packNext = grown.packNext; gatherAt = now;
@@ -1590,11 +1592,12 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         add(`cut stalks and picked the flowers from the ${grown.plant.name || 'plant'} he grew`, 'make');
       }
     } else if (!gatherAt2(sim)[g.where]) problems.push(`GATHER: you can gather at ${Object.values(gatherAt2(sim)).join(', ')}`);
+    else if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && !['pond', 'shallows', 'marsh', 'stream'].includes(g.where)) problems.push('GATHER: none of those grow there. They stand in wet ground.');
     else if (!gatherable(g.name) && !wildThing(g.where, g.name)) problems.push('GATHER: you cannot find that lying about on the island.');
-    else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you picked something up a little while ago, give it a while');
+    else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you have only just come back from gathering, so you did not go again yet');
     else if (pack.length >= MAX_PACK_G) problems.push('GATHER: your pack is full. Use something from it first.');
     else {
-      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${gatherAt2(sim)[g.where]}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
+      pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
       next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
       add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.name}`, 'make');
     }
@@ -1661,7 +1664,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.code && labNow && labNow.open) {
     const files = labNow.files || [];
     const same = files.find((f) => f.name === r.code.name);
-    if (now - codeAt < LAB_EVERY_MS) problems.push('CODE: you wrote a program a little while ago. Give it a while.');
+    if (now - codeAt < LAB_EVERY_MS) problems.push('CODE: you wrote a program not long ago and your head is full of it still.');
     else if (!r.code.code) problems.push('CODE: there was no program under the name');
     else if (r.code.code.length > lab.MAX_CODE) problems.push(`CODE: the slate only has room for ${lab.MAX_CODE} marks in one program`);
     else if (!same && files.length >= lab.MAX_FILES) problems.push('CODE: your slate is full. Use the name of a program you already have to change that one.');
@@ -1696,6 +1699,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
 }
 
 // what the page and the wake can read
+// the things Quill keeps lie in a row by his nest
+const quillKeeps = (m) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null), a = Math.atan2(-d.x, -d.z); return q.things.slice(-7).map((t, i) => ({ id: `q${i}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, x: Math.round((d.x + Math.sin(a + 0.75 + i * 0.3) * 1.15) * 100) / 100, z: Math.round((d.z + Math.cos(a + 0.75 + i * 0.3) * 1.15) * 100) / 100 })); };
 export function publicState(sim, m, now) {
   return {
     now,
@@ -1717,7 +1722,8 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    out: [...(m.out || []), ...(m.lying || [])].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
+    brood: broodPublic(m),
+    out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),

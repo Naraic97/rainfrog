@@ -1,13 +1,10 @@
 // The pond: water that shimmers, lily pads, reeds on the bank, and ripples where the frog swims.
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zj';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zn';
+import { POND, WATER_Y, heightAt, underBuilding } from './terrain.js?v=20261221zn';
 
-export function makePond(THREE, scene) {
+export function makePond(THREE, scene, sky) {
   const g = new THREE.Group();
-  const water = new THREE.Mesh(
-    new THREE.CircleGeometry(POND.r + 0.5, 64),
-    new THREE.MeshStandardMaterial({ color: 0x5f9fb8, roughness: 0.12, metalness: 0.2, transparent: true, opacity: 0.82 }),
-  );
-  water.rotation.x = -Math.PI / 2;
+  const water = new THREE.Mesh(waterDisc(THREE, POND.x, POND.z, WATER_Y, 0, POND.r + 0.9, heightAt), waterMaterial(THREE, { sky }));
   water.position.set(POND.x, WATER_Y, POND.z);
   g.add(water);
 
@@ -28,19 +25,22 @@ export function makePond(THREE, scene) {
   }
 
   // reeds and cattails round the bank
-  const reedMat = new THREE.MeshStandardMaterial({ color: 0x6f8f4a, roughness: 1 });
+  const reedMat = new THREE.MeshStandardMaterial({ color: 0x6f8f4a, roughness: 1, side: THREE.DoubleSide });
   const headMat = new THREE.MeshStandardMaterial({ color: 0x7a5538, roughness: 0.9 });
-  const reeds = [];
+  const reeds = [], stemG = new THREE.CylinderGeometry(0.011, 0.02, 1, 6), headG = new THREE.CapsuleGeometry(0.034, 0.16, 4, 8), tipG = new THREE.CylinderGeometry(0.004, 0.008, 0.12, 5); stemG.translate(0, 0.5, 0);
+  // a long blade that arches over at the end
+  const leafG = new THREE.PlaneGeometry(0.05, 1, 1, 8); { const p = leafG.attributes.position; for (let k = 0; k < p.count; k++) { const v = p.getY(k) + 0.5; p.setXYZ(k, p.getX(k) * (1 - v * v), v, v * v * v * 0.3); } leafG.computeVertexNormals(); }
   for (let i = 0; i < 26; i++) {
     const a = i * 0.62 + (i % 3) * 0.1, r = POND.r + 0.3 + ((i * 53) % 10) / 10 * 0.9;
     const x = POND.x + Math.cos(a) * r, z = POND.z + Math.sin(a) * r;
-    if (Math.hypot(x - 9, z + 8.4) < 1.4) continue;
+    if (Math.hypot(x - 9, z + 8.4) < 1.4 || underBuilding(x, z, 0.35)) continue;
     const h = 0.7 + ((i * 29) % 10) / 10 * 0.7;
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, h, 5), reedMat);
-    stem.position.set(x, heightAt(x, z) + h / 2, z);
-    stem.rotation.z = Math.sin(i) * 0.12; stem.rotation.x = Math.cos(i * 1.7) * 0.12;
-    g.add(stem); reeds.push(stem);
-    if (i % 3 === 0) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 6), headMat); c.position.set(x, heightAt(x, z) + h + 0.02, z); g.add(c); }
+    // stem, leaves and head are one plant that bends from the root
+    const plant = new THREE.Group(), stem = new THREE.Mesh(stemG, reedMat); stem.scale.y = h; plant.add(stem);
+    for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(leafG, reedMat); l.scale.y = h * (0.6 + ((i * 7 + k * 5) % 10) / 28); l.rotation.set(0, k * 2.1 + i, 0); l.rotateX(0.16 + (k % 2) * 0.12); plant.add(l); }
+    if (i % 3 === 0) { const c = new THREE.Mesh(headG, headMat); c.position.y = h - 0.02; plant.add(c); const tip = new THREE.Mesh(tipG, reedMat); tip.position.y = h + 0.13; plant.add(tip); }
+    plant.position.set(x, heightAt(x, z) - 0.02, z); plant.userData.tilt = [Math.cos(i * 1.7) * 0.09, Math.sin(i) * 0.09]; plant.rotation.set(plant.userData.tilt[0], 0, plant.userData.tilt[1]);
+    g.add(plant); reeds.push(plant);
   }
   // stones on the bank
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9a9a92, roughness: 1 });
@@ -61,9 +61,8 @@ export function makePond(THREE, scene) {
 
   return {
     update(t, frogPos, swimming) {
-      water.material.color.setHSL(0.54, 0.38, 0.5 + Math.sin(t * 0.7) * 0.015);
       pads.forEach((p, i) => { p.position.y = WATER_Y + 0.02 + Math.sin(t * 0.9 + i) * 0.008; });
-      reeds.forEach((r, i) => { r.rotation.z = Math.sin(i) * 0.12 + Math.sin(t * 0.8 + i * 0.7) * 0.05; });
+      reeds.forEach((r, i) => { r.rotation.z = r.userData.tilt[1] + Math.sin(t * 0.8 + i * 0.7) * 0.035; });
       rings.forEach((m, i) => {
         m.visible = swimming > 0.3;
         if (!m.visible) return;

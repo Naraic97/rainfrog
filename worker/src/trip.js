@@ -22,7 +22,7 @@ export const deep = (t, now) => { const p = phaseOf(t, now); return !!p && (p.id
 
 // how likely it is to turn on him: tired, hungry, cold, in the dark, away from what he knows, alone, frightened by it before
 export function badOdds(sim, m, now, all) {
-  const n = sim.needs || {}, p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, {}), last = (m.trips || []).at(-1);
+  const n = sim.needs || {}, p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), last = (m.trips || []).at(-1);
   let o = 0.1 + (n.rest < 40 ? 0.16 : 0) + (n.belly < 30 ? 0.1 : 0) + (n.comfort < 45 ? 0.16 : 0) + (life.daylight(now) < 0.3 ? 0.1 : 0) + (Math.hypot(p.x, p.z) > 15 ? 0.1 : 0) + (all ? 0.12 : 0) + (last && !last.good ? 0.08 : 0);
   if (q && !q.asleep && Math.hypot(q.x - p.x, q.z - p.z) < 5) o -= 0.12; if (life.inHome(p)) o -= 0.06;
   return Math.max(0.04, Math.min(0.75, o));
@@ -93,7 +93,7 @@ export function bedsStep(m, now, make) {
 export function quillStep(sim, m, now, rnd = Math.random, keep = 250) {
   let q = m.quill; if (!q) return m;
   if (q.trip && !q.trip.over && now - q.trip.at >= TRIP_MS) q = { ...q, trip: { ...q.trip, over: now }, thinkTryAt: 0, lastThinkAt: 0 };
-  const l = (m.lying || []).find((x) => x.magic && now - x.at > 4 * H), at = life.quillAt(now, sim.seed || 1337, {}), fresh = !q.trip || now - q.trip.at > 21 * 24 * H;
+  const l = (m.lying || []).find((x) => x.magic && now - x.at > 4 * H), at = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), fresh = !q.trip || now - q.trip.at > 21 * 24 * H;
   if (l && !at.asleep && life.daylight(now) < 0.45 && Math.floor(now / H) !== q.sniffed) {
     q = { ...q, sniffed: Math.floor(now / H) };
     if (rnd() < 0.16) { const lying = m.lying.filter((x) => x !== l); if (fresh && rnd() < 0.55) return { ...m, lying, quill: { ...q, trip: { at: now, good: rnd() < 0.7 }, lastThinkAt: 0, thinkTryAt: now + 40 * MIN } }; return { ...m, lying, quill: { ...q, finds: [...(q.finds || []), { at: now, name: l.name, note: 'They smell of wet leaves and something else. He did not like to eat them.' }].slice(-6) } }; }

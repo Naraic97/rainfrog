@@ -52,7 +52,7 @@ const atWords = (l) => { const n = life.PLACES[l.place].name; return l.under ? `
 export function happenStep(sim, m, now, rnd = Math.random, keep = 250) {
   const w = m.weather || {}, s = m.hap || { at: now, wet: 0, blow: 0, sea: 0, frost: 0, last: {}, days: [], n: 1 }, dt = Math.min(3, (now - s.at) / H);
   let lying = m.lying || [], out = m.out || [], events = m.events || [], extra = {};
-  const p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, { home: m.quill && m.quill.stay && m.quill.stay.state === 'settled' ? m.quill.stay.home : null });
+  const p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, sim.qctx || {});
   // what has not been found does not wait for ever, and nor does what he saw and left where it lay
   const t = Number.isFinite(w.tempC) ? w.tempC : 9, alive = (l) => now < l.goneAt && !(l.melts && t > 1.5);
   lying = lying.filter(alive); if (out.some((o) => o.wild && !alive(o))) out = out.filter((o) => !o.wild || alive(o));

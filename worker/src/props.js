@@ -21,6 +21,8 @@ const BASE = [
   [/\b(shell|seashell|mussel shell|clam shell)\b/i, ['hard', 'brittle', 'sharp']],
   [/\b(flat stones?|slate|slab)\b/i, ['hard', 'heavy', 'flat']],
   [/\b(pebbles?)\b/i, ['hard', 'small', 'round', 'smooth']],
+  [/\bquartz(?:ite)?\b/i, ['hard', 'heavy', 'brittle']],
+  [/\b(round|rounded|smooth|river|stream)\b.*\b(stones?|pebbles?|cobbles?)\b/i, ['hard', 'heavy', 'round', 'smooth']],
   [/\b(stones?|rocks?|cobbles?|boulders?)\b/i, ['hard', 'heavy', 'rough']],
   [/\bbone\b|\bantler\b|\btusk\b/i, ['hard', 'tough', 'light']],
   [/\b(thorns?|spines?|quills?)\b/i, ['sharp', 'hard', 'small', 'light']],

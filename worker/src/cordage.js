@@ -9,7 +9,7 @@ export const fibreIn = (m) => (m.pack || []).find(isFibre) || null;
 export function canTwist(m, now) {
   const f = fibreIn(m);
   if (!f) return { error: 'TWIST: you have no plant fibre in your pack' };
-  if (now - (m.twistAt || 0) < TWIST_EVERY_MS) return { error: 'TWIST: you worked fibre a little while ago. Give it a while.' };
+  if (now - (m.twistAt || 0) < TWIST_EVERY_MS) return { error: 'TWIST: your fingers are still sore from twisting, so you did not. The fibre is as you left it.' };
   return { fibre: f };
 }
 

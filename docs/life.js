@@ -425,6 +425,7 @@ export const isQuillSlot = (slot) => ((slot % 2) + 2) % 2 === 1;
 // Quill has a life of his own. Between visits he potters about the hedgerow ring, foraging, sniffing about and sitting,
 // and he sleeps in his den in the small hours. When it is a visiting time he is wherever the visit is. Everything comes from the clock.
 const outsidePond = (x, z) => (Math.hypot(x - 9.2, z + 8.6) < 4.6 ? [-x, -z] : [x, z]);
+export function quillDen(seed = 1337, home = null) { if (home && Number.isFinite(home.x) && Number.isFinite(home.z)) return { x: home.x + 0.9, z: home.z + 0.6 }; const a = rnd(seed, 9001, 81) * Math.PI * 2, [x, z] = outsidePond(Math.cos(a) * 12.2, Math.sin(a) * 12.2); return { x, z }; }
 export function quillAt(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
   if (v && v.kind === 'hedgehog') return { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
@@ -434,6 +435,8 @@ export function quillAt(t, seed = 1337, ctx = {}) {
   const [dx, dz] = H ? [H.x + 0.9, H.z + 0.6] : outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
   const hour = new Date(t).getUTCHours();
   if (hour >= 1 && hour < 5) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
+  // something he has chosen to do (worker/src/quillife.js)
+  const D = ctx.doing; if (D && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: D.mode === 'sleep' ? 'sleep' : D.mode, label: D.label, visiting: false, asleep: D.mode === 'sleep', doing: D.kind };
   // when Mizzle is listening to the radio, Quill usually wanders over and listens with him
   if (ctx.frogListens && rnd(seed, Math.floor(t / (6 * MIN)) * 60000, 87) < 0.7) {
     const R = PLACES.radio, d = Math.hypot(R.x, R.z) || 1, off = 1.5;

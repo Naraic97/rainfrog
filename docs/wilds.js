@@ -1,7 +1,8 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { PLACES } from './life.js?v=20261221zj';
-import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zj';
+import { PLACES } from './life.js?v=20261221zn';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zn';
+import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zn';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -19,7 +20,7 @@ export function tint(c, x, z, r) {
   if (r > 24) mix(0.7, 0.72, 0.75, ease(24, 25, r));
 }
 
-export function makeWilds(THREE, scene) {
+export function makeWilds(THREE, scene, sky) {
   let seed = 4242; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 1, ...o });
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
@@ -102,8 +103,10 @@ export function makeWilds(THREE, scene) {
   batch(leafG, std(0xffffff, { side: THREE.DoubleSide, roughness: 0.45 }), ring(90, { x: P.shore.x + 1.8, z: P.shore.z }, 0.6, 5.6, (x, z, y) => (Math.hypot(x, z) < 21.6 ? null : { x, y: y + 0.07, z, sx: 0.8 + rand(), sz: 2.4 + rand() * 3, ry: rand() * 6, rx: (rand() - 0.5) * 0.08, c: pick([0x4a4a2a, 0x5a4c26, 0x39452c]) })));
 
   // ---- the marsh: still pools, reeds, bulrushes, tussocks ----
-  const poolM = std(0x74857c, { roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.92 });
-  for (const p of MARSH_POOLS) { if (Math.hypot(p.x, p.z) > 24) continue; const n = 26, sh = new THREE.Shape(); for (let i = 0; i <= n; i++) { const a = (i / n) * 6.2832, rr = p.r * (1 + 0.13 * Math.sin(a * 3 + p.x) + 0.08 * Math.sin(a * 5 + p.z)); if (i) sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), poolM); w.rotation.x = -Math.PI / 2; w.position.set(p.x, heightAt(p.x, p.z) + 0.07, p.z); scene.add(w); }
+  const poolM = waterMaterial(THREE, { sky, shallow: 0x7d8f78, deep: 0x4b5f55, clear: 0.2, wave: 0.07, foam: 0 });
+  for (const p of MARSH_POOLS) { if (Math.hypot(p.x, p.z) > 24) continue; const g = new THREE.RingGeometry(0.001, 1, 48, 7); g.rotateX(-Math.PI / 2); const v = g.attributes.position, d = new Float32Array(v.count);
+    for (let i = 0; i < v.count; i++) { const x = v.getX(i), z = v.getZ(i), a = Math.atan2(z, x), k = p.r * (1 + 0.13 * Math.sin(a * 3 + p.x) + 0.08 * Math.sin(a * 5 + p.z)); d[i] = (1 - Math.hypot(x, z)) * 0.34; v.setXYZ(i, x * k, 0, z * k); }
+    g.setAttribute('depth', new THREE.BufferAttribute(d, 1)); const w = new THREE.Mesh(g, poolM); w.position.set(p.x, heightAt(p.x, p.z) + 0.07, p.z); scene.add(w); }
   const reedG = new THREE.CylinderGeometry(0.012, 0.022, 1, 4); reedG.translate(0, 0.5, 0);
   const reeds = MARSH_POOLS.flatMap((p) => ring(30, p, p.r * 0.85, p.r + 0.55, (x, z, y) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.9, rx: (rand() - 0.5) * 0.24, rz: (rand() - 0.5) * 0.24, c: pick([0x8a9a55, 0x9aa562, 0x748a4c, 0xb3a86a]) })));
   batch(reedG, std(0xffffff), reeds);
@@ -118,8 +121,8 @@ export function makeWilds(THREE, scene) {
   batch(grassG, std(0xffffff), grass);
 
   // ---- the sea ----
-  const seaM = std(0xa3ccd0, { roughness: 0.35, metalness: 0.05 });
-  const sea = new THREE.Mesh(new THREE.RingGeometry(20, 95, 72, 1), seaM); sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; scene.add(sea);
+  const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7 });
+  const sea = new THREE.Mesh(waterDisc(THREE, 0, 0, SEA_Y, 21, 95, heightAt, 180, 60), seaM); sea.position.y = SEA_Y; scene.add(sea);
   // slow lines of foam that come in and fade at the edge
   const foam = [0, 1, 2].map((k) => {
     const n = 160, pos = [], idx = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 6.2832, w = 0.12 * Math.sin(a * 9 + k * 2) + 0.09 * Math.sin(a * 23 + k); for (const o of [0, 0.1 + 0.06 * Math.sin(a * 31 + k * 3)]) pos.push(Math.cos(a) * (1 + (w + o) / 24.6), 0, Math.sin(a) * (1 + (w + o) / 24.6)); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } }

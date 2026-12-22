@@ -1,30 +1,32 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zj';
-import * as life from './life.js?v=20261221zj';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zj';
-import { makeWeather } from './weather.js?v=20261221zj';
-import { makeCritters } from './critters.js?v=20261221zj';
-import { makeHome } from './home.js?v=20261221zj';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221zj';
-import { makeQuill } from './quill.js?v=20261221zj';
-import './voice.js?v=20261221zj';
-import './inspect.js?v=20261221zj';
-import * as solidMod from './solid.js?v=20261221zj';
+import { makeFrog } from './frog.js?v=20261221zn';
+import * as life from './life.js?v=20261221zn';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zn';
+import { makeWeather } from './weather.js?v=20261221zn';
+import { makeCritters } from './critters.js?v=20261221zn';
+import { makeHome } from './home.js?v=20261221zn';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221zn';
+import { makeQuill } from './quill.js?v=20261221zn';
+import './voice.js?v=20261221zn';
+import './inspect.js?v=20261221zn';
+import * as solidMod from './solid.js?v=20261221zn';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zj';
-import { makePond } from './pond.js?v=20261221zj';
-import { makeWaterFx } from './waterfx.js?v=20261221zj';
-import { makeStream, streamTint } from './stream.js?v=20261221zj';
-import { makeMirror } from './mirror.js?v=20261221zj';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zj';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zj';
-import { makeFlies } from './flies.js?v=20261221zj';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zj';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zj';
-import './picture.js?v=20261221zj';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zn';
+import { makePond } from './pond.js?v=20261221zn';
+import { makeFlutter } from './flutter.js?v=20261221zn';
+import { tickWater } from './water.js?v=20261221zn';
+import { makeWaterFx } from './waterfx.js?v=20261221zn';
+import { makeStream, streamTint } from './stream.js?v=20261221zn';
+import { makeMirror } from './mirror.js?v=20261221zn';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zn';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zn';
+import { makeFlies } from './flies.js?v=20261221zn';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zn';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zn';
+import './picture.js?v=20261221zn';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -91,9 +93,9 @@ scene.add(ground);
 const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x7d6a52, roughness: 1, side: THREE.DoubleSide }));
 rim.position.y = -0.8;
 rim.visible = false; // the sea comes up over it now
-const wilds = makeWilds(THREE, scene), stream = makeStream(THREE, scene);
+const wilds = makeWilds(THREE, scene, sky), stream = makeStream(THREE, scene);
 let brookAt = 0, tripNow = null, tripK = 0, tripCss = '';
-const pondFx = makePond(THREE, scene);
+const pondFx = makePond(THREE, scene, sky);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
 addSolids(flora.solids); addSolids(wilds.solids);
@@ -111,7 +113,7 @@ const creations = makeCreations(scene);
 const mirrorFx = makeMirror(THREE, renderer, scene);
 let hopUntil = 0, wetWas = false, shownAt = null;
 const visitors = makeVisitors(scene, life);
-const quillChar = makeQuill(THREE, scene, life);
+const quillChar = makeQuill(THREE, scene, life), flutter = makeFlutter(THREE, scene); let brood = [];
 // pointing at a body: raycast against the frog and Quill. Hover shows a popup, a click opens the card.
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 
@@ -234,7 +236,7 @@ async function loadSnapshot() {
         const d = await r.json();
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
-          creations.sync(d.creations);
+          creations.sync(d.creations); brood = d.brood || [];
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
           creations.syncSmall(d.out);
@@ -287,7 +289,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zj'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zn'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -295,6 +297,15 @@ loadThings();
 // ---------- speech bubble and status for the page ----------
 const bubble = document.getElementById('bubble');
 const qbubble = document.getElementById('qbubble');
+// a bubble stays wholly on the screen, under the card at the top: a long one gets wider first, and then scrolls itself slowly
+function keepOnScreen(el) {
+  const card = document.getElementById('hud'), r = card && card.getBoundingClientRect(), W = window.innerWidth, top = (r && r.height > 0 && r.height < 200 && r.width > W * 0.6 ? r.bottom : 0) + 8;
+  const long = el.textContent.length > 260; el.style.maxWidth = long ? `${Math.min(440, W - 48)}px` : ''; el.style.width = long ? 'max-content' : ''; el.style.fontSize = long ? '12px' : '';
+  const room = Math.max(120, window.innerHeight * 0.5 - top); el.style.maxHeight = `${room}px`; el.style.overflow = 'hidden';
+  const w = el.offsetWidth / 2, h = el.offsetHeight, x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+  el.style.left = `${Math.max(w + 8, Math.min(W - w - 8, x))}px`; el.style.top = `${Math.max(top + h, y)}px`;
+  const over = el.scrollHeight - el.clientHeight; if (over > 2) { const u = (performance.now() / 1000) % (over / 14 + 10); el.scrollTop = Math.max(0, Math.min(over, (u - 5) * 14)); } else el.scrollTop = 0;
+}
 let lastSaid = null;
 const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene), critters = makeCritters(THREE, scene);
@@ -423,14 +434,14 @@ renderer.setAnimationLoop(() => {
   }
 
   const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
-  pondFx.update(t, frog.group.position, frog.swimming);
+  tickWater(t); pondFx.update(t, frog.group.position, frog.swimming);
   if (waterFx) { try { const wi = life.weatherInfo(viewWeather || sim.weather); const sl = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0); waterFx.update(t, dt, { x: frog.group.position.x, z: frog.group.position.z }, frog.swimming, p.mode, !!(wi && wi.wet), sl); } catch (e) { waterFx = null; console.error('water effects off', e); } }
   flies.update(now, t, p, frog);
   critters.update(now, t, p, frog, p.chase && sim.act ? sim.act.segs.find((g) => g.use === 'forage') : null, sim.seed);
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
   const frogListens = p.use === 'listen' || earshot;
-  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen', home: quillState && quillState.home });
+  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing });
   const quillListens = !!(qNow && qNow.radio && !qNow.visiting && !qNow.asleep && Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2);
   workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
@@ -438,9 +449,9 @@ renderer.setAnimationLoop(() => {
   creations.placeHeld({ x: fx, z: fz }, ['sit', 'idle', 'think', 'bench', 'look', 'talk'].includes(p.mode));
   home.update(dt, fx, fz, life.daylight(now));
   creations.clearView(camera.position, { x: fx, z: fz });
-  creations.update(now, t, life.daylight(now));
+  creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
   visitors.update(now, t, sim.seed);
-  const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', home: quillState && quillState.home, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
+  const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
   { const sq = pushOut(quillChar.group.position.x, quillChar.group.position.z, 0.34); quillChar.group.position.x = sq.x; quillChar.group.position.z = sq.z; }
   applyDaylight(life.daylight(now), wx);
 
@@ -507,7 +518,7 @@ renderer.setAnimationLoop(() => {
       bubble.style.display = 'block';
       bubble.textContent = said;
       bubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+      bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px'; keepOnScreen(bubble);
     } else bubble.style.display = 'none';
   }
   // sitting and thinking: a cloud of little pictures shows what is on his mind
@@ -538,7 +549,7 @@ renderer.setAnimationLoop(() => {
       const nm = document.createElement('b'); nm.textContent = ((quillState && quillState.name) || 'Quill') + (qSays || qReply ? '' : ' thinks');
       qbubble.append(nm, document.createTextNode(clip(qText, 300)));
       qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+      qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px'; keepOnScreen(qbubble);
     } else qbubble.style.display = 'none';
   }
   if (zzz) {

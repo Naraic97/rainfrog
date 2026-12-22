@@ -83,7 +83,7 @@ export function lookAround(sim, m, now, opts = {}) {
     add(`your ${t.kind}${t.name ? ` "${t.name}"` : ''}${t.state === 'wilting' ? ', drooping' : ''}`, t);
   }
   try {
-    const q = life.quillAt(now, sim.seed || 1337, {});
+    const q = life.quillAt(now, sim.seed || 1337, sim.qctx || {});
     if (q && Number.isFinite(q.x)) add('Quill, the hedgehog', q);
     const v = life.visitorAt(now, sim.seed || 1337);
     if (v && v.kind !== 'hedgehog' && Number.isFinite(v.x)) add(`a visitor (${v.kind})`, v);

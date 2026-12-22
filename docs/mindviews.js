@@ -1,7 +1,7 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { PLACES as LAND } from './life.js?v=20261221zj';
-import { BANDS } from './radio.js?v=20261221zj';
+import { PLACES as LAND } from './life.js?v=20261221zn';
+import { BANDS } from './radio.js?v=20261221zn';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -111,8 +111,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zj';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zj';
+import * as life from './life.js?v=20261221zn';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zn';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -123,16 +123,10 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   now.append(el('p', '', Q.activity ? `Right now he is ${Q.activity.replace(/^(having|foraging|sniffing|turning|asleep|visiting)/, '$1')}.` : 'He is somewhere in the hedgerow.'));
   now.append(el('p', 'quiet', 'A hedgehog with a life of his own. He lives in the hedgerow, comes to see the frog every few hours, and nobody told him what to like.'));
 
-  // what he has been up to: worked out from the same clock the page uses to move him, so it is always there
+  // what he has really been up to: what he chose to do, and what came of it
   const rc = box('WHAT HE HAS BEEN UP TO');
-  const nowT = Date.now(); let lastLab = null, shown = 0;
-  for (let k = 0; k < 18 && shown < 7; k++) {
-    const tt = nowT - k * 10 * 60000, qa = life.quillAt(tt);
-    const lab = qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label;
-    if (lab === lastLab) continue;
-    lastLab = lab; shown++;
-    rc.append(el('p', k === 0 ? '' : 'quiet', `${k === 0 ? 'now' : ago(tt)}: ${lab}`));
-  }
+  if (!(Q.did || []).length) rc.append(el('p', 'quiet', 'Nothing finished yet. What he does will be written here, with what came of it.'));
+  for (const d of (Q.did || []).slice().reverse()) { rc.append(el('p', 'k', `${ago(d.at)}, ${d.what}`)); rc.append(el('p', '', d.came)); }
   if (voiceSupported()) {
     const vb = el('button', '', voiceOn() ? 'voices: on' : 'voices: off');
     vb.addEventListener('click', () => { setVoice(!voiceOn()); vb.textContent = voiceOn() ? 'voices: on' : 'voices: off'; });

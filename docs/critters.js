@@ -1,6 +1,6 @@
 // Tadpoles and water beetles in the shallows. A few always potter about; when he hunts, the ones he has stirred up bolt (life.js, critterAt).
-import { PLACES, critterAt } from './life.js?v=20261221zj';
-import { POND, WATER_Y } from './terrain.js?v=20261221zj';
+import { PLACES, critterAt } from './life.js?v=20261221zn';
+import { POND, WATER_Y } from './terrain.js?v=20261221zn';
 
 export function makeCritters(THREE, scene) {
   const skin = new THREE.MeshStandardMaterial({ color: 0x2c2a22, roughness: 0.35 }), shell = new THREE.MeshStandardMaterial({ color: 0x1d2b22, roughness: 0.2, metalness: 0.35 }), pale = new THREE.MeshStandardMaterial({ color: 0xe8dfc4 });
@@ -34,7 +34,7 @@ export function makeCritters(THREE, scene) {
         const a = t * (0.1 + 0.03 * i) * (i % 2 ? 1 : -1) + i * 1.9, r = 0.5 + 0.2 * Math.sin(t * 0.23 + i * 2) + i * 0.16, d = Math.hypot(P.x - POND.x, P.z - POND.z), kx = POND.x + ((P.x - POND.x) / d) * 1.9, kz = POND.z + ((P.z - POND.z) / d) * 1.9;
         let x = kx + Math.cos(a) * r, z = kz + Math.sin(a * 1.2) * r; const s = Math.hypot(x - frog.group.position.x, z - frog.group.position.z); // they keep out of his way
         if (s < 1.3) { x += ((x - frog.group.position.x) / (s || 1)) * (1.3 - s); z += ((z - frog.group.position.z) / (s || 1)) * (1.3 - s); }
-        o.g.visible = Math.hypot(x - POND.x, z - POND.z) < POND.r - 0.1; o.g.scale.setScalar(0.85 + (i % 3) * 0.12);
+        { const w = Math.hypot(x - POND.x, z - POND.z), m = 2.8 - (i % 3) * 0.2; if (w > m) { x = POND.x + ((x - POND.x) / w) * m; z = POND.z + ((z - POND.z) / w) * m; } } o.g.visible = true; o.g.scale.setScalar(0.85 + (i % 3) * 0.12);
         place(o, o.x ? o.x + (x - o.x) * 0.06 : x, o.z ? o.z + (z - o.z) * 0.06 : z, WATER_Y + 0.015, i % 4 === 3 ? 'beetle' : 'tadpole', t, s < 1.6, i);
       });
       prey.forEach((o, j) => {

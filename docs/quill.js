@@ -2,7 +2,7 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zj';
+import { heightAt } from './terrain.js?v=20261221zn';
 
 const SPEED = 1.5;
 
@@ -68,16 +68,31 @@ export function makeQuill(THREE, scene, life) {
   root.visible = false;
   scene.add(root);
 
-  let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0;
+  let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '', denKey = '';
+  // his nest: a heap of dry leaves that gets bigger as he brings more, and the things he keeps beside it
+  const den = new THREE.Group(); scene.add(den); const leaf = new THREE.CircleGeometry(0.13, 5), browns = [0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f, 0x7a4f2c].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, side: THREE.DoubleSide }));
+  function drawDen(Q) {
+    if (!Q || !Q.denAt) return; const k = `${Q.den}|${Q.denAt.x}|${Q.denAt.z}`; if (k === denKey) return; denKey = k; den.clear();
+    const n = 46 + Math.round((Q.den || 1) * 26), R = 0.5 + 0.07 * (Q.den || 1), H = 0.26 + 0.075 * (Q.den || 1), y0 = heightAt(Q.denAt.x, Q.denAt.z); let s = 31; const rr = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const under = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8, 0, 6.3, 0, 1.57), browns[2]); under.scale.set(R * 0.92, H * 0.9, R * 0.92); den.add(under);
+    for (let i = 0; i < n; i++) { const a = rr() * 6.283, e = Math.pow(rr(), 0.7) * 1.45, m = new THREE.Mesh(leaf, browns[i % 5]); m.position.set(Math.cos(a) * Math.cos(e) * R, Math.sin(e) * H + 0.02, Math.sin(a) * Math.cos(e) * R); m.rotation.set(-1.57 + (rr() - 0.5) * 1.5, rr() * 6, (rr() - 0.5)); m.scale.setScalar(0.7 + rr() * 0.8); den.add(m); }
+    const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), new THREE.MeshStandardMaterial({ color: 0x2c1f16, roughness: 1 })); const an = Math.atan2(-Q.denAt.x, -Q.denAt.z); mouth.position.set(Math.sin(an) * (R + 0.02), 0.17, Math.cos(an) * (R + 0.02)); mouth.rotation.y = an; den.add(mouth);
+    den.position.set(Q.denAt.x, y0, Q.denAt.z);
+  }
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
   // returns where he is now and what he is doing, so the page can put his words above him
   function update(now, t, dt, o = {}) {
-    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home });
+    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing });
     if (!pos) pos = { x: q.x, z: q.z };
-    const dx = q.x - pos.x, dz = q.z - pos.z, dist = Math.hypot(dx, dz);
+    // he goes round buildings, like anybody
+    const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey) { goalKey = goal; path = life.route(pos, { x: q.x, z: q.z }); }
+    while (path.length > 1 && Math.hypot(path[0].x - pos.x, path[0].z - pos.z) < 0.15) path.shift();
+    const to = path[0] || q, far = Math.hypot(q.x - pos.x, q.z - pos.z);
+    const dx = to.x - pos.x, dz = to.z - pos.z, dist = Math.hypot(dx, dz);
+    drawDen(o.den);
     let moving = false;
-    if (o.frog && dist < 1.7 && Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < 1.55) { /* where he means to be is taken: here will do */ } else if (dist > 30) { pos.x = q.x; pos.z = q.z; } // first sight, or he has been away a while
+    if (o.frog && dist < 1.7 && Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < 1.55) { /* where he means to be is taken: here will do */ } else if (far > 30) { pos.x = q.x; pos.z = q.z; } // first sight, or he has been away a while
     else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1)); pos.x += dx / dist * step; pos.z += dz / dist * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(dx, dz), Math.min(1, dt * 6)); }
     // room for a round frog: he does not stand inside him
     if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.55) { const k = Math.min(1, dt * 5) * (1.55 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }

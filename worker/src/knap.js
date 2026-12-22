@@ -11,11 +11,13 @@ export const isFlint = (p) => /\bflint\b/i.test(p.name || '') && !/flake|blade|e
 export const isHammer = (p) => /\b(stones?|pebbles?|cobbles?|rocks?|hammerstone)\b/i.test(p.name || '') && !/flint|flake/i.test(p.name || '');
 export const flintIn = (m) => (m.pack || []).find(isFlint) || null;
 
+export const isRiverStone = (p) => isHammer(p) && /worn round and smooth by running water|\bquartzite\b/i.test(`${p.name} ${p.note || ''}`);
+
 // can he strike right now? `nearStones` is true when he is close to the stones by the workshop.
 export function canStrike(m, nearStones, now) {
   const flint = flintIn(m);
   if (!flint) return { error: 'STRIKE: you have no flint in your pack' };
-  if (now - (m.strikeAt || 0) < STRIKE_EVERY_MS) return { error: 'STRIKE: you struck a little while ago. Give it a while.' };
+  if (now - (m.strikeAt || 0) < STRIKE_EVERY_MS) return { error: 'STRIKE: your hands still sting from the last blows, so you did not strike. The stone is as you left it.' };
   if (!nearStones && !(m.pack || []).some(isHammer)) return { error: 'STRIKE: you have no stone to strike it with. Pick one up, or be where the stones are.' };
   if ((m.pack || []).length >= MAX_PACK) return { error: 'STRIKE: your pack is full. Use something from it first.' };
   return { flint };
@@ -25,6 +27,8 @@ export function canStrike(m, nearStones, now) {
 export function strike(m, now, roll, flint = flintIn(m)) {
   let pack = m.pack || [], packNext = m.packNext || 1;
   const strikes = (flint.strikes || 0) + 1;
+  // a tough round stone out of running water lands where it is aimed: cleaner breaks, and the flint is less often lost
+  if (pack.some(isRiverStone)) roll = roll < 0.7 ? roll * (0.55 / 0.7) : roll < 0.93 ? 0.55 + ((roll - 0.7) / 0.23) * 0.3 : 0.85 + (roll - 0.93);
   const wear = (p) => pack.map((x) => (x.id === flint.id ? { ...x, strikes, lastUsedAt: now } : x));
   let sentence, got = null, outcome;
   if (roll < 0.55) {
