@@ -1,9 +1,9 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zd';
+import { PLACES, CAFE } from './life.js?v=20261221ze';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
-function addBox(place, d, w, depth) { const o = out(place, d); boxes.push({ x: o.x, z: o.z, hw: w / 2, hd: depth / 2, a: Math.atan2(-o.ox, -o.oz) }); }
+function addBox(place, d, w, depth) { const o = out(place, d); boxes.push({ x: o.x, z: o.z, hw: w / 2, hd: depth / 2, a: Math.atan2(-o.ox, -o.oz), roomy: place === PLACES.workshop }); }
 // the internet cafe: four walls and a door gap in the front one, so he can walk in
 {
   const T = 0.1, W = CAFE.hw, D = CAFE.hd, G = CAFE.door;
@@ -21,13 +21,16 @@ export const addSolids = (list) => { for (const c of list || []) circles.push(c)
 let madeCircles = [];
 export function setMadeSolids(list) { for (const c of madeCircles) { const i = circles.indexOf(c); if (i >= 0) circles.splice(i, 1); } madeCircles = (list || []).map((c) => ({ x: c.x, z: c.z, r: c.r })); circles.push(...madeCircles); }
 
-export function pushOut(x, z, r = 0.4) {
+export function pushOut(x, z, r0 = 0.4) {
+  let r = r0;
   for (let pass = 0; pass < 2; pass++) {
+    r = r0;
     for (const c of circles) {
       const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), min = c.r + r;
       if (d < min) { const k = d > 1e-4 ? min / d : 0; x = d > 1e-4 ? c.x + dx * k : c.x + min; z = d > 1e-4 ? c.z + dz * k : c.z; }
     }
     for (const b of boxes) {
+      r = b.roomy ? Math.max(r0, 0.93) : r0; // outside the shed there is space for his whole round body; the cafe has a narrow door
       const cs = Math.cos(b.a), sn = Math.sin(b.a), dx = x - b.x, dz = z - b.z;
       const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
       const cx = Math.max(-b.hw, Math.min(b.hw, lx)), cz = Math.max(-b.hd, Math.min(b.hd, lz));

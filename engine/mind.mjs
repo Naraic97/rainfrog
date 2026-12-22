@@ -2,6 +2,7 @@
 // interested in and wants, what it looks up at the cafe, and what visitors leave for it.
 // No dependencies. Imported by wake.mjs.
 
+import { bookFor } from './books.mjs';
 import * as life from '../docs/life.js';
 import { WILD_SETS } from './wildsounds.mjs';
 import * as sight from './sight.mjs';
@@ -378,7 +379,8 @@ async function browseOnce(topic, opts = {}) {
     } else if (source === 'library') {
       // real books from Project Gutenberg, read a page at a time and picked up where it left off
       const base = opts.gutendexBase || 'https://gutendex.com';
-      const d = await getJson(`${base}/books?search=${encodeURIComponent(q)}&languages=en`);
+      const rest = Object.entries(opts.finished || {}).filter(([, x]) => x).map(([k]) => k), kept = opts.gutendexBase ? null : bookFor(q, rest);
+      const d = kept ? { results: [{ id: kept.id, title: kept.title, authors: [{ name: kept.by }], formats: { 'text/plain': `https://www.gutenberg.org/cache/epub/${kept.id}/pg${kept.id}.txt` } }] } : await getJson(`${base}/books?search=${encodeURIComponent(q)}&languages=en`);
       const books = (d.results || []).slice(0, 4);
       if (!books.length) return none();
       out.results = books.map((b) => text(b.title, 80));
@@ -551,4 +553,19 @@ export function freshNotes(text) {
     const kept = (body.match(/[^.!?]+[.!?]*\s*/g) || [body]).filter((x) => !STALE.test(x)).join('').trim();
     return body.trim() && !kept ? null : body.trim() ? lead + kept : line;
   }).filter((l) => l !== null).join('\n');
+}
+
+// The last thing he really did about an interest, as the record has it: a try, a page, a programme, a picture, something made. Thinking about it is not doing.
+export function lastDone(name, m, now) {
+  const hit = (t) => life.mentions(String(t || ''), name);
+  const all = [
+    ...((m && m.lessons) || []).map((l) => ({ at: l.at, text: l.text, how: l.by === 'hands' ? 'tried' : l.by === 'page' ? 'read' : l.by === 'radio' ? 'heard' : 'was told' })),
+    ...((m && m.tries) || []).map((t) => ({ at: t.at, text: `${t.intent} ${t.what || ''}`, say: t.intent, how: 'tried' })),
+    ...((m && m.browsed) || []).map((b) => ({ at: b.at, text: `${b.topic || ''} ${b.title || ''}`, say: b.title || b.topic, how: 'read' })),
+    ...((m && m.art) || []).map((a) => ({ at: a.at, text: `${a.title} ${a.what || ''}`, say: a.title, how: 'drew' })),
+    ...((m && m.creations) || []).map((c) => ({ at: c.madeAt || c.at, text: `${c.name || c.kind} ${c.desc || ''}`, say: c.name || c.kind, how: 'made' })),
+  ].filter((x) => x.at && x.at <= now && hit(x.text)).sort((a, b) => b.at - a.at)[0];
+  if (!all) return 'nothing yet, only thinking about it';
+  const h = (now - all.at) / 3600_000;
+  return `${all.how} ${clip(String(all.say || all.text).split(':')[0], 90)}, ${h < 1 ? 'just now' : h < 6 ? 'earlier today' : h < 30 ? `${Math.round(h / 6)} island days ago` : `${Math.round(h / 6)} island days ago, a long while`}`;
 }

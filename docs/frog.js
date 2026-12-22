@@ -168,15 +168,15 @@ export function makeFrog() {
 
   // a hand mirror it can hold up (only seen while it is looking in the mirror)
   const handMirror = new THREE.Group();
-  handMirror.add(ball(std({ color: 0xd8dde0, roughness: 0.05, metalness: 0.9 }), 0.2, [0, 0.2, 0], [1, 1, 0.12], [24, 14]));
+  handMirror.add(ball(std({ color: 0x9a7634, roughness: 0.5, metalness: 0.4 }), 0.2, [0, 0.2, -0.012], [1, 1, 0.1], [24, 14]));
   handMirror.add(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 8, 28), std({ color: 0xc9a24a, roughness: 0.4, metalness: 0.5 })));
   handMirror.children[1].position.set(0, 0.2, 0.02);
   handMirror.add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.3, 8), std({ color: 0xc9a24a, roughness: 0.4, metalness: 0.5 })));
   handMirror.children[2].position.set(0, -0.08, 0);
   handMirror.visible = false;
-  arms[1].pivot.children.find((c) => c.isGroup).add(handMirror);
-  handMirror.position.set(0.02, 0.0, 0.2);
-  handMirror.rotation.set(-0.3, 0.8, 0.1);
+  const mirrorFace = new THREE.Mesh(new THREE.CircleGeometry(0.19, 36), new THREE.MeshBasicMaterial({ color: 0xc9d6da })); mirrorFace.position.set(0, 0.2, 0.026); handMirror.add(mirrorFace);
+  body.add(handMirror); // it sits in his hand and always faces his face: placed each frame, below
+  const mHand = new THREE.Vector3(), mUp = new THREE.Vector3(), mTo = new THREE.Vector3(), mX = new THREE.Vector3(), mM = new THREE.Matrix4();
   handMirror.scale.setScalar(1.7);
 
   // a book it holds open in front of its chest when it is reading one, with the title on the cover
@@ -251,6 +251,7 @@ export function makeFrog() {
   let nextBlink = 2.5;
   let blinkUntil = 0;
   let phase = 0;
+  let hopCur = 0;
   let sitTime = 0, danceCur = 0, danceBeat = 0;
   const look = { x: 0, y: 0 };
   const tmp = new THREE.Vector3();
@@ -301,11 +302,15 @@ export function makeFrog() {
     phase += dt * (3 + 3.75 * speed) * (1 - 0.25 * tired) * (cur.walk > 0.05 ? 1 : 0);
     const breathe = 1 + (0.016 + 0.01 * cur.sleep) * Math.sin(t * (1.6 - 0.8 * cur.sleep - 0.3 * tired));
     // moving about is a string of little hops: crouch, spring, a short glide, land with a squish
+    // An ordinary walk is a waddle: weight rolling from one foot to the other. He saves the spring for when he needs it: up a bank, over water,
+    // or when something startles or delights him.
+    hopCur += ((motion.hop ? 1 : 0) - hopCur) * (1 - Math.exp(-dt * 7));
+    const hopW = cur.walk * hopCur, wad = cur.walk * (1 - hopCur) * (1 - cur.swim);
     const hopS = Math.sin(phase), hopC = Math.cos(phase);
-    const air = Math.max(0, hopS) * cur.walk * (1 - cur.swim);
+    const air = Math.max(0, hopS) * hopW * (1 - cur.swim);
     const hopH = (0.2 + 0.18 * clamp(speed / 1.2, 0, 1)) * (1 - 0.45 * tired);
     const bob = Math.pow(air, 0.75) * hopH;
-    const landSquash = Math.max(0, -hopS) * (hopC < 0 ? 1 : 0.5) * 0.12 * cur.walk * (1 - cur.swim);
+    const landSquash = Math.max(0, -hopS) * (hopC < 0 ? 1 : 0.5) * 0.12 * hopW * (1 - cur.swim) + (0.5 - 0.5 * Math.cos(phase * 2)) * 0.025 * wad;
 
     // what it is doing right now, as a little something extra on top
     const f = motion.fidget && cur.walk < 0.2 ? motion.fidget : null;
@@ -314,6 +319,10 @@ export function makeFrog() {
     let lift = 0, squash = landSquash,  yawBody = 0, pitchBody = 0, rollBody = 0, mouth = 0, tongueExt = 0, puff = 0, stretch = 0, droopEyes = 0;
     const arm = [{ rx: 0, rz: 0 }, { rx: 0, rz: 0 }]; // arm 0 is the left (side -1), arm 1 the right
 
+    if (wad > 0.02) { // arms swing a little out of step with the feet, held out for balance
+      yawBody += hopC * 0.1 * wad; lift += Math.abs(hopS) * 0.045 * wad;
+      arm[0].rx += hopS * 0.42 * wad; arm[1].rx -= hopS * 0.42 * wad; arm[0].rz -= 0.2 * wad; arm[1].rz -= 0.2 * wad;
+    }
     if (kind === 'hop') {
       const u = f.u;
       if (u < 0.2) squash = Math.sin((u / 0.2) * Math.PI * 0.5) * 0.1;
@@ -380,7 +389,7 @@ export function makeFrog() {
     arm[1].rz += -0.55 * cur.soak + Math.sin(t * 1.4 + 1) * 0.15 * cur.soak;
     arm[0].rx += -0.4 * cur.soak; arm[1].rx += -0.4 * cur.soak;
     // looking in the hand mirror: one arm holds it up, and it pulls faces
-    arm[1].rx += (-1.9 + Math.sin(t * 1.1) * 0.12) * cur.mirror; arm[1].rz -= 0.12 * cur.mirror;
+    arm[1].rx += (-1.62 + Math.sin(t * 1.1) * 0.07) * cur.mirror;
     arm[0].rx += -0.2 * cur.mirror;
     handMirror.visible = cur.mirror > 0.25;
     const faceC = (t % 6) / 6;
@@ -509,11 +518,18 @@ export function makeFrog() {
       // rz below zero swings the arm away from him. Whatever the movement, the hand and forearm are kept outside his round body: the arm
       // is opened outwards, a little at a time, until they are clear
       let rz = arm[i].rz;
-      for (let k = 0; k < 40 && armInside(arms[i].pivot, side, arm[i].rx, rz); k++) rz -= 0.05;
+      const held = i === 1 ? cur.mirror : 0; // the arm with the mirror comes round in front of him
+      arms[i].pivot.rotation.y = -0.62 * held; arms[i].pivot.scale.y = 1 + 0.42 * held;
+      if (held < 0.4) for (let k = 0; k < 40 && armInside(arms[i].pivot, side, arm[i].rx, rz); k++) rz -= 0.05;
       arms[i].pivot.rotation.x = arm[i].rx;
       arms[i].pivot.rotation.z = -side * rz;
     }
 
+    if (handMirror.visible) {
+      const pv = arms[1].pivot; pv.updateMatrix(); mHand.set(0.06, -0.66, 0.16).applyMatrix4(pv.matrix);
+      mUp.set(-0.16, 0.98, 0.12).normalize(); mTo.set(0, 1.42, 0.8).sub(mHand).addScaledVector(mUp, -0.54); mTo.addScaledVector(mUp, -mTo.dot(mUp)).normalize(); mX.crossVectors(mUp, mTo);
+      handMirror.quaternion.setFromRotationMatrix(mM.makeBasis(mX, mUp, mTo)); handMirror.position.copy(mHand).addScaledVector(mUp, 0.2);
+    }
     // body
     // the plop: a squash as it lands, then a jelly wobble that settles
     const plop = 0;
@@ -527,8 +543,8 @@ export function makeFrog() {
     // now and then it slowly tips over to one side, catches itself with a little hop of surprise
     const cyc = (t % 19) / 19, tip = cyc < 0.62 ? 0 : cyc < 0.86 ? Math.pow((cyc - 0.62) / 0.24, 2) * 0.26 : Math.max(0, 1 - (cyc - 0.86) / 0.04) * 0.26;
     const tipSide = 0;
-    body.rotation.z = Math.sin(phase) * 0.025 * cur.walk + cur.tilt * 0.07 + rollBody + Math.sin(t * 0.8) * 0.015 * cur.slump;
-    body.rotation.x = cur.lean - 0.2 * air + 0.1 * Math.max(0, -hopS) * cur.walk + 0.12 * cur.swim + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody - 0.1 * cur.slump;
+    body.rotation.z = (Math.sin(phase) * 0.025 * hopW - hopS * 0.15 * wad) + cur.tilt * 0.07 + rollBody + Math.sin(t * 0.8) * 0.015 * cur.slump;
+    body.rotation.x = cur.lean - 0.2 * air + 0.1 * Math.max(0, -hopS) * hopW + 0.12 * cur.swim + cur.nod * Math.max(0, Math.sin(t * 5)) * 0.1 - cur.tilt * 0.05 + pitchBody - 0.1 * cur.slump;
     group.position.y = (motion.ground || 0) + lift + bob;
     swimming = cur.swim;
 
@@ -546,8 +562,8 @@ export function makeFrog() {
     // feet step while walking
     for (const ft of feet) {
       const kick = Math.sin(stroke + 0.4) * cur.swim;
-      ft.g.position.z = ft.z + (-air * 0.2 + Math.max(0, -hopS) * 0.08) * cur.walk - (0.3 + kick * 0.25) * cur.swim;
-      ft.g.position.y = ft.y + air * 0.16 * cur.walk - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
+      ft.g.position.z = ft.z + (-air * 0.2 + Math.max(0, -hopS) * 0.08) * hopW + hopC * ft.side * 0.17 * wad - (0.3 + kick * 0.25) * cur.swim;
+      ft.g.position.y = ft.y + air * 0.16 * hopW + Math.max(0, hopS * ft.side * -1) * 0.13 * wad - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
       // sat down: legs splay out in front and the toes wiggle
       ft.g.position.z += 0.2 * cur.slump;
       ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);
@@ -594,5 +610,5 @@ export function makeFrog() {
   body.add(strikeSpot);
   const strikePoint = (out) => strikeSpot.getWorldPosition(out);
 
-  return { group, update, strikePoint, get swimming() { return swimming; } };
+  return { group, update, strikePoint, mirrorFace, handMirror, get swimming() { return swimming; } };
 }

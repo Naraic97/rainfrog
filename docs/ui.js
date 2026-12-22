@@ -1,13 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zd';
-import { makeSound } from './sound.js?v=20261221zd';
-import { updateReadFx } from './readfx.js?v=20261221zd';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zd';
-import { makeRadioUI } from './radioui.js?v=20261221zd';
-import { dialText } from './dial.js?v=20261221zd';
-import { renderArt } from './art.js?v=20261221zd';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zd';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221ze';
+import { makeSound } from './sound.js?v=20261221ze';
+import { updateReadFx } from './readfx.js?v=20261221ze';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221ze';
+import { makeRadioUI } from './radioui.js?v=20261221ze';
+import { dialText } from './dial.js?v=20261221ze';
+import { renderArt } from './art.js?v=20261221ze';
+import { renderInterestsTab } from './interests.js?v=20261221ze';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221ze';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -125,39 +126,7 @@ function renderActivity() {
 
 const dots = (n) => '●'.repeat(n) + '○'.repeat(5 - n);
 
-function renderInterests() {
-  view.replaceChildren();
-  const d = data.interests;
-  const wake = (data.abilities && data.abilities.wake) || 0;
-  view.append(el('p', 'quiet', 'What it says it is interested in, and what it wants. It restates these each reflection, so you can see them grow and fade.'));
-  if (!d.interests.length && !((live && live.interests) || []).length) view.append(el('p', '', 'Nothing yet. It has not said it is interested in anything.'));
-  for (const i of mergeInterests(d.interests)) {
-    const box = el('div', 'entry');
-    const h = el('h2', '', `${dots(i.strength)} · since reflection ${i.first} · last said in reflection ${i.last}${wake && i.last < wake - 3 ? ' · fading' : ''}`);
-    box.append(h, el('p', '', i.name));
-    if (i.why) box.append(el('p', 'quiet', i.why));
-    if (i.history && i.history.length > 1) box.append(el('p', 'quiet', 'over time: ' + i.history.map((x) => `w${x[0]}:${x[1]}`).join('  ')));
-    view.append(box);
-  }
-  // things that caught its eye live, which the next reflection adds to the list above
-  const known = new Set(d.interests.map((x) => x.name.toLowerCase()));
-  const fresh = ((live && live.interests) || []).filter((x) => !known.has(String(x.name).toLowerCase()));
-  if (fresh.length) {
-    view.append(el('p', 'quiet', 'Caught its eye live, since the last reflection:'));
-    for (const i of fresh) {
-      const box = el('div', 'entry');
-      box.append(el('h2', '', `${dots(i.strength)} · ${ago(i.at)}`), el('p', '', i.name));
-      if (i.why) box.append(el('p', 'quiet', i.why));
-      view.append(box);
-    }
-  }
-  const wants = el('div', 'entry');
-  wants.append(el('h2', '', 'WANTS'));
-  if (!d.wants.length) wants.append(el('p', 'quiet', 'Nothing it wants right now.'));
-  for (const w of d.wants) wants.append(el('p', '', `${w.text} (since reflection ${w.first})`));
-  if (d.pastWants && d.pastWants.length) { wants.append(el('p', 'k', 'No longer wanted:')); for (const w of d.pastWants.slice().reverse()) wants.append(el('p', 'quiet', w.text)); }
-  view.append(wants);
-}
+function renderInterests() { view.replaceChildren(); renderInterestsTab(view, data, live || {}, el, ago, mergeInterests); }
 
 
 // ---------- the Mind tab: how it feels, what it needs most, what it is up to ----------

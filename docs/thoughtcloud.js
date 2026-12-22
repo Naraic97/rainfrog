@@ -40,7 +40,8 @@ export function topicsFor(text, later = [], max = 4) {
     hits.sort((a, b) => a.at - b.at);
     for (const h of hits) { if (found.length >= max) return; seen.add(h.icon); found.push({ icon: h.icon, label: h.label }); }
   };
-  scan(text);
+  // "my belly is fine, so I am not hungry" is not a thought about food
+  scan(String(text || '').split(/(?<=[.!?;,])/).filter((c) => !/\b(?:not|no longer|never|isn't|aren't|don't)\b[^.]*\b(?:hungry|tired|sleepy|lonely|bored|cold)\b/i.test(c) && !/\b(?:belly|rest|social|needs?|curiosity|comfort|body)\b[^.]*\b(?:fine|full|good|high|ok|okay|enough|looked after)\b/i.test(c)).join(''));
   for (const s of later) if (found.length < max) scan(s);
   return found;
 }

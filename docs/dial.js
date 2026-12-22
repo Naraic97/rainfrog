@@ -37,7 +37,7 @@ export const CURATED = {
     S('Radio Swiss Classic', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'Switzerland', 'classical'),
     S('BBC World Service', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'the United Kingdom', 'talk'),
     S('BBC Radio 4', BBC('bbc_radio_fourfm'), 'the United Kingdom', 'talk', true),
-    SOMA('7soul', 'Seven Inch Soul', 'oldies'), SOMA('seventies', 'Left Coast 70s', 'oldies'), SOMA('u80s', 'Underground 80s', 'oldies'),
+    { ...SOMA('7soul', 'Seven Inch Soul', 'soul'), instead: { url: 'https://22323.live.streamtheworld.com/SOULRADIOAAC_SC' } }, SOMA('seventies', 'Left Coast 70s', 'oldies'), SOMA('u80s', 'Underground 80s', 'oldies'),
     SOMA('bagel', 'BAGeL Radio', 'oldies'), SOMA('sf1033', 'SF 10-33', 'oldies'),
   ],
   nature: [SOMA('dronezone', 'Drone Zone', 'ambient'), SOMA('lush', 'Lush', 'ambient'), SOMA('groovesalad', 'Groove Salad', 'ambient'), SOMA('gsclassic', 'Groove Salad Classic', 'ambient'), SOMA('synphaera', 'Synphaera Radio', 'ambient')],

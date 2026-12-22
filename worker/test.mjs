@@ -503,8 +503,11 @@ test('in the reading nook he reads a book: the one he was in the middle of, in t
   assert.ok(a.events.some((e) => /read a bit of Walden in the cafe reading nook/.test(e.label)));
   assert.equal(a.reading['205'].next, 400);
   // with no book under way it picks one from what it is curious about
-  const b = await brain.browseStep(sim, base, T0 + 1000, fake);
-  assert.equal(asked[1], 'library: puddles');
+  await brain.browseStep(sim, { ...base, interests: [{ name: 'hedgehogs' }] }, T0 + 1000, fake);
+  assert.equal(asked[1], 'library: hedgehogs');
+  // nothing on the shelf about that: he takes one of the books at his eye level, and not nothing
+  await brain.browseStep(sim, { ...base, interests: [{ name: 'zzz' }] }, T0 + 1000, fake);
+  assert.match(asked[2], /^library: [A-Z]/);
 });
 
 test('his live thought is told what he can see round him, with directions and no hints', () => {
@@ -2795,3 +2798,17 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
     assert.match(a, /ground goes on past the trees/); assert.ok(!/ north,/.test(a)); assert.ok(S.lookAround(sim, {}, now));
   });
 }
+
+test('he goes round the buildings, never through them', async () => {
+  const L = await import('../docs/life.js'), { pushOut } = await import('../docs/solid.js');
+  const pts = [...Object.values(L.PLACES), { x: -13.5, z: 3.8 }, { x: -11, z: 6 }, { x: 8.6, z: -3.4 }]; let bad = 0;
+  for (const a of pts) for (const b of pts) { let p = L.clearSpot(a), last = null; for (const q of L.route(p, b)) { for (let i = 0; i <= 60; i++) { const s = pushOut(p.x + (q.x - p.x) * i / 60, p.z + (q.z - p.z) * i / 60, 0.6); if (last && Math.hypot(s.x - last.x, s.z - last.z) > 0.9) bad++; last = s; } p = q; } assert.ok(Math.hypot(p.x - L.clearSpot(b).x, p.z - L.clearSpot(b).z) < 0.01); }
+  assert.equal(bad, 0);
+});
+test('Quill is his own creature, the soul station can be tuned to, and books open by name', async () => {
+  const Q = await import('./src/quill.js'), S = await import('./src/spots.js'), B = await import('../engine/books.mjs'), D = await import('../docs/dial.js');
+  const l = Q.ownFirst([{ name: "Mizzle's company", strength: 5 }, { name: 'Keeping Mizzle dry', strength: 5 }, { name: 'counting snails', strength: 2 }], {}, { name: 'Mizzle' });
+  assert.equal(l.filter((i) => /mizzle/i.test(i.name)).length, 1); assert.ok(l.every((i) => !/mizzle/i.test(i.name) || i.strength <= 3)); assert.equal(Q.whatHappened({ seed: 7 }, T0).length > 0, true);
+  const f = S.spotsWanted('The soul station at 90.5 has not come through'); assert.deepEqual(f, [{ wave: 'FM', freq: 90.5 }]); assert.match(D.stationAtDial('FM', 90.5).name, /Soul/);
+  assert.equal(B.bookFor('hedgehogs').id, 15137); assert.equal(B.bookFor('The Wind in the Willows').id, 289); assert.equal(B.bookFor('zzz'), null);
+});

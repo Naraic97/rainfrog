@@ -1,28 +1,29 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zd';
-import * as life from './life.js?v=20261221zd';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zd';
-import { makeWeather } from './weather.js?v=20261221zd';
-import { makeCritters } from './critters.js?v=20261221zd';
-import { makeHome } from './home.js?v=20261221zd';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221zd';
-import { makeQuill } from './quill.js?v=20261221zd';
-import './voice.js?v=20261221zd';
-import './inspect.js?v=20261221zd';
-import * as solidMod from './solid.js?v=20261221zd';
+import { makeFrog } from './frog.js?v=20261221ze';
+import * as life from './life.js?v=20261221ze';
+import { danceFor, craftKindOf } from './dance.js?v=20261221ze';
+import { makeWeather } from './weather.js?v=20261221ze';
+import { makeCritters } from './critters.js?v=20261221ze';
+import { makeHome } from './home.js?v=20261221ze';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221ze';
+import { makeQuill } from './quill.js?v=20261221ze';
+import './voice.js?v=20261221ze';
+import './inspect.js?v=20261221ze';
+import * as solidMod from './solid.js?v=20261221ze';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221zd';
-import { makePond } from './pond.js?v=20261221zd';
-import { makeWaterFx } from './waterfx.js?v=20261221zd';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zd';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zd';
-import { makeFlies } from './flies.js?v=20261221zd';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zd';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zd';
-import './picture.js?v=20261221zd';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221ze';
+import { makePond } from './pond.js?v=20261221ze';
+import { makeWaterFx } from './waterfx.js?v=20261221ze';
+import { makeMirror } from './mirror.js?v=20261221ze';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221ze';
+import { makeFlora, pathDistance } from './flora.js?v=20261221ze';
+import { makeFlies } from './flies.js?v=20261221ze';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221ze';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221ze';
+import './picture.js?v=20261221ze';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -105,6 +106,8 @@ scene.add(shadow);
 
 const weatherFx = makeWeather(THREE, scene);
 const creations = makeCreations(scene);
+const mirrorFx = makeMirror(THREE, renderer, scene);
+let hopUntil = 0, wetWas = false, shownAt = null;
 const visitors = makeVisitors(scene, life);
 const quillChar = makeQuill(THREE, scene, life);
 // pointing at a body: raycast against the frog and Quill. Hover shows a popup, a click opens the card.
@@ -282,7 +285,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zd'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221ze'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -357,6 +360,9 @@ renderer.setAnimationLoop(() => {
   if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
   // buildings, the radio, trees and boulders are solid: it slides round them
   if (!p.sleeping) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
+  // whatever nudges him aside, he slides there at a walking pace: he never jumps from one side of a thing to the other
+  if (shownAt && !viewAid.pos) { const dx = p.x - shownAt.x, dz = p.z - shownAt.z, d = Math.hypot(dx, dz), most = Math.max(2.4, (p.speed || 0) * 1.8) * Math.min(dt, 0.1); if (d > most && d < 5) { p.x = shownAt.x + (dx / d) * most; p.z = shownAt.z + (dz / d) * most; } }
+  shownAt = { x: p.x, z: p.z };
 
   // the tongue flicks, then maybe a gulp: the page plays the sounds for those
   { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
@@ -402,7 +408,14 @@ renderer.setAnimationLoop(() => {
       break;
     }
   }
-  frog.update(t, dt, camera, { craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  // what makes him hop instead of waddle: a bank to get up, the edge of some water, the step into his home, or somebody new turning up
+  {
+    const hx = Math.sin(heading), hz = Math.cos(heading), rise = heightAt(fx + hx * 0.7, fz + hz * 0.7) - heightAt(fx, fz), P = life.PLACES.puddle;
+    const wetNow = inWater(fx + hx * 0.5, fz + hz * 0.5) || Math.hypot(fx + hx * 0.5 - P.x, fz + hz * 0.5 - P.z) < 1.05;
+    if (rise > 0.15 || rise < -0.24 || wetNow !== wetWas || (indoors > 0.05 && indoors < 0.95)) hopUntil = t + 0.75;
+    wetWas = wetNow;
+  }
+  frog.update(t, dt, camera, { hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -459,6 +472,13 @@ renderer.setAnimationLoop(() => {
     } else { camera.position.set(0, 38, 0.01); camera.lookAt(0, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
   }
   flora.update(camera.position, frog.group.position, dt); wilds.update(t);
+  { // the glass he is looking into, or the one on its stand when someone is near enough to see it
+    const holding = frog.handMirror.visible, stand = creations.mirrorTaken(holding);
+    if (holding) mirrorFx.draw(frog.mirrorFace, frog.handMirror);
+    else if (stand && camera.position.distanceTo(stand.position) < 13) mirrorFx.draw(stand.userData.face, stand);
+    const wi = life.weatherInfo(viewWeather || sim.weather);
+    mirrorFx.sunPatch(holding && wi && ['clear', 'partly'].includes(wi.kind) ? life.daylight(now) : 0, t, fx, fz, heading, heightAt);
+  }
   renderer.render(scene, camera);
 
   // when the hedgehog visits they really talk: one line at a time, each over the one who says it

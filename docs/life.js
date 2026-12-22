@@ -620,6 +620,66 @@ function waitingAt(p) {
   if (p && inCafe(p) && dist(p, CAFE.nook) < 1.4) return 'sitting in the nook, thinking over what he read';
   return 'sitting quietly';
 }
+// The burrow is hollow and its walls are solid: he goes in and out by its mouth, and round it when it is in the way.
+const HOME_WALL = HOME.r + 0.55;
+const homeDoor = (r) => ({ x: HOME.x - HOME.ox * r, z: HOME.z - HOME.oz * r });
+export const inHome = (p) => Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME.r - 0.05;
+const atMouth = (p) => { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz) || 1; return (dx * -HOME.ox + dz * -HOME.oz) / r > 0.93; };
+// The shed is a box and the shrine and the radio are lumps: he walks round those too. Sizes are with room for his own round body.
+const stands = (id, d) => { const p = PLACES[id], r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
+const SHED = { ...stands('workshop', 2.1), hw: 2.35, hd: 2.05 };
+const shedLocal = (p) => { const dx = p.x - SHED.x, dz = p.z - SHED.z; return { x: dx * SHED.oz - dz * SHED.ox, z: dx * SHED.ox + dz * SHED.oz }; };
+const shedWorld = (x, z) => ({ x: SHED.x + x * SHED.oz + z * SHED.ox, z: SHED.z - x * SHED.ox + z * SHED.oz });
+const inShed = (p, pad = 0) => { const l = shedLocal(p); return Math.abs(l.x) < SHED.hw - pad && Math.abs(l.z) < SHED.hd - pad; };
+function crossesShed(a, b) {
+  const p = shedLocal(a), q = shedLocal(b); let t0 = 0, t1 = 1;
+  for (const [s, d, h] of [[p.x, q.x - p.x, SHED.hw - 0.02], [p.z, q.z - p.z, SHED.hd - 0.02]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(s) >= h) return false; continue; } const u = (-h - s) / d, v = (h - s) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+  return t1 - t0 > 1e-4;
+}
+function roundShed(a, b) {
+  if (!crossesShed(a, b)) return [b];
+  const w = SHED.hw + 0.1, d = SHED.hd + 0.1, C = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, z]) => shedWorld(x, z)), len = (l) => l.reduce((n, p, i) => n + (i ? dist(l[i - 1], p) : 0), 0);
+  let best = null;
+  for (let i = 0; i < 4; i++) for (const mid of [[C[i]], [C[i], C[(i + 1) % 4]], [C[(i + 1) % 4], C[i]]]) { const l = [a, ...mid, b]; if (l.some((p, k) => k && crossesShed(l[k - 1], p))) continue; const n = len(l); if (!best || n < best.n) best = { n, mid }; }
+  return best ? [...best.mid, b] : [b];
+}
+const LUMPS = [{ ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 }];
+function roundLump(c, a, b) {
+  const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, u = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.z - a.z) * dz) / (L * L))), nx = a.x + dx * u - c.x, nz = a.z + dz * u - c.z, n = Math.hypot(nx, nz);
+  if (n >= c.r - 0.01 || u <= 0 || u >= 1) return [b];
+  const k = (c.r + 0.45) / (n || 1), via = n > 0.02 ? { x: c.x + nx * k, z: c.z + nz * k } : { x: c.x - (dz / L) * (c.r + 0.45), z: c.z + (dx / L) * (c.r + 0.45) };
+  return [via, b];
+}
+// a spot he can really stand on: anything inside a wall is moved out to its nearest side
+export function clearSpot(p) {
+  if (inCafe(p, 0) || inHome(p)) return p;
+  let { x, z } = p;
+  if (inShed(p)) { const l = shedLocal(p), ex = SHED.hw - Math.abs(l.x), ez = SHED.hd - Math.abs(l.z), q = ex < ez ? shedWorld(Math.sign(l.x || 1) * SHED.hw, l.z) : shedWorld(l.x, Math.sign(l.z || 1) * SHED.hd); x = q.x; z = q.z; }
+  for (const c of [...LUMPS, { x: HOME.x, z: HOME.z, r: HOME_WALL }]) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && !(c.r === HOME_WALL && atMouth({ x, z }))) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
+  return x === p.x && z === p.z ? p : { x, z };
+}
+function roundHome(a, b) {
+  const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, u = Math.max(0, Math.min(1, ((HOME.x - a.x) * dx + (HOME.z - a.z) * dz) / (L * L)));
+  if (Math.hypot(a.x + dx * u - HOME.x, a.z + dz * u - HOME.z) >= HOME_WALL - 0.05) return [b];
+  const R1 = HOME_WALL + 0.35, a0 = Math.atan2(a.z - HOME.z, a.x - HOME.x), a1 = Math.atan2(b.z - HOME.z, b.x - HOME.x), turn = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), n = Math.ceil(Math.abs(turn) / 0.6), out = [];
+  for (let i = 1; i < n; i++) { const t = a0 + (turn * i) / n; out.push({ x: HOME.x + Math.cos(t) * R1, z: HOME.z + Math.sin(t) * R1 }); }
+  return [...out, b];
+}
+export function route(from, to) {
+  to = clearSpot(to);
+  const inF = inHome(from), inT = inHome(to);
+  if (inF && inT) return [to];
+  const start = inF ? [homeDoor(1.5), homeDoor(3.2)] : [], end = inT ? [homeDoor(3.2), homeDoor(1.5), to] : [to];
+  const goal = inT ? end[0] : to, legs = []; let at = inF ? start[1] : from;
+  let path = cafeRoute(at, goal);
+  for (let pass = 0; pass < 5; pass++) { // going round one thing can put another in the way, so it is looked over again
+    const next = []; let q = at, changed = false;
+    for (const p of path) { let leg = [p]; for (const f of [(a, b) => (inCafe(a) || inCafe(b) ? [b] : detour(a, b)), roundShed, roundHome, ...LUMPS.map((c) => (a, b) => roundLump(c, a, b))]) { const l2 = []; let w = q; for (const r of leg) { l2.push(...f(w, r)); w = r; } if (l2.length !== leg.length) changed = true; leg = l2; } next.push(...leg); q = p; }
+    path = next; if (!changed) break;
+  }
+  legs.push(...path);
+  return [...(inF && dist(from, start[0]) > 0.3 ? start : start.slice(1)), ...legs, ...end.slice(1)];
+}
 function cafeRoute(from, to) {
   const inF = inCafe(from), inT = inCafe(to);
   const via = dist(to, CAFE.pc) < 0.2 ? [CAFE.pcVia] : dist(to, CAFE.nook) < 0.2 ? [CAFE.nookVia] : [];
@@ -641,7 +701,7 @@ function buildAct(s, intent, cap) {
     if (dist(at, to) > 0.3) { const w = walkSeg(at, to, cursor); segs.push(w); cursor = w.end; at = { ...to }; }
   };
   // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
-  const addWalk = (to) => { if (dist(at, to) < 0.3) return; for (const p of cafeRoute(at, to)) walkTo(p); };
+  const addWalk = (to) => { if (dist(at, to) < 0.3) return; for (const p of route(at, to)) walkTo(p); };
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
   if (intent.a === 'use') {
@@ -717,10 +777,8 @@ function sleepAct(s, w) {
   let cursor = t;
   const at = { ...s.pos };
   if (dist(at, home) > 0.3) {
-    const wk = walkSeg(at, home, cursor);
-    wk.end = Math.min(wk.end, w.end - 1000);
-    segs.push(wk);
-    cursor = wk.end;
+    let from = at;
+    for (const p of route(at, home)) { if (dist(from, p) < 0.05 || cursor >= w.end - 1000) continue; const wk = walkSeg(from, p, cursor); wk.end = Math.min(wk.end, w.end - 1000); segs.push(wk); cursor = wk.end; from = p; }
   }
   const ms = Math.max(1000, w.end - cursor);
   segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: Math.max(MIN, w.end - w.start), use: 'sleep', place: 'burrow', doing: 'asleep in the burrow', restores: SLEEP_RESTORES });
@@ -910,7 +968,11 @@ function stroll(seg, now, seed) {
   // which way it faces comes from where the path is heading, even while it has paused
   const tau = o.tau;
   const dx = Math.cos(tau * 0.42 + p1) * 0.42 * R, dz = -Math.sin(tau * 0.33 + p2) * 0.33 * R;
-  return { x: seg.at.x + o.x, z: seg.at.z + o.z, speed, yaw: Math.atan2(dx, dz) };
+  let x = seg.at.x + o.x, z = seg.at.z + o.z;
+  // pottering about beside the burrow he does not drift through its wall, nor out through it when he is inside
+  { const hx = x - HOME.x, hz = z - HOME.z, r = Math.hypot(hx, hz) || 1, inside = inHome(seg.at); if (inside ? r > HOME.r - 0.9 : r < HOME_WALL && !atMouth({ x, z })) { const k = (inside ? HOME.r - 0.9 : HOME_WALL) / r; x = HOME.x + hx * k; z = HOME.z + hz * k; } }
+  if (!inHome(seg.at) && !inCafe(seg.at, 0)) ({ x, z } = clearSpot({ x, z }));
+  return { x, z, speed, yaw: Math.atan2(dx, dz) };
 }
 
 // ---------- flies at the bug patch ----------

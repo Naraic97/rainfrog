@@ -14,6 +14,7 @@ import * as trial from './trial.js';
 import * as weathering from './weathering.js';
 import { hlsClip } from './hls.js';
 import * as artwork from './art.js';
+import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as high from './high.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
@@ -507,7 +508,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const parts = [mind.describeBody(sim, m.events, wake, now)];
   parts.push(skillLine);
   if (memory.interests && (memory.interests.interests || []).length) {
-    parts.push('What you are interested in: ' + memory.interests.interests.slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', '));
+    const last = Math.max(...memory.interests.interests.map((i) => i.last || 0));
+    parts.push('What you are interested in, and the last thing you did about each:\n' + memory.interests.interests.filter((i) => (i.last || 0) >= last - 3).slice(0, 7).map((i) => `- ${i.name} (${i.strength}): ${mind.lastDone(i.name, m, now)}`).join('\n'));
   }
   if (memory.interests && (memory.interests.wants || []).length) parts.push('What you want: ' + memory.interests.wants.map((w) => w.text).join('; '));
   { // the same subject again and again: tell it how much it already knows, and what else it is curious about
@@ -538,6 +540,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(homeLine(m));
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
+  if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}To read one, sit in the nook, or LOOK UP library: and its title.`);
   for (const l of programmeLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
   for (const l of lessonLines(m)) parts.push(l);
@@ -1045,12 +1048,12 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     // in the reading nook he reads a book: the one he was in the middle of, or a new one from what he is curious about
     const midway = Object.values(m.reading || {}).filter((b) => b && !b.done && b.title).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
     const named = fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
-    topic = named || (midway ? `library: ${midway.title}` : `library: ${fresh ? mind.parseSource(fresh).q : fromInterest || 'nature'}`);
+    topic = named || (midway ? `library: ${midway.title}` : `library: ${fresh && bookFor(mind.parseSource(fresh).q) ? mind.parseSource(fresh).q : bookFor(fromInterest || '') ? fromInterest : spines(now)[0].title}`);
   } else if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`; // wanting to hear something sends it to the listening booth
   // a source it has not grown into yet falls back to the encyclopedia
   const asked = mind.parseSource(topic);
   const closed = mind.SOURCE_NEEDS[asked.source] && !sim.abilities.includes(mind.SOURCE_NEEDS[asked.source]);
-  const page = await inHisWords(await browseFn(closed ? asked.q : topic, { youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])) }), env, fetchFn);
+  const page = await inHisWords(await browseFn(closed ? asked.q : topic, { youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])), finished: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.done])) }), env, fetchFn);
   // a real recording is listened to, and what it sounded like is remembered
   let heard = m.heard || [];
   if (page.audio && page.wild) {
@@ -1298,6 +1301,12 @@ export function leaveSpot(text, creations, known) {
   const nm = life.PLACES[id].name;
   return { id, go: id, at: ['puddle', 'pond', 'shallows'].includes(id) ? `in the water of ${nm}` : ['burrow', 'cafe', 'mailbox', 'nook'].includes(id) ? `in ${nm}` : id === 'hill' ? `on ${nm}` : id === 'log' ? 'under the bark of the old log' : `by ${nm}` };
 }
+// how strong the sun is, from the real sky and the time of year (his island is at about 52 degrees north)
+export function sunNow(w, now) {
+  const d = life.daylight(now), k = w && w.kind; if (d < 0.3 || !['clear', 'partly'].includes(k)) return 'none to speak of';
+  const mth = new Date(now).getUTCMonth(); if (d > 0.8 && mth >= 3 && mth <= 8) return k === 'clear' ? 'strong and high' : 'strong, between clouds';
+  return mth >= 10 || mth <= 1 ? 'low and weak, a winter sun' : 'bright but not strong';
+}
 // one try, judged and applied. Returns the mind, his needs, and a problem if nothing came of it.
 export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch) {
   const same = (problem) => ({ m, needs: sim.needs, problem });
@@ -1307,7 +1316,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
   const ctx = {
     placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: sim.weather ? life.weatherSentence(sim.weather) : '',
-    life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations),
+    life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations), sun: sunNow(sim.weather, now),
     targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => plantLook(c, now), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
@@ -1691,6 +1700,7 @@ export function publicState(sim, m, now) {
     out: (m.out || []).map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     art: (m.art || []).slice(-artwork.KEEP_ART),
+    books: Object.values(m.reading || {}).map((b) => ({ title: b.title, at: b.at, done: !!b.done })),
     // things people left (on the offer table or in his pack) are gifts too, so the Gifts tab shows them, back to the earliest still on record
     gifts: [...(m.gifts || []).slice(-20), ...(m.events || []).filter((e) => e.kind === 'workshop' && /^someone left .+ (on the offer table|in your pack)$/.test(e.label || '')).slice(-20).map((e) => {
       const mm = /^someone left (.+) (on the offer table|in your pack)$/.exec(e.label);

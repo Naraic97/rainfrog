@@ -50,7 +50,8 @@ export class Frog {
     if (skillsFile && Number.isFinite(skillsFile.coding)) m.codingXp = skillsFile.coding;
     // its skills are its interests, so keep a copy of the interests file (and how often each has come back)
     const intFile = await getJson(`${base}/memory/interests.json`);
-    if (intFile && Array.isArray(intFile.interests)) m.fileInterests = intFile.interests.map((i) => ({ name: i.name, strength: i.strength, mentions: i.mentions || 0 }));
+    if (intFile && Array.isArray(intFile.interests)) m.fileInterests = intFile.interests.map((i) => ({ name: i.name, strength: i.strength, mentions: i.mentions || 0, why: i.why || '', faded: !!(wakeInfo && i.last < (wakeInfo.wakes || 0) - 3) }));
+    if (intFile && Array.isArray(intFile.wants)) m.fileWants = intFile.wants.map((w) => w.text);
     const wake = (wakeInfo && wakeInfo.wakes) || 0;
     if (!sim) {
       // the very first time, carry on from the frog that the wakes have been looking after

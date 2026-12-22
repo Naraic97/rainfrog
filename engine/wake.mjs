@@ -47,7 +47,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/flies.js') return 'docs/flies.js draws the flying insects it hunts and cannot be changed';
   if (p === 'docs/frog.js') return 'docs/frog.js is your own body and cannot be changed. Make new things and places in docs/things/ instead';
-  if (p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/home.js' || p === 'docs/plants.js' || p === 'docs/critters.js' || p === 'docs/art.js' || p === 'docs/wilds.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
+  if (p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/home.js' || p === 'docs/plants.js' || p === 'docs/critters.js' || p === 'docs/art.js' || p === 'docs/wilds.js' || p === 'docs/interests.js' || p === 'docs/mirror.js' || p === 'docs/stream.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
   if (p === 'docs/sounds.json' && skills) {
@@ -445,12 +445,14 @@ function liveThoughtsText(live) {
   return [...gifted, ...nm, ...heardLive, ...browsedLive, ...notes, ...made, ...spotted, ...t.map((x) => `- ${String(x.at ? new Date(x.at).toISOString().slice(11, 16) + ' UTC: ' : '')}${x.text}${x.plan && x.plan.length ? ` (then: ${x.plan.join(', ')})` : ''}`)].join('\n');
 }
 
-function interestsText(data, n) {
+function interestsText(data, n, live = null, nowMs = Date.now()) {
   if (!data || (!data.interests.length && !data.wants.length)) return '';
   const lines = [];
   if (data.interests.length) {
     lines.push('Interests (strength 1 to 5):');
-    for (const i of data.interests) lines.push(`- ${i.name} | ${i.strength} | ${i.why || ''} (since wake ${i.first}, last said wake ${i.last}${i.last < n - 3 ? ', fading' : ''})`);
+    for (const i of data.interests.filter((x) => x.last >= n - 4)) lines.push(`- ${i.name} | ${i.strength} | ${i.why || ''} (since wake ${i.first}; last thing you did about it: ${mind.lastDone(i.name, live || {}, nowMs)})`);
+    const old = data.interests.filter((x) => x.last < n - 4).map((x) => x.name);
+    if (old.length) lines.push(`Ones you have let go quiet: ${old.slice(0, 14).join(', ')}. Any of them can come back if something stirs it.`);
   }
   if (data.wants.length) { lines.push('Things you want:'); for (const w of data.wants) lines.push(`- ${w.text} (since wake ${w.first})`); }
   return lines.join('\n');
@@ -510,7 +512,7 @@ async function main() {
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
     seenText: seenText(readJson(path.join(MEM, 'sight.json'), null), nowMs),
-    interestsText: interestsText(prevInterests, n),
+    interestsText: interestsText(prevInterests, n, live, nowMs),
     heardCount,
     foundText,
     liveText: liveThoughtsText(live),

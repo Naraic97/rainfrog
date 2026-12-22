@@ -1,13 +1,13 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zd';
-import { heightAt } from './terrain.js?v=20261221zd';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zd';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zd';
-import * as shapesMod from './shapes.js?v=20261221zd';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zd';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zd';
+import { HOME } from './life.js?v=20261221ze';
+import { heightAt } from './terrain.js?v=20261221ze';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221ze';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221ze';
+import * as shapesMod from './shapes.js?v=20261221ze';
+import { cleanModel, buildModel } from './shapes.js?v=20261221ze';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221ze';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -213,7 +213,7 @@ function buildMirrorStand() {
   const ring = mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 36), std(0xc9a24a, 0.4, { metalness: 0.5 }), 0, 0.74, 0);
   g.add(face, ring);
   g.rotation.x = -0.18;
-  const w = new THREE.Group();
+  const w = new THREE.Group(); w.userData = { face, glass: [face, ring] };
   w.add(g);
   return w;
 }
@@ -223,8 +223,10 @@ const WILT = new THREE.Color(0x8a7440);
 export function makeCreations(scene) {
   const items = new Map();
   let mirror = null;
+  // while he holds it up it is not on its stand
+  function mirrorTaken(held) { if (!mirror) return null; for (const q of mirror.userData.glass) q.visible = !held; return held || !mirror.visible ? null : mirror; }
   function setMirror(on, x, z) {
-    if (on && !mirror) { mirror = buildMirrorStand(); mirror.position.set(x, heightAt(x, z), z); mirror.rotation.y = Math.atan2(-x, -z); scene.add(mirror); }
+    if (on && !mirror) { mirror = buildMirrorStand(); const r = Math.hypot(x, z) || 1; x += (x / r) * 1.05; z += (z / r) * 1.05; /* he stands in front of it, not in it */ mirror.position.set(x, heightAt(x, z), z); mirror.rotation.y = Math.atan2(-x, -z); scene.add(mirror); }
     if (mirror) mirror.visible = !!on;
   }
 
@@ -399,7 +401,7 @@ export function makeCreations(scene) {
       it.g.traverse((x) => { if (x.material) { const tr = o < 1; if (x.material.transparent !== tr) { x.material.transparent = tr; x.material.depthWrite = !tr; x.material.needsUpdate = true; } x.material.opacity = o; } });
     }
   }
-  return { sync, update, setMirror, syncArt, syncSmall, setHeld, placeHeld, clearView };
+  return { sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, clearView };
 }
 
 // ---------- visitors ----------

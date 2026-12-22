@@ -1,0 +1,30 @@
+// The bookcase in the cafe's reading nook: real old books, long out of copyright, opened straight from Project Gutenberg by number.
+// (Searching its catalogue takes so long that he used to come away with nothing.) `about` is only for matching what he asks for.
+export const SHELF = [
+  { id: 15077, title: 'The Tale of Mr. Jeremy Fisher', by: 'Beatrix Potter', about: 'frog pond rain fishing water raincoat' },
+  { id: 15137, title: 'The Tale of Mrs. Tiggy-Winkle', by: 'Beatrix Potter', about: 'hedgehog washing hill friend' },
+  { id: 289, title: 'The Wind in the Willows', by: 'Kenneth Grahame', about: 'river willow mole rat toad stream boat burrow home friend' },
+  { id: 2781, title: 'Just So Stories', by: 'Rudyard Kipling', about: 'animals why how skin spots camel whale' },
+  { id: 1408, title: 'The Natural History of Selborne', by: 'Gilbert White', about: 'nature birds weather seasons watching hedgehog frogs worms rain' },
+  { id: 1018, title: 'The Water-Babies', by: 'Charles Kingsley', about: 'stream river water sea under' },
+  { id: 521, title: 'Robinson Crusoe', by: 'Daniel Defoe', about: 'island alone making tools pots clay baskets seeds shelter shore' },
+  { id: 205, title: 'Walden', by: 'Henry David Thoreau', about: 'pond alone building house sounds seeds beans quiet' },
+  { id: 2441, title: 'The Burgess Animal Book for Children', by: 'Thornton W. Burgess', about: 'animals small burrow night' },
+  { id: 3074, title: 'The Burgess Bird Book for Children', by: 'Thornton W. Burgess', about: 'birds nest song calls feathers eggs' },
+  { id: 1887, title: 'The Life of the Spider', by: 'J. Henri Fabre', about: 'spider web thread spinning silk insects fibres' },
+  { id: 3836, title: 'Swiss Family Robinson', by: 'Johann David Wyss', about: 'island tree house making family plants bamboo' },
+  { id: 136, title: "A Child's Garden of Verses", by: 'Robert Louis Stevenson', about: 'poems rain wind bed garden' },
+  { id: 120, title: 'Treasure Island', by: 'Robert Louis Stevenson', about: 'island sea ship map adventure' },
+  { id: 5726, title: 'The Fairy-Land of Science', by: 'Arabella B. Buckley', about: 'rain drops water sunbeams sounds voices coal how why' },
+  { id: 11339, title: "Aesop's Fables", by: 'Aesop', about: 'animals short stories frog ox fox crow' },
+];
+const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
+// the book he asked for by name, or else the one nearest to what he asked about; `rest` are ones to leave for now (finished)
+export function bookFor(q, rest = []) {
+  const Q = words(q), left = SHELF.filter((b) => !rest.includes(String(b.id)));
+  const score = (b) => { const t = words(b.title), a = words(b.about); return Q.reduce((n, w) => n + (t.includes(w) ? 3 : 0) + (a.includes(w) ? 1 : 0), 0); };
+  const best = left.map((b) => [score(b), b]).sort((x, y) => y[0] - x[0])[0];
+  return best && best[0] > 0 ? best[1] : null;
+}
+// the few spines at his eye level today
+export const spines = (now, n = 4) => { const d = Math.floor(now / (12 * 3600_000)); return Array.from({ length: n }, (_, i) => SHELF[(d * 5 + i * 3) % SHELF.length]).filter((b, i, a) => a.indexOf(b) === i); };
