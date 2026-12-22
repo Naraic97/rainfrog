@@ -1,52 +1,6 @@
 {
  "events": [
   {
-   "t": 1797878782905,
-   "kind": "skill",
-   "label": "got better at plant fibres (level 2)",
-   "text": null
-  },
-  {
-   "t": 1797879368450.3523,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797879403189.9907,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797879703189.9907,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797879943189.9907,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797879949189.9907,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797879969189.9907,
-   "kind": "refused",
-   "text": "you used the offering shrine too recently"
-  },
-  {
    "t": 1797879969189.9907,
    "kind": "wait",
    "place": null,
@@ -788,6 +742,50 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797898216189.8315,
+   "kind": "go",
+   "place": "shallows",
+   "label": "having a look around at the pond shallows",
+   "text": null
+  },
+  {
+   "t": 1797898245535.4336,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the pond shallows before carrying on"
+  },
+  {
+   "t": 1797898245535.4336,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1797898725535.4336,
+   "kind": "refused",
+   "text": "you used the pond shallows too recently"
+  },
+  {
+   "t": 1797898725535.4336,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797899025535.4336,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797899034257,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Lush) and went on with other things",
    "text": null
   }
  ]

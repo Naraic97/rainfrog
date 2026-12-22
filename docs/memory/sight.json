@@ -1,29 +1,29 @@
 {
-  "at": 1797898017687,
-  "x": -4.5,
-  "z": -9.6,
-  "yaw": -2.83,
-  "near": "the offering shrine",
+  "at": 1797899360811,
+  "x": -3.5,
+  "z": 4.8,
+  "yaw": -0.56,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "A large dark grey slab fills the bottom of the picture, with a lighter grey top edge running across. Behind it stands a dark tree trunk pillar and a dark overhang with a small glowing lamp. Dark green trees and a pale grey mound sit in the distance under a dim blue-grey sky.",
-    "to your right": "A grassy slope rises on the left with tall dark green trees and round leafy crowns. Small purple dots lie scattered on the pale green ground in the middle distance. On the right edge, a large reddish-brown block and a red top sit close to the camera, with a dark grey sky above.",
-    "behind you": "A large reddish-brown block sits close on the left, with a red top at its upper edge. On the right, a long pale tan wall runs along a glass-roofed structure with small lights strung beneath it. A round reddish-brown ring-shaped base stands in the middle ground, and an orange umbrella shape rises in the distance under a dark blue sky.",
-    "to your left": "A glass-roofed structure with a tan wall sits on the left, with a small brown box hanging under the roof. A reddish-brown mound sits in the middle of the grass, and a tall thin green stalk with red blossoms stands close by. Round leafy trees and a dark green cone-shaped tree sit in the distance, and a grey block fills the bottom right corner.",
-    "above": "This is a view straight down on a round green island with a dark edge. A cluster of buildings with a red-and-white striped awning sits in the upper left, and a square brown patch lies in the lower left. Three round blue-grey pools sit on the right and centre, with dark brown circles near the top right. Green dots of trees line the outer edge, and pale pathways cross the middle."
+    "ahead": "A grassy hill slopes up ahead, dotted with dark green trees of different heights and a few small cone-shaped pines. On the right a brown wooden box with a ring of pale music notes floats beside a tall pole, and a dark green bush sits near the middle. The sky is dark blue and the ground in front is a close, dim green.",
+    "to your right": "To the right stands a wooden hut with a dark roof and a row of small shops, one with a sign reading \"NET CAFE\" and strings of colored lights above. A small round pond with a dark rim is in the front, with a little white-topped object floating on it. A flying dark disc hovers in the sky above, and the scene is lit dimly as if at dusk.",
+    "behind you": "Behind you, a tall ring of brown wood stands on a round base, with a dark disc resting on top of it. To the left are a shop with a \"CAFE\" sign and a small orange-roofed stall, with pale round stones scattered on the ground. Low green hills and a few small trees fade into the distance under a dark sky.",
+    "to your left": "To the left, a very tall dark green cone tree rises close beside you, with a wider round tree behind it. Several low green bushes sit on the grass, with small red dots scattered among them. A grey rock lies on the hillside, and a flat blue pond shows faintly in the distance.",
+    "above": "Seen from high above, the island is a round green disk surrounded by dark blue water. A square building with a red and white striped edge sits in the upper left, and a brown square plot is at the lower left. Two blue circles, one a pond and one a small pool, lie on the right, and many small round green trees ring the edge."
   },
   "made": [
     {
       "id": "cmxvavolx",
       "kind": "own",
       "name": "clay bench",
-      "text": "A close view of a reddish-brown block-shaped bench standing on grass. Pale grey and pink round pebbles lie scattered around it, and a small round table with a blue umbrella stands behind it. A dark brown stump-like seat and a wooden barrel sit to the left, and a potted plant with a pink bloom is in the background under strings of small lights."
+      "text": "Close up, a short brown clay bench with a flat top stands on the grass beside a small round table with a blue umbrella. Pale round stones and a few pink-tinted ones lie scattered in front of it. Behind are a wooden shelf with jars, a brown barrel, and a shop with a red and white striped awning and string lights."
     },
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A round dark blue pond fills the left side of the picture. A flat grey rimmed ring of stones sits on the grass beside it, with a dark brown centre. Pale grey and pink pebbles are scattered across the green ground, and a reddish-brown stump stands in the upper left with a grey rock nearby. Dark green bushes and tall trees sit on the slope behind."
+      "text": "Close up, a low ring of grey stones sits on the grass beside a dark blue pond, with a brown earthen center. A round brown stump and a dark rock sit in the background, with small red dots on the grass. Pale round stones and one pink stone lie scattered nearby under a dim sky."
     }
   ]
 }

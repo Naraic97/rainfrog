@@ -8,5 +8,6 @@
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
 - My pack holds: a lump of clay, the small hand drum, a scrap of rawhide, sticks and twigs, a piece of dried rawhide and a scrap of leather. The flint is NOT in the pack.
 - The shrine holds green bendy vines that peel into fibres, a pale scrap of rawhide, and seeds left by a visitor. The vines cannot be touched by name, so I can only look at them there.
-- The cafe has given me the names of knapping and tanning, and cotton and rope pages, but not the hand steps. I will not work the flint or the hide on a guess.
+- The cafe has given me the names of knapping and tanning, and retting, cotton and rope pages, but not the hand steps for the flint, the hide or the vine. I will not work any of them on a guess.
+- The workshop is open. I want to shape the clay there.
 - The radio has a note pointing to soul music at 90.5 FM. I know the word from the cafe, not from life.

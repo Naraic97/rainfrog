@@ -1,28 +1,28 @@
 {
- "t": 1797898069827,
+ "t": 1797899409558,
  "pos": {
-  "name": "the offering shrine",
-  "x": -4.5,
-  "z": -9.6,
+  "name": "the pond shallows",
+  "x": 6.6,
+  "z": -11.2,
   "uses": {
-   "offerings": {
-    "doing": "looking over what was left at the shrine",
-    "minutes": 4,
-    "cooldown": 5,
+   "forage": {
+    "doing": "hunting tadpoles and water beetles in the shallows",
+    "minutes": 8,
+    "cooldown": 60,
     "restores": {
-     "curiosity": 14,
-     "comfort": 4
+     "belly": 24,
+     "curiosity": 4
     }
    }
   }
  },
- "yaw": -2.8344277746634283,
+ "yaw": 1.7139544147785455,
  "needs": {
-  "belly": 30.9530579387749,
-  "rest": 86.14097662285695,
-  "social": 93.65976872016054,
-  "curiosity": 90.48965308024096,
-  "comfort": 80.69492499999998
+  "belly": 75.12922841606981,
+  "rest": 84.24535963846843,
+  "social": 88.69780205349389,
+  "curiosity": 87.04670308024093,
+  "comfort": 76.97344999999997
  },
  "cooldowns": {
   "wander": 1797860307890.4167,
@@ -76,74 +76,115 @@
   "greet:v332940": 1797891298240.3335,
   "greet:v332941": 1797893902444.25,
   "greet:v332943": 1797904782384.9336,
-  "shallows:forage": 1797898081644.6882
+  "shallows:forage": 1797902325535.4336
  },
  "queue": [
-  {
-   "a": "go",
-   "place": "shallows"
-  },
-  {
-   "a": "use",
-   "place": "shallows"
-  },
-  {
-   "a": "wait",
-   "minutes": 5
-  },
   {
    "a": "use",
    "place": "bugpatch"
   },
   {
    "a": "go",
-   "place": "puddle"
+   "place": "workshop"
+  },
+  {
+   "a": "use",
+   "place": "workshop"
+  },
+  {
+   "a": "think",
+   "text": "I will see what the clay wants to become under my hands, and whether a thing can be made new."
+  },
+  {
+   "a": "wait",
+   "minutes": 5
   }
  ],
  "recent": [
-  "use:shallows",
-  "use:cafe",
-  "go",
   "think",
   "use:cafe",
   "go",
   "go",
-  "go"
+  "go",
+  "go",
+  "use:shallows",
+  "use:bugpatch"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "use",
+  "place": "bugpatch",
   "segs": [
    {
-    "k": "do",
-    "start": 1797897976189.8315,
-    "end": 1797898216189.8315,
-    "at": {
-     "name": "the offering shrine",
-     "x": -4.5,
-     "z": -9.6,
+    "k": "walk",
+    "start": 1797899025535.4336,
+    "end": 1797899041303.0603,
+    "from": {
+     "name": "the pond shallows",
+     "x": 6.6,
+     "z": -11.2,
      "uses": {
-      "offerings": {
-       "doing": "looking over what was left at the shrine",
-       "minutes": 4,
-       "cooldown": 5,
+      "forage": {
+       "doing": "hunting tadpoles and water beetles in the shallows",
+       "minutes": 8,
+       "cooldown": 60,
        "restores": {
-        "curiosity": 14,
-        "comfort": 4
+        "belly": 24,
+        "curiosity": 4
        }
       }
      }
     },
-    "planned": 240000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "to": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797899041303.0603,
+    "end": 1797899641303.0603,
+    "at": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
+    },
+    "planned": 600000,
+    "use": "feed",
+    "place": "bugpatch",
+    "doing": "eating at the bug patch",
+    "restores": {
+     "belly": 45
+    },
+    "cooldownKey": "bugpatch:feed",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1797897976189.8315,
-  "end": 1797898216189.8315,
+  "start": 1797899025535.4336,
+  "end": 1797899641303.0603,
   "intent": {
-   "a": "wait",
-   "minutes": 4
+   "a": "use",
+   "place": "bugpatch"
   }
  },
  "seed": 1337,
@@ -157,13 +198,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797897067970,
+  "at": 1797898913858,
   "code": 2,
   "kind": "partly",
-  "tempC": 5.1,
+  "tempC": 4.8,
   "rainMm": 0,
   "windKmh": 15,
-  "cloud": 66,
+  "cloud": 59,
   "day": false
  },
  "things": [
@@ -2567,7 +2608,9 @@
   "cmxwrhc9s": 1797840198861.9143
  },
  "slow": 1,
- "taste": {},
+ "taste": {
+  "bugpatch": -6
+ },
  "skills": [
   {
    "key": "rain frogs",
@@ -2596,7 +2639,7 @@
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 173.8,
+   "xp": 174.4,
    "level": 4
   },
   {
@@ -2614,7 +2657,7 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 127.2,
+   "xp": 127.8,
    "level": 4
   },
   {
@@ -2662,7 +2705,7 @@
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 59.4,
+   "xp": 60,
    "level": 3
   },
   {
@@ -2678,5 +2721,5 @@
    "level": 2
   }
  ],
- "plannedAt": 1797898075291
+ "plannedAt": 1797899421885
 }
