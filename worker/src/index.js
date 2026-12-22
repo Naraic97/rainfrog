@@ -12,6 +12,7 @@ import { fireStep, stormStep } from './fire.js';
 import { warmthStep } from './warmth.js';
 import { clayStep } from './claywear.js';
 import { TREES } from '../../docs/trees.js';
+import { rememberKnot } from './carry.js';
 import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
@@ -104,7 +105,7 @@ export class Frog {
     ({ sim, m } = wildStep(sim, m, now));
     m = routeNotes(m, now);
     // time and weather work on what he carries and what he has left lying about
-    { const here = life.pose(sim, now); m = weatherAll(m, m.weather, now, placeNear(life.PLACES, here.x, here.z, 3.5)); }
+    { const here = life.pose(sim, now); m = weatherAll(m, m.weather, now, placeNear(life.PLACES, here.x, here.z, 3.5), undefined, life.inHome(here) || life.inCafe(here, 0) || life.inShed(here)); m = rememberKnot(m); }
     ({ sim, m } = adoptWakePlan(sim, m, file));
     // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours
     if (wakeDue(m, now, this.env)) {

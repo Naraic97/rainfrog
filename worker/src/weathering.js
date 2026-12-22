@@ -22,7 +22,8 @@ export const SPOTS = {
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
   stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
   fire: { rain: 0.4, wind: 1.5, sun: 0, temp: 45, rh: 0.15 },
-  pack: { rain: 0.3, wind: 0.4, sun: 0 },
+  pack: { rain: 0.04, wind: 0.4, sun: 0 }, // on his back, closed: hard rain gets in a little, drizzle does not
+  indoors: { rain: 0, wind: 0.35, sun: 0 }, // the same pack when he is under a roof
 };
 export const spotOf = (place) => SPOTS[place] || SPOTS.open;
 
@@ -199,7 +200,7 @@ export function noticed(before, item) {
 // In his pack he feels a thing change as it happens. What he has left somewhere he only knows about when he goes back to it: until then `seen`
 // keeps how it was when he last looked. `near` is the place he is at. Returns the mind, with an event for each change he notices.
 export const WEATHER_STEP_MS = 5 * 60_000;
-export function weatherAll(m, w, now, near, keep = 250) {
+export function weatherAll(m, w, now, near, keep = 250, roof = false) {
   const last = m.weatheredAt || now;
   const due = now - last >= WEATHER_STEP_MS || !m.weatheredAt;
   const hours = due ? (now - last) / HOUR : 0;
@@ -209,7 +210,7 @@ export function weatherAll(m, w, now, near, keep = 250) {
   let pack = m.pack || [], workshop = m.workshop, out = m.out || [];
   if (due) {
     pack = pack.map((it) => {
-      const before = it.key || conditionOf(it).key, n = step(it, 'pack'), c = noticed(before, n);
+      const before = it.key || conditionOf(it).key, n = step(it, roof ? 'indoors' : 'pack'), c = noticed(before, n);
       if (c) say(`noticed that ${it.name} in my pack is now ${c.text}`);
       return { ...n, key: conditionOf(n).key };
     });

@@ -1373,6 +1373,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   // what he changed about something that stays where it is
   for (const ch of v.changes || []) {
     if (targets.some((x) => x.type === 'made' && x.id === ch.id)) o = { ...o, creations: o.creations.map((c) => (c.id === ch.id ? { ...c, changed: [...(c.changed || []), { at: now, now: ch.now }].slice(-3), ...(c.kind === 'own' ? { desc: mind.clip(`${ch.now}. ${c.desc || ''}`, 260), designOk: false, designTries: 0 } : {}) } : c)) };
+    else if (o.pack.some((i) => i.id === ch.id)) o = { ...o, pack: o.pack.map((i) => (i.id === ch.id ? carry.worked(i, ch.now, now) : i)) };
     else if (ch.id === 'here') { const k = placeId || 'open'; o = { ...o, placeMarks: { ...(o.placeMarks || {}), [k]: [...((o.placeMarks || {})[k] || []), { at: now, now: ch.now }].slice(-3) } }; }
   }
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && fire.nearest(o, here, 5, true)) o = high.begin(o, now);

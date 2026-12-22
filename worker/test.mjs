@@ -3027,3 +3027,11 @@ test('in the cafe he never stands in the furniture or the walls', async () => {
     const real = Math.random; Math.random = () => 0; try { const s = at(1, 2), m = { ...B.emptyMind(T0), pack: [flint, cube, hot], creations: [], lessons: [] }, r = await B.resolveTry(s, m, { ids: ['p2', 'p3', 'p1'], intent: 'strike sparks into the felt' }, T0, {}, null, async () => { throw new Error('off'); }); assert.ok(r.m.fireEver); assert.equal(r.m.fires.length, 1); assert.ok(!r.m.pack.some((p) => p.id === 'p1')); assert.ok(r.m.events.some((e) => /first time/.test(e.label))); assert.ok(F.lit(r.m)); } finally { Math.random = real; }
   });
 }
+
+test('things in his pack dry when he is under a roof, drizzle does not soak them, and what he did to them stays done', async () => {
+  const W = await import('./src/weathering.js'), C = await import('./src/carry.js'), T0 = 1_800_000_000_000, w = { kind: 'drizzle', tempC: 5.7, humidity: 82, windKmh: 12, rainMm: 0.03, day: false };
+  const run = (roof, wx = w) => { let m = { pack: [{ id: 'p1', name: 'a handful of long, tough vines', wet: 70 }], out: [], events: [], weatheredAt: T0 }; for (let i = 1; i <= 36 * 12; i++) m = W.weatherAll(m, wx, T0 + i * 300_000, 'hill', 250, roof); return m; };
+  assert.ok(run(true).pack[0].wet < 28 && run(false).pack[0].wet < 28, String(run(false).pack[0].wet)); assert.ok(run(false, { ...w, kind: 'storm', rainMm: 5 }).pack[0].wet > 70);
+  const v = C.worked({ id: 'p1', name: 'vines', note: 'Green and bendy.' }, 'two strands are tied in a knot.', T0); assert.equal(v.note, 'two strands are tied in a knot. Green and bendy.'); assert.equal(C.worked(C.worked(v, 'cut short', 1), 'wound round a stick', 2).note, 'cut short. wound round a stick. Green and bendy.');
+  const m = C.rememberKnot({ pack: [{ id: 'p10', name: 'a handful of long, tough vines', note: 'Green.' }], lessons: [{ text: 'He ties a plain knot in one length' }] }); assert.match(m.pack[0].note, /plain knot\. Green/); assert.equal(C.rememberKnot(m), m);
+});
