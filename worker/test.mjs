@@ -2520,3 +2520,21 @@ test('model calls are counted per kind, failures are kept for the Mind tab and a
   assert.match(capped.errors[0], /daily limit/);
   brain.loadHealth(null);
 });
+
+test('clay left in the rain does not come out as a hard tile, and the old tile goes soft in his pack', async () => {
+  const trial = await import('./src/trial.js');
+  const brain = await import('./src/brain.js');
+  const clay = { id: 'p1', name: 'lump of clay', note: '' };
+  const hard = { name: 'ridged clay tile', note: 'a flat tile that dried hard with its rings kept', traits: ['hard', 'flat'] };
+  const soft = trial.softenClay(hard, [clay], 'a ridged tile left out in the rain; the tile dries hard');
+  assert.match(soft.name, /soft wet clay/);
+  assert.ok(soft.traits.includes('soft'));
+  assert.equal(trial.softenClay(hard, [clay], 'dried by the fire he lit and then baked in the embers').name, 'ridged clay tile');
+  assert.equal(trial.softenClay({ name: 'twig bundle', note: 'dry' }, [clay], 'rain on it').name, 'twig bundle');
+  const m = { pack: [{ id: 'p4', name: 'ridged clay tile', note: 'dried hard' }, { id: 'p5', name: 'sticks' }], events: [] };
+  const out = brain.slumpTile(m, 5);
+  assert.match(out.pack[0].name, /soft wet clay/);
+  assert.equal(out.pack[1].name, 'sticks');
+  assert.ok(out.events.some((e) => /never a tile/.test(e.label)));
+  assert.equal(brain.slumpTile(out, 6), out);
+});

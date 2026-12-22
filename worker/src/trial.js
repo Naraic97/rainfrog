@@ -106,6 +106,15 @@ export function readJudge(text, ids) {
   return { what, usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
 }
 
+// Clay left in rain or water does not harden, whatever the judge writes: it stays soft and slumps. A backstop for the physics rule in the prompt.
+export function softenClay(it, usedItems, text) {
+  const usedClay = (usedItems || []).some((i) => /\b(clay|mud)\b/i.test(`${i.name}`));
+  const wet = /\b(rain\w*|puddle|wet\w*|soak\w*|damp|water\w*)\b/i.test(text), fired = /\b(fire|fired|kiln|hearth|baked|embers?)\b/i.test(text);
+  const hard = /\b(tile|brick|hard\w*|set|baked|fired|tablet|slab|dried)\b/i.test(`${it.name} ${it.note}`);
+  if (!usedClay || !wet || fired || !hard || !/\b(clay|mud|tile|brick|tablet|slab)\b/i.test(`${it.name} ${it.note}`)) return it;
+  return { name: 'soft wet clay with marks pressed in it', note: 'It was left in the wet and has not hardened. It is soft and slumps, and the marks are fading.', traits: cleanTraits(['soft', 'wet', 'heavy']) };
+}
+
 // apply the verdict to his pack. Used-up things go first so the new ones have room.
 export function applyTry(m, req, items, verdict, now) {
   let pack = (m.pack || []).map((p) => ({ ...p }));
@@ -113,7 +122,8 @@ export function applyTry(m, req, items, verdict, now) {
   pack = pack.filter((p) => !verdict.usedUp.includes(p.id));
   pack = pack.map((p) => (verdict.worn.includes(p.id) || (items.some((i) => i.id === p.id) && !verdict.usedUp.includes(p.id)) ? { ...p, lastUsedAt: now, ...(verdict.worn.includes(p.id) ? { worn: (p.worn || 0) + 1 } : {}) } : p));
   const made = [];
-  for (const it of verdict.items) {
+  for (const it0 of verdict.items) {
+    const it = softenClay(it0, items, `${req.intent} ${verdict.what}`);
     if (pack.length >= MAX_PACK) break;
     const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
     packNext += 1; pack.push(item); made.push(item);

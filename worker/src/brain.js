@@ -1140,6 +1140,16 @@ export function tidyClay(sim, m, now) {
   return { ...m, creations: kept, pack, packNext, events, clayTidy: now };
 }
 
+// One time: the clay tile that was left in the rain was never a tile. Rain keeps clay soft, so it went back to a soft lump with the marks fading.
+export function slumpTile(m, now) {
+  if (m.tileSlumped) return m;
+  const hit = (m.pack || []).find((p) => /\bclay tile\b/i.test(p.name || '') && /ridg|ring/i.test(`${p.name} ${p.note || ''}`));
+  if (!hit) return { ...m, tileSlumped: now };
+  const pack = m.pack.map((p) => (p.id === hit.id ? { ...p, name: 'soft wet clay with faint rings pressed in it', note: 'It was left out in the rain, so it never hardened. It is soft and has slumped, and the ring marks are fading.', traits: ['soft', 'wet', 'heavy'] } : p));
+  const events = [...(m.events || []), { t: now, kind: 'make', label: 'looked at the ridged clay I left out in the rain: it had not hardened at all, it was soft and had slumped, with the rings fading. It was never a tile', text: null }].slice(-KEEP_EVENTS);
+  return { ...m, pack, events, tileSlumped: now };
+}
+
 // One time: put back the pieces the tidy above should have left alone (see restore.js). Anything already there is left as it is.
 export function restoreClay(m, now) {
   if (m.clayRestored || !m.clayTidy || !(m.events || []).some((e) => /took apart the old pieces I never went back to, 19 of them/.test(e.label || ''))) return m; // only the frog whose tidy took these 19 pieces

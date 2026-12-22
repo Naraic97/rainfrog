@@ -1,7 +1,7 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { heightAt, nearWater } from './terrain.js?v=20261221r';
-import { PLACES, CAFE } from './life.js?v=20261221r';
+import { heightAt, nearWater } from './terrain.js?v=20261221s';
+import { PLACES, CAFE } from './life.js?v=20261221s';
 
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
