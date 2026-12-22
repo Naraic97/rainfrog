@@ -1,296 +1,6 @@
 {
  "events": [
   {
-   "t": 1797906583290.491,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797906583290.491,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797906620790,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
-   "text": null
-  },
-  {
-   "t": 1797906620790,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797907193056.1501,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797907193056.1501,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797907253664,
-   "kind": "workshop",
-   "label": "Picked up rain stone shelter at the shrine to take to the workshop bench. I sniffed the cold, damp stone shelter and crept under its dark space, which fits a frog well. I lifted the shelter with my front feet to see how heavy it is, and I kept it ready to carry to my bench later.",
-   "text": "It feels like a dry place made just for rain, and I want to keep it safe."
-  },
-  {
-   "t": 1797907445209.6355,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, what do the tall ones put over their feet and bodies?"
-  },
-  {
-   "t": 1797907451209.6355,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797907504959,
-   "kind": "make",
-   "label": "tried whether turning the pegs with a twig tightens the drum skin and makes the thump ring higher",
-   "text": "He sets a brittle twig under the first wooden peg and levers it round, and the stick snaps with a dry crack before the peg moves. He tries a second twig on the same peg and it turns a quarter turn, drawing the cream skin a little tighter across the warm wood. When he taps the skin again the thump comes back a shade higher and shorter, though it still sounds mostly like a deep thump."
-  },
-  {
-   "t": 1797907751209.6355,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, did you leave the cold stone shelter at the shrine for me?"
-  },
-  {
-   "t": 1797907757209.6355,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797907791949.274,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797908691949.274,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797908711949.274,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797908891949.274,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797908923511.0044,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797909403511.0044,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797909456083,
-   "kind": "browse",
-   "label": "read about Friction drum: how it is done at the cafe (looked up “how: tightening a drum skin over a wooden body”)",
-   "text": "A friction drum is a pot or hollow vessel with a skin pulled tight over its top. A stick, a bundle of horsehair, or a reed is tied to the middle of the skin. You make the sound by rubbing the stick, not by hitting the skin. To make one, first find a clay pot, a hollow log, a wooden tub, or a bucket. Some have open…"
-  },
-  {
-   "t": 1797909713529.153,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797909713529.153,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A skin drawn over a wooden body must be pulled tight at the edge. I will read how it is done, then test it on the rawhide cap or the hide skin.\""
-  },
-  {
-   "t": 1797910073529.153,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797910103151.9106,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797910133265,
-   "kind": "refused",
-   "text": "TRY: nothing came of it this time. You can try again soon."
-  },
-  {
-   "t": 1797911003151.9106,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797911049269,
-   "kind": "browse",
-   "label": "read about Rawhide at the cafe (looked up “wikipedia: rawhide”)",
-   "text": "Rawhide is skin from an animal that has not been worked to make it soft. A hide is taken from the animal, the hair is scraped off with a sharp stone, and the skin is stretched on a frame of sticks and left in the sun to dry. When it is dry it is stiff, hard, and pale yellow. If it gets wet again it becomes soft for…"
-  },
-  {
-   "t": 1797911313170.0593,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797911313170.0593,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797911342792.817,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797911361733,
-   "kind": "make",
-   "label": "tried whether the wet hide skin, dried tight over its stone and pegged, gives a ring when tapped",
-   "text": "He wets the hide skin over its stone, lets it dry tight again in the cool air, and taps it with a fingertip. It gives the same short, dull knock as before, with no ring in it, and the rim still wrinkles slightly where the pegs hold it."
-  },
-  {
-   "t": 1797911822792.817,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797911854354.5474,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797912454354.5474,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797912497763,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
-   "text": null
-  },
-  {
-   "t": 1797912497763,
-   "kind": "radio",
-   "label": "left the radio playing (EPIC CLASSICAL - Classical Music For Sleep) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797912497763,
-   "kind": "make",
-   "label": "tried whether a leather lashing pulled round the rim, while the wet cap dries slowly, draws the skin tight…",
-   "text": "He wets the rawhide cap again over its stone and wraps the soft leather strip round the rim, pulling it hard and knotting it at the base so the knot holds. As the hide dries in the cool air it shrinks and draws tighter under the lashing, and the wrinkles at the rim smooth out. When he taps it now the knock is sharper and a little higher, with a faint thin edge to it, though it still does not quite ring."
-  },
-  {
-   "t": 1797912497763,
-   "kind": "learned",
-   "label": "took from “Rawhide”",
-   "text": "Rawhide dries hard and stiff, and it softens again when wet, so it can be pulled tight while damp. It is a different thing from the hide skin I already tried, and I want to see what lacing the rim does."
-  },
-  {
-   "t": 1797912497763,
-   "kind": "browse",
-   "label": "read about Indigenous music of North America: how it is done at the cafe (looked up “how: lacing a rawhide drum head”)",
-   "text": "Indigenous music of North America: how it is done Drums matter most in the music of the American Indian peoples. Each people has its own ways of making its drums and playing them. For the big drums used in dancing, the making is much the same for most peoples. Take a wooden frame, or a log that has been carved and…"
-  },
-  {
-   "t": 1797912584694,
-   "kind": "skill",
-   "label": "got better at flint and rawhide (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797912768596.1985,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797912768596.1985,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1797912948596.1985,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797912982795.7332,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797913342795.7332,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797913367372.2432,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
    "t": 1797913392307,
    "kind": "make",
    "label": "tried whether wet hide pulled tight with a leather lashing rings once it dries",
@@ -784,6 +494,310 @@
    "kind": "use",
    "place": "workshop",
    "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797927013880.2634,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797927046191.823,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797927046191.823,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797927346191.823,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797927378503.3826,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797927858503.3826,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797927890814.9421,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797928130814.9421,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797928163126.5017,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797928268323,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797928643126.5017,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797928675438.0613,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797928699938,
+   "kind": "workshop",
+   "label": "Picked up a flat stone roof propped on two pebbles at the shrine to take to the workshop bench. I hop up beside the flat stone roof and feel its cold, smooth top, then watch the drips slide off its lip in one thin line. I will take it to my workshop bench later, where I can listen to the drips and the stone.",
+   "text": "The steady drip and the cold stone make me feel calm and curious, like rain is talking to me."
+  },
+  {
+   "t": 1797928915438.0613,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797928947749.6208,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797929427749.6208,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the bug patch before carrying on"
+  },
+  {
+   "t": 1797929427749.6208,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797930032918.975,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797930126217,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797930065072.4604,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797930305072.4604,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797930337384.02,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797930817384.02,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797930849695.5796,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797931033754.2551,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797931061886.2126,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797931132975,
+   "kind": "make",
+   "label": "tried whether a binding of leather scrap and sticks can hold a hide rim taut",
+   "text": "He lashes the leather scrap and the sticks together into a crossed frame and sets it over the wet rawhide cap, then twists it tight. The brittle dry sticks crack at their joints under the pull, and the leather stretches and goes rough where it bites. As the cap dries, the knock sharpens a little more, but it still does not ring."
+  },
+  {
+   "t": 1797931661886.2126,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797931694197.7722,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Look at the vines. Peel the skin back with my hands and feel the fibres before deciding anything.\""
+  },
+  {
+   "t": 1797931946520,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1797932054197.7722,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797932086509.3318,
+   "kind": "touch",
+   "place": null,
+   "label": "ringing the wind chime (calls chime)",
+   "text": null
+  },
+  {
+   "t": 1797932215027.677,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797932238654.803,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797932478654.803,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797932668951.8145,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797932698473.277,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797933178473.277,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797933210784.8367,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797933210784.8367,
+   "kind": "go",
+   "place": "berrybush",
+   "label": "having a look around at the berry bush",
+   "text": null
+  },
+  {
+   "t": 1797933248819.5254,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797933608819.5254,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797933645561.0242,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1797934022302.523,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797934060337.2117,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
    "text": null
   }
  ]

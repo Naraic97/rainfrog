@@ -1,29 +1,23 @@
 {
-  "at": 1797926901175,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -1.11,
-  "near": "the workshop",
+  "at": 1797934123849,
+  "x": -4.5,
+  "z": -9.6,
+  "yaw": -2.38,
+  "near": "the offering shrine",
   "inCafe": false,
   "views": {
-    "ahead": "A brown wooden enclosure with a dark floor surrounds a low shelf holding a white cup, a dark box, a red ball and some grey lumps. Several small yellow balls and a purple ball lie on the floor, with a grey rock in the middle. Beyond the wall, dark green pointed trees stand under a grey sky.",
-    "to your right": "On the right, a tall wooden fence with a glassy roof and a pale tan wall runs along the grass. On the left, a brown wall stands close, with a purple ball at its base. Further off, a small round green tree sits in a reddish pot, and white balls lie scattered on the grass.",
-    "behind you": "A blue-topped umbrella stands on a pole near a brown tub and a small brown cylinder. A round brown basket and a wooden stick are close in front, with a purple ball on the grass nearby. Far away, low green hills, trees and a few grey rocks fill the wide flat ground under pale sky.",
-    "to your left": "A large brown dome shape with small brown legs sits in the grass close by. A brown basket on a stick and a wooden stick lie beside it. In the distance, many dark green pointed trees and rounded green trees cover a sloping hillside, and a small owl-like figure perches on a brown block.",
-    "above": "Seen from high above, a round green island is dotted with small trees, grey stones and a few buildings. Two round ponds sit at the upper right and centre, a blue pond lies lower middle, and a small square building with a striped awning is at upper left. Pale yellow paths run outward from the middle."
+    "ahead": "Dark wooden roof edge hangs overhead, with a tall grey pillar at the top right and a flat grey ledge filling the lower half. Beyond the ledge sit a dark green cone tree, a round bushy green tree, and a small dark green ball bush. The ground slopes away to the left, with a tall green plant topped by red blooms.",
+    "to your right": "A grey pillar stands at the far left, close to a flat grey ledge in the foreground. Tall brown-trunked trees with round dark green tops rise on a grassy hill. Small purple round shapes are scattered across the grass, and a few thin green cones stand nearby.",
+    "behind you": "A big brown clay shape with a wide top sits close in front, and a larger brown rim curves in at the right. Further off, an orange umbrella hangs over a small table, and several dark brown posts stand near it. Cone trees and round green trees line the far ground under a pale sky.",
+    "to your left": "A wooden frame with a pale roof and a low beige wall stands at the left, with a thin row of small lights strung along it. In the middle is a tiered clay shape, and a shallow clay bowl sits at the left edge. A round purple ball lies on the grass, and a tall green plant with pink tops stands at the right.",
+    "above": "Seen from above, the island is a round patch of grey-green ground ringed by trees. A small square tan area with red and white stripes sits at the upper left, and two round ponds sit in the middle and upper right. Several dark round holes and a pale green circle break up the grass, and the rest is mostly open ground."
   },
   "made": [
     {
       "id": "cmxvavolx",
       "kind": "own",
       "name": "clay bench",
-      "text": "A blue umbrella stands over a round pale table with a small grey cup. A brown rectangular block and a dark brown stool sit on the grass, with a potted green plant with a pink ball beside it. White, purple and pink balls lie in the foreground, and a brown tub and a big brown shape sit behind."
-    },
-    {
-      "id": "cmxx51r2h",
-      "kind": "own",
-      "name": "stone rim",
-      "text": "A blue-grey pond fills the left side, with a brown flat ring of grey stones sitting on its edge. Scattered white, pink and yellow balls lie on the grass. A brown stump with a hollow top stands behind, and a dark green bush rounds out the right side under a green hill."
+      "text": "A brown shelf with small jars sits at the top left, under a blue umbrella over a small round table. A brown block stands in the middle, with a round dark stool beside it. Scattered white"
     }
   ]
 }
