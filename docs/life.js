@@ -608,8 +608,8 @@ function crossesCafe(a, b, pad = 0.55) {
 // walk round the outside of the building instead of through it (round one corner, or two when it is the far side)
 function detour(a, b) {
   if (!crossesCafe(a, b)) return [b];
-  const cx = CAFE.hw + 0.95, cz = CAFE.hd + 0.95;
-  const corners = [[-cx, -cz], [cx, -cz], [cx, cz], [-cx, cz]].map(([x, z]) => CAFE.w(x, z));
+  const cx = CAFE.hw + 1.15, cz = CAFE.hd + 0.95, cf = CAFE.hd + 2.9; // at the front he goes round the tables too
+  const corners = [[-cx, -cz], [cx, -cz], [cx, cf], [-cx, cf]].map(([x, z]) => CAFE.w(x, z));
   const len = (pts) => pts.reduce((sum, p, i) => sum + (i ? dist(pts[i - 1], p) : 0), 0);
   let best = null;
   const tryPath = (mid) => {
@@ -649,10 +649,12 @@ function roundShed(a, b) {
   for (let i = 0; i < 4; i++) for (const mid of [[C[i]], [C[i], C[(i + 1) % 4]], [C[(i + 1) % 4], C[i]]]) { const l = [a, ...mid, b]; if (l.some((p, k) => k && crossesShed(l[k - 1], p))) continue; const n = len(l); if (!best || n < best.n) best = { n, mid }; }
   return best ? [...best.mid, b] : [b];
 }
-const LUMPS = [{ ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 }];
+const LUMPS = [{ ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
+  ...[-1, 1].map((s) => ({ ...CAFE.w(s * 2.65, CAFE.hd + 1.33), r: 1.32, open: CAFE.w(s * 2.8, CAFE.hd + 3.15) }))]; // the last two are the tables and stools in front of the cafe
 function roundLump(c, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, u = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.z - a.z) * dz) / (L * L))), nx = a.x + dx * u - c.x, nz = a.z + dz * u - c.z, n = Math.hypot(nx, nz);
   if (n >= c.r - 0.01 || u <= 0 || u >= 1) return [b];
+  if (c.open && dist(a, c.open) > 0.3 && dist(b, c.open) > 0.3 && CAFE.local({ x: c.x + nx, z: c.z + nz }).z < CAFE.hd + 1.5) return [c.open, b]; // the side away from the cafe wall: he does not fit between
   const k = (c.r + 0.45) / (n || 1), via = n > 0.02 ? { x: c.x + nx * k, z: c.z + nz * k } : { x: c.x - (dz / L) * (c.r + 0.45), z: c.z + (dx / L) * (c.r + 0.45) };
   return [via, b];
 }

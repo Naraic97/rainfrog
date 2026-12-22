@@ -1,7 +1,7 @@
 // Striking flint. The frog knocks his flint with a harder stone and the island decides what comes of it:
 // a sharp flake (about half the time), only a useless chip, or the flint breaking up. Nothing here is told to him in advance.
 
-export const STRIKE_EVERY_MS = 20 * 60_000;
+export const STRIKE_EVERY_MS = 60_000; // stone does not need to rest: this only stops two blows landing in the same breath
 export const HAMMER_NEAR = 7; // how close to the workshop's stones he has to be, if he is not holding one
 export const FLINT_STRIKES = 5; // a piece of flint gives out after this many strikes
 export const MAX_PACK = 8;

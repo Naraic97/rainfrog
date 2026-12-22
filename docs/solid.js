@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zn';
+import { PLACES, CAFE } from './life.js?v=20261221zr';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -12,6 +12,7 @@ function addBox(place, d, w, depth) { const o = out(place, d); boxes.push({ x: o
   wall(-(W + G) / 2, D, (W - G) / 2, T); wall((W + G) / 2, D, (W - G) / 2, T);
   const bk = CAFE.w(W - 0.25, CAFE.local(CAFE.nook).z); boxes.push({ x: bk.x, z: bk.z, hw: 0.17, hd: 1.3, a: CAFE.a }); // the bookcase
 }
+for (const s of [-1, 1]) { const t = CAFE.w(s * 2.6, CAFE.hd + 1.3); circles.push({ x: t.x, z: t.z, r: 0.62 }); } // the tables out the front
 addBox(PLACES.workshop, 2.1, 2.8, 2.2);   // the workshop shed
 addBox(PLACES.radio, 0.9, 0.9, 0.7);      // the radio on its crate
 { const s = out(PLACES.shrine, 0.9); circles.push({ x: s.x, z: s.z, r: 0.7 }); } // the offering shrine

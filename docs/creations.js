@@ -1,13 +1,13 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zn';
-import { heightAt } from './terrain.js?v=20261221zn';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zn';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zn';
-import * as shapesMod from './shapes.js?v=20261221zn';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zn';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zn';
+import { HOME } from './life.js?v=20261221zr';
+import { heightAt } from './terrain.js?v=20261221zr';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zr';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zr';
+import * as shapesMod from './shapes.js?v=20261221zr';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zr';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zr';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -236,7 +236,7 @@ export function makeCreations(scene) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
       // a design that was recoloured or redrawn since last time (grey clay turned to clay, say) is built again
-      const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}`).join('') : '';
+      const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}${(q.size || [])[0]}${(q.pos || [])[1]}`).join('') + `|${c.x},${c.z},${c.up || 0}` : '';
       if (items.has(c.id) && c.kind === 'own' && c.model && items.get(c.id).msig !== msig) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
@@ -246,8 +246,8 @@ export function makeCreations(scene) {
       if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
-      g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z), c.z);
-      g.rotation.y = room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2;
+      g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z) + (Number(c.up) || 0), c.z);
+      g.rotation.y = c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
       items.set(c.id, { cond: c.cond, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
@@ -357,7 +357,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
+  const sig = (o) => `${o.up || 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
   function syncSmall(list) {
     const ids = new Set();
     for (const o of Array.isArray(list) ? list : []) {
@@ -367,7 +367,7 @@ export function makeCreations(scene) {
       if (had && had.sig === sig(o)) continue;
       if (had) scene.remove(had.g);
       const g = smallThing(o);
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z), o.z); g.rotation.y = o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28;
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28;
       scene.add(g); small.set(o.id, { g, sig: sig(o) });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }

@@ -2908,3 +2908,16 @@ test('gold is rare, real and never named for him', async () => {
     assert.ok(go('picked up at the running water, worn round and smooth by running water') >= go('picked up at the hill') + 12);
   });
 }
+
+{
+  const C = await import('./src/carry.js'), L = await import('../docs/life.js'), T0 = Date.parse('2026-12-20T12:00:00Z');
+  test('what he made can be lifted and set on top of the shrine, and is still the same thing', () => {
+    const c = { id: 'cmxv19vsx', kind: 'own', name: 'clay face', desc: 'a face', x: -8.8, z: 4.6, at: T0 - 9e6, model: { v: 1, parts: [] } };
+    assert.ok(C.canCarry(c, T0) && !C.canCarry({ ...c, name: 'clay bench' }, T0) && !C.canCarry({ ...c, kind: 'plant' }, T0));
+    const it = C.toPack(c, 'p4', T0), top = C.topSpot('on top of the shrine', { creations: [], out: [] }), slab = C.topSpot('the shrine slab, up on it', { creations: [], out: [] });
+    assert.ok(top.up > slab.up); assert.equal(C.topSpot('the shrine', {}), null); assert.equal(C.topSpot('by the pond', {}), null);
+    const back = C.setAgain(it, top); assert.equal(back.id, c.id); assert.equal(back.up, top.up); assert.notEqual(back.x, c.x);
+    const full = [0, 1, 2].reduce((l) => [...l, { ...c, ...C.topSpot('on top of the shrine', { creations: l, out: [] }) }], []); assert.ok(C.topSpot('on top of the shrine', { creations: full, out: [] }).full);
+  });
+  test('he reads as one who can pick up what he made by its id', async () => { const B = await import('./src/brain.js'); const r = B.readReply('=== THOUGHT ===\nI will move it.\n=== PICK UP ===\n[cmxv19vsx] | to move it\n=== PUT DOWN ===\np4 | on top of the shrine | there'); assert.equal(r.pickUp, 'cmxv19vsx'); assert.equal(r.putWhere, 'on top of the shrine'); });
+}

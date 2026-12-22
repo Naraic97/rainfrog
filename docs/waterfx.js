@@ -1,15 +1,18 @@
 // Water that moves: the puddle itself (it grows a little in the rain), raindrop ripples on the pond and the puddle, splashes when the frog
 // goes into the water or sits in the puddle, and a drip trail while it swims. Only drawing, no data. The frog cannot change this file.
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zn';
-import { PLACES } from './life.js?v=20261221zn';
+import { waterMaterial } from './water.js?v=20261221zr';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zr';
+import { PLACES } from './life.js?v=20261221zr';
 
-export function makeWaterFx(THREE, scene) {
+export function makeWaterFx(THREE, scene, sky) {
   const g = new THREE.Group();
   const P = { x: PLACES.puddle.x, z: PLACES.puddle.z };
   const puddleY = heightAt(P.x, P.z) + 0.025;
   // the puddle: a shallow shine on the ground, rounder and wider when it has been raining
-  const puddle = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ color: 0x6fa7c0, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.78, depthWrite: false }));
-  puddle.rotation.x = -Math.PI / 2; puddle.position.set(P.x, puddleY, P.z); puddle.scale.set(0.95, 0.75, 1); g.add(puddle);
+  // the same moving water as the pond, only a hand deep, with an uneven edge
+  const pg = new THREE.RingGeometry(0.001, 1, 72, 14); pg.rotateX(-Math.PI / 2); { const v = pg.attributes.position, d = new Float32Array(v.count); for (let i = 0; i < v.count; i++) { const x = v.getX(i), z = v.getZ(i), a = Math.atan2(z, x), k = 1 + 0.05 * Math.sin(a * 3 + 1) + 0.035 * Math.sin(a * 7); d[i] = (1 - Math.hypot(x, z)) * 0.3; v.setXYZ(i, x * k, 0, z * k); } pg.setAttribute('depth', new THREE.BufferAttribute(d, 1)); }
+  const puddle = new THREE.Mesh(pg, waterMaterial(THREE, { sky, shallow: 0x93b9b4, deep: 0x4d8496, clear: 0.26, wave: 0.11, scale: 0.7, foam: 0.25 }));
+  puddle.position.set(P.x, puddleY, P.z); puddle.scale.set(1.75, 1, 1.4); g.add(puddle);
 
   // a pool of rings that spread and fade
   const rings = [];
@@ -42,9 +45,8 @@ export function makeWaterFx(THREE, scene) {
     update(t, dt, frog, swimming, mode, wet, level = 0) {
       const step = Math.min(0.1, dt || 0.016);
       // the puddle fills a little in the rain and shrinks as it dries
-      const want = wet ? 1.12 : 0.95;
-      puddle.scale.x += (want - puddle.scale.x) * Math.min(1, step * 0.4); puddle.scale.y = puddle.scale.x * 0.8;
-      puddle.material.opacity = 0.7 + Math.sin(t * 0.8) * 0.04 + (wet ? 0.08 : 0);
+      const want = wet ? 2.0 : 1.75;
+      puddle.scale.x += (want - puddle.scale.x) * Math.min(1, step * 0.4); puddle.scale.z = puddle.scale.x * 0.8;
       // raindrops land on the water
       if (wet && t > nextRain) {
         nextRain = t + 0.12 + Math.random() * 0.16;

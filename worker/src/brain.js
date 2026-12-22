@@ -8,6 +8,7 @@ import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
 import * as knap from './knap.js';
+import * as carry from './carry.js';
 import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
@@ -499,7 +500,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
     ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
-    ...((m.pack || []).length < MAX_PACK_G && (shelf.keptList(m.workshop).length || (m.out || []).length) ? ['=== PICK UP ===  (optional: take something back into your pack, from your workshop or from where you left it. One line: its id | why)', 'the id | a few words'] : []),
+    ...((m.pack || []).length < MAX_PACK_G && (shelf.keptList(m.workshop).length || (m.out || []).length || carry.liftable(sim, m, now).length) ? [`=== PICK UP ===  (optional: take something back into your pack, from your workshop or from where you left it.${carry.liftable(sim, m, now).length ? ` Things you made that stand near you and are small enough to lift: ${carry.liftable(sim, m, now).map((c) => `[${c.id}] ${c.name}`).join(', ')}.` : ''} One line: its id | why)`, 'the id | a few words'] : []),
     ...((m.pack || []).length ? ['=== PUT DOWN ===  (optional: set something from your pack down and leave it. In the workshop it is kept on the shelf, under cover. Anywhere else it lies there in whatever the weather and that place do to it, until you come back for it. One line: its id | the place | why)', 'p1 | a place | a few words'] : []),
     ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something that lies or grows on the island, wherever you have noticed it. It goes in your pack. You can do this about every half hour. One line: place | what)', 'place | what you pick up'] : []),
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
@@ -609,10 +610,11 @@ export function readReply(text, maxSteps = 5) {
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const pdl = section('PUT DOWN').split('\n')[0].split('|').map((x) => x.trim());
+  const madeId = (x) => { const mm = /^\W*(c[a-z0-9]{7,11})\b/i.exec(String(x || '')); return mm ? mm[1].toLowerCase() : null; };
   const idOf = (x) => { const mm = String(x || '').match(/\b([posw]\d+)\b/i); return mm ? mm[1].toLowerCase() : null; };
   const putDown = idOf(pdl[0]) && idOf(pdl[0])[0] === 'p' ? idOf(pdl[0]) : null, putWhere = pdl[1] || '';
   const pul = section('PICK UP').split('\n')[0].split('|').map((x) => x.trim());
-  const pickUp = idOf(pul[0]) || (/\bn\d+\b/i.exec(pul[0] || '') || [])[0] || null;
+  const pickUp = idOf(pul[0]) || (/\bn\d+\b/i.exec(pul[0] || '') || [])[0] || null || madeId(pul[0]);
   const taste = parseTaste(section('TASTE'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
@@ -1335,7 +1337,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   if (v.effect) for (const [k, x] of Object.entries(v.effect)) if (typeof needs[k] === 'number') needs[k] = Math.min(100, needs[k] + x);
   // what he changed about something that stays where it is
   for (const ch of v.changes || []) {
-    if (targets.some((x) => x.type === 'made' && x.id === ch.id)) o = { ...o, creations: o.creations.map((c) => (c.id === ch.id ? { ...c, changed: [...(c.changed || []), { at: now, now: ch.now }].slice(-3) } : c)) };
+    if (targets.some((x) => x.type === 'made' && x.id === ch.id)) o = { ...o, creations: o.creations.map((c) => (c.id === ch.id ? { ...c, changed: [...(c.changed || []), { at: now, now: ch.now }].slice(-3), ...(c.kind === 'own' ? { desc: mind.clip(`${ch.now}. ${c.desc || ''}`, 260), designOk: false, designTries: 0 } : {}) } : c)) };
     else if (ch.id === 'here') { const k = placeId || 'open'; o = { ...o, placeMarks: { ...(o.placeMarks || {}), [k]: [...((o.placeMarks || {})[k] || []), { at: now, now: ch.now }].slice(-3) } }; }
   }
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && high.hasFire(o.creations)) o = high.begin(o, now);
@@ -1534,13 +1536,17 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // picking something back up from the workshop
   let shelfed = null, out = m.out || [];
   if (r.pickUp) {
-    const lying = out.find((i) => i.id === r.pickUp);
+    const lying = out.find((i) => i.id === r.pickUp), stood = creations.find((c) => c.id === r.pickUp && carry.canCarry(c, now));
     const w1 = btn.workshop || m.workshop;
     const it = lying || (w1 && w1.items.find((i) => i.id === r.pickUp && (i.where === 'bench' || i.where === 'shelf') && !i.button));
-    if (!it) problems.push(pack.some((p) => p.id === r.pickUp) ? 'PICK UP: you already have that in your pack' : 'PICK UP: that is not anywhere you left it');
+    if (!it && !stood) problems.push(pack.some((p) => p.id === r.pickUp) ? 'PICK UP: you already have that in your pack' : 'PICK UP: that is not anywhere you left it');
     else if (pack.length >= MAX_PACK_G) problems.push('PICK UP: your pack is full. Set something down first.');
-    else if (lying) {
-      const { place, at2, leftAt, seen, x, z, y, wild, goneAt, melts, of, ...rest } = lying;
+    else if (stood) {
+      pack = [...pack, carry.toPack(stood, `p${packNext}`, now)]; packNext += 1; creations = creations.filter((c) => c.id !== stood.id);
+      next.queue = [{ a: 'go', place: nearestPlaceId(stood.x, stood.z) }, ...(next.queue || [])].slice(0, maxSteps);
+      add(`lifted ${stood.name} from where it stood and took it with me`, 'make');
+    } else if (lying) {
+      const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...rest } = lying;
       const c = weathering.conditionOf(rest);
       pack = [...pack, { ...rest, key: c.key }]; out = out.filter((i) => i.id !== lying.id);
       next.queue = [{ a: 'go', place: place === 'fire' ? 'workshop' : place }, ...(next.queue || [])].slice(0, maxSteps);
@@ -1556,9 +1562,10 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // setting something down: on the workshop shelf it keeps under cover; anywhere else it lies out in the weather until he comes back for it
   if (r.putDown) {
     const it = pack.find((p) => p.id === r.putDown);
-    const where = leaveSpot(r.putWhere, creations, sim.found);
+    const top = carry.topSpot(r.putWhere, { creations, out }), where = top && !top.full ? top : leaveSpot(r.putWhere, creations, sim.found);
     const w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
     if (!it) problems.push('PUT DOWN: that is not in your pack');
+    else if (top && top.full) problems.push(`PUT DOWN: there is no room left ${top.at}`);
     else if (where && where.id !== 'workshop') {
       const spot = where.id === 'burrow' ? freeHomeSpot(out, creations) : null;
       if (where.id === 'burrow' && !spot) problems.push('PUT DOWN: there is no room left in your burrow. Take something out first.');
@@ -1567,8 +1574,9 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         const c = weathering.conditionOf(it);
         pack = pack.filter((p) => p.id !== it.id);
         const from = life.PLACES[where.go], a = life.rnd(sim.seed || 1, now, 77) * Math.PI * 2, d = ['puddle', 'pond', 'shallows'].includes(where.id) ? 0.7 : 1.3 + life.rnd(sim.seed || 1, now, 78) * 0.6;
-        const x = spot ? spot.x : Math.round((from.x + Math.cos(a) * d) * 100) / 100, z = spot ? spot.z : Math.round((from.z + Math.sin(a) * d) * 100) / 100;
-        out = [...out, { ...it, x, z, y: spot ? spot.y : 0, place: where.id, at2: where.at, leftAt: now, seen: { key: c.key, text: c.text, at: now } }];
+        const x = top ? top.x : spot ? spot.x : Math.round((from.x + Math.cos(a) * d) * 100) / 100, z = top ? top.z : spot ? spot.z : Math.round((from.z + Math.sin(a) * d) * 100) / 100;
+        if (it.was) creations = [...creations, carry.setAgain(it, { x, z, y: spot && spot.y, up: top && top.up, near: life.PLACES[where.go].name })];
+        else out = [...out, { ...it, x, z, y: spot ? spot.y : 0, ...(top ? { up: top.up } : {}), place: where.id, at2: where.at, leftAt: now, seen: { key: c.key, text: c.text, at: now } }];
         next.queue = [{ a: 'go', place: where.go }, ...(next.queue || [])].slice(0, maxSteps);
         add(`left ${it.name} ${where.at}`, 'make');
       }

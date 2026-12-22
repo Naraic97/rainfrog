@@ -1,8 +1,8 @@
 // The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
 // melts away so his room can be seen: a packed earth floor and an earth ledge round the back wall, dug out of the mound itself. Nothing else is put in here: whatever stands in it, he brought or made.
-import { pictureFlat, artSig } from './art.js?v=20261221zn';
-import { HOME } from './life.js?v=20261221zn';
-import { heightAt } from './terrain.js?v=20261221zn';
+import { pictureFlat, artSig } from './art.js?v=20261221zr';
+import { HOME } from './life.js?v=20261221zr';
+import { heightAt } from './terrain.js?v=20261221zr';
 
 export function makeHome(THREE, scene) {
   const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -51,13 +51,14 @@ export function makeHome(THREE, scene) {
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2 - k * 0.04, 0), stone); b.position.set(s * (Math.sin(DOOR) * R + 0.12 + k * 0.16), 0.08, Math.cos(DOOR) * R + 0.02 - k * 0.12); b.rotation.set(k, s, k * 2); g.add(b); }
 
   // inside: floor, the low foot of the wall and the ledge
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - 0.1, 48), std(0x8b7257)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.035; g.add(floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - 0.28, 48), std(0x8b7257)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.035; g.add(floor);
   const ring = (r0, r1, h, a0, a1, mat) => { // a curved step of earth from angle a0 to a1 (a = 0 is the door)
     const s = new THREE.Shape(); s.absarc(0, 0, r1, a0 + Math.PI / 2, a1 + Math.PI / 2, false); s.absarc(0, 0, r0, a1 + Math.PI / 2, a0 + Math.PI / 2, true);
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 40 }), mat); m.rotation.x = Math.PI / 2; m.position.y = h + 0.02; return m;
   };
-  g.add(ring(R - 0.26, R - 0.12, 0.62, 0.46, Math.PI * 2 - 0.46, std(0x7d664e)));
-  g.add(ring(R - 0.78, R - 0.14, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
+  // the turf bulges in and out, so the foot of the wall is only there once the roof has gone: under it, it would poke through
+  const foot = ring(R - 0.42, R - 0.12, 0.62, 0.46, Math.PI * 2 - 0.46, std(0x7d664e)); g.add(foot);
+  g.add(ring(R - 0.78, R - 0.38, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
   const glow = new THREE.PointLight(0xffd9a6, 0, 5.5, 1.4); glow.position.set(0, 1.9, 0.2); g.add(glow);
 
   // the inside of the back wall stays when the roof goes, so what he draws on it can be seen (from outside it is not there)
@@ -83,7 +84,7 @@ export function makeHome(THREE, scene) {
     const inside = Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35;
     see += ((inside ? 0 : 1) - see) * (1 - Math.exp(-dt * 3.2));
     const o = see > 0.99 ? 1 : see;
-    roof.visible = o > 0.02;
+    roof.visible = o > 0.02; foot.visible = see < 0.9;
     for (const m of roofMats) { m.opacity = o; m.depthWrite = o > 0.95; }
     glow.intensity = (1 - see) * (0.5 + (1 - daylight) * 2.6);
   }

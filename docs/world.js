@@ -1,32 +1,32 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zn';
-import * as life from './life.js?v=20261221zn';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zn';
-import { makeWeather } from './weather.js?v=20261221zn';
-import { makeCritters } from './critters.js?v=20261221zn';
-import { makeHome } from './home.js?v=20261221zn';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221zn';
-import { makeQuill } from './quill.js?v=20261221zn';
-import './voice.js?v=20261221zn';
-import './inspect.js?v=20261221zn';
-import * as solidMod from './solid.js?v=20261221zn';
+import { makeFrog } from './frog.js?v=20261221zr';
+import * as life from './life.js?v=20261221zr';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zr';
+import { makeWeather } from './weather.js?v=20261221zr';
+import { makeCritters } from './critters.js?v=20261221zr';
+import { makeHome } from './home.js?v=20261221zr';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221zr';
+import { makeQuill } from './quill.js?v=20261221zr';
+import './voice.js?v=20261221zr';
+import './inspect.js?v=20261221zr';
+import * as solidMod from './solid.js?v=20261221zr';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zn';
-import { makePond } from './pond.js?v=20261221zn';
-import { makeFlutter } from './flutter.js?v=20261221zn';
-import { tickWater } from './water.js?v=20261221zn';
-import { makeWaterFx } from './waterfx.js?v=20261221zn';
-import { makeStream, streamTint } from './stream.js?v=20261221zn';
-import { makeMirror } from './mirror.js?v=20261221zn';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zn';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zn';
-import { makeFlies } from './flies.js?v=20261221zn';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zn';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zn';
-import './picture.js?v=20261221zn';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zr';
+import { makePond } from './pond.js?v=20261221zr';
+import { makeFlutter } from './flutter.js?v=20261221zr';
+import { tickWater } from './water.js?v=20261221zr';
+import { makeWaterFx } from './waterfx.js?v=20261221zr';
+import { makeStream, streamTint } from './stream.js?v=20261221zr';
+import { makeMirror } from './mirror.js?v=20261221zr';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zr';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zr';
+import { makeFlies } from './flies.js?v=20261221zr';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zr';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zr';
+import './picture.js?v=20261221zr';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -96,7 +96,7 @@ rim.visible = false; // the sea comes up over it now
 const wilds = makeWilds(THREE, scene, sky), stream = makeStream(THREE, scene);
 let brookAt = 0, tripNow = null, tripK = 0, tripCss = '';
 const pondFx = makePond(THREE, scene, sky);
-let waterFx = null; try { waterFx = makeWaterFx(THREE, scene); } catch (e) { console.error('water effects off', e); }
+let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
 addSolids(flora.solids); addSolids(wilds.solids);
 
@@ -118,12 +118,13 @@ const quillChar = makeQuill(THREE, scene, life), flutter = makeFlutter(THREE, sc
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 
 // which way round to stand so that no tree is between the viewer and him: the smallest turn from the way it wants to look that gives a clear view
-let frame20 = 0, swing = 0;
+let frame20 = 0, swing = 0, hidden = 0;
 const tallThings = [...flora.tall, ...wilds.tall];
 function clearSide(want, far) {
   const T = camTarget, D = far + (Math.min(far, 7) - far) * wilds.canopy(T.x, T.z), close = tallThings.filter((t) => Math.hypot(t.x - T.x, t.z - T.z) < D + 1.5);
-  if (!close.length) return 0;
+  if (!close.length) { hidden = 0; return 0; }
   const inWay = (yaw) => { const dx = Math.sin(yaw), dz = Math.cos(yaw); let n = 0; for (const t of close) { const u = (t.x - T.x) * dx + (t.z - T.z) * dz; if (u > 0.4 && u < D + 0.6 && Math.abs((t.x - T.x) * dz - (t.z - T.z) * dx) < t.r + 0.35 + 0.35 * (1 - u / D)) n += 1; } return n; };
+  hidden = inWay(view.yaw);
   let best = swing, score = inWay(want + swing) + Math.abs(swing) * 0.12 - 0.25; // it stays where it is unless somewhere is really better
   for (let k = 0; k <= 15; k++) for (const o of k ? [k * 0.2, -k * 0.2] : [0]) { const c = inWay(want + o) + Math.abs(o) * 0.12; if (c < score) { score = c; best = o; } }
   return best;
@@ -289,7 +290,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zn'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zr'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -465,7 +466,7 @@ renderer.setAnimationLoop(() => {
     const look = home.lookIn(p.x, p.z) ?? heading + 0.4; // at home with pictures up, the view comes round to the wall
     if (frame20++ % 20 === 0) swing = clearSide(look, view.dist * (aspect < 0.9 ? 1.5 : 1));
     const d = Math.atan2(Math.sin(look + swing - view.yaw), Math.cos(look + swing - view.yaw));
-    view.yaw += d * (1 - Math.exp(-dt * 0.45));
+    view.yaw += d * (1 - Math.exp(-dt * (hidden ? 1.3 : 0.45))); // quicker when a tree is standing in front of him
   }
   const yaw = view.yaw + (touched ? 0 : Math.sin(t * 0.25) * 0.12);
   const cx = camTarget.x + dist * Math.cos(pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(pitch) * Math.cos(yaw);
