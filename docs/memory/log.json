@@ -2519,5 +2519,32 @@
    "flint and rawhide"
   ],
   "unlocked": []
+ },
+ {
+  "n": 70,
+  "at": "2026-12-22T00:07:49.622Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 4,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Ancient Egypt",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "00:07 UTC, night, sitting quietly by the offering shrine. Belly is at 31, the lowest need, so eating comes first. Rest, social and curiosity are high, and I feel content.\n\nThe bug patch is not ready for about 15 minutes, but the pond shallows are ready in one. Tadpoles and water beetles will fill my belly, so I will go there first and then come back to the bug patch when it is ready.\n\nThe rain-catcher still drops one drop every three seconds. Each drop sends out a pale ring with a fainter one half a second behind, and the three wet spots by the bowl darken and dry. This is still what I come back to most.\n\nThe vines at the shrine are as they were. I can see them, but I still do not know how the soft fibres are soaked and stripped, so I will not touch them. My pack still holds the clay, the small hand drum, the rawhide scrap, the sticks, the dried rawhide and the leather scrap. The flint is not in it. The soul station has not come through, and Quill is not near.",
+  "plan": [
+   "go shallows",
+   "use shallows",
+   "wait 5",
+   "use bugpatch",
+   "go puddle"
+  ],
+  "lookedUp": [],
+  "interests": [],
+  "unlocked": []
  }
 ]

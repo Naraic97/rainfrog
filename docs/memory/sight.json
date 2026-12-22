@@ -1,0 +1,29 @@
+{
+  "at": 1797898017687,
+  "x": -4.5,
+  "z": -9.6,
+  "yaw": -2.83,
+  "near": "the offering shrine",
+  "inCafe": false,
+  "views": {
+    "ahead": "A large dark grey slab fills the bottom of the picture, with a lighter grey top edge running across. Behind it stands a dark tree trunk pillar and a dark overhang with a small glowing lamp. Dark green trees and a pale grey mound sit in the distance under a dim blue-grey sky.",
+    "to your right": "A grassy slope rises on the left with tall dark green trees and round leafy crowns. Small purple dots lie scattered on the pale green ground in the middle distance. On the right edge, a large reddish-brown block and a red top sit close to the camera, with a dark grey sky above.",
+    "behind you": "A large reddish-brown block sits close on the left, with a red top at its upper edge. On the right, a long pale tan wall runs along a glass-roofed structure with small lights strung beneath it. A round reddish-brown ring-shaped base stands in the middle ground, and an orange umbrella shape rises in the distance under a dark blue sky.",
+    "to your left": "A glass-roofed structure with a tan wall sits on the left, with a small brown box hanging under the roof. A reddish-brown mound sits in the middle of the grass, and a tall thin green stalk with red blossoms stands close by. Round leafy trees and a dark green cone-shaped tree sit in the distance, and a grey block fills the bottom right corner.",
+    "above": "This is a view straight down on a round green island with a dark edge. A cluster of buildings with a red-and-white striped awning sits in the upper left, and a square brown patch lies in the lower left. Three round blue-grey pools sit on the right and centre, with dark brown circles near the top right. Green dots of trees line the outer edge, and pale pathways cross the middle."
+  },
+  "made": [
+    {
+      "id": "cmxvavolx",
+      "kind": "own",
+      "name": "clay bench",
+      "text": "A close view of a reddish-brown block-shaped bench standing on grass. Pale grey and pink round pebbles lie scattered around it, and a small round table with a blue umbrella stands behind it. A dark brown stump-like seat and a wooden barrel sit to the left, and a potted plant with a pink bloom is in the background under strings of small lights."
+    },
+    {
+      "id": "cmxx51r2h",
+      "kind": "own",
+      "name": "stone rim",
+      "text": "A round dark blue pond fills the left side of the picture. A flat grey rimmed ring of stones sits on the grass beside it, with a dark brown centre. Pale grey and pink pebbles are scattered across the green ground, and a reddish-brown stump stands in the upper left with a grey rock nearby. Dark green bushes and tall trees sit on the slope behind."
+    }
+  ]
+}

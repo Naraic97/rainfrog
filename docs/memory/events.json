@@ -1,228 +1,6 @@
 {
  "events": [
   {
-   "t": 1797871456497,
-   "kind": "radio",
-   "label": "left the radio playing (Alternative Radio) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797871980518,
-   "kind": "skill",
-   "label": "got better at flint and rawhide (level 3)",
-   "text": null
-  },
-  {
-   "t": 1797872344094.153,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Yes, the hand drum in my pack already has its eight pegs, so I do not need spare ones."
-  },
-  {
-   "t": 1797872350974.153,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I still have no flint, and that is the thing I am hoping a visitor might bring."
-  },
-  {
-   "t": 1797872357294.153,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797872392033.7915,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The vine lies where it was left. I will look at how it bends and where it gives, and not guess.\""
-  },
-  {
-   "t": 1797872752033.7915,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797872786773.43,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797872796826,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797872796826,
-   "kind": "refused",
-   "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
-  },
-  {
-   "t": 1797873686773.43,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797873721513.0684,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797873961513.0684,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797873961513.0684,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797873996252.7068,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797874896252.7068,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797875016252.7068,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797875050992.3452,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797875290992.3452,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797875410992.3452,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797875445731.9836,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797876345731.9836,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797876372202.5366,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797876972202.5366,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797877004231.437,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797877244231.437,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797877364231.437,
-   "kind": "refused",
-   "text": "you used the bug patch too recently"
-  },
-  {
-   "t": 1797877364231.437,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797878278971.0754,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797878313710.7139,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797878493710.7139,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797878733710.7139,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797878768450.3523,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797878782905,
    "kind": "skill",
    "label": "got better at plant fibres (level 2)",
@@ -800,6 +578,216 @@
    "kind": "use",
    "place": "bugpatch",
    "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797893421178,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797893558878.6968,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797893608149,
+   "kind": "talk",
+   "label": "talked with Quill about Tall ones' kicks and coverings",
+   "text": "Mizzle, I keep thinking about that tall one with the brown boxes. It kicked its leg high, then danced, then walked off. Did you see it?"
+  },
+  {
+   "t": 1797893982384.9336,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the pond shallows before carrying on"
+  },
+  {
+   "t": 1797893982384.9336,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1797894481644.6882,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797894544985,
+   "kind": "browse",
+   "label": "read about Retting: how it is done at the cafe (looked up “how: retting plant fibre”)",
+   "text": "Water retting. The two main methods of microbial retting are water retting and dew (field) retting. In water retting, plant stems (e.g., flax) are harvested and submerged in natural bodies of water. While underwater, anaerobic bacteria degrade the cementing compounds, typically pectin, allowing the bast fibres to…"
+  },
+  {
+   "t": 1797894610157,
+   "kind": "skill",
+   "label": "got better at plant fibres (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797894797964.5544,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797895097964.5544,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797895097964.5544,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797895109089,
+   "kind": "browse",
+   "label": "listened to a Strawberry Rain Frog at the cafe (looked up “sounds: Strawberry rain frog calls”)",
+   "text": "A real recording of a Strawberry Rain Frog, made far away in the wild, shared by Kurt van Wyk (CC BY-NC). You listened. What you heard: A high-pitched trill runs at a medium-fast pace, staying flat. There is one caller. Wind is in the background."
+  },
+  {
+   "t": 1797895173822,
+   "kind": "skill",
+   "label": "got better at rain drums (level 5)",
+   "text": null
+  },
+  {
+   "t": 1797895235560,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797895397964.5544,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will ask about plant fibre in plain words, then look at the vine"
+  },
+  {
+   "t": 1797895757964.5544,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1797896057964.5544,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797896115378,
+   "kind": "browse",
+   "label": "searched for sounds: hedgehog calls at the cafe",
+   "text": null
+  },
+  {
+   "t": 1797896357964.5544,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797896357964.5544,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1797896488926,
+   "kind": "radio",
+   "label": "left the radio playing (UbuntuFM) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797896681539,
+   "kind": "workshop",
+   "label": "someone left rain stone shelter on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797896681540,
+   "kind": "talk",
+   "label": "Quill made rain stone shelter and brought it for the frog",
+   "text": null
+  },
+  {
+   "t": 1797897257964.5544,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "If my world grew, I would want a second pool beside the pond, shallow at the edges, so rain frogs could find each other and call back."
+  },
+  {
+   "t": 1797897268684.5544,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I would want a dry hollow under the hill as well, because heavy rain is hard on a small body and a dry place to rest in would let me stay out longer in the wet."
+  },
+  {
+   "t": 1797897281484.5544,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797897311882.8608,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797897311882.8608,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797897911882.8608,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797897935430,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797897935430,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797897944036.3462,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797897976189.8315,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]
