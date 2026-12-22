@@ -83,6 +83,7 @@ function armInside(pivot, side, rx, rz) {
   return false;
 }
 
+const hipAt = new THREE.Vector3(), heelAt = new THREE.Vector3(), downUp = new THREE.Vector3(0, 1, 0);
 export function makeFrog() {
   const group = new THREE.Group();
   const skin = std({ color: 0xc98f5e });
@@ -241,7 +242,10 @@ export function makeFrog() {
       foot.add(ball(toeSkin, 0.085, [dx, -0.02, 0.4 + (dx === 0 ? 0.04 : 0)], [1, 0.62, 1.25], [16, 10]));
     }
     group.add(foot);
-    feet.push({ g: foot, side, z: foot.position.z, y: foot.position.y });
+    // the shin joins the hip to the heel, however far out the foot is. Tucked in, it is hidden under him
+    const shin = outlined(ball(skin, 1, [0, 0, 0], [0.17, 0.3, 0.17], [18, 12]), 1.06);
+    group.add(shin);
+    feet.push({ shin, g: foot, side, z: foot.position.z, y: foot.position.y });
   }
 
   let nextBlink = 2.5;
@@ -545,11 +549,17 @@ export function makeFrog() {
       ft.g.position.z = ft.z + (-air * 0.2 + Math.max(0, -hopS) * 0.08) * cur.walk - (0.3 + kick * 0.25) * cur.swim;
       ft.g.position.y = ft.y + air * 0.16 * cur.walk - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
       // sat down: legs splay out in front and the toes wiggle
-      ft.g.position.z += 0.3 * cur.slump;
+      ft.g.position.z += 0.2 * cur.slump;
       ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);
       ft.g.rotation.y = ft.side * 0.2 * cur.slump;
       ft.g.rotation.x = -0.15 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.12 * cur.slump + Math.sin(t * 16 + ft.side) * 0.25 * twitch + Math.sin(t * 2.2 + (ft.side > 0 ? 1.5 : 0)) * 0.22 * cur.bench;
       ft.g.position.z += 0.2 * cur.bench;
+      hipAt.set(ft.side * 0.6, 0.34, 0.3).multiply(body.scale).applyEuler(body.rotation).add(body.position);
+      heelAt.set(0, 0.03, -0.2).applyEuler(ft.g.rotation).add(ft.g.position);
+      ft.shin.position.copy(hipAt).lerp(heelAt, 0.5);
+      heelAt.sub(hipAt); const reach = heelAt.length();
+      ft.shin.quaternion.setFromUnitVectors(downUp, heelAt.divideScalar(reach || 1));
+      ft.shin.scale.set(0.19, reach * 0.5 + 0.13, 0.17);
     }
     // eyes follow the camera a little, look up when thinking, scan when looking out
     let tx = 0, ty = 0;

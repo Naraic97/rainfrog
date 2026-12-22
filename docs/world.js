@@ -1,26 +1,26 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221x';
-import * as life from './life.js?v=20261221x';
-import { danceFor, craftKindOf } from './dance.js?v=20261221x';
-import { makeWeather } from './weather.js?v=20261221x';
-import { makeHome } from './home.js?v=20261221x';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221x';
-import { makeQuill } from './quill.js?v=20261221x';
-import './voice.js?v=20261221x';
-import './inspect.js?v=20261221x';
-import * as solidMod from './solid.js?v=20261221x';
+import { makeFrog } from './frog.js?v=20261221y';
+import * as life from './life.js?v=20261221y';
+import { danceFor, craftKindOf } from './dance.js?v=20261221y';
+import { makeWeather } from './weather.js?v=20261221y';
+import { makeHome } from './home.js?v=20261221y';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221y';
+import { makeQuill } from './quill.js?v=20261221y';
+import './voice.js?v=20261221y';
+import './inspect.js?v=20261221y';
+import * as solidMod from './solid.js?v=20261221y';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221x';
-import { makePond } from './pond.js?v=20261221x';
-import { makeWaterFx } from './waterfx.js?v=20261221x';
-import { makeFlora, pathDistance } from './flora.js?v=20261221x';
-import { makeFlies } from './flies.js?v=20261221x';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221x';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221x';
-import './picture.js?v=20261221x';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221y';
+import { makePond } from './pond.js?v=20261221y';
+import { makeWaterFx } from './waterfx.js?v=20261221y';
+import { makeFlora, pathDistance } from './flora.js?v=20261221y';
+import { makeFlies } from './flies.js?v=20261221y';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221y';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221y';
+import './picture.js?v=20261221y';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -215,6 +215,7 @@ async function loadSnapshot() {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0;
           creations.sync(d.creations);
+          flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncSmall(d.out);
           { const h = (d.pack || []).filter((x) => x.model && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 25 * 60000).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; creations.setHeld(h || null); }
           liveCreations = d.creations || [];
@@ -265,7 +266,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221x'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221y'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();

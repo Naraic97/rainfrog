@@ -1,7 +1,8 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { heightAt, nearWater } from './terrain.js?v=20261221x';
-import { PLACES, CAFE } from './life.js?v=20261221x';
+import { heightAt, nearWater } from './terrain.js?v=20261221y';
+import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221y';
+import { PLACES, CAFE } from './life.js?v=20261221y';
 
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
@@ -70,8 +71,7 @@ export function makeFlora(THREE, scene) {
   scene.add(rockM);
 
   // flower patches in the low, open ground
-  const petalG = new THREE.SphereGeometry(0.06, 6, 5);
-  const cols = [0xf6d45c, 0xf2a0c0, 0xffffff, 0xa9a0f0, 0xf08a5d];
+  const cols = [0, 1, 2, 3, 4]; // one kind of flower to a patch: see FLOWERS
   const flowers = [];
   guard = 0;
   while (flowers.length < 200 && guard++ < 6000) {
@@ -83,15 +83,30 @@ export function makeFlora(THREE, scene) {
       flowers.push({ x, z, y: heightAt(x, z), col });
     }
   }
-  const flowerM = new THREE.InstancedMesh(petalG, new THREE.MeshStandardMaterial({ roughness: 0.6 }), flowers.length || 1);
-  const cc = new THREE.Color();
-  flowers.forEach((f, i) => { m.compose(pos.set(f.x, f.y + 0.16, f.z), q.identity(), sc.set(1, 1, 1)); flowerM.setMatrixAt(i, m); flowerM.setColorAt(i, cc.setHex(f.col)); });
-  flowerM.count = flowers.length;
-  scene.add(flowerM);
+  // every kind comes as two individuals, each drawn as one batch; size, turn and shade vary from plant to plant
+  const plantMat = plantMaterial(), batches = [];
+  let fs = 5; const fr = () => { fs = (fs * 16807) % 2147483647; return fs / 2147483647; }; // its own dice, so nothing else on the island moves
+  FLOWERS.forEach((kind, ci) => { for (let v = 0; v < 2; v++) {
+    const list = flowers.filter((f, i) => f.col === ci && i % 2 === v).map((f) => ({ ...f, s: 0.8 + fr() * 0.55, a: fr() * 6.283, tilt: (fr() - 0.5) * 0.22, shade: 0.86 + fr() * 0.14 }));
+    if (!list.length) continue;
+    const parts = plantParts(kind, v), pair = [parts.green, parts.bloom].map((geo) => { const im = new THREE.InstancedMesh(geo, plantMat, list.length); im.frustumCulled = false; scene.add(im); return im; });
+    batches.push({ list, pair });
+  } });
+  const shade = new THREE.Color();
+  let kept = '';
+  // nothing grows up through the things he has made: the flowers under them are left out
+  function clear(things) {
+    const key = (things || []).map((c) => `${c.x},${c.z}`).join('|') || 'none';
+    if (key === kept) return;
+    kept = key;
+    for (const { list, pair } of batches) list.forEach((f, i) => { const gone = (things || []).some((c) => Math.hypot(c.x - f.x, c.z - f.z) < 0.62), k = gone ? 0.0001 : f.s; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); for (const im of pair) { im.setMatrixAt(i, m); im.setColorAt(i, shade.setScalar(f.shade)); im.instanceMatrix.needsUpdate = true; } });
+  }
+  clear([]);
 
   // trees are solid: they never fade, shrink or move out of the way
   return {
-    update() { /* nothing to do */ },
+    update(cam, at, dt) { wind.value += dt || 0; },
+    clear,
     solids: [...trees.map((t) => ({ x: t.x, z: t.z, r: 0.2 * t.s + 0.05 })), ...rocks.map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],
   };
 }

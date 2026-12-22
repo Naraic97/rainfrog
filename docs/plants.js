@@ -1,0 +1,119 @@
+// The island's flowers and small plants. Each kind is grown here from stems, leaves and petals into one light piece of geometry, so a meadow
+// of them costs a phone very little. To add a new plant, write one more entry in KINDS: `g` is its greenery, `b` is its flowers.
+import * as THREE from 'three';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = V(0, 1, 0);
+// a heap of coloured triangles
+class Cut {
+  constructor() { this.p = []; this.c = []; }
+  tri(a, b, c, ca, cb = ca, cc = cb) { for (const v of [a, b, c]) this.p.push(v.x, v.y, v.z); for (const k of [ca, cb, cc]) this.c.push(k.r, k.g, k.b); }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) { const k = n.getY(i) < 0 ? -1 : 1, x = n.getX(i) * k * 0.7, y = n.getY(i) * k * 0.7 + 0.45, z = n.getZ(i) * k * 0.7, l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l); } return g; }
+}
+const col = (h) => new THREE.Color(h);
+// a stem from a to b that bows by `bow`; returns the points along it
+function stem(out, a, b, bow, r, c, n = 4) {
+  const mid = a.clone().lerp(b, 0.55).add(bow), curve = new THREE.QuadraticBezierCurve3(a, mid, b), pts = [];
+  for (let i = 0; i <= n; i++) pts.push(curve.getPoint(i / n));
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) {
+    const at = (p, k, w) => V(p.x + Math.cos(k * 2.094) * w, p.y, p.z + Math.sin(k * 2.094) * w), w0 = r * (1 - 0.4 * i / n), w1 = r * (1 - 0.4 * (i + 1) / n);
+    const p = at(pts[i], j, w0), q = at(pts[i], j + 1, w0), s = at(pts[i + 1], j, w1), t = at(pts[i + 1], j + 1, w1);
+    out.tri(p, s, q, c); out.tri(q, s, t, c);
+  }
+  return { pts, top: pts[n], dir: curve.getTangent(1) };
+}
+// one petal or leaf: from `at`, reaching along `dir`, bent toward `up` by `cup`, with a fold down the middle
+function blade(out, at, dir, up, len, wide, cup, c0, c1 = c0, widest = 0.55, blunt = 0.35) {
+  const side = V().crossVectors(dir, up).normalize(), pt = (u, w, lift) => at.clone().addScaledVector(dir, len * u).addScaledVector(up, cup * len * u * u + lift).addScaledVector(side, w * wide);
+  const a = pt(0, 0, 0), l = pt(widest, 0.5, wide * 0.12), r = pt(widest, -0.5, wide * 0.12), m = pt(widest, 0, 0), tl = pt(0.93, 0.5 * blunt, wide * 0.08), tr = pt(0.93, -0.5 * blunt, wide * 0.08), t = pt(1, 0, 0);
+  const cm = c0.clone().lerp(c1, 0.6);
+  out.tri(a, l, m, c0, cm, cm); out.tri(a, m, r, c0, cm, cm); out.tri(l, tl, m, cm, c1, cm); out.tri(m, tl, t, cm, c1, c1); out.tri(m, t, tr, cm, c1, c1); out.tri(m, tr, r, cm, c1, cm);
+}
+function dome(out, at, up, r, h, c, c2 = c) {
+  const q = new THREE.Quaternion().setFromUnitVectors(UP, up), P = (a, rr, y) => V(Math.cos(a) * rr, y, Math.sin(a) * rr).applyQuaternion(q).add(at), n = 7;
+  for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832; out.tri(P(a, r, 0), P(a, r * 0.7, h * 0.7), P(b, r, 0), c); out.tri(P(b, r, 0), P(a, r * 0.7, h * 0.7), P(b, r * 0.7, h * 0.7), c); out.tri(P(a, r * 0.7, h * 0.7), P(0, 0, h), P(b, r * 0.7, h * 0.7), c, c2, c); }
+}
+// petals in a ring round a flower that faces `up`
+function ring(out, at, up, n, len, wide, open, c0, c1, o = {}) {
+  const q = new THREE.Quaternion().setFromUnitVectors(UP, up);
+  for (let i = 0; i < n; i++) { const a = ((i + (o.turn || 0)) / n) * 6.2832, d = V(Math.cos(a) * Math.cos(open), Math.sin(open), Math.sin(a) * Math.cos(open)).applyQuaternion(q), u = V(-Math.cos(a) * Math.sin(open), Math.cos(open), -Math.sin(a) * Math.sin(open)).applyQuaternion(q); blade(out, at.clone().addScaledVector(d, o.from || 0), d, u, len, wide, o.cup === undefined ? 0.2 : o.cup, c0, c1, o.widest || 0.6, o.blunt === undefined ? 0.6 : o.blunt); }
+}
+const leafRing = (g, rnd, n, len, wide, c0, c1, lift = 0.5, y = 0.01) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd() * 0.6, d = V(Math.cos(a), lift * (0.6 + rnd() * 0.6), Math.sin(a)).normalize(); blade(g, V(Math.cos(a) * 0.01, y, Math.sin(a) * 0.01), d, UP, len * (0.75 + rnd() * 0.4), wide, -0.45, c0, c1, 0.6, 0.45); } };
+const GREEN = col(0x4f7d3c), GREEN2 = col(0x6d9c4e), DEEP = col(0x3d6a38), PALE = col(0x8fb36a);
+
+export const KINDS = {
+  // a tall white daisy with a yellow middle
+  daisy(g, b, rnd) {
+    leafRing(g, rnd, 6, 0.15, 0.05, DEEP, GREEN2, 0.35);
+    for (const [x, z, h] of [[0.03, 0.02, 0.46], [-0.07, -0.03, 0.34]]) { const s = stem(g, V(x * 0.3, 0, z * 0.3), V(x * 1.6, h, z * 1.6), V(-x * 0.6, 0, z * 0.4), 0.009, GREEN), up = s.dir.clone().add(V(rnd() - 0.5, 0.6, rnd() - 0.5).multiplyScalar(0.5)).normalize(); blade(g, s.pts[1], V(x > 0 ? 1 : -1, 0.6, 0.2).normalize(), UP, 0.08, 0.022, -0.3, GREEN, GREEN2); ring(b, s.top, up, 13, 0.09, 0.034, 0.05, col(0xffffff), col(0xf4f1e6), { from: 0.025, cup: -0.1, blunt: 0.7 }); dome(b, s.top, up, 0.034, 0.022, col(0xe9a920), col(0xf7cf45)); }
+  },
+  // buttercups: thin branching stems, five shiny cupped petals
+  buttercup(g, b, rnd) {
+    for (let i = 0; i < 5; i++) { const a = i * 1.257 + rnd(), d = V(Math.cos(a), 0.55, Math.sin(a)).normalize(); for (const t of [-0.45, 0, 0.45]) blade(g, V(0, 0.01, 0).addScaledVector(d, 0.03), V(Math.cos(a + t), 0.55, Math.sin(a + t)).normalize(), UP, 0.11, 0.028, -0.4, GREEN, GREEN2, 0.65, 0.5); }
+    const main = stem(g, V(0, 0, 0), V(0.02, 0.26, 0), V(0.02, 0, 0.02), 0.008, GREEN);
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + rnd(), s = stem(g, main.pts[2 + (i % 3)], V(Math.cos(a) * 0.1, 0.34 + i * 0.045, Math.sin(a) * 0.1), V(0, -0.02, 0), 0.006, GREEN2, 3), up = s.dir.clone().add(UP).normalize(); ring(b, s.top, up, 5, 0.062, 0.062, 0.62, col(0xf0b51c), col(0xffd93b), { cup: 0.25, blunt: 0.85 }); dome(b, s.top, up, 0.02, 0.026, col(0xc8a21c), col(0xe8cc4a)); }
+  },
+  // pink campion: pairs of leaves up the stem, petals notched like little hearts
+  campion(g, b, rnd) {
+    leafRing(g, rnd, 5, 0.14, 0.045, DEEP, GREEN, 0.5);
+    for (const [x, z, h] of [[0.05, 0.03, 0.44], [-0.05, 0.05, 0.37], [0, -0.07, 0.3]]) { const s = stem(g, V(0, 0, 0), V(x * 1.7, h, z * 1.7), V(-x * 0.5, 0, -z * 0.5), 0.009, col(0x6b6f45)); for (const k of [1, 2]) for (const m of [1, -1]) blade(g, s.pts[k], V(m * Math.cos(k), 0.5, m * Math.sin(k)).normalize(), UP, 0.075, 0.026, -0.35, GREEN, GREEN2); const up = s.dir.clone().add(V(x * 5, 0.5, z * 5)).normalize(); dome(g, s.top.clone().addScaledVector(up, -0.035), up, 0.018, 0.035, col(0x7a4a58)); for (const t of [-0.13, 0.13]) ring(b, s.top, up, 5, 0.075, 0.04, 0.12, col(0xd9668f), col(0xf5a3c4), { cup: 0, turn: t, blunt: 0.75, widest: 0.7 }); dome(b, s.top, up, 0.012, 0.012, col(0xfdeef4)); }
+  },
+  // bluebells: strap leaves, and bells hanging along one side of an arching stem
+  bluebell(g, b, rnd) {
+    leafRing(g, rnd, 6, 0.27, 0.03, DEEP, GREEN2, 1.5);
+    const a0 = rnd() * 6.28, lean = V(Math.cos(a0), 0, Math.sin(a0));
+    const s = stem(g, V(0, 0, 0), V(lean.x * 0.17, 0.42, lean.z * 0.17), V(-lean.x * 0.04, 0.12, -lean.z * 0.04), 0.01, col(0x5d7a4a), 7);
+    for (let i = 0; i < 7; i++) {
+      const p = s.pts[Math.min(7, 2 + Math.floor(i * 0.8))].clone(), w = (i % 2 ? 1 : -1) * 0.022, sd = V(-lean.z, 0, lean.x), top = p.clone().addScaledVector(lean, 0.028).addScaledVector(sd, w).add(V(0, -0.006, 0)), size = 1 - i * 0.07, n = 6;
+      stem(g, p, top, V(0, 0.012, 0), 0.003, col(0x6a6a8a), 2);
+      const R = (k, r, y) => V(top.x + Math.cos(k / n * 6.283) * r * size, top.y - y * size, top.z + Math.sin(k / n * 6.283) * r * size), c0 = col(0x6a62c4), c1 = col(0x9c94ee);
+      for (let k = 0; k < n; k++) { b.tri(R(k, 0.007, 0), R(k, 0.019, 0.022), R(k + 1, 0.007, 0), c0); b.tri(R(k + 1, 0.007, 0), R(k, 0.019, 0.022), R(k + 1, 0.019, 0.022), c0); b.tri(R(k, 0.019, 0.022), R(k, 0.02, 0.05), R(k + 1, 0.019, 0.022), c0, c1, c0); b.tri(R(k + 1, 0.019, 0.022), R(k, 0.02, 0.05), R(k + 1, 0.02, 0.05), c0, c1, c1); b.tri(R(k, 0.02, 0.05), R(k + 0.5, 0.036, 0.06), R(k + 1, 0.02, 0.05), c1); }
+    }
+  },
+  // an orange poppy: four papery petals round a dark middle, and a bud with its head hung down
+  poppy(g, b, rnd) {
+    for (let i = 0; i < 7; i++) { const a = i * 0.9 + rnd() * 0.4, d = V(Math.cos(a), 0.6, Math.sin(a)).normalize(); blade(g, V(0, 0.01, 0), d, UP, 0.16, 0.024, -0.5, GREEN, PALE); for (const t of [-0.6, 0.6]) blade(g, V(0, 0.01, 0).addScaledVector(d, 0.07), V(Math.cos(a + t), 0.5, Math.sin(a + t)).normalize(), UP, 0.06, 0.016, -0.3, GREEN, PALE); }
+    const s = stem(g, V(0, 0, 0), V(0.05, 0.42, 0.02), V(-0.04, 0, 0.03), 0.008, col(0x6f8a4c)), up = V(0.25, 1, 0.1).normalize();
+    ring(b, s.top, up, 2, 0.1, 0.15, 0.55, col(0x5a2418), col(0xf0713c), { cup: 0.3, blunt: 0.95 }); ring(b, s.top, up, 2, 0.095, 0.145, 0.72, col(0x5a2418), col(0xf58a52), { cup: 0.25, turn: 0.5, blunt: 0.95 }); dome(b, s.top.clone().addScaledVector(up, 0.01), up, 0.022, 0.032, col(0x3a2b30), col(0x77885a));
+    const k = stem(g, V(0, 0, 0), V(-0.11, 0.25, -0.05), V(-0.01, 0.17, 0), 0.006, col(0x6f8a4c), 5); dome(g, k.top, V(-0.3, -1, 0).normalize(), 0.02, 0.05, col(0x7f9a5a), PALE);
+  },
+  // hemp: a straight stalk, whorls of long toothed-looking fingers, and thick green flower heads
+  hemp(g, b, rnd) {
+    const s = stem(g, V(0, 0, 0), V(0.01, 1, 0), V(0.01, 0, 0), 0.016, col(0x5f7f43), 8);
+    for (let w = 0; w < 7; w++) { const y = 0.14 + w * 0.115, size = (w < 2 ? 0.75 + w * 0.2 : 1.08 - (w - 2) * 0.13) * 0.3; for (const h of [0, Math.PI]) { const a = w * 1.57 + h + rnd() * 0.3, out = V(Math.cos(a), 0.45, Math.sin(a)).normalize(), at = V(0, y, 0).addScaledVector(out, size * 0.42); stem(g, V(0, y, 0), at, V(0, 0.01, 0), 0.005, GREEN2, 2); for (let f = -3; f <= 3; f++) { const t = f * 0.42; blade(g, at, V(Math.cos(a + t), 0.12 - Math.abs(f) * 0.03, Math.sin(a + t)).normalize(), UP, size * (1 - Math.abs(f) * 0.19), size * 0.13, -0.35, DEEP, GREEN2, 0.45, 0.12); } } }
+    for (let i = 0; i < 26; i++) { const y = 0.8 + (i / 26) * 0.24, a = i * 2.4, r = 0.035 * (1.15 - i / 26); blade(b, V(Math.cos(a) * r * 0.3, y, Math.sin(a) * r * 0.3), V(Math.cos(a), 1.1, Math.sin(a)).normalize(), UP, 0.06, 0.026, 0.1, PALE, i % 4 ? col(0xa9c67e) : col(0xc98a4a), 0.5, 0.3); }
+  },
+};
+export const FLOWERS = ['buttercup', 'campion', 'daisy', 'bluebell', 'poppy'];
+
+const made = new Map();
+// the geometry of one plant, greenery and flowers apart. `v` picks one of a few individuals, so they are not all the same.
+export function plantParts(kind, v = 0) {
+  const key = `${kind}${v}`;
+  if (!made.has(key)) { let s = 97 + v * 131; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < 4; i++) rnd(); const g = new Cut(), b = new Cut(); (KINDS[kind] || KINDS.daisy)(g, b, rnd); made.set(key, { green: g.geo(), bloom: b.geo() }); }
+  return made.get(key);
+}
+// they nod in the wind, more at the top than at the foot
+export const wind = { value: 0 };
+export function plantMaterial() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = wind;
+    // petals and leaves are thin: light comes through, so their undersides are not dark
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n      normal = normalize(vNormal);');
+    sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec3 root = vec3(0.0);
+      #ifdef USE_INSTANCING
+        root = instanceMatrix[3].xyz;
+      #endif
+      float nod = position.y * position.y * 0.22;
+      transformed.x += nod * sin(uT * 1.5 + root.x * 1.7 + root.z);
+      transformed.z += nod * cos(uT * 1.2 + root.z * 1.9);`);
+  };
+  return m;
+}
+// which kind a planted or picked thing is: by its name if it says, otherwise one of the wild flowers, always the same for the same plant
+export function kindFor(name, species, h) {
+  if (species === 'hemp' || /\b(hemp|cannabis|marijuana|weed)\b/i.test(name || '')) return 'hemp';
+  return FLOWERS.find((k) => new RegExp(`\\b${k}`, 'i').test(name || '')) || FLOWERS[Math.floor(h * FLOWERS.length) % FLOWERS.length];
+}

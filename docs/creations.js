@@ -1,11 +1,12 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221x';
-import { heightAt } from './terrain.js?v=20261221x';
-import * as shapesMod from './shapes.js?v=20261221x';
-import { cleanModel, buildModel } from './shapes.js?v=20261221x';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221x';
+import { HOME } from './life.js?v=20261221y';
+import { heightAt } from './terrain.js?v=20261221y';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221y';
+import * as shapesMod from './shapes.js?v=20261221y';
+import { cleanModel, buildModel } from './shapes.js?v=20261221y';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221y';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -36,16 +37,8 @@ const BUILD = {
     return g;
   },
   flower(c) {
-    const g = new THREE.Group();
-    g.add(mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.5, 6), std(0x5c8a47), 0, 0.25, 0));
-    const col = PALETTE[Math.floor(hash(c.id) * PALETTE.length)];
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const p = mesh(new THREE.SphereGeometry(0.1, 12, 8), std(col), Math.cos(a) * 0.13, 0.55, Math.sin(a) * 0.13);
-      p.scale.set(1, 0.45, 1);
-      g.add(p);
-    }
-    g.add(mesh(new THREE.SphereGeometry(0.07, 12, 8), std(0xf6d45c), 0, 0.57, 0));
+    const g = new THREE.Group(), h = hash(c.id), parts = plantParts(kindFor(c.name, c.species, h), h > 0.5 ? 1 : 0), mat = plantMaterial();
+    g.add(new THREE.Mesh(parts.green, mat), new THREE.Mesh(parts.bloom, mat)); g.children.forEach((x) => x.scale.setScalar(1.35));
     return g;
   },
   mushroom(c) {
@@ -105,23 +98,10 @@ const BUILD = {
     if (c.species === 'willow') { const w = new THREE.Group(); w.add(buildWillow(c.id, willowGrowth(c))); w.userData.willow = willowStep(c); return w; }
     const g = new THREE.Group();
     g.name = 'plant';
-    const stem = mesh(new THREE.CylinderGeometry(0.02, 0.035, 1, 6), std(0x5c8a47), 0, 0.5, 0);
-    stem.name = 'stem';
-    g.add(stem);
-    for (let i = 0; i < 4; i++) {
-      const leaf = mesh(new THREE.SphereGeometry(0.09, 10, 6), std(0x7cb25a), 0, 0.3 + i * 0.2, 0);
-      leaf.scale.set(1.6, 0.35, 0.8);
-      leaf.rotation.y = i * 1.9;
-      leaf.userData.h = 0.25 + i * 0.2;
-      leaf.name = 'leaf';
-      g.add(leaf);
-    }
-    const bloom = new THREE.Group();
-    bloom.name = 'bloom';
-    const col = PALETTE[Math.floor(hash(c.id) * PALETTE.length)];
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; const p = mesh(new THREE.SphereGeometry(0.09, 10, 6), std(col), Math.cos(a) * 0.12, 0, Math.sin(a) * 0.12); p.scale.set(1, 0.45, 1); bloom.add(p); }
-    bloom.add(mesh(new THREE.SphereGeometry(0.06, 10, 6), std(0xf6d45c), 0, 0.01, 0));
-    g.add(bloom);
+    const h = hash(c.id), kind = kindFor(c.name, c.species, h), parts = plantParts(kind, h > 0.5 ? 1 : 0), mat = plantMaterial();
+    const green = new THREE.Mesh(parts.green, mat), bloom = new THREE.Mesh(parts.bloom, mat);
+    green.name = 'green'; bloom.name = 'bloom'; g.userData.full = kind === 'hemp' ? 1.7 : 1.9;
+    g.add(green, bloom);
     return g;
   },
   mound() {
@@ -329,23 +309,19 @@ export function makeCreations(scene) {
         const bad = it.cond === 'dead' ? 1 : it.cond === 'wilting' ? 0.5 : 0;
         if (it.bad !== bad) { it.bad = bad; it.g.traverse((o) => { if (o.material && o.material.color) { if (o.material.userData.base === undefined) o.material.userData.base = o.material.color.getHex(); o.material.color.setHex(o.material.userData.base).lerp(WILT, bad * 0.8); } }); }
       } else if (it.kind === 'plant') {
-        // height 0.15 -> 1.1 over two days, flowers from the second day
-        const age = (now - it.madeAt) / 3600000;
-        const h = 0.15 + 0.95 * Math.min(1, age / 48);
-        const stem = it.g.getObjectByName('stem');
-        stem.scale.y = h; stem.position.y = h / 2;
-        it.g.children.filter((x) => x.name === 'leaf').forEach((l) => { l.position.y = Math.min(h, l.userData.h * h * 1.6); l.visible = age > 1 || l.userData.h < 0.5; });
-        const bloom = it.g.getObjectByName('bloom');
+        // a finger-high seedling to full size over two days, flowers from the second day
+        const age = (now - it.madeAt) / 3600000, h = it.g.userData.full * (0.16 + 0.84 * Math.min(1, age / 48));
+        const green = it.g.getObjectByName('green'), bloom = it.g.getObjectByName('bloom');
+        const wide = h * (0.7 + 0.3 * Math.min(1, age / 30)); // slender while young
+        green.scale.set(wide, h, wide); bloom.scale.set(wide, h, wide);
         bloom.visible = age > 40;
-        bloom.position.y = h + 0.02;
         // thirsty plants droop and brown; a dead one lies over, dry and brown
         const dry = (now - (it.watered || it.madeAt)) / 3600000;
         const wilt = Math.min(1, Math.max(0, (dry - 30) / 20));
         const dead = dry > 50;
         it.g.rotation.z = wilt * (dead ? 0.9 : 0.45) + (wilt > 0 ? Math.sin(t * 0.9) * 0.02 : 0);
         const tint = (m) => { if (m && m.color) { if (m.userData.base === undefined) m.userData.base = m.color.getHex(); m.color.setHex(m.userData.base).lerp(WILT, wilt); } };
-        tint(stem.material);
-        it.g.children.filter((x) => x.name === 'leaf').forEach((l) => tint(l.material));
+        tint(green.material);
         if (dead) bloom.visible = false;
       }
       const sway = it.g.getObjectByName('sway');
