@@ -1,5 +1,5 @@
 {
- "t": 1797948638882,
+ "t": 1797949120828,
  "pos": {
   "name": "the workshop",
   "x": -9.3,
@@ -18,11 +18,11 @@
  },
  "yaw": -1.1146673731063945,
  "needs": {
-  "belly": 69.18182293972443,
-  "rest": 87.8857469262016,
-  "social": 96.62985238534434,
-  "curiosity": 98.55810250244141,
-  "comfort": 96.83718609347872
+  "belly": 66.50434516194663,
+  "rest": 87.18217870517297,
+  "social": 94.84486720015913,
+  "curiosity": 99.23964205322265,
+  "comfort": 99.49844720458981
  },
  "cooldowns": {
   "wander": 1797939234069.7432,
@@ -44,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797948679340.4504,
+  "shrine:offerings": 1797949283963.5696,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -91,20 +91,28 @@
    "place": "workshop"
   },
   {
-   "a": "think",
-   "text": "I will try one small tap of flint against the grey stone and see whether a flake comes off"
+   "a": "wait",
+   "minutes": 3
+  },
+  {
+   "a": "say",
+   "text": "tap"
   },
   {
    "a": "wait",
-   "minutes": 5
+   "minutes": 2
+  },
+  {
+   "a": "think",
+   "text": "a sharp edge might come off if I strike it right"
   }
  ],
  "recent": [
   "go",
-  "greet",
-  "use:cafe",
-  "go",
   "think",
+  "go",
+  "use:shrine",
+  "go",
   "go",
   "use:shrine",
   "go"
@@ -115,8 +123,8 @@
   "segs": [
    {
     "k": "do",
-    "start": 1797948411652.01,
-    "end": 1797948711652.01,
+    "start": 1797949016275.1292,
+    "end": 1797949316275.1292,
     "at": {
      "name": "the workshop",
      "x": -9.3,
@@ -138,8 +146,8 @@
     "doing": "sitting quietly"
    }
   ],
-  "start": 1797948411652.01,
-  "end": 1797948711652.01,
+  "start": 1797949016275.1292,
+  "end": 1797949316275.1292,
   "intent": {
    "a": "wait",
    "minutes": 5
@@ -2585,7 +2593,7 @@
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 321.9,
+   "xp": 323.9,
    "level": 5
   },
   {
@@ -2603,13 +2611,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 196.72,
+   "xp": 198.72,
    "level": 5
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 183.4,
+   "xp": 185.4,
    "level": 5
   },
   {
@@ -2669,19 +2677,19 @@
   {
    "key": "flint",
    "name": "flint",
-   "xp": 72.4,
+   "xp": 74.4,
    "level": 3
   },
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 62,
+   "xp": 64,
    "level": 3
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 44,
+   "xp": 46,
    "level": 2
   },
   {
@@ -2691,5 +2699,5 @@
    "level": 2
   }
  ],
- "plannedAt": 1797948648003
+ "plannedAt": 1797949128064
 }

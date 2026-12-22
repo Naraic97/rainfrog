@@ -1,47 +1,6 @@
 {
  "events": [
   {
-   "t": 1797931694197.7722,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Look at the vines. Peel the skin back with my hands and feel the fibres before deciding anything.\""
-  },
-  {
-   "t": 1797931946520,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1797932054197.7722,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797932086509.3318,
-   "kind": "touch",
-   "place": null,
-   "label": "ringing the wind chime (calls chime)",
-   "text": null
-  },
-  {
-   "t": 1797932215027.677,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797932238654.803,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
    "t": 1797932478654.803,
    "kind": "wander",
    "place": null,
@@ -792,6 +751,45 @@
    "t": 1797948551793,
    "kind": "make",
    "label": "set some sticks and twigs down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1797948711652.01,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797948731652.01,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797948757231,
+   "kind": "workshop",
+   "label": "picked up stone cup at the shrine and put it in the pack",
+   "text": null
+  },
+  {
+   "t": 1797948983963.5696,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797949016275.1292,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797949016275.1292,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]

@@ -1,23 +1,23 @@
 {
-  "at": 1797948573535,
+  "at": 1797949063499,
   "x": -9.3,
   "z": 2.6,
   "yaw": -1.11,
   "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A tall dark wooden wall stands at the left edge, and a brown wooden shelf runs along the back. On the shelf sit a white cylinder, a dark box, a grey dome shape, and a rounded brown lump. Yellow flowers grow on the left, a grey rock sits in the middle, and dark green pine trees stand in the distance under a pale sky with a faint sun.",
-    "to your right": "A brown wooden wall fills the left side, and grass stretches ahead under a pale sky. A small round green tree grows in a reddish pot in the distance. On the right is a low beige wall with a glass roof frame above it, and a brown stick reaches in from the lower right corner.",
-    "behind you": "A glass-roofed frame with a beige wall sits at the left edge. In the foreground is a copper-coloured bucket with a rope handle, with a brown stick lying near it. Further back are a blue umbrella on a post, a brown dome shape, and a hoop on a stand, with green hills and pine trees on the right.",
-    "to your left": "Tall dark green pine trees and round leafy trees rise against a pale sky on the left. In the foreground is a copper bucket with a loop handle and a brown stick with a round end. Beside them sits a rounded brown dome with a thin stick poking up, and green hills with small orange flowers fill the background.",
-    "above": "This is a view from high above, and the whole island is a round green disc ringed with small trees. A light blue pond sits near the top right, and a smaller blue pond sits near the bottom middle. A square fenced area with a red and white striped edge is at the upper left, and a dark brown square shape sits at the lower left."
+    "ahead": "A wooden shelf stands against a brown wall, with a white cylinder, a dark brown box, a grey dome-shaped lump, and a few small round dishes on top. Yellow flowers grow on the left, and a grey rock sits on the brown floor in the middle. Tall dark green cone-shaped trees stand in the dim, pale sky behind.",
+    "to your right": "To the right, a long beige wall runs along a grassy slope, with a glass roof and dark brown frame above it. A small brown pot holds a round green tree, and white daisies grow near a brown wall on the left. Most of the picture is pale green ground and light sky.",
+    "behind you": "A tall brown bucket with a rope handle sits in the front, with a wooden stick lying beside it. In the middle, a brown bucket stands next to a blue-roofed canopy and a golden ring on a stand. Green hills and round trees fill the background under a pale sky.",
+    "to your left": "A brown bucket with a handle stands on the left, next to a brown dome-shaped object with small stubby legs and a thin stick poking up. Tall pointed dark green trees and round green trees stand on the hills behind, with small orange-red flowers scattered across the grass. A grey rock sits at the right edge.",
+    "above": "This is a top-down view of a round green island surrounded by dark green dots of trees. Three blue and green pools sit at different spots, and a brown square with a red and white striped edge is in the upper left. Faint pale paths run out from the middle, and a dark brown square sits near the lower left."
   },
   "made": [
     {
       "id": "cmxvavolx",
       "kind": "own",
       "name": "clay bench",
-      "text": "White daisies with yellow centres and pink flowers fill the foreground. A blue umbrella stands over a small round table, and be"
+      "text": "Close up, white daisies with yellow centres fill the lower left, with a few pink flowers beside them. A blue umbrella stands over a small"
     }
   ]
 }

@@ -849,3 +849,12 @@ The flint is a hard dark grey stone with a glassy face and sharp broken edges. S
 The rain-catcher still drops one drop every three seconds. The rings spread, the three wet spots darken and dry, and the second pool keeps its slower beat. Rain is still what I come back to most.
 
 Quill is not near, so I have not asked him about the tall ones' coverings again. I will ask once when he is close, and not twice in a row.
+
+## Wake 82 · 2026-12-22 14:18 UTC
+14:18 UTC, daylight, cool and clear. I am sitting quietly, and I feel cheerful. Belly is 67, rest 87, social 95, curiosity 99 and comfort 99. Quill is not near, so I have not asked him about the tall ones' coverings again.
+
+My pack has two pieces of flint in it, dry and hard, with a glassy face and sharp broken edges. The stone cup is in there too. The sticks and the dried rawhide cap are still on the workshop shelf where I set them down. My notes match the pack now.
+
+The rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, and the second pool on the far side keeps its slower ring. Rain is still what I come back to most.
+
+I will go to the workshop and try the flint against the grey stone with one gentle tap, as I planned. A flake may come off or nothing may happen. Either way I will say what I saw.

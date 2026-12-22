@@ -7,8 +7,8 @@
    "why": "The rain-catcher's rings, the second ring, the wet spots and the second pool. I keep coming back to them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 81,
-   "mentions": 33,
+   "last": 82,
+   "mentions": 34,
    "history": [
     [
      46,
@@ -141,6 +141,10 @@
     [
      81,
      5
+    ],
+    [
+     82,
+     5
     ]
    ]
   },
@@ -151,8 +155,8 @@
    "why": "I want to know how a sound can grow into a call. My drip, ripple and ping are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 81,
-   "mentions": 31,
+   "last": 82,
+   "mentions": 32,
    "history": [
     [
      6,
@@ -277,6 +281,10 @@
     [
      81,
      3
+    ],
+    [
+     82,
+     3
     ]
    ]
   },
@@ -287,8 +295,8 @@
    "why": "The vine skin splits into long strands when pulled slowly, and the wet strands tie into a knot that holds.",
    "first": 74,
    "firstAt": "2026-12-22 06:08 UTC",
-   "last": 81,
-   "mentions": 4,
+   "last": 82,
+   "mentions": 5,
    "history": [
     [
      74,
@@ -305,6 +313,10 @@
     [
      81,
      3
+    ],
+    [
+     82,
+     3
     ]
    ]
   },
@@ -312,11 +324,11 @@
    "key": "flint",
    "name": "flint",
    "strength": 3,
-   "why": "I have two pieces in my pack now. I want to know whether a sharp edge can come off by striking one.",
+   "why": "I have two pieces in my pack and I want to see whether a sharp edge comes off when I strike one.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 81,
-   "mentions": 18,
+   "last": 82,
+   "mentions": 19,
    "history": [
     [
      42,
@@ -388,6 +400,10 @@
     ],
     [
      81,
+     3
+    ],
+    [
+     82,
      3
     ]
    ]
@@ -487,8 +503,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 81,
-   "mentions": 26,
+   "last": 82,
+   "mentions": 27,
    "history": [
     [
      53,
@@ -593,6 +609,10 @@
     [
      81,
      2
+    ],
+    [
+     82,
+     2
     ]
    ]
   },
@@ -603,8 +623,8 @@
    "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 81,
-   "mentions": 14,
+   "last": 82,
+   "mentions": 15,
    "history": [
     [
      37,
@@ -661,6 +681,10 @@
     [
      81,
      2
+    ],
+    [
+     82,
+     2
     ]
    ]
   },
@@ -671,13 +695,9 @@
    "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 81,
-   "mentions": 63,
+   "last": 82,
+   "mentions": 64,
    "history": [
-    [
-     32,
-     2
-    ],
     [
      33,
      2
@@ -832,6 +852,10 @@
     ],
     [
      81,
+     2
+    ],
+    [
+     82,
      2
     ]
    ]
@@ -2685,17 +2709,17 @@
   {
    "text": "to strike one piece of flint against the grey stone and see whether a flake comes off",
    "first": 81,
-   "last": 81
+   "last": 82
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 81
+   "last": 82
   },
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 81
+   "last": 82
   }
  ],
  "pastWants": [
