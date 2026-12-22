@@ -7,7 +7,7 @@ import * as mind from '../../engine/mind.mjs';
 
 export const DRAW_EVERY_MS = 40 * 60_000, KEEP_ART = 30, WALL_SPOTS = 5;
 const PIGMENTS = [
-  [/\bcharcoal|\bsoot|\bburnt\b/i, '#2b2724'], [/\bash(es)?\b/i, '#8f8c86'], [/\bchalk\b|white (stone|clay)/i, '#ece8dc'], [/\bochre\b|\brust/i, '#a5532a'],
+  [/\bcharcoal|\bsoot|\bburnt\b|\bblack ink\b/i, '#2b2724'], [/\bash(es)?\b/i, '#8f8c86'], [/\bchalk\b|white (stone|clay)/i, '#ece8dc'], [/\bochre\b|\brust/i, '#a5532a'],
   [/\b(black|purple|blue|elder)\w*berr|purple berr/i, '#4b1f52'], [/\bberr(y|ies)\b/i, '#8c2242'], [/\bbuttercup|dandelion/i, '#e3b41c'], [/\bpopp(y|ies)/i, '#d5562c'], [/\bbluebell/i, '#6f67bd'], [/\bcampion/i, '#cf6a92'], [/\b(petals?|flowers?)\b/i, '#c2739b'],
   [/\b(grass|leaf|leaves|moss|nettles?|ferns?)\b/i, '#5d7a38'], [/\bmud\b/i, '#54402d'], [/\bclay\b/i, '#b0683f'],
 ];

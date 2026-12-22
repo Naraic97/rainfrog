@@ -11,7 +11,8 @@ import { waterStep } from './water.js';
 import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf } from './quill.js';
-import { happenStep, cropAt } from './happenings.js';
+import { happenStep, cropAt, restingPlace } from './happenings.js';
+import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill, lookBack } from './trip.js';
 import { drawStep, artWeather } from './art.js';
 import { placeNear } from './trial.js';
@@ -79,6 +80,8 @@ export class Frog {
     ({ sim, m } = tick(sim, m, now, wake));
     ({ sim, m } = waterStep(sim, m, now));
     m = happenStep(sim, m, now);
+    m = fungiStep(sim, m, now, restingPlace);
+    { const t = sickNeeds(sim.needs, m, now); m = t.m; if (t.needs !== sim.needs) sim = { ...sim, needs: t.needs }; }
     ({ sim, m } = broodStep(sim, m, now));
     m = bedsStep(m, now, cropAt);
     m = deedStep(sim, unstick(m, now), now, (mm, t) => giveFrom(mm, t, now));

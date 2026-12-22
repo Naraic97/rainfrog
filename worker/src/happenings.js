@@ -40,7 +40,7 @@ export const MAX_A_DAY = 2, SPACE_H = 4;
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const nearestPlace = (x, z) => Object.keys(life.PLACES).filter((id) => !['cafe', 'nook'].includes(id)).sort((a, b) => near(life.PLACES[a], { x, z }) - near(life.PLACES[b], { x, z }))[0];
 // where it comes to rest: under a real tree, or close by the place, on open ground
-function restingPlace(h, rnd, quill) {
+export function restingPlace(h, rnd, quill) {
   if (h.from === 'tree') { const t = TREES[Math.floor(rnd() * TREES.length)]; for (let i = 0; i < 12; i++) { const a = rnd() * 6.283, x = r2(t[0] + Math.cos(a) * 0.95), z = r2(t[1] + Math.sin(a) * 0.95); if (!nearWater(x, z, 0.3) && !underBuilding(x, z, 0.3)) return { x, z, place: t[2], under: true }; } return null; }
   if (h.at === 'quill') return quill ? { x: r2(quill.x + 0.4), z: r2(quill.z + 0.3), place: nearestPlace(quill.x, quill.z) } : null;
   const id = h.at[Math.floor(rnd() * h.at.length)], p = life.PLACES[id];

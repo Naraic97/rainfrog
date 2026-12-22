@@ -9,6 +9,7 @@ import { nearWater, heightAt } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
 import * as knap from './knap.js';
 import * as carry from './carry.js';
+import * as fungi from './fungi.js';
 import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
@@ -548,6 +549,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of waterLines(sim, m, now)) parts.push(l);
   for (const l of foundLines(m)) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
+  for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}To read one, sit in the nook, or LOOK UP library: and its title.`);
   for (const l of programmeLines(m, now)) parts.push(l);
@@ -1333,8 +1335,9 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   if (!v) return same('TRY: nothing came of it this time. You can try again soon.');
   const t = trial.applyTry(m, req, can.items, v, now);
   let o = { ...m, pack: t.pack, packNext: t.packNext, tryAt: t.tryAt, tries: t.tries };
-  const needs = { ...sim.needs };
-  if (v.effect) for (const [k, x] of Object.entries(v.effect)) if (typeof needs[k] === 'number') needs[k] = Math.min(100, needs[k] + x);
+  let needs = { ...sim.needs };
+  const food = can.items.find(fungi.isFungus), ateIt = food && trip.EATS.test(req.intent) && !/\b(feed|quill|snail|see if (?:he|she|it|they))\b/i.test(req.intent);
+  if (v.effect && !ateIt) for (const [k, x] of Object.entries(v.effect)) if (typeof needs[k] === 'number') needs[k] = Math.min(100, needs[k] + x);
   // what he changed about something that stays where it is
   for (const ch of v.changes || []) {
     if (targets.some((x) => x.type === 'made' && x.id === ch.id)) o = { ...o, creations: o.creations.map((c) => (c.id === ch.id ? { ...c, changed: [...(c.changed || []), { at: now, now: ch.now }].slice(-3), ...(c.kind === 'own' ? { desc: mind.clip(`${ch.now}. ${c.desc || ''}`, 260), designOk: false, designTries: 0 } : {}) } : c)) };
@@ -1345,6 +1348,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
   o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${v.what}` }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
+  if (ateIt) { const e = fungi.eat(needs, o, food, now); needs = e.needs; o = e.m; }
   // the blue-stained mushrooms: eaten, or put into the ground
   const odd = can.items.find(trip.isMagic);
   if (odd && trip.EATS.test(req.intent)) {
@@ -1600,6 +1604,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         add(`cut stalks and picked the flowers from the ${grown.plant.name || 'plant'} he grew`, 'make');
       }
     } else if (!gatherAt2(sim)[g.where]) problems.push(`GATHER: you can gather at ${Object.values(gatherAt2(sim)).join(', ')}`);
+    else if (/\b(mushrooms?|toadstools?|fung(?:us|i))\b/i.test(g.name)) problems.push('GATHER: you looked, and saw none standing there. They come up when they please, and you find them by walking past.');
     else if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && !['pond', 'shallows', 'marsh', 'stream'].includes(g.where)) problems.push('GATHER: none of those grow there. They stand in wet ground.');
     else if (!gatherable(g.name) && !wildThing(g.where, g.name)) problems.push('GATHER: you cannot find that lying about on the island.');
     else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you have only just come back from gathering, so you did not go again yet');

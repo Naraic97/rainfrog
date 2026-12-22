@@ -2921,3 +2921,21 @@ test('gold is rare, real and never named for him', async () => {
   });
   test('he reads as one who can pick up what he made by its id', async () => { const B = await import('./src/brain.js'); const r = B.readReply('=== THOUGHT ===\nI will move it.\n=== PICK UP ===\n[cmxv19vsx] | to move it\n=== PUT DOWN ===\np4 | on top of the shrine | there'); assert.equal(r.pickUp, 'cmxv19vsx'); assert.equal(r.putWhere, 'on top of the shrine'); });
 }
+
+{
+  const F = await import('./src/fungi.js'), H = await import('./src/happenings.js'), L = await import('../docs/life.js'), T0 = Date.parse('2026-12-20T00:00:00Z'), HR = 3600_000;
+  const dice = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, sim = L.initialState(T0, 7);
+  const season = (tempC, wet, seed) => { const rnd = dice(seed), seen = {}; let m = { events: [], lying: [], hap: { n: 1, wet }, weather: { tempC } }; for (let i = 1; i < 60 * 24; i++) { m = F.fungiStep(sim, m, T0 + i * HR, H.restingPlace, rnd); for (const l of m.lying) seen[l.fungus] = (seen[l.fungus] || new Set()).add(l.id); assert.ok(m.lying.filter(F.isFungus).length <= F.MAX_UP); m.lying = m.lying.filter((l) => T0 + i * HR < l.goneAt && rnd() > 0.01); } return seen; };
+  test('each mushroom comes in its own weather', () => {
+    const a = season(12, 5, 3), w = season(-1, 1.2, 4), dry = season(12, 0, 5); assert.ok(Object.keys(a).length >= 6); assert.ok(w.velvet && !w.ball && !w.pale && !w.spots); assert.deepEqual(Object.keys(dry).filter((k) => k !== 'hoof'), []);
+    for (const k of F.KINDS) assert.ok(!/poison|edible|safe|deadly|toxic|good to eat/i.test(JSON.stringify([k.name, k.note, k.taste, k.later])), k.id);
+  });
+  test('good ones feed him, bad ones come later and pass, and he only knows what happened', () => {
+    const it = (id) => ({ id: 'p1', fungus: id, name: F.KINDS.find((k) => k.id === id).name, at: T0 }), n0 = { belly: 40, rest: 60, comfort: 60, social: 60, curiosity: 60 }, base = { events: [], pack: [it('shelf')], hap: { n: 1, wet: 0 } };
+    const g = F.eat(n0, base, base.pack[0], T0); assert.ok(g.needs.belly > 50 && !g.m.sick && !g.m.pack.length);
+    let { needs, m } = F.eat(n0, base, it('pale'), T0); m = F.fungiStep(sim, m, T0 + 4 * HR, () => null, () => 1); assert.ok(!F.isSick(m, T0 + 4 * HR)); assert.match(F.fungiLines(m, T0 + 4 * HR).join(' '), /do not know yet/);
+    for (let h = 5; h < 60; h++) { m = F.fungiStep(sim, m, T0 + h * HR, () => null, () => 1); ({ needs, m } = F.sickNeeds(needs, m, T0 + h * HR)); assert.ok(needs.rest >= 8 && needs.belly >= 8); if (h === 20) assert.match(F.fungiLines(m, T0 + h * HR)[0], /You are ill/); }
+    assert.ok(m.sick.over); assert.match(F.fungiLines(m, T0 + 60 * HR).join(' '), /hours later/);
+  });
+  test('a white ball left too long turns to dust', () => { let m = { events: [], hap: { n: 2, wet: 0 }, lying: [{ id: 'w1', fungus: 'ball', name: 'a round white ball growing in the grass', at: T0, up: T0, goneAt: T0 + 99 * HR }] }; m = F.fungiStep(sim, m, T0 + 40 * HR, () => null, () => 1); assert.match(m.lying[0].name, /papery/); });
+}
