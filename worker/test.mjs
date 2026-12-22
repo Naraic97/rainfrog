@@ -2841,3 +2841,10 @@ test('Quill is his own creature, the soul station can be tuned to, and books ope
     assert.equal(wet.out[0].place, 'marsh'); assert.equal(wet.out[1].place, 'stream');
   });
 }
+test('gold is rare, real and never named for him', async () => {
+  const B = await import('./src/brain.js'), W = await import('./src/weathering.js'), T = await import('./src/trial.js'), L = await import('../docs/life.js');
+  const c = {}; for (let i = 0; i < 3000; i++) { const k = B.washFor({ seed: 7 }, T0 + i * 60000); c[k] = (c[k] || 0) + 1; }
+  assert.ok(c.gold > 200 && c.gold < 520 && c.plain > 1800, JSON.stringify(c)); assert.equal(W.kindOf('two tiny yellow grains').id, 'stone');
+  assert.ok(!T.judgePrompt({ pack: [] }, [], 'swirl it', { targets: [] }).system.includes('yellow grains'));
+  assert.ok(!B.wildLines({ ...L.initialState(T0, 7), found: ['stream', 'ridge'] }, {}, T0).join(' ').match(/gold|yellow grain/i));
+});

@@ -52,6 +52,7 @@ export function airAt(w, place) {
 // rot: damp warm hours before it goes bad. The first match on the name wins.
 const K = (id, re, o) => ({ id, re, start: 15, rain: 12, soak: 6, dry: 12, ...o });
 export const KINDS = [
+  K('stone', /\b(yellow|golden|red|black) (sand|grains?|specks?|flakes?)\b|\b(gold|nuggets?|garnets?)\b/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('withy', /\bwillow\b(?!.*\b(basket|bow|tree)\b)|\b(withy|withies|osiers?|wicker|cuttings?|saplings?)\b/i, { start: 72, rain: 9, soak: 6, dry: 18, rot: 400 }),
   K('stone', /\b(flint|obsidian|slate|quartz)\b|\b(stones?|pebbles?|rocks?|cobbles?|boulders?)$/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('pot', /\b(fired|baked|pottery|ceramic)\b/i, { start: 5, rain: 6, soak: 3, dry: 6 }),
