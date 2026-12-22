@@ -1,38 +1,6 @@
 {
  "events": [
   {
-   "t": 1797956064414.8843,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797956093637,
-   "kind": "workshop",
-   "label": "Looked closely at a smooth flat stone: I sit close to the smooth flat stone and wait for the next drop to land. When it does, the rings spread out and fade, one after another, and each ring seems to sound a small tap against the wet stone. I put my front foot on the stone and feel the cold ripples run up my toes.",
-   "text": "The rings feel like the stone is talking back to the rain, and I want to listen for longer."
-  },
-  {
-   "t": 1797956219150,
-   "kind": "refused",
-   "text": "STRIKE: you struck a little while ago. Give it a while."
-  },
-  {
-   "t": 1797956556726.4438,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I have not heard the word Oldowan, so I do not know what it means yet."
-  },
-  {
-   "t": 1797956562726.4438,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will look it up at the cafe, and if you tell me what it is about, I will listen."
-  },
-  {
    "t": 1797956569286.4438,
    "kind": "wait",
    "place": null,
@@ -792,6 +760,39 @@
    "kind": "use",
    "place": "burrow",
    "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797969143628,
+   "kind": "wildfrog",
+   "label": "in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet",
+   "text": null
+  },
+  {
+   "t": 1797969173196.518,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797969204191,
+   "kind": "talk",
+   "label": "talked with Quill about Missing reeds and hats",
+   "text": "Eighteen reeds now. One is missing. Somebody took it."
+  },
+  {
+   "t": 1797969601962.1309,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797969630526.5728,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
    "text": null
   }
  ]

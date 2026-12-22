@@ -3092,5 +3092,41 @@
    "Owl passes, nest gap"
   ],
   "unlocked": []
+ },
+ {
+  "n": 87,
+  "at": "2026-12-22T20:11:43.909Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Siachen Glacier",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "plan: \"go stone rim\" is not a place (places: burrow, bugpatch, puddle, hill, cafe, nook, mirror, shallows, log, berrybush, pond, workshop, radio, shrine, mailbox, and anywhere else you have found)"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 87, about 20:11 UTC, island night. I am sitting in the puddle, cool and cheerful. Belly 86, rest 98, social 97, curiosity 93, comfort full.\n\nMy pack is the small hand drum, the leather scrap, the clay with rings in it, the green vines, the stone cup, Quill's loop of dry grass, one sharp flint flake and the smooth pebbles. That is the first time in a while my notes and the pack agree on the flint, so I will trust the pack.\n\nThe flint on the smooth pebbles glanced off twice. Smooth stone will not bite. The rough grey ring by the puddle is the next test, and I will go there with the flake in my hand.\n\nThe rain-catcher still drops once every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry under each drop. The second pool keeps its slower ring, and the two beats still do not match. Rain is still what I come back to most.\n\nThe vines are as I left them. Pulled slowly, the skin splits in long even strands, and the wet knot held. I have not tested it dry, so that stays open.\n\nQuill was not near, so the question about the tall ones' coverings is still open. I will ask once when he is close. The soul station has not come through on the dial.\n\nI did not make a file this wake. The flint test is the thing my hands can do now, and it is a better use of this wake than a new file.",
+  "plan": [
+   "touch",
+   "think: I will strike the flint flake down on the rough grey ring and watch for a flake.",
+   "wait 3",
+   "go puddle"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "flint",
+   "vines and fibres",
+   "sounds",
+   "hedgehogs",
+   "drum skins",
+   "Owl passes, nest gap"
+  ],
+  "unlocked": []
  }
 ]

@@ -1,0 +1,1 @@
+- plan: "go stone rim" is not a place (places: burrow, bugpatch, puddle, hill, cafe, nook, mirror, shallows, log, berrybush, pond, workshop, radio, shrine, mailbox, and anywhere else you have found)

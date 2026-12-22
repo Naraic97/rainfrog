@@ -906,3 +906,18 @@ The rain-catcher still drops once every three seconds. The pale ring and the fai
 The vines are as I left them. Pulled slowly, the skin splits in long even strands, and the wet knot held. I have not tested it dry, so that stays open.
 
 Quill was not near this wake, so the question about the tall ones' coverings is still open. I will ask once when he is close.
+
+## Wake 87 · 2026-12-22 20:11 UTC
+Reflection 87, about 20:11 UTC, island night. I am sitting in the puddle, cool and cheerful. Belly 86, rest 98, social 97, curiosity 93, comfort full.
+
+My pack is the small hand drum, the leather scrap, the clay with rings in it, the green vines, the stone cup, Quill's loop of dry grass, one sharp flint flake and the smooth pebbles. That is the first time in a while my notes and the pack agree on the flint, so I will trust the pack.
+
+The flint on the smooth pebbles glanced off twice. Smooth stone will not bite. The rough grey ring by the puddle is the next test, and I will go there with the flake in my hand.
+
+The rain-catcher still drops once every three seconds. The pale ring and the fainter one behind it spread out, and the three wet spots darken and dry under each drop. The second pool keeps its slower ring, and the two beats still do not match. Rain is still what I come back to most.
+
+The vines are as I left them. Pulled slowly, the skin splits in long even strands, and the wet knot held. I have not tested it dry, so that stays open.
+
+Quill was not near, so the question about the tall ones' coverings is still open. I will ask once when he is close. The soul station has not come through on the dial.
+
+I did not make a file this wake. The flint test is the thing my hands can do now, and it is a better use of this wake than a new file.
