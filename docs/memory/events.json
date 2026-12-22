@@ -1,59 +1,6 @@
 {
  "events": [
   {
-   "t": 1797913392307,
-   "kind": "make",
-   "label": "tried whether wet hide pulled tight with a leather lashing rings once it dries",
-   "text": "He wets the rawhide cap over its stone again and draws the leather lashing round the rim, pulling it hard and knotting it. As the hide dries in the cool air the cap tightens further, and the lashing stretches and then settles, its fibres rubbed a little rough at the knot. When he taps the skin, the knock rings a little clearer and holds its note longer, though it still falls short of a true ring."
-  },
-  {
-   "t": 1797914267372.2432,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797914302111.8816,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The vines peel into long fibres. Could they bind a rim tighter than the leather?\""
-  },
-  {
-   "t": 1797914662111.8816,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797915274265.367,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797915337559,
-   "kind": "talk",
-   "label": "talked with Quill about Tall ones' kicks, drums",
-   "text": "Mizzle, I'm on the cold wet stones beside you. I'm going to lift my leg high for you, like the tall one did."
-  },
-  {
-   "t": 1797915409043,
-   "kind": "skill",
-   "label": "got better at drip and ripple sounds (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797915697771.6038,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797915729461,
    "kind": "make",
    "label": "tried lashing the hide skin tight with the leather scrap while it dries, to see whether it rings",
@@ -799,6 +746,59 @@
    "place": "shrine",
    "label": "looking over what was left at the shrine",
    "text": null
+  },
+  {
+   "t": 1797934300337.2117,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1797934352295,
+   "kind": "skill",
+   "label": "got better at hedgehogs (level 3)",
+   "text": null
+  },
+  {
+   "t": 1797934789682.8137,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "text": null
+  },
+  {
+   "t": 1797934976802.817,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797935887883.3303,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797935931908,
+   "kind": "skill",
+   "label": "got better at rain drops (level 5)",
+   "text": null
+  },
+  {
+   "t": 1797936187883.3303,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797936242284,
+   "kind": "talk",
+   "label": "talked with Quill about Stone roof, leg lift, rain sounds",
+   "text": "Morning, Mizzle. The air is clear and cold. I've been snuffling the damp hedge bottom for a flat grey stone to roof your roots."
   }
  ]
 }

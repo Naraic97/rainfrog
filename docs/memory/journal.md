@@ -816,3 +816,12 @@ The rain-catcher is still dropping one drop every three seconds. The pale ring a
 Quill is not near, so I have not asked him about the tall ones' coverings. My social need is the lowest one I can easily fill, so I will say hello at the mailbox, rest by the puddle, and eat at the shallows, which are ready.
 
 Plan: shallows for food, mailbox for company, then the puddle to watch the rings.
+
+## Wake 79 · 2026-12-22 10:47 UTC
+10:47 UTC, dusk, at the shrine. Belly is 62, the lowest need, so I will eat first. Rest is 86, comfort and curiosity are full, and social is 73. I feel cheerful.
+
+Quill is close by, right beside me, and I have not asked him about the tall ones' coverings since the last few wakes. I will ask once now and then let it rest until he is near again.
+
+The rain-catcher is still dropping one drop every three seconds. The pale rings spread out, the three wet spots darken and dry under each drop, and the second pool keeps its slower ring. The two beats still do not match. That is still the part of the island I come back to most.
+
+I will not touch the vines or the rawhide on a guess. The plan is the shallows for food, the mailbox for company when it is ready, and then the puddle to watch the rings.
