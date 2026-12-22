@@ -190,6 +190,7 @@ const loadHls = () => hlsLoad || (hlsLoad = new Promise((res) => {
     document.head.append(sc);
   } catch (e) { res(null); }
 }));
+const deadHosts = new Map();
 export const BACKUP_STREAMS = [
   { url: 'https://stream.radioparadise.com/mp3-128', name: 'Radio Paradise', country: 'the United States' },
   { url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', name: 'Radio Swiss Classic', country: 'Switzerland' },
@@ -366,6 +367,9 @@ export function makeRadioAudio() {
     // Some stations will not play in some browsers, so other real stations are tried before anything made up is used.
     if (st.stream && /^https:\/\//.test(st.stream) && typeof Audio !== 'undefined') {
       const tries = [{ url: st.stream, name: null }, ...alternates(st.stream).map((url) => ({ url, name: null, alt: true })), ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
+      // a server that gave this device nothing a moment ago is not waited for again
+      const quiet = (u) => { try { return (deadHosts.get(new URL(u).host) || 0) > Date.now() - 20 * 60000; } catch (e) { return false; } };
+      { const live = tries.filter((t) => t.name || !quiet(t.url)); tries.length = 0; tries.push(...live); }
       let i = 0, el = null, hls = null;
       const kill = () => { try { if (hls) { hls.destroy(); hls = null; } } catch (e) { /* gone */ } try { if (el && el === shared && sharedOwner !== T) { el = null; return; } if (el) { el.onerror = null; el.onplaying = null; el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
       T.add({ stop: kill, disconnect() {} });
@@ -387,7 +391,7 @@ export function makeRadioAudio() {
           mine.onerror = () => { if (el === mine && i === mark) { if (!tries[mark - 1].name) why = `${new URL(t.url).host}: ${codeText(mine.error)}`; next(); } };
           mine.onplaying = () => { if (el === mine && i === mark) tell(t.name ? 'backup' : 'playing', t.name); };
           tell('connecting');
-          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) { if (!t.name) why = `${new URL(t.url).host}: no sound after ${t.alt ? 8 : 12}s`; next(); } }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
+          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) { deadHosts.set(new URL(t.url).host, Date.now()); if (!t.name) why = `${new URL(t.url).host}: no sound after ${t.alt ? 8 : 12}s`; next(); } }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
           if (needsHls) {
             loadHls().then((Hls) => {
               if (el !== mine || i !== mark) return;

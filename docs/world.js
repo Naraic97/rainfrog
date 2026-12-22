@@ -1,25 +1,26 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221v';
-import * as life from './life.js?v=20261221v';
-import { danceFor, craftKindOf } from './dance.js?v=20261221v';
-import { makeWeather } from './weather.js?v=20261221v';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221v';
-import { makeQuill } from './quill.js?v=20261221v';
-import './voice.js?v=20261221v';
-import './inspect.js?v=20261221v';
-import * as solidMod from './solid.js?v=20261221v';
+import { makeFrog } from './frog.js?v=20261221w';
+import * as life from './life.js?v=20261221w';
+import { danceFor, craftKindOf } from './dance.js?v=20261221w';
+import { makeWeather } from './weather.js?v=20261221w';
+import { makeHome } from './home.js?v=20261221w';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221w';
+import { makeQuill } from './quill.js?v=20261221w';
+import './voice.js?v=20261221w';
+import './inspect.js?v=20261221w';
+import * as solidMod from './solid.js?v=20261221w';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221v';
-import { makePond } from './pond.js?v=20261221v';
-import { makeWaterFx } from './waterfx.js?v=20261221v';
-import { makeFlora, pathDistance } from './flora.js?v=20261221v';
-import { makeFlies } from './flies.js?v=20261221v';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221v';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221v';
-import './picture.js?v=20261221v';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221w';
+import { makePond } from './pond.js?v=20261221w';
+import { makeWaterFx } from './waterfx.js?v=20261221w';
+import { makeFlora, pathDistance } from './flora.js?v=20261221w';
+import { makeFlies } from './flies.js?v=20261221w';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221w';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221w';
+import './picture.js?v=20261221w';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -217,7 +218,7 @@ async function loadSnapshot() {
           creations.syncSmall(d.out);
           { const h = (d.pack || []).filter((x) => x.model && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 25 * 60000).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; creations.setHeld(h || null); }
           liveCreations = d.creations || [];
-          setMadeSolids(liveCreations.filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && MADE_R[c.kind]).map((c) => ({ x: c.x, z: c.z, r: MADE_R[c.kind] })));
+          setMadeSolids(liveCreations.filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && MADE_R[c.kind] && Math.hypot(c.x - life.HOME.x, c.z - life.HOME.z) > life.HOME.r).map((c) => ({ x: c.x, z: c.z, r: MADE_R[c.kind] })));
           creations.setMirror((d.sim.abilities || []).includes('mirror'), life.PLACES.mirror.x, life.PLACES.mirror.z);
           // a thought it has just had floats over its head for a few seconds
           const th = (d.thoughts || []).at(-1);
@@ -264,7 +265,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221v'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221w'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -280,8 +281,8 @@ let wsState = { items: [], radioLevel: 1 };
 let radioKeep = null;
 let radioNow = null; // what is on the radio he listens to, for dancing
 const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE, scene, 4, 0.6);
-// the burrow is a mound beyond its place; when it sleeps it crawls in through the mouth
-const burrowC = (() => { const b = life.PLACES.burrow, r = Math.hypot(b.x, b.z) || 1; return { x: b.x + (b.x / r) * 2.7, z: b.z + (b.z / r) * 2.7, ox: b.x / r, oz: b.z / r }; })();
+// the burrow is his home (home.js); asleep, he settles down on his bed in there
+const home = makeHome(THREE, scene), bedAt = life.homeSpot('bed'), burrowC = life.HOME;
 let sleepIn = 0, benchLift = 0, liveDream = null;
 const zzz = document.getElementById('zzz');
 const fxread = document.getElementById('fxread');
@@ -344,7 +345,7 @@ renderer.setAnimationLoop(() => {
   { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
   // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
   if (p.hunt && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = life.flyAt(p.hunt.fly, now / 1000); p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
-  if (p.sleeping) p.yaw = Math.atan2(burrowC.ox, burrowC.oz);
+  if (p.sleeping) p.yaw = Math.atan2(-burrowC.ox, -burrowC.oz) + 0.5;
   // face the way it is going, turning the short way round
   let diff = p.yaw - heading;
   diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -352,12 +353,13 @@ renderer.setAnimationLoop(() => {
   // asleep, it slides in through the mouth of the burrow and settles down inside; awake, it comes back out
   sleepIn += ((p.sleeping ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
   const into = Math.min(1, sleepIn * 1.15);
-  const fx = p.x + (burrowC.x - burrowC.ox * 1.5 - p.x) * into, fz = p.z + (burrowC.z - burrowC.oz * 1.5 - p.z) * into;
+  const fx = p.x + (bedAt.x - p.x) * into, fz = p.z + (bedAt.z - p.z) * into;
   // on a bench it sits up on the seat
   const onBench = p.use === 'sitbench' && p.thing && (sim.things || []).some((x) => x.id === p.thing && x.kind === 'bench');
   benchLift += ((onBench ? 0.3 : 0) - benchLift) * (1 - Math.exp(-dt * 5));
   const swimHere = inWater(fx, fz);
-  const gy = heightAt(fx, fz) + benchLift - 0.1 * into;
+  const gh = Math.hypot(fx - burrowC.x, fz - burrowC.z), indoors = Math.max(0, Math.min(1, (burrowC.r + 0.25 - gh) / 0.4)); // up onto the floor of his home
+  const gy = heightAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + 0.05 * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   frog.group.rotation.y = heading;
@@ -401,6 +403,7 @@ renderer.setAnimationLoop(() => {
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.placeHeld({ x: fx, z: fz }, ['sit', 'idle', 'think', 'bench', 'look', 'talk'].includes(p.mode));
+  home.update(dt, fx, fz, life.daylight(now));
   creations.clearView(camera.position, { x: fx, z: fz });
   creations.update(now, t, life.daylight(now));
   visitors.update(now, t, sim.seed);

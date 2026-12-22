@@ -1,0 +1,77 @@
+// The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
+// melts away so his room can be seen: a packed earth floor, a bed of leaves, and an earth ledge round the back wall. The rest is his to fill.
+import { HOME, homeSpot } from './life.js?v=20261221w';
+import { heightAt } from './terrain.js?v=20261221w';
+
+export function makeHome(THREE, scene) {
+  const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
+  const g = new THREE.Group(), base = heightAt(HOME.x, HOME.z) + HOME.lift;
+  g.position.set(HOME.x, base, HOME.z); g.rotation.y = Math.atan2(-HOME.ox, -HOME.oz); // local +z is the way out, toward the middle of the island
+  scene.add(g);
+  let seed = 41; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const R = HOME.r, H = 2.55, DOOR = 0.4, DH = 1.85;
+  const lump = (a, u) => 1 + 0.035 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 9 + u * 7) + 0.025 * Math.cos(u * 11 + a * 3);
+  const inDoor = (a, y) => Math.abs(a) < DOOR && y < DH * Math.sqrt(1 - (a / DOOR) ** 2);
+  // the shell: a dome with the mouth cut out of it. a = 0 is the door.
+  function shell(r, h, color) {
+    const NA = 96, NU = 26, pos = [], col = [], idx = [], c = new THREE.Color();
+    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NA; j++) {
+      const u = i / NU, a = (j / NA) * Math.PI * 2 - Math.PI, th = u * Math.PI / 2, k = lump(a, u), y = Math.sin(th) * h * (i === NU ? 1 : k), rr = Math.pow(Math.cos(th), 0.8) * r * k;
+      pos.push(Math.sin(a) * rr, y, Math.cos(a) * rr); color(c, a, u, y); col.push(c.r, c.g, c.b);
+    }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NA; j++) {
+      const a = ((j + 0.5) / NA) * Math.PI * 2 - Math.PI, y = Math.sin(((i + 0.5) / NU) * Math.PI / 2) * h;
+      if (inDoor(a, y)) continue;
+      const p = i * (NA + 1) + j, q = p + NA + 1; idx.push(p, p + 1, q, p + 1, q + 1, q);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    return geo;
+  }
+  const turf = new THREE.Color(0x7f9f5e), turf2 = new THREE.Color(0x6b8d50), earth = new THREE.Color(0x7b6a54), dark = new THREE.Color(0x4a3b2e), warm = new THREE.Color(0x8a6b4f);
+  const roof = new THREE.Group(); g.add(roof);
+  const outMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, transparent: true });
+  const inMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.BackSide, transparent: true });
+  roof.add(new THREE.Mesh(shell(R, H, (c, a, u) => { const n = 0.5 + 0.5 * Math.sin(a * 13 + u * 17); c.copy(turf).lerp(turf2, n).lerp(earth, Math.max(0, 0.75 - u * 4.5 + 0.2 * n) + (Math.abs(a) < DOOR * 1.35 && u < 0.62 ? 0.45 : 0)); }), outMat));
+  roof.add(new THREE.Mesh(shell(R - 0.16, H - 0.16, (c, a, u) => c.copy(warm).lerp(dark, 0.25 + 0.5 * u)), inMat));
+  const roofMats = [outMat, inMat];
+  // grass and a few small flowers on top
+  const blade = new THREE.InstancedMesh(new THREE.ConeGeometry(0.035, 0.24, 4), std(0x6f9a55, 1, { transparent: true }), 90), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const petal = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 8, 6), std(0xf3ecd8, 0.8, { transparent: true }), 14);
+  const onTop = (u) => { const a = rnd() * 6.28 - 3.14, th = u * Math.PI / 2, k = lump(a, u), rr = Math.pow(Math.cos(th), 0.8) * R * k; return [new THREE.Vector3(Math.sin(a) * rr, Math.sin(th) * H * k, Math.cos(a) * rr), a]; };
+  for (let i = 0; i < 90; i++) { const [p, a] = onTop(0.45 + rnd() * 0.5); q.setFromEuler(e.set((rnd() - 0.5) * 0.7 + 0.3 * Math.cos(a), rnd() * 6, -0.3 * Math.sin(a))); m4.compose(p.setY(p.y + 0.07), q, new THREE.Vector3(1, 0.7 + rnd() * 0.8, 1)); blade.setMatrixAt(i, m4); }
+  for (let i = 0; i < 14; i++) { const [p] = onTop(0.4 + rnd() * 0.45); m4.compose(p.setY(p.y + 0.08), q.identity(), new THREE.Vector3(1, 0.7, 1)); petal.setMatrixAt(i, m4); }
+  roof.add(blade, petal); roofMats.push(blade.material, petal.material);
+
+  // the mouth: an arch of old roots, with stones at its feet. It stays when the roof goes.
+  const arch = []; for (let i = 0; i <= 16; i++) { const a = -DOOR * 1.02 + (i / 16) * DOOR * 2.04, y = DH * 1.02 * Math.sqrt(Math.max(0, 1 - (a / (DOOR * 1.02)) ** 2)), th = Math.asin(Math.min(0.99, y / H)), rr = Math.pow(Math.cos(th), 0.8) * R + 0.04; arch.push(new THREE.Vector3(Math.sin(a) * rr, y, Math.cos(a) * rr)); }
+  const root = std(0x6d5138); roofMats.push(root); root.transparent = true;
+  for (let k = 0; k < 3; k++) { const pts = arch.map((p, i) => new THREE.Vector3(p.x + Math.sin(i * 1.1 + k * 2) * 0.05, p.y + Math.cos(i * 1.4 + k * 2) * 0.045, p.z + 0.05 * Math.sin(i * 0.9 + k * 2.1))); roof.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.055 - k * 0.01, 6), root)); }
+  const stone = std(0x8f8d83, 0.95, { flatShading: true });
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2 - k * 0.04, 0), stone); b.position.set(s * (Math.sin(DOOR) * R + 0.12 + k * 0.16), 0.08, Math.cos(DOOR) * R + 0.02 - k * 0.12); b.rotation.set(k, s, k * 2); g.add(b); }
+
+  // inside: floor, the low foot of the wall, the ledge and the bed
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - 0.1, 48), std(0x8b7257)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.035; g.add(floor);
+  const ring = (r0, r1, h, a0, a1, mat) => { // a curved step of earth from angle a0 to a1 (a = 0 is the door)
+    const s = new THREE.Shape(); s.absarc(0, 0, r1, a0 + Math.PI / 2, a1 + Math.PI / 2, false); s.absarc(0, 0, r0, a1 + Math.PI / 2, a0 + Math.PI / 2, true);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 40 }), mat); m.rotation.x = Math.PI / 2; m.position.y = h + 0.02; return m;
+  };
+  g.add(ring(R - 0.26, R - 0.12, 0.62, 0.46, Math.PI * 2 - 0.46, std(0x7d664e)));
+  g.add(ring(R - 0.78, R - 0.14, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
+  const bed = homeSpot('bed'), leafG = new THREE.SphereGeometry(0.17, 8, 5), leaves = new THREE.InstancedMesh(leafG, std(0xffffff, 1), 46), cs = [0x9c8a4e, 0x7f8f4b, 0xb09a5a, 0x8d7443].map((x) => new THREE.Color(x));
+  const bl = g.worldToLocal(new THREE.Vector3(bed.x, base, bed.z)); g.updateMatrixWorld(); bl.copy(g.worldToLocal(new THREE.Vector3(bed.x, base, bed.z)));
+  for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.78; m4.compose(new THREE.Vector3(bl.x + Math.cos(a) * r, 0.06 + (r > 0.5 ? 0.06 : 0) + rnd() * 0.03, bl.z + Math.sin(a) * r), q.setFromEuler(e.set((rnd() - 0.5) * 0.6, rnd() * 6, (rnd() - 0.5) * 0.6)), new THREE.Vector3(1.5, 0.2, 0.8)); leaves.setMatrixAt(i, m4); leaves.setColorAt(i, cs[i % 4]); }
+  g.add(leaves);
+  const glow = new THREE.PointLight(0xffd9a6, 0, 5.5, 1.4); glow.position.set(0, 1.9, 0.2); g.add(glow);
+
+  let see = 1;
+  // open: he is inside, so the roof goes; a soft light stands in for the eyes getting used to the dark
+  function update(dt, x, z, daylight) {
+    const inside = Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35;
+    see += ((inside ? 0 : 1) - see) * (1 - Math.exp(-dt * 3.2));
+    const o = see > 0.99 ? 1 : see;
+    roof.visible = o > 0.02;
+    for (const m of roofMats) { m.opacity = o; m.depthWrite = o > 0.95; }
+    glow.intensity = (1 - see) * (0.5 + (1 - daylight) * 2.6);
+  }
+  return { update };
+}

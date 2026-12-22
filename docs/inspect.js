@@ -1,6 +1,6 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221v';
+import * as life from './life.js?v=20261221w';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,7 @@ window.addEventListener('frog-mind', (e) => { live = e.detail; if (pinned) draw(
 // ----- places and things: what has been going on there lately -----
 const PLACE_WORDS = {
   cafe: /cafe|looked up|looking things up|screen|booth|book|poem|library|youtube|wikipedia|read/i, workshop: /workshop|bench|tinker|took .* apart|repair/i,
-  radio: /radio|listen/i, shrine: /shrine|left .* for you|offering/i, mailbox: /mail|note|gift/i, pond: /pond|swim|swam/i, puddle: /puddle|soak/i,
+  radio: /\bradio\b|\btuned to\b|listening to (?!the drips)/i, shrine: /shrine|left .* for you|offering/i, mailbox: /mail|note|gift/i, pond: /pond|swim|swam/i, puddle: /puddle|soak/i,
   bugpatch: /bug patch|fly|flies|catch|ate|eating/i, burrow: /burrow|nap|sleep|asleep|dream/i, hill: /hill|look(ing)? out|lookout/i, mirror: /mirror|gaz/i,
 };
 const PLACE_NAMES = { cafe: 'The internet cafe', workshop: 'The workshop', radio: 'The radio', shrine: 'The offering shrine', mailbox: 'The mailbox', pond: 'The pond', puddle: 'The puddle', bugpatch: 'The bug patch', burrow: 'The burrow', hill: 'The hill', mirror: 'The hand mirror' };

@@ -41,6 +41,9 @@ export async function searchStations(tag, countrycode, fetchFn = fetch) {
     .map((s) => ({ name: String(s.name).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 60), url: s.url_resolved, country: String(s.country || '').replace(/^The /, 'the ').slice(0, 40), genre: tag }));
 }
 
+// some stations send a file number or a code where the song's name should be: that is no name at all
+export const isSongName = (t) => { const s = String(t || '').trim(); const words = s.match(/\p{L}{2,}/gu) || []; return s.length > 1 && words.some((w) => /[aeiouy\u00c0-\uffff]/i.test(w)) && !/^[\d\s._-]+(-\s*)?[0-9a-f]{4,}$/i.test(s) && !/\.(mp3|wav|aac|flac)$/i.test(s) && !/^(unknown|untitled|advert|ad break|airtime)\b/i.test(s); };
+
 // connect to the stream for a moment: is it audio, and what is playing? (Icecast and Shoutcast send the track in the stream.)
 export async function probe(station, fetchFn = fetch) {
   if (!goodUrl(station.url)) return null;
@@ -67,7 +70,7 @@ export async function probe(station, fetchFn = fetch) {
       if (len && buf.length >= metaint + 1 + len) {
         const txt = new TextDecoder('utf-8', { fatal: false }).decode(buf.slice(metaint + 1, metaint + 1 + len));
         const m = txt.match(/StreamTitle='([^']*)'/);
-        if (m && m[1].trim()) nowPlaying = m[1].replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (m && isSongName(m[1])) nowPlaying = m[1].replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
       }
       try { await reader.cancel(); } catch (e) { /* closed */ }
     } else { try { await res.body.cancel(); } catch (e) { /* closed */ } }

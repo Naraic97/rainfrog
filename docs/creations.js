@@ -1,10 +1,11 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221v';
-import * as shapesMod from './shapes.js?v=20261221v';
-import { cleanModel, buildModel } from './shapes.js?v=20261221v';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221v';
+import { HOME } from './life.js?v=20261221w';
+import { heightAt } from './terrain.js?v=20261221w';
+import * as shapesMod from './shapes.js?v=20261221w';
+import { cleanModel, buildModel } from './shapes.js?v=20261221w';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221w';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -261,8 +262,9 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
       if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
-      g.position.set(c.x, heightAt(c.x, c.z), c.z);
-      g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
+      const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
+      g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z), c.z);
+      g.rotation.y = room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
       items.set(c.id, { cond: c.cond, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
@@ -368,7 +370,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
+  const sig = (o) => `${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
   function syncSmall(list) {
     const ids = new Set();
     for (const o of Array.isArray(list) ? list : []) {
@@ -378,7 +380,7 @@ export function makeCreations(scene) {
       if (had && had.sig === sig(o)) continue;
       if (had) scene.remove(had.g);
       const g = smallThing(o);
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : heightAt(o.x, o.z), o.z); g.rotation.y = hash(o.id) * 6.28;
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z), o.z); g.rotation.y = Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28;
       scene.add(g); small.set(o.id, { g, sig: sig(o) });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
@@ -396,7 +398,7 @@ export function makeCreations(scene) {
     if (!held) return;
     held.g.visible = still;
     if (!still) return;
-    const x = p.x + 0.85, z = p.z + 0.55; held.g.position.set(x, heightAt(x, z), z);
+    const x = p.x + 0.85, z = p.z + 0.55; held.g.position.set(x, Math.hypot(x - HOME.x, z - HOME.z) < HOME.r ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
   }
   // a grown tree standing between you and him goes faint, so he can always be seen
   function clearView(cam, p) {

@@ -1,8 +1,8 @@
 // The radio on the page: the player bar, the dial (LW, MW and FM) and the sound. A visitor who switches the sound on hears what the frog
 // has on, or turns the dial and hears whatever really sits on that spot. Nothing here decides anything for the frog.
-import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261221v';
-import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261221v';
-import { weatherSentence } from './life.js?v=20261221v';
+import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261221w';
+import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261221w';
+import { weatherSentence } from './life.js?v=20261221w';
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -57,16 +57,17 @@ export function makeRadioUI({ getLive, getStatus }) {
     syncDial(st);
     // what the presenter is saying right now, roughly: it moves along every little while
     const t0 = Date.now(), lines = st.station ? [st.nowPlaying ? `on ${st.station.name}` : 'live radio'] : (st.lines && st.lines.length ? st.lines : [st.extract || 'Static, and a little hum.']);
-    const say = () => { const i = Math.min(lines.length - 1, Math.floor((Date.now() - t0) / 26000)); lineEl.textContent = radioAudio.enabled ? lines[i] : (lines[0] || '') ; };
+    swapped = null;
+    const say = () => { if (swapped && radioAudio.enabled) { lineEl.textContent = 'live radio'; return; } const i = Math.min(lines.length - 1, Math.floor((Date.now() - t0) / 26000)); lineEl.textContent = radioAudio.enabled ? lines[i] : (lines[0] || '') ; };
     say(); clearInterval(radioTick); radioTick = setInterval(say, 3000);
   }
-  let radioTick = null;
+  let radioTick = null, swapped = null; // the name of another station, when his would not play here
   // an honest line about what you are really hearing: a stream that does not play on this device is said so, and the bars only move when there is sound
   let statusEl = null, rstate = { state: '', name: null, why: '' };
   function paintState() {
     if (!radioEl) return;
     const { state, name, why } = rstate;
-    const msg = !radioAudio.enabled ? 'radio sound is off: press the play button to hear it' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead${why ? ' (' + why + ')' : ''}` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
+    const msg = !radioAudio.enabled ? 'radio sound is off: press the play button to hear it' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
     if (statusEl) statusEl.textContent = msg;
     radioEl.classList.toggle('live', radioAudio.enabled && state !== 'connecting');
   }
@@ -112,7 +113,7 @@ export function makeRadioUI({ getLive, getStatus }) {
     dialEl.style.setProperty('--sig', String(sig));
   }
   // the chosen station would not play in this browser, so another real one is on: say which
-  window.addEventListener('radio-backup', (e) => { const sp = radioEl && radioEl.querySelectorAll('.top span'); if (sp && sp[1] && e.detail) { sp[1].textContent = e.detail.name; if (sp[2]) sp[2].textContent = e.detail.country || ''; } });
+  window.addEventListener('radio-backup', (e) => { const sp = radioEl && radioEl.querySelectorAll('.top span'); if (sp && sp[1] && e.detail) { sp[1].textContent = e.detail.name; if (sp[2]) sp[2].textContent = e.detail.country || ''; const h = radioEl.querySelector('h3'), l = radioEl.querySelector('.line'); if (h) h.textContent = e.detail.name; swapped = e.detail.name; if (l) l.textContent = 'live radio'; } });
   if (radioBtn) radioBtn.addEventListener('click', async () => {
     const on = await radioAudio.enable(!radioAudio.enabled);
     radioBtn.textContent = on ? 'radio sound on' : 'radio sound off';

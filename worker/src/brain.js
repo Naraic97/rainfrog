@@ -293,6 +293,14 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const work = isWorkshopWork(spec);
   if (!big && !work && placeId === 'workshop') return { error: 'MAKE: the workshop is only for things that do a job there. Put this somewhere else, such as near the shrine or the puddle.' };
   const base = placeId ? life.PLACES[placeId] : { x: here.x, z: here.z };
+  // something small made for his home stands in his home
+  const indoors = placeId === 'burrow' && !big && !work && spec.kind !== 'plant' && spec.kind !== 'mound' && spec.kind !== 'cairn' && !weathering.isWillow({ name: spec.name || '' });
+  const room = indoors ? freeHomeSpot(m.out, have, true) : null;
+  if (indoors && !room) return { error: 'MAKE: there is no room left in your burrow. Take something out of it first.' };
+  if (room) {
+    const travelMs = (Math.hypot(here.x - room.x, here.z - room.z) / life.SPEED) * 1000;
+    return { go: 'burrow', creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x: room.x, z: room.z, y: room.y, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: 'the burrow' } };
+  }
   for (let i = 0; i < (big ? 90 : 30); i++) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
     const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8);
@@ -516,6 +524,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   { const own = ownedNames(m); const tools = NEEDS.filter((n) => n.have.test(own)).map((n) => n.need.replace(/, and leather| and some metal/, '')); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. Cutting or carving wood needs a knife or saw, stitching a skin needs a needle and leather, firing clay hard needs a kiln, and metal needs a forge and metal. ${tools.length ? `You have: ${tools.join(', ')}.` : 'You have none of these tools.'} Do not make what you have no tool for. Either WISH for the tool and wait for a visitor, or read about how people made a simple version by hand long ago and make a rough one yourself.`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.pendingTry) parts.push(`You are on your way to ${placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
+  parts.push(homeLine(m));
   for (const l of lessonLines(m)) parts.push(l);
   if (eatenLine(m)) parts.push(eatenLine(m));
   if (m.browsing && m.browsing.extract && now - (m.browsing.at || 0) < 40 * 60_000) parts.push(`What you have just been reading on the cafe screen (${String(m.browsing.title || m.browsing.topic || '').slice(0, 80)}):\n${mind.readable(m.browsing.extract, 3500)}`);
@@ -1213,6 +1222,18 @@ export function lessonLines(m) {
   ];
 }
 const placeName = (id) => (life.PLACES[id] ? life.PLACES[id].name : 'the fire');
+// the first empty spot in his home (null if it is full), counting what he has put there and what he has made there
+export function freeHomeSpot(out, creations, floorFirst = false) {
+  const order = [...Array(life.HOME_SPOTS).keys()]; if (floorFirst) order.sort((a, b) => (a < 7) - (b < 7) || a - b);
+  const taken = [...(out || []), ...(creations || [])].filter((o) => Number.isFinite(o.x));
+  for (const i of order) { const p = life.homeSpot(i); if (!taken.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < 0.4)) return p; }
+  return null;
+}
+export const atHome = (o) => Number.isFinite(o.x) && Math.hypot(o.x - life.HOME.x, o.z - life.HOME.z) < life.HOME.r;
+export function homeLine(m) {
+  const inIt = [...(m.out || []).filter((o) => o.place === 'burrow').map((o) => o.name), ...(m.creations || []).filter((c) => atHome(c) && !c.dismantleAt).map((c) => c.name || c.kind)];
+  return `The burrow is your home: one round room with an earth floor, a ledge along the back wall and your bed of leaves, dry and out of the rain. It is yours, and what is in it and how it looks is up to you. ${inIt.length ? `In it now: ${inIt.join(', ')}.` : 'There is nothing else in it.'}`;
+}
 // where he means to leave a thing: a place by its id or name, or by his fire if he has one. Nothing named means the workshop shelf.
 export function leaveSpot(text, creations) {
   const t = String(text || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1395,7 +1416,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     if (!it) problems.push(pack.some((p) => p.id === r.pickUp) ? 'PICK UP: you already have that in your pack' : 'PICK UP: that is not anywhere you left it');
     else if (pack.length >= MAX_PACK_G) problems.push('PICK UP: your pack is full. Set something down first.');
     else if (lying) {
-      const { place, at2, leftAt, seen, x, z, ...rest } = lying;
+      const { place, at2, leftAt, seen, x, z, y, ...rest } = lying;
       const c = weathering.conditionOf(rest);
       pack = [...pack, { ...rest, key: c.key }]; out = out.filter((i) => i.id !== lying.id);
       next.queue = [{ a: 'go', place: place === 'fire' ? 'workshop' : place }, ...(next.queue || [])].slice(0, maxSteps);
@@ -1415,13 +1436,15 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
     if (!it) problems.push('PUT DOWN: that is not in your pack');
     else if (where && where.id !== 'workshop') {
-      if (out.length >= weathering.MAX_OUT) problems.push('PUT DOWN: you have left a good many things about already. Pick something up first.');
+      const spot = where.id === 'burrow' ? freeHomeSpot(out, creations) : null;
+      if (where.id === 'burrow' && !spot) problems.push('PUT DOWN: there is no room left in your burrow. Take something out first.');
+      else if (!spot && out.filter((o) => o.place !== 'burrow').length >= weathering.MAX_OUT) problems.push('PUT DOWN: you have left a good many things about already. Pick something up first.');
       else {
         const c = weathering.conditionOf(it);
         pack = pack.filter((p) => p.id !== it.id);
         const from = life.PLACES[where.go], a = life.rnd(sim.seed || 1, now, 77) * Math.PI * 2, d = ['puddle', 'pond', 'shallows'].includes(where.id) ? 0.7 : 1.3 + life.rnd(sim.seed || 1, now, 78) * 0.6;
-        const x = Math.round((from.x + Math.cos(a) * d) * 100) / 100, z = Math.round((from.z + Math.sin(a) * d) * 100) / 100;
-        out = [...out, { ...it, x, z, place: where.id, at2: where.at, leftAt: now, seen: { key: c.key, text: c.text, at: now } }];
+        const x = spot ? spot.x : Math.round((from.x + Math.cos(a) * d) * 100) / 100, z = spot ? spot.z : Math.round((from.z + Math.sin(a) * d) * 100) / 100;
+        out = [...out, { ...it, x, z, y: spot ? spot.y : 0, place: where.id, at2: where.at, leftAt: now, seen: { key: c.key, text: c.text, at: now } }];
         next.queue = [{ a: 'go', place: where.go }, ...(next.queue || [])].slice(0, maxSteps);
         add(`left ${it.name} ${where.at}`, 'make');
       }
@@ -1562,7 +1585,7 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    out: (m.out || []).map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
+    out: (m.out || []).map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     // things people left (on the offer table or in his pack) are gifts too, so the Gifts tab shows them, back to the earliest still on record
     gifts: [...(m.gifts || []).slice(-20), ...(m.events || []).filter((e) => e.kind === 'workshop' && /^someone left .+ (on the offer table|in your pack)$/.test(e.label || '')).slice(-20).map((e) => {

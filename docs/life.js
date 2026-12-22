@@ -76,6 +76,17 @@ export const PLACES = {
   } },
 };
 
+// The burrow is his home, and it is hollow. ox, oz point away from the middle of the island, so the door is on the other side.
+export const HOME = (() => { const b = PLACES.burrow, r = Math.hypot(b.x, b.z); return { x: b.x, z: b.z, r: 2.5, lift: 0.1, ox: b.x / r, oz: b.z / r }; })();
+// where things stand in it: seven spots along the earth ledge at the back, then six on the floor. 'bed' is where he sleeps.
+export const HOME_SPOTS = 13;
+export function homeSpot(i) {
+  const at = (a, r, y) => { const c = Math.cos(a), s = Math.sin(a), fx = -HOME.ox, fz = -HOME.oz; return { x: Math.round((HOME.x + (fx * c - fz * s) * r) * 100) / 100, z: Math.round((HOME.z + (fz * c + fx * s) * r) * 100) / 100, y }; };
+  if (i === 'bed') return at(Math.PI, 0.85, 0.06);
+  if (i < 7) return at(Math.PI + [0, 0.52, -0.52, 1.04, -1.04, 1.56, -1.56][i], 1.98, 0.47);
+  return at([1.45, -1.45, 0.95, -0.95, 2.05, -2.05][(i - 7) % 6], i > 10 ? 1.4 : 1.45, 0.05);
+}
+
 // five short naps a day (12 minutes each, about every 4 hours 48 minutes), in minutes after midnight UTC
 export const SLEEPS = [[120, 132], [408, 420], [696, 708], [984, 996], [1272, 1284]];
 const SLEEP_RESTORES = { rest: 36, comfort: 16 };

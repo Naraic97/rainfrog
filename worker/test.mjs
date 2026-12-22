@@ -2663,3 +2663,20 @@ test('stale lines about having no steps, or old pack lists, are left out when he
   const n = freshNotes('- My pack holds: a tile and a drum.\n- Quill is my friend.\n- The shrine holds vines. I can only look at the vines there.\n- I have no tie step.');
   assert.ok(!/pack holds|only look|tie step/.test(n)); assert.match(n, /Quill is my friend/); assert.match(n, /The shrine holds vines/);
 });
+
+test('his home: what he puts down or makes there gets its own spot, and it is told to him plainly', () => {
+  const spots = Array.from({ length: life.HOME_SPOTS }, (_, i) => life.homeSpot(i));
+  for (const a of spots) { assert.ok(Math.hypot(a.x - life.HOME.x, a.z - life.HOME.z) < life.HOME.r - 0.2); assert.equal(spots.filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.4).length, 1); }
+  const text = (s) => `=== THOUGHT ===\nMine.\n=== PLAN ===\nwait 5\n=== PUT DOWN ===\n${s}\n=== END ===`;
+  assert.equal(brain.leaveSpot('the burrow', []).id, 'burrow'); assert.equal(brain.leaveSpot('my burrow', []).id, 'burrow');
+  let out = []; for (let i = 0; i < life.HOME_SPOTS; i++) { const p = brain.freeHomeSpot(out, []); out = [...out, { name: 'x', place: 'burrow', ...p }]; }
+  assert.equal(brain.freeHomeSpot(out, []), null, 'a full home is full');
+  assert.match(brain.homeLine({ out: [{ name: 'clay bowl', place: 'burrow' }], creations: [] }), /In it now: clay bowl/);
+  assert.equal(brain.readReply(text('p2 | the burrow | it looks right there')).putWhere, 'the burrow');
+  const made = brain.placeCreation(life.initialState(T0), brain.emptyMind(), { kind: 'lantern', where: 'burrow', name: 'a glow' }, T0, null, { force: true });
+  assert.ok(!made.error && brain.atHome(made.creation));
+});
+test('a code sent in place of a song name is not shown as one', async () => {
+  const { isSongName } = await import('./src/realradio.js');
+  assert.ok(!isSongName('58918012 - d0c2a2')); assert.ok(isSongName('Gimmik - La Paix')); assert.ok(isSongName('AC/DC - Back in Black'));
+});

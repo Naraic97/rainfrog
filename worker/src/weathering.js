@@ -15,7 +15,7 @@ export const SPOTS = {
   open: { rain: 1, wind: 1, sun: 1 },
   hill: { rain: 1, wind: 1.7, sun: 1.2 },
   puddle: { water: true }, pond: { water: true }, shallows: { water: true },
-  burrow: { rain: 0, wind: 0, sun: 0, temp: 10, rh: 0.96, damp: true },
+  burrow: { rain: 0, wind: 0.1, sun: 0, temp: 11, rh: 0.8 },
   log: { rain: 0.5, wind: 0.4, sun: 0.1, damp: true },
   workshop: { rain: 0, wind: 0.5, sun: 0 },
   cafe: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, nook: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 },

@@ -1,24 +1,12 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221v';
-import { heightAt } from '../terrain.js?v=20261221v';
+import { PLACES, CAFE } from '../life.js?v=20261221w';
+import { heightAt } from '../terrain.js?v=20261221w';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
   const std = (color, rough = 0.9, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
   const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
   const add = (m, x, y, z) => { m.position.set(x, y, z); scene.add(m); return m; };
-
-  // the burrow: a mound with a dark mouth facing the middle of the island
-  {
-    const o = out(PLACES.burrow, 2.7);
-    const mound = add(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), std(0x7b6a54)), o.x, 0, o.z);
-    mound.scale.set(1.7, 1.0, 1.7);
-    const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), std(0x1c1713, 1));
-    mouth.scale.set(1, 1.15, 1);
-    mouth.position.set(o.x - o.ox * 1.65, 0.5, o.z - o.oz * 1.65);
-    mouth.rotation.y = Math.atan2(-o.ox, -o.oz);
-    scene.add(mouth);
-  }
 
   // the bug patch: clover and small tufts
   {

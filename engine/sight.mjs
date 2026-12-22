@@ -5,7 +5,7 @@ import { POND, heightAt, nearWater } from '../docs/terrain.js';
 
 // how each fixed thing looks (appearance only)
 const LOOKS = {
-  burrow: 'a mound of earth with a dark round mouth',
+  burrow: 'your home: a turf mound with an arched mouth, and a round earth room inside',
   bugpatch: 'a patch of long grass with small flies drifting over it',
   puddle: 'a shallow puddle in the grass',
   hill: 'a round green hill',
