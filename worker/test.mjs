@@ -2848,3 +2848,39 @@ test('gold is rare, real and never named for him', async () => {
   assert.ok(!T.judgePrompt({ pack: [] }, [], 'swirl it', { targets: [] }).system.includes('yellow grains'));
   assert.ok(!B.wildLines({ ...L.initialState(T0, 7), found: ['stream', 'ridge'] }, {}, T0).join(' ').match(/gold|yellow grain/i));
 });
+
+// ---------- things that happen, and the blue-stained mushrooms ----------
+{
+  const H = await import('./src/happenings.js'), P = await import('./src/trip.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), W = await import('./src/weathering.js'), R = await import('./src/trial.js');
+  const HR = 3600_000, dice = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const calm = { kind: 'clear', windKmh: 5, tempC: 9, rainMm: 0 }, gale = { kind: 'overcast', windKmh: 48, tempC: 7, rainMm: 0 };
+  const month = (w, seed, days = 20) => { const rnd = dice(seed); let t = T0, sim = L.initialState(t, 7), m = { events: [], out: [] }; const of = {}, at = []; for (let i = 0; i < days * 48; i++) { t += HR / 2; sim = L.advance(sim, t).state; const n = m.hap ? m.hap.n : 1; m = H.happenStep(sim, { ...m, weather: w }, t, rnd); if (m.hap.n > n) { const l = [...(m.lying || []), ...(m.out || [])].at(-1); of[l.of] = (of[l.of] || 0) + 1; at.push(t); } } return { of, at, m, sim, t }; };
+  test('nothing happens without its cause, never more than two a day, and a nest only once', () => {
+    const c = month(calm, 11), g = month(gale, 12); for (const id of ['nest', 'branch', 'cones', 'reed', 'drift', 'ice', 'washed-flint', 'magic']) assert.equal(c.of[id], undefined, id);
+    assert.equal(g.of.nest, 1); assert.ok(g.of.branch >= 1 && !g.of.magic && !g.of.ice); for (const x of g.at) assert.ok(g.at.filter((y) => y > x - 24 * HR && y <= x).length <= 2);
+    for (const h of H.HAPPENS) assert.ok(h.name && h.note.length > 20 && h.model.length > 1 && !/\b(for|use|could be used|good to)\b [a-z]+ing\b/.test(h.note), h.id);
+  });
+  test('he only knows of it once he has passed close by, and can pick it up', () => {
+    const sim = { ...L.initialState(T0, 7), pos: { x: 0, z: 0 } }, l = { id: 'w3', of: 'nest', name: "an empty bird's nest", note: 'Small.', at: T0, goneAt: T0 + 99 * HR, x: 9, z: 9, place: 'hill' };
+    const far = H.happenStep(sim, { events: [], weather: calm, lying: [l], out: [] }, T0 + 1000, () => 1); assert.equal(H.foundLines(far).length, 0); assert.equal(far.out.length, 0);
+    const near = H.happenStep(sim, { events: [], weather: calm, lying: [{ ...l, x: 1, z: 1 }], out: [] }, T0 + 1000, () => 1); assert.equal(near.lying.length, 0); assert.equal(near.out[0].wild, true); assert.match(H.foundLines(near)[0], /\[w3\]/); assert.equal(near.events.at(-1).kind, 'found');
+  });
+  test('eaten, it comes on slowly, passes, costs or gives no needs when good, and hardly works again too soon', () => {
+    const sim = { ...L.initialState(T0, 7), found: ['wood'] }, m0 = { events: [], out: [], lessons: [{ by: 'hands', text: 'wet vines tie into a knot that holds' }, { by: 'radio', text: 'two women talking sadly on the radio' }], creations: [{ name: 'clay drum' }] };
+    let { m, needs } = P.eat(sim, m0, T0, false, () => 0.99); assert.equal(m.trip.good, true); assert.ok(m.trip.threads.length >= 2); const start = { ...needs };
+    for (const [min, id] of [[5, 'before'], [40, 'rising'], [100, 'peak'], [200, 'softening']]) { ({ m, needs } = P.step(needs, m, T0 + min * 60000)); assert.equal(P.phaseOf(m.trip, T0 + min * 60000).id, id); }
+    assert.deepEqual(needs, start); assert.ok(P.lines({ ...m }, T0 + 100 * 60000).join(' ').includes('same thing')); ({ m } = P.step(needs, m, T0 + 6 * HR)); assert.ok(m.trip.over);
+    const again = P.eat(sim, m, T0 + 48 * HR, false, () => 0.99); assert.equal(again.faint, true); assert.equal(again.m.trip.at, T0);
+    const tired = { ...sim, needs: { ...sim.needs, rest: 10, belly: 10, comfort: 10 } }; assert.ok(P.badOdds(tired, {}, T0, true) > P.badOdds(sim, {}, T0, false) + 0.3);
+  });
+  test('looking back he may keep one thing, or nothing', async () => {
+    const sim = L.initialState(T0, 7), base = { events: [], thoughts: [], interests: [], trips: [{ at: T0 - 9 * HR, good: true }], trip: { at: T0 - 9 * HR, good: true, over: T0 - 4 * HR, threads: ['a', 'b'] } };
+    const a = await P.lookBack(sim, base, T0, {}, async () => ({ text: 'FEEL: It was strange and I liked it.\nKEEP: A drum and a puddle both answer you.\nABOUT: things that answer' })); assert.equal(a.trips[0].kept, 'A drum and a puddle both answer you.'); assert.equal(a.interests[0].name, 'things that answer');
+    const b = await P.lookBack(sim, base, T0, {}, async () => ({ text: 'FEEL: Never again.\nKEEP: nothing\nABOUT: nothing' })); assert.equal(b.trips[0].kept, ''); assert.equal(b.interests.length, 0); assert.equal(P.lookBackDue(sim, b, T0 + HR), false);
+  });
+  test('the rock is where it should be, and he is not told what it is called', () => {
+    const at = (id) => B.wildLines({ ...L.initialState(T0, 7), found: ['ridge', 'shore'], pos: { x: L.PLACES[id].x, z: L.PLACES[id].z } }, {}, T0).join(' ');
+    assert.match(at('ridge'), /soft and white/); assert.match(at('shore'), /shapes of shells/); assert.ok(!/chalk|slate|limestone/i.test(at('ridge') + at('shore')));
+    assert.ok(R.ISLAND_LIFE.ridge.includes('slate') && R.ISLAND_LIFE.shore.includes('shells')); assert.ok(B.wildThing('ridge', 'a sheet of slate') && !B.wildThing('wood', 'a sheet of slate')); assert.equal(W.kindOf('a lump of chalk').id, 'stone');
+  });
+}

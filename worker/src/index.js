@@ -8,6 +8,8 @@ import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, try
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
+import { happenStep, cropAt } from './happenings.js';
+import { step as tripStep, bedsStep, quillStep as tripQuill, lookBack } from './trip.js';
 import { drawStep, artWeather } from './art.js';
 import { placeNear } from './trial.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
@@ -73,6 +75,10 @@ export class Frog {
     m = pondStep(sim, m, now);
     ({ sim, m } = tick(sim, m, now, wake));
     ({ sim, m } = waterStep(sim, m, now));
+    m = happenStep(sim, m, now);
+    m = bedsStep(m, now, cropAt);
+    m = tripQuill(sim, m, now);
+    { const t = tripStep(sim.needs, m, now); m = t.m; if (t.needs !== sim.needs) sim = { ...sim, needs: t.needs }; }
     ({ sim, m } = wildStep(sim, m, now));
     m = routeNotes(m, now);
     // time and weather work on what he carries and what he has left lying about
@@ -96,6 +102,7 @@ export class Frog {
     }
     if (allowThink) ({ sim, m } = await tryStep(sim, m, now, this.env));
     m = artWeather(m, now);
+    if (allowThink) m = await lookBack(sim, m, now, this.env, ask);
     if (allowThink) m = await drawStep(sim, m, now, this.env, ask);
     // sitting at the cafe it really looks something up, and the page shows what is on its screen
     m = offerFirstCall(sim, m, now);

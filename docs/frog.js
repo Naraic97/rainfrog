@@ -94,8 +94,8 @@ export function makeFrog() {
   const eyeWhite = std({ color: 0xffffff, roughness: 0.3 });
   const veinRed = std({ color: 0xc0262b, roughness: 0.6 });
   // how his head is right now (from the live mind): which phase, and how strongly each shows
-  const hi = { phase: null, red: 0, w: { giggles: 0, munchies: 0, uneasy: 0, dozy: 0 } };
-  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const h = e.detail && e.detail.high; hi.phase = h && h.phase ? h.phase : null; });
+  const hi = { phase: null, red: 0, w: { giggles: 0, munchies: 0, uneasy: 0, dozy: 0 }, trip: null, wide: 0, peak: 0, scared: 0 };
+  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const h = e.detail && e.detail.high; hi.phase = h && h.phase ? h.phase : null; hi.trip = (e.detail && e.detail.trip) || null; });
   const pink = std({ color: 0xee9d8c, roughness: 0.9 });
   const mouthMat = std({ color: 0x4a2c20, roughness: 0.5 });
 
@@ -502,9 +502,17 @@ export function makeFrog() {
       droopEyes = Math.max(droopEyes, 0.7 * hd + (Math.sin(t * 0.45) > 0.75 ? 0.3 * hd : 0));
       rollBody += Math.sin(t * 0.7) * 0.08 * hd; pitchBody += (0.08 + 0.12 * Math.max(0, Math.sin(t * 0.4))) * hd;
     }
+    { // the blue-stained mushrooms: pupils like saucers, a slow sway, and hands that are suddenly very interesting
+      const T = hi.trip, to = !T || T.phase === 'before' ? 0 : T.phase === 'peak' ? 1 : 0.6, k = 1 - Math.exp(-dt * 0.4);
+      hi.wide += (to - hi.wide) * k; hi.peak += ((T && T.phase === 'peak' ? 1 : 0) - hi.peak) * k; hi.scared += ((T && !T.good && to ? 1 : 0) - hi.scared) * k;
+      const calm = hi.wide * (1 - hi.scared), up = Math.pow(Math.max(0, Math.sin(t * 0.23)), 3) * hi.peak * (1 - hi.scared);
+      rollBody += Math.sin(t * 0.6) * 0.11 * calm; yawBody += Math.sin(t * 0.37) * 0.22 * calm; pitchBody -= 0.16 * calm * (0.5 + 0.5 * Math.sin(t * 0.29));
+      arm[0].rx -= 1.7 * up; arm[1].rx -= 1.7 * up; mouth = Math.max(mouth, 0.3 * hi.peak * (0.5 + 0.5 * Math.sin(t * 0.8)));
+      squash += 0.11 * hi.scared; rollBody += Math.sin(t * 15) * 0.018 * hi.scared; yawBody += Math.sin(t * 1.9) * 0.2 * hi.scared;
+    }
     const redden = clamp(hi.red, 0, 1);
     eyeWhite.color.setRGB(1, 1 - 0.38 * redden, 1 - 0.42 * redden);
-    for (const ey of eyes) { ey.veins.visible = redden > 0.12; ey.veins.scale.setScalar(0.6 + 0.4 * redden); ey.pupil.scale.setScalar(1 + 0.22 * redden + 0.12 * hm); }
+    for (const ey of eyes) { ey.veins.visible = redden > 0.12; ey.veins.scale.setScalar(0.6 + 0.4 * redden); ey.pupil.scale.setScalar(1 + 0.22 * redden + 0.12 * hm + 0.62 * hi.wide + 0.05 * hi.peak * Math.sin(t * 1.1 + ey.pupil.id)); }
     // dreaming: twitches of the feet and hands, a small mouth, a soft croak now and then
     const dreamy = motion.sleepPhase === 'dreaming' ? cur.sleep : 0;
     const twitch = Math.pow(Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 0.53 + 1)), 2) * dreamy;

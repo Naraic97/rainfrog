@@ -1,7 +1,7 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { PLACES } from './life.js?v=20261221zh';
-import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zh';
+import { PLACES } from './life.js?v=20261221zj';
+import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zj';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -73,8 +73,19 @@ export function makeWilds(THREE, scene) {
   for (let i = 0; i < 46; i++) { const a = rand() * 6.283, r = 2.0 + rand() * 3.6, x = P.ridge.x + Math.cos(a) * r, z = P.ridge.z - 0.6 + Math.sin(a) * r, h = heightAt(x, z); if (Math.hypot(x, z) > 24 || Math.hypot(x, z) < 15.2) continue; rock(x, z, 0.4 + rand() * rand() * 1.7, h > 2.3 && h < 2.65 ? 0xe9e5da : h > 1.45 && h < 1.8 ? 0xa35a3c : pick(greys)); }
   for (let i = 0; i < 40; i++) { const a = rand() * 6.283, r = 15.8 + rand() * 7.4, x = Math.cos(a) * r, z = Math.sin(a) * r; if (wild(x, z)) rock(x, z, 0.35 + rand() * rand() * 1.3, pick(greys)); }
   batch(stoneG, std(0xffffff, { flatShading: true }), boulders);
-  // slabs of layered rock standing out of the ridge
-  batch(new THREE.BoxGeometry(1, 0.16, 0.8), std(0xffffff), Array.from({ length: 5 }, (_, i) => { const a = 2.2 + i * 1.15, x = P.ridge.x + Math.cos(a) * 1.9, z = P.ridge.z + Math.sin(a) * 1.9; return [0, 1, 2].map((k) => ({ x: x + k * 0.07, y: heightAt(x, z) + 0.05 + k * 0.17, z, sx: 1.25 - k * 0.25, sz: 1.1 - k * 0.2, sy: 1, ry: a + k * 0.12, rz: 0.12, c: [0x7e7c7a, 0x96928c, 0x88857f][k] })); }).flat());
+  // slate: thin sheets all leaning one way where the bed of it breaks the surface, with split pieces lying below
+  {
+    const sheet = new THREE.CylinderGeometry(0.62, 0.7, 0.055, 5), cs = [0x4d5560, 0x5b6470, 0x454c57, 0x666e7a, 0x505a61], list = [];
+    for (let i = 0; i < 5; i++) {
+      const a = 2.2 + i * 1.15, x0 = P.ridge.x + Math.cos(a) * 2.0, z0 = P.ridge.z + Math.sin(a) * 2.0, lean = 0.95 + rand() * 0.2, turn = 0.5 + (rand() - 0.5) * 0.3, n = 9 + Math.floor(rand() * 4), nx = Math.cos(turn), nz = -Math.sin(turn);
+      for (let k = 0; k < n; k++) { const o = (k - n / 2) * 0.115, side = (rand() - 0.5) * 0.35, x = x0 + nx * o + nz * side, z = z0 + nz * o - nx * side, big = 0.6 + rand() * 0.75 * (1 - Math.abs(k - n / 2) / n); list.push({ x, y: heightAt(x, z) + 0.1 * big, z, sx: big, sy: 0.7 + rand() * 0.8, sz: big * (0.7 + rand() * 0.5), yx: true, ry: turn, rx: (rand() - 0.5) * 0.12, rz: -lean + (rand() - 0.5) * 0.1, c: pick(cs) }); }
+      for (let k = 0; k < 7; k++) { const b = rand() * 6.283, r = 0.8 + rand() * 0.8, x = x0 + Math.cos(b) * r, z = z0 + Math.sin(b) * r; list.push({ x, y: heightAt(x, z) + 0.02, z, sx: 0.15 + rand() * 0.25, sy: 0.7, sz: 0.12 + rand() * 0.2, ry: rand() * 6, rx: (rand() - 0.5) * 0.4, rz: (rand() - 0.5) * 0.4, c: pick(cs) }); }
+    }
+    batch(sheet, std(0xffffff, { flatShading: true, roughness: 0.8 }), list);
+  }
+  // the ledge under the beach: pale grey rock in thick steps, with old shells in it
+  batch(new THREE.BoxGeometry(1, 0.22, 0.9), std(0xffffff), Array.from({ length: 7 }, (_, i) => { const a = -0.75 + i * 0.25, r = 23.1 + (i % 2) * 0.35, x = Math.cos(0.21 + a * 0.3) * r, z = Math.sin(0.21 + a * 0.3) * r; return { x, y: heightAt(x, z) - 0.02 + (i % 3) * 0.05, z, sx: 1.7, sy: 1.3, sz: 2.5 + (i % 3) * 0.3, rx: (i % 2) * 0.05, ry: -0.21 - a * 0.3 + ((i % 3) - 1) * 0.09, c: i % 2 ? 0xc6c3b8 : 0xb6b3a8 }; }));
+  batch(new THREE.TorusGeometry(0.07, 0.022, 5, 12), std(0xe2ded2), Array.from({ length: 16 }, (_, i) => { const a = 0.21 + (-0.8 + i * 0.105) * 0.3, r = 22.75 + (i % 3) * 0.3, x = Math.cos(a) * r, z = Math.sin(a) * r; return { x, y: heightAt(x, z) + 0.14 + (i % 3) * 0.05, z, sx: 0.55 + (i % 4) * 0.2, rx: 1.45, rz: i }; }));
   // two pines the wind has bent
   for (const [dx, dz, k] of [[1.6, -2.6, 1], [-1.4, 2.5, 0.8]]) {
     const g = new THREE.Group(), x = P.ridge.x + dx, z = P.ridge.z + dz; g.position.set(x, heightAt(x, z) - 0.05, z); g.scale.setScalar(k);

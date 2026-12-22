@@ -18,6 +18,8 @@ import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as high from './high.js';
+import * as trip from './trip.js';
+import { foundLines } from './happenings.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
 export const TICK_MS = 60_000;
@@ -72,7 +74,7 @@ export function tick(sim, m, now, wake) {
   const care = tendPlants(sim, m, now);
   const things = care.creations.map((c) => ({ ...c, state: plantState(c, now) }));
   const interests = skillsOf(sim, m).map((k) => ({ key: k.key, name: k.name }));
-  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: high.slowOf(m, now), taste: tasteMap(m) };
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: Math.min(high.slowOf(m, now), trip.slowOf(m, now)), taste: tasteMap(m) };
   const r = life.advance(body, now);
   let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
   let mHigh = m;
@@ -340,7 +342,7 @@ const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond', shallows: 'the pond shallows', log: 'the old log', berrybush: 'the berry bush' };
 // what lies about in the places further out, on top of what can be picked up anywhere
-const WILD_THINGS = { shore: /\b(shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, stream: /\b(stones?|pebbles?|gravel|clay|cress|watercress|reeds?|flints?)\b/i, ridge: /\b(chalk|ochre|flints?|quartz|crystals?|red earth|lichen|heather|slabs?)\b/i };
+const WILD_THINGS = { shore: /\b(limestone|grey rock|shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, stream: /\b(stones?|pebbles?|gravel|clay|cress|watercress|reeds?|flints?)\b/i, ridge: /\b(slate|chalk|ochre|flints?|quartz|crystals?|red earth|lichen|heather|slabs?)\b/i };
 export const wildThing = (where, name) => !!(WILD_THINGS[where] && WILD_THINGS[where].test(String(name || '')));
 const gatherAt2 = (sim) => ({ ...GATHER_PLACES, ...Object.fromEntries(life.WILDS.filter((id) => life.knows(sim, id)).map((id) => [id, life.PLACES[id].name])) });
 const MAX_PACK_G = 8, GATHER_EVERY_MS = 25 * 60_000;
@@ -431,7 +433,7 @@ export function shouldThink(sim, m, now, cfg) {
   // a note left for it is worth reacting to soon, even in the middle of a plan
   if (unseen(m).length && now >= (m.nextGiftThinkAt || 0)) return true;
   if (now < m.nextThinkAt) return false;
-  if (m.newPlace && !m.newPlace.thought) return true; // somewhere he has never been: he takes it in there and then
+  if ((m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought && now - m.cameAcross.at < 30 * 60_000)) return true; // somewhere he has never been: he takes it in there and then
   // otherwise only when there is little left to do
   return (sim.queue || []).length < 2;
 }
@@ -530,7 +532,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
-  parts.push(...high.lines(m, now));
+  parts.push(...high.lines(m, now), ...trip.lines(m, now));
   { const room = MAX_CREATIONS - (m.creations || []).length; if (room <= 6) parts.push(room > 0 ? `The island has room for about ${room} more things you make. Taking apart something you no longer want makes room.` : 'The island is full of things you made. Taking one apart makes room for another.'); }
   { const hp = high.matureHemp(m.creations, now); if (hp) parts.push(`The ${hp.name || 'plant'} you grew has grown tall and its flower heads have come. You can GATHER from it (name what you take: stalks, flowers).`); }
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
@@ -542,6 +544,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(homeLine(m));
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of waterLines(sim, m, now)) parts.push(l);
+  for (const l of foundLines(m)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}To read one, sit in the nook, or LOOK UP library: and its title.`);
   for (const l of programmeLines(m, now)) parts.push(l);
@@ -604,7 +607,7 @@ export function readReply(text, maxSteps = 5) {
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const pdl = section('PUT DOWN').split('\n')[0].split('|').map((x) => x.trim());
-  const idOf = (x) => { const mm = String(x || '').match(/\b([pos]\d+)\b/i); return mm ? mm[1].toLowerCase() : null; };
+  const idOf = (x) => { const mm = String(x || '').match(/\b([posw]\d+)\b/i); return mm ? mm[1].toLowerCase() : null; };
   const putDown = idOf(pdl[0]) && idOf(pdl[0])[0] === 'p' ? idOf(pdl[0]) : null, putWhere = pdl[1] || '';
   const pul = section('PICK UP').split('\n')[0].split('|').map((x) => x.trim());
   const pickUp = idOf(pul[0]) || (/\bn\d+\b/i.exec(pul[0] || '') || [])[0] || null;
@@ -1338,6 +1341,13 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
   o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${v.what}` }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
+  // the blue-stained mushrooms: eaten, or put into the ground
+  const odd = can.items.find(trip.isMagic);
+  if (odd && trip.EATS.test(req.intent)) {
+    const all = /\b(all|every|whole|three|both)\b/i.test(req.intent), left = all ? 0 : (odd.left || 3) - 1; o = { ...o, pack: o.pack.flatMap((i) => (i.id !== odd.id ? [i] : left > 0 ? [{ ...i, left }] : [])) };
+    if (left > 0 && !o.pack.some((i) => i.id === odd.id)) o.pack = [...o.pack, { ...odd, left }].slice(0, 9);
+    o = trip.eat({ ...sim, needs }, o, now, all).m;
+  } else if (odd && trip.SOWS.test(req.intent)) o = trip.sow(sim, o, now);
   const names = [...can.items.map((i) => i.name), ...targets.map((x) => x.name)].join(' ');
   o = practiseOn(o, makeLearners(skillsOf(sim, o, memory), 'own', `${req.intent} ${names}`), USE_XP * (t.made.length || (v.changes || []).length ? 2 : 1));
   return { m: o, needs };
@@ -1372,6 +1382,10 @@ export function wildLines(sim, m, now) {
   if (m.newPlace && !m.newPlace.thought && life.PLACES[m.newPlace.id]) out.push(`You have just come to somewhere you have never been before. Around you: ${life.PLACES[m.newPlace.id].look}.`);
   const mine = (sim.found || []).filter((id) => life.PLACES[id]);
   if (mine.length) out.push(`Places you found by walking out past the ground you knew: ${mine.map((id) => `${id} (you call it ${life.PLACES[id].name}): ${life.PLACES[id].look}`).join('; ')}. You can use, go to or gather at them like any other place, by the first word.`);
+  // close to, he can see what the rock is like. What it is called and what it is good for he would have to find out
+  { const by = (id) => (sim.found || []).includes(id) && Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 5;
+    if (by('ridge')) out.push('Close to, the rock up here is three kinds. One is soft and white, comes off on your hands and has hard dark knobs in it. One is dark grey and lies in thin flat sheets, like pages. One is rusty red and earthy.');
+    if (by('shore')) out.push('Under the loose stones there is a low ledge of hard pale-grey rock, and when you look closely it is full of the shapes of shells, all turned to stone.'); }
   // from the rim of what he knows, or from up high, he can see that the ground goes on
   const all = ['hill', 'ridge'].some((id) => Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 3), near = life.octant(p.x, p.z);
   const ahead = Object.keys(life.COMPASS).filter((d) => !(m.ways || []).includes(d) && (all || (r > 7.5 && d === near)));
@@ -1524,7 +1538,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     if (!it) problems.push(pack.some((p) => p.id === r.pickUp) ? 'PICK UP: you already have that in your pack' : 'PICK UP: that is not anywhere you left it');
     else if (pack.length >= MAX_PACK_G) problems.push('PICK UP: your pack is full. Set something down first.');
     else if (lying) {
-      const { place, at2, leftAt, seen, x, z, y, ...rest } = lying;
+      const { place, at2, leftAt, seen, x, z, y, wild, goneAt, melts, of, ...rest } = lying;
       const c = weathering.conditionOf(rest);
       pack = [...pack, { ...rest, key: c.key }]; out = out.filter((i) => i.id !== lying.id);
       next.queue = [{ a: 'go', place: place === 'fire' ? 'workshop' : place }, ...(next.queue || [])].slice(0, maxSteps);
@@ -1678,7 +1692,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
-  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...btn, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -1698,11 +1712,12 @@ export function publicState(sim, m, now) {
     health: { ...(m.health || {}), triesToday: (m.tries || []).filter((t) => t && t.t && new Date(t.t).toISOString().slice(0, 10) === dayNow()).length, triesKept: (m.tries || []).length },
     tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
+    trip: m.trip && trip.phaseOf(m.trip, now) ? { phase: trip.phaseOf(m.trip, now).id, good: !!m.trip.good } : null,
     tech: techOf(m),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    out: (m.out || []).map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
+    out: [...(m.out || []), ...(m.lying || [])].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),

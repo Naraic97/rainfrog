@@ -53,8 +53,9 @@ export function airAt(w, place) {
 const K = (id, re, o) => ({ id, re, start: 15, rain: 12, soak: 6, dry: 12, ...o });
 export const KINDS = [
   K('stone', /\b(yellow|golden|red|black) (sand|grains?|specks?|flakes?)\b|\b(gold|nuggets?|garnets?)\b/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
+  K('grass', /\b(bird'?s nest|papery ball)\b/i, { start: 14, rain: 8, soak: 2, dry: 8, rot: 300 }),
   K('withy', /\bwillow\b(?!.*\b(basket|bow|tree)\b)|\b(withy|withies|osiers?|wicker|cuttings?|saplings?)\b/i, { start: 72, rain: 9, soak: 6, dry: 18, rot: 400 }),
-  K('stone', /\b(flint|obsidian|slate|quartz)\b|\b(stones?|pebbles?|rocks?|cobbles?|boulders?)$/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
+  K('stone', /\b(flint|obsidian|slate|quartz|chalk|limestone)\b|\b(stones?|pebbles?|rocks?|cobbles?|boulders?)$/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('pot', /\b(fired|baked|pottery|ceramic)\b/i, { start: 5, rain: 6, soak: 3, dry: 6 }),
   K('clay', /\bclay\b/i, { start: 60, rain: 10, soak: 6, dry: 26 }),
   K('mud', /\bmud\b/i, { start: 75, rain: 5, soak: 2, dry: 12 }),
