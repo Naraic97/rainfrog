@@ -231,7 +231,18 @@ export function fmt(v, depth = 0) {
   return `{${Object.keys(v).slice(0, 20).map((k) => `${k}: ${fmt(v[k], depth + 1)}`).join(', ')}}`;
 }
 
-export function run(code, ctx = {}, seed = Math.floor(Math.random() * 2 ** 31)) {
+// what a program keeps from one run to the next: plain numbers, words, lists and things, and not much of it
+export const MAX_KEPT = 1500;
+export function plainCopy(v, depth = 0, left = { n: 300 }) {
+  if ((left.n -= 1) < 0 || depth > 4) return null;
+  if (v === null || typeof v === 'boolean') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'string') return v.slice(0, 400);
+  if (Array.isArray(v)) return v.slice(-100).map((x) => plainCopy(x, depth + 1, left));
+  if (typeof v !== 'object' || Object.getPrototypeOf(v) !== null && Object.getPrototypeOf(v) !== Object.prototype) return null;
+  const o = Object.create(null); for (const k of Object.keys(v).slice(0, 60)) if (!FORBIDDEN.has(k)) o[k] = plainCopy(v[k], depth + 1, left); return o;
+}
+export function run(code, ctx = {}, seed = Math.floor(Math.random() * 2 ** 31), before = null) {
   const out = [], dots = new Set(), notes = [];
   let steps = 0, depth = 0;
   const started = Date.now();
@@ -323,6 +334,9 @@ export function run(code, ctx = {}, seed = Math.floor(Math.random() * 2 ** 31)) 
   M.pow = new Native((args, l) => Math.min(1e12, Math.pow(num(args[0], 'Math.pow', l), num(args[1], 'Math.pow', l)))); M.random = new Native(() => rand());
   def('Math', M);
   def('island', obj(ctx));
+  const kept = plainCopy(before && typeof before === 'object' && !Array.isArray(before) ? before : {}); let every = null;
+  def('kept', kept);
+  def('every', new Native((args, l) => { every = Math.max(10, Math.min(1440, Math.round(num(args[0], 'every', l)))); return every; }));
 
   const lookup = (name, sc, line) => { const s = sc.find(name); if (!s) err(`"${name}" is not defined. Is it spelled the way you made it?`, line); return s.vars.get(name); };
 
@@ -427,5 +441,7 @@ export function run(code, ctx = {}, seed = Math.floor(Math.random() * 2 ** 31)) 
     else error = 'something went wrong inside the machine and it stopped';
   }
   const grid = Array.from({ length: GRID }, (_, y) => Array.from({ length: GRID }, (_, x) => (dots.has(`${x},${y}`) ? '#' : '.')).join(''));
-  return { ok: !error, out, error, dots: dots.size ? grid : null, notes, steps };
+  // a program that stopped halfway leaves what it kept before as it was
+  let keeps = null; { const c = plainCopy(error ? before || {} : kept), t = JSON.stringify(c); if (t.length <= MAX_KEPT) keeps = Object.keys(c).length ? JSON.parse(t) : null; else { keeps = before || null; error = error || 'there was more to keep than the slate has room for, so it kept what it had before'; } }
+  return { ok: !error, out, error, dots: dots.size ? grid : null, notes, steps, kept: keeps, every };
 }

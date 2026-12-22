@@ -16,7 +16,7 @@ export function feel(sim, m, now) {
   for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 13 : 7) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); why.fire = Math.max(why.fire || 0, g); } }
   return { f: f + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
 }
-export function warmthStep(sim, m, now, keep = 250) {
+export function warmthStep(sim, m, now, keep = 400) {
   const p = life.pose(sim, now); if (['soak', 'swim'].includes(p.mode)) m = { ...m, dipAt: now };
   const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.5)));
   let events = m.events || [], needs = sim.needs, sim2 = sim, cold = m.coldNow || null; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-keep); };

@@ -2077,7 +2077,6 @@ test('what could not be done is logged and put in front of him on the next thoug
 test('a sharp flint flake counts as a cutting tool and as a stone tool', () => {
   const m = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a sharp flint flake', note: 'struck off a piece of flint', at: 1, uses: 0 }] };
   assert.equal(brain.missingFor(m, 'carve a wooden spoon'), null, 'a flake is enough to carve with');
-  assert.ok(brain.techOf({ ...m, creations: [{ kind: 'own', name: 'a sharp flint flake', desc: '' }] }).steps.find((s) => s.id === 'stone').done || true);
   assert.ok(brain.missingFor({ ...brain.emptyMind(), pack: [] }, 'carve a wooden spoon'));
 });
 
@@ -3034,4 +3033,38 @@ test('things in his pack dry when he is under a roof, drizzle does not soak them
   assert.ok(run(true).pack[0].wet < 32 && run(false).pack[0].wet < 32, String(run(false).pack[0].wet)); assert.ok(run(false, { ...w, kind: 'storm', rainMm: 5 }).pack[0].wet > 70);
   const v = C.worked({ id: 'p1', name: 'vines', note: 'Green and bendy.' }, 'two strands are tied in a knot.', T0); assert.equal(v.note, 'two strands are tied in a knot. Green and bendy.'); assert.equal(C.worked(C.worked(v, 'cut short', 1), 'wound round a stick', 2).note, 'cut short. wound round a stick. Green and bendy.');
   const m = C.rememberKnot({ pack: [{ id: 'p10', name: 'a handful of long, tough vines', note: 'Green.' }], lessons: [{ text: 'He ties a plain knot in one length' }] }); assert.match(m.pack[0].note, /plain knot\. Green/); assert.equal(C.rememberKnot(m), m);
+});
+
+test('one broken system does not stop the island, and impossible things are put right', async () => {
+  const S = await import('./src/steady.js'), T0 = 1_800_000_000_000, sim = life.initialState(T0, 1337), m = { ...brain.emptyMind(T0), pack: [], out: [] }; let s = { sim, m };
+  for (let i = 0; i < 6; i++) s = S.run(s, 'bad', T0 + i * 60_000, () => { throw new Error('boom'); });
+  assert.equal(s.m.faults.bad.run, 4, 'it rests after four in a row'); s = S.run(s, 'bad', T0 + 20 * 60_000, (a, b) => ({ ...b, ok: 1 })); assert.equal(s.m.ok, 1); assert.equal(s.m.faults.bad.run, 0);
+  const g = S.mend({ ...sim, needs: { ...sim.needs, belly: NaN } }, { ...m, packNext: 1, pack: [{ id: 'p4', name: 'a stick' }], out: [{ id: 'p4', name: 'a stick', x: 1, z: 1 }] }, T0);
+  assert.ok(Number.isFinite(g.sim.needs.belly)); assert.equal(g.m.out.length, 0); assert.equal(g.m.pack.length, 1); assert.ok(g.m.packNext > 4);
+});
+test('twelve days of everything at once: nothing breaks, nothing has to be put right', async () => {
+  const { soak } = await import('./soak.mjs'); const r = await soak(12, 5); assert.deepEqual(r.errs, {}); assert.deepEqual(r.repairs, {}); assert.ok(Math.max(...r.sizes) < 400_000); assert.ok(r.tally.replied > 50 && r.m.lab.files.length > 1);
+});
+test('physics holds together: no thing is two opposite things, drizzle and rain meet the drying halfway, a fire wins', async () => {
+  const W = await import('./src/weathering.js'), wet = { kind: 'drizzle', tempC: 6, humidity: 92, windKmh: 12, rainMm: 0.05 }, end = (n, w, pl, h = 480) => { let i = { name: n, at: 0, marks: [], wet: 70 }; for (let k = 0; k < h; k++) i = W.weather1(i, W.airAt(w, pl), 1); return i; };
+  for (const n of ['a fired clay bowl', 'a dry stick', 'some berries', 'a sheet of birch bark', 'a handful of vines', 'a stone', 'soft brown felt']) for (const pl of ['pack', 'hill', 'pond', 'fire', 'indoors']) { const t = W.traitsNow(end(n, wet, pl)); for (const [a, b] of [['wet', 'dry'], ['soft', 'hard'], ['stiff', 'springy'], ['light', 'heavy']]) assert.ok(!(t.includes(a) && t.includes(b)), `${n} at ${pl}: ${a} and ${b}`); }
+  assert.ok(end('a handful of vines', wet, 'fire').wet < 22); assert.ok(end('a handful of vines', wet, 'hill').wet > 60);
+});
+test('lifting, weighing, rolling, hauling and turning follow the weights, and say nothing of what to do', async () => {
+  const M = await import('./src/mechanics.js'), pole = { id: 'p1', name: 'a long pole', wet: 10 }, stone = { id: 'p2', name: 'a grey stone' }, small = { id: 'p3', name: 'a small grey stone' }, boulder = { id: 'p4', name: 'a boulder' }, cord = { id: 'p5', name: 'a length of cord', wet: 12 }, go = (intent, items, targets = []) => { const r = M.work({}, { intent }, items, targets); return r && r.fact; };
+  assert.match(go('weigh one against the other', [pole, stone, small, cord].filter((x) => x !== cord), [{ type: 'place' }]), /grey stone went down/); assert.match(go('to weigh them', [small, { ...small, id: 'p9' }]), /could not tell/);
+  assert.match(go('to pry it up', [pole, boulder]), /sank into the soft ground/); assert.match(go('to pry it up over the stone', [pole, boulder, small]), /came up/);
+  assert.match(go('to pull it up over the branch', [cord, stone]), /went up/); assert.match(go('to pull it up over the branch', [cord, boulder]), /own feet left the ground/); assert.equal(go('to lick it', [stone]), null);
+  const p = life.PLACES.stream, c = { id: 'c1', kind: 'own', name: 'a water wheel', x: p.x - 1.3, z: p.z }; assert.ok(M.turnOf(c, { stream: { on: true, level: 0.5 } }) > 0); assert.equal(M.turnOf(c, { stream: { on: false, level: 0 } }), 0); assert.equal(M.turnOf({ ...c, x: 2, z: 2 }, { stream: { on: true, level: 0.5 } }), 0);
+});
+test('his programs feel the island, remember, run again by themselves, and can reach nothing else', async () => {
+  const S = await import('./src/slate.js'), L = await import('./src/lab.js'), T0 = 1_800_000_000_000, sim = life.initialState(T0, 1337), mk = (code) => S.runFile({ name: 'a', code }, S.facts(sim, brain.emptyMind(T0), T0), T0);
+  const f = mk('kept.n = (kept.n || 0) + 1; every(20); print(kept.n, island.cold, keys(island).length);'.replace('keys(island).length', 'len(keys(island))')); assert.equal(f.error, null); assert.equal(f.kept.n, 1); assert.equal(f.every, 20);
+  let m = { ...brain.emptyMind(T0), lab: { open: true, files: [f] } }; assert.equal(S.slateStep(sim, m, T0 + 60_000), m); for (let i = 1; i <= 5; i++) m = S.slateStep(sim, m, T0 + i * 20 * 60_000); assert.equal(m.lab.files[0].kept.n, 6); assert.ok(m.events.length <= 2);
+  assert.ok(L.run('kept.n = 5; print(nothing);', {}, 1, { n: 1 }).kept.n === 1, 'a program that stops halfway leaves what it had'); for (const bad of ['kept.constructor', 'island.__proto__', 'print(globalThis)', 'print(fetch)', 'kept["__proto__"] = 1;']) assert.ok(L.run(bad).error, bad);
+  let e = { ...f, code: 'print(nothing)' }, k = { ...m, lab: { open: true, files: [e] } }; for (let i = 6; i < 14; i++) k = S.slateStep(sim, k, T0 + i * 20 * 60_000); assert.equal(k.lab.files[0].bad, 3, 'a broken one is left alone after three goes');
+});
+test('guessing the passphrase gets slower and slower', async () => {
+  const { Frog } = await import('./src/index.js'), f = Object.create(Frog.prototype); f.wrong = new Map(); f.env = { GIFT_KEY: 'right words' }; const rq = { headers: { get: () => '1.2.3.4' } }; let last = null;
+  for (let i = 0; i < 9; i++) last = f.barred(rq, { key: 'no', pass: 'no', phrase: 'no' }); assert.equal(last && last.status, 429);
 });

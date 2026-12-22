@@ -1,0 +1,55 @@
+// One round of the island with no thinking in it: every system, in order, each in its own slot (steady.js). To add a system, add a line here.
+// The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
+import * as life from '../../docs/life.js';
+import { TREES } from '../../docs/trees.js';
+import { tick, pondStep, wildStep, gearOf } from './brain.js';
+import { weatherAll } from './weathering.js';
+import { waterStep } from './water.js';
+import { fireStep, stormStep } from './fire.js';
+import { warmthStep } from './warmth.js';
+import { clayStep } from './claywear.js';
+import { rememberKnot } from './carry.js';
+import { handsStep } from './hands.js';
+import { growStep } from './timber.js';
+import { broodStep } from './brood.js';
+import { deedStep, unstick } from './quillife.js';
+import { giveFrom, homeOf, routeNotes } from './quill.js';
+import { happenStep, cropAt, restingPlace } from './happenings.js';
+import { fungiStep, sickNeeds } from './fungi.js';
+import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
+import { placeNear } from './trial.js';
+import { react } from './reacts.js';
+import { run } from './steady.js';
+import { turnStep } from './mechanics.js';
+import { slateStep } from './slate.js';
+const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
+export const SYSTEMS = [
+  ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
+  ['pond', (sim, m, now) => pondStep(sim, m, now)],
+  ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
+  ['water', (sim, m, now) => waterStep(sim, m, now)],
+  ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
+  ['hands', (sim, m, now) => handsStep(sim, m, now)],
+  ['trees', (sim, m, now) => growStep(m, now)],
+  ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
+  ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
+  ['clay', (sim, m, now) => clayStep(sim, m, now)],
+  ['firelight', (sim, m) => { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); return { sim: { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }, m }; }],
+  ['warmth', (sim, m, now) => warmthStep(sim, m, now)],
+  ['mushrooms', (sim, m, now, o) => fungiStep(sim, m, now, restingPlace, o.rnd)],
+  ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
+  ['butterflies', (sim, m, now, o) => broodStep(sim, m, now, o.rnd)],
+  ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
+  ['quill', (sim, m, now, o) => deedStep(sim, unstick(m, now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
+  ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],
+  ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],
+  ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],
+  ['wild places', (sim, m, now) => wildStep(sim, m, now)],
+  ['notes', (sim, m, now) => routeNotes(m, now)],
+  ['turning', (sim, m, now) => turnStep(sim, m, now, life.pose(sim, now))],
+  ['slate', (sim, m, now) => slateStep(sim, m, now)],
+  ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
+  // time and weather work on what he carries and what he has left lying about
+  ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return rememberKnot(weatherAll(m, m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inHome(p) || life.inCafe(p, 0) || life.inShed(p))); }],
+];
+export function worldStep(sim, m, now, o = {}) { let s = { sim, m }; const opt = { rnd: Math.random, ...o }; for (const [name, fn] of SYSTEMS) s = run(s, name, now, (a, b) => fn(a, b, now, opt)); return s; }

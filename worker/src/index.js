@@ -6,23 +6,10 @@ import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
 import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, wildStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
-import { weatherAll } from './weathering.js';
-import { waterStep } from './water.js';
-import { fireStep, stormStep } from './fire.js';
-import { warmthStep } from './warmth.js';
-import { clayStep } from './claywear.js';
-import { TREES } from '../../docs/trees.js';
-import { rememberKnot } from './carry.js';
-import { handsStep } from './hands.js';
-import { growStep } from './timber.js';
-import { broodStep } from './brood.js';
-import { deedStep, unstick } from './quillife.js';
-import { giveFrom, homeOf } from './quill.js';
-import { happenStep, cropAt, restingPlace } from './happenings.js';
-import { fungiStep, sickNeeds } from './fungi.js';
-import { step as tripStep, bedsStep, quillStep as tripQuill, lookBack } from './trip.js';
+import { lookBack } from './trip.js';
+import { worldStep } from './worldstep.js';
+import { run, runAsync, mend, fit } from './steady.js';
 import { drawStep, artWeather } from './art.js';
-import { placeNear } from './trial.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
 
@@ -51,6 +38,7 @@ export class Frog {
   constructor(state, env) {
     this.state = state;
     this.env = env;
+    this.wrong = new Map(); // wrong passphrases lately, by where they came from
   }
 
   async load() {
@@ -82,30 +70,7 @@ export class Frog {
     const now = Date.now();
     let { sim, m, wake, file, wakeInfo } = await this.load();
     m = await refreshWeather(m, now, this.env);
-    sim = { ...sim, weather: m.weather, gear: gearOf(m) };
-    m = pondStep(sim, m, now);
-    ({ sim, m } = tick(sim, m, now, wake));
-    ({ sim, m } = waterStep(sim, m, now));
-    m = happenStep(sim, m, now);
-    m = handsStep(sim, m, now);
-    m = growStep(m, now);
-    ({ sim, m } = stormStep(sim, m, now, TREES));
-    m = fireStep(sim, m, now);
-    m = clayStep(sim, m, now);
-    { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); sim = { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }; }
-    ({ sim, m } = warmthStep(sim, m, now));
-    m = fungiStep(sim, m, now, restingPlace);
-    { const t = sickNeeds(sim.needs, m, now); m = t.m; if (t.needs !== sim.needs) sim = { ...sim, needs: t.needs }; }
-    ({ sim, m } = broodStep(sim, m, now));
-    m = bedsStep(m, now, cropAt);
-    m = deedStep(sim, unstick(m, now), now, (mm, t) => giveFrom(mm, t, now));
-    m = tripQuill(sim, m, now);
-    sim = { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } };
-    { const t = tripStep(sim.needs, m, now); m = t.m; if (t.needs !== sim.needs) sim = { ...sim, needs: t.needs }; }
-    ({ sim, m } = wildStep(sim, m, now));
-    m = routeNotes(m, now);
-    // time and weather work on what he carries and what he has left lying about
-    { const here = life.pose(sim, now); m = weatherAll(m, m.weather, now, placeNear(life.PLACES, here.x, here.z, 3.5), undefined, life.inHome(here) || life.inCafe(here, 0) || life.inShed(here)); m = rememberKnot(m); }
+    ({ sim, m } = worldStep(sim, m, now, { wake }));
     ({ sim, m } = adoptWakePlan(sim, m, file));
     // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours
     if (wakeDue(m, now, this.env)) {
@@ -118,47 +83,40 @@ export class Frog {
       const [interests, found, journal, sightFile] = await Promise.all([
         getJson(`${base}/memory/interests.json`), getJson(`${base}/memory/found.json`), getText(`${base}/memory/journal.md`), getJson(`${base}/memory/sight.json`),
       ]);
-      const r = await think(sim, m, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name }, this.env);
-      sim = r.sim; m = r.m;
+      ({ sim, m } = await runAsync({ sim, m }, 'thinking', now, (x, y) => think(x, y, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name }, this.env)));
       // the body may have a new plan: bring it up to the moment before saving
-      ({ sim, m } = tick(sim, m, Date.now(), wake));
+      ({ sim, m } = run({ sim, m }, 'body', now, (x, y) => tick(x, y, Date.now(), wake)));
     }
-    if (allowThink) ({ sim, m } = await tryStep(sim, m, now, this.env));
-    m = artWeather(m, now);
-    if (allowThink) m = await lookBack(sim, m, now, this.env, ask);
-    if (allowThink) m = await drawStep(sim, m, now, this.env, ask);
+    const env = this.env, slot = async (name, fn) => { ({ sim, m } = await runAsync({ sim, m }, name, now, fn)); };
+    if (allowThink) await slot('trying', (a, b) => tryStep(a, b, now, env));
+    await slot('art weather', (a, b) => artWeather(b, now));
+    if (allowThink) await slot('looking back', (a, b) => lookBack(a, b, now, env, ask));
+    if (allowThink) await slot('drawing', (a, b) => drawStep(a, b, now, env, ask));
     // sitting at the cafe it really looks something up, and the page shows what is on its screen
-    m = offerFirstCall(sim, m, now);
-    m = await browseStep(sim, m, now, undefined, this.env);
+    await slot('first call', (a, b) => offerFirstCall(a, b, now));
+    await slot('cafe', (a, b) => browseStep(a, b, now, undefined, env));
     // asleep, it dreams once a sleep
-    m = await dreamStep(sim, m, now, this.env);
+    await slot('dream', (a, b) => dreamStep(a, b, now, env));
     // at the radio it really listens to something; at the bench it chooses what to do with what is there
-    ({ sim, m } = peepStep(sim, m, now));
-    ({ sim, m } = showStep(sim, m, now));
-    m = await radioStep(sim, m, now, this.env);
-    if (allowThink) ({ sim, m } = await followEnd(sim, m, now, this.env));
-    m = wildFrogStep(sim, m, now);
-    m = await workshopStep(sim, m, now, this.env);
-    if (allowThink) m = await modelStep(m, now, this.env);
-    if (allowThink) m = await designOwnStep(m, now, this.env);
-    if (allowThink) m = await handThingStep(m, now, this.env);
-    if (allowThink) m = await buildStep(m, now, this.env);
-    if (allowThink) m = await shrineStep(sim, m, now, this.env);
-    // the hedgehog has thoughts of its own, and when it visits they really talk
-    m = quillHomeStep(m, now);
-    ({ sim, m } = quillVisitStep(sim, m, now));
-    if (allowThink) { m = await quillReply(sim, m, now, this.env); m = await quillWatch(sim, m, now, this.env); m = await quillRead(sim, m, now, this.env); m = await quillDecide(sim, m, now, this.env); m = await quillReflect(sim, m, now, this.env); m = await quillThink(sim, m, now, this.env); m = await quillTalk(sim, m, now, this.env); }
-    // at the end of each island day it writes a few lines in its diary
-    if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY)) {
-      const due = diaryDue(m, now);
-      if (due) m = await writeDiary(m, due, now, this.env);
+    await slot('peep', (a, b) => peepStep(a, b, now));
+    await slot('show', (a, b) => showStep(a, b, now));
+    await slot('radio', (a, b) => radioStep(a, b, now, env));
+    if (allowThink) await slot('radio end', (a, b) => followEnd(a, b, now, env));
+    await slot('wild frog', (a, b) => wildFrogStep(a, b, now));
+    await slot('workshop', (a, b) => workshopStep(a, b, now, env));
+    if (allowThink) {
+      await slot('models', (a, b) => modelStep(b, now, env)); await slot('own designs', (a, b) => designOwnStep(b, now, env)); await slot('hand things', (a, b) => handThingStep(b, now, env));
+      await slot('building', (a, b) => buildStep(b, now, env)); await slot('shrine', (a, b) => shrineStep(a, b, now, env));
     }
-    m = tidyClay(sim, m, now);
-    m = restoreClay(m, now);
-    m = slumpTile(m, now);
-    m = tidyBench(m, now);
-    m = fillLooks(m);
-    m = tidyCreations(m);
+    // the hedgehog has thoughts of its own, and when it visits they really talk
+    await slot('quill home', (a, b) => quillHomeStep(b, now));
+    await slot('quill visit', (a, b) => quillVisitStep(a, b, now));
+    if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, env));
+    // at the end of each island day it writes a few lines in its diary
+    if (allowThink && (env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY)) await slot('diary', async (a, b) => { const due = diaryDue(b, now); return due ? writeDiary(b, due, now, env) : b; });
+    await slot('tidying', (a, b) => tidyCreations(fillLooks(tidyBench(slumpTile(restoreClay(tidyClay(a, b, now), now), now), now))));
+    // look it all over before it is kept
+    { const g = mend(sim, m, now); sim = g.sim; m = g.m; const f = fit(m); m = { ...f.m, bytes: f.size }; }
     m = { ...m, health: healthSnapshot() };
     await s.put('sim', sim);
     await s.put('mind', m);
@@ -207,12 +165,21 @@ export class Frog {
     return json({ ok: true });
   }
 
+  // wrong guesses are counted: after a few from one place it has to wait, longer each time. The right one clears it
+  barred(request, body) {
+    const from = request.headers.get('x-from') || 'unknown', now = Date.now(), w = this.wrong.get(from) || { n: 0, until: 0 };
+    if (now < w.until) return json({ error: 'Too many wrong tries. Wait a while and try again.' }, 429);
+    if (sameSecret(body && body.key, this.env.GIFT_KEY)) { this.wrong.delete(from); return null; }
+    w.n += 1; w.until = w.n >= 6 ? now + Math.min(6 * 3600_000, 60_000 * 2 ** (w.n - 6)) : 0; this.wrong.set(from, w); if (this.wrong.size > 500) this.wrong.delete(this.wrong.keys().next().value);
+    return json({ error: 'That passphrase is not right.' }, 401);
+  }
+
   // a note from the website. Only someone who knows the passphrase can leave one.
   async receiveGift(request) {
     if (!this.env.GIFT_KEY) return json({ error: 'Leaving notes is not switched on yet.' }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
-    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    { const no = this.barred(request, body); if (no) return no; }
     const s = this.state.storage;
     const m = (await s.get('mind')) || emptyMind();
     const r = addGift(m, body.text, Date.now());
@@ -226,7 +193,7 @@ export class Frog {
     if (!this.env.GIFT_KEY) return json({ error: 'Showing pictures is not switched on yet.' }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
-    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    { const no = this.barred(request, body); if (no) return no; }
     const data = String((body && body.image) || '');
     if (!data || data.length > MAX_PICTURE_B64 || !/^[A-Za-z0-9+/=]+$/.test(data)) return json({ error: 'That picture is not usable (it must be a small photo).' }, 400);
     const mime = data.startsWith('/9j/') ? 'image/jpeg' : data.startsWith('iVBOR') ? 'image/png' : data.startsWith('UklGR') ? 'image/webp' : null;
@@ -249,7 +216,7 @@ export class Frog {
     if (!this.env.GIFT_KEY) return json({ error: 'Leaving things is not switched on yet.' }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
-    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    { const no = this.barred(request, body); if (no) return no; }
     const s = this.state.storage;
     const m = (await s.get('mind')) || emptyMind();
     const r = offerItem(m, body.name, body.note, Date.now(), body.dest === 'pack' ? 'pack' : 'bench');
@@ -263,7 +230,7 @@ export class Frog {
     if (!this.env.GIFT_KEY) return json({ error: 'Talking to Quill is not switched on yet.' }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
-    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    { const no = this.barred(request, body); if (no) return no; }
     const s = this.state.storage;
     const m = (await s.get('mind')) || emptyMind();
     const r = tellQuill(m, body.text, Date.now());
@@ -277,7 +244,7 @@ export class Frog {
     if (!this.env.GIFT_KEY) return json({ error: 'Leaving things for Quill is not switched on yet.' }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
-    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    { const no = this.barred(request, body); if (no) return no; }
     const s = this.state.storage;
     const m = (await s.get('mind')) || emptyMind();
     const r = offerQuill(m, body.name, body.note, Date.now());
@@ -291,7 +258,7 @@ export class Frog {
     if (!this.env.GIFT_KEY) return json({ error: 'Giving things is not switched on yet.' }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
-    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    { const no = this.barred(request, body); if (no) return no; }
     const { sim, m } = await this.snapshot();
     const r = grantItem(sim, m, String(body.item || ''), Date.now());
     if (r.error) return json({ error: r.error }, 400);
@@ -305,7 +272,7 @@ export class Frog {
     if (!this.env.GIFT_KEY) return json({ error: 'Answering wishes is not switched on yet.' }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
-    if (!sameSecret(body && body.key, this.env.GIFT_KEY)) return json({ error: 'That passphrase is not right.' }, 401);
+    { const no = this.barred(request, body); if (no) return no; }
     const m = (await this.state.storage.get('mind')) || emptyMind();
     const r = answerWish(m, String(body.id || ''), String(body.action || ''), body.text, Date.now());
     if (r.error) return json({ error: r.error }, 400);
@@ -331,12 +298,12 @@ export default {
     if (request.method === 'POST' && url.pathname === '/picture') {
       const text = await request.text();
       if (text.length > 700_000) return json({ error: 'That picture is too big.' }, 413);
-      return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
+      return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json', 'x-from': request.headers.get('CF-Connecting-IP') || 'unknown' } }));
     }
     if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/wish-reply' || url.pathname === '/offer' || url.pathname === '/tell-quill' || url.pathname === '/offer-quill')) {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
-      return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
+      return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json', 'x-from': request.headers.get('CF-Connecting-IP') || 'unknown' } }));
     }
     // a read-only check that this server can reach the recordings library (public data only)
     if (url.pathname === '/check-sounds') {

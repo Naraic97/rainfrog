@@ -49,7 +49,7 @@ export function restingPlace(h, rnd, quill) {
 }
 const atWords = (l) => { const n = life.PLACES[l.place].name; return l.under ? `under a tree near ${n}` : `by ${n}`; };
 
-export function happenStep(sim, m, now, rnd = Math.random, keep = 250) {
+export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   const w = m.weather || {}, s = m.hap || { at: now, wet: 0, blow: 0, sea: 0, frost: 0, last: {}, days: [], n: 1 }, dt = Math.min(3, (now - s.at) / H);
   let lying = m.lying || [], out = m.out || [], events = m.events || [], extra = {};
   const p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, sim.qctx || {});

@@ -5,7 +5,7 @@ import * as weathering from './weathering.js';
 import { BANDS, radioLevel, LEVEL_AT, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
 
 export const STAGES = [[0, 'barely know each other'], [10, 'are getting to know each other'], [25, 'are friends'], [50, 'are good friends'], [75, 'are the best of friends']];
-export const stageOf = (bond) => STAGES.filter(([n]) => bond >= n).at(-1)[1];
+export const stageOf = (bond) => STAGES.filter(([n]) => (Number(bond) || 0) >= n).at(-1)[1];
 // what the frog is told about its friend the hedgehog
 export function quillPrompt(m) {
   const q = m.quill;

@@ -97,7 +97,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
 }
 const plain = (n) => String(n || '').replace(/^(a|an|some|the|three|a few)\s+/i, '');
 // ---- its own life: it eats what it has, hates rain, and goes from flame to glow to ash ----
-export function fireStep(sim, m, now, rnd = Math.random, keep = 250) {
+export function fireStep(sim, m, now, rnd = Math.random, keep = 400) {
   let fires = m.fires || []; const w = sim.weather || {}, rain = Math.max({ drizzle: 0.3, rain: 1.4, storm: 4, snow: 0.2 }[w.kind] || 0, Number(w.rainMm) || 0), wind = Number(w.windKmh) || 0; let events = m.events || [], out = m.out || [], hap = m.hap;
   const p = life.pose(sim, now), say = (label, text = null) => { events = [...events, { t: now, kind: 'fire', label, text }].slice(-keep); };
   let baking = m.baking || [], pack = m.pack || [], firings = m.firings || 0, lying = m.lying || [];
@@ -141,7 +141,7 @@ export function fireLines(sim, m, now) {
 export const placeOf = (f) => Object.keys(life.PLACES).filter((id) => !life.PLACES[id].wild && !['cafe', 'nook'].includes(id)).sort((a, b) => near(life.PLACES[a], f) - near(life.PLACES[b], f))[0];
 export const firesPublic = (m) => (m.fires || []).map((f) => { const t = f.tree && treeById(f.tree); return { id: f.id, x: f.x, z: f.z, state: f.state, fuel: f.fuel || 0, ring: f.ring || 0, ...(t ? { tree: f.tree } : {}), bake: (m.baking || []).some((b) => b.fire === f.id) }; });
 // ---- a real storm overhead ----
-export function stormStep(sim, m, now, trees, rnd = Math.random, keep = 250) {
+export function stormStep(sim, m, now, trees, rnd = Math.random, keep = 400) {
   const w = m.weather || {}; if (w.kind !== 'storm') return { sim, m: m.stormAt ? { ...m, stormAt: null } : m };
   const dt = Math.min(0.5, (now - (m.stormAt || now)) / H), p = life.pose(sim, now); let out = { ...m, stormAt: now }, s = sim; const say = (label, text) => { out = { ...out, events: [...(out.events || []), { t: now, kind: 'weather', label, text }].slice(-keep) }; };
   if (!m.stormAt || rnd() < dt * 2.2) { const loud = rnd(); out.thunder = { at: now, loud: r2(loud) }; if (!p.sleeping) { say(loud > 0.6 ? 'the sky went white and then broke, right overhead' : 'heard thunder roll across the island', loud > 0.6 ? 'He felt it in his belly before he heard it.' : null); s = { ...s, needs: { ...s.needs, comfort: Math.max(24, s.needs.comfort - (loud > 0.6 ? 9 : 4)) } };

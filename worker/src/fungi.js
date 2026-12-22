@@ -24,7 +24,7 @@ const kind = (id) => KINDS.find((k) => k.id === id);
 export const isFungus = (it) => !!(it && it.fungus && kind(it.fungus));
 const face = (it) => { const k = kind(it.fungus); return it.turned && k.later ? { ...k, ...k.later } : k; };
 export const MAX_UP = 3;
-export function fungiStep(sim, m, now, place, rnd = Math.random, keep = 250) {
+export function fungiStep(sim, m, now, place, rnd = Math.random, keep = 400) {
   const s = m.hap; if (!s) return m; const w = m.weather || {}, dt = Math.min(3, (now - (m.fungiAt || now)) / H), last = m.fungiLast || {};
   // what is up goes on ageing where it stands, and in his hands
   const age = (l) => { const k = isFungus(l) && kind(l.fungus); if (!k || !k.later || l.turned || now - (l.up || l.at) < k.turns * H) return l; const f = k.later; return { ...l, turned: true, name: f.name, note: f.note, model: { v: 1, parts: f.model } }; };
@@ -38,7 +38,7 @@ export function fungiStep(sim, m, now, place, rnd = Math.random, keep = 250) {
   return sickStep(o, now, keep);
 }
 // eaten: how it tasted is known at once, and what it does comes in its own time
-export function eat(needs, m, it, now, keep = 250) {
+export function eat(needs, m, it, now, keep = 400) {
   const f = face(it), n = { ...needs }, ill = f.does === 'sway' || f.does === 'sick' || f.does === 'grave';
   if (f.belly) n.belly = Math.min(100, n.belly + f.belly); if (f.does === 'foul') n.comfort = Math.max(0, n.comfort - 6);
   const was = (m.ateFungi || []).filter((x) => x.name !== f.name), rec = { name: f.name, at: now, taste: f.taste, came: ill ? null : f.does === 'good' ? 'sat well, and he was less hungry' : f.does === 'none' ? 'nothing, it cannot really be eaten' : 'spat it out' };

@@ -7,7 +7,7 @@ export const BURST = 5; // how much rain has to have gone into the ground before
 export const MAX_CHANNELS = 6;
 const FLOATS = new Set(['wood', 'withy', 'grass', 'flower', 'feather', 'paper', 'seed', 'moss', 'cord', 'fibre', 'drum']);
 
-export function waterStep(sim, m, now, keep = 250) {
+export function waterStep(sim, m, now, keep = 400) {
   const s = m.stream || { soak: 3, level: 0, on: false, ground: 0.4, at: now, rainAt: now }, h = Math.min(6, (now - s.at) / HOUR);
   if (h < 0.05 && m.stream) return { sim: { ...sim, flow: s.level }, m };
   const air = airAt(m.weather, 'open'), rain = air.rain || 0, rainAt = rain > 0.3 ? now : s.rainAt || now, dry = (now - rainAt) / HOUR;

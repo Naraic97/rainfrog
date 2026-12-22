@@ -26,7 +26,7 @@ export function look(b) {
 const HOMES = ['berrybush', 'bugpatch', 'log', 'hill', 'wood', 'puddle'];
 function home(rnd) { for (let i = 0; i < 30; i++) { const p = life.PLACES[HOMES[Math.floor(rnd() * HOMES.length)]], a = rnd() * 6.283, r = 1.6 + rnd() * 1.6, x = Math.round((p.x + Math.cos(a) * r) * 100) / 100, z = Math.round((p.z + Math.sin(a) * r) * 100) / 100; if (!underBuilding(x, z, 0.5) && !nearWater(x, z, 0.3) && !life.inHome({ x, z })) return { x, z }; } return null; }
 const alike = (a, b) => hue(a.c[0]) === hue(b.c[0]) && hue(a.c[1]) === hue(b.c[1]);
-const KEEP = 250, MAX = 9;
+const KEEP = 400, MAX = 9;
 export function broodStep(sim, m, now, rnd = Math.random) {
   const w = m.weather || {}, t = Number.isFinite(w.tempC) ? w.tempC : 9, day = life.daylight(now), wet = ['rain', 'storm', 'snow'].includes(w.kind), dt = Math.min(3, (now - (m.broodAt || now)) / H);
   let list = m.brood || [], n = m.broodN || 1, events = m.events || [], needs = sim.needs, saw = m.sawWing || null, bitter = m.bitter || []; const fresh = [], made = (stage, g, at, extra = {}) => { const o = { id: `b${n}`, n, stage, g, at: now, grow: 0, ...at, ...extra }; n += 1; return o; };
@@ -35,7 +35,7 @@ export function broodStep(sim, m, now, rnd = Math.random) {
     const age = (now - b.at) / H;
     if (b.stage === 'egg') return age > (t >= 4 ? 30 : 60) ? [{ ...b, stage: 'cat', at: now, grow: 0.05 }] : [b];
     if (b.stage === 'cat') { const grow = Math.min(1, b.grow + (dt / 44) * Math.max(0, Math.min(1.3, (t - 1) / 12))); return grow >= 1 ? [{ ...b, stage: 'pupa', grow: 1, at: now }] : [{ ...b, grow }]; }
-    if (b.stage === 'pupa') { const ready = age > 30 && !wet && (b.g.cold ? t >= 0 && t <= 13 && day < 0.4 : t >= 11 && day > 0.5); return ready ? [{ ...b, stage: 'adult', at: now, until: now + (60 + rnd() * 60) * H, seen: null }, { ...b, id: b.id, stage: 'empty', at: now, seen: null }] : [b]; }
+    if (b.stage === 'pupa') { const ready = age > 30 && !wet && (b.g.cold ? t >= 0 && t <= 13 && day < 0.4 : t >= 11 && day > 0.5); return ready ? [{ ...b, stage: 'adult', at: now, until: now + (60 + rnd() * 60) * H, seen: null }, { ...b, id: `${b.id}e`, stage: 'empty', at: now, seen: null }] : [b]; }
     if (b.stage === 'empty') return age < 60 ? [b] : [];
     if (now > b.until || (t < -3 && !b.g.cold)) return [];
     // two of a kind on the wing at once: eggs, one time each

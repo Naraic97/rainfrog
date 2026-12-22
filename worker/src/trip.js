@@ -35,7 +35,7 @@ export function threads(sim, m, rnd = Math.random) {
   const got = []; for (const l of pools.map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1])) { const x = l[Math.floor(rnd() * l.length)], W = words(x); if (got.some((g) => [...words(g)].some((w) => W.has(w)))) continue; got.push(x); if (got.length === 3) break; }
   return got;
 }
-export function eat(sim, m, now, all = false, rnd = Math.random, keep = 250) {
+export function eat(sim, m, now, all = false, rnd = Math.random, keep = 400) {
   const last = (m.trips || []).at(-1), since = last ? now - last.at : Infinity;
   if (m.trip && now - m.trip.at < TRIP_MS) return { m, needs: sim.needs, faint: true };
   if (since < FRESH_MS) return { m: { ...m, events: [...m.events, { t: now + 1, kind: 'make', label: 'ate one of the blue-stained mushrooms, and this time almost nothing came of it', text: null }].slice(-keep), trips: m.trips }, needs: sim.needs, faint: true };
@@ -43,7 +43,7 @@ export function eat(sim, m, now, all = false, rnd = Math.random, keep = 250) {
   return { m: { ...m, trip: { at: now, good, phase: 'before', threads: threads(sim, m, rnd) }, trips: [...(m.trips || []), { at: now, good }].slice(-8) }, needs: sim.needs };
 }
 // moves him through it. Only a bad one costs him anything
-export function step(needs, m, now, keep = 250) {
+export function step(needs, m, now, keep = 400) {
   const t = m.trip; if (!t || t.over) return { m, needs };
   const p = phaseOf(t, now);
   if (!p) return { m: { ...m, trip: { ...t, over: now }, events: [...m.events, { t: now, kind: 'make', label: t.good ? 'everything has gone back to being itself' : 'it is over, and everything is ordinary again', text: null }].slice(-keep), nextThinkAt: now }, needs };
@@ -63,7 +63,7 @@ export function lines(m, now) {
 }
 // a while afterwards, rested and sober, he looks back once
 export function lookBackDue(sim, m, now) { const t = m.trip; return !!(t && t.over && !t.looked && now - t.over > 1.5 * H && !life.pose(sim, now).sleeping && now >= (t.tryAt || 0)); }
-export async function lookBack(sim, m, now, env, ask, fetchFn = fetch, keep = 250) {
+export async function lookBack(sim, m, now, env, ask, fetchFn = fetch, keep = 400) {
   if (!lookBackDue(sim, m, now)) return m;
   const t = m.trip, had = (m.thoughts || []).filter((x) => x.at >= t.at + 28 * MIN && x.at <= t.over).map((x) => clip(x.text, 420)).slice(-7);
   const system = ['You are a small rain frog on a small island. Some hours ago you ate a strange mushroom and your head went a long way off. Now you have slept or rested, and you are quite yourself again. You look back at what you thought while it lasted, honestly.',
@@ -90,7 +90,7 @@ export function bedsStep(m, now, make) {
   return make({ ...m, beds: m.beds.map((x) => (x === b ? { ...x, ready: now + (24 + (x.crops || 0) * 8) * 24 * H, crops: (x.crops || 0) + 1, takes: (x.crops || 0) < 2 } : x)) }, b.place);
 }
 // ---------- Quill, who is out at night and has a nose ----------
-export function quillStep(sim, m, now, rnd = Math.random, keep = 250) {
+export function quillStep(sim, m, now, rnd = Math.random, keep = 400) {
   let q = m.quill; if (!q) return m;
   if (q.trip && !q.trip.over && now - q.trip.at >= TRIP_MS) q = { ...q, trip: { ...q.trip, over: now }, thinkTryAt: 0, lastThinkAt: 0 };
   const l = (m.lying || []).find((x) => x.magic && now - x.at > 4 * H), at = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), fresh = !q.trip || now - q.trip.at > 21 * 24 * H;

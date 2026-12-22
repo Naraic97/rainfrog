@@ -76,7 +76,7 @@ export function readDrawing(text, colours, max) {
   return { title: clip(j.title, 60) || 'a picture', marks, mine: clip(j.mine, 220) };
 }
 // carry out a picture he set out to make, once he is where he means to make it
-export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 250) {
+export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 400) {
   const p = m.pendingDraw;
   if (!p || now < (p.tryAt || 0)) return m;
   if (now - p.at > 60 * 60_000) return { ...m, pendingDraw: null };
@@ -93,7 +93,7 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 25
   return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, pendingDraw: null, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }].slice(-keep) };
 }
 // rain takes a picture off anything it can reach, unless it was scratched into something hard; soft clay that slumps loses it too
-export function artWeather(m, now, keep = 250) {
+export function artWeather(m, now, keep = 400) {
   const list = m.art || []; if (!list.length) return { ...m, artAt: now };
   const h = Math.min(6, (now - (m.artAt || now)) / 3600_000); if (h < 0.08) return m.artAt ? m : { ...m, artAt: now };
   const events = [], find = (a) => (m.out || []).find((o) => o.art === a.id) || (m.pack || []).find((o) => o.art === a.id) || ((m.workshop && m.workshop.items) || []).find((o) => o.art === a.id);
