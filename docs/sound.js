@@ -176,6 +176,12 @@ export function makeSound() {
 
   const api = {
     get enabled() { return enabled; },
+    // thunder: a crack if it is close, then a long low roll. k: how near, 0 to 1
+    thunder(k) {
+      if (!ac || !enabled) return; const n = Math.floor(ac.sampleRate * 5), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let v = 0;
+      for (let i = 0; i < n; i++) { const s = i / ac.sampleRate; v = v * 0.985 + (Math.random() * 2 - 1) * 0.12; d[i] = v * (Math.exp(-s * 0.9) * (0.6 + 0.4 * Math.sin(s * 5 + Math.sin(s * 2.3) * 3)) + (k > 0.8 ? Math.exp(-s * 14) * 1.6 : 0)); }
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 160 + 700 * k; g.gain.value = 1.1 * k + 0.3; src.connect(f); f.connect(g); g.connect(master); src.start(ac.currentTime + (1 - k) * 2.4 + 0.05);
+    },
     // running water, as loud as he is near it: a hiss with the bottom taken off, wobbling the way a brook does
     brook(g) {
       if (!ac || !enabled) { if (this.b) this.b.out.gain.value = 0; return; }

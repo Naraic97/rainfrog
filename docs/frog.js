@@ -432,6 +432,7 @@ export function makeFrog() {
     // carrying something in front of him, stooping to put it down or take it up, or reaching to set it somewhere high
     holdCur += ((motion.carry || 0) - holdCur) * (1 - Math.exp(-dt * 8)); stoopCur += ((motion.stoop || 0) - stoopCur) * (1 - Math.exp(-dt * 9)); highCur += ((motion.reachUp || 0) - highCur) * (1 - Math.exp(-dt * 9));
     if (holdCur + stoopCur + highCur > 0.01) { for (const i of [0, 1]) { arm[i].rx += -1.35 * holdCur + 0.35 * stoopCur - 1.1 * highCur; arm[i].rz += 0.28 * holdCur; } pitchBody += 0.42 * stoopCur - 0.12 * highCur; squash += 0.1 * stoopCur - 0.06 * highCur; }
+    if (motion.shiver) { rollBody += Math.sin(t * 47) * 0.012; arm[0].rz += 0.3 + Math.sin(t * 43) * 0.05; arm[1].rz += 0.3 + Math.sin(t * 41) * 0.05; squash += 0.04; }
     // tinkering: one hand holds the thing, the other hammers at it
     const strike = Math.max(0, Math.sin(t * 5.2));
     arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;

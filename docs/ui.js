@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzb';
-import { makeSound } from './sound.js?v=20261221zzb';
-import { updateReadFx } from './readfx.js?v=20261221zzb';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzb';
-import { makeRadioUI } from './radioui.js?v=20261221zzb';
-import { dialText } from './dial.js?v=20261221zzb';
-import { renderArt } from './art.js?v=20261221zzb';
-import { renderInterestsTab } from './interests.js?v=20261221zzb';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzb';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zze';
+import { makeSound } from './sound.js?v=20261221zze';
+import { updateReadFx } from './readfx.js?v=20261221zze';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zze';
+import { makeRadioUI } from './radioui.js?v=20261221zze';
+import { dialText } from './dial.js?v=20261221zze';
+import { renderArt } from './art.js?v=20261221zze';
+import { renderInterestsTab } from './interests.js?v=20261221zze';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zze';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -244,7 +244,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend' };
+const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
 
 function renderLife() {
   view.replaceChildren();
@@ -459,7 +459,7 @@ Promise.all([getJson('memory/state.json'), getJson('memory/log.json'), getText('
 
 // live status from the island's rules: what it is doing now, and how its needs are
 const NEED_ROWS = {};
-for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort']) {
+for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort', 'warmth']) {
   const label = el('span', '', n);
   const track = el('i');
   const fill = el('b');
@@ -618,6 +618,7 @@ function buttonSounds(d) {
 let lastMode = null, lastRain = 0;
 const instrAt = {};
 window.addEventListener('frog-say', () => sound.trigger('say'));
+window.addEventListener('rf-thunder', (e) => sound.thunder && sound.thunder(e.detail));
 window.addEventListener('frog-tongue', () => sound.play('tongue'));
 window.addEventListener('stream-near', (e) => sound.brook(e.detail));
 window.addEventListener('frog-gulp', () => sound.play('gulp'));
@@ -645,7 +646,7 @@ window.addEventListener('frog-status', (e) => {
   document.documentElement.classList.toggle('night', !!s.dark);
   doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`;
   for (const n of Object.keys(NEED_ROWS)) {
-    const v = Math.max(0, Math.min(100, s.needs[n]));
+    const v = Math.max(0, Math.min(100, n === 'warmth' ? (live && Number.isFinite(live.warm) ? live.warm : 70) : s.needs[n]));
     NEED_ROWS[n].style.width = v + '%';
     NEED_ROWS[n].style.background = v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f';
   }

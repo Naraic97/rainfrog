@@ -8,6 +8,10 @@ import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, try
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
+import { fireStep, stormStep } from './fire.js';
+import { warmthStep } from './warmth.js';
+import { clayStep } from './claywear.js';
+import { TREES } from '../../docs/trees.js';
 import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
@@ -84,6 +88,11 @@ export class Frog {
     m = happenStep(sim, m, now);
     m = handsStep(sim, m, now);
     m = growStep(m, now);
+    ({ sim, m } = stormStep(sim, m, now, TREES));
+    m = fireStep(sim, m, now);
+    m = clayStep(sim, m, now);
+    { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); sim = { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }; }
+    ({ sim, m } = warmthStep(sim, m, now));
     m = fungiStep(sim, m, now, restingPlace);
     { const t = sickNeeds(sim.needs, m, now); m = t.m; if (t.needs !== sim.needs) sim = { ...sim, needs: t.needs }; }
     ({ sim, m } = broodStep(sim, m, now));

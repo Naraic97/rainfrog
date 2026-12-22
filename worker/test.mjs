@@ -1666,7 +1666,6 @@ test('what needs a tool cannot be made without it; he is told, and the tool goes
   assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }] }, 'a drum skin').id, 'hide');
   assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }, { name: 'a scrap of leather', note: '' }] }, 'a drum skin'), null);
   // and he is told what he can and cannot do
-  assert.match(brain.buildPrompt(sim, m0, T0, 3, {}, env()).user, /You have none of these tools/);
   assert.match(brain.buildPrompt(sim, withKnife, T0, 3, {}, env()).user, /You have: a small knife or a saw/);
 });
 
@@ -1855,20 +1854,14 @@ test('taking something he made apart: it stays until he is done, then goes and i
 
 test('fire comes before a kiln, and a kiln before a forge', () => {
   const base = { learned: [], pack: [], creations: [], workshop: { items: [] }, tools: [] };
-  // no stone tool and nothing read: a hearth is refused for the right reason
-  const a = brain.toolMaking({ ...base, learned: ['Control of fire by early humans: flint, tinder, hearth'] }, 'a hearth of stones');
-  assert.match(a.error, /cannot do that yet/);
-  assert.doesNotMatch(a.error, /stone tool|first you need/);
   const withStone = { ...base, creations: [{ kind: 'own', name: 'flint knife', desc: 'a stone knife' }], learned: ['Control of fire by early humans: tinder and hearth'] };
   assert.equal(brain.toolMaking(withStone, 'a hearth of stones').ok, true);
-  // a kiln needs the hearth first, a forge needs the kiln first
-  const k = brain.toolMaking({ ...withStone, learned: [...withStone.learned, 'Earthenware: pit firing pottery'] }, 'a clay kiln');
-  assert.match(k.error, /cannot do that yet/);
-  assert.doesNotMatch(k.error, /fire|hearth/);
+  // stones in a ring and clay in a dome are only that: anybody can pile them up. A forge still needs what comes before it
+  assert.equal(brain.toolMaking(withStone, 'a clay kiln').ok, true); assert.equal(brain.toolMaking({ ...base, learned: [] }, 'a hearth of stones').ok, true);
   const f = brain.toolMaking({ ...withStone, learned: ['Bloomery: smelt iron in a forge'] }, 'a small forge');
   assert.match(f.error, /cannot do that yet/);
   assert.doesNotMatch(f.error, /kiln/);
-  const steps = brain.techOf({ ...withStone, creations: [...withStone.creations, { kind: 'own', name: 'stone hearth' }] }).steps.map((x) => x.id + (x.done ? '+' : '-'));
+  const steps = brain.techOf({ ...withStone, fireEver: T0, creations: [...withStone.creations, { kind: 'own', name: 'stone hearth' }] }).steps.map((x) => x.id + (x.done ? '+' : '-'));
   assert.ok(steps.includes('fire+') && steps.includes('kiln-') && steps.includes('smelt-') && steps.includes('metal-'));
 });
 
@@ -2989,3 +2982,48 @@ test('in the cafe he never stands in the furniture or the walls', async () => {
     if (Math.abs(l.x) < C.hw && Math.abs(l.z) < C.hd) assert.ok(l.x > -1.4 && l.x < 1.05 && l.z > -0.6 && l.z < 1.3, `${l.x},${l.z}`); else assert.ok(Math.abs(l.x) > C.hw + 0.6 || Math.abs(l.z) > C.hd + 0.6); }
   assert.ok(n > 500);
 });
+
+{
+  const F = await import('./src/fire.js'), W = await import('./src/warmth.js'), C = await import('./src/claywear.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), TR = await import('../docs/trees.js'), T0 = Date.parse('2026-12-20T12:00:00Z'), HR = 3600_000;
+  const at = (x, z, w = {}) => ({ ...L.initialState(T0, 7), pos: { x, z }, act: null, weather: { kind: 'clear', tempC: 5, windKmh: 6, ...w } }), hot = { id: 'p1', name: 'soft brown felt from a hoof', wet: 5, fungus: 'hoof' }, flint = { id: 'p2', name: 'a lump of flint' }, cube = { id: 'p3', name: 'small yellow cubes' }, sticks = { id: 'p4', name: 'some dry sticks', wet: 8 };
+  const go = (m, sim, items, intent, on = [], r = () => 0, now = T0) => F.work({ pack: items, ...m }, sim, { ids: items.map((i) => i.id), on, intent }, items, [], L.pose(sim, now), now, r);
+  test('a spark must be hot, tinder must be dry, and none of it is told to him', () => {
+    const s = at(1, 2); assert.equal(go({}, s, [flint, { id: 'p9', name: 'a grey stone' }], 'to see if it makes a spark').lit, undefined); assert.equal(go({}, s, [flint, cube], 'strike them together').lit, undefined);
+    assert.equal(go({}, s, [flint, cube, { ...hot, wet: 60 }], 'strike sparks onto it').lit, undefined); const r = go({}, s, [flint, cube, hot], 'strike sparks onto it'); assert.equal(r.lit, 'f1'); assert.equal(r.fires[0].state, 'flames');
+    for (const x of [go({}, s, [flint, cube], 'strike'), go({}, s, [sticks, { ...sticks, id: 'p5' }], 'rub them together', [], () => 1)]) assert.ok(!/should|need|must|try|tinder|if (?:he|only)/i.test(x.fact), x.fact);
+  });
+  test('rubbing wood: damp does nothing, practice and a cord help, and making other things from sticks is left alone', () => {
+    const s = at(1, 2), dry = (id, wood) => ({ id, name: 'a dry stick', wet: 8, wood }), n = (rubs, cord) => { let c = 0; for (let i = 0; i < 200; i++) if (go({ rubs }, s, [dry('p1', 'willow'), dry('p2', 'hazel'), ...(cord ? [{ id: 'p3', name: 'a length of cord' }] : [])], 'rub them until they smoke', [], () => i / 200).fact.includes('red point')) c++; return c; };
+    assert.ok(go({}, s, [{ ...dry('p1'), wet: 70 }, dry('p2')], 'rub them together').fact.includes('damp')); assert.ok(n(10, true) > n(0, false)); assert.equal(go({}, s, [dry('p1'), dry('p2')], 'tie them into a frame with a twist of vine'), null);
+  });
+  test('it eats its wood, goes to embers and then ash, hates rain, and leaves charcoal', () => {
+    const s = at(1, 2), m0 = { events: [], lying: [], hap: { n: 4 }, fires: go({}, s, [flint, cube, hot], 'strike sparks').fires }, run = (sim, h, m = m0) => { const seen = []; for (let i = 1; i <= h * 60; i++) { m = F.fireStep(sim, m, T0 + i * 60000, () => 0.5); seen.push(m.fires[0] && m.fires[0].state); } return { m, seen: [...new Set(seen)] }; };
+    const a = run(s, 5); assert.deepEqual(a.seen, ['flames', 'embers', 'out']); assert.ok(a.m.lying.some((l) => /charcoal/.test(l.name)));
+    const fed = go({ ...m0 }, s, [{ id: 'p7', name: 'a length of wood', wood: 'oak', wet: 10 }], 'put it on the fire', ['the fire']); assert.ok(fed.fires[0].fuel > 4 && fed.used.includes('p7'));
+    let wet = 0; for (let k = 0; k < 20; k++) { let m = m0; const rnd = (() => { let q = k + 3; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })(); for (let i = 1; i < 40; i++) m = F.fireStep(at(1, 2, { kind: 'storm', rainMm: 4 }), m, T0 + i * 60000, rnd); if (m.fires[0].state === 'out') wet++; } assert.ok(wet > 12, String(wet));
+  });
+  test('dry clay in a hot fire for long enough is fired; damp clay bursts; a small fire only half does it', () => {
+    const s = at(1, 2), bowl = { id: 'p8', name: 'a clay bowl', wet: 8 }, bake = (fuel, wood) => { const f = { id: 'f1', x: 1.5, z: 1, state: 'flames', fuel, wood, last: T0, hot: 400 }, r = go({ fires: [f] }, s, [bowl], 'bake it in the fire', ['the fire']); let m = { events: [], out: [], fires: r.fires, baking: [r.bake] }; for (let i = 1; i < 60 * 12; i++) m = F.fireStep(s, m, T0 + i * 60000, () => 0.5); return m; };
+    const good = bake(7, 'oak'), poor = bake(3, 'willow'); assert.equal(good.out[0].name, 'fired clay bowl'); assert.equal(good.firings, 1); assert.match(poor.out[0].name, /half-baked/); assert.equal(poor.firings, 0);
+    assert.ok(go({ fires: [{ id: 'f1', x: 1.5, z: 1, state: 'flames', fuel: 5 }] }, s, [{ ...bowl, wet: 70 }], 'bake it in the fire', ['the fire']).edit.p8.marks.includes('cracked'));
+  });
+  test('frost and wind chill him, home and bedding and fire help, and it never takes him below a floor', () => {
+    const settle = (sim, m = {}, h = 5) => { let s = sim, x = { events: [], ...m }; for (let i = 1; i < h * 60; i++) { s = { ...s, act: null, queue: [] }; ({ sim: s, m: x } = W.warmthStep(s, x, T0 + i * 60000)); } return { s, m: x }; };
+    const cold = settle(at(1, 2, { tempC: -2, windKmh: 25 })), home = settle(at(L.HOME.x, L.HOME.z, { tempC: -2 })), bed = settle(at(L.HOME.x, L.HOME.z, { tempC: -2 }), { out: [{ name: 'dry leaves', x: L.HOME.x, z: L.HOME.z, wet: 10 }, { name: 'a heap of moss', x: L.HOME.x + 1, z: L.HOME.z, wet: 10 }] }), fire = settle(at(1, 2, { tempC: -2, windKmh: 25 }), { fires: [{ id: 'f1', x: 1.6, z: 1, state: 'flames', fuel: 5 }] });
+    assert.ok(cold.m.warm < 25 && home.m.warm > cold.m.warm + 15 && bed.m.warm > home.m.warm + 8 && fire.m.warm > 60, JSON.stringify([cold.m.warm, home.m.warm, bed.m.warm, fire.m.warm])); assert.ok(cold.s.needs.comfort >= 23.9 && cold.s.needs.rest >= 23.9); assert.ok(cold.m.events.some((e) => e.label === 'began to shiver'));
+    assert.ok(settle(at(1, 2, { tempC: 9 })).m.warm > 45); assert.ok(!/fire|leaves|bed|door way/i.test(W.warmthLines(cold.s, cold.m, T0 + 5 * HR).join(' ')));
+  });
+  test('raw clay outside goes soft, sags and falls in over days of rain, keeps under a roof, and can be made again', () => {
+    const face = { id: 'cface', kind: 'own', name: 'clay face', mats: ['clay'], x: 3, z: 3, at: T0 - HR, madeAt: T0 - HR }, slab = { ...face, id: 'cslab', up: 0.78 }, fired = { ...face, id: 'cf', name: 'fired clay face', fired: true }; let m = { events: [], creations: [face, slab, fired], weather: { kind: 'rain', tempC: 7, rainMm: 1, windKmh: 10 } }; const s = at(3.5, 3), looks = [];
+    m = C.clayStep(s, m, T0); assert.match(C.lookOf(m.creations[0]), /dry and hard/); for (let i = 1; i < 24 * 6; i++) { m = C.clayStep({ ...s, act: null }, m, T0 + i * HR); const l = C.lookOf(m.creations[0]); if (looks.at(-1) !== l) looks.push(l); }
+    assert.ok(looks.length >= 4 && /fallen in/.test(looks.at(-1)), looks.join(' | ')); assert.ok(!(m.creations[1].clay.slump > 0)); assert.equal(m.creations[2].clay, undefined); assert.equal(m.creations.length, 3);
+    const r = C.tend(m.creations[0], { intent: 'to build it up again' }, []); assert.equal(r.patch.clay.slump, 0); assert.ok(C.tend(face.clay ? face : { ...face, clay: { wet: 60, slump: 1 } }, { intent: 'to cover it from the rain' }, [{ id: 'p1', name: 'a sheet of birch bark' }]).patch.cover);
+  });
+  test('a storm frightens him, and now and then lights a tree that he could take fire from', () => {
+    let q = 5; const rnd = () => ((q = (q * 16807) % 2147483647) / 2147483647); let sim = at(1, 2, { kind: 'storm' }), m = { events: [], weather: { kind: 'storm' }, trees: {} }; for (let i = 0; i < 60 * 10 && !m.bolt; i++) ({ sim, m } = F.stormStep({ ...sim, queue: [] }, m, T0 + i * 60000, TR.TREES, rnd)); assert.ok(m.thunder); assert.ok(m.bolt); const f = m.fires[0]; assert.ok(f.tree && F.alight(f));
+    const by = { ...sim, pos: { x: f.x + 1.2, z: f.z } }, r = go({ fires: m.fires }, by, [{ ...hot, id: 'p1' }], 'hold it to the burning tree to take some of the glow', ['the burning tree']); assert.ok(r.edit.p1.ember > T0 + HR); const lit = go({ fires: [] }, at(1, 2), [{ ...hot, ember: T0 + HR }, { id: 'p6', name: 'dry grass', wet: 5 }], 'blow on it until the grass catches'); assert.ok(lit.lit);
+  });
+  test('the whole way through a try: he makes fire, and it is his', async () => {
+    const real = Math.random; Math.random = () => 0; try { const s = at(1, 2), m = { ...B.emptyMind(T0), pack: [flint, cube, hot], creations: [], lessons: [] }, r = await B.resolveTry(s, m, { ids: ['p2', 'p3', 'p1'], intent: 'strike sparks into the felt' }, T0, {}, null, async () => { throw new Error('off'); }); assert.ok(r.m.fireEver); assert.equal(r.m.fires.length, 1); assert.ok(!r.m.pack.some((p) => p.id === 'p1')); assert.ok(r.m.events.some((e) => /first time/.test(e.label))); assert.ok(F.lit(r.m)); } finally { Math.random = real; }
+  });
+}

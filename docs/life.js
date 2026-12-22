@@ -636,7 +636,7 @@ const stands = (id, d) => { const p = PLACES[id], r = Math.hypot(p.x, p.z) || 1;
 const SHED = { ...stands('workshop', 2.1), hw: 2.35, hd: 2.05 };
 const shedLocal = (p) => { const dx = p.x - SHED.x, dz = p.z - SHED.z; return { x: dx * SHED.oz - dz * SHED.ox, z: dx * SHED.ox + dz * SHED.oz }; };
 const shedWorld = (x, z) => ({ x: SHED.x + x * SHED.oz + z * SHED.ox, z: SHED.z - x * SHED.ox + z * SHED.oz });
-const inShed = (p, pad = 0) => { const l = shedLocal(p); return Math.abs(l.x) < SHED.hw - pad && Math.abs(l.z) < SHED.hd - pad; };
+export const inShed = (p, pad = 0) => { const l = shedLocal(p); return Math.abs(l.x) < SHED.hw - pad && Math.abs(l.z) < SHED.hd - pad; };
 function crossesShed(a, b) {
   const p = shedLocal(a), q = shedLocal(b); let t0 = 0, t1 = 1;
   for (const [s, d, h] of [[p.x, q.x - p.x, SHED.hw - 0.02], [p.z, q.z - p.z, SHED.hd - 0.02]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(s) >= h) return false; continue; } const u = (-h - s) / d, v = (h - s) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }

@@ -29,6 +29,7 @@ export const workOf = (t) => (t.kind === 'hazel' ? 2.2 : WOODS[t.kind].hard * 10
 const girth = (t) => (t.kind === 'hazel' ? 'each about as thick as a finger' : t.thick < 0.27 ? 'about as thick as your arm' : t.thick < 0.42 ? 'as thick as your leg' : t.thick < 0.62 ? 'nearly as thick as you are' : 'thicker than you could put your arms round');
 export function lookOf(m, t) {
   const S = stateOf(m, t), base = WOODS[t.kind].look; if (!S) return `${base}, ${girth(t)}`;
+  if (S.struck && !S.down) return `${base}, ${girth(t)}, split down one side by the sky and burned black inside`;
   if (S.down) return S.logs > 0 ? `${base}, lying where it fell${S.logs < S.logs0 ? ', with some of it gone' : ''}` : `the cut ${t.kind === 'hazel' ? 'stems' : 'stump'} of ${base}${S.grown > 0.03 ? S.seedling ? ', and a tiny new one beside it' : ', with new shoots coming from it' : ''}`;
   const c = S.cut || 0; return `${base}, ${girth(t)}${c > 0.75 ? ', cut nearly through and leaning' : c > 0.4 ? ', cut about half through' : c > 0.12 ? ', with a notch you cut in it' : c > 0 ? ', with some marks of yours in its bark' : ''}${S.bare ? ', some of its bark gone' : ''}`;
 }

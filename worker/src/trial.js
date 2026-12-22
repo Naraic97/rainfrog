@@ -17,7 +17,7 @@ export const ISLAND_LIFE = {
   wood: 'tall old trees, deep dead leaves, fallen branches, loose bark, dry pine cones, resin on the pine trunks, ivy, ferns, bracket fungus, beetles, dark soft earth',
   marsh: 'black peat, still brown pools, tall reeds and bulrushes, sedge tussocks, soft grey clay under the water, bog moss, midges, dead stumps',
   stream: 'cold clear running water, gravel and cobbles worn round and smooth by the water, mostly tough grey-brown grainy stone, some milky white quartz, now and then a brown flint cobble with a thin rind, some grey clay in the bank, soft earth that is easy to dig, water beetles, cress, and under the gravel, down on the clay, a little fine black sand that is far heavier than it looks',
-  ridge: 'bare layered rock, dark grey slate that splits into flat thin sheets, a band of soft white chalk, a band of rusty red earth, flint lumps in the chalk, a thin vein of glassy white quartz with a few bright specks in it, small brassy cubes in the slate that crush to black dust, lichen, heather, two bent pines, strong wind',
+  ridge: 'bare layered rock, dark grey slate that splits into flat thin sheets, a band of soft white chalk, a band of rusty red earth, flint lumps in the chalk, a thin vein of glassy white quartz with a few bright specks in it, small heavy bright-yellow cubes in the slate that crush to black dust, smell of bad eggs, and throw hot sparks off flint, lichen, heather, two bent pines, strong wind',
   pond: 'small silver fish and tadpoles in the water, water beetles, pond snails, reeds at the edge, soft clay and mud at the margin',
   puddle: 'a shallow rain puddle with tiny water insects and a muddy rim',
   bugpatch: 'flies, beetles and small crawling bugs among the stems',

@@ -2,7 +2,7 @@
 // and visits the frog every few hours. When they meet they really talk, and what they talk about moves both of their interests on.
 // The friendship is a number that grows from talking and fades a little when they do not meet.
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
-import { DEEDS, choices, begin, didLines } from './quillife.js';
+import { DEEDS, choices, begin, didLines, coldNose } from './quillife.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from './brain.js';
@@ -146,6 +146,8 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     frogNews(m) ? `What the frog has been trying with its hands lately, as far as you know: ${frogNews(m)}` : '',
     quillTrip(q, now),
     (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
+    coldNose(m, now),
+    (m.fires || []).some((f) => f.state === 'flames') ? 'The frog has something bright and hot that eats wood and smells of danger. Your legs would like to leave and the rest of you would like to sit next to it.' : '',
     (q.fat ?? 45) < 25 ? 'You are thin for the time of year, and hungry.' : (q.fat ?? 45) > 80 ? 'You are splendidly fat and rolling up is getting difficult.' : '',
     could.length ? `What you could do next:\n${could.map((k, i) => `${i + 1}. ${DEEDS[k].what}`).join('\n')}` : '',
     q.interests.length ? `What you are interested in: ${ownFirst(q.interests, q, m).slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', ')}.` : 'You have not settled on any interests yet.',
@@ -170,7 +172,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   for (const f of ownFirst(found, q, m)) {
     const key = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const cur = interests.find((i) => key(i.name) === key(f.name));
-    if (cur) { cur.strength = f.strength; if (f.why) cur.why = clean(f.why, 100); cur.at = now; } else interests.push({ name: clean(f.name, 40), strength: f.strength, why: clean(f.why, 100), at: now });
+    if (cur) { cur.strength = f.strength; if (f.why) cur.why = clean(f.why, 220); cur.at = now; } else interests.push({ name: clean(f.name, 40), strength: f.strength, why: clean(f.why, 220), at: now });
   }
   { const keep = ownFirst(interests, q, m); interests.length = 0; interests.push(...keep); }
   interests.sort((a, b) => b.strength - a.strength || b.at - a.at);
@@ -231,6 +233,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     quillTrip(q, now) ? `How Quill is (said to Quill): ${quillTrip(q, now)}` : '',
     m.trip && !m.trip.over && now - m.trip.at > 28 * 60_000 ? `The frog is not himself: he ate a strange mushroom, his eyes are enormous and what he says jumps about and hardly makes sense. It is going ${m.trip.good ? 'well' : 'badly, and he is frightened; Quill, gruffly, stays by him'}.` : '',
     (q.did || []).length ? `What Quill has really been doing, newest last:\n${didLines(q, 4).map((x) => `- ${x}`).join('\n')}` : `What has happened on Quill's rounds: ${whatHappened(sim, now).join('; ')}.`,
+    coldNose(m, now) ? 'Quill can feel in his feet that a hard cold night is coming, and he may well say so.' : '',
     `If Quill has been somewhere the frog has not found for himself yet, he only says it was further off: he does not describe it or say which way it is.`,
     q.interests.length ? `Quill is interested in: ${ownFirst(q.interests, q, m).slice(0, 5).map((i) => i.name).join(', ')}.` : 'Quill has not settled on interests yet.',
     q.thoughts.length ? `On Quill's mind lately: ${q.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',

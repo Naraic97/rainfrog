@@ -24,6 +24,7 @@ export const DEEDS = {
     came: (c, r) => pick(['Two mice moved a whole pile of seeds from one hole to another and then moved it back.', 'An owl looked at him for a long time and he looked at a leaf.', 'Nothing came. The nothing had a good many small noises in it.', 'A moth walked up a stem, fell off, and did it again until he had to leave.'], r) },
   search: { say: 'nosing about for something worth having', mode: 'forage', min: 12, at: ['shore', 'wood', 'hill', 'marsh', 'log'], what: 'look for something worth keeping', find: true,
     came: (c, r) => 'Nothing worth carrying.' },
+  warm: { say: 'sitting by the frog\'s fire, not too near', mode: 'sit', min: 12, at: ['fire'], what: 'go and sit by that hot bright thing of the frog\'s', when: (c) => !!c.fire, came: (c, r) => pick(['Warm on one side only. Turned round. Warm on the other. It ate a stick and spat.', 'A spark landed on his spines and thought about it. He moved back a step, and then half of it forward again.', 'It smells like the end of the world and it is the most comfortable he has been since summer.'], r) },
   doze: { say: 'dozing in his den with one ear up', mode: 'sleep', min: 25, at: ['den'], what: 'go back to your nest and doze', when: (c) => c.day,
     came: (c, r) => pick(['Slept badly. Somebody was singing, and it was a wren, and it was about nothing.', 'Slept well until the light found the gap.'], r) },
   sort: { say: 'putting his things in order', mode: 'sit', min: 7, at: ['den'], what: 'go home and put the things you keep in order', when: (c) => c.things > 1,
@@ -33,7 +34,7 @@ export const DEEDS = {
 };
 // what may turn up when he really looks, by where he is looking
 const TROVE = { shore: [['a stone with a hole right through it', 'You can look through it, or put a paw in.'], ['a curl of dry black weed', 'It rattles. There are hard little cases on the ends.'], ['a bit of something clear and green', 'Smooth all over, like ice that has forgotten how to melt.']], wood: [['an owl\'s leavings, dry', 'A grey felty lump with tiny bones packed in it, all in order.'], ['a jay\'s blue feather', 'Striped blue and black, very small, much brighter than it needs to be.'], ['a hollow nut with a neat round hole', 'Somebody with good teeth has been in it.'], ['a sheet of birch bark', 'White, thin and papery. It curls up again when you let it go.']], hill: [['a chewed bit of antler', 'Hard as stone, with a point left on it.'], ['a stone shaped like a heart', 'Or like a potato. It depends which way it is held.']], marsh: [['a clump of white marsh fluff', 'So light it goes off if you breathe.'], ['a black stick from under the mud', 'It has been down there so long it has gone hard as horn.']], log: [['a beetle\'s wing case', 'Green and gold and purple when it is tipped.'], ['a rubbery ear of fungus', 'Cold and soft, and shaped exactly like an ear.']] };
-const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, things: (q.things || []).length, sinceGift: (now - (q.gaveAt || 0)) / H }; };
+const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, fire: sim.fireAt && !['rain', 'storm'].includes(w.kind), things: (q.things || []).length, sinceGift: (now - (q.gaveAt || 0)) / H }; };
 // what he could do just now: a handful, never what he has just been doing
 export function choices(sim, m, q, now, rnd = Math.random) {
   const c = cond(sim, m, q, now), last = (q.did || []).slice(-3).map((d) => d.kind);
@@ -44,7 +45,8 @@ export function choices(sim, m, q, now, rnd = Math.random) {
 export function begin(q, kind, sim, now, rnd = Math.random) {
   const d = DEEDS[kind]; if (!d) return q; const den = life.quillDen(sim.seed || 1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null);
   const been = (q.did || []).slice(-3).map((x) => x.where), opts = d.at.filter((a) => !been.includes(a)), where = pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
-  let p = where === 'den' ? den : where === 'hedge' ? { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 } : life.PLACES[where]; const r = where === 'den' ? 0.5 : 1.2 + rnd() * 1.2;
+  const F = where === 'fire' && (sim.fireAt || null);
+  let p = F ? F : where === 'den' ? den : where === 'hedge' ? { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 } : life.PLACES[where]; const r = where === 'den' ? 0.5 : 1.2 + rnd() * 1.2;
   p = life.clearSpot({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
   return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: now + d.min * MIN * (0.8 + rnd() * 0.5), mode: d.mode, label: d.say } };
 }
@@ -73,3 +75,5 @@ export function unstick(m, now) {
   const q = m.quill; if (!q || q.unstuck) return m;
   return { ...m, quill: { ...q, unstuck: now, plan: null, journal: [], thoughts: (q.thoughts || []).map((t) => ({ ...t, old: true })), talks: q.talks, finds: [], interests: (q.interests || []).filter((i) => !/strand|vine|cold[- ]dust|stone|roof|root/i.test(i.name)) } };
 }
+// a hard night coming: he feels it before anybody
+export const coldNose = (m, now) => { const w = m.weather || {}; return Number.isFinite(w.tempC) && w.tempC < 3.5 && !['rain', 'storm'].includes(w.kind) ? 'The cold is coming up through the leaves tonight, and it means it. You know that smell.' : ''; };

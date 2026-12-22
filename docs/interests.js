@@ -1,5 +1,5 @@
 // The Interests tab: what he is into now, which way each is going, and what he has really done about it. The frog cannot change this file.
-import { mentions } from './life.js?v=20261221zzb';
+import { mentions } from './life.js?v=20261221zze';
 const num = (n) => '\u25cf'.repeat(n) + '\u25cb'.repeat(5 - n);
 // a small line of how strong it has been, reflection by reflection
 function spark(history) {

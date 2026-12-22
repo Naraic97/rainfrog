@@ -104,7 +104,7 @@ export function parseInterests(text) {
     let strength = parseInt(parts[1], 10);
     if (!Number.isFinite(strength)) strength = 3;
     strength = Math.min(5, Math.max(1, strength));
-    out.push({ name, strength, why: clean(parts.slice(2).join(' | '), 140) });
+    out.push({ name, strength, why: clean(parts.slice(2).join(' | '), 240) });
     if (out.length >= 12) { problems.push('interests: only 12 are kept'); break; }
   }
   return { list: out, problems };

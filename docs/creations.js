@@ -1,13 +1,13 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzb';
-import { heightAt } from './terrain.js?v=20261221zzb';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzb';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzb';
-import * as shapesMod from './shapes.js?v=20261221zzb';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzb';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzb';
+import { HOME } from './life.js?v=20261221zze';
+import { heightAt } from './terrain.js?v=20261221zze';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zze';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zze';
+import * as shapesMod from './shapes.js?v=20261221zze';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zze';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zze';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -236,7 +236,7 @@ export function makeCreations(scene) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
       // a design that was recoloured or redrawn since last time (grey clay turned to clay, say) is built again
-      const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}${(q.size || [])[0]}${(q.pos || [])[1]}`).join('') + `|${c.x},${c.z},${c.up || 0}` : '';
+      const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}${(q.size || [])[0]}${(q.pos || [])[1]}`).join('') + `|${c.x},${c.z},${c.up || 0}|${c.clay ? `${Math.round((c.clay.slump || 0) * 4)},${c.clay.wet > 42},${!!c.clay.cracked},${!!c.cover}` : ''}` : '';
       if (items.has(c.id) && c.kind === 'own' && c.model && items.get(c.id).msig !== msig) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
@@ -245,6 +245,7 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
       if (items.has(c.id)) { items.get(c.id).cond = c.cond; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
+      if (c.clay) weathered(g, c);
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
       g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z) + (Number(c.up) || 0), c.z);
       g.rotation.y = c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2;
@@ -346,6 +347,13 @@ export function makeCreations(scene) {
     const live = (list || []).filter((a) => a.on === 'ground' && !a.gone && Number.isFinite(a.x));
     for (const [id, x] of onGround) if (!live.some((a) => a.id === id && artSig(a) === x.s)) { scene.remove(x.g); onGround.delete(id); }
     for (const a of live) if (!onGround.has(a.id)) { const g = pictureFlat(THREE, a, 1.9); g.rotation.set(-Math.PI / 2, 0, hash(a.id) * 0.8 - 0.4); g.position.set(a.x, heightAt(a.x, a.z) + 0.05, a.z); scene.add(g); onGround.set(a.id, { g, s: artSig(a) }); }
+  }
+  // raw clay that has been out in the rain: darker and shining, then sagging, then only a heap
+  function weathered(g, c) {
+    const s = c.clay.slump || 0, damp = c.clay.wet > 42;
+    if (damp) g.traverse((x) => { if (!x.isMesh || !x.material || !x.material.color) return; x.material = x.material.clone(); x.material.color.multiplyScalar(0.72); x.material.roughness = 0.32; });
+    if (s > 0.12) { const inner = new THREE.Group(), h = s >= 3 ? 0.24 : 1 - 0.2 * s; while (g.children.length) inner.add(g.children[0]); inner.scale.set(1 + 0.12 * s, h, 1 + 0.12 * s); inner.rotation.set(0.05 * s, 0, s >= 3 ? 0 : 0.07 * s); g.add(inner); }
+    if (c.cover) { const b = new THREE.Box3().setFromObject(g), top = b.max.y - (g.position.y || 0), w = Math.max(0.5, (b.max.x - b.min.x) * 1.15), m = mesh(new THREE.CylinderGeometry(w * 0.5, w * 0.58, 0.05, 7), std(/slate|slab|stone/i.test(c.cover.name) ? 0x5d6168 : /leaf|leaves|reed|grass/i.test(c.cover.name) ? 0x8f8a4f : 0x7a5b40), 0, top + 0.03, 0); m.rotation.z = 0.06; g.add(m); }
   }
   function smallThing(o) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
