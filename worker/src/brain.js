@@ -1305,7 +1305,9 @@ export function leaveSpot(text, creations, known) {
   return { id, go: id, at: ['puddle', 'pond', 'shallows', 'stream'].includes(id) ? `in the water of ${nm}` : ['burrow', 'cafe', 'mailbox', 'nook'].includes(id) ? `in ${nm}` : id === 'hill' ? `on ${nm}` : id === 'log' ? 'under the bark of the old log' : `by ${nm}` };
 }
 // what lies in this bit of gravel: mostly nothing. The island decides, not the judge, so it stays rare.
-export const washFor = (sim, now) => { const r = life.rnd(sim.seed || 1, Math.floor(now / 60000) * 60000, 611); return r < 0.12 ? 'gold' : r < 0.3 ? 'garnet' : 'plain'; };
+// He needs something of his own that would hold water and gravel, and the idea of swirling it.
+export const HOLLOW = /\b(bowls?|pans?|dish(?:es)?|basins?|cups?|pots?|trays?|scoops?|shells?|gourds?|saucers?|plates?)\b/i;
+export const washFor = (sim, now) => { const r = life.rnd(sim.seed || 1, Math.floor(now / 60000) * 60000, 611); return r < 0.04 ? 'gold' : r < 0.16 ? 'garnet' : 'plain'; };
 // one try, judged and applied. Returns the mind, his needs, and a problem if nothing came of it.
 export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch) {
   const same = (problem) => ({ m, needs: sim.needs, problem });
@@ -1315,7 +1317,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
   const ctx = {
     placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: sim.weather ? life.weatherSentence(sim.weather) : '',
-    life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations), wash: placeId === 'stream' && sim.flow > 0.02 ? washFor(sim, now) : null,
+    life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: high.hasFire(m.creations), wash: placeId === 'stream' && sim.flow > 0.02 && can.items.some((i) => HOLLOW.test(i.name)) ? washFor(sim, now) : null,
     targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => (c.kind === 'plant' ? `${plantLook(c, now)}, in ${soilWord(soilAt(m, c.x, c.z))}` : ''), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
