@@ -1,136 +1,6 @@
 {
  "events": [
   {
-   "t": 1797956569286.4438,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797956640000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797956719634,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am sitting under a leaf that is also the roof of the shrine, and the willow cutting is there but it has grown into a long grey stick that bends when I breathe on it. The flint in my pack is warm, warmer than a flint should be, and when I open the pack a drop falls out and lands on the smooth flat stone, and the ring it makes goes out and out until it is the size of the whole island. Each ring taps. I count the taps and lose count at nine. Quill is building a roof out of the rings, one flat ring stacked on another, and I tell him the roof is too wet, and he says that is what roofs are for. The vines are tied in a knot that keeps getting looser and then tighter, like breathing. In the mirror my face is a pool with a small frog sitting in it, and the frog is not sure which of us is looking. Someone says Oldowan somewhere behind the shelves, and the word comes out as a sound like rain on a drum, and I want to answer it but my throat is only full of drops. I strike the flint once against the stone and a flake comes off that is shaped like a raindrop, and it rolls away down the shelf and into the workshop and does not stop rolling, and I am glad, and then I am asleep again."
-  },
-  {
-   "t": 1797957360000,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797957397776,
-   "kind": "browse",
-   "label": "read about Oldowan at the cafe (looked up “wikipedia: Oldowan”)",
-   "text": "Long ago, in the warm lands by the big waters and rivers, the first people made simple stone tools. Later people who dig up old ground named this way of making tools after a deep cut in the earth where a man named Louis found the first ones in the 1930s. The tools are simple. You hold one stone, strike it with…"
-  },
-  {
-   "t": 1797957673392.4026,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797957673392.4026,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Did the old people strike stones the way I strike my flint?\""
-  },
-  {
-   "t": 1797957719016,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
-   "text": null
-  },
-  {
-   "t": 1797957719016,
-   "kind": "make",
-   "label": "set a sharp flint flake down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797957920445,
-   "kind": "make",
-   "label": "set flint flake down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797958033392.4026,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I like that idea, thank you."
-  },
-  {
-   "t": 1797958039392.4026,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will look at the clay face by the workshop first, and if a frog face fits on the shrine, I will make one from my soft clay."
-  },
-  {
-   "t": 1797958049392.4026,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797958079015.1602,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (clay face)",
-   "text": null
-  },
-  {
-   "t": 1797958260026.9363,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797958292738.2336,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "a frog face for the shrine, I think"
-  },
-  {
-   "t": 1797958298738.2336,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797958358432,
-   "kind": "talk",
-   "label": "talked with Quill about Owl passes, nest gap",
-   "text": "Owl came over last night so low I felt it in my spines before I heard it. Nearly rolled up."
-  },
-  {
-   "t": 1797958676388,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild. Then it clicked once more and went silent for good",
-   "text": null
-  },
-  {
-   "t": 1797958676388,
-   "kind": "make",
-   "label": "struck my flint with a stone and only thin chips came off. Too small for a blade, but I kept them",
-   "text": null
-  },
-  {
    "t": 1797958684175,
    "kind": "skill",
    "label": "got better at flint and rawhide (level 5)",
@@ -794,6 +664,135 @@
    "place": "puddle",
    "label": "sitting in the puddle",
    "text": null
+  },
+  {
+   "t": 1797970391970,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797970530526.5728,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (stone rim)",
+   "text": null
+  },
+  {
+   "t": 1797970711526.5728,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will strike the flint flake down on the rough grey ring and watch for a flake."
+  },
+  {
+   "t": 1797971071526.5728,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797971123384,
+   "kind": "make",
+   "label": "tried whether a flake comes off the sharp flint when I strike it against the rough grey ring",
+   "text": "He holds the flint flake by its thin edge and knocks it hard against the rough grey ring. The blow does not lift a flake off the stone. The sharp edge of his flake crumbles along its length, and a few tiny glassy chips fall into the mud at his feet."
+  },
+  {
+   "t": 1797971135268,
+   "kind": "skill",
+   "label": "got better at flint (level 5)",
+   "text": null
+  },
+  {
+   "t": 1797971251526.5728,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1797971281292.0327,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797972181292.0327,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1797972201292.0327,
+   "kind": "refused",
+   "text": "you used the burrow too recently"
+  },
+  {
+   "t": 1797972201292.0327,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797972260631,
+   "kind": "browse",
+   "label": "read about Flint water crisis: how it is done at the cafe (looked up “how: striking flint”)",
+   "text": "How it was counted. Long ago, in the year of the water change, the healing house in the town kept marks on each child who came there to be looked at. A first count looked at a small group of about 1,473 children under five who lived inside the town. It compared two spans of about eight and a half moons each, one…"
+  },
+  {
+   "t": 1797972514684.4353,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797972514684.4353,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797972514684.4353,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797972551821.346,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797972671821.346,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797972851821.346,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797972889882,
+   "kind": "browse",
+   "label": "read about Knapping: how it is done at the cafe (looked up “how: knapping flint flakes off a stone edge”)",
+   "text": "There are many ways to shape stone into a useful tool. One way is to first make a flat place on the stone to strike. You then strike from that flat place and knock off flakes from the sides, until the stone becomes a flat, round, or pointed piece. Another way is to turn the stone and strike from many sides, so…"
+  },
+  {
+   "t": 1797973163517.8665,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"How does a flake lift clean off flint: what angle, and how hard?\""
   }
  ]
 }

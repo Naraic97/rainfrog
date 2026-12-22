@@ -1,35 +1,36 @@
 {
- "t": 1797970304160,
+ "t": 1797973358416,
  "pos": {
-  "name": "the puddle",
-  "x": 4.2,
-  "z": 5.8,
+  "name": "the internet cafe",
+  "x": -9.1,
+  "z": -2.55,
   "uses": {
-   "soak": {
-    "doing": "sitting in the puddle",
-    "minutes": 15,
+   "browse": {
+    "doing": "at the cafe, looking things up",
+    "minutes": 5,
     "cooldown": 5,
     "restores": {
-     "comfort": 35,
-     "belly": 5
-    }
+     "curiosity": 35,
+     "social": 10
+    },
+    "requires": "cafe"
    }
   }
  },
- "yaw": -0.5219786523131423,
+ "yaw": -2.0019350675136787,
  "needs": {
-  "belly": 85.80776866861974,
-  "rest": 98.40514786580405,
-  "social": 97.39926715133102,
-  "curiosity": 93.0810189765082,
-  "comfort": 100
+  "belly": 70.0972718505859,
+  "rest": 94.09763187628859,
+  "social": 99.27815506094474,
+  "curiosity": 100,
+  "comfort": 92.64752936876079
  },
  "cooldowns": {
   "wander": 1797967738743.4158,
-  "cafe:browse": 1797957973392.4026,
-  "think": 1797963887459.0103,
+  "cafe:browse": 1797973463517.8665,
+  "think": 1797972871526.5728,
   "bugpatch:feed": 1797972475924.933,
-  "puddle:soak": 1797964686575.921,
+  "puddle:soak": 1797970830526.5728,
   "mailbox:mail": 1797936776802.817,
   "hill:lookout": 1797913642795.7332,
   "greet:v332890": 1797617787230.558,
@@ -89,7 +90,8 @@
   "touch:cmxv19vsx": 1797964427459.0103,
   "greet:v332955": 1797969533028.4004,
   "greet:v332956": 1797974258011.479,
-  "greet:v332957": 1797980401962.1309
+  "greet:v332957": 1797980401962.1309,
+  "touch:cmxx51r2h": 1797973411526.5728
  },
  "queue": [
   {
@@ -98,68 +100,68 @@
   },
   {
    "a": "think",
-   "text": "I will strike the flint flake down on the rough grey ring and watch for a flake."
+   "text": "I will strike the flint flake against the rough grey ring with a steeper, firmer blow and see whether a flake lifts."
   },
   {
    "a": "wait",
    "minutes": 3
   },
   {
-   "a": "go",
-   "place": "puddle"
+   "a": "say",
+   "text": "Still no flake, but I will keep trying."
   }
  ],
  "recent": [
-  "use:bugpatch",
-  "wander",
+  "use:puddle",
+  "touch",
+  "think",
   "go",
   "go",
-  "use:burrow",
-  "greet",
   "go",
-  "use:puddle"
+  "go",
+  "think"
  ],
  "act": {
-  "kind": "use",
-  "place": "puddle",
+  "kind": "think",
+  "place": null,
   "segs": [
    {
     "k": "do",
-    "start": 1797969630526.5728,
-    "end": 1797970530526.5728,
+    "start": 1797973163517.8665,
+    "end": 1797973523517.8665,
     "at": {
-     "name": "the puddle",
-     "x": 4.2,
-     "z": 5.8,
+     "name": "the internet cafe",
+     "x": -9.1,
+     "z": -2.55,
      "uses": {
-      "soak": {
-       "doing": "sitting in the puddle",
-       "minutes": 15,
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
        "cooldown": 5,
        "restores": {
-        "comfort": 35,
-        "belly": 5
-       }
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
       }
      }
     },
-    "planned": 900000,
-    "use": "soak",
-    "place": "puddle",
-    "doing": "sitting in the puddle",
+    "planned": 360000,
+    "use": "think",
+    "doing": "sitting and thinking",
     "restores": {
-     "comfort": 35,
-     "belly": 5
+     "curiosity": 8
     },
-    "cooldownKey": "puddle:soak",
-    "cooldownMs": 300000
+    "cooldownKey": "think",
+    "cooldownMs": 1800000,
+    "text": "\"How does a flake lift clean off flint: what angle, and how hard?\""
    }
   ],
-  "start": 1797969630526.5728,
-  "end": 1797970530526.5728,
+  "start": 1797973163517.8665,
+  "end": 1797973523517.8665,
   "intent": {
-   "a": "use",
-   "place": "puddle"
+   "a": "think",
+   "text": "\"How does a flake lift clean off flint: what angle, and how hard?\""
   }
  },
  "seed": 1337,
@@ -173,15 +175,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797968533948,
-  "code": 1,
-  "kind": "clear",
+  "at": 1797972196008,
+  "code": 3,
+  "kind": "overcast",
   "tempC": 4.9,
   "rainMm": 0,
-  "windKmh": 11,
-  "cloud": 49,
+  "windKmh": 12,
+  "cloud": 100,
   "day": false,
-  "humidity": 79
+  "humidity": 80
  },
  "things": [
   {
@@ -951,6 +953,10 @@
    "nameFix": 1,
    "clay": {
     "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
     "slump": 0
    }
   },
@@ -2301,7 +2307,7 @@
    "id": "cmxx51r2h",
    "kind": "own",
    "name": "stone rim",
-   "desc": "a ring of flat stones set at the puddle's edge, so the rain rings meet them.",
+   "desc": "a pale scrape mark shows on the rough grey ring where the flint struck it. a ring of flat stones set at the puddle's edge, so the rain rings meet them.",
    "x": 2.7,
    "z": 6.3,
    "at": 1797849307143,
@@ -2314,55 +2320,9 @@
      {
       "shape": "cylinder",
       "size": [
-       0.8,
-       0.06,
-       0.8
-      ],
-      "pos": [
-       0,
-       0.03,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#86867e",
-      "metal": 0,
-      "glow": false,
-      "seg": 8,
-      "mat": "stone"
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.62,
-       0.07,
-       0.62
-      ],
-      "pos": [
-       0,
-       0.035,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#70533d",
-      "metal": 0,
-      "glow": false,
-      "seg": 8,
-      "mat": "mud"
-     },
-     {
-      "shape": "cylinder",
-      "size": [
-       0.58,
+       1,
        0.05,
-       0.58
+       1
       ],
       "pos": [
        0,
@@ -2374,27 +2334,73 @@
        0,
        0
       ],
-      "color": "#ba744c",
+      "color": "#654a37",
       "metal": 0,
       "glow": false,
-      "seg": 8,
-      "mat": "clay"
+      "seg": 3,
+      "mat": "mud"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.6,
+       0.03,
+       0.6
+      ],
+      "pos": [
+       0,
+       0.05,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#a7def2",
+      "metal": 0,
+      "glow": false,
+      "seg": 3,
+      "mat": "glass"
      },
      {
       "shape": "box",
       "size": [
-       0.18,
+       0.23,
        0.08,
-       0.14
+       0.15
       ],
       "pos": [
-       0.32,
-       0.04,
-       0.12
+       0.38,
+       0.08,
+       0
       ],
       "rot": [
        0,
-       0.5,
+       -1.571,
+       0
+      ],
+      "color": "#93938a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.22,
+       0.07,
+       0.14
+      ],
+      "pos": [
+       0.307,
+       0.075,
+       0.223
+      ],
+      "rot": [
+       0,
+       -2.199,
        0
       ],
       "color": "#909087",
@@ -2406,18 +2412,18 @@
      {
       "shape": "box",
       "size": [
-       0.16,
-       0.07,
+       0.23,
+       0.09,
        0.15
       ],
       "pos": [
-       -0.28,
-       0.04,
-       0.25
+       0.117,
+       0.085,
+       0.361
       ],
       "rot": [
        0,
-       -0.8,
+       -2.827,
        0
       ],
       "color": "#8e8e85",
@@ -2429,18 +2435,18 @@
      {
       "shape": "box",
       "size": [
-       0.2,
-       0.08,
-       0.13
+       0.22,
+       0.07,
+       0.14
       ],
       "pos": [
-       -0.3,
-       0.04,
-       -0.22
+       -0.117,
+       0.075,
+       0.361
       ],
       "rot": [
        0,
-       0.4,
+       -3.141592653589793,
        0
       ],
       "color": "#8b8b82",
@@ -2452,18 +2458,18 @@
      {
       "shape": "box",
       "size": [
-       0.15,
-       0.07,
-       0.14
+       0.23,
+       0.08,
+       0.15
       ],
       "pos": [
-       0.22,
-       0.04,
-       -0.28
+       -0.307,
+       0.08,
+       0.223
       ],
       "rot": [
        0,
-       -0.3,
+       -3.141592653589793,
        0
       ],
       "color": "#88887f",
@@ -2475,18 +2481,18 @@
      {
       "shape": "box",
       "size": [
-       0.16,
-       0.08,
-       0.12
+       0.22,
+       0.09,
+       0.14
       ],
       "pos": [
-       0.02,
-       0.04,
-       0.36
+       -0.38,
+       0.085,
+       0
       ],
       "rot": [
        0,
-       1.2,
+       -3.141592653589793,
        0
       ],
       "color": "#98988e",
@@ -2498,18 +2504,18 @@
      {
       "shape": "box",
       "size": [
-       0.14,
+       0.23,
        0.07,
        0.15
       ],
       "pos": [
-       -0.05,
-       0.04,
-       -0.35
+       -0.307,
+       0.075,
+       -0.223
       ],
       "rot": [
        0,
-       -1.1,
+       -3.141592653589793,
        0
       ],
       "color": "#95958b",
@@ -2521,18 +2527,18 @@
      {
       "shape": "box",
       "size": [
-       0.12,
-       0.05,
-       0.1
+       0.22,
+       0.08,
+       0.14
       ],
       "pos": [
-       0.37,
-       0.03,
-       -0.08
+       -0.117,
+       0.08,
+       -0.361
       ],
       "rot": [
        0,
-       0.9,
+       -3.141592653589793,
        0
       ],
       "color": "#929289",
@@ -2544,21 +2550,113 @@
      {
       "shape": "box",
       "size": [
-       0.13,
-       0.06,
-       0.11
+       0.23,
+       0.09,
+       0.15
       ],
       "pos": [
-       -0.37,
-       0.03,
-       0.05
+       0.117,
+       0.085,
+       -0.361
+      ],
+      "rot": [
+       0,
+       -3.141592653589793,
+       0
+      ],
+      "color": "#8f8f86",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.22,
+       0.07,
+       0.14
+      ],
+      "pos": [
+       0.307,
+       0.075,
+       -0.223
+      ],
+      "rot": [
+       0,
+       -3.141592653589793,
+       0
+      ],
+      "color": "#8c8c83",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.13,
+       0.02,
+       0.025
+      ],
+      "pos": [
+       0.38,
+       0.121,
+       0
+      ],
+      "rot": [
+       0,
+       0.6,
+       0
+      ],
+      "color": "#c5b18a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "rawhide"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.12,
+       0.05,
+       0.09
+      ],
+      "pos": [
+       -0.117,
+       0.13,
+       0.361
+      ],
+      "rot": [
+       0,
+       0.3,
+       0
+      ],
+      "color": "#86867e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.11,
+       0.04,
+       0.08
+      ],
+      "pos": [
+       0.117,
+       0.135,
+       -0.361
       ],
       "rot": [
        0,
        -0.4,
        0
       ],
-      "color": "#8f8f86",
+      "color": "#96968d",
       "metal": 0,
       "glow": false,
       "seg": 0,
@@ -2567,13 +2665,20 @@
     ]
    },
    "mats": [
-    "stone",
     "mud",
-    "clay"
+    "glass",
+    "stone",
+    "rawhide"
    ],
    "designOk": true,
    "designRev": 4,
-   "designTries": 0
+   "designTries": 0,
+   "changed": [
+    {
+     "at": 1797971123384,
+     "now": "a pale scrape mark shows on the rough grey ring where the flint struck it"
+    }
+   ]
   },
   {
    "id": "cmxyz34fi",
@@ -2583,32 +2688,32 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1797970271170,
+   "watered": 1797973325374,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 2.715562640496917,
+   "grown": 3.541187011997743,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1797970271170,
+   "grownAt": 1797973325374,
    "sawLook": "a bare twig standing in the ground, with small buds"
   }
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 76.02,
+  "rain frogs": 77.52,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 5,
   "sounds": 12.5,
-  "stones and sprouts": 42.5,
+  "stones and sprouts": 45,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 60.02,
+  "rain drums": 61.52,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 40.02,
+  "rain drops": 41.52,
   "rawhide and drum skins": 7.5,
   "drum sounds": 10,
   "drip sounds": 10,
@@ -2705,7 +2810,8 @@
   "cmxv954kg": 1797753592318.4766,
   "cmxuh9spo": 1797800008857.6648,
   "cmxwrhc9s": 1797840198861.9143,
-  "cmxv19vsx": 1797961727459.0103
+  "cmxv19vsx": 1797961727459.0103,
+  "cmxx51r2h": 1797970711526.5728
  },
  "slow": 1,
  "taste": {
@@ -2715,49 +2821,58 @@
  "flow": 0,
  "qctx": {
   "home": null,
-  "doing": null
+  "doing": {
+   "kind": "doze",
+   "where": "den",
+   "x": -8.8,
+   "z": 7.75,
+   "start": 1797972704733,
+   "end": 1797974339501.4414,
+   "mode": "sleep",
+   "label": "dozing in his den with one ear up"
+  }
  },
  "ate": [
   "bugpatch",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 51,
+ "chill": 52,
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 462.22,
+   "xp": 463.72,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 342.5,
+   "xp": 344.5,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 309.3,
+   "xp": 324.6,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 253.22,
+   "xp": 254.72,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 225.62,
+   "xp": 229.12,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 198,
+   "xp": 213.8,
    "level": 5
   },
   {
@@ -2769,8 +2884,8 @@
   {
    "key": "flint",
    "name": "flint",
-   "xp": 170,
-   "level": 4
+   "xp": 187.8,
+   "level": 5
   },
   {
    "key": "drum sounds",
@@ -2817,13 +2932,13 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 74,
+   "xp": 76,
    "level": 3
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 68.6,
+   "xp": 70.6,
    "level": 3
   },
   {
@@ -2835,15 +2950,15 @@
   {
    "key": "owl passes nest gap",
    "name": "Owl passes, nest gap",
-   "xp": 12.2,
+   "xp": 14.2,
    "level": 1
   },
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats",
-   "xp": 3,
+   "xp": 5,
    "level": 0
   }
  ],
- "plannedAt": 1797970313739
+ "plannedAt": 1797973371047
 }

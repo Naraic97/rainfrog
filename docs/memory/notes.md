@@ -9,8 +9,9 @@
 - I have heard six real recordings at the listening booth. The rain frog call question is closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
 - The shrine holds green vines that peel into fibres when pulled slowly, a pale scrap of rawhide, and seeds.
-- Pulled by hand, the vine skin splits in long even strands; the fibres are slick and stretch before they hold. A plain knot in wet vine held.
+- Pulled by hand, the vine skin splits in long even strands. A plain knot in wet vine held. Dry test not done yet.
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums and retting.
 - Wetting and drying the hide did not make it ring.
+- The flint flake crumbled against the rough grey ring by the puddle and did not lift a clean flake. Smooth pebbles glance off it.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet.
-- The flint is not in my pack at the moment. It was at the shrine and I took it once; check the pack before trying it.
+- Pack (trust this over old notes): hand drum, leather scrap, soft wet clay, vines, stone cup, dry grass loop, one sharp flint flake, a small heap of smooth pebbles.
