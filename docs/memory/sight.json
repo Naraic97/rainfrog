@@ -1,29 +1,29 @@
 {
-  "at": 1797963001623,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": 0.25,
-  "near": "the workshop",
+  "at": 1797967474779,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 2.26,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A large round clay pot with a loop handle stands on the left, and a dome-shaped brown mound sits in the middle with a tall thin wooden pole behind it. A glowing ring with small music notes floats above a brown post near the centre. Pine and birch trees fill the background under a dark blue sky, and a grassy hill rises on the right.",
-    "to your right": "You are looking into a narrow brown wooden space with walls on both sides and a dark floor. A long wooden shelf holds many small grey, tan and black objects, and a pale glowing circle hangs in the dark sky above. Most of the picture is dark brown and dim.",
-    "behind you": "A tall thin wooden pole stands in the distance, and a large clay pot with a loop handle sits at the right edge. A low beige wall runs across the middle, with a brown wooden frame and some green trees behind it. A small brown pot stands on the grass near a little tree, and grey rocks sit on the left.",
-    "to your left": "A large clay pot with a loop handle is close on the left, and a round clay stump-like pot stands in the middle of the grass. A teal striped umbrella sits over a small table in the distance, and a tall dark pine tree rises on the right. Pink and white flowers grow in patches across the ground, and a birch tree stands near the right edge.",
-    "above": "This is a view from high above the island, which is round and ringed with dark and light green trees. A small blue pond sits at the top right, and a smaller blue pond is near the bottom centre. A square building with a red and white striped edge sits at the upper left, and a large round green mound lies at the right. Grey dirt paths cross the grass in between."
+    "ahead": "Mostly brown ground and a wall-like brown rise fill the picture. A thin strip of dark blue sky sits at the very top. A faint pale glow shows near the middle.",
+    "to your right": "A large dark grey ball sits on the ground in the lower middle, close to you. A rounded brown slope rises on the left, and a low brown ledge runs across the middle. Far off on the right are small green trees, and pointed green shapes hang in the dark sky at the top.",
+    "behind you": "An arch of curved brown branches frames the view. Beyond it is a green meadow with small pale trees, pointed green shapes, and a row of lit buildings on the right under a dark sky. Low brown walls stand on both sides of the arch.",
+    "to your left": "A low brown ridge sits close in front, and a big rounded brown hill rises on the right. Trees in a cluster stand in the middle distance, some with thin white trunks. A lit wooden building appears at the far left, and a pale grey ball hangs in the dark sky at the top.",
+    "above": "Seen from above, the island is a round green patch ringed by trees and bushes. A blue pond sits at the upper right, and a smaller dark blue pool sits near the lower middle. A brown stone-ringed mound is near the centre right, and a building with a red and white striped roof sits at the upper left. A dark brown square patch lies at the lower left."
   },
   "made": [
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A pond of blue-grey water fills the lower left of the picture. A round stone-rimmed patch of brown dirt sits at the water's edge, with white daisies and yellow flowers growing behind it. A brown tree stump stands on the left, and a tall white birch tree rises in the upper middle."
+      "text": "A grey-blue pond fills the left side of the picture. Near the water is a small ring of grey stones with brown dirt inside. White daisies with yellow centres grow on the right, and a brown stump sits in the middle. A pale birch tree with black bands stands behind them."
     },
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "Clusters of white daisies and blue-purple flowers grow in the front of the picture, and red-orange flowers are scattered on the left. A thin pale stalk stands alone in the middle of the grass. A blue-grey pond lies to the right, with a brown tree stump beyond it and a grey rock near the left."
+      "text": "White daisies with yellow centres fill the lower foreground. Purple bell-shaped flowers and red poppies grow on the left. A grey-blue pond stretches across the right, and a brown stump sits beyond it. A thin upright stick stands in the middle of the grass."
     }
   ]
 }

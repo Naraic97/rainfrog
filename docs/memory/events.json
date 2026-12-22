@@ -1,258 +1,6 @@
 {
  "events": [
   {
-   "t": 1797952882069,
-   "kind": "refused",
-   "text": "STRIKE: you struck a little while ago. Give it a while."
-  },
-  {
-   "t": 1797952892709.095,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "You are right, I have let the hand mirror go quiet. I will go and look in it now, and I will use it more often."
-  },
-  {
-   "t": 1797952901589.095,
-   "kind": "use",
-   "place": "mirror",
-   "label": "looking in the hand mirror",
-   "text": null
-  },
-  {
-   "t": 1797953144156.2485,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797953170494.5142,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797953470494.5142,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1797953504173.6243,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a snail",
-   "text": null
-  },
-  {
-   "t": 1797953617903,
-   "kind": "make",
-   "label": "struck my flint with a stone and a sharp flake came away",
-   "text": null
-  },
-  {
-   "t": 1797953747564.83,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello again, snail. You are welcome to take your time."
-  },
-  {
-   "t": 1797953753564.83,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797953786291.8245,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797953805059,
-   "kind": "workshop",
-   "label": "looked over A willow cutting at the shrine, but my pack is full, so it stays there until I make room",
-   "text": null
-  },
-  {
-   "t": 1797954026291.8245,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797954058603.384,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797954118603.384,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797954300560.9023,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797954318305.75,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797954357169,
-   "kind": "make",
-   "label": "set a sharp flint flake down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797954357169,
-   "kind": "refused",
-   "text": "STRIKE: you struck a little while ago. Give it a while."
-  },
-  {
-   "t": 1797954438305.75,
-   "kind": "use",
-   "place": "mirror",
-   "label": "looking in the hand mirror",
-   "text": null
-  },
-  {
-   "t": 1797954503858,
-   "kind": "make",
-   "label": "tried then I hope to see whether a flake comes off the flint when I strike it against the smooth flat stone",
-   "text": "There is no grey stone here, so he sets one flint on the cool, smooth tile of the floor and strikes its edge down onto it. A thin flake lifts off the flint along the grain with a sharp click and skids away across the tiles, crude and uneven but with a razor edge. The flint's edge now shows a fresh pale scar, and the tile is only scuffed, not chipped. Now holding: flint flake."
-  },
-  {
-   "t": 1797954684005.059,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "You are right about the pebbles, and I will try a flint edge against a smooth stone in the workshop."
-  },
-  {
-   "t": 1797954692005.059,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The vines are split into long pale strands, and I tied two wet ones together with a plain knot. I have not yet checked whether it holds as they dry."
-  },
-  {
-   "t": 1797954703845.059,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "What I am working towards is not settled yet, but Quill has asked for a stone roof, and that may be my first thing to build."
-  },
-  {
-   "t": 1797954713765.059,
-   "kind": "refused",
-   "text": "there is nothing called \"mirror\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
-  },
-  {
-   "t": 1797954713765.059,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello again, snail. You are welcome to take your time."
-  },
-  {
-   "t": 1797954719765.059,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797954746103.3247,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797954767085,
-   "kind": "workshop",
-   "label": "Looked closely at a smooth flat stone: I sat close to the smooth flat stone and waited until the rain drop settled, round and still, with my small upside-down frog shape held inside it. I tapped the stone gently, and rings spread out across the wet surface and faded slowly, one after another.",
-   "text": "I felt quiet and happy, as if the stone had let me hear something I could see."
-  },
-  {
-   "t": 1797955226103.3247,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Which stone holds the flint edge best, and can a stone roof rest on pebbles?\""
-  },
-  {
-   "t": 1797955263708,
-   "kind": "make",
-   "label": "set a sharp flint flake down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1797955263708,
-   "kind": "make",
-   "label": "struck my flint with a stone and a sharp flake came away",
-   "text": null
-  },
-  {
-   "t": 1797955263708,
-   "kind": "make",
-   "label": "tried then whether the wet knot holds when I pull it gently as it dries",
-   "text": "He ties a plain knot in one length of the green vine and draws it gently tight, and the knot bites and holds under a light pull without slipping. The skin stays slick and the fibre is still springy, so the knot is only as firm as the wet vine lets it be."
-  },
-  {
-   "t": 1797955586103.3247,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797955606103.3247,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797955906103.3247,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797955938414.8843,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Snail, I will wish you a safe way home before you go."
-  },
-  {
-   "t": 1797955944414.8843,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1797956064414.8843,
    "kind": "use",
    "place": "workshop",
@@ -787,6 +535,263 @@
    "t": 1797962986648,
    "kind": "weather",
    "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797963169531,
+   "kind": "skill",
+   "label": "got better at Owl passes, nest gap (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797963177426.6282,
+   "kind": "go",
+   "place": "log",
+   "label": "having a look around at the old log",
+   "text": null
+  },
+  {
+   "t": 1797963215779.8372,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a snail",
+   "text": null
+  },
+  {
+   "t": 1797963458011.479,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797963486575.921,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797963538167,
+   "kind": "make",
+   "label": "took a sharp flint flake back from the workshop into my pack",
+   "text": null
+  },
+  {
+   "t": 1797964386575.921,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797964418137.6514,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797964438137.6514,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797964464840,
+   "kind": "workshop",
+   "label": "Looked closely at speaker: I sit close and touch it with my front foot, then wait for a drop to tap it, but no sound comes out. It stays quiet and cool, and it does not hum or shiver. I still do not know what a speaker is for.",
+   "text": "I wanted it to sing like the rain on the stone, and the quiet made me want to listen longer."
+  },
+  {
+   "t": 1797964834489,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797964918137.6514,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797965100329.4988,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797965135472.9922,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797965151153,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1797965375472.9922,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797965410611.2283,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797965698026,
+   "kind": "make",
+   "label": "took a small heap of smooth pebbles back from the workshop into my pack",
+   "text": null
+  },
+  {
+   "t": 1797965710611.2283,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797965730611.2283,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797965765749.4644,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797965766998,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1797966005749.4644,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797966040887.7004,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797966340887.7004,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797966374724.446,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797966399549.8347,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797966421798.5474,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797966441108,
+   "kind": "make",
+   "label": "tried I hope a flake comes off the sharp flint flake when I strike it against the smooth pebbles.",
+   "text": "He holds the flint flake between his fingers and knocks its edge against a smooth round pebble. The pebble has no edge to bite, so the blow glances off and the flake skids out of his grip onto the cobbles. No clean flake lifts from it, only a tiny crumb breaks from the very tip of the edge."
+  },
+  {
+   "t": 1797966441247.6978,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797966475924.933,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797966697044,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1797967075924.933,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797967258743.4158,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello there, snail"
+  },
+  {
+   "t": 1797967264743.4158,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1797967293196.518,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797967353196.518,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1797967373196.518,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
    "text": null
   }
  ]

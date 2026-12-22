@@ -1,40 +1,40 @@
 {
- "t": 1797963068148,
+ "t": 1797967547344,
  "pos": {
-  "name": "the workshop",
-  "x": -9.3,
-  "z": 2.6,
+  "name": "the burrow",
+  "x": 5.5,
+  "z": -4.5,
   "uses": {
-   "workbench": {
-    "doing": "working at the workbench",
-    "minutes": 8,
-    "cooldown": 5,
+   "nap": {
+    "doing": "napping in the burrow",
+    "minutes": 30,
+    "cooldown": 90,
     "restores": {
-     "curiosity": 22,
-     "comfort": 4
+     "rest": 35,
+     "comfort": 10
     }
    }
   }
  },
- "yaw": 0.25220448929408484,
+ "yaw": 2.256525837701183,
  "needs": {
-  "belly": 82.15802328477648,
-  "rest": 91.7540457811144,
-  "social": 83.94400148292821,
-  "curiosity": 98.94043682318792,
-  "comfort": 99.47021841159396
+  "belly": 97.38100518391923,
+  "rest": 88.70684637858076,
+  "social": 84.85432399631073,
+  "curiosity": 98.39666342095266,
+  "comfort": 96.68527896728517
  },
  "cooldowns": {
-  "wander": 1797961127210.07,
+  "wander": 1797967738743.4158,
   "cafe:browse": 1797957973392.4026,
   "think": 1797963887459.0103,
-  "bugpatch:feed": 1797965347626.1575,
-  "puddle:soak": 1797944206759.959,
+  "bugpatch:feed": 1797972475924.933,
+  "puddle:soak": 1797964686575.921,
   "mailbox:mail": 1797936776802.817,
   "hill:lookout": 1797913642795.7332,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797930000000,
-  "workshop:workbench": 1797963177426.6282,
+  "workshop:workbench": 1797965218137.6514,
   "radio:listen": 1797946240268.9937,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797934915027.677,
@@ -44,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797962662288.392,
+  "shrine:offerings": 1797966305749.4644,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -87,7 +87,8 @@
   "mirror:gaze": 1797954984005.059,
   "greet:v332954": 1797964547564.83,
   "touch:cmxv19vsx": 1797964427459.0103,
-  "greet:v332955": 1797969533028.4004
+  "greet:v332955": 1797969533028.4004,
+  "greet:v332956": 1797974258011.479
  },
  "queue": [
   {
@@ -100,53 +101,72 @@
   },
   {
    "a": "wait",
-   "minutes": 10
+   "minutes": 5
+  },
+  {
+   "a": "go",
+   "place": "workshop"
+  },
+  {
+   "a": "use",
+   "place": "workshop"
+  },
+  {
+   "a": "wait",
+   "minutes": 3
   }
  ],
  "recent": [
-  "go",
-  "go",
-  "touch",
-  "think",
-  "go",
   "use:shrine",
   "go",
-  "use:workshop"
+  "go",
+  "use:bugpatch",
+  "wander",
+  "go",
+  "go",
+  "use:burrow"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "use",
+  "place": "burrow",
   "segs": [
    {
     "k": "do",
-    "start": 1797962877426.6282,
-    "end": 1797963177426.6282,
+    "start": 1797967373196.518,
+    "end": 1797969173196.518,
     "at": {
-     "name": "the workshop",
-     "x": -9.3,
-     "z": 2.6,
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
      "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
        "restores": {
-        "curiosity": 22,
-        "comfort": 4
+        "rest": 35,
+        "comfort": 10
        }
       }
      }
     },
-    "planned": 300000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "planned": 1800000,
+    "use": "nap",
+    "place": "burrow",
+    "doing": "napping in the burrow",
+    "restores": {
+     "rest": 35,
+     "comfort": 10
+    },
+    "cooldownKey": "burrow:nap",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1797962877426.6282,
-  "end": 1797963177426.6282,
+  "start": 1797967373196.518,
+  "end": 1797969173196.518,
   "intent": {
-   "a": "wait",
-   "minutes": 5
+   "a": "use",
+   "place": "burrow"
   }
  },
  "seed": 1337,
@@ -160,15 +180,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797962986648,
-  "code": 3,
-  "kind": "overcast",
-  "tempC": 5,
+  "at": 1797966697044,
+  "code": 0,
+  "kind": "clear",
+  "tempC": 5.1,
   "rainMm": 0,
-  "windKmh": 9,
-  "cloud": 100,
+  "windKmh": 12,
+  "cloud": 9,
   "day": false,
-  "humidity": 81
+  "humidity": 79
  },
  "things": [
   {
@@ -285,7 +305,15 @@
    ],
    "designOk": true,
    "greyFix": 1,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxuhklsx",
@@ -401,7 +429,15 @@
     "clay"
    ],
    "designOk": true,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxuijwhq",
@@ -576,7 +612,15 @@
     "clay",
     "sticks"
    ],
-   "designOk": true
+   "designOk": true,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxunxe1r",
@@ -691,7 +735,15 @@
     "clay"
    ],
    "designOk": true,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxv954kg",
@@ -903,7 +955,11 @@
    ],
    "designOk": true,
    "greyFix": 1,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   }
   },
   {
    "id": "cmxwrhc9s",
@@ -1111,7 +1167,11 @@
    ],
    "designOk": true,
    "designRev": 4,
-   "designTries": 0
+   "designTries": 0,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   }
   },
   {
    "id": "cmxuphqck",
@@ -1274,7 +1334,15 @@
     "leather"
    ],
    "designOk": true,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxuzdjzs",
@@ -1391,7 +1459,15 @@
     "sticks"
    ],
    "designOk": true,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxv19vsx",
@@ -1600,7 +1676,15 @@
     "mud"
    ],
    "designOk": true,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxv2zhs8",
@@ -1766,7 +1850,15 @@
    ],
    "designOk": true,
    "greyFix": 1,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxv3f77j",
@@ -1977,7 +2069,15 @@
    ],
    "designOk": true,
    "greyFix": 1,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxv63ox9",
@@ -2070,7 +2170,15 @@
     "clay"
    ],
    "designOk": true,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxvavolx",
@@ -2186,7 +2294,15 @@
     "clay"
    ],
    "designOk": true,
-   "nameFix": 1
+   "nameFix": 1,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   }
   },
   {
    "id": "cmxx51r2h",
@@ -2474,20 +2590,20 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1797963048558,
+   "watered": 1797967495869,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 0.7631179141150746,
+   "grown": 1.9653324188579513,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1797963048558,
+   "grownAt": 1797967495869,
    "sawLook": "a bare twig standing in the ground, with small buds"
   }
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 74.52,
+  "rain frogs": 76.02,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 5,
@@ -2495,11 +2611,11 @@
   "stones and sprouts": 42.5,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 58.52,
+  "rain drums": 60.02,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 38.52,
+  "rain drops": 40.02,
   "rawhide and drum skins": 7.5,
   "drum sounds": 10,
   "drip sounds": 10,
@@ -2527,12 +2643,12 @@
    "name": "rain drops"
   },
   {
-   "key": "radio singing",
-   "name": "radio singing"
-  },
-  {
    "key": "flint and rawhide",
    "name": "flint and rawhide"
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing"
   },
   {
    "key": "drum sounds",
@@ -2565,10 +2681,6 @@
   {
    "key": "plant fibres",
    "name": "plant fibres"
-  },
-  {
-   "key": "clay shaping",
-   "name": "clay shaping"
   },
   {
    "key": "hedgehogs",
@@ -2607,72 +2719,75 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "watch",
-   "where": "wood",
-   "x": -6.56,
-   "z": -18.22,
-   "start": 1797962801954,
-   "end": 1797963514758.9487,
-   "mode": "sit",
-   "label": "sitting under a bush, watching something"
+   "kind": "follow",
+   "where": "shore",
+   "x": 19.85,
+   "z": 3.28,
+   "start": 1797966938935,
+   "end": 1797967746370.0547,
+   "mode": "sniff",
+   "label": "following a smell"
   }
  },
  "ate": [
+  "bugpatch",
   "bugpatch"
  ],
+ "fireAt": null,
+ "chill": 46,
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 457.72,
+   "xp": 459.22,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 338.5,
+   "xp": 342.5,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 308.1,
+   "xp": 309.3,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 248.72,
+   "xp": 250.22,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 217.12,
-   "level": 5
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing",
-   "xp": 191.4,
+   "xp": 220.62,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 187,
+   "xp": 198,
+   "level": 5
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "xp": 193.4,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 164.6,
+   "xp": 166.6,
    "level": 4
   },
   {
    "key": "flint",
    "name": "flint",
-   "xp": 153,
+   "xp": 166,
    "level": 4
   },
   {
@@ -2690,13 +2805,13 @@
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 141.4,
+   "xp": 143.4,
    "level": 4
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 140,
+   "xp": 142,
    "level": 4
   },
   {
@@ -2712,21 +2827,15 @@
    "level": 4
   },
   {
-   "key": "clay shaping",
-   "name": "clay shaping",
-   "xp": 99,
-   "level": 3
-  },
-  {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 70,
+   "xp": 72,
    "level": 3
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 64.6,
+   "xp": 66.6,
    "level": 3
   },
   {
@@ -2738,9 +2847,9 @@
   {
    "key": "owl passes nest gap",
    "name": "Owl passes, nest gap",
-   "xp": 7,
-   "level": 0
+   "xp": 10.2,
+   "level": 1
   }
  ],
- "plannedAt": 1797963080324
+ "plannedAt": 1797967556597
 }
