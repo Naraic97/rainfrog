@@ -1,97 +1,6 @@
 {
  "events": [
   {
-   "t": 1797901987121.9438,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797902013067.446,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797902313067.446,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the wet rawhide is stretched over a clay bowl and left to dry, will it tighten into a skin that sounds when tapped?\""
-  },
-  {
-   "t": 1797902539286,
-   "kind": "workshop",
-   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
-   "text": null
-  },
-  {
-   "t": 1797902539286,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1797902539286,
-   "kind": "make",
-   "label": "tried stretching the softened rawhide over a round base with the sticks, to see whether it dries tight enough…",
-   "text": "He soaks the thick rawhide p5 in the puddle until its middle gives, then stretches it over a round stone and pegs the edges down with the brittle sticks p4. One stick snaps as he pushes it into the ground. As the hide dries in the cool air it pulls tight and flat across the stone, and when he taps it, it gives a low, short knock, a little deader than a ring. Now holding: hide skin."
-  },
-  {
-   "t": 1797902554547,
-   "kind": "skill",
-   "label": "got better at rawhide and drum skins (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797902673067.446,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797902704629.1765,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797903304629.1765,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797903336190.907,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1797903357977,
-   "kind": "radio",
-   "label": "left the radio playing (Radio Swiss Classic) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797903357977,
-   "kind": "radio",
-   "label": "tuned to SomaFM Drone Zone (92.1 MHz FM): Dan Pound - Darkness Falls (WaveForest Remix)",
-   "text": "The sound is slow and humming, like the low hum under the rain when it stays a long time, and the words say \"Darkness Falls,\" which I know from the evenings. The voice says it comes from a place called the United States, which I have never heard of, so I will keep that word only as a sound."
-  },
-  {
-   "t": 1797904453240,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
    "t": 1797904539195.533,
    "kind": "greet",
    "place": null,
@@ -781,6 +690,99 @@
    "place": null,
    "label": "sitting quietly",
    "text": null
+  },
+  {
+   "t": 1797919813421.671,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797919845733.2305,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797920757294.961,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797920953017,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797921057294.961,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797921057294.961,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797921083643,
+   "kind": "skill",
+   "label": "got better at vines and fibres (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797921088856.6914,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797921121168.251,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797921361168.251,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the vine peels into fibres, does it bind as well as reed?\""
+  },
+  {
+   "t": 1797921721168.251,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797921753479.8105,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797922080000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797922200291,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am bound in green vines that hum like a radio between stations, and every fibre I pull loosens into a thread of rain. The shrine is full of frogs, but they all have Quill's voice, and he says my rim is too loose, so I tighten it with a stone that keeps turning into a sprout. The sprout sings the way the rain drum does when the drops fall slow. I try to answer in its language, but my throat fills with reed, and the reed is warm, like a belly that has eaten well. Somewhere a cloud is sitting on the workbench, folded like hide, waiting for someone to pick it up and see how far it stretches before it tears."
   }
  ]
 }

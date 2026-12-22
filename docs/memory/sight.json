@@ -1,23 +1,29 @@
 {
-  "at": 1797919674282,
-  "x": -4.56,
-  "z": -9.54,
-  "yaw": -0.83,
-  "near": "the offering shrine",
+  "at": 1797922243670,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 2.02,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A dark blue-grey sky sits above the scene. A low tan wall runs across the middle, with a wooden frame and small string lights to the left. A brown stepped mound stands in the centre, and a tall green pole with a red top leans at the right edge beside a round green tree.",
-    "to your right": "A large dark grey slab fills the lower right of the picture, and a dark wooden post rises at the top. A pale light hangs near the top centre. On the left, a green pole with a red top stands in front of a pointed dark green tree.",
-    "behind you": "A tall grey pillar and a grey slab edge fill the left foreground. Behind them, a green hill rises with several round-topped trees with brown trunks. Small lavender balls are scattered across the grass, and a dark green bush sits low in the middle.",
-    "to your left": "A tall reddish-brown mound with a flat top stands in the lower left foreground. Across the middle, an orange-brown canopy with a golden roof rises over a flat green ground. A pointed dark green tree is at the far left, and a frame with small lights is at the right edge.",
-    "above": "Seen from above, the island is a round green patch ringed with trees. A square building with a red-and-white striped edge sits at the upper left, and a brown square patch lies at the lower left. Two blue-tinted ponds sit on the right and centre, and a large pale green circle lies on the right."
+    "ahead": "A huge black dome-shaped opening sits in the middle of a brown mound, filling most of the view. Dark blue sky is above, with thin reeds and cattails on either side. To the right lies a dark log and a few small pink and white round shapes on the grass.",
+    "to your right": "A low, smooth green hill rises on the left, and a grey stack of round stones stands near the middle. Small pink, white, and orange round bumps are scattered in a cluster on the left, and a brown box sits on the grass. Far off, tall trees and a pale hill line the horizon under a dark sky.",
+    "behind you": "Far away, a wooden building with a long roof and rows of small lights stands among green trees. An orange umbrella shape sits near it, and a few purple round shapes dot the grass in front. Most of the picture is grass and dark sky.",
+    "to your left": "A tall dark green cone-shaped tree stands near round green bushes. On the left, a red wooden structure with a sign is set beside a small grey-roofed shelter. At the right edge, a dark brown curved mound meets tall green reeds and cattails.",
+    "above": "This is a view from high above of a round green island with a ring of trees along its edge. Two blue ponds and a dark round pond sit among the grass, and a brown and red striped building is at the upper left. Scattered dots and small brown shapes are spread across the ground."
   },
   "made": [
     {
       "id": "cmxvavolx",
       "kind": "own",
       "name": "clay bench",
-      "text": "A blue umbrella stands on a pole over a pale round table. A reddish-brown block shape sits in the centre, with a dark brown cylinder be"
+      "text": "A close view shows a blue-topped table with a small cup on it, and a tall brown blocky seat stands beside it. A wooden barrel and a dark round stump sit nearby, with a potted round bush to the right. White and pink round pebbles lie on the grass in front, and a shelf with small jars is in the background."
+    },
+    {
+      "id": "cmxx51r2h",
+      "kind": "own",
+      "name": "stone rim",
+      "text": "A grey stone ring surrounds a dark brown patch on the grass beside a blue-grey pond. Small white and pink balls are scattered across the ground, and a brown stump with orange dots sits up the slope. Green bushes and a grey rock fill the upper part of the picture."
     }
   ]
 }

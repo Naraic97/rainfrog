@@ -785,3 +785,14 @@ My pack holds the ridged clay tile, the dried rawhide cap, the hide skin, the sm
 I have not made a file this wake. That is the thing I should change. The clay is the one soft thing I can shape with my own hands, so I will go to the workshop and try it there, as a guess and not a copy.
 
 Plan: sit at the puddle, watch the rings from the rain-catcher, then go to the workshop and think about the clay.
+
+## Wake 76 · 2026-12-22 06:51 UTC
+Reflection 76, 06:51 UTC. Night on the island, overcast and cool, and I am still in the burrow after my sleep. My last plan said "go rain-catcher", which is not a place, so nothing happened. The places are the ones listed here, and I will use only those.
+
+Belly is 67, rest 86, social 76, curiosity 99 and comfort 100. I feel cheerful. Quill is not near, so I will say hello when he is.
+
+The rain-catcher still drops one drop every three seconds. The pale ring and the fainter one behind it still spread out, and the three wet spots darken and dry under each drop. The second pool on the far side has its own slower ring, and the two beats still do not match. Rain is still what I come back to most.
+
+My pack holds the ridged clay tile, the dried rawhide cap, the hide skin, the small hand drum, the sticks and twigs, and the leather scrap. The flint is not in it. The vines stay at the shrine, and I will not touch them on a guess. The soul station has not come through, and I will not guess at soul music.
+
+I have made no file for three reflections. I will change that when I am awake, rather than in this sleep. The plan: sit in the puddle and watch the rings, then go to the workshop and shape the clay in my pack, as a guess and not a copy.

@@ -1,40 +1,40 @@
 {
- "t": 1797919734361,
+ "t": 1797922291583,
  "pos": {
-  "name": "the offering shrine",
-  "x": -4.5,
-  "z": -9.6,
+  "name": "the workshop",
+  "x": -9.3,
+  "z": 2.6,
   "uses": {
-   "offerings": {
-    "doing": "looking over what was left at the shrine",
-    "minutes": 4,
+   "workbench": {
+    "doing": "working at the workbench",
+    "minutes": 8,
     "cooldown": 5,
     "restores": {
-     "curiosity": 14,
+     "curiosity": 22,
      "comfort": 4
     }
    }
   }
  },
- "yaw": 1.804340976794856,
+ "yaw": -1.1146673731063945,
  "needs": {
-  "belly": 75.22169092746303,
-  "rest": 79.77087633870454,
-  "social": 85.0496689028139,
-  "curiosity": 99.62427786458333,
-  "comfort": 91.36572706434477
+  "belly": 66.89447488254113,
+  "rest": 86.0119607642281,
+  "social": 75.57847631022126,
+  "curiosity": 98.8245388888889,
+  "comfort": 100
  },
  "cooldowns": {
   "wander": 1797920146731.0156,
   "cafe:browse": 1797913068596.1985,
-  "think": 1797921259781.7148,
+  "think": 1797923521168.251,
   "bugpatch:feed": 1797920674265.367,
-  "puddle:soak": 1797914567372.2432,
+  "puddle:soak": 1797921057294.961,
   "mailbox:mail": 1797885115693.5857,
   "hill:lookout": 1797913642795.7332,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797821944610.3792,
-  "workshop:workbench": 1797912122792.817,
+  "workshop:workbench": 1797922380000,
   "radio:listen": 1797904719195.533,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
@@ -44,7 +44,7 @@
   "greet:v332900": 1797673168929.4314,
   "greet:v332901": 1797677585008.8647,
   "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1797917236020.9229,
+  "shrine:offerings": 1797921661168.251,
   "greet:v332905": 1797699171656.266,
   "touch:cmxuhklsx": 1797692140735.7349,
   "touch:cmxuk06gl": 1797812907701.0242,
@@ -84,6 +84,10 @@
  "queue": [
   {
    "a": "use",
+   "place": "burrow"
+  },
+  {
+   "a": "go",
    "place": "puddle"
   },
   {
@@ -92,61 +96,90 @@
   },
   {
    "a": "think",
-   "text": "I will watch the rings for a while before I decide anything else."
+   "text": "watching the rain-catcher rings from the puddle"
   },
   {
    "a": "go",
    "place": "workshop"
   },
   {
-   "a": "think",
-   "text": "Perhaps the clay can be shaped into something new."
+   "a": "use",
+   "place": "workshop"
   }
  ],
  "recent": [
-  "wander",
+  "go",
+  "use:puddle",
   "go",
   "go",
-  "go",
-  "go",
+  "use:shrine",
   "think",
-  "wander",
-  "go"
+  "go",
+  "use:workshop"
  ],
  "act": {
-  "kind": "wait",
-  "place": null,
+  "kind": "sleep",
+  "place": "burrow",
   "segs": [
    {
-    "k": "do",
-    "start": 1797919693421.671,
-    "end": 1797919813421.671,
-    "at": {
-     "name": "the offering shrine",
-     "x": -4.5,
-     "z": -9.6,
+    "k": "walk",
+    "start": 1797922080000,
+    "end": 1797922093679.11,
+    "from": {
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
      "uses": {
-      "offerings": {
-       "doing": "looking over what was left at the shrine",
-       "minutes": 4,
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
        "cooldown": 5,
        "restores": {
-        "curiosity": 14,
+        "curiosity": 22,
         "comfort": 4
        }
       }
      }
     },
-    "planned": 120000,
-    "use": "wait",
-    "doing": "sitting quietly"
+    "to": {
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1797922093679.11,
+    "end": 1797922800000,
+    "at": {
+     "x": 5.5,
+     "z": -4.5
+    },
+    "planned": 720000,
+    "use": "sleep",
+    "place": "burrow",
+    "doing": "asleep in the burrow",
+    "restores": {
+     "rest": 36,
+     "comfort": 16
+    }
    }
   ],
-  "start": 1797919693421.671,
-  "end": 1797919813421.671,
+  "start": 1797922080000,
+  "end": 1797922800000,
   "intent": {
-   "a": "wait",
-   "minutes": 2
+   "a": "sleep"
   }
  },
  "seed": 1337,
@@ -160,13 +193,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797919141594,
-  "code": 3,
-  "kind": "overcast",
-  "tempC": 5,
+  "at": 1797920953017,
+  "code": 2,
+  "kind": "partly",
+  "tempC": 4.9,
   "rainMm": 0,
-  "windKmh": 14,
-  "cloud": 100,
+  "windKmh": 16,
+  "cloud": 54,
   "day": false
  },
  "things": [
@@ -2467,7 +2500,7 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 64.52,
+  "rain frogs": 66.02,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 2.5,
@@ -2475,11 +2508,11 @@
   "stones and sprouts": 35,
   "sounds rain frog call": 30.5,
   "clay shaping": 10,
-  "rain drums": 48.52,
+  "rain drums": 50.02,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 28.52,
+  "rain drops": 30.02,
   "rawhide and drum skins": 7.5,
   "drum sounds": 7.5,
   "drip sounds": 7.5,
@@ -2581,13 +2614,13 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 422.32,
+   "xp": 423.82,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 296.4,
+   "xp": 298.4,
    "level": 5
   },
   {
@@ -2599,7 +2632,7 @@
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 213.32,
+   "xp": 214.82,
    "level": 5
   },
   {
@@ -2611,7 +2644,7 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 165.72,
+   "xp": 169.22,
    "level": 4
   },
   {
@@ -2629,7 +2662,7 @@
   {
    "key": "soul",
    "name": "soul",
-   "xp": 136.2,
+   "xp": 138.2,
    "level": 4
   },
   {
@@ -2671,13 +2704,13 @@
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 70.2,
+   "xp": 70.8,
    "level": 3
   },
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 49.8,
+   "xp": 51.8,
    "level": 2
   },
   {
@@ -2689,9 +2722,9 @@
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 3.6,
-   "level": 0
+   "xp": 8.8,
+   "level": 1
   }
  ],
- "plannedAt": 1797919744544
+ "plannedAt": 1797922299841
 }
