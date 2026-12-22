@@ -4,7 +4,7 @@ import * as life from '../../docs/life.js';
 import { plantable } from './weathering.js';
 import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
-import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
+import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
@@ -119,6 +119,49 @@ export async function buildStep(m, now, env, fetchFn = fetch) {
 
 // ---------- things people leave for it ----------
 // an item for his pack: not for the bench, but a real thing to use out on the island (seeds to plant, a tool, a gift)
+// ---------- following a programme ----------
+// For as long as he sits at the radio he hears it, minute after minute. Each stretch is listened to away from his other thoughts (so nothing
+// has to wait for it), then written down as the next part of what he is following. When he gets up he looks back over the whole of it.
+export const FOLLOW_EVERY_MS = 50_000;
+export function followWant(sim, m, now) {
+  const at = doSeg(sim, 'listen'), r = m.radio;
+  if (!at || !r || now < at.seg.start || now >= at.seg.end || !r.now || !r.now.stream || r.now.actStart !== at.act.start) return null;
+  const f = r.follow && r.follow.stream === r.now.stream && now - (r.follow.last || r.follow.start) < 12 * 60_000 ? r.follow : null;
+  if (f && now - (f.last || 0) < FOLLOW_EVERY_MS) return null;
+  const day = Math.floor(now / 86400000);
+  if (r.hearDay === day && (r.hears || 0) >= HEAR_PER_DAY) return null;
+  return { stream: r.now.stream, station: (r.now.station && r.now.station.name) || r.now.title || 'the radio', after: f ? f.piece || null : null, soFar: f && f.notes.length ? f.notes.slice(-7).map((n) => n.text).join(' ').slice(-1800) : r.now.heard || '' };
+}
+export async function followHear(w, env, fetchFn = fetch) { return hearClip({ stream: w.stream }, env, fetchFn, 45_000, { soFar: w.soFar, after: w.after, pieces: 10 }); }
+export function followNote(m, w, got, now) {
+  const r = m.radio; if (!r) return m;
+  const day = Math.floor(now / 86400000), old = r.follow && r.follow.stream === w.stream && now - (r.follow.last || r.follow.start) < 12 * 60_000 ? r.follow : { stream: w.stream, station: w.station, start: now, notes: [] };
+  const notes = got && got.text ? [...old.notes, { at: now, text: got.text }].slice(-60) : old.notes;
+  return { ...m, radio: { ...r, hearDay: day, hears: (r.hearDay === day ? r.hears || 0 : 0) + 1, follow: { ...old, notes, last: now, piece: (got && got.last) || old.piece || null } } };
+}
+// he has got up (or the time is up): what it all came to, what he makes of it, and whether he wants to go on
+export async function followEnd(sim, m, now, env, fetchFn = fetch) {
+  const f = m.radio && m.radio.follow, at = doSeg(sim, 'listen');
+  if (!f || f.done || !f.notes.length || !hasModel(env)) return { sim, m };
+  const nearEnd = at && m.radio.now && m.radio.now.actStart === at.act.start && at.seg.end - now < 75_000;
+  if (at && !nearEnd && now - f.last < 5 * 60_000) return { sim, m };
+  if (now < (f.tryAt || 0)) return { sim, m };
+  const minutes = Math.max(1, Math.round((f.last - f.start) / 60_000) + 1), stays = f.stays || 0;
+  const res = await ask(['You are a small rain frog who has been sitting by the radio in your workshop, listening. You look back over what you followed.', mind.NAIVE,
+    'Reply in exactly this form:', 'WHOLE: <two to four plain sentences: what it was about from beginning to end, or how the music went, as you understood it>', 'MINE: <one or two sentences, first person: what you make of it, what puzzled you, or what it gives you an idea for>', 'STAY: <yes if you want to keep listening to the rest now, or no>'].join('\n'),
+  `You listened to ${f.station} for about ${minutes} minutes. What you heard, in order:\n${f.notes.map((n) => `- ${n.text}`).join('\n')}`, env, fetchFn);
+  const line = (k) => { const x = String((res && res.text) || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; };
+  const whole = mind.clip(line('WHOLE'), 700), mine = mind.clip(line('MINE'), 400);
+  if (!whole) return { sim, m: { ...m, radio: { ...m.radio, follow: { ...f, tryAt: now + 4 * 60_000 } } } };
+  const stay = /^yes/i.test(line('STAY')) && at && stays < 3; // up to about an hour and a half at one sitting
+  const programme = { at: now, station: f.station, minutes, text: whole, mine };
+  const programmes = [...(m.radio.programmes || []).filter((p) => !(stays && p.station === f.station && now - p.at < 40 * 60_000)), programme].slice(-10);
+  let out = { ...m, radio: { ...m.radio, programmes, follow: stay ? { ...f, stays: stays + 1, tryAt: now + 3 * 60_000 } : { ...f, done: true } }, lessons: addLesson(m.lessons, { at: now, by: 'radio', text: `${f.station}: ${whole}` }) };
+  out = addEvent(out, { t: now, kind: 'radio', label: `listened to ${f.station} for ${minutes} minutes: ${whole}`, text: mine || null });
+  out = practiseOn(out, learnedFrom(sim, out, `${whole} ${mine}`), 3);
+  return { sim: stay ? { ...sim, cooldowns: { ...(sim.cooldowns || {}), 'radio:listen': 0 }, queue: [{ a: 'use', place: 'radio' }, ...(sim.queue || [])].slice(0, 8), radioStay: f.stream } : sim, m: out };
+}
+
 export const MAX_PACK = 8;
 export function packItem(m, name, note, now) {
   const nm = String(name || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -349,6 +392,8 @@ export async function radioStep(sim, m, now, env, o = {}) {
   const at = doSeg(sim, 'listen');
   if (!at || now < at.seg.start) return m;
   if (radio.now && radio.now.actStart === at.act.start) return m;
+  // he sat down again to hear the rest: the same station, still tuned in
+  if (sim.radioStay && radio.follow && !radio.follow.done && radio.follow.stream === sim.radioStay && radio.now && radio.now.stream === sim.radioStay && now - (radio.follow.last || 0) < 6 * 60_000) return { ...m, radio: { ...radio, now: { ...radio.now, actStart: at.act.start, until: at.seg.end } } };
 
   const show = showNow(radio, now);
   // he turns the dial himself: he is told which stations his turning passes over (with their real frequencies) and stops on one
@@ -386,7 +431,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   // he really listens for a little while: what is said, or what the music is like
   let heardNow = null;
   const hearsToday = radio.hearDay === day ? radio.hears || 0 : 0;
-  if (st.stream && o.hearFn !== false && hearsToday < HEAR_PER_DAY && !(tuned && tuned.station.ukOnly)) { heardNow = await (o.hearFn || hearRadio)(st, env, fetchFn); radio = { ...radio, hearDay: day, hears: hearsToday + 1 }; if (heardNow) st = { ...st, heard: heardNow }; }
+  if (st.stream && o.hearFn !== false && hearsToday < HEAR_PER_DAY) { heardNow = await (o.hearFn || hearRadio)(st, env, fetchFn); radio = { ...radio, hearDay: day, hears: hearsToday + 1 }; if (heardNow) st = { ...st, heard: heardNow }; }
   let thought = null, notable = false;
   if (hasModel(env)) {
     const system = `You are a small rain frog listening to a real radio in your workshop. It picks up real stations from around the world, and you can hear what is playing. Say what you make of what you hear, in one or two plain sentences, first person. Do not invent facts beyond what the broadcast says. Then on a new line write NOTABLE: yes if you would want to remember it, or NOTABLE: no.\n${mind.NAIVE}`;
@@ -445,6 +490,7 @@ export function workshopPublic(sim, m, now) {
       shows: showsOf(r),
       catalogue: level >= 5 ? (r.catalogue || []).slice(-8) : [], programme: level >= 7 ? r.programme || null : null,
       recent: (r.log || []).slice(-8).map(entry),
+      follow: r.follow && r.follow.notes.length ? { station: r.follow.station, start: r.follow.start, live: !r.follow.done, notes: r.follow.notes.slice(-6) } : null, programmes: (r.programmes || []).slice(-5),
     },
   };
 }

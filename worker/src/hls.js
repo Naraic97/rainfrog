@@ -24,7 +24,8 @@ export function readPlaylist(text, url) {
   const map = lines.find((l) => l.startsWith('#EXT-X-MAP')), mm = map && map.match(/URI="([^"]+)"/);
   return { variant: null, parts: lines.filter((l) => !l.startsWith('#')).map(abs), init: mm ? abs(mm[1]) : null };
 }
-export async function hlsClip(url, fetchFn = fetch, signal, count = 4) {
+// `after` is the last piece heard before: only what has come since is fetched, so nothing of a programme is missed or heard twice
+export async function hlsClip(url, fetchFn = fetch, signal, count = 4, after = null) {
   let at = url, pl = null;
   for (let i = 0; i < 3; i++) {
     const r = await fetchFn(at, { signal, headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)' } });
@@ -35,8 +36,11 @@ export async function hlsClip(url, fetchFn = fetch, signal, count = 4) {
   }
   if (!pl || !pl.parts.length) return null;
   const get = async (u) => { const r = await fetchFn(u, { signal }); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
-  const bits = (await Promise.all(pl.parts.slice(-count).map(get))).filter(Boolean);
+  const name = (u) => u.split('?')[0].split('/').pop(), seen = after ? pl.parts.findIndex((u) => name(u) === after) : -1;
+  const fresh = (seen >= 0 ? pl.parts.slice(seen + 1) : pl.parts).slice(-count), last = name(pl.parts.at(-1));
+  if (!fresh.length) return { mime: 'audio/aac', bytes: new Uint8Array(0), last };
+  const bits = (await Promise.all(fresh.map(get))).filter(Boolean);
   if (!bits.length) return null;
-  if (pl.init) { const head = await get(pl.init); return head ? { mime: 'audio/mp4', bytes: cat([head, ...bits]) } : null; }
-  return bits[0].indexOf(0x47) >= 0 && bits[0][0] === 0x47 ? { mime: 'audio/aac', bytes: cat(bits.map(audioFromTs)) } : { mime: 'audio/aac', bytes: cat(bits) };
+  if (pl.init) { const head = await get(pl.init); return head ? { mime: 'audio/mp4', bytes: cat([head, ...bits]), last } : null; }
+  return bits[0].indexOf(0x47) >= 0 && bits[0][0] === 0x47 ? { mime: 'audio/aac', bytes: cat(bits.map(audioFromTs)), last } : { mime: 'audio/aac', bytes: cat(bits), last };
 }

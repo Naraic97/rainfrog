@@ -1,26 +1,27 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221y';
-import * as life from './life.js?v=20261221y';
-import { danceFor, craftKindOf } from './dance.js?v=20261221y';
-import { makeWeather } from './weather.js?v=20261221y';
-import { makeHome } from './home.js?v=20261221y';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221y';
-import { makeQuill } from './quill.js?v=20261221y';
-import './voice.js?v=20261221y';
-import './inspect.js?v=20261221y';
-import * as solidMod from './solid.js?v=20261221y';
+import { makeFrog } from './frog.js?v=20261221z';
+import * as life from './life.js?v=20261221z';
+import { danceFor, craftKindOf } from './dance.js?v=20261221z';
+import { makeWeather } from './weather.js?v=20261221z';
+import { makeCritters } from './critters.js?v=20261221z';
+import { makeHome } from './home.js?v=20261221z';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221z';
+import { makeQuill } from './quill.js?v=20261221z';
+import './voice.js?v=20261221z';
+import './inspect.js?v=20261221z';
+import * as solidMod from './solid.js?v=20261221z';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND } from './terrain.js?v=20261221y';
-import { makePond } from './pond.js?v=20261221y';
-import { makeWaterFx } from './waterfx.js?v=20261221y';
-import { makeFlora, pathDistance } from './flora.js?v=20261221y';
-import { makeFlies } from './flies.js?v=20261221y';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221y';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221y';
-import './picture.js?v=20261221y';
+import { heightAt, inWater, POND } from './terrain.js?v=20261221z';
+import { makePond } from './pond.js?v=20261221z';
+import { makeWaterFx } from './waterfx.js?v=20261221z';
+import { makeFlora, pathDistance } from './flora.js?v=20261221z';
+import { makeFlies } from './flies.js?v=20261221z';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221z';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221z';
+import './picture.js?v=20261221z';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -266,7 +267,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221y'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221z'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -276,7 +277,7 @@ const bubble = document.getElementById('bubble');
 const qbubble = document.getElementById('qbubble');
 let lastSaid = null;
 const headPos = new THREE.Vector3();
-const flies = makeFlies(THREE, scene);
+const flies = makeFlies(THREE, scene), critters = makeCritters(THREE, scene);
 const workshop = makeWorkshop(THREE, scene);
 let wsState = { items: [], radioLevel: 1 };
 let radioKeep = null;
@@ -345,7 +346,7 @@ renderer.setAnimationLoop(() => {
   // the tongue flicks, then maybe a gulp: the page plays the sounds for those
   { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
   // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
-  if (p.hunt && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = life.flyAt(p.hunt.fly, now / 1000); p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
+  if (p.hunt && p.use === 'feed' && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = life.flyAt(p.hunt.fly, now / 1000); p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
   if (p.sleeping) p.yaw = Math.atan2(-burrowC.ox, -burrowC.oz) + 0.5;
   // face the way it is going, turning the short way round
   let diff = p.yaw - heading;
@@ -395,6 +396,7 @@ renderer.setAnimationLoop(() => {
   pondFx.update(t, frog.group.position, frog.swimming);
   if (waterFx) { try { const wi = life.weatherInfo(viewWeather || sim.weather); const sl = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0); waterFx.update(t, dt, { x: frog.group.position.x, z: frog.group.position.z }, frog.swimming, p.mode, !!(wi && wi.wet), sl); } catch (e) { waterFx = null; console.error('water effects off', e); } }
   flies.update(now, t, p, frog);
+  critters.update(now, t, p, frog, p.chase && sim.act ? sim.act.segs.find((g) => g.use === 'forage') : null, sim.seed);
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
   const frogListens = p.use === 'listen' || earshot;

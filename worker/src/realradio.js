@@ -14,7 +14,7 @@ export const genreOf = (topic) => { const t = String(topic || ''); return JAZZ.t
 // the directory search is for a few kinds only, so nothing unexpected comes up
 const SEARCH_TAGS = {
   music: ['jazz', 'folk', 'classical', 'acoustic', 'bossa nova', 'blues', 'reggae', 'soul', 'funk', 'lounge', 'chillout', 'indie', 'latin', 'celtic', 'bluegrass', 'country', 'piano', 'lofi', 'flamenco', 'fado', 'afrobeat', 'samba', 'tango'],
-  history: ['oldies', 'swing', 'big band', '50s', '60s', '70s', '80s', 'vintage', 'doo wop', 'motown'],
+  history: ['old time radio', 'radio drama', 'oldies', 'swing', 'big band', '50s', '60s', '70s', '80s', 'vintage', 'doo wop', 'motown'],
   nature: ['nature sounds', 'ambient', 'rain', 'birds', 'meditation', 'relaxation'],
   faraway: ['world music', 'folk', 'african', 'latin', 'celtic', 'indian', 'arabic', 'balkan', 'gamelan', 'reggae', 'flamenco', 'klezmer'],
   sky: ['space music', 'ambient'], deep: ['ambient', 'drone'],

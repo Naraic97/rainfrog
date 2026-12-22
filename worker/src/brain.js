@@ -12,6 +12,7 @@ import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
 import * as weathering from './weathering.js';
+import { hlsClip } from './hls.js';
 import * as lab from './lab.js';
 import * as high from './high.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
@@ -527,6 +528,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${materialsOf(m).map((k) => MATERIALS[k].label).join(', ')}. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.pendingTry) parts.push(`You are on your way to ${placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
+  for (const l of programmeLines(m, now)) parts.push(l);
+  if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
   for (const l of lessonLines(m)) parts.push(l);
   if (eatenLine(m)) parts.push(eatenLine(m));
   if (m.browsing && m.browsing.extract && now - (m.browsing.at || 0) < 40 * 60_000) parts.push(`What you have just been reading on the cafe screen (${String(m.browsing.title || m.browsing.topic || '').slice(0, 80)}):\n${mind.readable(m.browsing.extract, 3500)}`);
@@ -968,32 +971,37 @@ export async function describeSound(audioUrl, env = {}, fetchFn = fetch) {
 }
 
 // A little of what a real station is playing at this moment, really listened to: what is being talked about, or what the music is like.
-// The clip is heard and dropped; only a few words about it are kept. Stations meant only for the UK are not reached for from here.
-export const HEAR_PER_DAY = 40;
-export async function hearRadio(st, env = {}, fetchFn = fetch, ms = 14_000) {
-  if (!env.GEMINI_API_KEY || !st || !/^https:\/\//.test(st.stream || '') || /\.m3u8/i.test(st.stream)) return null;
+// The clip is heard and dropped; only a few words about it are kept. A station that will not answer is simply not heard.
+export const HEAR_PER_DAY = 240;
+export async function hearRadio(st, env = {}, fetchFn = fetch, ms = 14_000, o = {}) { const r = await hearClip(st, env, fetchFn, ms, o); return r && r.text ? r.text : null; }
+// the same, for following a whole programme: `o.soFar` is what he has followed up to now, `o.after` the last piece heard
+export async function hearClip(st, env = {}, fetchFn = fetch, ms = 14_000, o = {}) {
+  if (!env.GEMINI_API_KEY || !st || !/^https:\/\//.test(st.stream || '')) return null;
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms + 6000), t0 = Date.now();
   try {
+    let mime, buf, n = 0, last = null;
+    if (/\.m3u8/i.test(st.stream)) { const c = await hlsClip(st.stream, fetchFn, ctl.signal, o.pieces || 4, o.after || null); if (!c) return null; ({ mime, bytes: buf, last } = c); buf = buf.slice(0, 1_600_000); n = buf.length; } else {
     const r = await fetchFn(st.stream, { signal: ctl.signal, headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)' } });
     if (!r.ok || !r.body) return null;
-    const type = r.headers.get('content-type') || '', mime = /aac/i.test(type) ? 'audio/aac' : /ogg/i.test(type) ? 'audio/ogg' : /mpeg|mp3/i.test(type) ? 'audio/mp3' : null;
+    const type = r.headers.get('content-type') || ''; mime = /aac/i.test(type) ? 'audio/aac' : /ogg/i.test(type) ? 'audio/ogg' : /mpeg|mp3/i.test(type) ? 'audio/mp3' : null;
     if (!mime) return null;
-    const reader = r.body.getReader(), bits = []; let n = 0;
-    while (n < 480_000 && Date.now() - t0 < ms) { const { value, done } = await reader.read(); if (done) break; bits.push(value); n += value.length; }
+    const reader = r.body.getReader(), bits = [];
+    while (n < 1_400_000 && Date.now() - t0 < ms) { const { value, done } = await reader.read(); if (done) break; bits.push(value); n += value.length; }
     try { await reader.cancel(); } catch (e) { /* closed */ }
-    if (n < 20_000) return null;
-    const buf = new Uint8Array(n); let at = 0; for (const b of bits) { buf.set(b, at); at += b.length; }
+    buf = new Uint8Array(n); let at = 0; for (const b of bits) { buf.set(b, at); at += b.length; }
+    }
+    if (n < 20_000) return { text: null, last };
     let bin = ''; for (let i = 0; i < n; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     const model = String(env.AUDIO_MODEL || env.FAST_MODELS || 'gemini-3.8-flash').split(',')[0].trim(), base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
     const g = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: btoa(bin) } }, { text: 'This is a few seconds of live radio. A small animal who has never met human things is listening. In two or three short plain sentences, tell it what is there. If people are talking: how many, how they sound, and the gist of what they are talking about, in your own simple words, explaining any hard word. If it is music: how fast, high or low, what kinds of sounds make it, and the feeling of it. Never write out words of a song or repeat what is said word for word. If it is an advert or unclear, say so. Do not guess at names.' }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 1500 } }),
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: btoa(bin) } }, { text: (o.soFar ? `A small animal who has never met human things is sitting by a radio, following one programme from minute to minute. What it has followed so far: ${o.soFar}\nThis is the next stretch. In two to four short plain sentences, carry on from there: only what is new, who is speaking or playing now, and how it follows on. If one piece of music or one programme has ended and another begun, say so.` : 'This is a stretch of live radio. A small animal who has never met human things is listening. In two to four short plain sentences, tell it what is there.') + ' If people are talking: how many, how they sound, and the gist of what they are talking about, in your own simple words, explaining any hard word. If it is music: how fast, high or low, what kinds of sounds make it, and the feeling of it. Never write out words of a song or repeat what is said word for word. If it is an advert or unclear, say so. Do not guess at names.' }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 1500 } }),
       signal: AbortSignal.timeout(45_000),
     });
     if (!g.ok) return null;
     const j = await g.json();
     const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p) => p.text || '').join('').replace(/\s+/g, ' ').trim();
-    return t ? mind.clip(t, 420) : null;
+    return { text: t ? mind.clip(t, 520) : null, last, bytes: n };
   } catch (e) { return null; } finally { clearTimeout(timer); }
 }
 
@@ -1310,6 +1318,23 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const names = [...can.items.map((i) => i.name), ...targets.map((x) => x.name)].join(' ');
   o = practiseOn(o, makeLearners(skillsOf(sim, o, memory), 'own', `${req.intent} ${names}`), USE_XP * (t.made.length || (v.changes || []).length ? 2 : 1));
   return { m: o, needs };
+}
+// something of his own that would hold a small quick thing: it helps in the shallows, whatever he calls it
+export const gearOf = (m) => { const g = [...(m.pack || []), ...(m.out || []).filter((o) => o.place === 'shallows' || o.place === 'pond')].find((i) => i.made && /\b(net|trap|basket|scoop|sieve|snare|creel)\b/i.test(i.name)); return g ? g.name : null; };
+// what he is following on the radio at this moment, or the last whole programme he sat through
+export function programmeLines(m, now) {
+  const f = m.radio && m.radio.follow;
+  if (f && f.notes.length && !f.done && now - f.notes.at(-1).at < 6 * 60_000) return [`You are following a programme on ${f.station}, from beginning to end as it goes along. So far: ${f.notes.slice(-8).map((n) => n.text).join(' ')} It is still going. Using the radio again carries on with it.`];
+  const p = ((m.radio && m.radio.programmes) || []).at(-1);
+  return p && now - p.at < 36 * 3600_000 ? [`The last thing you sat and listened to all the way along (${p.station}, about ${p.minutes} minutes): ${p.text}`] : [];
+}
+// after a go at hunting in the shallows, how it went is written down, and he remembers it
+export function pondStep(sim, m, now) {
+  const seg = sim.act && (sim.act.segs || []).find((g) => g.k === 'do' && g.use === 'forage');
+  if (!seg || now < seg.end - 70_000 || (m.lastPond && m.lastPond.start === seg.start)) return m;
+  const c = life.pondCount(seg, sim.seed);
+  const label = `chased tadpoles and beetles round the shallows${sim.gear ? ` with ${sim.gear}` : ''} and caught ${c.hits} of ${c.tries}`;
+  return { ...m, lastPond: { start: seg.start, at: now, ...c, gear: sim.gear || null }, events: [...m.events, { t: now, kind: 'make', label, text: null }].slice(-KEEP_EVENTS) };
 }
 // a try he set out for: it happens once he has got there. If he never gets there, he lets it go.
 export async function tryStep(sim, m, now, env, fetchFn = fetch) {

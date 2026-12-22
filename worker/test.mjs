@@ -2699,5 +2699,32 @@ test('the radio: he knows a dial spot when someone writes one, and really hears 
   let sent = '';
   const f = async (u, o) => (String(u).includes('generateContent') ? (sent = o.body, new Response(okBody('Two people are talking about growing beans.'), { status: 200 })) : new Response(body(), { status: 200, headers: { 'content-type': 'audio/mpeg' } }));
   assert.match(await brain.hearRadio({ stream: 'https://x.example/live' }, env(), f, 500), /growing beans/); assert.match(sent, /audio\/mp3/);
-  assert.equal(await brain.hearRadio({ stream: 'https://x.example/live.m3u8' }, env(), f), null, 'a UK-only playlist is left alone');
+  const pkt = new Uint8Array(188 * 200); for (let i = 0; i < 200; i++) { const o = i * 188; pkt[o] = 0x47; pkt[o + 1] = i % 20 ? 0x01 : 0x41; pkt[o + 2] = 0; pkt[o + 3] = 0x10; if (!(i % 20)) pkt.set([0, 0, 1, 0xc0, 0, 0, 0x80, 0, 0, 0xff, 0xf1], o + 4); }
+  const h = async (u, o) => (String(u).endsWith('.m3u8') ? new Response('#EXTM3U\n#EXTINF:6\na.ts\n#EXTINF:6\nb.ts\n') : String(u).endsWith('.ts') ? new Response(pkt) : f(u, o));
+  assert.match(await brain.hearRadio({ stream: 'https://x.example/live.m3u8' }, env(), h, 500), /growing beans/, 'a station sent as a playlist is heard too'); assert.match(sent, /audio\/aac/);
+});
+
+test('the chase in the shallows: stages in order, he follows the one that bolts, eats what he catches, and it is written down', () => {
+  const seg = { k: 'do', use: 'forage', place: 'shallows', at: { x: life.PLACES.shallows.x, z: life.PLACES.shallows.z }, start: T0, end: T0 + 8 * 60000, odds: 0.5 };
+  const seen = []; let last = null;
+  for (let t = T0; t < seg.end; t += 100) { const c = life.chaseAt(seg, t, 1337); if (c.k === 1 && seen.at(-1) !== c.stage) seen.push(c.stage); if (last) assert.ok(Math.hypot(c.x - last.x, c.z - last.z) < 0.6, `no jumps (${c.k} ${c.stage})`); last = c; }
+  assert.deepEqual(seen.filter((x) => x !== 'gulp' && x !== 'miss'), ['rummage', 'bolt', 'chase', 'pounce', 'wade']);
+  const n = life.pondCount(seg, 1337); assert.ok(n.tries === 20 && n.hits > 3 && n.hits < 17);
+  const sim = { ...life.initialState(T0), act: { start: T0, segs: [seg] } };
+  const m = brain.pondStep(sim, brain.emptyMind(), seg.end - 1000); assert.match(m.events.at(-1).label, /caught \d+ of 20/); assert.equal(brain.pondStep(sim, m, seg.end - 500), m);
+  assert.ok(life.pondOdds({ gear: 'a woven net' }) > life.pondOdds({}));
+  assert.equal(brain.gearOf({ pack: [{ name: 'a woven willow basket', made: true }] }), 'a woven willow basket'); assert.equal(brain.gearOf({ pack: [{ name: 'sticks' }] }), null);
+});
+test('sitting at the radio he follows the whole programme minute by minute, sums it up, and can stay for the rest', async () => {
+  const seg = { k: 'do', use: 'listen', place: 'radio', at: { x: 0, z: 0 }, start: T0, end: T0 + 20 * 60000 };
+  let sim = { ...life.initialState(T0), act: { start: T0, segs: [seg] }, queue: [] };
+  let m = { ...brain.emptyMind(), radio: { ...ws.emptyRadio?.() || { listens: 1, counts: {}, periods: {}, log: [] }, now: { actStart: T0, until: seg.end, stream: 'https://x.example/a.m3u8', station: { name: 'BBC Radio 4' }, title: 'BBC Radio 4' } } };
+  let t = T0 + 1000, heard = 0;
+  for (let i = 0; i < 18; i++) { const w = ws.followWant(sim, m, t); assert.ok(w); if (i) assert.match(w.soFar, /part/); assert.equal(w.after, i ? `s${i - 1}.ts` : null); m = ws.followNote(m, w, { text: `part ${i} about bees.`, last: `s${i}.ts` }, t); heard += 1; assert.equal(ws.followWant(sim, m, t + 1000), null); t += 60000; }
+  assert.equal(m.radio.follow.notes.length, 18);
+  assert.match(brain.programmeLines(m, t)[0], /You are following a programme on BBC Radio 4/);
+  net({ model: () => ({ status: 200, body: okBody('WHOLE: It was all about bees and how they keep warm.\nMINE: I want to look for bees.\nSTAY: yes') }) });
+  const e = await ws.followEnd(sim, m, seg.end - 60000, env());
+  assert.match(e.m.events.at(-1).label, /listened to BBC Radio 4 for 18 minutes/); assert.equal(e.sim.queue[0].place, 'radio'); assert.ok(e.m.lessons.some((l) => l.by === 'radio' && /bees/.test(l.text)));
+  assert.equal((await ws.followEnd(e.sim, e.m, seg.end - 30000, env())).m, e.m, 'not summed up twice');
 });

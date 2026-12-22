@@ -1,7 +1,7 @@
 // The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
 // melts away so his room can be seen: a packed earth floor and an earth ledge round the back wall, dug out of the mound itself. Nothing else is put in here: whatever stands in it, he brought or made.
-import { HOME } from './life.js?v=20261221y';
-import { heightAt } from './terrain.js?v=20261221y';
+import { HOME } from './life.js?v=20261221z';
+import { heightAt } from './terrain.js?v=20261221z';
 
 export function makeHome(THREE, scene) {
   const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });

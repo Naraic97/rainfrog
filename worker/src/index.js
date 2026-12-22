@@ -4,12 +4,12 @@
 
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
 import { weatherAll } from './weathering.js';
 import { placeNear } from './trial.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
-import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, buildStep, shrineStep } from './workshop.js';
+import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -66,7 +66,8 @@ export class Frog {
     const now = Date.now();
     let { sim, m, wake, file, wakeInfo } = await this.load();
     m = await refreshWeather(m, now, this.env);
-    sim = { ...sim, weather: m.weather };
+    sim = { ...sim, weather: m.weather, gear: gearOf(m) };
+    m = pondStep(sim, m, now);
     ({ sim, m } = tick(sim, m, now, wake));
     m = routeNotes(m, now);
     // time and weather work on what he carries and what he has left lying about
@@ -98,6 +99,7 @@ export class Frog {
     ({ sim, m } = peepStep(sim, m, now));
     ({ sim, m } = showStep(sim, m, now));
     m = await radioStep(sim, m, now, this.env);
+    if (allowThink) ({ sim, m } = await followEnd(sim, m, now, this.env));
     m = wildFrogStep(sim, m, now);
     m = await workshopStep(sim, m, now, this.env);
     if (allowThink) m = await modelStep(m, now, this.env);
@@ -140,7 +142,16 @@ export class Frog {
   }
 
   async alarm() {
-    try { await this.locked(() => this.step()); } finally { await this.state.storage.setAlarm(Date.now() + TICK_MS); }
+    // while he sits at the radio, the next stretch of it is listened to on the side and added when it has been heard
+    try { await this.locked(() => this.step()); if (!this._hearing) { this._hearing = true; this.followRadio().catch(() => {}).finally(() => { this._hearing = false; }); } } finally { await this.state.storage.setAlarm(Date.now() + TICK_MS); }
+  }
+
+  async followRadio() {
+    if (!this.env.GEMINI_API_KEY) return;
+    const { sim, m } = await this.snapshot(), w = followWant(sim, m, Date.now());
+    if (!w) return;
+    const got = await followHear(w, this.env);
+    await this.locked(async () => { const s = this.state.storage, cur = await s.get('mind'); if (cur) await s.put('mind', followNote(cur, w, got, Date.now())); });
   }
 
   async fetch(request) {
