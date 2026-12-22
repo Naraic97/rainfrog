@@ -1,304 +1,6 @@
 {
  "events": [
   {
-   "t": 1797879969189.9907,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797880209189.9907,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797880215189.9907,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797880249929.6292,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a robin",
-   "text": null
-  },
-  {
-   "t": 1797880498240.3335,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797880618240.3335,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797880688475,
-   "kind": "refused",
-   "text": "MAKE: \"=== LOOK UP ===\" is not something you can make"
-  },
-  {
-   "t": 1797880688475,
-   "kind": "refused",
-   "text": "TRY: say which things from your pack, by id, like p1"
-  },
-  {
-   "t": 1797880738240.3335,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello"
-  },
-  {
-   "t": 1797880744240.3335,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797880779393.9072,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797880959393.9072,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797881199393.9072,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I will look at how far the vine bends before I decide anything about its fibres.\""
-  },
-  {
-   "t": 1797881360816,
-   "kind": "skill",
-   "label": "got better at rain drops (level 4)",
-   "text": null
-  },
-  {
-   "t": 1797881559393.9072,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797881594133.5457,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797881774133.5457,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797882674133.5457,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797882712906,
-   "kind": "talk",
-   "label": "talked with Quill about tall ones' coverings, rain frog sounds",
-   "text": "Mizzle. The hedge bottom is soggy, but I'm here. I've got news, and it's about tall ones again."
-  },
-  {
-   "t": 1797882712907,
-   "kind": "workshop",
-   "label": "someone left smooth grey pebble on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797882712908,
-   "kind": "talk",
-   "label": "Quill brought it smooth grey pebble",
-   "text": null
-  },
-  {
-   "t": 1797883102444.25,
-   "kind": "go",
-   "place": "mailbox",
-   "label": "having a look around at the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797883135693.5857,
-   "kind": "use",
-   "place": "mailbox",
-   "label": "checking the mailbox",
-   "text": null
-  },
-  {
-   "t": 1797883315693.5857,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797883339793.8906,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797883579793.8906,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797883614533.529,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797883914533.529,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797884814533.529,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1797884839110.039,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797884872378.8936,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797885112378.8936,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797885138407.1833,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797885438407.1833,
-   "kind": "use",
-   "place": "hill",
-   "label": "looking out from the hill",
-   "text": null
-  },
-  {
-   "t": 1797885809167.1917,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797885842436.0461,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797886052500,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1797886082436.0461,
-   "kind": "go",
-   "place": "cafe",
-   "label": "having a look around at the internet cafe",
-   "text": null
-  },
-  {
-   "t": 1797886108464.336,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797886112785,
-   "kind": "browse",
-   "label": "read about Cotton: how it is done at the cafe (looked up “how: stripping soft fibres from a green vine”)",
-   "text": "Organic production. Organic cotton is generally understood as cotton from plants not genetically modified and that is certified to be grown without the use of any synthetic agricultural chemicals, such as fertilizers or pesticides. Its production also promotes and enhances biodiversity and biological cycles. In the…"
-  },
-  {
-   "t": 1797886408464.336,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797886434492.6257,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797886734492.6257,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"how far does the vine bend where it hangs, and does its outer skin peel easily\""
-  },
-  {
-   "t": 1797887094492.6257,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
    "t": 1797887125417.8767,
    "kind": "go",
    "place": "cafe",
@@ -787,6 +489,285 @@
    "kind": "radio",
    "label": "left the radio playing (SomaFM Lush) and went on with other things",
    "text": null
+  },
+  {
+   "t": 1797899641303.0603,
+   "kind": "refused",
+   "text": "you used the bug patch too recently"
+  },
+  {
+   "t": 1797899641303.0603,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797899666472.4146,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797900146472.4146,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will see what the clay wants to become under my hands, and whether a thing can be made new."
+  },
+  {
+   "t": 1797900201914,
+   "kind": "make",
+   "label": "tried whether the rawhide softens when it is left in the rain puddle, and whether the dried piece wets and…",
+   "text": "He lays both rawhide pieces in the rain puddle and weighs them down with stones. Within the hour the thin scrap p3 has gone dark and limp, and bends easily over his finger, while the thicker piece p5 is slower, softening at its edges first and still stiff in the middle. Both take up the water the same way, so the dried piece does wet and bend like the other, only later."
+  },
+  {
+   "t": 1797900201914,
+   "kind": "refused",
+   "text": "USE: you already have 14 things of your own invention out on the island. Make something of another kind, or do something else for a while."
+  },
+  {
+   "t": 1797900506472.4146,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797900526472.4146,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797901006472.4146,
+   "kind": "go",
+   "place": "shrine",
+   "label": "having a look around at the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797901038783.974,
+   "kind": "refused",
+   "text": "there is nothing called \"rain stone shelter\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
+  },
+  {
+   "t": 1797901038783.974,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797901038783.974,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1797901065367.7034,
+   "kind": "go",
+   "place": "log",
+   "label": "having a look around at the old log",
+   "text": null
+  },
+  {
+   "t": 1797901072168,
+   "kind": "make",
+   "label": "tried whether a ridged clay tile, left out in the rain, keeps its rings and dries without cracking",
+   "text": "He presses the lump flat on a stone and drags a stick across it to make the rings, then sets it under the lip of the burrow where the rain can reach it. The rain softens the ridges at the edges, but the middle rings hold, and as it dries in the cool air a thin hairline crack opens across one corner. He is left with a crude, flat tile that is rough and hard, with its rings mostly kept. Now holding: ridged clay tile."
+  },
+  {
+   "t": 1797901096823.2327,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797901135176.4417,
+   "kind": "refused",
+   "text": "you used the workshop too recently"
+  },
+  {
+   "t": 1797901135176.4417,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797901735176.4417,
+   "kind": "refused",
+   "text": "you thought too recently"
+  },
+  {
+   "t": 1797901735176.4417,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a robin",
+   "text": null
+  },
+  {
+   "t": 1797901805423,
+   "kind": "make",
+   "label": "tried whether the softened rawhide, stretched damp over the clay bowl and left to dry, tightens into a skin…",
+   "text": "With no clay bowl in his hands, he stretches the softened scrap p3 over a rounded stone from the loose ground and ties it at the base with a strip of its own edge. The thin hide dries tight over the stone in the cool air, pulling into a taut, slightly wrinkled cap, and when he taps it with a fingertip it gives a short, dull knock rather than a ring. The thicker p5 stays too stiff in the middle to stretch, so he sets  Now holding: dried rawhide cap."
+  },
+  {
+   "t": 1797901817220,
+   "kind": "skill",
+   "label": "got better at drum sounds (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797901817220,
+   "kind": "skill",
+   "label": "got better at drip sounds (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797901981121.9438,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, little robin. Are you out in the dark too?"
+  },
+  {
+   "t": 1797901987121.9438,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797902013067.446,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797902313067.446,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the wet rawhide is stretched over a clay bowl and left to dry, will it tighten into a skin that sounds when tapped?\""
+  },
+  {
+   "t": 1797902539286,
+   "kind": "workshop",
+   "label": "pressed the rain frog sound button. The label says: This is a rain frog in the wild.",
+   "text": null
+  },
+  {
+   "t": 1797902539286,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797902539286,
+   "kind": "make",
+   "label": "tried stretching the softened rawhide over a round base with the sticks, to see whether it dries tight enough…",
+   "text": "He soaks the thick rawhide p5 in the puddle until its middle gives, then stretches it over a round stone and pegs the edges down with the brittle sticks p4. One stick snaps as he pushes it into the ground. As the hide dries in the cool air it pulls tight and flat across the stone, and when he taps it, it gives a low, short knock, a little deader than a ring. Now holding: hide skin."
+  },
+  {
+   "t": 1797902554547,
+   "kind": "skill",
+   "label": "got better at rawhide and drum skins (level 4)",
+   "text": null
+  },
+  {
+   "t": 1797902673067.446,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797902704629.1765,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797903304629.1765,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797903336190.907,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1797903357977,
+   "kind": "radio",
+   "label": "left the radio playing (Radio Swiss Classic) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797903357977,
+   "kind": "radio",
+   "label": "tuned to SomaFM Drone Zone (92.1 MHz FM): Dan Pound - Darkness Falls (WaveForest Remix)",
+   "text": "The sound is slow and humming, like the low hum under the rain when it stays a long time, and the words say \"Darkness Falls,\" which I know from the evenings. The voice says it comes from a place called the United States, which I have never heard of, so I will keep that word only as a sound."
+  },
+  {
+   "t": 1797904453240,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1797904539195.533,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797904573672,
+   "kind": "talk",
+   "label": "talked with Quill about tall ones' kicks and drums",
+   "text": "Mizzle, look how high I lifted my leg! Like the tall one on the glowing square, but I didn't push anyone down."
+  },
+  {
+   "t": 1797904573673,
+   "kind": "talk",
+   "label": "Quill said he would like to stay on the island",
+   "text": null
+  },
+  {
+   "t": 1797904573673,
+   "kind": "workshop",
+   "label": "someone left flat wet stone on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797904573674,
+   "kind": "talk",
+   "label": "Quill brought it flat wet stone",
+   "text": null
+  },
+  {
+   "t": 1797904800000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797904902753,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under the old log and the log is also a drum. Every time something walks over it, a low hide-sound rolls through the wood, and I think it is the robin knocking, but the robin is tall now and wears a skin like a cap. The skin is wet and then it is dry and then it is wet again, and I cannot tell which of my fingers is holding it tight. The radio is somewhere in the workshop, singing with the voice of a cold morning. Someone has set a flat wet stone on the offer table, and when I touch it the stone is warm inside, like a belly that has eaten. Quill is there but his legs are the color of clay. He asks me what the tall ones wear on their feet and I cannot answer, because my mouth is full of rain that tastes like drum. I go to the shrine to look for the vines, but the vines have turned into thin wet strings, and when I pull one it sings a single note and drops. The sky is clear, and the stars are small and round like tiles I have not shaped yet. I press one with my thumb. It gives a little, then it holds, then it rings. Then the rain starts, though there are no clouds, and every drop lands on the skin and makes it louder, and I wake up listening for the sound to come again."
   }
  ]
 }

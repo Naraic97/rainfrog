@@ -1,41 +1,29 @@
 {
- "t": 1797899409558,
+ "t": 1797905280123,
  "pos": {
-  "name": "the pond shallows",
-  "x": 6.6,
-  "z": -11.2,
-  "uses": {
-   "forage": {
-    "doing": "hunting tadpoles and water beetles in the shallows",
-    "minutes": 8,
-    "cooldown": 60,
-    "restores": {
-     "belly": 24,
-     "curiosity": 4
-    }
-   }
-  }
+  "x": -5.382496416597702,
+  "z": 8.562861897299587
  },
- "yaw": 1.7139544147785455,
+ "yaw": 0.5743899119846564,
  "needs": {
-  "belly": 75.12922841606981,
-  "rest": 84.24535963846843,
-  "social": 88.69780205349389,
-  "curiosity": 87.04670308024093,
-  "comfort": 76.97344999999997
+  "belly": 61.966767667507476,
+  "rest": 99.24198839789503,
+  "social": 98.22176666666668,
+  "curiosity": 97.33264999999999,
+  "comfort": 85.02087364366314
  },
  "cooldowns": {
   "wander": 1797860307890.4167,
   "cafe:browse": 1797896657964.5544,
-  "think": 1797897557964.5544,
-  "bugpatch:feed": 1797898958878.6968,
+  "think": 1797904473067.446,
+  "bugpatch:feed": 1797905041303.0603,
   "puddle:soak": 1797885114533.529,
   "mailbox:mail": 1797885115693.5857,
   "hill:lookout": 1797886109167.1917,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1797821944610.3792,
-  "workshop:workbench": 1797867143777.5178,
-  "radio:listen": 1797849245311.2766,
+  "workshop:workbench": 1797901306472.4146,
+  "radio:listen": 1797904719195.533,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797628451218.9036,
   "greet:v332895": 1797645229646.1816,
@@ -76,75 +64,62 @@
   "greet:v332940": 1797891298240.3335,
   "greet:v332941": 1797893902444.25,
   "greet:v332943": 1797904782384.9336,
-  "shallows:forage": 1797902325535.4336
+  "shallows:forage": 1797902325535.4336,
+  "greet:v332944": 1797912781121.9438,
+  "greet:v332945": 1797915600000
  },
  "queue": [
   {
-   "a": "use",
-   "place": "bugpatch"
-  },
-  {
    "a": "go",
-   "place": "workshop"
-  },
-  {
-   "a": "use",
-   "place": "workshop"
-  },
-  {
-   "a": "think",
-   "text": "I will see what the clay wants to become under my hands, and whether a thing can be made new."
+   "place": "puddle"
   },
   {
    "a": "wait",
    "minutes": 5
+  },
+  {
+   "a": "go",
+   "place": "hill"
+  },
+  {
+   "a": "think",
+   "text": "the second pool is shallow and warm at the edge, and the rain comes into it from the side"
   }
  ],
  "recent": [
+  "go",
+  "greet",
+  "go",
   "think",
-  "use:cafe",
   "go",
   "go",
-  "go",
-  "go",
-  "use:shallows",
-  "use:bugpatch"
+  "use:radio",
+  "greet"
  ],
  "act": {
-  "kind": "use",
-  "place": "bugpatch",
+  "kind": "sleep",
+  "place": "burrow",
   "segs": [
    {
     "k": "walk",
-    "start": 1797899025535.4336,
-    "end": 1797899041303.0603,
+    "start": 1797904800000,
+    "end": 1797904814168.311,
     "from": {
-     "name": "the pond shallows",
-     "x": 6.6,
-     "z": -11.2,
-     "uses": {
-      "forage": {
-       "doing": "hunting tadpoles and water beetles in the shallows",
-       "minutes": 8,
-       "cooldown": 60,
-       "restores": {
-        "belly": 24,
-        "curiosity": 4
-       }
-      }
-     }
+     "x": -5.382496416597702,
+     "z": 8.562861897299587
     },
     "to": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
      "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
        "cooldown": 90,
        "restores": {
-        "belly": 45
+        "rest": 35,
+        "comfort": 10
        }
       }
      }
@@ -152,39 +127,26 @@
    },
    {
     "k": "do",
-    "start": 1797899041303.0603,
-    "end": 1797899641303.0603,
+    "start": 1797904814168.311,
+    "end": 1797905520000,
     "at": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
+     "x": 5.5,
+     "z": -4.5
     },
-    "planned": 600000,
-    "use": "feed",
-    "place": "bugpatch",
-    "doing": "eating at the bug patch",
+    "planned": 720000,
+    "use": "sleep",
+    "place": "burrow",
+    "doing": "asleep in the burrow",
     "restores": {
-     "belly": 45
-    },
-    "cooldownKey": "bugpatch:feed",
-    "cooldownMs": 5400000
+     "rest": 36,
+     "comfort": 16
+    }
    }
   ],
-  "start": 1797899025535.4336,
-  "end": 1797899641303.0603,
+  "start": 1797904800000,
+  "end": 1797905520000,
   "intent": {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "sleep"
   }
  },
  "seed": 1337,
@@ -198,13 +160,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797898913858,
-  "code": 2,
-  "kind": "partly",
-  "tempC": 4.8,
+  "at": 1797904453240,
+  "code": 0,
+  "kind": "clear",
+  "tempC": 4.6,
   "rainMm": 0,
-  "windKmh": 15,
-  "cloud": 59,
+  "windKmh": 14,
+  "cloud": 9,
   "day": false
  },
  "things": [
@@ -2545,12 +2507,12 @@
    "name": "radio singing"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "rain drops",
    "name": "rain drops"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   },
   {
    "key": "soul",
@@ -2561,6 +2523,10 @@
    "name": "drum sounds"
   },
   {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins"
+  },
+  {
    "key": "drip sounds",
    "name": "drip sounds"
   },
@@ -2569,8 +2535,8 @@
    "name": "drip and ripple sounds"
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins"
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "clay shaping",
@@ -2579,10 +2545,6 @@
   {
    "key": "flint",
    "name": "flint"
-  },
-  {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
   },
   {
    "key": "plant fibres",
@@ -2615,31 +2577,37 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 396.32,
+   "xp": 414.52,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 274.2,
+   "xp": 286.8,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 209.4,
+   "xp": 212.4,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 187.32,
+   "xp": 205.52,
    "level": 5
   },
   {
    "key": "radio singing",
    "name": "radio singing",
-   "xp": 174.4,
+   "xp": 175,
+   "level": 4
+  },
+  {
+   "key": "rain drops",
+   "name": "rain drops",
+   "xp": 151.92,
    "level": 4
   },
   {
@@ -2649,45 +2617,45 @@
    "level": 4
   },
   {
-   "key": "rain drops",
-   "name": "rain drops",
-   "xp": 131.72,
-   "level": 4
-  },
-  {
    "key": "soul",
    "name": "soul",
-   "xp": 127.8,
+   "xp": 132.2,
    "level": 4
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 102.3,
-   "level": 3
-  },
-  {
-   "key": "drip sounds",
-   "name": "drip sounds",
-   "xp": 97.5,
-   "level": 3
-  },
-  {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds",
-   "xp": 91.1,
-   "level": 3
+   "xp": 117.1,
+   "level": 4
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 83.9,
+   "xp": 109.9,
+   "level": 4
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "xp": 108.1,
+   "level": 4
+  },
+  {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds",
+   "xp": 101.7,
+   "level": 3
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
+   "xp": 95.4,
    "level": 3
   },
   {
    "key": "clay shaping",
    "name": "clay shaping",
-   "xp": 73.8,
+   "xp": 91,
    "level": 3
   },
   {
@@ -2697,21 +2665,15 @@
    "level": 3
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
-   "xp": 67.4,
-   "level": 3
-  },
-  {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 60,
+   "xp": 62,
    "level": 3
   },
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 41.8,
+   "xp": 43.8,
    "level": 2
   },
   {
@@ -2721,5 +2683,5 @@
    "level": 2
   }
  ],
- "plannedAt": 1797899421885
+ "plannedAt": 1797905294617
 }

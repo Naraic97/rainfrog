@@ -4,11 +4,11 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "Each drop sends a clear ring with a fainter one behind, and the wet spots mark where they land. I keep coming back to it.",
+   "why": "The rings from the rain-catcher, and now a second pool to watch beside them.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 71,
-   "mentions": 25,
+   "last": 72,
+   "mentions": 26,
    "history": [
     [
      46,
@@ -109,6 +109,10 @@
     [
      71,
      5
+    ],
+    [
+     72,
+     5
     ]
    ]
   },
@@ -116,11 +120,11 @@
    "key": "sounds",
    "name": "sounds",
    "strength": 3,
-   "why": "I want to know how a sound can grow into a call, and my drip and ripple are still untested guesses.",
+   "why": "I want to know how a sound can grow into a call. My drip and ripple are still untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 71,
-   "mentions": 23,
+   "last": 72,
+   "mentions": 24,
    "history": [
     [
      6,
@@ -212,6 +216,10 @@
     ],
     [
      71,
+     3
+    ],
+    [
+     72,
      3
     ]
    ]
@@ -308,11 +316,11 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill lives in the hedgerow, and I want to know what Quill is.",
+   "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 71,
-   "mentions": 18,
+   "last": 72,
+   "mentions": 19,
    "history": [
     [
      53,
@@ -385,6 +393,74 @@
     [
      71,
      2
+    ],
+    [
+     72,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "clay and shaping",
+   "name": "clay and shaping",
+   "strength": 2,
+   "why": "The clay in my pack is soft, and I want to see what my hands can make of it.",
+   "first": 21,
+   "firstAt": "2026-12-19 13:52 UTC",
+   "last": 72,
+   "mentions": 3,
+   "history": [
+    [
+     21,
+     1
+    ],
+    [
+     71,
+     2
+    ],
+    [
+     72,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "strength": 2,
+   "why": "My rawhide cap gave only a dull knock, and I want to know what makes a skin ring.",
+   "first": 37,
+   "firstAt": "2026-12-20 09:44 UTC",
+   "last": 72,
+   "mentions": 7,
+   "history": [
+    [
+     37,
+     2
+    ],
+    [
+     41,
+     2
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     46,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     71,
+     2
+    ],
+    [
+     72,
+     2
     ]
    ]
   },
@@ -413,70 +489,6 @@
     [
      66,
      2
-    ],
-    [
-     67,
-     2
-    ],
-    [
-     68,
-     2
-    ],
-    [
-     69,
-     2
-    ],
-    [
-     71,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "strength": 2,
-   "why": "The vine at the shrine peels into long fibres, and I want to know how they are got out.",
-   "first": 60,
-   "firstAt": "2026-12-21 12:03 UTC",
-   "last": 71,
-   "mentions": 13,
-   "history": [
-    [
-     60,
-     2
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     61,
-     3
-    ],
-    [
-     62,
-     3
-    ],
-    [
-     63,
-     3
-    ],
-    [
-     64,
-     3
-    ],
-    [
-     65,
-     2
-    ],
-    [
-     66,
-     1
-    ],
-    [
-     67,
-     1
     ],
     [
      67,
@@ -661,26 +673,6 @@
     [
      69,
      2
-    ],
-    [
-     71,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "clay and shaping",
-   "name": "clay and shaping",
-   "strength": 2,
-   "why": "The lump in my pack is soft, and I want to see what my hands can make of it at the workbench.",
-   "first": 21,
-   "firstAt": "2026-12-19 13:52 UTC",
-   "last": 71,
-   "mentions": 2,
-   "history": [
-    [
-     21,
-     1
     ],
     [
      71,
@@ -1325,38 +1317,6 @@
    ]
   },
   {
-   "key": "drum skins",
-   "name": "drum skins",
-   "strength": 2,
-   "why": "A skin changes a drum's sound, and I want to know how.",
-   "first": 37,
-   "firstAt": "2026-12-20 09:44 UTC",
-   "last": 47,
-   "mentions": 5,
-   "history": [
-    [
-     37,
-     2
-    ],
-    [
-     41,
-     2
-    ],
-    [
-     45,
-     2
-    ],
-    [
-     46,
-     2
-    ],
-    [
-     47,
-     2
-    ]
-   ]
-  },
-  {
    "key": "drum sounds",
    "name": "drum sounds",
    "strength": 2,
@@ -1821,6 +1781,74 @@
     [
      32,
      2
+    ]
+   ]
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "strength": 1,
+   "why": "The shrine vine peels into fibres, and I have no steps for it yet.",
+   "first": 60,
+   "firstAt": "2026-12-21 12:03 UTC",
+   "last": 72,
+   "mentions": 14,
+   "history": [
+    [
+     60,
+     2
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     64,
+     3
+    ],
+    [
+     65,
+     2
+    ],
+    [
+     66,
+     1
+    ],
+    [
+     67,
+     1
+    ],
+    [
+     67,
+     2
+    ],
+    [
+     68,
+     2
+    ],
+    [
+     69,
+     2
+    ],
+    [
+     71,
+     2
+    ],
+    [
+     72,
+     1
     ]
    ]
   },
@@ -2483,14 +2511,14 @@
  ],
  "wants": [
   {
-   "text": "to hear the soul station on the radio and know what it sounds like",
-   "first": 53,
-   "last": 71
+   "text": "to ask Quill what the tall ones' coverings are, when he is near",
+   "first": 66,
+   "last": 72
   },
   {
-   "text": "to ask Quill what tall ones' coverings are, when he is near",
-   "first": 66,
-   "last": 71
+   "text": "to hear the soul station on the radio and know what it sounds like",
+   "first": 53,
+   "last": 72
   }
  ],
  "pastWants": [
