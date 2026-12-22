@@ -1,6 +1,8 @@
 // What happens at the workshop bench and at the radio. Both only happen while the body is really there doing it,
 // so what the page shows (and what it hears) is what the frog is doing.
 import * as life from '../../docs/life.js';
+import { plantable } from './weathering.js';
+import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
 import { ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
@@ -72,6 +74,24 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
   const mats = model ? [...new Set(model.parts.map((p) => p.mat).filter(Boolean))] : null;
   const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model, mats, designOk: true } : {}), designRev: OWN_REV, designTries: triesOf(x) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };
+}
+
+// Things he has shaped with his hands, and things he has left lying about, get a look of their own too, so they can be seen on the island
+// and not only read about. One at a time, once each, and never more than a dozen a day.
+export async function handThingStep(m, now, env, fetchFn = fetch) {
+  if (now < (m.handDesignAt || 0)) return m;
+  const want = (i) => !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
+  const it = (m.out || []).find(want) || (m.pack || []).filter((i) => i.made).find(want);
+  if (!it) return m;
+  const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
+  const hand = handParts(it.name);
+  if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model }), handDesignAt: now }; }
+  if (!hasModel(env)) return m;
+  const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
+  if (used >= 12) return m;
+  const res = await ask(DESIGN_SYSTEM + '\nIt was found or shaped by hand by a small rain frog, with no tools to speak of. Draw exactly what the name and description say, no neater than that and with nothing added: if it is crude, uneven, marked or cracked, let that show. Use 6 to 14 parts, one clear shape, and the plain colours of the real material.', `Design: ${it.name}.${it.note ? ` ${it.note}` : ''}`, env, fetchFn, { design: true });
+  const model = res.text ? modelFromText(res.text) : null;
+  return { ...put(model ? { model } : { lookTries: (it.lookTries || 0) + 1 }), handDesignAt: now + (model ? 20_000 : 5 * 60_000), handDesignDay: day, handDesigns: used + 1 };
 }
 
 // a structure he has started grows a few parts at a time, every few hours, until it is finished (one at a time)
@@ -238,12 +258,12 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   else if (act.startsWith('workshop')) { items = items.map((i) => (i.id === it.id ? { ...i, where: 'bench' } : i)); sentence = `picked up ${it.name} at the shrine to take to the workshop bench`; }
   else if (act.startsWith('keep')) { if (!toPack()) return retry; gone(); sentence = `took ${it.name} from the shrine and kept it in the pack`; }
   else if (act.startsWith('plant') || act.startsWith('use')) {
-    const seedy = /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note}`);
+    const seedy = plantable(it);
     const planting = act.startsWith('plant') && seedy;
     const spot = placeCreation(sim, { ...m, creations }, { kind: planting ? 'plant' : 'own', where: 'shrine', name: nm || (planting ? 'something from the seeds' : it.name) }, now, null, { force: true });
     if (spot.error) return retry;
-    creations = [...creations, { ...spot.creation, from: it.id, ...(planting && /\b(hemp|cannabis|marijuana|weed)\b/i.test(it.name) ? { species: 'hemp' } : {}) }];
-    if (/seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) gone(); else { if (toPack()) gone(); }
+    creations = [...creations, { ...spot.creation, from: it.id, ...(planting ? plantedAs(it) : {}) }];
+    if (planting || /seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) gone(); else { if (toPack()) gone(); }
     sentence = `${planting ? 'planted' : 'used'} ${it.name}${nm ? ` to make ${nm}` : ''}`;
   } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5 && !it.button) gone(); sentence = `left ${it.name} on the shrine for now`; }
   const label = sentence.charAt(0).toUpperCase() + sentence.slice(1) + (result ? `. ${result}` : '');

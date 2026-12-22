@@ -8,7 +8,7 @@ export const HIGH_MS = 3 * 3600_000;
 export const isHempPlant = (c) => c && c.kind === 'plant' && (c.species === 'hemp' || HEMP_RE.test(c.name || ''));
 export const matureHemp = (creations, now) => (creations || []).find((c) => isHempPlant(c) && now - (c.madeAt || now) >= GROW_MS && now - (c.cutAt || 0) >= REGROW_MS && c.cond !== 'dead' && c.cond !== 'wilting');
 export const isFlowers = (p) => HEMP_RE.test(p.name || '') && /\b(flowers?|buds?|leaf|leaves)\b/i.test(p.name || '');
-export const isDriedFlowers = (p) => isFlowers(p) && /\b(dried|dry|cured)\b/i.test(`${p.name || ''} ${p.note || ''}`);
+export const isDriedFlowers = (p) => isFlowers(p) && (/\b(dried|dry|cured)\b/i.test(p.name || '') || (p.wet !== undefined ? p.wet < 22 : /\b(dried|cured)\b/i.test(p.note || '')));
 export const hasFire = (creations) => (creations || []).some((c) => /\b(hearth|fire[- ]?pit|firepit|campfire|bonfire|fireplace|fire ring)\b/i.test(`${c.name || ''} ${c.desc || ''}`));
 
 // what he gets from cutting his own plant: stalks (fibre) and fresh flowers

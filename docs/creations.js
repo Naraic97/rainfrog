@@ -1,9 +1,10 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221u';
-import * as shapesMod from './shapes.js?v=20261221u';
-import { cleanModel, buildModel } from './shapes.js?v=20261221u';
+import { heightAt } from './terrain.js?v=20261221v';
+import * as shapesMod from './shapes.js?v=20261221v';
+import { cleanModel, buildModel } from './shapes.js?v=20261221v';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221v';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -100,6 +101,7 @@ const BUILD = {
   },
   // a plant that grows in real time: a seedling at first, a sapling after half a day, in flower after two days
   plant(c) {
+    if (c.species === 'willow') { const w = new THREE.Group(); w.add(buildWillow(c.id, willowGrowth(c))); w.userData.willow = willowStep(c); return w; }
     const g = new THREE.Group();
     g.name = 'plant';
     const stem = mesh(new THREE.CylinderGeometry(0.02, 0.035, 1, 6), std(0x5c8a47), 0, 0.5, 0);
@@ -255,13 +257,15 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
       if (items.has(c.id) && c.kind === 'build' && (c.stage || 0) !== items.get(c.id).stage) { scene.remove(items.get(c.id).g); items.delete(c.id); }
-      if (items.has(c.id)) { items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
+      // a willow is drawn again each time it has grown a little
+      if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
+      if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       g.position.set(c.x, heightAt(c.x, c.z), c.z);
       g.rotation.y = hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { cond: c.cond, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }
@@ -318,7 +322,11 @@ export function makeCreations(scene) {
       else it.g.scale.setScalar(k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 * (1 - k) + (k - 1) : 1);
       const glow = it.g.getObjectByName('glow');
       if (glow) glow.material.emissiveIntensity = 0.3 + (1 - daylight) * 1.6;
-      if (it.kind === 'plant') {
+      if (it.willow !== undefined) {
+        swayWillow(it.g, t, 1);
+        const bad = it.cond === 'dead' ? 1 : it.cond === 'wilting' ? 0.5 : 0;
+        if (it.bad !== bad) { it.bad = bad; it.g.traverse((o) => { if (o.material && o.material.color) { if (o.material.userData.base === undefined) o.material.userData.base = o.material.color.getHex(); o.material.color.setHex(o.material.userData.base).lerp(WILT, bad * 0.8); } }); }
+      } else if (it.kind === 'plant') {
         // height 0.15 -> 1.1 over two days, flowers from the second day
         const age = (now - it.madeAt) / 3600000;
         const h = 0.15 + 0.95 * Math.min(1, age / 48);
@@ -346,7 +354,65 @@ export function makeCreations(scene) {
       if (dome) dome.rotation.y = Math.sin(t * 0.12) * 1.2;
     }
   }
-  return { sync, update, setMirror };
+  // ---- small things: what he has left lying about, and what he has just been working with ----
+  // wet things look darker and shinier, dry clay pales, a slumped thing sags, a rotten one browns
+  const LOOK = { clay: 0xa8694a, mud: 0x5d4a38, hide: 0xcdb48c, leather: 0x7a5236, fibre: 0x6f8f4c, withy: 0x8a8f50, wood: 0x8a6a45, seed: 0xb79a62, stone: 0x92928a, grass: 0x8fae5c, moss: 0x5c8a47, food: 0x7b3b5a, feather: 0xe9e4d6, flower: 0x8bb06a, cord: 0xcdbb8c };
+  const small = new Map();
+  function smallThing(o) {
+    const model = cleanModel(o.model);
+    let g;
+    if (model) g = buildModel(THREE, model, 0.62);
+    else { g = new THREE.Group(); const b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); }
+    const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
+    g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
+    if (o.state === 'slumped') g.scale.y *= 0.45;
+    return g;
+  }
+  const sig = (o) => `${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
+  function syncSmall(list) {
+    const ids = new Set();
+    for (const o of Array.isArray(list) ? list : []) {
+      if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
+      ids.add(o.id);
+      const had = small.get(o.id);
+      if (had && had.sig === sig(o)) continue;
+      if (had) scene.remove(had.g);
+      const g = smallThing(o);
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : heightAt(o.x, o.z), o.z); g.rotation.y = hash(o.id) * 6.28;
+      scene.add(g); small.set(o.id, { g, sig: sig(o) });
+    }
+    for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
+  }
+  let held = null;
+  function setHeld(o) {
+    const s = o ? `${o.id}${sig(o)}` : '';
+    if ((held ? held.s : '') === s) return;
+    if (held) scene.remove(held.g);
+    held = o ? { s, g: smallThing(o) } : null;
+    if (held) { held.g.visible = false; scene.add(held.g); }
+  }
+  // it lies on the ground just beside him while he is sitting or working, and is put away when he walks off
+  function placeHeld(p, still) {
+    if (!held) return;
+    held.g.visible = still;
+    if (!still) return;
+    const x = p.x + 0.85, z = p.z + 0.55; held.g.position.set(x, heightAt(x, z), z);
+  }
+  // a grown tree standing between you and him goes faint, so he can always be seen
+  function clearView(cam, p) {
+    for (const it of items.values()) {
+      if (it.willow === undefined || it.willow < 14) continue;
+      const cx = it.g.position.x, cz = it.g.position.z, dx = p.x - cam.x, dz = p.z - cam.z, L2 = dx * dx + dz * dz || 1;
+      const u = Math.max(0, Math.min(1, ((cx - cam.x) * dx + (cz - cam.z) * dz) / L2)), d = Math.hypot(cx - (cam.x + dx * u), cz - (cam.z + dz * u));
+      const want = d < 1.7 && !(u >= 1 && d > 0.6) ? 0.16 : 1;
+      it.see = (it.see === undefined ? 1 : it.see) + (want - (it.see === undefined ? 1 : it.see)) * 0.08;
+      const o = it.see > 0.985 ? 1 : it.see;
+      if (o === it.seen && it.seenAt === it.willow) continue;
+      it.seen = o; it.seenAt = it.willow;
+      it.g.traverse((x) => { if (x.material) { const tr = o < 1; if (x.material.transparent !== tr) { x.material.transparent = tr; x.material.depthWrite = !tr; x.material.needsUpdate = true; } x.material.opacity = o; } });
+    }
+  }
+  return { sync, update, setMirror, syncSmall, setHeld, placeHeld, clearView };
 }
 
 // ---------- visitors ----------

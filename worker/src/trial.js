@@ -3,11 +3,12 @@
 // or a better cord are not steps anyone wrote; they are only things that can happen if the materials and the idea are right.
 // This file is pure: it builds the question for the judge, reads the answer, checks it and applies it to his pack.
 import { TRAITS, cleanTraits, traitsOf } from './props.js';
+import * as weathering from './weathering.js';
 
 export const TRY_EVERY_MS = 8 * 60_000;
 export const MAX_TRY_ITEMS = 3;
 export const MAX_PACK = 8;
-export const KEEP_TRIES = 14;
+export const KEEP_TRIES = 40;
 export const MAX_EFFECT = { belly: 25, comfort: 20, curiosity: 15 };
 
 // what lives where, so a trap or a line can really catch something. Only the judge sees this.
@@ -22,19 +23,35 @@ export const ISLAND_LIFE = {
   mound: 'worms, ants and grubs in loose soil', garden: 'slugs, snails, small beetles, seedlings',
 };
 
-// "p1, p3 | to see if ..." -> { ids, intent }
+// "p1, p3 | to see if ..." or "p1, the pond | to see if ..." -> { ids, intent, on }. `on` is whatever is not a pack id: something he made,
+// a place, or a thing that is simply there (a tree, the reeds, the ground).
 export function parseTry(section) {
   const line = String(section || '').split('\n')[0];
   if (!line.trim() || /^(none|no|nothing)\b/i.test(line.trim())) return null;
   const [left, ...rest] = line.split('|');
   const ids = [...new Set((left.match(/\bp\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
+  const hasIntent = rest.join(' ').trim().length > 0;
   const intent = rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 200) || left.replace(/\bp\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
-  return { ids, intent };
+  const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\bp\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
+  return { ids, intent, ...(on.length ? { on } : {}) };
+}
+
+// what the words in `on` mean: a thing he made (by id or name), a named place, or just something lying or growing there
+const plain = (x) => String(x || '').toLowerCase().replace(/^(the|a|an|my)\s+/, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+export function targetsOf(req, creations, places) {
+  return (req.on || []).map((w) => {
+    const p = plain(w);
+    const c = (creations || []).find((x) => x.id === w.toLowerCase()) || (creations || []).find((x) => x.x !== undefined && x.name && plain(x.name) === p) || (creations || []).find((x) => x.x !== undefined && x.name && p.length >= 5 && (plain(x.name).includes(p) || p.includes(plain(x.name))));
+    if (c) return { type: 'made', id: c.id, name: c.name || c.kind, c, x: c.x, z: c.z };
+    const e = Object.entries(places).find(([id, q]) => id === p.replace(/ /g, '') || plain(q.name) === p);
+    if (e) return { type: 'place', id: e[0], name: e[1].name, x: e[1].x, z: e[1].z };
+    return { type: 'scene', name: clip(w, 50) };
+  });
 }
 
 export function canTry(m, req, now) {
-  if (!req) return { error: 'TRY: say which things, then what you hope to find out' };
-  if (!req.ids.length) return { error: 'TRY: say which things from your pack, by id, like p1' };
+  if (!req) return { error: 'TRY: say what you are working with, then what you hope to find out' };
+  if (!req.ids.length && !(req.on || []).length) return { error: 'TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name' };
   const items = req.ids.map((id) => (m.pack || []).find((p) => p.id === id));
   if (items.some((x) => !x)) return { error: `TRY: there is nothing in your pack with the id ${req.ids[items.findIndex((x) => !x)]}` };
   if (!req.intent || req.intent.length < 6) return { error: 'TRY: say what you hope to make or find out' };
@@ -50,26 +67,29 @@ export function judgePrompt(m, items, intent, ctx) {
   const system = [
     'You are the island: its physics and its chance. A small rain frog with two hands and nothing else, living in the stone age, tries to work some things from his pack. You decide, honestly and plainly, what happens.',
     'Rules:',
-    '- Only the things he is holding, his hands, and what is really at this place. Nothing appears from nowhere. No magic, no metal unless a thing is metal, no tool he does not have.',
+    '- Only the things he is holding, his hands, what he is working on, and what is really at this place. If he names something that would not be here, it is not here. Nothing appears from nowhere. No magic, no metal unless a thing is metal, no tool he does not have.',
     '- Only what the listed things really are. If his idea leans on a part, fitting or tool that the list does not show (pegs, a rim ring, a handle, a second hand), it is not there: let him find that out by trying, and nothing changes. Never add parts to a thing to make his idea work.',
-    '- Clay is only as hard as it is dry. Wet, damp or rained-on clay stays soft, slumps and loses fine marks; air-drying takes a day or more of dry air, and what comes out is brittle, chalky and crumbles or turns soft again the next time it is soaked. Only a real fire makes clay stay hard in water. A try that leaves clay out in rain or in a puddle does not harden it. Time passes slowly: nothing dries or sets within a few minutes.',
+    '- A try is a few minutes long. You show only what his hands do in that time. Drying, soaking through, hardening, shrinking, rotting, sprouting and rusting are NOT yours to decide: the island does those by itself afterwards, from the weather and from where he leaves a thing. So never say that something dried, set, hardened or softened with time. Each thing is given to you in the state it is in right now (\"Right now\"), and that is how it behaves: soaked hide stretches, dry hide does not; damp clay takes a shape, dry clay cracks or crumbles, sodden clay slumps. Clay stays hard in water only once a real fire has baked it.',
     '- Use real physics, from what the things are like (their traits) and what such materials are really like. A green stick bends, a dry one snaps; cord slips unless it is tied or notched; wet clay slumps; flint chips along its grain.',
     '- Most first tries at something new come out crude, weak, or only half work, or fail in a way that shows why (a stick that snaps, a knot that slips, an arrow that wobbles). A crude result is still something: make it an item and say it is crude. Better results need better materials, a sensible change of idea, or another go. Use his earlier tries so that you are consistent, and let him improve when he changes something sensible.',
     '- Never say what would have worked, never suggest what to try next, never name a recipe. Only show what happened, as he would see and feel it.',
     '- Things can be used up, broken or worn. Say which (by id). Use the ids given and no others.',
-    `- A new thing gets a short plain name, a short note on how it looks and feels (and how well it came out), and 2 to 5 traits chosen only from: ${TRAITS.join(', ')}. At most 2 new things, and he has room for ${Math.max(0, space)} in his pack after the used-up ones go.`,
+    `- A new thing gets a short plain name, a short note on how it looks and feels (and how well it came out), and 2 to 5 traits chosen only from: ${TRAITS.join(', ')}. Something he simply picks, digs, breaks off or scoops up here counts as a new thing too, if it really lies or grows here. At most 2 new things, and he has room for ${Math.max(0, space)} in his pack after the used-up ones go.`,
     '- If what he does would really feed, comfort or interest a frog here, with something that lives here, you may give a small effect (belly, comfort, curiosity). Only when it truly fits the place, the thing he made and a fair chance; many tries catch nothing. Crafting alone gives no effect. Put what he gets in "catch", plainly.',
     '- Fire only exists if the user message says he has a fire here. Dried cannabis (hemp) flowers burn; if he burns some at a fire and breathes the smoke, it really does make a small animal feel strange in the head. Describe the smell and the first tingling only. Then set "high": true. Only for that, only with a fire, and never for green or fresh flowers. Hemp stalks are just tough fibre. Fresh things dry in the sun over a day or so, not at once.',
+    '- If he works on something that stays where it is (a thing he made, the ground, a tree, the water) and it is changed by it, say so in "changes": its id, or "here" for the place itself, and one short plain phrase for how it is different now. Leave it empty if nothing about it really changed. He cannot carry these away or wreck them with bare hands in a few minutes.',
     '- "what_happens" is one to three plain sentences, past tense, from his point of view. No game words, no numbers.',
     'Reply with strict JSON only, no other text:',
-    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "catch": "", "high": false}',
+    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "changes": [{"id": "here", "now": "..."}], "catch": "", "high": false}',
   ].join('\n');
   const user = [
     `He is at ${ctx.placeName || 'a spot on the island'}. ${ctx.weather ? `The weather: ${ctx.weather}.` : ''}`,
     `What lives or lies here: ${ctx.life || 'nothing in particular'}.`,
     ctx.fire ? 'He has a fire of his own here to use.' : 'He has no fire here.',
     'What he is working:',
-    ...items.map((i) => `- ${i.id}: ${i.name}${i.note ? ` (${i.note})` : ''}. Traits: ${traitsOf(i).join(', ') || 'unknown'}.${i.strikes ? ` Struck ${i.strikes} times.` : ''}`),
+    ...items.map((i) => `- ${i.id}: ${i.name}${i.note ? ` (${i.note})` : ''}. Traits: ${weathering.traitsNow(i).join(', ') || 'unknown'}. Right now: ${weathering.conditionOf(i).text}.${i.strikes ? ` Struck ${i.strikes} times.` : ''}`),
+    ...(ctx.targets || []).map((t) => (t.type === 'made' ? `- ${t.id}: ${t.name}, ${t.c.kind === 'plant' ? 'which he planted and which grows here' : 'which he made and which stands here'}${ctx.look && ctx.look(t.c) ? `: ${ctx.look(t.c)}` : ''}${ctx.madeOf && ctx.madeOf(t.c) ? `, made of ${ctx.madeOf(t.c)}` : ''}${t.c.for ? ` (for: ${t.c.for})` : ''}.${(t.c.changed || []).length ? ` Changed since: ${t.c.changed.map((x) => x.now).join('; ')}.` : ''}` : t.type === 'place' ? `- here: ${t.name} itself` : `- ${t.name}, if there is such a thing here`)),
+    (ctx.marks || []).length ? `What he has already changed about this place: ${ctx.marks.map((x) => x.now).join('; ')}.` : '',
     `What he hopes to make or find out: ${intent}`,
     past.length ? `His earlier tries with these things or this idea (for consistency):\n${past.map((t) => `- tried ${t.intent} with ${(t.names || []).join(', ')}: ${t.what}`).join('\n')}` : 'He has not tried anything like this before.',
     used.size ? '' : '',
@@ -103,7 +123,8 @@ export function readJudge(text, ids) {
     if (v > 0) effect[k] = Math.min(MAX_EFFECT[k], v);
   }
   const catchText = clip(j.catch, 160);
-  return { what, usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
+  const changes = (Array.isArray(j.changes) ? j.changes : []).slice(0, 3).map((x) => ({ id: clip(x && x.id, 20).toLowerCase(), now: clip(x && x.now, 120) })).filter((x) => x.id && x.now.length >= 4 && !/^(nothing|none|unchanged|no change)/i.test(x.now));
+  return { what, changes, usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
 }
 
 // Clay left in rain or water does not harden, whatever the judge writes: it stays soft and slumps. A backstop for the physics rule in the prompt.
@@ -126,6 +147,8 @@ export function applyTry(m, req, items, verdict, now) {
     const it = softenClay(it0, items, `${req.intent} ${verdict.what}`);
     if (pack.length >= MAX_PACK) break;
     const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
+    // it is as wet or dry as what went into it
+    if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);
   }
   const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), what: verdict.what, made: made.map((x) => x.name) }].slice(-KEEP_TRIES);

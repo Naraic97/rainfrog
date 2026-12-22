@@ -1226,7 +1226,7 @@ test('a lump of clay is used up a portion at a time, and each thing made from it
   assert.equal(shelf.portionsLeft(clay), 3);
   assert.equal(shelf.portionsLeft({ id: 'p2', name: 'a pencil' }), null, 'a tool is not used up');
   assert.equal(shelf.portionsLeft({ ...clay, uses: 40 }), 1, 'clay used many times before portions existed keeps one last portion');
-  assert.match(shelf.promptLines({ ...brain.emptyMind(), pack: [clay] }, T0).join('\n'), /\[p1\] A lump of clay \[3 portions left/);
+  assert.match(shelf.promptLines({ ...brain.emptyMind(), pack: [clay] }, T0).join('\n'), /\[p1\] A lump of clay.*\[3 portions left/);
   const rr = brain.readReply('=== THOUGHT ===\nClay.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | a small drum | to tap out the rhythm of rain', 5);
   assert.deepEqual(rr.use, { item: 'p1', where: 'hill', name: 'a small drum', purpose: 'to tap out the rhythm of rain' });
   const memory = { interests: { interests: [], wants: [] }, found: [], journal: '' };
@@ -1339,7 +1339,7 @@ test('what you leave appears at the offering shrine; he walks over and chooses: 
   const none = await ws.shrineStep(there, brain.emptyMind(), T0 + 2000, env(), async () => { throw new Error('no call'); });
   assert.ok(none.events.at(-1).label.includes('nothing new'));
   // the live prompt tells him something is waiting, and he can plan to go there
-  assert.match(shelf.promptLines(m, T0).join('\n'), /offering shrine \(use shrine\)/);
+  assert.match(shelf.promptLines(m, T0).join('\n'), /offering shrine, and not in your pack yet \(use shrine\)/);
 });
 
 // ---- the dial ----
@@ -1623,7 +1623,7 @@ test('he can gather what the island gives (clay, stones, sticks, seeds), not lea
   // not leather, not an odd place
   r = await run('pond | a leather strap');
   assert.equal(r.m.pack.length || 0, 0);
-  assert.match(r.problems.join(' '), /brought by a visitor/);
+  assert.match(r.problems.join(' '), /cannot find that lying about/);
   r = await run('cafe | a stick');
   assert.match(r.problems.join(' '), /you can gather at/);
   // a wish he already has for something gatherable is dropped, and he is told he can fetch it
@@ -2571,4 +2571,95 @@ test('PUT DOWN moves a pack item onto the workshop shelf; PICK UP brings it back
   assert.ok(up.m.pack.some((p) => p.name === 'thing 3'), 'it came back to the pack');
   assert.equal(up.m.workshop.items.some((i) => i.id === 'o5'), false);
   assert.ok(up.m.pack.length <= 8);
+});
+
+// ---------- time, weather, trying anything, willow, Quill ----------
+const wx = await import('./src/weathering.js');
+const run = (it, w, place, hours) => { for (let i = 0; i < hours * 4; i++) it = wx.weather1(it, wx.airAt(w, place), 0.25); return it; };
+const DAMP = { kind: 'overcast', tempC: 6, humidity: 88, windKmh: 14, cloud: 95, day: true }, FAIR = { kind: 'clear', tempC: 12, humidity: 62, windKmh: 14, cloud: 20, day: true }, RAIN = { kind: 'rain', tempC: 8, humidity: 96, windKmh: 15, cloud: 100, rainMm: 0.5 }, FROST = { kind: 'clear', tempC: -4, humidity: 85, windKmh: 4, cloud: 0, day: false };
+
+test('weather decides what becomes of a thing he leaves: clay, hide, vines, seeds and a willow twig each go their own way', () => {
+  const key = (x) => wx.conditionOf(x).key;
+  assert.equal(key(run({ name: 'clay bowl' }, RAIN, 'open', 6)), 'slumped', 'rain takes the shape out of raw clay');
+  assert.equal(key(run({ name: 'clay bowl' }, FAIR, 'hill', 20)), 'dry');
+  assert.ok(wx.wetOf(run({ name: 'clay bowl' }, DAMP, 'open', 10)) > wx.wetOf(run({ name: 'clay bowl' }, FAIR, 'open', 10)), 'damp days dry things more slowly');
+  assert.equal(key(run({ name: 'clay bowl' }, RAIN, 'workshop', 6)), 'soft', 'under cover the rain does not reach it, but it hardly dries either');
+  assert.ok((run({ name: 'clay bowl' }, FROST, 'open', 3).marks || []).includes('cracked'), 'frost cracks wet clay');
+  const hide = run({ name: 'hide skin', traits: ['dry'] }, FAIR, 'puddle', 3);
+  assert.equal(key(hide), 'soaked'); assert.ok(wx.traitsNow(hide).includes('soft') && !wx.traitsNow(hide).includes('stiff'));
+  const back = run(hide, FAIR, 'hill', 24);
+  assert.equal(key(back), 'dry'); assert.match(wx.conditionOf(back).text, /shrunk/);
+  assert.match(wx.conditionOf(run(run({ name: 'small hand drum' }, FAIR, 'puddle', 3), FAIR, 'hill', 24)).text, /pulled itself tight/);
+  assert.equal(key(run({ name: 'long vines' }, DAMP, 'puddle', 36)), 'loosened');
+  assert.equal(key(run({ name: 'long vines' }, DAMP, 'puddle', 90)), 'rotten', 'left too long it goes to slime');
+  assert.equal(key(run({ name: 'Cannabis Seeds' }, DAMP, 'puddle', 30)), 'sprouted');
+  assert.equal(key(run({ name: 'flat stone' }, FAIR, 'puddle', 200)), 'wet', 'stone only gets wet');
+  const twig = run({ name: 'A willow cutting' }, DAMP, 'puddle', 30);
+  assert.equal(key(twig), 'rooted'); assert.ok(wx.alive(twig));
+  const dead = run({ name: 'A willow cutting' }, FAIR, 'hill', 40);
+  assert.ok(!wx.alive(dead)); assert.ok(wx.traitsNow(dead).includes('stiff'));
+  assert.ok(wx.traitsNow(run(dead, FAIR, 'puddle', 12)).includes('springy'), 'a dry willow rod bends again after a soak');
+});
+
+test('he only learns how a thing he left has changed when he goes back to it', () => {
+  let m = { events: [], pack: [], out: [{ id: 'p1', name: 'clay bowl', place: 'hill', at2: 'on the hill', leftAt: T0, wet: 60, seen: { key: 'soft', text: 'soft', at: T0 } }], weatheredAt: T0 };
+  let t = T0; for (let i = 0; i < 24 * 6; i++) { t += 10 * 60_000; m = wx.weatherAll(m, FAIR, t, 'puddle'); }
+  assert.equal(wx.conditionOf(m.out[0]).key, 'dry'); assert.equal(m.out[0].seen.key, 'soft'); assert.equal(m.events.length, 0);
+  m = wx.weatherAll(m, FAIR, t + 60_000, 'hill');
+  assert.equal(m.out[0].seen.key, 'dry'); assert.match(m.events.at(-1).label, /went back to clay bowl.*dry right through/);
+});
+
+test('the bench takes an id however it is written', async () => {
+  const sh = await import('./src/shelf.js'); const w = sh.emptyWorkshop(1);
+  for (const id of ['s1', '[s1]', '[s1] a jar']) assert.ok(!sh.applyDecision(w, sh.parseDecision(`ACTION: investigate\nITEM: ${id}\nRESULT: It clicks.`), 5).error);
+});
+
+test('TRY reaches past his pack: things he made, places, and whatever is there; and he walks there first', async () => {
+  const trial = await import('./src/trial.js');
+  assert.deepEqual(trial.parseTry('p1, the pond | to wet it'), { ids: ['p1'], intent: 'to wet it', on: ['pond'] });
+  const c = { id: 'cw1', kind: 'plant', species: 'willow', grown: 200, name: 'the willow', x: 6, z: 1, at: T0, madeAt: T0 };
+  const tg = trial.targetsOf({ on: ['willow', 'pond', 'the ground'] }, [c], life.PLACES);
+  assert.deepEqual(tg.map((x) => x.type), ['made', 'place', 'scene']);
+  const text = '=== THOUGHT ===\nI want to feel it.\n=== PLAN ===\nwait 5\n=== TRY ===\nthe willow | to see how far a shoot bends\n=== END ===';
+  const verdict = JSON.stringify({ what_happens: 'He pulls down a long shoot and it bends right round. One comes away in his hand.', used_up: [], worn: [], new_items: [{ name: 'a long willow shoot', note: 'thin and whippy', traits: ['long', 'springy'] }], changes: [{ id: 'cw1', now: 'one shoot fewer on the low side' }] });
+  let sys = '';
+  net({ model: (u, o) => { const b = String((o && o.body) || ''); const j = b.includes('You are the island'); if (j) sys = b; return { status: 200, body: okBody(j ? verdict : text) }; } });
+  const sim = life.initialState(T0), m0 = { ...brain.emptyMind(), creations: [c] };
+  let r = await brain.think(sim, m0, T0, 3, {}, env());
+  assert.ok(r.m.pendingTry, 'it is far off, so he sets out'); assert.equal(r.sim.queue[0].a, 'go');
+  const at = life.PLACES[r.m.pendingTry.place], pose = { ...r.sim, x: at.x, z: at.z, act: null };
+  const here = life.pose(pose, T0 + 60_000);
+  if (Math.hypot(here.x - at.x, here.z - at.z) < 4) {
+    const done = await brain.tryStep(pose, r.m, T0 + 60_000, env());
+    assert.equal(done.m.pendingTry, null); assert.ok(done.m.pack.some((p) => /willow shoot/.test(p.name)));
+    assert.match(done.m.creations[0].changed[0].now, /one shoot fewer/); assert.ok(done.m.lessons.some((l) => l.by === 'hands'));
+    assert.match(sys, /young tree/);
+  }
+});
+
+test('a willow cutting is planted, grows over weeks, faster by water, and a dried one never takes', () => {
+  assert.ok(wx.plantable({ name: 'A willow cutting', note: '' }) && wx.plantable({ name: 'a willow rod' }) && !wx.plantable({ name: 'sticks' }));
+  assert.equal(brain.plantedAs({ name: 'A willow cutting' }).species, 'willow');
+  const go = (c, days, w) => { let m = { creations: [c], events: [] }; for (let i = 1; i <= days * 24; i++) m = { ...m, ...brain.tendPlants({ weather: w }, m, T0 + i * 3600_000) }; return m.creations[0]; };
+  const near = { id: 'c1', kind: 'plant', species: 'willow', grown: 0, x: life.PLACES.puddle.x + 1.5, z: life.PLACES.puddle.z, at: T0, madeAt: T0, watered: T0 };
+  const a = go(near, 5, { ...RAIN, tempC: 12 }), b = go({ ...near, x: -12, z: 6 }, 5, { ...RAIN, tempC: 12 });
+  assert.ok(a.grown > b.grown && b.grown > 60);
+  assert.equal(go(near, 14, FAIR).cond, 'ok', 'once its roots are down it does not die of thirst');
+  const d = go({ ...near, dud: true }, 0.8, RAIN); assert.equal(d.cond, 'dead'); assert.equal(d.grown, 0);
+});
+
+test('Quill does not bring the same thing twice, and turns to a new subject when he reads', async () => {
+  const q = { finds: [], given: ['flat wet stone', 'a smooth grey pebble', 'a flat stone roof propped on two pebbles'], things: [], interests: [{ name: 'moss', strength: 4 }, { name: 'owls', strength: 3 }] };
+  assert.equal(quill.freshFind({}, q, 'flat wet stone'), false);
+  assert.equal(quill.freshFind({}, q, 'a round white pebble'), false, 'enough stones for now');
+  assert.equal(quill.freshFind({}, q, 'a long striped feather'), true);
+  assert.equal(quill.nextTopic(q, [{ about: 'moss' }]).name, 'owls');
+  const t = quill.tidyBench({ workshop: { items: ['A smooth grey pebble', 'smooth grey pebble', 'A smooth red pebble', 'sharp flake of flint', 'flat wet stone', 'flat wet stone'].map((name, i) => ({ id: `o${i}`, name, where: 'bench', from: 'quill' })) } }, 5);
+  assert.deepEqual(t.workshop.items.map((i) => i.name).sort(), ['a small heap of smooth pebbles', 'flat wet stone', 'sharp flake of flint']);
+});
+
+test('stale lines about having no steps, or old pack lists, are left out when he reads his own notes', async () => {
+  const { freshNotes } = await import('../engine/mind.mjs');
+  const n = freshNotes('- My pack holds: a tile and a drum.\n- Quill is my friend.\n- The shrine holds vines. I can only look at the vines there.\n- I have no tie step.');
+  assert.ok(!/pack holds|only look|tie step/.test(n)); assert.match(n, /Quill is my friend/); assert.match(n, /The shrine holds vines/);
 });

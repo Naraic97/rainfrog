@@ -6,6 +6,7 @@ import * as mind from '../../engine/mind.mjs';
 import { ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from './brain.js';
 import { offerItem } from './workshop.js';
 import { stageOf } from './shelf.js';
+import { kindOf } from './weathering.js';
 
 export const QUILL = 'Quill';
 export const THINK_EVERY_MS = 8 * 60_000;
@@ -34,6 +35,43 @@ export function decayBond(q, now) {
   return lost > 0.05 ? { ...q, bond: Math.round((q.bond - lost) * 100) / 100, decayedAt: now } : q;
 }
 
+// ---------- what he finds and brings ----------
+// He does not bring the same thing twice, and three of a kind in a row is enough of that kind for a while.
+const wordsIn = (x) => new Set(String(x || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length >= 4 && !/^(small|smooth|round|flat|grey|gray|little|with|from|under|near|that|very|cold|damp)$/.test(w)).map((w) => w.replace(/s$/, '')));
+export function likeAny(name, others) {
+  const a = wordsIn(name);
+  if (!a.size) return (others || []).some((o) => String(o).toLowerCase().trim() === String(name).toLowerCase().trim());
+  return (others || []).some((o) => { const b = wordsIn(o); let n = 0; for (const w of a) if (b.has(w)) n += 1; return b.size && n / Math.min(a.size, b.size) >= 0.6; });
+}
+// everything he has brought, made or found so far, newest last
+const broughtBy = (m, q) => [...new Set([...(q.given || []), ...((m.workshop && m.workshop.items) || []).filter((i) => i.from === 'quill').map((i) => i.name)])].slice(-30);
+export function freshFind(m, q, name) {
+  const past = [...broughtBy(m, q), ...(q.finds || []).map((f) => f.name), ...(q.things || []).map((t) => t.name)];
+  if (likeAny(name, past)) return false;
+  const kind = kindOf(name).id, last = past.slice(-6).filter((x) => kindOf(x).id === kind).length;
+  return kind === 'other' || last < 2;
+}
+// what the frog has been struggling with or found out lately, as a friend would know it
+const frogNews = (m) => (m.tries || []).slice(-3).map((t) => `${t.intent}: ${String(t.what).slice(0, 140)}`).join(' / ');
+const seasonOf = (now) => ['deep winter', 'late winter', 'early spring', 'spring', 'late spring', 'early summer', 'high summer', 'late summer', 'early autumn', 'autumn', 'late autumn', 'early winter'][new Date(now).getUTCMonth()];
+// what he turns to next: something he is into that he has not just been reading or watching about
+export function nextTopic(q, past, ok = () => true) {
+  const list = (q.interests || []).filter((i) => !STRAY.test(i.name) && ok(i)).sort((a, b) => b.strength - a.strength).slice(0, 5);
+  const last = (i) => (past || []).map((p, n) => (p.about === i.name ? n : -1)).reduce((a, b) => Math.max(a, b), -1);
+  return list.slice().sort((a, b) => last(a) - last(b) || b.strength - a.strength)[0] || null;
+}
+// One time: the heap of near-identical pebbles he brought becomes one heap, and doubles of a gift become one
+export function tidyBench(m, now) {
+  if (m.benchTidied || !m.workshop) return m;
+  const items = m.workshop.items, pebbles = items.filter((i) => i.where === 'bench' && /\bpebbles?$/i.test(i.name.trim()) || (i.where === 'bench' && /smooth,? .*pebble/i.test(i.name)));
+  const single = pebbles.filter((i) => !/roof|propped/i.test(i.name));
+  let next = items;
+  if (single.length >= 3) next = [...next.filter((i) => !single.includes(i)), { ...single[0], name: 'a small heap of smooth pebbles', note: `${single.length} pebbles Quill brought, one visit after another.` }];
+  const seen = new Set();
+  next = next.filter((i) => { const k = `${i.where}:${i.name.toLowerCase().trim()}`; if (i.from === 'quill' && seen.has(k)) return false; seen.add(k); return true; });
+  return { ...m, benchTidied: now, workshop: { ...m.workshop, items: next } };
+}
+
 const section = (text, name) => { const m = String(text || '').match(new RegExp(`=== ${name} ===\\s*([\\s\\S]*?)(?:\\n=== [A-Z ]+ ===|$)`)); return m ? m[1].trim() : ''; };
 const weatherLine = (sim) => (sim.weather ? `The weather: ${life.weatherSentence(sim.weather) || 'quiet'}.` : '');
 
@@ -44,7 +82,7 @@ export async function quillWatch(sim, m, now, env, fetchFn = fetch, browseFn = m
   if (!q || !env.YOUTUBE_API_KEY || !env.GEMINI_API_KEY || now - (q.watchAt || 0) < 3 * 3600_000) return m;
   const hour = new Date(now).getUTCHours();
   if (hour >= 1 && hour < 5) return m;
-  const topic = (q.interests || []).filter((i) => !/youtube/i.test(i.name)).sort((a, b) => b.strength - a.strength)[0];
+  const topic = nextTopic(q, q.watched, (i) => !/youtube/i.test(i.name));
   if (!topic) return m;
   const page = await browseFn(`youtube: ${topic.name}`, { youtubeKey: env.YOUTUBE_API_KEY });
   const desc = page && page.url ? await describeVideo(page.url, env, fetchFn) : null;
@@ -67,15 +105,17 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     `A rain frog${m.name ? ` called ${m.name}` : ''} lives on the island. You visit every few hours and are ${q.bond < 10 ? 'still wary of it' : 'growing fond of it'}.`,
     'Reply in exactly this form:',
     '=== THOUGHT ===',
-    'one or two plain sentences, first person: what you are doing or noticing right now',
+    'one to three plain sentences, first person: what you are doing or noticing right now, and what you make of it. Have an opinion, a question or a plan of your own. Do not go back over your last thoughts: move on from them',
     '=== INTERESTS ===  (add one whenever something you have noticed or done really holds your attention, or an old one has grown; a few lines are fine)',
     'name | strength 1-5 | why',
-    '=== FOUND ===  (optional: one small thing you found or made lately, that you could show someone: name | one plain sentence. Leave it empty if there is nothing.)',
+    '=== FOUND ===  (optional: one small thing you have just come across where you are now, that you could show someone: name | one plain sentence. Only a real find, not the same sort of thing as before. Leave it empty most of the time.)',
     '=== END ===',
   ].join('\n');
   const user = [
     `Time of day: about ${String(hour).padStart(2, '0')}:00 UTC. ${weatherLine(sim)}`,
-    `Right now you are ${qat(m, now, sim).label}.`,
+    `Right now you are ${qat(m, now, sim).label}. It is ${seasonOf(now)}.`,
+    broughtBy(m, q).length ? `Things you have already found or given away, so they are old news: ${[...broughtBy(m, q), ...(q.finds || []).map((f) => f.name)].slice(-10).join(', ')}.` : '',
+    frogNews(m) ? `What the frog has been trying with its hands lately, as far as you know: ${frogNews(m)}` : '',
     q.interests.length ? `What you are interested in: ${q.interests.slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', ')}.` : 'You have not settled on any interests yet.',
     frogInterests.length ? `What the frog seems into: ${frogInterests.join(', ')}.` : '',
     q.talks.length ? `Last time you talked with the frog you spoke about ${q.talks.at(-1).topic}.` : 'You have hardly talked to the frog yet.',
@@ -103,7 +143,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   // something he found or made of his own, now and then: he may bring it for the frog
   const fl = section(res.text, 'FOUND').split('\n')[0].split('|').map((x) => clean(x, 120));
   const finds = [...(q.finds || [])];
-  if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000) finds.push({ at: now, name: fl[0].slice(0, 60), note: fl[1] || '' });
+  if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: fl[0].slice(0, 60), note: fl[1] || '' });
   return { ...m, quill: { ...q, interests: interests.slice(0, 8), thoughts: [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0 } };
 }
 
@@ -136,6 +176,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     `Write a short conversation between two small animals who are becoming friends: ${q.name} the hedgehog (gruff and shy, warm underneath, a life of its own in the hedgerow) and ${m.name || 'the rain frog'} the rain frog (round, gentle, curious, lives on a little island).`,
     mind.NAIVE.replace('this island', 'their little corner of the world') + ' Neither of them knows human words or ideas they have not met.',
     'Neither of them says the word "youtube" or any website name: the cafe has a glowing screen with moving pictures. They do not get stuck on one subject: when it has been said, they move on to something else they have seen, heard or done today. '+ 'Keep it natural and specific: they talk about what each has been doing and noticing, ask each other things, can disagree a little, and may get excited about something they both like. Plain words, no stage directions. Do not invent facts about the real world beyond common knowledge.',
+    'They are clever in their own ways and do not always agree. If one of them has been stuck on something, the other may wonder aloud about it, ask a question that helps, or tell what happened when he did something like it himself. Neither gives the other a list of steps, and neither knows an answer he has not found out.',
     `They ${stageOf(q.bond)}. Let that show in how warm or careful they are.`,
     ...(staying ? [`In this conversation, at some natural moment and in his own shy way, ${q.name} tells the frog he would like to stay on the island and not go back to the hedgerow, because he is happy here. He does not know where he would live. The frog answers in its own way, as itself. Do not make it a big speech.`] : []),
     'Reply in exactly this form:',
@@ -153,6 +194,10 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     q.thoughts.length ? `On Quill's mind lately: ${q.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
     frog.length ? `The frog is interested in: ${frog.join(', ')}.` : 'The frog has not settled on interests yet.',
     (m.thoughts || []).length ? `On the frog's mind lately: ${m.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
+    frogNews(m) ? `What the frog has been trying with its hands lately: ${frogNews(m)}` : '',
+    (m.lessons || []).some((l) => l.by === 'hands') ? `Something the frog has found out for itself and could show Quill: ${m.lessons.filter((l) => l.by === 'hands').at(-1).text}` : '',
+    broughtBy(m, q).length ? `Quill has already brought the frog: ${broughtBy(m, q).slice(-8).join(', ')}. He would not bring the same again.` : '',
+    (q.talks || []).length > 1 ? `Subjects they have already been over: ${q.talks.slice(-5).map((t) => t.topic).join('; ')}.` : '',
     (q.watched || []).length ? `Quill watched a video lately and could tell the frog about it: ${q.watched.at(-1).title}. ${q.watched.at(-1).desc}` : '',
     (m.heard || []).length ? `The frog lately listened to or watched ${m.heard.at(-1).what}${m.heard.at(-1).desc ? `: ${m.heard.at(-1).desc}` : ''}` : '',
     (q.finds || []).length ? `Quill found lately: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.` : '',
@@ -178,16 +223,19 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const stayAsked = staying && /^\s*yes/i.test((String(res.text).match(/^\s*STAY\s*:\s*(.+)$/im) || [])[1] || '');
   let out = { ...m, quill: { ...q, ...(stayAsked ? { stay: { state: 'asked', at: now } } : {}), bond, interests, lastTalkAt: now, decayedAt: null, visits: [...q.visits, v.id].slice(-30), talks: [...q.talks, talk].slice(-8) } };
   out.events = [...out.events, { t: now, kind: 'talk', label: `talked with ${q.name} about ${talk.topic}`, text: t.lines.find((l) => l.who === 'quill').text }].slice(-KEEP_EVENTS);
+  const shown = (m.lessons || []).filter((l) => l.by === 'hands').at(-1);
+  if (shown && t.lines.some((l) => l.who === 'frog' && likeAny(shown.text.split(':')[0], [l.text]))) out.quill = { ...out.quill, learned: [...(q.learned || []).filter((x) => x.text !== shown.text), { at: now, text: shown.text }].slice(-6) };
   if (stayAsked) out.events = [...out.events, { t: now + 1, kind: 'talk', label: `${q.name} said he would like to stay on the island`, text: null }].slice(-KEEP_EVENTS);
   // the frog picks up a faint interest from what they talked about, if it is new to him
   if (topicName && !mind.isEmptyAnswer(topicName) && !STRAY.test(topicName) && !(out.interests || m.interests || []).some((i) => life.mentions(topicName, i.name) || life.mentions(i.name, topicName)) && !frog.some((n) => life.mentions(topicName, n))) out.interests = [...(m.interests || []), { name: topicName, strength: 2, why: `${q.name} talked about it`, at: now }].slice(-12);
   out = practiseOn(out, skillsOf(sim, out).filter((k) => life.mentions(blob, k.name)).map((k) => k.key), 3);
-  if (!t.gift && canGift && (q.finds || []).length && life.rnd(sim.seed, now, 92) < 0.5) { const f = q.finds.at(-1); t.gift = { name: f.name, note: f.note }; }
+  if (!t.gift && canGift && (q.finds || []).length && life.rnd(sim.seed, now, 92) < 0.5) { const f = q.finds.filter((x) => !likeAny(x.name, broughtBy(m, q))).at(-1); if (f) t.gift = { name: f.name, note: f.note, find: true }; }
+  if (t.gift && !t.gift.find && !freshFind(m, { ...q, finds: [] }, t.gift.name)) t.gift = null; // not the same thing again
   if (t.gift && canGift) {
     const r = offerItem(out, t.gift.name, `${t.gift.note ? t.gift.note + ' ' : ''}A gift from ${q.name}.`, now + 1);
     if (!r.error) {
       const items = r.m.workshop.items.map((i) => (i.id === r.item.id ? { ...i, from: 'quill', where: 'bench' } : i));
-      out = { ...r.m, workshop: { ...r.m.workshop, items }, quill: { ...out.quill, gifts: out.quill.gifts + 1, talks: out.quill.talks.map((x) => (x === talk ? { ...x, gift: t.gift.name } : x)) } };
+      out = { ...r.m, workshop: { ...r.m.workshop, items }, quill: { ...out.quill, gifts: out.quill.gifts + 1, given: [...(out.quill.given || []), t.gift.name].slice(-30), finds: (out.quill.finds || []).filter((f) => f.name !== t.gift.name), talks: out.quill.talks.map((x) => (x === talk ? { ...x, gift: t.gift.name } : x)) } };
       out.events = [...out.events, { t: now + 2, kind: 'talk', label: `${q.name} brought it ${t.gift.name}`, text: null }].slice(-KEEP_EVENTS);
     }
   }
@@ -339,7 +387,7 @@ export async function quillRead(sim, m, now, env, fetchFn = fetch, browseFn = mi
   if (!q || now - (q.readAt || 0) < 4 * 3600_000) return m;
   const hour = new Date(now).getUTCHours();
   if (hour >= 1 && hour < 5) return m;
-  const topic = (q.interests || []).filter((i) => !STRAY.test(i.name)).sort((a, b) => b.strength - a.strength)[0];
+  const topic = nextTopic(q, q.read);
   if (!topic) return m;
   let page = null;
   try { page = await browseFn(topic.name, { reading: {} }); } catch { page = null; }
@@ -370,11 +418,15 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
     mind.NAIVE.replace('on this island', 'in your hedgerow and the fields around it'),
     'Now and then you look back over how things have been and decide what to do next. Reply in exactly this form:',
     'JOURNAL: <two or three plain sentences, first person, on what has been going on for you and how it sits with you>',
-    'PLAN: <one plain sentence: what you mean to do over the next few hours, from what you are into>',
+    'PLAN: <one plain sentence: what you mean to do over the next few hours. Something you could really finish, and not the plan you had last time unless it is still undone>',
     ...(canMake ? ['MAKE: <the name of one small thing you make with your paws from what you have found or been given> | <how it looks and feels> (or: none)', 'GIVE: yes or no, whether you mean to give it to the frog'] : []),
   ].join('\n');
   const user = [
     q.interests.length ? `You are into: ${q.interests.slice(0, 5).map((i) => i.name).join(', ')}.` : '',
+    `It is ${seasonOf(now)}. ${weatherLine(sim)}`,
+    (q.learned || []).length ? `What the frog has shown you: ${q.learned.slice(-3).map((l) => l.text).join(' / ')}` : '',
+    frogNews(m) ? `What the frog has been trying lately: ${frogNews(m)}` : '',
+    broughtBy(m, q).length ? `What you have already made or given, so not again: ${broughtBy(m, q).slice(-8).join(', ')}.` : '',
     (q.finds || []).length ? `You found lately: ${q.finds.slice(-4).map((f) => f.name).join(', ')}.` : '',
     (q.things || []).length ? `What you keep: ${q.things.slice(-6).map((t) => t.name).join(', ')}.` : '',
     (q.read || []).length ? `You read lately: ${q.read.at(-1).title}.` : '',
@@ -390,12 +442,14 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
   if (!r.journal && !r.plan) return { ...m, quill: { ...q, reflectAt: now - REFLECT_EVERY_MS + 15 * 60_000 } };
   let nq = { ...q, reflectAt: now, journal: [...(q.journal || []), ...(r.journal ? [{ at: now, text: r.journal }] : [])].slice(-6), plan: r.plan ? { text: r.plan, at: now } : q.plan };
   let out = { ...m, quill: nq };
+  if (canMake && r.make && !freshFind(out, { ...nq, finds: [], things: (nq.things || []).filter((t) => t.made) }, r.make.name)) r.make = null; // he has made that already
   if (canMake && r.make) {
     nq = { ...nq, makeAt: now };
     if (r.give) {
       const g = offerItem({ ...out, quill: nq }, r.make.name, `${r.make.note ? r.make.note + ' ' : ''}Made by ${q.name}.`, now + 1);
       if (!g.error) {
         const items = g.m.workshop.items.map((i) => (i.id === g.item.id ? { ...i, from: 'quill' } : i));
+        nq = { ...nq, given: [...(nq.given || []), r.make.name].slice(-30) };
         out = { ...g.m, workshop: { ...g.m.workshop, items }, quill: nq };
         out.events = [...out.events, { t: now + 2, kind: 'talk', label: `${q.name} made ${r.make.name} and brought it for the frog`, text: null }].slice(-KEEP_EVENTS);
         return out;

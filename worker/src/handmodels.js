@@ -23,5 +23,14 @@ const VINES = [
   { shape: 'box', size: [0.12, 0.008, 0.065], pos: [0.26, 0.135, -0.05], rot: [0, -0.6, -0.05], color: GL, metal: 0, glow: false, seg: 0 },
 ];
 
-export const HAND_MODELS = [{ re: /\bvines?\b/i, parts: VINES }];
+// a cut willow twig: slender, greenish-brown, gently curved, a clean pale cut at one end and small buds set alternately along it
+const BARK = '#7d8449', BARK2 = '#8f9455', BUD = '#c9b45c';
+const TWIG = [
+  { shape: 'cylinder', size: [0.05, 0.36, 0.05], pos: [-0.33, 0.04, 0.03], rot: [0, 0.16, 1.5708], color: BARK, metal: 0, glow: false, seg: 8 },
+  { shape: 'cylinder', size: [0.043, 0.36, 0.043], pos: [0, 0.04, 0], rot: [0, 0, 1.5708], color: BARK2, metal: 0, glow: false, seg: 8 },
+  { shape: 'frustum', size: [0.036, 0.36, 0.018], pos: [0.33, 0.045, 0.03], rot: [0, -0.16, -1.5], color: BARK, metal: 0, glow: false, seg: 8 },
+  { shape: 'cylinder', size: [0.048, 0.012, 0.048], pos: [-0.51, 0.04, 0.06], rot: [0, 0.16, 1.5708], color: '#e6dcae', metal: 0, glow: false, seg: 8 },
+  ...[-0.36, -0.2, -0.05, 0.1, 0.24, 0.37].map((x, i) => ({ shape: 'capsule', size: [0.026, 0.075, 0.026], pos: [x, 0.066, i % 2 ? 0.026 : -0.016], rot: [i % 2 ? 0.35 : -0.35, 0, -1.05], color: BUD, metal: 0, glow: false, seg: 0 })),
+];
+export const HAND_MODELS = [{ re: /\bwillow (cutting|twig)\b/i, parts: TWIG }, { re: /\bvines?\b/i, parts: VINES }];
 export const handParts = (name) => { const h = HAND_MODELS.find((x) => x.re.test(String(name || ''))); return h ? h.parts : null; };

@@ -1,3 +1,4 @@
+import * as weathering from './weathering.js';
 // The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
 // (plus a few it starts with); what happens to them is the frog's own choice.
 import { BANDS, radioLevel, LEVEL_AT, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
@@ -83,7 +84,9 @@ export function parseDecision(text) {
   const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
   const action = ACTIONS.find((a) => act === a || act.startsWith(a)) || (act.startsWith('take') ? 'take apart' : act.startsWith('give') ? 'give away' : null);
   const names = line('NEW').split(/\s*[;|]\s*|\s*,\s*(?=an? |the |some )/).map((s) => clean(s, MAX_NAME)).filter((s) => s && !/^(none|nothing|n\/a)$/i.test(s));
-  return { action, item: clean(line('ITEM'), 12), with: clean(line('WITH'), 12), result: clean(line('RESULT'), 300), names, thought: clean(line('THOUGHT'), 240) };
+  // he is shown ids in square brackets and gives them back the same way, sometimes with the name after
+  const idIn = (x) => { const mm = String(x).toLowerCase().match(/\b(rfb|[a-z]\d+)\b/); return mm ? mm[1] : clean(x, 12); };
+  return { action, item: idIn(line('ITEM')), with: idIn(line('WITH')), result: clean(line('RESULT'), 300), names, thought: clean(line('THOUGHT'), 240) };
 }
 
 // do what it chose. Returns the new workshop and a short sentence for the day log, or an error.
@@ -175,12 +178,13 @@ export function promptLines(m, now) {
     const bits = [];
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
-    const kept = keptList(w).slice(0, 10);
+    const kept = keptList(w).slice(-24);
     if (kept.length) bits.push(`there, with the id to pick it up: ${kept.map((i) => `[${i.id}] ${i.name}`).join('; ')}`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
-    if (b.offered.length) out.push(`At the offering shrine (use shrine) ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
+    if (b.offered.length) out.push(`Waiting at the offering shrine, and not in your pack yet (use shrine), ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }
-  if ((m.pack || []).length) out.push(`In your pack, things someone left for you to use out on the island (the USE block, with the id in square brackets): ${m.pack.map((p) => `[${p.id}] ${p.name}${p.note ? ` (${p.note})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make uses one]` : ''}`).join('; ')}. Seeds can be planted and grow into something you do not know yet. Other things you can use to make something, or give a place.`);
+  if ((m.pack || []).length) out.push(`In your pack. You are carrying these right now, wherever you are, and nothing of them is anywhere else (the id is in square brackets):\n${m.pack.map((p) => `[${p.id}] ${p.name}: right now it is ${weathering.conditionOf(p).text}${p.note ? ` (when you got it: ${String(p.note).slice(0, 160)})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make to stand on the island uses one]` : ''}`).join('\n')}`);
+  if ((m.out || []).length) out.push(`Things you left out on the island, and how each was when you last looked at it:\n${m.out.map((p) => `[${p.id}] ${p.name}, left ${p.at2} ${weathering.agoIsland(now - p.leftAt)} ago: ${p.seen ? p.seen.text : 'you have not looked since'}`).join('\n')}`);
   if ((m.pack || []).length >= 8) out.push(`Your pack is full (8 things). Anything new, at the shrine or from the island, has to wait until you have used something up or set something down on the workshop shelf.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);

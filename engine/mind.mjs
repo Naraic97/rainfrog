@@ -537,3 +537,14 @@ export function describeBody(sim, events, n, nowMs) {
   ];
   return lines.join('\n');
 }
+
+// His notes and journal are his own, but two kinds of line in them go stale and then hold him back: lists of what he carries, and lines that say
+// there is no way or no step for doing something. What he carries is told to him fresh, and there is always a way to try, so those are left out when they are read back.
+const STALE = /\bmy pack (?:holds|has|is|still)\b|\bnot in (?:my|the) pack\b|\bno (?:hand |tie |tying )?steps?\b|\bhand steps?\b|\bcan only look at\b|\b(?:cannot|can't|can not) (?:touch|pull|work|hold) (?:it|them|the \w+) (?:by name|from)|\bnot (?:something|a thing) I can (?:touch|pull)\b|\bwill not work any\b|\bnot (?:bind|work|touch|soak|try) (?:it|them|anything|any of them) on a guess\b/i;
+export function freshNotes(text) {
+  return String(text || '').split('\n').map((line) => {
+    const lead = (line.match(/^\s*[-*]\s*/) || [''])[0], body = line.slice(lead.length);
+    const kept = (body.match(/[^.!?]+[.!?]*\s*/g) || [body]).filter((x) => !STALE.test(x)).join('').trim();
+    return body.trim() && !kept ? null : body.trim() ? lead + kept : line;
+  }).filter((l) => l !== null).join('\n');
+}

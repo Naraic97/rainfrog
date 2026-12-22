@@ -4,10 +4,12 @@
 
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
-import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect } from './quill.js';
-import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, buildStep, shrineStep } from './workshop.js';
+import { weatherAll } from './weathering.js';
+import { placeNear } from './trial.js';
+import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench } from './quill.js';
+import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -66,6 +68,8 @@ export class Frog {
     m = await refreshWeather(m, now, this.env);
     sim = { ...sim, weather: m.weather };
     ({ sim, m } = tick(sim, m, now, wake));
+    // time and weather work on what he carries and what he has left lying about
+    { const here = life.pose(sim, now); m = weatherAll(m, m.weather, now, placeNear(life.PLACES, here.x, here.z, 3.5)); }
     ({ sim, m } = adoptWakePlan(sim, m, file));
     // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours
     if (wakeDue(m, now, this.env)) {
@@ -83,6 +87,7 @@ export class Frog {
       // the body may have a new plan: bring it up to the moment before saving
       ({ sim, m } = tick(sim, m, Date.now(), wake));
     }
+    if (allowThink) ({ sim, m } = await tryStep(sim, m, now, this.env));
     // sitting at the cafe it really looks something up, and the page shows what is on its screen
     m = offerFirstCall(sim, m, now);
     m = await browseStep(sim, m, now, undefined, this.env);
@@ -96,6 +101,7 @@ export class Frog {
     m = await workshopStep(sim, m, now, this.env);
     if (allowThink) m = await modelStep(m, now, this.env);
     if (allowThink) m = await designOwnStep(m, now, this.env);
+    if (allowThink) m = await handThingStep(m, now, this.env);
     if (allowThink) m = await buildStep(m, now, this.env);
     if (allowThink) m = await shrineStep(sim, m, now, this.env);
     // the hedgehog has thoughts of its own, and when it visits they really talk
@@ -110,6 +116,7 @@ export class Frog {
     m = tidyClay(sim, m, now);
     m = restoreClay(m, now);
     m = slumpTile(m, now);
+    m = tidyBench(m, now);
     m = fillLooks(m);
     m = tidyCreations(m);
     m = { ...m, health: healthSnapshot() };

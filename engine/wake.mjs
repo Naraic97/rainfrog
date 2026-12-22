@@ -47,7 +47,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/flies.js') return 'docs/flies.js draws the flying insects it hunts and cannot be changed';
   if (p === 'docs/frog.js') return 'docs/frog.js is your own body and cannot be changed. Make new things and places in docs/things/ instead';
-  if (p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
+  if (p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
   if (p === 'docs/sounds.json' && skills) {
@@ -277,11 +277,13 @@ function buildUserMessage(ctx, budget) {
 
   const parts = [head];
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
-  parts.push(`## Your notes\n${notes.trim() || '(empty)'}`);
+  parts.push(`## Your notes\n${mind.freshNotes(notes).trim() || '(empty)'}`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
   if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
   if (ctx.packText) parts.push(`## What you are carrying right now\n${ctx.packText}\nThis is what is really in your pack today. If your notes say otherwise (that something is gone, or that you have nothing to work with), the notes are out of date: trust this and fix the notes.`);
+  if (ctx.outText) parts.push(`## What you left out on the island, and how it was when you last looked\n${ctx.outText}`);
+  if (ctx.lessonsText) parts.push(`## What you have found out\n${ctx.lessonsText}\nWhat your hands found out is yours for good. What a page said is only words until you have done something with it: a page can give you an idea for your hands, for a thing to make, or for the code of your world, even when it was about something else entirely.`);
   if (ctx.seenText) parts.push(`## What you can see\n${ctx.seenText}`);
   if (ctx.heardText) parts.push(`## Real recordings you have heard at the listening booth\n${ctx.heardText}\nThese are real wild animals, recorded outdoors. The words for them were put together by something that listens, so they can sound odd or off. Real calls often do not sound the way you picture them. You HAVE heard real ones; you do not need to hear another before you decide anything.`);
   if ((state.quiet || 0) >= 2) parts.push(`## Your world has not changed from the inside lately\nFor ${state.quiet} reflections in a row you have written no file. That is allowed, but it is also a way of being stuck. Things you make out on the island (clay, a drum, a rain-cup) are made while you live there; this is about the code of your world. "I will not guess" is right about facts of things you have never met, but it is not a reason to make nothing: what you make is yours and is allowed to be a guess. Your croak is yours; it does not have to match any frog. One small, finished change this reflection is enough: change your croak or add a call in docs/sounds.json to something you like the sound of, or add one small thing in docs/things/ for something you keep coming back to (a rain-catcher, a stone cairn, something that shows what is growing). Then write what you did in your journal.`);
@@ -296,7 +298,7 @@ function buildUserMessage(ctx, budget) {
   used += listing.length + 200;
 
   const journalRoom = Math.max(1500, Math.floor((budget - used) * 0.3));
-  let jtail = journal.trim();
+  let jtail = mind.freshNotes(journal).trim();
   if (jtail.length > journalRoom) jtail = '...' + jtail.slice(-journalRoom);
   parts.push(`## Your recent journal\n${jtail || '(empty)'}`);
   used += jtail.length + 40;
@@ -497,7 +499,9 @@ async function main() {
     state,
     now,
     notes: read(path.join(MEM, 'notes.md')),
-    packText: live && Array.isArray(live.pack) && live.pack.length ? live.pack.map((p) => `- ${String(p.name).slice(0, 60)}${p.note ? ` (${String(p.note).slice(0, 80)})` : ''}`).join('\n') : '',
+    packText: live && Array.isArray(live.pack) && live.pack.length ? live.pack.map((p) => `- ${String(p.name).slice(0, 60)}${p.now ? `: right now it is ${p.now}` : p.note ? ` (${String(p.note).slice(0, 80)})` : ''}`).join('\n') : '',
+    outText: live && Array.isArray(live.out) && live.out.length ? live.out.map((p) => `- ${String(p.name).slice(0, 60)}, ${p.place}: ${p.seen || 'not looked at since'}`).join('\n') : '',
+    lessonsText: live && Array.isArray(live.lessons) && live.lessons.length ? live.lessons.slice(-12).map((l) => `- ${l.by === 'hands' ? 'By hand' : l.by === 'friend' ? 'From a friend' : 'From a page'}: ${l.text}`).join('\n') : '',
     heardText: live && live.heard && live.heard.length ? live.heard.slice(-6).map((h) => `- ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 300)}` : ' (you could not put it into words)'}`).join('\n') : '',
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),

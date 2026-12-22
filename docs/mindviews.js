@@ -1,6 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { BANDS } from './radio.js?v=20261221u';
+import { BANDS } from './radio.js?v=20261221v';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -28,7 +28,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     wk.append(el('h2', '', 'WORKSHOP'));
     const names = (where) => W.items.filter((i) => i.where === where).map((i) => i.name);
     const line = (label, arr) => { if (arr.length) wk.append(el('p', '', `${label}: ${arr.join(', ')}.`)); };
-    if ((L.pack || []).length) wk.append(el('p', '', `In his pack: ${L.pack.map((p) => p.name).join(', ')}.`));
+    if ((L.pack || []).length) wk.append(el('p', '', `In his pack: ${L.pack.map((p) => (p.now ? `${p.name} (${p.now})` : p.name)).join('; ')}.`));
+    if ((L.out || []).length) wk.append(el('p', '', `Left out on the island: ${L.out.map((p) => `${p.name}, ${p.place} (${p.now})`).join('; ')}.`));
     line('Waiting at the shrine', names('offered'));
     line('On the bench', names('bench'));
     line('Kept on the shelves', names('shelf'));
@@ -107,8 +108,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221u';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221u';
+import * as life from './life.js?v=20261221v';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221v';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;

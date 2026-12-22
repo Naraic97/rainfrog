@@ -2,6 +2,9 @@ name: backup
 on:
   schedule:
     - cron: '17 4 * * *'
+    - cron: '43 15 * * *'
+  push:
+    paths: ['.github/workflows/backup.yml']
   workflow_dispatch:
 permissions:
   contents: write
