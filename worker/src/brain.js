@@ -296,6 +296,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   // something small made for his home stands in his home
   const indoors = placeId === 'burrow' && !big && !work && spec.kind !== 'plant' && spec.kind !== 'mound' && spec.kind !== 'cairn' && !weathering.isWillow({ name: spec.name || '' });
   const room = indoors ? freeHomeSpot(m.out, have, true) : null;
+  if (spec.kind === 'lantern' && !high.hasFire(have)) return { error: 'MAKE: you have nothing that gives light to put in it.' };
   if (indoors && !room) return { error: 'MAKE: there is no room left in your burrow. Take something out of it first.' };
   if (room) {
     const travelMs = (Math.hypot(here.x - room.x, here.z - room.z) / life.SPEED) * 1000;
@@ -454,6 +455,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const sk = skillsOf(sim, m, memory);
   const unlocked = [], locked = [];
   for (const k of CREATION_KINDS) {
+    if (k === 'lantern' && !high.hasFire(m.creations)) continue; // nothing glows until he has a fire of his own
     const c = life.canMake(k, sk);
     if (c.ok) unlocked.push(k === 'own' ? 'own (something you invent yourself)' : k); else locked.push(`${k} needs ${c.missing.join(' and ')}`);
   }
@@ -1232,7 +1234,7 @@ export function freeHomeSpot(out, creations, floorFirst = false) {
 export const atHome = (o) => Number.isFinite(o.x) && Math.hypot(o.x - life.HOME.x, o.z - life.HOME.z) < life.HOME.r;
 export function homeLine(m) {
   const inIt = [...(m.out || []).filter((o) => o.place === 'burrow').map((o) => o.name), ...(m.creations || []).filter((c) => atHome(c) && !c.dismantleAt).map((c) => c.name || c.kind)];
-  return `The burrow is your home: one round room with an earth floor, a ledge along the back wall and your bed of leaves, dry and out of the rain. It is yours, and what is in it and how it looks is up to you. ${inIt.length ? `In it now: ${inIt.join(', ')}.` : 'There is nothing else in it.'}`;
+  return `The burrow is your home: one round room with an earth floor, an earth ledge along the back wall, bare, dry and out of the rain. You sleep on the floor at the back. It is yours, and what is in it and how it looks is up to you. ${inIt.length ? `In it now: ${inIt.join(', ')}.` : 'There is nothing else in it.'}`;
 }
 // where he means to leave a thing: a place by its id or name, or by his fire if he has one. Nothing named means the workshop shelf.
 export function leaveSpot(text, creations) {

@@ -33,7 +33,7 @@ export function buildWillow(id, growth, month = new Date().getUTCMonth()) {
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const g = Math.max(0, Math.min(1, growth));
   const root = new THREE.Group(); root.name = 'willow';
-  const weep = smooth(0.3, 0.75, g), tree = smooth(0.16, 0.6, g), leafy = smooth(0.06, 0.2, g);
+  const weep = smooth(0.14, 0.45, g), tree = smooth(0.16, 0.6, g), leafy = smooth(0.06, 0.2, g);
   const young = new THREE.Color(0x84894a), old = new THREE.Color(0x6f5d47);
   const bark = new THREE.MeshStandardMaterial({ color: young.clone().lerp(old, tree), roughness: 0.95, flatShading: g > 0.4 });
   const rodMat = new THREE.MeshStandardMaterial({ color: 0x9a9a4e, roughness: 0.8 });
@@ -42,7 +42,7 @@ export function buildWillow(id, growth, month = new Date().getUTCMonth()) {
   const greens = (autumn ? [0xc7b04a, 0xb9a043, 0xd3bd5c] : [0x86a94f, 0x9bbb60, 0x739a48, 0xa9c573]).map((x) => new THREE.Color(x));
 
   // the trunk: a twig to begin with, thickening and leaning a little as it grows
-  const H = 0.42 + 2.0 * Math.pow(g, 0.8), r0 = 0.018 + 0.19 * Math.pow(g, 1.7), lean = (rnd() - 0.5) * 0.3 * (0.3 + g);
+  const H = 0.42 + 2.35 * Math.pow(g, 0.8), r0 = 0.018 + 0.19 * Math.pow(g, 1.7), lean = (rnd() - 0.5) * 0.3 * (0.3 + g);
   const trunkCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -0.05, 0), new THREE.Vector3(lean * 0.4, H * 0.35, lean * 0.15), new THREE.Vector3(lean * 0.3, H * 0.7, -lean * 0.3), new THREE.Vector3(lean, H, 0)]);
   const sides = g > 0.25 ? 10 : 6, segs = 12;
   const tg = new THREE.TubeGeometry(trunkCurve, segs, r0, sides, false);
@@ -69,47 +69,47 @@ export function buildWillow(id, growth, month = new Date().getUTCMonth()) {
   if (g < 0.045) return root;
 
   // limbs: they climb out of the trunk, arch over, and carry the hanging rods
-  const limbs = Math.round(lerp(4, 13, smooth(0.04, 0.7, g)));
+  const limbs = Math.round(lerp(4, 16, smooth(0.04, 0.7, g)));
   const leafG = leafGeometry(), Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), m4 = new THREE.Matrix4();
   for (let i = 0; i < limbs; i++) {
     const swing = new THREE.Group(); swing.name = 'limb'; swing.userData.phase = rnd() * 6; root.add(swing);
     const a = (i / limbs) * Math.PI * 2 + (rnd() - 0.5) * 0.5, up = i % 3 === 0 ? 1 : 0.8 + rnd() * 0.2;
     const from = trunkCurve.getPointAt(lerp(0.35, 0.62, tree) + rnd() * (1 - lerp(0.35, 0.62, tree)) * 0.98);
-    const reach = lerp(0.1 + g * 0.6, 0.85 + rnd() * 0.45, tree) * (i % 3 === 0 ? 0.45 : 1), rise = lerp(0.3 + g * 1.3, (i % 3 === 0 ? 0.95 : 0.6) * up + rnd() * 0.25, tree);
+    const reach = lerp(0.1 + g * 0.6, 1.05 + rnd() * 0.45, tree) * (i % 3 === 0 ? 0.5 : i % 3 === 1 ? 0.78 : 1), rise = lerp(0.3 + g * 1.1, (i % 3 === 0 ? 0.6 : i % 3 === 1 ? 0.5 : 0.28) * up + rnd() * 0.15, tree);
     const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
     const tip = from.clone().addScaledVector(dir, reach).add(new THREE.Vector3(0, rise, 0));
-    const curve = new THREE.QuadraticBezierCurve3(from, from.clone().addScaledVector(dir, reach * 0.35).add(new THREE.Vector3(0, rise * 1.02, 0)), tip);
+    const curve = new THREE.QuadraticBezierCurve3(from, from.clone().addScaledVector(dir, reach * 0.35).add(new THREE.Vector3(0, rise * lerp(1.02, 1.5, tree), 0)), tip);
     const lr = Math.max(0.008, r0 * lerp(0.5, 0.3, tree));
     const lg = new THREE.TubeGeometry(curve, 8, lr, 6, false);
     { const p = lg.attributes.position, v = new THREE.Vector3(); for (let s = 0; s <= 8; s++) { const c = curve.getPointAt(s / 8), k = lerp(1, 0.12, s / 8); for (let j = 0; j <= 6; j++) { const n = s * 7 + j; v.fromBufferAttribute(p, n).sub(c).multiplyScalar(k).add(c); p.setXYZ(n, v.x, v.y, v.z); } } }
     swing.add(new THREE.Mesh(lg, bark));
 
-    const rods = Math.round(lerp(1, 17, smooth(0.08, 0.85, g))), perRod = Math.round(lerp(6, 17, smooth(0.08, 0.8, g)));
+    const rods = Math.round(lerp(2, 24, smooth(0.08, 0.8, g))), perRod = Math.round(lerp(7, 26, smooth(0.08, 0.7, g)));
     const leaves = new THREE.InstancedMesh(leafG, leafMat, rods * perRod + 90), tubes = [];
     let n = 0;
     const putLeaf = (at, hang, spread, size) => {
       e.set((rnd() - 0.5) * spread, rnd() * Math.PI * 2, (rnd() - 0.5) * spread); q2.setFromEuler(e); q.setFromUnitVectors(new THREE.Vector3(0, -1, 0), hang).multiply(q2);
       m4.compose(at, q, new THREE.Vector3(size * 0.62, size, size)); leaves.setMatrixAt(n, m4); leaves.setColorAt(n, greens[Math.floor(rnd() * greens.length)]); n += 1;
     };
-    const ls = lerp(0.1, 0.19, tree) * lerp(0.5, 1, leafy);
+    const ls = lerp(0.1, 0.165, tree) * lerp(0.5, 1, leafy);
     for (let k = 0; k < rods; k++) {
-      const u = rods === 1 ? 1 : lerp(0.2, 1, (k + 0.4 + rnd() * 0.6) / rods), at = curve.getPointAt(Math.min(1, u));
+      const u = rods === 1 ? 1 : lerp(0.3, 1, (k + 0.4 + rnd() * 0.6) / rods), at = curve.getPointAt(Math.min(1, u));
       const out = a + (rnd() - 0.5) * 2.2, o = new THREE.Vector3(Math.cos(out), 0, Math.sin(out));
       // young rods stand up; as the tree ages they lengthen and hang, down to just above the grass
-      const drop = Math.max(0.15, (at.y - 0.12) * (0.72 + rnd() * 0.3));
+      const drop = Math.max(0.15, (at.y - 0.1) * lerp(0.5, 0.8 + Math.pow(rnd(), 0.6) * 0.2, tree));
       const endUp = at.clone().addScaledVector(o, 0.1 + 0.15 * g).add(new THREE.Vector3(0, 0.25 + g * 0.5, 0));
-      const endDown = at.clone().addScaledVector(o, 0.16 + rnd() * 0.22).add(new THREE.Vector3(0, -drop, 0));
-      const end = endUp.lerp(endDown, weep), mid = at.clone().addScaledVector(o, 0.14 + 0.16 * weep).add(new THREE.Vector3(0, lerp(0.14, 0.06, weep), 0));
+      const endDown = at.clone().addScaledVector(o, 0.06 + rnd() * 0.12).addScaledVector(dir, 0.1 * tree).add(new THREE.Vector3(0, -drop, 0));
+      const end = endUp.lerp(endDown, weep), mid = at.clone().addScaledVector(o, 0.14 + 0.05 * weep).addScaledVector(dir, 0.12 * weep).add(new THREE.Vector3(0, lerp(0.14, -drop * 0.12, weep), 0));
       const rc = new THREE.QuadraticBezierCurve3(at, mid, end);
-      tubes.push(new THREE.TubeGeometry(rc, 6, 0.0075, 4, false));
-      for (let l = 0; l < perRod; l++) { const v = (l + 0.6) / perRod, pt = rc.getPointAt(v), tan = rc.getTangentAt(v); const hang = tan.clone().lerp(new THREE.Vector3(0, -1, 0), 0.35 + 0.3 * weep).normalize(); putLeaf(pt, hang, 1.5, ls * (0.75 + rnd() * 0.5)); }
+      tubes.push(new THREE.TubeGeometry(rc, 6, 0.0055, 3, false));
+      for (let l = 0; l < perRod; l++) { const v = (l + 0.6) / perRod, pt = rc.getPointAt(v), tan = rc.getTangentAt(v); const hang = tan.clone().lerp(new THREE.Vector3(0, -1, 0), 0.35 + 0.45 * weep).normalize(); putLeaf(pt, hang, lerp(1.5, 0.62, weep), ls * (0.75 + rnd() * 0.5)); }
     }
     // a soft cap of short leafy twigs along the top of each limb, so the crown is a green dome and not bare wood
-    const cap = Math.round(lerp(8, 84, smooth(0.15, 0.7, g)));
+    const cap = Math.round(lerp(8, 90, smooth(0.15, 0.7, g)));
     for (let k = 0; k < cap; k++) {
       const at = curve.getPointAt(lerp(0.3, 1, rnd())), sp = lerp(0.03, 0.2, tree);
-      at.x += (rnd() - 0.5) * sp * 2; at.z += (rnd() - 0.5) * sp * 2; at.y += rnd() * sp * 0.75;
-      putLeaf(at, new THREE.Vector3((rnd() - 0.5) * 1.2, -0.7, (rnd() - 0.5) * 1.2).normalize(), 1.2, ls * (0.9 + rnd() * 0.5));
+      at.x += (rnd() - 0.5) * sp * 2; at.z += (rnd() - 0.5) * sp * 2; at.y += rnd() * sp * 0.3;
+      putLeaf(at, new THREE.Vector3((rnd() - 0.5) * 0.7 + dir.x * 0.4, -1, (rnd() - 0.5) * 0.7 + dir.z * 0.4).normalize(), 0.7, ls * (0.9 + rnd() * 0.5));
     }
     if (tubes.length) swing.add(new THREE.Mesh(merge(tubes), rodMat));
     leaves.count = n; leaves.instanceMatrix.needsUpdate = true;

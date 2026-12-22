@@ -1,6 +1,6 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221w';
-import { heightAt } from '../terrain.js?v=20261221w';
+import { PLACES, CAFE } from '../life.js?v=20261221x';
+import { heightAt } from '../terrain.js?v=20261221x';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -61,14 +61,22 @@ export default function (ctx) {
       put(new THREE.SphereGeometry(0.09 * k, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), std(0xc4573f), x, 0.14 * k, z);
     }
   }
-  // the berry bush: dark leaves, small red and purple berries
+  // the berry bush: a low heap of leafy branches, with red and purple berries in small bunches sitting on the leaves
   {
     const P = PLACES.berrybush, y = heightAt(P.x, P.z);
-    const b = add(new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10), std(0x3f6b3a)), P.x, y + 0.5, P.z); b.scale.set(1.3, 0.85, 1.2);
-    for (let i = 0; i < 22; i++) {
-      const a = i * 2.4, el = 0.2 + ((i * 17) % 9) * 0.09, r = 0.95;
-      add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 7, 6), std(i % 3 ? 0xb83a4a : 0x5a3a8a, 0.5)), P.x + Math.cos(a) * r * 1.2 * Math.cos(el), y + 0.5 + Math.sin(el) * 0.7, P.z + Math.sin(a) * r * 1.1 * Math.cos(el));
-    }
+    let sd = 23; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const lumps = [[0, 0.5, 0, 0.68], [0.55, 0.36, 0.2, 0.5], [-0.52, 0.38, 0.26, 0.5], [0.1, 0.34, 0.6, 0.48], [-0.2, 0.36, -0.55, 0.52], [0.46, 0.4, -0.42, 0.46], [-0.18, 0.82, 0.1, 0.42]];
+    const g = new THREE.Group(); g.position.set(P.x, y, P.z); scene.add(g);
+    const heart = std(0x2f5430, 1);
+    for (const [x, h, z, r] of lumps) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 0.94, 2), heart); m.position.set(x, h, z); g.add(m); }
+    // a point on the outside of the bush, and which way is out
+    const skin = () => { for (let k = 0; k < 40; k++) { const l = lumps[Math.floor(rnd() * lumps.length)], a = rnd() * 6.283, v = rnd() * 1.5 - 0.5, s = Math.sqrt(Math.max(0, 1 - v * v)), n = new THREE.Vector3(Math.cos(a) * s, v, Math.sin(a) * s), p = new THREE.Vector3(l[0], l[1], l[2]).addScaledVector(n, l[3] * 0.95); if (p.y > 0.08 && lumps.every((o) => o === l || Math.hypot(p.x - o[0], p.y - o[1], p.z - o[2]) > o[3] * 0.95)) return { p, n }; } return null; };
+    const lg = new THREE.SphereGeometry(0.11, 6, 4), leaves = new THREE.InstancedMesh(lg, std(0xffffff, 0.9), 420), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
+    const greens = [0x47753d, 0x3b6636, 0x55864a, 0x6a9a55].map((c) => new THREE.Color(c)); let n = 0;
+    for (let i = 0; i < 420; i++) { const o = skin(); if (!o) continue; const t = o.n.clone().add(new THREE.Vector3((rnd() - 0.5) * 0.9, 0.25, (rnd() - 0.5) * 0.9)).normalize(); q.setFromUnitVectors(up, t).multiply(spin.setFromAxisAngle(up, rnd() * 6)); m4.compose(o.p, q, new THREE.Vector3(1.25, 0.22, 0.75).multiplyScalar(0.8 + rnd() * 0.5)); leaves.setMatrixAt(n, m4); leaves.setColorAt(n++, greens[Math.floor(rnd() * 4)]); }
+    leaves.count = n; g.add(leaves);
+    const red = std(0xb83a4a, 0.4), purple = std(0x5a3a8a, 0.4), bg = new THREE.SphereGeometry(0.05, 10, 8);
+    for (let i = 0; i < 13; i++) { const o = skin(); if (!o) continue; const mat = i % 3 ? red : purple; for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(bg, mat); b.position.copy(o.p).addScaledVector(o.n, 0.035).add(new THREE.Vector3((rnd() - 0.5) * 0.11, -k * 0.045, (rnd() - 0.5) * 0.11)); g.add(b); } }
   }
 
   // the internet cafe: a building he can walk into, with a computer desk at the back and a reading nook along the side

@@ -2673,7 +2673,8 @@ test('his home: what he puts down or makes there gets its own spot, and it is to
   assert.equal(brain.freeHomeSpot(out, []), null, 'a full home is full');
   assert.match(brain.homeLine({ out: [{ name: 'clay bowl', place: 'burrow' }], creations: [] }), /In it now: clay bowl/);
   assert.equal(brain.readReply(text('p2 | the burrow | it looks right there')).putWhere, 'the burrow');
-  const made = brain.placeCreation(life.initialState(T0), brain.emptyMind(), { kind: 'lantern', where: 'burrow', name: 'a glow' }, T0, null, { force: true });
+  const made = brain.placeCreation(life.initialState(T0), brain.emptyMind(), { kind: 'bench', where: 'burrow', name: 'a seat' }, T0, null, { force: true });
+  assert.match(brain.placeCreation(life.initialState(T0), brain.emptyMind(), { kind: 'lantern', where: 'hill', name: 'a glow' }, T0, null, { force: true }).error, /nothing that gives light/);
   assert.ok(!made.error && brain.atHome(made.creation));
 });
 test('a code sent in place of a song name is not shown as one', async () => {

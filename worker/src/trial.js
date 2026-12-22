@@ -17,7 +17,7 @@ export const ISLAND_LIFE = {
   puddle: 'a shallow rain puddle with tiny water insects and a muddy rim',
   bugpatch: 'flies, beetles and small crawling bugs among the stems',
   hill: 'small birds that come and go, grass, flat stones, loose pebbles, the wind',
-  burrow: 'his own home: an earth floor and earth walls that can be dug, pressed and marked, an earth ledge, his bed of leaves, a few worms in the soil',
+  burrow: 'his own home: an earth floor and earth walls that can be dug, pressed and marked, an earth ledge, a few worms in the soil',
   workshop: 'a bench, a pile of stones, clay, sticks, nothing alive to catch',
   cafe: 'nothing alive to catch', mirror: 'nothing alive to catch', shrine: 'nothing alive to catch',
   mound: 'worms, ants and grubs in loose soil', garden: 'slugs, snails, small beetles, seedlings',

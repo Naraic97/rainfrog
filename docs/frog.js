@@ -72,6 +72,17 @@ function paintedBody() {
   return outlined(mesh, 1.02);
 }
 
+// would this arm, held like this, be inside his body? Checked at the hand and halfway up the forearm.
+const probe = new THREE.Vector3(), probeE = new THREE.Euler();
+function armInside(pivot, side, rx, rz) {
+  probeE.set(rx, 0, -side * rz);
+  for (const [px, py, pz, pad] of [[side * 0.06, -0.66, 0.12, 0.13], [side * 0.07, -0.42, 0.0, 0.07]]) {
+    probe.set(px, py, pz).applyEuler(probeE).add(pivot.position);
+    if ((probe.x / (A + pad)) ** 2 + ((probe.y - CY) / (B + pad)) ** 2 + (probe.z / (C + pad)) ** 2 < 1) return true;
+  }
+  return false;
+}
+
 export function makeFrog() {
   const group = new THREE.Group();
   const skin = std({ color: 0xc98f5e });
@@ -317,7 +328,7 @@ export function makeFrog() {
       pitchBody = -0.22 * e;
       stretch = 0.09 * e;
       arm[0].rx = arm[1].rx = -2.5 * e;
-      arm[0].rz = -0.35 * e; arm[1].rz = 0.35 * e;
+      arm[0].rz = -0.35 * e; arm[1].rz = -0.35 * e;
       mouth = 0.25 * e;
     } else if (kind === 'yawn') {
       mouth = 0.95 * e;
@@ -330,7 +341,7 @@ export function makeFrog() {
       rollBody = Math.sin(f.u * Math.PI * 12 + 1) * 0.08 * e;
     } else if (kind === 'scratch') {
       arm[1].rx = -2.1 * e + Math.sin(f.u * Math.PI * 22) * 0.18 * e;
-      arm[1].rz = 0.5 * e;
+      arm[1].rz = -0.5 * e;
       rollBody = -0.05 * e;
     } else if (kind === 'snap') {
       const u = f.u;
@@ -340,32 +351,32 @@ export function makeFrog() {
     } else if (kind === 'splash') {
       arm[0].rx = -1.0 + Math.sin(f.u * Math.PI * 9) * 0.6 * e;
       arm[1].rx = -1.0 + Math.sin(f.u * Math.PI * 9 + Math.PI) * 0.6 * e;
-      arm[0].rz = -0.5 * e; arm[1].rz = 0.5 * e;
+      arm[0].rz = -0.5 * e; arm[1].rz = -0.5 * e;
     }
 
     // arms for each activity
     const hopArm = (Math.pow(air, 0.8) * 0.9 - Math.max(0, -hopS) * 0.25) * cur.walk;
     arm[0].rx += hopArm; arm[1].rx += hopArm;
-    arm[0].rz += 0.25 * air; arm[1].rz += 0.25 * air;
+    arm[0].rz -= 0.25 * air; arm[1].rz -= 0.25 * air;
     // swimming: a frog's breaststroke, arms sweeping out and round, kicking behind
     // a rain frog starts out a poor swimmer: it puffs up, floats high and paddles slowly and clumsily. With practice the stroke grows stronger and quicker.
     const swimLvl = Math.max(0, Math.min(5, (motion && motion.swimLevel) || 0)), strength = 0.4 + swimLvl * 0.12, pace = 1.7 + swimLvl * 0.3;
     const stroke = t * pace;
     arm[0].rx += (-1.1 + Math.sin(stroke) * 0.55 * strength / 0.7) * cur.swim; arm[1].rx += (-1.1 + Math.sin(stroke + (swimLvl < 2 ? 0.7 : 0)) * 0.55 * strength / 0.7) * cur.swim;
-    arm[0].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim; arm[1].rz += (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim;
+    arm[0].rz -= (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim; arm[1].rz -= (0.7 + Math.max(0, Math.sin(stroke + 1.2)) * 0.6 * strength / 0.7) * cur.swim;
     arm[0].rx += -0.7 * cur.eat + Math.sin(t * 5) * 0.12 * cur.eat;
     arm[1].rx += -0.7 * cur.eat + Math.sin(t * 5 + 1) * 0.12 * cur.eat;
     arm[0].rx += -1.05 * cur.type + Math.max(0, Math.sin(t * 9)) * 0.22 * cur.type;
     arm[1].rx += -1.05 * cur.type + Math.max(0, Math.sin(t * 9 + 2.4)) * 0.22 * cur.type;
     arm[1].rx += -1.5 * cur.think; arm[1].rz += 0.15 * cur.think;
-    arm[1].rx += (-0.6 + Math.sin(t * 3.1) * 0.45) * cur.talk; arm[1].rz += 0.35 * cur.talk;
+    arm[1].rx += (-0.6 + Math.sin(t * 3.1) * 0.45) * cur.talk; arm[1].rz -= 0.35 * cur.talk;
     arm[0].rx += Math.sin(t * 2.3 + 1) * 0.12 * cur.talk;
-    arm[1].rx += (-2.6 + Math.sin(t * 7) * 0.25) * cur.reach; arm[1].rz += 0.3 * cur.reach;
+    arm[1].rx += (-2.6 + Math.sin(t * 7) * 0.25) * cur.reach; arm[1].rz -= 0.3 * cur.reach;
     arm[0].rz += -0.55 * cur.soak + Math.sin(t * 1.4) * 0.15 * cur.soak;
-    arm[1].rz += 0.55 * cur.soak + Math.sin(t * 1.4 + 1) * 0.15 * cur.soak;
+    arm[1].rz += -0.55 * cur.soak + Math.sin(t * 1.4 + 1) * 0.15 * cur.soak;
     arm[0].rx += -0.4 * cur.soak; arm[1].rx += -0.4 * cur.soak;
     // looking in the hand mirror: one arm holds it up, and it pulls faces
-    arm[1].rx += (-1.9 + Math.sin(t * 1.1) * 0.12) * cur.mirror; arm[1].rz += 0.12 * cur.mirror;
+    arm[1].rx += (-1.9 + Math.sin(t * 1.1) * 0.12) * cur.mirror; arm[1].rz -= 0.12 * cur.mirror;
     arm[0].rx += -0.2 * cur.mirror;
     handMirror.visible = cur.mirror > 0.25;
     const faceC = (t % 6) / 6;
@@ -390,7 +401,7 @@ export function makeFrog() {
       for (let i = 0; i < 2; i++) {
         const side = i ? 1 : -1;
         arm[i].rx += Math.sin(b * 0.5 + i * Math.PI) * 0.3 * a - 1.5 * hi + Math.sin(b + i) * 0.35 * hi;
-        arm[i].rz += side * (0.12 * a + 0.5 * hi) + side * Math.sin(b * 0.5 + i * Math.PI) * 0.2 * hi;
+        arm[i].rz += -(0.12 * a + 0.5 * hi) + side * Math.sin(b * 0.5 + i * Math.PI) * 0.2 * hi;
       }
       mouth = Math.max(mouth, 0.32 * hi * (0.5 + 0.5 * Math.sin(b * 2.0)));
     }
@@ -400,13 +411,13 @@ export function makeFrog() {
     arm[0].rx += 0.3 * cur.smell; arm[1].rx += 0.3 * cur.smell;
     // digging: a scoop with each hand in turn, the body rocking with it
     arm[0].rx += (-1.0 + Math.sin(t * 6.5) * 0.85) * cur.dig; arm[1].rx += (-1.0 + Math.sin(t * 6.5 + Math.PI) * 0.85) * cur.dig;
-    arm[0].rz += -0.25 * cur.dig; arm[1].rz += 0.25 * cur.dig;
+    arm[0].rz += -0.25 * cur.dig; arm[1].rz += -0.25 * cur.dig;
     pitchBody += cur.dig * (0.26 + Math.sin(t * 6.5) * 0.05);
     rollBody += Math.sin(t * 3.25) * 0.05 * cur.dig;
     // tinkering: one hand holds the thing, the other hammers at it
     const strike = Math.max(0, Math.sin(t * 5.2));
     arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;
-    arm[1].rx += (-2.4 + strike * 1.3) * cur.tinker; arm[1].rz += 0.25 * cur.tinker;
+    arm[1].rx += (-2.4 + strike * 1.3) * cur.tinker; arm[1].rz += -0.25 * cur.tinker;
     pitchBody += (0.1 + strike * 0.06) * cur.tinker;
     // making something: kneading clay, setting stones, or lashing sticks and reeds
     if (cur.craft > 0.02) {
@@ -414,30 +425,30 @@ export function makeFrog() {
       if (K === 'stack') {
         const up = Math.max(0, Math.sin(t * 1.5));
         arm[0].rx += (-1.0 - up * 1.1) * c; arm[1].rx += (-1.0 - up * 1.1) * c;
-        arm[0].rz += 0.25 * c; arm[1].rz += -0.25 * c;
+        arm[0].rz += 0.25 * c; arm[1].rz += 0.25 * c;
         pitchBody += (0.12 - up * 0.1) * c;
       } else if (K === 'bind') {
         arm[0].rx += (-1.6 + Math.sin(t * 11) * 0.14) * c; arm[1].rx += (-1.6 + Math.sin(t * 11 + 1.6) * 0.14) * c;
-        arm[0].rz += 0.3 * c; arm[1].rz += -0.3 * c;
+        arm[0].rz += 0.3 * c; arm[1].rz += 0.3 * c;
         pitchBody += (0.1 + Math.sin(t * 5.5) * 0.03) * c; yawBody += Math.sin(t * 1.3) * 0.15 * c;
       } else {
         const a0 = Math.max(0, Math.sin(t * 4.5)), a1 = Math.max(0, Math.sin(t * 4.5 + Math.PI));
         arm[0].rx += (-1.25 + a0 * 0.55) * c; arm[1].rx += (-1.25 + a1 * 0.55) * c;
-        arm[0].rz += (0.25 - a0 * 0.1) * c; arm[1].rz += (-0.25 + a1 * 0.1) * c;
+        arm[0].rz += (0.25 - a0 * 0.1) * c; arm[1].rz += (0.25 - a1 * 0.1) * c;
         pitchBody += (0.2 + (a0 + a1) * 0.05) * c; rollBody += Math.sin(t * 2.25) * 0.05 * c;
         squash += (a0 + a1) * 0.025 * c;
       }
     }
     // reading a sign: standing tall, arms folded in, the head slides along the lines
-    arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += -0.25 * cur.read;
+    arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += 0.25 * cur.read;
     yawBody += Math.sin(t * 0.9) * 0.3 * cur.read; pitchBody += -0.05 * cur.read;
     // reading a book: it holds it open in front of its chest, head bowed over the pages, and turns the odd page
-    arm[0].rx += -1.15 * cur.book; arm[1].rx += -1.15 * cur.book; arm[0].rz += 0.55 * cur.book; arm[1].rz += -0.55 * cur.book;
+    arm[0].rx += -1.15 * cur.book; arm[1].rx += -1.15 * cur.book; arm[0].rz += 0.55 * cur.book; arm[1].rz += 0.55 * cur.book;
     pitchBody += 0.12 * cur.book; yawBody += Math.sin(t * 0.7) * 0.08 * cur.book;
     book.visible = cur.book > 0.25;
     book.rotation.x = -0.35 + Math.max(0, Math.sin(t * 0.45)) * 0.05 * cur.book;
     // sitting on a bench: hands on its edge, the feet swinging
-    arm[0].rz += 0.35 * cur.bench; arm[1].rz += 0.35 * cur.bench; arm[0].rx += -0.25 * cur.bench; arm[1].rx += -0.25 * cur.bench;
+    arm[0].rz -= 0.35 * cur.bench; arm[1].rz -= 0.35 * cur.bench; arm[0].rx += -0.25 * cur.bench; arm[1].rx += -0.25 * cur.bench;
     // hunting a fly: low and still while it stalks, then a lunge with the tongue, then a gulp or a sulk
     const H = motion.hunt && cur.hunt > 0.3 ? motion.hunt : null;
     if (H) {
@@ -486,13 +497,17 @@ export function makeFrog() {
     const twitch = Math.pow(Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 0.53 + 1)), 2) * dreamy;
     arm[1].rx += Math.sin(t * 14) * 0.35 * twitch; arm[0].rz += Math.sin(t * 11) * 0.2 * twitch;
     mouth += 0.12 * twitch; puff += 0.5 * twitch;
-    arm[0].rz += 0.55 * cur.slump; arm[1].rz += 0.55 * cur.slump;
+    arm[0].rz -= 0.4 * cur.slump; arm[1].rz -= 0.4 * cur.slump;
     arm[0].rx += -0.25 * cur.slump;
     arm[1].rx += -0.25 * cur.slump;
     for (let i = 0; i < 2; i++) {
       const side = arms[i].side;
+      // rz below zero swings the arm away from him. Whatever the movement, the hand and forearm are kept outside his round body: the arm
+      // is opened outwards, a little at a time, until they are clear
+      let rz = arm[i].rz;
+      for (let k = 0; k < 40 && armInside(arms[i].pivot, side, arm[i].rx, rz); k++) rz -= 0.05;
       arms[i].pivot.rotation.x = arm[i].rx;
-      arms[i].pivot.rotation.z = side * arm[i].rz * -1;
+      arms[i].pivot.rotation.z = -side * rz;
     }
 
     // body

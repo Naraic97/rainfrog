@@ -1,7 +1,7 @@
 // The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
-// melts away so his room can be seen: a packed earth floor, a bed of leaves, and an earth ledge round the back wall. The rest is his to fill.
-import { HOME, homeSpot } from './life.js?v=20261221w';
-import { heightAt } from './terrain.js?v=20261221w';
+// melts away so his room can be seen: a packed earth floor and an earth ledge round the back wall, dug out of the mound itself. Nothing else is put in here: whatever stands in it, he brought or made.
+import { HOME } from './life.js?v=20261221x';
+import { heightAt } from './terrain.js?v=20261221x';
 
 export function makeHome(THREE, scene) {
   const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -49,7 +49,7 @@ export function makeHome(THREE, scene) {
   const stone = std(0x8f8d83, 0.95, { flatShading: true });
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2 - k * 0.04, 0), stone); b.position.set(s * (Math.sin(DOOR) * R + 0.12 + k * 0.16), 0.08, Math.cos(DOOR) * R + 0.02 - k * 0.12); b.rotation.set(k, s, k * 2); g.add(b); }
 
-  // inside: floor, the low foot of the wall, the ledge and the bed
+  // inside: floor, the low foot of the wall and the ledge
   const floor = new THREE.Mesh(new THREE.CircleGeometry(R - 0.1, 48), std(0x8b7257)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.035; g.add(floor);
   const ring = (r0, r1, h, a0, a1, mat) => { // a curved step of earth from angle a0 to a1 (a = 0 is the door)
     const s = new THREE.Shape(); s.absarc(0, 0, r1, a0 + Math.PI / 2, a1 + Math.PI / 2, false); s.absarc(0, 0, r0, a1 + Math.PI / 2, a0 + Math.PI / 2, true);
@@ -57,10 +57,6 @@ export function makeHome(THREE, scene) {
   };
   g.add(ring(R - 0.26, R - 0.12, 0.62, 0.46, Math.PI * 2 - 0.46, std(0x7d664e)));
   g.add(ring(R - 0.78, R - 0.14, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
-  const bed = homeSpot('bed'), leafG = new THREE.SphereGeometry(0.17, 8, 5), leaves = new THREE.InstancedMesh(leafG, std(0xffffff, 1), 46), cs = [0x9c8a4e, 0x7f8f4b, 0xb09a5a, 0x8d7443].map((x) => new THREE.Color(x));
-  const bl = g.worldToLocal(new THREE.Vector3(bed.x, base, bed.z)); g.updateMatrixWorld(); bl.copy(g.worldToLocal(new THREE.Vector3(bed.x, base, bed.z)));
-  for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.78; m4.compose(new THREE.Vector3(bl.x + Math.cos(a) * r, 0.06 + (r > 0.5 ? 0.06 : 0) + rnd() * 0.03, bl.z + Math.sin(a) * r), q.setFromEuler(e.set((rnd() - 0.5) * 0.6, rnd() * 6, (rnd() - 0.5) * 0.6)), new THREE.Vector3(1.5, 0.2, 0.8)); leaves.setMatrixAt(i, m4); leaves.setColorAt(i, cs[i % 4]); }
-  g.add(leaves);
   const glow = new THREE.PointLight(0xffd9a6, 0, 5.5, 1.4); glow.position.set(0, 1.9, 0.2); g.add(glow);
 
   let see = 1;
