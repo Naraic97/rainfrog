@@ -1,6 +1,6 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221zzw';
-import { heightAt } from '../terrain.js?v=20261221zzw';
+import { PLACES, CAFE } from '../life.js?v=20261221zzx';
+import { heightAt } from '../terrain.js?v=20261221zzx';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;

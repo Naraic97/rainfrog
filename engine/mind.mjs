@@ -231,7 +231,9 @@ export async function wildSound(q, base = 'https://api.inaturalist.org', getJson
   const words = String(q || '').replace(SOUND_FILLER, ' ').replace(/\s+/g, ' ').trim() || String(q || '');
   const d = await getJson(`${base}/v1/observations?sounds=true&quality_grade=research&license=cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc0&per_page=6&order_by=votes&q=${encodeURIComponent(words)}`);
   const hits = ((d && d.results) || []).map((o) => ({ o, s: (o.sounds || []).find((x) => x && WILD_AUDIO.test(String(x.file_url || '')) && x.license_code) })).filter((h) => h.s && h.o.taxon);
-  return hits.map((h) => ({ name: h.o.taxon.preferred_common_name || h.o.taxon.name, audio: h.s.file_url, who: String(h.s.attribution || '').replace(/\(c\)\s*/i, '').slice(0, 80), url: typeof h.o.uri === 'string' && /^https:\/\/www\.inaturalist\.org\//.test(h.o.uri) ? h.o.uri : null }));
+  // only if it is the creature that was asked for. A place or the weather is not an animal, however the library sorts it
+  const want = words.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !/^(and|wild|night|rain|wind|water|leaves|leaf|trees?|forest|river|stream|sea|storm|thunder)$/.test(w)), called = (h) => `${h.o.taxon.preferred_common_name || ''} ${h.o.taxon.name || ''}`.toLowerCase();
+  return hits.filter((h) => want.some((w) => called(h).includes(w.replace(/s$/, '')))).map((h) => ({ name: h.o.taxon.preferred_common_name || h.o.taxon.name, audio: h.s.file_url, who: String(h.s.attribution || '').replace(/\(c\)\s*/i, '').slice(0, 80), url: typeof h.o.uri === 'string' && /^https:\/\/www\.inaturalist\.org\//.test(h.o.uri) ? h.o.uri : null }));
 }
 async function getText(url, ms = 10000) {
   const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Accept: 'text/plain' } });

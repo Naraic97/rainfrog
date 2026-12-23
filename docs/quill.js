@@ -2,7 +2,7 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzw';
+import { heightAt } from './terrain.js?v=20261221zzx';
 
 const SPEED = 1.5;
 
@@ -87,10 +87,11 @@ export function makeQuill(THREE, scene, life) {
   const den = new THREE.Group(); scene.add(den); const leaf = new THREE.CircleGeometry(0.13, 5), browns = [0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f, 0x7a4f2c].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, side: THREE.DoubleSide }));
   function drawDen(Q) {
     if (!Q || !Q.denAt) return; const k = `${Q.den}|${Q.denAt.x}|${Q.denAt.z}`; if (k === denKey) return; denKey = k; den.clear();
-    const n = 46 + Math.round((Q.den || 1) * 26), R = 0.5 + 0.07 * (Q.den || 1), H = 0.26 + 0.075 * (Q.den || 1), y0 = heightAt(Q.denAt.x, Q.denAt.z); let s = 31; const rr = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    const under = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8, 0, 6.3, 0, 1.57), browns[2]); under.scale.set(R * 0.92, H * 0.9, R * 0.92); den.add(under);
-    for (let i = 0; i < n; i++) { const a = rr() * 6.283, e = Math.pow(rr(), 0.7) * 1.45, m = new THREE.Mesh(leaf, browns[i % 5]); m.position.set(Math.cos(a) * Math.cos(e) * R, Math.sin(e) * H + 0.02, Math.sin(a) * Math.cos(e) * R); m.rotation.set(-1.57 + (rr() - 0.5) * 1.5, rr() * 6, (rr() - 0.5)); m.scale.setScalar(0.7 + rr() * 0.8); den.add(m); }
-    const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), new THREE.MeshStandardMaterial({ color: 0x2c1f16, roughness: 1 })); const an = Math.atan2(-Q.denAt.x, -Q.denAt.z); mouth.position.set(Math.sin(an) * (R + 0.02), 0.17, Math.cos(an) * (R + 0.02)); mouth.rotation.y = an; den.add(mouth);
+    const n = 150 + Math.round((Q.den || 1) * 45), R = 0.68 + 0.04 * (Q.den || 1), H = 0.44 + 0.055 * (Q.den || 1), y0 = heightAt(Q.denAt.x, Q.denAt.z); let s = 31; const rr = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const under = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8, 0, 6.3, 0, 1.57), browns[2]); under.scale.set(R * 0.9, H * 0.5, R * 0.9); den.add(under);
+    // leaves heaped round the hollow he sleeps in, open at the top so his back shows. One batch for each brown, to keep it light to draw
+    const per = Math.ceil(n / 5), o = new THREE.Object3D();
+    for (const mat of browns) { const heap = new THREE.InstancedMesh(leaf, mat, per); heap.frustumCulled = false; for (let i = 0; i < per; i++) { const a = rr() * 6.283, d = R * (0.56 + rr() * 0.46), up = H * 0.72 * Math.sqrt(Math.max(0, 1 - Math.pow((d / R - 0.68) / 0.36, 2))); o.position.set(Math.cos(a) * d, 0.03 + up * (0.55 + rr() * 0.45), Math.sin(a) * d); o.rotation.set(-1.57 + (rr() - 0.5) * 1.1, rr() * 6.283, (rr() - 0.5) * 0.9); o.scale.setScalar(0.5 + rr() * 0.5); o.updateMatrix(); heap.setMatrixAt(i, o.matrix); } den.add(heap); }
     den.position.set(Q.denAt.x, y0, Q.denAt.z);
   }
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
@@ -123,10 +124,10 @@ export function makeQuill(THREE, scene, life) {
     root.position.set(pos.x, gy, pos.z);
     root.rotation.y = heading;
     const breathe = Math.sin(t * 2.1) * 0.015;
-    g.position.y = Math.abs(Math.sin(phase)) * 0.05 * walkK - curl * 0.12;
+    g.position.y = Math.abs(Math.sin(phase)) * 0.05 * walkK - curl * 0.3;
     g.rotation.z = Math.sin(phase) * 0.07 * walkK;
     g.rotation.x = curl * 0.35 + (q.mode === 'forage' && !moving ? 0.28 + Math.sin(t * 1.5) * 0.06 : 0) + (q.mode === 'sniff' && !moving ? Math.sin(t * 3) * 0.05 : 0);
-    g.scale.set(1 + curl * 0.1, 1 + breathe - curl * 0.28, 1 + curl * 0.1);
+    g.scale.set(1 + curl * 0.04, 1 + breathe * (1 + curl) - curl * 0.3, 1 + curl * 0.04); for (const x of [...arms, ...feet]) x.visible = curl < 0.6; // curled up, there is only spines to see
     // head: nods while he talks, glances about when he is on his own
     const talking = !!o.talking;
     head.rotation.x = (talking ? Math.sin(t * 9) * 0.09 : 0) + (q.mode === 'sit' && !moving ? Math.sin(t * 0.7) * 0.05 : 0) + curl * 0.35;
