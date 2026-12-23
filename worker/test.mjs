@@ -3402,3 +3402,9 @@ test('his things say where they came from; a dream is there when he wakes and fa
   const kept = W.whenceStep({ events: [], pack: [{ id: 'p1', name: 'x', src: { by: 'you' } }] }); assert.equal(kept.pack[0].src.by, 'you');
   const d = { dreams: [{ at: T0, text: 'I was swimming in the sky. The stars were all small drums and I knew each of them by name.' }] }; assert.match(brain.dreamLines(d, T0 + 20 * 60_000)[0], /swimming in the sky/); assert.match(brain.dreamLines(d, T0 + 200 * 60_000)[0], /piece left/); assert.equal(brain.dreamLines(d, T0 + 900 * 60_000).length, 0);
 });
+
+test('what is written about rain frogs is about other frogs: he is told so, and not what he can or cannot do', () => {
+  const s = life.initialState(T0, 1337), m = { ...brain.emptyMind(T0), browsing: { at: T0 - 60_000, title: 'Desert rain frog', topic: 'rain frogs', extract: 'It cannot swim. It eats moths and beetles.' } };
+  const p = brain.buildPrompt(s, m, T0, 90, {}), all = `${p.system}\n${p.user}`; assert.match(all, /rain frog of your own kind/); assert.match(all, /Nobody who wrote this has met you/); assert.doesNotMatch(all, /you can (?:eat|catch|swim)/i);
+  assert.doesNotMatch(brain.buildPrompt(s, { ...m, browsing: { ...m.browsing, title: 'Basket weaving' } }, T0, 90, {}).user, /Nobody who wrote this has met you/);
+});
