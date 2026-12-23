@@ -763,7 +763,7 @@ function buildAct(s, intent, cap) {
     const u = pat ? { use: 'tinker', doing: `playing a rhythm (${pat}) on`, minutes: 4, restores: { social: 12, curiosity: 14, comfort: 6 } } : usesOf(th);
     const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
     addWalk({ x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 });
-    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? 'making music on it' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(pat ? { pattern: pat } : {}) } });
+    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? (th.bare ? 'tapping on it' : 'making music on it') : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(pat ? { pattern: pat } : {}) } });
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     const friend = v.kind === 'hedgehog', gap = friend ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him

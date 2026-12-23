@@ -1,18 +1,18 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzf';
-import { heightAt } from './terrain.js?v=20261221zzzzf';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzf';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzf';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzf';
-import { growth } from './growth.js?v=20261221zzzzf';
-import * as shapesMod from './shapes.js?v=20261221zzzzf';
-import { stoneEdge, boulder } from './handmade.js?v=20261221zzzzf';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzf';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzf';
+import { HOME, PLACES } from './life.js?v=20261221zzzzl';
+import { heightAt } from './terrain.js?v=20261221zzzzl';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzl';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzl';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzl';
+import { growth } from './growth.js?v=20261221zzzzl';
+import * as shapesMod from './shapes.js?v=20261221zzzzl';
+import { stoneEdge, boulder } from './handmade.js?v=20261221zzzzl';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzl';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzl';
 // looked up by name so an older cached shapes.js cannot break the page
-const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
+const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
 const std = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
@@ -34,7 +34,7 @@ const BUILD = {
   // a structure he is building: ground markers until the first parts arrive, then the parts themselves at real size
   build(c) {
     const g = new THREE.Group();
-    const parts = c.model && c.model.parts && c.model.parts.length ? structure(c.model) : null;
+    const parts = c.model && c.model.parts && c.model.parts.length ? structure(c.model, c.name) : null;
     if (parts) { g.add(parts); g.userData.stage = c.stage || 0; return g; }
     for (const [x, z] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) g.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 6), std(0xa9743f), x, 0.25, z));
     const ring = mesh(new THREE.TorusGeometry(1.05, 0.015, 4, 4), std(0xd9c5a0), 0, 0.03, 0);

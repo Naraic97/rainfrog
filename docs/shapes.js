@@ -1,7 +1,7 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, bodyOf } from './handmade.js?v=20261221zzzzf';
+import { handPart, bodyOf, dryWall, isDryWall, flintFlakes, isFlake } from './handmade.js?v=20261221zzzzl';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome'];
 export const MAX_PARTS = 20;
 export const MODEL_VERSION = 3;
@@ -100,6 +100,29 @@ function boxOf(p) {
   return { min, max };
 }
 const gapOf = (a, b) => [0, 1, 2].map((i) => Math.max(a.min[i] - b.max[i], b.min[i] - a.max[i]));
+// A ring is drawn standing on its edge unless it is turned. One that is meant to go round the body (a rim, a band, a lashing) and was left standing
+// is laid flat round it; and a beater or a loose stick beside a drum lies on the ground, not in the air. Then everything comes down to where it rests.
+const HANDLED = /\b(basket|bucket|pail|kettle|bag|creel|handle\w*|mirror|hoop|wheel|loop|ring)\b/i, STRUCK = /\b(drum|tabor|tom-?tom|bodhran|darbuka|udu|djembe|bongos?|gong)\b/i;
+export function mendParts(parts, name = '') {
+  if (!Array.isArray(parts) || parts.length < 3) return parts;
+  const up = (p) => Math.abs((p.rot || [0])[0]) < 0.2 && Math.abs((p.rot || [0, 0, 0])[2]) < 0.2;
+  const bodies = parts.filter((p) => ['cylinder', 'frustum'].includes(p.shape) && up(p) && Math.max(p.size[0], p.size[2]) > 0.25 && p.size[1] > 0.12).sort((a, b) => b.size[0] * b.size[0] * b.size[1] - a.size[0] * a.size[0] * a.size[1]), B = bodies[0];
+  if (!B) return parts;
+  const wide = Math.max(B.size[0], B.size[2]); let hit = false;
+  const flat = HANDLED.test(name) ? parts : parts.map((p) => { const ex = p.pos[0] - B.pos[0], ez = p.pos[2] - B.pos[2]; if (p.shape === 'torus' && !up(p) && p.size[0] < wide * 0.6 && Math.hypot(ex, ez) > wide * 0.36 && Math.abs(Math.abs(p.rot[0]) - Math.PI / 2) < 0.2) { hit = true; return { ...p, rot: [0, -Math.atan2(ez, ex), 0] }; } // an ear on the side of a pot stands out from it, on its edge
+    if (p.shape !== 'torus' || !up(p) || p.size[0] < wide * 0.75 || p.size[0] > wide * 1.45 || Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) > wide * 0.2) return p; hit = true; return { ...p, rot: [Math.PI / 2, 0, 0] }; });
+  if (!STRUCK.test(name)) return hit ? settleParts(flat) : parts;
+  // the drum itself is put on the ground first, and then what is loose is laid beside it
+  const lying = (p) => ['cylinder', 'capsule'].includes(p.shape) && p.size[1] > wide * 0.42 && p.size[0] < 0.12 && (Math.abs(Math.abs((p.rot || [0, 0, 0])[2]) - Math.PI / 2) < 0.35 || Math.abs(Math.abs((p.rot || [0])[0]) - Math.PI / 2) < 0.35);
+  const beater = flat.filter((p) => lying(p) && p.pos[1] + p.size[0] < Math.max(...flat.filter((q) => !lying(q)).map((q) => boxOf(q).max[1])) - 0.08), S = beater[0]; if (!S && !hit) return parts;
+  const knob = (p) => S && p.shape === 'sphere' && p.size[0] < 0.2 && Math.hypot(p.pos[0] - S.pos[0], p.pos[1] - S.pos[1], p.pos[2] - S.pos[2]) < S.size[1] * 0.75, loose = (p) => beater.includes(p) || knob(p);
+  const drum = settleParts(flat.filter((p) => !loose(p))), out = [...drum]; if (!S) return out;
+  // lying a little way off, slantwise, its knob on its end
+  const r = wide / 2, a = 0.55, len = S.size[1], cx = B.pos[0] + 0.1, cz = B.pos[2] + r + len * 0.18 + 0.12, k = flat.find((p) => knob(p)), kr = k ? k.size[0] / 2 : 0, tilt = k ? Math.asin(Math.max(0, Math.min(0.4, (kr - S.size[0] / 2) / len))) : 0;
+  out.push({ ...S, pos: [cx, S.size[0] / 2 + (k ? Math.sin(tilt) * len / 2 : 0), cz], rot: [0, a, Math.PI / 2 + tilt] });
+  if (k) out.push({ ...k, pos: [cx + Math.cos(a) * len / 2, kr, cz - Math.sin(a) * len / 2] });
+  return out;
+}
 export function settleParts(parts, tol = 0.03, snap = 0.14) {
   if (!Array.isArray(parts) || !parts.length) return parts;
   const P = parts.map((p) => ({ ...p, pos: [...p.pos] }));
@@ -190,7 +213,7 @@ export function buildingPartsFromText(text, room = MAX_BUILD_PARTS, allowed) {
 
 // a group of meshes, shrunk or grown so the whole thing is about `fit` tall, sitting on y = 0
 function partsGroup(THREE, model, name = '', laid = false) {
-  const g = new THREE.Group(), body = bodyOf(model.parts, name);
+  const g = new THREE.Group(), body = bodyOf(model.parts, model.open ? `${name} pot` : name); // open: hollow, and open at the top
   for (const [i, p0] of model.parts.entries()) {
     const p = { ...p0 };
     let [x, y, z] = p.size;
@@ -218,7 +241,7 @@ function partsGroup(THREE, model, name = '', laid = false) {
 }
 // a building is drawn at its real size, standing on the ground
 export function buildStructure(THREE, model, name = '') {
-  const g = partsGroup(THREE, model, name, true);
+  const g = isDryWall(model.parts, name) ? dryWall(THREE, model.parts) : partsGroup(THREE, model, name, true);
   const wrap = new THREE.Group();
   wrap.add(g);
   return wrap;
@@ -228,7 +251,7 @@ const BY_NAME = [['clay', /\bclay\b/i], ['stone', /\b(stones?|pebbles?|flint|roc
 function withMats(model, name) { if (!name || model.parts.some((p) => p.mat)) return model; const m = BY_NAME.find(([, re]) => re.test(name)); return m ? { ...model, parts: model.parts.map((p) => ((p.metal || 0) > 0.3 || p.glow || (p.color === '#d8c9a0' && p.shape === 'torus') ? p : { ...p, mat: m[0] })) } : model; }
 export function buildModel(THREE, model0, fit = 0.26, name = '') {
   const model = withMats(model0, name);
-  const g = partsGroup(THREE, model, name);
+  const parts = mendParts(model.parts, name), g = isFlake(name) ? flintFlakes(THREE, name) : partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
   const k = fit / Math.max(size.x, size.y, size.z, 0.001);
@@ -245,7 +268,7 @@ export const DESIGN_SYSTEM = [
   '{"look":"one sentence, written first: its outline as you would draw it with one line, how wide against how tall, and what holds up what","parts":[{"shape":"box|sphere|cylinder|cone|torus|capsule|frustum|dome","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false,"seg":0}]}',
   'Think about the real object first: its silhouette, its proportions, what sticks out, what is round, what is flat. Get the proportions right before anything else: a drum is as wide as it is tall or wider, a bowl is twice as wide as it is deep, a bench is low and long, legs are at the corners and reach the ground. Parts that belong in a row or a ring are the same size, evenly spaced, and touch. Then build it in layers: the main body, then the details that make it what it is (handle, lid, cap, tip, band, buttons, hands, bristles, strap), then small accents. Use 10 to 22 parts. Never make just one blob. If a description is given, every feature it mentions must be visible in the model (a cracked compass has a visible crack line, a music box has its winding key hole and lid, a jar of buttons has the buttons inside). Real colours and materials, as the object really is.',
   'Space: the whole object fits in about 1 unit across, y is up, and it rests on the ground at y = 0, so a part of height h that sits on the ground has pos y = h / 2. pos is the CENTRE of each part. rot is in radians.',
-  'Shapes: box = [width, height, depth]. sphere = [diameter, diameter, diameter]. cylinder = [diameter, height, diameter], upright along y. cone = [diameter of the base, height, diameter], point up. frustum = [bottom diameter, height, top diameter] (a cup, a lamp shade, a bucket, a tapered tip). dome = [diameter, height, diameter], a half sphere with its flat side down (a lid, a cap, a hill). torus = [outer diameter, tube thickness x5, outer diameter] lying flat on x and y (a ring, a handle). capsule = [diameter, length, diameter], upright, round at both ends. To lay a cylinder, cone or capsule on its side, rotate it by 1.5708 around z (or around x). seg (3 to 24) is how many sides a cylinder, cone or frustum has: seg 6 is a hexagon, seg 4 a square post, 3 a triangle, 0 is smooth.',
+  'Shapes: box = [width, height, depth]. sphere = [diameter, diameter, diameter]. cylinder = [diameter, height, diameter], upright along y. cone = [diameter of the base, height, diameter], point up. frustum = [bottom diameter, height, top diameter] (a cup, a lamp shade, a bucket, a tapered tip). dome = [diameter, height, diameter], a half sphere with its flat side down (a lid, a cap, a hill). torus = [outer diameter, tube thickness x5, outer diameter] standing upright on its edge like a coin on its rim (a handle over the top); for a band, a rim or a lashing that goes ROUND a pot or a drum turn it flat with rot [1.5708, 0, 0]. capsule = [diameter, length, diameter], upright, round at both ends. To lay a cylinder, cone or capsule on its side, rotate it by 1.5708 around z (or around x). seg (3 to 24) is how many sides a cylinder, cone or frustum has: seg 6 is a hexagon, seg 4 a square post, 3 a triangle, 0 is smooth.',
   'Colour like the real thing: natural wood #a9743f, dark wood #6b4426, brass #b5893b, steel #9aa3ab, red paint #b4382f, cream #efe6cf, leaf green #4f8a4a, glass #9fd3e6, black #2a2a2a. Use metal near 0.9 for shiny metal and 0 for cloth, wood, clay and paper. glow true only for something that gives off light.',
   'Example, a pencil lying down: {"parts":[{"shape":"cylinder","size":[0.08,0.9,0.08],"pos":[0,0.04,0],"rot":[0,0,1.5708],"color":"#f2c230","seg":6},{"shape":"cone","size":[0.08,0.14,0.08],"pos":[0.52,0.04,0],"rot":[0,0,-1.5708],"color":"#e8c9a0"},{"shape":"cone","size":[0.03,0.05,0.03],"pos":[0.62,0.04,0],"rot":[0,0,-1.5708],"color":"#2a2a2a"},{"shape":"cylinder","size":[0.085,0.09,0.085],"pos":[-0.45,0.04,0],"rot":[0,0,1.5708],"color":"#b9bec4","metal":0.9},{"shape":"cylinder","size":[0.08,0.07,0.08],"pos":[-0.53,0.04,0],"rot":[0,0,1.5708],"color":"#e07a8a"}]}',
   'Example, a pocket watch lying flat: {"parts":[{"shape":"cylinder","size":[0.5,0.1,0.5],"pos":[0,0.05,0],"color":"#c9a24a","metal":0.9},{"shape":"cylinder","size":[0.43,0.02,0.43],"pos":[0,0.105,0],"color":"#f4efe0"},{"shape":"box","size":[0.02,0.01,0.14],"pos":[0,0.12,-0.06],"color":"#2a2a2a"},{"shape":"box","size":[0.015,0.01,0.19],"pos":[0.07,0.12,0.03],"rot":[0,0.7,0],"color":"#2a2a2a"},{"shape":"cylinder","size":[0.07,0.08,0.07],"pos":[0,0.05,-0.29],"rot":[1.5708,0,0],"color":"#c9a24a","metal":0.9},{"shape":"torus","size":[0.2,0.1,0.2],"pos":[0,0.05,-0.4],"rot":[1.5708,0,0],"color":"#c9a24a","metal":0.9}]}',

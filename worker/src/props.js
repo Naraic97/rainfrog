@@ -18,6 +18,7 @@ const BASE = [
   [/\b(small )?piece of flint\b/i, ['hard', 'sharp', 'brittle', 'small']],
   [/\bflint\b/i, ['hard', 'brittle', 'heavy']],
   [/\b(obsidian|glass)\b/i, ['hard', 'sharp', 'brittle']],
+  [/\bsnail\b.*\bshell\b/i, ['hollow', 'light', 'round', 'smooth', 'brittle']],
   [/\b(shell|seashell|mussel shell|clam shell)\b/i, ['hard', 'brittle', 'sharp']],
   [/\b(flat stones?|slate|slab)\b/i, ['hard', 'heavy', 'flat']],
   [/\b(pebbles?)\b/i, ['hard', 'small', 'round', 'smooth']],

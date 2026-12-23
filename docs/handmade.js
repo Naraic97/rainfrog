@@ -57,6 +57,46 @@ export function bodyOf(parts, name) {
   parts.forEach((p, i) => { if (!['frustum', 'cylinder', 'dome', 'sphere'].includes(p.shape) || !['clay', 'firedclay', 'stone', 'bark', 'mud', undefined].includes(p.mat) || Math.abs((p.rot || [])[0] || 0) > 0.4 || Math.abs((p.rot || [])[2] || 0) > 0.4) return; const v = p.size[0] * p.size[0] * p.size[1]; if (v > big && p.size[1] > 0.1) { big = v; best = i; } });
   return best;
 }
+// many shapes as one, each with a colour of its own
+function together(THREE, list, rough) {
+  const pos = [], col = [], c = new THREE.Color(); for (const [g0, hex, s] of list) { const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position; c.set(hex); g.computeBoundingBox(); const lo = g.boundingBox.min.y, H = Math.max(1e-4, g.boundingBox.max.y - lo); for (let i = 0; i < p.count; i++) { const v = 0.84 + 0.2 * ((p.getY(i) - lo) / H) + 0.05 * wave(p.getX(i) * 6, p.getY(i) * 6, p.getZ(i) * 6, s); pos.push(p.getX(i), p.getY(i), p.getZ(i)); col.push(c.r * v, c.g * v, c.b * v); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, flatShading: true }));
+}
+const GREYS = ['#8f8f86', '#a19c8e', '#7d807d', '#968c7d', '#878d8b', '#aaa598', '#74756f'];
+// a wall of loose stones, as somebody lays one with nothing to hold it: broad flat footings, then stones of every size with each joint crossed by the one above, small ones
+// wedged in the gaps, and a rough top that is never level. It follows what has been designed: as long, as deep and as high in each place, and no higher than he has got
+export function dryWall(THREE, parts) {
+  const B = parts.map((p) => ({ x0: p.pos[0] - p.size[0] / 2, x1: p.pos[0] + p.size[0] / 2, y1: p.pos[1] + p.size[1] / 2, z: p.pos[2], d: p.size[2], h: p.size[1] })), x0 = Math.min(...B.map((b) => b.x0)), x1 = Math.max(...B.map((b) => b.x1)), Z = B.reduce((a, b) => a + b.z, 0) / B.length;
+  const top = (x) => Math.max(0, ...B.filter((b) => x >= b.x0 - 0.03 && x <= b.x1 + 0.03).map((b) => b.y1)), high = Math.max(...B.map((b) => b.y1)), up = B.filter((b) => b.y1 > 0.2), deep = Math.max(0.26, ...(up.length ? up : B).map((b) => Math.min(0.42, b.d))), list = [];
+  const stone = (x, y, z, w, h, d, s, o = {}) => { const g = lump(THREE, w / 2, h / 2, d / 2, { e: 3.4 + rnd(s) * 1.6, k: 3 + rnd(s + 1) * 1.6, amp: 0.1 + rnd(s + 2) * 0.05, s, w: 9, h: 6, taper: 0.86 + rnd(s + 3) * 0.2 }); g.rotateZ(o.lean ?? (rnd(s + 4) - 0.5) * 0.13); g.rotateY((rnd(s + 5) - 0.5) * 0.3); g.translate(x, y, z); list.push([g, GREYS[Math.floor(rnd(s + 6) * GREYS.length)], s]); };
+  let y = 0, s = 11 + x1 * 3, row = 0;
+  while (y < high - 0.05 && row < 12) {
+    const foot = row === 0, hc = foot ? 0.17 : (0.19 - 0.075 * (y / Math.max(0.4, high))) * (0.85 + rnd(s + row) * 0.35), D = foot ? deep * 1.55 : deep * (1.18 - 0.36 * (y / high));
+    for (let x = x0 - rnd(s + row * 7) * 0.12 + (row % 2) * 0.07, k = 0; x < x1 - 0.04 && k < 40; k++) {
+      s += 1.37; const w = Math.min(hc * (1.15 + rnd(s) * (foot ? 1.7 : 1.5)), x1 - x + 0.06), cx = x + w / 2, T = top(cx); x += w * 0.97; if (T < y + hc * 0.45) continue; const h = Math.min(hc * (0.88 + rnd(s + 0.3) * 0.36), T - y + 0.05);
+      if (foot && D > 0.42) { stone(cx, y + h / 2, Z - D * 0.24, w * 1.04, h, D * 0.56, s); stone(cx + 0.05, y + h * 0.48, Z + D * 0.25, w, h * 0.95, D * 0.54, s + 50); } else stone(cx, y + h / 2, Z + (rnd(s + 0.6) - 0.5) * 0.05, w * 1.05, h * 1.08, D * (0.9 + rnd(s + 0.7) * 0.22), s);
+      if (rnd(s + 0.9) < 0.42) for (const f of [-1, 1]) if (rnd(s + f) < 0.6) stone(x, y + hc * (0.2 + rnd(s + 2 * f) * 0.6), Z + f * D * 0.47, 0.065, 0.055, 0.06, s + 90 + f); // a wedge in the gap
+    }
+    y += hc * 0.96; row += 1;
+  }
+  // stones on their edges along the top, where it has got to its height, and one or two that have rolled off
+  if (high > 0.42) for (let x = x0 + 0.08; x < x1 - 0.05;) { s += 2.11; const w = 0.09 + rnd(s) * 0.11, T = top(x + w / 2); if (T > high * 0.82 && rnd(s + 3) > 0.16) stone(x + w / 2, T + 0.035 + rnd(s + 1) * 0.03, Z, w, 0.12 + rnd(s + 2) * 0.07, deep * (0.72 + rnd(s + 4) * 0.25), s, { lean: (rnd(s + 5) - 0.5) * 0.55 }); x += w * (0.95 + rnd(s + 6) * 0.35); }
+  for (let k = 0; k < 3; k++) stone(x0 + (x1 - x0) * rnd(k + 5.5), 0.045, Z + (k % 2 ? 1 : -1) * (deep + 0.16 + rnd(k + 8) * 0.16), 0.13 + rnd(k) * 0.07, 0.09, 0.12, k + 300);
+  const g = new THREE.Group(); g.add(together(THREE, list, 0.96)); return g;
+}
+export const isDryWall = (parts, name) => /\b(wall|screen|wind ?break|dyke|dike)\b/i.test(name || '') && parts.length > 0 && parts.filter((p) => p.mat === 'stone' && p.shape === 'box').length >= parts.length * 0.7;
+// a flake struck off a flint: a thin dark leaf of glassy stone with sharp edges, a ridge or two down its back, thick at the end it was struck from, where a bit of pale rind is left
+export function flintFlakes(THREE, name) {
+  const many = /\b(chips|flakes)\b/i.test(name), list = [], one = (L, W, H, x, z, turn, s) => {
+    const N = 9, rim = [], pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c); for (let i = 0; i < N; i++) { const a = (i / N) * TAU, u = Math.cos(a), w = W * (0.62 + 0.38 * (1 - u) / 2) * (0.88 + rnd(s + i) * 0.24); rim.push([u * L * (u > 0 ? 0.62 : 0.46) * (0.93 + rnd(s + i * 3) * 0.14), 0.012 + 0.02 * rnd(s + i * 5), Math.sin(a) * w * 0.5]); }
+    const r1 = [-L * 0.26, H, W * 0.05], r2 = [L * 0.2, H * 0.62, -W * 0.06], u0 = [0, 0, 0]; for (let i = 0; i < N; i++) { const a = rim[i], b = rim[(i + 1) % N], near = (a[0] + b[0]) / 2 > -L * 0.04 ? r2 : r1; tri(b, a, near); tri(a, b, u0); } for (const f of [1, -1]) { const e = rim.filter((q) => Math.sign(q[2]) === f || q[2] === 0).sort((p, q) => Math.abs(p[0]) - Math.abs(q[0]))[0]; if (f > 0) tri(r1, e, r2); else tri(r1, r2, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.rotateY(turn); g.translate(x, 0, z); list.push([g, ['#5d5d64', '#686469', '#565e65'][Math.floor(rnd(s + 2) * 3)], s]);
+    if (!many) { const c = lump(THREE, L * 0.045, H * 0.2, W * 0.2, { amp: 0.16, s, w: 8, h: 5 }); c.translate(-L * 0.4, H * 0.3, 0); c.rotateY(turn); c.translate(x, 0, z); list.push([c, '#b3a88e', s]); }
+  };
+  if (many) for (let k = 0; k < 5; k++) one(0.3 + rnd(k + 2) * 0.14, 0.17, 0.05, Math.cos(k * 2.3) * 0.2, Math.sin(k * 2.3) * 0.17, k * 1.7, k * 9 + 3); else one(1, 0.56, 0.21, 0, 0, 0.3, 7);
+  const m = together(THREE, list, 0.38); m.material.side = THREE.DoubleSide; const g = new THREE.Group(); g.add(m); return g;
+}
+export const isFlake = (name) => /\bflint\b.*\b(flakes?|chips)\b|\b(flakes?|chips) of flint\b/i.test(name || '') && !/\b(knife|axe|handle|haft\w*)\b/i.test(name || '');
 // the meshes for one part, or null when the plain shape is the right one (things that were made in a factory)
 export function handPart(THREE, p, i, { hollow = false, laid = false } = {}) {
   if (!NATURAL.has(p.mat) || p.glow) return null; const [x, y, z] = p.size, s = i * 3.7 + x * 11 + y * 7 + 1, out = [], M = p.mat;

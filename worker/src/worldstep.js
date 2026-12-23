@@ -24,6 +24,7 @@ import { run } from './steady.js';
 import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
+import { step as drumStep } from './drumhead.js';
 import { hearStep } from './hearing.js';
 import { letGo } from './settled.js';
 import { saltStep } from './salt.js';
@@ -66,6 +67,7 @@ export const SYSTEMS = [
   ['rain in pots', (sim, m) => rainIn(m)],
   ['fish', (sim, m, now, o) => fishStep(sim, m, now, o.rnd)],
   ['whence', (sim, m) => whenceStep(m)],
+  ['drum skins', (sim, m, now) => drumStep(sim, m, now)],
   ['sea water', (sim, m, now) => saltStep(sim, m, now)],
   ['brewing', (sim, m, now, o) => quillSips(sim, brewStep(sim, m, now), now, o.rnd)],
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],

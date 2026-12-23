@@ -1655,7 +1655,7 @@ test('what needs a tool cannot be made without it; he is told, and the tool goes
   assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }] }, 'a drum skin').id, 'hide');
   assert.equal(brain.missingFor({ ...m0, pack: [{ name: 'a bone needle', note: '' }, { name: 'a scrap of leather', note: '' }] }, 'a drum skin'), null);
   // and he is told what he can and cannot do
-  assert.match(brain.buildPrompt(sim, withKnife, T0, 3, {}, env()).user, /You have: a small knife or a saw/);
+  assert.match(brain.buildPrompt(sim, withKnife, T0, 3, {}, env()).user, /You have: a small whittling knife\./);
 });
 
 test('he can make a rough tool by hand only after reading how it was done, a forge only after fire and a kiln, and the tool then unlocks the work', async () => {
@@ -1947,7 +1947,7 @@ test('one time, old pieces he never went back to are taken apart and what they w
     mk('keep1', 'a clay rain-cup', 5, 7, ['clay', 'sticks']),
     mk('nearW', 'a clay drum', W.x - 2, W.z + 1, ['clay', 'rawhide']), // used, but standing by the workshop
     mk('junk1', 'clay thing', 3, -9, ['clay']), mk('junk2', 'clay bowl', -4, -6, ['clay']), mk('junk3', 'clay thing', -6, -10, ['clay']),
-    mk('junk4', 'clay drum', W.x + 1, W.z - 1, ['clay', 'rawhide']),
+    { ...mk('junk4', 'clay drum', W.x + 1, W.z - 1, ['clay', 'rawhide']), skin: { kind: 'rawhide', tight: true, wet: 0 } },
     mk('fresh', 'clay jug', 7, 4, ['clay'], 0.5), // made a little while ago: not old yet
     { id: 'ch1', kind: 'chime', name: 'calls chime', x: -3, z: -6, madeAt: T0 - 9 * 3_600_000, at: T0 - 9 * 3_600_000 },
   ];
@@ -3454,4 +3454,52 @@ test('his face follows it: brows, mouth and colour; and a book is one of a few, 
   const F = await import('../docs/face.js'), p = { sleeping: false }; const ok = F.faceOf({ warm: 70, nerves: { v: 8, kind: null } }, p, T0); assert.ok(ok.sad < 0.05 && ok.worry < 0.05 && ok.cold < 0.05); const cold = F.faceOf({ warm: 14, nerves: { v: 20, kind: 'press' } }, p, T0); assert.ok(cold.cold > 0.9); assert.ok(F.faceOf({ warm: 70, nerves: { v: 60, kind: 'cross' } }, p, T0).cross > 0.9); assert.ok(F.faceOf({ warm: 70, nerves: { v: 50, kind: 'loss' } }, p, T0).sad > 0.9);
   const jump = F.faceOf({ warm: 70, thunder: { at: T0 - 5000 }, nerves: { v: 10 } }, p, T0); assert.equal(jump.fright, 1);
   let other = 0; for (let i = 0; i < 40; i++) { const start = T0 + i * 977_000, sim = { seed: 1337, act: { start, segs: [{ k: 'do', start, end: start + 6e5, use: 'readbook', place: 'nook' }] }, abilities: ['cafe', 'library'], needs: {}, skills: [] }, sat = { topic: 'library: Walden', title: 'Walden, by Henry David Thoreau', at: start - 1e6 }; let asked = ''; await brain.browseStep(sim, { ...brain.emptyMind(T0), reading: { 205: { title: 'Walden', next: 9000, done: false, at: T0 } }, browsed: [sat, sat] }, start + 1000, async (q) => { asked = typeof q === 'string' ? q : JSON.stringify(q); return { title: 'x', extract: 'y', source: 'library' }; }); if (!/Walden/.test(asked)) other++; } assert.ok(other > 15 && other < 38, `${other}`);
+});
+
+test('what he can make things from is what he really holds: words about a thing are not the thing, and a flake is not a saw', async () => {
+  const C = await import('./src/crafts.js'), it = (id, name, note = '', o = {}) => ({ id, name, note, at: T0, uses: 0, ...o }), sh = (id, name, note, o = {}) => it(id, name, note, { where: 'shelf', from: 'pack', looked: 0, ignored: 0, ...o });
+  // the very things he had on the day it went wrong
+  const m = { ...brain.emptyMind(T0), started: T0, pack: [it('p1', 'a small hand drum'), it('p2', 'stone cup', '', { src: { by: 'quill' } }), it('p3', 'a bark-shred pad'), it('p4', 'a scrap of leather'), it('p5', 'A small piece of charcoal', 'It leaves dark marks.')], workshop: { items: [sh('s0', 'a brass music box with no key', 'There is a small hole where a crank should go.'), sh('s2', 'a cracked pocket compass', 'The needle swings and settles in a direction that is not quite north.'), sh('o2', 'A smooth snail shell with no snail inside', 'I found it under the damp roots.'), sh('o26', 'dried rawhide cap', 'A rough, pale hide cap', { made: true }), sh('o32', 'a sharp flint flake', 'struck off a piece of flint. It has a thin, sharp edge'), sh('o34', 'rough wooden pegs', '', { made: true }), it('b1', 'button', '', { where: 'bench', button: true })], nextId: 40, history: [] },
+    creations: [{ id: 'c1', kind: 'own', name: 'clay drum', desc: 'tied with cord, sounding like a horn', mats: ['clay', 'rawhide'], x: 1, z: 1, at: T0 }, { id: 'c2', kind: 'build', name: 'low stone wind screen', x: 5, z: 1, at: T0, done: true, model: null }, { id: 'c3', kind: 'own', name: 'clay bench', x: 2, z: 5, at: T0 }] };
+  const st = brain.stockOf(m), has = (id) => st.find((x) => x.id === id);
+  assert.ok(!has('planks'), 'a flake does not saw boards'); assert.ok(!has('cord') && !has('metal') && !has('glass') && !has('light') && !has('bone'));
+  assert.deepEqual(has('leather').from, ['a scrap of leather']); assert.deepEqual(has('bark').from, ['a bark-shred pad']); assert.deepEqual(has('rawhide').from, ['dried rawhide cap']); assert.deepEqual(has('clay').from, []);
+  assert.equal(brain.missingFor(m, 'a stitched leather pouch').id, 'needle', 'the needle of a compass sews nothing'); assert.equal(brain.missingFor(m, 'carve a wooden spoon'), null, 'the flake on the shelf still whittles');
+  assert.ok(!(await import('./src/props.js')).isCutter({ name: 'A smooth snail shell with no snail inside' }));
+  const say = brain.buildPrompt(life.initialState(T0, 1337), m, T0, 3, {}, env()).user; assert.match(say, /leather \(a scrap of leather, and no more than that\)/); assert.match(say, /You have: a sharp flint flake\./); assert.doesNotMatch(say, /knife or a saw|cut planks/);
+  // what he has found out: only what there is something to show for, and it says what
+  const g = C.craftsPublic(m).flatMap((x) => x.items), d = (l) => g.find((x) => x.label === l);
+  assert.equal(d('a sharp flake').by, 'a sharp flint flake'); assert.equal(d('carving').by, 'rough wooden pegs'); assert.equal(d('a dry stone wall').by, 'low stone wind screen'); assert.ok(d('working a skin').done && !d('an instrument').done && d('furniture').done && d('shaping clay').done);
+  for (const l of ['a door', 'a shelter', 'cord', 'knots', 'needle and thread', 'leather', 'charcoal', 'weaving']) assert.ok(!d(l).done, l);
+  // what was ticked off wrongly before goes, once; what he did and used up stays
+  const old = C.craftStep({}, { ...m, crafted: { door: 5, house: 5, flake: 7, ember: 9, claypot: 3 } }, T0); assert.deepEqual(Object.keys(old.crafted).filter((k) => ['door', 'house'].includes(k)), []); assert.equal(old.crafted.flake, 7); assert.equal(old.crafted.ember, 9); assert.equal(C.craftStep({}, old, T0 + 5), old);
+  const gone = { ...old, workshop: { items: [] }, creations: [] }; assert.ok(C.craftsPublic(gone).flatMap((x) => x.items).find((x) => x.label === 'carving').done);
+  assert.equal(brain.publicState(life.initialState(T0, 1337), m, T0).materials.find((x) => x.id === 'leather').from[0], 'a scrap of leather');
+});
+
+test('a drum he has set down is a hollow shell until he has really got a skin to stay on one; a drum he was given is a drum', async () => {
+  const D = await import('./src/drumhead.js'), P = (shape, size, pos, mat) => ({ shape, size, pos, rot: [0, 0, 0], mat, color: '#888888', metal: 0, glow: false, seg: 0 });
+  const drum = { id: 'd1', kind: 'own', name: 'clay drum', x: 2, z: 2, at: T0 - 9e6, madeAt: T0 - 9e6, mats: ['clay', 'rawhide', 'leather'], model: { v: 3, parts: [P('cylinder', [0.7, 0.47, 0.7], [0, 0.24, 0], 'clay'), P('cylinder', [0.77, 0.05, 0.77], [0, 0.48, 0], 'rawhide'), P('torus', [0.77, 0.17, 0.77], [0, 0.45, 0], 'leather')] } };
+  const it = (id, name, o = {}) => ({ id, name, note: '', at: T0, uses: 0, ...o }), m = { ...brain.emptyMind(T0), started: T0, creations: [drum], pack: [it('p1', 'a small hand drum'), it('p2', 'hide skin', { wet: 80 }), it('p3', 'a crude cord', { made: true })] }, sim = life.initialState(T0, 1337);
+  const pub = brain.publicState(sim, m, T0), c = pub.creations[0]; assert.ok(c.model.parts.every((p) => p.mat === 'clay') && c.model.parts.length === 1 && !c.mats.includes('rawhide')); assert.equal(m.creations[0].model.parts.length, 3, 'the drawing itself is kept'); assert.ok(!life.playable(c));
+  assert.match(brain.buildPrompt(sim, m, T0, 3, {}, env()).user, /clay drum" \(a hollow shell, open at the top\)/); assert.deepEqual(brain.partsMadeOf(drum), ['clay'], 'no hide comes out of a bare shell');
+  const C = await import('./src/crafts.js'); assert.ok(!C.craftsPublic(m).flatMap((x) => x.items).find((x) => x.label === 'an instrument').done); assert.equal(pub.pack[0].name, 'a small hand drum'); assert.doesNotMatch(pub.pack[0].now, /shell/);
+  // trying it: every way of getting it wrong shows for itself, and none of it says what would have done
+  const on = [{ type: 'made', id: 'd1', name: 'clay drum', c: drum }], go = (items, intent = 'to stretch the skin over the drum and tie it') => D.work({ intent, on: ['clay drum'] }, items, on, T0);
+  assert.match(go([it('p4', 'a scrap of leather')]).fact, /open again/); assert.match(go([it('p2', 'hide skin', { wet: 5 }), m.pack[2]]).fact, /stiff/); assert.match(go([m.pack[1]]).fact, /sank in/); assert.equal(go([it('p9', 'a grey stone')]), null); assert.equal(D.work({ intent: 'to stretch it over' }, [m.pack[1]], [], T0), null);
+  const ok = go([m.pack[1], m.pack[2]]); assert.deepEqual(ok.used, ['p2', 'p3']); let n = { ...m, creations: [{ ...drum, skin: ok.head.skin }], pack: [m.pack[0]] };
+  assert.ok(D.view(n.creations[0]).bare && D.view(n.creations[0]).model.parts.length === 3, 'it is on, and still wet'); for (let h = 0; h < 14; h++) n = D.step({ weather: { kind: 'clear', tempC: 15 } }, n, T0 + h * 3600_000); assert.ok(n.creations[0].skin.tight && n.skinned && n.events.some((e) => /dried/.test(e.label))); assert.ok(life.playable(D.view(n.creations[0]))); assert.ok(C.craftsPublic(n).flatMap((x) => x.items).find((x) => x.label === 'an instrument').done);
+  assert.ok(D.start({ ...n, pack: [it('p2', 'hide skin')] }, { kind: 'own', name: 'a new drum', madeAt: T0 }).skin && !D.start(m, { kind: 'own', name: 'a new drum' }).skin && !D.isDrum({ kind: 'own', name: 'a pair of drum sticks' }));
+});
+test('a ring that goes round a drum lies flat, the drum stands on the ground and its stick lies beside it', async () => {
+  const S = await import('../docs/shapes.js'), P = (shape, size, pos, rot = [0, 0, 0]) => ({ shape, size, pos, rot, mat: 'clay' }), was = [P('cylinder', [0.62, 0.08, 0.62], [0, 0.255, 0]), P('cylinder', [0.7, 0.47, 0.7], [0, 0.505, 0]), P('torus', [0.75, 0.2, 0.75], [0, 0.415, 0]), P('capsule', [0.045, 0.46, 0.045], [0.02, 0.24, 0.421], [0, 0.12, 1.5708]), P('sphere', [0.1, 0.1, 0.1], [0.24, 0.265, 0.395])];
+  const now = S.mendParts(was, 'clay drum'); assert.ok(Math.abs(now.find((p) => p.shape === 'torus').rot[0] - Math.PI / 2) < 0.01); const foot = now.find((p) => p.size[1] === 0.08); assert.ok(foot.pos[1] - 0.04 < 0.01, 'on the ground'); assert.ok(now.find((p) => p.shape === 'capsule').pos[1] < 0.08 && now.find((p) => p.shape === 'sphere').pos[1] <= 0.051); assert.equal(now.length, 5);
+  assert.equal(S.mendParts(was, 'a reed basket').find((p) => p.shape === 'torus').rot[0], 0, 'a handle stays a handle'); assert.equal(S.mendParts([was[0]], 'clay bowl').length, 1);
+});
+
+test('a wall of loose stones is drawn as one, a flake as a flake, and the ear of a pot stands out from its side', async () => {
+  const H = await import('../docs/handmade.js'), S = await import('../docs/shapes.js'), box = (w, h, x, y) => ({ shape: 'box', size: [w, h, 0.3], pos: [x, y, 0], rot: [0, 0, 0], mat: 'stone' });
+  assert.ok(H.isDryWall([box(2, 0.1, 0, 0.05), box(0.3, 0.5, 0.8, 0.3)], 'low stone wind screen') && !H.isDryWall([{ ...box(1, 1, 0, 0), mat: 'reeds' }], 'a reed screen') && !H.isDryWall([box(1, 1, 0, 0)], 'stone bench'));
+  for (const n of ['a sharp flint flake', 'flint flake', 'sharp flake of flint', 'a few flint chips']) assert.ok(H.isFlake(n), n); for (const n of ['a small piece of flint', 'a flint flake knife', 'wood chips']) assert.ok(!H.isFlake(n), n);
+  const m = S.mendParts([{ shape: 'frustum', size: [0.44, 0.74, 0.6], pos: [0, 0.37, 0], rot: [0, 0, 0] }, { shape: 'torus', size: [0.27, 0.3, 0.27], pos: [0.325, 0.5, 0], rot: [1.5708, 0, 0] }, { shape: 'torus', size: [0.66, 0.3, 0.66], pos: [0, 0.74, 0], rot: [0, 0, 0] }], 'a clay cup'); assert.equal(m[1].rot[0], 0); assert.ok(m[2].rot[0] > 1.5);
 });

@@ -1,8 +1,8 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzf';
-import { heightAt } from './terrain.js?v=20261221zzzzf';
-import { buildModel } from './shapes.js?v=20261221zzzzf';
+import { PLACES } from './life.js?v=20261221zzzzl';
+import { heightAt } from './terrain.js?v=20261221zzzzl';
+import { buildModel } from './shapes.js?v=20261221zzzzl';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
@@ -46,6 +46,7 @@ export function makeWorkshop(THREE, scene) {
   // a few tools hung on the back wall, so it looks lived in
   box(hut, 0.06, 0.4, 0.04, tin, -0.9, 1.0, -0.98);
   box(hut, 0.24, 0.06, 0.04, tin, -0.9, 1.22, -0.98);
+  const glow = new THREE.PointLight(0xffe2ae, 0, 5, 1.2); glow.position.set(0, 1.7, 0.9); hut.add(glow); // lit while somebody is looking in
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe7a8 }));
   lamp.position.set(0.9, 1.75, -0.5); hut.add(lamp);
 
@@ -87,7 +88,7 @@ export function makeWorkshop(THREE, scene) {
         const mm = buildModel(THREE, it.model, sizeOf(it));
         mm.position.set(slot.x, slot.y, slot.z);
         mm.rotation.y = (hash(it.id) % 360) * 0.0174;
-        mm.userData.item = true;
+        mm.userData.item = it.id;
         slot.g.add(mm);
         continue;
       } catch { /* one bad drawing does not empty the shelves: it gets a plain shape instead */ }
@@ -100,7 +101,7 @@ export function makeWorkshop(THREE, scene) {
       m.position.set(slot.x, slot.y + z * 0.7, slot.z);
       m.rotation.y = (h % 360) * 0.0174;
       if (kind === 3) m.rotation.x = Math.PI / 2;
-      m.userData.item = true;
+      m.userData.item = it.id;
       slot.g.add(m);
     }
   }
@@ -125,7 +126,12 @@ export function makeWorkshop(THREE, scene) {
   const radioNotes = makeNotes(THREE, rg, 7, 1); radioNotes.group.position.set(0, 1.0, 0.25);
   const rings = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 6, 28), new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0 })); r.position.set(0, 0.95, 0.15); rg.add(r); return r; });
 
+  // what stands on the bench, the shelves and the shrine, where it is just now
+  const W = new THREE.Vector3(), lying = () => [hut, tableG].flatMap((g) => g.children.filter((c) => c.userData.item).map((c) => { c.getWorldPosition(W); return { id: `item:${c.userData.item}`, x: W.x, y: W.y + 0.1, z: W.z, r: 0.17 }; }));
+  // where to stand to see into it
+  const front = { x: hut.position.x, y: hut.position.y + 1.85, z: hut.position.z, yaw: hut.rotation.y };
   return {
+    lying, front, light(on, dt) { glow.intensity += ((on ? 5 : 0) - glow.intensity) * Math.min(1, dt * 3); },
     // state: { items, radioOn, radioLevel }
     update(t, state) {
       setItems(state.items || []);

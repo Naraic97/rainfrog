@@ -7,6 +7,7 @@ import * as mind from '../../engine/mind.mjs';
 import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
+import { isShell } from './drumhead.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
@@ -67,9 +68,9 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
   const triesOf = (x) => (x.designRev === OWN_REV ? x.designTries || 0 : 0);
   const c = (m.creations || []).find((x) => x.kind === 'own' && !(x.designRev === OWN_REV && (x.designOk || triesOf(x) >= 3)));
   if (!c) return m;
-  const allowed = materialsOf(m);
+  const allowed = materialsOf(m).filter((k) => !isShell(c) || !['rawhide', 'leather', 'cord'].includes(k)); // a drum with no skin on it is a shell
   const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + OWN_BRIEF + '\n' + materialRules(allowed);
-  const res = await ask(system, `Design: ${c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
+  const res = await ask(system, `Design: ${isShell(c) ? `a hollow shell for ${c.name}, open at the top, with nothing over it` : c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text, allowed) : null;
   const mats = model ? [...new Set(model.parts.map((p) => p.mat).filter(Boolean))] : null;
   const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model, mats, designOk: true } : {}), designRev: OWN_REV, designTries: triesOf(x) + (model ? 0 : 1) } : x));

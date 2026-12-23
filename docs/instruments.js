@@ -40,7 +40,10 @@ export function instrumentNotes(c) {
   const stuff = stuffOf(c), k = sizeK(c), h = hash(c.id || c.name), v = h % 3;
   const N = [];
   const tone = (wave, from, to, at, dur, gain, extra = {}) => N.push({ wave, from, to, at, dur, gain, ...extra });
-  if (fam === 'drum') {
+  if (fam === 'drum' && c.bare) {
+    // only a hollow shell: a dull knock with a finger, twice, and nothing that rings
+    for (const [at, vel] of [[0, 1], [0.55, 0.7]]) { tone('sine', 330 * k, 255 * k, at, 0.09, 0.34 * vel, { low: 900 }); tone('noise', 0, 0, at, 0.025, 0.12 * vel, { low: 1800, high: 300 }); }
+  } else if (fam === 'drum') {
     // a deep thump with the pitch dropping, and a soft slap of the hand or stick on the skin
     const base = ({ clay: 125, wood: 165, stone: 230, reed: 150, other: 145 })[stuff] * k;
     const ring = stuff === 'clay' ? 0.42 : stuff === 'stone' ? 0.16 : 0.3;

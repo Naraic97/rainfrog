@@ -33,7 +33,7 @@ export function strike(m, now, roll, flint = flintIn(m)) {
   let sentence, got = null, outcome;
   if (roll < 0.55) {
     outcome = 'flake';
-    got = { id: `p${packNext}`, name: FLAKE.name, note: FLAKE.note, at: now, uses: 0 };
+    got = { id: `p${packNext}`, name: FLAKE.name, note: FLAKE.note, at: now, uses: 0, made: true };
     packNext += 1;
     pack = wear();
     pack = strikes >= FLINT_STRIKES ? pack.filter((x) => x.id !== flint.id) : pack;
@@ -48,7 +48,7 @@ export function strike(m, now, roll, flint = flintIn(m)) {
       const n = (heap.chips || 2) + 1;
       pack = pack.map((x) => (x.id === heap.id ? { ...x, chips: n, note: `${n} thin chips knocked off flint. Too small to hold as a blade, but each has an edge`, lastUsedAt: now } : x));
     } else {
-      pack = [...pack, { id: `p${packNext}`, name: 'a few flint chips', note: '2 thin chips knocked off flint. Too small to hold as a blade, but each has an edge', chips: 2, at: now, uses: 0 }];
+      pack = [...pack, { id: `p${packNext}`, name: 'a few flint chips', note: '2 thin chips knocked off flint. Too small to hold as a blade, but each has an edge', chips: 2, at: now, uses: 0, made: true }];
       packNext += 1;
     }
     sentence = 'struck my flint with a stone and only thin chips came off. Too small for a blade, but I kept them';
