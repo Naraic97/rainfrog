@@ -27,13 +27,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # the newest copy, not the one from when this was put in the queue: another wake may have finished since
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 50
+      # the timer here is only a spare for the Worker's. If he has been awake in the last hour it leaves him be
+      - name: Has he only just been awake?
+        id: recent
+        run: |
+          last=$(git log -1 --grep='^wake: ' --format=%ct || true)
+          if [ "${{ github.event_name }}" = schedule ] && [ -n "$last" ] && [ $(( $(date +%s) - last )) -lt 3600 ]; then echo "skip=yes" >> "$GITHUB_OUTPUT"; echo "he was awake less than an hour ago"; fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install browser tools
+        if: steps.recent.outputs.skip != 'yes'
         run: npm ci --prefix engine --no-audit --no-fund
       - name: Look around (pictures from where he stands, described in words)
+        if: steps.recent.outputs.skip != 'yes'
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -41,6 +53,7 @@ jobs:
           CLAUDE_FAST_MODEL: ${{ vars.CLAUDE_FAST_MODEL }}
         run: node engine/snap.mjs
       - name: Wake the frog
+        if: steps.recent.outputs.skip != 'yes'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
@@ -53,8 +66,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node engine/wake.mjs
       - name: Check the world still loads
+        if: steps.recent.outputs.skip != 'yes'
         run: node engine/smoke.mjs
       - name: Save what changed
+        if: steps.recent.outputs.skip != 'yes'
         run: |
           git config user.name "rainfrog"
           git config user.email "rainfrog@users.noreply.github.com"
