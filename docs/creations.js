@@ -1,14 +1,15 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzzt';
-import { heightAt } from './terrain.js?v=20261221zzzt';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzt';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzt';
-import { growth } from './growth.js?v=20261221zzzt';
-import * as shapesMod from './shapes.js?v=20261221zzzt';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzt';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzt';
+import { HOME } from './life.js?v=20261221zzzu';
+import { heightAt } from './terrain.js?v=20261221zzzu';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzu';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzu';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzu';
+import { growth } from './growth.js?v=20261221zzzu';
+import * as shapesMod from './shapes.js?v=20261221zzzu';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzu';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzu';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -372,6 +373,7 @@ export function makeCreations(scene) {
     return g;
   }
   const sig = (o) => `${o.up || 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
+  const stance = makeStance(THREE);
   function syncSmall(list) {
     const ids = new Set(), spots = [];
     for (const o0 of Array.isArray(list) ? list : []) {
@@ -383,7 +385,7 @@ export function makeCreations(scene) {
       if (had && had.sig === sig(o)) continue;
       if (had) scene.remove(had.g);
       const g = smallThing(o);
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28;
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!o.up && !Number(o.y) && !o.water && !o.art) stance.lean(g, hash(o.id) * 6.28, slopeAt(o.x, o.z, 0.2), 1); // it lies the way the ground does
       scene.add(g); small.set(o.id, { g, sig: sig(o) });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }

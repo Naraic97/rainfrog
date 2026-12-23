@@ -578,7 +578,8 @@ export function makeFrog() {
     for (const ft of feet) {
       const kick = Math.sin(stroke + 0.4) * cur.swim;
       ft.g.position.z = ft.z + (-air * 0.2 + Math.max(0, -hopS) * 0.08) * hopW + hopC * ft.side * 0.17 * wad - (0.3 + kick * 0.25) * cur.swim;
-      ft.g.position.y = ft.y + air * 0.16 * hopW + Math.max(0, hopS * ft.side * -1) * 0.13 * wad - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
+      const under = (motion.feet && motion.feet[ft.side < 0 ? 0 : 1]) || 0; ft.on = (ft.on || 0) + (under * (1 - cur.swim) - (ft.on || 0)) * (1 - Math.exp(-dt * 14)); // the ground under this foot, when it is not level
+      ft.g.position.y = ft.y + ft.on * (1 - air) + air * 0.16 * hopW + Math.max(0, hopS * ft.side * -1) * 0.13 * wad - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
       // sat down: legs splay out in front and the toes wiggle
       ft.g.position.z += 0.2 * cur.slump;
       ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);

@@ -1,7 +1,7 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzt';
-import { PLACES, CAFE } from './life.js?v=20261221zzzt';
+import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzu';
+import { PLACES, CAFE } from './life.js?v=20261221zzzu';
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
 export function pathDistance(x, z) {
@@ -86,7 +86,7 @@ export function makeTrees(THREE, scene) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), look = new Map(TREES.map((t) => [t.id, parts(t)]));
   const m = new THREE.Matrix4(), tm = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), col = new THREE.Color();
   let meshes = [], state = {}, sig = null, first = true; const falling = new Map();
-  const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (t.kind === 'yew' || t.kind === 'pine' ? 0.35 : !t.big && t.s < 1.2 ? 0.2 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
+  const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (t.kind === 'yew' || t.kind === 'pine' ? 0.35 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
   const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
   function draw(now) {
     const lists = {}; const add = (t, part, size, tilt, dir) => { // tilt: how far over it has gone, toward dir

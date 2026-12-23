@@ -1,9 +1,10 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzzt';
-import { owlAt } from './owl.js?v=20261221zzzt';
-import { clearSpot } from './life.js?v=20261221zzzt';
+import { heightAt } from './terrain.js?v=20261221zzzu';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzu';
+import { owlAt } from './owl.js?v=20261221zzzu';
+import { clearSpot } from './life.js?v=20261221zzzu';
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
 const tube = (pts, r, m, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 40, r, 10); if (taper) { const p = g.attributes.position, q = V(), n = 41; for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 11) / (n - 1), a = c.getPointAt(u); q.fromBufferAttribute(p, i).sub(a).multiplyScalar(1 - u * taper).add(a); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); } return new THREE.Mesh(g, m); };
@@ -78,6 +79,7 @@ export const BODY = {
 // how far each goes from where it settled, and how it goes about it
 const GAIT = { snail: [0.7, 0.012], moth: [1.2, 0.5], robin: [1.5, 0.23], beetle: [1.0, 0.11], mouse: [1.4, 0.2], toad: [0.6, 0.05] };
 export function makeVisitors(scene, life) {
+  const stance = makeStance(THREE);
   let cur = null, owl = null, turn = 0; const out = { owl: null, group: null, kind: null, x: 0, z: 0, yaw: 0 };
   const hit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial());
   return Object.assign(out, {
@@ -95,7 +97,7 @@ export function makeVisitors(scene, life) {
       const [reach, sp] = GAIT[v.kind], leg = Math.floor(now / 14000), r = (k) => life.rnd(seed, leg * 60000, 900 + k), a = r(1) * 6.283, d = Math.sqrt(r(2)) * reach, met = frog && Math.hypot(frog.x - cur.x, frog.z - cur.z) < 1.9, tx = cur.at.x + Math.cos(a) * d, tz = cur.at.z + Math.sin(a) * d, dx = tx - cur.x, dz = tz - cur.z, far = Math.hypot(dx, dz), go = far > 0.05 && !(met && v.kind !== 'moth');
       if (far > 6) { cur.x = tx; cur.z = tz; } else if (go) { const s = Math.min(far, sp * 2.4 * dt * (v.kind === 'mouse' ? 2 : 1)); cur.x += (dx / far) * s; cur.z += (dz / far) * s; }
       const want = met ? Math.atan2(frog.x - cur.x, frog.z - cur.z) : go ? Math.atan2(dx, dz) : cur.yaw; cur.yaw += Math.atan2(Math.sin(want - cur.yaw), Math.cos(want - cur.yaw)) * Math.min(1, dt * (v.kind === 'snail' ? 0.8 : 5)); cur.go += ((go ? 1 : 0) - cur.go) * Math.min(1, dt * 6); cur.shy += ((met && frog.moving ? 0.8 : 0) - cur.shy) * Math.min(1, dt * 1.5);
-      const y = heightAt(cur.x, cur.z), k = Math.min(1, (now - v.start) / 20000, (v.end - now) / 20000); cur.b.g.position.set(cur.x, y, cur.z); cur.b.g.rotation.y = cur.yaw; cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * k));
+      const y = heightAt(cur.x, cur.z), k = Math.min(1, (now - v.start) / 20000, (v.end - now) / 20000); cur.b.g.position.set(cur.x, y, cur.z); stance.lean(cur.b.g, cur.yaw, v.kind === 'moth' ? { x: 0, z: 0 } : slopeAt(cur.x, cur.z, 0.2), 0.9); cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * k));
       cur.b.tick(t, { go: cur.go, shy: cur.shy, rest: v.kind === 'moth' && r(3) < 0.3 && cur.go < 0.2, sing: (v.kind === 'robin' && r(4) < 0.35) || (v.kind === 'toad' && r(4) < 0.25) });
       out.group = cur.b.g; out.kind = v.kind; out.x = cur.x; out.z = cur.z; out.yaw = cur.yaw; return v;
     },

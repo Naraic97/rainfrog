@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zzzt';
+import { PLACES, CAFE } from './life.js?v=20261221zzzu';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -17,7 +17,8 @@ addBox(PLACES.workshop, 2.1, 2.8, 2.2);   // the workshop shed
 addBox(PLACES.radio, 0.9, 0.9, 0.7);      // the radio on its crate
 { const s = out(PLACES.shrine, 0.9); circles.push({ x: s.x, z: s.z, r: 0.7 }); } // the offering shrine
 { const m = out(PLACES.mailbox, 0.9); circles.push({ x: m.x, z: m.z, r: 0.28 }); } // the mailbox post
-export const addSolids = (list) => { for (const c of list || []) circles.push(c); };
+// things that grow or lie there. His body is rounder than the space he needs to squeeze by a table, so he keeps his whole width clear of these
+export const addSolids = (list) => { for (const c of list || []) { c.wide = true; circles.push(c); } };
 // the things he has made: replaced each time the list changes (so a thing that goes away stops being in the way)
 let madeCircles = [];
 export function setMadeSolids(list) { for (const c of madeCircles) { const i = circles.indexOf(c); if (i >= 0) circles.splice(i, 1); } madeCircles = (list || []).map((c) => ({ x: c.x, z: c.z, r: c.r })); circles.push(...madeCircles); }
@@ -27,7 +28,7 @@ export function pushOut(x, z, r0 = 0.4) {
   for (let pass = 0; pass < 6; pass++) { // pushed off one thing he can land against another, so it is looked over until he stands clear
     r = r0; const x0 = x, z0 = z;
     for (const c of circles) {
-      const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), min = c.r + r;
+      const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), min = c.r + (c.wide && r0 >= 0.6 ? 0.92 : r);
       if (d < min) { const k = d > 1e-4 ? min / d : 0; x = d > 1e-4 ? c.x + dx * k : c.x + min; z = d > 1e-4 ? c.z + dz * k : c.z; }
     }
     for (const b of boxes) {

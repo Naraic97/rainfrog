@@ -3359,3 +3359,8 @@ test('asking how opens an old craft book at the part about it, and he can read o
     assert.notEqual((await M.browse('how: mending a bicycle', { paged: true })).source, 'craft', 'nothing in the old books: the encyclopedia');
   } finally { globalThis.fetch = old; }
 });
+
+test('with nothing left to do he thinks again soon, but saves some thoughts for the evening', () => {
+  const noon = Date.parse('2026-12-23T12:00:00Z'), sim = { ...life.initialState(noon, 1337), queue: [], act: null }, m = { ...brain.emptyMind(), day: '2026-12-23', thinksToday: 30, nextThinkAt: noon + 6 * 60_000, thoughts: [{ at: noon - 5 * 60_000, text: 'hm' }] }, c = { maxPerDay: 120, every: 12 };
+  assert.equal(brain.shouldThink(sim, m, noon, c), true); assert.equal(brain.shouldThink({ ...sim, queue: [{ a: 'go' }] }, m, noon, c), false, 'busy'); assert.equal(brain.shouldThink(sim, { ...m, thinksToday: 80 }, noon, c), false, 'too many already by noon'); assert.equal(brain.shouldThink(sim, { ...m, thoughts: [{ at: noon - 60_000, text: 'hm' }] }, noon, c), false, 'only just thought');
+});

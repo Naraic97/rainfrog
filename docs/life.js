@@ -673,7 +673,7 @@ function roundLump(c, a, b) {
 export function clearSpot(p) { let q = p; for (let i = 0; i < 4; i++) { const n = clearOnce(q); if (n === q || Math.hypot(n.x - q.x, n.z - q.z) < 0.02) return n; q = n; } return q; }
 function clearOnce(p) {
   if (inHome(p)) { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz); return r > 1.75 && !atMouth(p) ? { x: HOME.x + (dx / r) * 1.75, z: HOME.z + (dz / r) * 1.75 } : p; } // indoors he stands clear of the earth wall
-  if (dist(p, PLACES.hill) < 0.4) return { ...TOP.hill };
+  if (p.x === PLACES.hill.x && p.z === PLACES.hill.z) return { ...TOP.hill }; // only when the hill is where he means to go: passing the foot of it is not going up it
   for (const id in BESIDE) if (dist(p, PLACES[id]) < 0.4) return { ...BESIDE[id] }; // the middle of the log is not a place to stand
   { // in the cafe he keeps to the open floor, clear of the counter, the desk and the shelves, unless he is going to one of his own spots there; and nobody stands in its walls
     const l = CAFE.local(p), own = [CAFE.pc, CAFE.pcVia, CAFE.nook, CAFE.nookVia, CAFE.doorIn, CAFE.doorOut].some((q) => dist(p, q) < 0.3), W = CAFE.hw + 0.7, D = CAFE.hd + 0.7;
@@ -771,11 +771,15 @@ function buildAct(s, intent, cap) {
     addWalk(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 }));
     addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
   } else if (intent.a === 'wander') {
-    const ang = rnd(s.seed, t, 7) * Math.PI * 2;
-    const rad = 2 + rnd(s.seed, t, 8) * 3;
-    addWalk(clampIsland({ x: at.x + Math.cos(ang) * rad, z: at.z + Math.sin(ang) * rad }));
-    const a = ACTIONS.wander;
-    addDo({ ms: a.minutes * MIN, extra: { use: 'wander', doing: a.doing, restores: a.restores, cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } });
+    // a real wander: off one way, a pause to look at something, then on another way. Not round and round the same spot
+    const a = ACTIONS.wander, stops = 4, share = Object.fromEntries(Object.entries(a.restores).map(([k, v]) => [k, v / stops])); let way = rnd(s.seed, t, 7) * Math.PI * 2;
+    for (let i = 0; i < stops; i++) {
+      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, r = Math.hypot(at.x, at.z); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
+      if (Math.hypot(to.x, to.z) > 14 && Math.hypot(to.x, to.z) > r) { way = Math.atan2(-at.z, -at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
+      addWalk(clampIsland(to));
+      addDo({ ms: (a.minutes * MIN) / stops, extra: { use: 'wander', doing: a.doing, restores: share, ...(i === stops - 1 ? { cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } : {}) } });
+      way += (rnd(s.seed, t, 100 + i) - 0.5) * 2.4;
+    }
   } else if (intent.a === 'amble') {
     // a short stroll to somewhere nearby, a pause to look about, then on to the next thing
     const ang = rnd(s.seed, t, 31) * Math.PI * 2;
@@ -979,7 +983,7 @@ export function advance(state, now) {
 // Nothing here changes the state. It is all worked out from the clock, so every viewer sees the same frog.
 
 // how far it potters about while it waits, thinks, or has a look round (in island units)
-const STROLL = { comb: 1.3, rootle: 1.1, wade: 1.6, greet: 0.35, wander: 1.8, look: 0.8, say: 0.3, amble: 1.0 }; // waiting and thinking are done sitting still
+const STROLL = { comb: 1.3, rootle: 1.1, wade: 1.6, greet: 0.35, wander: 0.7, look: 0.8, say: 0.3, amble: 1.0 }; // waiting and thinking are done sitting still
 const GAIT = 0.38; // how often it stops and starts while pottering (radians per second)
 
 // where it is, and which way it is heading, as it potters about around `seg.at`

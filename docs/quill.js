@@ -2,8 +2,8 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzt';
-import { makeDen } from './den.js?v=20261221zzzt';
+import { heightAt } from './terrain.js?v=20261221zzzu';
+import { makeDen } from './den.js?v=20261221zzzu';
 
 const SPEED = 1.5;
 
@@ -115,7 +115,7 @@ export function makeQuill(THREE, scene, life) {
     const gy = heightAt(pos.x, pos.z);
     root.visible = true;
     root.position.set(pos.x, gy, pos.z);
-    root.rotation.y = heading;
+    root.rotation.set(0, heading, 0);
     const breathe = Math.sin(t * 2.1) * 0.015;
     g.position.y = Math.abs(Math.sin(phase)) * 0.05 * walkK - curl * 0.14;
     g.rotation.z = Math.sin(phase) * 0.07 * walkK;
@@ -137,5 +137,5 @@ export function makeQuill(THREE, scene, life) {
     const label = moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
-  return { update, group: root };
+  return { update, group: root, yaw: () => heading };
 }

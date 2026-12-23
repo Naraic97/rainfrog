@@ -446,7 +446,11 @@ export function shouldThink(sim, m, now, cfg) {
   if (life.pose(sim, now).sleeping) return false;
   // a note left for it is worth reacting to soon, even in the middle of a plan
   if (unseen(m).length && now >= (m.nextGiftThinkAt || 0)) return true;
-  if (now < m.nextThinkAt) return false;
+  // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
+  if (now < m.nextThinkAt) {
+    const last = ((m.thoughts || []).at(-1) || {}).at || 0, day0 = new Date(now); day0.setUTCHours(0, 0, 0, 0); const share = (now - day0.getTime()) / 86400_000;
+    return !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.lastError && last > 0 && now - last > 4 * 60_000 && used < cfg.maxPerDay * (0.12 + 0.88 * share) && (!sim.act || ['amble', 'wait', 'wander'].includes(sim.act.kind));
+  }
   if ((m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought && now - m.cameAcross.at < 30 * 60_000)) return true; // somewhere he has never been: he takes it in there and then
   // otherwise only when there is little left to do
   return (sim.queue || []).length < 2;
