@@ -470,7 +470,7 @@ export function visitorAt(t, seed = 1337) {
   const quill = isQuillSlot(slot);
   if (!quill && rnd(seed, slot * 60, 71) > 0.45) return null;
   const start = slot * VISIT_SLOT + (8 + rnd(seed, slot * 60, 72) * 12) * MIN;
-  const end = start + (40 + rnd(seed, slot * 60, 73) * 30) * MIN;
+  const end = start + (quill ? 18 + rnd(seed, slot * 60, 73) * 12 : 40 + rnd(seed, slot * 60, 73) * 30) * MIN; // Quill has things of his own to be getting on with
   if (t < start || t >= end) return null;
   const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, slot * 60, 75) * 9;
   let vx = Math.cos(ang) * rad, vz = Math.sin(ang) * rad;

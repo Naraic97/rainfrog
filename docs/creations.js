@@ -1,16 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzza';
-import { heightAt } from './terrain.js?v=20261221zzzzzza';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzza';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzza';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzza';
-import { growth } from './growth.js?v=20261221zzzzzza';
-import * as shapesMod from './shapes.js?v=20261221zzzzzza';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzza';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzza';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzza';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzb';
+import { heightAt } from './terrain.js?v=20261221zzzzzzb';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzb';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzb';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzb';
+import { growth } from './growth.js?v=20261221zzzzzzb';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzb';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzb';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzb';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzb';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 

@@ -17,7 +17,7 @@ function errand(m, q, o, now, c, rnd) {
   const text = o.text || '', want = Object.keys(COUNTED).find((k) => new RegExp(`\\b${k.replace(/s$/, '')}s?\\b`, 'i').test(text)), fetches = FETCH.test(text) && HOMEWARD.test(text) && STUFF.some((s) => s.re.test(text));
   const counted = want && (/\b(count|check|how many|still|missing|gone|fallen)\b/i.test(text)) ? countUp(m, q, COUNTED[want].where, now, rnd, want) : null; let out = { ...q }, came = '';
   if (counted) { out = settleCount({ ...out, tally: counted.tally }, counted.k); came = counted.came; }
-  if (fetches) { const cut = text.search(FETCH), idea = readIdea(`${text.slice(Math.max(0, cut)).replace(/\|/g, ' ')} | ${/\b(bowl|bed|lining|line|pad)\b/i.test(text) ? 'inside' : text} | ${text}`), r = work({ ...out, idea }, now, c, rnd); out = r.q; came = `${came} ${r.came}`.trim(); }
+  if (fetches) { const cut = text.search(FETCH), idea = readIdea(`${text.slice(Math.max(0, cut)).replace(/\|/g, ' ')} | ${/\b(bowl|bed|lining|line|pad)\b/i.test(text) ? 'inside' : (/\b(?:over (?:my|the) (?:nest|bed|den|home|roof)|on the roof|at the (?:front|back|door|side)|(?:in|by) the doorway|round the (?:door|back))\b[^.]*/i.exec(text) || ['inside'])[0]} | ${text}`), r = work({ ...out, idea }, now, c, rnd); out = r.q; came = `${came} ${r.came}`.trim(); }
   return { q: out, came: came || pick(['Went and saw to it, properly this time, and came away with wet feet and his mind at rest about it.', 'It took longer than he had thought, and it was worth going.', 'Did it. It was not quite how he had pictured it, and he stood there a while on account of that.'], rnd) };
 }
 // the frog's own handiwork, as somebody with a good nose and no manners finds it
@@ -82,7 +82,7 @@ const near = (p) => Object.keys(ROUNDS).filter((k) => life.PLACES[k]).sort((a, b
 export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = m.quill; if (!q || !q.doing) return m;
   // called away, or gone to bed: he drops it, and nothing comes of it
-  if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null } }; }
+  if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null, lastThinkAt: 0, thinkTryAt: 0, ...(q.doing.kind === 'own' && q.doing.text && !(q.plan && !q.plan.done) ? { plan: { text: q.doing.text, at: now } } : {}) } }; } // and goes back to it afterwards
   const o = q.doing, d = DEEDS[o.kind], c = cond(sim, m, q, now); let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
   if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
