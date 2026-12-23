@@ -70,11 +70,12 @@ test('a refused request is reported and skipped; cafe is closed until unlocked',
   assert.ok(r.events.some((e) => e.kind === 'use' && e.place === 'cafe'));
 });
 
-test('cooldowns refuse using a place again too soon', () => {
+test('food that was just eaten is gone for a while, but nothing else makes him wait', () => {
   const s = fresh();
   s.queue = [{ a: 'use', place: 'bugpatch' }, { a: 'use', place: 'bugpatch' }];
   const { events } = advance(s, T0 + HOUR);
-  assert.ok(events.some((e) => e.kind === 'refused' && /too recently/.test(e.text)));
+  assert.ok(events.some((e) => e.kind === 'refused' && /little left there/.test(e.text)));
+  const c = fresh(['cafe']); c.queue = [{ a: 'use', place: 'cafe' }, { a: 'use', place: 'cafe' }]; assert.ok(!advance(c, T0 + HOUR).events.some((e) => e.kind === 'refused'));
 });
 
 test('it sleeps in the burrow during each sleep window and wakes after it', () => {

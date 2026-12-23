@@ -317,6 +317,10 @@ function practise(s, use, done, thing) {
   s.xp = s.xp || {};
   for (const it of s.interests) if (relatesTo(it.name, stems)) s.xp[it.key] = round2((s.xp[it.key] || 0) + t.xp * done);
 }
+// Going back to a thing is only a wait when there is a real reason in the world for one: food takes time to come back, and post does not come twice in an hour.
+// A bench, a cup, a cafe or a pond is never "cooling down". (The waits still steer what he does by himself, so that he does not go round in a ring.)
+const EATEN = (n) => `you ate at ${n} not long ago, and there is little left there until more comes`;
+const RUNS_OUT = { feed: EATEN, forage: EATEN, grub: EATEN, pick: EATEN, comb: EATEN, rootle: EATEN, nap: () => 'you have only just had a nap and are not sleepy', mail: () => 'you looked in the mailbox a little while ago and nothing has come since' };
 function thingsHere(s) { return (s.things || []).filter((x) => x && THING_USES[x.kind] && x.state !== 'dead' && (x.at === undefined || x.at <= s.t)); }
 export function thingsList(s, now) {
   const here = thingsHere({ ...s, t: now });
@@ -324,8 +328,7 @@ export function thingsList(s, now) {
   return ['Things you made or were given, which you can touch with a step like "touch bench" or "touch <its name>":',
     ...here.slice(0, 14).map((x) => {
       const u = usesOf(x);
-      const wait = Math.max(0, Math.ceil(((s.cooldowns[`touch:${x.id}`] || 0) - now) / 60000));
-      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${playable(x) ? ' [it really plays: "play <its name> x.xX.x.o." lets you choose the rhythm, x a beat, X a hard one, o a soft tap, . a rest]' : ''}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}${wait ? ` [used recently, wait ${wait} min]` : ''}`;
+      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${playable(x) ? ' [it really plays: "play <its name> x.xX.x.o." lets you choose the rhythm, x a beat, X a hard one, o a soft tap, . a rest]' : ''}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}`;
     })];
 }
 // find a thing by its id, its name, or its kind (the nearest one that is free)
@@ -528,7 +531,7 @@ export function refusal(s, intent) {
     const u = useOf(intent.place, useId);
     if (!u || !knows(s, intent.place)) return `there is no place called ${intent.place}`;
     if (u.requires && !s.abilities.includes(u.requires)) return `${PLACES[intent.place].name} is not open to you yet`;
-    if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t) return `you used ${PLACES[intent.place].name} too recently`;
+    if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t && RUNS_OUT[useId]) return RUNS_OUT[useId](PLACES[intent.place].name);
   } else if (intent.a === 'go') {
     if (!knows(s, intent.place)) return `there is no place called ${intent.place}`;
   } else if (intent.a === 'explore') {
@@ -541,10 +544,9 @@ export function refusal(s, intent) {
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     if (!th) return `there is nothing called "${String(intent.thing || '').slice(0, 30)}" to touch${thingsHere(s).length ? ` (things you can touch: ${thingsHere(s).map((x) => x.name || x.kind).slice(0, 8).join(', ')})` : ' (you have not made anything yet)'}`;
-    if ((s.cooldowns[`touch:${th.id}`] || 0) > t) return `you only just did that with ${th.name || 'the ' + th.kind}`;
     if (intent.pattern !== undefined && !playable(th)) return `${th.name || 'that'} makes no real sound to play a rhythm on (it only goes thud, or nothing)`;
   } else if (intent.a === 'wander' || intent.a === 'think') {
-    if ((s.cooldowns[intent.a] || 0) > t) return `you ${intent.a === 'think' ? 'thought' : 'wandered'} too recently`;
+    if ((s.cooldowns[intent.a] || 0) > t) return intent.a === 'think' ? 'you have only just been sitting and thinking' : 'you are only just back from a wander';
   }
   if (['use', 'wander', 'think'].includes(intent.a)) { // walking somewhere is not repeating oneself
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;

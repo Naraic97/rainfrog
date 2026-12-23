@@ -1,36 +1,36 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzf';
-import * as life from './life.js?v=20261221zzf';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzf';
-import { makeWeather } from './weather.js?v=20261221zzf';
-import { makeCritters } from './critters.js?v=20261221zzf';
-import { makeHome } from './home.js?v=20261221zzf';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221zzf';
-import { makeQuill } from './quill.js?v=20261221zzf';
-import './voice.js?v=20261221zzf';
-import './inspect.js?v=20261221zzf';
-import * as solidMod from './solid.js?v=20261221zzf';
+import { makeFrog } from './frog.js?v=20261221zzg';
+import * as life from './life.js?v=20261221zzg';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzg';
+import { makeWeather } from './weather.js?v=20261221zzg';
+import { makeCritters } from './critters.js?v=20261221zzg';
+import { makeHome } from './home.js?v=20261221zzg';
+import { makeCreations, makeVisitors } from './creations.js?v=20261221zzg';
+import { makeQuill } from './quill.js?v=20261221zzg';
+import './voice.js?v=20261221zzg';
+import './inspect.js?v=20261221zzg';
+import * as solidMod from './solid.js?v=20261221zzg';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzf';
-import { makePond } from './pond.js?v=20261221zzf';
-import { makeFlutter } from './flutter.js?v=20261221zzf';
-import { tickWater } from './water.js?v=20261221zzf';
-import { makeWaterFx } from './waterfx.js?v=20261221zzf';
-import { makeStream, streamTint } from './stream.js?v=20261221zzf';
-import { makeMirror } from './mirror.js?v=20261221zzf';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzf';
-import { keepOnScreen, freeSide } from './screen.js?v=20261221zzf';
-import { makeFireFx } from './firefx.js?v=20261221zzf';
-import { makeHandling } from './handling.js?v=20261221zzf';
-import { makeTrees } from './trees.js?v=20261221zzf';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zzf';
-import { makeFlies } from './flies.js?v=20261221zzf';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzf';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzf';
-import './picture.js?v=20261221zzf';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzg';
+import { makePond } from './pond.js?v=20261221zzg';
+import { makeFlutter } from './flutter.js?v=20261221zzg';
+import { tickWater } from './water.js?v=20261221zzg';
+import { makeWaterFx } from './waterfx.js?v=20261221zzg';
+import { makeStream, streamTint } from './stream.js?v=20261221zzg';
+import { makeMirror } from './mirror.js?v=20261221zzg';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzg';
+import { keepOnScreen, freeSide } from './screen.js?v=20261221zzg';
+import { makeFireFx } from './firefx.js?v=20261221zzg';
+import { makeHandling } from './handling.js?v=20261221zzg';
+import { makeTrees } from './trees.js?v=20261221zzg';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zzg';
+import { makeFlies } from './flies.js?v=20261221zzg';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzg';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzg';
+import './picture.js?v=20261221zzg';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -284,7 +284,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzf'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzg'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();

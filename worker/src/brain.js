@@ -586,6 +586,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
   const lastUses = (m.events || []).filter((e) => e.kind === 'use').slice(-5);
   if (lastUses.length === 5 && lastUses.every((e) => e.place && e.place === lastUses[0].place)) parts.push(`You have been at ${lastUses[0].place} five times in a row. Staying is fine if you want to; you may also like to do something else.`);
+  // he was once told of waits that are not in the world, and repeats it to himself: put right once he says it, until he stops
+  if ((m.thoughts || []).slice(-8).some((t) => /\b(cool(?:ing|s|ed)? ?down|still cooling|cooldown)\b/i.test(t.text || ''))) parts.push('You wrote not long ago that places or things were cooling down. That was a mistake: nothing here has to cool down after you use it, unless it has really been in a fire. You can go back to the cafe, the workbench or anything you made whenever you like.');
   // what he tried last time and could not do, and why, so he does not keep planning the same thing blind
   if ((m.lastProblems || []).length && now - (m.lastProblemsAt || 0) < 3 * 3_600_000 && !high.foggy(m, now)) parts.push('Last time these did not work out, and why:\n' + m.lastProblems.map((x) => `- ${x}`).join('\n') + '\nChange what you try, or leave it for now.');
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
