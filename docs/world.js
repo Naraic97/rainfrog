@@ -1,37 +1,40 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzm';
-import * as life from './life.js?v=20261221zzm';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzm';
-import { makeWeather } from './weather.js?v=20261221zzm';
-import { makeCritters } from './critters.js?v=20261221zzm';
-import { makeHome } from './home.js?v=20261221zzm';
-import { makeCreations, makeVisitors } from './creations.js?v=20261221zzm';
-import { makeQuill } from './quill.js?v=20261221zzm';
-import './voice.js?v=20261221zzm';
-import './inspect.js?v=20261221zzm';
-import * as solidMod from './solid.js?v=20261221zzm';
+import { makeFrog } from './frog.js?v=20261221zzq';
+import * as life from './life.js?v=20261221zzq';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzq';
+import { makeWeather } from './weather.js?v=20261221zzq';
+import { makeCritters } from './critters.js?v=20261221zzq';
+import { makeHome } from './home.js?v=20261221zzq';
+import { makeCreations } from './creations.js?v=20261221zzq';
+import { makeVisitors } from './folk.js?v=20261221zzq';
+import { makePointing } from './pointing.js?v=20261221zzq';
+import './portrait.js?v=20261221zzq';
+import { makeQuill } from './quill.js?v=20261221zzq';
+import './voice.js?v=20261221zzq';
+import './inspect.js?v=20261221zzq';
+import * as solidMod from './solid.js?v=20261221zzq';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzm';
-import { makePond } from './pond.js?v=20261221zzm';
-import { makeFlutter } from './flutter.js?v=20261221zzm';
-import { tickWater } from './water.js?v=20261221zzm';
-import { makeWaterFx } from './waterfx.js?v=20261221zzm';
-import { makeStream, streamTint } from './stream.js?v=20261221zzm';
-import { makeMirror } from './mirror.js?v=20261221zzm';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzm';
-import { keepOnScreen, freeSide } from './screen.js?v=20261221zzm';
-import { makeFireFx } from './firefx.js?v=20261221zzm';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzm';
-import { makeHandling } from './handling.js?v=20261221zzm';
-import { makeTrees } from './trees.js?v=20261221zzm';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zzm';
-import { makeFlies } from './flies.js?v=20261221zzm';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzm';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzm';
-import './picture.js?v=20261221zzm';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzq';
+import { makePond } from './pond.js?v=20261221zzq';
+import { makeFlutter } from './flutter.js?v=20261221zzq';
+import { tickWater } from './water.js?v=20261221zzq';
+import { makeWaterFx } from './waterfx.js?v=20261221zzq';
+import { makeStream, streamTint } from './stream.js?v=20261221zzq';
+import { makeMirror } from './mirror.js?v=20261221zzq';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzq';
+import { keepOnScreen, freeSide } from './screen.js?v=20261221zzq';
+import { makeFireFx } from './firefx.js?v=20261221zzq';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzq';
+import { makeHandling } from './handling.js?v=20261221zzq';
+import { makeTrees } from './trees.js?v=20261221zzq';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zzq';
+import { makeFlies } from './flies.js?v=20261221zzq';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzq';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzq';
+import './picture.js?v=20261221zzq';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -119,50 +122,11 @@ const mirrorFx = makeMirror(THREE, renderer, scene);
 let hopUntil = 0, wetWas = false, shownAt = null;
 const visitors = makeVisitors(scene, life);
 const quillChar = makeQuill(THREE, scene, life), flutter = makeFlutter(THREE, scene); let brood = [], hands = null, hearth = {}; const workFx = makeWorkFx(THREE, scene, (n) => window.dispatchEvent(new CustomEvent('rf-work', { detail: n }))), fireFx = makeFireFx(THREE, scene), handling = makeHandling(THREE, scene, (o) => creations.smallThing(o));
-// pointing at a body: raycast against the frog and Quill. Hover shows a popup, a click opens the card.
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-
-let frame20 = 0, swing = 0, hidden = 0;
+let zoom = 1, frame20 = 0, swing = 0, hidden = 0;
 function clearSide(want, far) { const c = freeSide(forest.tall, camTarget, want, far + (Math.min(far, 7) - far) * wilds.canopy(camTarget.x, camTarget.z), swing, view.yaw); hidden = c.hidden; return c.best; }
-const pickAt = (ev) => {
-  const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(ptr, camera);
-  const hits = [['frog', frog.group], ['quill', quillChar.group]].map(([who, g]) => { const h = ray.intersectObject(g, true); return h.length ? { who, d: h[0].distance } : null; }).filter(Boolean).sort((a, b) => a.d - b.d);
-  // whatever is nearest to the camera along the pointer wins, so a body standing behind a building does not steal the building's popup
-  const spot = pickPlaceOrThing();
-  if (hits.length && (!spot || hits[0].d - 0.6 < spot.t)) return hits[0].who;
-  return spot ? spot.who : null;
-};
-let hoverWho = null;
 // what he has made takes up room too, so nobody walks through a mound, a bench or a hut
 const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, build: 1.1, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
 let liveCreations = [];
-// the buildings and places that can be pointed at: where, how far out the thing stands, how big, how high
-const PLACE_HIT = { cafe: [0, 3.2, 1.0], shallows: [0, 1.3, 0.3], log: [0, 1.2, 0.3], berrybush: [0, 1.2, 0.7], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };
-const tmpV = new THREE.Vector3();
-function pickPlaceOrThing() {
-  let best = null;
-  for (const c of liveCreations) {
-    if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.z) || nowMs() < (c.at || 0)) continue;
-    tmpV.set(c.x, heightAt(c.x, c.z) + 0.3, c.z);
-    const d = ray.ray.distanceToPoint(tmpV), r = life.BIG_KINDS && life.BIG_KINDS.includes(c.kind) ? 1.0 : 0.5;
-    if (d < r && (!best || d < best.d)) best = { d, t: ray.ray.origin.distanceTo(tmpV), who: `thing:${c.id}` };
-  }
-  if (best) return best;
-  for (const [id, [out, r, h]] of Object.entries(PLACE_HIT)) {
-    const P = life.PLACES[id]; if (!P) continue;
-    const rr = Math.hypot(P.x, P.z) || 1, x = P.x + (P.x / rr) * out, z = P.z + (P.z / rr) * out;
-    tmpV.set(x, heightAt(x, z) + h, z);
-    const d = ray.ray.distanceToPoint(tmpV);
-    if (d < r && (!best || d < best.d)) best = { d, t: ray.ray.origin.distanceTo(tmpV), who: `place:${id}` };
-  }
-  return best;
-}
-canvas.addEventListener('pointermove', (ev) => { if (ev.buttons) return; const who = pickAt(ev); canvas.style.cursor = who ? 'pointer' : ''; if (who !== hoverWho || who) window.dispatchEvent(new CustomEvent('rf-hover', { detail: who ? { who, x: ev.clientX, y: ev.clientY } : null })); hoverWho = who; });
-canvas.addEventListener('pointerleave', () => { hoverWho = null; window.dispatchEvent(new CustomEvent('rf-hover', { detail: null })); });
-let downAt = null;
-canvas.addEventListener('pointerdown', (ev) => { downAt = { x: ev.clientX, y: ev.clientY }; });
-canvas.addEventListener('pointerup', (ev) => { if (!downAt || Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y) > 5) return; const who = pickAt(ev); window.dispatchEvent(new CustomEvent('rf-pick', { detail: who ? { who } : { empty: true } })); });
 let lastQSays = null, lastFTalk = null, lastQReply = null;
 let qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
 const groundCol = new THREE.Color(0x9fb592), snowCol = new THREE.Color(0xeef2f4), tmpCol = new THREE.Color();
@@ -174,6 +138,8 @@ scene.add(frog.group);
 const hitMat = new THREE.MeshBasicMaterial();
 const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitFrog.position.y = 0.8; hitFrog.scale.set(1.0, 1.0, 1.0); hitFrog.visible = false; frog.group.add(hitFrog);
 const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
+const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group]] });
+window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
 
 // ---------- looking around ----------
 const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 };
@@ -285,7 +251,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzm'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzq'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -442,20 +408,21 @@ renderer.setAnimationLoop(() => {
   home.update(dt, fx, fz, life.daylight(now));
   creations.clearView(camera.position, { x: fx, z: fz });
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
-  visitors.update(now, t, sim.seed);
+  visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' });
   const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
   { const sq = pushOut(quillChar.group.position.x, quillChar.group.position.z, 0.34); quillChar.group.position.x = sq.x; quillChar.group.position.z = sq.z; }
   applyDaylight(life.daylight(now), wx);
   { const air = life.weatherInfo(viewWeather || sim.weather), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy, z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }
 
-  camTarget.x += (p.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
-  camTarget.z += (p.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
-  camTarget.y += ((gy + 1) - camTarget.y) * (1 - Math.exp(-dt * 2.5));
+  const on = pointing.body(), at = on ? on.position : { x: p.x, y: gy, z: p.z }, small = on && pointing.focus !== 'quill';
+  camTarget.x += (at.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
+  camTarget.z += (at.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
+  camTarget.y += ((at.y + (small ? 0.4 : 1)) - camTarget.y) * (1 - Math.exp(-dt * 2.5)); zoom += ((small ? 0.5 : on ? 0.75 : 1) - zoom) * (1 - Math.exp(-dt * 1.8));
   const aspect = camera.aspect;
-  const under = wilds.canopy(camTarget.x, camTarget.z), dist0 = view.dist * (aspect < 0.9 ? 1.5 : 1), dist = dist0 + (Math.min(dist0, aspect < 0.9 ? 8.5 : 6.6) - dist0) * under, pitch = view.pitch + (Math.min(view.pitch, 0.15) - view.pitch) * under;
+  const under = wilds.canopy(camTarget.x, camTarget.z), dist0 = view.dist * zoom * (aspect < 0.9 ? 1.5 : 1), dist = dist0 + (Math.min(dist0, aspect < 0.9 ? 8.5 : 6.6) - dist0) * under, pitch = view.pitch + (Math.min(view.pitch, 0.15) - view.pitch) * under;
   // unless someone is steering, the camera drifts round to the front of the frog so its face and little habits can be seen
   if (!touched && !viewAidOn) {
-    const look = home.lookIn(p.x, p.z) ?? heading + 0.4; // at home with pictures up, the view comes round to the wall
+    const look = on ? on.rotation.y + 0.4 : home.lookIn(p.x, p.z) ?? heading + 0.4; // at home with pictures up, the view comes round to the wall
     if (frame20++ % 20 === 0) swing = clearSide(look, view.dist * (aspect < 0.9 ? 1.5 : 1));
     const d = Math.atan2(Math.sin(look + swing - view.yaw), Math.cos(look + swing - view.yaw));
     view.yaw += d * (1 - Math.exp(-dt * (hidden ? 1.3 : 0.45))); // quicker when a tree is standing in front of him
@@ -464,7 +431,7 @@ renderer.setAnimationLoop(() => {
   const cx = camTarget.x + dist * Math.cos(pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(pitch) * Math.cos(yaw);
   // never dip into a hill: stay above the ground at the camera's own spot
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
-  camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z);
+  camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); pointing.lift(dt);
   if (shot) {
     // a view from his eyes, a close look at something, or the whole island from above
     if (shot.kind === 'eye') {
@@ -482,7 +449,7 @@ renderer.setAnimationLoop(() => {
     const css = tripK < 0.02 ? '' : `saturate(${(1 + 0.55 * tripK).toFixed(2)}) hue-rotate(${Math.round(Math.sin(t * 0.35) * 16 * tripK)}deg)`; if (css !== tripCss) { tripCss = css; canvas.style.filter = css; }
   }
   flora.update(camera.position, frog.group.position, dt); wilds.update(t); forest.update(nowMs());
-  { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); } }
+  { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = viewWeather || sim.weather || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it
     const holding = frog.handMirror.visible, stand = creations.mirrorTaken(holding);
     if (holding) mirrorFx.draw(frog.mirrorFace, frog.handMirror);

@@ -69,7 +69,7 @@ export class Frog {
     loadHealth((await s.get('mind') || {}).health);
     const now = Date.now();
     let { sim, m, wake, file, wakeInfo } = await this.load();
-    m = await refreshWeather(m, now, this.env);
+    m = refreshWeather(m, now);
     ({ sim, m } = worldStep(sim, m, now, { wake }));
     ({ sim, m } = adoptWakePlan(sim, m, file));
     // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours

@@ -390,8 +390,7 @@ export function nextSleepStart(t) {
 }
 
 // ---------- weather ----------
-// The weather comes from outside (the always-on part reads it from Open-Meteo) and is stored on the state as `weather`.
-// WMO weather codes: https://open-meteo.com/en/docs
+// The island makes its own weather (worker/src/climate.js); it is stored on the state as `weather`. The codes are the WMO ones.
 export function weatherKind(code) {
   const c = Number(code);
   if (c === 0 || c === 1) return 'clear';
@@ -420,8 +419,9 @@ export function weatherSentence(w) {
 // ---------- visitors ----------
 // Small creatures turn up now and then and stay about an hour. Which one, where, and when all come from the clock,
 // so every viewer sees the same visitor.
-export const VISITORS = ['snail', 'moth', 'hedgehog', 'robin', 'beetle'];
-const PASSERS = VISITORS.filter((k) => k !== 'hedgehog');
+export const VISITORS = ['snail', 'moth', 'hedgehog', 'robin', 'beetle', 'mouse', 'toad'];
+// who comes by day, and who by night
+const BY_DAY = ['robin', 'snail', 'beetle', 'robin', 'mouse'], BY_NIGHT = ['moth', 'toad', 'mouse', 'snail', 'beetle', 'moth'];
 const VISIT_SLOT = 90 * MIN;
 // the hedgehog (Quill, a friend with a mind of its own) comes by every other slot, about every three hours; everything else is chance
 export const isQuillSlot = (slot) => ((slot % 2) + 2) % 2 === 1;
@@ -465,7 +465,8 @@ export function visitorAt(t, seed = 1337) {
   const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, slot * 60, 75) * 9;
   let vx = Math.cos(ang) * rad, vz = Math.sin(ang) * rad;
   if (Math.hypot(vx - 9.2, vz + 8.6) < 4.6) { vx = -vx; vz = -vz; } // not in the pond
-  return { id: `v${slot}`, kind: quill ? 'hedgehog' : PASSERS[Math.floor(rnd(seed, slot * 60, 76) * PASSERS.length)], x: vx, z: vz, start, end };
+  const who = daylight(start) > 0.4 ? BY_DAY : BY_NIGHT;
+  return { id: `v${slot}`, kind: quill ? 'hedgehog' : who[Math.floor(rnd(seed, slot * 60, 76) * who.length)], x: vx, z: vz, start, end };
 }
 
 // ---------- feelings ----------

@@ -1,6 +1,7 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzm';
+import * as life from './life.js?v=20261221zzq';
+import { portrait } from './portrait.js?v=20261221zzq';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -92,6 +93,8 @@ function showTip(who, x, y) {
     if (t.quill && t.quill[0]) tip.append(el('small', '', `${n2}, ${ago(t.quill[0][0])}: ${clip(t.quill[0][1], 100)}`));
     if (!t.rows[0] && !(t.quill && t.quill[0])) tip.append(el('small', '', 'Nothing much here lately'));
     tip.append(el('small', '', 'click for more'));
+  } else if (/^visitor:/.test(who)) {
+    const f = folkOf(who); tip.append(el('b', '', f ? f.name : 'a visitor'), el('span', 'mood', f ? f.stage : '')); if (f && f.moments[0]) tip.append(el('p', '', `it ${clip(f.moments[0].text, 100)}`));
   } else if (who === 'frog') {
     const f = frogInfo();
     tip.append(el('b', '', f.name), el('span', 'mood', f.mood ? `feeling ${f.mood}` : ''));
@@ -117,18 +120,31 @@ window.addEventListener('rf-hover', (e) => { const d = e.detail; if (!d || !d.wh
 
 // ----- the card you get when you click -----
 const sheet = el('div'); sheet.id = 'sheet'; document.body.append(sheet);
+const folkOf = (who) => ((live && live.folk) || []).find((f) => `visitor:${f.kind}` === who) || null;
+const bar2 = (label, v, words) => { const d = el('div'), b = el('div', 'bondbar'), f = el('i'); f.style.width = Math.max(2, Math.min(100, v)) + '%'; b.append(f); d.append(b, el('small', '', `${label}: ${words}`)); return d; };
+const lines = (body, list) => { for (const [at, text] of list) { const r = el('div', 'arow'); r.append(el('span', 'when', ago(at)), el('span', 'what', clip(text, 300))); body.append(r); } };
+const about = (list, re, by) => { for (const t of (list || []).slice().reverse()) { const s = (String(t.text || '').match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => re.test(x)); if (s) return { at: t.at, text: s, by }; } return null; };
+const quoteOf = (body, name, q, none) => { body.append(el('h4', '', `What ${name} says`)); if (q) body.append(el('q', '', `“${q.text}”`), el('small', '', ago(q.at))); else body.append(el('p', 'quiet', none)); };
+// the others who come by: a row of names that open their cards
+function company(body) { const known = ((live && live.folk) || []).filter((f) => f.visits); if (!known.length) return; body.append(el('h4', '', 'Who comes by')); const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px'; for (const f of known) { const b = el('button', '', `${f.kind}${f.here ? ' · here now' : ''}`); b.style.cssText = 'border:1px solid #cdbf96;border-radius:999px;background:#f6efdb;padding:4px 11px;font:inherit;font-size:12.5px;color:#6a5a3a;cursor:pointer'; b.addEventListener('click', () => { mode = `visitor:${f.kind}`; if (f.here) window.dispatchEvent(new CustomEvent('rf-follow', { detail: mode })); draw(); sheet.scrollTop = 0; }); w.append(b); } body.append(w); }
 function row(label, value) { const r = el('div', 'srow'); r.append(el('span', '', label), el('b', '', value)); return r; }
 function draw() {
   sheet.replaceChildren();
   const tabs = el('div', 'stabs');
-  const isTarget = /^(place|thing):/.test(mode);
-  for (const [k, label] of [['frog', (live && live.name) || 'Mizzle'], ['quill', (live && live.quill && live.quill.name) || 'Quill'], ...(isTarget ? [[mode, targetInfo(mode).title]] : [])]) {
-    const b = el('button', k === mode ? 'on' : '', label); b.addEventListener('click', () => { mode = k; draw(); }); tabs.append(b);
+  const isTarget = /^(place|thing):/.test(mode), F = /^visitor:/.test(mode) ? folkOf(mode) : null, n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
+  for (const [k, label] of [['frog', (live && live.name) || 'Mizzle'], ['quill', (live && live.quill && live.quill.name) || 'Quill'], ...(isTarget ? [[mode, targetInfo(mode).title]] : F ? [[mode, `The ${F.kind}`]] : [])]) {
+    const b = el('button', k === mode ? 'on' : '', label); b.addEventListener('click', () => { mode = k; if (k === 'frog' || k === 'quill') window.dispatchEvent(new CustomEvent('rf-follow', { detail: k })); draw(); }); tabs.append(b);
   }
   const x = el('button', 'x', '×'); x.title = 'close'; x.addEventListener('click', closeSheet); tabs.append(x);
   sheet.append(tabs);
   const body = el('div', 'sbody'); sheet.append(body);
-  if (isTarget) {
+  if (!isTarget) { const c = portrait(F ? F.kind : mode, window.rfBody); if (c) body.append(c); }
+  if (/^visitor:/.test(mode)) {
+    if (!F) { body.append(el('p', 'quiet', 'Nobody knows anything about it yet.')); return; }
+    body.append(el('h3', '', `The ${F.name}`), el('p', 'quiet', F.about), bar2(`with ${n1}`, F.bond, F.stage)); if (F.quill) body.append(row(`${n2}`, F.quill)); body.append(row('Visits', String(F.visits))); if (F.first) body.append(row('First seen', ago(F.first))); body.append(row('Now', F.here ? 'on the island' : F.last ? `last came ${ago(F.last)}` : 'not come yet'));
+    body.append(el('h4', '', 'Between them')); if (F.moments.length) lines(body, F.moments.map((x) => [x.at, `It ${x.text}.${x.seen ? '' : ` (${n1} did not see.)`}`])); else body.append(el('p', 'quiet', 'Nothing yet.'));
+    quoteOf(body, n1, F.said, 'Nothing about it so far.'); quoteOf(body, n2, F.quillSaid, 'Nothing about it so far.'); company(body);
+  } else if (isTarget) {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
     for (const n of t.now) body.append(el('p', 'big', n));
@@ -149,6 +165,7 @@ function draw() {
     }
     if (f.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${f.thought.text}”`)); body.append(el('small', '', ago(f.thought.at))); }
     if ((live && live.skills || []).length) { body.append(el('h4', '', 'Getting good at')); for (const k of live.skills.slice(0, 5)) body.append(row(k.name, dots(k.level))); }
+    company(body);
     const more = el('button', 'more', 'open the full Mind page'); more.addEventListener('click', () => openTab('Mind')); body.append(more);
   } else {
     const qi = quillInfo();
@@ -156,14 +173,18 @@ function draw() {
     const { Q, label } = qi;
     body.append(el('h3', '', `${Q.name} · ${Q.stage}`), el('p', 'big', label));
     const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill); body.append(bar, el('small', '', `friendship ${Q.bond} of 100`));
+    body.append(row('Fed', Q.fat > 70 ? 'round as a stone' : Q.fat > 40 ? 'well enough' : Q.fat > 20 ? 'could eat' : 'hungry'), row('His nest', Q.den > 4 ? 'deep and dry' : Q.den > 2 ? 'coming on' : 'a thin heap of leaves'), row('Things he keeps', String((Q.things || []).length)), row('Talks with the frog', String((Q.talks || []).length >= 5 ? 'many' : (Q.talks || []).length)));
     if (Q.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${Q.thought.text}”`)); body.append(el('small', '', `${ago(Q.thought.at)}${Q.waiting ? ` · ${Q.waiting} to answer` : ''}`)); }
     if ((Q.interests || []).length) { body.append(el('h4', '', 'Into')); for (const i of Q.interests.slice(0, 5)) { body.append(row(i.name, dots(i.strength))); if (i.why) body.append(el('p', 'quiet', i.why)); } }
+    if ((Q.did || []).length) { body.append(el('h4', '', 'What he has been doing')); lines(body, Q.did.slice(-4).reverse().map((d) => [d.at, `${d.what[0].toUpperCase()}${d.what.slice(1)}. ${d.came}`])); }
+    quoteOf(body, n1, about(live.thoughts, /\b(quill|hedgehog)\b/i), 'Nothing about him lately.'); quoteOf(body, `${Q.name} (about ${n1})`, about(Q.thoughts, /\b(frog|mizzle)\b/i), 'Nothing he would admit to.');
+    { const F2 = (live.folk || []).filter((f) => f.visits); if (F2.length) { body.append(el('h4', '', 'What he makes of the others')); for (const f of F2) body.append(row(`the ${f.kind}`, f.quill)); } }
     const lt = (Q.talks || []).at(-1);
     if (lt) { body.append(el('h4', '', 'Last chat with the frog')); for (const l of (lt.lines || []).slice(0, 3)) body.append(el('p', 'quiet', `${l.who === 'quill' ? Q.name : 'Frog'}: ${l.text}`)); }
     const more = el('button', 'more', 'open his full page'); more.addEventListener('click', () => openTab('Quill')); body.append(more);
   }
 }
 function openTab(name) { $('journal').classList.add('open'); const b = [...$('tabs').children].find((c) => c.textContent === name); if (b) b.click(); closeSheet(); }
-function closeSheet() { pinned = false; sheet.style.display = 'none'; }
+function closeSheet() { pinned = false;  sheet.style.display = 'none'; }
 window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } mode = w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });

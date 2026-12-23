@@ -190,6 +190,14 @@ export function makeSound() {
       for (let i = 0; i < n; i++) { const s = i / ac.sampleRate; v = v * 0.985 + (Math.random() * 2 - 1) * 0.12; d[i] = v * (Math.exp(-s * 0.9) * (0.6 + 0.4 * Math.sin(s * 5 + Math.sin(s * 2.3) * 3)) + (k > 0.8 ? Math.exp(-s * 14) * 1.6 : 0)); }
       const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 160 + 700 * k; g.gain.value = 1.1 * k + 0.3; src.connect(f); f.connect(g); g.connect(master); src.start(ac.currentTime + (1 - k) * 2.4 + 0.05);
     },
+    // rain, always there while it falls. r: how hard (0 to 1.4), leaves: how near the trees are (0 to 1), roof: he is under one. A soft wash, and single drops on leaves
+    rain(r, leaves, roof) {
+      if (!ac || !enabled) { if (this.w) this.w.out.gain.value = 0; return; }
+      if (!this.w) { if (!(r > 0)) return; const n = ac.sampleRate * 4, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (0.85 + 0.15 * Math.sin(i / 9000)); const src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), out = ac.createGain(); src.buffer = buf; src.loop = true; hp.type = 'highpass'; hp.frequency.value = 900; lp.type = 'lowpass'; out.gain.value = 0; src.connect(hp); hp.connect(lp); lp.connect(out); out.connect(master); src.start(); this.w = { out, lp }; }
+      const T = ac.currentTime; this.w.lp.frequency.setTargetAtTime(roof ? 1300 : 3200 + 3800 * leaves, T, 0.8); this.w.out.gain.setTargetAtTime(r > 0 ? (0.012 + 0.03 * r) * (roof ? 0.8 : 0.7 + 0.8 * leaves) : 0, T, 0.9);
+      if (!(r > 0)) return; const k = Math.min(14, Math.round((1 + 9 * r) * (0.15 + leaves + (roof ? 0.7 : 0)) * (0.6 + Math.random() * 0.8)));
+      for (let i = 0; i < k; i++) { const at = T + Math.random() * 0.42, big = Math.random() < 0.14, o = ac.createOscillator(), g = ac.createGain(), f = roof ? 380 + Math.random() * 500 : big ? 700 + Math.random() * 500 : 2100 + Math.random() * 3200; o.type = 'triangle'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * 0.6, at + 0.03); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime((big ? 0.045 : 0.014) * (0.5 + Math.random()), at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + (big ? 0.07 : 0.025)); o.connect(g); g.connect(master); o.start(at); o.stop(at + 0.09); }
+    },
     // running water, as loud as he is near it: a hiss with the bottom taken off, wobbling the way a brook does
     brook(g) {
       if (!ac || !enabled) { if (this.b) this.b.out.gain.value = 0; return; }

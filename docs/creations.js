@@ -1,13 +1,13 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzm';
-import { heightAt } from './terrain.js?v=20261221zzm';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzm';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzm';
-import * as shapesMod from './shapes.js?v=20261221zzm';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzm';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzm';
+import { HOME } from './life.js?v=20261221zzq';
+import { heightAt } from './terrain.js?v=20261221zzq';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzq';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzq';
+import * as shapesMod from './shapes.js?v=20261221zzq';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzq';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzq';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -421,77 +421,3 @@ export function makeCreations(scene) {
 
 // ---------- visitors ----------
 // Little visitors drawn from life.visitorAt(); they bob about where they are.
-export function makeVisitors(scene, life) {
-  const make = {
-    snail() {
-      const g = new THREE.Group();
-      const sb = mesh(new THREE.SphereGeometry(0.13, 10, 8), std(0xcbb59a), 0.12, 0.08, 0);
-      sb.scale.set(1.8, 0.5, 0.8);
-      g.add(sb);
-      const shell = mesh(new THREE.SphereGeometry(0.15, 14, 10), std(0xb07a4a), -0.02, 0.2, 0);
-      g.add(shell);
-      return g;
-    },
-    moth() {
-      const g = new THREE.Group();
-      const mb = mesh(new THREE.SphereGeometry(0.06, 8, 6), std(0x8a7a66), 0, 0.5, 0);
-      mb.scale.set(0.8, 0.8, 1.6);
-      g.add(mb);
-      for (const side of [-1, 1]) { const w = mesh(new THREE.SphereGeometry(0.16, 10, 6), std(0xe6dccb), side * 0.15, 0.52, 0); w.scale.set(1, 0.08, 0.8); w.name = side < 0 ? 'wingL' : 'wingR'; g.add(w); }
-      g.name = 'moth';
-      return g;
-    },
-    hedgehog() {
-      const g = new THREE.Group();
-      const body = mesh(new THREE.SphereGeometry(0.28, 14, 10), std(0x6b5440), 0, 0.22, 0);
-      body.scale.set(1.2, 0.85, 1);
-      g.add(body);
-      for (let i = 0; i < 26; i++) { const a = i * 2.4, b = 0.4 + (i % 5) * 0.2; const sp = mesh(new THREE.ConeGeometry(0.03, 0.14, 4), std(0x4a3a2c), Math.cos(a) * 0.26 * Math.cos(b), 0.22 + Math.sin(b) * 0.2, Math.sin(a) * 0.26 * Math.cos(b)); sp.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); g.add(sp); }
-      g.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), std(0xd9b996), 0.32, 0.14, 0));
-      g.add(mesh(new THREE.SphereGeometry(0.02, 6, 6), std(0x111111), 0.4, 0.16, 0.04));
-      return g;
-    },
-    robin() {
-      const g = new THREE.Group();
-      g.add(mesh(new THREE.SphereGeometry(0.16, 12, 10), std(0x8a6a4c), 0, 0.22, 0));
-      g.add(mesh(new THREE.SphereGeometry(0.11, 10, 8), std(0xd9622f), 0.08, 0.2, 0));
-      g.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), std(0x8a6a4c), 0.14, 0.36, 0));
-      const beak = mesh(new THREE.ConeGeometry(0.025, 0.07, 5), std(0xe8b84a), 0.25, 0.36, 0);
-      beak.rotation.z = -Math.PI / 2;
-      g.add(beak);
-      for (const z of [-0.05, 0.05]) g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 4), std(0x6b5440), 0, 0.05, z));
-      return g;
-    },
-    beetle() {
-      const g = new THREE.Group();
-      const b = mesh(new THREE.SphereGeometry(0.12, 12, 8), std(0x1f3b4a, 0.2, { metalness: 0.4 }), 0, 0.09, 0);
-      b.scale.set(1.3, 0.7, 1);
-      g.add(b);
-      g.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), std(0x15252e), 0.15, 0.08, 0));
-      return g;
-    },
-  };
-  let cur = null;
-  function update(now, t, seed) {
-    const v = life.visitorAt(now, seed);
-    // the hedgehog is Quill, who is drawn as a character of his own (quill.js)
-    if (!v || !make[v.kind] || v.kind === 'hedgehog') { if (cur) { scene.remove(cur.g); cur = null; } return v; }
-    if (!cur || cur.id !== v.id) {
-      if (cur) scene.remove(cur.g);
-      const g = make[v.kind]();
-      scene.add(g);
-      cur = { id: v.id, g, kind: v.kind, v };
-    }
-    // arriving and leaving: it shrinks away at each end of its stay
-    const k = Math.min(1, (now - v.start) / 20000, (v.end - now) / 20000);
-    cur.g.scale.setScalar(Math.max(0.01, k));
-    const idle = cur.kind === 'moth' ? 0.12 * Math.sin(t * 1.4) : 0.02 * Math.abs(Math.sin(t * 2));
-    const vx = v.x + (cur.kind === 'moth' ? Math.sin(t * 0.5) * 0.4 : 0), vz = v.z + (cur.kind === 'moth' ? Math.cos(t * 0.4) * 0.4 : 0);
-    cur.g.position.set(vx, heightAt(vx, vz) + idle, vz);
-    cur.g.rotation.y = cur.kind === 'moth' ? t * 0.5 : Math.atan2(-v.x, -v.z) + Math.sin(t * 0.3) * 0.5;
-    const wl = cur.g.getObjectByName('wingL'), wr = cur.g.getObjectByName('wingR');
-    if (wl) { wl.rotation.z = Math.sin(t * 22) * 0.7; wr.rotation.z = -Math.sin(t * 22) * 0.7; }
-    return v;
-  }
-  return { update };
-}

@@ -23,6 +23,7 @@ import { run } from './steady.js';
 import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
+import { folkStep, hearsay } from './folk.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
@@ -54,6 +55,8 @@ export const SYSTEMS = [
   ['turning', (sim, m, now) => turnStep(sim, m, now, life.pose(sim, now))],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
+  ['folk', (sim, m, now, o) => folkStep(sim, m, now, o.rnd)],
+  ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
   // time and weather work on what he carries and what he has left lying about
   ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return rememberKnot(weatherAll(m, m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inHome(p) || life.inCafe(p, 0) || life.inShed(p))); }],

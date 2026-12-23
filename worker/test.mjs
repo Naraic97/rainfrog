@@ -263,27 +263,15 @@ test('the front door passes notes through, and refuses very large ones', async (
 
 const wxJson = (code, t = 7) => JSON.stringify({ current: { weather_code: code, temperature_2m: t, precipitation: 0.2, wind_speed_10m: 12, cloud_cover: 90, is_day: 1 } });
 
-test('the weather is read from Open-Meteo, kept for half an hour, and a change is noted', async () => {
-  let hits = 0, code = 3;
-  const f = async (url) => { hits++; assert.match(String(url), /api\.open-meteo\.com.*latitude=52\.48/); return new Response(wxJson(code)); };
-  let m = await brain.refreshWeather(brain.emptyMind(), T0, {}, f);
-  assert.equal(m.weather.kind, 'overcast');
-  assert.equal(m.weather.tempC, 7);
-  m = await brain.refreshWeather(m, T0 + 10 * 60000, {}, f);
-  assert.equal(hits, 1, 'fresh enough, so no second request');
-  code = 61;
-  m = await brain.refreshWeather(m, T0 + 31 * 60000, {}, f);
-  assert.equal(m.weather.kind, 'rain');
-  assert.ok(m.events.some((e) => e.kind === 'weather' && /rain/.test(e.label)));
+test('the island makes its own weather: the same for everybody, never still for long, right for the time of year', async () => {
+  const { climate } = await import('./src/climate.js'), T = Date.UTC(2026, 11, 23), of = (from, days) => Array.from({ length: days * 48 }, (_, i) => climate(from + i * 1800_000)), win = of(T, 60), sum = of(Date.UTC(2027, 6, 1), 60), share = (l, ks) => l.filter((w) => ks.includes(w.kind)).length / l.length, mean = (l) => l.reduce((a, w) => a + w.tempC, 0) / l.length;
+  assert.deepEqual(climate(T), climate(T)); assert.ok(share(win, ['rain', 'drizzle', 'storm', 'snow']) > 0.18 && share(win, ['rain', 'drizzle', 'storm', 'snow']) < 0.5); assert.ok(share(win, ['storm']) > 0.003 && share(win, ['storm']) < 0.08); assert.ok(mean(sum) > mean(win) + 8); assert.ok(new Set(win.map((w) => w.kind)).size >= 7);
+  let run = 0, most = 0; for (const w of win) { run = w.rainMm ? 0 : run + 1; most = Math.max(most, run); } assert.ok(most / 2 < 150, 'a dry spell ends'); for (let i = 1; i < win.length; i++) assert.ok(Math.abs(win[i].tempC - win[i - 1].tempC) < 6);
+  let m = brain.refreshWeather(brain.emptyMind(), T); assert.ok(m.weather.own); assert.equal(brain.refreshWeather(m, T + 60_000), m); m = brain.refreshWeather({ ...m, weather: { ...m.weather, kind: 'nothing' } }, T + 20 * 60_000); assert.ok(m.events.some((e) => e.kind === 'weather'));
 });
-
-test('a failing weather service is quietly skipped and not hammered', async () => {
-  let hits = 0;
-  const f = async () => { hits++; throw new Error('offline'); };
-  let m = await brain.refreshWeather(brain.emptyMind(), T0, {}, f);
-  assert.equal(m.weather, null);
-  m = await brain.refreshWeather(m, T0 + 60000, {}, f);
-  assert.equal(hits, 1, 'waits five minutes between tries');
+test('he hears the rain on the leaves when he is under them, on the roof when he is in, and nothing when it is dry', async () => {
+  const { hearingLines } = await import('./src/hearing.js'), { TREES } = await import('../docs/trees.js'), t = TREES.find((x) => x.kind === 'oak' && x.s > 1), sim = { ...life.initialState(T0, 1337), pos: { x: t.x + 0.3, z: t.z }, act: null }, m = { weather: { kind: 'rain' }, trees: {} };
+  assert.match(hearingLines(sim, m, T0)[0], /leaves right over your head/); assert.match(hearingLines({ ...sim, pos: { x: life.HOME.x, z: life.HOME.z } }, m, T0)[0], /through the earth/); assert.equal(hearingLines(sim, { ...m, weather: { kind: 'clear', windKmh: 3 } }, T0).length, 0);
 });
 
 test('rain suits a rain frog and draws it to the puddle; cold wears it down', () => {
@@ -3097,4 +3085,10 @@ test('great heat does what it really does, too little does not, and none of it i
 test('what he has found out is kept by craft, and stays when the thing is gone', async () => {
   const C = await import('./src/crafts.js'), m = { ...brain.emptyMind(0), pack: [{ id: 'p1', name: 'a crude cord', made: true }], creations: [{ kind: 'own', name: 'clay bowl' }] }; const a = C.craftStep({}, m, 5); assert.equal(a.crafted.cord, 5); assert.ok(a.crafted.claypot && !a.crafted.glass);
   const g = C.craftsPublic({ ...a, pack: [], creations: [] }); assert.ok(g.find((x) => x.name === 'Fibres and skins').items.find((x) => x.label === 'cord').done); assert.equal(C.craftStep({}, a, 9), a); const ids = Object.values(C.CRAFTS).flat().map((x) => x[0]); assert.equal(new Set(ids).size, ids.length);
+});
+test('the ones who come by are the same ones each time, remember, and only do what could really happen', async () => {
+  const F = await import('./src/folk.js'); let T = 1_800_000_000_000, v; for (; !(v = life.visitorAt(T, 1337)) || v.kind === 'hedgehog'; T += 60_000); const at = life.clearSpot({ x: v.x, z: v.z }), sim = { ...life.initialState(T, 1337), pos: { x: at.x + 1, z: at.z }, act: null };
+  let m = { ...brain.emptyMind(T), folk: {}, hap: { n: 1 }, lying: [], out: [] }; for (let t = v.start; t < v.end; t += 60_000) m = F.folkStep(sim, m, t, () => 0.01); const r = m.folk[v.kind]; assert.equal(r.visits, 1); assert.ok(r.moments.length >= 1 && r.moments.length <= 4); assert.ok(m.events.some((e) => e.kind === 'folk'));
+  assert.match(F.folkLines(sim, m, v.end - 60_000)[0], /is about/); assert.doesNotMatch(F.folkLines(sim, m, v.end - 60_000)[0], /bond|undefined|NaN/); const pub = F.folkPublic(sim, m, v.end - 1000); assert.equal(pub.length, 6); assert.ok(pub.find((x) => x.kind === v.kind).here);
+  m = F.hearsay(sim, { ...m, thoughts: [{ at: T, text: `It is wet. The ${v.kind} came again and I was glad.` }] }, T); assert.match(m.folk[v.kind].said.text, /came again/); const kinds = new Set(); for (let t = T; t < T + 12 * 86400_000; t += 1800_000) { const x = life.visitorAt(t, 1337); if (x) kinds.add(x.kind); } assert.ok(kinds.size >= 5); assert.ok([...kinds].every((k) => life.VISITORS.includes(k)));
 });

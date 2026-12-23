@@ -25,6 +25,9 @@ import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
+import { climate } from './climate.js';
+import { hearingLines } from './hearing.js';
+import { folkLines, folkPublic } from './folk.js';
 import { craftsPublic } from './crafts.js';
 import { atWork, workingOn } from './working.js';
 import * as reeds from '../../docs/reeds.js';
@@ -126,39 +129,14 @@ const unseen = (m) => (m.gifts || []).filter((g) => !g.seenAt).slice(0, 3);
 
 
 // ---------- the weather ----------
-// Real weather for a spot in the West Midlands, from Open-Meteo (free, no key). It is read every half hour.
-export const WEATHER_EVERY_MS = 30 * 60_000;
+// The island makes its own (climate.js). It is looked at every ten minutes.
+export const WEATHER_EVERY_MS = 10 * 60_000;
 const WEATHER_EVENT = { clear: 'the sky cleared', partly: 'cloud drifted over', overcast: 'it turned grey and overcast', fog: 'fog rolled in', drizzle: 'it started to drizzle', rain: 'it started to rain', snow: 'it started to snow', storm: 'a storm set in' };
-
-export function weatherFromApi(j, now) {
-  const c = j && j.current;
-  if (!c || !Number.isFinite(Number(c.weather_code))) return null;
-  const code = Number(c.weather_code);
-  return {
-    at: now, code, kind: life.weatherKind(code),
-    tempC: Math.round(Number(c.temperature_2m) * 10) / 10,
-    rainMm: Number(c.precipitation) || 0, windKmh: Math.round(Number(c.wind_speed_10m) || 0),
-    cloud: Number(c.cloud_cover) || 0, day: !!c.is_day,
-    ...(Number.isFinite(Number(c.relative_humidity_2m)) && c.relative_humidity_2m !== null && c.relative_humidity_2m !== undefined ? { humidity: Number(c.relative_humidity_2m) } : {}),
-  };
-}
-
 // returns the mind with newer weather (and an event when it changed), or the same mind if it is still fresh
-export async function refreshWeather(m, now, env, fetchFn = fetch) {
-  if (m.weather && now - m.weather.at < WEATHER_EVERY_MS) return m;
-  if (m.weatherTryAt && now - m.weatherTryAt < 5 * 60_000) return m;
-  const lat = Number(env.WEATHER_LAT) || 52.48, lon = Number(env.WEATHER_LON) || -1.9;
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,cloud_cover,is_day&timezone=UTC`;
-  try {
-    const r = await fetchFn(url, { signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return { ...m, weatherTryAt: now };
-    const w = weatherFromApi(await r.json(), now);
-    if (!w) return { ...m, weatherTryAt: now };
-    const events = m.weather && m.weather.kind !== w.kind
-      ? [...m.events, { t: now, kind: 'weather', label: WEATHER_EVENT[w.kind] || 'the weather changed', text: null }].slice(-KEEP_EVENTS)
-      : m.events;
-    return { ...m, weather: w, weatherTryAt: now, events };
-  } catch { return { ...m, weatherTryAt: now }; }
+export function refreshWeather(m, now, seed) {
+  if (m.weather && m.weather.own && now - m.weather.at < WEATHER_EVERY_MS) return m;
+  const w = climate(now, seed), was = m.weather; if (was && !was.own && Number.isFinite(was.tempC)) w.tempC = Math.round((w.tempC + was.tempC) * 5) / 10; // the first time, not all at once
+  return { ...m, weather: w, events: was && was.kind !== w.kind ? [...m.events, { t: now, kind: 'weather', label: WEATHER_EVENT[w.kind] || 'the weather changed', text: null }].slice(-KEEP_EVENTS) : m.events };
 }
 
 // ---------- making things, live ----------
@@ -585,6 +563,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (when you last saw it: ${c.sawLook || plantLook(c, now)})` : ''}`).join('; '));
   if (m.sawPlant && now - m.sawPlant.at < 60 * 60_000) parts.push(`You passed ${m.sawPlant.name} a little while ago and it is not as it was. It was ${m.sawPlant.was}. Now it is ${m.sawPlant.is}.`);
   for (const l of wishLines(m, now)) parts.push(l);
+  for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now)]) parts.push(l);
   for (const l of shelf.promptLines(m, now)) parts.push(l);
   if (labOpened(m)) parts.push(labLines(m));
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
@@ -1793,7 +1772,7 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
+    folk: folkPublic(sim, m, now), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), chill: !!m.coldNow, thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
     out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),

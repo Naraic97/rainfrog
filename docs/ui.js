@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzm';
-import { makeSound } from './sound.js?v=20261221zzm';
-import { updateReadFx } from './readfx.js?v=20261221zzm';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzm';
-import { makeRadioUI } from './radioui.js?v=20261221zzm';
-import { dialText } from './dial.js?v=20261221zzm';
-import { renderArt } from './art.js?v=20261221zzm';
-import { renderInterestsTab } from './interests.js?v=20261221zzm';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzm';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzq';
+import { makeSound } from './sound.js?v=20261221zzq';
+import { updateReadFx } from './readfx.js?v=20261221zzq';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzq';
+import { makeRadioUI } from './radioui.js?v=20261221zzq';
+import { dialText } from './dial.js?v=20261221zzq';
+import { renderArt } from './art.js?v=20261221zzq';
+import { renderInterestsTab } from './interests.js?v=20261221zzq';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzq';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -252,7 +252,7 @@ function renderLife() {
     const m = live.mind || {};
     view.append(el('p', 'quiet', `Running all the time. It thinks every so often when it is awake and has little planned${m.lastModel ? ` (last used ${m.lastModel})` : ''}. ${m.thinksToday || 0} live thoughts today.`));
     if (m.lastError) view.append(el('p', 'quiet', 'The model was busy at its last try, so it is waiting a while before thinking again.'));
-    if (live.weather) view.append(el('p', 'quiet', `The real weather where the island is: ${weatherSentence(live.weather)}. Rain suits it; cold and heat wear it down.`));
+    if (live.weather) view.append(el('p', 'quiet', `The weather on the island: ${weatherSentence(live.weather)}. Rain suits it; cold and heat wear it down.`));
   }
   const entries = dayLog();
   if (!entries.length) { view.append(el('p', '', 'Nothing recorded yet.')); return; }
@@ -618,6 +618,7 @@ function buttonSounds(d) {
 let lastMode = null, lastRain = 0;
 const instrAt = {};
 window.addEventListener('frog-say', () => sound.trigger('say'));
+window.addEventListener('rf-rain', (e) => sound.rain && sound.rain(e.detail.r, e.detail.leaves, e.detail.roof));
 window.addEventListener('rf-work', (e) => sound.work && sound.work(e.detail));
 window.addEventListener('rf-thunder', (e) => sound.thunder && sound.thunder(e.detail));
 window.addEventListener('frog-tongue', () => sound.play('tongue'));
