@@ -46,7 +46,7 @@ export function pressButton(w, now) {
 // Leaving the radio on: he can let a station play in the workshop for a few hours while he does other things (RADIO: on / off in the live think)
 export const KEEP_MS = 3 * 3600_000;
 export const radioKept = (m, now) => !!(m.radio && m.radio.keep && m.radio.keep.until > now);
-export const radioStation = (m) => (m.radio && ((m.radio.house && m.radio.house.stream && m.radio.house) || m.radio.now)) || null;
+export const radioStation = (m) => (m.radio && ((m.radio.now && m.radio.now.stream && m.radio.now) || (m.radio.house && m.radio.house.stream && m.radio.house) || m.radio.now)) || null;
 export const carriedButton = (m) => !!(m.workshop && m.workshop.items.some((i) => i.button && i.where === 'carried' && !i.worn));
 export const buttonLocked = (i) => !!(i && i.button && !i.worn);
 // leave the button on the offering table once (never again, even if it is later taken apart). He carries it to the bench himself.

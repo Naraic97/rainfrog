@@ -204,7 +204,7 @@ function partsGroup(THREE, model) {
     const m = new THREE.Mesh(geo, mat);
     if (p.shape === 'dome') m.scale.y = y / Math.max(0.001, x / 2);
     m.position.set(...p.pos);
-    m.rotation.set(...p.rot);
+    m.rotation.set(...(p.rot || [0, 0, 0]));
     g.add(m);
   }
   return g;

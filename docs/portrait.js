@@ -1,6 +1,6 @@
 // A small picture of somebody that turns slowly, for the card. It has a little stage of its own. The frog cannot change this file.
 import * as THREE from 'three';
-import { BODY } from './folk.js?v=20261221zzs';
+import { BODY } from './folk.js?v=20261221zzu';
 let R = null, stage = null, cam = null, who = null, body = null, live = false, last = 0, turn = 0;
 const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:170px;border-radius:10px;touch-action:pan-y;margin:0 0 8px';
 function begin() {

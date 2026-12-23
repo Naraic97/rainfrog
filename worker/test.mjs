@@ -3128,3 +3128,8 @@ test('damp vines dry in his pack within a day, even in a wet week', async () => 
 test('what a fire leaves behind can be come across', async () => {
   const H = await import('./src/happenings.js'), sim = { ...life.initialState(T0, 1337), pos: { x: 1, z: 2 }, act: null }, m = H.happenStep(sim, { ...brain.emptyMind(T0), out: [], lying: [{ id: 'w1', of: 'charcoal', name: 'some pieces of charcoal', note: 'Black.', x: 1.5, z: 2, place: 'fire', at: T0, uses: 0, goneAt: T0 + 9e8 }] }, T0 + 1000, () => 0.99); assert.match(m.events.at(-1).label, /charcoal lying in the ash/); assert.equal(m.out.length, 1);
 });
+test('what the radio plays by itself is what he last chose, and it does not wander off to something else', async () => {
+  const st = (n, u) => ({ stream: u, station: { name: n, country: '', genre: '' }, title: n, freq: 101.1, wave: 'FM', band: 'music' }), sim = life.initialState(T0), stationFn = async () => { throw new Error('nothing should be looked for'); };
+  let m = { ...brain.emptyMind(), radio: { ...radio.emptyRadio(), house: { ...st('Some Other', 'https://s.example/o'), id: 'house1', at: T0 - 9e6 }, now: null, follow: { stream: 'https://s.example/t', station: 'Thistle', start: T0 - 7e6, last: T0 - 6e6, notes: [] } } };
+  m = await ws.radioStep(sim, m, T0, env(), { nowFn: async () => null, stationFn }); assert.equal(m.radio.house.station.name, 'Thistle'); assert.ok(m.radio.house.mine); const id = m.radio.house.id; m = await ws.radioStep(sim, m, T0 + 5 * 3600_000, env(), { nowFn: async () => null, stationFn }); assert.equal(m.radio.house.id, id);
+});

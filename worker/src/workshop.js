@@ -364,8 +364,10 @@ export async function radioStep(sim, m, now, env, o = {}) {
     } else m = { ...m, radio: { ...radio, programmeTryAt: now + 30 * 60_000 } };
     radio = m.radio;
   }
-  // the radio in the workshop is never silent: whether or not the frog is listening, a real station is kept tuned in for visitors
-  if (o.stationFn !== false && (!radio.house || !radio.house.stream || now - (radio.house.at || 0) > 25 * 60_000) && now >= (radio.houseTryAt || 0) && !(radio.keep && radio.keep.until > now)) {
+  // what is on when nobody is sitting at it is the last thing he had on himself, so whoever listens in hears what he chose. Only if he has never tuned to anything real is something found for it
+  { const last = radio.now && radio.now.stream ? { ...radio.now } : [...(radio.catalogue || [])].filter((c) => c.stream && c.station).sort((a, b) => b.at - a.at)[0], F = radio.follow, f = F && F.stream && (!last || (F.last || F.at || 0) > (last.at || Number(last.id) || 0)) ? { stream: F.stream, station: { name: F.station, country: F.country || '', genre: F.genre || '' }, title: F.station, band: F.band || 'music', at: F.last || now } : null, his = f || last;
+    if (his && his.stream && !(radio.house && radio.house.mine && radio.house.stream === his.stream)) { const e = (radio.log || []).filter((x) => x.station === (his.station && his.station.name)).at(-1) || {}; radio = { ...radio, house: radio.house && radio.house.stream === his.stream ? { ...radio.house, mine: true } : { ...his, id: `house${now}`, at: now, npAt: 1, mine: true, freq: his.freq || e.freq || freqFor({ name: his.station.name }).freq, wave: his.wave || e.wave || 'FM', extract: his.extract || his.station.name } }; m = { ...m, radio }; } }
+  if (o.stationFn !== false && (!radio.house || !radio.house.stream || (!radio.house.mine && now - (radio.house.at || 0) > 25 * 60_000)) && now >= (radio.houseTryAt || 0) && !(radio.keep && radio.keep.until > now)) {
     const hb = ['music', 'history', 'nature', 'music'][Math.floor(now / (25 * 60_000)) % 4];
     const ht = pickTopic(hb, radio, rnd());
     let real = null;

@@ -1,8 +1,8 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzs';
-import { heightAt } from './terrain.js?v=20261221zzs';
-import { buildModel } from './shapes.js?v=20261221zzs';
+import { PLACES } from './life.js?v=20261221zzu';
+import { heightAt } from './terrain.js?v=20261221zzu';
+import { buildModel } from './shapes.js?v=20261221zzu';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
@@ -40,7 +40,9 @@ export function makeWorkshop(THREE, scene) {
   // bench along the back, two shelves above it
   box(hut, 2.3, 0.1, 0.7, dark, 0, 0.82, -0.62);
   for (const sx of [-1, 1]) box(hut, 0.1, 0.78, 0.6, dark, sx * 1.05, 0.4, -0.62);
-  for (const y of [1.2, 1.55]) box(hut, 2.3, 0.06, 0.32, wood, 0, y, -0.88);
+  const plank = std(0xa07c54); for (const y of [1.2, 1.55]) box(hut, 2.5, 0.05, 0.34, plank, 0, y, -0.86);
+  // and one down each side, for when those are full
+  for (const sx of [-1, 1]) for (const y of [0.86, 1.3]) box(hut, 0.3, 0.05, 1.3, plank, sx * 1.16, y, 0.1);
   // a few tools hung on the back wall, so it looks lived in
   box(hut, 0.06, 0.4, 0.04, tin, -0.9, 1.0, -0.98);
   box(hut, 0.24, 0.06, 0.04, tin, -0.9, 1.22, -0.98);
@@ -65,7 +67,7 @@ export function makeWorkshop(THREE, scene) {
 
   const spots = {
     bench: Array.from({ length: 12 }, (_, i) => ({ g: hut, x: -0.9 + (i % 6) * 0.36, y: 0.87, z: i < 6 ? -0.4 : -0.8 })),
-    shelf: Array.from({ length: 14 }, (_, i) => ({ g: hut, x: -1.0 + (i % 7) * 0.33, y: i < 7 ? 1.24 : 1.59, z: -0.88 })),
+    shelf: [...Array.from({ length: 16 }, (_, i) => ({ g: hut, x: -1.05 + (i % 8) * 0.3, y: i < 8 ? 1.225 : 1.575, z: -0.84 })), ...Array.from({ length: 20 }, (_, i) => ({ g: hut, x: (i % 2 ? 1 : -1) * 1.15, y: i < 10 ? 0.885 : 1.325, z: -0.4 + (Math.floor(i / 2) % 5) * 0.27 }))],
     offered: Array.from({ length: 4 }, (_, i) => ({ g: tableG, x: -0.48 + i * 0.32, y: 0.78, z: 0.02 })),
   };
   const shown = new THREE.Group(); scene.add(shown);
@@ -79,14 +81,14 @@ export function makeWorkshop(THREE, scene) {
     for (const it of items) {
       const slot = spots[it.where] && spots[it.where][used[it.where]++];
       if (!slot) continue;
-      if (it.model && it.model.parts) {
-        const mm = buildModel(THREE, it.model, it.where === 'shelf' ? 0.24 : 0.32);
+      if (it.model && it.model.parts) try {
+        const mm = buildModel(THREE, it.model, it.where === 'shelf' ? 0.27 : 0.34);
         mm.position.set(slot.x, slot.y, slot.z);
         mm.rotation.y = (hash(it.id) % 360) * 0.0174;
         mm.userData.item = true;
         slot.g.add(mm);
         continue;
-      }
+      } catch { /* one bad drawing does not empty the shelves: it gets a plain shape instead */ }
       const h = hash(it.id + it.name);
       const col = PALETTE[h % PALETTE.length];
       const mat = std(col, 0.6, { metalness: h % 3 === 0 ? 0.4 : 0.05 });
