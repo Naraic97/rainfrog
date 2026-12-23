@@ -1,375 +1,6 @@
 {
  "events": [
   {
-   "t": 1797985316198.3955,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797985916198.3955,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
-   "text": null
-  },
-  {
-   "t": 1797985993446,
-   "kind": "workshop",
-   "label": "someone left A small piece of charcoal on the offer table",
-   "text": null
-  },
-  {
-   "t": 1797986097353.5454,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797986697353.5454,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797986724893,
-   "kind": "browse",
-   "label": "read about Rain on leaves (Gravity Sound) at the cafe (looked up “sounds: rain on leaves”)",
-   "text": "A recording by Gravity Sound. \"rain on leaves\" by Gravity Sound"
-  },
-  {
-   "t": 1797986786673,
-   "kind": "skill",
-   "label": "got better at drum sounds (level 5)",
-   "text": null
-  },
-  {
-   "t": 1797986786673,
-   "kind": "skill",
-   "label": "got better at Owl passes (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797987012672.9646,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797987034936,
-   "kind": "radio",
-   "label": "left the radio playing (SomaFM SF 10-33) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797987034936,
-   "kind": "browse",
-   "label": "read about Rain on leaves (Gravity Sound) at the cafe (looked up “sounds: rain on leaves”)",
-   "text": "A recording by Gravity Sound. \"rain on leaves\" by Gravity Sound"
-  },
-  {
-   "t": 1797987312672.9646,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1797987432672.9646,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797987466519.2246,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797987530270,
-   "kind": "found",
-   "label": "heard the rain falling on the leaves",
-   "text": "You can hear the rain on the leaves of the trees round him, a fine whisper from every side."
-  },
-  {
-   "t": 1797988015762,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797988066519.2246,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797988136033,
-   "kind": "browse",
-   "label": "read about Risk of Rain 2 at the cafe (looked up “sounds: rain on leaves”)",
-   "text": "Far away, past the great water, there is a strange land of many colours where a lone one is left by itself. It must live there and find a way off. The one may choose from many kinds of people who each have their own skills. Some are quick, some are strong, some can climb or hide. Each one moves in its own way, so…"
-  },
-  {
-   "t": 1797988380760.8757,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797988390377,
-   "kind": "browse",
-   "label": "read about Hide (skin) at the cafe (looked up “rawhide and drum skins”)",
-   "text": "A hide is the skin of a large animal, such as a cow or a buffalo, that has been worked so that people can use it. A skin is the same kind of thing from a smaller animal, such as a goat, a sheep, a deer, a pig, a fish, a snake, or a lizard. Both words come from old words that simply mean skin. People take the skin…"
-  },
-  {
-   "t": 1797988680760.8757,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1797988860760.8757,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797988886808,
-   "kind": "found",
-   "label": "saw that willow cutting has changed",
-   "text": "It was a bare twig standing in the ground, with small buds. Now it is a twig standing in the ground, its buds grown fat, each with a green tip to it."
-  },
-  {
-   "t": 1797988894607.1357,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797989014607.1357,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797989067535,
-   "kind": "browse",
-   "label": "read about Mallet: how it is done at the cafe (looked up “how: softening rawhide”)",
-   "text": "A mallet is a tool for hitting. Its size and shape matter more than what it is made of. Most mallets have a striking end that is softer than stone, so they do not break or chip the thing they hit. Wood is the best material for many jobs. A wooden mallet can knock two wooden pieces together, drive pegs and wedges,…"
-  },
-  {
-   "t": 1797989328848.7869,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797989379878,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
-   "text": "# Desert rain frog The desert rain frog is a plump little animal with eyes that bulge out, a short snout, short legs, and flat, spade-like feet with webbing between the toes. Its belly has a thin clear patch of skin, so you can see its insides moving. It is a little longer than a thumb, and its colour is…"
-  },
-  {
-   "t": 1797989628848.7869,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A skin must be worked before it bends. I want the steps, then I will try on the scrap of leather.\""
-  },
-  {
-   "t": 1797989988848.7869,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1797990288848.7869,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797990362956,
-   "kind": "talk",
-   "label": "talked with Quill about Reeds, stone, and smells",
-   "text": "Twenty reeds. All there. I counted the far bank too. That sharp smell is stronger by the water tonight."
-  },
-  {
-   "t": 1797990503086,
-   "kind": "wildfrog",
-   "label": "in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet",
-   "text": null
-  },
-  {
-   "t": 1797990725133.4697,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797990753697.9116,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797991107051,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797991053697.9116,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (stone rim)",
-   "text": null
-  },
-  {
-   "t": 1797991200000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797991288251,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under a leaf that is also a drum, and the drum is wet, and each drop that lands on it sounds like someone saying my name very softly. The hedgehog is there, though I think it is a stone, and it asks me whether the puddle is still awake. I tell it yes, the puddle never sleeps, it only gets quieter. Quill is somewhere behind the reeds, turning a small stone over and over, and every time it turns the stone the reeds go still, as if they are listening for the next turn. My belly is light and hollow, like a cup somebody has left out in the rain. I do not mind. The cup fills itself with drips. Then the cloud comes down low and sits on the pond, and I am croaking two slow notes into it, and the notes come back to me from the other side of the water, changed, a little wetter. I want to ask which of us is the echo. The reeds go quiet again, politely. I begin to rub a piece of hide between my front feet. It softens like moss, then like mud, then like nothing at all, and I am not sure whether I am making it bend or whether it is making me bend. The puddle widens. There is a rim of stones around it now, and I built it, I am certain, though I cannot remember stacking any of them. The drizzle keeps tapping, patient, and I keep listening for the one sound I have only read about, the rain landing on the leaves, and it almost comes, and then I wake a little, and it is still almost coming."
-  },
-  {
-   "t": 1797991920000,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797992520000,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797992549630.7432,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797993449630.7432,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797993480836,
-   "kind": "make",
-   "label": "tried whether the wet scrap bends softer than the dry one, and whether it stays whole when I rub it between…",
-   "text": "He dips the leather scrap into the puddle and it soaks through, going limp and bending easily over his fingers, where the dry piece would have stiffened and resisted. He then rubs it hard between his front feet, and it stays whole, only scuffed and darkened with mud along one face."
-  },
-  {
-   "t": 1797994049630.7432,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
-   "t": 1797994121630.7432,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797994141630.7432,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797994741630.7432,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Is it softer wet, and does it hold together?\""
-  },
-  {
-   "t": 1797995101630.7432,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797995124546,
-   "kind": "workshop",
-   "label": "looked over A small piece of charcoal at the shrine, but my pack is full, so it stays there until I make room",
-   "text": null
-  },
-  {
-   "t": 1797995356370.3816,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797995365594,
-   "kind": "workshop",
-   "label": "looked over A small piece of charcoal at the shrine, but my pack is full, so it stays there until I make room",
-   "text": null
-  },
-  {
-   "t": 1797995596370.3816,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797995779450.9768,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1797995779450.9768,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797995787458,
-   "kind": "make",
-   "label": "left a sharp flint flake by the offering shrine",
-   "text": null
-  },
-  {
    "t": 1797996379450.9768,
    "kind": "work",
    "place": null,
@@ -784,6 +415,361 @@
    "kind": "folk",
    "label": "saw a big pale bird sitting quite still in a tree, looking straight at him",
    "text": null
+  },
+  {
+   "t": 1798006563005,
+   "kind": "skill",
+   "label": "got better at hide and skin softening (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798006916024.9658,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798006942495.5188,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798007242495.5188,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1798007601398,
+   "kind": "weather",
+   "label": "it started to rain",
+   "text": null
+  },
+  {
+   "t": 1798008142495.5188,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the rain on the pond is the same beat as the drop, and I will watch whether the two rings ever meet"
+  },
+  {
+   "t": 1798008154455,
+   "kind": "make",
+   "label": "tried whether the tied knot still holds now the vine is dry",
+   "text": "He takes the tied strands in both hands and pulls them apart. The knot tightens under the strain and holds, so the two strands stay joined. The vine has gone limp and bends over his fingers without springing back."
+  },
+  {
+   "t": 1798008480000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798008590054,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under the earth and the drizzle is coming through it, tapping down like tiny feet on a drum that is also a roof. Quill is standing at the shrine holding a mat made of oak leaves, and the mat is breathing. He says the tall ones' coverings are sleeping inside the stones, and I should not wake them, but the grass loop around my wrist has turned into a vine, and the vine is wet and knotted and still holding. The pale bird sits in the pine tree and does not blink, and I know that if I look back at it, it will become a puddle. My belly is hollow as a pebble with a sound inside it. I go toward the bug patch, but the puddle keeps rising to meet me, warm and soft as worked leather, and every drop that lands makes a small pale note. I try to say hello to Quill, and my mouth is full of rain."
+  },
+  {
+   "t": 1798009200000,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798009204912,
+   "kind": "weathered",
+   "label": "saw that hill drum has changed",
+   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
+  },
+  {
+   "t": 1798009204912,
+   "kind": "feeling",
+   "label": "slept badly for the cold",
+   "text": "He kept waking and turning round, and there was no warm side."
+  },
+  {
+   "t": 1798009265207,
+   "kind": "weathered",
+   "label": "saw that a clay rain-cup that catches the drips has changed",
+   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
+  },
+  {
+   "t": 1798009281630.7432,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798009325469,
+   "kind": "weathered",
+   "label": "saw that clay bench has changed",
+   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
+  },
+  {
+   "t": 1798009888101.2961,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello Quill, are you still close?"
+  },
+  {
+   "t": 1798009894101.2961,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798009936528,
+   "kind": "weathered",
+   "label": "saw that clay hollow has changed",
+   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
+  },
+  {
+   "t": 1798009936528,
+   "kind": "weathered",
+   "label": "saw that clay thing has changed",
+   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
+  },
+  {
+   "t": 1798009936528,
+   "kind": "weathered",
+   "label": "saw that clay bowl has changed",
+   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
+  },
+  {
+   "t": 1798009936528,
+   "kind": "weathered",
+   "label": "went back to a sharp flint flake, left by the offering shrine: it is wet on the outside",
+   "text": null
+  },
+  {
+   "t": 1798009936528,
+   "kind": "refused",
+   "text": "PUT DOWN: the shelf is full"
+  },
+  {
+   "t": 1798009936528,
+   "kind": "workshop",
+   "label": "looked over a flat mat of crisp oak leaves pressed at the shrine, but my pack is full, so it stays there until I make room",
+   "text": null
+  },
+  {
+   "t": 1798010147069.58,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798010182207.8162,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798010190607,
+   "kind": "weathered",
+   "label": "saw that clay drum has changed",
+   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
+  },
+  {
+   "t": 1798010250770,
+   "kind": "workshop",
+   "label": "looked over a flat mat of crisp oak leaves pressed at the shrine, but my pack is full, so it stays there until I make room",
+   "text": null
+  },
+  {
+   "t": 1798010437346.0522,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The mat is for sleeping on. Quill made the grass loop, so I will keep it on the shelf and not lose it.\""
+  },
+  {
+   "t": 1798010680738,
+   "kind": "make",
+   "label": "left a loop of dry grass stems in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798010797346.0522,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798010833500.832,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798010833500.832,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798010872848,
+   "kind": "workshop",
+   "label": "picked up a flat mat of crisp oak leaves pressed at the shrine and put it in the pack",
+   "text": null
+  },
+  {
+   "t": 1798011085655.6118,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798011117301,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1798011325655.6118,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798011356957.8645,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798011612445,
+   "kind": "wildfrog",
+   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
+   "text": null
+  },
+  {
+   "t": 1798011798722,
+   "kind": "workshop",
+   "label": "someone left a bark-shred pad on the offer table",
+   "text": null
+  },
+  {
+   "t": 1798011798723,
+   "kind": "talk",
+   "label": "Quill made a bark-shred pad and brought it for the frog",
+   "text": null
+  },
+  {
+   "t": 1798012256957.8645,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798012306705,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, left by the old log: it is swollen with water, and soft",
+   "text": null
+  },
+  {
+   "t": 1798012306705,
+   "kind": "talk",
+   "label": "talked with Quill about Smells, knots, and counting shapes",
+   "text": "Smells like wet leaves and old mint. Two caterpillars by the grass, and a strange one in my place."
+  },
+  {
+   "t": 1798012685723.4773,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798012687696,
+   "kind": "weathered",
+   "label": "saw that hill drum has changed",
+   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
+  },
+  {
+   "t": 1798012714287.9192,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798012747977,
+   "kind": "weathered",
+   "label": "saw that a clay rain-cup that catches the drips has changed",
+   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
+  },
+  {
+   "t": 1798012747977,
+   "kind": "make",
+   "label": "tried whether the soft leather keeps its feel as it dries",
+   "text": "He lays the wet leather scrap flat over the old log and smooths it with his fingers. It stays limp and bends easily under his touch, with no stiffness yet. How it feels once it has dried can't be learned in a few minutes, so he leaves it there to the weather."
+  },
+  {
+   "t": 1798012894287.9192,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798012894287.9192,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798012947539,
+   "kind": "weathered",
+   "label": "saw that clay drum has changed",
+   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
+  },
+  {
+   "t": 1798012947539,
+   "kind": "found",
+   "label": "heard the rain on a roof",
+   "text": "The rain is drumming on the roof over me."
+  },
+  {
+   "t": 1798012947539,
+   "kind": "browse",
+   "label": "read about The Power of the Dog (film): how it is done at the cafe (looked up “how: softening rawhide by working it with the hands”)",
+   "text": "In the north grass lands, two brothers own many cows and a great house of wood. George is the kind one. Phil is the rough one, quick to anger. When the brothers move the cows across the land, they stop at an inn kept by a widow named Rose. George likes her at once. Phil does not like her. He thinks she only wants…"
+  },
+  {
+   "t": 1798013208529.5703,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1798013260297,
+   "kind": "make",
+   "label": "tried whether the wilted vine knot still holds when I pull it tight, and how the dry vine bends",
+   "text": "He takes the tied strands in both hands and pulls hard. The plain knot draws tighter under the strain and holds, so the two strands stay joined. He bends the wilted vine over his fingers and it folds easily and stays where he leaves it, with no spring back."
+  },
+  {
+   "t": 1798013260297,
+   "kind": "learned",
+   "label": "took from “The Power of the Dog (film): how it is done”",
+   "text": "Rawhide is softened slowly by hand while it is wet, and it stiffens again if it dries out before it is worked."
   }
  ]
 }

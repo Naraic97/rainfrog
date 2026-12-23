@@ -1,29 +1,29 @@
 {
-  "at": 1798006405122,
-  "x": -3.5,
-  "z": 4.8,
-  "yaw": -1.1,
-  "near": "the bug patch",
-  "inCafe": false,
+  "at": 1798013649886,
+  "x": -9.1,
+  "z": -2.55,
+  "yaw": -2,
+  "near": "the internet cafe",
+  "inCafe": true,
   "views": {
-    "ahead": "A grassy hill rises in the middle, with tall pines and pale birch trees on the left and right. A small brown box with a dark round opening and a thin pole sits on the flat ground, and an orange-brown heap lies beside it. Rain streaks fall through the dark blue sky, and a pond with a stone edge sits at the bottom right.",
-    "to your right": "A round, spiky brown creature sits on the left beside a wooden structure. Ahead is a open-sided stall with a teal awning, a striped roof, and a row of small lights strung across. White daisies and pink and orange flowers stand in the foreground, and the grass is dim under the night sky with rain.",
-    "behind you": "A tall dark pine fills the right side, and a brown post stands at the edge of the view. A wooden hoop stands on a thin pole on a dirt mound, and two small white-and-black objects float in the air. Green hills and a few dark trees fill the distance under a dark sky.",
-    "to your left": "Tall dark pines and pale birch trees stand on the left and in the back. Large dark green bushes fill the middle and right, and a round brown creature sits high in a tree at the top right. Yellow flowers and white daisies grow in the grass near the lower left.",
-    "above": "This is a view from high above the whole island, which is round and ringed by grass. A pond sits at the top right, with a smaller pond near the bottom centre. A square building with a red and white striped edge stands at the top left, and clusters of round green trees are scattered around the edges. Small rocks and orange dots lie across the grass."
+    "ahead": "A dark screen sits on a wooden table with a pale keyboard in front of it. The screen shows a web page with the title \"The Power of the Dog (film): how it is done\" and a block of small white text. Behind it are green trees and a beige wall.",
+    "to your right": "A room with low beige walls and a brown floor has a bookshelf packed with colourful books against the back wall. A round rug with red and yellow rings lies in front of it, next to a small blue stool and a low wooden table. Green trees and grey sky show through the open roof, with thin streaks of rain falling.",
+    "behind you": "Through an open gap in the wooden frame you can see a grassy field under a grey sky. A green mound with a dark arched opening stands on the left, and a few small orange and red dots are scattered across the grass. Strings of small coloured lights hang along the top edge, and a large dark brown block fills the right side close by.",
+    "to your left": "A round green bush grows in a reddish-brown clay pot, very close to you. Behind it is a beige wall, with dark green pine trees and a rounded tree beyond. A dark block stands on the left, and a wooden table edge is on the right.",
+    "above": "This is an overhead view of a round island with grass around the edge. A blue pond sits at the top right, and a thin stream curves along the left side. Near the middle are a small walled plot with a striped red and white awning, a brown building, and a large round green mound, with many small trees scattered around the rim."
   },
   "made": [
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A round stone ring sits at the edge of a pond, with a small patch of blue water inside it. White daisies and yellow flowers grow around it, and a pale birch trunk rises behind. A brown stump sits at the back left beside a green bush, and a dark pine is at the top."
+      "text": "A ring of grey stones sits on the grass beside a pale, shallow water pool, with a small patch of light blue inside the ring. Nearby stand white daisies with yellow centres and a few yellow flowers on thin stems. A tall tree trunk with black bands and a brown stump are behind them, under a hillside."
     },
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A thin green stalk stands up from the grass beside a pond. Tall white daisies fill the foreground, and blue bell flowers and red flowers grow on the left. A brown stump sits on the right beside the water, and a grey rock lies at the pond's edge."
+      "text": "A bush with dark green leaves and red berries sits on the left, with orange flowers and tall blue-purple flower spikes in front. White daisies with yellow centres grow in clusters across the grass. A thin green sprout stands straight up near a pale pond with small ripples, and a brown stump and grey rocks sit beyond it."
     }
   ]
 }
