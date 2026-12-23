@@ -1,29 +1,29 @@
 {
-  "at": 1797991915543,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
+  "at": 1797999161331,
+  "x": 7.03,
+  "z": -10.25,
+  "yaw": 0.31,
+  "near": "the pond shallows",
   "inCafe": false,
   "views": {
-    "ahead": "A tall brown rock wall fills most of the view, with dark shadowed folds and a pale sky strip along the top edge. Flat brown ground stretches in front of it, and a small green speck sits near the top middle.",
-    "to your right": "A large brown hill rises on the left side of the view. On the right, a flat brown ledge runs across the foreground, with green trees and a dark pointed pine far off in the distance. Pale green pointed shapes hang in the grey sky above.",
-    "behind you": "A brown arch of twisted branches frames the view. Through it is a green meadow with small trees, yellow and red flowers, and a round white creature near the middle. A wooden stall with a blue roof and a sign sits at the right edge.",
-    "to your left": "A brown hill slopes up on the right side. Leafy green trees and tall pines crowd the middle, and a wooden stall with a roof stands at the far left. Pale green shards hang in the grey sky, and a small grey ball floats near the top.",
-    "above": "This is a view from high above, with the pond as a blue circle at the upper right and a smaller blue pool near the bottom middle. A square building with a red-and-white striped awning sits at the upper left, and a brown wooden box is at the lower left. Trees ring the edge of the island, and small rocks and coloured dots are scattered across the grass."
+    "ahead": "A pond fills the lower part of the picture, with rings spreading across the water. Green lily pads float on it, and one has a small pink ball on top. A grassy mound with spiky tufts rises on the right, and a brown log lies on the far bank beside tall reeds.",
+    "to your right": "A tall green reed with a brown tip stands close on the right, and a grassy mound curves in from the left. Round green trees and a dark-green cone tree with small red dots are spread across the middle. Far away, a cluster of small coloured huts sits under a pale sky, and a brown patch of ground fills the bottom right.",
+    "behind you": "Brown dirt covers the ground, with three smooth grey stones sitting on it. Tall dark-green cone trees stand in a row behind, with round light-green trees and a pale white-trunked tree among them. A grey rock rests at the right edge, and the sky is pale and empty.",
+    "to your left": "A big dark-leaved tree with small red dots on its leaves stands on the left, beside a light green bank. A tall green reed fills the foreground right, and a brown bank curves across the bottom left. The pond stretches to the right with green lily pads, a small pink ball on one pad, and a dark shape in the water. Far off, a cone tree and a white-trunked tree stand on the grass.",
+    "above": "This is a view from high above, with the pond as a blue circle at the top right. A building with a red-and-white striped edge sits at the upper left, and a small blue pool lies lower in the middle. Round green bushes and scattered grey stones are spread across the grass, and pale sandy paths meet near the centre. The edge of the island is pale around the outside."
   },
   "made": [
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A ring of grey stones sits on the grass, with a small patch of blue water inside it. A pond lies to the left, and a cluster of white daisies grows to the right. A reddish tree stump and a tall birch trunk stand in the background."
+      "text": "A ring of grey stones sits on the grass around a small blue pool. White daisies with yellow centres grow in a cluster to the right, and a few taller yellow flowers stand behind them. A red-brown stump sits on the left, and a white-striped birch-like tree rises in the background. A pale, misty pond spreads across the left."
     },
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A thin green stalk stands upright in the grass near the middle. Blue flowers grow at the left, with white daisies and orange poppies nearby. A pond lies to the right, and a reddish stump and a dark green bush sit in the background."
+      "text": "White daisies with yellow centres"
     }
   ]
 }

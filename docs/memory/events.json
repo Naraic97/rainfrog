@@ -1,201 +1,6 @@
 {
  "events": [
   {
-   "t": 1797972514684.4353,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
-   "t": 1797972514684.4353,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797972514684.4353,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797972551821.346,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797972671821.346,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797972851821.346,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797972889882,
-   "kind": "browse",
-   "label": "read about Knapping: how it is done at the cafe (looked up “how: knapping flint flakes off a stone edge”)",
-   "text": "There are many ways to shape stone into a useful tool. One way is to first make a flat place on the stone to strike. You then strike from that flat place and knock off flakes from the sides, until the stone becomes a flat, round, or pointed piece. Another way is to turn the stone and strike from many sides, so…"
-  },
-  {
-   "t": 1797973163517.8665,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"How does a flake lift clean off flint: what angle, and how hard?\""
-  },
-  {
-   "t": 1797973523517.8665,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (stone rim)",
-   "text": null
-  },
-  {
-   "t": 1797973716086.8364,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797973716086.8364,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797973896086.8364,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Still no flake, but I will keep trying."
-  },
-  {
-   "t": 1797973902086.8364,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1797973920000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797974000274,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under the shed, but the shed is also the pond, and the pond has a grey ring around it that hums when I touch it. The flint flake is in my mouth. It tastes of rain that has been asleep for a long time. I try to strike it on the ring, and the ring says no, politely, the way the cafe says the page is not ready. A small flake lifts off like a drop leaving a leaf, and it does not fall. It hangs in the air and rings, a little bell with no bell in it. Someone is reading to me from a page that is made of water. The words run down the page and pool at the bottom, and I have to drink them to understand the angle. A flat angle makes long thin flakes. A steep one makes short thick ones. I try both. The flat one becomes a sprout, green and cold, and it pushes up through the floor of the burrow. The steep one becomes a drum, and the drops fall on it in the right order, one, two, one, then a whole rain of them, and every drop is a small grey stone that wants to be struck. I wake a little, and the draft comes through the door, and I am warm in the middle of it. My belly is full of something soft. Outside, the pond is still making its rings, and I think they are all for me, though I cannot say what I am supposed to do with them."
-  },
-  {
-   "t": 1797974640000,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a snail",
-   "text": null
-  },
-  {
-   "t": 1797974888765.6128,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, snail."
-  },
-  {
-   "t": 1797974894765.6128,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797974923343,
-   "kind": "browse",
-   "label": "read about Flint water crisis at the cafe (looked up “how: striking a flint flake cleanly off a stone edge, the an”)",
-   "text": "The water of the town called Flint went bad. From 2014 to 2019 the water that ran into the houses carried lead, a heavy grey metal, and it was not safe to drink. In the spring of 2014, men sent by the chief of the land, who had been given power over the town, changed where the water came from. Before, it came…"
-  },
-  {
-   "t": 1797975211445.6868,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797975211445.6868,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1797975511445.6868,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797975545291.9468,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797975559391,
-   "kind": "make",
-   "label": "tried a clean flake lifting off the flint edge with a steeper, firmer blow against the rim",
-   "text": "He sets the flint flake edge-down against the rough grey ring and brings the blow down steeper and harder, and the flint jolts in his fingers. No clean flake lifts. The thin edge crumbles along its length in a few glassy chips, and one fragment of the rim's grey stone breaks loose with a pale, deeper scrape. He picks out a small sharp chip of flint from the mud at his feet."
-  },
-  {
-   "t": 1797975725291.9468,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797976331762.4998,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797976358233.0527,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"A steeper, firmer blow. If no clean flake comes, I will note the angle I used and read again.\""
-  },
-  {
-   "t": 1797976718233.0527,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797976759263,
-   "kind": "browse",
-   "label": "read about Flint water crisis at the cafe (looked up “how: striking a flint flake cleanly, the striking angle”)",
-   "text": "For five winters the people of this town drank bad water. Before that, their water came from a big lake far away, carried through pipes laid under the ground. Then the leaders chose to take water from the nearby river instead, to save shell-money. The change was made in the spring, when the new leaves were coming…"
-  },
-  {
-   "t": 1797977032474.7039,
-   "kind": "refused",
-   "text": "you used the internet cafe too recently"
-  },
-  {
    "t": 1797977032474.7039,
    "kind": "go",
    "place": "puddle",
@@ -783,6 +588,202 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797992520000,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797992549630.7432,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797993449630.7432,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797993480836,
+   "kind": "make",
+   "label": "tried whether the wet scrap bends softer than the dry one, and whether it stays whole when I rub it between…",
+   "text": "He dips the leather scrap into the puddle and it soaks through, going limp and bending easily over his fingers, where the dry piece would have stiffened and resisted. He then rubs it hard between his front feet, and it stays whole, only scuffed and darkened with mud along one face."
+  },
+  {
+   "t": 1797994049630.7432,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1797994121630.7432,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797994141630.7432,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797994741630.7432,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Is it softer wet, and does it hold together?\""
+  },
+  {
+   "t": 1797995101630.7432,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797995124546,
+   "kind": "workshop",
+   "label": "looked over A small piece of charcoal at the shrine, but my pack is full, so it stays there until I make room",
+   "text": null
+  },
+  {
+   "t": 1797995356370.3816,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797995365594,
+   "kind": "workshop",
+   "label": "looked over A small piece of charcoal at the shrine, but my pack is full, so it stays there until I make room",
+   "text": null
+  },
+  {
+   "t": 1797995596370.3816,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1797995779450.9768,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1797995779450.9768,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797995787458,
+   "kind": "make",
+   "label": "left a sharp flint flake by the offering shrine",
+   "text": null
+  },
+  {
+   "t": 1797996379450.9768,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1797996405351.896,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797996455546,
+   "kind": "workshop",
+   "label": "picked up A small piece of charcoal at the shrine and put it in the pack",
+   "text": null
+  },
+  {
+   "t": 1797996646569.8462,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1797996696735,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1797996886569.8462,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797997006569.8462,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1797997037872.0989,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797997058234,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797997058234,
+   "kind": "make",
+   "label": "made a picture on the wall of his burrow: “Rain-cup under a drip”",
+   "text": "I think the cup looks like a real cup and the drops look like they are really falling, but my rings are a bit shy."
+  },
+  {
+   "t": 1797997198283,
+   "kind": "wildfrog",
+   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
+   "text": null
+  },
+  {
+   "t": 1797998644156,
+   "kind": "weathered",
+   "label": "noticed that soft wet clay with faint rings pressed in it in my pack is now firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1797998837872.0989,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the pond shallows before carrying on"
+  },
+  {
+   "t": 1797998837872.0989,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
    "text": null
   }
  ]
