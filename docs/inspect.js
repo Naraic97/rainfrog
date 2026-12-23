@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzd';
-import { growth } from './growth.js?v=20261221zzzzzd';
-import { portrait } from './portrait.js?v=20261221zzzzzd';
+import * as life from './life.js?v=20261221zzzzzf';
+import { growth } from './growth.js?v=20261221zzzzzf';
+import { portrait } from './portrait.js?v=20261221zzzzzf';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzd';
-import { isNamed } from './handmade.js?v=20261221zzzzzd';
-import { paint } from './art.js?v=20261221zzzzzd';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzf';
+import { isNamed } from './handmade.js?v=20261221zzzzzf';
+import { paint } from './art.js?v=20261221zzzzzf';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -34,11 +34,12 @@ function quillRows(id, Q, L, thing) {
   const flush = () => { if (run) { const mins = Math.max(1, Math.round((run.end - run.start) / 60000)); rows.push([run.start, `${run.label}${mins > 1 ? ` (about ${mins} min)` : ''}`]); run = null; } };
   for (let t = nowT - 5 * 3600000; t <= nowT; t += 70000) {
     const q = life.quillAt(t, seed);
-    const near = !q.asleep && Math.hypot(q.x - cx, q.z - cz) < rad;
+    const near = (q.visiting || q.radio) && !q.asleep && Math.hypot(q.x - cx, q.z - cz) < rad;
     if (near) { if (run && run.label === q.label) run.end = t; else { flush(); run = { start: t, end: t, label: q.label }; } } else flush();
   }
   flush();
   if (id === 'radio') for (const e of (L.events || [])) if (/radio|listen/i.test(String(e.label || '')) && nowT - e.t < 5 * 3600000) { const q = life.quillAt(e.t, seed, { frogListens: true }); if (q.radio) rows.push([e.t, 'sat by the radio and listened along with Mizzle']); }
+  if (!thing) for (const e of (Q.did || [])) if (e.where === id && nowT - e.at < 24 * 3600000) rows.push([e.at, e.what]); // where he really went, and nothing guessed
   if (id === 'cafe') for (const w of (Q.watched || [])) rows.push([w.at, `watched “${String(w.title || '').slice(0, 60)}” on the glowing screen`]);
   rows.sort((a, b) => b[0] - a[0]);
   return rows.slice(0, 5);
@@ -225,6 +226,7 @@ function openTab(name) { $('journal').classList.add('open'); const b = [...$('ta
 function closeSheet() { pinned = false; peer(null); sheet.style.display = 'none'; }
 window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } mode = w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+{ const q = $('qbubble'); if (q) q.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rf-pick', { detail: { who: 'quill' } }))); } // the rest of what he was thinking is on his card
 
 // ----- a page left open does not know that the island has been drawn anew. It looks now and then, and says so -----
 {

@@ -877,8 +877,9 @@ export function dreamLines(m, now) {
 // A little way into each sleep it dreams, once. The dream is made from what has been on its mind, and shown over it while it sleeps.
 export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
   const act = sim.act;
-  const seg = act && act.kind === 'sleep' && act.segs && act.segs.find((g) => g.k === 'do' && g.use === 'sleep');
-  if (!seg || now < seg.start + 60_000) return m;
+  // every sleep has its dream; about every other nap has the scrap of one
+  const seg = act && act.segs && (act.kind === 'sleep' ? act.segs.find((g) => g.k === 'do' && g.use === 'sleep') : act.segs.find((g) => g.k === 'do' && g.use === 'nap')), nap = !!seg && seg.use === 'nap';
+  if (!seg || now < seg.start + (nap ? 6 : 1) * 60_000 || now > seg.end || (nap && Math.floor(act.start / 1000) % 2)) return m;
   const mine = m.dream && m.dream.actStart === act.start ? m.dream : null;
   if (mine && (mine.text || (mine.tries || 0) >= 2 || now < (mine.tryAt || 0))) return m;
   if (!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY)) return m;
@@ -896,7 +897,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
     events.length ? `What happened today: ${events.join('; ')}.` : '',
     m.nerves && m.nerves.v >= 30 && (m.nerves.why || []).length ? `You went to sleep uneasy. It was ${m.nerves.why[0]}. It may get into the dream.` : '',
     `Your belly is ${sim.needs.belly > 60 ? 'full' : sim.needs.belly > 30 ? 'a bit empty' : 'very empty'}. ${sim.weather ? 'The weather: ' + (life.weatherSentence(sim.weather) || 'quiet') + '.' : ''}`,
-    'Now dream.',
+    nap ? 'This is only a nap, and what comes is only a scrap of a dream: one or two sentences, and it stops in the middle. Now dream.' : 'Now dream.',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
   const text = res.text ? res.text.replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 2000) : null;

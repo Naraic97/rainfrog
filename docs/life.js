@@ -1141,6 +1141,7 @@ const FIDGET_SLOT = 7000;
 
 // every few seconds there may be a little something: a glance, a sniff, a croak, a hop...
 function fidget(seg, now, seed, needs) {
+  if (seg.use === 'nap' && now - seg.start > 45000 && seg.end - now > 45000) return null; // a yawn going down and one getting up, and nothing in between
   const slot = Math.floor(now / FIDGET_SLOT);
   if (rnd(seed, slot, 51) > (QUIET.has(seg.use) ? 0.3 : 0.7)) return null;
   const startAt = slot * FIDGET_SLOT + rnd(seed, slot, 52) * 0.45 * FIDGET_SLOT;

@@ -3605,3 +3605,10 @@ test('what he wears, lies on and sits by keeps him warm, and he can feel that it
   assert.ok(f(home, mat('a flat mat of crisp oak leaves pressed')) > f(home, {}) + 1); assert.ok(Math.abs(f(home, mat('a loop of dry grass stems')) - f(home, {})) < 0.01, 'a loop of grass is not a bed');
   assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /do not feel the cold of the earth/);
 });
+
+test('about every other nap has the scrap of a dream in it, and he does not go on yawning through it', async () => {
+  const nap = (start) => ({ ...life.initialState(T0, 1337), t: start, act: { kind: 'use', place: 'burrow', use: 'nap', start, end: start + 18e5, intent: { a: 'use', place: 'burrow' }, segs: [{ k: 'do', use: 'nap', at: { x: life.HOME.x, z: life.HOME.z }, start, end: start + 18e5, planned: 18e5, doing: 'napping in the burrow' }] } });
+  const calls = net({ model: () => ({ status: 200, body: okBody('The leather was a puddle and I was') }) }), even = Math.floor(T0 / 2000) * 2000, m = { ...brain.emptyMind(T0), started: T0 - 1e6 };
+  assert.equal(await brain.dreamStep(nap(even), m, even + 60_000, env()), m, 'not at once'); const d = await brain.dreamStep(nap(even), m, even + 7 * 60_000, env()); assert.equal(d.dream.text, 'The leather was a puddle and I was'); assert.equal(calls.model.length, 1); assert.equal(await brain.dreamStep(nap(even), d, even + 9 * 60_000, env()), d, 'once'); assert.equal(await brain.dreamStep(nap(even + 1000), m, even + 8 * 60_000, env()), m, 'and not in every nap');
+  const p = life.pose(nap(even), even + 5 * 60_000); assert.equal(p.mode, 'nap'); for (let k = 1; k < 28; k++) assert.equal(life.pose(nap(even), even + k * 60_000).fidget, null);
+});
