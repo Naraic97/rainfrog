@@ -443,7 +443,10 @@ function visitAt(v, t, seed, ctx) {
   for (let k = 0; k < 8; k++) { const a = r(10 + k) * 6.283, d = by.near ? 2.2 + r(20 + k) * 0.8 : 1 + r(20 + k) * 4.2, x = by.x + Math.cos(a) * d, z = by.z + Math.sin(a) * d; if (!openGround(x, z)) continue; const m = Math.floor(r(3) * 4); return { ...at, x, z, ...(by.near ? { mode: 'sit', label: 'keeping the frog company' } : { mode: ['forage', 'sniff', 'sit', 'forage'][m], label: ['snuffling about while he visits', 'having a nose at everything', 'having a sit down', 'turning over leaves'][m] }) }; }
   return at;
 }
-export function quillAt(t, seed = 1337, ctx = {}) {
+// a hedgehog stands on the bank, not on the water, whatever he has gone to the pond for (unless it was to swim)
+export const onBank = (q) => { const dx = q.x - 9.2, dz = q.z + 8.6, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(9.2, 8.6), ux = d > 0.8 ? dx / d : -9.2 / h, uz = d > 0.8 ? dz / d : 8.6 / h, p = { x: 9.2 + ux * 4.8, z: -8.6 + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2, k = far ? { x: 9.2 - (9.2 / h) * 4.8, z: -8.6 + (8.6 / h) * 4.8 } : p; return { ...q, ...k }; };
+export function quillAt(t, seed = 1337, ctx = {}) { return onBank(quillSpot(t, seed, ctx)); }
+function quillSpot(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
   if (v && v.kind === 'hedgehog') return visitAt(v, t, seed, ctx);
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;

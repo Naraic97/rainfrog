@@ -3593,3 +3593,9 @@ test('a new drawing is looked over: what is not part of the thing comes off, and
   const t = JSON.parse(tidyDesign(JSON.stringify({ parts: [P('bowl'), P('rim'), P('handle'), P('mound of soil')] }), 'a clay bowl')); assert.equal(t.parts.length, 3); assert.equal(tidyDesign(JSON.stringify({ parts: [P('seed'), P('sprout'), P('soil')] }), 'seeds'), '');
   assert.ok(!isStray('oak leaf', 'a flat mat of crisp oak leaves pressed')); assert.ok(isStray('frog', 'rain stone shelter')); assert.ok(!isStray('seed case', 'a seed head'));
 });
+
+test('Quill keeps to the bank of the pond unless he went to swim, and is said to be doing what he is doing', () => {
+  const doing = (kind, x, z) => ({ kind, where: 'pond', x, z, start: T0, end: T0 + 6e5, mode: 'sniff', label: 'counting the reeds' }); let t = T0; while (life.visitorAt(t) || [1, 2, 3, 4].includes(new Date(t).getUTCHours())) t += 3e5; const at = (d) => life.quillAt(t, 1337, { doing: { ...d, start: t - 1e3, end: t + 6e5 } });
+  for (const [x, z] of [[8.83, -7.2], [9.2, -8.6], [11, -9], [6, -8]]) { const q = at(doing('count', x, z)); assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 4.6, `${x},${z}`); assert.ok(Math.hypot(q.x, q.z) < 14.5); assert.equal(q.label, 'counting the reeds'); }
+  assert.equal(at(doing('swim', 9, -8)).x, 9); for (let k = 0; k < 400; k++) { const q = life.quillAt(t + k * 28000, 1337); assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 4.4, 'on land'); }
+});

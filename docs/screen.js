@@ -6,7 +6,7 @@ export function keepOnScreen(el) {
   const room = Math.max(120, window.innerHeight * 0.5 - top); el.style.maxHeight = `${room}px`; el.style.overflow = 'hidden';
   if (el.textContent.length > 40 && !long) el.style.minWidth = '170px'; else el.style.minWidth = '';
   const w = el.offsetWidth / 2, h = el.offsetHeight, x = parseFloat(el.style.left), y = parseFloat(el.style.top);
-  el.style.left = `${Math.max(w + 8, Math.min(W - w - 8, x))}px`; el.style.top = `${Math.max(top + h, y)}px`;
+  el.style.left = `${Math.max(w + 8, Math.min(W - w - 8, x))}px`; { const s = document.getElementById('sound'), q = s && s.getBoundingClientRect(), low = (q && q.height > 0 && q.top > window.innerHeight * 0.5 ? q.top : window.innerHeight - 90) - 6; el.style.top = `${Math.max(top + h, Math.min(low, y))}px`; }
   const over = el.scrollHeight - el.clientHeight; if (over > 2) { const u = (performance.now() / 1000) % (over / 14 + 10); el.scrollTop = Math.max(0, Math.min(over, (u - 5) * 14)); } else el.scrollTop = 0;
 }
 // the smallest turn from the way the camera wants to look that gives a clear view of him (T), and how much is in the way as it is

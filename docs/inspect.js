@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzc';
-import { growth } from './growth.js?v=20261221zzzzzc';
-import { portrait } from './portrait.js?v=20261221zzzzzc';
+import * as life from './life.js?v=20261221zzzzzd';
+import { growth } from './growth.js?v=20261221zzzzzd';
+import { portrait } from './portrait.js?v=20261221zzzzzd';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzc';
-import { isNamed } from './handmade.js?v=20261221zzzzzc';
-import { paint } from './art.js?v=20261221zzzzzc';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzd';
+import { isNamed } from './handmade.js?v=20261221zzzzzd';
+import { paint } from './art.js?v=20261221zzzzzd';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -102,7 +102,7 @@ function frogInfo() {
 }
 function quillInfo() {
   const Q = live && live.quill; if (!Q) return null;
-  const qa = life.quillAt(Date.now());
+  const qa = life.quillAt(Date.now(), (live && live.sim && live.sim.seed) || 1337, live && live.quill ? { home: live.quill.home, doing: live.quill.doing } : {});
   return { Q, label: qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label };
 }
 

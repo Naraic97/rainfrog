@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzc';
+import { makeFace } from './face.js?v=20261221zzzzzd';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -575,7 +575,7 @@ export function makeFrog() {
     // face
     mouthOpen.visible = mouth > 0.04;
     mouthOpen.scale.set((1.7 + mouth * 0.7) * (1 - 0.52 * face.now.fright), 0.35 + mouth * 0.95 + 0.4 * face.now.fright, 0.45 + mouth * 0.5);
-    const blepC = (t % 11) / 11, blep = cur.slump * (blepC > 0.7 && blepC < 0.84 ? Math.sin(((blepC - 0.7) / 0.14) * Math.PI) : 0);
+    const blepC = (t % 47) / 11, blep = cur.slump * (1 - Math.min(1, cur.sleep * 2)) * (blepC > 0.7 && blepC < 0.84 ? Math.sin(((blepC - 0.7) / 0.14) * Math.PI) : 0);
     tongueExt = Math.max(tongueExt, blep * 0.4);
     tongue.visible = tongueExt > 0.02;
     tongueTip.position.z = tongueExt * 0.55;
@@ -627,7 +627,7 @@ export function makeFrog() {
     if (t > nextBlink) { blinkUntil = t + 0.14; nextBlink = t + 2.5 + ((t * 7.31) % 3.5) * (1 + tired); }
     const closed = t < blinkUntil || cur.sleep > 0.6 || droopEyes > 0.85;
     const droop = Math.max(droopEyes, tired * 0.55);
-    for (const ey of eyes) { ey.lid.visible = closed; ey.eye.scale.y = closed ? 0.25 : (1 - droop * 0.45) * (1 - 0.16 * face.now.cross - 0.1 * face.now.sad + 0.08 * face.now.fright); if (!closed && face.now.fright > 0.02) { const k = ey.pupil.scale.x * (1 - 0.38 * face.now.fright); ey.pupil.scale.set(k, k, 1); } }
+    for (const ey of eyes) { ey.lid.visible = closed; ey.pupil.visible = !closed; ey.eye.scale.y = closed ? 0.25 : (1 - droop * 0.45) * (1 - 0.16 * face.now.cross - 0.1 * face.now.sad + 0.08 * face.now.fright); if (!closed && face.now.fright > 0.02) { const k = ey.pupil.scale.x * (1 - 0.38 * face.now.fright); ey.pupil.scale.set(k, k, 1); } }
   }
 
   // where a fly hangs when the tongue is fully out, in the world (the hunt pulls the fly it is after to this spot)

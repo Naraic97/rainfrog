@@ -1,10 +1,10 @@
 // The words and little marks that float over them: what he says and dreams, what he is thinking of, what Quill says back, z's and book marks.
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzzc';
-import { keepOnScreen } from './screen.js?v=20261221zzzzzc';
-import { makeReader } from './chat.js?v=20261221zzzzzc';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzc';
+import * as life from './life.js?v=20261221zzzzzd';
+import { keepOnScreen } from './screen.js?v=20261221zzzzzd';
+import { makeReader } from './chat.js?v=20261221zzzzzd';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzd';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
@@ -34,9 +34,9 @@ export function makeBubbles(camera, clip) {
       const sitting = !p.sleeping && !saidNow && (p.mode === 'think' || p.mode === 'sit' || p.mode === 'bench');
       const sheet = id('sheet'), hud = id('hud'), reading = (sheet && sheet.style.display === 'block') || (hud && hud.classList.contains('full')); // an open card, or the panel opened out, has the whole view
       if (sitting && curThought && !reading) {
+        headPos.set(fx, 2.45, fz).project(camera); const seen = headPos.z < 1 && Math.abs(headPos.x) < 0.95 && headPos.y > -0.72 && headPos.y < 1; // only while he is in the picture
         const topics = topicsFor(curThought.text, [p.label || '', ...curInterests]);
-        headPos.set(fx, 2.45, fz).project(camera);
-        tcloud.show((headPos.x * 0.5 + 0.5) * window.innerWidth, (-headPos.y * 0.5 + 0.5) * window.innerHeight, topics.length ? topics : [{ icon: '💭', label: 'just thinking' }]);
+        if (!seen) tcloud.hide(); else tcloud.show((headPos.x * 0.5 + 0.5) * window.innerWidth, (-headPos.y * 0.5 + 0.5) * window.innerHeight, topics.length ? topics : [{ icon: '💭', label: 'just thinking' }]);
       } else tcloud.hide();
     }
     // his own thoughts and replies float over him too, so he is plainly someone with a mind of his own
