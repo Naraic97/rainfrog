@@ -415,13 +415,16 @@ export async function radioStep(sim, m, now, env, o = {}) {
   const at = doSeg(sim, 'listen');
   if (!at || now < at.seg.start) return m;
   if (radio.now && radio.now.actStart === at.act.start) return m;
+  // he has said which station he wants, and goes straight to it
+  const go = m.dial && now - m.dial.at < 30 * 60_000 ? stationAtDial(m.dial.wave, m.dial.freq) : null; if (m.dial) { m = { ...m, dial: null }; if (go) radio = { ...radio, follow: radio.follow ? { ...radio.follow, done: true } : radio.follow }; }
   // he sat down again to hear the rest: the same station, still tuned in
-  if (sim.radioStay && radio.follow && !radio.follow.done && radio.follow.stream === sim.radioStay && radio.now && radio.now.stream === sim.radioStay && now - (radio.follow.last || 0) < 6 * 60_000) return { ...m, radio: { ...radio, now: { ...radio.now, actStart: at.act.start, until: at.seg.end } } };
+  if (!go && sim.radioStay && radio.follow && !radio.follow.done && radio.follow.stream === sim.radioStay && radio.now && radio.now.stream === sim.radioStay && now - (radio.follow.last || 0) < 6 * 60_000) return { ...m, radio: { ...radio, now: { ...radio.now, actStart: at.act.start, until: at.seg.end } } };
 
-  const show = showNow(radio, now);
+  const show = go ? null : showNow(radio, now);
   // he turns the dial himself: he is told which stations his turning passes over (with their real frequencies) and stops on one
   let tuned = null;
-  if (!show && o.tune !== false && hasModel(env)) { try { tuned = await tuneStep(sim, radio, now, env, rnd, fetchFn, o, (m.gifts || []).filter((g) => now - (g.at || 0) < 12 * 3600_000).slice(-6), wantingText(m), radioThought(m, now)); } catch (e) { tuned = null; } }
+  if (go) { let real = go.ukOnly ? { ...go, nowPlaying: null } : null; if (!real) try { real = await probe(go, fetchFn); } catch (e) { real = null; } if (real) tuned = { station: go, real, band: bandOfStation(go.name) }; }
+  if (!tuned && !show && o.tune !== false && hasModel(env)) { try { tuned = await tuneStep(sim, radio, now, env, rnd, fetchFn, o, (m.gifts || []).filter((g) => now - (g.at || 0) < 12 * 3600_000).slice(-6), wantingText(m), radioThought(m, now)); } catch (e) { tuned = null; } }
   const pick = tuned ? { band: tuned.band, discovered: BANDS[tuned.band] && BANDS[tuned.band].far && !(radio.found || []).includes(tuned.band) ? tuned.band : null } : show ? { band: show.band } : pickBand(radio, now, rnd(), rnd());
   const band = pick.band;
   let st = { id: String(now), actStart: at.act.start, until: at.seg.end, band, freq: tuned ? tuned.station.freq : freqOf(band), wave: tuned ? tuned.station.wave : 'FM', topic: null, title: null, extract: '', speech: '', discovered: pick.discovered || null };

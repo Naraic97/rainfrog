@@ -138,7 +138,7 @@ export class Frog {
 
   async alarm() {
     // while he sits at the radio, the next stretch of it is listened to on the side and added when it has been heard
-    try { await this.locked(() => this.step()); if (!this._hearing) { this._hearing = true; this.followRadio().catch(() => {}).finally(() => { this._hearing = false; }); } } finally { await this.state.storage.setAlarm(Date.now() + TICK_MS); }
+    let quick = false; try { const did = await this.locked(() => this.step()); quick = !!(did && did.m && did.m.dial && Date.now() - did.m.dial.at < 5 * 60_000); if (!this._hearing) { this._hearing = true; this.followRadio().catch(() => {}).finally(() => { this._hearing = false; }); } } finally { await this.state.storage.setAlarm(Date.now() + (quick ? 12_000 : TICK_MS)); } // with his hand on the dial he is not kept waiting a whole minute
   }
 
   async followRadio() {
@@ -185,6 +185,7 @@ export class Frog {
     const r = addGift(m, body.text, Date.now());
     if (r.error) return json({ error: r.error }, 400);
     await s.put('mind', r.m);
+    if (s.setAlarm) await s.setAlarm(Date.now() + 2000); // he looks up at once
     return json({ ok: true, gift: r.gift });
   }
 
@@ -208,6 +209,7 @@ export class Frog {
     const r = addPicture(m, body.caption, seen, Date.now());
     if (r.error) return json({ error: r.error }, 400);
     await s.put('mind', r.m);
+    if (s.setAlarm) await s.setAlarm(Date.now() + 2000); // he looks up at once
     return json({ ok: true, gift: r.gift });
   }
 

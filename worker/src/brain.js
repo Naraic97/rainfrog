@@ -42,6 +42,7 @@ import * as joined from './joined.js';
 import { toRead, goAndRead } from './meant.js';
 import { comesBack, readLines } from './remember.js';
 import { noticeLines } from './notice.js';
+import { dialWish } from './spots.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
@@ -1864,12 +1865,18 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
+  // he means to change the station: his hand goes to the dial. If he is sitting at the radio he does it there and then, and does not wait for this sitting to be over
+  const wish = dialWish(`${r.thought || ''} ${r.reply || ''}`), onNow = ((m.radio && m.radio.now && m.radio.now.station) || {}).name, sat = ((sim.act || {}).segs || []).find((g) => g.k === 'do' && g.use === 'listen' && now >= g.start && now < g.end); let dial = null;
+  if (wish && !(sat && onNow === wish.name)) {
+    const q = next.queue || [], has = q.some((s) => s.a === 'use' && s.place === 'radio');
+    if (sat || has || read.size || /\b(now|first|straight away)\b/i.test(r.thought || '')) { dial = { ...wish, at: now }; const says = q.filter((s, i) => s.a === 'say' && q.slice(0, i).every((x) => x.a === 'say')).slice(0, 1), rest = q.filter((s) => !says.includes(s) && !(s.a === 'use' && s.place === 'radio')); next.queue = [...says, { a: 'use', place: 'radio' }, ...rest].slice(0, 8); next.cooldowns = { ...(next.cooldowns || {}), 'radio:listen': 0 }; next.radioStay = null; if (sat) { const p = life.pose(sim, now); next.act = null; next.pos = { x: p.x, z: p.z }; } }
+  }
   const reads = sim.abilities.includes('cafe') ? toRead(r.thought) : null; if (reads && !r.lookup) { r.lookup = reads.topic; r.lookups = [reads.topic]; }
   { const ok = []; for (const x of r.lookups || (r.lookup ? [r.lookup] : [])) { const no = whyNotAsk(m, x, now); if (no) problems.push(`LOOK UP: ${no}`); else ok.push(x); } r.lookup = ok[0] || null; r.lookups = ok; }
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, ...(r.lookups.length > 1 ? { more: r.lookups.slice(1) } : {}), at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   if (reads && r.lookup && !life.refusal(next, { a: 'use', place: 'cafe' })) { next.queue = goAndRead(next.queue, reads.now, maxSteps); const th = thoughts.at(-1); if (th && th.at === now && !th.plan.some((x) => /cafe|nook/.test(x))) thoughts[thoughts.length - 1] = { ...th, plan: reads.now ? ['use cafe', ...th.plan] : [...th.plan, 'use cafe'] }; }
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
-  return { sim: next, m: { ...m, ...btn, hands, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, ...(r.tries && r.tries.length ? { tryNext: r.tries.slice(1), tryNextAt: now } : {}), out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: next, m: { ...m, ...(dial ? { dial } : {}), ...btn, hands, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, ...(r.tries && r.tries.length ? { tryNext: r.tries.slice(1), tryNextAt: now } : {}), out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
