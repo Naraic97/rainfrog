@@ -151,11 +151,26 @@ export function softenClay(it, usedItems, text) {
 }
 
 // apply the verdict to his pack. Used-up things go first so the new ones have room.
+const HIT = /\b(strik\w*|struck|hit\w*|knock\w*|press\w*|chip\w*|flak\w+|knap\w*|blow|cut\w*|scrap\w*|saw\w*|carv\w*)\b/i, KEPT = /\b(cup|bowl|pot|drum|tabor|whistle|flute|basket|knife|axe|adze|hammer|needle|hook|net|bead|mat|rope ladder|music|button|seeds?|cutting|metal|fired|glass)\b/i;
+// how much of it there is to use, and what is left at the end
+const LIVES = [
+  { re: /\b(flint|stone|obsidian|quartz)\b.*\b(flakes?|blades?|slivers?)\b|\bflakes?\b/i, n: 5, hit: true, tired: 'It is a good deal smaller than it was, and the edge is crushed in places.', end: 'That was the last of it. It went to bits in his hand, too small to hold.', left: { name: 'a pinch of flint chips', note: '3 thin chips knocked off flint. Too small to hold as a blade, but each has an edge', chips: 3, traits: ['sharp', 'small', 'hard'] } },
+  { re: /\b(vines?|creepers?|nettles?|hemp stalks|long thin stalks|bast)\b/i, n: 7, hit: true, tired: 'It has been pulled about a good deal, and some of the strands have parted.', end: 'It would not take any more. The last long strands parted, and he had a handful of short fluff.', left: { name: 'a tangle of short soft fibres', note: 'All that is left of the vines. Too short to tie, soft, and it clings to itself.', traits: ['soft', 'light', 'fibrous'] } },
+  { re: /\b(cord|string|twine|thread|sinew|thong)\b/i, n: 10, hit: true, tired: 'It is furry along its length and thin in one place.', end: 'It parted at the thin place, and then at the next one.', left: { name: 'some frayed ends of cord', note: 'Finger-long, and coming undone.', traits: ['fibrous', 'soft', 'small'] } },
+  { re: /\b(grass|straw|reeds?|rushes|stems)\b/i, n: 5, hit: true, tired: 'It is bent in several places and has begun to split.', end: 'It broke at every bend and came to bits.', left: { name: 'some short broken bits of dry stem', note: 'Good for nothing that needs length.', traits: ['light', 'brittle', 'small'] } },
+  { re: /\b(sticks?|twigs?|rods?|branch)\b/i, n: 7, hit: true, tired: 'It is bruised and cracked at one end.', end: 'It cracked right through.', left: { name: 'two short pieces of stick', note: 'Broken across, with white splintery ends.', traits: ['stiff', 'burns', 'small'] } },
+  { re: /\bfeathers?\b/i, n: 5, hit: false, tired: 'Its edges have come apart and will not close again.', end: 'There was nothing left but the shaft.', left: { name: 'a bare feather shaft', note: 'Stiff, light and hollow at one end.', traits: ['light', 'hollow', 'stiff', 'small'] } },
+  { re: /\b(leather|hide|rawhide|skin)\b/i, n: 12, hit: false, tired: 'It is worn thin in the middle.', end: 'It tore across where it was thin.', left: { name: 'a few small bits of skin', note: 'Too small to cover anything.', traits: ['tough', 'small'] } },
+];
+export const lifeOf = (it) => (it.brew || it.fungus || it.art || KEPT.test(it.name || '') ? null : LIVES.find((l) => l.re.test(it.name || '')) || null);
 export function applyTry(m, req, items, verdict, now) {
   let pack = (m.pack || []).map((p) => ({ ...p }));
   let packNext = m.packNext || 1;
   pack = pack.filter((p) => !verdict.usedUp.includes(p.id));
   pack = pack.map((p) => (verdict.worn.includes(p.id) || (items.some((i) => i.id === p.id) && !verdict.usedUp.includes(p.id)) ? { ...p, lastUsedAt: now, ...(verdict.worn.includes(p.id) ? { worn: (p.worn || 0) + 1 } : {}) } : p));
+  // nothing lasts for ever: what is struck, pulled about or cut gives out in the end, and leaves what such a thing leaves
+  const gone = []; pack = pack.map((p) => { const L = !(items || []).some((i) => i.id === p.id) ? null : lifeOf(p); if (!L) return p; const struck = !verdict.worn.includes(p.id) && L.hit && HIT.test(req.intent) ? 1 : 0, worn = (p.worn || 0) + struck; if (worn >= L.n) { gone.push(L.end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...(p.wood ? { wood: p.wood } : {}), ...L.left }; } const tired = worn >= Math.ceil(L.n * 0.6) && !(p.note || '').startsWith(L.tired); return struck || tired ? { ...p, worn, ...(tired ? { note: `${L.tired} ${p.note || ''}`.trim().slice(0, 240) } : {}) } : p; });
+  if (gone.length) verdict = { ...verdict, what: `${verdict.what} ${gone.join(' ')}` };
   const made = [];
   for (const it0 of verdict.items) {
     const it = softenClay(it0, items, `${req.intent} ${verdict.what}`);
@@ -167,7 +182,7 @@ export function applyTry(m, req, items, verdict, now) {
     packNext += 1; pack.push(item); made.push(item);
   }
   const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), what: verdict.what, made: made.map((x) => x.name) }].slice(-KEEP_TRIES);
-  return { pack, packNext, made, tries, tryAt: now };
+  return { pack, packNext, made, tries, tryAt: now, what: verdict.what };
 }
 
 // the nearest named place to a spot, for the judge

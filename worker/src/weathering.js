@@ -22,8 +22,8 @@ export const SPOTS = {
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
   stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
   fire: { rain: 0.4, wind: 1.5, sun: 0, temp: 45, rh: 0.15 },
-  pack: { rain: 0.04, wind: 0.4, sun: 0 }, // on his back, closed: hard rain gets in a little, drizzle does not
-  indoors: { rain: 0, wind: 0.35, sun: 0 }, // the same pack when he is under a roof
+  pack: { rain: 0.04, wind: 0.4, sun: 0, body: 0.4 }, // on his back, closed: hard rain gets in a little, drizzle does not
+  indoors: { rain: 0, wind: 0.35, sun: 0, body: 0.5 }, warmroom: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, // the same pack when he is under a roof
 };
 export const spotOf = (place) => SPOTS[place] || SPOTS.open;
 
@@ -44,7 +44,7 @@ export function airAt(w, place) {
   // drying power: 1 is a mild, fairly dry, breezy day in the shade
   const dryness = (satKpa(temp) * (1 - rh)) / 0.68;
   const power = dryness * (0.6 + 0.04 * wind) * (1 + 1.2 * sun);
-  const drying = s.water ? 0 : place === 'fire' ? power : Math.min(power, 2);
+  const drying = s.water ? 0 : place === 'fire' ? power : Math.min(Math.max(power, s.body || 0), 2);
   return { water: !!s.water, ice: !!s.water && temp <= -1, temp, rh, rain, sun, drying, rest: s.damp ? 48 : clamp((rh - 0.4) * 32, 2, 18), damp: !!s.damp };
 }
 
@@ -218,7 +218,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   let pack = m.pack || [], workshop = m.workshop, out = m.out || [];
   if (due) {
     pack = pack.map((it) => {
-      const before = it.key || conditionOf(it).key, n = step(it, roof ? 'indoors' : 'pack'), c = noticed(before, n);
+      const before = it.key || conditionOf(it).key, n = step(it, typeof roof === 'string' ? roof : roof ? 'indoors' : 'pack'), c = noticed(before, n);
       if (c) say(`noticed that ${it.name} in my pack is now ${c.text}`);
       return { ...n, key: conditionOf(n).key };
     });

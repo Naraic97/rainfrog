@@ -1356,6 +1356,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   if (moved) v = { ...(v || { what: moved.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: [] };
   if (!v) return same('TRY: nothing came of it this time. You can try again soon.');
   const t = trial.applyTry(m, req, can.items, v, now);
+  if (t.what !== v.what) v = { ...v, what: t.what };
   let o = { ...m, pack: t.pack, packNext: t.packNext, tryAt: t.tryAt, tries: t.tries };
   if (axe) {
     const w = axe.tool; if (axe.trees) o = { ...o, trees: axe.fell ? { ...axe.trees, [tree.id]: { ...axe.trees[tree.id], dir: Math.round(Math.atan2(tree.x - here.x, tree.z - here.z) * 100) / 100 } } : axe.trees };

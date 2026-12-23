@@ -51,7 +51,7 @@ export function restingPlace(h, rnd, quill) {
   for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, r = 1.3 + rnd() * 1.1, x = r2(p.x + Math.cos(a) * r), z = r2(p.z + Math.sin(a) * r); if (Math.hypot(x, z) < 23 && !underBuilding(x, z, 0.4) && (id === 'pond' || id === 'shallows' || !nearWater(x, z, 0.1)) && !life.inHome({ x, z })) return { x, z, place: id }; }
   return null;
 }
-const atWords = (l) => { const n = life.PLACES[l.place].name; return l.under ? `under a tree near ${n}` : `by ${n}`; };
+const atWords = (l) => { if (!life.PLACES[l.place]) return l.place === 'fire' ? 'in the ash where your fire was' : 'on the ground'; const n = life.PLACES[l.place].name; return l.under ? `under a tree near ${n}` : `by ${n}`; };
 
 export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   const w = m.weather || {}, s = m.hap || { at: now, wet: 0, blow: 0, sea: 0, frost: 0, last: {}, days: [], n: 1 }, dt = Math.min(3, (now - s.at) / H);
