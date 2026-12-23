@@ -424,10 +424,13 @@ async function browseOnce(topic, opts = {}) {
         return out;
       }
       const base = opts.commonsBase || 'https://commons.wikimedia.org';
-      const d = await getJson(`${base}/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=${encodeURIComponent(`filetype:audio ${q}`)}&prop=imageinfo&iiprop=url|extmetadata|size`);
+      const look = (words) => getJson(`${base}/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=${encodeURIComponent(`filetype:audio ${words}`)}&prop=imageinfo&iiprop=url|extmetadata|size`);
       // the ones that will really play come first, and among those the ones whose names say most of what was asked for
       const asked = q.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !/^(the|and|sounds?|recordings?)$/.test(w)), fits = (p) => asked.filter((w) => String(p.title).toLowerCase().includes(w.replace(/s$/, ''))).length;
-      const pages = Object.values((d.query && d.query.pages) || {}).filter((p) => p.imageinfo && p.imageinfo[0]).sort((a, b) => (!!playable(b.imageinfo[0].url) - !!playable(a.imageinfo[0].url)) || (fits(b) - fits(a)) || (a.index || 0) - (b.index || 0));
+      const sorted = (d) => Object.values((d.query && d.query.pages) || {}).filter((p) => p.imageinfo && p.imageinfo[0]).sort((a, b) => (!!playable(b.imageinfo[0].url) - !!playable(a.imageinfo[0].url)) || (fits(b) - fits(a)) || (a.index || 0) - (b.index || 0));
+      let pages = sorted(await look(q)), nearest = false;
+      // the library wants every word to match, so when the whole thing finds nothing it tries the main word, and only keeps what is named for it
+      if (!pages.length && asked.length > 1) { pages = sorted(await look(asked[0])).filter((p) => new RegExp(`\\b${asked[0].replace(/s$/, '')}`, 'i').test(String(p.title)) && playable(p.imageinfo[0].url)); nearest = pages.length > 0; }
       if (!pages.length) {
         // nothing to listen to: read about it instead, so the visit is not wasted on a blank page
         const alt = await browse(`wikipedia: ${q}`, opts);
@@ -441,7 +444,7 @@ async function browseOnce(topic, opts = {}) {
       out.title = out.results[0];
       const desc = text(md.ImageDescription && md.ImageDescription.value, 400);
       const who = text(md.Artist && md.Artist.value, 60);
-      out.extract = text(`A recording${who ? ` by ${who}` : ''}. ${desc || 'No description came with it.'}`, 600);
+      out.extract = text(`${nearest ? `There was nothing for exactly "${q}". This was the nearest. ` : ''}A recording${who ? ` by ${who}` : ''}. ${desc || 'No description came with it.'}`, 600);
       out.audio = playable(info.url);
       out.url = typeof info.descriptionurl === 'string' && /^https:\/\/commons\.wikimedia\.org\//.test(info.descriptionurl) ? info.descriptionurl : null;
     } else if (source === 'news') {
