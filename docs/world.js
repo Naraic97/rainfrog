@@ -10,7 +10,6 @@ import { makeFish } from './fish.js?v=20261221zzzzc';
 import { makeStance, makeGroundShadow, slopeAt, footing } from './stance.js?v=20261221zzzzc';
 import { makeVisitors } from './folk.js?v=20261221zzzzc';
 import { makeTalk, makeReader } from './chat.js?v=20261221zzzzc';
-import { aimPeep } from './peep.js?v=20261221zzzzc';
 import { makePointing } from './pointing.js?v=20261221zzzzc';
 import './portrait.js?v=20261221zzzzc';
 import { makeQuill } from './quill.js?v=20261221zzzzc';
@@ -403,7 +402,7 @@ renderer.setAnimationLoop(() => {
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
   const radioPos = { x: life.PLACES.radio.x, z: life.PLACES.radio.z };
   const frogListens = p.use === 'listen' || earshot;
-  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing });
+  const qNow = life.quillAt(now, sim.seed, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, meeting: p.use === 'greet', frog: p });
   const quillListens = !!(qNow && qNow.radio && !qNow.visiting && !qNow.asleep && Math.hypot(quillChar.group.position.x - radioPos.x, quillChar.group.position.z - radioPos.z) < 3.2);
   workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
@@ -436,6 +435,7 @@ renderer.setAnimationLoop(() => {
   const cx = camTarget.x + dist * Math.cos(pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(pitch) * Math.cos(yaw);
   // never dip into a hill: stay above the ground at the camera's own spot
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
+  forest.keepOut(camera, camTarget, dt);
   camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); pointing.lift(dt);
   if (shot) {
     // a view from his eyes, a close look at something, or the whole island from above
@@ -460,7 +460,6 @@ renderer.setAnimationLoop(() => {
     if (holding) mirrorFx.draw(frog.mirrorFace, frog.handMirror);
     else if (stand && camera.position.distanceTo(stand.position) < 13) mirrorFx.draw(stand.userData.face, stand);
   }
-  aimPeep(THREE, camera, frog.group.position);
   renderer.render(scene, camera);
 
   // when the hedgehog visits they really talk: one line at a time, each over the one who says it

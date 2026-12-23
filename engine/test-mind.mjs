@@ -434,7 +434,7 @@ test('the bookshelf reads a real book a page at a time and picks up where it lef
   } finally { globalThis.fetch = real; }
   // they only open as it grows into them
   assert.ok(!mind.sourcesFor([], false).includes('library') && !mind.sourcesFor(['cafe', 'library'], false).includes('sounds'));
-  assert.ok(mind.sourcesFor(['cafe', 'library', 'listening'], true).includes('sounds') && mind.sourcesFor(['library'], true).includes('youtube'));
+  assert.ok(mind.sourcesFor(['cafe', 'library', 'listening'], true).includes('sounds') && mind.sourcesFor(['library'], true).includes('watch')); assert.deepEqual(mind.parseSource('watch: a pond in spring'), { source: 'youtube', q: 'a pond in spring' });
   assert.ok(mind.abilitiesFor(3).includes('cafe') && !mind.abilitiesFor(3).includes('library') && mind.abilitiesFor(4).includes('library') && mind.abilitiesFor(6).includes('listening'));
 });
 

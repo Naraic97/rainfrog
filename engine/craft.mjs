@@ -12,6 +12,8 @@ export const CRAFT_BOOKS = [
   { id: 67221, title: 'Pueblo Pottery Making', by: 'Carl E. Guthe', about: 'clay pot pottery bowl coil temper firing polishing slip paint kiln shaping drying crack' },
   { id: 64281, title: 'How to Make Pottery', by: 'Mary White', about: 'clay pot pottery bowl tile glaze kiln firing coil shaping handle jug' },
   { id: 34110, title: 'Deadfalls and Snares', by: 'A. R. Harding', about: 'trap snare cage fish string noose log stone skin stretching' },
+  { id: 71807, title: 'The Story of Rope', by: 'the Plymouth Cordage Company', about: 'rope cord string twine fibre fiber vine bark twisting strand spinning hemp plant' },
+  { id: 13510, title: 'Knots, Splices and Rope Work', by: 'A. Hyatt Verrill', about: 'knot rope cord braid splice lashing loop hitch strand tying binding' },
   { id: 50769, title: 'Stone Art', by: 'Gerard Fowke', about: 'stone flint chipping flake axe grinding drill arrow hammer scraper knapping celt pipe' },
 ];
 // other words an old book uses for the same thing
@@ -21,9 +23,14 @@ const nHits = (t, w) => t.split(w).length - 1;
 export const craftBooksFor = (stems) => CRAFT_BOOKS.map((b) => [stems.reduce((n, w) => n + (b.about.includes(w) ? 2 : (SAME[w] || []).some((x) => b.about.includes(x)) ? 1 : 0), 0), b]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).map(([, b]) => b);
 export function bodyOf(full) { let t = String(full || ''); const a = t.search(/\*\*\* ?START OF[^\n]*\n/); if (a >= 0) t = t.slice(t.indexOf('\n', a) + 1); const z = t.search(/\*\*\* ?END OF/); if (z > 0) t = t.slice(0, z); return t.replace(/\r/g, '').replace(/\[Illustration[^\]]*\]/g, '').replace(/([^\n])\n(?!\n)/g, '$1 ').replace(/[ \t]{2,}/g, ' ').replace(/_/g, ''); }
 // the part of the book that says most about what he asked: how many of his words are in it close together, not only how often one of them is
+// how many short stretches of the page have two or more of his words in them at once
+const together = (t, stems) => { if (stems.length < 2) return 0; let n = 0; for (let a = 0; a < t.length && n < 5; a += 220) { const s = t.slice(a, a + 300); if (stems.filter((w) => has(s, w)).length >= 2) n++; } return n; };
+// the words for doing a thing, beside the word for the thing itself: a page that has them is about how, and not only about what
+const WORK = { cord: ['twist', 'braid', 'plait', 'strand', 'fibre', 'fiber'], strin: ['twist', 'braid', 'plait', 'strand', 'fibre', 'fiber'], rope: ['twist', 'braid', 'strand', 'fibre', 'fiber'], vine: ['twist', 'braid', 'fibre', 'fiber'], baske: ['weave', 'under and over', 'spoke', 'weaver'], rawhi: ['scrap', 'stretch', 'rub', 'soak'], hide: ['scrap', 'stretch', 'rub', 'soak'], clay: ['coil', 'knead', 'smooth', 'shap'] };
+const doing = (t, stems) => { const w = [...new Set(stems.flatMap((s) => WORK[s] || WORK[s.replace(/s$/, '')] || []))]; return Math.min(24, w.reduce((n, x) => n + Math.min(4, nHits(t, x)), 0) * 1.8); };
 export function bestPart(parts, stems) {
   let best = { i: -1, score: 0, found: 0 };
-  parts.forEach((p, i) => { const t = p.text.toLowerCase(), digits = (t.match(/\d/g) || []).length; if (digits > t.length * 0.05 || /\bcontents\b|list of illustrations|transcriber/.test(t.slice(0, 1500))) return; const f = stems.filter((w) => has(t, w)), own = f.reduce((n, w) => n + Math.min(5, nHits(t, w)), 0), like = f.reduce((n, w) => n + Math.min(4, (SAME[w] || []).reduce((k, x) => k + nHits(t, x), 0)), 0), score = f.length * 5 + own + like * 0.4; if (score > best.score) best = { i, score, found: f.length }; });
+  parts.forEach((p, i) => { const t = p.text.toLowerCase(), digits = (t.match(/\d/g) || []).length; if (digits > t.length * 0.05 || /\bcontents\b|list of illustrations|transcriber/.test(t.slice(0, 1500))) return; const f = stems.filter((w) => has(t, w)), own = f.reduce((n, w) => n + Math.min(5, nHits(t, w)), 0), like = f.reduce((n, w) => n + Math.min(4, (SAME[w] || []).reduce((k, x) => k + nHits(t, x), 0)), 0), near = together(t, stems), score = f.length * 5 + own * 0.6 + like * 0.4 + near * 4 + doing(t, stems); if (score > best.score) best = { i, score, found: f.length }; });
   return best;
 }
 export const craftUrl = (id) => `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`;

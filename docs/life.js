@@ -432,9 +432,20 @@ export const isQuillSlot = (slot) => ((slot % 2) + 2) % 2 === 1;
 // and he sleeps in his den in the small hours. When it is a visiting time he is wherever the visit is. Everything comes from the clock.
 const outsidePond = (x, z) => (Math.hypot(x - 9.2, z + 8.6) < 4.6 ? [-x, -z] : [x, z]);
 export function quillDen(seed = 1337, home = null) { if (home && Number.isFinite(home.x) && Number.isFinite(home.z)) return { x: home.x + 0.9, z: home.z + 0.6 }; const a = rnd(seed, 9001, 81) * Math.PI * 2, [x, z] = outsidePond(Math.cos(a) * 12.2, Math.sin(a) * 12.2); return { x, z }; }
+// a spot nobody has built on, for standing about
+const openGround = (x, z) => { const c = CAFE.local({ x, z }); return Math.hypot(x, z) < 13.6 && Math.hypot(x - 9.2, z + 8.6) > 4 && !(Math.abs(c.x) < CAFE.hw + 0.9 && Math.abs(c.z) < CAFE.hd + 0.9) && [['workshop', 3.4], ['burrow', 2.7], ['radio', 1.9], ['shrine', 1.8], ['mailbox', 1.4], ['log', 1.5], ['berrybush', 1.7]].every(([k, r]) => Math.hypot(x - PLACES[k].x, z - PLACES[k].z) > r); };
+// a visit. He comes to where he means to say hello and waits there a little; after that he potters about, has a look at things, and now and then goes over to be near the frog.
+// ctx.frog: where the frog is, if whoever asks can see him. ctx.meeting: the two of them are saying hello
+function visitAt(v, t, seed, ctx) {
+  const at = { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
+  if (ctx.meeting || t - v.start < 5 * MIN) return at;
+  const leg = Math.floor(t / 32000), r = (k) => rnd(seed, leg * 60000, 800 + k), F = ctx.frog, by = F && Math.hypot(F.x, F.z) < 15 && r(1) < 0.4 ? { x: Math.round(F.x / 1.5) * 1.5, z: Math.round(F.z / 1.5) * 1.5, near: true } : { x: v.x, z: v.z };
+  for (let k = 0; k < 8; k++) { const a = r(10 + k) * 6.283, d = by.near ? 2.2 + r(20 + k) * 0.8 : 1 + r(20 + k) * 4.2, x = by.x + Math.cos(a) * d, z = by.z + Math.sin(a) * d; if (!openGround(x, z)) continue; const m = Math.floor(r(3) * 4); return { ...at, x, z, ...(by.near ? { mode: 'sit', label: 'keeping the frog company' } : { mode: ['forage', 'sniff', 'sit', 'forage'][m], label: ['snuffling about while he visits', 'having a nose at everything', 'having a sit down', 'turning over leaves'][m] }) }; }
+  return at;
+}
 export function quillAt(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
-  if (v && v.kind === 'hedgehog') return { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
+  if (v && v.kind === 'hedgehog') return visitAt(v, t, seed, ctx);
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
   // once he lives on the island his den is the home that was made for him, and he potters about close to it
   const H = ctx.home && Number.isFinite(ctx.home.x) && Number.isFinite(ctx.home.z) ? ctx.home : null;

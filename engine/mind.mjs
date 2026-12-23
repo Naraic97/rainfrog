@@ -22,6 +22,9 @@ export const ABILITIES = [
 // his mind is his own: said to him plainly, with nothing in it about what he should look at
 export const FREE = 'You can wonder about anything at all, near or far, big or small, and look it up. What you read is yours to think about, even when it is about things that are not on this island. You can follow a question from one page to the next, doubt what a page says, change your mind, or have an idea nobody gave you. It does not have to be useful, or about frogs, or lead to making anything.';
 export const NAIVE = 'You are a small animal who has only ever lived on this island. You know only what you have seen, done, felt, read or been told here. You do not know human things you have not met: not science words like atom, not games like chess, not countries, machines or history. When you read or hear a word or idea you have no experience of, you do not know it. Say you have not heard that word, ask what it is, or guess from what you do know in a small animal way (a guess can be wrong). Never explain it with outside knowledge. Something you were told is only words someone said to you until you understand it.';
+// he is a rain frog and there is nobody else like him, so a page about rain frogs is about somebody else. What his own body can do he finds out from his own body
+export const OWN_KIND = 'You are a rain frog of your own kind, and nobody has ever met another one like you. What people write or say about rain frogs is about other frogs in other places: how they live, what they eat, what they cannot do. Some of it may be so for you as well, and some of it is not. Your own body and what you have really done tell you which.';
+export const aboutFrogs = (t) => /\b(rain ?frogs?|breviceps|frogs?|toads?|amphibians?)\b/i.test(String(t || ''));
 export const CORE_FILES = ['docs/world.js', 'docs/ui.js', 'docs/index.html'];
 
 export function abilitiesFor(n) { return ABILITIES.filter((a) => n >= a.wake).map((a) => a.id); }
@@ -211,9 +214,10 @@ export async function lookUp(topics, base = process.env.WIKI_BASE || 'https://en
 export const SOURCES = ['wikipedia', 'wikibooks', 'how', 'dictionary', 'books', 'library', 'poetry', 'sounds', 'news', 'youtube'];
 // some places in the cafe only open once the frog has grown into them
 export const SOURCE_NEEDS = { library: 'library', poetry: 'library', sounds: 'listening' };
-export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube));
+export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube)).map((s) => (s === 'youtube' ? 'watch' : s)); // to him it is the moving pictures
 const HOWISH = /^\s*(?:how (?:to|do|does|is|are|people)\b|ways? (?:to|of)\b|making\b)|\b(?:step by step|by hand|instructions?|method (?:of|for))\b|^\s*(?!spring|morning|evening|king|ring|wing|string|living|being|feeling|building|lightning|sting|ceiling|pudding|wedding)[a-z]{3,}ing (?:a |an |the |some |wet |dry |raw |green )?(?:raw)?(?:hides?|skins?|leather|clay|pots?|bowls?|fire|flint|stones?|wood|sticks?|bark|cord|rope|string|vines?|reeds?|grass|baskets?|nets?|fish|traps?|water|roofs?|shelters?|bows?|drums?|paint|dye|bread|glue|beads?|bricks?|tiles?|cloth|wool|thread|mats?|knots?)\b/i;
 export function parseSource(topic) {
+  topic = String(topic || '').replace(/^\s*(?:watch|videos?)\s*:/i, 'youtube:');
   const m = String(topic || '').match(/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how|craft)\s*[:\-]\s*(.+)$/i);
   if (m) return { source: m[1].toLowerCase(), q: clean(m[2], 80) };
   // asking how a thing is done, whether or not he says so in the right words, is not asking what the word means
@@ -222,7 +226,7 @@ export function parseSource(topic) {
 // does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
 // a recording on Commons that can be played: its plain address, without what is hung on the end of it
 export const playable = (u) => { const s = String(u || '').split(/[?#]/)[0]; return /^https:\/\/upload\.wikimedia\.org\/.+\.(ogg|oga|mp3|wav|flac|opus|webm)$/i.test(s) ? s : null; };
-export const soundish = (topic) => !/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
+export const soundish = (topic) => !/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|watch|how)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
 const SOUND_FILLER = /\b(the|a|an|of|real|recordings?|recorded|calls?|sounds?|songs?|noises?|voices?|hear|listen\w*|sing\w*|croak\w*|what|does|do|like|how)\b/gi;
 const WILD_AUDIO = /^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/sounds\/[\w.\-]+\.(mp3|m4a|wav|ogg|aac)(\?\d+)?$/i;
 // real recordings of wild animals, from iNaturalist (only ones their makers shared openly)

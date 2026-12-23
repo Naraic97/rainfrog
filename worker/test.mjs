@@ -1080,7 +1080,7 @@ test('they can watch a YouTube video: a stretch of it goes to a model that can w
   const d = await brain.describeVideo('https://www.youtube.com/watch?v=abcdefghijk', { GEMINI_API_KEY: 'k' }, fetchFn);
   assert.match(d, /Water running over stones/);
   assert.equal(sent.contents[0].parts[0].fileData.fileUri, 'https://www.youtube.com/watch?v=abcdefghijk');
-  assert.equal(sent.contents[0].parts[0].videoMetadata.endOffset, '90s', 'only a short stretch is watched');
+  assert.equal(sent.contents[0].parts[0].videoMetadata.endOffset, '150s', 'only a short stretch is watched');
   const sim = { abilities: ['cafe', 'library', 'listening'], act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 60000, use: 'browse', place: 'cafe' }] }, skills: [], interests: [] };
   const browseFn = async () => ({ source: 'youtube', query: 'frogs', title: 'Frogs at night', extract: 'From the channel Pond.', url: 'https://www.youtube.com/watch?v=abcdefghijk', results: [] });
   const m = await brain.browseStep(sim, { ...brain.emptyMind(), pendingLookup: { topic: 'youtube: frogs', at: T0 } }, T0 + 1000, browseFn, { GEMINI_API_KEY: 'k' }, fetchFn);
@@ -3423,4 +3423,15 @@ test('talking: short turns, one after the other, and long words cut where a spea
   const r = C.makeReader(); assert.equal(r(long, T0), p[0]); assert.equal(r(long, T0 + C.lasts(p[0]) + 200), p[1]); assert.equal(r(null, T0 + C.lasts(p[0]) + 200), p[1], 'he finishes what he was saying'); assert.equal(r(null, T0 + 90_000), null);
   assert.ok(Q.parseTalk(Array.from({ length: 12 }, (_, i) => `${i % 2 ? 'FROG' : 'QUILL'}: a word ${i}`).join('\n')).lines.length >= 10);
   for (let i = 0; i < 400; i++) { const now = T0 + i * 45 * 60_000, v = life.visitorAt(now, 1337); if (!v) continue; const s = { ...life.initialState(now, 1337), t: now, pos: { x: 1, z: 2 }, queue: [{ a: 'greet' }], act: null }, st = life.advance(s, now + 1000).state, g = st.act && st.act.segs.find((x) => x.use === 'greet'); if (!g) continue; const d = Math.hypot(g.at.x - v.x, g.at.z - v.z); assert.ok(d > 1.2 && d < 2.6, `${v.kind} ${d}`); }
+});
+test('what is written about rain frogs is about other frogs: he is told so, and not what he can or cannot do', () => {
+  const s = life.initialState(T0, 1337), m = { ...brain.emptyMind(T0), browsing: { at: T0 - 60_000, title: 'Desert rain frog', topic: 'rain frogs', extract: 'It cannot swim. It eats moths and beetles.' } };
+  const p = brain.buildPrompt(s, m, T0, 90, {}), all = `${p.system}\n${p.user}`; assert.match(all, /rain frog of your own kind/); assert.match(all, /Nobody who wrote this has met you/); assert.doesNotMatch(all, /you can (?:eat|catch|swim)/i);
+  assert.doesNotMatch(brain.buildPrompt(s, { ...m, browsing: { ...m.browsing, title: 'Basket weaving' } }, T0, 90, {}).user, /Nobody who wrote this has met you/);
+});
+
+test('on a visit Quill says hello and then goes about: he does not stand on one spot, and he comes back when they greet', () => {
+  let now = T0, v; while (!((v = life.visitorAt(now, 1337)) && v.kind === 'hedgehog')) now += 5 * 60_000; const spots = new Set(), modes = new Set(); let near = 0;
+  assert.equal(life.quillAt(v.start + 60_000, 1337).x, v.x); for (let t = v.start + 6 * 60_000; t < v.end; t += 32_000) { const q = life.quillAt(t, 1337, { frog: { x: 1, z: 2 } }); assert.ok(q.visiting && q.id === v.id && !q.asleep); spots.add(`${q.x.toFixed(1)},${q.z.toFixed(1)}`); modes.add(q.mode); if (Math.hypot(q.x - 1, q.z - 2) < 4) near++; assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 3.9, 'not in the pond'); }
+  assert.ok(spots.size > 20, `${spots.size}`); assert.ok(modes.size >= 2 && near > 5); const m = life.quillAt(v.end - 60_000, 1337, { meeting: true }); assert.equal(m.x, v.x); assert.equal(m.mode, 'visit');
 });

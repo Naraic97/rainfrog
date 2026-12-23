@@ -1,6 +1,5 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
 import { blades, leafy } from '../handmade.js?v=20261221zzzzc';
-import { seeThrough } from '../peep.js?v=20261221zzzzc';
 import { PLACES, CAFE } from '../life.js?v=20261221zzzzc';
 import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzzc';
 import { addSolids } from '../solid.js?v=20261221zzzzc';
@@ -30,7 +29,7 @@ export default function (ctx) {
 
   // bushes: low heaps of small leaves. He can push in among them, and they shake and drop a leaf or two when he does
   const shapes = [leafy(THREE, [[0, 0.3, 0, 0.44], [0.36, 0.2, 0.12, 0.33], [-0.34, 0.22, 0.16, 0.34], [0.05, 0.18, -0.36, 0.33], [-0.1, 0.5, 0.02, 0.29]], 300, 0.085, 4), leafy(THREE, [[-0.12, 0.28, 0.05, 0.42], [0.3, 0.26, -0.1, 0.38], [0.02, 0.16, 0.38, 0.31], [-0.42, 0.14, -0.12, 0.27], [0.2, 0.52, 0.06, 0.26]], 300, 0.085, 9)];
-  const leafM = seeThrough(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide }), 1.5), greens = [0x7aa865, 0x6c9c5c, 0x86ad62, 0x729f6b].map((c) => new THREE.Color(c));
+  const leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide }), greens = [0x7aa865, 0x6c9c5c, 0x86ad62, 0x729f6b].map((c) => new THREE.Color(c));
   const bushes = [];
   let placed = 0;
   while (placed < 22) {
