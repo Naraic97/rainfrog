@@ -1,6 +1,6 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzx';
+import { heightAt } from './terrain.js?v=20261221zzzzza';
 export const slopeAt = (x, z, s = 0.45) => ({ x: (heightAt(x + s, z) - heightAt(x - s, z)) / (2 * s), z: (heightAt(x, z + s) - heightAt(x, z - s)) / (2 * s) });
 export function makeStance(THREE) {
   const up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), a = new THREE.Quaternion(), b = new THREE.Quaternion();

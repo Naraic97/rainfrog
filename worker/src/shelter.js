@@ -1,0 +1,17 @@
+// What he builds to keep the wind out of his home stands where that would work: beside the way in, on the side the wind has, with room to go past it.
+import * as life from '../../docs/life.js';
+const H = life.HOME, r2 = (v) => Math.round(v * 100) / 100;
+export const SCREEN = /\b(wind ?(?:screen|break|wall)|screen|low wall|stone wall|hurdle|fence|porch|shield)\b/i;
+export const forHome = (spec) => !!spec && spec.kind === 'build' && SCREEN.test(`${spec.name || ''}`) && (spec.where === 'burrow' || /burrow/.test(spec.near || ''));
+// the mouth looks toward the middle of the island. Side: 1 or -1, which side of it
+export function mouthSpot(side = 1) { const mx = -H.ox, mz = -H.oz, d = H.r + 1.35, s = 1.4 * side; return { x: r2(H.x + mx * d - mz * s), z: r2(H.z + mz * d + mx * s), yaw: r2(Math.atan2(mx, mz)) }; }
+export const placeScreen = (have) => { const free = (p) => !(have || []).some((c) => c.yaw !== undefined && Math.hypot(c.x - p.x, c.z - p.z) < 1.2); return [1, -1].map(mouthSpot).find(free) || null; };
+// how much of the draught it stops: a screen that is half up stops half of it
+export const upSoFar = (c) => (c.kind !== 'build' || c.done ? 1 : Math.min(1, (c.stage || 0) / 6));
+export const progress = (c) => { if (!c || c.kind !== 'build' || c.done) return ''; const k = c.stage || 0; return k < 1 ? ' (only marked out so far, nothing of it is up)' : k < 3 ? ' (you have only begun on it)' : k < 5 ? ' (about half of it is up, it is not finished)' : ' (nearly up, not quite finished)'; };
+// one that was meant for his doorway and was set down away in the grass goes where he meant it
+export function screenStep(m) { const l = (m.creations || []).filter((c) => forHome(c) && c.yaw === undefined); if (!l.length) return m; let have = m.creations; for (const c of l) { const at = placeScreen(have); have = have.map((x) => (x.id === c.id ? { ...x, ...(at || { yaw: 0 }) } : x)); } return { ...m, creations: have }; }
+// a wish that he has met by himself is not a wish any more
+const last = (n) => String(n || '').toLowerCase().replace(/\b(to|for|with|that|which|of)\b.*$/, '').trim().split(/[^a-z]+/).filter(Boolean).at(-1) || '', one = (w) => w.replace(/ies$/, 'y').replace(/s$/, ''), words = (n) => new Set(String(n || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3 && !/^(some|spare|more|small|little|piece|good|rough|with|that|from)$/.test(w)).map(one));
+export const meets = (wish, thing) => { const a = one(last(wish)), b = one(last(thing)); if (!a || a !== b) return false; const x = [...words(wish)].filter((w) => w !== a), y = words(thing); return !x.length || x.some((w) => y.has(w)); };
+export function wishStep(m, names) { const W = m.wishes || [], keep = W.filter((w) => !['open', 'later', undefined].includes(w.status) || !names.some((n) => meets(w.name, n))); return keep.length === W.length ? m : { ...m, wishes: keep }; }

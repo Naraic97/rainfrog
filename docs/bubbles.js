@@ -1,10 +1,10 @@
 // The words and little marks that float over them: what he says and dreams, what he is thinking of, what Quill says back, z's and book marks.
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzx';
-import { keepOnScreen } from './screen.js?v=20261221zzzzx';
-import { makeReader } from './chat.js?v=20261221zzzzx';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzx';
+import * as life from './life.js?v=20261221zzzzza';
+import { keepOnScreen } from './screen.js?v=20261221zzzzza';
+import { makeReader } from './chat.js?v=20261221zzzzza';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzza';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
@@ -32,7 +32,7 @@ export function makeBubbles(camera, clip) {
     // sitting and thinking: a cloud of little pictures shows what is on his mind
     {
       const sitting = !p.sleeping && !saidNow && (p.mode === 'think' || p.mode === 'sit' || p.mode === 'bench');
-      const sheet = id('sheet'), reading = sheet && sheet.style.display === 'block'; // an open card has the whole view
+      const sheet = id('sheet'), hud = id('hud'), reading = (sheet && sheet.style.display === 'block') || (hud && hud.classList.contains('full')); // an open card, or the panel opened out, has the whole view
       if (sitting && curThought && !reading) {
         const topics = topicsFor(curThought.text, [p.label || '', ...curInterests]);
         headPos.set(fx, 2.45, fz).project(camera);

@@ -1,16 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzx';
-import { heightAt } from './terrain.js?v=20261221zzzzx';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzx';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzx';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzx';
-import { growth } from './growth.js?v=20261221zzzzx';
-import * as shapesMod from './shapes.js?v=20261221zzzzx';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzx';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzx';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzx';
+import { HOME, PLACES } from './life.js?v=20261221zzzzza';
+import { heightAt } from './terrain.js?v=20261221zzzzza';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzza';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzza';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzza';
+import { growth } from './growth.js?v=20261221zzzzza';
+import * as shapesMod from './shapes.js?v=20261221zzzzza';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzza';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzza';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzza';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -249,7 +249,7 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.kind === 'own' && c.model && items.get(c.id).msig !== msig) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
-      if (items.has(c.id) && c.kind === 'build' && (c.stage || 0) !== items.get(c.id).stage) { scene.remove(items.get(c.id).g); items.delete(c.id); }
+      if (items.has(c.id) && c.kind === 'build' && ((c.stage || 0) !== items.get(c.id).stage || (Number.isFinite(c.yaw) && Math.hypot(items.get(c.id).g.position.x - c.x, items.get(c.id).g.position.z - c.z) > 0.3))) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a willow is drawn again each time it has grown a little
       if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
       if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).grown = c.grown; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
@@ -257,7 +257,7 @@ export function makeCreations(scene) {
       if (c.clay) weathered(g, c);
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
       g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z) + (Number(c.up) || 0), c.z);
-      g.rotation.y = c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
+      g.rotation.y = Number.isFinite(c.yaw) ? c.yaw : c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
       g.visible = false;
       scene.add(g);
       items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });

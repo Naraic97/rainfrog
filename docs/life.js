@@ -486,19 +486,22 @@ export function visitorAt(t, seed = 1337) {
 // ---------- feelings ----------
 
 // strain: what is weighing on him, 0 to 100 (worker/src/nerves.js)
-// 0: warm enough. a half: there is a chill on him. 1: cold, he shivers. 2: he cannot stop
-export const SHIVERS = 32;
-export const coldOf = (sim) => { const c = sim && sim.chill; return !Number.isFinite(c) || c >= 44 ? 0 : c >= SHIVERS ? 0.5 : c >= 22 ? 1 : 2; };
-export function moodOf(needs, strain = 0) {
+// How cold he is, in steps, each worse than the one before. This is the one scale for it: what he is told, what he looks like, how he feels and what he does all go by it.
+export const SHIVERS = 36;
+const COLD = [[46, 0, ''], [40, 0.4, 'a bit chilly'], [SHIVERS, 0.7, 'chilly'], [26, 1, 'cold and shivering'], [16, 2, 'very cold, and shaking'], [-1, 3, 'frozen through']];
+const chillOf = (sim) => { const c = typeof sim === 'number' ? sim : sim && sim.chill; return Number.isFinite(c) ? COLD.find(([at]) => c >= at) || COLD.at(-1) : COLD[0]; };
+export const coldOf = (sim) => chillOf(sim)[1];
+export const coldWords = (sim) => chillOf(sim)[2];
+// what the cold takes off his spirits: nothing while he is warm, a little at first, and nearly everything in the end
+export const coldLoss = (c) => (Number.isFinite(c) && c < 46 ? 0.12 + ((46 - c) / 46) * 1.45 : 0);
+export function moodOf(needs, strain = 0, chill) {
   const w = { belly: 0.5, social: 0.4, rest: 0.3, curiosity: 0.25, comfort: 0.25 };
   let m = 0.6;
   for (const n of NEEDS) if (needs[n] < 50) m -= ((50 - needs[n]) / 50) * w[n];
-  return Math.max(-1, Math.min(1, m - Math.max(0, (strain || 0) - 12) * 0.0105));
+  return Math.max(-1, Math.min(1, m - Math.max(0, (strain || 0) - 12) * 0.0105 - coldLoss(chill)));
 }
-// how he is, in a word: what weighs on him comes first when it is a lot
-// how much the cold takes off his spirits
-export const coldWeight = (sim) => ({ 0: 0, 0.5: 4, 1: 34, 2: 60 })[coldOf(sim)];
-export const feeling = (sim) => { const v = (sim && sim.strain) || 0, c = coldOf(sim); if (v >= 72) return 'frightened'; if (c >= 2) return v >= 50 ? 'on edge, and very cold' : 'very cold'; const w = v >= 50 ? 'on edge' : v >= 30 ? 'uneasy' : moodLabel(moodOf(sim.needs, v + coldWeight(sim))); return c >= 1 ? `cold and ${w === 'cheerful' || w === 'delighted' ? 'putting up with it' : w}` : c > 0 ? `${w}, a bit chilly` : w; };
+// how he is, in a word: what weighs on him comes first when it is a lot, and nobody is cheerful who is shaking with cold
+export const feeling = (sim) => { const v = (sim && sim.strain) || 0, c = coldOf(sim), cw = coldWords(sim); if (v >= 72) return 'frightened'; const w = v >= 50 ? 'on edge' : v >= 30 ? 'uneasy' : moodLabel(moodOf(sim.needs, v, sim.chill)); return !c ? w : c < 1 ? `${w} and ${cw}` : c >= 2 && c < 3 ? `very cold, shaking and ${w}` : v >= 30 || c >= 3 ? `${cw}, and ${w}` : cw; };
 export function moodLabel(m) {
   if (m > 0.7) return 'delighted';
   if (m > 0.5) return 'cheerful';

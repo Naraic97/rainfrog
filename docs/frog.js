@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzx';
+import { makeFace } from './face.js?v=20261221zzzzza';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -439,7 +439,7 @@ export function makeFrog() {
     if (holdCur + stoopCur + highCur > 0.01) { for (const i of [0, 1]) { arm[i].rx += -1.35 * holdCur + 0.35 * stoopCur - 1.1 * highCur; arm[i].rz += 0.5 * holdCur; arm[i].rx += 0.3 * holdCur; } pitchBody += 0.42 * stoopCur - 0.12 * highCur; squash += 0.1 * stoopCur - 0.06 * highCur; }
     if (motion.tipsy) { rollBody += Math.sin(t * 1.15) * 0.13 * motion.tipsy; pitchBody += Math.sin(t * 0.8 + 1) * 0.06 * motion.tipsy; yawBody += Math.sin(t * 0.47) * 0.18 * motion.tipsy; }
     // cold: he shakes in bouts, arms held in and drawn up small. Worried: low, with his head going round. Something heavy on him: he sinks a little
-    const F = face.update(t, dt, motion.face), shivers = F.cold > 0.12 ? F.cold * (0.45 + 0.55 * Math.max(0, Math.sin(t * 0.9 + Math.sin(t * 0.37) * 2))) : 0;
+    const F = face.update(t, dt, motion.face), shivers = F.shiver > 0.12 ? F.shiver * (0.45 + 0.55 * Math.max(0, Math.sin(t * 0.9 + Math.sin(t * 0.37) * 2))) : 0;
     if (shivers > 0.02) { rollBody += Math.sin(t * 47) * 0.03 * shivers; yawBody += Math.sin(t * 53) * 0.022 * shivers; arm[0].rz += (0.42 + Math.sin(t * 43) * 0.08) * shivers; arm[1].rz += (0.42 + Math.sin(t * 41) * 0.08) * shivers; squash += 0.07 * shivers; }
     if (F.worry + F.sad + F.fright > 0.03) { squash += 0.05 * F.worry + 0.05 * F.sad + 0.09 * F.fright; pitchBody += 0.07 * F.sad - 0.05 * F.fright; arm[0].rz += 0.22 * F.worry; arm[1].rz += 0.22 * F.worry; if (F.fright > 0.3) { rollBody += Math.sin(t * 38) * 0.008 * F.fright; mouth = Math.max(mouth, 0.2 * F.fright); } }
     // tinkering: one hand holds the thing, the other hammers at it

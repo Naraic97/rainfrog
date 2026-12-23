@@ -1,15 +1,17 @@
 // What shows on him. The brows, the mouth and the colour of his skin follow what weighs on him, how cold he is and what has just made him jump.
 // faceOf turns what is known about him into how much of each shows; makeFace draws it. The frog cannot change this file.
+import { SHIVERS } from './life.js?v=20261221zzzzza';
 const ease = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
 let seenClap = null, jumpUntil = 0;
 export function faceOf(live, p, now) {
   const L = live || {}, N = L.nerves || { v: 0, kind: null }, n = (L.sim && L.sim.needs) || {}, low = Math.min(...['belly', 'rest', 'social', 'comfort'].map((k) => (Number.isFinite(n[k]) ? n[k] : 60))), asleep = !!p.sleeping;
   const clap = (L.thunder && L.thunder.at) || 0; if (clap !== seenClap) { if (seenClap !== null && now - clap < 150_000 && !asleep) jumpUntil = now + 2600; seenClap = clap; }
-  const heavy = ease(26, 58, N.v), cross = N.kind === 'cross' ? heavy : 0, down = ['loss', 'big', 'own'].includes(N.kind) ? ease(18, 46, N.v) : 0, cold = Number.isFinite(L.warm) ? ease(41, 17, L.warm) : L.chill ? 0.6 : 0;
+  const heavy = ease(26, 58, N.v), cross = N.kind === 'cross' ? heavy : 0, down = ['loss', 'big', 'own'].includes(N.kind) ? ease(18, 46, N.v) : 0, cold = Number.isFinite(L.warm) ? (L.warm < SHIVERS ? 0.68 + 0.32 * ease(SHIVERS, 20, L.warm) : 0.3 * ease(45, SHIVERS, L.warm)) : L.chill ? 0.7 : 0; // if he shivers he is blue with it: the two go together
   const poor = ease(34, 14, low) * 0.8, jump = now < jumpUntil ? 1 : 0;
-  return { cross, sad: Math.max(down, poor, N.kind === 'press' ? heavy * 0.7 : 0), worry: Math.max(heavy * (cross ? 0.3 : 1), poor * 0.6, jump, Number.isFinite(L.warm) ? ease(33, 20, L.warm) * 0.75 : 0), fright: Math.max(jump, N.kind === 'fright' ? ease(50, 78, N.v) * (asleep ? 0 : 1) : 0), cold: asleep ? cold * 0.7 : cold, asleep };
+  const shiver = Number.isFinite(L.warm) ? (L.warm < SHIVERS ? 0.35 + 0.65 * ease(SHIVERS, 18, L.warm) : 0) : L.chill ? 0.6 : 0;
+  return { shiver, cross, sad: Math.max(down, poor, N.kind === 'press' ? heavy * 0.7 : 0), worry: Math.max(heavy * (cross ? 0.3 : 1), poor * 0.6, jump, Number.isFinite(L.warm) ? ease(SHIVERS + 1, 21, L.warm) * 0.8 : 0), fright: Math.max(jump, N.kind === 'fright' ? ease(50, 78, N.v) * (asleep ? 0 : 1) : 0), cold: asleep ? cold * 0.7 : cold, asleep };
 }
-export const NONE = { cross: 0, sad: 0, worry: 0, fright: 0, cold: 0, asleep: false };
+export const NONE = { shiver: 0, cross: 0, sad: 0, worry: 0, fright: 0, cold: 0, asleep: false };
 // frame: { surfZ, normal } of his front, mats: every material that is his skin, eyes: his eyes, smile: the mouth he has when all is well
 export function makeFace(THREE, body, { surfZ, normal, mats, cheeks, mouth, mouthMat }) {
   const cur = { ...NONE }, at = new THREE.Vector3();
@@ -23,10 +25,10 @@ export function makeFace(THREE, body, { surfZ, normal, mats, cheeks, mouth, mout
   return {
     get now() { return cur; },
     update(t, dt, want) {
-      const w = want || NONE; for (const k of ['cross', 'sad', 'worry', 'fright', 'cold']) cur[k] += ((w[k] || 0) - cur[k]) * (1 - Math.exp(-dt * (k === 'cold' ? 0.8 : k === 'fright' ? 9 : 3))); const wake = w.asleep ? 0 : 1;
+      const w = want || NONE; for (const k of ['shiver', 'cross', 'sad', 'worry', 'fright', 'cold']) cur[k] += ((w[k] || 0) - cur[k]) * (1 - Math.exp(-dt * (k === 'cold' ? 0.8 : k === 'fright' ? 9 : 3))); const wake = w.asleep ? 0 : 1;
       mouth.visible = cur.fright * wake < 0.4;
       // his mouth: down at the corners, or pressed thin, and it trembles when he is cold
-      const down = Math.min(1, Math.max(cur.sad, cur.worry * 0.92, Math.min(1, cur.cold * 1.5))) * wake * (1 - cur.fright * 0.7), thin = Math.min(1, cur.cross) * wake, shake = cur.cold > 0.35 ? Math.sin(t * 61) * 0.011 * cur.cold : 0, key = `${down.toFixed(2)}|${thin.toFixed(2)}|${shake.toFixed(3)}`;
+      const down = Math.min(1, Math.max(cur.sad, cur.worry * 0.92, Math.min(1, cur.cold * 1.5))) * wake * (1 - cur.fright * 0.7), thin = Math.min(1, cur.cross) * wake, shake = cur.shiver > 0.2 ? Math.sin(t * 61) * 0.011 * cur.shiver : 0, key = `${down.toFixed(2)}|${thin.toFixed(2)}|${shake.toFixed(3)}`;
       if (key !== lastMouth) { lastMouth = key; const a = pos.array, d = down * (1 - thin * 0.6); for (let i = 0; i < a.length; i++) a[i] = glad[i] * (1 - Math.min(1, d + thin * (1 - d))) + sadG[i] * d + tight[i] * thin * (1 - d) + (i % 3 === 1 ? shake : 0); pos.needsUpdate = true; mouth.geometry.computeVertexNormals(); }
       // his brows: up in the middle when he is worried or sad, down and together when it is something that will not come right
       const show = Math.min(1, Math.max(cur.worry, cur.sad, cur.cross, cur.fright)) * wake, tilt = -0.52 * Math.max(cur.worry, cur.sad) * (1 - cur.cross) + 0.5 * cur.cross;

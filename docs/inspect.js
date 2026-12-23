@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzx';
-import { growth } from './growth.js?v=20261221zzzzx';
-import { portrait } from './portrait.js?v=20261221zzzzx';
+import * as life from './life.js?v=20261221zzzzza';
+import { growth } from './growth.js?v=20261221zzzzza';
+import { portrait } from './portrait.js?v=20261221zzzzza';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzx';
-import { isNamed } from './handmade.js?v=20261221zzzzx';
-import { paint } from './art.js?v=20261221zzzzx';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzza';
+import { isNamed } from './handmade.js?v=20261221zzzzza';
+import { paint } from './art.js?v=20261221zzzzza';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -225,3 +225,15 @@ function openTab(name) { $('journal').classList.add('open'); const b = [...$('ta
 function closeSheet() { pinned = false; peer(null); sheet.style.display = 'none'; }
 window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } mode = w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+// ----- a page left open does not know that the island has been drawn anew. It looks now and then, and says so -----
+{
+  const mine = (document.querySelector('script[src*="world.js"]') || {}).src || '', ver = (t) => (/world\.js\?v=([0-9a-z]+)/.exec(t) || [])[1], had = ver(mine) || ver(document.documentElement.innerHTML); let hidAt = 0, note = null;
+  const busy = () => { const a = document.activeElement; return pinned || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)); };
+  const look = async (back) => {
+    if (!had || document.hidden || note) return; let now = null; try { const r = await fetch(`index.html?fresh=${Date.now()}`, { cache: 'no-store' }); if (r.ok) now = ver(await r.text()); } catch { return; }
+    if (!now || now === had) return; const go = () => { const u = new URL(location.href); u.searchParams.set('n', now); location.replace(u.href); }; if (back && !busy() && new URL(location.href).searchParams.get('n') !== now) { go(); return; }
+    note = el('button', '', 'The island has been updated. Tap to see it'); note.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(196px + env(safe-area-inset-bottom));z-index:4;padding:9px 18px;border-radius:999px;border:1px solid #cdbf96;background:#fbf7ec;color:#3b3326;font:14px Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap'; note.addEventListener('click', go); document.body.append(note);
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else look(Date.now() - hidAt > 20_000); }); setInterval(() => look(false), 150_000);
+}

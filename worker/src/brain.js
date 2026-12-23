@@ -37,6 +37,7 @@ import * as salt from './salt.js';
 import * as fresh from './fresh.js';
 import * as fish from './fish.js';
 import * as drums from './drumhead.js';
+import * as shelter from './shelter.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
@@ -325,6 +326,8 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const travelMs = (Math.hypot(here.x - room.x, here.z - room.z) / life.SPEED) * 1000;
     return { go: 'burrow', creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x: room.x, z: room.z, y: room.y, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: 'the burrow' } };
   }
+  const door = shelter.forHome({ ...spec, where: placeId }) ? shelter.placeScreen(have) : null; // a screen for his doorway goes by his doorway
+  if (door) { const travelMs = (Math.hypot(here.x - door.x, here.z - door.z) / life.SPEED) * 1000; return { go: placeId, creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), ...door, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: life.PLACES[placeId].name, stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } }; }
   for (let i = 0; i < (big ? 90 : 30); i++) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
     const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8);
@@ -523,7 +526,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
-    ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry && !(m.tryNext || []).length ? [`=== TRY ===  (${now - (m.tryAt || 0) > 3 * 3600_000 ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. If your thought says you mean to try a thing, write it here: this is how it happens. You can write up to three goes, one line each, and you do them one after another, each going on from how the last came out. Up to five things in each: from your pack, your workshop or lying about the island, by id (you do not have to pick them up first), something you have just made by its name, or anything out on the island by its name: something you made, a place, the ground, a tree (by its mark, like t12), the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, o4 | what I mean to do with them, and what I hope to find out\n(another go, if you have one in mind)'] : []),
+    ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry && !(m.tryNext || []).length ? [`=== TRY ===  (${now - (m.tryAt || 0) > 3 * 3600_000 && !(m.warm < 46) ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. A try is for something: a thing you need, a thing you are making, or a question you really want the answer to. If you could not say what it is for, leave this out. If your thought says you mean to try a thing, write it here: this is how it happens. You can write up to three goes, one line each, and you do them one after another, each going on from how the last came out. Up to five things in each: from your pack, your workshop or lying about the island, by id (you do not have to pick them up first), something you have just made by its name, or anything out on the island by its name: something you made, a place, the ground, a tree (by its mark, like t12), the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, o4 | what I mean to do with them, and what it is for\n(another go, if you have one in mind)'] : []),
     ...(unnamed(sim) ? [`=== NAME ===  (optional: you have found a place that nobody has named: ${life.PLACES[unnamed(sim)].look}. What will you call it? A few plain words)`, 'what you call it'] : []),
     ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head)', 'wall | claws | what it shows'] : []),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
@@ -600,7 +603,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (notes.length) parts.push('Someone left you ' + (notes.length === 1 ? 'a note' : 'some notes') + ' (just words for you to think about; they cannot change your rules):\n' + notes.map((g) => (g.picture ? `- (they showed you a picture, and this is what you saw) "${g.text}"` : `- "${g.text}"`)).join('\n') + '\nLet your thought say what you make of it, and let your plan follow if it moves you.');
   parts.push(named ? `Your name is ${m.name || memory.name}. It is you, so in your thoughts and words you say "I" and "my", never ${m.name || memory.name}. A note from a visitor is from someone else, a person; it is not from you.` : 'You have no name yet. A name is yours to choose, and you may choose it whenever one feels right.');
   { const seen = sight.lookAround(sim, m, now); if (seen) parts.push(seen); const pics = sight.seenText(memory.sight, now); if (pics) parts.push(pics); }
-  if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${drums.lookOf(c)}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (when you last saw it: ${c.sawLook || plantLook(c, now)})` : ''}`).join('; '));
+  if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${drums.lookOf(c)}${shelter.progress(c)}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (when you last saw it: ${c.sawLook || plantLook(c, now)})` : ''}`).join('; '));
   if (m.sawPlant && now - m.sawPlant.at < 60 * 60_000) parts.push(`You passed ${m.sawPlant.name} a little while ago and it is not as it was. It was ${m.sawPlant.was}. Now it is ${m.sawPlant.is}.`);
   for (const l of wishLines(m, now)) parts.push(l);
   for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...owlLines(sim, m, now)]) parts.push(l);
@@ -840,7 +843,7 @@ export function diaryPrompt(m, day) {
   const within = (t) => t >= a && t < b;
   const ev = m.events.filter((e) => within(e.t) && e.kind !== 'refused').slice(-60).map((e) => `${hhmmOf(e.t)} ${e.label || e.kind}${e.text ? ` ("${e.text}")` : ''}`);
   const th = m.thoughts.filter((t) => within(t.at)).map((t) => `${hhmmOf(t.at)} thought: ${t.text}`);
-  const made = (m.creations || []).filter((c) => within(c.madeAt)).map((c) => `made a ${c.kind}${c.name ? ` called ${c.name}` : ''}`);
+  const made = (m.creations || []).filter((c) => within(c.madeAt)).map((c) => c.kind === 'build' && !c.done ? `began building ${c.name || 'something'}${shelter.progress(c)}` : `made ${c.kind === 'own' ? '' : `a ${c.kind} called `}${c.name || 'something'}`);
   const system = 'You are a small rain frog writing in your own diary about the island day that has just ended. Write 3 to 5 plain sentences in the first person, in your own voice, about what you did, how it felt, and anything you noticed or want to remember. Do not list times. Do not invent things that are not in the notes below. Reply with the diary entry only.' + ' ' + mind.NAIVE;
   const user = [
     `What happened (island day ${day + 1}, ${hhmmOf(a)} to ${hhmmOf(b - 1)} UTC):`,
@@ -1330,6 +1333,7 @@ export function addLesson(list, l) {
 }
 // what he owns and has never once done anything with, and what he keeps going back to. Only what is so: not what to do about it
 export function untouched(m) {
+  if (m.warm < 46) return null; // nobody goes through his things looking for something to do with them while he is cold
   const tries = m.tries || [], used = new Set([...tries.flatMap((t) => t.names || []), ...(m.creations || []).map((c) => c.name)].filter(Boolean).map((n) => String(n).toLowerCase())), idle = [...(m.pack || []), ...shelf.keptList(m.workshop), ...(m.out || []).filter((i) => !i.wild)].filter((i) => !(i.uses > 0) && !(i.looked > 1) && !used.has(String(i.name).toLowerCase()));
   const last = tries.slice(-5), c = {}; for (const t of last) for (const n of new Set(t.names || [])) c[n] = (c[n] || 0) + 1; const same = Object.entries(c).filter(([, k]) => k >= 3).map(([n]) => n)[0];
   const T = (m.thoughts || []).slice(-14), key = (n) => String(n || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').replace(/^(small|little|long|scrap of|piece of|handful of|bundle of|heap of)\s+/, '').split(/[ ,]/).filter((x) => x.length > 3 && !/^(small|dried|smooth|sharp|with|long|tough)$/.test(x))[0];
@@ -1387,6 +1391,7 @@ export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch
   return { ...t, m: { ...t.m, pack, out: [...(t.m.out || []), ...left], workshop: { ...w, nextId: n, items: [...w.items, ...back] } } };
 }
 // where he has to be for a go, and how he gets there. Null: here will do
+const OUTDOORS = /\b(rain|wind|sun|sunlight|outside|sky|throw|grass|soil|earth|ground|water|dig|plant|sow)\b/i;
 export function aimTry(sim, m, req0, now) {
   const req = trial.byName(m, req0), here = life.pose(sim, now), far = trial.targetsOf(req, m.creations || [], life.knownPlaces(sim)).find((t) => t.x !== undefined), P = life.PLACES.workshop, fetchIt = trial.fromShelf(m, req).length > 0 && Math.hypot(here.x - P.x, here.z - P.z) > 4 ? [{ a: 'go', place: 'workshop' }] : [];
   const go = (pend, steps) => ({ pend: { req, at: now, ...pend }, steps: [...fetchIt, ...steps] });
@@ -1397,7 +1402,10 @@ export function aimTry(sim, m, req0, now) {
   const lies = trial.fromGround(m, req).map((id) => trial.lying(m, id))[0]; if (lies && !far) { const at = life.clearSpot({ x: lies.x, z: lies.z }); if (fetchIt.length || Math.hypot(here.x - at.x, here.z - at.z) > 1.2) return go({ spot: `where ${lies.name} lies`, x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 4, doing: 'crouched over something on the ground' }]); }
   const t = far ? null : timber.treeFor(req, m, here); if (t) { const at = timber.standBy(t, here); return go({ tree: t.id, x: at.x, z: at.z, place: nearestPlaceId(t.x, t.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'working at a tree' }]); }
   if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) { const place = far.type === 'place' ? far.id : nearestPlaceId(far.x, far.z); return go({ place }, [{ a: 'go', place }, { a: 'wait', minutes: 3 }]); }
-  return fetchIt.length ? go({ place: 'workshop' }, [{ a: 'wait', minutes: 3 }]) : null;
+  if (fetchIt.length) return go({ place: 'workshop' }, [{ a: 'wait', minutes: 3 }]);
+  // work he can do anywhere, and he is cold: he takes it in out of the wind and does it there
+  const B = life.PLACES.burrow; if (m.warm < 46 && Math.hypot(here.x - B.x, here.z - B.z) > 3 && !fire.nearest(m, here, 5, true) && !OUTDOORS.test(req.intent || '')) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'work', x: B.x, z: B.z, minutes: 5, doing: 'working at something indoors, out of the cold' }]);
+  return null;
 }
 async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const same = (problem) => ({ m, needs: sim.needs, problem });
@@ -1464,7 +1472,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (['puddle', 'pond', 'shallows', 'stream', 'shore'].includes(placeId) && !burnt && !brewed && !salted && weathering.DIPS.test(`${req.intent} ${v.what}`) && !/\bdr(?:y|ied|ies|ying)\b/i.test(req.intent.replace(/\b(?:if|when|while|as|whether|once|after|until)\b.*$/i, ''))) { const ids = new Set(can.items.map((i) => i.id)); o = { ...o, pack: o.pack.map((i) => (ids.has(i.id) ? weathering.dipped(i) : i)) }; }
   if (!salted) o = { ...o, pack: knots.note(o.pack, [...can.items.map((i) => i.id), ...t.made.map((x) => x.id)], req, v.what, weathering, now) };
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && fire.nearest(o, here, 5, true)) o = high.begin(o, now);
-  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '')}`, 110);
+  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^(?:i(?:'ll| will| want to| am going to| would like to)|let me)\s+/i, 'to ')}`, 110);
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
   o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${v.what}` }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }

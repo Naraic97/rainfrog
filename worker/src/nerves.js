@@ -62,7 +62,7 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
   // ---- what goes on pressing for as long as it is so ----
   const lack = (v, k, from = 40) => (Number.isFinite(v) ? Math.max(0, (from - v) / from) * k : 0), press = [];
   const put = (x, what) => { if (x > 1.5) press.push({ w: r2(x), what }); };
-  put(lack(n.belly, 30), 'your empty belly'); put(lack(n.rest, 22), 'how tired you are'); put(lack(n.social, 26), 'how long it is since there was anybody'); put(lack(n.comfort, 20), 'your sore tight skin'); put(lack(m.water, 34), 'how dry you are'); put(lack(m.warm, 26, 38), 'the cold');
+  put(lack(n.belly, 30), 'your empty belly'); put(lack(n.rest, 22), 'how tired you are'); put(lack(n.social, 26), 'how long it is since there was anybody'); put(lack(n.comfort, 20), 'your sore tight skin'); put(lack(m.water, 34), 'how dry you are'); put(lack(m.warm, 34, 44), 'the cold');
   if (isSick(m, now)) put(16, 'feeling ill'); if (m.trip && !m.trip.over && !m.trip.good && now - m.trip.at > 40 * 60_000) put(48, 'nothing being the shape it should be');
   if (!under && !p.sleeping) { if (w.kind === 'storm') put(15, 'being out in the storm'); else if ((Number(w.windKmh) || 0) > 45) put(8, 'the wind, which hides every other sound'); if (dark && !withQ && !fire && Math.hypot(p.x, p.z) > 13) put(10, 'being so far out in the dark'); if (owl && owl.perched && near(owl, p) < 11) put(9, 'the thing in the tree'); }
   // several small things together are more than each of them
