@@ -1,46 +1,6 @@
 {
  "events": [
   {
-   "t": 1798017118626,
-   "kind": "workshop",
-   "label": "Looked closely at a smooth flat stone: I sat close to the smooth flat stone and counted the drops as they landed, each with its own small tap and its own ring spreading out and fading. When I pressed my ear to the stone, the taps came back a little softer, as if the stone was answering each one.",
-   "text": "I felt glad to have a stone that listens back to the rain as well as I do."
-  },
-  {
-   "t": 1798017574148.5347,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798017612842.1167,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798017633842.1167,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798017736662,
-   "kind": "wildfrog",
-   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
-   "text": null
-  },
-  {
-   "t": 1798017933842.1167,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
    "t": 1798017981141,
    "kind": "workshop",
    "label": "picked up a bark-shred pad at the shrine and put it in the pack",
@@ -778,6 +738,45 @@
    "kind": "browse",
    "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
    "text": "Picking up where it left off: And a shoal of other little fishes put their heads out, and laughed at Mr. Jeremy Fisher. And while Mr. Jeremy sat disconsolately on the edge of his boat--sucking his sore fingers and peering down into the water--a _much_ worse thing happened; a really _frightful_ thing it would have…"
+  },
+  {
+   "t": 1798034632194.1309,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798034640419,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
+  },
+  {
+   "t": 1798034935971.132,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1798035055971.132,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798035068210,
+   "kind": "workshop",
+   "label": "Looked closely at a flat stone roof propped on two pebbles: I crouch under the flat stone roof and watch the drips gather at its wet edge, then fall off its lip in one thin line, always in the same place. When I tap the lip with my foot, a bead of water runs down it and drops onto the pebble below.",
+   "text": "I like how the roof knows exactly where the rain should go, and I want to sit there and count the drips."
+  },
+  {
+   "t": 1798035131713,
+   "kind": "skill",
+   "label": "got better at drip and ripple sounds (level 5)",
+   "text": null
   }
  ]
 }

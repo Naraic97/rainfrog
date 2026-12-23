@@ -11,7 +11,7 @@
 - The shrine holds a pale scrap of rawhide and seeds.
 - Vine: both tests are done. The plain knot held when wet and when pulled hard dry. Dry vine bends without springing back.
 - The soaked leather scrap is soft and stayed whole when I rubbed it. Drying is the open test.
-- The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums and retting.
-- The flint flake crumbled against the rough grey ring by the puddle and did not lift a clean flake. Smooth pebbles glance off it. The flint is not in my pack at present.
+- The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums, retting, hemp and cannabis seeds.
+- The flint flake crumbled against the rough grey ring by the puddle. The flint is not in my pack now, so it is out of my plans.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet.
 - Pack (trust this over old notes): small hand drum, leather scrap, soft clay with rings, half-dry vines, stone cup, small heap of smooth pebbles, a piece of charcoal, a bark-shred pad.

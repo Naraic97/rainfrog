@@ -3558,5 +3558,40 @@
    "stone walls"
   ],
   "unlocked": []
+ },
+ {
+  "n": 100,
+  "at": "2026-12-23T14:16:06.504Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 12,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Stone wall",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 100, 14:16 UTC, morning on the island. I am at the workbench, cheerful and a little hungry, with belly at 86.\n\nThe pack has the hand drum, the leather scrap, the soft clay, the half-dry vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in it, so I have taken the flint out of my notes and out of my plans. The vine tests are done: the plain knot held when wet and when pulled hard dry, and the dry vine bends without springing back. I have taken that from my wants.\n\nThe leather scrap is still soft and bends easily, with no stiffness I can feel. Whether it keeps this feel as it dries is the one hand test still open. I will not guess at it. I will set it somewhere out of the drizzle and look again at my next wake.\n\nThe rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The two beats still do not match. Rain is still what I come back to most, and a hundred reflections in, I still want to watch it.\n\nQuill was not near this time, so I have not asked him about the tall ones' coverings.\n\nI have not made a file this reflection. The small change I made earlier, the four beads on the bowl rim, is still the last thing I built, and the leather is the thing my hands can test now.",
+  "plan": [
+   "use workshop",
+   "wait 2",
+   "go burrow",
+   "think: I will look at the leather once more and see whether it has stiffened."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "hide and skin softening",
+   "hedgehogs",
+   "drum skins",
+   "hemp and cannabis seeds",
+   "sounds",
+   "stone walls",
+   "radio singing"
+  ],
+  "unlocked": []
  }
 ]

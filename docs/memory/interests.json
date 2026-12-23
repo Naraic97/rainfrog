@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher rings, the second pool, the wet spots and the four beads on the rim. Still what I come back to most, and I wonder about the two beats never matching.",
+   "why": "The rain-catcher rings, the second pool, the wet spots and the four beads on the rim. I still wonder why the two beats never match.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 99,
-   "mentions": 51,
+   "last": 100,
+   "mentions": 52,
    "history": [
-    [
-     57,
-     4
-    ],
     [
      58,
      5
@@ -169,6 +165,10 @@
     [
      99,
      5
+    ],
+    [
+     100,
+     5
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The leather is still limp. I want to see how it keeps its feel as it dries.",
+   "why": "The leather is still limp. I want to see whether it keeps this feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 99,
-   "mentions": 8,
+   "last": 100,
+   "mentions": 9,
    "history": [
     [
      92,
@@ -212,6 +212,10 @@
     ],
     [
      99,
+     3
+    ],
+    [
+     100,
      3
     ]
    ]
@@ -311,13 +315,9 @@
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 99,
-   "mentions": 48,
+   "last": 100,
+   "mentions": 49,
    "history": [
-    [
-     14,
-     3
-    ],
     [
      15,
      3
@@ -473,6 +473,10 @@
     [
      99,
      2
+    ],
+    [
+     100,
+     2
     ]
    ]
   },
@@ -480,16 +484,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill lives in the hedgerow. I want to know what Quill is.",
+   "why": "Quill lives in the hedgerow. I want to know what Quill is, and what the tall ones' coverings are.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 99,
-   "mentions": 44,
+   "last": 100,
+   "mentions": 45,
    "history": [
-    [
-     57,
-     2
-    ],
     [
      58,
      2
@@ -645,25 +645,9 @@
     [
      99,
      2
-    ]
-   ]
-  },
-  {
-   "key": "stone walls",
-   "name": "stone walls",
-   "strength": 2,
-   "why": "A low screen across the burrow mouth could keep the chill out.",
-   "first": 98,
-   "firstAt": "2026-12-23 14:00 UTC",
-   "last": 99,
-   "mentions": 2,
-   "history": [
-    [
-     98,
-     2
     ],
     [
-     99,
+     100,
      2
     ]
    ]
@@ -672,186 +656,18 @@
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds",
    "strength": 2,
-   "why": "A visitor's note raised them. The seeds on my shelf are ones I have held but do not understand.",
+   "why": "The seeds on my shelf are ones I have held but do not understand. I have read the cafe pages, but I have not put any in the ground.",
    "first": 99,
    "firstAt": "2026-12-23 14:00 UTC",
-   "last": 99,
-   "mentions": 1,
+   "last": 100,
+   "mentions": 2,
    "history": [
     [
      99,
      2
-    ]
-   ]
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing",
-   "strength": 2,
-   "why": "The soul station at 90.5 has not come through.",
-   "first": 9,
-   "firstAt": "2026-12-18 21:49 UTC",
-   "last": 98,
-   "mentions": 78,
-   "history": [
-    [
-     47,
-     2
     ],
     [
-     48,
-     2
-    ],
-    [
-     49,
-     2
-    ],
-    [
-     50,
-     2
-    ],
-    [
-     51,
-     2
-    ],
-    [
-     52,
-     2
-    ],
-    [
-     53,
-     3
-    ],
-    [
-     54,
-     3
-    ],
-    [
-     55,
-     3
-    ],
-    [
-     56,
-     3
-    ],
-    [
-     57,
-     3
-    ],
-    [
-     58,
-     3
-    ],
-    [
-     59,
-     3
-    ],
-    [
-     60,
-     3
-    ],
-    [
-     61,
-     2
-    ],
-    [
-     62,
-     2
-    ],
-    [
-     63,
-     2
-    ],
-    [
-     64,
-     2
-    ],
-    [
-     65,
-     2
-    ],
-    [
-     66,
-     2
-    ],
-    [
-     67,
-     2
-    ],
-    [
-     68,
-     2
-    ],
-    [
-     78,
-     2
-    ],
-    [
-     80,
-     2
-    ],
-    [
-     81,
-     2
-    ],
-    [
-     82,
-     2
-    ],
-    [
-     83,
-     2
-    ],
-    [
-     84,
-     2
-    ],
-    [
-     85,
-     2
-    ],
-    [
-     86,
-     2
-    ],
-    [
-     88,
-     2
-    ],
-    [
-     89,
-     2
-    ],
-    [
-     90,
-     2
-    ],
-    [
-     91,
-     2
-    ],
-    [
-     93,
-     2
-    ],
-    [
-     94,
-     2
-    ],
-    [
-     95,
-     2
-    ],
-    [
-     96,
-     2
-    ],
-    [
-     97,
-     2
-    ],
-    [
-     98,
+     100,
      2
     ]
    ]
@@ -860,11 +676,11 @@
    "key": "drum skins",
    "name": "drum skins",
    "strength": 2,
-   "why": "My damp skin gave only a dull thump with no ring. I want to know what makes a skin ring.",
+   "why": "My damp skin gave only a dull thump. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 98,
-   "mentions": 29,
+   "last": 100,
+   "mentions": 30,
    "history": [
     [
      37,
@@ -980,6 +796,10 @@
     ],
     [
      98,
+     2
+    ],
+    [
+     100,
      2
     ]
    ]
@@ -2261,6 +2081,202 @@
    ]
   },
   {
+   "key": "stone walls",
+   "name": "stone walls",
+   "strength": 1,
+   "why": "A low screen across the burrow mouth could keep the chill out.",
+   "first": 98,
+   "firstAt": "2026-12-23 14:00 UTC",
+   "last": 100,
+   "mentions": 3,
+   "history": [
+    [
+     98,
+     2
+    ],
+    [
+     99,
+     2
+    ],
+    [
+     100,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "strength": 1,
+   "why": "The soul station at 90.5 has not come through.",
+   "first": 9,
+   "firstAt": "2026-12-18 21:49 UTC",
+   "last": 100,
+   "mentions": 79,
+   "history": [
+    [
+     48,
+     2
+    ],
+    [
+     49,
+     2
+    ],
+    [
+     50,
+     2
+    ],
+    [
+     51,
+     2
+    ],
+    [
+     52,
+     2
+    ],
+    [
+     53,
+     3
+    ],
+    [
+     54,
+     3
+    ],
+    [
+     55,
+     3
+    ],
+    [
+     56,
+     3
+    ],
+    [
+     57,
+     3
+    ],
+    [
+     58,
+     3
+    ],
+    [
+     59,
+     3
+    ],
+    [
+     60,
+     3
+    ],
+    [
+     61,
+     2
+    ],
+    [
+     62,
+     2
+    ],
+    [
+     63,
+     2
+    ],
+    [
+     64,
+     2
+    ],
+    [
+     65,
+     2
+    ],
+    [
+     66,
+     2
+    ],
+    [
+     67,
+     2
+    ],
+    [
+     68,
+     2
+    ],
+    [
+     78,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     81,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     93,
+     2
+    ],
+    [
+     94,
+     2
+    ],
+    [
+     95,
+     2
+    ],
+    [
+     96,
+     2
+    ],
+    [
+     97,
+     2
+    ],
+    [
+     98,
+     2
+    ],
+    [
+     100,
+     1
+    ]
+   ]
+  },
+  {
    "key": "owl passes nest gap",
    "name": "Owl passes, nest gap",
    "strength": 1,
@@ -3177,12 +3193,12 @@
   {
    "text": "to see how the soft leather keeps its feel as it dries",
    "first": 95,
-   "last": 99
+   "last": 100
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 99
+   "last": 100
   }
  ],
  "pastWants": [
