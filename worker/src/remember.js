@@ -43,3 +43,17 @@ export function readLines(sim, m, now, held = []) {
   const R = m.read || []; if (!R.length) return []; const cue = cueOf(sim, m), wt = weights(R.map((r) => r.title)), back = R.filter((r) => r.gist && !(m.browsed || []).slice(-2).some((b) => same(b.title, r.title)) && !held.some((l) => l.text.startsWith(r.title))).map((r) => [score(`${r.title} ${r.title}`, cue, wt) + score(r.gist, cue, () => 0.2), r]).filter(([s]) => s >= 0.9).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, r]) => r);
   return [`Every page you have opened at the cafe so far: ${R.map((r) => `${r.title}${r.times > 1 ? ` (${r.times} times)` : ''}`).join('; ')}. They are all still there, and any of them can be opened again.`, ...(back.length ? [`Something you read once that comes back to you now:\n${back.map((r) => `- ${r.title}: ${r.gist}`).join('\n')}`] : [])];
 }
+
+// ---- what he has set aside to see what comes of it ----  it is where he put it, and it takes the time it takes
+const ASIDE = /\b(?:set|put|leave|lay|place|stand|hang|prop|keep|rest)\b[^.]*\b(?:to (?:dry|harden|set|see|find out|watch)|see (?:whether|if|how)|and (?:see|watch|wait)|dr(?:y|ies|ying)|harden\w*)\b/i;
+const alike = (a, b) => { const A = stems(a), B = stems(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };
+const all = (m) => [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], ago = (ms) => (ms < 40 * 60_000 ? 'a short while ago' : ms < 100 * 60_000 ? 'a good while ago' : ms < 4 * 3600_000 ? 'half a day ago' : ms < 9 * 3600_000 ? 'about a day ago' : 'more than a day ago');
+export function aside(m, now) {
+  const got = []; for (const t of [...(m.tries || [])].reverse()) { if (!t || now - t.t > 26 * 3600_000) break; if ((t.made || []).length || !ASIDE.test(t.intent || '')) continue; const it = all(m).find((i) => (t.names || []).some((n) => n && String(i.name).toLowerCase() === String(n).toLowerCase())); if (it && !got.some((g) => g.it.id === it.id)) got.push({ it, t }); } return got.slice(0, 3);
+}
+// the first time that he put it there is when it began
+const since = (m, g) => Math.min(...(m.tries || []).filter((t) => t && g.t.t - t.t < 26 * 3600_000 && (t.names || []).some((n) => (g.t.names || []).includes(n)) && ASIDE.test(t.intent || '') && alike(t.intent, g.t.intent) >= 0.5).map((t) => t.t));
+export function already(m, req, now, look) {
+  if (!ASIDE.test(req.intent || '')) return null; const g = aside(m, now).find((x) => (req.ids || []).includes(x.it.id) && alike(x.t.intent, req.intent) >= 0.5); return g ? `You have done that: you put ${g.it.name} there ${ago(now - since(m, g))}, and that is where it is. It is ${look(g.it)}. It goes on by itself, and there is nothing more to do to it for now.` : null;
+}
+export const asideLines = (m, now, look) => { const g = aside(m, now); return g.length ? [`What you have set aside to see what comes of it (it goes on by itself, whatever else you are doing):\n${g.map((x) => `- ${x.it.name}, put there ${ago(now - since(m, x))}. Just now it is ${look(x.it)}.`).join('\n')}`] : []; };

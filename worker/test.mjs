@@ -3787,3 +3787,11 @@ test('there is room for many pictures on the wall of his burrow, each in a place
   const { WALL_AT } = await import('../docs/home.js'), A = await import('./src/art.js'); assert.equal(WALL_AT.length, A.WALL_SPOTS); assert.ok(A.KEEP_ART > A.WALL_SPOTS + 20);
   const at = WALL_AT.map(([a, y]) => { const th = Math.asin(y / 2.36), r = Math.pow(Math.cos(th), 0.8) * 2.31; return [Math.sin(a) * r, y, Math.cos(a) * r]; }); for (let i = 0; i < at.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(...at[i].map((v, k) => v - at[j][k])) > 0.7, `${i} and ${j}`); assert.ok(WALL_AT.every(([a]) => Math.abs(a) < Math.PI - 0.62), 'and clear of the door');
 });
+
+test('what he has set aside to dry he knows he has set aside, and does not do it over again', async () => {
+  const Tr = await import('./src/trial.js'), M = await import('./src/remember.js'), it = { id: 'o50', name: 'a lump of soft clay', where: 'bench', wet: 60 }, H = 3600_000, tr = (t, intent, made = []) => ({ t, intent, names: ['a lump of soft clay'], what: 'It stayed soft.', made });
+  const m = { ...brain.emptyMind(T0), pack: [], workshop: { nextId: 60, items: [it] }, tries: [tr(T0 - 3 * H, 'set the soft clay lump beside the clay face to see whether it hardens without heat'), tr(T0 - H, 'set the soft clay lump on the bench beside the clay face, to see whether drying alone hardens it')] };
+  const again = Tr.canTry(m, { ids: ['o50'], on: [], intent: 'set the soft clay lump on the bench beside the clay face, out of the rain, to see whether drying alone sets it' }, T0); assert.match(again.error, /You have done that.*half a day ago.*It goes on by itself/s);
+  assert.ok(!Tr.canTry(m, { ids: ['o50'], on: [], intent: 'to roll it into a bowl' }, T0).error); assert.ok(!Tr.canTry(m, { ids: ['o50'], on: [], intent: 'press my thumb into the lump to see how hard it is' }, T0).error, 'he may see how it is getting on');
+  const l = M.asideLines(m, T0, () => 'soft')[0]; assert.match(l, /lump of soft clay, put there half a day ago. Just now it is soft/); assert.equal(M.asideLines({ ...m, workshop: { items: [] } }, T0, () => 'x').length, 0, 'gone, or made into something');
+});
