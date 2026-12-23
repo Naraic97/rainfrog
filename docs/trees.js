@@ -1,8 +1,8 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { foliage, lit, white } from './handmade.js?v=20261221zzzz';
-import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzz';
-import { PLACES, CAFE } from './life.js?v=20261221zzzz';
+import { foliage, lit, white } from './handmade.js?v=20261221zzzza';
+import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzza';
+import { PLACES, CAFE } from './life.js?v=20261221zzzza';
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
 export function pathDistance(x, z) {
@@ -86,16 +86,8 @@ export function makeTrees(THREE, scene) {
   const geos = { trunk: up(new THREE.CylinderGeometry(0.085, 0.135, 1, 14)), limb: up(new THREE.CylinderGeometry(0.028, 0.048, 1, 6)), blob: foliage(THREE, 0.62, 2), cone: lit(THREE, new THREE.ConeGeometry(0.55, 0.95, 16, 3), 0.62, 1.12), strand: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), ring: new THREE.CylinderGeometry(0.1335, 0.1345, 0.022, 9, 1, true, 0, 2.2), stump: up(new THREE.CylinderGeometry(0.125, 0.14, 1, 11)), face: new THREE.CylinderGeometry(0.112, 0.112, 1, 11), wedge: new THREE.SphereGeometry(1, 9, 6) };
   for (const k of Object.keys(geos)) if (!geos[k].attributes.color) white(THREE, geos[k]);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true }), look = new Map(TREES.map((t) => [t.id, parts(t)]));
-  // a tree that stands between you and him thins out just there, so that he can always be seen: xy where he is on the screen, z how far off, w how wide the screen is
-  const peep = { value: new THREE.Vector4(0, 0, 0, 1) }, eye = new THREE.Vector3();
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uPeep = peep; sh.vertexShader = `varying vec4 vPeep;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n vPeep = gl_Position;');
-    sh.fragmentShader = `varying vec4 vPeep;\nuniform vec4 uPeep;\n${sh.fragmentShader}`.replace('void main() {', `void main() {
-      { vec2 pd = (vPeep.xy / vPeep.w - uPeep.xy) * vec2(uPeep.w, 1.0); float hole = (1.0 - smoothstep(0.2, 0.46, length(pd))) * smoothstep(0.7, 1.5, uPeep.z - vPeep.w) * 0.86;
-        float grain = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))); if (hole > grain) discard; }`);
-  };
   const m = new THREE.Matrix4(), tm = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), col = new THREE.Color();
-  let meshes = [], state = {}, sig = null, first = true; const falling = new Map();
+  let near = 1, meshes = [], state = {}, sig = null, first = true; const falling = new Map();
   const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (t.kind === 'yew' || t.kind === 'pine' ? 0.35 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
   const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
   function draw(now) {
@@ -125,7 +117,12 @@ export function makeTrees(THREE, scene) {
   draw(0);
   return {
     solids, tall,
-    aim(camera, at) { eye.set(at.x, at.y + 0.6, at.z).applyMatrix4(camera.matrixWorldInverse); const far = -eye.z; eye.applyMatrix4(camera.projectionMatrix); peep.value.set(eye.x, eye.y, Math.min(far, 60), camera.aspect || 1); },
+    // the view never sits inside a tree or right up against one: it comes in past it, along the line to him, and eases out again after
+    keepOut(camera, to, dt) {
+      const dx = camera.position.x - to.x, dz = camera.position.z - to.z, L = Math.hypot(dx, dz) || 1; let most = 1;
+      for (const o of tall) { const ox = o.x - to.x, oz = o.z - to.z, u = (ox * dx + oz * dz) / (L * L), off = Math.hypot(ox - dx * u, oz - dz * u), R = o.r + 0.55; if (off < R && u * L > L - 2.4 - R && u * L < L + R) most = Math.min(most, (u * L - Math.sqrt(R * R - off * off)) / L); }
+      const want = Math.max(Math.min(1, 3.4 / L), most); near += (want - near) * (want < near ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 1.6)); if (near < 0.999) camera.position.lerp(to, 1 - near);
+    },
     set(next, now) { const s2 = JSON.stringify(next || {}); if (s2 === sig) return; for (const [id, S] of Object.entries(next || {})) if (S.down && !first && !(state[id] && state[id].down)) falling.set(id, now); sig = s2; first = false; state = next || {}; draw(now); },
     update(now) { if (!falling.size) return; draw(now); for (const [id, at] of falling) if (now - at > 2100) falling.delete(id); },
   };
