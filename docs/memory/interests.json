@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher rings, the second pool, the wet spots and the four beads on the rim. I still wonder why the two beats never match.",
+   "why": "The rain-catcher rings, the second pool and the four beads on the rim. The two beats never match, and I keep coming back to it.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 100,
-   "mentions": 52,
+   "last": 101,
+   "mentions": 53,
    "history": [
-    [
-     58,
-     5
-    ],
     [
      59,
      5
@@ -169,6 +165,10 @@
     [
      100,
      5
+    ],
+    [
+     101,
+     5
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The leather is still limp. I want to see whether it keeps this feel as it dries.",
+   "why": "The leather is still soft. I want to see whether it keeps this feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 100,
-   "mentions": 9,
+   "last": 101,
+   "mentions": 10,
    "history": [
     [
      92,
@@ -216,6 +216,10 @@
     ],
     [
      100,
+     3
+    ],
+    [
+     101,
      3
     ]
    ]
@@ -315,13 +319,9 @@
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 100,
-   "mentions": 49,
+   "last": 101,
+   "mentions": 50,
    "history": [
-    [
-     15,
-     3
-    ],
     [
      16,
      3
@@ -477,6 +477,10 @@
     [
      100,
      2
+    ],
+    [
+     101,
+     2
     ]
    ]
   },
@@ -484,16 +488,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill lives in the hedgerow. I want to know what Quill is, and what the tall ones' coverings are.",
+   "why": "Quill lives in the hedgerow. I still want to know what the tall ones' coverings are, and what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 100,
-   "mentions": 45,
+   "last": 101,
+   "mentions": 46,
    "history": [
-    [
-     58,
-     2
-    ],
     [
      59,
      2
@@ -649,6 +649,10 @@
     [
      100,
      2
+    ],
+    [
+     101,
+     2
     ]
    ]
   },
@@ -656,11 +660,11 @@
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds",
    "strength": 2,
-   "why": "The seeds on my shelf are ones I have held but do not understand. I have read the cafe pages, but I have not put any in the ground.",
+   "why": "The seeds on my shelf are still unknown to me. I have read the cafe pages, but I have not put any in the ground.",
    "first": 99,
    "firstAt": "2026-12-23 14:00 UTC",
-   "last": 100,
-   "mentions": 2,
+   "last": 101,
+   "mentions": 3,
    "history": [
     [
      99,
@@ -668,6 +672,10 @@
     ],
     [
      100,
+     2
+    ],
+    [
+     101,
      2
     ]
    ]
@@ -679,8 +687,8 @@
    "why": "My damp skin gave only a dull thump. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 100,
-   "mentions": 30,
+   "last": 101,
+   "mentions": 31,
    "history": [
     [
      37,
@@ -800,6 +808,10 @@
     ],
     [
      100,
+     2
+    ],
+    [
+     101,
      2
     ]
    ]
@@ -2087,8 +2099,8 @@
    "why": "A low screen across the burrow mouth could keep the chill out.",
    "first": 98,
    "firstAt": "2026-12-23 14:00 UTC",
-   "last": 100,
-   "mentions": 3,
+   "last": 101,
+   "mentions": 4,
    "history": [
     [
      98,
@@ -2101,6 +2113,10 @@
     [
      100,
      1
+    ],
+    [
+     101,
+     1
     ]
    ]
   },
@@ -2111,13 +2127,9 @@
    "why": "The soul station at 90.5 has not come through.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 100,
-   "mentions": 79,
+   "last": 101,
+   "mentions": 80,
    "history": [
-    [
-     48,
-     2
-    ],
     [
      49,
      2
@@ -2272,6 +2284,10 @@
     ],
     [
      100,
+     1
+    ],
+    [
+     101,
      1
     ]
    ]
@@ -3193,12 +3209,12 @@
   {
    "text": "to see how the soft leather keeps its feel as it dries",
    "first": 95,
-   "last": 100
+   "last": 101
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 100
+   "last": 101
   }
  ],
  "pastWants": [

@@ -1,41 +1,28 @@
 {
- "t": 1798035366726,
+ "t": 1798042552943,
  "pos": {
-  "name": "the internet cafe",
-  "x": -9.1,
-  "z": -2.55,
-  "uses": {
-   "browse": {
-    "doing": "at the cafe, looking things up",
-    "minutes": 5,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 35,
-     "social": 10
-    },
-    "requires": "cafe"
-   }
-  }
+  "x": 8.850245990644492,
+  "z": 10.18097853279243
  },
- "yaw": -2.0019350675136787,
+ "yaw": -0.13150579646427457,
  "needs": {
-  "belly": 50.01020692950568,
-  "rest": 91.45995664198131,
-  "social": 98.40461160029658,
+  "belly": 75.08677915172791,
+  "rest": 81.20308690422895,
+  "social": 98.097405432581,
   "curiosity": 100,
-  "comfort": 100
+  "comfort": 94.4922943888346
  },
  "cooldowns": {
-  "wander": 1798024971660.8557,
-  "cafe:browse": 1798035235971.132,
-  "think": 1798032292538.4697,
-  "bugpatch:feed": 1798031160000,
+  "wander": 1798041982495.6692,
+  "cafe:browse": 1798042339242.4668,
+  "think": 1798040629002.6736,
+  "bugpatch:feed": 1798045142545.334,
   "puddle:soak": 1798008442495.5188,
   "mailbox:mail": 1797936776802.817,
   "hill:lookout": 1797913642795.7332,
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1798034736746.0671,
-  "workshop:workbench": 1798017874148.5347,
+  "workshop:workbench": 1798036327482.3657,
   "radio:listen": 1797981542510.383,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797982827517.4983,
@@ -59,7 +46,7 @@
   "greet:v332913": 1797742441890.1628,
   "greet:v332915": 1797753287790.4941,
   "greet:v332917": 1797763601250.7876,
-  "touch:cmxv954kg": 1797756292318.4766,
+  "touch:cmxv954kg": 1798039712335.764,
   "greet:v332919": 1797774417619.0234,
   "greet:v332921": 1797785174358.6233,
   "greet:v332923": 1797797586277.0308,
@@ -82,7 +69,7 @@
   "greet:v332945": 1797915600000,
   "greet:v332947": 1797926497771.6038,
   "greet:v332949": 1797937026158.6616,
-  "berrybush:pick": 1798035659784.0847,
+  "berrybush:pick": 1798045070168.98,
   "greet:v332951": 1797947416447.7722,
   "greet:v332953": 1797958212945.0051,
   "mirror:gaze": 1797954984005.059,
@@ -101,168 +88,81 @@
   "stream:dip": 1798024992753.451,
   "greet:v332967": 1798036476875.4592,
   "touch:cmxyz34fi": 1798033495774.682,
-  "nook:readbook": 1798035232194.1309,
-  "greet:v332969": 1798044760718.5378
+  "nook:readbook": 1798039069002.6736,
+  "greet:v332969": 1798044760718.5378,
+  "greet:v332970": 1798050969001.1829
  },
  "queue": [
   {
-   "a": "use",
-   "place": "workshop"
+   "a": "go",
+   "place": "puddle"
   },
   {
    "a": "wait",
    "minutes": 2
   },
   {
-   "a": "go",
-   "place": "burrow"
+   "a": "think",
+   "text": "the leather is still soft and I will watch it dry"
   },
   {
-   "a": "think",
-   "text": "I will look at the leather once more and see whether it has stiffened."
+   "a": "go",
+   "place": "log"
+  },
+  {
+   "a": "use",
+   "place": "log"
   }
  ],
  "recent": [
+  "wander",
   "go",
   "go",
-  "use:nook",
-  "use:nook",
-  "greet",
-  "use:nook",
-  "use:cafe",
-  "use:workshop"
+  "wander",
+  "go",
+  "go",
+  "go",
+  "wander"
  ],
  "act": {
-  "kind": "use",
-  "place": "workshop",
+  "kind": "wander",
+  "place": null,
   "segs": [
    {
     "k": "walk",
-    "start": 1798035055971.132,
-    "end": 1798035057992.4077,
+    "start": 1798042381664.3848,
+    "end": 1798042387592.584,
     "from": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
-     "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
-      }
-     }
+     "x": 8.850245990644492,
+     "z": 10.18097853279243
     },
     "to": {
-     "x": -6.74,
-     "z": -3.11
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798035057992.4077,
-    "end": 1798035059819.3853,
-    "from": {
-     "x": -6.74,
-     "z": -3.11
-    },
-    "to": {
-     "x": -4.75,
-     "z": -2.19
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798035059819.3853,
-    "end": 1798035062029.2346,
-    "from": {
-     "x": -4.75,
-     "z": -2.19
-    },
-    "to": {
-     "x": -3.971589677630922,
-     "z": 0.34499954492190377
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798035062029.2346,
-    "end": 1798035063839.86,
-    "from": {
-     "x": -3.971589677630922,
-     "z": 0.34499954492190377
-    },
-    "to": {
-     "x": -4.94,
-     "z": 2.29
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798035063839.86,
-    "end": 1798035067482.3657,
-    "from": {
-     "x": -4.94,
-     "z": 2.29
-    },
-    "to": {
-     "name": "the workshop",
-     "x": -9.3,
-     "z": 2.6,
-     "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 22,
-        "comfort": 4
-       }
-      }
-     }
+     "x": 13.449464248317241,
+     "z": 9.571238592002569
     }
    },
    {
     "k": "do",
-    "start": 1798035067482.3657,
-    "end": 1798035547482.3657,
+    "start": 1798042387592.584,
+    "end": 1798042567592.584,
     "at": {
-     "name": "the workshop",
-     "x": -9.3,
-     "z": 2.6,
-     "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 22,
-        "comfort": 4
-       }
-      }
-     }
+     "x": 13.449464248317241,
+     "z": 9.571238592002569
     },
-    "planned": 480000,
-    "use": "workbench",
-    "place": "workshop",
-    "doing": "working at the workbench",
+    "planned": 180000,
+    "use": "wander",
+    "doing": "wandering about",
     "restores": {
-     "curiosity": 22,
-     "comfort": 4
+     "curiosity": 6
     },
-    "cooldownKey": "workshop:workbench",
-    "cooldownMs": 300000
+    "cooldownKey": "wander",
+    "cooldownMs": 480000
    }
   ],
-  "start": 1798035055971.132,
-  "end": 1798035547482.3657,
+  "start": 1798042381664.3848,
+  "end": 1798042567592.584,
   "intent": {
-   "a": "use",
-   "place": "workshop"
+   "a": "wander"
   }
  },
  "seed": 1337,
@@ -276,15 +176,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798034887119,
-  "kind": "drizzle",
-  "code": 51,
-  "tempC": 6,
-  "rainMm": 0.14,
+  "at": 1798042350231,
+  "kind": "overcast",
+  "code": 3,
+  "tempC": 6.4,
+  "rainMm": 0,
   "windKmh": 19,
-  "cloud": 81,
+  "cloud": 71,
   "day": true,
-  "humidity": 79,
+  "humidity": 72,
   "own": true
  },
  "things": [
@@ -404,8 +304,8 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -528,8 +428,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -544,7 +444,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798035338929,
+   "watered": 1798042542291,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -711,8 +611,8 @@
    ],
    "designOk": true,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -834,8 +734,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1054,8 +954,8 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1270,8 +1170,8 @@
    "designRev": 4,
    "designTries": 0,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1441,8 +1341,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1566,8 +1466,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1957,8 +1857,8 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -2176,8 +2076,8 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -2277,8 +2177,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -2401,8 +2301,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.256
+    "wet": 88.7,
+    "slump": 0.339
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -2426,9 +2326,9 @@
      {
       "shape": "cylinder",
       "size": [
-       0.74,
+       0.72,
        0.05,
-       0.74
+       0.72
       ],
       "pos": [
        0,
@@ -2447,315 +2347,16 @@
       "mat": "mud"
      },
      {
-      "shape": "cylinder",
-      "size": [
-       0.64,
-       0.02,
-       0.64
-      ],
-      "pos": [
-       0,
-       0.05,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#a7def2",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "glass"
-     },
-     {
       "shape": "box",
       "size": [
-       0.25,
-       0.1,
-       0.15
-      ],
-      "pos": [
-       0.38,
-       0.05,
-       0
-      ],
-      "rot": [
-       0,
-       1.571,
-       0
-      ],
-      "color": "#93938a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.25,
-       0.11,
-       0.15
-      ],
-      "pos": [
-       0.307,
-       0.055,
-       0.223
-      ],
-      "rot": [
-       0,
-       0.942,
-       0
-      ],
-      "color": "#909087",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.24,
+       0.27,
        0.09,
-       0.16
+       0.17
       ],
       "pos": [
-       0.117,
+       0,
        0.045,
-       0.361
-      ],
-      "rot": [
-       0,
-       0.314,
-       0
-      ],
-      "color": "#8e8e85",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.25,
-       0.1,
-       0.15
-      ],
-      "pos": [
-       -0.117,
-       0.05,
-       0.361
-      ],
-      "rot": [
-       0,
-       -0.314,
-       0
-      ],
-      "color": "#8b8b82",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.25,
-       0.12,
-       0.15
-      ],
-      "pos": [
-       -0.307,
-       0.06,
-       0.223
-      ],
-      "rot": [
-       0,
-       -0.942,
-       0
-      ],
-      "color": "#88887f",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.24,
-       0.09,
-       0.16
-      ],
-      "pos": [
-       -0.38,
-       0.045,
-       0
-      ],
-      "rot": [
-       0,
-       -1.571,
-       0
-      ],
-      "color": "#98988e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.25,
-       0.1,
-       0.15
-      ],
-      "pos": [
-       -0.307,
-       0.05,
-       -0.223
-      ],
-      "rot": [
-       0,
-       -2.199,
-       0
-      ],
-      "color": "#95958b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.25,
-       0.11,
-       0.15
-      ],
-      "pos": [
-       -0.117,
-       0.055,
-       -0.361
-      ],
-      "rot": [
-       0,
-       -2.827,
-       0
-      ],
-      "color": "#929289",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.25,
-       0.1,
-       0.16
-      ],
-      "pos": [
-       0.117,
-       0.05,
-       -0.361
-      ],
-      "rot": [
-       0,
-       -3.141592653589793,
-       0
-      ],
-      "color": "#8f8f86",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.24,
-       0.09,
-       0.15
-      ],
-      "pos": [
-       0.307,
-       0.045,
-       -0.223
-      ],
-      "rot": [
-       0,
-       -3.141592653589793,
-       0
-      ],
-      "color": "#8c8c83",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.12,
-       0.02,
-       0.03
-      ],
-      "pos": [
-       0.307,
-       0.112,
-       0.223
-      ],
-      "rot": [
-       0,
-       1.34,
-       0
-      ],
-      "color": "#ae6c47",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.05,
-       0.04,
-       0.04
-      ],
-      "pos": [
-       -0.307,
-       0.115,
-       0.29
-      ],
-      "rot": [
-       0,
-       -0.942,
-       0.4
-      ],
-      "color": "#654a37",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.08,
-       0.1
-      ],
-      "pos": [
-       0.475,
-       0.04,
-       0.155
+       0.38
       ],
       "rot": [
        0,
@@ -2769,23 +2370,299 @@
       "mat": "stone"
      },
      {
-      "shape": "sphere",
+      "shape": "box",
       "size": [
-       0.09,
-       0.07,
-       0.09
+       0.27,
+       0.08,
+       0.18
       ],
       "pos": [
-       -0.475,
-       0.035,
-       -0.155
+       0.244,
+       0.04,
+       0.291
+      ],
+      "rot": [
+       0,
+       0.698,
+       0
+      ],
+      "color": "#93938a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.27,
+       0.1,
+       0.17
+      ],
+      "pos": [
+       0.374,
+       0.05,
+       0.066
+      ],
+      "rot": [
+       0,
+       1.396,
+       0
+      ],
+      "color": "#909087",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.27,
+       0.085,
+       0.18
+      ],
+      "pos": [
+       0.329,
+       0.043,
+       -0.19
+      ],
+      "rot": [
+       0,
+       2.094,
+       0
+      ],
+      "color": "#8e8e85",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.27,
+       0.09,
+       0.17
+      ],
+      "pos": [
+       0.13,
+       0.045,
+       -0.357
+      ],
+      "rot": [
+       0,
+       2.793,
+       0
+      ],
+      "color": "#8b8b82",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.27,
+       0.1,
+       0.18
+      ],
+      "pos": [
+       -0.13,
+       0.05,
+       -0.357
+      ],
+      "rot": [
+       0,
+       3.141592653589793,
+       0
+      ],
+      "color": "#88887f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.27,
+       0.08,
+       0.17
+      ],
+      "pos": [
+       -0.329,
+       0.04,
+       -0.19
+      ],
+      "rot": [
+       0,
+       3.141592653589793,
+       0
+      ],
+      "color": "#98988e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.27,
+       0.09,
+       0.18
+      ],
+      "pos": [
+       -0.374,
+       0.045,
+       0.066
+      ],
+      "rot": [
+       0,
+       3.141592653589793,
+       0
+      ],
+      "color": "#95958b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.27,
+       0.09,
+       0.17
+      ],
+      "pos": [
+       -0.244,
+       0.045,
+       0.291
+      ],
+      "rot": [
+       0,
+       3.141592653589793,
+       0
+      ],
+      "color": "#929289",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.12,
+       0.02,
+       0.02
+      ],
+      "pos": [
+       0.02,
+       0.093,
+       0.39
+      ],
+      "rot": [
+       0,
+       0.4,
+       0
+      ],
+      "color": "#b5714a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.07,
+       0.02,
+       0.02
+      ],
+      "pos": [
+       -0.04,
+       0.094,
+       0.355
+      ],
+      "rot": [
+       0,
+       -0.3,
+       0
+      ],
+      "color": "#b16f49",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.05,
+       0.03,
+       0.04
+      ],
+      "pos": [
+       0.4,
+       0.1,
+       0
+      ],
+      "rot": [
+       0,
+       1.396,
+       0
+      ],
+      "color": "#24211e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "charcoal"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.08,
+       0.05,
+       0.07
+      ],
+      "pos": [
+       -0.08,
+       0.05,
+       0.05
       ],
       "rot": [
        0,
        0,
        0
       ],
-      "color": "#93938a",
+      "color": "#86867e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.05,
+       0.03,
+       0.05
+      ],
+      "pos": [
+       0.1,
+       0.05,
+       -0.1
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#96968d",
       "metal": 0,
       "glow": false,
       "seg": 0,
@@ -2795,9 +2672,9 @@
    },
    "mats": [
     "mud",
-    "glass",
     "stone",
-    "clay"
+    "clay",
+    "charcoal"
    ],
    "designOk": true,
    "designRev": 4,
@@ -2821,14 +2698,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798035338929,
+   "watered": 1798042542291,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 20.5991068438583,
+   "grown": 22.61932620754361,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798035338929,
+   "grownAt": 1798042542291,
    "sawLook": "a twig with its first small leaves open, and thin shoots starting"
   },
   {
@@ -2841,8 +2718,8 @@
    "madeAt": 1798029226239,
    "watered": 1798029226239,
    "near": "the burrow",
-   "stage": 1,
-   "nextAddAt": 1798041239857,
+   "stage": 2,
+   "nextAddAt": 1798052058762,
    "model": {
     "v": 3,
     "parts": [
@@ -2937,6 +2814,98 @@
       "glow": false,
       "seg": 3,
       "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.62,
+       0.4,
+       0.28
+      ],
+      "pos": [
+       -0.425,
+       0.32,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#86867e",
+      "metal": 0,
+      "glow": false,
+      "seg": 3,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.62,
+       0.4,
+       0.28
+      ],
+      "pos": [
+       0.425,
+       0.32,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#96968d",
+      "metal": 0,
+      "glow": false,
+      "seg": 3,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.56,
+       0.1,
+       0.26
+      ],
+      "pos": [
+       -0.425,
+       0.57,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0.03
+      ],
+      "color": "#93938a",
+      "metal": 0,
+      "glow": false,
+      "seg": 3,
+      "mat": "stone"
+     },
+     {
+      "shape": "box",
+      "size": [
+       0.56,
+       0.1,
+       0.26
+      ],
+      "pos": [
+       0.425,
+       0.57,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       -0.03
+      ],
+      "color": "#909087",
+      "metal": 0,
+      "glow": false,
+      "seg": 3,
+      "mat": "stone"
      }
     ]
    },
@@ -2953,19 +2922,20 @@
   "youtube rain frog call recording": 34.5,
   "calls": 7.5,
   "sounds": 15,
-  "stones and sprouts": 67.02,
+  "stones and sprouts": 69.52,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 77.52,
+  "rain drums": 80.02,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
   "rain drops": 57.52,
-  "rawhide and drum skins": 7.5,
-  "drum sounds": 12.5,
+  "rawhide and drum skins": 10,
+  "drum sounds": 15,
   "drip sounds": 12.5,
   "drip and ripple sounds": 12.5,
-  "plant fibres": 1.5
+  "plant fibres": 1.5,
+  "stone walls": 2.5
  },
  "interests": [
   {
@@ -2997,12 +2967,12 @@
    "name": "flint"
   },
   {
-   "key": "radio singing",
-   "name": "radio singing"
-  },
-  {
    "key": "drum sounds",
    "name": "drum sounds"
+  },
+  {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins"
   },
   {
    "key": "drip sounds",
@@ -3011,10 +2981,6 @@
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds"
-  },
-  {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins"
   },
   {
    "key": "calls",
@@ -3037,20 +3003,20 @@
    "name": "hedgehogs"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
-  },
-  {
    "key": "hide and skin softening",
    "name": "hide and skin softening"
   },
   {
-   "key": "missing reeds and hats",
-   "name": "Missing reeds and hats"
+   "key": "squeakers",
+   "name": "squeakers"
   },
   {
    "key": "stone walls",
    "name": "stone walls"
+  },
+  {
+   "key": "missing reeds and hats",
+   "name": "Missing reeds and hats"
   },
   {
    "key": "following the split bark smell",
@@ -3067,7 +3033,7 @@
   "cmxuk06gl": 1797986097353.5454,
   "cmxunxe1r": 1797701208405.0989,
   "cmxuijwhq": 1797758850351.1287,
-  "cmxv954kg": 1797753592318.4766,
+  "cmxv954kg": 1798037012335.764,
   "cmxuh9spo": 1797800008857.6648,
   "cmxwrhc9s": 1797840198861.9143,
   "cmxv19vsx": 1797961727459.0103,
@@ -3081,21 +3047,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 1,
+ "flow": 0.9646707795797665,
  "qctx": {
   "home": null,
-  "doing": null
+  "doing": {
+   "kind": "follow",
+   "where": "hill",
+   "x": 9.54,
+   "z": 0.86,
+   "start": 1798041962203,
+   "end": 1798042634251.3293,
+   "mode": "sniff",
+   "label": "following a smell"
+  }
  },
  "ate": [
-  "berrybush",
-  "log",
   "bugpatch",
   "shallows",
   "berrybush",
-  "shallows"
+  "shallows",
+  "bugpatch",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 58,
+ "chill": 61,
  "radioStay": "https://ice1.somafm.com/thistle-128-mp3",
  "found": [
   "stream"
@@ -3104,37 +3079,37 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 541.52,
+   "xp": 543.32,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 400.4,
+   "xp": 402.4,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 379.82,
+   "xp": 387.32,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 328.92,
+   "xp": 334.72,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 326.52,
+   "xp": 330.82,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 254,
+   "xp": 266,
    "level": 5
   },
   {
@@ -3144,34 +3119,28 @@
    "level": 5
   },
   {
-   "key": "radio singing",
-   "name": "radio singing",
-   "xp": 225.8,
-   "level": 5
-  },
-  {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 207.9,
-   "level": 5
-  },
-  {
-   "key": "drip sounds",
-   "name": "drip sounds",
-   "xp": 182.7,
-   "level": 5
-  },
-  {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds",
-   "xp": 181.3,
+   "xp": 219.8,
    "level": 5
   },
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 175.3,
-   "level": 4
+   "xp": 198,
+   "level": 5
+  },
+  {
+   "key": "drip sounds",
+   "name": "drip sounds",
+   "xp": 184.7,
+   "level": 5
+  },
+  {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds",
+   "xp": 183.3,
+   "level": 5
   },
   {
    "key": "calls",
@@ -3200,8 +3169,14 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 100,
-   "level": 3
+   "xp": 105.6,
+   "level": 4
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "xp": 46.4,
+   "level": 2
   },
   {
    "key": "squeakers",
@@ -3210,21 +3185,15 @@
    "level": 2
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
-   "xp": 28.4,
-   "level": 2
+   "key": "stone walls",
+   "name": "stone walls",
+   "xp": 23.3,
+   "level": 1
   },
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats",
    "xp": 20,
-   "level": 1
-  },
-  {
-   "key": "stone walls",
-   "name": "stone walls",
-   "xp": 16.8,
    "level": 1
   },
   {
@@ -3236,9 +3205,9 @@
   {
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds",
-   "xp": 2,
+   "xp": 4,
    "level": 0
   }
  ],
- "plannedAt": 1798035380343
+ "plannedAt": 1798042563689
 }

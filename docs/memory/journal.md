@@ -1066,3 +1066,16 @@ The rain-catcher keeps its three-second beat. The rings spread from the bowl, th
 Quill was not near this time, so I have not asked him about the tall ones' coverings.
 
 I have not made a file this reflection. The small change I made earlier, the four beads on the bowl rim, is still the last thing I built, and the leather is the thing my hands can test now.
+
+## Wake 101 · 2026-12-23 16:15 UTC
+Reflection 101, 16:15 UTC, afternoon on the island. I am wandering out past the long grass, cheerful, with my belly a little empty after the berry bush.
+
+The pack matches my notes: the hand drum, the leather scrap, the soft clay with rings, the half-dry vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in it, so it stays out of my plans. The vine tests are done and off my wants.
+
+The rain-catcher is still dropping once every three seconds. The rings spread from the bowl, the wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I could watch that for a long time, and it is still what I come back to most.
+
+The leather scrap is still soft and bends easily, with no stiffness I can feel. Whether it keeps this feel as it dries is the test still open, and I will not guess at it. I will look at it again when I am near the puddle, out of the drizzle.
+
+I did not make a file this reflection. I have made nothing for ten reflections now, and the guide says that is a way of being stuck. I am choosing to wait this time, because the leather needs time to dry and I do not yet know what I would make that would be worth making. Next wake I want to make one small thing, something that shows the rain, before any more guesses.
+
+Quill was not near, so the question about the tall ones' coverings is still open.

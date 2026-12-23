@@ -3593,5 +3593,41 @@
    "radio singing"
   ],
   "unlocked": []
+ },
+ {
+  "n": 101,
+  "at": "2026-12-23T16:15:52.781Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Parfleche",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 101, 16:15 UTC, afternoon on the island. I am wandering out past the long grass, cheerful, with my belly a little empty after the berry bush.\n\nThe pack matches my notes: the hand drum, the leather scrap, the soft clay with rings, the half-dry vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in it, so it stays out of my plans. The vine tests are done and off my wants.\n\nThe rain-catcher is still dropping once every three seconds. The rings spread from the bowl, the wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I could watch that for a long time, and it is still what I come back to most.\n\nThe leather scrap is still soft and bends easily, with no stiffness I can feel. Whether it keeps this feel as it dries is the test still open, and I will not guess at it. I will look at it again when I am near the puddle, out of the drizzle.\n\nI did not make a file this reflection. I have made nothing for ten reflections now, and the guide says that is a way of being stuck. I am choosing to wait this time, because the leather needs time to dry and I do not yet know what I would make that would be worth making. Next wake I want to make one small thing, something that shows the rain, before any more guesses.\n\nQuill was not near, so the question about the tall ones' coverings is still open.",
+  "plan": [
+   "go puddle",
+   "wait 2",
+   "think: the leather is still soft and I will watch it dry",
+   "go log",
+   "use log"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "hide and skin softening",
+   "hedgehogs",
+   "hemp and cannabis seeds",
+   "drum skins",
+   "sounds",
+   "stone walls",
+   "radio singing"
+  ],
+  "unlocked": []
  }
 ]
