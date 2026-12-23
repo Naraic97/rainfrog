@@ -269,6 +269,9 @@ export function makeFrog() {
     sleep: { sleep: 1, crouch: 0.14 },
     type: { type: 1, crouch: 0.02, lean: 0.05 },
     talk: { talk: 1, up: 0.2 },
+    hear: { nod: 0.75, up: 0.08, lean: 0.05 }, // somebody is talking to him
+    wonder: { tilt: 1.7, up: 0.2, lean: 0.05 },
+    asks: { talk: 1, tilt: 1.2, up: 0.25 },
     soak: { soak: 1, crouch: 0.12 },
     swim: { swim: 1 },
     reach: { reach: 1, up: 0.5 },

@@ -2,8 +2,9 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzz';
-import { makeDen } from './den.js?v=20261221zzzz';
+import { heightAt } from './terrain.js?v=20261221zzzzc';
+import { roomBy } from './solid.js?v=20261221zzzzc';
+import { makeDen } from './den.js?v=20261221zzzzc';
 
 const SPEED = 1.5;
 
@@ -82,16 +83,19 @@ export function makeQuill(THREE, scene, life) {
   }
 
   root.scale.setScalar(0.95);
-  root.visible = false;
+  root.visible = false; root.name = 'quill';
   scene.add(root);
 
+  const GAP = 1.85; let beside = null, besideKey = '';
   let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '';
   const home = makeDen(THREE, scene, heightAt), drawDen = (Q) => home.draw(Q); // his home, from what he has brought to it (den.js)
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
   // returns where he is now and what he is doing, so the page can put his words above him
   function update(now, t, dt, o = {}) {
-    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing });
+    let q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing });
+    // beside the frog there is a place that is free, and he goes to that one
+    if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.5); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
     if (!pos) pos = { x: q.x, z: q.z };
     // he goes round buildings, like anybody
     const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey) { goalKey = goal; path = life.route(pos, { x: q.x, z: q.z }); }
@@ -100,10 +104,10 @@ export function makeQuill(THREE, scene, life) {
     const dx = to.x - pos.x, dz = to.z - pos.z, dist = Math.hypot(dx, dz);
     drawDen(o.den);
     let moving = false;
-    if (o.frog && dist < 1.7 && Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < 1.55) { /* where he means to be is taken: here will do */ } else if (far > 30) { pos.x = q.x; pos.z = q.z; } // first sight, or he has been away a while
+    if (far > 30) { pos.x = q.x; pos.z = q.z; } // first sight, or he has been away a while
     else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1)); pos.x += dx / dist * step; pos.z += dz / dist * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(dx, dz), Math.min(1, dt * 6)); }
     // room for a round frog: he does not stand inside him
-    if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.55) { const k = Math.min(1, dt * 5) * (1.55 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
+    if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.7) { const k = Math.min(1, dt * 5) * (1.7 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
     wide += ((o.trip ? 1 : 0) - wide) * Math.min(1, dt * 0.5); for (const e of eyes) e.pupil.scale.setScalar(1 + 0.48 * wide);
     const asleep = q.asleep && !moving;
     const withFrog = q.visiting && !moving && o.frog;
@@ -122,16 +126,19 @@ export function makeQuill(THREE, scene, life) {
     g.rotation.x = curl * 0.35 + (q.mode === 'forage' && !moving ? 0.28 + Math.sin(t * 1.5) * 0.06 : 0) + (q.mode === 'sniff' && !moving ? Math.sin(t * 3) * 0.05 : 0);
     g.scale.set(1 + curl * 0.04, 1 + breathe * (1 + curl) - curl * 0.1, 1 - curl * 0.1); for (const x of [...arms, ...feet]) x.visible = curl < 0.6; // curled up, there is only spines to see
     // head: nods while he talks, glances about when he is on his own
-    const talking = !!o.talking;
-    head.rotation.x = (talking ? Math.sin(t * 9) * 0.09 : 0) + (q.mode === 'sit' && !moving ? Math.sin(t * 0.7) * 0.05 : 0) + curl * 0.35;
-    head.rotation.y = withFrog ? Math.sin(t * 0.6) * 0.1 : Math.sin(t * 0.5) * 0.2 * (1 - curl);
+    const talking = !!o.talking, B = withFrog && o.beat ? o.beat : null, mine = B && B.who === 'quill', since = B ? B.ms / 1000 : 9, soft = Math.min(1, since * 4);
+    if (B && B.tone === 'glad' && since < 0.75) g.position.y += Math.abs(Math.sin(since * 8.4)) * (mine ? 0.13 : 0.08); // a small hop when something is good
+    if (B) { g.rotation.x += (mine ? 0.07 : 0.03) * soft; g.rotation.z += mine ? Math.sin(t * 3.6) * 0.03 : 0; }
+    head.rotation.z += ((B && B.tone === 'ask' ? (mine ? 0.2 : -0.24) : 0) - head.rotation.z) * Math.min(1, dt * 7);
+    head.rotation.x = (talking ? Math.sin(t * 9) * 0.09 : 0) + (q.mode === 'sit' && !moving ? Math.sin(t * 0.7) * 0.05 : 0) + curl * 0.35 + (B && !mine ? Math.max(0, Math.sin(since * 5.2)) * 0.15 * (B.tone === 'ask' ? 0.3 : 1) : 0);
+    head.rotation.y = B && B.tone === 'no' && mine ? Math.sin(since * 9) * 0.3 * Math.max(0, 1 - since * 0.8) : withFrog ? Math.sin(t * 0.6) * (B ? 0.05 : 0.22) : Math.sin(t * 0.5) * 0.2 * (1 - curl);
     nose.position.y = -0.01 + Math.sin(t * (q.mode === 'sniff' ? 14 : 5)) * 0.008;
     // eyes close when asleep, and blink now and then
     const blink = (Math.sin(t * 0.9) > 0.985 ? 0.1 : 1);
     for (const e of eyes) { const closed = curl > 0.72 || blink < 1; e.eye.visible = !closed; e.shut.visible = closed; e.eye.scale.y = Math.max(0.1, 1 - curl); e.pupil.position.x = withFrog ? 0 : Math.sin(t * 0.5) * 0.012; }
     arms[0].rotation.x = Math.sin(phase) * 0.7 * walkK + (talking ? Math.sin(t * 7) * 0.5 - 0.5 : 0);
     arms[1].rotation.x = -Math.sin(phase) * 0.7 * walkK + (talking ? Math.sin(t * 6 + 1) * 0.35 - 0.3 : 0);
-    arms[0].rotation.z = -0.15; arms[1].rotation.z = 0.15;
+    const glad = B && B.tone === 'glad' && !mine ? 1 : 0; arms[0].rotation.z = -0.15 - glad * 0.3; arms[1].rotation.z = 0.15 + glad * 0.3; if (glad) { arms[0].rotation.x -= 0.9 + Math.sin(t * 11) * 0.25; arms[1].rotation.x -= 0.9 + Math.sin(t * 11) * 0.25; }
     feet[0].position.y = 0.07 + Math.max(0, Math.sin(phase)) * 0.08 * walkK;
     feet[1].position.y = 0.07 + Math.max(0, -Math.sin(phase)) * 0.08 * walkK;
     const label = moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;

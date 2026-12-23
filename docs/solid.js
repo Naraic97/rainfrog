@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zzzz';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzc';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -23,6 +23,12 @@ export const addSolids = (list) => { for (const c of list || []) { c.wide = true
 let madeCircles = [];
 export function setMadeSolids(list) { for (const c of madeCircles) { const i = circles.indexOf(c); if (i >= 0) circles.splice(i, 1); } madeCircles = (list || []).map((c) => ({ x: c.x, z: c.z, r: c.r })); circles.push(...madeCircles); }
 
+// room beside somebody: `gap` away from him, on the side of `want` if that is free, and otherwise the nearest side that nothing stands on
+export function roomBy(him, want, gap = 1.8, r = 0.5) {
+  const a0 = Math.atan2(want.z - him.z, want.x - him.x); let best = null;
+  for (let k = 0; k <= 24; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, x = him.x + Math.cos(a) * gap, z = him.z + Math.sin(a) * gap, s = pushOut(x, z, r), off = Math.hypot(s.x - x, s.z - z); if (off < 0.06) return { x, z }; if (!best || off < best.off) best = { x: s.x, z: s.z, off }; }
+  return { x: best.x, z: best.z };
+}
 export function pushOut(x, z, r0 = 0.4) {
   let r = r0;
   for (let pass = 0; pass < 6; pass++) { // pushed off one thing he can land against another, so it is looked over until he stands clear

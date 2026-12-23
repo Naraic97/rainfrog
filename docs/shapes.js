@@ -1,7 +1,7 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, bodyOf } from './handmade.js?v=20261221zzzz';
+import { handPart, bodyOf } from './handmade.js?v=20261221zzzzc';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome'];
 export const MAX_PARTS = 20;
 export const MODEL_VERSION = 3;
@@ -189,14 +189,14 @@ export function buildingPartsFromText(text, room = MAX_BUILD_PARTS, allowed) {
 }
 
 // a group of meshes, shrunk or grown so the whole thing is about `fit` tall, sitting on y = 0
-function partsGroup(THREE, model, name = '') {
+function partsGroup(THREE, model, name = '', laid = false) {
   const g = new THREE.Group(), body = bodyOf(model.parts, name);
   for (const [i, p0] of model.parts.entries()) {
     const p = { ...p0 };
     let [x, y, z] = p.size;
     if (body >= 0 && i !== body) { const B = model.parts[body], rim = B.shape === 'frustum' ? B.size[2] : B.size[0], over = Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) < rim * 0.18, y1 = B.pos[1] + B.size[1] * (B.shape === 'dome' ? 1 : 0.5), high = Math.abs(p.pos[1] - y1) < B.size[1] * 0.35; if (over && high && p.shape !== 'torus' && y < B.size[1] * 0.3 && x > rim * 0.45 && x < rim * 1.15 && !/\b(lid|cover\w*|full|of water|of \w+)\b/i.test(name)) continue; if (over && high && p.shape === 'torus' && x > rim * 1.12) { p.size = [rim * 1.02, y, rim * 1.02]; [x, y, z] = p.size; } }
     // what is made by hand out of what the island gives is drawn the way that stuff is; the rest keeps its plain shapes. Nothing round has corners
-    let hand = null; try { hand = handPart(THREE, p, i, { hollow: i === body }); } catch { hand = null; }
+    let hand = null; try { hand = handPart(THREE, p, i, { hollow: i === body, laid }); } catch { hand = null; }
     if (hand && hand.length) { const h = hand.length === 1 ? hand[0] : new THREE.Group(); if (hand.length > 1) h.add(...hand); h.position.set(...p.pos); h.rotation.set(...(p.rot || [0, 0, 0])); g.add(h); continue; }
     const seg = p.seg >= 4 && p.seg < 9 && (p.metal || 0) < 0.4 && x > 0.12 ? 22 : p.seg || 22;
     const geo = p.shape === 'box' ? new THREE.BoxGeometry(x, y, z)
@@ -218,7 +218,7 @@ function partsGroup(THREE, model, name = '') {
 }
 // a building is drawn at its real size, standing on the ground
 export function buildStructure(THREE, model, name = '') {
-  const g = partsGroup(THREE, model, name);
+  const g = partsGroup(THREE, model, name, true);
   const wrap = new THREE.Group();
   wrap.add(g);
   return wrap;

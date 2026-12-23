@@ -201,14 +201,14 @@ export function parseTalk(text) {
   const lines = [];
   for (const raw of String(text || '').split('\n')) {
     const mm = raw.match(/^\s*(QUILL|FROG)\s*:\s*(.+)$/i);
-    if (mm && lines.length < 6) { const t = clean(mm[2].replace(/^["“]|["”]$/g, ''), 600); if (t) lines.push({ who: mm[1].toLowerCase() === 'quill' ? 'quill' : 'frog', text: t }); }
+    if (mm && lines.length < 14) { const t = clean(mm[2].replace(/^["“]|["”]$/g, ''), 600); if (t) lines.push({ who: mm[1].toLowerCase() === 'quill' ? 'quill' : 'frog', text: t }); }
   }
   const line = (k) => { const mm = String(text || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return mm ? mm[1].trim() : ''; };
   const [gname, gnote] = line('GIFT').split('|').map((s) => s.trim());
   return { lines, topic: clean(line('TOPIC'), 60), gift: gname && !/^(none|no|nothing|n\/a)/i.test(gname) ? { name: wholeName(gname), note: clean(gnote, 200) } : null };
 }
 
-const LINE_MS = 8000;
+const LINE_MS = 3600; // only for a page that was opened before talk was paced by its length (docs/chat.js)
 export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const seg = sim.act && sim.act.segs && sim.act.segs.find((g) => g.k === 'do' && g.use === 'greet' && g.visitor);
   if (!seg || now < seg.start) return m;
@@ -226,17 +226,15 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     mind.NAIVE.replace('this island', 'their little corner of the world') + ' Neither of them knows human words or ideas they have not met.',
     'Neither of them says the word "youtube" or any website name: the cafe has a glowing screen with moving pictures. They do not get stuck on one subject: when it has been said, they move on to something else they have seen, heard or done today. '+ 'Keep it natural and specific: they talk about what each has been doing and noticing, ask each other things, can disagree a little, and may get excited about something they both like. Plain words, no stage directions. Do not invent facts about the real world beyond common knowledge.',
     `Being a hedgehog is most of who Quill is. A hedgehog ${NATURE}.`,
-    `How Quill talks: ${QUILL_VOICE}. The frog talks quite differently: open and wondering, in longer, softer sentences, and it notices water, sounds and small shining things. With the names covered up anyone should be able to tell which of them is speaking.`,
+    `How Quill talks: ${QUILL_VOICE}. The frog talks quite differently: open and wondering, in softer, rounder words, and it notices water, sounds and small shining things. With the names covered up anyone should be able to tell which of them is speaking.`,
     'Quill has news of his own to tell. He does not come to ask after the frog\'s projects, he may not be interested in them, and he may say so.',
     'They are clever in their own ways and do not always agree. If one of them has been stuck on something, the other may wonder aloud about it, ask a question that helps, or tell what happened when he did something like it himself. Neither gives the other a list of steps, and neither knows an answer he has not found out.',
     `They ${stageOf(q.bond)}. Let that show in how warm or careful they are.`,
     ...(staying ? [`In this conversation, at some natural moment and in his own shy way, ${q.name} tells the frog he would like to stay on the island and not go back to the hedgerow, because he is happy here. He does not know where he would live. The frog answers in its own way, as itself. Do not make it a big speech.`] : []),
     'Reply in exactly this form:',
-    'QUILL: <what Quill says, at most 25 words>',
-    'FROG: <what the frog says>',
-    'QUILL: ...',
-    'FROG: ...',
-    'QUILL: ...',
+    'QUILL: <what Quill says, at most 10 words>',
+    'FROG: <what the frog says, at most 14 words>',
+    'and so on, turn about, 10 to 12 lines in all. Quick and light, the way friends really talk: a question gets an answer, one picks up what the other just said, somebody is surprised, or teases, or only says one word. Nobody makes a speech.',
     'TOPIC: <what they mostly talked about, 2 to 5 words>',
     ...(staying ? ['STAY: yes'] : []),
     ...(canGift ? ['GIFT: <a small found object Quill brings the frog, or none> | <one sentence about it>'] : []),

@@ -1,7 +1,7 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzz';
-import { PLACES, CAFE } from '../life.js?v=20261221zzzz';
-import { heightAt } from '../terrain.js?v=20261221zzzz';
+import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzzc';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzzc';
+import { heightAt } from '../terrain.js?v=20261221zzzzc';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -46,7 +46,7 @@ export default function (ctx) {
     const put = (geo, mat, x, yy, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, yy, z); g.add(m); return m; };
     put(lump(THREE, 0.34, 1.0, 0.34, { k: 9, amp: 0.045, s: 6, taper: 0.88, w: 26, h: 22, freq: 1.6 }), std(0x6b4a32), 0, 0.3, 0).rotation.z = Math.PI / 2;
     for (const [x, zz, k] of [[-0.62, 0.05, 1.2], [0.12, -0.08, 0.9], [0.68, 0.06, 0.75]]) { const mo = put(foliage(THREE, 0.2, x * 5 + 7), std(0x5f8a45, 1, { vertexColors: true }), x, 0.53, zz); mo.scale.set(1.6 * k, 0.5, 1.15); }
-    put(new THREE.CircleGeometry(0.3, 12), std(0xc9a77a), 1.0, 0.3, 0).rotation.y = Math.PI / 2;
+    put(new THREE.CircleGeometry(0.3, 12), std(0xc9a77a), 1.004, 0.3, 0).rotation.y = Math.PI / 2;
     for (const [x, z, k] of [[-0.4, 0.34, 1], [0.4, 0.36, 0.8], [0.9, 0.3, 0.6]]) {
       put(new THREE.CylinderGeometry(0.03, 0.04, 0.14 * k, 6), std(0xe9e2cf), x, 0.07 * k, z);
       put(new THREE.SphereGeometry(0.09 * k, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), std(0xc4573f), x, 0.14 * k, z);

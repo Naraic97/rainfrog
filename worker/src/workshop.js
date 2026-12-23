@@ -13,7 +13,7 @@ import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from
 // a frequency written in words or numbers, as someone might leave it in a note: 198 kHz, 93.5 FM, 648 MW, 198 lw
 // stations played lately, so a wider range comes round instead of the same few
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
-import { unitWave, frequenciesIn, spotsWanted } from './spots.js';
+import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
 export { frequenciesIn };
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
 
@@ -318,10 +318,13 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
 // ---------- the radio ----------
 // his turn of the dial: a few real stations he passes over, each with its frequency, and he stops on one
 const wantingText = (m) => [...(m.fileWants || []), ...(m.fileInterests || []).filter((i) => !i.faded).map((i) => i.why || '')].join('. ');
-async function tuneStep(sim, radio, now, env, rnd, fetchFn, o, notes = [], wanting = '') {
+// what he was thinking about the radio when he set off for it, if he was
+export const radioThought = (m, now) => { const t = (m.thoughts || []).at(-1); return t && now - t.at < 2 * 3600_000 ? String(t.text || '').split(/(?<=[.!?])\s+/).filter((s) => /\b(radio|dial|station|tun(?:e|ing)|LW|MW|FM|SW|hiss|static)\b|\b(?:long|medium|short) ?wave\b/.test(s)).join(' ').slice(0, 300) : ''; };
+async function tuneStep(sim, radio, now, env, rnd, fetchFn, o, notes = [], wanting = '', intent = '') {
   const level = radioLevel(radio.listens);
   const found = level >= 4 ? radio.found || [] : [];
-  const reach = (s) => { const b = bandOfStation(s.name); return BANDS[b] && (!BANDS[b].far || found.includes(b)); };
+  // every mark on the radio is his to use from the start. What a better aerial brings in is the stations from a long way off
+  const reach = (s) => { const b = bandOfStation(s.name); return BANDS[b] && (!BANDS[b].far || level >= 4 || found.includes(b) || s.wave === 'MW'); };
   const heard = new Set((radio.log || []).map((e) => e.station).filter(Boolean)), recent = new Set(recentStations(radio));
   const pool = STATIONS.filter(reach).filter((s) => !recent.has(s.name));
   const bag = [...pool].map((s) => [rnd(), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
@@ -331,11 +334,17 @@ async function tuneStep(sim, radio, now, env, rnd, fetchFn, o, notes = [], wanti
   const toldStations = told.filter((x) => x.station).map((x) => x.station);
   // and the ones he has been wanting to find himself: a hand on the dial can always go back to a number he remembers
   const wanted = spotsWanted(wanting).map((f) => stationAtDial(f.wave, f.freq)).filter((x) => x && !heard.has(x.name)).slice(0, 2);
-  const scan = [...new Map([...wanted, ...toldStations, ...bag.slice(0, 6)].map((s) => [s.name, s])).values()].slice(0, 8).sort((a, b) => (a.wave === b.wave ? a.freq - b.freq : a.wave < b.wave ? -1 : 1));
+  // he can click the switch round to any of the four marks and turn the dial there. If he has said which one he means to try, he turns it there and nowhere else.
+  // Medium and short wave come in from much further off after dark, as they really do
+  const dark = ['evening', 'night'].includes(period(now)), aim = marksIn(intent), last = (radio.log || []).filter((e) => e.wave).at(-1), on = (last && last.wave) || 'FM';
+  const each = aim.length ? Object.fromEntries(aim.map((w) => [w, Math.ceil(6 / aim.length)])) : { LW: 1, MW: dark ? 3 : 2, FM: 3, SW: dark ? 3 : 2 };
+  const passed = Object.entries(each).flatMap(([w, n]) => bag.filter((s) => s.wave === w).slice(0, n));
+  const beeps = (aim.includes('SW') || !aim.length) && level >= 2 && rnd() < (dark ? 0.35 : 0.15) ? [{ name: 'signal', signal: true, wave: 'SW', freq: Math.round((6.35 + Math.floor(rnd() * 40) * 0.35) * 100) / 100 }] : []; // somebody sending numbers or beeps, which is where they are to be found
+  const scan = [...new Map([...wanted, ...toldStations, ...passed, ...beeps].map((s) => [s.name, s])).values()].slice(0, 12).sort((a, b) => (a.wave === b.wave ? a.freq - b.freq : a.wave < b.wave ? -1 : 1));
   if (scan.length < 2) return null;
-  const system = ['You are a small rain frog turning the dial of an old radio in your workshop. Between stations there is only static. You pass over a few real stations, and you stop on one.',
+  const system = ['You are a small rain frog turning the dial of an old radio in your workshop. It has a switch with four marks, LW, MW, FM and SW, and the dial finds different stations at each. Between stations there is only static. You pass over a few real stations, and you stop on one.',
     mind.NAIVE, 'Reply with exactly one line, nothing else: TUNE: <the frequency exactly as written, with its unit>'].join('\n');
-  const user = `You turn the dial and pass over these, in order:\n${scan.map((s) => `- ${dialText(s.wave, s.freq)}: ${s.name}${s.country ? `, from ${s.country}` : ''}${s.genre ? ` (${s.genre})` : ''}${heard.has(s.name) ? ' (you have heard this before)' : ''}${wanted.includes(s) ? ' (the number you have been wanting to hear)' : toldStations.includes(s) ? ' (someone told you about this one)' : ''}`).join('\n')}${told.length ? `\nSomeone told you about ${told.map((x) => dialText(x.wave, x.freq)).join(' and ')}, so you could go straight there.` : ''}\nWhere do you stop?`;
+  const user = `The switch is on ${on}, where it was left. You turn it round and pass over these:\n${scan.map((s) => `- ${dialText(s.wave, s.freq)}: ${s.signal ? 'no name, only beeps or a flat voice, over and over' : s.name}${s.country ? `, from ${s.country}` : ''}${s.genre ? ` (${s.genre})` : ''}${heard.has(s.name) ? ' (you have heard this before)' : ''}${wanted.includes(s) ? ' (the number you have been wanting to hear)' : toldStations.includes(s) ? ' (someone told you about this one)' : ''}`).join('\n')}${told.length ? `\nSomeone told you about ${told.map((x) => dialText(x.wave, x.freq)).join(' and ')}, so you could go straight there.` : ''}${intent ? `\nWhat was on your mind as you came over: ${intent}` : ''}\nWhere do you stop?`;
   const res = await (o.tuneFn || ask)(system, user, env, fetchFn);
   const m1 = String(res && res.text || '').match(/TUNE\s*:\s*([\d.]+)\s*(kHz|MHz)?/i);
   if (!m1) return null;
@@ -343,6 +352,7 @@ async function tuneStep(sim, radio, now, env, rnd, fetchFn, o, notes = [], wanti
   const w1 = unitWave(f, m1[2] || (f < 300 ? 'kHz' : f < 2000 ? 'kHz' : 'MHz'));
   const station = scan.find((s) => (!w1 || s.wave === w1) && Math.abs(s.freq - f) <= (WAVES[s.wave].lock)) || scan.find((s) => Math.abs(s.freq - f) < 0.06);
   if (!station) return null;
+  if (station.signal) return { station, real: null, band: 'signal' };
   let real = station.ukOnly ? { ...station, nowPlaying: null } : await probe(station, fetchFn);
   if (!real && station.instead) real = await probe({ ...station, ...station.instead }, fetchFn); // the same music from somebody else, when that one will not answer
   if (!real) return null;
@@ -406,12 +416,12 @@ export async function radioStep(sim, m, now, env, o = {}) {
   const show = showNow(radio, now);
   // he turns the dial himself: he is told which stations his turning passes over (with their real frequencies) and stops on one
   let tuned = null;
-  if (!show && o.tune !== false && hasModel(env)) { try { tuned = await tuneStep(sim, radio, now, env, rnd, fetchFn, o, (m.gifts || []).filter((g) => now - (g.at || 0) < 12 * 3600_000).slice(-6), wantingText(m)); } catch (e) { tuned = null; } }
-  const pick = tuned ? { band: tuned.band } : show ? { band: show.band } : pickBand(radio, now, rnd(), rnd());
+  if (!show && o.tune !== false && hasModel(env)) { try { tuned = await tuneStep(sim, radio, now, env, rnd, fetchFn, o, (m.gifts || []).filter((g) => now - (g.at || 0) < 12 * 3600_000).slice(-6), wantingText(m), radioThought(m, now)); } catch (e) { tuned = null; } }
+  const pick = tuned ? { band: tuned.band, discovered: BANDS[tuned.band] && BANDS[tuned.band].far && !(radio.found || []).includes(tuned.band) ? tuned.band : null } : show ? { band: show.band } : pickBand(radio, now, rnd(), rnd());
   const band = pick.band;
   let st = { id: String(now), actStart: at.act.start, until: at.seg.end, band, freq: tuned ? tuned.station.freq : freqOf(band), wave: tuned ? tuned.station.wave : 'FM', topic: null, title: null, extract: '', speech: '', discovered: pick.discovered || null };
   let secret = null;
-  if (tuned) {
+  if (tuned && tuned.real) {
     const real = tuned.real, np = real.nowPlaying;
     st = { ...st, topic: real.genre || null, title: np || real.name, station: { name: real.name, country: real.country || '', genre: real.genre || '' }, stream: real.url, nowPlaying: np || null, lines: [], speech: '',
       extract: `${real.name}${real.country ? `, from ${real.country}` : ''}, at ${dialText(tuned.station.wave, tuned.station.freq)}. ${np ? `The track playing now: ${np}.` : 'No track name came through.'}` };

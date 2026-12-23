@@ -284,5 +284,6 @@ export function makeSound() {
       return api.play(name);
     },
   };
+  if (typeof window !== 'undefined') window.addEventListener('rf-rustle', () => { api.work('rustle'); setTimeout(() => api.work('rustle'), 130); });
   return api;
 }

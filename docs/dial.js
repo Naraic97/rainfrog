@@ -176,6 +176,8 @@ export const STATIONS = UNIQUE.map((s) => {
 export function freqFor(s) {
   const known = STATIONS.find((x) => x.name === s.name);
   if (known) return { wave: known.wave, freq: known.freq };
+  // one from another country comes in on short wave, like the rest of them
+  if (s.country && !/^(the )?united kingdom/i.test(s.country)) { let f = 5.95 + (hash(s.name) % 270) * 0.05; for (let k = 0; k < 20 && STATIONS.some((x) => x.wave === 'SW' && Math.abs(x.freq - f) < 0.11); k++) f += 0.05; return { wave: 'SW', freq: Math.round(f * 100) / 100 }; }
   return { wave: 'FM', freq: Math.round((88.05 + (hash(s.name) % 398) * 0.05) * 100) / 100 };
 }
 export const dialText = (wave, freq) => `${wave === 'FM' ? Number(freq).toFixed(1) : wave === 'SW' ? Number(freq).toFixed(2) : Math.round(freq)} ${WAVES[wave].unit} ${wave}`;

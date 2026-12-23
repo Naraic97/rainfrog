@@ -752,10 +752,9 @@ function buildAct(s, intent, cap) {
     addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? 'making music on it' : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(pat ? { pattern: pat } : {}) } });
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
-    const to = { x: v.x * 0.88, z: v.z * 0.88 };
-    addWalk(to);
-    const friend = v.kind === 'hedgehog';
-    addDo({ ms: (friend ? 7 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : `saying hello to a ${v.kind}`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
+    const friend = v.kind === 'hedgehog', gap = friend ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
+    addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
+    addDo({ ms: (friend ? 4 : 2.5) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : `saying hello to a ${v.kind}`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
   } else if (intent.a === 'go') {
     place = intent.place;
     addWalk(standAt(place));
@@ -983,7 +982,7 @@ export function advance(state, now) {
 // Nothing here changes the state. It is all worked out from the clock, so every viewer sees the same frog.
 
 // how far it potters about while it waits, thinks, or has a look round (in island units)
-const STROLL = { comb: 1.3, rootle: 1.1, wade: 1.6, greet: 0.35, wander: 0.7, look: 0.8, say: 0.3, amble: 1.0 }; // waiting and thinking are done sitting still
+const STROLL = { comb: 1.3, rootle: 1.1, wade: 1.6, wander: 0.7, look: 0.8, say: 0.3, amble: 1.0 }; // waiting and thinking are done sitting still
 const GAIT = 0.38; // how often it stops and starts while pottering (radians per second)
 
 // where it is, and which way it is heading, as it potters about around `seg.at`
