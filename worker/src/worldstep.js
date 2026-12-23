@@ -2,6 +2,7 @@
 // The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
 import { meantStep } from './meant.js';
 import { backfill } from './remember.js';
+import { noticeStep } from './notice.js';
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
 import { tick, pondStep, wildStep, gearOf } from './brain.js';
@@ -44,6 +45,7 @@ export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
+  ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m) => ({ sim, m: backfill(m) })],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],

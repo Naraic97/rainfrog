@@ -41,6 +41,7 @@ import * as shelter from './shelter.js';
 import * as joined from './joined.js';
 import { toRead, goAndRead } from './meant.js';
 import { comesBack } from './remember.js';
+import { noticeLines } from './notice.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
@@ -593,6 +594,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}${Object.values(m.reading || {}).length ? `You have opened: ${Object.values(m.reading).slice(-8).map((b) => `"${b.title}" (${b.done ? 'read to the end' : 'not finished'})`).join(', ')}. Each time you sit down with one it goes on from where you stopped, so it is a new piece of it. ` : ''}To read one, sit in the nook, or LOOK UP library: and its title.`);
   for (const l of programmeLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
+  for (const l of noticeLines(m, now)) parts.push(l);
   for (const l of lessonLines(m)) parts.push(l);
   if (!high.foggy(m, now)) for (const l of comesBack(sim, m, memory, now, recent(m))) parts.push(l);
   for (const l of dreamLines(m, now)) parts.push(l);
