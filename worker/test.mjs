@@ -2172,7 +2172,7 @@ test('TRY: parsing, checks, and the judge reply is cleaned before it touches his
   assert.deepEqual(trial.parseTry('p1, p3 | to see if it throws'), { ids: ['p1', 'p3'], intent: 'to see if it throws' });
   assert.equal(trial.parseTry('none'), null);
   const m = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a green stick', note: '' }, { id: 'p2', name: 'a green vine', note: '' }], packNext: 3 };
-  assert.match(trial.canTry(m, { ids: ['p9'], intent: 'to see what happens' }, T0).error, /nothing in your pack with the id p9/);
+  assert.match(trial.canTry(m, { ids: ['p9'], intent: 'to see what happens' }, T0).error, /nothing in your pack or your workshop, or lying about, with the id p9/);
   assert.match(trial.canTry(m, { ids: ['p1'], intent: 'hm' }, T0).error, /say what you hope/);
   assert.match(trial.canTry({ ...m, tryAt: T0 }, { ids: ['p1'], intent: 'to see what happens' }, T0 + 60_000).error, /still taking in/);
   const ok = trial.canTry(m, { ids: ['p1', 'p2'], intent: 'to see what they do together' }, T0);
@@ -3328,4 +3328,22 @@ test('the hill is ground he walks up, and a book opens at its first real page', 
   let last = null; for (let d = 0; d < 5; d += 0.1) { const h = T.heightAt(top.x - d, top.z); if (last !== null) assert.ok(Math.abs(h - last) < 0.12, 'no step in it'); last = h; }
   const story = 'Once upon a time there was a frog who lived in a little damp house among the buttercups at the edge of a pond, and he was glad of it.';
   const p = M.nextPassage(`*** START OF THIS BOOK ***\nProduced by David Reed\n\nTABLE OF CONTENTS\n\nHOW THE WHALE\nHOW THE CAMEL\n\nCHAPTER ONE\n\n${story}\n\n${story.repeat(40)}`, 0, 300); assert.match(p.text, /^CHAPTER ONE Once upon/); assert.ok(p.next > 300);
+});
+
+test('he works with what is on his shelves or lying about without carrying it first, several goes in a row, even with a full pack', async () => {
+  const Tr = await import('./src/trial.js'), judge = '{"what_happens":"It worked, roughly.","used_up":["o4"],"worn":[],"new_items":[{"name":"a crude pointed stick","note":"scraped","traits":["sharp","long"]}],"effect":{},"catch":""}';
+  net({ model: () => ({ status: 200, body: okBody(judge) }) });
+  const full = Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `a round thing ${i}`, note: '', at: 1, uses: 0 })), W = life.PLACES.workshop, sim = { ...life.initialState(T0), pos: { x: W.x, z: W.z } };
+  const m = { ...brain.emptyMind(), pack: full, packNext: 9, workshop: { nextId: 9, items: [{ id: 'o3', name: 'a sharp flint flake', note: '', where: 'shelf', from: 'pack', looked: 0, ignored: 0, at: 1 }, { id: 'o4', name: 'a bent root', note: '', where: 'bench', from: 'visitor', looked: 2, ignored: 0, at: 1 }] }, out: [{ id: 'w2', name: 'a tuft of brown fur', x: 10.6, z: 3.9, y: 0, place: 'berrybush', at2: 'by the berry bush', leftAt: 1, wild: true, at: 1 }] };
+  const req = Tr.parseTries('o3, o4 | to put a point on the root\n2. the pointed stick, w2 | to see if fur sticks to it\nnone'); assert.equal(req.length, 2); assert.deepEqual(req[0].ids, ['o3', 'o4']);
+  const r = await brain.resolveTry(sim, m, req[0], T0, env(), {}); assert.ok(!r.problem, r.problem);
+  assert.equal(r.m.pack.length, 8); assert.ok(r.m.workshop.items.some((i) => i.id === 'o3' && i.where === 'shelf'), 'the flake is back'); assert.ok(!r.m.workshop.items.some((i) => i.id === 'o4')); const made = r.m.workshop.items.find((i) => /pointed stick/.test(i.name)); assert.ok(made, 'no room to carry it, so it is on the shelf'); assert.match(made.id, /^o\d+$/);
+  assert.equal(brain.aimTry(sim, m, req[0], T0), null, 'already there'); const away = brain.aimTry({ ...sim, pos: { x: 12, z: 9 } }, m, req[0], T0); assert.equal(away.steps[0].place, 'workshop'); assert.equal(away.pend.place, 'workshop');
+  // the next go: what he just made, by its name, and the fur where it lies
+  const by = Tr.byName(r.m, req[1]); assert.deepEqual(by.ids, ['w2', made.id]); const aim = brain.aimTry(sim, r.m, req[1], T0); assert.ok(aim.pend.spot); assert.equal(aim.steps.at(-1).a, 'work');
+  const f = await brain.resolveTry(sim, { ...r.m, tryAt: 0 }, { ids: ['w2'], intent: 'to roll it into a wad' }, T0, env(), {}); assert.ok(!f.problem); assert.ok(f.m.out.some((i) => i.id === 'w2' && i.x === 10.6 && i.wild), 'the fur is where it lay');
+  // chained: the second goes ahead by itself, a little later
+  let s2 = sim, m2 = { ...r.m, tryAt: T0, tryNext: [{ ids: ['o3'], intent: 'to scrape along it slowly' }], tryNextAt: T0 }; ({ sim: s2, m: m2 } = await brain.tryStep(s2, m2, T0 + 30_000, env())); assert.equal(m2.tryNext.length, 1); ({ sim: s2, m: m2 } = await brain.tryStep(s2, m2, T0 + 100_000, env())); assert.equal(m2.tryNext.length, 0); assert.equal(m2.tries.length, 2);
+  // he is told what is so: what he has never touched, and that a jar is not glass to build with
+  assert.match(brain.untouched({ ...m, tries: [1, 2, 3].map(() => ({ names: ['a scrap of leather'] })) }), /3 were with a scrap of leather.*never tried anything with: .*flint flake/s); assert.ok(!brain.materialsOf({ ...m, pack: [{ id: 'p1', name: 'a jar of mismatched buttons' }] }).includes('glass')); assert.ok(brain.materialsOf({ ...m, pack: [{ id: 'p1', name: 'a piece of green glass' }] }).includes('glass'));
 });

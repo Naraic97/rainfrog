@@ -30,14 +30,27 @@ export const ISLAND_LIFE = {
 
 // "p1, p3 | to see if ..." or "p1, the pond | to see if ..." -> { ids, intent, on }. `on` is whatever is not a pack id: something he made,
 // a place, or a thing that is simply there (a tree, the reeds, the ground).
+// up to three goes, one after another, each on a line of its own
+export const parseTries = (section) => String(section || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d[.)])\s+/, '')).filter((l) => l.trim()).slice(0, 3).map(parseTry).filter(Boolean);
+export const onShelf = (m, id) => ((m.workshop && m.workshop.items) || []).find((i) => i.id === id && (i.where === 'bench' || i.where === 'shelf') && !i.button) || null;
+// what lies out on the island, his or not, is there to be picked up and used where it is
+export const lying = (m, id) => (m.out || []).find((i) => i.id === id && Number.isFinite(i.x)) || null;
+export const fromGround = (m, req) => (req.ids || []).filter((id) => !(m.pack || []).some((p) => p.id === id) && !onShelf(m, id) && lying(m, id));
+export const fromShelf = (m, req) => (req.ids || []).filter((id) => !(m.pack || []).some((p) => p.id === id) && onShelf(m, id));
+// a thing of his called by its name and not its number (what came of the go before has no number he could know yet)
+export function byName(m, req) {
+  const have = [...(m.pack || []).slice().reverse(), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id)), ...(m.out || []).filter((i) => Number.isFinite(i.x))], ids = [...req.ids], on = [];
+  for (const w of req.on || []) { const p = plain(w), hit = p.length >= 4 && !/^t\d+$/.test(p) && have.find((i) => !ids.includes(i.id) && (plain(i.name) === p || plain(i.name).endsWith(` ${p}`) || plain(i.name).includes(p) && p.includes(' '))); if (hit && ids.length < MAX_TRY_ITEMS) ids.push(hit.id); else on.push(w); }
+  const { on: _o, ...rest } = req; return { ...rest, ids, ...(on.length ? { on } : {}) };
+}
 export function parseTry(section) {
   const line = String(section || '').split('\n')[0];
   if (!line.trim() || /^(none|no|nothing)\b/i.test(line.trim())) return null;
   const [left, ...rest] = line.split('|');
-  const ids = [...new Set((left.match(/\bp\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
+  const ids = [...new Set((left.match(/\b[ponsw]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
   const hasIntent = rest.join(' ').trim().length > 0;
-  const intent = rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 200) || left.replace(/\bp\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
-  const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\bp\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
+  const intent = rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 200) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
+  const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\b[ponsw]\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
   return { ids, intent, ...(on.length ? { on } : {}) };
 }
 
@@ -57,8 +70,8 @@ export function targetsOf(req, creations, places) {
 export function canTry(m, req, now) {
   if (!req) return { error: 'TRY: say what you are working with, then what you hope to find out' };
   if (!req.ids.length && !(req.on || []).length) return { error: 'TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name' };
-  const items = req.ids.map((id) => (m.pack || []).find((p) => p.id === id));
-  if (items.some((x) => !x)) return { error: `TRY: there is nothing in your pack with the id ${req.ids[items.findIndex((x) => !x)]}` };
+  const items = req.ids.map((id) => (m.pack || []).find((p) => p.id === id) || onShelf(m, id) || lying(m, id));
+  if (items.some((x) => !x)) return { error: `TRY: there is nothing in your pack or your workshop, or lying about, with the id ${req.ids[items.findIndex((x) => !x)]}` };
   if (!req.intent || req.intent.length < 6) return { error: 'TRY: say what you hope to make or find out' };
   if (now - (m.tryAt || 0) < TRY_EVERY_MS) return { error: 'TRY: you are still taking in how the last thing you tried came out, so you did not start another yet.' };
   return { items };

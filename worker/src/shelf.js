@@ -160,7 +160,7 @@ export function applyDecision(w, d, now) {
 export const keptList = (w) => (w ? w.items.filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button) : []);
 
 export function benchPrompt(w) {
-  const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}`);
+  const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}${i.looked > 1 ? `. You have looked closely at it ${i.looked} times, and it is the same as it was` : ''}`);
   return { bench: list('bench'), offered: list('offered'), shelf: byWhere(w, 'shelf').map((i) => i.name) };
 }
 
@@ -181,7 +181,7 @@ export function promptLines(m, now) {
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
     const kept = keptList(w).slice(-24);
-    if (kept.length) bits.push(`there, with the id to pick it up: ${kept.map((i) => `[${i.id}] ${i.name}`).join('; ')}`);
+    if (kept.length) bits.push(`there, with the id of each: ${kept.map((i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }).join('; ')}`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
     if (b.offered.length) out.push(`Waiting at the offering shrine, and not in your pack yet (use shrine), ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }

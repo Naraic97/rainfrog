@@ -1,14 +1,14 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzzr';
-import { heightAt } from './terrain.js?v=20261221zzzr';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzr';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzr';
-import { growth } from './growth.js?v=20261221zzzr';
-import * as shapesMod from './shapes.js?v=20261221zzzr';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzr';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzr';
+import { HOME } from './life.js?v=20261221zzzs';
+import { heightAt } from './terrain.js?v=20261221zzzs';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzs';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzs';
+import { growth } from './growth.js?v=20261221zzzs';
+import * as shapesMod from './shapes.js?v=20261221zzzs';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzs';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzs';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -364,7 +364,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : 0.62); // seeds are the size of seeds
+    if (model) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62); // seeds are the size of seeds
     else { g = new THREE.Group(); const b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); }
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
