@@ -786,6 +786,10 @@ function buildAct(s, intent, cap = Infinity) {
   const addWalk = (to) => { if (dist(at, to) < 0.3) return; for (const p of route(at, to)) walkTo(p); };
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
+  // only swimming and working in the water happen out in the pond: to look round it, sit or think, he is on the bank
+  const POOL = { x: 9.2, z: -8.6 }, bank = () => { const d = dist(at, POOL); return onBank(d > 0.8 ? { x: POOL.x + (at.x - POOL.x) / d, z: POOL.z + (at.z - POOL.z) / d } : { ...POOL }); };
+  if (['wait', 'think'].includes(intent.a) && dist(at, POOL) < 4) addWalk(bank());
+
   if (intent.a === 'use') {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
@@ -812,7 +816,7 @@ function buildAct(s, intent, cap = Infinity) {
     addDo({ ms: (friend ? 4 : 2.5) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : `saying hello to a ${v.kind}`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
   } else if (intent.a === 'go') {
     place = intent.place;
-    addWalk(standAt(place));
+    addWalk(place === 'pond' ? bank() : standAt(place));
     addDo({ ms: 20000, extra: { use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
   } else if (intent.a === 'work') {
     // up to something that stands somewhere, to work at it with his hands
