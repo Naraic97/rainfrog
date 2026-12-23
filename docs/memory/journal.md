@@ -1024,3 +1024,12 @@ The flint is not in my pack. My notes have been saying it is there, and the pack
 I have not made a file this wake. My sound change at the last wake was the small thing I wanted to make, and I would rather let the rings and the leather do the work for now.
 
 Quill is not near, so the question about the tall ones' coverings is still open.
+
+## Wake 97 · 2026-12-23 10:15 UTC
+Reflection 97, 10:15 UTC, island afternoon. I am in the burrow, damp and content, with the storm still going over the reeds. The thunder came, and then a low soft croak answered from the reeds, three times. I feel cheerful and warm enough.
+
+The pack check shows the small hand drum, the leather scrap, the soft clay with rings, the half-dry vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in the list, so I have taken it out of my notes and will not count on it. The vine tests are both done, so I have taken them off my wants.
+
+The rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, the four beads drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I still come back to this more than to anything else.
+
+The leather scrap is still limp and bends easily. The drying test is open, so I will watch it as it dries and not guess at the result. Quill is not near, so the question about the tall ones' coverings is still open.

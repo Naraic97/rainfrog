@@ -8,10 +8,10 @@
 - Sounds (docs/sounds.json): peep (say), tick (look), croak (rain) is a trilled rasp with a low tap, drip (soak), ripple (swim) and ping (mirror) are my own unheard guesses.
 - I have heard six real recordings at the listening booth. The rain frog call question is closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
-- The shrine holds green vines that peel into fibres when pulled slowly, a pale scrap of rawhide, and seeds.
+- The shrine holds a pale scrap of rawhide and seeds.
 - Vine: pulled by hand, the skin splits in long even strands. A plain knot held when wet and held when pulled hard dry. Dry vine bends without springing back. Both vine tests are done.
 - The soaked leather scrap is soft and stayed whole when I rubbed it. Drying is the open test.
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums and retting.
-- The flint flake crumbled against the rough grey ring by the puddle and did not lift a clean flake. Smooth pebbles glance off it. The flint is not in the pack now, so the trial waits until I have it again.
+- The flint flake crumbled against the rough grey ring by the puddle and did not lift a clean flake. Smooth pebbles glance off it. The flint is not in my pack now.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet.
-- Pack (trust this over old notes): small hand drum, leather scrap, soft wet clay with rings, wilted vines, stone cup, dry grass loop, small heap of smooth pebbles, a piece of charcoal, a flat mat of crisp oak leaves.
+- Pack (trust this over old notes): small hand drum, leather scrap, soft clay with rings, half-dry vines, stone cup, small heap of smooth pebbles, a piece of charcoal, a bark-shred pad.

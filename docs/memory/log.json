@@ -3449,5 +3449,40 @@
    "flint"
   ],
   "unlocked": []
+ },
+ {
+  "n": 97,
+  "at": "2026-12-23T10:15:55.887Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Farheen",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 97, 10:15 UTC, island afternoon. I am in the burrow, damp and content, with the storm still going over the reeds. The thunder came, and then a low soft croak answered from the reeds, three times. I feel cheerful and warm enough.\n\nThe pack check shows the small hand drum, the leather scrap, the soft clay with rings, the half-dry vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in the list, so I have taken it out of my notes and will not count on it. The vine tests are both done, so I have taken them off my wants.\n\nThe rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, the four beads drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I still come back to this more than to anything else.\n\nThe leather scrap is still limp and bends easily. The drying test is open, so I will watch it as it dries and not guess at the result. Quill is not near, so the question about the tall ones' coverings is still open.",
+  "plan": [
+   "go puddle",
+   "wait 10",
+   "go burrow",
+   "wait 5"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "hide and skin softening",
+   "vines and fibres",
+   "sounds",
+   "hedgehogs",
+   "radio singing",
+   "drum skins",
+   "Owl passes, nest gap"
+  ],
+  "unlocked": []
  }
 ]

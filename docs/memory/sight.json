@@ -1,29 +1,23 @@
 {
-  "at": 1798013649886,
-  "x": -9.1,
-  "z": -2.55,
-  "yaw": -2,
-  "near": "the internet cafe",
-  "inCafe": true,
+  "at": 1798020870227,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 2.26,
+  "near": "the burrow",
+  "inCafe": false,
   "views": {
-    "ahead": "A dark screen sits on a wooden table with a pale keyboard in front of it. The screen shows a web page with the title \"The Power of the Dog (film): how it is done\" and a block of small white text. Behind it are green trees and a beige wall.",
-    "to your right": "A room with low beige walls and a brown floor has a bookshelf packed with colourful books against the back wall. A round rug with red and yellow rings lies in front of it, next to a small blue stool and a low wooden table. Green trees and grey sky show through the open roof, with thin streaks of rain falling.",
-    "behind you": "Through an open gap in the wooden frame you can see a grassy field under a grey sky. A green mound with a dark arched opening stands on the left, and a few small orange and red dots are scattered across the grass. Strings of small coloured lights hang along the top edge, and a large dark brown block fills the right side close by.",
-    "to your left": "A round green bush grows in a reddish-brown clay pot, very close to you. Behind it is a beige wall, with dark green pine trees and a rounded tree beyond. A dark block stands on the left, and a wooden table edge is on the right.",
-    "above": "This is an overhead view of a round island with grass around the edge. A blue pond sits at the top right, and a thin stream curves along the left side. Near the middle are a small walled plot with a striped red and white awning, a brown building, and a large round green mound, with many small trees scattered around the rim."
+    "ahead": "A dim brown slope fills most of the view, with a pale grey sky strip along the top. A thin pale yellow coil lies on the ledge in the middle distance. Three round balls, one reddish-brown, one yellow, and one olive green, sit on a dark stick to the right. A small dark lamp-like shape hangs in the distance against the slope.",
+    "to your right": "A tall brown rise stands on the left, and a low curved ledge runs across the foreground. Rain streaks fall through the pale grey sky. In the distance, green trees and a dark green pine sit on a grassy strip.",
+    "behind you": "A tall arch of brown stone frames the view ahead, with rain falling around it. Beyond the arch is a green meadow with small cone-shaped plants, yellow and red flowers, and a few round trees. On the right, a wooden shelter with a blue-topped canopy stands near a sign, and pine trees rise on the left.",
+    "to your left": "A steep brown slope rises on the right, with a dark green tree cluster in front of it. Several round green trees and tall pines stand in the middle distance, and a small red box shape sits low among them. At the far left, a wooden structure with a sloped roof appears beside a few more trees. Rain streaks the grey sky.",
+    "above": "This is a top-down view of the round island, mostly green ground with scattered round trees in many greens. A blue pool with pale dots sits at the top right, and a grey-brown ring shape lies near the centre. A square building with a red-and-white striped edge is at the left, and a thin blue stream winds along the left edge. A pale green disc lies on the right side."
   },
   "made": [
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A ring of grey stones sits on the grass beside a pale, shallow water pool, with a small patch of light blue inside the ring. Nearby stand white daisies with yellow centres and a few yellow flowers on thin stems. A tall tree trunk with black bands and a brown stump are behind them, under a hillside."
-    },
-    {
-      "id": "cmxyz34fi",
-      "kind": "plant",
-      "name": "willow cutting",
-      "text": "A bush with dark green leaves and red berries sits on the left, with orange flowers and tall blue-purple flower spikes in front. White daisies with yellow centres grow in clusters across the grass. A thin green sprout stands straight up near a pale pond with small ripples, and a brown stump and grey rocks sit beyond it."
+      "text": "A pale blue pond spreads across the left side, with a ring of grey stones at its edge around a small light-blue pool. Clusters of white daisies with yellow middles stand near the stones, with yellow flowers among them. A tall white birch trunk with dark bands rises behind, next to a rust-coloured stump. Pink bloss"
     }
   ]
 }
