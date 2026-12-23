@@ -58,7 +58,7 @@ test('plan lines become steps; bad lines are reported, not guessed', () => {
   const { intents, problems } = mind.parsePlan('- use bugpatch\n2. go the hill\nwander\nthink "what is rain made of"\nsay hello there\nwait 40\ndance wildly\nuse moon', 8);
   assert.deepEqual(intents.map((i) => i.a), ['use', 'go', 'wander', 'think', 'say', 'wait']);
   assert.equal(intents[1].place, 'hill');
-  assert.equal(intents[5].minutes, 15);
+  assert.equal(intents[5].minutes, 3);
   assert.equal(intents[4].text, 'hello there');
   assert.equal(problems.length, 2);
   assert.match(problems.join(' '), /dance wildly/);

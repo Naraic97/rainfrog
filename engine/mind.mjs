@@ -75,7 +75,7 @@ export function parsePlan(text, maxSteps) {
       const t = clip(clean(rest.replace(/^["“]|["”]$/g, ''), 1000), 400);
       if (!t) { problems.push('plan: say needs something to say'); continue; }
       intents.push({ a: 'say', text: t });
-    } else if (verb === 'wait') intents.push({ a: 'wait', minutes: Math.min(15, Math.max(1, parseInt(rest, 10) || 3)) });
+    } else if (verb === 'wait') intents.push({ a: 'wait', minutes: Math.min(3, Math.max(1, parseInt(rest, 10) || 2)) });
   }
   return { intents, problems };
 }

@@ -18,7 +18,7 @@ export function quillPrompt(m) {
   if ((q.finds || []).length) bits.push(`${q.name} lately found: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.`);
   return [bits.join(' ')];
 }
-export const MAX_BENCH = 6, MAX_SHELF = 14, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
+export const MAX_BENCH = 6, MAX_SHELF = 30, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
 export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline', 'use'];
 
 const START = [
