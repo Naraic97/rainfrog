@@ -1,16 +1,29 @@
 {
-  "at": 1797984680807,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -1.93,
-  "near": "the workshop",
-  "inCafe": false,
+  "at": 1797990208364,
+  "x": -9.1,
+  "z": -2.55,
+  "yaw": -2,
+  "near": "the internet cafe",
+  "inCafe": true,
   "views": {
-    "ahead": "A tall dark brown wall stands close on the left, with shelves along it holding small grey and tan objects. A dark wooden counter sits in front of the shelves. Beyond the wall, a rounded green bush, a grey rock, and a reddish-brown pot sit on the grass, with a tall dark pine on the hill. The sky is dark blue-black with faint streaks of rain and a glowing orb.",
-    "to your right": "In the foreground, a reddish-brown round bucket with a handle stands on the grass, and a long brown stick lies on the ground beside it. Behind them is a low beige wall and an open frame with a glass-looking roof and dark brown posts. On the right, a blue canopy sits above a brown table, and the sky is dark with rain streaks.",
-    "behind you": "A tall reddish-brown bucket with a handle stands in the middle of the grass, with a brown stick poking out to its side. A short round brown pot sits at the left edge. Dark green pines and white birch trees stand on the green hills, with a reddish dome shape at the far left. Pink, white and yellow flowers grow among the grass under a dark rainy sky.",
-    "to your left": "A large rounded reddish-brown dome fills the lower left of the view. Behind it sits a brown box-like platform with a tall thin pole. A heap of dry brown leaves and yellow flowers lie near a grey rock, with pines and birch trees on the hill. A dark wall stands on the right.",
-    "above": "Seen from above, the island is a round green patch ringed by dark and light green trees. A small blue pond sits at the upper right, and a smaller blue pool lies near the lower middle. A square brown building with a red-and-white striped edge stands at the upper left. A large round mound of green sits at the top middle, and a pale green circle lies at the right"
+    "ahead": "A dark grey computer screen sits on a brown table, with a flat keyboard in front of it. The screen shows a page titled \"Desert rain frog\" with a block of white text. Behind the table are wooden posts, pale walls, and green trees.",
+    "to your right": "To the right, a round blue stool stands on a brown floor in the foreground, with one thin grey leg. Further away, a tall wooden shelf is packed with coloured books, and a round red and yellow rug lies on the floor. A small blue barrel, a little wooden table with a cup on it, and a yellow lamp shade are also visible.",
+    "behind you": "To the right is a long dark brown block, and ahead is an open gap under a red and white striped awning strung with small coloured lights. Through the gap you can see a big green mound with a dark arched opening, a small tree, and some grey hills. A flat blue patch lies on the grass in the distance.",
+    "to your left": "On the left is a dark brown block, and on the right is the edge of a brown table. In the middle sits a large round green bush in a reddish-brown pot. Behind it are a beige wall, a few pine trees, and a round tree on a grey hill.",
+    "above": "Seen from high above, the island is a round green patch ringed by bushes, trees, and scattered grey stones. A larger blue pond sits at the top right, and a smaller one sits lower in the middle. A square fenced area with a red and white striped roof and a small brown square hut are on the left side."
   },
-  "made": []
+  "made": [
+    {
+      "id": "cmxx51r2h",
+      "kind": "own",
+      "name": "stone rim",
+      "text": "This close view shows a clear pond on the left with gentle ripples and a small ring of grey stones around a square of blue water in the middle. White daisies with yellow centres and yellow flowers grow beside it. A tall pale trunk with dark bands stands in the back, next to a brown tree stump."
+    },
+    {
+      "id": "cmxyz34fi",
+      "kind": "plant",
+      "name": "willow cutting",
+      "text": "This close view shows a clump of dark green bush with red-orange flowers on the left, and a patch of white daisies in front. Tall spiky blue-purple flowers grow near the left edge. A thin pale stalk stands in the middle, with a rippling pond to the right and a brown stump behind."
+    }
+  ]
 }

@@ -1,215 +1,6 @@
 {
  "events": [
   {
-   "t": 1797965151153,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1797965375472.9922,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797965410611.2283,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797965698026,
-   "kind": "make",
-   "label": "took a small heap of smooth pebbles back from the workshop into my pack",
-   "text": null
-  },
-  {
-   "t": 1797965710611.2283,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797965730611.2283,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797965765749.4644,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1797965766998,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1797966005749.4644,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797966040887.7004,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797966340887.7004,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797966374724.446,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797966399549.8347,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797966421798.5474,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1797966441108,
-   "kind": "make",
-   "label": "tried I hope a flake comes off the sharp flint flake when I strike it against the smooth pebbles.",
-   "text": "He holds the flint flake between his fingers and knocks its edge against a smooth round pebble. The pebble has no edge to bite, so the blow glances off and the flake skids out of his grip onto the cobbles. No clean flake lifts from it, only a tiny crumb breaks from the very tip of the edge."
-  },
-  {
-   "t": 1797966441247.6978,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797966475924.933,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1797966697044,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1797967075924.933,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797967258743.4158,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello there, snail"
-  },
-  {
-   "t": 1797967264743.4158,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1797967293196.518,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797967353196.518,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1797967373196.518,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1797969143628,
-   "kind": "wildfrog",
-   "label": "in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet",
-   "text": null
-  },
-  {
-   "t": 1797969173196.518,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1797969204191,
-   "kind": "talk",
-   "label": "talked with Quill about Missing reeds and hats",
-   "text": "Eighteen reeds now. One is missing. Somebody took it."
-  },
-  {
-   "t": 1797969601962.1309,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797969630526.5728,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797970391970,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797970530526.5728,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (stone rim)",
-   "text": null
-  },
-  {
    "t": 1797970711526.5728,
    "kind": "think",
    "place": null,
@@ -787,6 +578,210 @@
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797985284636.665,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797985316198.3955,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797985916198.3955,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
+   "text": null
+  },
+  {
+   "t": 1797985993446,
+   "kind": "workshop",
+   "label": "someone left A small piece of charcoal on the offer table",
+   "text": null
+  },
+  {
+   "t": 1797986097353.5454,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797986697353.5454,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797986724893,
+   "kind": "browse",
+   "label": "read about Rain on leaves (Gravity Sound) at the cafe (looked up “sounds: rain on leaves”)",
+   "text": "A recording by Gravity Sound. \"rain on leaves\" by Gravity Sound"
+  },
+  {
+   "t": 1797986786673,
+   "kind": "skill",
+   "label": "got better at drum sounds (level 5)",
+   "text": null
+  },
+  {
+   "t": 1797986786673,
+   "kind": "skill",
+   "label": "got better at Owl passes (level 1)",
+   "text": null
+  },
+  {
+   "t": 1797987012672.9646,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797987034936,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM SF 10-33) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1797987034936,
+   "kind": "browse",
+   "label": "read about Rain on leaves (Gravity Sound) at the cafe (looked up “sounds: rain on leaves”)",
+   "text": "A recording by Gravity Sound. \"rain on leaves\" by Gravity Sound"
+  },
+  {
+   "t": 1797987312672.9646,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1797987432672.9646,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797987466519.2246,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797987530270,
+   "kind": "found",
+   "label": "heard the rain falling on the leaves",
+   "text": "You can hear the rain on the leaves of the trees round him, a fine whisper from every side."
+  },
+  {
+   "t": 1797988015762,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1797988066519.2246,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797988136033,
+   "kind": "browse",
+   "label": "read about Risk of Rain 2 at the cafe (looked up “sounds: rain on leaves”)",
+   "text": "Far away, past the great water, there is a strange land of many colours where a lone one is left by itself. It must live there and find a way off. The one may choose from many kinds of people who each have their own skills. Some are quick, some are strong, some can climb or hide. Each one moves in its own way, so…"
+  },
+  {
+   "t": 1797988380760.8757,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797988390377,
+   "kind": "browse",
+   "label": "read about Hide (skin) at the cafe (looked up “rawhide and drum skins”)",
+   "text": "A hide is the skin of a large animal, such as a cow or a buffalo, that has been worked so that people can use it. A skin is the same kind of thing from a smaller animal, such as a goat, a sheep, a deer, a pig, a fish, a snake, or a lizard. Both words come from old words that simply mean skin. People take the skin…"
+  },
+  {
+   "t": 1797988680760.8757,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1797988860760.8757,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797988886808,
+   "kind": "found",
+   "label": "saw that willow cutting has changed",
+   "text": "It was a bare twig standing in the ground, with small buds. Now it is a twig standing in the ground, its buds grown fat, each with a green tip to it."
+  },
+  {
+   "t": 1797988894607.1357,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797989014607.1357,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797989067535,
+   "kind": "browse",
+   "label": "read about Mallet: how it is done at the cafe (looked up “how: softening rawhide”)",
+   "text": "A mallet is a tool for hitting. Its size and shape matter more than what it is made of. Most mallets have a striking end that is softer than stone, so they do not break or chip the thing they hit. Wood is the best material for many jobs. A wooden mallet can knock two wooden pieces together, drive pegs and wedges,…"
+  },
+  {
+   "t": 1797989328848.7869,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797989379878,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "# Desert rain frog The desert rain frog is a plump little animal with eyes that bulge out, a short snout, short legs, and flat, spade-like feet with webbing between the toes. Its belly has a thin clear patch of skin, so you can see its insides moving. It is a little longer than a thumb, and its colour is…"
+  },
+  {
+   "t": 1797989628848.7869,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A skin must be worked before it bends. I want the steps, then I will try on the scrap of leather.\""
+  },
+  {
+   "t": 1797989988848.7869,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
    "text": null
   }
  ]
