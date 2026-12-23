@@ -3247,3 +3247,9 @@ test('a thing made of dry stuff starts dry, and the pad Quill gave is put right 
   assert.equal(W.wetOf(pad), 14); assert.ok(W.wetOf({ name: 'some vines', note: 'Green and bendy.' }) > 60); assert.ok(W.wetOf({ name: 'a lump of clay', note: 'It goes dry in the sun.' }) > 50); assert.ok(F.tinderOf(pad) > 0.3);
   const m = K.dryPad({ pack: [{ ...pad, wet: 65.6, key: 'green' }] }); assert.equal(m.pack[0].wet, 18); assert.match(W.conditionOf(m.pack[0]).text, /dried out/); const again = { ...m, pack: [{ ...pad, wet: 80 }] }; assert.equal(K.dryPad(again), again);
 });
+
+test('he stands beside the old log and the berry bush, facing them, and never walks through them', () => {
+  const log = { x: 12, z: -3, r: 1.3 }, bush = { x: 10.5, z: 6, r: 1.36 }, spots = Object.values(life.PLACES).map((p) => ({ x: p.x, z: p.z }));
+  for (const a of spots) for (const b of spots) { let at = life.clearSpot(a); for (const q of life.route(at, b)) { for (let i = 0; i <= 20; i++) for (const c of [log, bush]) assert.ok(Math.hypot(at.x + (q.x - at.x) * i / 20 - c.x, at.z + (q.z - at.z) * i / 20 - c.z) > c.r); at = q; } }
+  for (const place of ['log', 'berrybush']) { let s = { ...life.initialState(T0, 1337), pos: { x: 9, z: 1 }, queue: [{ a: 'use', place }] }, seen = 0; for (let i = 1; i < 200; i++) { const t = T0 + i * 1000; s = life.advance(s, t).state; const g = s.act && s.act.segs.find((x) => x.place === place && t > x.start && t < x.end); if (!g) continue; const p = life.pose(s, t), P = life.PLACES[place]; seen++; assert.ok(Math.hypot(p.x - P.x, p.z - P.z) > 1.2); assert.ok(Math.cos(Math.atan2(P.x - p.x, P.z - p.z) - p.yaw) > 0.7); } assert.ok(seen > 20); }
+});

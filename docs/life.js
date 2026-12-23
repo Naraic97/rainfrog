@@ -655,7 +655,10 @@ function roundShed(a, b) {
   for (let i = 0; i < 4; i++) for (const mid of [[C[i]], [C[i], C[(i + 1) % 4]], [C[(i + 1) % 4], C[i]]]) { const l = [a, ...mid, b]; if (l.some((p, k) => k && crossesShed(l[k - 1], p))) continue; const n = len(l); if (!best || n < best.n) best = { n, mid }; }
   return best ? [...best.mid, b] : [b];
 }
-const LUMPS = [{ ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
+// some places are a thing, and he stands beside it to use it: at the long side of the old log, and on the near side of the berry bush
+const BESIDE = { log: { x: 12.69, z: -1.74 }, berrybush: { x: 9.1, z: 5.2 } };
+export const standAt = (place) => BESIDE[place] || PLACES[place];
+const LUMPS = [{ x: 12, z: -3, r: 1.42 }, { x: 10.5, z: 6, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
   ...[-1, 1].map((s) => ({ ...CAFE.w(s * 2.65, CAFE.hd + 1.33), r: 1.32, open: CAFE.w(s * 2.8, CAFE.hd + 3.15) }))]; // the last two are the tables and stools in front of the cafe
 function roundLump(c, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, u = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.z - a.z) * dz) / (L * L))), nx = a.x + dx * u - c.x, nz = a.z + dz * u - c.z, n = Math.hypot(nx, nz);
@@ -669,6 +672,7 @@ function roundLump(c, a, b) {
 export function clearSpot(p) { let q = p; for (let i = 0; i < 4; i++) { const n = clearOnce(q); if (n === q || Math.hypot(n.x - q.x, n.z - q.z) < 0.02) return n; q = n; } return q; }
 function clearOnce(p) {
   if (inHome(p)) return p;
+  for (const id in BESIDE) if (dist(p, PLACES[id]) < 0.4) return { ...BESIDE[id] }; // the middle of the log is not a place to stand
   { // in the cafe he keeps to the open floor, clear of the counter, the desk and the shelves, unless he is going to one of his own spots there; and nobody stands in its walls
     const l = CAFE.local(p), own = [CAFE.pc, CAFE.pcVia, CAFE.nook, CAFE.nookVia, CAFE.doorIn, CAFE.doorOut].some((q) => dist(p, q) < 0.3), W = CAFE.hw + 0.7, D = CAFE.hd + 0.7;
     if (own) return p;
@@ -732,7 +736,7 @@ function buildAct(s, intent, cap) {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
     place = intent.place;
-    addWalk(PLACES[place]);
+    addWalk(standAt(place));
     // in the shallows he eats what he catches, and no more than that
     const pond = useId === 'forage' ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
     const gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
@@ -752,7 +756,7 @@ function buildAct(s, intent, cap) {
     addDo({ ms: (friend ? 7 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : `saying hello to a ${v.kind}`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
   } else if (intent.a === 'go') {
     place = intent.place;
-    addWalk(PLACES[place]);
+    addWalk(standAt(place));
     addDo({ ms: 20000, extra: { use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
   } else if (intent.a === 'work') {
     // up to something that stands somewhere, to work at it with his hands
@@ -989,8 +993,9 @@ function stroll(seg, now, seed) {
     const env = smooth(0, 5, tt) * (1 - smooth(dur - 5, dur, tt));
     return { x: Math.sin(tau * 0.42 + p1) * R * env, z: Math.cos(tau * 0.33 + p2) * R * env, tau };
   };
-  const o = at(t);
-  const o2 = at(t + 0.4);
+  const thing = BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null, near = (q) => (thing ? { ...q, x: q.x * 0.3, z: q.z * 0.3 } : q); // busy with something in front of him, he keeps to it
+  const o = near(at(t));
+  const o2 = near(at(t + 0.4));
   const vx = (o2.x - o.x) / 0.4, vz = (o2.z - o.z) / 0.4;
   const speed = Math.hypot(vx, vz);
   // which way it faces comes from where the path is heading, even while it has paused
@@ -1000,7 +1005,7 @@ function stroll(seg, now, seed) {
   // pottering about beside the burrow he does not drift through its wall, nor out through it when he is inside
   { const hx = x - HOME.x, hz = z - HOME.z, r = Math.hypot(hx, hz) || 1, inside = inHome(seg.at); if (inside ? r > HOME.r - 0.9 : r < HOME_WALL && !atMouth({ x, z })) { const k = (inside ? HOME.r - 0.9 : HOME_WALL) / r; x = HOME.x + hx * k; z = HOME.z + hz * k; } }
   if (!inHome(seg.at) && !inCafe(seg.at, 0)) ({ x, z } = clearSpot({ x, z }));
-  return { x, z, speed, yaw: Math.atan2(dx, dz) };
+  return { x, z, speed, yaw: thing ? Math.atan2(thing.x - x, thing.z - z) + Math.sin(tau * 0.5) * 0.25 : Math.atan2(dx, dz) };
 }
 
 // ---------- flies at the bug patch ----------
@@ -1119,7 +1124,8 @@ export function pose(state, now) {
     return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
-  const yaw = prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
+  const by = BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null; // turned to what he has walked up to
+  const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
   const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
