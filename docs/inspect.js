@@ -1,8 +1,8 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzc';
-import { growth } from './growth.js?v=20261221zzzc';
-import { portrait } from './portrait.js?v=20261221zzzc';
+import * as life from './life.js?v=20261221zzzh';
+import { growth } from './growth.js?v=20261221zzzh';
+import { portrait } from './portrait.js?v=20261221zzzh';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -107,7 +107,7 @@ function showTip(who, x, y) {
     const qi = quillInfo();
     if (!qi) { tip.append(el('b', '', 'Quill'), el('p', '', 'a hedgehog from the hedgerow')); } else {
       const { Q, label } = qi;
-      tip.append(el('b', '', Q.name), el('span', 'mood', Q.stage), el('p', '', label));
+      tip.append(el('b', '', Q.name), el('span', 'mood', String(Q.stage).replace(/^(are|is) /, '')), el('p', '', label));
       if (Q.thought) tip.append(el('q', '', `“${Q.thought.text.slice(0, 130)}${Q.thought.text.length > 130 ? '…' : ''}”`));
       if ((Q.interests || []).length) tip.append(el('small', '', `into: ${Q.interests.slice(0, 3).map((i) => i.name).join(', ')}`));
     }
@@ -173,7 +173,7 @@ function draw() {
     const qi = quillInfo();
     if (!qi) { body.append(el('p', 'quiet', 'Quill has not been heard from yet.')); return; }
     const { Q, label } = qi;
-    body.append(el('h3', '', `${Q.name} · ${Q.stage}`), el('p', 'big', label));
+    body.append(el('h3', '', `${Q.name} · ${String(Q.stage).replace(/^(are|is) /, '')}`), el('p', 'big', label));
     const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill); body.append(bar, el('small', '', `friendship ${Q.bond} of 100`));
     body.append(row('Fed', Q.fat > 70 ? 'round as a stone' : Q.fat > 40 ? 'well enough' : Q.fat > 20 ? 'could eat' : 'hungry'), row('His nest', Q.den > 4 ? 'deep and dry' : Q.den > 2 ? 'coming on' : 'a thin heap of leaves'), row('Things he keeps', String((Q.things || []).length)), row('Talks with the frog', String((Q.talks || []).length >= 5 ? 'many' : (Q.talks || []).length)));
     if ((Q.built || []).length) { body.append(el('h4', '', 'His home, his way')); for (const b of Q.built.slice(-6)) { body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); if (b.how) body.append(el('p', 'quiet', `“${b.how}”`)); } }

@@ -53,6 +53,7 @@ export function airAt(w, place) {
 // rot: damp warm hours before it goes bad. The first match on the name wins.
 const K = (id, re, o) => ({ id, re, start: 15, rain: 12, soak: 6, dry: 12, ...o });
 export const KINDS = [
+  K('salt', /\b(sea crystals?|sea ?salt|salt)\b(?!.*\bwater\b)/i, { start: 5, rain: 1.2, soak: 0.05, dry: 4 }), // it goes to nothing in the wet
   K('stone', /\b(yellow|golden|red|black) (sand|grains?|specks?|flakes?|cubes?)\b|\bcubes?\b|\b(gold|nuggets?|garnets?)\b/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('grass', /\b(bird'?s nest|papery ball)\b/i, { start: 14, rain: 8, soak: 2, dry: 8, rot: 300 }),
   K('bark', /\b(birch|white|papery)\b.*\bbark\b|\bbark\b.*\bbirch\b/i, { start: 25, rain: 60, soak: 60, dry: 18, rot: 900 }), // full of oil: it hardly takes up water
@@ -98,7 +99,7 @@ export const wetOf = (item) => (Number.isFinite(item.wet) ? item.wet : startWet(
 // ---------- the passing of time ----------
 // one stretch of weather for one thing. `hours` are real hours.
 export function weather1(item, air, hours) {
-  if (item.brew) return item; // what is in a pot keeps its own time (brew.js)
+  if (item.brew || item.sea) return item; // what is in a pot keeps its own time (brew.js, salt.js)
   const k = kindOf(item.name), h = clamp(hours, 0, 12) * ISLAND_HOURS;
   let wet = wetOf(item);
   const was = wet, n = { ...item }, set = new Set(item.marks || []);
@@ -132,7 +133,9 @@ export function weather1(item, air, hours) {
     case 'iron': if ((n.dampH || 0) >= 90) set.add('rusted'); break;
     default:
   }
-  if (k.rot && (n.dampH || 0) >= k.rot && !(k.id === 'seed' && set.has('sprouted') && !air.water)) set.add('rotten');
+  // nothing small can live where the salt has drawn the wet out, until water has washed it off again
+  if (item.salted && (air.water || (air.rain > 0.5 && wet > 88))) n.salted = Math.max(0, Math.round((item.salted - h * 0.04) * 1000) / 1000); const keeps = 1 + 13 * (n.salted || 0);
+  if (k.rot && (n.dampH || 0) >= k.rot * keeps && !(k.id === 'seed' && set.has('sprouted') && !air.water)) set.add('rotten');
   n.wet = Math.round(wet * 100) / 100; // small steps add up
   n.cold = air.temp <= -1 && wet > 45;
   n.marks = [...set];
@@ -144,6 +147,7 @@ export function weather1(item, air, hours) {
 // ---------- how it looks and feels now ----------
 // key: which state it is in. text: what he would see and feel. add, drop: traits it gains and loses in that state.
 export function conditionOf(item) {
+  if (item.sea) return { key: item.sea.water > 4 ? 'brine' : 'crusted', text: String(item.note || 'full of water').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.sea.water > 4 ? ['wet'] : [], drop: item.sea.water > 4 ? ['dry', 'burns'] : [] };
   if (item.brew) return { key: 'brew', text: String(item.note || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: ['wet'], drop: ['dry', 'burns'] };
   const k = kindOf(item.name).id, w = wetOf(item), has = (x) => (item.marks || []).includes(x);
   const c = (key, text, add = [], drop = []) => ({ key, text, add, drop });

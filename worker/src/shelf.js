@@ -10,7 +10,7 @@ export const stageOf = (bond) => STAGES.filter(([n]) => (Number(bond) || 0) >= n
 export function quillPrompt(m) {
   const q = m.quill;
   if (!q) return [];
-  const bits = [`Your friend ${q.name}, a hedgehog with a mind of its own who lives in the hedgerow and visits every few hours. You ${stageOf(q.bond)} (${Math.round(q.bond)} of 100).`];
+  const bits = [`Your friend ${q.name}, a hedgehog with a mind of its own who lives in the hedgerow and visits every few hours. You ${stageOf(q.bond)}.`];
   if (q.interests.length) bits.push(`${q.name} is into: ${q.interests.slice(0, 4).map((i) => i.name).join(', ')}.`);
   if (q.talks.length) bits.push(`You last talked about ${q.talks.at(-1).topic}.`);
   if (q.stay && q.stay.state === 'asked') bits.push(`${q.name} told you he would like to stay on the island, but he has nowhere to live here. Whether he gets a home, and what it is like, is yours to decide.`);
@@ -190,7 +190,7 @@ export function promptLines(m, now) {
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
-  out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]} (level ${lvl} of 7${untilNext(r.listens) ? `, ${untilNext(r.listens)} more listens to the next` : ''}).${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
+  out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]}.${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
   // the marks on the radio itself, which he can see. A note that names a spot on it is recognised as one
   out.push('The radio has a dial with numbers round it, and four marks you can switch between: LW, MW, FM and SW. A number and a mark together are one spot on the dial. At some spots there are voices, at some there is music, and between them only hiss. Each place that sends out sound has a name, called a station. Now and then a station plays people talking about things that happen, how things are done, or what they think.');
   { const spots = (m.gifts || []).filter((g) => !g.toQuill && now - (g.at || 0) < 24 * 3600_000).flatMap((g) => frequenciesIn(g.text)); const tuned = new Set(((m.radio && m.radio.log) || []).filter((e) => e.wave).map((e) => `${e.wave}${e.freq}`)); const fresh = [...new Map(spots.map((f) => [`${f.wave}${f.freq}`, f])).values()].filter((f) => !tuned.has(`${f.wave}${f.freq}`)).slice(0, 3); if (fresh.length) out.push(`Someone wrote you ${fresh.map((f) => `${f.freq} ${f.wave}`).join(' and ')}: that is a spot on your radio's dial. You have not turned to it yet. When you next use the radio you could.`); }

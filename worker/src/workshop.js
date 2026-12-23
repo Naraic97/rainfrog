@@ -198,7 +198,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   b.offered = [];
   if (!b.bench.length) return addEvent({ ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: 'tidied the bench, with nothing new to work on', text: null });
   if (!hasModel(env)) return m;
-  const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} L${k.level}`);
+  const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} (${life.skillWord(k.level)})`);
   const system = [
     'You are a small rain frog at your workbench in a little workshop. You do not have to do anything with the things here. You decide.',
     mind.NAIVE,
@@ -278,7 +278,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
     'Never invent facts about the real world. Plain words, first person. Reply in exactly this form, nothing else:',
     'ACTION: <one choice>', 'ITEM: <the id in square brackets>', 'NEW: <for plant or use: what grows or what you make, in a few plain words>', 'RESULT: <one or two sentences: what you noticed and did just now, here at the shrine. Do not say you have already reached another place>', 'THOUGHT: <one sentence about how it felt>',
   ].join('\n');
-  const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} L${k.level}`);
+  const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} (${life.skillWord(k.level)})`);
   const user = [m.name ? `Your name is ${m.name}.` : '', sk.length ? `What you are interested in: ${sk.join(', ')}.` : '', `Left at the shrine:\n${there.map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}`).join('\n')}`, 'What do you do?'].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
   const tries = (mine ? mine.tries || 0 : 0) + 1;

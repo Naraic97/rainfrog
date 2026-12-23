@@ -261,6 +261,8 @@ export function canMake(kind, skills) {
   if (!r) return { ok: false, missing: ['that is not something you know how to make'] };
   return meets(r, skills);
 }
+// how well he does a thing, as he would know it himself
+export const skillWord = (n) => ['only just begun', 'still clumsy at it', 'getting the feel of it', 'good at it', 'very good at it', 'you could do it in the dark'][Math.max(0, Math.min(5, Math.round(n) || 0))];
 function meets(r, skills) {
   if (!r.level) return { ok: true, missing: [] };
   const list = (skills || []).map((s) => ({ name: s.name, lv: levelOf(s.xp || 0) }));
@@ -663,7 +665,9 @@ function roundLump(c, a, b) {
   return [via, b];
 }
 // a spot he can really stand on: anything inside a wall is moved out to its nearest side
-export function clearSpot(p) {
+// (moving out of one thing can put him in the next, so it is looked at until he stands clear of them all)
+export function clearSpot(p) { let q = p; for (let i = 0; i < 4; i++) { const n = clearOnce(q); if (n === q || Math.hypot(n.x - q.x, n.z - q.z) < 0.02) return n; q = n; } return q; }
+function clearOnce(p) {
   if (inHome(p)) return p;
   { // in the cafe he keeps to the open floor, clear of the counter, the desk and the shelves, unless he is going to one of his own spots there; and nobody stands in its walls
     const l = CAFE.local(p), own = [CAFE.pc, CAFE.pcVia, CAFE.nook, CAFE.nookVia, CAFE.doorIn, CAFE.doorOut].some((q) => dist(p, q) < 0.3), W = CAFE.hw + 0.7, D = CAFE.hd + 0.7;

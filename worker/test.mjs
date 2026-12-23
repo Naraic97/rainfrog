@@ -532,8 +532,7 @@ test('it can only make what its skills and interests allow, and says what is mis
   const flower = brain.placeCreation(sim, m, { kind: 'flower', where: 'here', name: 'A' }, T0);
   assert.ok(flower.creation, 'a flower is open to it from the start');
   const lib = brain.placeCreation(sim, m, { kind: 'library', where: 'here', name: 'B' }, T0);
-  assert.match(lib.error, /interest in something to do with book/);
-  assert.match(lib.error, /level 3/);
+  assert.match(lib.error, /do not know enough yet for a library/); assert.doesNotMatch(lib.error, /level|interest|need/i);
   // with the skill and the interest, it can; places need level ground and only one of each
   const skilled = { ...sim, xp: { 'old books': 80 }, seed: 1337 };
   const m2 = { ...m, interests: [{ name: 'old books', strength: 3 }] };
@@ -1577,9 +1576,9 @@ test('one subject cannot take every cafe visit, repeated wishes are folded, and 
   const mk = (name, desc, i) => ({ id: 'c' + i, kind: 'own', name, desc, x: 1, z: 1, at: T0 });
   const clay = [mk('clay bowl', 'a small damp clay bowl', 1), mk('clay drum', 'a small clay drum', 2)];
   const r = brain.placeCreation(sim2, { ...brain.emptyMind(), creations: clay }, { kind: 'own', where: 'hill', name: 'clay hollow', desc: 'a small clay hollow' }, T0 + 99_000_000, null, {});
-  assert.match(r.error || '', /already made 2 things very like that|cannot make/);
+  assert.match(r.error || '', /already made 2 things very like that|do not know enough/);
   const lots = Array.from({ length: 14 }, (_, i) => mk('thing ' + 'abcdefghijklmn'[i] + 'x', 'odd ' + 'qrstuvwxyzabcd'[i] + 'y', i));
-  assert.match(brain.placeCreation(sim2, { ...brain.emptyMind(), creations: lots }, { kind: 'own', where: 'hill', name: 'zebra', desc: 'striped' }, T0 + 99_000_000, null, { force: false }).error || '', /already have 14|cannot make/);
+  assert.match(brain.placeCreation(sim2, { ...brain.emptyMind(), creations: lots }, { kind: 'own', where: 'hill', name: 'zebra', desc: 'striped' }, T0 + 99_000_000, null, { force: false }).error || '', /already have 14|do not know enough/);
 });
 
 test('recordings he has heard are in his thinking, old "hear a real call" wishes are dropped, and making a thing sends him to read about it', async () => {
@@ -2367,10 +2366,8 @@ test('high: it changes how he thinks (style, foggy memory), slows him down, and 
   assert.equal(hemp.slowOf(m, T + MIN), 0.85); assert.equal(hemp.slowOf(m, T + 4 * 3600_000), 1);
   assert.equal(brain.publicState(sim, m, T + MIN, {}).high.phase, 'giggles');
   // slower: the same walk takes longer
-  const go = (slow) => { let st = { ...sim, slow, queue: [{ a: 'use', place: 'hill' }] }; for (let i = 1; i < 40; i++) { st = life.advance(st, T + i * 20 * MIN).state; st.slow = slow; const w = st.act && st.act.segs && st.act.segs.find((g) => g.k === 'walk'); if (w) return w; } return null; };
-  const a = go(1), b = go(0.5);
-  const walk = (w) => w;
-  assert.ok(a && b && walk(b).end - walk(b).start > 1.8 * (walk(a).end - walk(a).start), 'half speed doubles the walk');
+  const pace = (slow) => { let st = { ...sim, slow, queue: [{ a: 'use', place: 'hill' }] }, best = Infinity; for (let i = 1; i < 40; i++) { st = life.advance(st, T + i * 20 * MIN).state; st.slow = slow; for (const w of (st.act && st.act.segs) || []) if (w.k === 'walk') best = Math.min(best, (w.end - w.start) / Math.hypot(w.to.x - w.from.x, w.to.z - w.from.z)); } return best; };
+  assert.ok(pace(0.5) > 1.8 * pace(1), 'half speed doubles the walk');
 });
 test('things left on the offer table show up in the Gifts list, not only the log', () => {
   const T = 1_700_000_000_000;
@@ -3158,4 +3155,32 @@ test("Quill's home is what he chose to bring to it, and it has to stand up", asy
   for (let k = 0; k < 6; k++) r = H.work({ ...r.q, idea: H.readIdea('moss | inside | soft') }, 4);
   assert.equal(r.q.built.at(-1).n, 4); assert.match(r.came, /no room/);
   assert.match(H.homeLine(r.q), /over the top/);
+});
+
+test('sea water leaves its salt behind, by sun or by fire, and salt does what salt does', async () => {
+  const S = await import('./src/salt.js'), W = await import('./src/weathering.js'), HT = await import('./src/heat.js');
+  const now = Date.parse('2026-06-20T12:00:00Z'), shore = life.PLACES.shore, dry = { kind: 'clear', tempC: 22, humidity: 50, windKmh: 18, cloud: 5, day: true };
+  const pot = { id: 'p1', name: 'a fired clay bowl', fired: true, at: now }, req = (intent, on = []) => ({ intent, on, ids: ['p1'] }), sim = { weather: dry };
+  assert.ok(S.atSea(shore)); assert.ok(!S.atSea({ x: 0, z: 0 })); assert.ok(!S.atSea(life.PLACES.pond));
+  assert.equal(S.work({ pack: [] }, sim, req('to fill it with water'), [pot], [], { x: 0, z: 0 }, now), null);
+  const f = S.work({}, sim, req('to fill it with sea water'), [pot], [], shore, now); let full = { ...pot, ...f.edit.p1 }; assert.match(full.name, /of sea water/); assert.equal(full.sea.water, 100);
+  assert.match(S.work({}, sim, req('to scoop up some sea water'), [{ id: 'p1', name: 'a clay cup' }], [], shore, now).fact, /over his feet/);
+  assert.deepEqual(W.weather1(full, W.airAt(dry, 'hill'), 5), full);
+  // out in the summer sun it takes days; in a wet winter it never gets there; by the fire it takes minutes
+  const run = (item, wx, hours, fires = []) => { let m = { pack: [], out: [item], events: [], fires, weather: wx, seaAt: now }, t = now; for (let k = 0; k < hours * 10; k++) { t += 6 * 60_000; m = S.saltStep(life.initialState(now, 1337), m, t); } return m; };
+  const at = { ...full, x: 3, z: 3, y: 0, place: 'hill' };
+  assert.ok(run(at, dry, 6).out[0].sea.water > 40); const sun = run(at, dry, 40).out[0]; assert.match(sun.name, /crusted with white/); assert.ok(sun.sea.salt > 1.9); assert.ok(sun.model.parts.length > 4);
+  assert.ok(run(at, { kind: 'rain', tempC: 6, humidity: 95, windKmh: 14, rainMm: 1.5 }, 40).out[0].sea.salt < 0.6, 'rain washes it out');
+  const boil = run(at, { kind: 'overcast', tempC: 5, humidity: 85, windKmh: 10 }, 1.2, [{ id: 'f1', x: 3.3, z: 3.2, state: 'flames', fuel: 3 }]); assert.match(boil.out[0].name, /crusted/);
+  const wooden = run({ ...at, name: 'x', sea: { ...full.sea, pot: 'a bark cup' } }, dry, 1.4, [{ id: 'f1', x: 3.3, z: 3.2, state: 'flames', fuel: 3 }]); assert.equal(wooden.out.length, 0); assert.match(wooden.events.at(-1).label, /boiled dry/);
+  // scraped up, it keeps food
+  const sc = S.work({}, sim, req('to scrape the white crust off'), [{ ...sun, id: 'p1' }], [], shore, now), salt = { id: 'p2', ...sc.made[0] }; assert.equal(salt.salt, 2); assert.equal(sc.edit.p1.name, 'a fired clay bowl'); assert.equal(W.kindOf(salt.name).id, 'salt');
+  const food = { id: 'p3', name: 'a fat worm', at: now }, c = S.work({}, sim, req('to rub them all over it'), [salt, food], [], { x: 0, z: 0 }, now); assert.equal(c.edit.p3.salted, 1); assert.equal(c.edit.p2.salt, 1);
+  const age = (i) => { let n = 0; while (!(i.marks || []).includes('rotten') && n < 400) { i = W.weather1(i, W.airAt({ kind: 'overcast', tempC: 14, humidity: 90, windKmh: 5 }, 'burrow'), 1); n++; } return n; };
+  assert.ok(age({ ...food, ...c.edit.p3 }) > 4 * age(food), 'salted keeps far longer');
+  // ice, plants, fire, water
+  assert.deepEqual(S.work({}, sim, req('to sprinkle it on the ice'), [{ ...salt, salt: 1 }, { id: 'p9', name: 'a sheet of clear ice' }], [], { x: 0, z: 0 }, now).used.sort(), ['p2', 'p9']);
+  const pl = { type: 'made', c: { id: 'c1', kind: 'plant', watered: now } }, sp = S.work({}, sim, req('to water it'), [full], [pl], { x: 0, z: 0 }, now); assert.equal(sp.plant.id, 'c1'); assert.equal(brain.plantState(S.plantSalted(pl.c, now, 1), now), 'wilting');
+  assert.equal(S.work({ fires: [{ id: 'f1', state: 'flames', x: 0, z: 0 }] }, sim, req('to throw a pinch into the fire'), [salt], [{ type: 'fire', id: 'f1' }], { x: 1, z: 0 }, now).tint, 'f1');
+  assert.equal(HT.heatFor([pot, salt]).id, 'glaze'); assert.equal(W.kindOf('a clay bowl of sea water').id, 'clay');
 });

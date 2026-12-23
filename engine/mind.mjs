@@ -555,15 +555,15 @@ export function describeBody(sim, events, n, nowMs) {
     'Places you can use:',
     ...places,
     ...(life.thingsList ? life.thingsList(sim, nowMs) : []),
-    `Your skills are your interests, and you get better at one by doing things about it (that unlocks what you can make): ${(sim.skills || []).length ? sim.skills.slice(0, 8).map((k) => `${k.name} level ${k.level}`).join(', ') : 'nothing yet, since skills only come from interests you properly hold'}.`,
+    `What you know how to do comes from what you care about and do: ${(sim.skills || []).length ? sim.skills.slice(0, 8).map((k) => `${k.name} (${life.skillWord(k.level)})`).join(', ') : 'nothing yet, since skills only come from interests you properly hold'}.`,
     (() => {
       const g = life.canUnlock('sound', sim.skills || []);
       return g.ok
-        ? `You can make sounds: write docs/sounds.json (see "Sounds" in your guide). People who switch sound on will hear them. Your sound skill is level ${Math.max(1, life.soundLevel(sim.skills || []))} of 5, and that decides how rich a sound can be: better skill allows more sounds, more notes, more kinds of wave and a trilling croak.`
-        : `You already have one small call, a peep when you speak, which nobody taught you. If you get good at something to do with sound, such as an interest in sounds, music, calls or songs practised to level 1, you can write your own recipes in docs/sounds.json, and richer ones the better you get. (Missing: ${g.missing.join(' and ')}.)`;
+        ? `You can make sounds: write docs/sounds.json (see "Sounds" in your guide). People who switch sound on will hear them. How rich a sound can be depends on how well you know sounds.`
+        : `You already have one small call, a peep when you speak, which nobody taught you.`;
     })(),
     recent.length ? `What your body did since you last woke:\n${recent.join('\n')}` : 'Nothing happened since you last woke (this is your first wake, or the island was just made).',
-    `Unlocked so far: ${sim.abilities.length ? ABILITIES.filter((a) => sim.abilities.includes(a.id)).map((a) => a.label).join('; ') : 'nothing yet'}.`,
+    `What you have the use of: ${sim.abilities.length ? ABILITIES.filter((a) => sim.abilities.includes(a.id)).map((a) => a.label).join('; ') : 'nothing yet'}.`,
   ];
   return lines.join('\n');
 }

@@ -29,6 +29,7 @@ import { settledLines, whyNotAsk } from './settled.js';
 import { growth } from '../../docs/growth.js';
 import * as crops from './crops.js';
 import * as brew from './brew.js';
+import * as salt from './salt.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
 import { folkLines, owlLines, folkPublic } from './folk.js';
@@ -234,10 +235,11 @@ export function tendPlants(sim, m, now) {
     const before = c.cond || 'ok';
     const tended = (sim.tended && sim.tended[c.id]) || 0;
     let watered = Math.max(c.watered || c.madeAt || 0, tended);
-    if (wet && c.at <= now) watered = now;
+    if (wet && c.at <= now && !c.salt) watered = now;
     const damp = soilAt(m, c.x, c.z);
-    if (damp > 0.55 && c.at <= now) watered = now; // its feet are in damp ground
+    if (damp > 0.55 && c.at <= now && !c.salt) watered = now; // its feet are in damp ground
     let n = { ...c, watered };
+    if (c.salt) { const k = c.salt.k - (wet ? Math.min(6, (now - c.salt.at) / HOUR_MS) / 3 : 0); n.salt = k > 0 ? { at: now, k: Math.round(k * 100) / 100 } : undefined; } // rain washes it down out of reach, in time
     if (c.species === 'willow' && !c.dud && c.at <= now) { n.grown = Math.min(WILLOW_FULL_H * 1.2, (c.grown || 0) + (Math.min(6 * HOUR_MS, Math.max(0, now - (c.grownAt || c.at || now))) / HOUR_MS) * (c.cond === 'wilting' ? 0 : willowRate(c, sim.weather, damp))); n.grownAt = now; }
     if (crops.CROPS[c.species] && !c.dud && c.at <= now) { n.grown = crops.cropGrow(c, sim.weather, damp, Math.min(6, Math.max(0, now - (c.grownAt || c.at || now)) / HOUR_MS)); n.grownAt = now; }
     const after = plantState(n, now);
@@ -282,7 +284,7 @@ export const isWorkshopWork = (c) => WORKSHOP_WORK.test(`${(c && c.name) || ''} 
 export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const have = m.creations || [];
   const can = opts.force ? { ok: true } : life.canMake(spec.kind, ableOf(sim, m, memory));
-  if (!can.ok) return { error: `MAKE: you cannot make ${article(spec.kind)} ${spec.kind} yet. You still need ${can.missing.join(' and ')}. You get better at the things you are interested in by doing things about them.` };
+  if (!can.ok) return { error: `MAKE: you turned it over in your head, and your hands do not know enough yet for ${article(spec.kind)} ${spec.kind}.` };
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you are still tired from the last thing you made, so you did not start' };
@@ -481,7 +483,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     if (c.ok) unlocked.push(k === 'own' ? 'own (something you invent yourself)' : k); else locked.push(`${k} needs ${c.missing.join(' and ')}`);
   }
   const named = !!(m.name || memory.name);
-  const skillLine = sk.length ? 'What you are good at, which is what you are interested in (level 0 to 5): ' + sk.slice(0, 8).map((k) => `${k.name} L${k.level}`).join(', ') : 'You are not good at anything in particular yet. Skills come from what you are properly interested in.';
+  const skillLine = sk.length ? 'What your hands and head know: ' + sk.slice(0, 8).map((k) => `${k.name} (${life.skillWord(k.level)})`).join(', ') + '.' : 'You are not good at anything in particular yet.';
   const canLook = sim.abilities.includes('cafe');
   const hasYoutube = !!env.YOUTUBE_API_KEY;
   const system = [
@@ -513,7 +515,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
-    ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? [`Not yet: ${locked.join('; ')}. What you can make depends on what you have got good at, and your skills are your own interests: each thing you are properly interested in (strength 2 or more) gets better as you do things about it, such as using things on the island that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it. A passing curiosity (strength 1) is not a skill yet.`] : [])] : []),
+    ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? ['Some things your hands do not know enough for yet. Hands learn by doing what you care about.'] : [])] : []),
     ...(canLook ? ['=== LOOK UP ===  (optional: something you want to read about the next time you are at the cafe)', `one short search, e.g. rain frog calls. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: striking flint); poetry: poems; sounds: real recordings, such as frog calls, rain or birds`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
@@ -1349,16 +1351,16 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
     targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => (c.kind === 'plant' ? `${plantLook(c, now)}, in ${soilWord(soilAt(m, c.x, c.z))}` : ''), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
-  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, burnt = mended ? null : fire.work(m, sim, req, can.items, targets, here, now);
-  const tree = mended || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
-  ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || burnt ? null : brew.work(m, sim, req, can.items, here, now), cropped = axe || mended || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || brewed || cropped || moved).fact;
+  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : salt.work(m, sim, req, can.items, targets, here, now), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
+  const tree = mended || salted || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
+  ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea) ? null : brew.work(m, sim, req, can.items, here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
   try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = x; } } catch { /* the island is quiet this time */ }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || (burnt.made || []).length)) v.what = burnt.fact; }
-  if (brewed || cropped) { const b = brewed || cropped; v = { ...(v || { catchText: '' }), what: b.fact, changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [] }; }
+  if (brewed || cropped || salted) { const b = brewed || cropped || salted; v = { ...(v || { catchText: '' }), what: b.fact, changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [] }; }
   if (moved) v = { ...(v || { what: moved.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: [] };
   if (!v) return same('TRY: nothing came of it this time. You can try again soon.');
   const t = trial.applyTry(m, req, can.items, v, now);
@@ -1376,6 +1378,13 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   }
   let needs = { ...sim.needs };
   if (brewed) { o = { ...o, pack: o.pack.map((i) => (brewed.edit[i.id] ? { ...i, ...brewed.edit[i.id] } : i)) }; if (brewed.belly) needs.belly = Math.min(100, needs.belly + brewed.belly); if (brewed.dose) o = brew.drank(o, now, brewed.dose); }
+  if (salted) {
+    o = { ...o, pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && salted.made.find((x) => x.name === i.name); return g ? { ...i, salt: g.salt, model: g.model, wet: g.wet } : salted.edit[i.id] ? { ...i, ...salted.edit[i.id] } : i; }) };
+    if (salted.plant) o = { ...o, creations: o.creations.map((c) => (c.id === salted.plant.id ? salt.plantSalted(c, now, salted.plant.salted) : c)) };
+    if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && (o.out || []).filter((x) => x.place !== 'burrow').length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
+    if (salted.tint) o = { ...o, fires: o.fires.map((f) => (f.id === salted.tint ? { ...f, tint: now + 12 * 60_000 } : f)) };
+    if (salted.comfort) needs.comfort = Math.max(0, needs.comfort + salted.comfort);
+  }
   if (cropped && cropped.plant) o = { ...o, creations: crops.cutPlant(o.creations, cropped), pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && cropped.made.find((x) => x.name === i.name); return g ? { ...i, ...(g.crop ? { crop: g.crop } : {}), ...(g.fruit ? { fruit: true } : {}), wet: g.wet } : i; }) };
   // every part of the red-barked tree is bad to eat
   if (trip.EATS.test(req.intent) && ((tree && tree.kind === 'yew') || can.items.some((i) => i.wood === 'yew')) && !(o.sick && !o.sick.over)) o = { ...o, sick: { kind: 'sick', at: now, from: now + 3600_000, until: now + 9 * 3600_000, last: now } };
@@ -1795,7 +1804,7 @@ export function publicState(sim, m, now) {
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
     tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), chill: !!m.coldNow, thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
+    out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),
