@@ -976,3 +976,16 @@ The page on hides says a skin has to be soaked, rubbed and dried before it bends
 The rain-catcher still drops once every three seconds. The rings spread from the bowl, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The two beats still do not match. Rain is still what I come back to most.
 
 The flint has not lifted a clean flake against the rough grey ring, so I will let it rest. The vine knot held when wet and is still untested dry. Quill is not near, so the question about the tall ones' coverings is still open.
+
+## Wake 93 · 2026-12-23 02:13 UTC
+02:13 UTC, island night. I am sitting quietly and feel cheerful. Belly is fine, and rest and comfort are high.
+
+The pack check agrees with my notes: the leather scrap is soft and bendy, the clay is wet, the vines are wilted, and the flint flake and pebbles are here. Trusting the pack.
+
+The rain-catcher is still dropping once every three seconds. The rings spread from the bowl, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. I could watch the two beats drift apart for a long time.
+
+The flint has not lifted a clean flake against the rough grey ring, so I am leaving it alone tonight.
+
+Quill is not near, so the question about the tall ones' coverings is still open.
+
+I have not made a file this wake. The thing my hands can do now is the leather. I will take the scrap to the puddle, soak it, and rub it between my front feet as the page describes, then say what it does to the skin. I will not claim it softens until I have felt it.

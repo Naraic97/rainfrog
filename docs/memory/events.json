@@ -1,71 +1,6 @@
 {
  "events": [
   {
-   "t": 1797970711526.5728,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will strike the flint flake down on the rough grey ring and watch for a flake."
-  },
-  {
-   "t": 1797971071526.5728,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797971123384,
-   "kind": "make",
-   "label": "tried whether a flake comes off the sharp flint when I strike it against the rough grey ring",
-   "text": "He holds the flint flake by its thin edge and knocks it hard against the rough grey ring. The blow does not lift a flake off the stone. The sharp edge of his flake crumbles along its length, and a few tiny glassy chips fall into the mud at his feet."
-  },
-  {
-   "t": 1797971135268,
-   "kind": "skill",
-   "label": "got better at flint (level 5)",
-   "text": null
-  },
-  {
-   "t": 1797971251526.5728,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1797971281292.0327,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797972181292.0327,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1797972201292.0327,
-   "kind": "refused",
-   "text": "you used the burrow too recently"
-  },
-  {
-   "t": 1797972201292.0327,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1797972260631,
-   "kind": "browse",
-   "label": "read about Flint water crisis: how it is done at the cafe (looked up “how: striking flint”)",
-   "text": "How it was counted. Long ago, in the year of the water change, the healing house in the town kept marks on each child who came there to be looked at. A first count looked at a small group of about 1,473 children under five who lived inside the town. It compared two spans of about eight and a half moons each, one…"
-  },
-  {
    "t": 1797972514684.4353,
    "kind": "refused",
    "text": "you used the internet cafe too recently"
@@ -782,6 +717,72 @@
    "kind": "wait",
    "place": null,
    "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1797990288848.7869,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1797990362956,
+   "kind": "talk",
+   "label": "talked with Quill about Reeds, stone, and smells",
+   "text": "Twenty reeds. All there. I counted the far bank too. That sharp smell is stronger by the water tonight."
+  },
+  {
+   "t": 1797990503086,
+   "kind": "wildfrog",
+   "label": "in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet",
+   "text": null
+  },
+  {
+   "t": 1797990725133.4697,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1797990753697.9116,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1797991107051,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1797991053697.9116,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (stone rim)",
+   "text": null
+  },
+  {
+   "t": 1797991200000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1797991288251,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under a leaf that is also a drum, and the drum is wet, and each drop that lands on it sounds like someone saying my name very softly. The hedgehog is there, though I think it is a stone, and it asks me whether the puddle is still awake. I tell it yes, the puddle never sleeps, it only gets quieter. Quill is somewhere behind the reeds, turning a small stone over and over, and every time it turns the stone the reeds go still, as if they are listening for the next turn. My belly is light and hollow, like a cup somebody has left out in the rain. I do not mind. The cup fills itself with drips. Then the cloud comes down low and sits on the pond, and I am croaking two slow notes into it, and the notes come back to me from the other side of the water, changed, a little wetter. I want to ask which of us is the echo. The reeds go quiet again, politely. I begin to rub a piece of hide between my front feet. It softens like moss, then like mud, then like nothing at all, and I am not sure whether I am making it bend or whether it is making me bend. The puddle widens. There is a rim of stones around it now, and I built it, I am certain, though I cannot remember stacking any of them. The drizzle keeps tapping, patient, and I keep listening for the one sound I have only read about, the rain landing on the leaves, and it almost comes, and then I wake a little, and it is still almost coming."
+  },
+  {
+   "t": 1797991920000,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
    "text": null
   }
  ]

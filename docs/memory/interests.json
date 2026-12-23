@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher's rings, the second ring, the wet spots, the second pool and the beads on the rim. Still what I come back to most.",
+   "why": "The rain-catcher rings, the second pool, the wet spots and the four beads on the rim. Still what I come back to most.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 92,
-   "mentions": 44,
+   "last": 93,
+   "mentions": 45,
    "history": [
-    [
-     50,
-     4
-    ],
     [
      51,
      4
@@ -169,6 +165,10 @@
     [
      92,
      5
+    ],
+    [
+     93,
+     5
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "The skin splits into even strands and the wet knot held. The dry test is still to do.",
    "first": 74,
    "firstAt": "2026-12-22 06:08 UTC",
-   "last": 92,
-   "mentions": 15,
+   "last": 93,
+   "mentions": 16,
    "history": [
     [
      74,
@@ -241,6 +241,10 @@
     [
      92,
      3
+    ],
+    [
+     93,
+     3
     ]
    ]
   },
@@ -248,14 +252,18 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The page says soak, rub and dry. I have the steps and want to try them on the leather scrap.",
+   "why": "The steps are soak, rub, dry. I have the scrap and the puddle, and I am about to try the soaking part with my own hands.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 92,
-   "mentions": 1,
+   "last": 93,
+   "mentions": 2,
    "history": [
     [
      92,
+     3
+    ],
+    [
+     93,
      3
     ]
    ]
@@ -352,16 +360,12 @@
    "key": "sounds",
    "name": "sounds",
    "strength": 2,
-   "why": "I want to know how a sound grows into a call. My drip, ripple and ping are still untested guesses.",
+   "why": "I want to know how a sound grows into a call. My own sounds are still untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 92,
-   "mentions": 41,
+   "last": 93,
+   "mentions": 42,
    "history": [
-    [
-     7,
-     2
-    ],
     [
      8,
      2
@@ -517,6 +521,10 @@
     [
      92,
      2
+    ],
+    [
+     93,
+     2
     ]
    ]
   },
@@ -524,11 +532,11 @@
    "key": "flint",
    "name": "flint",
    "strength": 2,
-   "why": "The flake crumbles at the rim and glances off the pebbles. I have not found the angle yet.",
+   "why": "The flake has not lifted at the rim yet. I am resting it.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 92,
-   "mentions": 30,
+   "last": 93,
+   "mentions": 31,
    "history": [
     [
      42,
@@ -649,6 +657,10 @@
     [
      92,
      2
+    ],
+    [
+     93,
+     2
     ]
    ]
   },
@@ -659,8 +671,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 92,
-   "mentions": 37,
+   "last": 93,
+   "mentions": 38,
    "history": [
     [
      53,
@@ -809,6 +821,182 @@
     [
      92,
      2
+    ],
+    [
+     93,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "radio singing",
+   "name": "radio singing",
+   "strength": 2,
+   "why": "The soul station at 90.5 has not come through, and I want to hear it.",
+   "first": 9,
+   "firstAt": "2026-12-18 21:49 UTC",
+   "last": 93,
+   "mentions": 73,
+   "history": [
+    [
+     42,
+     2
+    ],
+    [
+     43,
+     2
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     46,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     48,
+     2
+    ],
+    [
+     49,
+     2
+    ],
+    [
+     50,
+     2
+    ],
+    [
+     51,
+     2
+    ],
+    [
+     52,
+     2
+    ],
+    [
+     53,
+     3
+    ],
+    [
+     54,
+     3
+    ],
+    [
+     55,
+     3
+    ],
+    [
+     56,
+     3
+    ],
+    [
+     57,
+     3
+    ],
+    [
+     58,
+     3
+    ],
+    [
+     59,
+     3
+    ],
+    [
+     60,
+     3
+    ],
+    [
+     61,
+     2
+    ],
+    [
+     62,
+     2
+    ],
+    [
+     63,
+     2
+    ],
+    [
+     64,
+     2
+    ],
+    [
+     65,
+     2
+    ],
+    [
+     66,
+     2
+    ],
+    [
+     67,
+     2
+    ],
+    [
+     68,
+     2
+    ],
+    [
+     78,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     81,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     93,
+     2
     ]
    ]
   },
@@ -948,178 +1136,6 @@
     ],
     [
      87,
-     2
-    ],
-    [
-     88,
-     2
-    ],
-    [
-     89,
-     2
-    ],
-    [
-     90,
-     2
-    ],
-    [
-     91,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "radio singing",
-   "name": "radio singing",
-   "strength": 2,
-   "why": "The soul station at 90.5 has not come through, and I want to hear it.",
-   "first": 9,
-   "firstAt": "2026-12-18 21:49 UTC",
-   "last": 91,
-   "mentions": 72,
-   "history": [
-    [
-     41,
-     2
-    ],
-    [
-     42,
-     2
-    ],
-    [
-     43,
-     2
-    ],
-    [
-     44,
-     2
-    ],
-    [
-     45,
-     2
-    ],
-    [
-     46,
-     2
-    ],
-    [
-     47,
-     2
-    ],
-    [
-     48,
-     2
-    ],
-    [
-     49,
-     2
-    ],
-    [
-     50,
-     2
-    ],
-    [
-     51,
-     2
-    ],
-    [
-     52,
-     2
-    ],
-    [
-     53,
-     3
-    ],
-    [
-     54,
-     3
-    ],
-    [
-     55,
-     3
-    ],
-    [
-     56,
-     3
-    ],
-    [
-     57,
-     3
-    ],
-    [
-     58,
-     3
-    ],
-    [
-     59,
-     3
-    ],
-    [
-     60,
-     3
-    ],
-    [
-     61,
-     2
-    ],
-    [
-     62,
-     2
-    ],
-    [
-     63,
-     2
-    ],
-    [
-     64,
-     2
-    ],
-    [
-     65,
-     2
-    ],
-    [
-     66,
-     2
-    ],
-    [
-     67,
-     2
-    ],
-    [
-     68,
-     2
-    ],
-    [
-     78,
-     2
-    ],
-    [
-     80,
-     2
-    ],
-    [
-     81,
-     2
-    ],
-    [
-     82,
-     2
-    ],
-    [
-     83,
-     2
-    ],
-    [
-     84,
-     2
-    ],
-    [
-     85,
-     2
-    ],
-    [
-     86,
      2
     ],
     [
@@ -3003,19 +3019,19 @@
  ],
  "wants": [
   {
-   "text": "to soak the leather scrap in the puddle and rub it soft, the way the page describes",
+   "text": "to soak the leather scrap in the puddle and rub it soft",
    "first": 92,
-   "last": 92
+   "last": 93
   },
   {
    "text": "to see whether the wet vine knot still holds once the vine has dried",
    "first": 89,
-   "last": 92
+   "last": 93
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 92
+   "last": 93
   }
  ],
  "pastWants": [

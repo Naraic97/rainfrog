@@ -1,29 +1,16 @@
 {
- "t": 1797990263232,
+ "t": 1797992004827,
  "pos": {
-  "name": "the internet cafe",
-  "x": -9.1,
-  "z": -2.55,
-  "uses": {
-   "browse": {
-    "doing": "at the cafe, looking things up",
-    "minutes": 5,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 35,
-     "social": 10
-    },
-    "requires": "cafe"
-   }
-  }
+  "x": 5.5,
+  "z": -4.5
  },
- "yaw": -2.0019350675136787,
+ "yaw": 2.256525837701183,
  "needs": {
-  "belly": 64.53464061550557,
-  "rest": 77.83871192899583,
-  "social": 97.65043254394533,
-  "curiosity": 98.47564881591798,
-  "comfort": 91.00901881306969
+  "belly": 58.01571079345699,
+  "rest": 99.88218472222222,
+  "social": 95.26039433232056,
+  "curiosity": 95.5287388888889,
+  "comfort": 99.76436944444444
  },
  "cooldowns": {
   "wander": 1797967738743.4158,
@@ -91,9 +78,10 @@
   "greet:v332955": 1797969533028.4004,
   "greet:v332956": 1797974258011.479,
   "greet:v332957": 1797980401962.1309,
-  "touch:cmxx51r2h": 1797985153095.1655,
+  "touch:cmxx51r2h": 1797993900000,
   "greet:v332958": 1797985688765.6128,
-  "greet:v332959": 1797990640144.0613
+  "greet:v332959": 1797990640144.0613,
+  "greet:v332961": 1798001525133.4697
  },
  "queue": [
   {
@@ -101,24 +89,16 @@
    "place": "puddle"
   },
   {
-   "a": "wait",
-   "minutes": 5
-  },
-  {
-   "a": "touch",
-   "thing": "stone rim"
+   "a": "use",
+   "place": "puddle"
   },
   {
    "a": "wait",
    "minutes": 10
   },
   {
-   "a": "go",
-   "place": "workshop"
-  },
-  {
-   "a": "wait",
-   "minutes": 5
+   "a": "think",
+   "text": "The leather is in the wet. Now I see if it softens."
   }
  ],
  "recent": [
@@ -126,10 +106,10 @@
   "go",
   "go",
   "use:cafe",
+  "think",
+  "greet",
   "go",
-  "go",
-  "use:cafe",
-  "think"
+  "touch"
  ],
  "act": {
   "kind": "wait",
@@ -137,35 +117,22 @@
   "segs": [
    {
     "k": "do",
-    "start": 1797989988848.7869,
-    "end": 1797990288848.7869,
+    "start": 1797991920000,
+    "end": 1797992520000,
     "at": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
-     "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
-      }
-     }
+     "x": 5.5,
+     "z": -4.5
     },
-    "planned": 300000,
+    "planned": 600000,
     "use": "wait",
-    "doing": "reading what is on the cafe screen"
+    "doing": "sitting quietly"
    }
   ],
-  "start": 1797989988848.7869,
-  "end": 1797990288848.7869,
+  "start": 1797991920000,
+  "end": 1797992520000,
   "intent": {
    "a": "wait",
-   "minutes": 5
+   "minutes": 10
   }
  },
  "seed": 1337,
@@ -179,15 +146,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1797989880065,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 6,
+  "at": 1797991719584,
+  "kind": "partly",
+  "code": 2,
+  "tempC": 6.9,
   "rainMm": 0,
-  "windKmh": 18,
-  "cloud": 67,
+  "windKmh": 16,
+  "cloud": 60,
   "day": true,
-  "humidity": 80,
+  "humidity": 72,
   "own": true
  },
  "things": [
@@ -307,7 +274,7 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -431,7 +398,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -447,7 +414,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1797990242148,
+   "watered": 1797991961427,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -614,7 +581,7 @@
    ],
    "designOk": true,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -737,7 +704,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -957,7 +924,7 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1173,7 +1140,11 @@
    "designRev": 4,
    "designTries": 0,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
     "slump": 0
    }
   },
@@ -1340,7 +1311,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1465,7 +1436,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1856,7 +1827,7 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -2075,7 +2046,7 @@
    "greyFix": 1,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -2176,7 +2147,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -2300,7 +2271,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 23.2,
+    "wet": 22.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -2720,14 +2691,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1797990242148,
+   "watered": 1797991961427,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 8.114195527988011,
+   "grown": 8.578957752060006,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1797990242148,
+   "grownAt": 1797991961427,
    "sawLook": "a twig standing in the ground, its buds grown fat, each with a green tip to it"
   }
  ],
@@ -2738,7 +2709,7 @@
   "youtube rain frog call recording": 34.5,
   "calls": 7.5,
   "sounds": 15,
-  "stones and sprouts": 62.5,
+  "stones and sprouts": 64.52,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
   "rain drums": 73.02,
@@ -2831,6 +2802,10 @@
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats"
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening"
   }
  ],
  "tended": {
@@ -2843,7 +2818,7 @@
   "cmxuh9spo": 1797800008857.6648,
   "cmxwrhc9s": 1797840198861.9143,
   "cmxv19vsx": 1797961727459.0103,
-  "cmxx51r2h": 1797982453095.1655
+  "cmxx51r2h": 1797991200000
  },
  "slow": 1,
  "taste": {
@@ -2862,49 +2837,49 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 52,
+ "chill": 62,
  "radioStay": "https://ice1.somafm.com/thistle-128-mp3",
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 507.02,
+   "xp": 510.02,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 374.8,
+   "xp": 376.8,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 356.9,
+   "xp": 361.92,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 295.02,
+   "xp": 298.02,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 277.42,
+   "xp": 282.42,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 245.6,
+   "xp": 248.6,
    "level": 5
   },
   {
    "key": "flint",
    "name": "flint",
-   "xp": 221.6,
+   "xp": 226.6,
    "level": 5
   },
   {
@@ -2958,13 +2933,13 @@
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 84,
+   "xp": 86,
    "level": 3
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 78.6,
+   "xp": 80.6,
    "level": 3
   },
   {
@@ -2982,9 +2957,15 @@
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats",
-   "xp": 8,
+   "xp": 11,
    "level": 1
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "xp": 2,
+   "level": 0
   }
  ],
- "plannedAt": 1797990271283
+ "plannedAt": 1797992016212
 }
