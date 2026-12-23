@@ -1,18 +1,19 @@
 // Tadpoles and water beetles in the shallows. A few always potter about; when he hunts, the ones he has stirred up bolt (life.js, critterAt).
-import { PLACES, critterAt } from './life.js?v=20261221zzzza';
-import { POND, WATER_Y } from './terrain.js?v=20261221zzzza';
+import { PLACES, critterAt } from './life.js?v=20261221zzzzb';
+import { POND, WATER_Y } from './terrain.js?v=20261221zzzzb';
 
 export function makeCritters(THREE, scene) {
-  const skin = new THREE.MeshStandardMaterial({ color: 0x2c2a22, roughness: 0.35 }), shell = new THREE.MeshStandardMaterial({ color: 0x1d2b22, roughness: 0.2, metalness: 0.35 }), pale = new THREE.MeshStandardMaterial({ color: 0xe8dfc4 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0x2f3834, roughness: 1, transparent: true, opacity: 0.72 }), shell = new THREE.MeshStandardMaterial({ color: 0x1d2b22, roughness: 0.2, metalness: 0.35 }), pale = new THREE.MeshStandardMaterial({ color: 0xa9b8ac, transparent: true, opacity: 0.6 });
   const headG = new THREE.SphereGeometry(0.075, 12, 8), tailG = new THREE.BufferGeometry(), legG = new THREE.CylinderGeometry(0.006, 0.004, 0.13, 4), eyeG = new THREE.SphereGeometry(0.014, 6, 5);
   tailG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.012, 0, 0.0, 0.05, -0.1, 0, -0.04, -0.1, 0, 0.045, -0.17, 0, -0.035, -0.17, 0, 0.004, -0.29], 3)); tailG.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4]); tailG.computeVertexNormals();
-  const tailM = new THREE.MeshStandardMaterial({ color: 0x4a4536, roughness: 0.5, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+  const tailM = new THREE.MeshStandardMaterial({ color: 0x47544f, roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
   function one() {
     const g = new THREE.Group(), tad = new THREE.Group(), bug = new THREE.Group();
     const h = new THREE.Mesh(headG, skin); h.scale.set(0.9, 0.72, 1.2); const tail = new THREE.Mesh(tailG, tailM); tail.position.z = -0.06; tad.add(h, tail);
     for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeG, pale); e.position.set(s * 0.045, 0.035, 0.05); tad.add(e); }
     const b = new THREE.Mesh(headG, shell); b.scale.set(0.85, 0.55, 1.25); const n = new THREE.Mesh(headG, shell); n.scale.setScalar(0.45); n.position.z = 0.095; bug.add(b, n);
     const legs = []; for (const s of [-1, 1]) for (const z of [0.05, 0, -0.05]) { const l = new THREE.Mesh(legG, shell); l.position.set(s * 0.09, 0, z); l.rotation.z = 1.571; bug.add(l); legs.push({ l, s, z }); }
+    tad.traverse((o) => { o.renderOrder = 2; }); // seen through the water: drawn after it and faintly, so its colour comes through them
     g.add(tad, bug); g.visible = false; scene.add(g);
     return { g, tad, bug, tail, legs, x: 0, z: 0, yaw: 0, vis: 0 };
   }
@@ -35,11 +36,11 @@ export function makeCritters(THREE, scene) {
         let x = kx + Math.cos(a) * r, z = kz + Math.sin(a * 1.2) * r; const s = Math.hypot(x - frog.group.position.x, z - frog.group.position.z); // they keep out of his way
         if (s < 1.3) { x += ((x - frog.group.position.x) / (s || 1)) * (1.3 - s); z += ((z - frog.group.position.z) / (s || 1)) * (1.3 - s); }
         { const w = Math.hypot(x - POND.x, z - POND.z), m = 2.8 - (i % 3) * 0.2; if (w > m) { x = POND.x + ((x - POND.x) / w) * m; z = POND.z + ((z - POND.z) / w) * m; } } o.g.visible = true; o.g.scale.setScalar(0.85 + (i % 3) * 0.12);
-        place(o, o.x ? o.x + (x - o.x) * 0.06 : x, o.z ? o.z + (z - o.z) * 0.06 : z, WATER_Y + 0.015, i % 4 === 3 ? 'beetle' : 'tadpole', t, s < 1.6, i);
+        place(o, o.x ? o.x + (x - o.x) * 0.06 : x, o.z ? o.z + (z - o.z) * 0.06 : z, WATER_Y + (i % 4 === 3 ? 0.012 : -0.045), i % 4 === 3 ? 'beetle' : 'tadpole', t, s < 1.6, i);
       });
       prey.forEach((o, j) => {
         if (!c || !seg) { o.g.visible = false; o.x = 0; return; }
-        const w = critterAt(seg, c.k, j, c.u, seed); let x = w.x, z = w.z, y = WATER_Y + 0.02, show = w.out && c.u < 0.96, size = 1.35;
+        const w = critterAt(seg, c.k, j, c.u, seed); let x = w.x, z = w.z, y = WATER_Y + (w.kind === 'tadpole' ? -0.03 : 0.015), show = w.out && c.u < 0.96, size = 1.35;
         if (j === 0 && c.u >= 0.7) { // the one he is after
           frog.strikePoint(strike);
           if (c.hit) { const v = Math.min(1, (c.u - 0.7) / 0.035); x += (strike.x - x) * v; y += (strike.y - y) * v; z += (strike.z - z) * v; if (c.u > 0.735) show = false; } else { const v = Math.min(1, (c.u - 0.72) / 0.1), a = Math.atan2(POND.z - z, POND.x - x) + 0.5; if (v > 0) { x += Math.cos(a) * v * 1.1; z += Math.sin(a) * v * 1.1; } if (c.u > 0.83) show = false; }
