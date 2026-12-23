@@ -91,6 +91,8 @@ const DRY_WORD = /\b(dried|dry|crisp|cured|seasoned|dead)\b/i, WET_WORD = /\b(we
 
 export function startWet(item) {
   const k = kindOf(item.name), own = cleanTraits(item.traits);
+  // a pad or a mat somebody made of dry stuff is dry, whatever the stuff was like when it grew. Only what is written of it can say so
+  if (['fibre', 'grass', 'moss', 'bark', 'shavings', 'wood'].includes(k.id) && !own.length && !WET_WORD.test(item.name || '') && !FRESH_WORD.test(item.name || '') && DRY_WORD.test(item.note || '') && !WET_WORD.test(item.note || '') && !FRESH_WORD.test(item.note || '')) return Math.min(k.start, 14);
   if (WET_WORD.test(item.name || '') || own.includes('wet')) return Math.max(80, k.start);
   if (DRY_WORD.test(item.name || '') || own.includes('dry')) return Math.min(12, k.start);
   if (FRESH_WORD.test(`${item.name || ''} ${item.note || ''}`) && ['wood', 'grass', 'fibre', 'flower'].includes(k.id)) return 70;

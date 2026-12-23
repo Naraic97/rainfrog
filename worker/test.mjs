@@ -3241,3 +3241,9 @@ test('shavings come off a stick with an edge, and rubbing, a cord or a bow can l
   const odds = (items, x = '') => { let c = 0; for (let i = 0; i < 400; i++) if (go(items, () => i / 400, 8, `to spin it until it smokes${x}`).lit) c++; return c; }; const cord = { id: 'p8', name: 'a length of twisted cord' }; assert.ok(odds([bow, ...set, sh]) > odds([cord, ...set, sh]) && odds([cord, ...set, sh]) > odds([...set, sh]) && odds([...set, sh]) > 0); assert.ok(odds([bow, ...set, sh], ' in the notch') > odds([bow, ...set, sh]));
   assert.ok(W.weather1({ name: sh.name, wet: 12 }, W.airAt({ kind: 'rain', tempC: 6, humidity: 95, rainMm: 2 }, 'hill'), 1).wet > 45, 'rain ruins them');
 });
+
+test('a thing made of dry stuff starts dry, and the pad Quill gave is put right once', async () => {
+  const W = await import('./src/weathering.js'), K = await import('./src/knots.js'), F = await import('./src/fire.js'), pad = { id: 'p25', name: 'a bark-shred pad', note: 'A flat, dry cushion of split bark with a few grass stems.' };
+  assert.equal(W.wetOf(pad), 14); assert.ok(W.wetOf({ name: 'some vines', note: 'Green and bendy.' }) > 60); assert.ok(W.wetOf({ name: 'a lump of clay', note: 'It goes dry in the sun.' }) > 50); assert.ok(F.tinderOf(pad) > 0.3);
+  const m = K.dryPad({ pack: [{ ...pad, wet: 65.6, key: 'green' }] }); assert.equal(m.pack[0].wet, 18); assert.match(W.conditionOf(m.pack[0]).text, /dried out/); const again = { ...m, pack: [{ ...pad, wet: 80 }] }; assert.equal(K.dryPad(again), again);
+});

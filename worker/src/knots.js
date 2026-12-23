@@ -35,4 +35,6 @@ export function note(pack, ids, req, what, { kindOf, wetOf }, now) {
   return pack.map((i) => (ids.includes(i.id) && BINDS.includes(kindOf(i.name).id) ? { ...i, knot: { wet: Math.round(wetOf(i) * 10) / 10, at: now } } : i));
 }
 // one time: the knot he has been carrying in his vines. He drew it tight again on the morning of the 23rd, half dry, and it held
+// and the pad Quill made him, which was dry when it was given and was taken for something freshly picked
+export const dryPad = (m) => (m.padDry ? m : { ...m, padDry: true, pack: (m.pack || []).map((i) => (/\bbark-shred pad\b/i.test(i.name || '') && i.wet > 40 ? { ...i, wet: 18, key: 'dry', dampH: 0, peak: undefined } : i)) });
 export function carried(m) { if (m.knotWet) return m; return { ...m, knotWet: true, pack: (m.pack || []).map((i) => (!i.knot && /\bvines\b/i.test(i.name || '') && (i.done || []).some((d) => /knot/i.test(d.now || '')) ? { ...i, knot: { wet: Math.min(34.2, Number.isFinite(i.wet) ? i.wet : 34.2), at: 1798013260297 } } : i)) }; }
