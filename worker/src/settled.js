@@ -5,6 +5,7 @@ export const askedBefore = (m, topic, now) => { const n = norm(topic); return n 
 // asking the cafe a third time in half a day, or for a sound he has already heard with his own ears
 export function whyNotAsk(m, topic, now) {
   const own = KNOWN.find(([id, re]) => (m.heardHere || {})[id] && re.test(topic)); if (own) return `you have heard ${own[2]} yourself, out on the island, so there was nothing left to ask`;
+  if (/^\s*(wikipedia\s*:\s*)?(read|go|carry) on\b/i.test(topic) || Object.entries(m.pages || {}).some(([t, p]) => p.next > 0 && norm(t) === norm(topic))) return null; // there is more of that page to read
   const n = askedBefore(m, topic, now); return n >= 2 ? `you have asked for that ${n} times today and the answer was the same each time` : null;
 }
 const COMMON = new Set('about after again also away back been before belly being came cafe chill cold come comfort could does done down drizzle eased fine first from full going good have hear here into just keep know last left like little long look made make many more most much need nothing once only over puddle radio rather really rest right same shall should some still such take than that them then there these they thing things think this those time today tonight until used very wait want well were what when where which while will with without work workshop would yesterday your'.split(' '));

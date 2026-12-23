@@ -275,6 +275,26 @@ export function articleText(plain, max = 9000) {
   }
   return readable(out.filter(Boolean).join('\n\n'), max);
 }
+// The real article, word for word, in parts he can take in at one sitting. Cut at its own headings where they fall well, and at the end of a sentence where they do not.
+export const PART = 3000;
+export function articleParts(plain, size = PART) {
+  const raw = String(plain || '').replace(/\r/g, '').replace(/\{\\displaystyle[^\n]*\n?/g, '').split(/\n=+\s*([^=\n]+?)\s*=+\s*\n/), secs = [{ h: null, b: raw[0].trim() }];
+  let skip = false; for (let i = 1; i < raw.length; i += 2) { const h = raw[i].trim(), b = (raw[i + 1] || '').trim(); skip = SKIP_SECTION.test(h); if (!skip && b) secs.push({ h, b }); }
+  const out = []; let cur = { heads: [], text: '' }; const push = () => { if (cur.text.trim()) out.push({ heads: cur.heads, text: cur.text.trim() }); cur = { heads: [], text: '' }; };
+  for (const { h, b } of secs) {
+    let rest = b, head = h; if (!rest) continue;
+    if (cur.text.length > size * 0.6 || (cur.text && cur.text.length + rest.length > size * 1.15)) push();
+    while (rest) { const room = size - cur.text.length, bit = rest.length <= room * 1.1 ? rest : readable(rest, Math.max(600, room)).replace(/…$/, ''); cur.text += `${cur.text ? '\n\n' : ''}${head ? `${head}\n` : ''}${bit}`; if (h && !cur.heads.includes(h)) cur.heads.push(h); rest = rest.slice(bit.length).trim(); head = rest && h ? `${h} (carried on)` : null; if (rest) push(); }
+  }
+  push(); return out;
+}
+// which part to open: the heading he asked for, the next one after where he stopped, or the first
+export function openPart(parts, { next = 0, heading = '' } = {}) {
+  const want = String(heading || '').toLowerCase().trim(); if (want) { const i = parts.findIndex((p) => p.heads.some((h) => h.toLowerCase() === want)), j = i >= 0 ? i : parts.findIndex((p) => p.heads.some((h) => h.toLowerCase().includes(want) || want.includes(h.toLowerCase()))); if (j >= 0) return j; }
+  return next > 0 && next < parts.length ? next : 0;
+}
+async function wholeText(base, title, getJson) { const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(title)}`).catch(() => null), page = d && d.query && Object.values(d.query.pages || {})[0]; return page && page.extract ? page.extract : ''; }
+function putPart(out, title, parts, i) { out.extract = parts[i].text; out.article = { title, part: i + 1, of: parts.length, heads: [...new Set(parts.slice(i + 1).flatMap((p) => p.heads))].slice(0, 16) }; }
 async function fullArticle(base, title, getJson, max) {
   const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(title)}`).catch(() => null);
   const page = d && d.query && Object.values(d.query.pages || {})[0];
@@ -335,6 +355,10 @@ async function browseOnce(topic, opts = {}) {
   try {
     if (source === 'wikipedia' || source === 'wikibooks') {
       const base = source === 'wikibooks' ? (opts.wikibooksBase || 'https://en.wikibooks.org') : (opts.wikiBase || 'https://en.wikipedia.org');
+      if (opts.open) { // going on with a page he has already begun
+        const parts = articleParts(await wholeText(base, opts.open.title, getJson)); if (!parts.length) return none();
+        out.title = text(opts.open.title, 100); out.results = [out.title]; out.url = `${base}/wiki/${encodeURIComponent(String(opts.open.title).replace(/ /g, '_'))}`; putPart(out, opts.open.title, parts, openPart(parts, opts.open)); return out;
+      }
       const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=10`);
       const pages = realPages(s.pages || [], q).slice(0, 4);
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
@@ -343,8 +367,8 @@ async function browseOnce(topic, opts = {}) {
       out.title = text(sum.title || pages[0].title, 100);
       out.extract = text(sum.extract || pages[0].description, 700);
       // the whole article, not just its opening lines
-      const whole = await fullArticle(base, sum.title || pages[0].title, getJson, 9000);
-      if (whole && whole.length > out.extract.length) out.extract = whole;
+      if (opts.paged) { const name = sum.title || pages[0].title, parts = articleParts(await wholeText(base, name, getJson)); if (parts.length) putPart(out, name, parts, openPart(parts, { next: (opts.pages || {})[name] })); }
+      else { const whole = await fullArticle(base, sum.title || pages[0].title, getJson, 9000); if (whole && whole.length > out.extract.length) out.extract = whole; }
       out.thumb = okThumb(sum.thumbnail && sum.thumbnail.source);
       const link = sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page;
       out.url = typeof link === 'string' && /^https:\/\/[a-z.]*wiki(pedia|books)\.org\//.test(link) ? link : null;
@@ -367,6 +391,8 @@ async function browseOnce(topic, opts = {}) {
         if (score >= Math.max(2, stems.length)) break;
       }
       if (best) { out.title = `${text(best.page.title, 80)}: how it is done`; out.extract = best.passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(best.page.title).replace(/ /g, '_'))}`; }
+      // the page itself, opened at the part that tells how, so he can go on from there
+      if (best && opts.paged) { const name = String(best.page.title), parts = articleParts(best.page.extract), h = best.passage.split('. ')[0]; if (parts.length) { out.title = text(name, 100); const n = (opts.pages || {})[name]; putPart(out, name, parts, n ? openPart(parts, { next: n }) : openPart(parts, { heading: h })); } }
       if (!out.extract) return none();
     } else if (source === 'dictionary') {
       const base = opts.dictBase || 'https://en.wiktionary.org';

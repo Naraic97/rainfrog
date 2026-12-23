@@ -2453,15 +2453,6 @@ test('food memory: meals are noted, his own tastes parsed, and they steer where 
   assert.equal(brain.tasteMap(m)[f[0].id], -6);
   assert.equal(brain.publicState(life.initialState(1337, 1_700_000_000_000), { ...brain.emptyMind(), tastes: m.tastes }, 1_700_000_000_000).tastes.length, 2);
 });
-test('what he reads is put into plain words: the page keeps nothing like bacteria', async () => {
-  net({ model: () => ({ status: 200, body: okBody('Left in water, the stems go soft and smell bad. The hard outside comes loose and you can pull the soft strands out. Dry them in the sun.') }) });
-  const page = { source: 'wikipedia', title: 'Retting', extract: 'Anaerobic bacteria degrade the pectin in the stems. '.repeat(6), error: null };
-  const out = await brain.inHisWords(page, env());
-  assert.equal(out.plain, true);
-  assert.doesNotMatch(out.extract, /bacteri/i);
-  const song = { source: 'poetry', title: 'x', extract: 'a'.repeat(300) };
-  assert.equal((await brain.inHisWords(song, env())).extract, song.extract);
-});
 test('a gift meant for a full pack goes on the offer table instead of being turned away', () => {
   let m = brain.emptyMind();
   for (let i = 0; i < 8; i++) m = ws.offerItem(m, `stone ${i}`, '', 1000 + i, 'pack').m;
@@ -3273,11 +3264,25 @@ test('cannabis grows by good hours, in stages that can be seen, and gives stalks
   const ripe = { ...c, grown: 36 }; assert.ok(hemp.matureHemp([ripe], T0)); const r = C.cut({ intent: 'to cut the stalks and pick the heads' }, [{ type: 'made', c: ripe }]); assert.deepEqual(r.made.map((x) => x.name), ['hemp stalks', 'cannabis flowers (fresh)', 'some small round hemp seeds']); assert.equal(C.cutPlant([ripe], r)[0].grown, 18);
 });
 
-test('a page keeps the other names of a thing, so he can match it to what he is holding', async () => {
-  const hempPage = 'Hemp, or industrial hemp, is a plant in the botanical class of Cannabis sativa cultivars grown for its fibre.', n = brain.otherNames('Hemp', hempPage); assert.ok(n.some((x) => /^Cannabis/.test(x)), JSON.stringify(n));
-  assert.deepEqual(brain.otherNames('Flax', 'Flax, also known as common flax or linseed, is a flowering plant.').length, 0 + brain.otherNames('Flax', 'Flax, also known as common flax or linseed, is a flowering plant.').length);
-  assert.match(brain.otherNames('Reed mace', 'Reed mace (Typha latifolia) is a tall plant, also called bulrush, found in water.').join('|'), /Typha latifolia.*bulrush/);
-  assert.equal(brain.otherNames('Rain', 'Rain is water that falls from the sky.').length, 0);
-  assert.match(brain.withNames('Hemp is a tall plant.', 'Hemp', hempPage), /^Another name for it is Cannabis/); assert.equal(brain.withNames('Hemp is a kind of cannabis.', 'Hemp', hempPage), 'Hemp is a kind of cannabis.');
-  const m = brain.nameHemp({ browsed: [{ title: 'Hemp', extract: 'Hemp is tall.' }, { title: 'Rain', extract: 'x' }], browsing: { title: 'Hemp', extract: 'Hemp is tall.' } }); assert.match(m.browsing.extract, /Cannabis/); assert.match(m.browsed[0].extract, /Cannabis/); assert.equal(m.browsed[1].extract, 'x'); assert.equal(brain.nameHemp(m), m);
+
+test('he reads the real page, word for word, a part at a time, and can read on or turn to a heading', async () => {
+  const M = await import('../engine/mind.mjs'), S = await import('./src/settled.js');
+  const para = (w, n) => Array.from({ length: n }, (_, i) => `${w} sentence number ${i} about anaerobic bacteria and the stems.`).join(' ');
+  const art = `Hemp, or industrial hemp, is a plant in the botanical class of Cannabis sativa cultivars.\n\n== Uses ==\n${para('Uses', 60)}\n\n== Cultivation ==\n${para('Growing', 30)}\n\n=== Soil ===\n${para('Soil', 10)}\n\n== References ==\nnot this`;
+  const parts = M.articleParts(art); assert.ok(parts.length >= 3); assert.ok(parts.every((p) => p.text.length < 4200 && p.text.length > 60)); const all = parts.map((p) => p.text).join(' '); assert.match(all, /Cannabis sativa/); assert.match(all, /anaerobic bacteria/); assert.doesNotMatch(all, /not this/);
+  for (const w of ['Uses', 'Growing', 'Soil']) for (let i = 0; i < 10; i++) assert.ok(all.includes(`${w} sentence number ${i} about`), 'nothing is lost'); assert.ok(all.includes('Uses sentence number 59 about'));
+  assert.deepEqual(M.articleParts('One line only.').map((p) => p.text), ['One line only.']); assert.equal(M.articleParts('').length, 0); assert.ok(parts[M.openPart(parts, { heading: 'cultivation' })].text.includes('Growing sentence')); assert.equal(M.openPart(parts, { next: 99 }), 0);
+  // the cafe itself
+  const old = globalThis.fetch, asked = []; globalThis.fetch = async (u) => { u = String(u); asked.push(u); const b = u.includes('search/page') ? { pages: [{ key: 'Hemp', title: 'Hemp', description: 'Plant' }] } : u.includes('page/summary') ? { title: 'Hemp', extract: 'Hemp is.', content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Hemp' } } } : { query: { pages: { 1: { title: 'Hemp', extract: art } } } }; return { ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) }; };
+  try {
+    let t = T0; const visit = async (m, topic) => { t += 600_000; const sim = { ...life.initialState(t, 1337, ['cafe']), abilities: ['cafe'], act: { start: t - 1000, segs: [{ k: 'do', use: 'browse', start: t - 1000, end: t + 300_000, at: life.PLACES.cafe }] } }; return brain.browseStep(sim, { ...m, pendingLookup: { topic, at: t } }, t, M.browse, {}, globalThis.fetch); };
+    let m = await visit(brain.emptyMind(), 'Hemp'); assert.equal(m.browsing.article.part, 1); assert.match(m.browsing.extract, /Cannabis sativa/); assert.equal(m.pages.Hemp.next, 1); assert.ok(m.browsing.article.heads.includes('Cultivation'));
+    const told = brain.buildPrompt({ ...life.initialState(t, 1337, ['cafe']), abilities: ['cafe'] }, m, t + 1000, 9, {}).user; assert.match(told, /part 1 of \d/); assert.match(told, /Further on it has: .*Cultivation/); assert.match(told, /exactly as they wrote it/);
+    m = await visit(m, 'read on'); assert.equal(m.browsing.title, 'Hemp'); assert.equal(m.browsing.article.part, 2); assert.doesNotMatch(m.browsing.extract, /industrial hemp/);
+    m = await visit(m, 'read on: Cultivation'); assert.match(m.browsing.extract, /Growing sentence number 0/);
+    assert.equal(S.whyNotAsk({ ...m, browsed: [1, 2, 3].map(() => ({ at: t, topic: 'read on' })) }, 'read on', t), null);
+    let n = 0; while (m.pages.Hemp.next && n++ < 9) m = await visit(m, 'Hemp'); assert.equal(m.pages.Hemp.next, 0, 'he gets to the end'); assert.ok(n < 9);
+    m = await visit(m, 'Hemp'); assert.equal(m.browsing.article.part, 1, 'and it opens at the beginning another time');
+    assert.ok((await visit(brain.emptyMind(), 'read on')).browsing.at, 'reading on with nothing begun is no trouble');
+  } finally { globalThis.fetch = old; }
 });
