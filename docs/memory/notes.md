@@ -10,7 +10,7 @@
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
 - Vine: both tests are done. The plain knot held wet and when pulled dry. Dry vine bends without springing back.
 - The leather scrap is soft and bends easily. Drying is the open test.
-- Clay: the drums I made in wet weather never set and are soft. The face sat nearer the shelter and went hard. Open: does air-drying alone set clay, or does it need heat? I will test a small lump in the dry shelter.
+- Clay: the drums I made in wet weather never set and are soft. The face sat nearer the shelter and went hard. Open: does air-drying alone set clay, or does it need heat? A soft lump is by the radio; I will bring it into the dry shelter beside the face and compare.
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, cannabis seeds, terracotta and pottery.
-- The workshop is open. The radio dial does not show the soul station at 90.5 yet.
-- Pack (trust this over old notes): small hand drum, leather scrap, soft clay, half-dry vines, stone cup, small heap of smooth pebbles, a piece of charcoal, a bark-shred pad, eight sticks tied in cord, and a grass loop.
+- The workshop is open. The radio dial does not show the soul station at 90.5 yet. A note pointed me to 93.7 FM; I have not tuned there yet.
+- Pack (trust this over old notes): stone cup, bark-shred pad, charcoal, small hand drum, eight sticks tied in cord, half-dry vines, leather scrap. The soft clay lump is by the radio. Pebbles are on the workshop shelf. The flint is not in my pack and I do not count it.
