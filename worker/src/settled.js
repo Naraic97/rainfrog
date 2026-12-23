@@ -1,7 +1,8 @@
 // When he has had the answer, or has been round the same thing several times, he is told so, plainly. Never what to do instead: that is his.
 const H = 3600_000, norm = (t) => String(t || '').toLowerCase().replace(/^\s*[a-z]+\s*:\s*/, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const KNOWN = [['leaves', /\brain on (the )?leaves\b/i, 'rain on leaves'], ['roof', /\brain on (the|a) roof\b/i, 'rain on a roof'], ['needles', /\brain on (the )?(pine )?needles\b/i, 'rain on pine needles']];
-export const askedBefore = (m, topic, now) => { const n = norm(topic); return n ? (m.browsed || []).filter((b) => now - b.at < 12 * H && b.title !== null && norm(b.topic) === n).length : 0; };
+const from = (t) => (/^\s*([a-z]+)\s*:/i.exec(String(t || '')) || [])[1]?.toLowerCase().replace('wikipedia', '') || ''; // the same words asked of somewhere else are another question
+export const askedBefore = (m, topic, now) => { const n = norm(topic); return n ? (m.browsed || []).filter((b) => now - b.at < 12 * H && b.title !== null && norm(b.topic) === n && from(b.topic) === from(topic)).length : 0; };
 // asking the cafe a third time in half a day, or for a sound he has already heard with his own ears
 export function whyNotAsk(m, topic, now) {
   const own = KNOWN.find(([id, re]) => (m.heardHere || {})[id] && re.test(topic)); if (own) return `you have heard ${own[2]} yourself, out on the island, so there was nothing left to ask`;

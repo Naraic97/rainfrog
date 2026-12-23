@@ -1561,7 +1561,7 @@ test('one subject cannot take every cafe visit, repeated wishes are folded, and 
   assert.match(asked[0], /rain frog/);
   // told in its prompt how often it has looked, and what else it likes
   const p = brain.buildPrompt(life.initialState(T0, 1337, ['cafe']), { ...brain.emptyMind(), interests, browsed }, T0, 3, {}, env()).user;
-  assert.match(p, /6 of your last 6 visits to the cafe were about the same thing/);
+  assert.match(p, /opened the very same page again and again/);
   assert.match(p, /clay shaping/);
   // the same wish in other words is not added again
   const same = (a, b) => brain.overlapOf(a, b) >= 0.6;
@@ -3292,4 +3292,23 @@ test('asking how opens the right page at the right place', async () => {
   const text = { Flint: `Flint is a stone.\n\n== Uses ==\n${long('striking flint gives sparks.')}`, 'Flint sit-down strike': `A strike.\n\n== The strike ==\n${long('striking workers in Flint.')}`, Hemp: `Hemp is a plant.\n\n== Food ==\n${long('hemp seeds are food.')}\n\n== Cultivation ==\n${long('Hemp is sown close together.')}` };
   let slow = 1; globalThis.fetch = async (u) => { u = decodeURIComponent(String(u)); if (slow) { slow = 0; return { ok: false, status: 429, json: async () => ({}) }; } const P = (t, d) => ({ key: t, title: t, description: d }); const b = u.includes('search/page') ? { pages: /q=flint/.test(u) ? [P('Flint', 'Kind of quartz')] : /flint/.test(u) ? [P('Flint sit-down strike', '1936–1937 strike'), P('Flint water crisis', 'Public health crisis')] : [P('Hemp', 'Plant')] } : { query: { pages: { 1: { title: Object.keys(text).find((k) => u.endsWith(`titles=${k}`)), extract: text[Object.keys(text).find((k) => u.endsWith(`titles=${k}`))] } } } }; return { ok: true, status: 200, json: async () => b }; };
   try { const f = await M.browse('how: striking flint', { paged: true }); assert.equal(f.title, 'Flint'); const h = await M.browse('how: growing hemp seeds', { paged: true }); assert.match(h.extract, /sown close together/); } finally { globalThis.fetch = old; }
+});
+
+test('he can look up anything, a few things in one sitting, follow the words on a page, and go deep without being told off', async () => {
+  const M = await import('../engine/mind.mjs'), S = await import('./src/settled.js');
+  assert.deepEqual(M.linksIn('Rope is laid from yarns of hemp or cotton by a ropewalk.', ['Cotton', 'Hemp (plant)', 'Yarn', 'Rope', 'Walk', 'Submarine'], 'Rope'), ['Yarn', 'Hemp (plant)', 'Cotton']);
+  assert.equal(M.linksIn(Array.from({ length: 90 }, (_, i) => `word${i}x`).join(' '), Array.from({ length: 90 }, (_, i) => `word${i}x`)).length, 30);
+  assert.match(M.FREE, /anything at all/); assert.match(M.NAIVE, /on this island/);
+  const r = brain.readReply('=== THOUGHT ===\nHm.\n=== PLAN ===\nuse cafe\n=== LOOK UP ===\nThe Moon\nread on\nhow: weaving a basket\n=== END ==='); assert.deepEqual(r.lookups, ['The Moon', 'read on', 'how: weaving a basket']);
+  const asked = [], fake = async (t, o) => { asked.push(o.open ? `on:${o.open.title}` : t); const title = o.open ? o.open.title : t; return { source: 'wikipedia', title, extract: `About ${title}.`, results: [title, 'Tide'], article: { title, part: o.open ? 2 : 1, of: 3, heads: ['Far side'], links: ['Crater'] } }; };
+  const seg = { k: 'do', use: 'browse', start: T0, end: T0 + 300_000, at: life.PLACES.cafe }, sim = { ...life.initialState(T0, 1337, ['cafe']), abilities: ['cafe'], act: { start: T0, segs: [seg] } };
+  let m = { ...brain.emptyMind(), pendingLookup: { topic: 'The Moon', more: ['read on', 'Chess'], at: T0 } };
+  for (let t = T0 + 1000; t < T0 + 300_000; t += 60_000) m = await brain.browseStep(sim, m, t, fake, {}, null);
+  assert.deepEqual(asked, ['The Moon', 'on:The Moon', 'Chess']); assert.equal(m.pendingLookup, null); assert.equal(m.browsing.before.length, 2); assert.equal(m.browsed.length, 3);
+  const told = brain.buildPrompt(sim, m, T0 + 310_000, 9, {}); assert.match(told.user, /in the same sitting, you read:\n- The Moon \(part 1 of 3\)/); assert.match(told.user, /pages of their own: Crater/); assert.match(told.user, /also found: Tide/); assert.match(told.system, /wonder about anything at all/);
+  // one that was not started in this sitting waits for the next
+  const w = await brain.browseStep(sim, { ...m, pendingLookup: { topic: 'Fog', at: T0 } }, T0 + 200_000, fake, {}, null); assert.equal(w.pendingLookup.topic, 'Fog');
+  // eight parts of one page is reading, not going round in circles
+  const deep = { ...brain.emptyMind(), browsed: Array.from({ length: 8 }, (_, i) => ({ at: T0, topic: 'read on', title: 'Hemp', part: i + 1, extract: 'x' })) }; assert.doesNotMatch(brain.buildPrompt(sim, deep, T0 + 1000, 9, {}).user, /very same page/);
+  const two = { browsed: [1, 2].map(() => ({ at: T0, topic: 'hemp', title: 'Hemp' })) }; assert.ok(S.whyNotAsk(two, 'hemp', T0)); assert.equal(S.whyNotAsk(two, 'how: hemp', T0), null);
 });

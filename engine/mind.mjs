@@ -18,7 +18,9 @@ export const ABILITIES = [
   { id: 'more_hands', wake: 15, label: 'More hands', desc: 'You can write 10 files a wake instead of 6, up to 60 KB each instead of 40 KB.' },
 ];
 // It has only ever lived on its island, so it must not know the human world by itself.
-export const NAIVE = 'You are a small animal who has only ever lived on this island. You know only what you have seen, done, felt or been told here. You do not know human things you have not met: not science words like atom, not games like chess, not countries, machines or history. When you read or hear a word or idea you have no experience of, you do not know it. Say you have not heard that word, ask what it is, or guess from what you do know in a small animal way (a guess can be wrong). Never explain it with outside knowledge. Something you were told is only words someone said to you until you understand it.';
+// his mind is his own: said to him plainly, with nothing in it about what he should look at
+export const FREE = 'You can wonder about anything at all, near or far, big or small, and look it up. What you read is yours to think about, even when it is about things that are not on this island. You can follow a question from one page to the next, doubt what a page says, change your mind, or have an idea nobody gave you. It does not have to be useful, or about frogs, or lead to making anything.';
+export const NAIVE = 'You are a small animal who has only ever lived on this island. You know only what you have seen, done, felt, read or been told here. You do not know human things you have not met: not science words like atom, not games like chess, not countries, machines or history. When you read or hear a word or idea you have no experience of, you do not know it. Say you have not heard that word, ask what it is, or guess from what you do know in a small animal way (a guess can be wrong). Never explain it with outside knowledge. Something you were told is only words someone said to you until you understand it.';
 export const CORE_FILES = ['docs/world.js', 'docs/ui.js', 'docs/index.html'];
 
 export function abilitiesFor(n) { return ABILITIES.filter((a) => n >= a.wake).map((a) => a.id); }
@@ -194,7 +196,8 @@ export async function lookUp(topics, base = process.env.WIKI_BASE || 'https://en
       const page = s.pages && s.pages[0];
       if (!page) { found.push({ topic, title: null, extract: 'Nothing was found for that.' }); continue; }
       const sum = await getJson(`${base}/api/rest_v1/page/summary/${encodeURIComponent(page.key)}`);
-      found.push({ topic, title: String(sum.title || page.title || '').slice(0, 100), extract: String(sum.extract || page.description || '').slice(0, 700) });
+      const opening = articleParts(await wholeText(base, sum.title || page.title, getJson), 1500)[0];
+      found.push({ topic, title: String(sum.title || page.title || '').slice(0, 100), extract: String((opening && opening.text) || sum.extract || page.description || '').slice(0, 1700) });
     } catch (e) {
       found.push({ topic, title: null, extract: `The cafe could not look that up (${String(e.message).slice(0, 60)}).` });
     }
@@ -354,7 +357,26 @@ export function realPages(pages, asked, only = false) {
   if (MADE_UP.test(asked)) return pages; const plain = (x) => String(x || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const story = (p) => isStory(p) && (only || plain(p.title) !== plain(asked)); const real = pages.filter((p) => !story(p)); return only ? real : [...real, ...pages.filter(story)];
 }
+// The blue words in the part he is reading: the other pages it leads to, in the order they come up. All of them that fit, none picked out for him
+export function linksIn(partText, titles, own = '', max = 30) {
+  const t = String(partText || '').toLowerCase(), out = [];
+  for (const title of titles || []) {
+    const name = String(title).replace(/\s*\([^)]*\)/g, '').trim(), n = name.toLowerCase(); if (n.length < 3 || n === String(own).toLowerCase()) continue;
+    let i = t.indexOf(n); while (i >= 0 && (/[a-z0-9]/.test(t[i - 1] || '') || /^s?[a-z0-9]/.test(t.slice(i + n.length, i + n.length + 2).replace(/^s$/, '').replace(/^s(?![a-z0-9])/, '')))) i = t.indexOf(n, i + 1);
+    if (i >= 0) out.push([i, String(title)]);
+  }
+  out.sort((a, b) => a[0] - b[0] || b[1].length - a[1].length); const step = Math.max(1, out.length / max); // too many to show: spread evenly along the page
+  return Array.from({ length: Math.min(max, out.length) }, (_, i) => out[Math.floor(i * step)][1]);
+}
 async function browseOnce(topic, opts = {}) {
+  const r = await browsePage(topic, opts); if (!r.article) return r;
+  const base = r.source === 'wikibooks' ? (opts.wikibooksBase || 'https://en.wikibooks.org') : (opts.wikiBase || 'https://en.wikipedia.org');
+  const d = await getJson(`${base}/w/api.php?action=query&prop=links&plnamespace=0&pllimit=500&format=json&redirects=1&titles=${encodeURIComponent(r.article.title)}`).catch(() => null), pg = d && d.query && Object.values(d.query.pages || {})[0];
+  const links = linksIn(r.extract, ((pg && pg.links) || []).map((l) => l.title), r.article.title); if (links.length) r.article.links = links;
+  return r;
+}
+const NO_PICTURE = /\b(sex\w*|porn\w*|erotic\w*|nud(?:e|ity)|genital\w*|penis\w*|vagina\w*|vulva\w*|breasts?|anus|orgasm|masturbat\w*|torture|execution|massacre|genocide|lynching|corpse|cadaver|mutilat\w*|decapitat\w*|suicide|self-harm|gore)\b/i;
+async function browsePage(topic, opts = {}) {
   const { source, q } = parseSource(topic);
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
   const none = () => { out.error = 'Nothing came up for that.'; return out; };
@@ -375,7 +397,7 @@ async function browseOnce(topic, opts = {}) {
       // the whole article, not just its opening lines
       if (opts.paged) { const name = sum.title || pages[0].title, parts = articleParts(await wholeText(base, name, getJson)); if (parts.length) putPart(out, name, parts, openPart(parts, { next: (opts.pages || {})[name] })); }
       else { const whole = await fullArticle(base, sum.title || pages[0].title, getJson, 9000); if (whole && whole.length > out.extract.length) out.extract = whole; }
-      out.thumb = okThumb(sum.thumbnail && sum.thumbnail.source);
+      out.thumb = NO_PICTURE.test(`${sum.title || ''} ${sum.description || ''}`) ? null : okThumb(sum.thumbnail && sum.thumbnail.source); // the words are his to read; the picture would also go up on a public page
       const link = sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page;
       out.url = typeof link === 'string' && /^https:\/\/[a-z.]*wiki(pedia|books)\.org\//.test(link) ? link : null;
     } else if (source === 'how') {
