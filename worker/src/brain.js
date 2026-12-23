@@ -526,7 +526,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
     ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? ['Some things your hands do not know enough for yet. Hands learn by doing what you care about.'] : [])] : []),
-    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds`] : []),
+    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds${hasYoutube ? '; watch: moving pictures on the screen, with their sounds, of real animals, places and people at whatever they do. You see a minute or two of one' : ''}`] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
   ].join('\n');
@@ -908,7 +908,7 @@ export async function dispatchWake(env, fetchFn = fetch) {
 // ---------- the cafe screen ----------
 // When the frog is sitting at the cafe it looks something up for real, and the page shows what is on its screen.
 // Watching a YouTube video. Gemini can take in a public video (a stretch of it) and says in plain words what it saw and heard.
-const WATCH_SECONDS = 90;
+const WATCH_FROM = 10, WATCH_SECONDS = 140; // past the opening, and long enough to see something done
 export async function describeVideo(videoUrl, env = {}, fetchFn = fetch) {
   if (!env.GEMINI_API_KEY || !/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{6,20}$/.test(String(videoUrl))) return null;
   try {
@@ -916,13 +916,13 @@ export async function describeVideo(videoUrl, env = {}, fetchFn = fetch) {
     const base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
     const g = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ fileData: { fileUri: videoUrl }, videoMetadata: { startOffset: '0s', endOffset: `${WATCH_SECONDS}s` } }, { text: 'Watch this stretch of video and tell what you saw and heard, in plain words for a small animal that has only ever lived on a little island and has never seen human things. Say what the animals, plants, water and places looked like and how they moved, and what sounds there were (high or low, short or long, in runs or single). If there are people, call them tall two-legged animals and say only what they do and say that matters. If there are machines or screens, say only what they do. Be literal and honest; say so if you could not tell. At most 110 words, one paragraph.' }] }], generationConfig: { maxOutputTokens: 500, temperature: 0.3 } }),
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ fileData: { fileUri: videoUrl }, videoMetadata: { startOffset: `${WATCH_FROM}s`, endOffset: `${WATCH_FROM + WATCH_SECONDS}s` } }, { text: 'Watch this stretch of video and tell what you saw and heard, in plain words for a small animal that has only ever lived on a little island and has never seen human things. Say what the animals, plants, water and places looked like and how they moved, and what sounds there were (high or low, short or long, in runs or single). If there are people, call them tall two-legged animals and say only what they do and say that matters. If somebody is making something or working at something with their hands, that matters most: say what they took, what they did to it, in the order they did it, and how it looked and moved after. If there are machines or screens, say only what they do. Be literal and honest; say so if you could not tell. At most 110 words, one paragraph.' }] }], generationConfig: { maxOutputTokens: 500, temperature: 0.3 } }),
       signal: AbortSignal.timeout(100_000),
     });
     if (!g.ok) return null;
     const j = await g.json();
     const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p) => p.text || '').join('').replace(/\s+/g, ' ').trim();
-    return t ? t.slice(0, 800) : null;
+    return t ? t.slice(0, 1300) : null;
   } catch (e) { return null; }
 }
 
@@ -1109,7 +1109,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     const desc = await describeVideo(page.url, env, fetchFn);
     page.heard = desc || null;
     if (desc) {
-      page.extract = `${page.extract} You watched the first minute and a half. What you saw and heard: ${desc}`;
+      page.extract = `${page.extract} You watched a stretch of it. What you saw and heard: ${desc}`;
       heard = [...heard, { at: now, what: `a video called ${page.title}`, desc, kind: 'video' }].slice(-6);
       m = { ...m, watchedAt: now };
     }

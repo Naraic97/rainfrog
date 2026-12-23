@@ -1080,7 +1080,7 @@ test('they can watch a YouTube video: a stretch of it goes to a model that can w
   const d = await brain.describeVideo('https://www.youtube.com/watch?v=abcdefghijk', { GEMINI_API_KEY: 'k' }, fetchFn);
   assert.match(d, /Water running over stones/);
   assert.equal(sent.contents[0].parts[0].fileData.fileUri, 'https://www.youtube.com/watch?v=abcdefghijk');
-  assert.equal(sent.contents[0].parts[0].videoMetadata.endOffset, '90s', 'only a short stretch is watched');
+  assert.equal(sent.contents[0].parts[0].videoMetadata.endOffset, '150s', 'only a short stretch is watched');
   const sim = { abilities: ['cafe', 'library', 'listening'], act: { start: T0, segs: [{ k: 'do', start: T0, end: T0 + 60000, use: 'browse', place: 'cafe' }] }, skills: [], interests: [] };
   const browseFn = async () => ({ source: 'youtube', query: 'frogs', title: 'Frogs at night', extract: 'From the channel Pond.', url: 'https://www.youtube.com/watch?v=abcdefghijk', results: [] });
   const m = await brain.browseStep(sim, { ...brain.emptyMind(), pendingLookup: { topic: 'youtube: frogs', at: T0 } }, T0 + 1000, browseFn, { GEMINI_API_KEY: 'k' }, fetchFn);
