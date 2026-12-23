@@ -98,6 +98,7 @@ export const wetOf = (item) => (Number.isFinite(item.wet) ? item.wet : startWet(
 // ---------- the passing of time ----------
 // one stretch of weather for one thing. `hours` are real hours.
 export function weather1(item, air, hours) {
+  if (item.brew) return item; // what is in a pot keeps its own time (brew.js)
   const k = kindOf(item.name), h = clamp(hours, 0, 12) * ISLAND_HOURS;
   let wet = wetOf(item);
   const was = wet, n = { ...item }, set = new Set(item.marks || []);
@@ -143,6 +144,7 @@ export function weather1(item, air, hours) {
 // ---------- how it looks and feels now ----------
 // key: which state it is in. text: what he would see and feel. add, drop: traits it gains and loses in that state.
 export function conditionOf(item) {
+  if (item.brew) return { key: 'brew', text: String(item.note || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: ['wet'], drop: ['dry', 'burns'] };
   const k = kindOf(item.name).id, w = wetOf(item), has = (x) => (item.marks || []).includes(x);
   const c = (key, text, add = [], drop = []) => ({ key, text, add, drop });
   if (item.cold && k !== 'stone') return c('frozen', 'frozen stiff, with ice in it', ['hard', 'stiff', 'brittle'], ['soft', 'springy', 'sticky']);
@@ -232,7 +234,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   return { ...m, pack, out, ...(workshop ? { workshop } : {}), weatheredAt: due ? now : last, ...(events.length ? { events: [...(m.events || []), ...events].slice(-keep) } : {}) };
 }
 // can this be put in the ground and grow? Seeds, bulbs and cuttings, and a green willow twig, because that is how willow is.
-export const plantable = (it) => /seed|bulb|sapling|acorn|spore|cutting/i.test(`${it.name} ${it.note || ''}`) || (/\bwillow\b/i.test(it.name || '') && kindOf(it.name).id === 'withy');
+export const plantable = (it) => !it.brew && !it.cooked && !it.fibre && /seed|bulb|sapling|acorn|spore|cutting|\bgrains?\b(?! of)|\bpips?\b|papery green cone/i.test(`${it.name} ${it.note || ''}`) || (/\bwillow\b/i.test(it.name || '') && kindOf(it.name).id === 'withy');
 // and would it live? A twig that has dried out and a seed that has rotted go into the ground like any other, but nothing comes of them.
 export const alive = (it) => !(it.marks || []).some((x) => x === 'rotten' || x === 'dead') && !(kindOf(it.name).id === 'withy' && wetOf(it) < 18);
 export const isWillow = (it) => /\bwillow\b/i.test(`${it.name || ''}`);

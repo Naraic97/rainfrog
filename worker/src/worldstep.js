@@ -23,6 +23,7 @@ import { run } from './steady.js';
 import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
+import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, hearsay } from './folk.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -53,6 +54,8 @@ export const SYSTEMS = [
   // lists of chat subjects that were once taken for things he cares about are let go
   ['stray interests', (sim, m) => { const odd = (i) => / talked about it$/.test(i.why || '') && /,| and /i.test(i.name || '') && (i.strength || 0) <= 3; return (m.interests || []).some(odd) ? { ...m, interests: m.interests.filter((i) => !odd(i)) } : m; }],
   ['turning', (sim, m, now) => turnStep(sim, m, now, life.pose(sim, now))],
+  ['brewing', (sim, m, now, o) => quillSips(sim, brewStep(sim, m, now), now, o.rnd)],
+  ['merry', (sim, m, now) => tipsyStep(sim, m, now)],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['folk', (sim, m, now, o) => folkStep(sim, m, now, o.rnd)],

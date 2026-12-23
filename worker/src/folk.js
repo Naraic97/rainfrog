@@ -13,6 +13,7 @@ export const FOLK = {
 };
 const FOOD = /\b(berr\w+|nuts?|acorns?|seeds?|grains?|bread|crumbs?|hazel)\b/i, first = (n) => String(n || '').replace(/^the /, '');
 // when: what has to be so. do: what happens { say, bond, quill, m }. near: he is close enough for it to be about him
+const dots = (color, n, size) => ({ v: 1, parts: Array.from({ length: n }, (_, i) => ({ shape: 'sphere', size: [size, size * 0.8, size * 1.2], pos: [Math.cos(i * 2.1) * 0.08 * (n > 1), size * 0.4, Math.sin(i * 2.1) * 0.08 * (n > 1)], color })) });
 const ACTS = {
   snail: [
     { id: 'foot', when: (c) => c.d < 2.2, go: () => ({ say: 'went over his foot as if it were a stone, and left a shining line on it', bond: 5 }) },
@@ -30,7 +31,7 @@ const ACTS = {
   robin: [
     { id: 'worm', when: (c) => c.dig, go: () => ({ say: 'followed him while he dug, and had the worm out before he had seen it', bond: 6 }) },
     { id: 'song', when: (c) => c.dusk, go: () => ({ say: 'sang from as high as it could get, thin and clear, until it was answered', bond: 3 }) },
-    { id: 'seed', when: (c) => c.lying < 8, go: (c) => ({ say: 'dropped something small and hard and did not come back for it', bond: 3, lie: { of: 'robinseed', name: 'three small hard seeds', note: 'Dark red and hard, with a bit of dried berry still on them. A bird has been at them.' } }) },
+    { id: 'seed', when: (c) => c.lying < 8, go: (c) => ({ say: 'dropped something small and hard and did not come back for it', bond: 3, lie: { of: 'robinseed', crop: 'elder', model: dots('#4a2028', 3, 0.07), name: 'three small hard seeds', note: 'Dark red and hard, with a bit of dried berry still on them. A bird has been at them.' } }) },
     { id: 'close', when: (c) => c.d < 2.6, go: () => ({ say: 'came within a hand of him, looked at him with one eye and then the other, and stayed', bond: 6 }) },
     { id: 'quill', when: (c) => c.dq < 7, go: () => ({ say: 'shouted at Quill for walking past', bond: 0, quill: -4 }) },
   ],
@@ -41,7 +42,7 @@ const ACTS = {
     { id: 'quill', when: (c) => c.dq < 6, go: () => ({ say: 'went under a stone a moment before Quill got there', bond: 0, quill: 3 }) },
   ],
   mouse: [
-    { id: 'trade', when: (c) => c.food && c.lying < 8, go: (c) => ({ say: `took ${c.food.name} that he had left out, and left something in the place of it`, bond: 5, m: { out: c.m.out.filter((x) => x !== c.food) }, lie: { of: 'mousegift', name: 'a smooth white pebble', note: 'Very round, and about as big as a mouse could manage.', at: { x: c.food.x, z: c.food.z } } }) },
+    { id: 'trade', when: (c) => c.food && c.lying < 8, go: (c) => ({ say: `took ${c.food.name} that he had left out, and left something in the place of it`, bond: 5, m: { out: c.m.out.filter((x) => x !== c.food) }, lie: { of: 'mousegift', ...((c.m.folk || {}).mouse && (c.m.folk.mouse.visits % 2) ? { crop: 'apple', model: dots('#5a3018', 2, 0.09), name: 'two shiny brown pips', note: 'Smooth and pointed at one end, like very small drops. Something has been eaten away from round them.' } : { model: dots('#e6e2d8', 1, 0.2), name: 'a smooth white pebble', note: 'Very round, and about as big as a mouse could manage.' }), at: { x: c.food.x, z: c.food.z } } }) },
     { id: 'wash', when: (c) => c.d < 4, go: () => ({ say: 'washed its face three times and looked at him between each', bond: 4 }) },
     { id: 'grass', when: (c) => c.d < 7, go: () => ({ say: 'ran up a grass stem, which bent slowly over and set it down again', bond: 1 }) },
     { id: 'quill', when: (c) => c.dq < 6, go: () => ({ say: 'and Quill met nose to nose and both pretended they had not', bond: 0, quill: 4 }) },

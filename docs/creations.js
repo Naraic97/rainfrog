@@ -1,13 +1,13 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzq';
-import { heightAt } from './terrain.js?v=20261221zzq';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzq';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzq';
-import * as shapesMod from './shapes.js?v=20261221zzq';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzq';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzq';
+import { HOME } from './life.js?v=20261221zzr';
+import { heightAt } from './terrain.js?v=20261221zzr';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzr';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzr';
+import * as shapesMod from './shapes.js?v=20261221zzr';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzr';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzr';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -101,7 +101,7 @@ const BUILD = {
     g.name = 'plant';
     const h = hash(c.id), kind = kindFor(c.name, c.species, h), parts = plantParts(kind, h > 0.5 ? 1 : 0), mat = plantMaterial();
     const green = new THREE.Mesh(parts.green, mat), bloom = new THREE.Mesh(parts.bloom, mat);
-    green.name = 'green'; bloom.name = 'bloom'; g.userData.full = kind === 'hemp' ? 1.7 : 1.9;
+    green.name = 'green'; bloom.name = 'bloom'; g.userData.full = { hemp: 1.7, elder: 1.75, apple: 2.1, hop: 1.5, barley: 1.45, flax: 1.5 }[kind] || 1.9;
     g.add(green, bloom);
     return g;
   },
@@ -220,6 +220,7 @@ function buildMirrorStand() {
 
 const WILT = new THREE.Color(0x8a7440);
 
+const CROP_RIPE = { barley: 100, flax: 88, elder: 190, apple: 330, hop: 150 }; // good hours until each is ripe (worker/src/crops.js)
 export function makeCreations(scene) {
   const items = new Map();
   let mirror = null;
@@ -243,7 +244,7 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.kind === 'build' && (c.stage || 0) !== items.get(c.id).stage) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a willow is drawn again each time it has grown a little
       if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
-      if (items.has(c.id)) { items.get(c.id).cond = c.cond; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
+      if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).grown = c.grown; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       if (c.clay) weathered(g, c);
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
@@ -251,7 +252,7 @@ export function makeCreations(scene) {
       g.rotation.y = c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { cond: c.cond, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }
@@ -315,11 +316,11 @@ export function makeCreations(scene) {
         if (it.bad !== bad) { it.bad = bad; it.g.traverse((o) => { if (o.material && o.material.color) { if (o.material.userData.base === undefined) o.material.userData.base = o.material.color.getHex(); o.material.color.setHex(o.material.userData.base).lerp(WILT, bad * 0.8); } }); }
       } else if (it.kind === 'plant') {
         // a finger-high seedling to full size over two days, flowers from the second day
-        const age = (now - it.madeAt) / 3600000, h = it.g.userData.full * (0.16 + 0.84 * Math.min(1, age / 48));
+        const age = (now - it.madeAt) / 3600000, ripe = CROP_RIPE[it.species], h = it.g.userData.full * (0.16 + 0.84 * (ripe ? Math.min(1, ((it.grown || 0) / ripe) * 1.25) : Math.min(1, age / 48)));
         const green = it.g.getObjectByName('green'), bloom = it.g.getObjectByName('bloom');
         const wide = h * (0.7 + 0.3 * Math.min(1, age / 30)); // slender while young
         green.scale.set(wide, h, wide); bloom.scale.set(wide, h, wide);
-        bloom.visible = age > 40;
+        bloom.visible = ripe ? (it.grown || 0) / ripe > (it.species === 'elder' || it.species === 'apple' ? 0.92 : 0.5) : age > 40;
         // thirsty plants droop and brown; a dead one lies over, dry and brown
         const dry = (now - (it.watered || it.madeAt)) / 3600000;
         const wilt = Math.min(1, Math.max(0, (dry - 30) / 20));

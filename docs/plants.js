@@ -83,6 +83,31 @@ export const KINDS = {
     for (let w = 0; w < 7; w++) { const y = 0.14 + w * 0.115, size = (w < 2 ? 0.75 + w * 0.2 : 1.08 - (w - 2) * 0.13) * 0.3; for (const h of [0, Math.PI]) { const a = w * 1.57 + h + rnd() * 0.3, out = V(Math.cos(a), 0.45, Math.sin(a)).normalize(), at = V(0, y, 0).addScaledVector(out, size * 0.42); stem(g, V(0, y, 0), at, V(0, 0.01, 0), 0.005, GREEN2, 2); for (let f = -3; f <= 3; f++) { const t = f * 0.42; blade(g, at, V(Math.cos(a + t), 0.12 - Math.abs(f) * 0.03, Math.sin(a + t)).normalize(), UP, size * (1 - Math.abs(f) * 0.19), size * 0.13, -0.35, DEEP, GREEN2, 0.45, 0.12); } } }
     for (let i = 0; i < 26; i++) { const y = 0.8 + (i / 26) * 0.24, a = i * 2.4, r = 0.035 * (1.15 - i / 26); blade(b, V(Math.cos(a) * r * 0.3, y, Math.sin(a) * r * 0.3), V(Math.cos(a), 1.1, Math.sin(a)).normalize(), UP, 0.06, 0.026, 0.1, PALE, i % 4 ? col(0xa9c67e) : col(0xc98a4a), 0.5, 0.3); }
   },
+  // barley: many thin stems from one root, long narrow leaves, a bristly head bowed over on each
+  barley(g, b, rnd) {
+    const G1 = col(0x9aa24a), G2 = col(0xd2b05c), E = col(0xd9b562), E2 = col(0xf0d58c);
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.03 + 0.012 * i, h = 0.62 + rnd() * 0.16, lean = V(Math.cos(a), 0, Math.sin(a)), s = stem(g, lean.clone().multiplyScalar(r * 0.5), lean.clone().multiplyScalar(r * 2.6).add(V(0, h, 0)), lean.clone().multiplyScalar(-0.03).add(V(0, 0.1, 0)), 0.007, i % 2 ? G1 : G2, 5); blade(g, s.pts[2], lean.clone().add(V(0, 0.9, 0)).normalize(), UP, 0.22, 0.016, -0.6, G1, G2);
+      const d = lean.clone().multiplyScalar(0.9).add(V(0, 0.35, 0)).normalize(), sd = V(-lean.z, 0, lean.x); for (let k = 0; k < 7; k++) { const at = s.top.clone().addScaledVector(d, k * 0.019).add(V(0, -k * k * 0.0016, 0)); for (const m of [1, -1]) { blade(b, at, d.clone().addScaledVector(sd, m * 0.55).normalize(), UP, 0.035, 0.015, 0.1, E, E2); blade(b, at, d.clone().addScaledVector(sd, m * 0.22).normalize(), UP, 0.13, 0.0035, 0.05, E2, E2); } } }
+  },
+  // flax: a sheaf of thin stems with narrow leaves, and sky-blue flowers of five petals
+  flax(g, b, rnd) {
+    for (let i = 0; i < 8; i++) { const a = i * 2.4, lean = V(Math.cos(a), 0, Math.sin(a)), s = stem(g, lean.clone().multiplyScalar(0.02), lean.clone().multiplyScalar(0.05 + 0.014 * i).add(V(0, 0.52 + rnd() * 0.14, 0)), V(0, 0.05, 0), 0.0055, GREEN2, 7); for (let k = 1; k < 7; k++) blade(g, s.pts[k], V(Math.cos(a + k * 2.4), 0.9, Math.sin(a + k * 2.4)).normalize(), UP, 0.055, 0.01, 0, GREEN, GREEN2); const up = lean.clone().multiplyScalar(0.4).add(UP).normalize(); if (i % 4 < 3) { ring(b, s.top, up, 5, 0.05, 0.05, 0.35, col(0x5f7fd0), col(0x9db8f2), { blunt: 0.9, cup: 0.1 }); dome(b, s.top, up, 0.008, 0.008, col(0xf0e6a0)); } else dome(b, s.top, up, 0.018, 0.03, col(0xb59a5a)); }
+  },
+  // elder: a lanky bush, leaves in fives, flat bunches of black berries on red stalks
+  elder(g, b, rnd) {
+    const W = col(0x8a7a5e), R = col(0x8a2f3a), K = col(0x221a33), K2 = col(0x3b2c55);
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + rnd() * 0.4, lean = V(Math.cos(a), 0, Math.sin(a)), s = stem(g, lean.clone().multiplyScalar(0.03), lean.clone().multiplyScalar(0.26 + rnd() * 0.12).add(V(0, 0.62 + rnd() * 0.3, 0)), V(0, 0.16, 0), 0.016, W, 5); for (let k = 2; k < 6; k++) { const c = a + (k % 2 ? 0.8 : -0.8), d = V(Math.cos(c), 0.25, Math.sin(c)).normalize(), sd = V(-d.z, 0, d.x), at = s.pts[k]; blade(g, at.clone().addScaledVector(d, 0.1), d, UP, 0.12, 0.05, -0.2, DEEP, GREEN2, 0.4, 0.2); for (const [u, m] of [[0.05, 1], [0.05, -1], [0.1, 1], [0.1, -1]]) blade(g, at.clone().addScaledVector(d, u), d.clone().multiplyScalar(0.5).addScaledVector(sd, m).normalize(), UP, 0.09, 0.04, -0.2, DEEP, GREEN2, 0.4, 0.2); }
+      const t = s.top; for (let k = 0; k < 13; k++) { const e = k * 2.4, q = 0.022 * Math.sqrt(k), at = t.clone().add(V(Math.cos(e) * q, -0.045 - q * 0.25, Math.sin(e) * q)); if (k % 3 === 0) stem(b, t, at, V(0, 0, 0), 0.0025, R, 2); dome(b, at, V(0, -1, 0), 0.013, 0.018, K, K2); dome(b, at, UP, 0.013, 0.01, K2, K2); } }
+  },
+  // a small crooked apple tree with hard little fruits
+  apple(g, b, rnd) {
+    const W = col(0x6b5844); const t = stem(g, V(0, 0, 0), V(0.05, 0.46, 0.02), V(-0.07, 0, 0.03), 0.034, W, 5);
+    for (let i = 0; i < 7; i++) { const a = i * 0.9 + rnd() * 0.4, d = V(Math.cos(a), 0, Math.sin(a)), s = stem(g, t.pts[3 + (i % 3)], t.top.clone().addScaledVector(d, 0.26 + rnd() * 0.1).add(V(0, 0.16 + rnd() * 0.26, 0)), V(0, 0.08, 0), 0.012, W, 4); for (let k = 1; k < 5; k++) for (let j = 0; j < 4; j++) { const c = a + j * 1.57 + k; blade(g, s.pts[k], V(Math.cos(c), 0.45 - j * 0.15, Math.sin(c)).normalize(), UP, 0.1, 0.058, -0.15, DEEP, j % 2 ? GREEN2 : PALE, 0.5, 0.35); } const at = s.pts[3].clone().add(V(0, -0.05, 0)), c1 = i % 2 ? col(0xc2452f) : col(0xa9b548), c2 = i % 2 ? col(0xd98a4a) : col(0xc9543a); dome(b, at, UP, 0.036, 0.03, c1, c2); dome(b, at, V(0, -1, 0), 0.036, 0.034, c2, c1); }
+  },
+  // hops: rough stems winding up round each other, broad leaves, papery hanging cones
+  hop(g, b, rnd) {
+    for (let v = 0; v < 3; v++) { let p = V(Math.cos(v * 2.1) * 0.05, 0, Math.sin(v * 2.1) * 0.05); for (let i = 1; i <= 14; i++) { const a = v * 2.1 + i * 0.75, r = 0.07 + 0.03 * Math.sin(i), q = V(Math.cos(a) * r, i * 0.078, Math.sin(a) * r); stem(g, p, q, V(0, 0, 0), 0.007, col(0x6f7f45), 1); const d = V(Math.cos(a), 0.15, Math.sin(a)).normalize(); if (i % 2) for (const t of [-0.7, 0, 0.7]) blade(g, q, V(Math.cos(a + t), 0.12, Math.sin(a + t)).normalize(), UP, t ? 0.09 : 0.12, 0.055, -0.25, DEEP, GREEN2, 0.5, 0.2); else if (i > 4) { const at = q.clone().addScaledVector(d, 0.05).add(V(0, -0.02, 0)); for (let k = 0; k < 4; k++) dome(b, at.clone().add(V(0, -k * 0.017, 0)), V(0, -1, 0), 0.022 - Math.abs(k - 1) * 0.005, 0.02, col(0x9fb35e), col(0xd0d995)); } p = q; } }
+  },
 };
 export const FLOWERS = ['buttercup', 'campion', 'daisy', 'bluebell', 'poppy'];
 
@@ -114,6 +139,7 @@ export function plantMaterial() {
 }
 // which kind a planted or picked thing is: by its name if it says, otherwise one of the wild flowers, always the same for the same plant
 export function kindFor(name, species, h) {
+  if (KINDS[species] && species !== 'daisy') return species;
   if (species === 'hemp' || /\b(hemp|cannabis|marijuana|weed)\b/i.test(name || '')) return 'hemp';
   return FLOWERS.find((k) => new RegExp(`\\b${k}`, 'i').test(name || '')) || FLOWERS[Math.floor(h * FLOWERS.length) % FLOWERS.length];
 }

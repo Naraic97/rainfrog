@@ -25,6 +25,8 @@ import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
+import * as crops from './crops.js';
+import * as brew from './brew.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
 import { folkLines, folkPublic } from './folk.js';
@@ -90,7 +92,7 @@ export function tick(sim, m, now, wake) {
   const care = tendPlants(sim, m, now);
   const things = care.creations.map((c) => ({ ...c, state: plantState(c, now) }));
   const interests = skillsOf(sim, m).map((k) => ({ key: k.key, name: k.name }));
-  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: Math.min(high.slowOf(m, now), trip.slowOf(m, now)), taste: tasteMap(m) };
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: Math.min(brew.slowOf(m, now), high.slowOf(m, now), trip.slowOf(m, now)), taste: tasteMap(m) };
   const r = life.advance(body, now);
   let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
   let mHigh = m;
@@ -182,7 +184,7 @@ export function makeLearners(skills, kind, name) {
 }
 
 // what kind of plant comes of a thing he puts in the ground, and whether anything will
-export const plantedAs = (it) => ({ ...(high.HEMP_RE.test(it.name) ? { species: 'hemp' } : weathering.isWillow(it) ? { species: 'willow', grown: (it.marks || []).includes('rooted') ? 12 : 0 } : {}), ...(weathering.alive(it) ? {} : { dud: true }) });
+export const plantedAs = (it) => ({ ...(high.HEMP_RE.test(it.name) ? { species: 'hemp' } : weathering.isWillow(it) ? { species: 'willow', grown: (it.marks || []).includes('rooted') ? 12 : 0 } : crops.cropOf(it) ? { species: crops.cropOf(it), grown: 0 } : {}), ...(weathering.alive(it) ? {} : { dud: true }) });
 // Willow: a cut twig that roots, throws up shoots, and over a few weeks becomes a weeping tree. `grown` counts its good hours.
 // Water at its feet is what it likes best; cold slows it. Once it has its roots down it does not die of thirst.
 export const WILLOW_FULL_H = 14 * 24, WILLOW_ROOTED_H = 60;
@@ -199,6 +201,7 @@ export function plantLook(c, now) {
     const g = c.grown || 0;
     return g < 30 ? 'a bare twig standing in the ground, with small buds' : g < 84 ? 'a twig with a few soft green shoots coming from its buds' : g < 150 ? 'a small bush of thin upright shoots, too young to spare more than one or two' : g < 250 ? 'a young tree, taller than you, with many long thin shoots that bend easily' : 'a tree with a rough trunk, and long thin shoots hanging right down to the ground, more than you could count';
   }
+  if (crops.CROPS[c.species]) return `${crops.cropLook(c)}${c.cond === 'wilting' ? ', wilting' : ''}`;
   const h = (now - (c.madeAt || now)) / HOUR_MS;
   return `${h < 12 ? 'a small seedling' : h < 40 ? 'a leafy young plant' : 'full grown, with flowers'}${c.cond === 'wilting' ? ', wilting' : ''}`;
 }
@@ -227,6 +230,7 @@ export function tendPlants(sim, m, now) {
     if (damp > 0.55 && c.at <= now) watered = now; // its feet are in damp ground
     let n = { ...c, watered };
     if (c.species === 'willow' && !c.dud && c.at <= now) { n.grown = Math.min(WILLOW_FULL_H * 1.2, (c.grown || 0) + (Math.min(6 * HOUR_MS, Math.max(0, now - (c.grownAt || c.at || now))) / HOUR_MS) * (c.cond === 'wilting' ? 0 : willowRate(c, sim.weather, damp))); n.grownAt = now; }
+    if (crops.CROPS[c.species] && !c.dud && c.at <= now) { n.grown = crops.cropGrow(c, sim.weather, damp, Math.min(6, Math.max(0, now - (c.grownAt || c.at || now)) / HOUR_MS)); n.grownAt = now; }
     const after = plantState(n, now);
     n.cond = after;
     // he only knows how it looked when he last passed it. If it is different now, he sees that it is
@@ -528,7 +532,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
   }
   if (canMake || (m.creations || []).length) parts.push('If you are about to make something and do not know how the real thing is made (what a drum skin is, how a shelter holds up), put it under LOOK UP first and read about it at the cafe, then make it with what you learned.');
-  parts.push(...high.lines(m, now), ...trip.lines(m, now));
+  parts.push(...high.lines(m, now), ...trip.lines(m, now), ...brew.brewLines(m, now));
   { const room = MAX_CREATIONS - (m.creations || []).length; if (room <= 6) parts.push(room > 0 ? `The island has room for about ${room} more things you make. Taking apart something you no longer want makes room.` : 'The island is full of things you made. Taking one apart makes room for another.'); }
   { const hp = high.matureHemp(m.creations, now); if (hp) parts.push(`The ${hp.name || 'plant'} you grew has grown tall and its flower heads have come. You can GATHER from it (name what you take: stalks, flowers).`); }
   if ((m.pack || []).length < MAX_PACK_G && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
@@ -1335,13 +1339,14 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
   const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, burnt = mended ? null : fire.work(m, sim, req, can.items, targets, here, now);
   const tree = mended || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
-  ctx.wood = timber.facts(tree, m, can.items); const moved = axe || burnt || mended ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || moved) ctx.settled = (axe || burnt || mended || moved).fact;
+  ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || burnt ? null : brew.work(m, sim, req, can.items, here, now), cropped = axe || mended || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
   try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = x; } } catch { /* the island is quiet this time */ }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || (burnt.made || []).length)) v.what = burnt.fact; }
+  if (brewed || cropped) { const b = brewed || cropped; v = { ...(v || { catchText: '' }), what: b.fact, changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [] }; }
   if (moved) v = { ...(v || { what: moved.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: [] };
   if (!v) return same('TRY: nothing came of it this time. You can try again soon.');
   const t = trial.applyTry(m, req, can.items, v, now);
@@ -1357,6 +1362,8 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
     if (burnt.lit) { const first = !m.fireEver; o = { ...o, fireN: (m.fireN || 0) + (burnt.lit === `f${(m.fireN || 0) + 1}` ? 1 : 0), fireEver: m.fireEver || now }; if (first) o = { ...o, events: [...o.events, { t: now + 1, kind: 'fire', label: 'made fire for the first time', text: burnt.fact }].slice(-KEEP_EVENTS) }; }
   }
   let needs = { ...sim.needs };
+  if (brewed) { o = { ...o, pack: o.pack.map((i) => (brewed.edit[i.id] ? { ...i, ...brewed.edit[i.id] } : i)) }; if (brewed.belly) needs.belly = Math.min(100, needs.belly + brewed.belly); if (brewed.dose) o = brew.drank(o, now, brewed.dose); }
+  if (cropped && cropped.plant) o = { ...o, creations: crops.cutPlant(o.creations, cropped), pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && cropped.made.find((x) => x.name === i.name); return g ? { ...i, ...(g.crop ? { crop: g.crop } : {}), ...(g.fruit ? { fruit: true } : {}), wet: g.wet } : i; }) };
   // every part of the red-barked tree is bad to eat
   if (trip.EATS.test(req.intent) && ((tree && tree.kind === 'yew') || can.items.some((i) => i.wood === 'yew')) && !(o.sick && !o.sick.over)) o = { ...o, sick: { kind: 'sick', at: now, from: now + 3600_000, until: now + 9 * 3600_000, last: now } };
   const food = can.items.find(fungi.isFungus), ateIt = food && trip.EATS.test(req.intent) && !/\b(feed|quill|snail|see if (?:he|she|it|they))\b/i.test(req.intent);
@@ -1772,7 +1779,7 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    folk: folkPublic(sim, m, now), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
+    tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), chill: !!m.coldNow, thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
     out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
