@@ -2422,7 +2422,7 @@ test('quill: good friends can have the stay moment at a visit, once, and the fro
   const now = slotStart.start + 120_000;
   const sim = { ...sim0, act: { start: now - 60_000, segs: [{ k: 'do', use: 'greet', visitor: slotStart.id, start: now - 60_000, end: now + 600_000 }] } };
   const q = { ...quill.emptyQuill(now), bond: 80, talks: [{ at: 1, topic: 'moss', lines: [] }, { at: 2, topic: 'rain', lines: [] }, { at: 3, topic: 'snails', lines: [] }] };
-  const reply = 'QUILL: I like it here.\nFROG: Me too.\nQUILL: Could I stay?\nFROG: I would like that.\nTOPIC: staying\nSTAY: yes';
+  const reply = 'QUILL: I like it here.\nFROG: Me too.\nQUILL: Could I stay?\nFROG: I would like you staying.\nTOPIC: staying\nSTAY: yes';
   net({ model: () => ({ status: 200, body: okBody(reply) }) });
   const m = await quill.quillTalk(sim, { ...brain.emptyMind(), quill: q }, now, env());
   assert.equal(m.quill.stay.state, 'asked');
@@ -3067,4 +3067,20 @@ test('his programs feel the island, remember, run again by themselves, and can r
 test('guessing the passphrase gets slower and slower', async () => {
   const { Frog } = await import('./src/index.js'), f = Object.create(Frog.prototype); f.wrong = new Map(); f.env = { GIFT_KEY: 'right words' }; const rq = { headers: { get: () => '1.2.3.4' } }; let last = null;
   for (let i = 0; i < 9; i++) last = f.barred(rq, { key: 'no', pass: 'no', phrase: 'no' }); assert.equal(last && last.status, 429);
+});
+test('what Quill counts is really there, last time is really last time, and a chat subject is not a hobby', async () => {
+  const C = await import('./src/counts.js'), R = await import('../docs/reeds.js'), T0 = 1_800_000_000_000, m = { reedCuts: [], lying: [{ fungus: 'velvet' }], brood: [], weather: { tempC: 6 } }; let q = { did: [], interests: [{ name: 'Missing reeds' }] };
+  let r = C.countUp(m, q, 'pond', T0); assert.match(r.came, new RegExp(`^${R.REEDS.length} reeds.*None are missing`)); q = { ...q, tally: r.tally };
+  r = C.countUp(m, q, 'pond', T0 + 1); assert.match(r.came, /same as last time/); r = C.countUp({ ...m, reedCuts: [T0] }, q, 'pond', T0 + 2); assert.match(r.came, new RegExp(`^${R.REEDS.length - 3} reeds.*Last time it was ${R.REEDS.length}`)); assert.equal(R.reedsUp([T0], T0 + 61 * 3600_000), R.REEDS.length);
+  for (const w of ['log', 'hedge', 'bugpatch', 'pond', 'nowhere']) assert.ok(!/NaN|undefined/.test(C.countUp(m, q, w, T0).came));
+});
+test('what flies off his work follows from the work, and every kind has a look', async () => {
+  const F = await import('../docs/workfx.js'), W = await import('./src/working.js'), k = F.kindOfWork;
+  for (const [i, n, f, want] of [['hammer it flat', ['a lump of hot iron'], true, 'forge'], ['strike sparks into the grass', ['a flint', 'small yellow cubes'], false, 'strike'], ['cut the tree down', ['a hand axe'], false, 'chop'], ['whittle a point', ['a stick'], false, 'carve'], ['press it into a bowl', ['wet clay'], false, 'clay'], ['put it on the fire', ['a stick'], true, 'feed'], ['blow on the embers', [], true, 'blow'], ['tie them together', ['vines'], false, 'weave'], ['swirl the gravel in it', ['a clay bowl'], false, 'pan'], ['dig a channel', ['a stick'], false, 'dig'], ['rub them together until they smoke', ['a stick'], false, 'rub'], ['bake it', ['a clay cup'], true, 'bake'], ['look at it', ['a feather'], false, 'hands'], ['grind it smooth', ['a flat stone'], false, 'grind']]) assert.equal(k(i, n, f), want, i);
+  assert.notEqual(k('hammer it flat', ['a lump of iron'], false), 'forge', 'cold metal throws no shower of sparks'); for (const x of Object.values(F.KINDS)) assert.ok(x.n && x.hz && x.col.length && ['bit', 'curl', 'dust', 'drop', 'spark', 'thread'].includes(x.shape) && (!x.also || F.KINDS[x.also]));
+  const T = 1_800_000_000_000; assert.equal(W.workingOn({ tries: [{ at: T, intent: 'dig a hole', names: [] }], strikeAt: T - 5 }, { x: 0, z: 0 }, T + 1000).kind, 'dig'); assert.equal(W.workingOn({}, { x: 0, z: 0 }, T), null);
+});
+test('a long name ends at a whole word, and names cut before are put right', async () => {
+  const Q = await import('./src/quill.js'), S = await import('./src/worldstep.js'), T0 = 1_800_000_000_000; assert.equal(Q.wholeName('a flat mat of crisp oak leaves pressed together with spit', 50), 'a flat mat of crisp oak leaves pressed'); assert.equal(Q.wholeName('a stone'), 'a stone');
+  const f = S.SYSTEMS.find(([n]) => n === 'cut names')[1], m = f({}, { quill: { things: [{ name: 'a flat mat of crisp oak leaves pressed together wi' }, { name: 'a stone' }] } }); assert.deepEqual(m.quill.things.map((t) => t.name), ['a flat mat of crisp oak leaves pressed', 'a stone']); assert.equal(f({}, m), m);
 });

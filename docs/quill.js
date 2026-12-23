@@ -2,7 +2,7 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzg';
+import { heightAt } from './terrain.js?v=20261221zzl';
 
 const SPEED = 1.5;
 
@@ -15,33 +15,44 @@ export function makeQuill(THREE, scene, life) {
     return m;
   };
   const sph = (r, seg = 16) => new THREE.SphereGeometry(r, seg, Math.round(seg * 0.7));
-  const back = std(0x6b4f3a), spine = std(0x3f2e22), tip = std(0xd8c19a), skin = std(0xe8cfa6), belly = std(0xf1dfbd), pink = std(0xe99a8c), dark = std(0x24170f, 0.4), white = std(0xffffff, 0.3);
+  const back = std(0x86664a), skin = std(0xe8cfa6), belly = std(0xf1dfbd), pink = std(0xe99a8c), dark = std(0x24170f, 0.4), white = std(0xffffff, 0.3);
 
   const root = new THREE.Group();
   const g = new THREE.Group(); // the body, tilted and bobbed while he walks
   root.add(g);
 
-  // the round back and its spines
-  g.add(part(sph(0.4, 20), back, 0, 0.52, -0.07, [1.02, 1.08, 0.98], 1.03));
-  const spikeGeo = new THREE.ConeGeometry(0.05, 0.27, 5);
-  const up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < 110; i++) {
-    const a = i * 2.399, y = 0.2 + ((i * 0.618) % 1) * 0.68; // golden-angle spread over the back and sides
-    const ring = Math.sqrt(Math.max(0.02, 1 - ((y - 0.52) / 0.46) ** 2));
-    const dir = new THREE.Vector3(Math.sin(a) * ring, (y - 0.52) / 0.46 * 0.9, -Math.abs(Math.cos(a)) * ring * 0.95 - 0.15).normalize();
-    if (dir.z > -0.05 && y < 0.78) continue; // keep the front clear for the tummy and face
-    const s = new THREE.Mesh(spikeGeo, i % 4 === 0 ? tip : spine);
-    s.position.set(dir.x * 0.46, 0.52 + dir.y * 0.5, -0.07 + dir.z * 0.46);
-    s.quaternion.setFromUnitVectors(up, dir);
-    s.scale.setScalar(0.85 + ((i * 37) % 10) / 30);
-    g.add(s);
+  // the round back, and a coat of spines over it: evenly spread, banded, all lying the way they grow, shorter toward the edge where they meet the fur
+  g.add(part(sph(0.4, 28), back, 0, 0.52, -0.07, [1.02, 1.08, 0.98], 1.02));
+  const spineG = new THREE.ConeGeometry(0.0185, 1, 5, 5); spineG.translate(0, 0.5, 0);
+  { const p = spineG.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), bands = [[0, 0x4a3526], [0.34, 0x3a2719], [0.5, 0xa5835a], [0.68, 0xf0dfba], [0.84, 0xd9bd8c], [1, 0x33231a]], mix = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const h = p.getY(i); let k = 0; while (k < bands.length - 2 && h > bands[k + 1][0]) k++; c.set(bands[k][1]).lerp(mix.set(bands[k + 1][1]), (h - bands[k][0]) / (bands[k + 1][0] - bands[k][0])); col.set([c.r, c.g, c.b], i * 3); }
+    spineG.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  const spineM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), V = (x, y, z) => new THREE.Vector3(x, y, z), up = V(0, 1, 0), swept = V(0, -0.55, -0.85).normalize();
+  // n points spread evenly over a ball squashed to r; keep says how far in from the edge of the coat a point is (0 at the edge, less is bare)
+  function coat(n, at, r, len, keep) {
+    const list = [], d = V(), nrm = V(), dir = V();
+    for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996; d.set(Math.cos(a) * q, y, Math.sin(a) * q); const e = keep(d); if (e <= 0) continue;
+      nrm.set(d.x / r.x, d.y / r.y, d.z / r.z).normalize(); dir.copy(swept).addScaledVector(nrm, -swept.dot(nrm)); dir.multiplyScalar(0.85).add(nrm).normalize();
+      const j = Math.sin(i * 12.99) * 43758.5, f = j - Math.floor(j), k = Math.min(1, e / 0.3); list.push([V(at.x + d.x * r.x, at.y + d.y * r.y, at.z + d.z * r.z), new THREE.Quaternion().setFromUnitVectors(up, dir), len * (0.45 + 0.55 * k) * (0.94 + f * 0.12), 0.8 + 0.2 * k, f]); }
+    const m = new THREE.InstancedMesh(spineG, spineM, list.length), M = new THREE.Matrix4(), c = new THREE.Color(); list.forEach(([o, qn, l, w, f], i) => { m.setMatrixAt(i, M.compose(o, qn, V(w, l, w))); m.setColorAt(i, c.setScalar(0.88 + f * 0.24)); }); m.frustumCulled = false; return m;
   }
+  const headBall = V(0, 0.86, 0.12), bodyAt = V(0, 0.52, -0.07), bodyR = V(0.4, 0.425, 0.385), tmp = V();
+  // over the back and round the sides to a clean line; none under him, and none where his head sits
+  const bodyCoat = coat(1150, bodyAt, bodyR, 0.2, (d) => { tmp.set(bodyAt.x + d.x * bodyR.x, bodyAt.y + d.y * bodyR.y, bodyAt.z + d.z * bodyR.z); return tmp.distanceTo(headBall) < 0.235 ? 0 : Math.min(0.42 - d.z + Math.max(0, d.y) * 0.45, (d.y + 0.8) * 1.1); });
+  g.add(bodyCoat);
   // tummy, head, snout
-  g.add(part(sph(0.3), belly, 0, 0.45, 0.17, [0.95, 1.05, 0.62], 1.03));
+  g.add(part(sph(0.3, 24), belly, 0, 0.45, 0.15, [1.02, 1.08, 0.66], 1.025));
   const head = new THREE.Group(); head.position.set(0, 0.86, 0.12); g.add(head);
-  head.add(part(sph(0.27, 20), skin, 0, 0, 0, [1, 0.95, 1], 1.035));
-  head.add(part(sph(0.14), skin, 0, -0.04, 0.22, [1, 0.8, 1.3], 1.05));
-  const nose = part(sph(0.045, 10), dark, 0, -0.01, 0.4); head.add(nose);
+  const mask = std(0xb48c62), fur = std(0xf3e3c4);
+  head.add(part(sph(0.27, 26), skin, 0, 0, 0, [1.02, 0.95, 1], 1.03));
+  // his hood of spines comes down to a point between the ears
+  head.add(coat(620, V(0, 0, 0), V(0.268, 0.252, 0.266), 0.145, (d) => Math.min(0.5, 0.86 * d.y - 0.62 * d.z - 0.02 + Math.max(0, 0.16 - Math.abs(d.x)) * 0.5 - (Math.abs(Math.abs(d.x) - 0.66) < 0.17 && d.y > 0.3 && d.z > 0 ? 1 : 0))));
+  // a long nose that turns up a little, pale round the mouth and darker along the top
+  { const pts = [[0, 0.29], [0.036, 0.284], [0.06, 0.24], [0.09, 0.17], [0.132, 0.085], [0.178, 0]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), sn = new THREE.Mesh(new THREE.LatheGeometry(pts, 22), fur); sn.rotation.x = 1.46; sn.position.set(0, -0.055, 0.115); sn.scale.set(1, 1, 0.86); const hull = new THREE.Mesh(sn.geometry, outlineMat); hull.scale.set(1.05, 1.012, 1.05); sn.add(hull); head.add(sn); }
+  for (const sx of [-1, 1]) head.add(part(sph(0.115, 18), mask, sx * 0.112, 0.055, 0.166, [0.95, 1.02, 0.62])); // the darker fur round the eyes
+  const nose = part(sph(0.048, 14), dark, 0, -0.012, 0.402, [1.1, 0.9, 0.95]); nose.add(part(sph(0.012, 8), white, 0.014, 0.022, 0.036)); head.add(nose);
+  // a small dry smile
+  { const c = new THREE.CatmullRomCurve3([V(-0.066, -0.088, 0.278), V(-0.032, -0.112, 0.316), V(0, -0.104, 0.341), V(0.032, -0.112, 0.316), V(0.066, -0.088, 0.278)]); head.add(new THREE.Mesh(new THREE.TubeGeometry(c, 16, 0.0065, 6), dark)); }
   // eyes: big and round, with a shine, so he looks like someone
   const eyes = [];
   for (const sx of [-1, 1]) {
@@ -50,18 +61,21 @@ export function makeQuill(THREE, scene, life) {
     const pupil = part(sph(0.052, 12), dark, 0, -0.005, 0.045); eye.add(pupil);
     eye.add(part(sph(0.017, 8), white, 0.018, 0.02, 0.085));
     head.add(eye); eyes.push({ eye, pupil });
-    head.add(part(sph(0.045, 10), pink, sx * 0.17, -0.07, 0.2, [1, 0.7, 0.6]));       // cheeks
-    head.add(part(sph(0.07, 10), skin, sx * 0.18, 0.21, -0.02, [1, 1.1, 0.6], 1.08)); // ears
-    head.add(part(sph(0.035, 8), pink, sx * 0.18, 0.21, 0.0, [1, 1.1, 0.5]));
+    head.add(part(sph(0.045, 10), pink, sx * 0.178, -0.07, 0.178, [1, 0.72, 0.55]));       // cheeks
+    head.add(part(sph(0.075, 16), mask, sx * 0.182, 0.195, 0.045, [1, 1.08, 0.5], 1.06)); // ears
+    head.add(part(sph(0.045, 12), pink, sx * 0.182, 0.193, 0.068, [1, 1.08, 0.45]));
   }
+  // three small claws, on hands and feet
+  const clawG = new THREE.ConeGeometry(0.012, 0.05, 6), claws = (to, y, z, w, tilt) => { for (const k of [-1, 0, 1]) { const c = new THREE.Mesh(clawG, dark); c.position.set(k * w, y, z); c.rotation.x = tilt; to.add(c); } };
   // arms and feet
   const arms = [], feet = [];
   for (const sx of [-1, 1]) {
     const arm = new THREE.Group(); arm.position.set(sx * 0.3, 0.6, 0.16); g.add(arm);
     arm.add(part(sph(0.07, 10), skin, 0, -0.1, 0.02, [0.8, 1.6, 0.8], 1.08));
     arm.add(part(sph(0.06, 10), skin, 0, -0.22, 0.04, [1, 1, 1], 1.08));
+    claws(arm, -0.275, 0.07, 0.026, 2.6);
     arms.push(arm);
-    const foot = part(sph(0.1, 12), skin, sx * 0.15, 0.07, 0.1, [0.9, 0.55, 1.4], 1.06); root.add(foot); feet.push(foot);
+    const foot = part(sph(0.1, 12), skin, sx * 0.15, 0.07, 0.1, [0.9, 0.55, 1.4], 1.06); claws(foot, -0.02, 0.1, 0.036, 1.6); root.add(foot); feet.push(foot);
   }
 
   root.scale.setScalar(0.95);

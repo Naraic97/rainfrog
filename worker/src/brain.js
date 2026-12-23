@@ -25,6 +25,8 @@ import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
+import { atWork, workingOn } from './working.js';
+import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
 import * as high from './high.js';
 import * as trip from './trip.js';
@@ -1657,6 +1659,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}${timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? `, fallen from ${timber.WOODS[timber.kindAt(g.where)].look}` : ''}`, ...(timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? { wood: timber.kindAt(g.where) } : {}), at: now, uses: 0 }]; packNext += 1; gatherAt = now;
       next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
       add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.name}`, 'make');
+      if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && ['pond', 'shallows'].includes(g.where)) m = { ...m, reedCuts: [...reeds.cutsLeft(m.reedCuts, now), now] };
     }
   }
   // striking flint with a harder stone: the island decides whether it gives a sharp flake, a useless chip, or breaks
@@ -1667,6 +1670,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     if (can.error) problems.push(can.error);
     else {
       const out = knap.strike({ ...m, pack, packNext }, now, Math.random(), can.flint);
+      next.queue = [atWork(here, 'striking stone on stone'), ...(next.queue || [])].slice(0, maxSteps);
       pack = out.pack; packNext = out.packNext; strikeAt = out.strikeAt;
       add(out.sentence, 'make');
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'flint stone tool'), USE_XP * (out.outcome === 'flake' ? 2 : 1));
@@ -1679,6 +1683,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     if (can.error) problems.push(can.error);
     else {
       const out = cordage.twist({ ...m, pack, packNext }, now, Math.random(), can.fibre);
+      next.queue = [atWork(life.pose(next, now), 'twisting fibres together'), ...(next.queue || [])].slice(0, maxSteps);
       pack = out.pack; packNext = out.packNext; twistAt = out.twistAt;
       add(out.sentence, 'make');
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'cord string fibre'), USE_XP * (out.outcome === 'cord' ? 2 : 1));
@@ -1710,6 +1715,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       if (t.problem) problems.push(t.problem);
       ({ pack, packNext, tries, tryAt, events, creations } = t.m); placeMarks = t.m.placeMarks || {};
       m = t.m; next.needs = t.needs;
+      if (!t.problem) next.queue = [atWork(here), ...(next.queue || [])].slice(0, maxSteps); // he is seen at it for a minute
     }
   }
   // a name for somewhere he found
@@ -1785,7 +1791,7 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
-    faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
+    work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), chill: !!m.coldNow, thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
     out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),

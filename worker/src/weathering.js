@@ -84,7 +84,7 @@ export const KINDS = [
 ];
 export const kindOf = (name) => KINDS.find((k) => k.re.test(String(name || ''))) || KINDS.at(-1);
 const THIN = /\b(tile|cup|bowl|dish|plate|bead|pot|figure|face|cap|ring|disc|strip|coil)\b/i; // shaped clay is thinner than a lump, and has a shape to lose
-const DRY_WORD = /\b(dried|dry|cured|seasoned|dead)\b/i, WET_WORD = /\b(wet|soaked|sodden|damp|dripping)\b/i, FRESH_WORD = /\b(fresh|green)\b/i;
+const DRY_WORD = /\b(dried|dry|crisp|cured|seasoned|dead)\b/i, WET_WORD = /\b(wet|soaked|sodden|damp|dripping)\b/i, FRESH_WORD = /\b(fresh|green)\b/i;
 
 export function startWet(item) {
   const k = kindOf(item.name), own = cleanTraits(item.traits);
@@ -172,7 +172,7 @@ export function conditionOf(item) {
     case 'food': return dry ? c('dry', 'dried up: small, wrinkled and tough', ['dry', 'tough', 'small'], ['soft', 'wet']) : damp ? c('fresh', 'fresh', ['soft', 'wet'], ['dry', 'hard']) : c('wilted', 'wrinkling as it dries', ['soft'], ['dry', 'wet', 'hard']);
     case 'moss': return dry ? c('dry', 'dry, pale and crisp', ['dry', 'light', 'burns', 'soaks'], ['wet']) : damp ? c('wet', 'plump and full of water', ['wet', 'soft', 'soaks'], ['dry', 'burns']) : c('plain', 'springy and barely damp', ['soft', 'soaks'], ['wet', 'dry']);
     case 'grass': return dry ? c('dry', 'dry and crisp, and it rustles', ['dry', 'light', 'brittle', 'burns'], ['wet', 'soft', 'springy']) : damp ? c('fresh', sodden ? 'wet and limp' : 'fresh and bendy', ['soft', 'light', ...(sodden ? ['wet'] : [])], ['dry', 'burns', 'brittle']) : c('wilted', 'wilted and limp', ['soft', 'light'], ['dry', 'burns', 'wet']);
-    case 'wood': return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', 'dry and light, and it snaps clean', ['dry', 'stiff', 'burns'], ['wet', 'springy']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']);
+    case 'wood': return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', /\b(hoof|felt|touchwood|cones?)\b/i.test(item.name) ? 'dry and light' : 'dry and light, and it snaps clean', ['dry', 'stiff', 'burns'], ['wet', 'springy']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']);
     case 'feather': return damp ? c('wet', 'wet and clumped together', ['wet'], ['dry', 'light']) : c('dry', 'dry and soft', ['dry', 'soft', 'light'], ['wet']);
     case 'coal': return damp ? c('wet', 'wet and black, coming off on everything', ['wet'], ['dry', 'burns']) : c('dry', 'dry and light', ['dry', 'light'], ['wet']);
     case 'paper': return damp ? c('wet', 'wet, and coming apart', ['wet', 'soft'], ['dry', 'stiff']) : c('dry', (item.peak || 0) >= 60 ? 'dry again, but wrinkled' : 'dry', ['dry'], ['wet']);

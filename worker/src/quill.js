@@ -23,6 +23,8 @@ const STRAY = /you ?tube|unknown word|the word|\bwords?\b|the frog'?s word|stran
 const scrub = (s) => String(s || '').replace(/you ?tube/gi, 'the glowing screen');
 const tidyQuill = (q, m) => ({ ...q, interests: ownFirst((q.interests || []).filter((i) => !STRAY.test(i.name)), q, m), thoughts: (q.thoughts || []).filter((t) => !/you ?tube|unknown word/i.test(t.text)) });
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+// a name that is too long ends at a whole word, and not on one that leads nowhere
+export const wholeName = (s, n = 60) => { const t = clean(s, 400); return t.length <= n ? t : t.slice(0, n + 1).replace(/\s+\S*$/, '').replace(/(\s+(with|and|of|in|on|by|the|a|an|to|for|together|from))+$/i, ''); };
 export { stageOf };
 
 // Friendship is not a hobby. He may be fond of the frog, but at most one of the things he is into is about it, and never above the rest.
@@ -179,7 +181,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   // something he found or made of his own, now and then: he may bring it for the frog
   const fl = section(res.text, 'FOUND').split('\n')[0].split('|').map((x) => clean(x, 120));
   const finds = [...(q.finds || [])];
-  if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: fl[0].slice(0, 60), note: fl[1] || '' });
+  if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: wholeName(fl[0]), note: fl[1] || '' });
   const nq = { ...q, interests: interests.slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0 };
   return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? begin(nq, choice, sim, now) : nq };
 }
@@ -193,7 +195,7 @@ export function parseTalk(text) {
   }
   const line = (k) => { const mm = String(text || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return mm ? mm[1].trim() : ''; };
   const [gname, gnote] = line('GIFT').split('|').map((s) => s.trim());
-  return { lines, topic: clean(line('TOPIC'), 60), gift: gname && !/^(none|no|nothing|n\/a)/i.test(gname) ? { name: clean(gname, 60), note: clean(gnote, 200) } : null };
+  return { lines, topic: clean(line('TOPIC'), 60), gift: gname && !/^(none|no|nothing|n\/a)/i.test(gname) ? { name: wholeName(gname), note: clean(gnote, 200) } : null };
 }
 
 const LINE_MS = 8000;
@@ -261,7 +263,8 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const bond = Math.min(100, q.bond + 5 + (shared ? 3 : 0) + (t.lines.length >= 5 ? 1 : 0));
   let interests = q.interests.map((i) => (life.mentions(blob, i.name) ? { ...i, strength: Math.min(5, i.strength + (i.strength < 3 ? 1 : 0)) } : i));
   // each can pick up a little of what the other is into, but only a little: it is theirs to keep or drop
-  const topicName = clean(t.topic, 40);
+  // one thing, not the whole list of what they got through. The frog only takes it up if he had something to say about it himself
+  const topicName = clean(String(t.topic || '').split(/\s*(?:[,;/|]| and )\s*/i)[0], 40), hisToo = t.lines.some((l) => l.who === 'frog' && life.mentions(l.text, topicName));
   if (topicName && !mind.isEmptyAnswer(topicName) && !STRAY.test(topicName) && !interests.some((i) => life.mentions(topicName, i.name) || life.mentions(i.name, topicName))) interests = [...interests, { name: topicName, strength: 1, why: 'came up with the frog', at: now }];
   const talk = { visit: v.id, at: now, start: now, lineMs: LINE_MS, lines: t.lines, topic: t.topic || 'this and that', shared, gift: null };
   const stayAsked = staying && /^\s*yes/i.test((String(res.text).match(/^\s*STAY\s*:\s*(.+)$/im) || [])[1] || '');
@@ -271,7 +274,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   if (shown && t.lines.some((l) => l.who === 'frog' && likeAny(shown.text.split(':')[0], [l.text]))) out.quill = { ...out.quill, learned: [...(q.learned || []).filter((x) => x.text !== shown.text), { at: now, text: shown.text }].slice(-6) };
   if (stayAsked) out.events = [...out.events, { t: now + 1, kind: 'talk', label: `${q.name} said he would like to stay on the island`, text: null }].slice(-KEEP_EVENTS);
   // the frog picks up a faint interest from what they talked about, if it is new to him
-  if (topicName && !mind.isEmptyAnswer(topicName) && !STRAY.test(topicName) && !(out.interests || m.interests || []).some((i) => life.mentions(topicName, i.name) || life.mentions(i.name, topicName)) && !frog.some((n) => life.mentions(topicName, n))) out.interests = [...(m.interests || []), { name: topicName, strength: 2, why: `${q.name} talked about it`, at: now }].slice(-12);
+  if (hisToo && topicName && !mind.isEmptyAnswer(topicName) && !STRAY.test(topicName) && !(out.interests || m.interests || []).some((i) => life.mentions(topicName, i.name) || life.mentions(i.name, topicName)) && !frog.some((n) => life.mentions(topicName, n))) out.interests = [...(m.interests || []), { name: topicName, strength: 2, why: `${q.name} talked about it`, at: now }].slice(-12);
   out = practiseOn(out, skillsOf(sim, out).filter((k) => life.mentions(blob, k.name)).map((k) => k.key), 3);
   if (!t.gift && canGift && (q.finds || []).length && life.rnd(sim.seed, now, 92) < 0.5) { const f = q.finds.filter((x) => !likeAny(x.name, broughtBy(m, q))).at(-1); if (f) t.gift = { name: f.name, note: f.note, find: true }; }
   if (t.gift && !t.gift.find && !freshFind(m, { ...q, finds: [] }, t.gift.name)) t.gift = null; // not the same thing again
@@ -381,7 +384,7 @@ export function quillHomeStep(m, now) {
 // keep it for himself, give it to the frog (it goes on the frog's offer table), take it to the frog's workshop bench, or leave it for now.
 export const MAX_QSHELF = 4, MAX_QTHINGS = 12;
 export function offerQuill(m, name, note, now) {
-  const nm = clean(name, 60), nt = clean(note, 400);
+  const nm = wholeName(name), nt = clean(note, 400);
   if (!nm) return { error: 'Say what it is.' };
   const q = m.quill || emptyQuill(now);
   if ((q.shelf || []).length >= MAX_QSHELF) return { error: 'He already has a few things to think about. Give him a little while.' };
@@ -463,7 +466,7 @@ export function parseReflection(text) {
   const grab = (k, next) => { const mm = t.match(new RegExp(`${k}\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*(?:${next})\\s*:|$)`, 'i')); return mm ? mm[1].replace(/\s+/g, ' ').trim() : ''; };
   const journal = clean(grab('JOURNAL', 'PLAN|MAKE|GIVE'), 420), plan = clean(grab('PLAN', 'MAKE|GIVE'), 160);
   const mk = grab('MAKE', 'GIVE').split('|').map((x) => x.trim());
-  const make = mk[0] && !/^(none|no|nothing)\b/i.test(mk[0]) ? { name: clean(mk[0], 50), note: clean(mk[1] || '', 200) } : null;
+  const make = mk[0] && !/^(none|no|nothing)\b/i.test(mk[0]) ? { name: wholeName(mk[0]), note: clean(mk[1] || '', 200) } : null;
   const give = /^\s*(yes|give)/i.test(grab('GIVE', 'ZZZ'));
   return { journal, plan, make: make && make.name ? make : null, give };
 }

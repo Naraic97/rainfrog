@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzg';
-import { makeSound } from './sound.js?v=20261221zzg';
-import { updateReadFx } from './readfx.js?v=20261221zzg';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzg';
-import { makeRadioUI } from './radioui.js?v=20261221zzg';
-import { dialText } from './dial.js?v=20261221zzg';
-import { renderArt } from './art.js?v=20261221zzg';
-import { renderInterestsTab } from './interests.js?v=20261221zzg';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzg';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzl';
+import { makeSound } from './sound.js?v=20261221zzl';
+import { updateReadFx } from './readfx.js?v=20261221zzl';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzl';
+import { makeRadioUI } from './radioui.js?v=20261221zzl';
+import { dialText } from './dial.js?v=20261221zzl';
+import { renderArt } from './art.js?v=20261221zzl';
+import { renderInterestsTab } from './interests.js?v=20261221zzl';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzl';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -618,6 +618,7 @@ function buttonSounds(d) {
 let lastMode = null, lastRain = 0;
 const instrAt = {};
 window.addEventListener('frog-say', () => sound.trigger('say'));
+window.addEventListener('rf-work', (e) => sound.work && sound.work(e.detail));
 window.addEventListener('rf-thunder', (e) => sound.thunder && sound.thunder(e.detail));
 window.addEventListener('frog-tongue', () => sound.play('tongue'));
 window.addEventListener('stream-near', (e) => sound.brook(e.detail));

@@ -13,7 +13,7 @@ import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
-import { giveFrom, homeOf, routeNotes } from './quill.js';
+import { giveFrom, homeOf, routeNotes, wholeName } from './quill.js';
 import { happenStep, cropAt, restingPlace } from './happenings.js';
 import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
@@ -46,6 +46,10 @@ export const SYSTEMS = [
   ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],
   ['wild places', (sim, m, now) => wildStep(sim, m, now)],
   ['notes', (sim, m, now) => routeNotes(m, now)],
+  // names that were once cut off in the middle of a word
+  ['cut names', (sim, m) => { const cut = (t) => { const n = String((t && t.name) || ''); return n.length === 60 || (n.length === 50 && /\s\S{1,3}$/.test(n)); }, fix = (t) => (cut(t) ? { ...t, name: wholeName(`${t.name}-`, t.name.length) } : t), q = m.quill; if (!((q && q.things) || []).some(cut) && !(m.pack || []).some(cut) && !(m.out || []).some(cut)) return m; return { ...m, pack: (m.pack || []).map(fix), out: (m.out || []).map(fix), ...(q ? { quill: { ...q, things: (q.things || []).map(fix) } } : {}) }; }],
+  // lists of chat subjects that were once taken for things he cares about are let go
+  ['stray interests', (sim, m) => { const odd = (i) => / talked about it$/.test(i.why || '') && /,| and /i.test(i.name || '') && (i.strength || 0) <= 3; return (m.interests || []).some(odd) ? { ...m, interests: m.interests.filter((i) => !odd(i)) } : m; }],
   ['turning', (sim, m, now) => turnStep(sim, m, now, life.pose(sim, now))],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],

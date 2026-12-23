@@ -1,6 +1,7 @@
 // The pond: water that shimmers, lily pads, reeds on the bank, and ripples where the frog swims.
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzg';
-import { POND, WATER_Y, heightAt, underBuilding } from './terrain.js?v=20261221zzg';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzl';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzl';
+import { REEDS } from './reeds.js?v=20261221zzl';
 
 export function makePond(THREE, scene, sky) {
   const g = new THREE.Group();
@@ -30,10 +31,7 @@ export function makePond(THREE, scene, sky) {
   const reeds = [], stemG = new THREE.CylinderGeometry(0.011, 0.02, 1, 6), headG = new THREE.CapsuleGeometry(0.034, 0.16, 4, 8), tipG = new THREE.CylinderGeometry(0.004, 0.008, 0.12, 5); stemG.translate(0, 0.5, 0);
   // a long blade that arches over at the end
   const leafG = new THREE.PlaneGeometry(0.05, 1, 1, 8); { const p = leafG.attributes.position; for (let k = 0; k < p.count; k++) { const v = p.getY(k) + 0.5; p.setXYZ(k, p.getX(k) * (1 - v * v), v, v * v * v * 0.3); } leafG.computeVertexNormals(); }
-  for (let i = 0; i < 26; i++) {
-    const a = i * 0.62 + (i % 3) * 0.1, r = POND.r + 0.3 + ((i * 53) % 10) / 10 * 0.9;
-    const x = POND.x + Math.cos(a) * r, z = POND.z + Math.sin(a) * r;
-    if (Math.hypot(x - 9, z + 8.4) < 1.4 || underBuilding(x, z, 0.35)) continue;
+  for (const { i, x, z } of REEDS) {
     const h = 0.7 + ((i * 29) % 10) / 10 * 0.7;
     // stem, leaves and head are one plant that bends from the root
     const plant = new THREE.Group(), stem = new THREE.Mesh(stemG, reedMat); stem.scale.y = h; plant.add(stem);
@@ -60,6 +58,8 @@ export function makePond(THREE, scene, sky) {
   scene.add(g);
 
   return {
+    // picked ones are gone, from the end where he picks, until they grow back
+    standing(n) { reeds.forEach((r, i) => { r.visible = !Number.isFinite(n) || i < n; }); },
     update(t, frogPos, swimming) {
       pads.forEach((p, i) => { p.position.y = WATER_Y + 0.02 + Math.sin(t * 0.9 + i) * 0.008; });
       reeds.forEach((r, i) => { r.rotation.z = r.userData.tilt[1] + Math.sin(t * 0.8 + i * 0.7) * 0.035; });

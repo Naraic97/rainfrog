@@ -176,6 +176,14 @@ export function makeSound() {
 
   const api = {
     get enabled() { return enabled; },
+    // the small noises of work. f: pitch, q: how pure, len: seconds, v: how loud, ring: a clear note in it as well
+    work(name) {
+      const W = { clang: [2600, 6, 0.5, 0.16, 1480], clack: [2300, 3, 0.07, 0.3, 0], thock: [520, 4, 0.12, 0.42, 190], scrape: [3100, 1.2, 0.22, 0.09, 0], rub: [1300, 0.9, 0.2, 0.08, 0], thud: [210, 1.5, 0.14, 0.4, 0], squelch: [560, 2.5, 0.16, 0.16, 0], dig: [760, 0.8, 0.2, 0.18, 0], rustle: [4200, 0.7, 0.18, 0.06, 0], splash: [1700, 0.8, 0.26, 0.12, 0], hiss: [5200, 0.5, 0.5, 0.08, 0], crackle: [2900, 5, 0.05, 0.2, 0], breath: [900, 0.6, 0.55, 0.08, 0] }[name];
+      if (!ac || !enabled || !W) return; const [hz, q, len, v, ring] = W, n = Math.floor(ac.sampleRate * len), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0), slow = ['scrape', 'rub', 'breath', 'hiss', 'rustle', 'splash', 'dig'].includes(name), t0 = ac.currentTime;
+      for (let i = 0; i < n; i++) { const u = i / n; d[i] = (Math.random() * 2 - 1) * (slow ? Math.sin(Math.PI * u) : Math.exp(-u * 7)); }
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'bandpass'; f.frequency.value = hz * (0.9 + Math.random() * 0.2); f.Q.value = q; g.gain.value = v; src.connect(f); f.connect(g); g.connect(master); src.start(t0);
+      if (ring) { const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = ring * (0.98 + Math.random() * 0.04); og.gain.setValueAtTime(v * 0.35, t0); og.gain.exponentialRampToValueAtTime(0.0005, t0 + len); o.connect(og); og.connect(master); o.start(t0); o.stop(t0 + len); }
+    },
     // thunder: a crack if it is close, then a long low roll. k: how near, 0 to 1
     thunder(k) {
       if (!ac || !enabled) return; const n = Math.floor(ac.sampleRate * 5), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let v = 0;

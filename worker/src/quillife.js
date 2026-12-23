@@ -1,5 +1,6 @@
 // What Quill does with himself. He picks one thing at a time from what a hedgehog could really do just then; his body goes and does it, the
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
+import { countUp } from './counts.js';
 import * as life from '../../docs/life.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
@@ -15,7 +16,7 @@ export const DEEDS = {
   dig: { say: 'digging', mode: 'forage', min: 10, at: ['hill', 'berrybush', 'log', 'hedge'], what: 'dig a hole, for no reason you could give',
     came: (c, r) => pick(['A foot down there is a different colour of earth and it smells of nothing at all.', 'Roots, then a stone too big to be anybody\'s, then more roots. Left it open. Somebody may fall in.', 'Found an old bone, dry as a stick, with something else\'s teeth marks on it.', 'Found the hole he dug last time. It has a spider in it who would not discuss it.'], r) },
   count: { say: 'going round counting things', mode: 'sniff', min: 8, at: ['hedge', 'log', 'pond', 'bugpatch'], what: 'go round and count something, to see if it is the same as before',
-    came: (c, r) => { const n = 5 + Math.floor(r() * 14), d = Math.floor(r() * 5) - 2, w = pick(['snails under the board', 'stones in the wall by the gap', 'webs along the hedge', 'reeds standing up', 'toadstools on the old log'], r); return `${n} ${w}. ${d ? `Last time it was ${n - d}. ${d > 0 ? 'Nobody has said where the extra came from.' : 'Somebody has had some.'}` : 'The same as last time, which is how it should be.'}`; } },
+    count: true, came: () => '' }, // what he counts is really there: see counts.js
   swim: { say: 'swimming, badly, on purpose', mode: 'sniff', min: 6, at: ['pond', 'marsh'], what: 'go for a swim', when: (c) => !c.frost,
     came: (c, r) => pick(['Across and back. Nobody saw, which was the idea.', 'It was colder than it looked and he said a word his mother used.', 'A thing with a great many legs swam alongside for a while and then thought better of it.'], r) },
   froth: { say: 'frothing and licking his own spines', mode: 'sit', min: 5, at: ['berrybush', 'log', 'wood', 'marsh'], what: 'put your nose right into something that smells new and strong',
@@ -57,6 +58,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null } }; }
   const o = q.doing, d = DEEDS[o.kind], c = cond(sim, m, q, now); let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
+  if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd); came = n.came; q = { ...q, tally: n.tally }; }
   if (d.find) {
     // whatever is really lying about near there is what he finds; otherwise now and then there is something
     const l = (m.lying || []).find((x) => !x.magic && Math.hypot(x.x - o.x, x.z - o.z) < 5), had = [...(q.things || []), ...(q.given || []).map((n) => ({ name: n }))].map((t) => t.name), t = (TROVE[o.where] || []).filter(([n]) => !had.includes(n));
