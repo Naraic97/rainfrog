@@ -196,7 +196,7 @@ export function makeLearners(skills, kind, name) {
 }
 
 // what kind of plant comes of a thing he puts in the ground, and whether anything will
-export const plantedAs = (it) => ({ ...(high.HEMP_RE.test(it.name) ? { species: 'hemp' } : weathering.isWillow(it) ? { species: 'willow', grown: (it.marks || []).includes('rooted') ? 12 : 0 } : crops.cropOf(it) ? { species: crops.cropOf(it), grown: 0 } : {}), ...(weathering.alive(it) ? {} : { dud: true }) });
+export const plantedAs = (it) => ({ ...(high.HEMP_RE.test(it.name) ? { species: 'hemp', grown: 0 } : weathering.isWillow(it) ? { species: 'willow', grown: (it.marks || []).includes('rooted') ? 12 : 0 } : crops.cropOf(it) ? { species: crops.cropOf(it), grown: 0 } : {}), ...(weathering.alive(it) ? {} : { dud: true }) });
 // Willow: a cut twig that roots, throws up shoots, and over a few weeks becomes a weeping tree. `grown` counts its good hours.
 // Water at its feet is what it likes best; cold slows it. Once it has its roots down it does not die of thirst.
 export const WILLOW_FULL_H = 14 * 24, WILLOW_ROOTED_H = 60;
@@ -1659,7 +1659,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       else if (pack.length + grown.items.length > MAX_PACK_G + 1) problems.push('GATHER: your pack is too full for that. Use something from it first.');
       else {
         pack = [...pack, ...grown.items]; packNext = grown.packNext; gatherAt = now;
-        creations = creations.map((x) => (x.id === grown.plant.id ? { ...x, cutAt: now } : x));
+        creations = creations.map((x) => (x.id === grown.plant.id ? { ...x, cutAt: now, ...(Number.isFinite(x.grown) ? { grown: 18 } : {}) } : x));
         add(`cut stalks and picked the flowers from the ${grown.plant.name || 'plant'} he grew`, 'make');
       }
     } else if (!gatherAt2(sim)[g.where]) problems.push(`GATHER: you can gather at ${Object.values(gatherAt2(sim)).join(', ')}`);

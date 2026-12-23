@@ -3264,3 +3264,11 @@ test('Quill counts the thing he meant to, and then lets it be; five names for th
   // just counted, it is not offered again for a good while
   const did = { ...s, did: [{ kind: 'count', at: T0 }, { kind: 'dig', at: T0 }, { kind: 'hunt', at: T0 }, { kind: 'watch', at: T0 }] }; for (let i = 0; i < 40; i++) assert.ok(!L.choices(sim, { weather: {} }, did, T0 + 3600_000).includes('count'));
 });
+
+test('cannabis grows by good hours, in stages that can be seen, and gives stalks, flowers and seeds', async () => {
+  const C = await import('./src/crops.js'), G = await import('../docs/growth.js'); const p0 = brain.plantedAs({ name: 'Cannabis Seeds' }); assert.equal(p0.species, 'hemp'); assert.equal(p0.grown, 0); assert.equal(brain.plantedAs({ name: 'some small round hemp seeds', crop: 'hemp' }).species, 'hemp');
+  const names = [0, 4, 8, 18, 30, 37].map((g) => G.growth({ kind: 'plant', species: 'hemp', grown: g, madeAt: T0 }, T0).name); assert.equal(new Set(names).size, 6); assert.equal(G.STAGES.hemp.at(-1)[0], C.CROPS.hemp.ripe); assert.equal(hemp.HEMP_RIPE_H, C.CROPS.hemp.ripe);
+  const c = { id: 'c1', kind: 'plant', name: 'a green patch', species: 'hemp', grown: 0, madeAt: T0 - 9 * 24 * 3600_000 }; assert.equal(hemp.matureHemp([c], T0), undefined, 'time alone does not grow it');
+  assert.ok(C.cropGrow(c, { tempC: 18 }, 1, 1) > 2 * C.cropGrow(c, { tempC: 3 }, 0, 1), 'warm and damp is better'); assert.ok(C.cropGrow({ ...c, cond: 'wilting' }, { tempC: 18 }, 1, 1) === 0);
+  const ripe = { ...c, grown: 36 }; assert.ok(hemp.matureHemp([ripe], T0)); const r = C.cut({ intent: 'to cut the stalks and pick the heads' }, [{ type: 'made', c: ripe }]); assert.deepEqual(r.made.map((x) => x.name), ['hemp stalks', 'cannabis flowers (fresh)', 'some small round hemp seeds']); assert.equal(C.cutPlant([ripe], r)[0].grown, 18);
+});
