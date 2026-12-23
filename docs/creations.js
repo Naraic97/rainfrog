@@ -1,16 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzc';
-import { heightAt } from './terrain.js?v=20261221zzzzc';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzc';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzc';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzc';
-import { growth } from './growth.js?v=20261221zzzzc';
-import * as shapesMod from './shapes.js?v=20261221zzzzc';
-import { stoneEdge, boulder } from './handmade.js?v=20261221zzzzc';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzc';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzc';
+import { HOME, PLACES } from './life.js?v=20261221zzzzf';
+import { heightAt } from './terrain.js?v=20261221zzzzf';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzf';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzf';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzf';
+import { growth } from './growth.js?v=20261221zzzzf';
+import * as shapesMod from './shapes.js?v=20261221zzzzf';
+import { stoneEdge, boulder } from './handmade.js?v=20261221zzzzf';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzf';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzf';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -376,7 +376,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.up || 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model ? o.model.parts.length : 0}|${o.x},${o.z}`;
+  const sig = (o) => `${o.up || 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.x},${o.z}`;
   const stance = makeStance(THREE);
   function syncSmall(list) {
     const ids = new Set(), spots = [];
@@ -388,7 +388,7 @@ export function makeCreations(scene) {
       const had = small.get(o.id);
       if (had && had.sig === sig(o)) continue;
       if (had) scene.remove(had.g);
-      const g = smallThing(o);
+      let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
       g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!o.up && !Number(o.y) && !o.water && !o.art) stance.lean(g, hash(o.id) * 6.28, slopeAt(o.x, o.z, 0.2), 1); // it lies the way the ground does
       scene.add(g); small.set(o.id, { g, sig: sig(o) });
     }
@@ -399,37 +399,29 @@ export function makeCreations(scene) {
     const s = o ? `${o.id}${sig(o)}` : '';
     if ((held ? held.s : '') === s) return;
     if (held) scene.remove(held.g);
-    held = o ? { s, g: smallThing(o) } : null;
+    held = o ? { s, id: o.id, g: smallThing(o) } : null; heldAt = null;
     if (held) { held.g.visible = false; scene.add(held.g); }
   }
   // it lies on the ground just beside him while he is sitting or working, and is put away when he walks off
-  function placeHeld(p, still) {
+  let heldAt = null;
+  function placeHeld(p, still, room) {
     if (!held) return;
     held.g.visible = still;
-    if (!still) return;
-    const x = p.x + 0.85, z = p.z + 0.55; held.g.position.set(x, Math.hypot(x - HOME.x, z - HOME.z) < HOME.r ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
+    if (!still) { heldAt = null; return; }
+    if (!heldAt || Math.hypot(heldAt.px - p.x, heldAt.pz - p.z) > 0.35) heldAt = { px: p.x, pz: p.z, ...(room ? room() : { x: p.x + 1.1, z: p.z + 0.8 }) }; // where there is room for it, and it stays put
+    const { x, z } = heldAt; held.g.position.set(x, Math.hypot(x - HOME.x, z - HOME.z) < HOME.r ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
   }
-  // a grown tree standing between you and him goes faint, so he can always be seen
-  function clearView(cam, p) {
-    for (const it of items.values()) {
-      if (it.willow === undefined || it.willow < 14) continue;
-      const cx = it.g.position.x, cz = it.g.position.z, dx = p.x - cam.x, dz = p.z - cam.z, L2 = dx * dx + dz * dz || 1;
-      const u = Math.max(0, Math.min(1, ((cx - cam.x) * dx + (cz - cam.z) * dz) / L2)), d = Math.hypot(cx - (cam.x + dx * u), cz - (cam.z + dz * u));
-      const want = d < 1.7 && !(u >= 1 && d > 0.6) ? 0.16 : 1;
-      it.see = (it.see === undefined ? 1 : it.see) + (want - (it.see === undefined ? 1 : it.see)) * 0.08;
-      const o = it.see > 0.985 ? 1 : it.see;
-      if (o === it.seen && it.seenAt === it.willow) continue;
-      it.seen = o; it.seenAt = it.willow;
-      it.g.traverse((x) => { if (x.material) { const tr = o < 1; if (x.material.transparent !== tr) { x.material.transparent = tr; x.material.depthWrite = !tr; x.material.needsUpdate = true; } x.material.opacity = o; } });
-    }
-  }
+  // the grown willows, so that the view can go round them as it does round any other tree
+  const willows = () => [...items].filter(([, it]) => it.willow >= 14).map(([id, it]) => ({ id, x: it.g.position.x, z: it.g.position.z, r: 0.2 + 0.7 * Math.min(1, it.willow / 60) }));
   // a thing still in his hands is not to be seen where it is going yet; the moment it leaves them, it is there
   let hiddenId = null;
   function hideWhile(id, now) {
     if (hiddenId && hiddenId !== id) { const it = items.get(hiddenId); if (it) { it.wait = false; if (it.at > now) it.at = now; } const s = small.get(hiddenId); if (s) s.g.visible = true; }
     hiddenId = id; if (!id) return; const it = items.get(id), s = small.get(id); if (it) { it.wait = true; it.g.visible = false; } if (s) s.g.visible = false;
   }
-  return { hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, clearView };
+  // everything small that can be seen just now, and where, so that it can be pointed at
+  const lying = () => [...[...small].filter(([, s]) => s.g.visible).map(([id, s]) => ({ id: `item:${id}`, x: s.g.position.x, y: s.g.position.y + 0.12, z: s.g.position.z })), ...(held && held.g.visible ? [{ id: `item:${held.id}`, x: held.g.position.x, y: held.g.position.y + 0.12, z: held.g.position.z }] : []), ...[...onGround].map(([id, a]) => ({ id: `art:${id}`, x: a.g.position.x, y: a.g.position.y, z: a.g.position.z, r: 0.8 }))];
+  return { lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, willows };
 }
 
 // ---------- visitors ----------

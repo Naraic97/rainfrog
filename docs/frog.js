@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeFace } from './face.js?v=20261221zzzzf';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -101,7 +102,7 @@ export function makeFrog() {
 
   const body = new THREE.Group();
   group.add(body);
-  body.add(paintedBody());
+  const painted = paintedBody(); body.add(painted);
 
   // eyes: big and glossy, with a pupil group that can turn to look at things
   const eyes = [];
@@ -140,7 +141,8 @@ export function makeFrog() {
     const n = surfaceNormal(x, y);
     return new THREE.Vector3(x, y, surfZ(x, y)).addScaledVector(n, 0.006);
   });
-  body.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(smile), 28, 0.02, 8), mouthMat));
+  const smileMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(smile), 28, 0.02, 8), mouthMat); body.add(smileMesh);
+  const face = makeFace(THREE, body, { surfZ, normal: surfaceNormal, mats: [painted.material, skin, darkSkin, toeSkin], cheeks: pink, mouth: smileMesh, mouthMat });
   for (const side of [-1, 1]) {
     body.add(stick(ball(mouthMat, 0.02, [0, 0, 0], [1, 1, 0.5], [12, 8]), side * 0.075, 1.12, 0));
     body.add(stick(ball(pink, 0.16, [0, 0, 0], [1, 0.8, 0.28]), side * 0.66, 1.03, 0.02));
@@ -203,7 +205,7 @@ export function makeFrog() {
   }
   book.visible = false;
   body.add(book);
-  book.position.set(0, 1.22, 1.02);
+  book.position.set(0, 0.98, 1.1);
   book.scale.setScalar(1.3);
   book.rotation.set(-0.35, 0, 0);
   if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const b = e.detail && e.detail.browsing; if (b && b.book && b.book.title) bookCover(b.book.title); else if (b && b.title) bookCover(b.title); });
@@ -436,7 +438,10 @@ export function makeFrog() {
     holdCur += ((motion.carry || 0) - holdCur) * (1 - Math.exp(-dt * 8)); stoopCur += ((motion.stoop || 0) - stoopCur) * (1 - Math.exp(-dt * 9)); highCur += ((motion.reachUp || 0) - highCur) * (1 - Math.exp(-dt * 9));
     if (holdCur + stoopCur + highCur > 0.01) { for (const i of [0, 1]) { arm[i].rx += -1.35 * holdCur + 0.35 * stoopCur - 1.1 * highCur; arm[i].rz += 0.28 * holdCur; } pitchBody += 0.42 * stoopCur - 0.12 * highCur; squash += 0.1 * stoopCur - 0.06 * highCur; }
     if (motion.tipsy) { rollBody += Math.sin(t * 1.15) * 0.13 * motion.tipsy; pitchBody += Math.sin(t * 0.8 + 1) * 0.06 * motion.tipsy; yawBody += Math.sin(t * 0.47) * 0.18 * motion.tipsy; }
-    if (motion.shiver) { rollBody += Math.sin(t * 47) * 0.012; arm[0].rz += 0.3 + Math.sin(t * 43) * 0.05; arm[1].rz += 0.3 + Math.sin(t * 41) * 0.05; squash += 0.04; }
+    // cold: he shakes in bouts, arms held in and drawn up small. Worried: low, with his head going round. Something heavy on him: he sinks a little
+    const F = face.update(t, dt, motion.face), shivers = F.cold > 0.12 ? F.cold * (0.45 + 0.55 * Math.max(0, Math.sin(t * 0.9 + Math.sin(t * 0.37) * 2))) : 0;
+    if (shivers > 0.02) { rollBody += Math.sin(t * 47) * 0.03 * shivers; yawBody += Math.sin(t * 53) * 0.022 * shivers; arm[0].rz += (0.42 + Math.sin(t * 43) * 0.08) * shivers; arm[1].rz += (0.42 + Math.sin(t * 41) * 0.08) * shivers; squash += 0.07 * shivers; }
+    if (F.worry + F.sad + F.fright > 0.03) { squash += 0.05 * F.worry + 0.05 * F.sad + 0.09 * F.fright; pitchBody += 0.07 * F.sad - 0.05 * F.fright; arm[0].rz += 0.22 * F.worry; arm[1].rz += 0.22 * F.worry; if (F.fright > 0.3) { rollBody += Math.sin(t * 38) * 0.008 * F.fright; mouth = Math.max(mouth, 0.2 * F.fright); } }
     // tinkering: one hand holds the thing, the other hammers at it
     const strike = Math.max(0, Math.sin(t * 5.2));
     arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;
@@ -568,7 +573,7 @@ export function makeFrog() {
 
     // face
     mouthOpen.visible = mouth > 0.04;
-    mouthOpen.scale.set(1.7 + mouth * 0.7, 0.35 + mouth * 0.95, 0.45 + mouth * 0.5);
+    mouthOpen.scale.set((1.7 + mouth * 0.7) * (1 - 0.52 * face.now.fright), 0.35 + mouth * 0.95 + 0.4 * face.now.fright, 0.45 + mouth * 0.5);
     const blepC = (t % 11) / 11, blep = cur.slump * (blepC > 0.7 && blepC < 0.84 ? Math.sin(((blepC - 0.7) / 0.14) * Math.PI) : 0);
     tongueExt = Math.max(tongueExt, blep * 0.4);
     tongue.visible = tongueExt > 0.02;
@@ -611,6 +616,7 @@ export function makeFrog() {
     if (kind === 'sniff') ty -= 0.25 * e;
     if (hu > 0.01) { tx += (Math.sin(t * 3.1) * 0.35 + Math.sin(t * 7.7) * 0.15) * hu; ty += Math.sin(t * 2.3) * 0.15 * hu; }
     if (hg > 0.01) { tx += Math.sin(t * 0.7) * 0.2 * hg; ty += 0.1 * hg; }
+    { const F = face.now, dart = Math.sin(Math.floor(t * 0.8) * 12.9898) ; tx += dart * 0.42 * F.worry * (1 - F.sad * 0.7); ty += -0.22 * F.sad + 0.1 * F.fright; }
     const kk = 1 - Math.exp(-dt * 6);
     look.x += (tx - look.x) * kk;
     look.y += (ty - look.y) * kk;
@@ -620,7 +626,7 @@ export function makeFrog() {
     if (t > nextBlink) { blinkUntil = t + 0.14; nextBlink = t + 2.5 + ((t * 7.31) % 3.5) * (1 + tired); }
     const closed = t < blinkUntil || cur.sleep > 0.6 || droopEyes > 0.85;
     const droop = Math.max(droopEyes, tired * 0.55);
-    for (const ey of eyes) { ey.lid.visible = closed; ey.eye.scale.y = closed ? 0.25 : 1 - droop * 0.45; }
+    for (const ey of eyes) { ey.lid.visible = closed; ey.eye.scale.y = closed ? 0.25 : (1 - droop * 0.45) * (1 - 0.16 * face.now.cross - 0.1 * face.now.sad + 0.08 * face.now.fright); if (!closed && face.now.fright > 0.02) { const k = ey.pupil.scale.x * (1 - 0.38 * face.now.fright); ey.pupil.scale.set(k, k, 1); } }
   }
 
   // where a fly hangs when the tongue is fully out, in the world (the hunt pulls the fly it is after to this spot)

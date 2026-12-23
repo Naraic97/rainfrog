@@ -485,12 +485,15 @@ export function visitorAt(t, seed = 1337) {
 
 // ---------- feelings ----------
 
-export function moodOf(needs) {
+// strain: what is weighing on him, 0 to 100 (worker/src/nerves.js)
+export function moodOf(needs, strain = 0) {
   const w = { belly: 0.5, social: 0.4, rest: 0.3, curiosity: 0.25, comfort: 0.25 };
   let m = 0.6;
   for (const n of NEEDS) if (needs[n] < 50) m -= ((50 - needs[n]) / 50) * w[n];
-  return Math.max(-1, Math.min(1, m));
+  return Math.max(-1, Math.min(1, m - Math.max(0, (strain || 0) - 12) * 0.0105));
 }
+// how he is, in a word: what weighs on him comes first when it is a lot
+export const feeling = (sim) => { const v = (sim && sim.strain) || 0; return v >= 72 ? 'frightened' : v >= 50 ? 'on edge' : v >= 30 ? 'uneasy' : moodLabel(moodOf(sim.needs, v)); };
 export function moodLabel(m) {
   if (m > 0.7) return 'delighted';
   if (m > 0.5) return 'cheerful';
@@ -1129,7 +1132,7 @@ function fidget(seg, now, seed, needs) {
 export function pose(state, now) {
   const a = state.act;
   const energy = Math.min(1, Math.max(0, state.needs.rest / 100));
-  const mood = moodOf(state.needs);
+  const mood = moodOf(state.needs, state.strain);
   const base = { energy, mood, fidget: null, speed: 0 };
   if (!a) return { ...base, x: state.pos.x, z: state.pos.z, yaw: state.yaw || 0, mode: 'sit', label: 'resting', text: null, sleeping: false };
   const seg = a.segs.find((g) => now >= g.start && now < g.end) || a.segs[a.segs.length - 1];

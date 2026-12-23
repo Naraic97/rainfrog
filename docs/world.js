@@ -1,43 +1,44 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzzzc';
-import * as life from './life.js?v=20261221zzzzc';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzc';
-import { makeWeather } from './weather.js?v=20261221zzzzc';
-import { makeCritters } from './critters.js?v=20261221zzzzc';
-import { makeHome } from './home.js?v=20261221zzzzc';
-import { makeCreations } from './creations.js?v=20261221zzzzc';
-import { makeFish } from './fish.js?v=20261221zzzzc';
-import { makeStance, makeGroundShadow, slopeAt, footing } from './stance.js?v=20261221zzzzc';
-import { makeVisitors } from './folk.js?v=20261221zzzzc';
-import { makeTalk, makeReader } from './chat.js?v=20261221zzzzc';
-import { makePointing } from './pointing.js?v=20261221zzzzc';
-import './portrait.js?v=20261221zzzzc';
-import { makeQuill } from './quill.js?v=20261221zzzzc';
-import './voice.js?v=20261221zzzzc';
-import './inspect.js?v=20261221zzzzc';
-import * as solidMod from './solid.js?v=20261221zzzzc';
+import { makeFrog } from './frog.js?v=20261221zzzzf';
+import * as life from './life.js?v=20261221zzzzf';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzf';
+import { makeWeather } from './weather.js?v=20261221zzzzf';
+import { makeCritters } from './critters.js?v=20261221zzzzf';
+import { makeHome } from './home.js?v=20261221zzzzf';
+import { makeCreations } from './creations.js?v=20261221zzzzf';
+import { makeFish } from './fish.js?v=20261221zzzzf';
+import { makeStance, makeGroundShadow, slopeAt, footing } from './stance.js?v=20261221zzzzf';
+import { makeVisitors } from './folk.js?v=20261221zzzzf';
+import { makeTalk } from './chat.js?v=20261221zzzzf';
+import { makePointing } from './pointing.js?v=20261221zzzzf';
+import './portrait.js?v=20261221zzzzf';
+import { makeQuill } from './quill.js?v=20261221zzzzf';
+import './voice.js?v=20261221zzzzf';
+import './inspect.js?v=20261221zzzzf';
+import * as solidMod from './solid.js?v=20261221zzzzf';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
-const { addSolids, pushOut } = solidMod;
+const { addSolids, pushOut, roomBy } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzzzc';
-import { makePond } from './pond.js?v=20261221zzzzc';
-import { makeFlutter } from './flutter.js?v=20261221zzzzc';
-import { tickWater } from './water.js?v=20261221zzzzc';
-import { makeWaterFx } from './waterfx.js?v=20261221zzzzc';
-import { makeStream, streamTint } from './stream.js?v=20261221zzzzc';
-import { makeMirror } from './mirror.js?v=20261221zzzzc';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzzzc';
-import { keepOnScreen, freeSide } from './screen.js?v=20261221zzzzc';
-import { makeFireFx } from './firefx.js?v=20261221zzzzc';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzc';
-import { makeHandling } from './handling.js?v=20261221zzzzc';
-import { makeTrees } from './trees.js?v=20261221zzzzc';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zzzzc';
-import { makeFlies } from './flies.js?v=20261221zzzzc';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzc';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzc';
-import './picture.js?v=20261221zzzzc';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzzzf';
+import { makePond } from './pond.js?v=20261221zzzzf';
+import { makeFlutter } from './flutter.js?v=20261221zzzzf';
+import { tickWater } from './water.js?v=20261221zzzzf';
+import { makeWaterFx } from './waterfx.js?v=20261221zzzzf';
+import { makeStream, streamTint } from './stream.js?v=20261221zzzzf';
+import { makeMirror } from './mirror.js?v=20261221zzzzf';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzzzf';
+import { freeSide } from './screen.js?v=20261221zzzzf';
+import { makeFireFx } from './firefx.js?v=20261221zzzzf';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzf';
+import { makeHandling } from './handling.js?v=20261221zzzzf';
+import { makeTrees } from './trees.js?v=20261221zzzzf';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zzzzf';
+import { makeFlies } from './flies.js?v=20261221zzzzf';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzf';
+import { makeBubbles } from './bubbles.js?v=20261221zzzzf';
+import { faceOf } from './face.js?v=20261221zzzzf';
+import './picture.js?v=20261221zzzzf';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -121,12 +122,11 @@ let hopUntil = 0, wetWas = false, shownAt = null;
 const visitors = makeVisitors(scene, life);
 const quillChar = makeQuill(THREE, scene, life), flutter = makeFlutter(THREE, scene); let brood = [], hands = null, hearth = {}; const workFx = makeWorkFx(THREE, scene, (n) => window.dispatchEvent(new CustomEvent('rf-work', { detail: n }))), fireFx = makeFireFx(THREE, scene), handling = makeHandling(THREE, scene, (o) => creations.smallThing(o));
 let zoom = 1, hootAt = -12, frame20 = 0, swing = 0, hidden = 0;
-function clearSide(want, far) { const c = freeSide(forest.tall, camTarget, want, far + (Math.min(far, 7) - far) * wilds.canopy(camTarget.x, camTarget.z), swing, view.yaw); hidden = c.hidden; return c.best; }
+function clearSide(want, far) { const c = freeSide(forest.tall.concat(forest.others), camTarget, want, far + (Math.min(far, 7) - far) * wilds.canopy(camTarget.x, camTarget.z), swing, view.yaw); hidden = c.hidden; return c.best; }
 // what he has made takes up room too, so nobody walks through a mound, a bench or a hut
 const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, build: 1.1, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
 let liveCreations = [];
-let lastQSays = null, lastFTalk = null, lastQReply = null;
-let qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
+let qTalking = false;
 const groundCol = new THREE.Color(0x9fb592), snowCol = new THREE.Color(0xeef2f4), tmpCol = new THREE.Color();
 const frog = makeFrog();
 const FROG_SCALE = 0.7;
@@ -136,7 +136,7 @@ scene.add(frog.group);
 const hitMat = new THREE.MeshBasicMaterial();
 const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitFrog.position.y = 0.8; hitFrog.scale.set(1.0, 1.0, 1.0); hitFrog.visible = false; frog.group.add(hitFrog);
 const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
-const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl]] });
+const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, small: () => [...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures()], bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl]] });
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
 
 // ---------- looking around ----------
@@ -174,9 +174,9 @@ let lastAdvance = 0;
 
 let mindUrl = null;
 let lastThoughtShown = 0;
-let liveBubble = null; const talkNow = makeTalk(), read = makeReader();
+let liveBubble = null; const talkNow = makeTalk();
 let curThought = null, curInterests = [];
-const tcloud = makeThoughtCloud();
+const bubbles = makeBubbles(camera, clip);
 let quillState = null;
 async function loadConfig() {
   try {
@@ -200,7 +200,7 @@ async function loadSnapshot() {
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
           creations.syncSmall(d.out);
-          { const h = (d.pack || []).filter((x) => (x.model || x.art) && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 25 * 60000).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; creations.setHeld(h || null); }
+          { const h = (d.pack || []).filter((x) => (x.model || x.art) && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 5 * 60000).sort((a, b) => Math.max(b.lastUsedAt || 0, b.made ? b.at || 0 : 0) - Math.max(a.lastUsedAt || 0, a.made ? a.at || 0 : 0))[0]; creations.setHeld(h || null); }
           liveCreations = d.creations || [];
           setMadeSolids(liveCreations.filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && MADE_R[c.kind] && Math.hypot(c.x - life.HOME.x, c.z - life.HOME.z) > life.HOME.r).map((c) => ({ x: c.x, z: c.z, r: MADE_R[c.kind] })));
           creations.setMirror((d.sim.abilities || []).includes('mirror'), life.PLACES.mirror.x, life.PLACES.mirror.z);
@@ -249,16 +249,12 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzc'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzf'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
 
 // ---------- speech bubble and status for the page ----------
-const bubble = document.getElementById('bubble');
-const qbubble = document.getElementById('qbubble');
-let lastSaid = null;
-const headPos = new THREE.Vector3();
 const flies = makeFlies(THREE, scene), critters = makeCritters(THREE, scene);
 const workshop = makeWorkshop(THREE, scene);
 let wsState = { items: [], radioLevel: 1 };
@@ -268,9 +264,6 @@ const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE,
 // the burrow is his home (home.js); asleep, he settles down on his bed in there
 const home = makeHome(THREE, scene), bedAt = life.homeSpot('bed'), burrowC = life.HOME;
 let sleepIn = 0, benchLift = 0, liveDream = null;
-const zzz = document.getElementById('zzz');
-const fxread = document.getElementById('fxread');
-const fxline = document.getElementById('fxline');
 let huntStageSeen = null;
 let lastStatus = 0;
 
@@ -334,6 +327,7 @@ renderer.setAnimationLoop(() => {
   if (p.hunt && p.use === 'feed' && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = life.flyAt(p.hunt.fly, now / 1000); p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
   // when the two of them talk it goes back and forth, and each of them listens with his whole body. He turns to whoever he is saying hello to
   const tk = quillState && quillState.talk, beat = tk && now >= tk.start && life.quillAt(now, sim.seed).id === tk.visit ? talkNow(tk, now) : null;
+  if (p.mode === 'readbook' && life.inCafe(p)) p.yaw = life.CAFE.a - 1.95; // he reads with his back to the shelves, and not with his nose in them
   if (p.use === 'greet') {
     const w = visitors.group ? visitors : quillChar.group.position; p.yaw = Math.atan2(w.x - p.x, w.z - p.z);
     if (beat) { const mine = beat.who !== 'quill', ask = beat.tone === 'ask'; p.mode = mine ? (ask ? 'asks' : 'talk') : ask ? 'wonder' : 'hear'; p.fidget = null; if (beat.tone === 'glad' && beat.ms < 90) hopUntil = t + (mine ? 0.7 : 0.35); }
@@ -363,7 +357,7 @@ renderer.setAnimationLoop(() => {
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
   // with the radio left on he still hears it near the workshop, and sways a little (not while he is walking, swimming, or asleep)
   const earshot = !!(radioKeep && radioKeep.until > nowMs() && radioNow && p.use !== 'listen' && !['sleep', 'walk', 'swim', 'soak', 'catch'].includes(p.mode) && Math.hypot(p.x - life.PLACES.radio.x, p.z - life.PLACES.radio.z) < 9);
-  let dance = (p.use === 'listen' || earshot) && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.moodLabel(life.moodOf(sim.needs)), skills: sim.skills || [], t }) : null;
+  let dance = (p.use === 'listen' || earshot) && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.feeling(sim), skills: sim.skills || [], t }) : null;
   if (dance && earshot) dance = { ...dance, amount: dance.amount * 0.4 };
   // he is making something: kneading clay, setting stones or lashing sticks, at the spot where it is about to appear
   let craftKind = null;
@@ -389,7 +383,7 @@ renderer.setAnimationLoop(() => {
     wetWas = wetNow;
   }
   const held = handling.update(t, hands, p, frog.group.position, heading); creations.hideWhile(held.hidden, now);
-  frog.update(t, dt, camera, { tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, shiver: hearth.chill && !p.sleeping ? 1 : 0, carry: held.carry, stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy + foot.lift, feet: foot.feet.map((v) => v / FROG_SCALE), mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  frog.update(t, dt, camera, { tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: faceOf(hearth, p, now), carry: held.carry, stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 : gy + foot.lift, feet: foot.feet.map((v) => v / FROG_SCALE), mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -407,9 +401,9 @@ renderer.setAnimationLoop(() => {
   workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
-  creations.placeHeld({ x: fx, z: fz }, !hands && ['sit', 'idle', 'think', 'bench', 'look', 'talk'].includes(p.mode));
+  creations.placeHeld({ x: fx, z: fz }, !hands && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3));
   home.update(dt, fx, fz, life.daylight(now));
-  creations.clearView(camera.position, { x: fx, z: fz });
+  forest.others = creations.willows();
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
   { const o = visitors.night(now, t, dt, sim.seed, { x: fx, z: fz }, hearth.trees); if (o && o.perched && t - hootAt > 24) { hootAt = t + Math.random() * 20; window.dispatchEvent(new CustomEvent('rf-owl', { detail: Math.max(0.12, 1 - Math.hypot(o.x - camTarget.x, o.z - camTarget.z) / 26) })); } }
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' });
@@ -462,82 +456,11 @@ renderer.setAnimationLoop(() => {
   }
   renderer.render(scene, camera);
 
-  // when the hedgehog visits they really talk: one line at a time, each over the one who says it
-  let qSays = null, frogSays = null;
-  if (beat) { if (beat.who === 'quill') qSays = beat.text; else frogSays = beat.text; }
-  let saidNow = null;
-  if (bubble) {
-    // asleep, what it dreams floats over it in a cloud
-    const dreamText = p.sleeping && liveDream && sim.act && liveDream.actStart === sim.act.start ? liveDream.text : null;
-    const said = beat ? frogSays : read(dreamText || p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null), now, !!dreamText);
-    saidNow = said;
-    bubble.classList.toggle('dream', !!dreamText);
-    if (said !== lastSaid) { lastSaid = said; if (said) window.dispatchEvent(new CustomEvent('frog-say', { detail: said })); }
-    if (said) {
-      headPos.set(fx, dreamText ? 2.5 : 2.1, fz).project(camera);
-      bubble.style.display = 'block';
-      bubble.textContent = said;
-      bubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      bubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px'; keepOnScreen(bubble);
-    } else bubble.style.display = 'none';
-  }
-  // sitting and thinking: a cloud of little pictures shows what is on his mind
-  {
-    const sitting = !p.sleeping && !saidNow && (p.mode === 'think' || p.mode === 'sit' || p.mode === 'bench');
-    if (sitting && curThought) {
-      const topics = topicsFor(curThought.text, [p.label || '', ...curInterests]);
-      headPos.set(fx, 2.45, fz).project(camera);
-      tcloud.show((headPos.x * 0.5 + 0.5) * window.innerWidth, (-headPos.y * 0.5 + 0.5) * window.innerHeight, topics.length ? topics : [{ icon: '💭', label: 'just thinking' }]);
-    } else tcloud.hide();
-  }
-  // his own thoughts and replies float over him too, so he is plainly someone with a mind of his own
-  qTalking = !!qSays;
-  if (qSays !== lastQSays) { lastQSays = qSays; if (qSays) window.dispatchEvent(new CustomEvent('rf-say', { detail: { who: 'quill', text: qSays } })); }
-  if (frogSays !== lastFTalk) { lastFTalk = frogSays; if (frogSays && tk && qs.visiting) window.dispatchEvent(new CustomEvent('rf-say', { detail: { who: 'frog', text: frogSays } })); }
-  if (quillState && quillState.thought && quillState.thought.at > qThoughtAt) { qThoughtAt = quillState.thought.at; if (nowMs() - qThoughtAt < 5 * 60000) qThoughtUntil = nowMs() + 12000; }
-  if (quillState && quillState.reply && quillState.reply.at > qReplyAt) { qReplyAt = quillState.reply.at; if (nowMs() - qReplyAt < 5 * 60000) qReplyUntil = nowMs() + 22000; }
-  const qReply = now < qReplyUntil && quillState && quillState.reply ? quillState.reply.text : null;
-  if (qReply !== lastQReply) { lastQReply = qReply; if (qReply) window.dispatchEvent(new CustomEvent('rf-say', { detail: { who: 'quill', text: qReply } })); }
-  const qThought = !qSays && !qReply && !qs.asleep && now < qThoughtUntil && quillState && quillState.thought ? quillState.thought.text : null;
-  if (qbubble) {
-    const qText = qSays || qReply || qThought;
-    if (qText) {
-      headPos.set(qs.x, qs.y, qs.z).project(camera);
-      qbubble.style.display = 'block';
-      qbubble.classList.toggle('thought', !qSays && !qReply);
-      qbubble.replaceChildren();
-      const nm = document.createElement('b'); nm.textContent = ((quillState && quillState.name) || 'Quill') + (qSays || qReply ? '' : ' thinks');
-      qbubble.append(nm, document.createTextNode(clip(qText, 300)));
-      qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px'; keepOnScreen(qbubble);
-    } else qbubble.style.display = 'none';
-  }
-  if (zzz) {
-    if (p.sleeping && sleepIn > 0.3) {
-      headPos.set(fx - burrowC.ox * 0.2, 1.3, fz - burrowC.oz * 0.2).project(camera);
-      zzz.style.display = 'block';
-      zzz.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      zzz.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-    } else zzz.style.display = 'none';
-  }
-  if (fxread) {
-    // at the cafe screen, or reading: little marks drift up above his head, the way z's do when he sleeps
-    const lab = String(p.label || '');
-    const atPc = !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3;
-    const kind = p.mode === 'type' || atPc || /cafe screen|looking things up/.test(lab) ? '💻' : p.mode === 'readbook' || /nook|reading a book/.test(lab) ? '📖' : '';
-    if (kind && !p.sleeping) {
-      if (fxread.dataset.k !== kind) { fxread.dataset.k = kind; for (const i of fxread.children) i.textContent = kind; }
-      headPos.set(fx, 1.5, fz).project(camera);
-      fxread.style.display = document.getElementById('fxline') && document.getElementById('fxline').style.display === 'block' ? 'none' : 'block';
-      fxread.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      fxread.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-      if (fxline) { fxline.style.left = fxread.style.left; fxline.style.top = fxread.style.top; }
-    } else fxread.style.display = 'none';
-  }
+  qTalking = bubbles({ p, t, now, fx, fz, sleepIn, beat, tk, qs, quillState, liveDream, act: sim.act, liveBubble, curThought, curInterests });
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
-      label: p.label, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: life.moodLabel(life.moodOf(sim.needs)), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+      label: p.label, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: life.feeling(sim), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
     } }));
   }
 });

@@ -33,5 +33,20 @@ const TWIG = [
   { shape: 'cylinder', size: [0.048, 0.012, 0.048], pos: [-0.51, 0.04, 0.06], rot: [0, 0.16, 1.5708], color: '#e6dcae', metal: 0, glow: false, seg: 8 },
   ...[-0.36, -0.2, -0.05, 0.1, 0.24, 0.37].map((x, i) => ({ shape: 'capsule', size: [0.026, 0.075, 0.026], pos: [x, 0.066, i % 2 ? 0.026 : -0.016], rot: [i % 2 ? 0.35 : -0.35, 0, -1.05], color: BUD, metal: 0, glow: false, seg: 0 })),
 ];
-export const HAND_MODELS = [{ re: /\bwillow (cutting|twig)\b/i, parts: TWIG }, { re: /\bvines?\b/i, parts: VINES }];
+// a small heap of river pebbles: worn round and a little flat, every one a different size and grey, a few rolled off to the side
+const PEB = ['#8d9092', '#a3a29b', '#74797c', '#b2aca0', '#868a86', '#9a948a', '#6c7276'];
+const PEBBLES = [[0, 0.09, 0, 0.3, 0.18, 0.25], [-0.27, 0.08, 0.07, 0.26, 0.16, 0.22], [0.25, 0.075, 0.1, 0.24, 0.15, 0.2], [0.08, 0.07, -0.24, 0.25, 0.14, 0.2], [-0.17, 0.065, -0.2, 0.2, 0.13, 0.17], [-0.05, 0.07, 0.27, 0.23, 0.14, 0.18], [0.1, 0.21, 0.02, 0.23, 0.14, 0.19], [-0.13, 0.2, 0.04, 0.19, 0.12, 0.17], [0.46, 0.05, -0.1, 0.15, 0.1, 0.13], [-0.45, 0.045, -0.12, 0.13, 0.09, 0.11], [0.34, 0.045, 0.36, 0.13, 0.09, 0.12]]
+  .map(([x, y, z, a, b, c], i) => ({ shape: 'sphere', size: [a, b, c], pos: [x, y, z], rot: [0, i * 1.3, (i % 3 - 1) * 0.12], color: PEB[i % PEB.length], metal: 0, glow: false, seg: 0 }));
+// a piece of charcoal: a short burnt end of branch, cracked across, with greyer broken ends and a few crumbs
+const COAL = '#26262a', ASH = '#55555a';
+const CHARCOAL = [
+  { shape: 'frustum', size: [0.215, 0.26, 0.13], pos: [-0.2, 0.1, 0.03], rot: [0, 0.14, 1.52], color: COAL, metal: 0, glow: false, seg: 7 },
+  { shape: 'cylinder', size: [0.222, 0.2, 0.222], pos: [0.015, 0.108, 0], rot: [0.3, 0.02, 1.57], color: '#303035', metal: 0, glow: false, seg: 6 },
+  { shape: 'frustum', size: [0.215, 0.24, 0.16], pos: [0.225, 0.105, 0.02], rot: [0, -0.12, -1.55], color: COAL, metal: 0, glow: false, seg: 7 },
+  { shape: 'cylinder', size: [0.13, 0.02, 0.12], pos: [0.345, 0.1, 0.034], rot: [0, -0.12, 1.55], color: ASH, metal: 0, glow: false, seg: 6 },
+  { shape: 'cylinder', size: [0.1, 0.02, 0.1], pos: [-0.33, 0.095, 0.046], rot: [0, 0.14, 1.52], color: ASH, metal: 0, glow: false, seg: 6 },
+  { shape: 'box', size: [0.09, 0.05, 0.07], pos: [0.36, 0.025, 0.22], rot: [0, 0.6, 0.1], color: COAL, metal: 0, glow: false, seg: 0 },
+  { shape: 'box', size: [0.05, 0.035, 0.045], pos: [-0.2, 0.018, 0.27], rot: [0, 1.1, 0], color: '#333338', metal: 0, glow: false, seg: 0 },
+];
+export const HAND_MODELS = [{ re: /\b(heap|pile|handful|clutch|few|lot|some|cluster)\b.*\bpebbles\b|^(smooth |river |round |small )*pebbles$/i, parts: PEBBLES }, { re: /\b(piece|lump|stick|bit|stub|nub) of (\w+ )?charcoal\b|^charcoal$/i, parts: CHARCOAL }, { re: /\bwillow (cutting|twig)\b/i, parts: TWIG }, { re: /\bvines?\b/i, parts: VINES }];
 export const handParts = (name, note = '') => { const it = { name: String(name || ''), note }; if (isLot(it)) return sticksModel(countOf(it), tied(it), woodsOf(it)); const h = HAND_MODELS.find((x) => x.re.test(String(name || ''))); return h ? h.parts : null; };

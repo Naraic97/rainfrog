@@ -29,6 +29,7 @@ import { letGo } from './settled.js';
 import { saltStep } from './salt.js';
 import { thirstStep, rainIn } from './fresh.js';
 import { fishStep } from './fish.js';
+import { nervesStep } from './nerves.js';
 import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
@@ -75,6 +76,7 @@ export const SYSTEMS = [
   ['let go', (sim, m) => letGo(sim, m)],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
+  ['nerves', (sim, m, now, o) => nervesStep(sim, m, now, o.rnd)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
   // time and weather work on what he carries and what he has left lying about
   ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return noGlass(dryPad(carried(rememberKnot(weatherAll(m, m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p)))))); }],

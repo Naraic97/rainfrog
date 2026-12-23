@@ -80,12 +80,13 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 // and not only read about. One at a time, once each, and never more than a dozen a day.
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
+  const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name), old = [...(m.pack || []), ...(m.out || [])].find((i) => i.model && byHand(i)); // something drawn badly before gets its proper look once
   const want = (i) => !i.art && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
-  const it = (m.out || []).find(want) || (m.pack || []).filter((i) => i.made).find(want);
+  const it = old || (m.out || []).find(want) || (m.pack || []).filter((i) => i.made).find(want);
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
   const hand = handParts(it.name);
-  if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model }), handDesignAt: now }; }
+  if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model, handDrawn: true }), handDesignAt: now }; }
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
   if (used >= 12) return m;

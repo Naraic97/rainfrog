@@ -1,8 +1,8 @@
 // The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
 // melts away so his room can be seen: a packed earth floor and an earth ledge round the back wall, dug out of the mound itself. Nothing else is put in here: whatever stands in it, he brought or made.
-import { pictureFlat, artSig } from './art.js?v=20261221zzzzc';
-import { HOME } from './life.js?v=20261221zzzzc';
-import { heightAt } from './terrain.js?v=20261221zzzzc';
+import { pictureFlat, artSig } from './art.js?v=20261221zzzzf';
+import { HOME } from './life.js?v=20261221zzzzf';
+import { heightAt } from './terrain.js?v=20261221zzzzf';
 
 export function makeHome(THREE, scene) {
   const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -88,5 +88,7 @@ export function makeHome(THREE, scene) {
     for (const m of roofMats) { m.opacity = o; m.depthWrite = o > 0.95; }
     glow.intensity = (1 - see) * (0.5 + (1 - daylight) * 2.6);
   }
-  return { update, setArt, lookIn: (x, z) => (walls.size && Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35 ? Math.atan2(-HOME.ox, -HOME.oz) + 0.5 : null) };
+  // his pictures on the wall, where they are, and whether the roof is off so that anything in here can be seen
+  const pictures = () => (see > 0.5 ? [] : [...walls].map(([id, w]) => { const v = w.m.getWorldPosition(new THREE.Vector3()); return { id: `art:${id}`, x: v.x, y: v.y, z: v.z, r: 0.42 }; }));
+  return { pictures, get open() { return see < 0.5; }, update, setArt, lookIn: (x, z) => (walls.size && Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35 ? Math.atan2(-HOME.ox, -HOME.oz) + 0.5 : null) };
 }

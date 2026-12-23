@@ -1,8 +1,9 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzc';
-import { growth } from './growth.js?v=20261221zzzzc';
-import { portrait } from './portrait.js?v=20261221zzzzc';
+import * as life from './life.js?v=20261221zzzzf';
+import { growth } from './growth.js?v=20261221zzzzf';
+import { portrait } from './portrait.js?v=20261221zzzzf';
+import { paint } from './art.js?v=20261221zzzzf';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -39,8 +40,26 @@ function quillRows(id, Q, L, thing) {
   rows.sort((a, b) => b[0] - a[0]);
   return rows.slice(0, 5);
 }
+// where a thing came from, and why it is where it is
+const fromWhom = (src, L) => { const S = src || {}, q = (L.quill && L.quill.name) || 'Quill'; return { quill: `${q} gave it to him`, you: 'you gave it to him', found: 'he found it', made: `he made it${S.how ? `, ${S.how}` : ''}`, start: 'it was here from the beginning' }[S.by] || 'nobody wrote down where it came from'; };
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+function itemInfo(id, L) {
+  const rows = [], now = [], lies = (L.out || []).find((x) => x.id === id), mine = lies ? null : (L.pack || []).find((x) => x.id === id), o = lies || mine; if (!o) return { title: 'Something small', now: ['It has gone from here.'], rows, single: true };
+  if (o.note) now.push(o.note); if (o.now) now.push(`Right now it is ${o.now}.`); now.push(cap(`${fromWhom(o.src, L)}.`)); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
+  if (lies) now.push(o.why ? `Why it is here: ${o.why}` : o.home ? 'He has not said why he keeps it here.' : o.place ? `It is lying ${o.place}.` : ''); else now.push('He is carrying it with him.');
+  if (o.full) now.push('There is something in it.'); if (o.leftAt) rows.push([o.leftAt, `put it ${o.home ? 'in the burrow' : o.place || 'down here'}`]); const key = String(o.name || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').slice(0, 16);
+  if (key.length > 3) for (const e of (L.events || [])) if (String(e.label || '').toLowerCase().includes(key)) rows.push([e.t, e.label]); rows.sort((a, b) => b[0] - a[0]); return { title: cap(o.name), now: now.filter(Boolean), rows: rows.slice(0, 7), single: true };
+}
+function artInfo(id, L) {
+  const a = (L.art || []).find((x) => x.id === id); if (!a) return { title: 'A picture', now: ['It has faded away.'], rows: [], single: true };
+  return { title: a.title ? `“${a.title}”` : 'A picture', art: a, now: [a.mine || a.what || '', a.with ? `Made with ${Array.isArray(a.with) ? a.with.join(' and ') : a.with}.` : '', a.fade > 0.25 ? 'It is fading.' : ''].filter(Boolean), rows: a.at || a.t ? [[a.at || a.t, `made it ${{ wall: 'on the wall of his burrow', ground: 'on the ground' }[a.on] || 'on something of his'}`]] : [], single: true };
+}
+// what is in a place, each a button that opens it
+const insideOf = (id, L) => (id !== 'burrow' ? [] : [...(L.out || []).filter((o) => o.home).map((o) => [`item:${o.id}`, o.name]), ...(L.creations || []).filter((c) => life.inHome(c)).map((c) => [`thing:${c.id}`, c.name || c.kind]), ...(L.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => [`art:${a.id}`, a.title ? `picture: ${a.title}` : 'a picture'])]);
 function targetInfo(who) {
   const L = live || {}, rows = [], now = [];
+  if (who.startsWith('item:')) return itemInfo(who.slice(5), L);
+  if (who.startsWith('art:')) return artInfo(who.slice(4), L);
   if (who.startsWith('thing:')) {
     const c = (L.creations || []).find((x) => x.id === who.slice(6));
     if (!c) return { title: 'Something he made', now: [], rows: [] };
@@ -61,7 +80,7 @@ function targetInfo(who) {
   if (id === 'mailbox') { for (const g of (L.gifts || []).slice(-4)) rows.push([g.at, `a note: ${String(g.text || '').slice(0, 60)}`]); }
   rows.sort((a, b) => b[0] - a[0]);
   const seen = new Set(); const out = rows.filter((r) => { const k = String(r[1]); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 7);
-  return { title: PLACE_NAMES[id] || 'A place', now, rows: out, quill: quillRows(id, (L.quill || {}), L) };
+  return { title: PLACE_NAMES[id] || 'A place', now, inside: insideOf(id, L), rows: out, quill: quillRows(id, (L.quill || {}), L) };
 }
 const dots = (n) => '●'.repeat(Math.max(0, n)) + '○'.repeat(Math.max(0, 5 - n));
 function frogInfo() {
@@ -70,7 +89,7 @@ function frogInfo() {
   const t = (L.thoughts || []).at(-1);
   return {
     name: L.name || 'the frog',
-    mood: needs ? life.moodLabel(life.moodOf(needs)) : null,
+    mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves,
     doing: nb ? nb.textContent : '', doingMore: ns ? ns.textContent : '',
     thought: t, needs,
     onMind: [...(L.skills || []).slice(0, 4).map((k) => `${k.name} (level ${k.level})`), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
@@ -86,14 +105,14 @@ function quillInfo() {
 const tip = el('div'); tip.id = 'bodytip'; document.body.append(tip);
 function showTip(who, x, y) {
   tip.replaceChildren();
-  if (/^(place|thing):/.test(who)) {
+  if (/^(place|thing|item|art):/.test(who)) {
     const t = targetInfo(who);
     tip.append(el('b', '', t.title));
     for (const n of t.now.slice(0, 2)) tip.append(el('p', '', n));
     const n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
     if (t.rows[0]) tip.append(el('small', '', `${n1}, ${ago(t.rows[0][0])}: ${clip(t.rows[0][1], 100)}`));
     if (t.quill && t.quill[0]) tip.append(el('small', '', `${n2}, ${ago(t.quill[0][0])}: ${clip(t.quill[0][1], 100)}`));
-    if (!t.rows[0] && !(t.quill && t.quill[0])) tip.append(el('small', '', 'Nothing much here lately'));
+    if (!t.single && !t.rows[0] && !(t.quill && t.quill[0])) tip.append(el('small', '', 'Nothing much here lately'));
     tip.append(el('small', '', 'click for more'));
   } else if (/^visitor:/.test(who)) {
     const f = folkOf(who); tip.append(el('b', '', f ? f.name : 'a visitor'), el('span', 'mood', f ? f.stage : '')); if (f && f.moments[0]) tip.append(el('p', '', `it ${clip(f.moments[0].text, 100)}`));
@@ -129,11 +148,13 @@ const about = (list, re, by) => { for (const t of (list || []).slice().reverse()
 const quoteOf = (body, name, q, none) => { body.append(el('h4', '', `What ${name} says`)); if (q) body.append(el('q', '', `“${q.text}”`), el('small', '', ago(q.at))); else body.append(el('p', 'quiet', none)); };
 // the others who come by: a row of names that open their cards
 function company(body) { const known = ((live && live.folk) || []).filter((f) => f.visits); if (!known.length) return; body.append(el('h4', '', 'Who comes by')); const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px'; for (const f of known) { const b = el('button', '', `${f.kind}${f.here ? ' · here now' : ''}`); b.style.cssText = 'border:1px solid #cdbf96;border-radius:999px;background:#f6efdb;padding:4px 11px;font:inherit;font-size:12.5px;color:#6a5a3a;cursor:pointer'; b.addEventListener('click', () => { mode = `visitor:${f.kind}`; if (f.here) window.dispatchEvent(new CustomEvent('rf-follow', { detail: mode })); draw(); sheet.scrollTop = 0; }); w.append(b); } body.append(w); }
+// things as a row of buttons, each opening its own card
+function chips(body, list) { const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 4px'; for (const [who, name] of list) { const b = el('button', '', clip(name, 60)); b.style.cssText = 'border:1px solid #cdbf96;border-radius:14px;background:#f6efdb;padding:6px 12px;font:inherit;font-size:13px;color:#5a4a2c;text-align:left;cursor:pointer'; b.addEventListener('click', () => { mode = who; draw(); }); w.append(b); } body.append(w); }
 function row(label, value) { const r = el('div', 'srow'); r.append(el('span', '', label), el('b', '', value)); return r; }
 function draw() {
   sheet.replaceChildren();
   const tabs = el('div', 'stabs');
-  const isTarget = /^(place|thing):/.test(mode), F = /^visitor:/.test(mode) ? folkOf(mode) : null, n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
+  const isTarget = /^(place|thing|item|art):/.test(mode), F = /^visitor:/.test(mode) ? folkOf(mode) : null, n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
   for (const [k, label] of [['frog', (live && live.name) || 'Mizzle'], ['quill', (live && live.quill && live.quill.name) || 'Quill'], ...(isTarget ? [[mode, targetInfo(mode).title]] : F ? [[mode, `The ${F.kind}`]] : [])]) {
     const b = el('button', k === mode ? 'on' : '', label); b.addEventListener('click', () => { mode = k; if (k === 'frog' || k === 'quill') window.dispatchEvent(new CustomEvent('rf-follow', { detail: k })); draw(); }); tabs.append(b);
   }
@@ -149,17 +170,21 @@ function draw() {
   } else if (isTarget) {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
+    if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
     for (const n of t.now) body.append(el('p', 'big', n));
+    if ((t.inside || []).length) { body.append(el('h4', '', 'In here')); chips(body, t.inside); }
+    else if (mode === 'place:burrow') body.append(el('p', 'quiet', 'Nothing is in here yet but him.'));
     const who1 = (live && live.name) || 'Mizzle', who2 = (live && live.quill && live.quill.name) || 'Quill';
-    for (const [name, list, none] of [[who1, t.rows, 'Nothing much has happened here lately.'], [who2, t.quill || [], 'Has not been here lately.']]) {
+    for (const [name, list, none] of [[who1, t.rows, t.single ? 'Nothing more has been written down about it.' : 'Nothing much has happened here lately.'], ...(t.single ? [] : [[who2, t.quill || [], 'Has not been here lately.']])]) {
       body.append(el('h4', '', name));
       if (!list.length) body.append(el('p', 'quiet', none));
       for (const [at, text] of list) { const r = el('div', 'arow'); r.append(el('span', 'when', ago(at)), el('span', 'what', clip(text, 420))); body.append(r); }
     }
   } else if (mode === 'frog') {
     const f = frogInfo();
-    body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name));
+    body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name)); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`));
     if (f.doing) { body.append(el('p', 'big', f.doing)); if (f.doingMore) body.append(el('p', 'quiet', f.doingMore)); }
+    { const P = (live && live.pack) || []; body.append(el('h4', '', P.length ? `Carrying (${P.length} of 8)` : 'Carrying')); if (P.length) chips(body, P.map((x) => [`item:${x.id}`, x.name])); else body.append(el('p', 'quiet', 'Nothing. His hands and his pack are empty.')); }
     if (f.needs) {
       const g = el('div', 'needs2');
       for (const n of Object.keys(f.needs)) { const r = el('div', 'nrow'); const bar = el('i'); const fill = el('b'); fill.style.width = Math.max(2, Math.min(100, f.needs[n])) + '%'; bar.append(fill); r.append(el('span', '', n), bar); g.append(r); }

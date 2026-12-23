@@ -112,7 +112,7 @@ export function judgePrompt(m, items, intent, ctx) {
   const user = [
     `He is at ${ctx.placeName || 'a spot on the island'}. ${ctx.weather ? `The weather: ${ctx.weather}.` : ''}`,
     `What lives or lies here: ${ctx.life || 'nothing in particular'}.`,
-    ...(ctx.wood || []),
+    ...(ctx.wood || []), ...(ctx.unsteady ? [ctx.unsteady] : []),
     ctx.settled ? `WHAT CAME OF THIS WORK IS ALREADY DECIDED, tell exactly this and no more, in your own few words, and leave new_items, used_up, worn and changes empty: ${ctx.settled}` : '',
     ctx.fire ? 'He has a fire of his own here to use.' : 'He has no fire here.',
     'What he is working:',

@@ -494,11 +494,11 @@ async function browsePage(topic, opts = {}) {
       if (typeof url !== 'string' || !/^https?:\/\/([a-z0-9.-]+\.)?(gutenberg\.org|gutenberg\.lib\.md\.us)\//.test(url)) { out.title = text(f.title, 100); out.extract = 'The cafe only has the cover of this one, no readable copy.'; return out; }
       const id = String(f.id);
       const start = Math.max(0, Number((opts.reading || {})[id]) || 0);
-      const p = nextPassage(await getText(opts.gutenbergBase ? url.replace(/^https?:\/\/[^/]+/, opts.gutenbergBase) : url), start, 2800);
+      const p = nextPassage(await getText(opts.gutenbergBase ? url.replace(/^https?:\/\/[^/]+/, opts.gutenbergBase) : url), start, 5600);
       const by = (f.authors || []).slice(0, 2).map((a) => text(a.name, 50)).join(' and ');
       out.title = text(f.title, 100) + (by ? `, by ${by}` : '');
       out.book = { id, title: text(f.title, 100), next: p.next, done: p.done, far: p.total ? Math.min(100, Math.max(1, Math.round((p.next / p.total) * 100))) : p.done ? 100 : null };
-      out.extract = p.text ? text(`${start ? 'Picking up where it left off: ' : 'From the start: '}${p.text}`, 3400) : 'It has reached the end of this book.';
+      out.extract = p.text ? text(`${start ? 'Picking up where it left off: ' : 'From the start: '}${p.text}`, 6400) : 'It has reached the end of this book.';
       out.url = `https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}`;
     } else if (source === 'poetry') {
       const base = opts.poetryBase || 'https://poetrydb.org';
@@ -629,7 +629,7 @@ export function feels(needs = {}) {
 }
 export function describeBody(sim, events, n, nowMs) {
   const p = life.pose(sim, nowMs);
-  const mood = life.moodLabel(life.moodOf(sim.needs));
+  const mood = life.feeling(sim);
   const places = Object.entries(life.PLACES).filter(([id, pl]) => { if (!life.knows(sim, id)) return false; const u0 = Object.values(pl.uses)[0]; return !(u0.requires && !sim.abilities.includes(u0.requires)); }).map(([id, pl]) => {
     const [uid, u] = Object.entries(pl.uses)[0];
     const closed = u.requires && !sim.abilities.includes(u.requires);
