@@ -486,6 +486,9 @@ export function visitorAt(t, seed = 1337) {
 // ---------- feelings ----------
 
 // strain: what is weighing on him, 0 to 100 (worker/src/nerves.js)
+// 0: warm enough. a half: there is a chill on him. 1: cold, he shivers. 2: he cannot stop
+export const SHIVERS = 32;
+export const coldOf = (sim) => { const c = sim && sim.chill; return !Number.isFinite(c) || c >= 44 ? 0 : c >= SHIVERS ? 0.5 : c >= 22 ? 1 : 2; };
 export function moodOf(needs, strain = 0) {
   const w = { belly: 0.5, social: 0.4, rest: 0.3, curiosity: 0.25, comfort: 0.25 };
   let m = 0.6;
@@ -493,7 +496,9 @@ export function moodOf(needs, strain = 0) {
   return Math.max(-1, Math.min(1, m - Math.max(0, (strain || 0) - 12) * 0.0105));
 }
 // how he is, in a word: what weighs on him comes first when it is a lot
-export const feeling = (sim) => { const v = (sim && sim.strain) || 0; return v >= 72 ? 'frightened' : v >= 50 ? 'on edge' : v >= 30 ? 'uneasy' : moodLabel(moodOf(sim.needs, v)); };
+// how much the cold takes off his spirits
+export const coldWeight = (sim) => ({ 0: 0, 0.5: 4, 1: 34, 2: 60 })[coldOf(sim)];
+export const feeling = (sim) => { const v = (sim && sim.strain) || 0, c = coldOf(sim); if (v >= 72) return 'frightened'; if (c >= 2) return v >= 50 ? 'on edge, and very cold' : 'very cold'; const w = v >= 50 ? 'on edge' : v >= 30 ? 'uneasy' : moodLabel(moodOf(sim.needs, v + coldWeight(sim))); return c >= 1 ? `cold and ${w === 'cheerful' || w === 'delighted' ? 'putting up with it' : w}` : c > 0 ? `${w}, a bit chilly` : w; };
 export function moodLabel(m) {
   if (m > 0.7) return 'delighted';
   if (m > 0.5) return 'cheerful';
@@ -551,6 +556,7 @@ export function refusal(s, intent) {
     if (!u || !knows(s, intent.place)) return `there is no place called ${intent.place}`;
     if (u.requires && !s.abilities.includes(u.requires)) return `${PLACES[intent.place].name} is not open to you yet`;
     if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t && RUNS_OUT[useId]) return RUNS_OUT[useId](PLACES[intent.place].name);
+    if (coldOf(s) >= 1 && ['soak', 'swim'].includes(useId)) return 'the water is too cold for you, shivering as you are';
     if (s.needs.belly >= FULL && (u.restores.belly || 0) >= 18) return 'you are not hungry'; // nobody sits down to eat on a full belly
   } else if (intent.a === 'go') {
     if (!knows(s, intent.place)) return `there is no place called ${intent.place}`;
@@ -757,8 +763,9 @@ function buildAct(s, intent, cap) {
     addWalk(standAt(place));
     // in the shallows he eats what he catches, and no more than that
     const pond = useId === 'forage' ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
-    const gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
+    let gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
     // and anywhere else he eats until he has had enough
+    if (['soak', 'swim'].includes(useId) && coldOf(s) > 0) gives = { ...gives, comfort: Math.round((gives.comfort || 0) * 0.15) }; // cold water does a cold frog no good
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
     addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: u.doing, restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {

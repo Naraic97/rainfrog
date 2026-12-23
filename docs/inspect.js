@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzt';
-import { growth } from './growth.js?v=20261221zzzzt';
-import { portrait } from './portrait.js?v=20261221zzzzt';
+import * as life from './life.js?v=20261221zzzzx';
+import { growth } from './growth.js?v=20261221zzzzx';
+import { portrait } from './portrait.js?v=20261221zzzzx';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzt';
-import { isNamed } from './handmade.js?v=20261221zzzzt';
-import { paint } from './art.js?v=20261221zzzzt';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzx';
+import { isNamed } from './handmade.js?v=20261221zzzzx';
+import { paint } from './art.js?v=20261221zzzzx';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -96,7 +96,7 @@ function frogInfo() {
     name: L.name || 'the frog',
     mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves,
     doing: nb ? nb.textContent : '', doingMore: ns ? ns.textContent : '',
-    thought: t, needs,
+    thought: t, needs: needs && { ...needs, ...(L.water >= 0 ? { water: L.water } : {}), ...(L.warm >= 0 ? { warmth: L.warm } : {}) },
     onMind: [...(L.skills || []).slice(0, 4).map((k) => `${k.name} (level ${k.level})`), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
   };
 }
