@@ -797,7 +797,9 @@ function buildAct(s, intent, cap = Infinity) {
     // and anywhere else he eats until he has had enough
     if (['soak', 'swim'].includes(useId) && coldOf(s) > 0) gives = { ...gives, comfort: Math.round((gives.comfort || 0) * 0.15) }; // cold water does a cold frog no good
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
-    addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: u.doing, restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
+    if (useId === 'nap' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: 'settled in the burrow, out of the wind', restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
+    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: u.doing, restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
@@ -927,6 +929,11 @@ function autopilot(s) {
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'touch', thing: th.id } };
   }
   if (best && best.value >= 6) return best.intent;
+  // nothing pressing, and it is dark: small animals do not hang about in the open at night. He goes in, unless he is by his fire, and has things to do indoors
+  if (daylight(t) < 0.25 && !(s.fireAt && dist(s.pos, s.fireAt) < 5)) {
+    if (!inHome(s.pos)) return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow for the night' };
+    return { a: 'work', x: HOME.x, z: HOME.z, minutes: 4, idle: true, doing: ['putting his home straight', 'keeping his feet warm under him, listening to the dark', 'going over his things by feel'][Math.floor(rnd(s.seed, t, 4) * 3)] };
+  }
   // nothing pressing: potter about. Mostly short strolls and visits, only now and then a proper sit.
   const r = rnd(s.seed, t, 1);
   if (r < 0.5) return { a: 'amble' };
@@ -935,8 +942,8 @@ function autopilot(s) {
     const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
     return refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
   }
-  if (r < 0.86 && !refusal(s, { a: 'wander' })) return { a: 'wander' };
-  return { a: 'wait', minutes: 1 + Math.floor(rnd(s.seed, t, 2) * 2) };
+  if (r < 0.92 && !refusal(s, { a: 'wander' })) return { a: 'wander' };
+  return r < 0.96 ? { a: 'amble' } : { a: 'wait', minutes: 1 };
 }
 
 // When a need gets very low the body deals with it before carrying on with the plan, the way a real animal would.

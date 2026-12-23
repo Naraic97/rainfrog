@@ -1,3 +1,4 @@
+import * as life from '../../docs/life.js';
 import { upNow } from './notice.js';
 // When he says that he will read about a thing, he goes and reads about it. What about is in his own words, and nothing is added to them but what he was talking of.
 const WILL = /\b(?:i will|i'll|i shall|i am going to|i'm going to|let me|i want to|i mean to|i need to)\b[^.!?]*?\b(look (?:it|this|that|them) up|look up|read (?:more |up )?(?:about|on)|learn (?:more )?about|study)\b([^.!?]*)/i;
@@ -23,4 +24,17 @@ export function meantStep(sim, m, now) {
   const L = m.pendingLookup, q = sim.queue || [], reads = (s) => s.a === 'use' && s.place === 'cafe'; if (!L || now - L.at > 3 * 3600_000 || !(sim.abilities || []).includes('cafe') || q.some(reads)) return { sim, m };
   const i = q.findIndex((s) => s.a === 'go' && s.place === 'cafe'); if (i >= 0) return { sim: { ...sim, queue: q.map((s, k) => (k === i ? { a: 'use', place: 'cafe' } : s)) }, m };
   const there = ((sim.act || {}).segs || []).some((g) => g.k === 'do' && g.use === 'look' && g.place === 'cafe'); return there ? { sim: { ...sim, queue: [{ a: 'use', place: 'cafe' }, ...q] }, m } : { sim, m };
+}
+
+// sitting about is not a thing to plan. A wait stays in only when he has said that there is something to wait for, and never out in the cold or the dark
+const FOR = /\b(wait(?:ing)? (?:for|until|till|and see|to see)|watch(?:ing)? (?:it|them|the|for|how|what)|listen(?:ing)? (?:for|to)|sit still|rest a while|keep still|let it (?:dry|soak|settle|cool))\b/i;
+export function noIdle(steps, thought, sim, m, now) {
+  const p = life.pose(sim, now), hard = (m.warm ?? 60) < 50 || (life.daylight(now) < 0.25 && !life.inHome(p) && !life.inCafe(p) && !life.inShed(p)), ok = FOR.test(thought || '') && !hard, out = []; let waits = 0;
+  (steps || []).forEach((s, i, l) => {
+    if (s.a === 'wait') { if (!ok || waits) return; waits += 1; out.push({ ...s, minutes: Math.min(2, s.minutes || 1) }); return; }
+    if (s.a === 'think' && ((sim.cooldowns || {}).think || 0) > now) return; // he has only just sat and thought
+    if (s.a === 'go' && l[i + 1] && l[i + 1].a === 'use' && l[i + 1].place === s.place) return; // he is on his way there anyway
+    out.push(s);
+  });
+  return out;
 }

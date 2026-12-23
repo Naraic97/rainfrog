@@ -39,7 +39,7 @@ import * as fish from './fish.js';
 import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
 import * as joined from './joined.js';
-import { toRead, goAndRead } from './meant.js';
+import { toRead, goAndRead, noIdle } from './meant.js';
 import { comesBack, readLines } from './remember.js';
 import { noticeLines } from './notice.js';
 import { dialWish } from './spots.js';
@@ -127,7 +127,7 @@ export function tick(sim, m, now, wake) {
 // the wake writes a plan into the published memory; if that is newer than anything the live mind did, take it
 export function adoptWakePlan(sim, m, file) {
   if (file && file.plannedAt && file.plannedAt > m.adoptedPlanAt && Array.isArray(file.queue)) {
-    return { sim: { ...sim, queue: file.queue }, m: { ...m, adoptedPlanAt: file.plannedAt } };
+    return { sim: { ...sim, queue: noIdle(file.queue, '', sim, m, Date.now()) }, m: { ...m, adoptedPlanAt: file.plannedAt } };
   }
   return { sim, m };
 }
@@ -467,7 +467,7 @@ export function shouldThink(sim, m, now, cfg) {
   // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
   if (now < m.nextThinkAt) {
     const last = ((m.thoughts || []).at(-1) || {}).at || 0, day0 = new Date(now); day0.setUTCHours(0, 0, 0, 0); const share = (now - day0.getTime()) / 86400_000;
-    return !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.lastError && last > 0 && now - last > 4 * 60_000 && used < cfg.maxPerDay * (0.12 + 0.88 * share) && (!sim.act || ['amble', 'wait', 'wander'].includes(sim.act.kind));
+    return !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.lastError && last > 0 && now - last > 4 * 60_000 && used < cfg.maxPerDay * (0.12 + 0.88 * share) && (!sim.act || ['amble', 'wait', 'wander'].includes(sim.act.kind) || !!(sim.act.intent && sim.act.intent.idle));
   }
   if ((m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought && now - m.cameAcross.at < 30 * 60_000)) return true; // somewhere he has never been: he takes it in there and then
   // otherwise only when there is little left to do
@@ -526,7 +526,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...((m.meals || []).length >= 3 && now - (m.tasteAt || 0) > 3 * 3600_000 ? [`=== TASTE ===  (optional: what you make of the food you have been eating, one line each: <the place, one of ${[...FOOD_IDS, ...life.WILDS.filter((x) => life.isFood(x) && life.knows(sim, x))].map(foodOf).join(', ')}> | <how it sits with you, in a few plain words> | like, so-so or tired of. Say only what you really feel, or leave it out)`, 'bug patch | a bit dull now | tired of'] : []),
     '=== TROUBLED ===  (optional, and only when it is so: something that is really troubling you, in a few plain words of your own. If something was, and has let go of you, write: it has passed)', 'what it is',
     '=== PLAN ===',
-    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes, 3 at the most>. You do not have to wait between things',
+    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes, 3 at the most> (only when there is something you are waiting for, and you say what it is in your thought). Let the steps be what you really mean to do, in the order you would do them: what your body needs and what you have on your mind both count',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
@@ -1590,7 +1590,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   const r = readReply(res.text, maxSteps);
   const next = { ...sim };
-  if (r.intents.length) next.queue = r.intents;
+  if (r.intents.length) { r.intents = noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now); next.queue = r.intents; }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
   // his reply to the note is what he says; if he gave none, the start of his thought is said instead

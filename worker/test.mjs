@@ -3768,3 +3768,14 @@ test('with the radio on he catches bits of it while he works, and what he sits t
   // Quill is not kept from thinking when he wakes
   const Y = await import('./src/quillife.js'), q = { name: 'Quill', did: [], things: [], thinkTryAt: T0 + 9e6, doing: { kind: 'doze', where: 'den', x: 0, z: 0, start: T0 - 9e5, end: T0 - 1 } }; assert.equal(Y.deedStep(life.initialState(T0), { ...brain.emptyMind(T0), quill: q }, T0, () => null, () => 0.5).quill.thinkTryAt, 0);
 });
+
+test('he does not plan to sit about, goes in when it is dark and there is nothing on, and does not nap when he is not tired', async () => {
+  const { noIdle } = await import('./src/meant.js'), day = Date.UTC(2026, 11, 18, 15), night = [...Array(12)].map((_, i) => Date.UTC(2026, 11, 18, 17, 40) + i * 6 * 3600_000).find((t) => !life.visitorAt(t, 1337) && !life.visitorAt(t + 6e5, 1337)), at = (t, o = {}) => ({ ...life.initialState(t, 1337, []), pos: { x: 6, z: 4 }, needs: { belly: 90, rest: 90, social: 95, curiosity: 95, comfort: 95 }, ...o }), k = (l) => l.map((x) => x.a + (x.place || ''));
+  const plan = [{ a: 'go', place: 'workshop' }, { a: 'use', place: 'workshop' }, { a: 'think' }, { a: 'wait', minutes: 3 }];
+  assert.deepEqual(k(noIdle(plan, 'I will see how the clay is.', at(day), { warm: 70 }, day)), ['useworkshop', 'think']); assert.deepEqual(k(noIdle(plan, 'I will wait for the clay to dry.', at(day), { warm: 70 }, day)), ['useworkshop', 'think', 'wait']);
+  assert.deepEqual(k(noIdle(plan, 'I will wait for the clay to dry.', at(day), { warm: 44 }, day)), ['useworkshop', 'think'], 'not when he is cold'); assert.deepEqual(k(noIdle(plan, 'x', at(day, { cooldowns: { think: day + 9e5 } }), { warm: 70 }, day)), ['useworkshop']);
+  const r = life.advance(at(night), night + 3 * 60_000).state; assert.ok(life.inHome(life.pose(r, night + 3 * 60_000)), 'in, for the night'); assert.equal(life.pose(r, night + 3 * 60_000).sleeping, false);
+  assert.ok(brain.shouldThink({ ...r, queue: [] }, { ...brain.emptyMind(night), day: new Date(night).toISOString().slice(0, 10), thinksToday: 1, thoughts: [{ at: night - 9e5, text: 'x' }], nextThinkAt: night + 9e6 }, night + 4 * 60_000, { maxPerDay: 120 }), 'and he goes on thinking there');
+  const n = life.advance(at(day, { queue: [{ a: 'use', place: 'burrow' }] }), day + 3 * 60_000).state, p = life.pose(n, day + 3 * 60_000); assert.notEqual(p.mode, 'nap'); assert.match(p.label, /out of the wind/);
+  const tired = life.advance(at(day, { queue: [{ a: 'use', place: 'burrow' }], needs: { belly: 90, rest: 40, social: 95, curiosity: 95, comfort: 95 } }), day + 3 * 60_000).state; assert.equal(life.pose(tired, day + 3 * 60_000).mode, 'nap');
+});

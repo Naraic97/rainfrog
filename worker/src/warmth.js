@@ -41,6 +41,7 @@ export function warmthStep(sim, m, now, keep = 400) {
 export function warmthLines(sim, m, now) {
   const v = m.warm, x = feel(sim, m, now), out = []; if (!Number.isFinite(v) || x.sleeping) return out;
   if (v < 22) out.push('You are very cold. You cannot stop shaking, your hands are slow, and it is hard to think of anything else.'); else if (v < life.SHIVERS) out.push('You are cold, and shivering.'); else if (v < 46) out.push('There is a chill on you.');
+  if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. Your burrow is out of the wind.');
   if (v < 46 && !x.home && !(x.why.fire > 5)) out.push('It is not going off by itself, out here. The colder you are, the lower you feel and the worse your hands work.'); else if (x.why.fire > 5) out.push('You are warm all through, more on the side toward the fire.');
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');
   if (x.home && x.why.bed && x.t < 12) out.push('What you have put down on the floor of your home is dry, and you do not feel the cold of the earth through it.');
