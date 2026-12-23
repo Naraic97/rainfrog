@@ -1,504 +1,6 @@
 {
  "events": [
   {
-   "t": 1798027105515,
-   "kind": "weathered",
-   "label": "went back to an empty bird's nest, left under a tree near the puddle: it is wet and limp",
-   "text": null
-  },
-  {
-   "t": 1798027127115.324,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"the willow has its first leaves open, so it may be taking root in the wet mud\""
-  },
-  {
-   "t": 1798027487115.324,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798027489058,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798027516746.0671,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798027536746.0671,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798028301101,
-   "kind": "skill",
-   "label": "got better at hide and skin softening (level 2)",
-   "text": null
-  },
-  {
-   "t": 1798029165898,
-   "kind": "wildfrog",
-   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
-   "text": null
-  },
-  {
-   "t": 1798029226239,
-   "kind": "make",
-   "label": "set about making a build called low stone wind screen",
-   "text": null
-  },
-  {
-   "t": 1798029226239,
-   "kind": "make",
-   "label": "tried I hope to see whether rubbing two dry things together warms them or leaves marks, the way rubbing my…",
-   "text": "He rubs two smooth pebbles together between his palms for a while and feels only a faint, ordinary warmth in his own hands, nothing in the stones. Neither pebble shows a mark. He then drags a pebble across the soft top of the bark pad, and the loose fibres lift into a fuzz, while the pebble leaves no mark on its own surface. Pressed against the earth wall, the pebble leaves a pale smear in the damp soil."
-  },
-  {
-   "t": 1798029336746.0671,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
-   "t": 1798029408746.0671,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798029428746.0671,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798029488746.0671,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you, that is a good idea and I will look into how people kept warm before I build more."
-  },
-  {
-   "t": 1798029484155,
-   "kind": "wildfrog",
-   "label": "from the reeds, a croak comes back, low and rough, as soon as you stop",
-   "text": null
-  },
-  {
-   "t": 1798029496186.0671,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The low wind screen is still going up by the burrow, and I will carry on with it when I have read a little."
-  },
-  {
-   "t": 1798029504746.0671,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798029504746.0671,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798029557607,
-   "kind": "browse",
-   "label": "read about Cannabis cultivation: how it is done at the cafe (looked up “how: growing cannabis from seed”)",
-   "text": "Germination is when a seed wakes, cracks its shell, and sends out a root. In this plant it can happen in half a day, or it can take eight days, depending on the kind of seed and the weather. It needs warmth, darkness, and wet ground to start. Inside the seed, the small plant begins to swell and push. Then the shell…"
-  },
-  {
-   "t": 1798029818138.4697,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I have not heard of hemp before, so I will look it up here at the cafe."
-  },
-  {
-   "t": 1798029885041,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
-   "t": 1798029824138.4697,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the push, because I want to know what people use these plants for before I touch the seeds."
-  },
-  {
-   "t": 1798029832538.4697,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798029885041,
-   "kind": "browse",
-   "label": "read about Hemp at the cafe (looked up “wikipedia: Hemp”)",
-   "text": "Hemp is a tall plant with long stalks and thin leaves. People have used it for a very long time, perhaps for more than fifty thousand years, to make threads and cords. It grows very fast, almost as fast as bamboo. From hemp you can make cord, rope, nets, bags, cloth, mats, and soft bedding. The thin strands from…"
-  },
-  {
-   "t": 1798030132538.4697,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Hemp: I will read what it is and what people make from it, and then see whether my seeds are the same.\""
-  },
-  {
-   "t": 1798030439857,
-   "kind": "make",
-   "label": "added to low stone wind screen (1 of 6)",
-   "text": null
-  },
-  {
-   "t": 1798030492538.4697,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798030522304.129,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep"
-  },
-  {
-   "t": 1798030528304.129,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798030648304.129,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798030674774.682,
-   "kind": "touch",
-   "place": null,
-   "label": "tending the plant (willow cutting)",
-   "text": null
-  },
-  {
-   "t": 1798030795774.682,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798031159784.0847,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "text": null
-  },
-  {
-   "t": 1798031588159,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 11 of 20",
-   "text": null
-  },
-  {
-   "t": 1798031654030.136,
-   "kind": "refused",
-   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798031654030.136,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep"
-  },
-  {
-   "t": 1798031660030.136,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798031691511.701,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798031871511.701,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798031896848.3044,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798031964313,
-   "kind": "browse",
-   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: keeping warm in cold rain”)",
-   "text": "From the start: [Transcriber's Note: This book is heavily illustrated; references to the illustrations have been removed from this text version. Please look for the fully illustrated html version at https://www.gutenberg.org.] THE TALE OF MR. JEREMY FISHER BY BEATRIX POTTER _Author of_ _\"The Tale of Peter Rabbit,\"…"
-  },
-  {
-   "t": 1798032389664.7764,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798032409426,
-   "kind": "browse",
-   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
-   "text": "Picking up where it left off: Alderman Ptolemy Tortoise and Sir Isaac Newton. The Alderman, however, eats salad.\" Mr. Jeremy put on a macintosh, and a pair of shiny goloshes; he took his rod and basket, and set off with enormous hops to the place where he kept his boat. The boat was round and green, and very like…"
-  },
-  {
-   "t": 1798032869664.7764,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting in the nook, thinking over what he read",
-   "text": null
-  },
-  {
-   "t": 1798033049664.7764,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798033087114,
-   "kind": "browse",
-   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
-   "text": "Picking up where it left off: \"I will eat a butterfly sandwich, and wait till the shower is over,\" said Mr. Jeremy Fisher. A great big water-beetle came up underneath the lily leaf and tweaked the toe of one of his goloshes. Mr. Jeremy crossed his legs up shorter, out of reach, and went on eating his sandwich. Once…"
-  },
-  {
-   "t": 1798033529664.7764,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798033584629,
-   "kind": "talk",
-   "label": "talked with Quill about Following the split-bark smell",
-   "text": "Split-bark smell is thick under the hedge now. The drizzle is pushing it down to the water end. I'm following it tonight."
-  },
-  {
-   "t": 1798033655308,
-   "kind": "skill",
-   "label": "got better at drip sounds (level 5)",
-   "text": null
-  },
-  {
-   "t": 1798033655308,
-   "kind": "skill",
-   "label": "got better at stone walls (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798033960718.5378,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798034140718.5378,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798034149220,
-   "kind": "weathered",
-   "label": "saw that clay bench has changed",
-   "text": "It was dry and hard. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798034213881,
-   "kind": "weathered",
-   "label": "noticed that A small piece of charcoal in my pack is now dry and light",
-   "text": null
-  },
-  {
-   "t": 1798034213881,
-   "kind": "browse",
-   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
-   "text": "Picking up where it left off: And a shoal of other little fishes put their heads out, and laughed at Mr. Jeremy Fisher. And while Mr. Jeremy sat disconsolately on the edge of his boat--sucking his sore fingers and peering down into the water--a _much_ worse thing happened; a really _frightful_ thing it would have…"
-  },
-  {
-   "t": 1798034632194.1309,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798034640419,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
-   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
-  },
-  {
-   "t": 1798034935971.132,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1798035055971.132,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798035068210,
-   "kind": "workshop",
-   "label": "Looked closely at a flat stone roof propped on two pebbles: I crouch under the flat stone roof and watch the drips gather at its wet edge, then fall off its lip in one thin line, always in the same place. When I tap the lip with my foot, a bead of water runs down it and drops onto the pebble below.",
-   "text": "I like how the roof knows exactly where the rain should go, and I want to sit there and count the drips."
-  },
-  {
-   "t": 1798035131713,
-   "kind": "skill",
-   "label": "got better at drip and ripple sounds (level 5)",
-   "text": null
-  },
-  {
-   "t": 1798035547482.3657,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798035580648,
-   "kind": "workshop",
-   "label": "Looked closely at a flat stone roof propped on two pebbles: I crouch under the flat stone roof and wait, and a drip gathers at the wet edge and falls in one thin line, always from the same spot. When I tap the lip with my foot, a bead runs down and drops onto the pebble, and I watch the same place fill again.",
-   "text": "The drips keep choosing the same place to fall, and that makes me feel calm, as if the rain has a home it always comes back to."
-  },
-  {
-   "t": 1798036027482.3657,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798036147482.3657,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798036181390.3203,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will look at the leather once more and see whether it has stiffened."
-  },
-  {
-   "t": 1798036203398,
-   "kind": "make",
-   "label": "tried I hope to see whether the damp drum skin tightens and rings as it dries, and whether the soft leather…",
-   "text": "He turns the drum over in the damp and taps the loose skin once more with a beater. It gives the same deep, dull thump with no ring, and the skin still gives under his palm. He flexes the soft leather scrap between his fingers and it stays limp and bends easily, with mud darkening one face. Whether either one tightens or stiffens as it dries is for the weather to decide, and he leaves both where they lie."
-  },
-  {
-   "t": 1798036541390.3203,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
-   "t": 1798036613390.3203,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798036633390.3203,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798036813390.3203,
-   "kind": "touch",
-   "place": null,
-   "label": "making music on it (clay drum)",
-   "text": null
-  },
-  {
-   "t": 1798037012335.764,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798037014641,
-   "kind": "skill",
-   "label": "got better at rawhide and drum skins (level 5)",
-   "text": null
-  },
-  {
-   "t": 1798037078336,
-   "kind": "browse",
-   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
-   "text": "Picking up where it left off: said Mr. Jeremy Fisher. \"I have lost my rod and basket; but it does not much matter, for I am sure I should never have dared to go fishing again!\" He put some sticking plaster on his fingers, and his friends both came to dinner. He could not offer them fish, but he had something else…"
-  },
-  {
-   "t": 1798037324634,
-   "kind": "weathered",
-   "label": "noticed that clay with faint rings pressed in it in my pack is now firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798037392132,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
    "t": 1798037509002.6736,
    "kind": "use",
    "place": "nook",
@@ -787,6 +289,501 @@
    "kind": "learned",
    "label": "took from “Rawhide (material)”",
    "text": "Rawhide is worked soft by hand while it is still wet, and once it dries out it goes stiff again. That fits what my scrap did in the puddle, but I still want to see the steps."
+  },
+  {
+   "t": 1798042567592.584,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798042731364,
+   "kind": "skill",
+   "label": "got better at stone walls (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798042731364,
+   "kind": "weathered",
+   "label": "noticed that a bark-shred pad in my pack is now dried out: brown and stiff, and the skin cracks when it is bent",
+   "text": null
+  },
+  {
+   "t": 1798042731364,
+   "kind": "browse",
+   "label": "read about Step at the cafe (looked up “how: softening rawhide by hand, step by step”)",
+   "text": "Nothing came up for \"softening rawhide by hand, step by step\", so this is the nearest thing. Step(s) or STEP may refer to: Common meanings Steps, making a staircase Walking Dance move Military step, or march Marching Arts === Films and television === Steps (TV series), Hong Kong Step (film), US, 2017 Steps (film),…"
+  },
+  {
+   "t": 1798042891248.163,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798042925094.423,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798043040000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798043055029,
+   "kind": "weathered",
+   "label": "went back to a flat mat of crisp oak leaves pressed, left in the burrow: it is dry and crisp, and it rustles",
+   "text": null
+  },
+  {
+   "t": 1798043115304,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under the wet bank and the drum-sound is coming down through the roof of the burrow, slow, one drop at a time. Each drop lands on a stone and the stone answers with a little bell. I count them and lose count, and that is fine. My pack is hanging from a root, and the soft scrap inside is turning over like a sleeping leaf. When I reach for it, it is bark and it is also my own belly, warm and full, and it creaks when I bend it. I work it between my fingers in the puddle, but the puddle is a long flat mat of oak leaves, crisp, and every time I press them they rustle and say my name in a voice I half know. A berry bush grows up out of the stone wall. Its berries are drops that have not yet fallen. I take one and it is cold, and it tastes like the cafe table, which is strange, because the cafe is a place where words sit still on the page and do not get wet. Someone there is reading aloud about how hide must be worked slowly, slowly, while it is still damp, or it sets like a stone in the sun. I nod, and the nod goes on for a long time. Then the rain comes harder and every drop is a small drum. I climb onto the drum and it is soft under my feet. The wall is singing and the bark pad in my pack is cracking, a fine thin sound, like a far-off tapping in a hollow log. I wake a little, and the burrow is still there, and the rain is still counting."
+  },
+  {
+   "t": 1798043226319,
+   "kind": "workshop",
+   "label": "someone left A bundle of ten assorted sticks on the offer table",
+   "text": null
+  },
+  {
+   "t": 1798043760000,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the leather is still soft and I will watch it dry"
+  },
+  {
+   "t": 1798044120000,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798044180475,
+   "kind": "talk",
+   "label": "talked with Quill about Nut, mice, and webs",
+   "text": "Found a hollow nut by the trees. Neat round hole. Somebody with good teeth had been in it. Took it home."
+  },
+  {
+   "t": 1798044252688,
+   "kind": "skill",
+   "label": "got better at hemp and cannabis seeds (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798044252688,
+   "kind": "skill",
+   "label": "got better at Following the split-bark smell (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798044313161,
+   "kind": "talk",
+   "label": "Quill made a sleeping bowl of dry grass bound with a bramble tendril",
+   "text": null
+  },
+  {
+   "t": 1798044553636.6748,
+   "kind": "go",
+   "place": "log",
+   "label": "having a look around at the old log",
+   "text": null
+  },
+  {
+   "t": 1798044592702.171,
+   "kind": "use",
+   "place": "log",
+   "label": "turning over the bark on the old log for grubs and snails",
+   "text": null
+  },
+  {
+   "t": 1798044630992,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, left by the old log: it is swollen with water, and soft",
+   "text": null
+  },
+  {
+   "t": 1798044911918,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1798044892702.171,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798045136617,
+   "kind": "browse",
+   "label": "read about Tanning (leather) at the cafe (looked up “how: softening rawhide by hand, step by step”)",
+   "text": "Nothing came up for \"softening rawhide by hand, step by step\", so this is the nearest thing. Tanning, or hide tanning, is the process of treating skins and hides of animals to produce leather. A tannery is the place where the skins are processed. Historically, vegetable based tanning used tannin, an acidic chemical…"
+  },
+  {
+   "t": 1798045212289.6824,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798045218329,
+   "kind": "skill",
+   "label": "got better at hide and skin softening (level 3)",
+   "text": null
+  },
+  {
+   "t": 1798045218329,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"
+  },
+  {
+   "t": 1798045292355,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Thistle Radio) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798045292355,
+   "kind": "make",
+   "label": "tried I will rub the charcoal over the soft leather to see whether it leaves a dark mark that stays, and…",
+   "text": "He rubs the dry charcoal across the mud-darkened face of the soft leather, and black dust lifts off and smears into the surface in a dull grey-black streak that shows against the brown. The leather still folds and bends easily under his fingers, with only a dusting of charcoal on top. The charcoal is worn shorter and blunter from the rubbing."
+  },
+  {
+   "t": 1798045512289.6824,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798045533231,
+   "kind": "make",
+   "label": "made a picture on the wall of his burrow: “Drops ringing bells on stone”",
+   "text": "My bells came out a bit like hats, but I can nearly hear them going one after another."
+  },
+  {
+   "t": 1798045545286.6938,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798045905286.6938,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798045990679.0964,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798046025713,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (3% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: (He had his mummy’s leave to paddle, or else he would never have done it, because he was a man of infinite-resource-and-sagacity.) Then the Whale opened his mouth back and back and back till it nearly touched his tail, and he swallowed the shipwrecked Mariner, and the raft he was…"
+  },
+  {
+   "t": 1798046473656.2227,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting in the nook, thinking over what he read",
+   "text": null
+  },
+  {
+   "t": 1798046533444,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798046533444,
+   "kind": "make",
+   "label": "tried I will wind the half-dry vine across the heap of pebbles, crossing one way and then the other, and tie…",
+   "text": "He winds the limp vine across the heap of pebbles, crossing one way and then the other, and ties it off with the plain knot, which draws tight. When he lifts the bundle, the round pebbles shift in the loose wraps and most roll out through the gaps into the grass; only two stay caught in the middle."
+  },
+  {
+   "t": 1798046533444,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "A criss-cross of cut pieces, tied tight, can hold a shape together and stay put under pulling. I only know that from a made-up story, so I want to check it with my own vines."
+  },
+  {
+   "t": 1798046653656.2227,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798046668419,
+   "kind": "make",
+   "label": "tried then I will pull the crossed vine tight at one end to see whether the knot slips or holds.",
+   "text": "It drew down on itself and held."
+  },
+  {
+   "t": 1798046725656.2227,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798046797656.2227,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting in the nook, thinking over what he read",
+   "text": null
+  },
+  {
+   "t": 1798046977656.2227,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798047011332.8767,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798047202786.2322,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798047233884.3044,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The leather is still limp. I will keep it damp and let it dry slowly out of the rain, and see whether it stays soft.\""
+  },
+  {
+   "t": 1798047593884.3044,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798047611912,
+   "kind": "make",
+   "label": "tried shave the dry sticks into short round pegs with the sharp flint flake, and see whether a peg keeps its…",
+   "text": "He sets the dry stiff sticks on the bench and scrapes them with the flint flake, curling thin shavings off each one. The wood is brittle, so the sticks split and chip more than they shave, and he ends with three short rough pegs, one with a splintered thin end. He pushes a peg into the damp earth wall: it sinks in and holds a little, but the soft soil crumbles around it, and the split one snaps when he pushes too har Now holding: rough wooden pegs."
+  },
+  {
+   "t": 1798047625446.035,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798047805446.035,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Yes, I had not thought of making them myself, but I think I can."
+  },
+  {
+   "t": 1798047811446.035,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will shave some dry sticks into short round pegs with my flint flake and see whether they hold the drum's tie."
+  },
+  {
+   "t": 1798047820406.035,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798048000406.035,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798048020406.035,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798048065450,
+   "kind": "workshop",
+   "label": "Used button to make a little rain drum: the button set on the flat stone under t. I set the small round button on the flat stone under the drip roof. When a drop falls, it makes a tiny tick, and when several come in a row they sound like a soft drum I can hear from the dark.",
+   "text": "I like that the rain can play a song on something I put there, even though I did not know it could."
+  },
+  {
+   "t": 1798048129799,
+   "kind": "make",
+   "label": "tried I will push one rough peg through the drum's tie-loop and see whether it holds the skin tight without…",
+   "text": "He pushes one rough peg through the side strap loop of the drum. It fits snugly and holds the loop, but the skin stays just as tight as before, because the loop is only a carrying strap and is not fixed to the skin. The wood does not split and the peg does not snap."
+  },
+  {
+   "t": 1798048142704,
+   "kind": "skill",
+   "label": "got better at drum tuning (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798048334201,
+   "kind": "weathered",
+   "label": "saw that clay drum has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798048334201,
+   "kind": "weathered",
+   "label": "saw that clay bench has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798048500406.035,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "You are right, my peg went through the carrying strap, not the skin, so it could not tighten anything."
+  },
+  {
+   "t": 1798048508566.035,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will keep the pegs for a new drum that I make with the skin tied to pegs."
+  },
+  {
+   "t": 1798048514566.035,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798048546127.7654,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798048582697,
+   "kind": "weathered",
+   "label": "saw that a clay rain-cup that catches the drips has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798048666127.7654,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798048710331,
+   "kind": "weathered",
+   "label": "saw that clay hollow has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798048710331,
+   "kind": "weathered",
+   "label": "saw that clay thing has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798048710331,
+   "kind": "weathered",
+   "label": "saw that clay bowl has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798048710331,
+   "kind": "weathered",
+   "label": "went back to a sharp flint flake, left by the offering shrine: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798048710331,
+   "kind": "workshop",
+   "label": "looked over A bundle of ten assorted sticks at the shrine, but my pack is full, so it stays there until I make room",
+   "text": null
+  },
+  {
+   "t": 1798048920867.4038,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798048960607,
+   "kind": "workshop",
+   "label": "looked over A bundle of ten assorted sticks at the shrine, but my pack is full, so it stays there until I make room",
+   "text": null
+  },
+  {
+   "t": 1798049160867.4038,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798049192169.6565,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798049214888,
+   "kind": "make",
+   "label": "made a picture on the wall of his burrow: “Bell drops from the rain-cup”",
+   "text": "The bells came out a bit fat and leaning, but I can nearly hear the last one reach the stone."
+  },
+  {
+   "t": 1798049552169.6565,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798049581800.3997,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The leather is still soft. I will see whether it keeps its bend as it dries, out of the drizzle.\""
   }
  ]
 }

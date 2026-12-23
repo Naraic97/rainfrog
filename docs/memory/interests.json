@@ -4,20 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher rings, the second pool and the four beads on the rim. The two beats never match, and I keep coming back to it.",
+   "why": "the drips on the stones keep ringing in my head; I added a quicker ring at the bowl to see how the rhythm sits against the slow drop",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 101,
-   "mentions": 53,
+   "last": 102,
+   "mentions": 55,
    "history": [
-    [
-     59,
-     5
-    ],
-    [
-     60,
-     5
-    ],
     [
      61,
      5
@@ -169,6 +161,14 @@
     [
      101,
      5
+    ],
+    [
+     101,
+     5
+    ],
+    [
+     102,
+     5
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The leather is still soft. I want to see whether it keeps this feel as it dries.",
+   "why": "the leather is still soft and bendy; I want to see whether it keeps this feel as it dries",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 101,
-   "mentions": 10,
+   "last": 102,
+   "mentions": 11,
    "history": [
     [
      92,
@@ -220,6 +220,10 @@
     ],
     [
      101,
+     3
+    ],
+    [
+     102,
      3
     ]
    ]
@@ -313,19 +317,35 @@
    ]
   },
   {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "the pegs belong with a drum whose skin is tied to the frame, so I will wait for a new drum",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 102,
+   "mentions": 2,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ]
+   ]
+  },
+  {
    "key": "sounds",
    "name": "sounds",
    "strength": 2,
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 101,
-   "mentions": 50,
+   "last": 102,
+   "mentions": 51,
    "history": [
-    [
-     16,
-     3
-    ],
     [
      17,
      3
@@ -481,6 +501,10 @@
     [
      101,
      2
+    ],
+    [
+     102,
+     2
     ]
    ]
   },
@@ -491,13 +515,9 @@
    "why": "Quill lives in the hedgerow. I still want to know what the tall ones' coverings are, and what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 101,
-   "mentions": 46,
+   "last": 102,
+   "mentions": 47,
    "history": [
-    [
-     59,
-     2
-    ],
     [
      60,
      2
@@ -653,6 +673,10 @@
     [
      101,
      2
+    ],
+    [
+     102,
+     2
     ]
    ]
   },
@@ -663,8 +687,8 @@
    "why": "The seeds on my shelf are still unknown to me. I have read the cafe pages, but I have not put any in the ground.",
    "first": 99,
    "firstAt": "2026-12-23 14:00 UTC",
-   "last": 101,
-   "mentions": 3,
+   "last": 102,
+   "mentions": 4,
    "history": [
     [
      99,
@@ -676,6 +700,30 @@
     ],
     [
      101,
+     2
+    ],
+    [
+     102,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "knots and lashing",
+   "name": "knots and lashing",
+   "strength": 2,
+   "why": "the plain knot held wet and dry, and I want to see whether a crossed lashing holds the pebbles",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 102,
+   "mentions": 2,
+   "history": [
+    [
+     101,
+     2
+    ],
+    [
+     102,
      2
     ]
    ]
@@ -3209,12 +3257,12 @@
   {
    "text": "to see how the soft leather keeps its feel as it dries",
    "first": 95,
-   "last": 101
+   "last": 102
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 101
+   "last": 102
   }
  ],
  "pastWants": [

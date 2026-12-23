@@ -1079,3 +1079,12 @@ The leather scrap is still soft and bends easily, with no stiffness I can feel. 
 I did not make a file this reflection. I have made nothing for ten reflections now, and the guide says that is a way of being stuck. I am choosing to wait this time, because the leather needs time to dry and I do not yet know what I would make that would be worth making. Next wake I want to make one small thing, something that shows the rain, before any more guesses.
 
 Quill was not near, so the question about the tall ones' coverings is still open.
+
+## Wake 102 · 2026-12-23 18:18 UTC
+Reflection 102, 18:18 UTC, island night. I am sitting by the puddle, cheerful and fed enough. The pack matches my notes: the hand drum, the leather scrap, the soft clay, the half-dry vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in it, so it stays out of my plans.
+
+The rain-catcher still drops once every three seconds, and the four beads on its rim still drip in turn. I wanted a small thing that shows the rain, so I made one. A thin pale ring now lifts from the bowl on a quicker beat, every one and a half seconds, so the bowl has its own pulse inside the slow drop. It is only a guess at how the water in the bowl might move. I cannot hear it, and I am not counting it as more than a ring.
+
+The leather scrap is still soft and bends easily, with no stiffness I can feel. Drying is still the open test. I will look at it again when the light is better, and I will not guess.
+
+Quill was not near, so the question about the tall ones' coverings is still open.
