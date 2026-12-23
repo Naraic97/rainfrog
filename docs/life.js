@@ -903,7 +903,7 @@ function appetite(s, pid) {
 }
 
 function autopilot(s) {
-  const t = s.t;
+  const t = s.t, dark = daylight(t) < 0.25;
   let best = null;
   for (const [pid, p] of Object.entries(PLACES)) {
     for (const uid of Object.keys(p.uses)) {
@@ -914,6 +914,8 @@ function autopilot(s) {
       for (const n of NEEDS) value += (n === 'belly' && isFood(pid) ? Math.max(4, appetite(s, pid) * 1.7) : u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
       value -= dist(s.pos, p) * 0.15;
       value += weatherPull(s, uid);
+      const water = ['soak', 'swim', 'forage', 'wade', 'dip'].includes(uid), spare = (Number.isFinite(s.chill) ? s.chill : 70) >= 58, wx = weatherInfo(s.weather); if (water && !spare && s.weather && Number(s.weather.tempC) < 9 && s.needs.belly >= 22) continue; // bitter water, and little warmth to spare: left to himself he keeps out of it
+      if (dark && pid !== 'burrow' && !(isFood(pid) && s.needs.belly < 45) && !(water && wx && wx.wet && spare)) value -= 9; // nobody small goes out in the dark for something that can wait till morning
       if (!best || value > best.value) best = { value, intent };
     }
   }
@@ -929,7 +931,7 @@ function autopilot(s) {
     const u = usesOf(th);
     let value = 1.5 + (th.state === 'wilting' ? 11 : 0);
     for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
-    value -= dist(s.pos, th) * 0.15;
+    value -= dist(s.pos, th) * 0.15 + (dark && !inHome(th) ? 9 : 0);
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'touch', thing: th.id } };
   }
   if (best && best.value >= 6) return best.intent;
