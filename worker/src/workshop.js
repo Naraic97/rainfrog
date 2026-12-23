@@ -17,6 +17,8 @@ import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from
 const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
 export { frequenciesIn };
+import { tidyDesign } from './designcheck.js';
+import { kindOf as drawnKind } from '../../docs/drawn.js';
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
 
 const RAW_THINGS = /\b(seeds?|bulbs?|vines?|fib(?:re|er)s?|hemp|cannabis|nettles?|flax|leaf|leaves|herbs?|stones?|flint|clay|wood\w*|bark|reeds?|roots?|bones?|hides?|shells?|feathers?|berr(?:y|ies)|flowers?|cuttings?|moss|sand|salt|sticks?|twigs?|grass|bamboo|rope|cord|string|ore|metal|copper|iron|mud|fruit|nuts?|acorns?)\b/i;
@@ -48,11 +50,11 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
     const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note) }));
     if (model) return { ...m, workshop: { ...w, items: w.items.map((i) => (i.id === hand.id ? { ...i, model, hand: true, modelRev: MODEL_VERSION } : i)) }, modelAt: now };
   }
-  const item = w.items.find((i) => (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3);
+  const item = w.items.find((i) => !drawnKind(i.name) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3);
   if (!item) return m;
   const system = DESIGN_SYSTEM;
   const res = await ask(system, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(res.text) : null;
+  const model = res.text ? modelFromText(tidyDesign(res.text, item.name)) : null;
   const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model } : {}), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
@@ -72,7 +74,7 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
   const allowed = madeFrom(c, materialsOf(m)).filter((k) => !isShell(c) || !['rawhide', 'leather', 'cord'].includes(k)); // a drum with no skin on it is a shell
   const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + OWN_BRIEF + '\n' + materialRules(allowed);
   const res = await ask(system, `Design: ${isShell(c) ? `a hollow shell for ${c.name}, open at the top, with nothing over it` : c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(res.text, allowed) : null;
+  const model = res.text ? modelFromText(tidyDesign(res.text, c.name), allowed) : null;
   const mats = model ? [...new Set(model.parts.map((p) => p.mat).filter(Boolean))] : null;
   const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model, mats, designOk: true } : {}), designRev: OWN_REV, designTries: triesOf(x) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };
@@ -83,7 +85,7 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
   const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
-  const want = (i) => !i.art && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
+  const want = (i) => !i.art && !drawnKind(i.name) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
   const it = old || (m.out || []).find(want) || (m.pack || []).find(want);
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
@@ -93,7 +95,7 @@ export async function handThingStep(m, now, env, fetchFn = fetch) {
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
   if (used >= 12) return m;
   const res = await ask(DESIGN_SYSTEM + '\nIt was found or shaped by hand by a small rain frog, with no tools to speak of. Draw exactly what the name and description say, no neater than that and with nothing added: if it is crude, uneven, marked or cracked, let that show. Use 6 to 14 parts, one clear shape, and the plain colours of the real material.', `Design: ${it.name}.${it.note ? ` ${it.note}` : ''}`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(res.text) : null;
+  const model = res.text ? modelFromText(tidyDesign(res.text, it.name)) : null;
   return { ...put(model ? { model } : { lookTries: (it.lookTries || 0) + 1 }), handDesignAt: now + (model ? 20_000 : 5 * 60_000), handDesignDay: day, handDesigns: used + 1 };
 }
 

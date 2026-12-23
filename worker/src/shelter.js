@@ -4,13 +4,16 @@ const H = life.HOME, r2 = (v) => Math.round(v * 100) / 100;
 export const SCREEN = /\b(wind ?(?:screen|break|wall)|screen|low wall|stone wall|hurdle|fence|porch|shield)\b/i;
 export const forHome = (spec) => !!spec && spec.kind === 'build' && SCREEN.test(`${spec.name || ''}`) && (spec.where === 'burrow' || /burrow/.test(spec.near || ''));
 // the mouth looks toward the middle of the island. Side: 1 or -1, which side of it
-export function mouthSpot(side = 1) { const mx = -H.ox, mz = -H.oz, d = H.r + 1.35, s = 1.4 * side; return { x: r2(H.x + mx * d - mz * s), z: r2(H.z + mz * d + mx * s), yaw: r2(Math.atan2(mx, mz)) }; }
+// (out from the mound far enough that he can walk between the two)
+export function mouthSpot(side = 1) { const a = Math.atan2(-H.ox, -H.oz) + 0.54 * side, d = H.r + 2.2; return { x: r2(H.x + Math.sin(a) * d), z: r2(H.z + Math.cos(a) * d), yaw: r2(a) }; }
 export const placeScreen = (have) => { const free = (p) => !(have || []).some((c) => c.yaw !== undefined && Math.hypot(c.x - p.x, c.z - p.z) < 1.2); return [1, -1].map(mouthSpot).find(free) || null; };
 // how much of the draught it stops: a screen that is half up stops half of it
 export const upSoFar = (c) => (c.kind !== 'build' || c.done ? 1 : Math.min(1, (c.stage || 0) / 6));
 export const progress = (c) => { if (!c || c.kind !== 'build' || c.done) return ''; const k = c.stage || 0; return k < 1 ? ' (only marked out so far, nothing of it is up)' : k < 3 ? ' (you have only begun on it)' : k < 5 ? ' (about half of it is up, it is not finished)' : ' (nearly up, not quite finished)'; };
 // one that was meant for his doorway and was set down away in the grass goes where he meant it
-export function screenStep(m) { const l = (m.creations || []).filter((c) => forHome(c) && c.yaw === undefined); if (!l.length) return m; let have = m.creations; for (const c of l) { const at = placeScreen(have); have = have.map((x) => (x.id === c.id ? { ...x, ...(at || { yaw: 0 }) } : x)); } return { ...m, creations: have }; }
+export function screenStep(m) { const l = (m.creations || []).filter((c) => forHome(c) && !(c.yaw !== undefined && [1, -1].map(mouthSpot).some((q) => q.x === c.x && q.z === c.z))); if (!l.length) return m; let have = m.creations.map((c) => (l.includes(c) ? { ...c, yaw: undefined } : c)); for (const c of l) { const at = placeScreen(have); have = have.map((x) => (x.id === c.id ? { ...x, ...(at || { yaw: 0 }) } : x)); } return { ...m, creations: have }; }
+// what stands there is in the way, and he goes round the end of it
+export const wallsOf = (m) => (m.creations || []).filter((c) => forHome(c) && c.yaw !== undefined && (c.stage || 0) > 0).map((c) => ({ x: c.x, z: c.z, yaw: c.yaw, h: 1.7 }));
 // a wish that he has met by himself is not a wish any more
 const last = (n) => String(n || '').toLowerCase().replace(/\b(to|for|with|that|which|of)\b.*$/, '').trim().split(/[^a-z]+/).filter(Boolean).at(-1) || '', one = (w) => w.replace(/ies$/, 'y').replace(/s$/, ''), words = (n) => new Set(String(n || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3 && !/^(some|spare|more|small|little|piece|good|rough|with|that|from)$/.test(w)).map(one));
 export const meets = (wish, thing) => { const a = one(last(wish)), b = one(last(thing)); if (!a || a !== b) return false; const x = [...words(wish)].filter((w) => w !== a), y = words(thing); return !x.length || x.some((w) => y.has(w)); };

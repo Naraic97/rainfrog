@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzza';
-import { makeSound } from './sound.js?v=20261221zzzzza';
-import { updateReadFx } from './readfx.js?v=20261221zzzzza';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzza';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzza';
-import { dialText } from './dial.js?v=20261221zzzzza';
-import { renderArt } from './art.js?v=20261221zzzzza';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzza';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzza';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzc';
+import { makeSound } from './sound.js?v=20261221zzzzzc';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzc';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzzc';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzc';
+import { dialText } from './dial.js?v=20261221zzzzzc';
+import { renderArt } from './art.js?v=20261221zzzzzc';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzc';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzc';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -161,7 +161,7 @@ function renderMind() {
     const r = el('div', 'mrow');
     r.append(el('span', '', `${i + 1}. ${NEED_WORDS[n]}`), meter(v, v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f'), el('b', '', `${Math.round(v)}`));
     pri.append(r);
-    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. He would head for ${FIXES.warm}.` : `${v < 40 ? 'Its first priority' : 'Next to run low'}: ${NEED_WORDS[n]}, empty in ${hoursWords(hrs)} if ignored. It would head for ${FIXES[n]}.`));
+    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : `${v < 40 ? 'Its first priority' : 'Next to run low'}: ${NEED_WORDS[n]}, empty in ${hoursWords(hrs)} if ignored. It would head for ${FIXES[n]}.`));
   });
   view.append(pri);
 

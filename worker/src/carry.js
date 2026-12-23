@@ -18,7 +18,7 @@ export const setAgain = (it, spot) => { const { y, up, ...c } = it.was; return {
 // what he has done to a thing he carries stays done: the last two things, before what it always was
 export function worked(i, how, now) {
   const base = i.base !== undefined ? i.base : i.note || '', marks = [...(i.done || []), { at: now, now: String(how).replace(/[.\s]+$/, '') }].slice(-2);
-  return { ...i, base, done: marks, note: `${marks.map((d) => d.now).join('. ')}. ${base}`.replace(/\s+/g, ' ').trim().slice(0, 240) };
+  return { ...i, base, done: marks, note: `${marks.map((d) => d.now[0].toUpperCase() + d.now.slice(1)).join('. ')}. ${base}`.replace(/\s+/g, ' ').trim().slice(0, 240) };
 }
 // one time: he tied two of his vines together before the things he did to them were written down, and has been waiting on that knot since
 export function rememberKnot(m) {

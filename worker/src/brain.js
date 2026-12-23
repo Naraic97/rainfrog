@@ -38,6 +38,7 @@ import * as fresh from './fresh.js';
 import * as fish from './fish.js';
 import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
+import * as joined from './joined.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
@@ -1425,7 +1426,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
-  try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = x; } } catch { /* the island is quiet this time */ }
+  try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(x, can.items, lot, req); } } catch { /* the island is quiet this time */ }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || (burnt.made || []).length)) v.what = burnt.fact; }
@@ -1435,6 +1436,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const spent = lot && lot.k && (v.usedUp || []).includes(lot.id) ? lot : null; if (spent) v = { ...v, usedUp: v.usedUp.filter((x) => x !== lot.id) };
   const t = trial.applyTry(m, req, can.items, v, now); if (spent) t.pack = t.pack.flatMap((i) => (i.id !== spent.id ? [i] : [sticks.fewer(i, spent.k, spent.left ? { woods: spent.left } : {})].filter(Boolean)));
   if (t.what !== v.what) v = { ...v, what: t.what };
+  if (v.joined) t.pack = t.pack.map((i) => (i.id === v.joined.id ? { ...i, name: v.joined.name } : i));
   let o = { ...m, pack: t.pack, packNext: t.packNext, tryAt: t.tryAt, tries: t.tries };
   if (axe) {
     const w = axe.tool; if (axe.trees) o = { ...o, trees: axe.fell ? { ...axe.trees, [tree.id]: { ...axe.trees[tree.id], dir: Math.round(Math.atan2(tree.x - here.x, tree.z - here.z) * 100) / 100 } } : axe.trees };

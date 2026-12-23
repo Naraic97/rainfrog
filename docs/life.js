@@ -686,6 +686,14 @@ const TOP = { hill: { x: 10.85, z: 1.81 } }; // looking out from the hill is don
 export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
 const LUMPS = [{ x: 12, z: -3, r: 1.42 }, { x: 10.5, z: 6, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
   ...[-1, 1].map((s) => ({ ...CAFE.w(s * 2.65, CAFE.hd + 1.33), r: 1.32, open: CAFE.w(s * 2.8, CAFE.hd + 3.15) }))]; // the last two are the tables and stools in front of the cafe
+// walls he has put up himself: he goes round those too
+let WALLS = [];
+export function setWalls(l) { WALLS = (l || []).filter((w) => Number.isFinite(w.x) && Number.isFinite(w.z)).map((w) => ({ x: w.x, z: w.z, c: Math.cos(w.yaw || 0), s: Math.sin(w.yaw || 0), h: w.h || 1.7 })); }
+const alongWall = (w, p) => { const dx = p.x - w.x, dz = p.z - w.z; return { u: dx * w.c - dz * w.s, v: dx * w.s + dz * w.c }; }, offWall = (w, u, v) => ({ x: w.x + u * w.c + v * w.s, z: w.z - u * w.s + v * w.c });
+function roundWall(w, a, b) {
+  const A = alongWall(w, a), B = alongWall(w, b), e = w.h + 0.6; if ((A.v > 0) === (B.v > 0)) return [b]; const k = A.v / (A.v - B.v), u = A.u + (B.u - A.u) * k; if (Math.abs(u) >= e - 0.05) return [b];
+  const len = (q) => Math.hypot(q - A.u, A.v) + Math.hypot(q - B.u, B.v); return [offWall(w, len(e) < len(-e) ? e : -e, 0), b];
+}
 function roundLump(c, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, u = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.z - a.z) * dz) / (L * L))), nx = a.x + dx * u - c.x, nz = a.z + dz * u - c.z, n = Math.hypot(nx, nz);
   if (n >= c.r - 0.01 || u <= 0 || u >= 1) return [b];
@@ -709,6 +717,7 @@ function clearOnce(p) {
   let { x, z } = p;
   if (inShed(p)) { const l = shedLocal(p), ex = SHED.hw - Math.abs(l.x), ez = SHED.hd - Math.abs(l.z), q = ex < ez ? shedWorld(Math.sign(l.x || 1) * SHED.hw, l.z) : shedWorld(l.x, Math.sign(l.z || 1) * SHED.hd); x = q.x; z = q.z; }
   for (const c of [...LUMPS, { x: HOME.x, z: HOME.z, r: HOME_WALL }]) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && !(c.r === HOME_WALL && atMouth({ x, z }))) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
+  for (const w of WALLS) { const q = alongWall(w, { x, z }); if (Math.abs(q.u) < w.h + 0.2 && Math.abs(q.v) < 0.75) ({ x, z } = offWall(w, q.u, q.v < 0 ? -0.75 : 0.75)); }
   return x === p.x && z === p.z ? p : { x, z };
 }
 function roundHome(a, b) {
@@ -727,7 +736,7 @@ export function route(from, to) {
   let path = cafeRoute(at, goal);
   for (let pass = 0; pass < 5; pass++) { // going round one thing can put another in the way, so it is looked over again
     const next = []; let q = at, changed = false;
-    for (const p of path) { let leg = [p]; for (const f of [(a, b) => (inCafe(a) || inCafe(b) ? [b] : detour(a, b)), roundShed, roundHome, ...LUMPS.map((c) => (a, b) => roundLump(c, a, b))]) { const l2 = []; let w = q; for (const r of leg) { l2.push(...f(w, r)); w = r; } if (l2.length !== leg.length) changed = true; leg = l2; } next.push(...leg); q = p; }
+    for (const p of path) { let leg = [p]; for (const f of [(a, b) => (inCafe(a) || inCafe(b) ? [b] : detour(a, b)), roundShed, roundHome, ...WALLS.map((w) => (a, b) => roundWall(w, a, b)), ...LUMPS.map((c) => (a, b) => roundLump(c, a, b))]) { const l2 = []; let w = q; for (const r of leg) { l2.push(...f(w, r)); w = r; } if (l2.length !== leg.length) changed = true; leg = l2; } next.push(...leg); q = p; }
     path = next; if (!changed) break;
   }
   legs.push(...path);
@@ -987,6 +996,7 @@ function finish(s, act) {
 
 // Bring the state forward to `now`. Returns a new state and the things that happened on the way.
 export function advance(state, now) {
+  setWalls(state && state.walls);
   const s = structuredClone(state);
   applyNames(s);
   SLOW = Math.min(1, Math.max(0.3, Number(s.slow) || 1));
@@ -1146,7 +1156,7 @@ function fidget(seg, now, seed, needs) {
 export function pose(state, now) {
   const a = state.act;
   const energy = Math.min(1, Math.max(0, state.needs.rest / 100));
-  const mood = moodOf(state.needs, state.strain);
+  const mood = moodOf(state.needs, state.strain, state.chill);
   const base = { energy, mood, fidget: null, speed: 0 };
   if (!a) return { ...base, x: state.pos.x, z: state.pos.z, yaw: state.yaw || 0, mode: 'sit', label: 'resting', text: null, sleeping: false };
   const seg = a.segs.find((g) => now >= g.start && now < g.end) || a.segs[a.segs.length - 1];
@@ -1159,7 +1169,7 @@ export function pose(state, now) {
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const by = BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null; // turned to what he has walked up to
   const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'sit', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

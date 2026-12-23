@@ -25,8 +25,9 @@ import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
 import { step as drumStep } from './drumhead.js';
-import { screenStep, wishStep } from './shelter.js';
+import { screenStep, wallsOf, wishStep } from './shelter.js';
 import { thingsOf } from './brain.js';
+import { joinStep } from './joined.js';
 import { hearStep } from './hearing.js';
 import { letGo } from './settled.js';
 import { saltStep } from './salt.js';
@@ -69,7 +70,8 @@ export const SYSTEMS = [
   ['rain in pots', (sim, m) => rainIn(m)],
   ['fish', (sim, m, now, o) => fishStep(sim, m, now, o.rnd)],
   ['whence', (sim, m) => whenceStep(m)],
-  ['doorway', (sim, m) => screenStep(m)],
+  ['joined things', (sim, m, now) => joinStep(m, now)],
+  ['doorway', (sim, m) => { const n = screenStep(m), w = wallsOf(n); return { sim: w.length || sim.walls ? { ...sim, walls: w } : sim, m: n }; }],
   ['met wishes', (sim, m) => wishStep(m, thingsOf(m).map((i) => i.name))],
   ['drum skins', (sim, m, now) => drumStep(sim, m, now)],
   ['sea water', (sim, m, now) => saltStep(sim, m, now)],

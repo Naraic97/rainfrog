@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzza';
+import { makeFace } from './face.js?v=20261221zzzzzc';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -269,6 +269,7 @@ export function makeFrog() {
     think: { tilt: 1, up: 1, crouch: 0.02, think: 1 },
     look: { scan: 1, up: 0.3, lean: -0.04 },
     sleep: { sleep: 1, crouch: 0.14 },
+    nap: { sleep: 0.85, slump: 0.25, crouch: 0.2 }, // eyes shut, sunk down on himself, where he sits
     type: { type: 1, crouch: 0.02, lean: 0.05 },
     talk: { talk: 1, up: 0.2 },
     hear: { nod: 0.75, up: 0.08, lean: 0.05 }, // somebody is talking to him

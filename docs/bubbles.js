@@ -1,10 +1,10 @@
 // The words and little marks that float over them: what he says and dreams, what he is thinking of, what Quill says back, z's and book marks.
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzza';
-import { keepOnScreen } from './screen.js?v=20261221zzzzza';
-import { makeReader } from './chat.js?v=20261221zzzzza';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzza';
+import * as life from './life.js?v=20261221zzzzzc';
+import { keepOnScreen } from './screen.js?v=20261221zzzzzc';
+import { makeReader } from './chat.js?v=20261221zzzzzc';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzc';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
@@ -62,7 +62,7 @@ export function makeBubbles(camera, clip) {
       } else qbubble.style.display = 'none';
     }
     if (zzz) {
-      if (p.sleeping && sleepIn > 0.3) {
+      if ((p.sleeping && sleepIn > 0.3) || p.mode === 'nap') {
         headPos.set(fx - burrowC.ox * 0.2, 1.3, fz - burrowC.oz * 0.2).project(camera);
         zzz.style.display = 'block';
         zzz.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';

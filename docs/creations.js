@@ -1,16 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzza';
-import { heightAt } from './terrain.js?v=20261221zzzzza';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzza';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzza';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzza';
-import { growth } from './growth.js?v=20261221zzzzza';
-import * as shapesMod from './shapes.js?v=20261221zzzzza';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzza';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzza';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzza';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzc';
+import { heightAt } from './terrain.js?v=20261221zzzzzc';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzc';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzc';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzc';
+import { growth } from './growth.js?v=20261221zzzzzc';
+import * as shapesMod from './shapes.js?v=20261221zzzzzc';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzc';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzc';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzc';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -255,6 +255,7 @@ export function makeCreations(scene) {
       if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).grown = c.grown; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
       if (c.clay) weathered(g, c);
+      if (Number.isFinite(c.yaw) && c.kind === 'build') g.scale.multiplyScalar(1.65); // what stands by his door is the size of his door
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
       g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z) + (Number(c.up) || 0), c.z);
       g.rotation.y = Number.isFinite(c.yaw) ? c.yaw : c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
@@ -369,7 +370,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model || isNamed(o.name)) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
+    if (model || isNamed(o.name)) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\b(shelter|roof)\b/i.test(o.name || '') ? 1.7 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else { g = new THREE.Group(); const b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); }
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });

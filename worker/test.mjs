@@ -783,16 +783,17 @@ test('the objects get little 3D models the model designs, made safe, one at a ti
   assert.equal(shapes.cleanModel({ parts: Array.from({ length: 30 }, () => ({ shape: 'sphere' })) }).parts.length, shapes.MAX_PARTS);
   assert.equal(shapes.modelFromText('no json here'), null);
   const calls = net({ model: () => ({ status: 200, body: okBody(good) }) });
-  let m = { ...brain.emptyMind(), started: T0 - 1000 };
+  const some = () => ({ items: ['a tin whistle', 'a small wooden boat', 'a wind-up mouse'].map((name, i) => ({ id: `s${i}`, name, note: '', where: 'bench', at: T0, looked: 0, ignored: 0 })), history: [], nextId: 9 });
+  let m = { ...brain.emptyMind(), started: T0 - 1000, workshop: some() };
   const a = await ws.modelStep(m, T0, env());
   assert.equal(a.workshop.items.filter((i) => i.model).length, 1, 'one object a step');
-  assert.match(calls.model[0].body.contents[0].parts[0].text, /music box/);
+  assert.match(calls.model[0].body.contents[0].parts[0].text, /tin whistle/);
   assert.equal(await ws.modelStep(a, T0 + 1000, env()), a, 'a short wait between');
   const b = await ws.modelStep(a, T0 + 25_000, env());
   assert.equal(b.workshop.items.filter((i) => i.model).length, 2);
   // a failed design is tried again later, and only a few times
   net({ model: () => ({ status: 200, body: okBody('sorry') }) });
-  let x = { ...brain.emptyMind(), started: T0 };
+  let x = { ...brain.emptyMind(), started: T0, workshop: some() };
   for (let i = 0; i < 12; i++) x = await ws.modelStep(x, T0 + i * 200_000, env());
   assert.ok(x.workshop.items.every((i) => (i.modelTries || 0) <= 3));
   // renaming an object by repairing it asks for a fresh model
@@ -3009,7 +3010,7 @@ test('things in his pack dry when he is under a roof, drizzle does not soak them
   const W = await import('./src/weathering.js'), C = await import('./src/carry.js'), T0 = 1_800_000_000_000, w = { kind: 'drizzle', tempC: 5.7, humidity: 82, windKmh: 12, rainMm: 0.03, day: false };
   const run = (roof, wx = w) => { let m = { pack: [{ id: 'p1', name: 'a handful of long, tough vines', wet: 70 }], out: [], events: [], weatheredAt: T0 }; for (let i = 1; i <= 36 * 12; i++) m = W.weatherAll(m, wx, T0 + i * 300_000, 'hill', 250, roof); return m; };
   assert.ok(run(true).pack[0].wet < 32 && run(false).pack[0].wet < 32, String(run(false).pack[0].wet)); assert.ok(run(false, { ...w, kind: 'storm', rainMm: 5 }).pack[0].wet > 70);
-  const v = C.worked({ id: 'p1', name: 'vines', note: 'Green and bendy.' }, 'two strands are tied in a knot.', T0); assert.equal(v.note, 'two strands are tied in a knot. Green and bendy.'); assert.equal(C.worked(C.worked(v, 'cut short', 1), 'wound round a stick', 2).note, 'cut short. wound round a stick. Green and bendy.');
+  const v = C.worked({ id: 'p1', name: 'vines', note: 'Green and bendy.' }, 'two strands are tied in a knot.', T0); assert.equal(v.note, 'Two strands are tied in a knot. Green and bendy.'); assert.equal(C.worked(C.worked(v, 'cut short', 1), 'wound round a stick', 2).note, 'Cut short. Wound round a stick. Green and bendy.');
   const m = C.rememberKnot({ pack: [{ id: 'p10', name: 'a handful of long, tough vines', note: 'Green.' }], lessons: [{ text: 'He ties a plain knot in one length' }] }); assert.match(m.pack[0].note, /plain knot\. Green/); assert.equal(C.rememberKnot(m), m);
 });
 
@@ -3550,18 +3551,19 @@ test('cold water is no comfort to a cold frog: he says he is chilly, gets out wh
   assert.equal(life.feeling({ needs: n, chill: 70 }), 'cheerful'); assert.equal(life.feeling({ needs: n, chill: 38 }), 'a bit flat and chilly'); assert.match(life.feeling({ needs: n, chill: 27 }), /^cold and shivering/); assert.match(life.feeling({ needs: n, chill: 20 }), /^very cold/); assert.match(life.feeling({ needs: n, chill: 8 }), /^frozen through, and miserable/); let was = 2; for (let w = 50; w >= 0; w -= 2) { const x = life.moodOf(n, 0, w); assert.ok(x <= was && (w >= 46 || x < was || x === -1), `${w}`); was = x; } assert.equal(life.feeling({ needs: n }), 'cheerful');
   const dip = (chill) => life.advance({ ...structuredClone(base), chill }, T0 + 60_000).state.act.segs.find((g) => g.use === 'soak'); assert.equal(dip(70).restores.comfort, 35); assert.ok(dip(40).restores.comfort < 8); assert.match(life.refusal({ ...base, chill: 28 }, { a: 'use', place: 'puddle' }), /too cold/);
   let sim = life.advance({ ...structuredClone(base), chill: 40 }, T0 + 60_000).state, m = { ...brain.emptyMind(T0), started: T0 - 9e8, warm: 34, warmAt: T0 }, t = T0 + 60_000; while (life.pose(sim, t).mode !== 'soak' && t < T0 + 300_000) { t += 5000; sim = life.advance(sim, t).state; } assert.equal(life.pose(sim, t).mode, 'soak'); m = { ...m, warm: 31, warmAt: t - 60_000 }; const r = W.warmthStep(sim, m, t); assert.equal(r.sim.act, null); assert.ok(r.m.events.some((e) => /got out of the water/.test(e.label))); assert.ok(life.advance(r.sim, t + 7_000).state.act);
-  const P = life.PLACES.puddle, quiet = { ...structuredClone(base), queue: [], pos: { x: P.x, z: P.z }, chill: 35, act: { kind: 'wait', start: T0, end: T0 + 120_000, intent: { a: 'wait', minutes: 2 }, segs: [{ k: 'do', use: 'wait', at: { x: P.x, z: P.z }, start: T0, end: T0 + 120_000, planned: 120_000, doing: 'sitting quietly' }] } }, q = W.warmthStep(quiet, { ...m, warm: 35, warmAt: T0 - 60_000 }, T0 + 30_000); assert.ok(Math.hypot(q.sim.queue[0].x - P.x, q.sim.queue[0].z - P.z) > 2.4, 'sitting quietly in it is in it all the same');
+  const P = life.PLACES.puddle, quiet = { ...structuredClone(base), queue: [], pos: { x: P.x, z: P.z }, chill: 35, act: { kind: 'wait', start: T0, end: T0 + 120_000, intent: { a: 'wait', minutes: 2 }, segs: [{ k: 'do', use: 'wait', at: { x: P.x, z: P.z }, start: T0, end: T0 + 120_000, planned: 120_000, doing: 'sitting quietly' }] } }, q = W.warmthStep(quiet, { ...m, warm: 35, warmAt: T0 - 60_000 }, T0 + 30_000); assert.equal(q.sim.act, null, 'sitting quietly in it is in it all the same'); assert.equal(q.sim.queue[0].place, 'burrow', 'and home to get warm');
   const F = await import('../docs/face.js'); assert.equal(F.faceOf({ warm: 37 }, {}, T0).shiver, 0); assert.ok(F.faceOf({ warm: 35 }, {}, T0).shiver > 0.3); for (let w = 0; w < 60; w++) { const f = F.faceOf({ warm: w }, {}, T0); assert.equal(f.shiver > 0, w < life.SHIVERS); assert.equal(f.cold > 0.6, w < life.SHIVERS, 'blue exactly when he shivers'); } assert.match(W.warmthLines(quiet, { ...m, warm: 35 }, T0).join(' '), /shivering/); assert.doesNotMatch(W.warmthLines(quiet, { ...m, warm: 37 }, T0).join(' '), /shivering/); assert.match(life.feeling({ needs: n, chill: 35 }), /^cold/);
 });
 
 test('a wind screen for his burrow stands at its mouth, is told of as far as it has got, and shelters as much as is up; a wish he has met himself is let go', async () => {
   const S = await import('./src/shelter.js'), W = await import('./src/warmth.js'), H = life.HOME, scr = { id: 'b1', kind: 'build', name: 'low stone wind screen', near: 'the burrow', x: 10.67, z: 0.96, at: T0 - 9e6, madeAt: T0 - 9e6, stage: 3 };
-  const m = S.screenStep({ ...brain.emptyMind(T0), creations: [scr] }), c = m.creations[0], d = Math.hypot(c.x - H.x, c.z - H.z); assert.ok(d > H.r + 0.5 && d < H.r + 2.2, `${d}`); assert.ok(Number.isFinite(c.yaw)); assert.equal(S.screenStep(m), m);
+  const m = S.screenStep({ ...brain.emptyMind(T0), creations: [scr] }), c = m.creations[0], d = Math.hypot(c.x - H.x, c.z - H.z); assert.ok(d > H.r + 0.5 && d < H.r + 2.5, `${d}`); assert.ok(Number.isFinite(c.yaw)); assert.equal(S.screenStep(m), m);
   // and he can still walk straight in and out
   const mx = -H.ox, mz = -H.oz; assert.ok(Math.abs((c.x - H.x) * -mz + (c.z - H.z) * mx) > 1.3, 'the way in is clear');
+  { const st0 = { ...life.initialState(T0, 1337), walls: S.wallsOf(m) }; assert.equal(st0.walls.length, 1); life.advance(st0, T0 + 1000); for (const to of [life.PLACES.puddle, life.PLACES.workshop, life.PLACES.log, life.PLACES.pond]) { let a = { x: H.x, z: H.z }; for (const q of life.route(a, { x: to.x, z: to.z })) { for (let k = 0; k <= 20; k++) { const X = a.x + (q.x - a.x) * k / 20 - c.x, Z = a.z + (q.z - a.z) * k / 20 - c.z; assert.ok(Math.abs(X * Math.cos(c.yaw) - Z * Math.sin(c.yaw)) > 1.75 || Math.abs(X * Math.sin(c.yaw) + Z * Math.cos(c.yaw)) > 0.45, 'round the wall, not through it'); }; a = q; } } life.setWalls([]); }
   assert.match(brain.buildPrompt(life.initialState(T0, 1337), m, T0, 3, {}, env()).user, /wind screen" \(about half of it is up, it is not finished\)/); assert.match(brain.diaryPrompt({ ...m, events: [], thoughts: [] }, Math.floor((T0 - 9e6) / life.ISLAND_DAY)).user, /began building low stone wind screen \(about half/);
   const sim = { ...life.initialState(T0, 1337), t: T0, act: null, pos: { x: H.x, z: H.z }, weather: { kind: 'clear', tempC: 5, windKmh: 10 } }, f = (mm) => W.feel(sim, mm, T0).f, none = f({ ...m, creations: [] }), half = f(m), whole = f({ ...m, creations: [{ ...c, done: true }] }); assert.ok(none < half && half < whole); assert.ok(Math.abs(f({ ...m, creations: [scr] }) - none) < 0.01, 'out in the grass it shelters nothing');
-  const p = brain.placeCreation(sim, brain.emptyMind(T0), { kind: 'build', where: 'burrow', name: 'reed wind break' }, T0 + 9e7, null, { force: true }); assert.ok(Math.hypot(p.creation.x - H.x, p.creation.z - H.z) < H.r + 2.2);
+  const p = brain.placeCreation(sim, brain.emptyMind(T0), { kind: 'build', where: 'burrow', name: 'reed wind break' }, T0 + 9e7, null, { force: true }); assert.ok(Math.hypot(p.creation.x - H.x, p.creation.z - H.z) < H.r + 2.5);
   assert.ok(S.meets('a few spare wooden pegs to tune the drum skin', 'rough wooden pegs')); assert.ok(!S.meets('a book about frogs', 'a notebook')); assert.ok(!S.meets('a metal knife', 'a bone knife')); const w = S.wishStep({ wishes: [{ name: 'a few spare wooden pegs', status: 'open' }, { name: 'a book', status: 'open' }] }, ['rough wooden pegs']); assert.deepEqual(w.wishes.map((x) => x.name), ['a book']);
 });
 
@@ -3572,4 +3574,22 @@ test('when he is cold he takes his work indoors, is not sent looking for somethi
   assert.equal(brain.aimTry(sim, { ...m, warm: 40 }, { ...req, intent: 'see if the wind takes it' }, T0), null);
   assert.ok(brain.untouched({ ...m, warm: 70 })); assert.equal(brain.untouched({ ...m, warm: 40 }), null);
   assert.match(JSON.stringify(brain.buildPrompt(sim, { ...m, warm: 40 }, T0, 3, {}, env())), /If you could not say what it is for, leave this out/); assert.match(brain.buildPrompt(sim, { ...m, warm: 40 }, T0, 3, {}, env()).user, /not going off by itself, out here/);
+});
+
+test('things he fastens together become one thing, and the bundle they came from is only smaller', async () => {
+  const J = await import('./src/joined.js'), T = await import('./src/trial.js');
+  const items = [{ id: 'p1', name: 'two sticks', n: 2 }, { id: 'p2', name: 'a handful of long, tough vines' }], v = { what: 'He wound the vine round the middle and pulled it tight. It held.', items: [], usedUp: [], worn: [], changes: [{ id: 'p1', now: 'two dry sticks are lashed crossed in an X at the middle' }, { id: 'p2', now: 'wound around the crossed sticks and tied off' }] };
+  const r = J.settle(v, items, { id: 'p1', k: 2 }, { intent: 'lash two dry sticks crossed in an X' }); assert.equal(r.items.length, 1); assert.equal(r.items[0].name, 'two sticks lashed in a cross with vine'); assert.deepEqual(r.usedUp, ['p1']); assert.equal(r.changes.length, 0); assert.equal(r.joined.name, 'a few long, tough vines');
+  assert.equal(J.settle({ ...v, what: 'The knot slipped and it fell apart.' }, items, { id: 'p1', k: 2 }, { intent: '' }).items.length, 0);
+  assert.equal(J.settle({ ...v, changes: [{ id: 'p2', now: 'two of the strands are tied together' }] }, [items[1]], null, { intent: 'tie two strands' }).items.length, 0, 'one thing tied to itself is still that thing');
+  // what had already gone wrong is put right once
+  const m = { ...brain.emptyMind(T0), packNext: 30, pack: [{ id: 'p27', name: 'A bundle of ten assorted sticks', note: 'x', base: 'Tied with twine', done: [{ at: T0, now: 'two dry sticks are lashed crossed in an X at the middle' }] }, { id: 'p10', name: 'a handful of long, tough vines', note: 'y', base: 'Green', done: [{ at: T0, now: 'wound around the crossed sticks and tied off' }] }], workshop: { nextId: 40, history: [], items: [{ id: 'o20', name: 'rain stone shelter', where: 'bench', at: T0 }, { id: 'o5', name: 'rough wooden pegs', where: 'shelf', at: T0, note: 'pushed through the side strap loop of the drum, where it sits snug. Three short pegs', base: 'Three short pegs', done: [{ at: T0, now: 'pushed through the side strap loop of the drum, where it sits snug' }] }, { id: 'n36', name: 'button', from: 'made', src: { by: 'unknown' }, where: 'bench', note: '', at: T0 }] } };
+  const o = J.joinStep(m, T0); assert.equal(o.pack.length, 3); assert.match(o.pack[0].name, /eight/); assert.equal(o.pack[2].name, 'two sticks lashed in a cross with vine'); assert.ok(!/crossed/.test(o.pack[1].note));
+  assert.ok(!o.workshop.items.some((i) => /shelter/.test(i.name))); const s = o.out.find((i) => /shelter/.test(i.name)); assert.ok(s && Math.hypot(s.x - life.PLACES.workshop.x, s.z - life.PLACES.workshop.z) < 6); assert.equal(o.workshop.items.find((i) => i.id === 'o5').note, 'Three short pegs'); assert.equal(o.workshop.items.find((i) => i.id === 'n36').src.by, 'apart');
+  assert.equal(J.joinStep(o, T0), o, 'and only once');
+});
+test('a new drawing is looked over: what is not part of the thing comes off, and a drawing that is mostly scene is thrown away', async () => {
+  const { tidyDesign, isStray } = await import('./src/designcheck.js'), P = (is) => ({ is, shape: 'sphere', size: [0.2, 0.2, 0.2], pos: [0, 0.1, 0], color: '#888888' });
+  const t = JSON.parse(tidyDesign(JSON.stringify({ parts: [P('bowl'), P('rim'), P('handle'), P('mound of soil')] }), 'a clay bowl')); assert.equal(t.parts.length, 3); assert.equal(tidyDesign(JSON.stringify({ parts: [P('seed'), P('sprout'), P('soil')] }), 'seeds'), '');
+  assert.ok(!isStray('oak leaf', 'a flat mat of crisp oak leaves pressed')); assert.ok(isStray('frog', 'rain stone shelter')); assert.ok(!isStray('seed case', 'a seed head'));
 });
