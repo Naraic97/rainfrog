@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher rings, the second pool, the wet spots and the four beads on the rim. Still what I come back to most.",
+   "why": "The rain-catcher rings, the second pool, the wet spots and the four beads on the rim. Still what I come back to most, and I wonder about the two beats never matching.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 97,
-   "mentions": 49,
+   "last": 98,
+   "mentions": 50,
    "history": [
-    [
-     55,
-     4
-    ],
     [
      56,
      4
@@ -169,6 +165,10 @@
     [
      97,
      5
+    ],
+    [
+     98,
+     5
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The leather soaked, rubbed and stayed whole. Next: how it keeps its feel as it dries.",
+   "why": "The leather soaked, rubbed and stayed whole. Now I want to see how it keeps its feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 97,
-   "mentions": 6,
+   "last": 98,
+   "mentions": 7,
    "history": [
     [
      92,
@@ -204,6 +204,10 @@
     ],
     [
      97,
+     3
+    ],
+    [
+     98,
      3
     ]
    ]
@@ -297,111 +301,15 @@
    ]
   },
   {
-   "key": "vines and fibres",
-   "name": "vines and fibres",
-   "strength": 2,
-   "why": "Both knots held and the dry vine bends. Tested; I am only keeping it for what it is good for.",
-   "first": 74,
-   "firstAt": "2026-12-22 06:08 UTC",
-   "last": 97,
-   "mentions": 20,
-   "history": [
-    [
-     74,
-     2
-    ],
-    [
-     75,
-     2
-    ],
-    [
-     80,
-     3
-    ],
-    [
-     81,
-     3
-    ],
-    [
-     82,
-     3
-    ],
-    [
-     83,
-     3
-    ],
-    [
-     84,
-     3
-    ],
-    [
-     85,
-     3
-    ],
-    [
-     86,
-     3
-    ],
-    [
-     87,
-     3
-    ],
-    [
-     88,
-     3
-    ],
-    [
-     89,
-     3
-    ],
-    [
-     90,
-     3
-    ],
-    [
-     91,
-     3
-    ],
-    [
-     92,
-     3
-    ],
-    [
-     93,
-     3
-    ],
-    [
-     94,
-     3
-    ],
-    [
-     95,
-     3
-    ],
-    [
-     96,
-     3
-    ],
-    [
-     97,
-     2
-    ]
-   ]
-  },
-  {
    "key": "sounds",
    "name": "sounds",
    "strength": 2,
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 97,
-   "mentions": 46,
+   "last": 98,
+   "mentions": 47,
    "history": [
-    [
-     12,
-     3
-    ],
     [
      13,
      3
@@ -557,6 +465,10 @@
     [
      97,
      2
+    ],
+    [
+     98,
+     2
     ]
    ]
   },
@@ -567,13 +479,9 @@
    "why": "Quill lives in the hedgerow. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 97,
-   "mentions": 42,
+   "last": 98,
+   "mentions": 43,
    "history": [
-    [
-     55,
-     2
-    ],
     [
      56,
      2
@@ -729,6 +637,10 @@
     [
      97,
      2
+    ],
+    [
+     98,
+     2
     ]
    ]
   },
@@ -739,13 +651,9 @@
    "why": "The soul station at 90.5 has not come through.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 97,
-   "mentions": 77,
+   "last": 98,
+   "mentions": 78,
    "history": [
-    [
-     46,
-     2
-    ],
     [
      47,
      2
@@ -901,6 +809,10 @@
     [
      97,
      2
+    ],
+    [
+     98,
+     2
     ]
    ]
   },
@@ -908,11 +820,11 @@
    "key": "drum skins",
    "name": "drum skins",
    "strength": 2,
-   "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
+   "why": "My damp skin gave only a dull thump with no ring. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 97,
-   "mentions": 28,
+   "last": 98,
+   "mentions": 29,
    "history": [
     [
      37,
@@ -1025,66 +937,98 @@
     [
      97,
      2
+    ],
+    [
+     98,
+     2
     ]
    ]
   },
   {
-   "key": "owl passes nest gap",
-   "name": "Owl passes, nest gap",
+   "key": "vines and fibres",
+   "name": "vines and fibres",
    "strength": 2,
-   "why": "Quill described an owl passing low over the nest gap.",
-   "first": 83,
-   "firstAt": "2026-12-22 17:15 UTC",
+   "why": "Both knots held and the dry vine bends. Tested; I am only keeping it for what it is good for.",
+   "first": 74,
+   "firstAt": "2026-12-22 06:08 UTC",
    "last": 97,
-   "mentions": 13,
+   "mentions": 20,
    "history": [
     [
-     83,
+     74,
      2
+    ],
+    [
+     75,
+     2
+    ],
+    [
+     80,
+     3
+    ],
+    [
+     81,
+     3
+    ],
+    [
+     82,
+     3
+    ],
+    [
+     83,
+     3
     ],
     [
      84,
-     2
+     3
     ],
     [
      85,
-     2
+     3
     ],
     [
      86,
-     2
+     3
     ],
     [
      87,
-     2
+     3
     ],
     [
      88,
-     2
+     3
     ],
     [
      89,
-     2
+     3
     ],
     [
      90,
-     2
+     3
     ],
     [
      91,
-     2
+     3
+    ],
+    [
+     92,
+     3
+    ],
+    [
+     93,
+     3
     ],
     [
      94,
-     2
+     3
     ],
     [
      95,
-     2
+     3
     ],
     [
      96,
-     2
+     3
     ],
     [
      97,
@@ -2261,14 +2205,82 @@
    ]
   },
   {
+   "key": "owl passes nest gap",
+   "name": "Owl passes, nest gap",
+   "strength": 1,
+   "why": "Quill described an owl passing low over the nest gap.",
+   "first": 83,
+   "firstAt": "2026-12-22 17:15 UTC",
+   "last": 98,
+   "mentions": 14,
+   "history": [
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     94,
+     2
+    ],
+    [
+     95,
+     2
+    ],
+    [
+     96,
+     2
+    ],
+    [
+     97,
+     2
+    ],
+    [
+     98,
+     1
+    ]
+   ]
+  },
+  {
    "key": "flint",
    "name": "flint",
    "strength": 1,
    "why": "The flake has not lifted at the rim, and it is not in my pack now.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 96,
-   "mentions": 34,
+   "last": 98,
+   "mentions": 35,
    "history": [
     [
      42,
@@ -2404,6 +2416,10 @@
     ],
     [
      96,
+     1
+    ],
+    [
+     98,
      1
     ]
    ]
@@ -3105,12 +3121,12 @@
   {
    "text": "to see how the soft leather keeps its feel as it dries",
    "first": 95,
-   "last": 97
+   "last": 98
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 97
+   "last": 98
   }
  ],
  "pastWants": [

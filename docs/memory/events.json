@@ -1,339 +1,6 @@
 {
  "events": [
   {
-   "t": 1798003754684.008,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798004054684.008,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798004086767.8228,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798004091346,
-   "kind": "found",
-   "label": "heard the rain through the ground from inside his burrow",
-   "text": "I can hear the rain through the earth over me, only just."
-  },
-  {
-   "t": 1798004276282,
-   "kind": "make",
-   "label": "tried then I hope the soft wet leather rubs to a bendy, even feel between my front feet and stays whole…",
-   "text": "He works the wet leather scrap between his front feet again, rolling it and pressing it over and over. The mud sinks into the grain and darkens the face evenly, and the leather loosens into a supple, even softness with no tears. It stays whole."
-  },
-  {
-   "t": 1798004986767.8228,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
-   "t": 1798005058767.8228,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello Quill, are you near? I am glad you came."
-  },
-  {
-   "t": 1798005064767.8228,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, do you know what the tall ones' coverings are made of?"
-  },
-  {
-   "t": 1798005070767.8228,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798005133489,
-   "kind": "workshop",
-   "label": "someone left a flat mat of crisp oak leaves pressed on the offer table",
-   "text": null
-  },
-  {
-   "t": 1798005133489,
-   "kind": "talk",
-   "label": "Quill left a flat mat of crisp oak leaves pressed at the shrine and went",
-   "text": null
-  },
-  {
-   "t": 1798005370767.8228,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798005396072,
-   "kind": "refused",
-   "text": "PUT DOWN: the shelf is full"
-  },
-  {
-   "t": 1798005970767.8228,
-   "kind": "instinct",
-   "text": "feeling hungry, so it went to the old log before carrying on"
-  },
-  {
-   "t": 1798005970767.8228,
-   "kind": "use",
-   "place": "log",
-   "label": "turning over the bark on the old log for grubs and snails",
-   "text": null
-  },
-  {
-   "t": 1798006281565.0115,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798006316024.9658,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798006317629,
-   "kind": "found",
-   "label": "heard the rain in the pine needles",
-   "text": "I can hear the rain on the needles of the trees round me, a fine whisper from every side."
-  },
-  {
-   "t": 1798006317629,
-   "kind": "folk",
-   "label": "saw a big pale bird sitting quite still in a tree, looking straight at him",
-   "text": null
-  },
-  {
-   "t": 1798006563005,
-   "kind": "skill",
-   "label": "got better at hide and skin softening (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798006916024.9658,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798006942495.5188,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798007242495.5188,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1798007601398,
-   "kind": "weather",
-   "label": "it started to rain",
-   "text": null
-  },
-  {
-   "t": 1798008142495.5188,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "the rain on the pond is the same beat as the drop, and I will watch whether the two rings ever meet"
-  },
-  {
-   "t": 1798008154455,
-   "kind": "make",
-   "label": "tried whether the tied knot still holds now the vine is dry",
-   "text": "He takes the tied strands in both hands and pulls them apart. The knot tightens under the strain and holds, so the two strands stay joined. The vine has gone limp and bends over his fingers without springing back."
-  },
-  {
-   "t": 1798008480000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798008590054,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under the earth and the drizzle is coming through it, tapping down like tiny feet on a drum that is also a roof. Quill is standing at the shrine holding a mat made of oak leaves, and the mat is breathing. He says the tall ones' coverings are sleeping inside the stones, and I should not wake them, but the grass loop around my wrist has turned into a vine, and the vine is wet and knotted and still holding. The pale bird sits in the pine tree and does not blink, and I know that if I look back at it, it will become a puddle. My belly is hollow as a pebble with a sound inside it. I go toward the bug patch, but the puddle keeps rising to meet me, warm and soft as worked leather, and every drop that lands makes a small pale note. I try to say hello to Quill, and my mouth is full of rain."
-  },
-  {
-   "t": 1798009200000,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
-   "t": 1798009204912,
-   "kind": "weathered",
-   "label": "saw that hill drum has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
-  },
-  {
-   "t": 1798009204912,
-   "kind": "feeling",
-   "label": "slept badly for the cold",
-   "text": "He kept waking and turning round, and there was no warm side."
-  },
-  {
-   "t": 1798009265207,
-   "kind": "weathered",
-   "label": "saw that a clay rain-cup that catches the drips has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
-  },
-  {
-   "t": 1798009281630.7432,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798009325469,
-   "kind": "weathered",
-   "label": "saw that clay bench has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
-  },
-  {
-   "t": 1798009888101.2961,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello Quill, are you still close?"
-  },
-  {
-   "t": 1798009894101.2961,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798009936528,
-   "kind": "weathered",
-   "label": "saw that clay hollow has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
-  },
-  {
-   "t": 1798009936528,
-   "kind": "weathered",
-   "label": "saw that clay thing has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
-  },
-  {
-   "t": 1798009936528,
-   "kind": "weathered",
-   "label": "saw that clay bowl has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
-  },
-  {
-   "t": 1798009936528,
-   "kind": "weathered",
-   "label": "went back to a sharp flint flake, left by the offering shrine: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798009936528,
-   "kind": "refused",
-   "text": "PUT DOWN: the shelf is full"
-  },
-  {
-   "t": 1798009936528,
-   "kind": "workshop",
-   "label": "looked over a flat mat of crisp oak leaves pressed at the shrine, but my pack is full, so it stays there until I make room",
-   "text": null
-  },
-  {
-   "t": 1798010147069.58,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798010182207.8162,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798010190607,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and its skin gives a little."
-  },
-  {
-   "t": 1798010250770,
-   "kind": "workshop",
-   "label": "looked over a flat mat of crisp oak leaves pressed at the shrine, but my pack is full, so it stays there until I make room",
-   "text": null
-  },
-  {
-   "t": 1798010437346.0522,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The mat is for sleeping on. Quill made the grass loop, so I will keep it on the shelf and not lose it.\""
-  },
-  {
-   "t": 1798010680738,
-   "kind": "make",
-   "label": "left a loop of dry grass stems in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798010797346.0522,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798010833500.832,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798010833500.832,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798010872848,
-   "kind": "workshop",
-   "label": "picked up a flat mat of crisp oak leaves pressed at the shrine and put it in the pack",
-   "text": null
-  },
-  {
    "t": 1798011085655.6118,
    "kind": "use",
    "place": "shrine",
@@ -766,6 +433,342 @@
    "t": 1798020791105,
    "kind": "wildfrog",
    "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
+   "text": null
+  },
+  {
+   "t": 1798021099098,
+   "kind": "skill",
+   "label": "got better at vines and fibres (level 4)",
+   "text": null
+  },
+  {
+   "t": 1798021220009,
+   "kind": "weather",
+   "label": "heard thunder roll across the island",
+   "text": null
+  },
+  {
+   "t": 1798021228446.622,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798021258077.3652,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798021340657,
+   "kind": "found",
+   "label": "saw that willow cutting has changed",
+   "text": "It was a twig standing in the ground, its buds grown fat, each with a green tip to it. Now it is a twig with its first small leaves open, and thin shoots starting."
+  },
+  {
+   "t": 1798021858077.3652,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798021886293,
+   "kind": "make",
+   "label": "tried whether the damp skin tightens and rings as it dries",
+   "text": "He strikes the damp skin with a beater and gets only a deep, dull thump with no ring, the skin still loose under his palm. He cannot tell yet whether it will tighten as it dries, so he sets the drum down by the burrow wall and leaves it to the weather."
+  },
+  {
+   "t": 1798021887708.1084,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798021959708.1084,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798021989338.8516,
+   "kind": "refused",
+   "text": "there is nothing called \"plant \"willow cutting\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
+  },
+  {
+   "t": 1798021989338.8516,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798022202094,
+   "kind": "weather",
+   "label": "heard thunder roll across the island",
+   "text": null
+  },
+  {
+   "t": 1798022447081,
+   "kind": "weathered",
+   "label": "something came down out of a tree close by",
+   "text": null
+  },
+  {
+   "t": 1798022889338.8516,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the old log before carrying on"
+  },
+  {
+   "t": 1798022889338.8516,
+   "kind": "use",
+   "place": "log",
+   "label": "turning over the bark on the old log for grubs and snails",
+   "text": null
+  },
+  {
+   "t": 1798022941168,
+   "kind": "found",
+   "label": "came across three small hard seeds lying by the old log",
+   "text": "Dark red and hard, with a bit of dried berry still on them. A bird has been at them."
+  },
+  {
+   "t": 1798022941168,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, left by the old log: it is dry and hard",
+   "text": null
+  },
+  {
+   "t": 1798023199138.228,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I think it is a marvel too. It keeps running whatever the weather does, and it has cut its own narrow bed through the stones."
+  },
+  {
+   "t": 1798023209138.228,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798023252753.451,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798023612753.451,
+   "kind": "use",
+   "place": "stream",
+   "label": "sitting with his feet in the running water",
+   "text": null
+  },
+  {
+   "t": 1798024092753.451,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798024118315,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798024238815,
+   "kind": "weather",
+   "label": "it started to rain",
+   "text": null
+  },
+  {
+   "t": 1798024272753.451,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798024299066,
+   "kind": "found",
+   "label": "came across an empty bird's nest lying under a tree near the puddle",
+   "text": "Small and round and light. Thin twigs, dry grass, moss and fine hairs go round and round, over and under each other. Nothing is tied, and it holds."
+  },
+  {
+   "t": 1798024299066,
+   "kind": "weathered",
+   "label": "went back to an empty bird's nest, left under a tree near the puddle: it is dry and crisp, and it rustles",
+   "text": null
+  },
+  {
+   "t": 1798024308674.2185,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798024491660.8557,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"the nest holds because nothing is tied\""
+  },
+  {
+   "t": 1798024851660.8557,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798024883238.7844,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798025063238.7844,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798025063238.7844,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798025063238.7844,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798025112450,
+   "kind": "wildfrog",
+   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
+   "text": null
+  },
+  {
+   "t": 1798025243238.7844,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798025293860,
+   "kind": "talk",
+   "label": "talked with Quill about Reeds, fox, and drying skin",
+   "text": "Rain's been loud all night. Reeds dripping on the near bank. Two counts still disagree, so I'm not leaving them."
+  },
+  {
+   "t": 1798025676875.4592,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798025760000,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798025859853,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under the stones where the running water is loud, and the water has no end to it. Each stone it goes over sings a little different, and I am trying to learn which stone is which, but they keep turning into drops. The drops fall up instead of down and land on my feet, cold, and I laugh without any sound. The empty nest is there under the tree, but it is full of rain now, and the rain is crisp like paper. Something inside it rustles when I breathe. I want to hold the twigs together to see if they will stay, but my hands are frogs' hands and they slide off every time. In the reeds the slow deep croak comes again, and I answer it, and it answers me back, and then I am not sure which croak was mine. The hedgehog walks past with a bug in its mouth and says something about the willow, though the willow is also a stone, and I agree with it anyway. My belly is hollow and rings a little, like a drum with the rain on it. I go looking for the bug patch, but the path to it keeps bending back toward the dry burrow, and I follow it, warm now, though I am still cold right through."
+  },
+  {
+   "t": 1798026289326,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798026480000,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798026541913,
+   "kind": "radio",
+   "label": "left the radio playing (SomaFM Thistle Radio) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798026921421,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 8 of 20",
+   "text": null
+  },
+  {
+   "t": 1798026971481.565,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798027091481.565,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798027105515,
+   "kind": "weathered",
+   "label": "went back to an empty bird's nest, left under a tree near the puddle: it is wet and limp",
+   "text": null
+  },
+  {
+   "t": 1798027127115.324,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"the willow has its first leaves open, so it may be taking root in the wet mud\""
+  },
+  {
+   "t": 1798027487115.324,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798027489058,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798027516746.0671,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798027536746.0671,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
    "text": null
   }
  ]

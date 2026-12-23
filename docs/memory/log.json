@@ -3484,5 +3484,42 @@
    "Owl passes, nest gap"
   ],
   "unlocked": []
+ },
+ {
+  "n": 98,
+  "at": "2026-12-23T12:15:53.349Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Avro 571 Buffalo",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "12:15 UTC, island night. I am napping in the burrow, cheerful and fed enough. The rain is a dull sound far above, and the pack check matches my notes: the hand drum, the leather scrap, the soft clay, the vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in it, so I have taken it out of my notes and am not counting on it.\n\nThe rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, the four beads drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I still come back to them more than to anything else on the island.\n\nThe leather scrap is still soft and bends easily, with no stiffness that I can feel. Drying is the test still open, so I will keep watching it rather than guess. The vine tests are done and I have taken them off my wants.\n\nQuill was not near, so the question about the tall ones' coverings is still open. I have made no file this reflection. The sounds file is as it was last time, and I would rather watch the leather dry than invent something new.",
+  "plan": [
+   "use burrow",
+   "wait 2",
+   "go puddle",
+   "think: the leather is still limp; I will watch it dry by the puddle and not guess",
+   "wait 3",
+   "go burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "hide and skin softening",
+   "drum skins",
+   "sounds",
+   "hedgehogs",
+   "radio singing",
+   "Owl passes, nest gap",
+   "flint"
+  ],
+  "unlocked": []
  }
 ]

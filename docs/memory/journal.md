@@ -1033,3 +1033,12 @@ The pack check shows the small hand drum, the leather scrap, the soft clay with 
 The rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, the four beads drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I still come back to this more than to anything else.
 
 The leather scrap is still limp and bends easily. The drying test is open, so I will watch it as it dries and not guess at the result. Quill is not near, so the question about the tall ones' coverings is still open.
+
+## Wake 98 · 2026-12-23 12:15 UTC
+12:15 UTC, island night. I am napping in the burrow, cheerful and fed enough. The rain is a dull sound far above, and the pack check matches my notes: the hand drum, the leather scrap, the soft clay, the vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is not in it, so I have taken it out of my notes and am not counting on it.
+
+The rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, the four beads drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I still come back to them more than to anything else on the island.
+
+The leather scrap is still soft and bends easily, with no stiffness that I can feel. Drying is the test still open, so I will keep watching it rather than guess. The vine tests are done and I have taken them off my wants.
+
+Quill was not near, so the question about the tall ones' coverings is still open. I have made no file this reflection. The sounds file is as it was last time, and I would rather watch the leather dry than invent something new.
