@@ -954,6 +954,17 @@ export async function seeBytes(b64, mime, kind, env = {}, fetchFn = fetch, conte
 const toB64 = (buf) => { let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(bin); };
 // the picture on a cafe page: only from the two places the cafe screen takes pictures from
 // What he reads is put into things the first people could have noticed: nothing about bacteria, chemicals or machines, only what can be seen, smelt, touched and done.
+// The other names a thing goes by are kept, whatever else is put more simply: without them he cannot tell that the page is about something he has in his hand.
+export function otherNames(title, extract) {
+  const s = String(extract || '').slice(0, 900), out = [], put = (x) => { const n = String(x || '').replace(/["'“”]/g, '').replace(/\s+(?:and|or|which|that|is|are|in|by)\b.*$/i, '').trim(), l = n.toLowerCase(); if (n.length > 2 && n.length < 40 && !String(title || '').toLowerCase().includes(l) && !out.some((o) => o.toLowerCase().includes(l) || l.includes(o.toLowerCase()))) out.push(n); };
+  for (const x of s.matchAll(/\(\s*([A-Z][a-z]{3,} [a-z]{4,})\s*[,;)]/g)) put(x[1]);
+  for (const x of s.matchAll(/\b(?:names?|class|classe?s|type|variet(?:y|ies)|cultivars?|form|species)\s+(?:for|of)\s+(?:the\s+)?(?:plant\s+)?([A-Z][a-z]{3,}(?: [a-z]{4,})?)/g)) put(x[1]);
+  for (const x of s.matchAll(/\b(?:also|sometimes|otherwise|or)\s+(?:commonly\s+)?(?:known|called|spelled|spelt)\s+(?:as\s+)?(?:the\s+)?([^,.;()]{3,40})/gi)) put(x[1]);
+  return out.slice(0, 3);
+}
+export function withNames(page, title, original) { const miss = otherNames(title, original).filter((n) => !String(page || '').toLowerCase().includes(n.split(' ')[0].toLowerCase())); return miss.length ? `${miss.length > 1 ? 'Other names for it are' : 'Another name for it is'} ${miss.join(' and ')}. ${page}` : page; }
+// the page about hemp that he read before other names were kept: the same page, with the name that is on his seeds
+export function nameHemp(m) { if (m.hempNamed) return m; const fix = (b) => (b && /^hemp$/i.test(b.title || '') && b.extract && !/cannabis/i.test(b.extract) ? { ...b, extract: `Another name for it is Cannabis. ${b.extract}` } : b); return { ...m, hempNamed: true, browsed: (m.browsed || []).map(fix), ...(m.browsing ? { browsing: fix(m.browsing) } : {}) }; }
 const PLAIN_SOURCES = new Set(['wikipedia', 'wikibooks', 'how', 'dictionary', 'news']);
 export async function inHisWords(page, env, fetchFn = fetch) {
   if (!page || !PLAIN_SOURCES.has(page.source) || !page.extract || page.extract.length < 120 || page.error) return page;
@@ -961,12 +972,13 @@ export async function inHisWords(page, env, fetchFn = fetch) {
     'You rewrite a page for a small animal who has only what the first people had: its hands, stones, sticks, clay, skins, water and the island around it. It has no words for science or modern things.',
     'Keep everything practical that can be seen, smelt, touched or done: what to do, in what order, what it looks and feels like, how long it takes, what goes wrong. Where the page explains something with a science idea, say only what a person could notice by eye or nose (for example, instead of "bacteria break down the stems", say "left in water the stems go soft and smell bad, and the hard outside comes loose").',
     'Do not use words like bacteria, microbe, chemical, enzyme, molecule, cell, acid, temperature in degrees, percent, machine, factory, industry, plastic, electricity, or the names of modern countries or companies. If an idea has no plain version, leave it out.',
+    'If the thing has other names, everyday or long ones, say them near the start ("another name for it is ..."), and say what plant or animal it comes from, by name. Those names are never left out.',
     'Plain short sentences, no headings, no lists. About as long as the original but never over 3000 characters. Reply with the rewritten text only.',
   ].join('\n');
   const r = await ask(system, `Page title: ${page.title || ''}\n\n${String(page.extract).slice(0, 8000)}`, env, fetchFn, { feature: 'plain' });
   const t = r && r.text ? String(r.text).replace(/\s+\n/g, '\n').trim() : '';
   if (t.length < 80) return page;
-  return { ...page, extract: mind.readable(t, 3000), plain: true };
+  return { ...page, extract: mind.readable(withNames(t, page.title, page.extract), 3000), plain: true };
 }
 
 export async function seeUrl(url, kind, env = {}, fetchFn = fetch, context = '') {

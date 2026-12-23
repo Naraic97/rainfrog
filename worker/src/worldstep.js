@@ -2,7 +2,7 @@
 // The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
-import { tick, pondStep, wildStep, gearOf } from './brain.js';
+import { tick, pondStep, wildStep, gearOf, nameHemp } from './brain.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
 import { fireStep, stormStep } from './fire.js';
@@ -65,7 +65,7 @@ export const SYSTEMS = [
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['folk', (sim, m, now, o) => folkStep(sim, m, now, o.rnd)],
   ['hearing', (sim, m, now) => hearStep(sim, m, now)],
-  ['let go', (sim, m) => letGo(sim, m)],
+  ['let go', (sim, m) => nameHemp(letGo(sim, m))],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],

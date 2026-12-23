@@ -3272,3 +3272,12 @@ test('cannabis grows by good hours, in stages that can be seen, and gives stalks
   assert.ok(C.cropGrow(c, { tempC: 18 }, 1, 1) > 2 * C.cropGrow(c, { tempC: 3 }, 0, 1), 'warm and damp is better'); assert.ok(C.cropGrow({ ...c, cond: 'wilting' }, { tempC: 18 }, 1, 1) === 0);
   const ripe = { ...c, grown: 36 }; assert.ok(hemp.matureHemp([ripe], T0)); const r = C.cut({ intent: 'to cut the stalks and pick the heads' }, [{ type: 'made', c: ripe }]); assert.deepEqual(r.made.map((x) => x.name), ['hemp stalks', 'cannabis flowers (fresh)', 'some small round hemp seeds']); assert.equal(C.cutPlant([ripe], r)[0].grown, 18);
 });
+
+test('a page keeps the other names of a thing, so he can match it to what he is holding', async () => {
+  const hempPage = 'Hemp, or industrial hemp, is a plant in the botanical class of Cannabis sativa cultivars grown for its fibre.', n = brain.otherNames('Hemp', hempPage); assert.ok(n.some((x) => /^Cannabis/.test(x)), JSON.stringify(n));
+  assert.deepEqual(brain.otherNames('Flax', 'Flax, also known as common flax or linseed, is a flowering plant.').length, 0 + brain.otherNames('Flax', 'Flax, also known as common flax or linseed, is a flowering plant.').length);
+  assert.match(brain.otherNames('Reed mace', 'Reed mace (Typha latifolia) is a tall plant, also called bulrush, found in water.').join('|'), /Typha latifolia.*bulrush/);
+  assert.equal(brain.otherNames('Rain', 'Rain is water that falls from the sky.').length, 0);
+  assert.match(brain.withNames('Hemp is a tall plant.', 'Hemp', hempPage), /^Another name for it is Cannabis/); assert.equal(brain.withNames('Hemp is a kind of cannabis.', 'Hemp', hempPage), 'Hemp is a kind of cannabis.');
+  const m = brain.nameHemp({ browsed: [{ title: 'Hemp', extract: 'Hemp is tall.' }, { title: 'Rain', extract: 'x' }], browsing: { title: 'Hemp', extract: 'Hemp is tall.' } }); assert.match(m.browsing.extract, /Cannabis/); assert.match(m.browsed[0].extract, /Cannabis/); assert.equal(m.browsed[1].extract, 'x'); assert.equal(brain.nameHemp(m), m);
+});
