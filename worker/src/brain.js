@@ -39,6 +39,7 @@ import * as fish from './fish.js';
 import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
 import * as joined from './joined.js';
+import { toRead, goAndRead } from './meant.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
@@ -533,7 +534,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
-    ...((m.creations || []).some(canTakeApart) && (m.pack || []).length < MAX_PACK_G ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter(canTakeApart).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
+    ...((m.creations || []).some((c) => canTakeApart(c) && ((m.pack || []).length < MAX_PACK_G || clay.soft(c))) ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter((c) => canTakeApart(c) && ((m.pack || []).length < MAX_PACK_G || clay.soft(c))).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
     ...((m.pack || []).length < MAX_PACK_G && (shelf.keptList(m.workshop).length || (m.out || []).length || carry.liftable(sim, m, now).length) ? [`=== PICK UP ===  (optional: take something back into your pack, from your workshop or from where you left it.${carry.liftable(sim, m, now).length ? ` Things you made that stand near you and are small enough to lift: ${carry.liftable(sim, m, now).map((c) => `[${c.id}] ${c.name}`).join(', ')}.` : ''} One line: its id | why)`, 'the id | a few words'] : []),
     ...((m.pack || []).length ? ['=== PUT DOWN ===  (optional: set something from your pack down and leave it. In the workshop it is kept on the shelf, under cover. Anywhere else it lies there in whatever the weather and that place do to it, until you come back for it. One line: its id | the place | why)', 'p1 | a place | a few words'] : []),
     ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something that lies or grows on the island, wherever you have noticed it. It goes in your pack. You can do this about every half hour. One line: place | what)', 'place | what you pick up'] : []),
@@ -1226,22 +1227,24 @@ export function findTakeApart(list, key) {
 }
 const nearestPlaceId = (x, z) => Object.keys(life.PLACES).sort((a, b) => Math.hypot(life.PLACES[a].x - x, life.PLACES[a].z - z) - Math.hypot(life.PLACES[b].x - x, life.PLACES[b].z - z))[0];
 // once the time he spent at it is up, it is gone and its materials are in his pack (what does not fit is left on the ground)
+const allClay = (c) => clay.isRaw({ ...c, dismantleAt: null }) && partsMadeOf(c).every((x) => x === 'clay' || x === 'mud');
 export function finishDismantle(m, now) {
   const list = m.creations || [];
   const done = list.filter((c) => c.dismantleAt && now >= c.dismantleAt);
   if (!done.length) return m;
+  for (const c of done.filter(allClay)) m = { ...clay.intoLump(m, [c.id], c, now), events: [...(m.events || []), { t: now, kind: 'make', label: clay.soft({ ...c, dismantleAt: null }) ? `pushed ${c.name || 'something of clay'} back into a lump` : `broke ${c.name || 'something of clay'} up into dry clay`, text: null }].slice(-KEEP_EVENTS) };
   let pack = m.pack || [], packNext = m.packNext || 1, events = m.events || [];
-  for (const c of done) {
+  for (const c of done.filter((c) => !allClay(c))) {
     const got = [], left = [];
     for (const mat of partsMadeOf(c)) {
       const nm = RECOVER[mat];
       if (pack.some((p) => p.name === nm)) { got.push(nm); continue; }
-      if (pack.length >= 6) { left.push(nm); continue; }
+      if (pack.length >= MAX_PACK_G) { left.push(nm); continue; }
       pack = [...pack, { id: `p${packNext}`, name: nm, note: `from taking apart ${c.name || 'something I made'}`, at: now, uses: 0 }]; packNext += 1; got.push(nm);
     }
-    events = [...events, { t: now, kind: 'make', label: `took apart ${c.name || 'something'} and kept ${got.join(', ') || 'nothing'}${left.length ? `, leaving ${left.join(', ')} on the ground` : ''}`, text: null }].slice(-30);
+    events = [...events, { t: now, kind: 'make', label: `took apart ${c.name || 'something'} and kept ${got.join(', ') || 'nothing'}${left.length ? `, leaving ${left.join(', ')} on the ground` : ''}`, text: null }].slice(-KEEP_EVENTS);
   }
-  return { ...m, creations: list.filter((c) => !done.includes(c)), pack, packNext, events };
+  return { ...m, creations: (m.creations || []).filter((c) => !done.some((d) => d.id === c.id)), pack, packNext, events };
 }
 export function tidyCreations(m) {
   m = finishDismantle(m, Date.now());
@@ -1421,6 +1424,8 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: !!fire.nearest(m, here, 5, true), wash: placeId === 'stream' && sim.flow > 0.02 && can.items.some((i) => HOLLOW.test(i.name)) ? washFor(sim, now) : null,
     unsteady: handsShake(m), targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => (c.kind === 'plant' ? `${plantLook(c, now)}, in ${soilWord(soilAt(m, c.x, c.z))}` : ''), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
+  // what he names in what he means to do, and which stands right there, is there to be worked on as well
+  if (targets.some((x) => x.type === 'made')) for (const c of (m.creations || []).filter((c) => c.name && c.kind !== 'plant' && Math.hypot(c.x - here.x, c.z - here.z) < 5 && !targets.some((x) => x.id === c.id)).sort((a, b) => Math.hypot(a.x - here.x, a.z - here.z) - Math.hypot(b.x - here.x, b.z - here.z))) { const w = String(c.name).toLowerCase().split(/\s+/).at(-1); if (targets.length < 3 && !targets.some((x) => String(x.name).toLowerCase().endsWith(w)) && new RegExp(`\\b${w.replace(/[^a-z]/g, '')}s?\\b`, 'i').test(req.intent)) targets.push({ type: 'made', id: c.id, name: c.name, c, x: c.x, z: c.z }); }
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
   const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || kindle.work(req, can.items, trial.MAX_PACK - (m.pack || []).length) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
   const tree = mended || salted || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
@@ -1444,7 +1449,8 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (w) o = { ...o, pack: o.pack.map((i) => (i.id !== w.id ? i : { ...i, edge: w.edge, lastUsedAt: now, ...(w.gone ? { traits: [...props.traitsOf(i).filter((x) => x !== 'sharp'), 'blunt'], note: mind.clip(`Its edge is chipped and blunt now. ${i.note || ''}`, 200) } : {}) })) };
   } else if (tree && /\b(bark|peel\w*|strip\w*)\b/i.test(req.intent) && t.made.length) { const S = (o.trees || {})[tree.id] || {}; if (!S.down) o = { ...o, trees: { ...(o.trees || {}), [tree.id]: { ...S, bare: true, side: S.side ?? 0 } } }; }
   if (tree && !axe) o = { ...o, pack: o.pack.map((i) => (t.made.some((x) => x.id === i.id) && !i.wood && timber.LOOSE.test(`${i.name}`) ? { ...i, wood: tree.kind } : i)) };
-  if (mended) o = { ...o, creations: o.creations.map((c) => (c.id === stood.id ? { ...c, ...mended.patch } : c)) };
+  if (mended && mended.rolled) { const near6 = (c) => Math.hypot(c.x - here.x, c.z - here.z) < 6.5, more = /\b(all|every|each|both|others?|rest|them|drums|pieces|things)\b/i.test(req.intent), ids = [stood.id, ...targets.filter((x) => x.type === 'made' && clay.soft(x.c) && near6(x.c)).map((x) => x.id), ...(more ? o.creations.filter((c) => clay.soft(c) && near6(c)).map((c) => c.id) : [])]; const rest = o.creations.filter((c) => ids.includes(c.id)).flatMap((c) => partsMadeOf(c).filter((x) => x !== 'clay' && x !== 'mud').map((x) => [c, x])).slice(0, 4); o = clay.intoLump(o, [...new Set(ids)], { x: stood.c.x, z: stood.c.z }, now); for (const [c, x] of rest) if (RECOVER[x]) o = { ...o, packNext: o.packNext + 1, out: [...o.out, { id: `p${o.packNext}`, name: RECOVER[x], note: `It came out of ${c.name}.`, at: now, uses: 0, x: c.x + 0.4, z: c.z + 0.2, y: 0, place: o.out.at(-1).place, at2: o.out.at(-1).at2, leftAt: now }] }; }
+  else if (mended) o = { ...o, creations: o.creations.map((c) => (c.id === stood.id ? { ...c, ...mended.patch } : c)) };
   if (burnt) {
     o = { ...o, fires: burnt.fires, ...(burnt.rubs ? { rubs: burnt.rubs } : {}), pack: o.pack.map((i) => (burnt.edit[i.id] ? { ...i, ...burnt.edit[i.id] } : i)), ...(burnt.bake ? { baking: [...(o.baking || []), burnt.bake] } : {}) };
     if (burnt.lit) { const first = !m.fireEver; o = { ...o, fireN: (m.fireN || 0) + (burnt.lit === `f${(m.fireN || 0) + 1}` ? 1 : 0), fireEver: m.fireEver || now }; if (first) o = { ...o, events: [...o.events, { t: now + 1, kind: 'fire', label: 'made fire for the first time', text: burnt.fact }].slice(-KEEP_EVENTS) }; }
@@ -1661,7 +1667,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.takeApart) {
     const c = findTakeApart(creations, r.takeApart);
     if (!c) problems.push('TAKE APART: you have nothing of that name to take apart');
-    else if ((m.pack || []).length >= MAX_PACK_G) problems.push('TAKE APART: your pack is full. Use something from it first.');
+    else if ((m.pack || []).length >= MAX_PACK_G && !clay.soft(c)) problems.push('TAKE APART: your pack is full. Use something from it first.');
     else {
       const here = life.pose(next, now);
       const travelMs = (Math.hypot(here.x - c.x, here.z - c.z) / life.SPEED) * 1000;
@@ -1853,8 +1859,10 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
+  const reads = sim.abilities.includes('cafe') ? toRead(r.thought) : null; if (reads && !r.lookup) { r.lookup = reads.topic; r.lookups = [reads.topic]; }
   { const ok = []; for (const x of r.lookups || (r.lookup ? [r.lookup] : [])) { const no = whyNotAsk(m, x, now); if (no) problems.push(`LOOK UP: ${no}`); else ok.push(x); } r.lookup = ok[0] || null; r.lookups = ok; }
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, ...(r.lookups.length > 1 ? { more: r.lookups.slice(1) } : {}), at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
+  if (reads && r.lookup && !life.refusal(next, { a: 'use', place: 'cafe' })) { next.queue = goAndRead(next.queue, reads.now, maxSteps); const th = thoughts.at(-1); if (th && th.at === now && !th.plan.some((x) => /cafe|nook/.test(x))) thoughts[thoughts.length - 1] = { ...th, plan: reads.now ? ['use cafe', ...th.plan] : [...th.plan, 'use cafe'] }; }
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
   return { sim: next, m: { ...m, ...btn, hands, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, ...(r.tries && r.tries.length ? { tryNext: r.tries.slice(1), tryNextAt: now } : {}), out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }

@@ -3636,3 +3636,22 @@ test('what he has made is walked round and not through, and what is too big for 
   // he can still go right up to a thing he means to go to
   const to = life.route({ x: 0, z: 0 }, { x: own[0].x, z: own[0].z }).at(-1); assert.ok(Math.hypot(to.x - own[0].x, to.z - own[0].z) < 0.1); life.setWalls([]);
 });
+
+test('soft clay goes back into a lump, what he says he will read he goes and reads, and he stands beside a thing with his face to it', async () => {
+  const C = await import('./src/claywear.js'), Q = await import('./src/meant.js'), own = (id, name, x, z, wet) => ({ id, kind: 'own', name, mats: ['clay'], model: { parts: [] }, x, z, madeAt: T0 - 9e7, clay: { wet, slump: 0.4 } });
+  const drum = own('d1', 'clay drum', -4.74, -0.33, 79), pot = own('d2', 'clay hand drum', -4.2, -0.9, 79), far = own('d3', 'clay drum', 9, 9, 79), face = own('f', 'clay face', -4.5, 0.4, 12), pack = Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `a round thing ${i}`, note: '', at: 1, uses: 0 }));
+  const m = { ...brain.emptyMind(T0), pack, packNext: 9, creations: [drum, pot, far, face] }, sim = { ...life.initialState(T0), pos: { x: -4, z: -0.1 } };
+  net({ model: () => ({ status: 200, body: okBody('{"what_happens":"It was a lump.","used_up":[],"worn":[],"new_items":[],"effect":{},"catch":""}') }) });
+  const go = (intent, on, mm = m) => brain.resolveTry(sim, { ...mm, tryAt: 0 }, { ids: [], on: [on], intent }, T0, env(), {});
+  const a = await go('to roll it back into one lump', 'd1'); assert.ok(!a.problem, a.problem); assert.deepEqual(a.m.creations.map((c) => c.id), ['d2', 'd3', 'f']); const l = a.m.out.find((o) => /lump of soft clay/.test(o.name)); assert.ok(l && l.left === 2 && l.wet > 60); assert.equal(a.m.pack.length, 8);
+  const b = await go('to roll the other one into the same lump', 'd2', a.m); assert.equal(b.m.out.filter((o) => /lump/.test(o.name)).length, 1); assert.equal(b.m.out.find((o) => /lump/.test(o.name)).left, 4);
+  const all = await go('to pinch all the soft drums into one lump', 'd1'); assert.deepEqual(all.m.creations.map((c) => c.id), ['d3', 'f'], 'the hard one is left, and so is what stands a long way off');
+  const h = C.tend(face, { intent: 'to roll it into a lump' }, []); assert.ok(!h.rolled && /set hard/.test(h.fact)); assert.ok(!(C.tend(drum, { intent: 'to press a leaf pattern into the clay' }, []) || {}).rolled); assert.ok(!(C.tend(drum, { intent: 'to flatten the rim' }, []) || {}).rolled);
+  // taken apart with no room in the pack: it lies there as a lump
+  const f = brain.finishDismantle({ ...m, creations: [{ ...drum, dismantleAt: T0 - 1 }, pot] }, T0); assert.equal(f.pack.length, 8); assert.deepEqual(f.creations.map((c) => c.id), ['d2']); assert.match(f.out.at(-1).name, /lump of soft clay/);
+  const t = Q.toRead('The soft drums will never work. I want to know whether air-drying is enough or whether the clay has to be heated. I will read about firing now and not guess.'); assert.equal(t.topic, 'firing clay'); assert.equal(t.now, true); assert.equal(Q.toRead('I will go and find out what is under the stone.'), null); assert.equal(Q.toRead('I looked it up already.'), null);
+  assert.deepEqual(Q.goAndRead([{ a: 'say' }, { a: 'think' }], true, 5).map((s) => s.a + (s.place || '')), ['say', 'usecafe', 'think']); assert.equal(Q.goAndRead([{ a: 'use', place: 'cafe' }], true, 5).length, 1);
+  // the face of clay stands beside the workshop and not in it
+  assert.ok(!life.inShed({ x: -8.83, z: 4.61 }, 0.85)); assert.ok(life.inShed(life.SHED.c || life.SHED, 0.85));
+  const by = { id: 'd', kind: 'own', name: 'clay drum', x: -12.28, z: -2.83 }; for (const p of [{ x: -8, z: 4 }, { x: 0, z: 0 }, { x: -20, z: -3 }, { x: -7.8, z: -3.6 }]) { const q = life.besideOf(by, p), c = life.CAFE.local(q); assert.ok(Math.hypot(q.x - by.x, q.z - by.z) > 0.95); assert.ok(Math.max(Math.abs(c.x) - life.CAFE.hw, Math.abs(c.z) - life.CAFE.hd) > 0.95, 'clear of the wall'); }
+});

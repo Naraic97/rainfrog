@@ -667,7 +667,7 @@ export const inHome = (p) => Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME.r - 0
 const atMouth = (p) => { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz) || 1; return (dx * -HOME.ox + dz * -HOME.oz) / r > 0.93; };
 // The shed is a box and the shrine and the radio are lumps: he walks round those too. Sizes are with room for his own round body.
 const stands = (id, d) => { const p = PLACES[id], r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
-const SHED = { ...stands('workshop', 2.1), hw: 2.35, hd: 2.05 };
+export const SHED = { ...stands('workshop', 2.1), hw: 2.35, hd: 2.05 };
 const shedLocal = (p) => { const dx = p.x - SHED.x, dz = p.z - SHED.z; return { x: dx * SHED.oz - dz * SHED.ox, z: dx * SHED.ox + dz * SHED.oz }; };
 const shedWorld = (x, z) => ({ x: SHED.x + x * SHED.oz + z * SHED.ox, z: SHED.z - x * SHED.ox + z * SHED.oz });
 export const inShed = (p, pad = 0) => { const l = shedLocal(p); return Math.abs(l.x) < SHED.hw - pad && Math.abs(l.z) < SHED.hd - pad; };
@@ -771,6 +771,12 @@ function cafeRoute(from, to) {
   return around([to]);
 }
 
+// a place to stand at a thing he has made: near enough to have his hands on it and not in it, with room for the whole of him, and nothing at his back
+export function besideOf(th, from) {
+  const gap = { own: 1.28, cairn: 1.2, bench: 1.25, hut: 1.9, build: 1.9, tower: 1.4 }[th.kind] || 0.95, a0 = Math.atan2(from.z - th.z, from.x - th.x); let best = null; if (inHome(th)) return { x: th.x + Math.cos(a0) * 0.85, z: th.z + Math.sin(a0) * 0.85 };
+  for (let k = 0; k <= 24; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, p = { x: th.x + Math.cos(a) * gap, z: th.z + Math.sin(a) * gap }, l = CAFE.local(p), q = clearSpot(p), wall = Math.max(0, 1.05 - Math.max(Math.abs(l.x) - CAFE.hw, Math.abs(l.z) - CAFE.hd)), bad = dist(p, q) * 2 + wall * 2 + MADE.reduce((n, c) => n + (dist(c, th) < 0.2 ? 0 : Math.max(0, c.r - dist(c, p))), 0) + Math.max(0, Math.hypot(p.x, p.z) - 24); if (bad < 0.03) return p; if (!best || bad + k * 0.01 < best.bad) best = { ...q, bad: bad + k * 0.01 }; }
+  return { x: best.x, z: best.z };
+}
 function buildAct(s, intent, cap) {
   const t = s.t;
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
@@ -804,8 +810,8 @@ function buildAct(s, intent, cap) {
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
     const u = pat ? { use: 'tinker', doing: `playing a rhythm (${pat}) on`, minutes: 4, restores: { social: 12, curiosity: 14, comfort: 6 } } : usesOf(th);
     const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
-    addWalk({ x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 });
-    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? (th.bare ? 'tapping on it' : 'making music on it') : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(pat ? { pattern: pat } : {}) } });
+    addWalk(u.use === 'sitbench' ? { x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 } : besideOf(th, s.pos));
+    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? (th.bare ? 'tapping on it' : 'making music on it') : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(u.use === 'sitbench' ? {} : { face: { x: th.x, z: th.z } }), ...(pat ? { pattern: pat } : {}) } });
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     const friend = v.kind === 'hedgehog', gap = friend ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
@@ -1187,7 +1193,7 @@ export function pose(state, now) {
     return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
-  const by = BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null; // turned to what he has walked up to
+  const by = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null); // turned to what he has walked up to
   const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
   const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
   const out = {

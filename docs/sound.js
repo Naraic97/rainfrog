@@ -208,14 +208,14 @@ export function makeSound() {
     brook(g) {
       if (!ac || !enabled) { if (this.b) this.b.out.gain.value = 0; return; }
       if (!this.b) { if (!(g > 0)) return;
-        const out = ac.createGain(), low = ac.createBiquadFilter(), top = ac.createBiquadFilter(); out.gain.value = 0; low.type = 'highpass'; low.frequency.value = 160; top.type = 'lowpass'; top.frequency.value = 620; top.Q.value = 0.3; low.connect(top); top.connect(out); out.connect(master);
+        const out = ac.createGain(), low = ac.createBiquadFilter(), top = ac.createBiquadFilter(); out.gain.value = 0; low.type = 'highpass'; low.frequency.value = 160; top.type = 'lowpass'; top.frequency.value = 1100; top.Q.value = 0.3; low.connect(top); top.connect(out); out.connect(master);
         for (const [len, w1, w2] of [[13.7, 0.31, 0.83], [19.3, 0.23, 0.57]]) { const n = Math.floor(ac.sampleRate * len), f = Math.floor(ac.sampleRate * 1.5), raw = new Float32Array(n + f); let v = 0; for (let i = 0; i < n + f; i++) { const s = i / ac.sampleRate; v = v * 0.95 + (Math.random() * 2 - 1) * 0.16; raw[i] = v * (0.72 + 0.16 * Math.sin(s * w1 * 6.2832 + 1) + 0.12 * Math.sin(s * w2 * 6.2832)); }
           const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) { const k = i / f; d[i] = k < 1 ? raw[i] * Math.sqrt(k) + raw[n + i] * Math.sqrt(1 - k) : raw[i]; } // the end runs over into the beginning
           const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(low); src.start(); }
         this.b = { out, used: 0 }; }
       const T = ac.currentTime, b = this.b, near = Math.max(0, Math.min(1, g)); b.used += ((near > 0.05 ? 1 : 0) - b.used) * (near > 0.05 ? 0.01 : 0.03);
-      const loud = near * near * (1 - 0.6 * b.used); b.out.gain.setTargetAtTime(0.16 * loud, T, 0.9); if (loud < 0.02) return;
-      for (let i = 0, n = Math.random() < 0.55 ? 1 + Math.floor(Math.random() * 2.4) : 0; i < n; i++) { const at = T + Math.random() * 0.4, f = 330 + Math.random() * Math.random() * 900, len = 0.03 + 22 / f + Math.random() * 0.03, o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * (1.15 + Math.random() * 0.5), at + len); e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(0.05 * loud * (0.3 + Math.random() * 0.7) + 0.0002, at + 0.008); e.gain.exponentialRampToValueAtTime(0.0001, at + len); o.connect(e); e.connect(master); o.start(at); o.stop(at + len + 0.02); }
+      const loud = Math.pow(near, 1.5) * (1 - 0.45 * b.used); b.out.gain.setTargetAtTime(0.35 * loud, T, 0.9); if (loud < 0.02) return;
+      for (let i = 0, n = Math.random() < 0.55 ? 1 + Math.floor(Math.random() * 2.4) : 0; i < n; i++) { const at = T + Math.random() * 0.4, f = 330 + Math.random() * Math.random() * 900, len = 0.03 + 22 / f + Math.random() * 0.03, o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * (1.15 + Math.random() * 0.5), at + len); e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(0.06 * loud * (0.3 + Math.random() * 0.7) + 0.0002, at + 0.008); e.gain.exponentialRampToValueAtTime(0.0001, at + len); o.connect(e); e.connect(master); o.start(at); o.stop(at + len + 0.02); }
     },
     get names() { return Object.keys(recipes.sounds); },
     // what it has written, on top of the little call it already has

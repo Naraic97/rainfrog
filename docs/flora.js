@@ -1,11 +1,11 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { boulder } from './handmade.js?v=20261221zzzzzi';
-import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zzzzzi';
-import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzi';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzi';
+import { boulder } from './handmade.js?v=20261221zzzzzk';
+import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zzzzzk';
+import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzk';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzk';
 
-import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzi';
+import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzk';
 export { pathDistance };
 
 export function makeFlora(THREE, scene) {
@@ -24,7 +24,7 @@ export function makeFlora(THREE, scene) {
     if (!free(x, z, 2.2)) continue;
     rocks.push({ x, z, y: heightAt(x, z), s: 0.35 + rand() * rand() * 1.6, rot: rand() * 6 });
   }
-  rocks.forEach((t) => { t.off = underBuilding(t.x, t.z, 0.5 * t.s); }); // hidden, not removed, so the rest of the island stays where it is
+  rocks.forEach((t) => { t.off = underBuilding(t.x, t.z, 0.66 * t.s + 0.35); }); // hidden, not removed, so the rest of the island stays where it is
   const rockM = new THREE.InstancedMesh(rockG, new THREE.MeshStandardMaterial({ color: 0x95948b, roughness: 0.95, vertexColors: true }), rocks.length);
   rocks.forEach((t, i) => { q.setFromEuler(e.set(rand() * 0.6, t.rot, rand() * 0.6)); m.compose(pos.set(t.x, t.y + 0.1 * t.s, t.z), q, sc.set(t.s * 1.3, t.s * 0.8, t.s).multiplyScalar(t.off ? 0.0001 : 1)); rockM.setMatrixAt(i, m); });
   scene.add(rockM);
