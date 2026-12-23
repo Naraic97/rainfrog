@@ -376,7 +376,8 @@ async function browseOnce(topic, opts = {}) {
       // how people actually do a thing: the method / technique / process part of the best matching articles, not the opening summary
       const base = opts.wikiBase || 'https://en.wikipedia.org';
       const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=10`);
-      const pages = realPages(s.pages || [], q, true).slice(0, 4);
+      // a page named for the thing comes before one that only mentions it (rawhide before a mallet with a rawhide head)
+      const named = (t) => stemHits(queryStems(q), t), pages = realPages(s.pages || [], q, true).map((p, i) => [p, i]).sort((a, b) => named(b[0].title) - named(a[0].title) || a[1] - b[1]).map(([p]) => p).slice(0, 4);
       if (!pages.length) return none();
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
       const stems = queryStems(q);
@@ -386,9 +387,9 @@ async function browseOnce(topic, opts = {}) {
         const page = d && d.query && Object.values(d.query.pages || {})[0];
         const passage = methodPassage(page && page.extract, q);
         if (!passage) continue;
-        const score = stems.length ? stemHits(stems, `${page.title} ${passage}`) : 1;
+        const score = stems.length ? stemHits(stems, `${page.title} ${passage}`) + 2 * stemHits(stems, page.title) : 1;
         if (!best || score > best.score) best = { score, page, passage };
-        if (score >= Math.max(2, stems.length)) break;
+        if (score >= stems.length + 2 || (!named(page.title) && score >= Math.max(2, stems.length))) break;
       }
       if (best) { out.title = `${text(best.page.title, 80)}: how it is done`; out.extract = best.passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(best.page.title).replace(/ /g, '_'))}`; }
       // the page itself, opened at the part that tells how, so he can go on from there
