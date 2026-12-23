@@ -3192,3 +3192,12 @@ test('going to the shrine is looking at what is on it, and what he picks up is s
   const ws = await import('./src/workshop.js'); const m = { ...brain.emptyMind(), pack: [], workshop: { items: [{ id: 'o9', name: 'a lump of charcoal', note: 'black', where: 'offered', at: T, visits: 1, traits: ['light'], model: { v: 1, parts: [] } }] } };
   const r = await ws.shrineStep(sim, m, seg.start + 1000, {}, null); assert.equal(r.pack.length, 1); assert.deepEqual(r.pack[0].traits, ['light']); assert.ok(r.pack[0].model); assert.equal(r.pack[0].where, undefined); assert.equal(r.workshop.items.length, 0);
 });
+
+test('a film is not how a thing is done, and a cut vine is drying, not wilting', async () => {
+  const M = await import('../engine/mind.mjs'), W = await import('./src/weathering.js');
+  const P = [{ title: 'The Power of the Dog (film)', description: '2021 film by Jane Campion' }, { title: 'Rawhide (material)', description: 'Hide or animal skin that has not been tanned' }, { title: 'Rawhide', description: 'American Western television series' }];
+  assert.deepEqual(M.realPages(P, 'how to soften rawhide', true).map((p) => p.title), ['Rawhide (material)']);
+  assert.equal(M.realPages(P, 'soften rawhide')[0].title, 'Rawhide (material)'); assert.equal(M.realPages(P, 'rawhide film').length, 3);
+  assert.equal(M.realPages([{ title: 'Moby-Dick', description: '1851 novel by Herman Melville' }, { title: 'Whale' }], 'moby dick')[0].title, 'Moby-Dick');
+  const v = W.conditionOf({ name: 'a handful of long, tough vines', wet: 34 }); assert.match(v.text, /half dry/); assert.doesNotMatch(v.text, /wilt/);
+});

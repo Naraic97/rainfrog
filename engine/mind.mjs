@@ -320,6 +320,14 @@ export async function browse(topic, opts = {}) {
   }
   return first;
 }
+// a film, a game or a song that only shares a word with the question is a story about something else, not an answer to it
+const MADE_UP = /\b(films?|movies?|video ?games?|games?|television|tv|series|sitcom|episodes?|novels?|albums?|songs?|singles?|bands?|musicals?|soundtracks?|anime|manga|comics?|characters?|franchise|record label)\b/i;
+export const isStory = (p) => /\((?:[^)]*\s)?(film|video game|game|tv series|series|novel|album|song|band|musical|soundtrack|comics|character|play)\)$/i.test(String(p.title || '')) || MADE_UP.test(String(p.description || ''));
+// asked is what he looked up. Stories go to the back (or out, when he wants to know how a thing is done), unless a story is what he asked for by name
+export function realPages(pages, asked, only = false) {
+  if (MADE_UP.test(asked)) return pages; const plain = (x) => String(x || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const story = (p) => isStory(p) && (only || plain(p.title) !== plain(asked)); const real = pages.filter((p) => !story(p)); return only ? real : [...real, ...pages.filter(story)];
+}
 async function browseOnce(topic, opts = {}) {
   const { source, q } = parseSource(topic);
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
@@ -327,8 +335,8 @@ async function browseOnce(topic, opts = {}) {
   try {
     if (source === 'wikipedia' || source === 'wikibooks') {
       const base = source === 'wikibooks' ? (opts.wikibooksBase || 'https://en.wikibooks.org') : (opts.wikiBase || 'https://en.wikipedia.org');
-      const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=4`);
-      const pages = (s.pages || []).slice(0, 4);
+      const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=10`);
+      const pages = realPages(s.pages || [], q).slice(0, 4);
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
       if (!pages.length) return none();
       const sum = await getJson(`${base}/api/rest_v1/page/summary/${encodeURIComponent(pages[0].key)}`);
@@ -343,8 +351,8 @@ async function browseOnce(topic, opts = {}) {
     } else if (source === 'how') {
       // how people actually do a thing: the method / technique / process part of the best matching articles, not the opening summary
       const base = opts.wikiBase || 'https://en.wikipedia.org';
-      const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=4`);
-      const pages = (s.pages || []).slice(0, 4);
+      const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=10`);
+      const pages = realPages(s.pages || [], q, true).slice(0, 4);
       if (!pages.length) return none();
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
       const stems = queryStems(q);
