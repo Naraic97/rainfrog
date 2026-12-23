@@ -1,6 +1,6 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221zzy';
-import { heightAt } from '../terrain.js?v=20261221zzy';
+import { PLACES, CAFE } from '../life.js?v=20261221zzz';
+import { heightAt } from '../terrain.js?v=20261221zzz';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -91,7 +91,7 @@ export default function (ctx) {
     box(T, WALL, 2 * HD, plaster, HW, WALL / 2, 0);                           // right
     box(HW - DOOR, WALL, T, plaster, -(HW + DOOR) / 2, WALL / 2, HD);         // front, left of the door
     box(HW - DOOR, WALL, T, plaster, (HW + DOOR) / 2, WALL / 2, HD);          // front, right of the door
-    box(2 * HW + 0.3, 0.1, 0.1, darkwood, 0, WALL + 0.05, HD + 0.02);         // trim along the top of the front
+    for (const s of [-1, 1]) box(HW - DOOR + 0.15, 0.1, 0.1, darkwood, s * ((HW + DOOR) / 2 + 0.075), WALL + 0.05, HD + 0.02); // a ledge along the top of the front, either side of the doorway and never across it
     box(2 * HW + 0.3, 0.1, 0.1, darkwood, 0, WALL + 0.05, -HD - 0.02);
     // rafters and a glassy roof, so you can see in from above
     for (const [x, z] of [[-HW, -HD], [HW, -HD], [-HW, HD], [HW, HD], [-DOOR, HD], [DOOR, HD], [-HW, 0], [HW, 0]]) box(0.12, TOP - WALL, 0.12, darkwood, x, (TOP + WALL) / 2, z); // posts
