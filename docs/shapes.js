@@ -23,10 +23,19 @@ export const MATERIALS = {
   cord: { label: 'cord and string', color: '#d8c9a0', hint: 'thin ties, strings, bindings' },
   metal: { label: 'metal', color: '#9aa3ab', metal: 0.9, hint: 'worked metal, only with a forge' },
   glass: { label: 'glass', color: '#9fd3e6', hint: 'clear panes and lenses' },
+  bark: { label: 'bark', color: '#b8a892', hint: 'thin bendy sheets: cups, boxes, roof tiles' },
+  bone: { label: 'bone', color: '#e4dcc6', hint: 'small hard pieces: needles, hooks, toggles, beads' },
+  feather: { label: 'feathers', color: '#a7a298', hint: 'light trimmings and soft filling' },
+  cloth: { label: 'woven cloth', color: '#cbbd98', hint: 'thin soft sheets, hung, wrapped or spread' },
+  paper: { label: 'reed sheets', color: '#dccb95', hint: 'thin pale flat sheets that take a mark' },
+  resin: { label: 'resin and pitch', color: '#a8691f', hint: 'small dark sticky joins and seals' },
+  charcoal: { label: 'charcoal', color: '#26221f', hint: 'black marks and dark lumps' },
+  ochre: { label: 'red ochre', color: '#9c4a2c', hint: 'red colour on other things' },
+  lime: { label: 'lime plaster', color: '#e9e5da', hint: 'smooth white coats on walls and floors' },
   light: { label: 'a lit flame', color: '#ffd98a', glow: true, hint: 'only a small flame in a lantern or lamp' },
 };
 export const BASE_MATERIALS = ['sticks', 'reeds', 'clay', 'mud', 'stone', 'leaves'];
-const FALLBACK = { planks: 'sticks', firedclay: 'clay', rawhide: 'reeds', leather: 'reeds', cord: 'reeds', metal: 'stone', glass: 'clay', light: 'clay' };
+const FALLBACK = { planks: 'sticks', firedclay: 'clay', rawhide: 'reeds', leather: 'reeds', cord: 'reeds', metal: 'stone', glass: 'clay', light: 'clay', bark: 'reeds', bone: 'stone', feather: 'leaves', cloth: 'reeds', paper: 'reeds', resin: 'clay', charcoal: 'mud', ochre: 'clay', lime: 'clay' };
 const shade = (hex, i) => {
   const k = 1 + (((i * 37) % 13) - 6) / 100; // a little natural variety, the same every time
   return '#' + [1, 3, 5].map((a) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(a, a + 2), 16) * k))).toString(16).padStart(2, '0')).join('');

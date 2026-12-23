@@ -22,6 +22,7 @@ import { react } from './reacts.js';
 import { run } from './steady.js';
 import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
+import { craftStep } from './crafts.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
@@ -51,6 +52,7 @@ export const SYSTEMS = [
   // lists of chat subjects that were once taken for things he cares about are let go
   ['stray interests', (sim, m) => { const odd = (i) => / talked about it$/.test(i.why || '') && /,| and /i.test(i.name || '') && (i.strength || 0) <= 3; return (m.interests || []).some(odd) ? { ...m, interests: m.interests.filter((i) => !odd(i)) } : m; }],
   ['turning', (sim, m, now) => turnStep(sim, m, now, life.pose(sim, now))],
+  ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
   // time and weather work on what he carries and what he has left lying about

@@ -1,7 +1,7 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { PLACES as LAND } from './life.js?v=20261221zzl';
-import { BANDS } from './radio.js?v=20261221zzl';
+import { PLACES as LAND } from './life.js?v=20261221zzm';
+import { BANDS } from './radio.js?v=20261221zzm';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -74,14 +74,16 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
   if (L.tech) {
     const te = el('div', 'entry'); te.append(el('h2', '', 'HOW FAR HE HAS COME'));
     te.append(el('p', 'k', L.tech.era));
-    te.append(el('p', 'quiet', L.tech.steps.map((x) => `${x.done ? '✓' : '·'} ${x.label}`).join('   ')));
+if (L.tech.groups) { const n = L.tech.groups.flatMap((g) => g.items), d = n.filter((x) => x.done).length; te.append(el('p', 'quiet', `${d} of ${n.length} crafts found out so far. He is not shown this list.`));
+      for (const g of L.tech.groups) { const got = g.items.filter((x) => x.done).map((x) => `✓ ${x.label}`), not = g.items.filter((x) => !x.done).map((x) => x.label); te.append(el('p', 'k', `${g.name} (${got.length}/${g.items.length})`)); if (got.length) te.append(el('p', '', got.join('   '))); if (not.length) te.append(el('p', 'quiet', not.join(' · '))); }
+    } else te.append(el('p', 'quiet', L.tech.steps.map((x) => `${x.done ? '✓' : '·'} ${x.label}`).join('   ')));
     if ((L.materials || []).length) {
-      const need = { planks: 'a knife or saw', firedclay: 'a kiln', leather: 'leather', cord: 'cord or string', metal: 'a forge and metal', glass: 'some glass', light: 'a lantern' };
+      const need = { planks: ['planks', 'an edge that cuts'], firedclay: ['fired clay', 'a hot fire'], leather: ['leather', 'a tanned skin'], cord: ['cord', 'twisted fibre'], cloth: ['cloth', 'thread and weaving'], paper: ['papyrus', 'reed strips, pressed'], bone: ['bone'], bark: ['bark'], resin: ['resin'], charcoal: ['charcoal', 'a burnt-down fire'], ochre: ['ochre'], lime: ['lime', 'chalk in great heat'], glass: ['glass', 'sand, ash and great heat'], metal: ['metal', 'ore, charcoal and great heat'], light: ['a flame', 'fire'] };
       const have = new Set(L.materials.map((x) => x.id));
       te.append(el('h2', '', 'WHAT HE CAN MAKE THINGS FROM'));
       te.append(el('p', 'k', L.materials.map((x) => x.label).join(', ')));
       const lack = Object.keys(need).filter((k) => !have.has(k));
-      if (lack.length) te.append(el('p', 'quiet', 'Not yet: ' + lack.map((k) => ({ planks: 'planks', firedclay: 'fired clay', leather: 'leather', cord: 'cord', metal: 'metal', glass: 'glass', light: 'a lit flame' }[k] + ' (needs ' + need[k] + ')')).join(', ')));
+      if (lack.length) te.append(el('p', 'quiet', 'Not yet: ' + lack.map((k) => (need[k][1] ? `${need[k][0]} (needs ${need[k][1]})` : need[k][0])).join(', ')));
     }
     view.append(te);
   }
@@ -111,8 +113,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zzl';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzl';
+import * as life from './life.js?v=20261221zzm';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzm';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;

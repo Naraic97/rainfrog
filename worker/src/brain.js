@@ -25,6 +25,7 @@ import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
+import { craftsPublic } from './crafts.js';
 import { atWork, workingOn } from './working.js';
 import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
@@ -405,13 +406,14 @@ export function materialsOf(m) {
   const has = (id) => NEEDS.find((n) => n.id === id).have.test(own);
   const out = [...BASE_MATERIALS];
   if (has('cutter')) out.push('planks');
-  if (has('kiln')) out.push('firedclay');
+  if (has('kiln') || (m.firings || 0) > 0) out.push('firedclay');
   if (/\bleather\b/i.test(own)) out.push('leather'); // leather someone brought is already tanned
   if (/\b(hides?|pelts?|rawhide)\b/i.test(own)) { out.push('rawhide'); if (has('tan') && !out.includes('leather')) out.push('leather'); }
   if (/\b(string|rope|cord|twine|thread)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'own' && /\b(cord|rope|twine)\b/i.test(`${c.name || ''} ${c.desc || ''}`))) out.push('cord');
-  if (has('forge') && /\b(iron|steel|metal|brass|copper|bronze|nails?|wire)\b/i.test(own)) out.push('metal');
+  if (/\b(dark metal|metal blade)\b/i.test(own) || has('forge') && /\b(iron|steel|metal|brass|copper|bronze|nails?|wire)\b/i.test(own)) out.push('metal');
   if (/\b(glass|bottle|jar|lens|magnifying)\b/i.test(own)) out.push('glass');
-  if (has('fire') || /\b(lantern|lamp|candle)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'lantern')) out.push('light');
+  for (const [k, re] of [['bark', /\bbark\b/i], ['bone', /\b(bones?|antlers?)\b/i], ['feather', /\bfeathers?\b/i], ['cloth', /\b(cloth|linen|canvas|fabric)\b/i], ['paper', /\b(papyrus|paper|reed sheet)\b/i], ['resin', /\b(resin|pitch|wax)\b/i], ['charcoal', /\b(charcoal|soot|burnt bone)\b/i], ['ochre', /\b(ochre|red powder)\b/i], ['lime', /\b(quicklime|white crumbling lumps|lime plaster)\b/i]]) if (re.test(own)) out.push(k);
+  if (fire.lit(m) || has('fire') || /\b(lantern|lamp|candle)\b/i.test(own) || (m.creations || []).some((c) => c.kind === 'lantern')) out.push('light');
   return out;
 }
 
@@ -1360,7 +1362,7 @@ export async function resolveTry(sim, m, req, now, env, memory, fetchFn = fetch)
   try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = x; } } catch { /* the island is quiet this time */ }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
-  if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake)) v.what = burnt.fact; }
+  if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || (burnt.made || []).length)) v.what = burnt.fact; }
   if (moved) v = { ...(v || { what: moved.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: [] };
   if (!v) return same('TRY: nothing came of it this time. You can try again soon.');
   const t = trial.applyTry(m, req, can.items, v, now);
@@ -1787,7 +1789,7 @@ export function publicState(sim, m, now) {
     tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
     trip: m.trip && trip.phaseOf(m.trip, now) ? { phase: trip.phaseOf(m.trip, now).id, good: !!m.trip.good } : null,
-    tech: techOf(m),
+    tech: { ...techOf(m), groups: craftsPublic(m) },
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: materialsOf(m).map((k) => ({ id: k, label: MATERIALS[k].label })),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...p, now: weathering.conditionOf(p).text })),
