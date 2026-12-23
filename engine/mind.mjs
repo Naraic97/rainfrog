@@ -2,6 +2,7 @@
 // interested in and wants, what it looks up at the cafe, and what visitors leave for it.
 // No dependencies. Imported by wake.mjs.
 
+import { CRAFT_BOOKS, craftBooksFor, bodyOf, bestPart, craftUrl } from './craft.mjs';
 import { bookFor } from './books.mjs';
 import * as life from '../docs/life.js';
 import { WILD_SETS } from './wildsounds.mjs';
@@ -212,7 +213,7 @@ export const SOURCES = ['wikipedia', 'wikibooks', 'how', 'dictionary', 'books', 
 export const SOURCE_NEEDS = { library: 'library', poetry: 'library', sounds: 'listening' };
 export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube));
 export function parseSource(topic) {
-  const m = String(topic || '').match(/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]\s*(.+)$/i);
+  const m = String(topic || '').match(/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how|craft)\s*[:\-]\s*(.+)$/i);
   return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
 }
 // does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
@@ -318,7 +319,7 @@ async function fullArticle(base, title, getJson, max) {
 
 // the part of an article that says how something is done (a section on method, technique, process, making...), as plain text
 // the words in a question that carry its meaning, cut to a stem so "soaking" finds "soaked"
-const HOW_STOP = new Set(['how', 'what', 'the', 'and', 'with', 'from', 'into', 'that', 'this', 'made', 'make', 'making', 'done', 'does', 'people', 'first', 'long', 'ago', 'simple', 'simply', 'way', 'ways', 'about', 'using', 'used', 'get', 'getting']);
+const HOW_STOP = new Set(['how', 'what', 'the', 'and', 'with', 'from', 'into', 'that', 'this', 'made', 'make', 'making', 'done', 'does', 'people', 'first', 'long', 'ago', 'simple', 'simply', 'way', 'ways', 'about', 'using', 'used', 'get', 'getting', 'hand', 'hands', 'without', 'over', 'when', 'keep', 'work', 'working', 'together', 'things', 'thing']);
 export const queryStems = (q) => [...new Set(String(q || '').toLowerCase().match(/[a-z]{4,}/g) || [])].filter((w) => !HOW_STOP.has(w)).map((w) => w.slice(0, 5));
 const stemHits = (stems, t) => { const x = String(t || '').toLowerCase(); return stems.filter((w) => x.includes(w)).length; };
 
@@ -379,15 +380,29 @@ export function linksIn(partText, titles, own = '', max = 30) {
   return Array.from({ length: Math.min(max, out.length) }, (_, i) => out[Math.floor(i * step)][1]);
 }
 async function browseOnce(topic, opts = {}) {
-  const r = await browsePage(topic, opts); if (!r.article) return r;
+  const r = await browsePage(topic, opts); if (!r.article || r.source === 'craft') return r;
   const base = r.source === 'wikibooks' ? (opts.wikibooksBase || 'https://en.wikibooks.org') : (opts.wikiBase || 'https://en.wikipedia.org');
   const d = await getJson(`${base}/w/api.php?action=query&prop=links&plnamespace=0&pllimit=500&format=json&redirects=1&titles=${encodeURIComponent(r.article.title)}`).catch(() => null), pg = d && d.query && Object.values(d.query.pages || {})[0];
   const links = linksIn(r.extract, ((pg && pg.links) || []).map((l) => l.title), r.article.title); if (links.length) r.article.links = links;
   return r;
 }
 const NO_PICTURE = /\b(sex\w*|porn\w*|erotic\w*|nud(?:e|ity)|genital\w*|penis\w*|vagina\w*|vulva\w*|breasts?|anus|orgasm|masturbat\w*|torture|execution|massacre|genocide|lynching|corpse|cadaver|mutilat\w*|decapitat\w*|suicide|self-harm|gore)\b/i;
+// an old craft book, opened at the part about what he asked. Two books at most, and if neither will load he gets the encyclopedia as before
+async function craftPage(q, opts, found = 0) {
+  const stems = queryStems(q); if (!stems.length) return null; let best = null;
+  for (const b of craftBooksFor(stems).slice(0, 2)) {
+    const full = await getText(craftUrl(b.id), 12000).catch(() => ''); if (!/PROJECT GUTENBERG/i.test(String(full))) continue;
+    const parts = articleParts(bodyOf(full)), hit = bestPart(parts, stems); if (hit.i >= 0 && hit.found >= Math.min(2, stems.length) && hit.found >= found && (!best || hit.score > best.hit.score)) best = { b, parts, hit };
+  }
+  if (!best) return null; const { b, parts, hit } = best, out = { source: 'craft', query: q, results: [b.title], title: `${b.title}, by ${b.by}`, extract: '', thumb: null, url: `https://www.gutenberg.org/ebooks/${b.id}`, error: null }; putPart(out, b.title, parts, hit.i); return out;
+}
 async function browsePage(topic, opts = {}) {
   const { source, q } = parseSource(topic);
+  if (source === 'craft') { // going on with one of the old books
+    const b = CRAFT_BOOKS.find((x) => x.title === (opts.open && opts.open.title)), full = b ? await getText(craftUrl(b.id), 12000).catch(() => '') : '', parts = full ? articleParts(bodyOf(full)) : []; const o = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
+    if (!parts.length) { o.error = 'The page would not load just now. It is still there for another time.'; return o; }
+    o.title = `${b.title}, by ${b.by}`; o.results = [b.title]; o.url = `https://www.gutenberg.org/ebooks/${b.id}`; putPart(o, b.title, parts, openPart(parts, opts.open)); return o;
+  }
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
   const none = () => { out.error = 'Nothing came up for that.'; return out; };
   try {
@@ -419,7 +434,7 @@ async function browsePage(topic, opts = {}) {
       if (thing && words.length > 1) { const s2 = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(thing)}&limit=5`).catch(() => null); s.pages = [...(s.pages || []), ...((s2 && s2.pages) || []).filter((p) => !(s.pages || []).some((x) => x.title === p.title))]; }
       // a page named for the thing comes before one that only mentions it (rawhide before a mallet with a rawhide head)
       const only = (t) => { const w = String(t || '').toLowerCase().replace(/\([^)]*\)/g, '').match(/[a-z]{3,}/g) || [], st = queryStems(q); return w.length > 0 && w.every((x) => st.some((y) => x === y || (x.startsWith(y) && x.length <= y.length + 3))); }, named = (t) => stemHits(queryStems(q), t) + (only(t) ? 1.5 : 0), pages = realPages(s.pages || [], q, true).filter((p) => !NEWSY.test(`${p.title} ${p.description || ''}`)).map((p, i) => [p, i]).sort((a, b) => named(b[0].title) - named(a[0].title) || a[1] - b[1]).map(([p]) => p).slice(0, 4);
-      if (!pages.length) return none();
+      if (!pages.length) return (opts.paged && await craftPage(q, opts)) || none();
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
       const stems = queryStems(q);
       let best = null, missed = 0;
@@ -432,6 +447,7 @@ async function browsePage(topic, opts = {}) {
         if (!best || score > best.score) best = { score, page, passage };
         if (score >= stems.length + 2 || (!named(page.title) && score >= Math.max(2, stems.length))) break;
       }
+      if (opts.paged) { const old = await craftPage(q, opts, best ? stemHits(stems, best.passage) : 0); if (old) return old; }
       if (best) { out.title = `${text(best.page.title, 80)}: how it is done`; out.extract = best.passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(best.page.title).replace(/ /g, '_'))}`; }
       // the page itself, opened at the part that tells how, so he can go on from there
       if (best && opts.paged) { const name = String(best.page.title), parts = articleParts(best.page.extract), h = best.passage.split('. ')[0]; if (parts.length) { out.title = text(name, 100); const n = (opts.pages || {})[name]; putPart(out, name, parts, n ? openPart(parts, { next: n }) : openPart(parts, { heading: h })); } }

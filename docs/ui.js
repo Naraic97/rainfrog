@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzzs';
-import { makeSound } from './sound.js?v=20261221zzzs';
-import { updateReadFx } from './readfx.js?v=20261221zzzs';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzs';
-import { makeRadioUI } from './radioui.js?v=20261221zzzs';
-import { dialText } from './dial.js?v=20261221zzzs';
-import { renderArt } from './art.js?v=20261221zzzs';
-import { renderInterestsTab } from './interests.js?v=20261221zzzs';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzs';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzzt';
+import { makeSound } from './sound.js?v=20261221zzzt';
+import { updateReadFx } from './readfx.js?v=20261221zzzt';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzt';
+import { makeRadioUI } from './radioui.js?v=20261221zzzt';
+import { dialText } from './dial.js?v=20261221zzzt';
+import { renderArt } from './art.js?v=20261221zzzt';
+import { renderInterestsTab } from './interests.js?v=20261221zzzt';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzt';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -540,7 +540,7 @@ function showCafe(atScreen) {
   if (b.title) {
     body.append(el('h3', '', b.title));
     if (b.thumb && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(b.thumb)) { const im = document.createElement('img'); im.src = b.thumb; im.alt = ''; body.append(im); }
-    if (b.article) body.append(el('small', '', `${b.article.of > 1 ? `Part ${b.article.part} of ${b.article.of} · ` : ''}from Wikipedia, CC BY-SA`));
+    if (b.article) body.append(el('small', '', `${b.article.of > 1 ? `Part ${b.article.part} of ${b.article.of} · ` : ''}${b.source === 'craft' ? 'an old book, Project Gutenberg' : 'from Wikipedia, CC BY-SA'}`));
     body.append(el('p', b.book || b.source === 'poetry' ? 'passage' : '', b.extract || ''));
     if (b.seen) body.append(el('p', 'quiet', 'What he saw in the picture: ' + b.seen));
     // a real recording: the frog is given the description, and you can hear the clip it is listening to

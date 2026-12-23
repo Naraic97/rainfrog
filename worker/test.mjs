@@ -3347,3 +3347,15 @@ test('he works with what is on his shelves or lying about without carrying it fi
   // he is told what is so: what he has never touched, and that a jar is not glass to build with
   assert.match(brain.untouched({ ...m, tries: [1, 2, 3].map(() => ({ names: ['a scrap of leather'] })) }), /3 were with a scrap of leather.*never tried anything with: .*flint flake/s); assert.ok(!brain.materialsOf({ ...m, pack: [{ id: 'p1', name: 'a jar of mismatched buttons' }] }).includes('glass')); assert.ok(brain.materialsOf({ ...m, pack: [{ id: 'p1', name: 'a piece of green glass' }] }).includes('glass'));
 });
+
+test('asking how opens an old craft book at the part about it, and he can read on in it', async () => {
+  const M = await import('../engine/mind.mjs'), C = await import('../engine/craft.mjs'), old = globalThis.fetch; assert.equal(new Set(C.CRAFT_BOOKS.map((b) => b.id)).size, C.CRAFT_BOOKS.length);
+  const fill = (w) => `The boys talked of ${w} all the way home, and it was late. `.repeat(60), book = `*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nCONTENTS\n\nRawhide 12\n\n${fill('birds')}\n\n${'The hide is wetted, then pulled and rubbed over a post until it is soft and quite dry. Rawhide worked so stays pliable. '.repeat(25)}\n\n${fill('supper')}\n\n*** END OF THE PROJECT GUTENBERG EBOOK X ***`;
+  globalThis.fetch = async (u) => { u = String(u); if (u.includes('gutenberg.org')) return { ok: true, status: 200, text: async () => book }; const b = u.includes('search/page') ? { pages: [{ key: 'Rawhide', title: 'Rawhide', description: 'Untanned hide' }] } : { query: { pages: { 1: { title: 'Rawhide', extract: `Rawhide is a hide.\n\n== Uses ==\n${'Rawhide mallets are used by jewellers. '.repeat(20)}` } } } }; return { ok: true, status: 200, json: async () => b }; };
+  try {
+    const r = await M.browse('how: softening rawhide by hand', { paged: true }); assert.equal(r.source, 'craft'); assert.match(r.extract, /rubbed over a post/); assert.doesNotMatch(r.extract, /CONTENTS/); assert.ok(r.article.of > 2);
+    const sim = { ...life.initialState(T0, 1337, ['cafe']), abilities: ['cafe'], act: { start: T0, segs: [{ k: 'do', use: 'browse', start: T0, end: T0 + 300_000, at: life.PLACES.cafe }] } }, m = await brain.browseStep(sim, { ...brain.emptyMind(), pendingLookup: { topic: 'how: softening rawhide by hand', more: ['read on'], at: T0 } }, T0 + 1000, M.browse, {}, null), m2 = await brain.browseStep(sim, m, T0 + 100_000, M.browse, {}, null);
+    assert.equal(m2.browsing.article.title, m.browsing.article.title); assert.equal(m2.browsing.article.part, m.browsing.article.part + 1);
+    assert.notEqual((await M.browse('how: mending a bicycle', { paged: true })).source, 'craft', 'nothing in the old books: the encyclopedia');
+  } finally { globalThis.fetch = old; }
+});

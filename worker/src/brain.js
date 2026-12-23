@@ -1114,7 +1114,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   // heard a real recording: that is practice at anything to do with sound and calls
   if (page.audio) m = practiseOn(m, skillsOf(sim, m).filter((k) => life.mentions(`${page.title} ${page.extract} call song sound`, k.name)).map((k) => k.key), 4);
   // how far into each page he has got. At the end it goes back to the beginning, for another time
-  if (page.article) { const a = page.article; m = { ...m, pages: Object.fromEntries([...Object.entries(m.pages || {}).filter(([k]) => k !== a.title), [a.title, { next: a.part >= a.of ? 0 : a.part, part: a.part, of: a.of, at: now, source: page.source === 'wikibooks' ? 'wikibooks' : 'wikipedia' }]].slice(-20)) }; }
+  if (page.article) { const a = page.article; m = { ...m, pages: Object.fromEntries([...Object.entries(m.pages || {}).filter(([k]) => k !== a.title), [a.title, { next: a.part >= a.of ? 0 : a.part, part: a.part, of: a.of, at: now, source: page.source === 'wikibooks' || page.source === 'craft' ? page.source : 'wikipedia' }]].slice(-20)) }; }
   let reading = m.reading || {};
   if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, far: page.book.far, at: now } };
   const verb = page.audio ? 'listened to' : page.book ? (page.book.done ? 'read the last of' : 'read some more of') : 'read about';
