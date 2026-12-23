@@ -39,8 +39,8 @@ export function craftStep(sim, m, now) {
   const why = craftsWhy(m); let have = m.crafted || {}, by = m.craftedBy || {}, turned = false;
   // the old list was ticked off from any word anywhere. Once, everything on it with nothing to show for it is taken off again
   if (m.craftRev !== REV && Object.keys(have).length) { have = Object.fromEntries(Object.entries(have).filter(([id]) => why[id] || (!BY_NAME.has(id) && id !== 'house'))); turned = true; }
-  const fresh = Object.keys(why).filter((id) => !have[id]), named = Object.entries(why).filter(([id, n]) => typeof n === 'string' && !by[id]);
+  const fresh = Object.keys(why).filter((id) => !have[id]), named = Object.entries(why).filter(([id, n]) => typeof n === 'string' && by[id] !== n);
   if (!fresh.length && !named.length && !turned) return m;
   return { ...m, craftRev: REV, crafted: { ...have, ...Object.fromEntries(fresh.map((id) => [id, now])) }, craftedBy: { ...by, ...Object.fromEntries(named) } };
 }
-export const craftsPublic = (m) => { const why = craftsWhy(m), have = m.craftRev === REV ? { ...(m.crafted || {}) } : {}, by = m.craftedBy || {}; for (const id of Object.keys(why)) have[id] = have[id] || 1; return Object.entries(CRAFTS).map(([name, l]) => ({ name, items: l.map(([id, label]) => ({ label, done: !!have[id], ...(have[id] && (by[id] || typeof why[id] === 'string') ? { by: by[id] || why[id] } : {}) })) })); };
+export const craftsPublic = (m) => { const why = craftsWhy(m), have = m.craftRev === REV ? { ...(m.crafted || {}) } : {}, by = m.craftedBy || {}; for (const id of Object.keys(why)) have[id] = have[id] || 1; return Object.entries(CRAFTS).map(([name, l]) => ({ name, items: l.map(([id, label]) => ({ label, done: !!have[id], ...(have[id] && (by[id] || typeof why[id] === 'string') ? { by: typeof why[id] === 'string' ? why[id] : by[id] } : {}) })) })); };

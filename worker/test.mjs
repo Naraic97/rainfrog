@@ -3475,6 +3475,7 @@ test('what he can make things from is what he really holds: words about a thing 
   const old = C.craftStep({}, { ...m, crafted: { door: 5, house: 5, flake: 7, ember: 9, claypot: 3 } }, T0); assert.deepEqual(Object.keys(old.crafted).filter((k) => ['door', 'house'].includes(k)), []); assert.equal(old.crafted.flake, 7); assert.equal(old.crafted.ember, 9); assert.equal(C.craftStep({}, old, T0 + 5), old);
   const gone = { ...old, workshop: { items: [] }, creations: [] }; assert.ok(C.craftsPublic(gone).flatMap((x) => x.items).find((x) => x.label === 'carving').done);
   assert.equal(brain.publicState(life.initialState(T0, 1337), m, T0).materials.find((x) => x.id === 'leather').from[0], 'a scrap of leather');
+  const wrong = { ...old, craftedBy: { ...old.craftedBy, skin: 'clay thing' } }; assert.equal(C.craftsPublic(wrong).flatMap((x) => x.items).find((x) => x.label === 'working a skin').by, 'dried rawhide cap'); assert.equal(C.craftStep({}, wrong, T0 + 9).craftedBy.skin, 'dried rawhide cap');
 });
 
 test('a drum he has set down is a hollow shell until he has really got a skin to stay on one; a drum he was given is a drum', async () => {
