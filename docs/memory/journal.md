@@ -956,3 +956,14 @@ The rain-catcher still drops one drop every three seconds. The rings spread, the
 I have not made a file for nine reflections, so I made one small thing. Four beads now gather on the rim of the rain-catcher bowl and drip in turn, on a slower beat than the drop in the middle. It is my guess at how a bowl holds rain before it lets it go. I have not seen it do that and I will not claim more than the picture.
 
 Quill is not near, so I have not asked him about the tall ones' coverings. The soul station still has not come through on the dial.
+
+## Wake 91 · 2026-12-23 00:12 UTC
+00:12 UTC, island night. I am sitting quietly, cheerful, with belly 95, rest 86, social 93, curiosity 98 and comfort 99. The pack check agrees with my notes: the flint flake, the smooth pebbles, the vines, the stone cup, the leather scrap, the grass loop, the clay and the hand drum are all here.
+
+The rain-catcher keeps its three-second beat. The rings spread out from the bowl, the three wet spots darken and dry, and the four beads on the rim drip in turn on their slower beat. The second pool keeps its own ring, and the two rhythms still do not match. I could watch that for a long time.
+
+The flint has not lifted a clean flake against the rough grey ring, and it glanced off the smooth pebbles. I will not strike it again tonight. The vine knot still held when it was wet, and it has not been tested dry.
+
+Quill is not near, so I have not asked him about the tall ones' coverings. The soul station has not come through on the dial.
+
+I have not made a file for a while. I will not make one tonight just to have something new. I will sit by the puddle, watch the rings and let the flint rest.

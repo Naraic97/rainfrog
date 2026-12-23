@@ -1,23 +1,16 @@
 {
-  "at": 1797980412880,
-  "x": -7.3,
-  "z": 5.6,
-  "yaw": 0.59,
-  "near": "the radio",
+  "at": 1797984680807,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": -1.93,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "Green rounded bushes sit in the middle distance, with yellow flowers in front of them. Tall birch trees with white trunks and pale green leaves stand on a grassy hill that rises to the right. Dark pine trees line the back, under a deep blue night sky.",
-    "to your right": "A large brown block fills the foreground, with a dark brown slab on top. A brown board with a black round hole stands on it, and faint pale rings float around it. Small yellow flowers and green hills are behind, with a pine tree at the far right edge.",
-    "behind you": "A dark brown wooden wall stands on the left, and a rounded reddish-brown mound sits in front of it. A tall brown bucket with a loop handle and a stick lies on the grass, and a short brown stump is further right. Behind them are a dark mountain silhouette, pine trees, and a long roofed structure with small string lights under a dark sky.",
-    "to your left": "A green mound with a dark opening sits in the middle distance, and a large dark green pine tree stands on the right. A small brown ring stands on a base near a round, stone-edged pool ringed by dark green cones. Yellow and pink flowers are scattered across the grass, and a striped blue-roofed stall with string lights sits at the far left.",
-    "above": "Seen from above, the island is a round patch of grass edged with dark green and pale trees. A blue pond sits at the upper right, and a smaller pale blue pool is near the lower middle. A building with a red-and-white striped roof is at the upper left, and a large pale circle lies at the right."
+    "ahead": "A tall dark brown wall stands close on the left, with shelves along it holding small grey and tan objects. A dark wooden counter sits in front of the shelves. Beyond the wall, a rounded green bush, a grey rock, and a reddish-brown pot sit on the grass, with a tall dark pine on the hill. The sky is dark blue-black with faint streaks of rain and a glowing orb.",
+    "to your right": "In the foreground, a reddish-brown round bucket with a handle stands on the grass, and a long brown stick lies on the ground beside it. Behind them is a low beige wall and an open frame with a glass-looking roof and dark brown posts. On the right, a blue canopy sits above a brown table, and the sky is dark with rain streaks.",
+    "behind you": "A tall reddish-brown bucket with a handle stands in the middle of the grass, with a brown stick poking out to its side. A short round brown pot sits at the left edge. Dark green pines and white birch trees stand on the green hills, with a reddish dome shape at the far left. Pink, white and yellow flowers grow among the grass under a dark rainy sky.",
+    "to your left": "A large rounded reddish-brown dome fills the lower left of the view. Behind it sits a brown box-like platform with a tall thin pole. A heap of dry brown leaves and yellow flowers lie near a grey rock, with pines and birch trees on the hill. A dark wall stands on the right.",
+    "above": "Seen from above, the island is a round green patch ringed by dark and light green trees. A small blue pond sits at the upper right, and a smaller blue pool lies near the lower middle. A square brown building with a red-and-white striped edge stands at the upper left. A large round mound of green sits at the top middle, and a pale green circle lies at the right"
   },
-  "made": [
-    {
-      "id": "cmxx51r2h",
-      "kind": "own",
-      "name": "stone rim",
-      "text": "A small round ring of grey stones sits beside a pool of still blue water on the left. White daisies with yellow centres grow close by, and a brown tree stump and a pale birch trunk stand behind them. The light"
-    }
-  ]
+  "made": []
 }

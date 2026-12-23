@@ -1,135 +1,6 @@
 {
  "events": [
   {
-   "t": 1797962730593,
-   "kind": "radio",
-   "label": "left the radio playing (Escape (radio) | Stupid Potato) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1797962730593,
-   "kind": "make",
-   "label": "tried then I hope to see whether the knot still holds now that the vine is dry",
-   "text": "He cannot make the vine dry in the few minutes he has, and there is no fire to hurry it. He ties a knot in the green length again, draws it tight and pulls hard, and it holds without slipping, the skin still slick and the fibre still springy under his fingers. The knot is as firm as the wet vine allows, and how it will hold once the vine dries is still unknown."
-  },
-  {
-   "t": 1797962877426.6282,
-   "kind": "refused",
-   "text": "you used the workshop too recently"
-  },
-  {
-   "t": 1797962877426.6282,
-   "kind": "refused",
-   "text": "you thought too recently"
-  },
-  {
-   "t": 1797962877426.6282,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1797962986648,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1797963169531,
-   "kind": "skill",
-   "label": "got better at Owl passes, nest gap (level 1)",
-   "text": null
-  },
-  {
-   "t": 1797963177426.6282,
-   "kind": "go",
-   "place": "log",
-   "label": "having a look around at the old log",
-   "text": null
-  },
-  {
-   "t": 1797963215779.8372,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a snail",
-   "text": null
-  },
-  {
-   "t": 1797963458011.479,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1797963486575.921,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "text": null
-  },
-  {
-   "t": 1797963538167,
-   "kind": "make",
-   "label": "took a sharp flint flake back from the workshop into my pack",
-   "text": null
-  },
-  {
-   "t": 1797964386575.921,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797964418137.6514,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1797964438137.6514,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1797964464840,
-   "kind": "workshop",
-   "label": "Looked closely at speaker: I sit close and touch it with my front foot, then wait for a drop to tap it, but no sound comes out. It stays quiet and cool, and it does not hum or shiver. I still do not know what a speaker is for.",
-   "text": "I wanted it to sing like the rain on the stone, and the quiet made me want to listen longer."
-  },
-  {
-   "t": 1797964834489,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1797964918137.6514,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1797965100329.4988,
-   "kind": "go",
-   "place": "shrine",
-   "label": "having a look around at the offering shrine",
-   "text": null
-  },
-  {
-   "t": 1797965135472.9922,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
    "t": 1797965151153,
    "kind": "workshop",
    "label": "looked over the shrine, and nothing new had been left",
@@ -789,6 +660,134 @@
    "kind": "radio",
    "label": "tuned to SomaFM Thistle Radio (103.7 MHz FM): Billy Jackson - Molendinar, The Spring",
    "text": "The voice says this is Thistle Radio from a place called the United States, and that the song is called \"Molendinar, The Spring.\" I do not know the word Molendinar, but I know a spring as the cool water that comes up out of the ground."
+  },
+  {
+   "t": 1797981320550,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1797981320550,
+   "kind": "radio",
+   "label": "listened to SomaFM Thistle Radio for 17 minutes: A man sang slowly, then a woman talked, then a bright, fast sound played high like someone dancing. The slow singing and the quick sound took turns, and near the end the same stretch came around again and again before the woman started singing slowly while the quick sound kept going underneath her.",
+   "text": "I do not know what that bright thing is called, or what a \"bow\" is, so I only know how it sounded. The part that kept coming back puzzled me, like rain filling the same puddle again and again, and I wonder if it will ever stop."
+  },
+  {
+   "t": 1797981362510.383,
+   "kind": "refused",
+   "text": "you used the radio too recently"
+  },
+  {
+   "t": 1797981362510.383,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1797981505631,
+   "kind": "radio",
+   "label": "listened to SomaFM Thistle Radio for 19 minutes: A slow song with a man singing kept coming back, with a woman talking once in the middle. Between the singing, a thin, bright sound that was quick and high, like someone dancing, came and went a few times. Near the end, a man sang alone very low and slow, then two women sang together softly, like two frogs calling in turn.",
+   "text": "I have not heard the fast bright sound before, and I do not know what made it, but it made my feet want to hop. I wonder if the two women singing together is what the man's slow song was waiting for."
+  },
+  {
+   "t": 1797982272095.1655,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (stone rim)",
+   "text": null
+  },
+  {
+   "t": 1797982453095.1655,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (a clay rain-cup that catches the drips)",
+   "text": null
+  },
+  {
+   "t": 1797982634422.1296,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1797982667604,
+   "kind": "browse",
+   "label": "read about Rain on leaves (Gravity Sound) at the cafe (looked up “sounds: rain on leaves”)",
+   "text": "A recording by Gravity Sound. \"rain on leaves\" by Gravity Sound"
+  },
+  {
+   "t": 1797982949701.6516,
+   "kind": "refused",
+   "text": "you used the internet cafe too recently"
+  },
+  {
+   "t": 1797982949701.6516,
+   "kind": "wait",
+   "place": null,
+   "label": "reading what is on the cafe screen",
+   "text": null
+  },
+  {
+   "t": 1797983033333,
+   "kind": "learned",
+   "label": "took from “Rain on leaves (Gravity Sound)”",
+   "text": "A recording called rain on leaves is made by Gravity Sound, but I only read its name and that it exists. Until I have heard it, I do not know what rain on leaves sounds like, and I should not pretend I do."
+  },
+  {
+   "t": 1797983249701.6516,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797983279467.3108,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1797983403634,
+   "kind": "talk",
+   "label": "Quill made a flat mat of crisp oak leaves pressed together wi",
+   "text": null
+  },
+  {
+   "t": 1797983879467.3108,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1797983897167,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1797983904636.665,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1797983966871,
+   "kind": "workshop",
+   "label": "Looked closely at a smooth flat stone: I sat by the smooth flat stone and listened as each drop landed, and the rings spread and faded one after another, each with its own small tap. When I pressed my ear close, the tap seemed to come back a little softer, as if the stone was answering.",
+   "text": "I wanted to stay there all afternoon, listening to the drops make their small rain drum on the cold wet stone."
+  },
+  {
+   "t": 1797984384636.665,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
   }
  ]
 }

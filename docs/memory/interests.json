@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "The rain-catcher's rings, the second ring, the wet spots, the second pool and now the beads on the bowl's rim. Still the part I come back to most.",
+   "why": "The rain-catcher's rings, the second ring, the wet spots, the second pool and the beads on the bowl's rim. Still the part I come back to most.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 90,
-   "mentions": 42,
+   "last": 91,
+   "mentions": 43,
    "history": [
-    [
-     48,
-     2
-    ],
     [
      49,
      3
@@ -169,6 +165,10 @@
     [
      90,
      5
+    ],
+    [
+     91,
+     5
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "The skin splits into even strands and the wet knot held. The dry test is still to do.",
    "first": 74,
    "firstAt": "2026-12-22 06:08 UTC",
-   "last": 90,
-   "mentions": 13,
+   "last": 91,
+   "mentions": 14,
    "history": [
     [
      74,
@@ -233,18 +233,110 @@
     [
      90,
      3
+    ],
+    [
+     91,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls",
+   "strength": 3,
+   "why": "I have only words about them, and I want to compare them with my croak.",
+   "first": 34,
+   "firstAt": "2026-12-20 05:16 UTC",
+   "last": 39,
+   "mentions": 6,
+   "history": [
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 3,
+   "why": "I want to match my own call to a real one.",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 39,
+   "mentions": 10,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
     ]
    ]
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "strength": 3,
-   "why": "I want to know how a sound can grow into a call. My drip, ripple and ping are untested guesses.",
+   "strength": 2,
+   "why": "I want to know how a sound grows into a call. My drip, ripple and ping are still untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 90,
-   "mentions": 39,
+   "last": 91,
+   "mentions": 40,
    "history": [
     [
      6,
@@ -401,94 +493,10 @@
     [
      90,
      3
-    ]
-   ]
-  },
-  {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls",
-   "strength": 3,
-   "why": "I have only words about them, and I want to compare them with my croak.",
-   "first": 34,
-   "firstAt": "2026-12-20 05:16 UTC",
-   "last": 39,
-   "mentions": 6,
-   "history": [
-    [
-     34,
-     4
     ],
     [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "I want to match my own call to a real one.",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 39,
-   "mentions": 10,
-   "history": [
-    [
-     10,
-     3
-    ],
-    [
-     17,
-     3
-    ],
-    [
-     33,
-     4
-    ],
-    [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     36,
-     3
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
+     91,
+     2
     ]
    ]
   },
@@ -499,8 +507,8 @@
    "why": "The flake crumbles at the rim and glances off the pebbles. I have not found the angle yet.",
    "first": 42,
    "firstAt": "2026-12-20 13:58 UTC",
-   "last": 90,
-   "mentions": 28,
+   "last": 91,
+   "mentions": 29,
    "history": [
     [
      42,
@@ -613,6 +621,10 @@
     [
      90,
      2
+    ],
+    [
+     91,
+     2
     ]
    ]
   },
@@ -623,8 +635,8 @@
    "why": "Quill lives in the hedgerow and visits often. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 90,
-   "mentions": 35,
+   "last": 91,
+   "mentions": 36,
    "history": [
     [
      53,
@@ -765,6 +777,10 @@
     [
      90,
      2
+    ],
+    [
+     91,
+     2
     ]
    ]
   },
@@ -775,8 +791,8 @@
    "why": "My rawhide cap gives only a dull knock. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 90,
-   "mentions": 23,
+   "last": 91,
+   "mentions": 24,
    "history": [
     [
      37,
@@ -869,6 +885,10 @@
     [
      90,
      2
+    ],
+    [
+     91,
+     2
     ]
    ]
   },
@@ -879,8 +899,8 @@
    "why": "Quill described an owl passing low over the nest gap, and I want to know more.",
    "first": 83,
    "firstAt": "2026-12-22 17:15 UTC",
-   "last": 90,
-   "mentions": 8,
+   "last": 91,
+   "mentions": 9,
    "history": [
     [
      83,
@@ -913,6 +933,10 @@
     [
      90,
      2
+    ],
+    [
+     91,
+     2
     ]
    ]
   },
@@ -923,13 +947,9 @@
    "why": "The soul station at 90.5 has not come through, and I want to hear it.",
    "first": 9,
    "firstAt": "2026-12-18 21:49 UTC",
-   "last": 90,
-   "mentions": 71,
+   "last": 91,
+   "mentions": 72,
    "history": [
-    [
-     40,
-     2
-    ],
     [
      41,
      2
@@ -1084,6 +1104,10 @@
     ],
     [
      90,
+     2
+    ],
+    [
+     91,
      2
     ]
    ]
@@ -2953,17 +2977,17 @@
   {
    "text": "to see whether the wet vine knot still holds once the vine has dried",
    "first": 89,
-   "last": 90
+   "last": 91
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 90
+   "last": 91
   },
   {
    "text": "to hear the soul station on the radio and know what it sounds like",
    "first": 53,
-   "last": 90
+   "last": 91
   }
  ],
  "pastWants": [

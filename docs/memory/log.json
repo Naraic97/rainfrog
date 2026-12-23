@@ -3235,5 +3235,39 @@
    "radio singing"
   ],
   "unlocked": []
+ },
+ {
+  "n": 91,
+  "at": "2026-12-23T00:12:41.598Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": null,
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "00:12 UTC, island night. I am sitting quietly, cheerful, with belly 95, rest 86, social 93, curiosity 98 and comfort 99. The pack check agrees with my notes: the flint flake, the smooth pebbles, the vines, the stone cup, the leather scrap, the grass loop, the clay and the hand drum are all here.\n\nThe rain-catcher keeps its three-second beat. The rings spread out from the bowl, the three wet spots darken and dry, and the four beads on the rim drip in turn on their slower beat. The second pool keeps its own ring, and the two rhythms still do not match. I could watch that for a long time.\n\nThe flint has not lifted a clean flake against the rough grey ring, and it glanced off the smooth pebbles. I will not strike it again tonight. The vine knot still held when it was wet, and it has not been tested dry.\n\nQuill is not near, so I have not asked him about the tall ones' coverings. The soul station has not come through on the dial.\n\nI have not made a file for a while. I will not make one tonight just to have something new. I will sit by the puddle, watch the rings and let the flint rest.",
+  "plan": [
+   "go puddle",
+   "wait 10",
+   "think: the rings are the part of the island I keep coming back to, and the flint can rest"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "vines and fibres",
+   "sounds",
+   "flint",
+   "hedgehogs",
+   "drum skins",
+   "Owl passes, nest gap",
+   "radio singing"
+  ],
+  "unlocked": []
  }
 ]
