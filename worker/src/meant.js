@@ -1,3 +1,4 @@
+import { upNow } from './notice.js';
 // When he says that he will read about a thing, he goes and reads about it. What about is in his own words, and nothing is added to them but what he was talking of.
 const WILL = /\b(?:i will|i'll|i shall|i am going to|i'm going to|let me|i want to|i mean to|i need to)\b[^.!?]*?\b(look (?:it|this|that|them) up|look up|read (?:more |up )?(?:about|on)|learn (?:more )?about|study)\b([^.!?]*)/i;
 const SMALL = new Set('a an the it is are was were be been am to of on in at for from with by and or but so if then than that this these those there here now first before after again also just only not no nor never yet still my me i you he his him they them their we our what how why when where which who whether does do did has have had can could will would should might may must more most much many some any every all both each other either neither alone enough really right wrong true works work working worked happens happen make makes made making get gets got go goes going take takes keep keeps know learn find guess trust idea ideas note notes says said say think thought want need about up out into over under one two thing things way ways something anything it\'s cafe screen page book read reading look looking today tomorrow soon next while because decides decide rework reworked'.split(/\s+/));
@@ -14,7 +15,11 @@ export function goAndRead(queue, soon, max) {
 }
 
 // with something to look up, going to the cafe is going there to read it: he does not look round the door and leave again
+// he was once told that a thing could not stand by the workshop. It can, on the grass beside it, so he is let go back to it
+const NOROOM = /workshop is only for things that do a job/;
 export function meantStep(sim, m, now) {
+  if ((m.lastProblems || []).some((x) => NOROOM.test(x))) return { sim: upNow(sim, now), m: { ...m, lastProblems: m.lastProblems.map((x) => (NOROOM.test(x) ? 'You never got round to what you were going to make by the workshop. There is room for it on the grass beside it, and nothing in the way.' : x)), nextThinkAt: Math.min(m.nextThinkAt || now, now) } };
+  if (m.leaveRadio) { const m2 = { ...m, leaveRadio: null }, on = ((sim.act || {}).segs || []).some((g) => g.use === 'listen' && now < g.end); return { sim: on ? upNow({ ...sim, queue: (sim.queue || []).filter((s) => !(s.a === 'use' && s.place === 'radio')) }, now) : sim, m: m2 }; }
   const L = m.pendingLookup, q = sim.queue || [], reads = (s) => s.a === 'use' && s.place === 'cafe'; if (!L || now - L.at > 3 * 3600_000 || !(sim.abilities || []).includes('cafe') || q.some(reads)) return { sim, m };
   const i = q.findIndex((s) => s.a === 'go' && s.place === 'cafe'); if (i >= 0) return { sim: { ...sim, queue: q.map((s, k) => (k === i ? { a: 'use', place: 'cafe' } : s)) }, m };
   const there = ((sim.act || {}).segs || []).some((g) => g.k === 'do' && g.use === 'look' && g.place === 'cafe'); return there ? { sim: { ...sim, queue: [{ a: 'use', place: 'cafe' }, ...q] }, m } : { sim, m };

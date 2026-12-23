@@ -14,7 +14,9 @@ import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
 // a frequency written in words or numbers, as someone might leave it in a note: 198 kHz, 93.5 FM, 648 MW, 198 lw
 // stations played lately, so a wider range comes round instead of the same few
-const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
+// some programmes are not sent out to the whole world: all there is then is a voice saying so, over and over
+export const SHUT = /\bNO PROGRAMME\b|\brights (?:restrictions?|reasons)\b|\b(?:programme|content|broadcast)\b[^.]{0,60}\b(?:not available|cannot be (?:played|broadcast|heard)|can't be (?:played|heard))\b/i, SHUT_SAID = 'Only one voice, saying again and again that what is on now cannot be sent here.';
+const recentStations = (radio) => [...Object.entries((radio && radio.shut) || {}).filter(([, t]) => t > Date.now()).map(([n]) => n), ...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
 export { frequenciesIn };
 import { tidyDesign } from './designcheck.js';
@@ -138,6 +140,7 @@ export async function followHear(w, env, fetchFn = fetch) { return hearClip({ st
 export function followNote(m, w, got, now) {
   const r = m.radio; if (!r) return m;
   const day = Math.floor(now / 86400000), old = r.follow && r.follow.stream === w.stream && now - (r.follow.last || r.follow.start) < 12 * 60_000 ? r.follow : { stream: w.stream, station: w.station, start: now, notes: [] };
+  if (got && SHUT.test(got.text || '')) return { ...m, leaveRadio: now, radio: { ...r, shut: { ...(r.shut || {}), [w.station]: now + 2 * 3600_000 }, follow: { ...old, last: now, done: old.notes.length < 2 } } };
   const notes = got && got.text ? [...old.notes, { at: now, text: got.text }].slice(-60) : old.notes;
   return { ...m, radio: { ...r, hearDay: day, hears: (r.hearDay === day ? r.hears || 0 : 0) + 1, follow: { ...old, notes, last: now, piece: (got && got.last) || old.piece || null } } };
 }
@@ -449,11 +452,12 @@ export async function radioStep(sim, m, now, env, o = {}) {
     }
   }
   // he really listens for a little while: what is said, or what the music is like
-  let heardNow = null;
+  let heardNow = null, shut = false;
   const hearsToday = radio.hearDay === day ? radio.hears || 0 : 0;
-  if (st.stream && o.hearFn !== false && hearsToday < HEAR_PER_DAY) { heardNow = await (o.hearFn || hearRadio)(st, env, fetchFn); radio = { ...radio, hearDay: day, hears: hearsToday + 1 }; if (heardNow) st = { ...st, heard: heardNow }; }
+  if (st.stream && o.hearFn !== false && hearsToday < HEAR_PER_DAY) { heardNow = await (o.hearFn || hearRadio)(st, env, fetchFn); radio = { ...radio, hearDay: day, hears: hearsToday + 1 }; if (heardNow && SHUT.test(heardNow)) { heardNow = SHUT_SAID; shut = true; radio = { ...radio, shut: { ...(radio.shut || {}), [st.station ? st.station.name : st.title]: now + 2 * 3600_000 } }; } if (heardNow) st = { ...st, heard: heardNow }; }
   let thought = null, notable = false;
-  if (hasModel(env)) {
+  if (shut) thought = 'There was only a voice saying that what is on now cannot be sent here, again and again. I will leave it and do something else.';
+  else if (hasModel(env)) {
     const system = `You are a small rain frog listening to a real radio in your workshop. It picks up real stations from around the world, and you can hear what is playing. Say what you make of what you hear, in one or two plain sentences, first person. Do not invent facts beyond what the broadcast says. Then on a new line write NOTABLE: yes if you would want to remember it, or NOTABLE: no.\n${mind.NAIVE}`;
     const user = `You are tuned to ${st.station ? st.station.name : BANDS[band].name} (${st.station ? 'a real station' : BANDS[band].blurb}) at ${dialText(st.wave || 'FM', st.freq)}.\n${st.title}\n${st.extract || '(just static and a little hum)'}${heardNow ? `\nWhat comes out of it as you listen: ${heardNow}` : ''}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
     const res = await ask(system, user, env, fetchFn);
@@ -480,7 +484,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   const habit = (radio.plays || {})[k2] >= 3 && (radio.likes || {})[k2] >= 2 || (radio.likes || {})[k2] >= 4;
   if (level >= 6 && habit && band !== 'signal' && !show) { radio = addShow(radio, { band, topic: st.topic, title: st.title }, now); newShow = (radio.shows || []).find((s) => s.at === now) || null; }
   if (st.stream) radio = { ...radio, house: { ...st, at: now } };
-  let out = { ...m, radio };
+  let out = { ...m, radio, ...(shut ? { leaveRadio: now } : {}) };
   if (heardNow && notable) out = { ...out, lessons: addLesson(out.lessons, { at: now, by: 'radio', text: `${st.station ? st.station.name : 'the radio'}: ${heardNow}` }) };
   out = addEvent(out, { t: now, kind: 'radio', label: st.station ? `tuned to ${st.station.name} (${dialText(st.wave || 'FM', st.freq)})${st.nowPlaying ? `: ${st.nowPlaying}` : ''}` : `listened to ${BANDS[band].name}${st.title ? `: ${st.title}` : ''}`, text: thought });
   if (show) out = addEvent(out, { t: now + 1, kind: 'radio', label: `tuned in for its show, ${st.title}`, text: null });

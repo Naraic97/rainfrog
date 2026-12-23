@@ -175,7 +175,10 @@ export function broadcast(band, topic, r, ctx = {}) {
 // SomaFM runs several servers and two formats; when one will not play on someone's phone, the others often do
 // the BBC's own addresses for the same stations, for when the public list that points at them does not answer
 const BBC_POOL = { bbc_radio_four_extra: 26173715, bbc_radio_fourfm: 55057080, bbc_radio_two: 74208725, bbc_6music: 81827798 };
+// the BBC keeps some programmes for the UK. A listener who is in the UK can have the UK sending; anywhere else it is refused, and the one for the world is used
+export const homeFeed = (url) => { const b = /^https:\/\/lsn\.lv\/bbcradio\.m3u8\?station=(\w+)/.exec(url || ''); return b ? `https://lsn.lv/bbcradio.m3u8?station=${b[1]}&bitrate=320000&uk=1` : null; };
 export function alternates(url) {
+  if (/musicradio\.com\/LBCLondon$/.test(url || '')) return ['https://media-ssl.musicradio.com/LBCUK', 'https://media-ssl.musicradio.com/LBC973MP3Low']; if (/planetradio\.co\.uk\/net2national\.aac$/.test(url || '')) return ['https://stream-mz.planetradio.co.uk/net2national.mp3', 'https://stream-al.planetradio.co.uk/net2national.aac'];
   const b = /^https:\/\/lsn\.lv\/bbcradio\.m3u8\?station=(\w+)/.exec(url || ''); if (b && BBC_POOL[b[1]]) return [`https://as-hls-ww-live.akamaized.net/pool_${BBC_POOL[b[1]]}/live/ww/${b[1]}/${b[1]}.isml/${b[1]}-audio%3d96000.norewind.m3u8`];
   const m = /^https:\/\/ice\d\.somafm\.com\/([\w-]+?)-\d+-(?:mp3|aac)$/.exec(url || '');
   if (!m) return [];
@@ -369,7 +372,7 @@ export function makeRadioAudio() {
     // a real station: just play the stream. If it will not play here, fall back to something made up so it is never silent.
     // Some stations will not play in some browsers, so other real stations are tried before anything made up is used.
     if (st.stream && /^https:\/\//.test(st.stream) && typeof Audio !== 'undefined') {
-      const tries = [{ url: st.stream, name: null }, ...alternates(st.stream).map((url) => ({ url, name: null, alt: true })), ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
+      const tries = [...(homeFeed(st.stream) ? [{ url: homeFeed(st.stream), name: null, alt: true, home: true }] : []), { url: st.stream, name: null }, ...alternates(st.stream).map((url) => ({ url, name: null, alt: true })), ...BACKUP_STREAMS.filter((b) => b.url !== st.stream)];
       // a server that gave this device nothing a moment ago is not waited for again
       const quiet = (u) => { try { return (deadHosts.get(new URL(u).host) || 0) > Date.now() - 20 * 60000; } catch (e) { return false; } };
       { const live = tries.filter((t) => t.name || !quiet(t.url)); tries.length = 0; tries.push(...live); }
@@ -401,7 +404,7 @@ export function makeRadioAudio() {
           mine.onended = () => { if (el === mine && i === mark && mine.currentSrc !== SILENT && (heard || at > 0)) { if (again < 3) { again += 1; i -= 1; } next(); } };
           mine.onplaying = () => { if (el === mine && i === mark) tell(t.name ? 'backup' : 'playing', t.name); };
           tell('connecting');
-          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) { deadHosts.set(new URL(t.url).host, Date.now()); if (!t.name) why = `${new URL(t.url).host}: no sound after ${t.alt ? 8 : 12}s`; next(); } }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
+          T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) { if (!t.home) deadHosts.set(new URL(t.url).host, Date.now()); if (!t.name) why = `${new URL(t.url).host}: no sound after ${t.alt ? 8 : 12}s`; next(); } }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
           if (needsHls) {
             loadHls().then((Hls) => {
               if (el !== mine || i !== mark) return;

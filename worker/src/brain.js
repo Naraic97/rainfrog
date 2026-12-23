@@ -319,7 +319,6 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const here = life.pose(sim, now);
   const placeId = Object.keys(life.PLACES).find((id) => life.knows(sim, id) && (id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where)) || null;
   const work = isWorkshopWork(spec);
-  if (!big && !work && placeId === 'workshop') return { error: 'MAKE: the workshop is only for things that do a job there. Put this somewhere else, such as near the shrine or the puddle.' };
   const base = placeId ? life.PLACES[placeId] : { x: here.x, z: here.z };
   // something small made for his home stands in his home
   const indoors = placeId === 'burrow' && !big && !work && spec.kind !== 'plant' && spec.kind !== 'mound' && spec.kind !== 'cairn' && !weathering.isWillow({ name: spec.name || '' });
@@ -332,9 +331,9 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   }
   const door = shelter.forHome({ ...spec, where: placeId }) ? shelter.placeScreen(have) : null; // a screen for his doorway goes by his doorway
   if (door) { const travelMs = (Math.hypot(here.x - door.x, here.z - door.z) / life.SPEED) * 1000; return { go: placeId, creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), ...door, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: life.PLACES[placeId].name, stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } }; }
-  for (let i = 0; i < (big ? 90 : 30); i++) {
+  for (let i = 0; i < (big ? 90 : 40); i++) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
-    const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8);
+    const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8) + (big ? 0 : (i / 40) * 5.5); // no room close by: a little further out. What he makes at the workshop goes on the grass beside it
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
     if (Math.hypot(x, z) > 21 || nearWater(x, z, 0.8)) continue;
     if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < (big ? 3.2 : 1.4))) continue;
@@ -1071,7 +1070,7 @@ export async function hearClip(st, env = {}, fetchFn = fetch, ms = 14_000, o = {
     const model = String(env.AUDIO_MODEL || env.FAST_MODELS || 'gemini-3.8-flash').split(',')[0].trim(), base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
     const g = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: btoa(bin) } }, { text: (o.soFar ? `A small animal who has never met human things is sitting by a radio, following one programme from minute to minute. What it has followed so far: ${o.soFar}\nThis is the next stretch. In two to four short plain sentences, carry on from there: only what is new, who is speaking or playing now, and how it follows on. If one piece of music or one programme has ended and another begun, say so.` : 'This is a stretch of live radio. A small animal who has never met human things is listening. In two to four short plain sentences, tell it what is there.') + ' If people are talking: how many, how they sound, and the gist of what they are talking about, in your own simple words, explaining any hard word. If it is music: how fast, high or low, what kinds of sounds make it, and the feeling of it. Never write out words of a song or repeat what is said word for word. If it is an advert or unclear, say so. Do not guess at names.' }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 1500 } }),
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: btoa(bin) } }, { text: (o.soFar ? `A small animal who has never met human things is sitting by a radio, following one programme from minute to minute. What it has followed so far: ${o.soFar}\nThis is the next stretch. In two to four short plain sentences, carry on from there: only what is new, who is speaking or playing now, and how it follows on. If one piece of music or one programme has ended and another begun, say so.` : 'This is a stretch of live radio. A small animal who has never met human things is listening. In two to four short plain sentences, tell it what is there.') + ' If people are talking: how many, how they sound, and the gist of what they are talking about, in your own simple words, explaining any hard word. If it is music: how fast, high or low, what kinds of sounds make it, and the feeling of it. Never write out words of a song or repeat what is said word for word. If it is an advert or unclear, say so. If it is nothing but a recorded announcement that the programme cannot be played here or on this service, for reasons of rights, write only: NO PROGRAMME. Do not guess at names.' }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 1500 } }),
       signal: AbortSignal.timeout(45_000),
     });
     if (!g.ok) return null;

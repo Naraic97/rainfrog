@@ -143,6 +143,8 @@ export const UK = [
 ];
 const UK_NAMES = new Set(UK.map((u) => u.name));
 CURATED.faraway.push(...UK.filter((u) => !CURATED.faraway.some((x) => x.name === u.name)));
+// two that keep the spot they really have on FM: LBC in London, and Greatest Hits Radio in the West Midlands
+CURATED.faraway.push(GLOBAL('LBC', 'LBCLondon', 'talk'), U('Greatest Hits Radio', 'https://stream-mz.planetradio.co.uk/net2national.aac', 'oldies'));
 
 export const WAVES = {
   LW: { name: 'LW', unit: 'kHz', min: 153, max: 279, step: 1, lock: 3 },
@@ -150,7 +152,7 @@ export const WAVES = {
   FM: { name: 'FM', unit: 'MHz', min: 87.5, max: 108, step: 0.1, lock: 0.15 },
   SW: { name: 'SW', unit: 'MHz', min: 5.9, max: 21.5, step: 0.05, lock: 0.1 },
 };
-const REAL = { 'BBC Radio 4': ['LW', 198], 'BBC World Service': ['MW', 648] };
+const REAL = { 'BBC Radio 4': ['LW', 198], 'BBC World Service': ['MW', 648], LBC: ['FM', 97.3], 'Greatest Hits Radio': ['FM', 105.2] };
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 // which wave a station is on
 const BASE_ONLY = new Set(['music', 'history', 'nature', 'sky', 'deep'].flatMap((b) => CURATED[b].map((s) => s.name)));
@@ -172,6 +174,8 @@ export const STATIONS = UNIQUE.map((s) => {
   if (waveOf(s) === 'SW') return { ...s, wave: 'SW', freq: Math.round((6.0 + SW_ORDER.indexOf(s) * SW_SLOT) * 100) / 100 };
   return { ...s, wave: 'FM', freq: Math.round((88.1 + FM_ORDER.indexOf(s) * SLOT) * 10) / 10 };
 });
+// a station that sat where one with a real spot belongs moves up to the free end of the dial
+{ const real = STATIONS.filter((s) => s.wave === 'FM' && REAL[s.name]), fm = STATIONS.filter((s) => s.wave === 'FM'); let end = Math.max(...fm.map((s) => s.freq)); for (const s of fm) if (!REAL[s.name] && real.some((r) => Math.abs(r.freq - s.freq) < 0.25)) { end = Math.round((end + 0.4) * 10) / 10; s.freq = end; } }
 // a station from the open directory has no fixed spot: it gets one from its name, on a finer grid so it rarely lands on another
 export function freqFor(s) {
   const known = STATIONS.find((x) => x.name === s.name);

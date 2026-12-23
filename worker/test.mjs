@@ -1343,7 +1343,7 @@ test('dial: every station has one fixed spot, Radio 4 is on 198 kHz long wave, a
   const r4 = dial.STATIONS.find((s) => s.name === 'BBC Radio 4'), ws = dial.STATIONS.find((s) => s.name === 'BBC World Service');
   assert.deepEqual([r4.wave, r4.freq, ws.wave, ws.freq], ['LW', 198, 'MW', 648]);
   const fm = dial.STATIONS.filter((s) => s.wave === 'FM').map((s) => s.freq).sort((a, b) => a - b);
-  for (let i = 1; i < fm.length; i++) assert.ok(fm[i] - fm[i - 1] >= 0.39, 'stations are spread out');
+  for (let i = 1; i < fm.length; i++) assert.ok(fm[i] - fm[i - 1] >= 0.29, `stations are spread out ${fm[i - 1]} ${fm[i]}`);
   assert.equal(dial.stationAtDial('LW', 199).name, 'BBC Radio 4');
   assert.equal(dial.stationAtDial('LW', 230), null, 'between stations is static');
   assert.equal(dial.stationAtDial('FM', fm[3]).freq, fm[3]);
@@ -1924,12 +1924,13 @@ test('RADIO on leaves the radio playing for hours; off turns it off; the page is
   assert.equal(r2.m.radio.keep, null);
 });
 
-test('the workshop is only for things with a job there; new pieces are kept out of it, and a hearth or kiln may stand there', () => {
+test('the workshop is only for things with a job there; new pieces are kept out of it, and a hearth or kiln may stand there', async () => {
   const sim = life.initialState(T0, 1337, []);
   const W = life.PLACES.workshop;
   const m0 = brain.emptyMind();
   const bowl = brain.placeCreation(sim, m0, { kind: 'own', where: 'workshop', name: 'clay bowl', desc: 'a small bowl', for: 'to hold water' }, T0 + 99_000_000, null, { force: true });
-  assert.match(bowl.error, /only for things that do a job there/);
+  assert.ok(bowl.creation && !brain.inWorkshopZone(bowl.creation.x, bowl.creation.z) && Math.hypot(bowl.creation.x - W.x, bowl.creation.z - W.z) < 9, 'it goes on the grass beside it');
+  { const { meantStep } = await import('./src/meant.js'), r = meantStep(sim, { ...m0, lastProblems: ['MAKE: the workshop is only for things that do a job there. Put this somewhere else.'], nextThinkAt: T0 + 9e6 }, T0); assert.equal(r.m.nextThinkAt, T0); assert.match(r.m.lastProblems[0], /never got round/); assert.equal(meantStep(sim, r.m, T0).m, r.m); }
   for (let i = 0; i < 12; i++) {
     const r = brain.placeCreation(sim, m0, { kind: 'own', where: 'hill', name: 'clay cup', desc: 'a cup', for: 'to catch drips' }, T0 + 99_000_000 + i * 7919, null, { force: true });
     if (r.creation) assert.ok(!brain.inWorkshopZone(r.creation.x, r.creation.z), 'not placed in or near the workshop');
@@ -3706,7 +3707,7 @@ test('a station that drops out later is asked for again, and then another is fou
     const run = (s, plays) => { for (let i = 0; i < s; i++) { if (plays) el.currentTime += 1; t.mock.timers.tick(1000); } };
     run(120, true); assert.equal(loads.length, 1, 'left alone'); run(20, false); assert.equal(loads.length, 2); assert.equal(loads[1], loads[0], 'the same one first'); run(30, true); assert.equal(loads.length, 2);
     G.document.hidden = true; run(60, false); assert.equal(loads.length, 2, 'not while the page is put away'); G.document.hidden = false; run(14, false); assert.equal(loads.length, 3);
-    for (let k = 0; k < 3; k++) { run(4, true); run(16, false); } assert.ok(new Set(loads).size > 1, 'and in the end another'); assert.ok(said.includes('playing')); R.stop();
+    for (let k = 0; k < 3; k++) { run(4, true); run(16, false); } assert.ok(new Set(loads).size > 1, 'and in the end another'); assert.match(loads[0], /uk=1/); assert.ok(loads.some((u) => /bitrate=96000$/.test(u))); assert.ok(said.includes('playing')); R.stop();
   } finally { for (const k of Object.keys(keep)) if (keep[k] === undefined) delete G[k]; else G[k] = keep[k]; }
 });
 
@@ -3732,4 +3733,16 @@ test('he knows every page he has ever opened, and an old one comes back when it 
   const m = M.readList(m0); assert.ok(m.read.length > 15, `${m.read.length}`); assert.ok(m.read.some((r) => r.title === 'Knapping')); assert.equal(m.read.at(-1).title, 'Mud'); assert.equal(M.readList(m), m, 'settled'); assert.ok(!m.read.some((r) => /power crisis|Flintlock/.test(r.title)));
   const out = M.readLines({ queue: [] }, m, T0); assert.match(out[0], /Knapping.*Rope.*The Moon/); assert.match(out[1], /Rope: Rope is a group of yarns/); const n = M.readList({ ...m, browsed: [...m.browsed, { at: T0 + 9.3e8, title: 'The Moon', extract: 'Round.', took: 'It pulls the sea.' }] }), x = n.read.find((r) => r.title === 'The Moon'); assert.equal(x.times, 2); assert.equal(x.gist, 'It pulls the sea.');
   assert.equal(M.readList(brain.emptyMind(T0)).read.length, 0, 'a new frog has read nothing');
+});
+
+test('LBC and Greatest Hits Radio are on their real spots, and nothing else on the dial has moved for them', async () => {
+  const D = await import('../docs/dial.js'), Ra = await import('../docs/radio.js'); assert.equal(D.stationAtDial('FM', 97.3).name, 'LBC'); assert.equal(D.stationAtDial('FM', 105.2).name, 'Greatest Hits Radio'); assert.equal(D.STATIONS.find((s) => s.name === 'BBC Radio 4 Extra').freq, 1170);
+  for (const n of ['LBC', 'Greatest Hits Radio']) { const s = D.STATIONS.find((x) => x.name === n); assert.match(s.url || s.stream, /^https:/); assert.ok(Ra.alternates(s.url || s.stream).length > 0); }
+  const near = D.STATIONS.filter((s) => s.wave === 'FM' && [97.3, 105.2].some((f) => Math.abs(s.freq - f) < 0.1)); assert.equal(near.length, 2, near.map((s) => `${s.name} ${s.freq}`).join()); assert.equal(Ra.homeFeed('https://x.y/z'), null);
+});
+
+test('when a station has only a voice saying it cannot be heard here, he leaves it and does something else', async () => {
+  const W = await import('./src/workshop.js'), { meantStep } = await import('./src/meant.js'); for (const t of ['NO PROGRAMME', 'A voice says that due to rights restrictions this is not on.', 'This programme is not available on this service.']) assert.ok(W.SHUT.test(t), t); assert.ok(!W.SHUT.test('Two people argue about the rights of a farmer. It is an advert for soap, the same words over and over.'));
+  const m = { ...brain.emptyMind(T0), radio: { log: [], hears: 0 } }, w = { stream: 's', station: 'BBC Radio 4 Extra' }, n = W.followNote(m, w, { text: 'NO PROGRAMME', last: 'x' }, T0); assert.equal(n.leaveRadio, T0); assert.ok(n.radio.shut['BBC Radio 4 Extra'] > T0); assert.equal(n.radio.follow.notes.length, 0);
+  const sim = { ...life.initialState(T0), queue: [{ a: 'use', place: 'radio' }, { a: 'use', place: 'workshop' }], act: { kind: 'use', place: 'radio', segs: [{ k: 'do', use: 'listen', start: T0 - 2e5, end: T0 + 9e5, at: { x: -7.3, z: 5.6 } }] } }, r = meantStep(sim, n, T0); assert.equal(r.sim.act, null); assert.deepEqual(r.sim.queue.map((q) => q.place), ['workshop']); assert.equal(r.m.leaveRadio, null);
 });
