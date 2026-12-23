@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzk';
-import { makeSound } from './sound.js?v=20261221zzzzzk';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzk';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzzk';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzk';
-import { dialText } from './dial.js?v=20261221zzzzzk';
-import { renderArt } from './art.js?v=20261221zzzzzk';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzk';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzk';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzl';
+import { makeSound } from './sound.js?v=20261221zzzzzl';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzl';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzzl';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzl';
+import { dialText } from './dial.js?v=20261221zzzzzl';
+import { renderArt } from './art.js?v=20261221zzzzzl';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzl';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzl';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -485,7 +485,7 @@ function showNow(s) {
   nowBar.firstElementChild.textContent = q ? q.charAt(0).toUpperCase() + q.slice(1) : '';
   let sub = '';
   const recent = (list, ms) => (list || []).filter((x) => Date.now() - (x.at || 0) < ms).slice(-1)[0];
-  if (s.sleeping) sub = L.dream && L.dream.text ? `dreaming: “${L.dream.text}”` : 'a short nap';
+  if (s.sleeping) sub = L.dream && L.dream.text ? `dreaming: “${L.dream.text}”` : 'sleeping';
   else if (/radio/.test(q) && L.radio && L.radio.now) { const r = L.radio.now; sub = `${r.station ? r.station.name : 'the radio'} · ${dialText(r.wave || 'FM', r.freq)}${r.title && (!r.station || r.title !== r.station.name) ? ' · ' + r.title : ''}`; }
   else if (/workbench/.test(q)) { const h = recent(L.workshop && L.workshop.history, 25 * 60000); sub = h ? h.text : 'deciding what to do with the things on the bench'; }
   else if (s.mode === 'type' && L.browsing && L.browsing.at && Date.now() - L.browsing.at < 15 * 60000) sub = L.browsing.title ? `reading about ${L.browsing.title}` : `searching for ${L.browsing.topic}`;

@@ -1,10 +1,10 @@
 // Run with: node --test engine/test-life.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepWindowAt, nextSleepStart, daylight, partOfDay, SLEEPS, visitorAt, quillAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
+import { advance, pose, initialState, PLACES, NEED_HOURS, SPEED, MIN, HOUR, DAY, NEEDS, moodOf, sleepy, sleepFor, daylight, partOfDay, visitorAt, quillAt, levelOf, canMake, skillList, skillExtra, mentions } from '../docs/life.js';
 import { refusal, CAFE, inCafe, playable, cleanPattern } from '../docs/life.js';
 
-const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake (the naps are at 02:00, 06:48, 11:36, 16:24 and 21:12)
+const T0 = Date.UTC(2026, 11, 18, 7, 0, 0); // 07:00 UTC, awake, late in the island night
 const fresh = (abilities = []) => initialState(T0, 42, abilities);
 const approx = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
 
@@ -78,27 +78,24 @@ test('food that was just eaten is gone for a while, but nothing else makes him w
   const c = fresh(['cafe']); c.queue = [{ a: 'use', place: 'cafe' }, { a: 'use', place: 'cafe' }]; assert.ok(!advance(c, T0 + HOUR).events.some((e) => e.kind === 'refused'));
 });
 
-test('it sleeps in the burrow during each sleep window and wakes after it', () => {
-  const start = Date.UTC(2026, 11, 18, 11, 30, 0);
-  let s = initialState(start, 1, []);
-  s.queue = [];
-  const mid = Date.UTC(2026, 11, 18, 11, 42, 0);
-  const r = advance(s, mid).state;
-  const p = pose(r, mid);
-  assert.equal(p.sleeping, true);
-  assert.equal(p.mode, 'sleep');
-  assert.match(p.label, /asleep/);
-  approx(p.x, PLACES.burrow.x, 1e-6);
-  const later = advance(r, Date.UTC(2026, 11, 18, 12, 0, 0)).state;
-  assert.equal(pose(later, later.t).sleeping, false);
+test('it sleeps because it is tired, at night, and not by the clock', () => {
+  const at = (h, rest) => ({ ...initialState(Date.UTC(2026, 11, 18, 12) + h * 15 * MIN, 1, []), needs: { belly: 90, rest, social: 90, curiosity: 90, comfort: 90 } }); // h: the hour on the island
+  assert.equal(sleepy(at(12.8, 95)), false, 'not in the middle of the day with nothing wrong'); assert.equal(sleepy(at(12.8, 50)), false); assert.equal(sleepy(at(12.8, 15)), true, 'worn out'); assert.equal(sleepy(at(23.5, 95)), false, 'not when he is not tired, night or no'); assert.equal(sleepy(at(23.5, 70)), true);
+  let s = at(23.2, 65); const r = advance(s, s.t + 6 * MIN).state, p = pose(r, s.t + 6 * MIN);
+  assert.equal(p.sleeping, true); assert.equal(p.mode, 'sleep'); assert.match(p.label, /asleep/); approx(p.x, PLACES.burrow.x, 1e-6);
+  const later = advance(r, s.t + 20 * MIN).state; assert.equal(pose(later, s.t + 20 * MIN).sleeping, false); assert.ok(later.needs.rest > 90);
+  assert.equal(sleepFor(99), 10 * MIN); assert.equal(sleepFor(0), 24 * MIN);
+  // over some days: about once a night, and never by day unless he is worn out
+  s = initialState(Date.UTC(2026, 11, 18, 14), 7, []); let sleeps = [], was = false; for (let t = s.t; t < Date.UTC(2026, 11, 21, 14); t += MIN) { s = advance(s, t).state; const on = !!(s.act && s.act.kind === 'sleep'); if (on && !was) sleeps.push([t, s.needs.rest, daylight(t)]); was = on; }
+  assert.ok(sleeps.length >= 7 && sleeps.length <= 16, String(sleeps.length)); assert.ok(sleeps.every(([, rest, day]) => rest < 79 && (day < 0.3 || rest < 22)), JSON.stringify(sleeps));
 });
 
-test('nothing runs into a sleep: a long activity is cut at the sleep start', () => {
-  const start = Date.UTC(2026, 11, 18, 11, 25, 0);
-  const s = initialState(start, 1, []);
+test('tired at night, he goes to bed when he has finished what he is at', () => {
+  const start = Date.UTC(2026, 11, 18, 11, 40, 0);
+  const s = initialState(start, 1, []); s.needs.rest = 73;
   s.queue = [{ a: 'wait', minutes: 15 }];
-  const r = advance(s, Date.UTC(2026, 11, 18, 11, 40, 0)).state;
-  assert.equal(pose(r, r.t).sleeping, true);
+  const r = advance(s, Date.UTC(2026, 11, 18, 12, 0, 0)).state;
+  void r; assert.equal(pose(advance(s, start + 4 * MIN).state, start + 4 * MIN).sleeping, false, 'he finishes first'); assert.equal(pose(advance(s, start + 10 * MIN).state, start + 10 * MIN).sleeping, true);
 });
 
 test('with an empty queue the autopilot keeps it alive and looks after its needs', () => {
@@ -133,11 +130,6 @@ test('clock helpers', () => {
   assert.ok(daylight(Date.UTC(2026, 11, 18, 6)) < 0.01);
   // four island days in a real day: the same light every six hours
   for (const h of [0, 7, 9, 13]) approx(daylight(Date.UTC(2026, 11, 18, h, 20)), daylight(Date.UTC(2026, 11, 18, h + 6, 20)), 1e-9);
-  assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 2, 5)).end, Date.UTC(2026, 11, 18, 2, 12));
-  assert.equal(sleepWindowAt(Date.UTC(2026, 11, 18, 4)), null);
-  assert.equal(nextSleepStart(Date.UTC(2026, 11, 18, 21, 45)), Date.UTC(2026, 11, 19, 2, 0));
-  assert.equal(SLEEPS.length, 5);
-  assert.ok(SLEEPS.every(([a, b]) => b - a <= 15), 'short naps, not long sleeps');
 });
 
 test('a state that is days old is brought up to date without running away', () => {
@@ -232,14 +224,13 @@ test('mannerisms are decided by the clock: same for everyone, and they come and 
 
 test('a tired frog yawns and a sleeping one does not fidget', () => {
   const s = fresh();
-  s.needs.rest = 5;
   s.queue = [{ a: 'wait', minutes: 10 }];
-  const a = advance(s, T0 + 30000).state;
+  const a = advance(s, T0 + 30000).state; a.needs.rest = 5;
   let yawned = false;
-  for (let t = T0 + 30000; t < T0 + 8 * MIN; t += 400) if (pose(a, t).fidget?.kind === 'yawn') yawned = true;
+  for (let sd = 1; sd < 12; sd++) for (let t = T0 + 30000; t < T0 + 5 * MIN; t += 400) if (pose({ ...a, seed: sd }, t).fidget?.kind === 'yawn') yawned = true;
   assert.ok(yawned);
   const night = Date.UTC(2026, 11, 18, 21, 20);
-  const z = advance(initialState(night - 3 * MIN, 1337, []), night);
+  const z = advance({ ...initialState(night - 3 * MIN, 1337, []), needs: { ...initialState(night).needs, rest: 15 } }, night);
   assert.equal(pose(z.state, night).fidget, null);
   assert.equal(pose(z.state, night).sleeping, true);
 });
@@ -276,7 +267,7 @@ test('a lonely frog goes to say hello to a visitor, once, and it helps its socia
 });
 
 test('it can use the things it made: sit on a bench, find them by kind or name, with a cooldown', () => {
-  const s = { ...initialState(T0, 1337, []), things: [{ id: 'c1', kind: 'bench', name: 'Rest', x: 2, z: 1, at: T0 - 1000 }, { id: 'c2', kind: 'flower', name: 'Little Blue', x: -2, z: 1, at: T0 - 1000 }, { id: 'c3', kind: 'mound', name: 'Lump', x: 3, z: 3, at: T0 + DAY }] };
+  const T0 = Date.UTC(2026, 11, 18, 9, 0, 0), s = { ...initialState(T0, 1337, []), things: [{ id: 'c1', kind: 'bench', name: 'Rest', x: 2, z: 1, at: T0 - 1000 }, { id: 'c2', kind: 'flower', name: 'Little Blue', x: -2, z: 1, at: T0 - 1000 }, { id: 'c3', kind: 'mound', name: 'Lump', x: 3, z: 3, at: T0 + DAY }] };
   s.needs = { belly: 90, rest: 30, social: 90, curiosity: 90, comfort: 40 };
   s.queue = [{ a: 'touch', thing: 'bench' }];
   const done = advance(s, T0 + 12 * MIN);
@@ -492,8 +483,8 @@ test('every file in docs/ is either protected from him or deliberately writable 
 
 test('hungry, he eats in more than one place, and starving he goes for what fills him', () => {
   const eaten = {}; let s = fresh(), t = T0;
-  for (let i = 0; i < 40; i++) { s = { ...s, act: null, queue: [], cooldowns: {}, needs: { belly: 25, rest: 80, social: 80, curiosity: 80, comfort: 80 } }; t += 50 * MIN; s.t = t - MIN; if (sleepWindowAt(s.t)) continue; const r = advance(s, t); s = r.state; const e = r.events.find((x) => x.kind === 'use'); if (e) eaten[e.place] = (eaten[e.place] || 0) + 1; }
+  for (let i = 0; i < 40; i++) { s = { ...s, act: null, queue: [], cooldowns: {}, needs: { belly: 25, rest: 80, social: 80, curiosity: 80, comfort: 80 } }; t += 50 * MIN; s.t = t - MIN; if (sleepy(s)) continue; const r = advance(s, t); s = r.state; const e = r.events.find((x) => x.kind === 'use'); if (e) eaten[e.place] = (eaten[e.place] || 0) + 1; }
   assert.ok(Object.keys(eaten).length >= 3, JSON.stringify(eaten)); assert.ok(Math.max(...Object.values(eaten)) < 25, JSON.stringify(eaten));
-  s = { ...s, act: null, queue: [], cooldowns: {}, taste: { bugpatch: -6 }, needs: { ...s.needs, belly: 4 }, t: T0 + 20 * MIN };
+  s = { ...fresh(), taste: { bugpatch: -6 }, needs: { ...s.needs, belly: 4 }, t: T0 + 20 * MIN };
   assert.equal(advance(s, s.t + MIN).events.find((x) => x.kind === 'use').place, 'bugpatch');
 });

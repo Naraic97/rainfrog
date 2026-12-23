@@ -119,9 +119,6 @@ export function homeSpot(i) {
   return at([1.45, -1.45, 0.95, -0.95, 2.05, -2.05][(i - 7) % 6], i > 10 ? 1.4 : 1.45, 0.05);
 }
 
-// five short naps a day (12 minutes each, about every 4 hours 48 minutes), in minutes after midnight UTC
-export const SLEEPS = [[120, 132], [408, 420], [696, 708], [984, 996], [1272, 1284]];
-const SLEEP_RESTORES = { rest: 36, comfort: 16 };
 
 // What it can do with the things on the island (the things it has made, or been given). Each has a pose and what it does for it.
 export const THING_USES = {
@@ -379,18 +376,14 @@ export function partOfDay(t) {
   if (h >= 17.5 && h < 20) return 'dusk';
   return 'night';
 }
-export function sleepWindowAt(t) {
-  const day = Math.floor(t / DAY) * DAY;
-  const m = (t - day) / MIN;
-  for (const [a, b] of SLEEPS) if (m >= a && m < b) return { start: day + a * MIN, end: day + b * MIN };
-  return null;
+// He sleeps because he is tired, and night is when it comes over him: by day he has to be worn out for it. No clock sends him to bed.
+export function sleepy(s) {
+  const h = minutesOfDay(s.t) / 60, rest = s.needs.rest;
+  if (s.needs.belly < 12 && rest > 6) return false; // an empty belly keeps him up
+  return rest < (h >= 23 || h < 5 ? 78 : h >= 20.5 || h < 5.5 ? 72 : 22);
 }
-export function nextSleepStart(t) {
-  const day = Math.floor(t / DAY) * DAY;
-  let best = Infinity;
-  for (const d of [0, 1]) for (const [a] of SLEEPS) { const s = day + d * DAY + a * MIN; if (s > t && s < best) best = s; }
-  return best;
-}
+// the more tired he is the longer it is, from ten real minutes to twenty-four
+export const sleepFor = (rest) => Math.round(Math.max(10, Math.min(24, (100 - rest) / 3))) * MIN;
 
 // ---------- weather ----------
 // The island makes its own weather (worker/src/climate.js); it is stored on the state as `weather`. The codes are the WMO ones.
@@ -777,7 +770,7 @@ export function besideOf(th, from) {
   for (let k = 0; k <= 24; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, p = { x: th.x + Math.cos(a) * gap, z: th.z + Math.sin(a) * gap }, l = CAFE.local(p), q = clearSpot(p), wall = Math.max(0, 1.05 - Math.max(Math.abs(l.x) - CAFE.hw, Math.abs(l.z) - CAFE.hd)), bad = dist(p, q) * 2 + wall * 2 + MADE.reduce((n, c) => n + (dist(c, th) < 0.2 ? 0 : Math.max(0, c.r - dist(c, p))), 0) + Math.max(0, Math.hypot(p.x, p.z) - 24); if (bad < 0.03) return p; if (!best || bad + k * 0.01 < best.bad) best = { ...q, bad: bad + k * 0.01 }; }
   return { x: best.x, z: best.z };
 }
-function buildAct(s, intent, cap) {
+function buildAct(s, intent, cap = Infinity) {
   const t = s.t;
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
   // nobody walks all the way to the shrine or the mailbox and does not look at what is there
@@ -869,7 +862,7 @@ function buildAct(s, intent, cap) {
   return { kind: intent.a, place, segs: live, start: t, end: last.end, intent };
 }
 
-function sleepAct(s, w) {
+function sleepAct(s) {
   const t = s.t;
   const home = PLACES.burrow;
   const segs = [];
@@ -877,10 +870,10 @@ function sleepAct(s, w) {
   const at = { ...s.pos };
   if (dist(at, home) > 0.3) {
     let from = at;
-    for (const p of route(at, home)) { if (dist(from, p) < 0.05 || cursor >= w.end - 1000) continue; const wk = walkSeg(from, p, cursor); wk.end = Math.min(wk.end, w.end - 1000); segs.push(wk); cursor = wk.end; from = p; }
+    for (const p of route(at, home)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor); segs.push(wk); cursor = wk.end; from = p; }
   }
-  const ms = Math.max(1000, w.end - cursor);
-  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: Math.max(MIN, w.end - w.start), use: 'sleep', place: 'burrow', doing: 'asleep in the burrow', restores: SLEEP_RESTORES });
+  const ms = sleepFor(s.needs.rest);
+  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', place: 'burrow', doing: 'asleep in the burrow', restores: { rest: 3 * (ms / MIN), comfort: 16 } });
   return { kind: 'sleep', place: 'burrow', segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
 }
 
@@ -981,14 +974,13 @@ function takeIntent(s, events) {
 }
 
 function startNext(s, events) {
-  const w = sleepWindowAt(s.t);
   let act;
-  if (w) act = sleepAct(s, w);
+  if (sleepy(s)) act = sleepAct(s);
   else {
     const inst = instinct(s);
     if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${PLACES[inst.intent.place].name} before carrying on` });
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
-    act = buildAct(s, intent, nextSleepStart(s.t));
+    act = buildAct(s, intent);
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }

@@ -8,7 +8,8 @@ import worker, { Frog } from './src/index.js';
 import * as St from './src/settled.js';
 import * as Gr from '../docs/growth.js';
 
-const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // midday UTC, awake
+const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // awake
+const worn = (s, rest = 40) => ({ ...s, needs: { ...s.needs, rest } });
 // the tests run on a clock that starts at that awake moment, so they do not depend on whether the frog is really asleep right now
 { const real = Date.now.bind(Date); const shift = T0 - real(); Date.now = () => real() + shift; }
 const env = (extra = {}) => ({ PAGES_BASE: 'http://pages.test', GEMINI_API_KEY: 'k', GEMINI_BASE_URL: 'http://gemini.test', FAST_MODELS: 'fast-a,fast-b', THINK_EVERY_MIN: '12', MAX_THINKS_PER_DAY: '5', ...extra });
@@ -81,7 +82,7 @@ test('it thinks only when awake, nearly out of plan, in time, and under the dail
   assert.equal(brain.shouldThink(sim, { ...m, day: '2026-12-18', thinksToday: 3 }, T0, cfg), false, 'used up for today');
   assert.equal(brain.shouldThink(sim, { ...m, day: '2026-12-17', thinksToday: 3 }, T0, cfg), true, 'a new day starts fresh');
   const asleep = Date.UTC(2026, 11, 18, 11, 40, 0);
-  const s2 = brain.tick(life.initialState(asleep - 2 * 3600000), m, asleep, 0).sim;
+  const s2 = brain.tick(worn(life.initialState(asleep - 180000)), m, asleep, 0).sim;
   assert.equal(brain.shouldThink(s2, m, asleep, cfg), false, 'asleep');
 });
 
@@ -242,7 +243,7 @@ test('a waiting note is reacted to soon, even mid-plan, and is marked read with 
 
 test('a note waits while the frog sleeps and the public state shows notes with their reaction', async () => {
   const asleep = Date.UTC(2026, 11, 18, 11, 40, 0);
-  const sim = brain.tick(life.initialState(asleep - 7200000), brain.emptyMind(), asleep, 0).sim;
+  const sim = brain.tick(worn(life.initialState(asleep - 180000)), brain.emptyMind(), asleep, 0).sim;
   const m = brain.addGift(brain.emptyMind(), 'hello', asleep).m;
   assert.equal(brain.shouldThink(sim, m, asleep, { maxPerDay: 5 }), false);
   const pub = brain.publicState(sim, m, asleep);
@@ -518,6 +519,7 @@ test('a LOOK UP line in a thought is kept for the next cafe visit, only if it ha
 });
 
 test('the live body knows the things it has made and goes to them by itself when a need fits', async () => {
+  const T0 = Date.UTC(2026, 11, 18, 15, 0, 0);
   let m = { ...brain.emptyMind(), creations: [{ id: 'c9', kind: 'bench', name: 'Rest', x: 1.5, z: 1, at: T0 - 5000 }] };
   let sim = { ...life.initialState(T0 - 60000, 1337, ['cafe']), queue: [], needs: { belly: 90, rest: 28, social: 90, curiosity: 90, comfort: 35 } };
   sim.cooldowns = { 'burrow:nap': T0 + 99 * 60000, 'puddle:soak': T0 + 99 * 60000 };
@@ -597,8 +599,8 @@ test('with a token the Worker asks GitHub to start a wake every few hours, and s
 });
 
 test('it dreams once a sleep, from what was on its mind, and a failed dream is not retried every minute', async () => {
-  const sleepT = Date.UTC(2026, 11, 18, 11, 42, 0); // inside the 11:36 nap
-  let sim = life.initialState(sleepT - 9 * 60000, 1337, ['cafe']);
+  const sleepT = Date.UTC(2026, 11, 18, 11, 42, 0); // night, and he is tired
+  let sim = worn(life.initialState(sleepT - 3 * 60000, 1337, ['cafe']));
   sim.pos = { ...life.PLACES.burrow };
   const adv = life.advance(sim, sleepT);
   assert.equal(adv.state.act && adv.state.act.kind, 'sleep');
@@ -3662,4 +3664,11 @@ test('with something to look up, going to the cafe is going there to read', asyn
   const at = { ...sim, queue: [], act: { segs: [{ k: 'do', use: 'look', place: 'cafe', start: T0, end: T0 + 9e4 }] } }; assert.deepEqual(meantStep(at, m, T0).sim.queue, [{ a: 'use', place: 'cafe' }]);
   // all the way through: he walks there and sits down at the screen
   let w = { sim: { ...sim, act: null, needs: { ...sim.needs, rest: 90, belly: 90 } }, m: { ...m, started: T0, granted: ['cafe'] } }, seen = false; for (let t = T0; t < T0 + 40 * 60_000 && !seen; t += 60_000) { w = worldStep(w.sim, w.m, t, { rnd: () => 0.99 }); seen = ((w.sim.act || {}).segs || []).some((g) => g.use === 'browse'); } assert.ok(seen, 'he reads at the cafe');
+});
+
+test('putting something out to dry is not a thing gone wrong, and what is on his nerves is said in whole words', async () => {
+  const N = await import('./src/nerves.js'), sim = { ...life.initialState(T0), pos: { x: 0, z: 0 } }, go = (intent, what) => { const m = { ...brain.emptyMind(T0), started: T0, nerves: { ...N.fresh(T0 - 6e4), seen: { dead: [], sunk: [] } }, tries: [1, 2, 3].map((i) => ({ t: T0 - 3e4 + i, intent, what, made: [] })) }; return N.nervesStep(sim, m, T0, () => 0.99).m.nerves; };
+  assert.equal(go('set it on the workshop shelf beside the clay face, out of the drizzle, to see whether it hardens in dry air alone', 'He set it on the bench top. It stayed firm, and nothing visibly changed in the few minutes he waited.').jolts.length, 0);
+  assert.ok(go('to bend the stick into a ring', 'It would not bend, and slipped out of his hands.').jolts.length > 0);
+  const t = N.trying('set it on the workshop shelf beside the clay face, out of the drizzle, to see whether it hardens in dry air alone'); assert.equal(t, 'trying to set it on the workshop shelf beside the clay face, out of the drizzle'); assert.equal(N.trying('to lash two sticks together'), 'trying to lash two sticks together'); assert.ok(!/\s\w$/.test(N.trying('to push the very thin end of the bent willow rod through the small hole in the flat stone that he found by the puddle')));
 });

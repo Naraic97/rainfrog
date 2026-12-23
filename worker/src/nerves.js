@@ -10,7 +10,11 @@ const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), r2 = (v) => Ma
 export const fresh = (now) => ({ v: 8, at: now, jolts: [], known: {}, seen: null, bigAt: now });
 // how long each kind of thing takes to lose half its hold on him, in hours of real time (a day on the island is six)
 const HALF = { fright: 0.55, cross: 1.1, loss: 3.2, big: 1.8, own: 2.6 };
-const FAILED = /\b(nothing|would not|wouldn'?t|did not (?:hold|work|take|catch|stay)|slipped|snapped|came apart|fell (?:apart|over|to)|broke|crumbled|cracked|gave (?:out|up|way)|no good|went out|tore|too (?:wet|hard|stiff|soft))\b/i;
+const FAILED = /\b(nothing (?:came|happened|held|caught|took|would|worked|stuck|moved)|would not|wouldn'?t|did not (?:hold|work|take|catch|stay)|slipped|snapped|came apart|fell (?:apart|over|to)|broke|crumbled|cracked|gave (?:out|up|way)|no good|went out|tore|too (?:wet|hard|stiff|soft))\b/i;
+// putting a thing down to dry or to see what comes of it has not gone wrong because it is still the same a few minutes on
+const WAITS = /\b(?:to|and) (?:see|watch|find out|wait|dry|set|harden|soak)\b|\b(?:leave|let) (?:it|them)\b/i, WENT = /\b(slipped|snapped|came apart|fell (?:apart|over|to)|broke|crumbled|cracked|tore)\b/i;
+// what he was at, in whole words
+export const trying = (t) => { let x = String(t || '').trim().replace(/^to /, '').replace(/[.\s]+$/, ''); if (!x) return 'what you were trying'; if (x.length > 90) { const cut = x.slice(0, 91), c = Math.max(cut.lastIndexOf(', '), cut.search(/ (?:to see|so that|because|and then) [^]*$/)); x = c > 25 ? cut.slice(0, c) : cut.slice(0, cut.lastIndexOf(' ')); } return `trying to ${x.replace(/[,;: ]+$/, '')}`; };
 const stem = (s) => new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(with|from|that|into|over|them|until|some|together|little|piece)$/.test(w)).map((w) => w.slice(0, 5)));
 const alike = (a, b) => { const A = stem(a), B = stem(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n++; return n >= 2 && n / Math.min(A.size, B.size) >= 0.5; };
 const dead = (m) => (m.creations || []).filter((c) => c.kind === 'plant' && c.cond === 'dead'), sunk = (m) => (m.creations || []).filter((c) => c.clay && (c.clay.slump || 0) >= 1.6);
@@ -33,7 +37,7 @@ const feltAs = (v) => (v >= 72 ? 'frightened' : v >= 50 ? 'badly on edge' : v >=
 export function nervesStep(sim, m, now, rnd = Math.random) {
   const N0 = m.nerves && Number.isFinite(m.nerves.v) ? m.nerves : fresh(now), dt = Math.max(0, Math.min(1, (now - (N0.at || now)) / H)), p = life.pose(sim, now), n = sim.needs || {}, w = sim.weather || {};
   const home = life.inHome(p), under = home || life.inCafe(p, 0) || life.inShed(p), dark = life.daylight(now) < 0.3, q = m.quill ? life.quillAt(now, sim.seed || 1337, sim.qctx || {}) : null, withQ = !!q && !q.asleep && near(q, p) < 4.5, fire = (m.fires || []).some((f) => alight(f) && near(f, p) < 4);
-  let jolts = N0.jolts || [], known = { ...(N0.known || {}) }, events = m.events || [], sim2 = sim; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-KEEP); };
+  let jolts = (N0.jolts || []).filter((j) => !(j.kind === 'cross' && WAITS.test(j.what || ''))), known = { ...(N0.known || {}) }, events = m.events || [], sim2 = sim; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-KEEP); };
   // what he has got used to shakes him less, and he forgets that he was used to it
   const used = (id) => { const k = known[id]; return k ? Math.max(0, k.n - (now - k.at) / (14 * H)) : 0; }, add = (id, kind, amount, what) => { const u = used(id); known[id] = { n: u + 1, at: now }; const x = amount * 0.62 ** Math.min(4, u); jolts = [...jolts.filter((j) => j.id !== id || j.what !== what), { id, kind, w: r2(x), at: now, what }].slice(-10); return x; };
   const since = N0.at || now, first = !N0.seen;
@@ -44,8 +48,8 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
     if (x > 20 && !(sim.queue || []).some((k) => k.a === 'go' && k.place === 'burrow')) { say('saw something in a tree looking at him, and went home low and quickly', 'It did not make a sound. That was the worst of it.'); sim2 = { ...sim2, queue: [{ a: 'go', place: 'burrow' }, { a: 'wait', minutes: 3 }, ...(sim.queue || [])].slice(0, 6), ...(sim.act && sim.act.segs && sim.act.segs.every((g) => !['greet', 'sleep'].includes(g.use)) ? { act: null, pos: { x: p.x, z: p.z } } : {}) }; } }
   // ---- things that will not come right ----
   let lastTry = N0.lastTry || 0; const T = (m.tries || []).filter((t) => t && t.t > lastTry);
-  for (const t of T) { lastTry = Math.max(lastTry, t.t); if (first) continue; if ((t.made || []).length) { jolts = jolts.map((j) => (j.kind === 'cross' ? { ...j, w: j.w * (alike(j.what, t.intent) ? 0.15 : 0.6) } : j)); continue; } if (!FAILED.test(t.what || '')) continue;
-    const before = (m.tries || []).filter((x) => x && x.t < t.t && t.t - x.t < 20 * H && !(x.made || []).length && alike(x.intent, t.intent)).length; add(`try:${[...stem(t.intent)].slice(0, 2).join('')}`, 'cross', [4, 11, 17, 21][Math.min(3, before)] / 0.62 ** Math.min(4, used(`try:${[...stem(t.intent)].slice(0, 2).join('')}`)), String(t.intent || 'what you were trying').replace(/^to /, 'trying to ').slice(0, 90)); }
+  for (const t of T) { lastTry = Math.max(lastTry, t.t); if (first) continue; if ((t.made || []).length) { jolts = jolts.map((j) => (j.kind === 'cross' ? { ...j, w: j.w * (alike(j.what, t.intent) ? 0.15 : 0.6) } : j)); continue; } if (!FAILED.test(t.what || '') || (WAITS.test(t.intent || '') && !WENT.test(t.what || ''))) continue;
+    const before = (m.tries || []).filter((x) => x && x.t < t.t && t.t - x.t < 20 * H && !(x.made || []).length && alike(x.intent, t.intent)).length; add(`try:${[...stem(t.intent)].slice(0, 2).join('')}`, 'cross', [4, 11, 17, 21][Math.min(3, before)] / 0.62 ** Math.min(4, used(`try:${[...stem(t.intent)].slice(0, 2).join('')}`)), trying(t.intent)); }
   // ---- losing something ----
   const seen = { dead: dead(m).map((c) => c.id), sunk: sunk(m).map((c) => c.id) };
   if (!first) { for (const c of dead(m)) if (!N0.seen.dead.includes(c.id)) add('died', 'loss', 24, `${called(c)}, which has died`); for (const c of sunk(m)) if (!N0.seen.sunk.includes(c.id)) add('sank', 'loss', 13, `${called(c)}, which the wet has pulled down`); }

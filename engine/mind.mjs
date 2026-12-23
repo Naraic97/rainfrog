@@ -645,7 +645,7 @@ export function describeBody(sim, events, n, nowMs) {
   const lines = [
     `It is ${life.partOfDay(nowMs)} on the island. Right now you are: ${p.label}.`,
     `${feels(sim.needs)} You feel ${mood}.`,
-    'A day on your island is six real hours long, so four island days and four nights pass in each real day; the sky follows that. You sleep for half an hour in the middle of each island night (about 05:30, 11:30, 17:30 and 23:30 UTC), in the burrow. That happens by itself.',
+    'A day on your island is six real hours long, so four island days and four nights pass in each real day; the sky follows that. When you are tired you go home and sleep in the burrow, mostly at night. That happens by itself.',
     'If you get very hungry, tired or lonely, your body goes and sees to it by itself before carrying on with your plan. When nothing is planned it potters about, strolls and visits places.',
     life.visitorAt(nowMs, sim.seed) ? `A ${life.visitorAt(nowMs, sim.seed).kind} is visiting the island right now. It will go in about an hour.` : null,
     'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
