@@ -3779,3 +3779,8 @@ test('he does not plan to sit about, goes in when it is dark and there is nothin
   const n = life.advance(at(day, { queue: [{ a: 'use', place: 'burrow' }] }), day + 3 * 60_000).state, p = life.pose(n, day + 3 * 60_000); assert.notEqual(p.mode, 'nap'); assert.match(p.label, /out of the wind/);
   const tired = life.advance(at(day, { queue: [{ a: 'use', place: 'burrow' }], needs: { belly: 90, rest: 40, social: 95, curiosity: 95, comfort: 95 } }), day + 3 * 60_000).state; assert.equal(life.pose(tired, day + 3 * 60_000).mode, 'nap');
 });
+
+test('there is room for many pictures on the wall of his burrow, each in a place of its own', async () => {
+  const { WALL_AT } = await import('../docs/home.js'), A = await import('./src/art.js'); assert.equal(WALL_AT.length, A.WALL_SPOTS); assert.ok(A.KEEP_ART > A.WALL_SPOTS + 20);
+  const at = WALL_AT.map(([a, y]) => { const th = Math.asin(y / 2.36), r = Math.pow(Math.cos(th), 0.8) * 2.31; return [Math.sin(a) * r, y, Math.cos(a) * r]; }); for (let i = 0; i < at.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(...at[i].map((v, k) => v - at[j][k])) > 0.7, `${i} and ${j}`); assert.ok(WALL_AT.every(([a]) => Math.abs(a) < Math.PI - 0.62), 'and clear of the door');
+});

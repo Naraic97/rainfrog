@@ -1,9 +1,11 @@
 // The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
 // melts away so his room can be seen: a packed earth floor and an earth ledge round the back wall, dug out of the mound itself. Nothing else is put in here: whatever stands in it, he brought or made.
-import { pictureFlat, artSig } from './art.js?v=20261221zzzzzv';
-import { HOME } from './life.js?v=20261221zzzzzv';
-import { heightAt } from './terrain.js?v=20261221zzzzzv';
+import { pictureFlat, artSig } from './art.js?v=20261221zzzzzy';
+import { HOME } from './life.js?v=20261221zzzzzy';
+import { heightAt } from './terrain.js?v=20261221zzzzzy';
 
+// where on the wall there is room for a picture: the angle round from the back, and how high. The first ones are where they always were, then on round toward the door, then a row above
+export const WALL_AT = [[0, 1.1], [0.45, 1.1], [-0.45, 1.1], [0.9, 1.1], [-0.9, 1.1], [1.35, 1.1], [-1.35, 1.1], [1.8, 1.1], [-1.8, 1.1], [0.3, 1.78], [-0.3, 1.78], [0.9, 1.78], [-0.9, 1.78], [1.5, 1.78], [-1.5, 1.78], [2.25, 1.1], [-2.25, 1.1]];
 export function makeHome(THREE, scene) {
   const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
   const g = new THREE.Group(), base = heightAt(HOME.x, HOME.z) + HOME.lift;
@@ -61,21 +63,26 @@ export function makeHome(THREE, scene) {
   g.add(ring(R - 0.78, R - 0.38, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
   const glow = new THREE.PointLight(0xffd9a6, 0, 5.5, 1.4); glow.position.set(0, 1.9, 0.2); g.add(glow);
 
-  // the inside of the back wall stays when the roof goes, so what he draws on it can be seen (from outside it is not there)
+  // the inside of the dome stays when the roof goes, all of it: it is only there from the inside, so whichever way he is looked in on, the near side is open and the far wall goes right up over him
+  let dome = null;
   {
-    const NA = 60, NU = 10, r = R - 0.19, h = H - 0.19, pos = [], idx = [];
-    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NA; j++) { const k = (j / NA) * 2 - 1, a = Math.PI + k * 1.5, top = 0.2 + 0.36 * Math.pow(Math.cos(k * 1.5), 0.45) + 0.008 * Math.sin(j * 0.7), th = (i / NU) * top * Math.PI / 2, rr = Math.pow(Math.cos(th), 0.8) * r; pos.push(Math.sin(a) * rr, Math.sin(th) * h, Math.cos(a) * rr); }
-    for (let i = 0; i < NU; i++) for (let j = 0; j < NA; j++) { const p = i * (NA + 1) + j, q = p + NA + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-    g.add(new THREE.Mesh(geo, std(0x8f7050, 1)));
+    const NA = 180, NU = 40, r = R - 0.19, h = H - 0.19, pos = [], col = [], idx = [], c = new THREE.Color(), low = new THREE.Color(0x9a7a58), high = new THREE.Color(0x6a5240);
+    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NA; j++) { const a = (j / NA) * Math.PI * 2 - Math.PI, u = i / NU, th = u * Math.PI / 2, rough = 1 + 0.008 * Math.sin(a * 11 + u * 9) + 0.006 * Math.sin(a * 23 - u * 14), rr = Math.pow(Math.cos(th), 0.8) * r * rough; pos.push(Math.sin(a) * rr, Math.sin(th) * h, Math.cos(a) * rr); c.copy(low).lerp(high, u * 0.85 + 0.09 * Math.sin(a * 7 + u * 13)); col.push(c.r, c.g, c.b); }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NA; j++) { const a = ((j + 0.5) / NA) * Math.PI * 2 - Math.PI, y = Math.sin(((i + 0.5) / NU) * Math.PI / 2) * h; if (inDoor(a, y)) continue; const p = i * (NA + 1) + j, q = p + NA + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    dome = new THREE.Group(); dome.add(new THREE.Mesh(geo, std(0xffffff, 1, { vertexColors: true }))); g.add(dome);
+    // the roots round the way out, seen from in here
+    const pts = []; for (let i = 0; i <= 24; i++) { const k = -1 + i / 12, a = k * DOOR, y = DH * Math.sqrt(Math.max(0, 1 - k * k)), th = Math.asin(Math.min(0.99, y / h)), rr = Math.pow(Math.cos(th), 0.8) * r - 0.01; pts.push(new THREE.Vector3(Math.sin(a) * rr, y, Math.cos(a) * rr)); }
+    const roots = new THREE.Group(); dome.add(roots); const eye = new THREE.Vector3(); dome.children[0].onBeforeRender = (r0, s0, cam) => { eye.setFromMatrixPosition(cam.matrixWorld); g.worldToLocal(eye); roots.visible = eye.z < Math.hypot(eye.x, eye.z) * 0.35; }; // looked in on through the door, they are not in the way
+    for (let k = 0; k < 2; k++) roots.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p, i) => new THREE.Vector3(p.x + 0.03 * Math.sin(i * 1.3 + k * 2.4), p.y + 0.03 * Math.cos(i * 1.7 + k * 2), p.z - k * 0.04))), 60, 0.085 - k * 0.03, 6), std(k ? 0x5c4430 : 0x6d5138)));
   }
   const walls = new Map();
   function setArt(list) {
     const live = (list || []).filter((a) => a.on === 'wall' && !a.gone);
     for (const [id, x] of walls) if (!live.some((a) => a.id === id && artSig(a) === x.s)) { g.remove(x.m); walls.delete(id); }
     for (const a of live) if (!walls.has(a.id)) {
-      const an = Math.PI + [0, 0.45, -0.45, 0.9, -0.9][a.spot || 0], y = 1.1, th = Math.asin(y / (H - 0.19)), rr = Math.pow(Math.cos(th), 0.8) * (R - 0.19) - 0.09, m = pictureFlat(THREE, a, 0.88);
-      m.position.set(Math.sin(an) * rr, y, Math.cos(an) * rr); m.rotation.order = 'YXZ'; m.rotation.y = an + Math.PI; m.rotation.x = 0.36; g.add(m); walls.set(a.id, { m, s: artSig(a) });
+      const [da, y] = WALL_AT[(a.spot || 0) % WALL_AT.length], an = Math.PI + da, th = Math.asin(y / (H - 0.19)), rr = Math.pow(Math.cos(th), 0.8) * (R - 0.19) - 0.09, m = pictureFlat(THREE, a, 0.88);
+      m.position.set(Math.sin(an) * rr, y, Math.cos(an) * rr); m.rotation.order = 'YXZ'; m.rotation.y = an + Math.PI; m.rotation.x = y > 1.3 ? 0.82 : 0.36; g.add(m); walls.set(a.id, { m, s: artSig(a) });
     }
   }
   let see = 1;
@@ -84,7 +91,7 @@ export function makeHome(THREE, scene) {
     const inside = Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35;
     see += ((inside ? 0 : 1) - see) * (1 - Math.exp(-dt * 3.2));
     const o = see > 0.99 ? 1 : see;
-    roof.visible = o > 0.02; foot.visible = see < 0.9;
+    roof.visible = o > 0.02; foot.visible = see < 0.9; dome.visible = see < 0.9;
     for (const m of roofMats) { m.opacity = o; m.depthWrite = o > 0.95; }
     glow.intensity = (1 - see) * (0.5 + (1 - daylight) * 2.6);
   }

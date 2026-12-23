@@ -5,7 +5,7 @@ import * as weathering from './weathering.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 
-export const DRAW_EVERY_MS = 40 * 60_000, KEEP_ART = 30, WALL_SPOTS = 5;
+export const DRAW_EVERY_MS = 40 * 60_000, KEEP_ART = 48, WALL_SPOTS = 17;
 const PIGMENTS = [
   [/\bcharcoal|\bsoot|\bburnt\b|\bblack ink\b/i, '#2b2724'], [/\bash(es)?\b/i, '#8f8c86'], [/\bchalk\b|white (stone|clay)/i, '#ece8dc'], [/\bochre\b|\brust/i, '#a5532a'],
   [/\b(black|purple|blue|elder)\w*berr|purple berr/i, '#4b1f52'], [/\bberr(y|ies)\b/i, '#8c2242'], [/\bbuttercup|dandelion/i, '#e3b41c'], [/\bpopp(y|ies)/i, '#d5562c'], [/\bbluebell/i, '#6f67bd'], [/\bcampion/i, '#cf6a92'], [/\b(petals?|flowers?)\b/i, '#c2739b'],
@@ -87,7 +87,7 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 40
   if (!d) return { ...m, pendingDraw: (p.n || 0) >= 2 ? null : { ...p, n: (p.n || 0) + 1, tryAt: now + 3 * 60_000 } };
   const here = life.pose(sim, now), id = `a${now.toString(36)}`, used = new Set((m.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => a.spot));
   const a = { id, at: now, title: d.title, what: p.r.what, mine: d.mine, on: can.item ? 'item' : p.r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : p.r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
-  if (a.on === 'wall') a.spot = [0, 1, 2, 3, 4].find((i) => !used.has(i));
+  if (a.on === 'wall') a.spot = [...Array(WALL_SPOTS).keys()].find((i) => !used.has(i));
   if (a.on === 'ground') { a.x = Math.round((here.x + 1.2) * 100) / 100; a.z = Math.round((here.z + 0.5) * 100) / 100; }
   const pack = can.item ? (m.pack || []).map((i) => (i.id === can.item.id ? { ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true } : i)) : m.pack;
   return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, pendingDraw: null, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }].slice(-keep) };
