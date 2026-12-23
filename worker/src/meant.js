@@ -12,3 +12,10 @@ export function toRead(text) {
 export function goAndRead(queue, soon, max) {
   const q = queue || []; if (q.some((s) => ['use', 'go'].includes(s.a) && ['cafe', 'nook'].includes(s.place))) return q; const step = { a: 'use', place: 'cafe' }, talk = q.findIndex((s) => s.a !== 'say'), at = soon ? (talk < 0 ? q.length : talk) : Math.min(q.length, max - 1); return [...q.slice(0, at), step, ...q.slice(at)].slice(0, max);
 }
+
+// with something to look up, going to the cafe is going there to read it: he does not look round the door and leave again
+export function meantStep(sim, m, now) {
+  const L = m.pendingLookup, q = sim.queue || [], reads = (s) => s.a === 'use' && s.place === 'cafe'; if (!L || now - L.at > 3 * 3600_000 || !(sim.abilities || []).includes('cafe') || q.some(reads)) return { sim, m };
+  const i = q.findIndex((s) => s.a === 'go' && s.place === 'cafe'); if (i >= 0) return { sim: { ...sim, queue: q.map((s, k) => (k === i ? { a: 'use', place: 'cafe' } : s)) }, m };
+  const there = ((sim.act || {}).segs || []).some((g) => g.k === 'do' && g.use === 'look' && g.place === 'cafe'); return there ? { sim: { ...sim, queue: [{ a: 'use', place: 'cafe' }, ...q] }, m } : { sim, m };
+}

@@ -3655,3 +3655,11 @@ test('soft clay goes back into a lump, what he says he will read he goes and rea
   assert.ok(!life.inShed({ x: -8.83, z: 4.61 }, 0.85)); assert.ok(life.inShed(life.SHED.c || life.SHED, 0.85));
   const by = { id: 'd', kind: 'own', name: 'clay drum', x: -12.28, z: -2.83 }; for (const p of [{ x: -8, z: 4 }, { x: 0, z: 0 }, { x: -20, z: -3 }, { x: -7.8, z: -3.6 }]) { const q = life.besideOf(by, p), c = life.CAFE.local(q); assert.ok(Math.hypot(q.x - by.x, q.z - by.z) > 0.95); assert.ok(Math.max(Math.abs(c.x) - life.CAFE.hw, Math.abs(c.z) - life.CAFE.hd) > 0.95, 'clear of the wall'); }
 });
+
+test('with something to look up, going to the cafe is going there to read', async () => {
+  const { meantStep } = await import('./src/meant.js'), { worldStep } = await import('./src/worldstep.js'); const s0 = life.initialState(T0), sim = { ...s0, abilities: [...new Set([...(s0.abilities || []), 'cafe'])], queue: [{ a: 'go', place: 'cafe' }, { a: 'think' }] }, m = { ...brain.emptyMind(T0), pendingLookup: { topic: 'firing clay', at: T0 } };
+  assert.deepEqual(meantStep(sim, m, T0).sim.queue, [{ a: 'use', place: 'cafe' }, { a: 'think' }]); assert.equal(meantStep(sim, { ...m, pendingLookup: null }, T0).sim, sim, 'with nothing to read he may just look round'); assert.equal(meantStep(sim, m, T0 + 4 * 3600_000).sim, sim);
+  const at = { ...sim, queue: [], act: { segs: [{ k: 'do', use: 'look', place: 'cafe', start: T0, end: T0 + 9e4 }] } }; assert.deepEqual(meantStep(at, m, T0).sim.queue, [{ a: 'use', place: 'cafe' }]);
+  // all the way through: he walks there and sits down at the screen
+  let w = { sim: { ...sim, act: null, needs: { ...sim.needs, rest: 90, belly: 90 } }, m: { ...m, started: T0, granted: ['cafe'] } }, seen = false; for (let t = T0; t < T0 + 40 * 60_000 && !seen; t += 60_000) { w = worldStep(w.sim, w.m, t, { rnd: () => 0.99 }); seen = ((w.sim.act || {}).segs || []).some((g) => g.use === 'browse'); } assert.ok(seen, 'he reads at the cafe');
+});
