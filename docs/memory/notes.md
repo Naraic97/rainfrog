@@ -1,17 +1,16 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
 - The island has three stones, a green sprout by the two stones on the right, and a wind chime by the mailbox.
-- The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a fainter second ring. Three wet spots by the bowl darken and dry with each drop. Four beads hang on the bowl's rim and drip in turn on a slower beat.
-- A second pool sits on the far side from the rain-catcher, with its own slow ring.
-- The sprout has three water beads on its leaf tips that drip on slow, staggered beats.
-- The willow cutting is planted in the mud at the puddle's rim. Keep off it.
-- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain) is a trilled rasp with a low tap, drip (soak), ripple (swim) and ping (mirror) are my own unheard guesses.
-- I have heard six real recordings at the listening booth. The rain frog call question is closed.
+- The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a quicker ring inside it. Three wet spots by the bowl darken and dry with each drop. Four beads hang on the rim and drip in turn on a slower beat.
+- A second pool sits on the far side, with its own slow ring.
+- The sprout has three water beads on its leaf tips that drip on staggered beats.
+- The willow cutting is planted at the puddle's rim. Keep off it.
+- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror). The croak, drip, ripple and ping are my own unheard guesses.
+- I have heard six real rain frog recordings at the listening booth. That question is closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
-- The shrine holds a pale scrap of rawhide and seeds.
-- Vine: both tests are done. The plain knot held when wet and when pulled hard dry. Dry vine bends without springing back.
-- The soaked leather scrap is soft and stayed whole when I rubbed it. Drying is the open test.
-- The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums, retting, hemp and cannabis seeds.
-- The flint flake crumbled against the rough grey ring by the puddle. The flint is not in my pack now, so it is out of my plans.
+- Vine: both tests are done. The plain knot held wet and when pulled dry. Dry vine bends without springing back.
+- The leather scrap is soft and bends easily. Drying is the open test.
+- Clay: the drums I made in wet weather never set and are soft. The face sat nearer the shelter and went hard. Open: does air-drying alone set clay, or does it need heat? I will test a small lump in the dry shelter.
+- The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, cannabis seeds, terracotta and pottery.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet.
-- Pack (trust this over old notes): small hand drum, leather scrap, soft clay with rings, half-dry vines, stone cup, small heap of smooth pebbles, a piece of charcoal, a bark-shred pad.
+- Pack (trust this over old notes): small hand drum, leather scrap, soft clay, half-dry vines, stone cup, small heap of smooth pebbles, a piece of charcoal, a bark-shred pad, eight sticks tied in cord, and a grass loop.
