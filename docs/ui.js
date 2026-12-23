@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzzzb';
-import { makeSound } from './sound.js?v=20261221zzzzb';
-import { updateReadFx } from './readfx.js?v=20261221zzzzb';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzb';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzb';
-import { dialText } from './dial.js?v=20261221zzzzb';
-import { renderArt } from './art.js?v=20261221zzzzb';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzb';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzb';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzzzc';
+import { makeSound } from './sound.js?v=20261221zzzzc';
+import { updateReadFx } from './readfx.js?v=20261221zzzzc';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzc';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzc';
+import { dialText } from './dial.js?v=20261221zzzzc';
+import { renderArt } from './art.js?v=20261221zzzzc';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzc';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzc';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)

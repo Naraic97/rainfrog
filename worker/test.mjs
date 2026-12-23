@@ -3408,3 +3408,9 @@ test('what is written about rain frogs is about other frogs: he is told so, and 
   const p = brain.buildPrompt(s, m, T0, 90, {}), all = `${p.system}\n${p.user}`; assert.match(all, /rain frog of your own kind/); assert.match(all, /Nobody who wrote this has met you/); assert.doesNotMatch(all, /you can (?:eat|catch|swim)/i);
   assert.doesNotMatch(brain.buildPrompt(s, { ...m, browsing: { ...m.browsing, title: 'Basket weaving' } }, T0, 90, {}).user, /Nobody who wrote this has met you/);
 });
+
+test('on a visit Quill says hello and then goes about: he does not stand on one spot, and he comes back when they greet', () => {
+  let now = T0, v; while (!((v = life.visitorAt(now, 1337)) && v.kind === 'hedgehog')) now += 5 * 60_000; const spots = new Set(), modes = new Set(); let near = 0;
+  assert.equal(life.quillAt(v.start + 60_000, 1337).x, v.x); for (let t = v.start + 6 * 60_000; t < v.end; t += 32_000) { const q = life.quillAt(t, 1337, { frog: { x: 1, z: 2 } }); assert.ok(q.visiting && q.id === v.id && !q.asleep); spots.add(`${q.x.toFixed(1)},${q.z.toFixed(1)}`); modes.add(q.mode); if (Math.hypot(q.x - 1, q.z - 2) < 4) near++; assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 3.9, 'not in the pond'); }
+  assert.ok(spots.size > 20, `${spots.size}`); assert.ok(modes.size >= 2 && near > 5); const m = life.quillAt(v.end - 60_000, 1337, { meeting: true }); assert.equal(m.x, v.x); assert.equal(m.mode, 'visit');
+});

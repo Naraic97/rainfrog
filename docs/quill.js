@@ -2,8 +2,8 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzb';
-import { makeDen } from './den.js?v=20261221zzzzb';
+import { heightAt } from './terrain.js?v=20261221zzzzc';
+import { makeDen } from './den.js?v=20261221zzzzc';
 
 const SPEED = 1.5;
 
@@ -91,7 +91,7 @@ export function makeQuill(THREE, scene, life) {
 
   // returns where he is now and what he is doing, so the page can put his words above him
   function update(now, t, dt, o = {}) {
-    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing });
+    const q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing, meeting: !!o.meet, frog: o.frog });
     if (!pos) pos = { x: q.x, z: q.z };
     // he goes round buildings, like anybody
     const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey) { goalKey = goal; path = life.route(pos, { x: q.x, z: q.z }); }
@@ -106,7 +106,7 @@ export function makeQuill(THREE, scene, life) {
     if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.55) { const k = Math.min(1, dt * 5) * (1.55 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
     wide += ((o.trip ? 1 : 0) - wide) * Math.min(1, dt * 0.5); for (const e of eyes) e.pupil.scale.setScalar(1 + 0.48 * wide);
     const asleep = q.asleep && !moving;
-    const withFrog = q.visiting && !moving && o.frog;
+    const withFrog = q.visiting && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));
     if (withFrog) heading = lerpAngle(heading, Math.atan2(o.frog.x - pos.x, o.frog.z - pos.z), Math.min(1, dt * 3));
     walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 8);
     curl += ((asleep ? 1 : 0) - curl) * Math.min(1, dt * 2);
