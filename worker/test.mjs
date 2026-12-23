@@ -3221,3 +3221,23 @@ test('a knot tied green works loose as it dries, a wetted one grips, and rawhide
   assert.equal(pull(vine(40, 70), 'to cut a strand off'), null); assert.equal(pull(vine(40)), null);
   const m = K.carried({ pack: [{ ...vine(37.8), done: [{ at: 1, now: 'two strands joined by a plain knot' }] }] }); assert.equal(m.pack[0].knot.wet, 34.2); assert.equal(K.carried(m), m);
 });
+
+test('shavings come off a stick with an edge, and rubbing, a cord or a bow can light them', async () => {
+  const K = await import('./src/kindle.js'), F = await import('./src/fire.js'), W = await import('./src/weathering.js'), TRI = await import('./src/trial.js');
+  const flake = { id: 'p1', name: 'a sharp flint flake', traits: ['sharp', 'hard'] }, stick = (id, o = {}) => ({ id, name: 'a dry stick', wet: 12, wood: 'hazel', ...o }), sim = { ...life.initialState(T0, 1337), weather: { kind: 'overcast', tempC: 6 } }, at = { x: 4, z: 5 };
+  // wanting them for a fire does not turn scraping into striking sparks
+  for (const want of ['to scrape thin shavings off the stick', 'to scrape shavings off the stick to light a fire', 'to whittle curls for the fire']) { assert.equal(F.work({ fires: [] }, sim, { intent: want, on: [] }, [flake, stick('p2')], [], at, T0, () => 0), null, want); assert.equal(K.work({ intent: want }, [flake, stick('p2')], 3).made[0].name, 'some thin wood shavings', want); }
+  assert.match(K.work({ intent: 'to scrape shavings off it' }, [stick('p2')], 3).fact, /harder than they are/); assert.match(K.work({ intent: 'to scrape shavings off it' }, [flake, stick('p2', { wet: 70 })], 3).made[0].name, /damp/);
+  assert.equal(K.work({ intent: 'to scrape shavings off it' }, [flake, stick('p2', { cut: 2 })], 3).used[0], 'p2'); assert.equal(K.work({ intent: 'to carve a point on it' }, [flake, stick('p2')], 3), null); assert.equal(K.work({ intent: 'to scrape the hide' }, [flake, { id: 'p3', name: 'a hide' }], 3), null);
+  assert.match(K.work({ intent: 'to snap it into small pieces' }, [stick('p2')], 3).made[0].name, /small dry sticks/); assert.match(K.work({ intent: 'to snap it into small pieces' }, [stick('p2', { wet: 80 })], 3).fact, /would not break/);
+  // four things at once is allowed: bow, two woods, and the shavings
+  assert.equal(TRI.parseTry('p1, p2, p3, p4 | to spin the stick with the bow until it smokes').ids.length, 4);
+  const sh = { id: 'p4', name: 'some thin wood shavings', wet: 12, wood: 'hazel' }, bow = { id: 'p5', name: 'a small bow with a cord' }, log = { id: 'p6', name: 'a heavy oak log', wood: 'oak', wet: 12 }, small = { id: 'p7', name: 'a handful of small dry sticks', wood: 'hazel', wet: 12 };
+  const go = (items, r = () => 0, rubs = 8, intent = 'to spin the stick with it until it smokes') => F.work({ fires: [], rubs }, sim, { intent, on: [] }, items, [], at, T0, r), set = [stick('p2'), stick('p3')];
+  const r = go([bow, ...set, sh]); assert.ok(r.lit); assert.deepEqual(r.used, ['p4'], 'his drill is not firewood');
+  assert.ok(!go(set).lit); assert.ok(!go([...set, { ...sh, wet: 60 }]).lit, 'damp shavings do not take');
+  const big = go([...set, sh, log]); assert.deepEqual(big.used, ['p4']); assert.match(big.fact, /could not get its teeth in/); assert.ok(go([...set, sh, small, log]).fires[0].fuel > 4);
+  // a bow is better than a cord, and a cord than hands
+  const odds = (items, x = '') => { let c = 0; for (let i = 0; i < 400; i++) if (go(items, () => i / 400, 8, `to spin it until it smokes${x}`).lit) c++; return c; }; const cord = { id: 'p8', name: 'a length of twisted cord' }; assert.ok(odds([bow, ...set, sh]) > odds([cord, ...set, sh]) && odds([cord, ...set, sh]) > odds([...set, sh]) && odds([...set, sh]) > 0); assert.ok(odds([bow, ...set, sh], ' in the notch') > odds([bow, ...set, sh]));
+  assert.ok(W.weather1({ name: sh.name, wet: 12 }, W.airAt({ kind: 'rain', tempC: 6, humidity: 95, rainMm: 2 }, 'hill'), 1).wet > 45, 'rain ruins them');
+});

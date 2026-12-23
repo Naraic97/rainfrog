@@ -6,7 +6,7 @@ import { TRAITS, cleanTraits, traitsOf } from './props.js';
 import * as weathering from './weathering.js';
 
 export const TRY_EVERY_MS = 8 * 60_000;
-export const MAX_TRY_ITEMS = 3;
+export const MAX_TRY_ITEMS = 5; // a cord on a bent stick, two bits of wood and something soft is four
 export const MAX_PACK = 8;
 export const KEEP_TRIES = 40;
 export const MAX_EFFECT = { belly: 25, comfort: 20, curiosity: 15 };

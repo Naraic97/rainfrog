@@ -1,6 +1,6 @@
 // Flies buzzing above the bug patch. They are only drawn here; which fly it hunts and whether the snap lands comes from life.js (huntAt).
 // When it hunts, the fly it is after drifts in to where its tongue will reach, and is gone if it is caught.
-import { FLIES, flyAt } from './life.js?v=20261221zzzi';
+import { FLIES, flyAt } from './life.js?v=20261221zzzk';
 
 const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
