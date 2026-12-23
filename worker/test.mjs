@@ -3143,3 +3143,19 @@ test('what is answered is let go, and going round the same thing is noticed with
 test('everything that grows goes through stages that can be seen and told', () => {
   for (const [k, l] of Object.entries(Gr.STAGES)) { assert.ok(l.length >= 4, k); for (let i = 1; i < l.length; i++) assert.ok(l[i][0] > l[i - 1][0]); } const w = Gr.growth({ species: 'willow', grown: 7.6 }, T0); assert.equal(w.n, 2); assert.match(w.next, /first small leaves/); assert.equal(w.left, 7); assert.equal(Gr.growth({ kind: 'plant', madeAt: T0 - 5 * 3600_000 }, T0).name, 'two seed leaves');
 });
+
+test("Quill's home is what he chose to bring to it, and it has to stand up", async () => {
+  const H = await import('./src/quillhome.js');
+  const i = H.readIdea('Thorny brambles | the back | so nothing with teeth fancies it');
+  assert.equal(i.kind, 'sticks'); assert.equal(i.side, 'back'); assert.match(i.how, /teeth/);
+  assert.equal(H.readIdea('none'), null); assert.equal(H.readIdea(''), null);
+  let q = { den: 1, idea: H.readIdea('long sticks | over | a lid') };
+  let r = H.work(q, 1); assert.match(r.came, /nothing to lean on/); assert.ok(!(r.q.built || []).length); assert.equal(r.q.idea, null);
+  for (const t of ['a mossy log | left | for leaning on', 'bark | right | x', 'sticks | over | lid', 'ferns | over | keeps the drips off']) { r = H.work({ ...r.q, idea: H.readIdea(t) }, 2); assert.match(r.came, /stayed/, t); }
+  assert.deepEqual(r.q.built.map((b) => b.kind + ' ' + b.side), ['log left', 'bark right', 'sticks over', 'reeds over']);
+  assert.match(H.work({ ...r.q, idea: H.readIdea('stones | over | heavy') }, 3).came, /into his bed/);
+  assert.match(H.work({ ...r.q, idea: H.readIdea('a chandelier | over | posh') }, 3).came, /none that he could shift/);
+  for (let k = 0; k < 6; k++) r = H.work({ ...r.q, idea: H.readIdea('moss | inside | soft') }, 4);
+  assert.equal(r.q.built.at(-1).n, 4); assert.match(r.came, /no room/);
+  assert.match(H.homeLine(r.q), /over the top/);
+});

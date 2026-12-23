@@ -3,6 +3,7 @@
 // The friendship is a number that grows from talking and fades a little when they do not meet.
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose } from './quillife.js';
+import { readIdea, homeLine } from './quillhome.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from './brain.js';
@@ -135,6 +136,8 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     'one to three plain sentences, first person: what you are doing or noticing right now, and what you make of it. Have an opinion, a question or a plan of your own. Do not go back over your last thoughts: move on from them',
     '=== DO ===  (what you will do next: write only the number of one of the things you could do)',
     'a number',
+    '=== HOME ===  (only if you chose to do something to your home: what you will use, out of what lies or grows about here and you could drag in your mouth | where: front, back, left, right, over or inside | how you want it and why, in your own words. It is yours, so please yourself)',
+    'what | where | how',
     '=== INTERESTS ===  (add one whenever something you have noticed or done really holds your attention, or an old one has grown; a few lines are fine)',
     'name | strength 1-5 | why',
     '=== FOUND ===  (optional: one small thing you have just come across where you are now, that you could show someone: name | one plain sentence. Only a real find, not the same sort of thing as before. Leave it empty most of the time.)',
@@ -149,6 +152,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     quillTrip(q, now),
     (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now),
+    homeLine(q),
     (m.fires || []).some((f) => f.state === 'flames') ? 'The frog has something bright and hot that eats wood and smells of danger. Your legs would like to leave and the rest of you would like to sit next to it.' : '',
     (q.fat ?? 45) < 25 ? 'You are thin for the time of year, and hungry.' : (q.fat ?? 45) > 80 ? 'You are splendidly fat and rolling up is getting difficult.' : '',
     could.length ? `What you could do next:\n${could.map((k, i) => `${i + 1}. ${DEEDS[k].what}`).join('\n')}` : '',
@@ -182,7 +186,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   const fl = section(res.text, 'FOUND').split('\n')[0].split('|').map((x) => clean(x, 120));
   const finds = [...(q.finds || [])];
   if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: wholeName(fl[0]), note: fl[1] || '' });
-  const nq = { ...q, interests: interests.slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0 };
+  const nq = { ...q, interests: interests.slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0, idea: choice === 'home' ? readIdea(section(res.text, 'HOME')) : null };
   return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? begin(nq, choice, sim, now) : nq };
 }
 
@@ -296,7 +300,7 @@ export function quillPublic(m, now) {
   return {
     quill: {
       name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), shelf: (q.shelf || []).length, things: (q.things || []).slice(-8).map((t) => ({ name: t.name, note: t.note })), read: (q.read || []).slice(-3).map((r) => ({ at: r.at, title: r.title })), journal: (q.journal || []).slice(-3).map((j) => ({ at: j.at, text: j.text })), plan: q.plan ? q.plan.text : null, stay: q.stay ? q.stay.state : null, home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
-      doing: q.doing || null, did: (q.did || []).slice(-10), den: q.den || 1, denAt: life.quillDen(1337, homeOf(m)), fat: Math.round(q.fat ?? 45),
+      doing: q.doing || null, did: (q.did || []).slice(-10), den: q.den || 1, built: (q.built || []).map((b) => ({ kind: b.kind, use: b.use, side: b.side, n: b.n, how: b.how, at: b.at })), denAt: life.quillDen(1337, homeOf(m)), fat: Math.round(q.fat ?? 45),
       trip: q.trip && tripPhase(q.trip, now) && now - q.trip.at > 28 * 60_000 ? { good: !!q.trip.good } : null,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337, { home: homeOf(m), doing: q.doing }).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },

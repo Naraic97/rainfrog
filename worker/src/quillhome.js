@@ -1,0 +1,50 @@
+// Quill's home is his own work. He says what he will use, where it goes and how he wants it; this settles whether a hedgehog could
+// really drag it there and whether it stays up. Nothing here tells him what a home ought to have: he finds that out by what happens.
+export const STUFF = [
+  { id: 'log', re: /\b(logs?|branch(?:es)?|boughs?)\b/i, say: 'a rotten log, pushed with his whole face', holds: 2 },
+  { id: 'bark', re: /\bbark\b/i, say: 'slabs of bark', holds: 1 },
+  { id: 'sticks', re: /\b(sticks?|twigs?|brush(?:wood)?|brambles?|thorns?|roots?|wood)\b/i, say: 'sticks', holds: 1 },
+  { id: 'stones', re: /\b(stones?|pebbles?|rocks?|flints?|slates?|shells?|gravel)\b/i, say: 'stones, one at a time', holds: 1 },
+  { id: 'moss', re: /\bmoss(?:es)?\b/i, say: 'moss', holds: 0 },
+  { id: 'reeds', re: /\b(reeds?|rush(?:es)?|grass(?:es)?|straw|hay|ferns?|bracken|stalks?|stems?|ivy|vines?)\b/i, say: 'long stalks', holds: 0 },
+  { id: 'feathers', re: /\b(feathers?|fluff|down|wool|fur)\b/i, say: 'feathers', holds: 0 },
+  { id: 'flowers', re: /\b(flowers?|petals?|blossoms?|berr(?:y|ies)|hips?|haws?|acorns?|cones?|nuts?|nutshells?)\b/i, say: 'small bright things', holds: 0 },
+  { id: 'earth', re: /\b(earth|mud|soil|clay|dirt|turf|sand)\b/i, say: 'earth, kicked up backwards', holds: 1 },
+  { id: 'leaves', re: /\b(leaf|leaves)\b/i, say: 'leaves', holds: 0 },
+];
+const SIDES = [['over', /\b(over|roof|top|above|on it|across|cover)/i], ['inside', /\b(inside|in it|within|floor|bed|bottom|lining|middle|under)/i], ['front', /\b(front|door|doorway|entrance|way in|mouth|outside)/i], ['back', /\b(back|behind|rear)/i], ['left', /\bleft/i], ['right', /\bright/i]];
+const clean = (s, n) => String(s || '').replace(/[<>|`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+// what he wrote: what he will use | where | how he wants it
+export function readIdea(text) {
+  const line = String(text || '').split('\n').map((l) => l.trim()).find((l) => l && !/^=/.test(l)); if (!line) return null;
+  const [use, where, how] = line.split('|').map((x) => clean(x, 160)); if (!use || /^(none|nothing|no|n\/a|empty)\b/i.test(use)) return null;
+  const s = SIDES.find(([, re]) => re.test(where || '')) || SIDES.find(([, re]) => re.test(use));
+  // the first thing he names is what he goes for
+  const hit = STUFF.map((x) => [use.search(x.re), x]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0])[0];
+  return { use: clean(use, 60), kind: hit ? hit[1].id : null, side: s ? s[0] : null, how: clean(how, 160) };
+}
+const standing = (built) => built.filter((b) => !['over', 'inside'].includes(b.side)).reduce((a, b) => a + (STUFF.find((s) => s.id === b.kind) || { holds: 0 }).holds * b.n, 0);
+export const MOST = 18;
+// he has been at it: what came of it
+export function work(q, now, c = {}, rnd = Math.random) {
+  const idea = q.idea, built = (q.built || []).map((b) => ({ ...b })), done = (came, extra = {}) => ({ q: { ...q, idea: null, ...extra }, came });
+  if (!idea) return done('Stood and looked at it from three sides and went off without touching anything.');
+  const st = STUFF.find((s) => s.id === idea.kind);
+  if (!st) return done(`Went to look for ${idea.use} and there was none that he could shift.`);
+  const side = idea.side || ['back', 'left', 'right'][Math.floor(rnd() * 3)];
+  if (st.id === 'leaves') return done(c.wet ? 'The leaves were sodden and slid about, and it is no thicker.' : 'Packed them in, and it is thicker than it was.', c.wet ? {} : { den: Math.min(6, (q.den || 1) + 1) });
+  if (side === 'over') {
+    const frame = built.some((b) => b.side === 'over' && ['sticks', 'bark', 'log'].includes(b.kind));
+    if (['stones', 'log', 'earth'].includes(st.id)) return done(`${st.id === 'log' ? 'The log' : st.id === 'earth' ? 'The earth' : 'Every stone'} came straight down into his bed. He got it all out again.`);
+    if (standing(built) < 2) return done('It had nothing to lean on. It lay across for a moment and then it was in his bed.');
+    if (!frame && !['sticks', 'bark'].includes(st.id)) return done('It fell through the middle, bit by bit, with him watching.');
+  }
+  if (st.id === 'earth' && c.frost) return done('The ground was shut hard with frost. Two scratches and a sore paw.');
+  const same = built.find((b) => b.kind === st.id && b.side === side);
+  if (same && same.n >= 4) return done('There was no room for any more there. It rolled off and he left it.');
+  if (!same && built.length >= MOST) return done('He walked all round it and there was nowhere left to put anything.');
+  if (same) { same.n += 1; same.at = now; if (idea.how) same.how = idea.how; } else built.push({ kind: st.id, use: idea.use, side, n: 1, how: idea.how, at: now });
+  const place = { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left side', right: 'on the right side' }[side];
+  return done(`Brought ${st.say} and worked it in ${place}. It stayed.`, { built });
+}
+export const homeLine = (q) => { const P = { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }; const b = q.built || []; return `Your home: ${(q.den || 1) > 4 ? 'a deep nest of dry leaves' : (q.den || 1) > 2 ? 'a good nest of dry leaves' : 'a thin nest of dry leaves'}${b.length ? `, with ${b.map((x) => `${x.use} ${P[x.side]}${x.n > 2 ? ' (plenty)' : ''}`).join(', ')}` : ', and nothing else'}.`; };

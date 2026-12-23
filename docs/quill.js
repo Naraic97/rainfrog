@@ -2,7 +2,8 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzz';
+import { heightAt } from './terrain.js?v=20261221zzza';
+import { makeDen } from './den.js?v=20261221zzza';
 
 const SPEED = 1.5;
 
@@ -84,26 +85,8 @@ export function makeQuill(THREE, scene, life) {
   root.visible = false;
   scene.add(root);
 
-  let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '', denKey = '';
-  // his nest: a heap of dry leaves that gets bigger as he brings more, and the things he keeps beside it
-  const den = new THREE.Group(); scene.add(den); const leaf = (() => { const g = new THREE.BufferGeometry(), y = 0.125, w = 0.058; g.setAttribute('position', new THREE.Float32BufferAttribute([0, -y, 0, w, -0.03, 0.022, 0, 0, 0, -w, -0.03, 0.022, w * 0.8, 0.045, 0.02, -w * 0.8, 0.045, 0.02, 0, y, 0.012], 3)); g.setIndex([0, 1, 2, 0, 2, 3, 1, 4, 2, 2, 5, 3, 4, 6, 2, 6, 5, 2]); g.computeVertexNormals(); return g; })(), leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: THREE.DoubleSide, flatShading: true }), browns = [0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f, 0x7a4f2c].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, side: THREE.DoubleSide }));
-  function drawDen(Q) {
-    if (!Q || !Q.denAt) return; const k = `${Q.den}|${Q.denAt.x}|${Q.denAt.z}`; if (k === denKey) return; denKey = k; den.clear();
-    const more = Math.min(4, Q.den || 1), C = 0.56 + 0.01 * more, tube = 0.17 + 0.018 * more, y0 = heightAt(Q.denAt.x, Q.denAt.z); let s = 31; const rr = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(C, tube * 0.93, 8, 28), browns[2]); ring.rotation.x = -Math.PI / 2; ring.position.y = tube * 0.35; den.add(ring);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(C, 24), browns[0]); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.04; den.add(floor);
-    // leaves laid flat over the ring, each lapping the next, with a few blown loose around it
-    const n = 300 + Math.round(more * 40), loose = 14, heap = new THREE.InstancedMesh(leaf, leafMat, n + loose), o = new THREE.Object3D(), up = new THREE.Vector3(), along = new THREE.Vector3(), side = new THREE.Vector3(), mx = new THREE.Matrix4(), c = new THREE.Color(); heap.frustumCulled = false;
-    for (let i = 0; i < n + loose; i++) {
-      const a = i * 2.39996 + (rr() - 0.5) * 0.3, e = -0.35 + rr() * 2.9, off = i >= n, d = off ? C + tube + 0.08 + rr() * 0.4 : C + Math.cos(e) * tube;
-      up.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); if (off) up.set(0, 1, 0); up.x += (rr() - 0.5) * 0.4; up.z += (rr() - 0.5) * 0.4; up.normalize();
-      along.set(-Math.sin(a) + (rr() - 0.5) * 1.3, (rr() - 0.5) * 0.7, Math.cos(a) + (rr() - 0.5) * 1.3); side.crossVectors(up, along).normalize(); along.crossVectors(up, side).normalize();
-      o.quaternion.setFromRotationMatrix(mx.makeBasis(side, along, up)); o.position.set(Math.cos(a) * d, off ? 0.02 : tube * 0.35 + Math.sin(e) * tube + 0.012, Math.sin(a) * d); o.scale.setScalar(0.8 + rr() * 0.5); o.updateMatrix(); heap.setMatrixAt(i, o.matrix);
-      heap.setColorAt(i, c.set([0xb97a43, 0xa8683a, 0xc8954e, 0x8f5c36, 0xb5894a, 0xa3552f][i % 6]).multiplyScalar(0.88 + rr() * 0.24));
-    }
-    den.add(heap);
-    den.position.set(Q.denAt.x, y0, Q.denAt.z);
-  }
+  let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '';
+  const home = makeDen(THREE, scene, heightAt), drawDen = (Q) => home.draw(Q); // his home, from what he has brought to it (den.js)
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
   // returns where he is now and what he is doing, so the page can put his words above him

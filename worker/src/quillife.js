@@ -1,6 +1,7 @@
 // What Quill does with himself. He picks one thing at a time from what a hedgehog could really do just then; his body goes and does it, the
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
 import { countUp } from './counts.js';
+import { work } from './quillhome.js';
 import * as life from '../../docs/life.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
@@ -13,6 +14,7 @@ export const DEEDS = {
     came: (c, r) => pick(['It was fox, and fresh, and it went straight across his own path as if the path were nobody\'s.', 'It went round a tree three times and stopped. Whoever it was either flew or is still up there.', 'It ended at a hole that breathes warm air. He put his nose in and something breathed back.', 'It was his own, from two nights ago. He had forgotten going that way.', 'Another hedgehog, not from here, with a bad foot. It had slept in his second-best place.', 'It went into the water and did not come out on the other side.'], r) },
   nest: { say: 'dragging leaves home', mode: 'forage', min: 12, at: ['wood', 'hedge', 'log'], what: 'fetch dry leaves for your nest and pack them in',
     came: (c, r) => c.wet ? 'The leaves were sodden and he brought them anyway, and now that side is worse.' : pick(['Eleven mouthfuls. It is thicker on the windy side now and it holds its shape when he turns round in it.', 'Good crisp ones. They make a noise like somebody coming, which he does not care for at night.'], r), den: (c) => (c.wet ? 0 : 1) },
+  home: { say: 'working on his home', mode: 'forage', min: 14, at: ['den'], what: 'do something to your home, whatever you would like it to have (say what under HOME)', home: true, came: () => '' },
   dig: { say: 'digging', mode: 'forage', min: 10, at: ['hill', 'berrybush', 'log', 'hedge'], what: 'dig a hole, for no reason you could give',
     came: (c, r) => pick(['A foot down there is a different colour of earth and it smells of nothing at all.', 'Roots, then a stone too big to be anybody\'s, then more roots. Left it open. Somebody may fall in.', 'Found an old bone, dry as a stick, with something else\'s teeth marks on it.', 'Found the hole he dug last time. It has a spider in it who would not discuss it.'], r) },
   count: { say: 'going round counting things', mode: 'sniff', min: 8, at: ['hedge', 'log', 'pond', 'bugpatch'], what: 'go round and count something, to see if it is the same as before',
@@ -41,7 +43,7 @@ export function choices(sim, m, q, now, rnd = Math.random) {
   const c = cond(sim, m, q, now), last = (q.did || []).slice(-3).map((d) => d.kind);
   const all = Object.keys(DEEDS).filter((k) => !last.includes(k) && (!DEEDS[k].when || DEEDS[k].when(c)));
   if ((q.fat ?? 45) < 30 && !last.includes('hunt')) return ['hunt', ...all.filter((k) => k !== 'hunt').sort(() => rnd() - 0.5).slice(0, 3)];
-  return (c.day ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.day ? -1 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
+  return (c.day ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.day ? -1 : k === 'home' ? rnd() * 0.5 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
 }
 export function begin(q, kind, sim, now, rnd = Math.random) {
   const d = DEEDS[kind]; if (!d) return q; const den = life.quillDen(sim.seed || 1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null);
@@ -58,6 +60,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null } }; }
   const o = q.doing, d = DEEDS[o.kind], c = cond(sim, m, q, now); let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
+  if (d.home) { const r = work(q, now, c, rnd); came = r.came; q = r.q; }
   if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd); came = n.came; q = { ...q, tally: n.tally }; }
   if (d.find) {
     // whatever is really lying about near there is what he finds; otherwise now and then there is something

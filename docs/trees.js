@@ -1,7 +1,7 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { heightAt, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzz';
-import { PLACES, CAFE } from './life.js?v=20261221zzz';
+import { heightAt, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzza';
+import { PLACES, CAFE } from './life.js?v=20261221zzza';
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
 export function pathDistance(x, z) {
