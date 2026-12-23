@@ -342,6 +342,8 @@ export async function browse(topic, opts = {}) {
 }
 // a film, a game or a song that only shares a word with the question is a story about something else, not an answer to it
 const MADE_UP = /\b(films?|movies?|video ?games?|games?|television|tv|series|sitcom|episodes?|novels?|albums?|songs?|singles?|bands?|musicals?|soundtracks?|anime|manga|comics?|characters?|franchise|record label)\b/i;
+// people, towns, companies and things that happened once: not how a thing is done
+export const NEWSY = /\b(1[5-9]\d\d|20\d\d)\b|\b(born|died|actor|actress|politician|singer|musician|footballer|city|town|village|county|township|census|suburb|compan(?:y|ies)|corporation|labou?r union|trade union|sit-down|crisis|election|battle|war|ranch|school|university|airport|station|disambiguation|surname|topics referred)\b/i;
 export const isStory = (p) => /\((?:[^)]*\s)?(film|video game|game|tv series|series|novel|album|song|band|musical|soundtrack|comics|character|play)\)$/i.test(String(p.title || '')) || MADE_UP.test(String(p.description || ''));
 // asked is what he looked up. Stories go to the back (or out, when he wants to know how a thing is done), unless a story is what he asked for by name
 export function realPages(pages, asked, only = false) {
@@ -376,8 +378,11 @@ async function browseOnce(topic, opts = {}) {
       // how people actually do a thing: the method / technique / process part of the best matching articles, not the opening summary
       const base = opts.wikiBase || 'https://en.wikipedia.org';
       const s = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=10`);
+      // the thing itself is looked up too: what the last word names (flint, in striking flint)
+      const words = q.toLowerCase().match(/[a-z]{4,}/g) || [], thing = words.filter((w) => !HOW_STOP.has(w)).at(-1);
+      if (thing && words.length > 1) { const s2 = await getJson(`${base}/w/rest.php/v1/search/page?q=${encodeURIComponent(thing)}&limit=5`).catch(() => null); s.pages = [...(s.pages || []), ...((s2 && s2.pages) || []).filter((p) => !(s.pages || []).some((x) => x.title === p.title))]; }
       // a page named for the thing comes before one that only mentions it (rawhide before a mallet with a rawhide head)
-      const named = (t) => stemHits(queryStems(q), t), pages = realPages(s.pages || [], q, true).map((p, i) => [p, i]).sort((a, b) => named(b[0].title) - named(a[0].title) || a[1] - b[1]).map(([p]) => p).slice(0, 4);
+      const only = (t) => { const w = String(t || '').toLowerCase().replace(/\([^)]*\)/g, '').match(/[a-z]{3,}/g) || [], st = queryStems(q); return w.length > 0 && w.every((x) => st.some((y) => x === y || (x.startsWith(y) && x.length <= y.length + 3))); }, named = (t) => stemHits(queryStems(q), t) + (only(t) ? 1.5 : 0), pages = realPages(s.pages || [], q, true).filter((p) => !NEWSY.test(`${p.title} ${p.description || ''}`)).map((p, i) => [p, i]).sort((a, b) => named(b[0].title) - named(a[0].title) || a[1] - b[1]).map(([p]) => p).slice(0, 4);
       if (!pages.length) return none();
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
       const stems = queryStems(q);
@@ -387,7 +392,7 @@ async function browseOnce(topic, opts = {}) {
         const page = d && d.query && Object.values(d.query.pages || {})[0];
         const passage = methodPassage(page && page.extract, q);
         if (!passage) continue;
-        const score = stems.length ? stemHits(stems, `${page.title} ${passage}`) + 2 * stemHits(stems, page.title) : 1;
+        const score = stems.length ? stemHits(stems, `${page.title} ${passage}`) + 2 * named(page.title) : 1;
         if (!best || score > best.score) best = { score, page, passage };
         if (score >= stems.length + 2 || (!named(page.title) && score >= Math.max(2, stems.length))) break;
       }
