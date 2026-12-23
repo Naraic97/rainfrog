@@ -1,318 +1,6 @@
 {
  "events": [
   {
-   "t": 1798011085655.6118,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798011117301,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1798011325655.6118,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798011356957.8645,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798011612445,
-   "kind": "wildfrog",
-   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
-   "text": null
-  },
-  {
-   "t": 1798011798722,
-   "kind": "workshop",
-   "label": "someone left a bark-shred pad on the offer table",
-   "text": null
-  },
-  {
-   "t": 1798011798723,
-   "kind": "talk",
-   "label": "Quill made a bark-shred pad and brought it for the frog",
-   "text": null
-  },
-  {
-   "t": 1798012256957.8645,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798012306705,
-   "kind": "weathered",
-   "label": "went back to three small hard seeds, left by the old log: it is swollen with water, and soft",
-   "text": null
-  },
-  {
-   "t": 1798012306705,
-   "kind": "talk",
-   "label": "talked with Quill about Smells, knots, and counting shapes",
-   "text": "Smells like wet leaves and old mint. Two caterpillars by the grass, and a strange one in my place."
-  },
-  {
-   "t": 1798012685723.4773,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798012687696,
-   "kind": "weathered",
-   "label": "saw that hill drum has changed",
-   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798012714287.9192,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798012747977,
-   "kind": "weathered",
-   "label": "saw that a clay rain-cup that catches the drips has changed",
-   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798012747977,
-   "kind": "make",
-   "label": "tried whether the soft leather keeps its feel as it dries",
-   "text": "He lays the wet leather scrap flat over the old log and smooths it with his fingers. It stays limp and bends easily under his touch, with no stiffness yet. How it feels once it has dried can't be learned in a few minutes, so he leaves it there to the weather."
-  },
-  {
-   "t": 1798012894287.9192,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798012894287.9192,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798012947539,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798012947539,
-   "kind": "found",
-   "label": "heard the rain on a roof",
-   "text": "The rain is drumming on the roof over me."
-  },
-  {
-   "t": 1798012947539,
-   "kind": "browse",
-   "label": "read about The Power of the Dog (film): how it is done at the cafe (looked up “how: softening rawhide by working it with the hands”)",
-   "text": "In the north grass lands, two brothers own many cows and a great house of wood. George is the kind one. Phil is the rough one, quick to anger. When the brothers move the cows across the land, they stop at an inn kept by a widow named Rose. George likes her at once. Phil does not like her. He thinks she only wants…"
-  },
-  {
-   "t": 1798013208529.5703,
-   "kind": "wait",
-   "place": null,
-   "label": "reading what is on the cafe screen",
-   "text": null
-  },
-  {
-   "t": 1798013260297,
-   "kind": "make",
-   "label": "tried whether the wilted vine knot still holds when I pull it tight, and how the dry vine bends",
-   "text": "He takes the tied strands in both hands and pulls hard. The plain knot draws tighter under the strain and holds, so the two strands stay joined. He bends the wilted vine over his fingers and it folds easily and stays where he leaves it, with no spring back."
-  },
-  {
-   "t": 1798013260297,
-   "kind": "learned",
-   "label": "took from “The Power of the Dog (film): how it is done”",
-   "text": "Rawhide is softened slowly by hand while it is wet, and it stiffens again if it dries out before it is worked."
-  },
-  {
-   "t": 1798013883870,
-   "kind": "skill",
-   "label": "got better at Owl passes (level 2)",
-   "text": null
-  },
-  {
-   "t": 1798014108529.5703,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798014142729.105,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798014671867,
-   "kind": "wildfrog",
-   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
-   "text": null
-  },
-  {
-   "t": 1798014742729.105,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798014767305.615,
-   "kind": "touch",
-   "place": null,
-   "label": "looking over something it made itself (stone rim)",
-   "text": null
-  },
-  {
-   "t": 1798014948305.615,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798014984888,
-   "kind": "weathered",
-   "label": "saw that clay hollow has changed",
-   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798014984888,
-   "kind": "weathered",
-   "label": "saw that clay thing has changed",
-   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798014984888,
-   "kind": "weathered",
-   "label": "saw that clay bowl has changed",
-   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798014984888,
-   "kind": "workshop",
-   "label": "looked over a bark-shred pad at the shrine, but my pack is full, so it stays there until I make room",
-   "text": null
-  },
-  {
-   "t": 1798015202940.9211,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798015802940.9211,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798015835702,
-   "kind": "weathered",
-   "label": "went back to a tuft of brown fur, left by the berry bush: it is wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798015840975.6099,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798015895831,
-   "kind": "refused",
-   "text": "PUT DOWN: the shelf is full"
-  },
-  {
-   "t": 1798016200975.6099,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798016512122,
-   "kind": "weathered",
-   "label": "noticed that A small piece of charcoal in my pack is now wet and black, coming off on everything",
-   "text": null
-  },
-  {
-   "t": 1798016800975.6099,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798016877777,
-   "kind": "workshop",
-   "label": "looked over a bark-shred pad at the shrine, but my pack is full, so it stays there until I make room",
-   "text": null
-  },
-  {
-   "t": 1798017059010.2986,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798017094148.5347,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798017118626,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dry and hard. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798017118626,
-   "kind": "weathered",
-   "label": "saw that clay bench has changed",
-   "text": "It was dark with damp, and its skin gives a little. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798017118626,
-   "kind": "found",
-   "label": "heard water running where there was never any, and went to look",
-   "text": "quick clear water running over stones in a narrow bed"
-  },
-  {
-   "t": 1798017118626,
-   "kind": "make",
-   "label": "left a flat mat of crisp oak leaves pressed in the burrow",
-   "text": null
-  },
-  {
    "t": 1798017118626,
    "kind": "workshop",
    "label": "Looked closely at a smooth flat stone: I sat close to the smooth flat stone and counted the drops as they landed, each with its own small tap and its own ring spreading out and fading. When I pressed my ear to the stone, the taps came back a little softer, as if the stone was answering each one.",
@@ -770,6 +458,326 @@
    "place": "burrow",
    "label": "napping in the burrow",
    "text": null
+  },
+  {
+   "t": 1798028301101,
+   "kind": "skill",
+   "label": "got better at hide and skin softening (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798029165898,
+   "kind": "wildfrog",
+   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
+   "text": null
+  },
+  {
+   "t": 1798029226239,
+   "kind": "make",
+   "label": "set about making a build called low stone wind screen",
+   "text": null
+  },
+  {
+   "t": 1798029226239,
+   "kind": "make",
+   "label": "tried I hope to see whether rubbing two dry things together warms them or leaves marks, the way rubbing my…",
+   "text": "He rubs two smooth pebbles together between his palms for a while and feels only a faint, ordinary warmth in his own hands, nothing in the stones. Neither pebble shows a mark. He then drags a pebble across the soft top of the bark pad, and the loose fibres lift into a fuzz, while the pebble leaves no mark on its own surface. Pressed against the earth wall, the pebble leaves a pale smear in the damp soil."
+  },
+  {
+   "t": 1798029336746.0671,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798029408746.0671,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798029428746.0671,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798029488746.0671,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, that is a good idea and I will look into how people kept warm before I build more."
+  },
+  {
+   "t": 1798029484155,
+   "kind": "wildfrog",
+   "label": "from the reeds, a croak comes back, low and rough, as soon as you stop",
+   "text": null
+  },
+  {
+   "t": 1798029496186.0671,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The low wind screen is still going up by the burrow, and I will carry on with it when I have read a little."
+  },
+  {
+   "t": 1798029504746.0671,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798029504746.0671,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798029557607,
+   "kind": "browse",
+   "label": "read about Cannabis cultivation: how it is done at the cafe (looked up “how: growing cannabis from seed”)",
+   "text": "Germination is when a seed wakes, cracks its shell, and sends out a root. In this plant it can happen in half a day, or it can take eight days, depending on the kind of seed and the weather. It needs warmth, darkness, and wet ground to start. Inside the seed, the small plant begins to swell and push. Then the shell…"
+  },
+  {
+   "t": 1798029818138.4697,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I have not heard of hemp before, so I will look it up here at the cafe."
+  },
+  {
+   "t": 1798029885041,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1798029824138.4697,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you for the push, because I want to know what people use these plants for before I touch the seeds."
+  },
+  {
+   "t": 1798029832538.4697,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798029885041,
+   "kind": "browse",
+   "label": "read about Hemp at the cafe (looked up “wikipedia: Hemp”)",
+   "text": "Hemp is a tall plant with long stalks and thin leaves. People have used it for a very long time, perhaps for more than fifty thousand years, to make threads and cords. It grows very fast, almost as fast as bamboo. From hemp you can make cord, rope, nets, bags, cloth, mats, and soft bedding. The thin strands from…"
+  },
+  {
+   "t": 1798030132538.4697,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Hemp: I will read what it is and what people make from it, and then see whether my seeds are the same.\""
+  },
+  {
+   "t": 1798030439857,
+   "kind": "make",
+   "label": "added to low stone wind screen (1 of 6)",
+   "text": null
+  },
+  {
+   "t": 1798030492538.4697,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798030522304.129,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1798030528304.129,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798030648304.129,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798030674774.682,
+   "kind": "touch",
+   "place": null,
+   "label": "tending the plant (willow cutting)",
+   "text": null
+  },
+  {
+   "t": 1798030795774.682,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798031159784.0847,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798031588159,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 11 of 20",
+   "text": null
+  },
+  {
+   "t": 1798031654030.136,
+   "kind": "refused",
+   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798031654030.136,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1798031660030.136,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798031691511.701,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798031871511.701,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798031896848.3044,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798031964313,
+   "kind": "browse",
+   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: keeping warm in cold rain”)",
+   "text": "From the start: [Transcriber's Note: This book is heavily illustrated; references to the illustrations have been removed from this text version. Please look for the fully illustrated html version at https://www.gutenberg.org.] THE TALE OF MR. JEREMY FISHER BY BEATRIX POTTER _Author of_ _\"The Tale of Peter Rabbit,\"…"
+  },
+  {
+   "t": 1798032389664.7764,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798032409426,
+   "kind": "browse",
+   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
+   "text": "Picking up where it left off: Alderman Ptolemy Tortoise and Sir Isaac Newton. The Alderman, however, eats salad.\" Mr. Jeremy put on a macintosh, and a pair of shiny goloshes; he took his rod and basket, and set off with enormous hops to the place where he kept his boat. The boat was round and green, and very like…"
+  },
+  {
+   "t": 1798032869664.7764,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting in the nook, thinking over what he read",
+   "text": null
+  },
+  {
+   "t": 1798033049664.7764,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798033087114,
+   "kind": "browse",
+   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
+   "text": "Picking up where it left off: \"I will eat a butterfly sandwich, and wait till the shower is over,\" said Mr. Jeremy Fisher. A great big water-beetle came up underneath the lily leaf and tweaked the toe of one of his goloshes. Mr. Jeremy crossed his legs up shorter, out of reach, and went on eating his sandwich. Once…"
+  },
+  {
+   "t": 1798033529664.7764,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798033584629,
+   "kind": "talk",
+   "label": "talked with Quill about Following the split-bark smell",
+   "text": "Split-bark smell is thick under the hedge now. The drizzle is pushing it down to the water end. I'm following it tonight."
+  },
+  {
+   "t": 1798033655308,
+   "kind": "skill",
+   "label": "got better at drip sounds (level 5)",
+   "text": null
+  },
+  {
+   "t": 1798033655308,
+   "kind": "skill",
+   "label": "got better at stone walls (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798033960718.5378,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798034140718.5378,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798034149220,
+   "kind": "weathered",
+   "label": "saw that clay bench has changed",
+   "text": "It was dry and hard. Now it is dark and slick on the outside, and a finger would sink into it."
+  },
+  {
+   "t": 1798034213881,
+   "kind": "weathered",
+   "label": "noticed that A small piece of charcoal in my pack is now dry and light",
+   "text": null
+  },
+  {
+   "t": 1798034213881,
+   "kind": "browse",
+   "label": "read a bit of The Tale of Mr. Jeremy Fisher in the cafe reading nook (looked up “library: The Tale of Mr. Jeremy Fisher”)",
+   "text": "Picking up where it left off: And a shoal of other little fishes put their heads out, and laughed at Mr. Jeremy Fisher. And while Mr. Jeremy sat disconsolately on the edge of his boat--sucking his sore fingers and peering down into the water--a _much_ worse thing happened; a really _frightful_ thing it would have…"
   }
  ]
 }

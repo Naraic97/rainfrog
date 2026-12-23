@@ -1,29 +1,29 @@
 {
-  "at": 1798028069431,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
-  "inCafe": false,
+  "at": 1798034368544,
+  "x": -7.17,
+  "z": -5.29,
+  "yaw": 2.71,
+  "near": "the reading nook",
+  "inCafe": true,
   "views": {
-    "ahead": "Ahead is a tall brown wall of ground with a dark sky strip along the top. On a ledge in the middle sits a small dark bowl with wispy marks above it, and beside it a pale yellow coil lies on the ground. On the right, three round balls (brown, yellow and olive) sit on a thin dark bar.",
-    "to your right": "To the right, a large brown slope fills the left edge of the view, with a flat grey-brown ground running in front of it. Further off on the right are several green trees, one dark pointed conifer among them, under a dim grey sky with thin rain streaks.",
-    "behind you": "Behind you, a curved brown arch frames the view. Through it is a grassy green area with small plants, a round blue-grey mound, and trees on both sides. On the right stands a long low building with warm lit windows and a small sign, and the sky above is dark with rain.",
-    "to your left": "To the left, the far edge of a long wooden building glows with a warm light. Beyond it is a cluster of tall pale-trunked trees and dark green round trees, with one pointed conifer. A tall brown slope rises on the right under a grey, rainy sky.",
-    "above": "Seen from above, the island is a round patch of green ground dotted with many tree shapes. A square building with a red-and-white striped edge sits at the upper left, and a round blue pool lies at the upper right. A bright brown ring with a pale centre sits near the middle right, and a thin pale-blue stream winds down the left edge."
+    "ahead": "A tall wooden bookshelf fills the view straight ahead, with rows of coloured books in red, green, blue, yellow, and purple. The lower shelf has shorter stacks, and there is a gap of dark brown wood between them. A strip of red rug shows at the very bottom edge.",
+    "to your right": "A bookshelf stands at the left edge, and a tall dark pole holds a yellow lamp shade near the middle. In the centre, a round blue drum sits on a red rug. Through the open side, you can see a grey sky, a row of pine trees, a wooden stall with flowers, and a blue awning at the right.",
+    "behind you": "An open-sided room with dark wooden beams has a desk on the right with a monitor showing a blue screen and a small blue stool beside it. A round green bush grows in a terracotta pot in the middle. Beyond the low walls are green hills, pine trees, and a grey sky with faint thin lines that may be rain. A pale crescent shape hangs in the sky.",
+    "to your left": "A small round wooden table stands on the brown floor, with a white cup on top. Behind it is a pale tan wall with a window showing a green hill, a dark pine tree, and round leafy trees under a grey sky. A bookshelf with coloured books fills the right edge.",
+    "above": "This is a view from high above the round island, which is mostly green with scattered dark and light green trees. A square building with a red and white striped awning sits at the upper left, and a brown roofed shed is lower left. A pond with pale green dots lies at the top right, and a small blue pool sits near the centre bottom. A thin blue river curves along the left side."
   },
   "made": [
-    {
-      "id": "cmxx51r2h",
-      "kind": "own",
-      "name": "stone rim",
-      "text": "Close up, a small grey-blue pond spreads across the left side. A ring of grey stones sits at its edge, holding a small blue-grey pool. White daisies with yellow centres grow nearby beside a dark brown stump and a pale birch-like trunk, and a thin rain streak falls through the scene."
-    },
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A cluster of thin pale green sticks stands upright in the middle of the grass"
+      "text": "A close view of a small garden: a bare, thin willow twig stands upright in the middle. White daisies with yellow centres fill the foreground, and blue bell flowers grow at the left. Orange poppies and a dark green bush are behind them, with a brown tree stump and a pale blue pond at the right. A grey rock sits at the far right edge."
+    },
+    {
+      "id": "cmy046e4f",
+      "kind": "build",
+      "name": "low stone wind screen",
+      "text": "Most of the picture is a large, smooth, rounded green mound filling the lower frame. At the left edge, white daisies show against the grass. Behind the mound are green"
     }
   ]
 }

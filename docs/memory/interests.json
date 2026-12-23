@@ -7,13 +7,9 @@
    "why": "The rain-catcher rings, the second pool, the wet spots and the four beads on the rim. Still what I come back to most, and I wonder about the two beats never matching.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 98,
-   "mentions": 50,
+   "last": 99,
+   "mentions": 51,
    "history": [
-    [
-     56,
-     4
-    ],
     [
      57,
      4
@@ -169,6 +165,10 @@
     [
      98,
      5
+    ],
+    [
+     99,
+     5
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The leather soaked, rubbed and stayed whole. Now I want to see how it keeps its feel as it dries.",
+   "why": "The leather is still limp. I want to see how it keeps its feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 98,
-   "mentions": 7,
+   "last": 99,
+   "mentions": 8,
    "history": [
     [
      92,
@@ -208,6 +208,10 @@
     ],
     [
      98,
+     3
+    ],
+    [
+     99,
      3
     ]
    ]
@@ -307,13 +311,9 @@
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 98,
-   "mentions": 47,
+   "last": 99,
+   "mentions": 48,
    "history": [
-    [
-     13,
-     3
-    ],
     [
      14,
      3
@@ -469,6 +469,10 @@
     [
      98,
      2
+    ],
+    [
+     99,
+     2
     ]
    ]
   },
@@ -479,13 +483,9 @@
    "why": "Quill lives in the hedgerow. I want to know what Quill is.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 98,
-   "mentions": 43,
+   "last": 99,
+   "mentions": 44,
    "history": [
-    [
-     56,
-     2
-    ],
     [
      57,
      2
@@ -640,6 +640,46 @@
     ],
     [
      98,
+     2
+    ],
+    [
+     99,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "stone walls",
+   "name": "stone walls",
+   "strength": 2,
+   "why": "A low screen across the burrow mouth could keep the chill out.",
+   "first": 98,
+   "firstAt": "2026-12-23 14:00 UTC",
+   "last": 99,
+   "mentions": 2,
+   "history": [
+    [
+     98,
+     2
+    ],
+    [
+     99,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hemp and cannabis seeds",
+   "name": "hemp and cannabis seeds",
+   "strength": 2,
+   "why": "A visitor's note raised them. The seeds on my shelf are ones I have held but do not understand.",
+   "first": 99,
+   "firstAt": "2026-12-23 14:00 UTC",
+   "last": 99,
+   "mentions": 1,
+   "history": [
+    [
+     99,
      2
     ]
    ]
@@ -938,6 +978,22 @@
      97,
      2
     ],
+    [
+     98,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "following the split bark smell",
+   "name": "Following the split-bark smell",
+   "strength": 2,
+   "why": "Quill talked about it",
+   "first": 98,
+   "firstAt": "2026-12-23 14:00 UTC",
+   "last": 98,
+   "mentions": 1,
+   "history": [
     [
      98,
      2
@@ -3121,12 +3177,12 @@
   {
    "text": "to see how the soft leather keeps its feel as it dries",
    "first": 95,
-   "last": 98
+   "last": 99
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 98
+   "last": 99
   }
  ],
  "pastWants": [
