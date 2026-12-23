@@ -40,6 +40,7 @@ import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
 import * as joined from './joined.js';
 import { toRead, goAndRead } from './meant.js';
+import { comesBack } from './remember.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
@@ -593,6 +594,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of programmeLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
   for (const l of lessonLines(m)) parts.push(l);
+  if (!high.foggy(m, now)) for (const l of comesBack(sim, m, memory, now, recent(m))) parts.push(l);
   for (const l of dreamLines(m, now)) parts.push(l);
   { const l = untouched(m); if (l) parts.push(l); }
   if (eatenLine(m)) parts.push(eatenLine(m));
@@ -1330,7 +1332,7 @@ export function restoreClay(m, now) {
 
 // ---------- what his hands have learned ----------
 // What came of a try, and what he took from a page, are both kept, side by side, so that what he read and what he did can meet in his head.
-export const KEEP_LESSONS = 40;
+export const KEEP_LESSONS = 200;
 export function addLesson(list, l) {
   const old = (list || []).find((x) => x.by === l.by && overlapOf(x.text, l.text) >= 0.75);
   const rest = (list || []).filter((x) => x !== old);
@@ -1346,6 +1348,7 @@ export function untouched(m) {
   const again = over && over.n >= 7 && !tries.slice(-3).some((t) => (t.names || []).includes(over.i.name) && t.made && t.made.length) ? `${over.i.name[0].toUpperCase()}${over.i.name.slice(1)} has been in ${over.n} of your last ${T.length} thoughts, and nothing about it has changed in that time. It is ${weathering.conditionOf(over.i).text}.` : '';
   return [again, same ? `Of the last ${last.length} things you tried, ${c[same]} were with ${same}.` : '', idle.length ? `Things you own and have never tried anything with: ${idle.slice(-14).map((i) => i.name).join(', ')}.` : ''].filter(Boolean).join(' ') || null;
 }
+const recent = (m) => [['hands', 7], ['page', 4], ['friend', 2], ['radio', 3]].flatMap(([by, n]) => (m.lessons || []).filter((l) => l.by === by).slice(-n));
 export function lessonLines(m) {
   const hands = (m.lessons || []).filter((l) => l.by === 'hands').slice(-7), pages = (m.lessons || []).filter((l) => l.by === 'page').slice(-4), told = (m.lessons || []).filter((l) => l.by === 'friend').slice(-2), radio = (m.lessons || []).filter((l) => l.by === 'radio').slice(-3);
   return [

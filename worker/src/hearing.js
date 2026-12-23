@@ -20,5 +20,5 @@ const FIRST = [['leaves', /rain (?:is falling )?on the leaves/i, 'heard the rain
 const mine = (t) => t.replace(/\bYou\b/g, 'I').replace(/\b(over|round|beside|of|reaches) you\b/g, '$1 me').replace(/\byou\b/g, 'I').replace(/\byour\b/g, 'my');
 export function hearStep(sim, m, now, keep = 400) {
   const have = m.heardHere || {}; if (FIRST.every(([id]) => have[id])) return m; const said = hearingLines(sim, m, now)[0]; if (!said) return m; const f = FIRST.find(([id, re]) => !have[id] && re.test(said)); if (!f) return m;
-  return { ...m, heardHere: { ...have, [f[0]]: now }, events: [...m.events, { t: now, kind: 'found', label: f[2], text: mine(said) }].slice(-keep), lessons: [...(m.lessons || []), { at: now, by: 'hands', text: `${f[3]}: ${mine(said)}` }].slice(-60) };
+  return { ...m, heardHere: { ...have, [f[0]]: now }, events: [...m.events, { t: now, kind: 'found', label: f[2], text: mine(said) }].slice(-keep), lessons: [...(m.lessons || []), { at: now, by: 'hands', text: `${f[3]}: ${mine(said)}` }].slice(-200) };
 }

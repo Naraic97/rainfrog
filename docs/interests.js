@@ -1,5 +1,5 @@
 // The Interests tab: what he is into now, which way each is going, and what he has really done about it. The frog cannot change this file.
-import { mentions } from './life.js?v=20261221zzzzzl';
+import { mentions } from './life.js?v=20261221zzzzzm';
 const num = (n) => '\u25cf'.repeat(n) + '\u25cb'.repeat(5 - n);
 // a small line of how strong it has been, reflection by reflection
 function spark(history) {
@@ -41,5 +41,5 @@ export function renderInterestsTab(view, data, L, el, ago, merge) {
   }
   if (fresh.length) { const b = el('div', 'entry'); b.append(el('h2', '', 'JUST CAUGHT HIS EYE')); for (const i of fresh) { b.append(el('p', '', cap(i.name))); if (i.why) b.append(el('p', 'quiet', i.why)); } view.append(b); }
   if (past.length) { const b = el('div', 'entry'); b.append(el('h2', '', 'GONE QUIET'), el('p', 'quiet', past.map((i) => i.name).join(' \u00b7 ')), el('p', 'k', 'Any of these can come back if something stirs it.')); view.append(b); }
-  if (d.pastWants && d.pastWants.length) { const b = el('details', 'entry'), s = document.createElement('summary'); s.textContent = 'Things he no longer wants'; b.append(s); for (const w of d.pastWants.slice().reverse()) b.append(el('p', 'quiet', cap(w.text))); view.append(b); }
+  if (d.pastWants && d.pastWants.length) { const b = el('details', 'entry'), s = document.createElement('summary'); s.textContent = 'Things he wanted before'; b.append(s, el('p', 'k', 'Some of these he has done, and some he let go of for now. He keeps what he learned, and any of them can come back to him.')); for (const w of d.pastWants.slice().reverse()) b.append(el('p', 'quiet', cap(w.text))); view.append(b); }
 }

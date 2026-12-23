@@ -1,6 +1,7 @@
 // One round of the island with no thinking in it: every system, in order, each in its own slot (steady.js). To add a system, add a line here.
 // The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
 import { meantStep } from './meant.js';
+import { backfill } from './remember.js';
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
 import { tick, pondStep, wildStep, gearOf } from './brain.js';
@@ -43,6 +44,7 @@ export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
+  ['memory', (sim, m) => ({ sim, m: backfill(m) })],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],

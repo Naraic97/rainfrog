@@ -12,7 +12,7 @@ const take = (s, r) => { if (r === undefined || r === null) return s; const n = 
 export function run(s, name, now, fn) { if (resting(s.m, name, now)) return s; try { const n = take(s, fn(s.sim, s.m)); return { sim: n.sim, m: fine(n.m, name) }; } catch (e) { return { sim: s.sim, m: wrote(s.m, name, now, e) }; } }
 export async function runAsync(s, name, now, fn) { if (resting(s.m, name, now)) return s; try { const n = take(s, await fn(s.sim, s.m)); return { sim: n.sim, m: fine(n.m, name) }; } catch (e) { return { sim: s.sim, m: wrote(s.m, name, now, e) }; } }
 
-const num = (v, d) => (Number.isFinite(v) ? v : d), LISTS = ['pack', 'out', 'lying', 'creations', 'fires', 'brood', 'baking'], CAPS = { events: KEEP_EVENTS, thoughts: 150, lessons: 60, talks: 60, lying: 40, fires: 4, brood: 14, baking: 6, beds: 40 };
+const num = (v, d) => (Number.isFinite(v) ? v : d), LISTS = ['pack', 'out', 'lying', 'creations', 'fires', 'brood', 'baking'], CAPS = { events: KEEP_EVENTS, thoughts: 150, lessons: 200, talks: 60, lying: 40, fires: 4, brood: 14, baking: 6, beds: 40 };
 // numbers that are not numbers are taken out wherever they are
 function scrub(x, path, hits, depth = 0) {
   if (typeof x === 'number') { if (Number.isFinite(x)) return x; hits.push(path); return undefined; }

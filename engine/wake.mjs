@@ -455,6 +455,7 @@ function interestsText(data, n, live = null, nowMs = Date.now()) {
     if (old.length) lines.push(`Ones you have let go quiet: ${old.slice(0, 14).join(', ')}. Any of them can come back if something stirs it.`);
   }
   if (data.wants.length) { lines.push('Things you want:'); for (const w of data.wants) lines.push(`- ${w.text} (since wake ${w.first})`); }
+  if ((data.pastWants || []).length) lines.push(`Things you used to want and have not spoken of since (some you may have done, some may not matter to you now): ${data.pastWants.slice(-8).map((w) => w.text).join('; ')}.`);
   return lines.join('\n');
 }
 
