@@ -171,7 +171,7 @@ function stateOf(item) {
     case 'pot': return damp ? c('wet', 'wet, but as hard as ever', ['wet', 'hard'], ['dry', 'soft', 'sticky']) : c('dry', 'dry and hard', ['dry', 'hard'], ['wet', 'soft', 'sticky']);
     case 'hide': return w >= 60 ? c('soaked', 'soaked: limp, slippery and stretchy', ['soft', 'wet', 'springy', 'tough'], ['stiff', 'dry', 'hard']) : w >= 24 ? c('damp', 'damp, and it bends and gives a little', ['soft', 'tough'], ['stiff', 'dry', 'hard']) : c('dry', has('shrunk') ? 'dry and hard. It has shrunk, and set in the shape it was lying in' : 'dry, stiff and hard', ['stiff', 'dry', 'hard', 'tough'], ['soft', 'wet', 'springy']);
     case 'drum': return w >= 50 ? c('soaked', 'wet, with the skin hanging slack. It gives only a dead slap', ['wet'], ['dry']) : w >= 24 ? c('damp', 'damp, with the skin a little loose and dull', [], ['dry']) : c('dry', has('shrunk') ? 'dry. The skin has shrunk as it dried and pulled itself tight' : 'dry, with the skin just as tight as it was tied', ['dry'], ['wet']);
-    case 'leather': return w >= 55 ? c('soaked', 'soaked: dark, heavy and stretchy', ['soft', 'wet', 'heavy', 'springy'], ['stiff', 'dry']) : dry && has('stiffened') ? c('dry', 'dry again, but stiffer than it was', ['stiff', 'dry', 'tough'], ['soft', 'wet', 'springy']) : c('plain', 'soft and bendy', ['soft', 'tough'], ['wet', 'stiff']);
+    case 'leather': return w >= 55 ? c('soaked', 'soaked: dark, heavy and stretchy', ['soft', 'wet', 'heavy', 'springy'], ['stiff', 'dry']) : dry && has('stiffened') ? c('dry', 'dry again, but stiffer than it was', ['stiff', 'dry', 'tough'], ['soft', 'wet', 'springy']) : dry ? c('dry', 'dry all through, and every bit as soft and bendy dry as it is wet', ['soft', 'tough', 'dry'], ['wet', 'stiff']) : c('damp', 'a little damp still, soft and bendy', ['soft', 'tough'], ['wet', 'stiff', 'dry']);
     case 'cord': return damp ? c('wet', 'wet and swollen, and its knots grip hard', ['wet', 'heavy'], ['dry', 'light']) : c('dry', 'dry and light', ['dry', 'light'], ['wet']);
     case 'fibre':
       if (has('loosened')) return damp ? c('loosened', 'soft from lying in water. The outer skin slips off under the hands, and long pale threads hang loose inside', ['soft', 'fibrous', 'long', 'wet'], ['stiff', 'dry', 'springy']) : c('threads', 'dried, with its skin flaking away and long pale threads coming free, light and strong', ['fibrous', 'long', 'light', 'dry', 'tough'], ['wet', 'soft', 'stiff', 'springy']);
@@ -193,6 +193,10 @@ function stateOf(item) {
     default: return damp ? c('wet', 'wet on the outside', ['wet'], ['dry']) : c('dry', 'dry', [], ['wet']);
   }
 }
+// a few minutes in the water, worked with the hands: what is soft and thin takes it up at once, a dried hide hardly at all
+const DRINKS = { leather: 55, cloth: 70, moss: 80, paper: 60, feather: 60, grass: 35, flower: 40, cord: 50, hide: 16 };
+export const DIPS = /\b(dip\w*|dunk\w*|soak\w*|wet(?:s|ting|ted)?|wash\w*|rins\w*|steep\w*|under the water|in (?:the )?(?:water|puddle|pond|stream|sea))\b/i;
+export function dipped(item) { const k = DRINKS[kindOf(item.name).id]; if (!k || item.sea || item.brew) return item; const wet = Math.min(96, wetOf(item) + k); return { ...item, wet, ...(wet >= 60 ? { peak: Math.max(item.peak || 0, Math.round(wet)) } : {}) }; }
 // its traits as they are at this moment: what it is, changed by the state it is in
 export function traitsNow(item) {
   const c = conditionOf(item);

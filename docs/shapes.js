@@ -1,7 +1,7 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, bodyOf, dryWall, isDryWall, byName } from './handmade.js?v=20261221zzzzp';
+import { handPart, bodyOf, dryWall, isDryWall, byName } from './handmade.js?v=20261221zzzzt';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome'];
 export const MAX_PARTS = 20;
 export const MODEL_VERSION = 3;
@@ -109,9 +109,13 @@ export function mendParts(parts, name = '') {
   const bodies = parts.filter((p) => ['cylinder', 'frustum'].includes(p.shape) && up(p) && Math.max(p.size[0], p.size[2]) > 0.25 && p.size[1] > 0.12).sort((a, b) => b.size[0] * b.size[0] * b.size[1] - a.size[0] * a.size[0] * a.size[1]), B = bodies[0];
   if (!B) return parts;
   const wide = Math.max(B.size[0], B.size[2]); let hit = false;
-  const flat = HANDLED.test(name) ? parts : parts.map((p) => { const ex = p.pos[0] - B.pos[0], ez = p.pos[2] - B.pos[2]; if (p.shape === 'torus' && !up(p) && p.size[0] < wide * 0.6 && Math.hypot(ex, ez) > wide * 0.36 && Math.abs(Math.abs(p.rot[0]) - Math.PI / 2) < 0.2) { hit = true; return { ...p, rot: [0, -Math.atan2(ez, ex), 0] }; } // an ear on the side of a pot stands out from it, on its edge
+  const flat = HANDLED.test(name) ? parts : parts.map((p) => { const ex = p.pos[0] - B.pos[0], ez = p.pos[2] - B.pos[2]; if (p.shape === 'torus' && !up(p) && p.size[0] < wide * 0.6 && Math.hypot(ex, ez) > wide * 0.36 && Math.abs(Math.abs(p.rot[0]) - Math.PI / 2) < 0.2) { hit = true; const d = Math.hypot(ex, ez), at = Math.max(0, Math.min(1, (p.pos[1] - B.pos[1]) / B.size[1] + 0.5)), wall = (B.shape === 'frustum' ? B.size[0] + (B.size[2] - B.size[0]) * at : wide) / 2, far = Math.max(d, wall + p.size[0] * 0.42); return { ...p, pos: [B.pos[0] + (ex / d) * far, p.pos[1], B.pos[2] + (ez / d) * far], rot: [0, -Math.atan2(ez, ex), 0] }; } // an ear on the side of a pot stands out from it, on its edge
     if (p.shape !== 'torus' || !up(p) || p.size[0] < wide * 0.75 || p.size[0] > wide * 1.45 || Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) > wide * 0.2) return p; hit = true; return { ...p, rot: [Math.PI / 2, 0, 0] }; });
-  if (!STRUCK.test(name)) return hit ? settleParts(flat) : parts;
+  if (!STRUCK.test(name)) {
+    if (!hit) return parts; const l = settleParts(flat), ears = l.filter((p, i) => p.shape === 'torus' && flat[i] !== parts[i] && p.size[0] < wide * 0.6 && Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) > wide * 0.3);
+    // the little thumb-rest on an ear sits on top of it
+    return l.map((p, i) => { if (!['sphere', 'dome', 'box'].includes(p.shape) || p.size[0] > 0.2) return p; const was = parts[i], e = ears.find((q) => { const w = parts[l.indexOf(q)]; return Math.hypot(was.pos[0] - w.pos[0], was.pos[2] - w.pos[2]) < 0.16 && was.pos[1] > w.pos[1]; }); return e ? { ...p, pos: [e.pos[0], e.pos[1] + e.size[0] / 2 + p.size[1] * 0.3, e.pos[2]] } : p; });
+  }
   // the drum itself is put on the ground first, and then what is loose is laid beside it
   const lying = (p) => ['cylinder', 'capsule'].includes(p.shape) && p.size[1] > wide * 0.42 && p.size[0] < 0.12 && (Math.abs(Math.abs((p.rot || [0, 0, 0])[2]) - Math.PI / 2) < 0.35 || Math.abs(Math.abs((p.rot || [0])[0]) - Math.PI / 2) < 0.35);
   const beater = flat.filter((p) => lying(p) && p.pos[1] + p.size[0] < Math.max(...flat.filter((q) => !lying(q)).map((q) => boxOf(q).max[1])) - 0.08), S = beater[0]; if (!S && !hit) return parts;
@@ -190,7 +194,7 @@ function cleanWith(json, lim, allowed) {
   }
   if (allowed) out = applyMaterials(out, allowed);
   if (out.length && lim.settle) out = settleParts(out);
-  return out.length ? { v: MODEL_VERSION, parts: out } : null;
+  return out.length ? { v: MODEL_VERSION, ...(json.open === true ? { open: true } : {}), parts: out } : null;
 }
 export const cleanModel = (json, allowed) => cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
 // a little building is bigger than an object: about 2.4 across and 2.4 tall, made at real size, grown a few parts at a time

@@ -21,7 +21,7 @@ export const isShelter = (c) => !!c && c.kind === 'build' && !!c.done && /\b(she
 const KINDS = ['own', 'build', 'bench', 'lantern', 'chime', 'cairn'];
 // What there is to show for it: the names of the things themselves. What is written about a thing is left out, since words are not proof ("no good as a rope")
 function proofs(m) {
-  const l = (m.creations || []).filter((c) => KINDS.includes(c.kind)).map((c) => (isShell(c) ? { ...view(c), name: 'clay shell' } : c)).flatMap((c) => [{ name: c.name || c.kind }, ...((c.mats || []).includes('rawhide') ? [{ name: c.name || c.kind, as: 'stretched skin' }] : [])]);
+  const l = (m.creations || []).filter((c) => KINDS.includes(c.kind)).map((c) => (isShell(c) ? { ...view(c), name: 'clay shell' } : view(c))).flatMap((c) => [{ name: c.name || c.kind }, ...((c.mats || []).includes('rawhide') ? [{ name: c.name || c.kind, as: 'stretched skin' }] : [])]);
   const held = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].filter(madeByHim).map((i) => ({ name: i.name || '' }));
   const tried = (m.tries || []).flatMap((t) => (t && t.made) || []).map((name) => ({ name: String(name) }));
   return [...l, ...held, ...tried];

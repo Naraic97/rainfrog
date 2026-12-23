@@ -8,6 +8,7 @@ import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materi
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
 import { isShell } from './drumhead.js';
+import { madeFrom } from './spend.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
@@ -68,7 +69,7 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
   const triesOf = (x) => (x.designRev === OWN_REV ? x.designTries || 0 : 0);
   const c = (m.creations || []).find((x) => x.kind === 'own' && !(x.designRev === OWN_REV && (x.designOk || triesOf(x) >= 3)));
   if (!c) return m;
-  const allowed = materialsOf(m).filter((k) => !isShell(c) || !['rawhide', 'leather', 'cord'].includes(k)); // a drum with no skin on it is a shell
+  const allowed = madeFrom(c, materialsOf(m)).filter((k) => !isShell(c) || !['rawhide', 'leather', 'cord'].includes(k)); // a drum with no skin on it is a shell
   const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + OWN_BRIEF + '\n' + materialRules(allowed);
   const res = await ask(system, `Design: ${isShell(c) ? `a hollow shell for ${c.name}, open at the top, with nothing over it` : c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
   const model = res.text ? modelFromText(res.text, allowed) : null;
@@ -105,7 +106,7 @@ export async function buildStep(m, now, env, fetchFn = fetch) {
   const have = (c.model && c.model.parts) || [];
   const brief = (p) => `${p.shape} size ${p.size.map((v) => +v.toFixed(2)).join(',')} pos ${p.pos.map((v) => +v.toFixed(2)).join(',')}${p.rot.some((r) => r) ? ` rot ${p.rot.map((v) => +v.toFixed(2)).join(',')}` : ''} ${p.color}${p.glow ? ' glow' : ''}`;
   const user = `Structure: ${c.name || 'a small shelter'}.\nThis is stage ${stage} of ${BUILD_STAGES}.\nParts already built (${have.length}):\n${have.length ? have.map(brief).join('\n') : '(nothing yet)'}`;
-  const allowed = materialsOf(m);
+  const allowed = madeFrom(c, materialsOf(m));
   const res = await ask(BUILD_SYSTEM + '\n' + materialRules(allowed), user, env, fetchFn, { design: true });
   const add = res.text ? buildingPartsFromText(res.text, MAX_BUILD_PARTS - have.length, allowed) : null;
   const wait = Number(env.BUILD_EVERY_MIN) > 0 ? Number(env.BUILD_EVERY_MIN) * 60_000 : 3 * 3600_000;

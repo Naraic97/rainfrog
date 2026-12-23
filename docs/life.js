@@ -541,6 +541,7 @@ const clampIsland = (p) => {
 function useOf(placeId, useId) { return PLACES[placeId]?.uses?.[useId]; }
 function firstUse(placeId) { const u = PLACES[placeId]?.uses; return u ? Object.keys(u)[0] : null; }
 
+export const FULL = 75;
 export function refusal(s, intent) {
   const t = s.t;
   if (intent.a === 'amble') return null;
@@ -550,6 +551,7 @@ export function refusal(s, intent) {
     if (!u || !knows(s, intent.place)) return `there is no place called ${intent.place}`;
     if (u.requires && !s.abilities.includes(u.requires)) return `${PLACES[intent.place].name} is not open to you yet`;
     if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t && RUNS_OUT[useId]) return RUNS_OUT[useId](PLACES[intent.place].name);
+    if (s.needs.belly >= FULL && (u.restores.belly || 0) >= 18) return 'you are not hungry'; // nobody sits down to eat on a full belly
   } else if (intent.a === 'go') {
     if (!knows(s, intent.place)) return `there is no place called ${intent.place}`;
   } else if (intent.a === 'explore') {
@@ -756,7 +758,9 @@ function buildAct(s, intent, cap) {
     // in the shallows he eats what he catches, and no more than that
     const pond = useId === 'forage' ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
     const gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
-    addDo({ ms: u.minutes * MIN, extra: { use: useId, place, doing: u.doing, restores: gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    // and anywhere else he eats until he has had enough
+    const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
+    addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: u.doing, restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;

@@ -2,6 +2,7 @@
 // as a drum is a shell, open at the top, until he has really got a skin to go over one and stay: worked out with his own hands, on that shell.
 // Nothing here is told to him. A drum somebody gave him, ready made, is what it is.
 import { kindOf, wetOf } from './weathering.js';
+import { honest } from './spend.js';
 export const DRUM = /\b(drum|tabor|tom-?tom|bodhran|darbuka|djembe|bongos?)s?\b(?! ?(?:sticks?|beaters?|skins?|heads?|pegs?))/i;
 export const isDrum = (c) => !!c && (c.kind === 'own' || c.kind === undefined) && DRUM.test(c.name || '');
 export const isShell = (c) => isDrum(c) && !c.skin;
@@ -20,7 +21,8 @@ function skinParts(parts, skin) {
   return [...parts, P('cylinder', [w * 1.05, 0.03, w * 1.05], [x, y + 0.015, z], [0, 0, 0], skin.kind || 'rawhide', col), P('torus', [w * 1.06, 0.1, w * 1.06], [x, y - 0.05, z], [1.5708, 0, 0], skin.kind || 'rawhide', col), P('torus', [w * 1.04, 0.08, w * 1.04], [x, y - 0.12, z], [1.5708, 0, 0], 'cord', '#b9a878')];
 }
 // a thing he has made, as it stands there now
-export function view(c) {
+export function view(c0) {
+  const c = honest(c0);
   if (!isDrum(c) || c.kind === undefined) return c;
   const parts = c.model && c.model.parts, m = (f, open) => (parts ? { model: { ...c.model, ...(open ? { open: true } : {}), parts: f(parts) } } : {});
   if (c.skin) return { ...c, ...m((l) => skinParts(l, c.skin)), mats: [...new Set([...(c.mats || []), c.skin.kind || 'rawhide', 'cord'])], ...(c.skin.tight ? {} : { bare: true, desc: c.skin.kind === 'leather' ? 'a shell with a soft skin tied over the top' : 'a shell with a damp skin tied over the top' }) };

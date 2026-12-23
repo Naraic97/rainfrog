@@ -53,7 +53,9 @@ const NATURAL = new Set(['flesh', 'stone', 'sticks', 'planks', 'clay', 'firedcla
 const ROUGH = { stone: 0.95, clay: 0.92, mud: 1, firedclay: 0.8, sticks: 0.95, planks: 0.85, reeds: 0.95, leaves: 1, rawhide: 0.7, leather: 0.75, bone: 0.55, charcoal: 1 };
 // which part of the thing is its body, if the thing is a hollow one: the biggest upright round part
 export function bodyOf(parts, name) {
-  if (!HOLLOW.test(name || '')) return -1; let best = -1, big = 0;
+  // a pot is hollow whatever he calls it: shaped of clay, wider at the top than at the foot, and nothing lying across it
+  const pot = parts.length > 2 && !/\b(bench|seat|stool|table|face|lid|bell|cairn|tower|post|sign|step)\b/i.test(name || '') && parts.some((p) => p.shape === 'frustum' && ['clay', 'mud', 'firedclay'].includes(p.mat) && p.size[2] >= p.size[0] * 1.08 && p.size[1] > 0.15 && p.size[0] > 0.25);
+  if (!HOLLOW.test(name || '') && !pot) return -1; let best = -1, big = 0;
   parts.forEach((p, i) => { if (!['frustum', 'cylinder', 'dome', 'sphere'].includes(p.shape) || !['clay', 'firedclay', 'stone', 'bark', 'mud', undefined].includes(p.mat) || Math.abs((p.rot || [])[0] || 0) > 0.4 || Math.abs((p.rot || [])[2] || 0) > 0.4) return; const v = p.size[0] * p.size[0] * p.size[1]; if (v > big && p.size[1] > 0.1) { big = v; best = i; } });
   return best;
 }

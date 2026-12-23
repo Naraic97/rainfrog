@@ -72,7 +72,7 @@ test('a refused request is reported and skipped; cafe is closed until unlocked',
 
 test('food that was just eaten is gone for a while, but nothing else makes him wait', () => {
   const s = fresh();
-  s.queue = [{ a: 'use', place: 'bugpatch' }, { a: 'use', place: 'bugpatch' }];
+  s.needs = { ...s.needs, belly: 30 }; s.queue = [{ a: 'use', place: 'bugpatch' }, { a: 'use', place: 'bugpatch' }];
   const { events } = advance(s, T0 + HOUR);
   assert.ok(events.some((e) => e.kind === 'refused' && /little left there/.test(e.text)));
   const c = fresh(['cafe']); c.queue = [{ a: 'use', place: 'cafe' }, { a: 'use', place: 'cafe' }]; assert.ok(!advance(c, T0 + HOUR).events.some((e) => e.kind === 'refused'));
@@ -215,7 +215,7 @@ test('while waiting or thinking it sits still where it is, with no hopping about
 });
 
 test('mannerisms are decided by the clock: same for everyone, and they come and go', () => {
-  const s = fresh();
+  const s = fresh(); s.needs = { ...s.needs, belly: 30 };
   s.queue = [{ a: 'use', place: 'bugpatch' }];
   const a = advance(s, T0 + 3 * MIN).state;
   const kinds = new Set();
@@ -308,7 +308,7 @@ test('skills grow from doing things, and the things it can make depend on skills
   assert.equal(mentions('a quiet day', 'puddle hopping'), false);
   // doing something about an interest teaches it; doing something unrelated teaches nothing
   const base = initialState(T0, 1337, ['cafe']);
-  const withInts = { ...base, interests: [{ key: 'bug hunting', name: 'bug hunting' }, { key: 'poetry', name: 'poetry' }], queue: [{ a: 'use', place: 'bugpatch' }] };
+  const withInts = { ...base, needs: { ...base.needs, belly: 30 }, interests: [{ key: 'bug hunting', name: 'bug hunting' }, { key: 'poetry', name: 'poetry' }], queue: [{ a: 'use', place: 'bugpatch' }] };
   const r = advance(withInts, T0 + 15 * MIN);
   assert.ok((r.state.xp['bug hunting'] || 0) >= 1, JSON.stringify(r.state.xp));
   assert.equal(r.state.xp.poetry, undefined, 'eating bugs says nothing about poetry');
