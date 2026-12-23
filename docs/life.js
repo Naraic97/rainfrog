@@ -657,7 +657,8 @@ function roundShed(a, b) {
 }
 // some places are a thing, and he stands beside it to use it: at the long side of the old log, and on the near side of the berry bush
 const BESIDE = { log: { x: 12.69, z: -1.74 }, berrybush: { x: 9.1, z: 5.2 } };
-export const standAt = (place) => BESIDE[place] || PLACES[place];
+const TOP = { hill: { x: 10.85, z: 1.81 } }; // looking out from the hill is done from the top of it
+export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
 const LUMPS = [{ x: 12, z: -3, r: 1.42 }, { x: 10.5, z: 6, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
   ...[-1, 1].map((s) => ({ ...CAFE.w(s * 2.65, CAFE.hd + 1.33), r: 1.32, open: CAFE.w(s * 2.8, CAFE.hd + 3.15) }))]; // the last two are the tables and stools in front of the cafe
 function roundLump(c, a, b) {
@@ -671,7 +672,8 @@ function roundLump(c, a, b) {
 // (moving out of one thing can put him in the next, so it is looked at until he stands clear of them all)
 export function clearSpot(p) { let q = p; for (let i = 0; i < 4; i++) { const n = clearOnce(q); if (n === q || Math.hypot(n.x - q.x, n.z - q.z) < 0.02) return n; q = n; } return q; }
 function clearOnce(p) {
-  if (inHome(p)) return p;
+  if (inHome(p)) { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz); return r > 1.75 && !atMouth(p) ? { x: HOME.x + (dx / r) * 1.75, z: HOME.z + (dz / r) * 1.75 } : p; } // indoors he stands clear of the earth wall
+  if (dist(p, PLACES.hill) < 0.4) return { ...TOP.hill };
   for (const id in BESIDE) if (dist(p, PLACES[id]) < 0.4) return { ...BESIDE[id] }; // the middle of the log is not a place to stand
   { // in the cafe he keeps to the open floor, clear of the counter, the desk and the shelves, unless he is going to one of his own spots there; and nobody stands in its walls
     const l = CAFE.local(p), own = [CAFE.pc, CAFE.pcVia, CAFE.nook, CAFE.nookVia, CAFE.doorIn, CAFE.doorOut].some((q) => dist(p, q) < 0.3), W = CAFE.hw + 0.7, D = CAFE.hd + 0.7;

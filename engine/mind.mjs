@@ -246,6 +246,15 @@ async function getText(url, ms = 10000) {
   return r.text();
 }
 // the next stretch of a book: about a page, cut at the end of a sentence
+// a book opens where its story or its first real page begins, not at who typed it up or the list of chapters
+function storyStart(body) {
+  const re = /[^\n]+(?:\n[^\n]+)*/g; let m, last = null;
+  while ((m = re.exec(body)) && m.index < 15000) {
+    const t = m[0].replace(/\s+/g, ' ').trim(), low = (t.match(/[a-z]/g) || []).length, prose = t.length > 110 && low > t.length * 0.6 && /[.!?,;:][”"’')]*$/.test(t) && !/transcriber|produced by|proofread|gutenberg|copyright|illustrat|printed (?:in|by)|published|all rights/i.test(t);
+    if (prose) return last && last.t.length < 70 ? last.i : m.index; last = { i: m.index, t };
+  }
+  return 0;
+}
 export function nextPassage(full, offset, size = 1000) {
   let body = String(full || '');
   const a = body.search(/\*\*\* ?START OF[^\n]*\n/);
@@ -253,6 +262,7 @@ export function nextPassage(full, offset, size = 1000) {
   const z = body.search(/\*\*\* ?END OF/);
   if (z > 0) body = body.slice(0, z);
   body = body.replace(/\r/g, '');
+  if (!offset) offset = storyStart(body);
   if (offset >= body.length - 50) return { text: '', next: offset, done: true };
   let end = Math.min(body.length, offset + size);
   const stop = body.slice(end).search(/[.!?”"]\s/);
@@ -461,11 +471,11 @@ async function browsePage(topic, opts = {}) {
       if (typeof url !== 'string' || !/^https?:\/\/([a-z0-9.-]+\.)?(gutenberg\.org|gutenberg\.lib\.md\.us)\//.test(url)) { out.title = text(f.title, 100); out.extract = 'The cafe only has the cover of this one, no readable copy.'; return out; }
       const id = String(f.id);
       const start = Math.max(0, Number((opts.reading || {})[id]) || 0);
-      const p = nextPassage(await getText(opts.gutenbergBase ? url.replace(/^https?:\/\/[^/]+/, opts.gutenbergBase) : url), start);
+      const p = nextPassage(await getText(opts.gutenbergBase ? url.replace(/^https?:\/\/[^/]+/, opts.gutenbergBase) : url), start, 2800);
       const by = (f.authors || []).slice(0, 2).map((a) => text(a.name, 50)).join(' and ');
       out.title = text(f.title, 100) + (by ? `, by ${by}` : '');
-      out.book = { id, title: text(f.title, 100), next: p.next, done: p.done };
-      out.extract = p.text ? text(`${start ? 'Picking up where it left off: ' : 'From the start: '}${p.text}`, 1200) : 'It has reached the end of this book.';
+      out.book = { id, title: text(f.title, 100), next: p.next, done: p.done, far: p.total ? Math.min(100, Math.max(1, Math.round((p.next / p.total) * 100))) : p.done ? 100 : null };
+      out.extract = p.text ? text(`${start ? 'Picking up where it left off: ' : 'From the start: '}${p.text}`, 3400) : 'It has reached the end of this book.';
       out.url = `https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}`;
     } else if (source === 'poetry') {
       const base = opts.poetryBase || 'https://poetrydb.org';

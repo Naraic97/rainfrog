@@ -1,3 +1,4 @@
+import { isLot, countOf } from './sticks.js';
 import { frequenciesIn } from './spots.js';
 import * as weathering from './weathering.js';
 // The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
@@ -169,7 +170,7 @@ export const MATERIAL = /\b(clay|wood|timber|wool|paint|dye|string|rope|twine|cl
 export const START_PORTIONS = 3;
 export const isMaterial = (it) => MATERIAL.test(`${it.name || ''}`);
 // an item with no count yet (one handed over before portions existed) gets what is left of a lump after its past uses, at least one
-export const portionsLeft = (it) => (!isMaterial(it) ? null : Number.isFinite(it.left) ? it.left : Math.max(1, START_PORTIONS - (it.uses || 0)));
+export const portionsLeft = (it) => (isLot(it) ? Math.ceil(countOf(it) / 3) : !isMaterial(it) ? null : Number.isFinite(it.left) ? it.left : Math.max(1, START_PORTIONS - (it.uses || 0)));
 
 export function promptLines(m, now) {
   const out = [];

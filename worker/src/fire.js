@@ -18,6 +18,7 @@ const isFelt = (i) => i.fungus === 'hoof' || /\b(hoof|felt|touchwood|amadou)\b/i
 export function fuelOf(i) { // hours it gives when it is dry
   if (/\bcharcoal\b/i.test(i.name)) return 2; if (isFelt(i)) return 1.5; if (/\b(peat)\b/i.test(i.name)) return 3;
   if (/\b(shavings?|curls|strings of wood|saw ?dust|wood dust)\b/i.test(i.name)) return 0.12; if (/\b(split sticks|small (?:dry )?sticks|kindling|twigs|splinters)\b/i.test(i.name)) return 0.6 * (WOOD[i.wood] || 1);
+  if (i.n && isWood(i)) return Math.max(0.5, i.n * 0.35) * (WOOD[i.wood] || 1);
   if (isWood(i)) return (/\b(length|log|logs|stump|deadwood|big|thick|heavy)\b/i.test(i.name) ? 2.4 : /\b(driftwood|branch\w*|bundle)\b/i.test(i.name) ? 1.5 : 1) * (WOOD[i.wood] || 1);
   if (/\b(cones?|bark|resin)\b/i.test(i.name)) return 0.5; if (/\b(reeds?|vines?|stalks?|heather|bracken|ferns?)\b/i.test(i.name)) return 0.25; if (/\b(grass|straw|hay|leaf|leaves|moss|fluff|down|nest|feathers?|seeds?|paper|petals?|flowers?)\b/i.test(i.name)) return 0.12;
   return 0;
@@ -66,7 +67,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
     }
     // wood on wood
     const kit = items.find((i) => /\b(bow|fire|hand|cord|string)[- ]?drill\b|\bfire ?(?:sticks?|plough)\b/i.test(i.name)); if (kit && !wood.includes(kit)) wood.push(kit);
-    if (RUB.test(said) && wood.length && (HOT.test(req.intent) || (wood.length > 1 && /\b(rub|drill|twirl|spin)\w*/i.test(said)))) {
+    if (RUB.test(said) && wood.length && (HOT.test(req.intent) || ((wood.length > 1 || wood.some((x) => x.n > 1 || /\b(two|three|sticks)\b/i.test(x.name))) && /\b(rub|drill|twirl|spin)\w*/i.test(said)))) {
       const fine = wood.filter((x) => !BIGWOOD.test(x.name) && !/\b(handful|bundle|split sticks|some|twigs|kindling)\b/i.test(x.name)), rub = fine.length > 1 || kit ? fine.concat(kit && !fine.includes(kit) ? [kit] : []) : wood; for (const x of rub) drills.add(x.id); const bow = items.some((i) => /\bbow\b/i.test(i.name)), notch = [req.intent, ...rub.map(txt)].some((x) => /\bnotch\w*\b/i.test(x)), brittle = items.find((i) => /\bvines?\b/i.test(i.name) && wetOf(i) < 20), damp = Math.max(...rub.map(wetOf)), dry = Math.max(0, 1 - Math.max(0, damp - 10) / 24), soft = Math.max(...rub.map((i) => ({ willow: 1, hazel: 0.8, pine: 0.45, birch: 0.6, ash: 0.4, yew: 0.2, oak: 0.2 })[i.wood] || 0.55)), cord = items.some((i) => i !== brittle && /\b(cord|string|rope|twine|bow|vines?|thong)\b/i.test(i.name)), tries = (m.rubs || 0) + 1, care = HOT.test(req.intent) ? 1 : 0.3;
       const heat = dry * soft * care * (bow ? 1.8 : cord ? 1.5 : 0.75) * (notch ? 1.15 : 1) * (0.45 + Math.min(0.55, tries * 0.06)); // practice and a cord to spin it with make most of the difference
       if (damp > 34) return R({ rubs: tries, fact: 'The wood was damp. It squeaked and polished itself, and grew no more than faintly warm.' });

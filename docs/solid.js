@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zzzp';
+import { PLACES, CAFE } from './life.js?v=20261221zzzr';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -24,8 +24,8 @@ export function setMadeSolids(list) { for (const c of madeCircles) { const i = c
 
 export function pushOut(x, z, r0 = 0.4) {
   let r = r0;
-  for (let pass = 0; pass < 2; pass++) {
-    r = r0;
+  for (let pass = 0; pass < 6; pass++) { // pushed off one thing he can land against another, so it is looked over until he stands clear
+    r = r0; const x0 = x, z0 = z;
     for (const c of circles) {
       const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), min = c.r + r;
       if (d < min) { const k = d > 1e-4 ? min / d : 0; x = d > 1e-4 ? c.x + dx * k : c.x + min; z = d > 1e-4 ? c.z + dz * k : c.z; }

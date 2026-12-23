@@ -490,7 +490,7 @@ test('in the reading nook he reads a book: the one he was in the middle of, in t
   const a = await brain.browseStep(sim, { ...base, reading: { 205: { title: 'Walden', next: 120, done: false, at: T0 - 1e6 } } }, T0 + 1000, fake);
   assert.deepEqual(asked, ['library: Walden']);
   assert.equal(a.browsing.reading, true);
-  assert.ok(a.events.some((e) => /read a bit of Walden in the cafe reading nook/.test(e.label)));
+  assert.ok(a.events.some((e) => /read some more of Walden in the cafe reading nook/.test(e.label)));
   assert.equal(a.reading['205'].next, 400);
   // with no book under way it picks one from what it is curious about
   await brain.browseStep(sim, { ...base, interests: [{ name: 'hedgehogs' }] }, T0 + 1000, fake);
@@ -872,7 +872,7 @@ test('at the cafe it keeps its place in a book, hears recordings (which help its
   let { sim, m } = mk(['cafe', 'library', 'listening'], 'library: alice');
   m = await brain.browseStep(sim, m, t + 1000, fake, {});
   assert.equal(m.reading['11'].next, 900);
-  assert.ok(m.events.some((e) => /read a bit of Alice at the cafe/.test(e.label)));
+  assert.ok(m.events.some((e) => /read some more of Alice at the cafe/.test(e.label)));
   assert.match(shelf.promptLines(m, t).join(' '), /partway through reading Alice/);
   assert.equal(brain.publicState(sim, m, t).reading[0].title, 'Alice');
   // second visit carries the saved place
@@ -3311,4 +3311,21 @@ test('he can look up anything, a few things in one sitting, follow the words on 
   // eight parts of one page is reading, not going round in circles
   const deep = { ...brain.emptyMind(), browsed: Array.from({ length: 8 }, (_, i) => ({ at: T0, topic: 'read on', title: 'Hemp', part: i + 1, extract: 'x' })) }; assert.doesNotMatch(brain.buildPrompt(sim, deep, T0 + 1000, 9, {}).user, /very same page/);
   const two = { browsed: [1, 2].map(() => ({ at: T0, topic: 'hemp', title: 'Hemp' })) }; assert.ok(S.whyNotAsk(two, 'hemp', T0)); assert.equal(S.whyNotAsk(two, 'how: hemp', T0), null);
+});
+
+test('a bundle of sticks can be opened, drawn from and burnt a few at a time, and each stick is its own wood', async () => {
+  const K = await import('./src/sticks.js'), H = await import('./src/handmodels.js'), Sh = await import('./src/shelf.js'), F = await import('./src/fire.js');
+  const b = { id: 'p1', name: 'A bundle of ten assorted sticks', note: 'Blown down from different trees in the storm, then dried out indoors. Loosely tied with a thin cord of pale twisted fibres.', wet: 14 };
+  assert.equal(K.countOf(b), 10); assert.ok(K.tied(b)); assert.equal(new Set(K.woodsOf(b)).size, 6); assert.equal(Sh.portionsLeft(b), 4);
+  const parts = H.handParts(b.name, b.note); assert.ok(parts.length <= 20 && parts.length >= 14); assert.ok(H.handParts('vines')); assert.equal(H.handParts('a dry stick'), null);
+  const one = K.work({ intent: 'to pull the stick with white bark out of the bundle' }, [b], 3); assert.equal(one.made[0].wood, 'birch'); assert.equal(one.edit.p1.n, 9); assert.ok(!one.edit.p1.woods.includes('birch')); assert.doesNotMatch(JSON.stringify([one.made[0].name, one.made[0].note, one.edit.p1.note, one.fact]), /birch|hazel|willow|\boak|\bash\b|\bpine\b/, 'told how it looks, not what it is called');
+  const open = K.work({ intent: 'to untie it' }, [b], 3); assert.match(open.made[0].name, /cord/); assert.equal(open.edit.p1.n, 10); assert.ok(!K.tied(open.edit.p1)); assert.equal(K.work({ intent: 'to untie it' }, [b], 0).made.length, 0, 'nowhere to put the cord');
+  const few = K.share({ intent: 'to put a stick on the fire' }, [b]); assert.equal(few.k, 1); assert.ok(few.items[0].wood); assert.equal(K.share({ intent: 'to burn all of them' }, [b]).k, 10); assert.equal(K.fewer(b, 10), null); assert.equal(K.fewer(b, 9).n, undefined);
+  assert.ok(F.fuelOf({ ...b, n: 10 }) > F.fuelOf(few.items[0])); for (const n of ['a handful of small dry sticks', 'a dry stick', 'some split sticks', 'a pair of drum sticks']) assert.ok(!K.isLot({ name: n }), n);
+});
+test('the hill is ground he walks up, and a book opens at its first real page', async () => {
+  const T = await import('../docs/terrain.js'), M = await import('../engine/mind.mjs'); const top = life.standAt('hill'); assert.ok(T.heightAt(top.x, top.z) > 1.2); assert.ok(T.heightAt(life.PLACES.berrybush.x, life.PLACES.berrybush.z) < 0.6);
+  let last = null; for (let d = 0; d < 5; d += 0.1) { const h = T.heightAt(top.x - d, top.z); if (last !== null) assert.ok(Math.abs(h - last) < 0.12, 'no step in it'); last = h; }
+  const story = 'Once upon a time there was a frog who lived in a little damp house among the buttercups at the edge of a pond, and he was glad of it.';
+  const p = M.nextPassage(`*** START OF THIS BOOK ***\nProduced by David Reed\n\nTABLE OF CONTENTS\n\nHOW THE WHALE\nHOW THE CAMEL\n\nCHAPTER ONE\n\n${story}\n\n${story.repeat(40)}`, 0, 300); assert.match(p.text, /^CHAPTER ONE Once upon/); assert.ok(p.next > 300);
 });

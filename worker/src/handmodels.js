@@ -1,3 +1,4 @@
+import { isLot, countOf, tied, sticksModel, woodsOf } from './sticks.js';
 // A few objects are drawn by hand, because the model that designs the rest keeps getting them wrong.
 // Each is a list of simple parts, in the same format as every other model (about 1 unit across, resting on y = 0).
 const G = '#4f8a4a', GD = '#3c6e38', GL = '#6aa35d', FIB = '#e3d6b1', TIE = '#d8c9a0', CUT = '#c9b886', LEAF = '#5c8a47';
@@ -33,4 +34,4 @@ const TWIG = [
   ...[-0.36, -0.2, -0.05, 0.1, 0.24, 0.37].map((x, i) => ({ shape: 'capsule', size: [0.026, 0.075, 0.026], pos: [x, 0.066, i % 2 ? 0.026 : -0.016], rot: [i % 2 ? 0.35 : -0.35, 0, -1.05], color: BUD, metal: 0, glow: false, seg: 0 })),
 ];
 export const HAND_MODELS = [{ re: /\bwillow (cutting|twig)\b/i, parts: TWIG }, { re: /\bvines?\b/i, parts: VINES }];
-export const handParts = (name) => { const h = HAND_MODELS.find((x) => x.re.test(String(name || ''))); return h ? h.parts : null; };
+export const handParts = (name, note = '') => { const it = { name: String(name || ''), note }; if (isLot(it)) return sticksModel(countOf(it), tied(it), woodsOf(it)); const h = HAND_MODELS.find((x) => x.re.test(String(name || ''))); return h ? h.parts : null; };

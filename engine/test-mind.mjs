@@ -396,7 +396,7 @@ test('a section marker is never read as an interest', () => {
 
 test('the bookshelf reads a real book a page at a time and picks up where it left off; poems and recordings come back as text', async () => {
   const mind = await import('./mind.mjs');
-  const book = '*** START OF THE PROJECT GUTENBERG EBOOK ALICE ***\r\n' + Array.from({ length: 80 }, (_, i) => `Sentence number ${i} is here. `).join('') + '\r\n*** END OF THE PROJECT GUTENBERG EBOOK ALICE ***\r\nLICENSE';
+  const book = '*** START OF THE PROJECT GUTENBERG EBOOK ALICE ***\r\n' + Array.from({ length: 300 }, (_, i) => `Sentence number ${i} is here. `).join('') + '\r\n*** END OF THE PROJECT GUTENBERG EBOOK ALICE ***\r\nLICENSE';
   const a = mind.nextPassage(book, 0, 300);
   assert.ok(a.text.startsWith('Sentence number 0') && a.text.endsWith('.') && !/GUTENBERG/.test(a.text));
   const b = mind.nextPassage(book, a.next, 300);

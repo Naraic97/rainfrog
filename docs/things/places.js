@@ -1,6 +1,6 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221zzzp';
-import { heightAt } from '../terrain.js?v=20261221zzzp';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzr';
+import { heightAt } from '../terrain.js?v=20261221zzzr';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -25,12 +25,7 @@ export default function (ctx) {
 
   // the puddle itself is drawn with the rest of the moving water (waterfx.js)
 
-  // the hill
-  {
-    const o = out(PLACES.hill, 3.7);
-    const h = add(new THREE.Mesh(new THREE.SphereGeometry(1, 36, 16, 0, Math.PI * 2, 0, Math.PI / 2), std(0x8fae7b)), o.x, 0, o.z);
-    h.scale.set(2.6, 1.3, 2.6);
-  }
+  // the hill is part of the ground itself (terrain.js), so whoever goes there walks up it
 
   // the pond shallows: a muddy bank with reeds and a few flat stepping stones
   {

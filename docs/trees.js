@@ -1,7 +1,7 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { heightAt, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzp';
-import { PLACES, CAFE } from './life.js?v=20261221zzzp';
+import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzr';
+import { PLACES, CAFE } from './life.js?v=20261221zzzr';
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
 export function pathDistance(x, z) {
@@ -38,10 +38,10 @@ export const HOME_TREES = (() => {
   while (trees.length < 46 && guard++ < 4000) {
     const a = rand() * Math.PI * 2, r = 4 + Math.sqrt(rand()) * 11.2, x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (!free(x, z, 3.4)) continue;
-    const h = heightAt(x, z);
+    const h = plainHeight(x, z);
     if (h < 0.55 && rand() > 0.25) continue; // mostly up on the hills
     if (trees.some((t) => Math.hypot(t.x - x, t.z - z) < 1.5)) continue;
-    trees.push({ x, z, y: h, s: 0.8 + rand() * 0.9, pine: rand() > 0.5, rot: rand() * 6, up: 0 });
+    trees.push({ x, z, y: heightAt(x, z), s: 0.8 + rand() * 0.9, pine: rand() > 0.5, rot: rand() * 6, up: 0 });
   }
   for (const t of trees) { const close = Math.hypot(t.x - CAFE.c.x, t.z - CAFE.c.z) < 7.8 || Math.hypot(t.x - PLACES.workshop.x, t.z - PLACES.workshop.z) < 5; t.off = underBuilding(t.x, t.z, 0.35) || (close && Math.floor(t.rot * 1000) % 5 < 3); } // some room round the cafe and the shed
   return trees;
@@ -86,7 +86,7 @@ export function makeTrees(THREE, scene) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), look = new Map(TREES.map((t) => [t.id, parts(t)]));
   const m = new THREE.Matrix4(), tm = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), col = new THREE.Color();
   let meshes = [], state = {}, sig = null, first = true; const falling = new Map();
-  const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06, id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
+  const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (t.kind === 'yew' || t.kind === 'pine' ? 0.35 : !t.big && t.s < 1.2 ? 0.2 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
   const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
   function draw(now) {
     const lists = {}; const add = (t, part, size, tilt, dir) => { // tilt: how far over it has gone, toward dir

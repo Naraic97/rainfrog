@@ -1,6 +1,6 @@
 // The shape of the island's ground. Pure maths, shared by the page, the Worker and the frog's own scenery,
 // so everything that sits on the ground agrees about how high the ground is.
-import { PLACES, CAFE } from './life.js?v=20261221zzzp';
+import { PLACES, CAFE } from './life.js?v=20261221zzzr';
 
 export const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -23,6 +23,7 @@ const HILLS = [
 
 // where the ground has to stay level because something is standing on it
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d }; };
+export const KNOLL = out(PLACES.hill, 3.7);
 const FLAT = [
   { x: 0, z: 0, r: 3.2 },
   ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream').map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
@@ -43,7 +44,11 @@ function rawHeight(x, z) {
   return h;
 }
 
-export function heightAt(x, z) {
+// the hill he looks out from: part of the ground, so he goes over it and not through it
+const knoll = (x, z) => 1.35 * (1 - smooth(0.3, 3.2, Math.hypot(x - KNOLL.x, z - KNOLL.z)));
+export const heightAt = (x, z) => plainHeight(x, z) + knoll(x, z);
+// the same without that hill, for where the trees were planted: they keep the marks they have always had
+export function plainHeight(x, z) {
   const h = landAt(x, z);
   if (x > 5 || z < -5 || (x > -11 && z < 9)) return h; // nowhere near it
   const s = streamAt(x, z); if (s.d > 2.8) return h;
