@@ -1,9 +1,9 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, bodyOf, dryWall, isDryWall, byName } from './handmade.js?v=20261221zzzzzf';
-export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome'];
-export const MAX_PARTS = 20;
+import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName } from './handmade.js?v=20261221zzzzzh';
+export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome', 'wrap', 'sheet', 'chip', 'bent', 'bowl', 'plait'];
+export const MAX_PARTS = 32;
 export const MODEL_VERSION = 3;
 const num = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 const vec = (v, lo, hi, d) => [0, 1, 2].map((i) => num(Array.isArray(v) ? v[i] : undefined, lo, hi, d[i]));
@@ -78,14 +78,14 @@ export function materialRules(allowed) {
 // ---------- physics: nothing floats ----------
 // Each part is boxed in (turned the way it is turned); parts that touch are held together; a group that is not held up either is
 // nudged to the thing it nearly touches, or falls until it lands. Run on every model, so old and new ones are the same.
-function rotation(rot) {
+export function rotation(rot) {
   const [a, b, c] = rot; const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
   return [[cb * cc, -cb * sc, sb], [ca * sc + cc * sa * sb, ca * cc - sa * sb * sc, -cb * sa], [sa * sc - ca * cc * sb, cc * sa + ca * sb * sc, ca * cb]];
 }
 function boxOf(p) {
   const [x, y, z] = p.size;
   let h, c = [0, 0, 0];
-  if (p.shape === 'box') h = [x / 2, y / 2, z / 2];
+  if (['box', 'sheet', 'chip', 'bent'].includes(p.shape)) h = [x / 2, y / 2, z / 2];
   else if (p.shape === 'sphere') h = [x / 2, x / 2, x / 2];
   else if (p.shape === 'dome') { h = [x / 2, y / 2, x / 2]; c = [0, y / 2, 0]; }
   else if (p.shape === 'torus') { const t = Math.max(0.01, y / 5); h = [x / 2 + t, x / 2 + t, t]; }
@@ -189,6 +189,7 @@ function cleanWith(json, lim, allowed) {
       metal: num(p.metal, 0, 1, 0.1),
       glow: p.glow === true,
       seg: Math.round(num(p.seg, 3, 24, 0)) || 0,
+      ...(lim.is && typeof p.is === 'string' ? { is: p.is.slice(0, 30) } : {}),
       ...(typeof p.mat === 'string' && MATERIALS[p.mat] ? { mat: p.mat } : {}),
     });
   }
@@ -208,7 +209,7 @@ function jsonIn(text) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
-export function modelFromText(text, allowed) { return cleanModel(jsonIn(text), allowed); }
+export function modelFromText(text, allowed, is = false) { return is ? cleanWith(jsonIn(text), { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, is: true }, allowed) : cleanModel(jsonIn(text), allowed); }
 // the few new parts the model proposes for a building (the earlier parts are never touched)
 export function buildingPartsFromText(text, room = MAX_BUILD_PARTS, allowed) {
   const m = cleanWith(jsonIn(text), { max: MAX_BUILD_PARTS, xz: 1.6, ylo: 0, yhi: 3.2, size: 3 }, allowed);
@@ -223,7 +224,7 @@ function partsGroup(THREE, model, name = '', laid = false) {
     let [x, y, z] = p.size;
     if (body >= 0 && i !== body) { const B = model.parts[body], rim = B.shape === 'frustum' ? B.size[2] : B.size[0], over = Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) < rim * 0.18, y1 = B.pos[1] + B.size[1] * (B.shape === 'dome' ? 1 : 0.5), high = Math.abs(p.pos[1] - y1) < B.size[1] * 0.35; if (over && high && p.shape !== 'torus' && y < B.size[1] * 0.3 && x > rim * 0.45 && x < rim * 1.15 && !/\b(lid|cover\w*|full|of water|of \w+)\b/i.test(name)) continue; if (over && high && p.shape === 'torus' && x > rim * 1.12) { p.size = [rim * 1.02, y, rim * 1.02]; [x, y, z] = p.size; } }
     // what is made by hand out of what the island gives is drawn the way that stuff is; the rest keeps its plain shapes. Nothing round has corners
-    let hand = null; try { hand = handPart(THREE, p, i, { hollow: i === body, laid }); } catch { hand = null; }
+    let hand = null; try { hand = blockPart(THREE, p, i) || handPart(THREE, p, i, { hollow: i === body, laid }); } catch { hand = null; }
     if (hand && hand.length) { const h = hand.length === 1 ? hand[0] : new THREE.Group(); if (hand.length > 1) h.add(...hand); h.position.set(...p.pos); h.rotation.set(...(p.rot || [0, 0, 0])); g.add(h); continue; }
     const seg = p.seg >= 4 && p.seg < 9 && (p.metal || 0) < 0.4 && x > 0.12 ? 22 : p.seg || 22;
     const geo = p.shape === 'box' ? new THREE.BoxGeometry(x, y, z)
@@ -269,10 +270,11 @@ export function buildModel(THREE, model0, fit = 0.26, name = '') {
 // how the model is asked to design an object (shared, so every object is drawn from the same careful instructions)
 export const DESIGN_SYSTEM = [
   'You are a careful 3D modeller. You build a small, charming, instantly recognisable model of ONE object out of simple shapes. Reply with ONE JSON object and nothing else.',
-  '{"look":"one sentence, written first: its outline as you would draw it with one line, how wide against how tall, and what holds up what","parts":[{"is":"which part of the object this is, in one to three words","shape":"box|sphere|cylinder|cone|torus|capsule|frustum|dome","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false,"seg":0}]}',
-  'Draw ONLY the object itself, as if somebody had picked it up, wiped it and set it on a bare table. No ground or soil under it, no plants, no water or drops, no animals or people, no signs, arrows or pictures, nothing it is used for, nothing it makes one think of, and nothing lying beside it unless the name says there is more than one thing. Seeds are only seeds. A stone is one stone. If the object is simple, use few parts: a plain thing drawn plainly is right. Think about the real object first: its silhouette, its proportions, what sticks out, what is round, what is flat. Get the proportions right before anything else: a drum is as wide as it is tall or wider, a bowl is twice as wide as it is deep, a bench is low and long, legs are at the corners and reach the ground. Parts that belong in a row or a ring are the same size, evenly spaced, and touch. Then build it in layers: the main body, then the details that make it what it is (handle, lid, cap, tip, band, buttons, hands, bristles, strap), then small accents. Use as many parts as the thing really has, up to 22. If a description is given, every feature it mentions must be visible in the model (a cracked compass has a visible crack line, a music box has its winding key hole and lid, a jar of buttons has the buttons inside). Real colours and materials, as the object really is.',
+  '{"look":"one sentence, written first: its outline as you would draw it with one line, how wide against how tall, and what holds up what","parts":[{"is":"which part of the object this is, in one to three words","shape":"box|sphere|cylinder|cone|torus|capsule|frustum|dome|bowl|wrap|bent|sheet|chip|plait","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false,"seg":0}]}',
+  'It has to be able to stand there. Work it out as you would with your hands: what rests on the ground, what rests on that, and what holds each part where it is. Every part touches the ground, or touches a part that is held up. The weight of the whole is over what it stands on. A long thin thing with nothing to hold it up lies down. A thing leaning on nothing falls. Loose stones rest with their middles over the stones below. What is joined by tying has a wrap where it is tied, and the two parts cross or touch inside it. Parts do not pass through each other except where they are joined.',
+  'Draw ONLY the object itself, as if somebody had picked it up, wiped it and set it on a bare table. No ground or soil under it, no plants, no water or drops, no animals or people, no signs, arrows or pictures, nothing it is used for, nothing it makes one think of, and nothing lying beside it unless the name says there is more than one thing. Seeds are only seeds. A stone is one stone. If the object is simple, use few parts: a plain thing drawn plainly is right. Think about the real object first: its silhouette, its proportions, what sticks out, what is round, what is flat. Get the proportions right before anything else: a drum is as wide as it is tall or wider, a bowl is twice as wide as it is deep, a bench is low and long, legs are at the corners and reach the ground. Parts that belong in a row or a ring are the same size, evenly spaced, and touch. Then build it in layers: the main body, then the details that make it what it is (handle, lid, cap, tip, band, buttons, hands, bristles, strap), then small accents. Use as many parts as the thing really has, up to 32: spend them on the joints, edges, rims, lashings and worn places that somebody would see holding it in their hand, never on repeating the same bit. If a description is given, every feature it mentions must be visible in the model (a cracked compass has a visible crack line, a music box has its winding key hole and lid, a jar of buttons has the buttons inside). Real colours and materials, as the object really is.',
   'Space: the whole object fits in about 1 unit across, y is up, and it rests on the ground at y = 0, so a part of height h that sits on the ground has pos y = h / 2. pos is the CENTRE of each part. rot is in radians.',
-  'Shapes: box = [width, height, depth]. sphere = [diameter, diameter, diameter]. cylinder = [diameter, height, diameter], upright along y. cone = [diameter of the base, height, diameter], point up. frustum = [bottom diameter, height, top diameter] (a cup, a lamp shade, a bucket, a tapered tip). dome = [diameter, height, diameter], a half sphere with its flat side down (a lid, a cap, a hill). torus = [outer diameter, tube thickness x5, outer diameter] standing upright on its edge like a coin on its rim (a handle over the top); for a band, a rim or a lashing that goes ROUND a pot or a drum turn it flat with rot [1.5708, 0, 0]. capsule = [diameter, length, diameter], upright, round at both ends. To lay a cylinder, cone or capsule on its side, rotate it by 1.5708 around z (or around x). seg (3 to 24) is how many sides a cylinder, cone or frustum has: seg 6 is a hexagon, seg 4 a square post, 3 a triangle, 0 is smooth.',
+  'Shapes: box = [width, height, depth]. sphere = [diameter, diameter, diameter]. cylinder = [diameter, height, diameter], upright along y. cone = [diameter of the base, height, diameter], point up. frustum = [bottom diameter, height, top diameter] (a cup, a lamp shade, a bucket, a tapered tip). dome = [diameter, height, diameter], a half sphere with its flat side down (a lid, a cap, a hill). torus = [outer diameter, tube thickness x5, outer diameter] standing upright on its edge like a coin on its rim (a handle over the top); for a band, a rim or a lashing that goes ROUND a pot or a drum turn it flat with rot [1.5708, 0, 0]. capsule = [diameter, length, diameter], upright, round at both ends. To lay a cylinder, cone or capsule on its side, rotate it by 1.5708 around z (or around x). bowl = [diameter across the top, height, diameter of the foot], a hollow round pot, open at the top, with a thick rim. wrap = [diameter, height, diameter], cord wound tightly round something, upright along y: give it the diameter of what is inside it, and the same position and rotation. bent = [distance between its two ends, how high it rises between them, thickness], a stick bent into an arch, both ends down (turn it over for a handle that hangs). sheet = [width, thickness, depth], a skin, cloth or big leaf lying flat in soft folds. chip = [length, thickness, width], a sharp struck blade of stone lying flat, its point toward +x. plait = [thickness, length, thickness], a twisted cord, upright along y. Use these wherever the real thing has them: never a plain cylinder for a lashing or a plain box for a skin. seg (3 to 24) is how many sides a cylinder, cone or frustum has: seg 6 is a hexagon, seg 4 a square post, 3 a triangle, 0 is smooth.',
   'Colour like the real thing: natural wood #a9743f, dark wood #6b4426, brass #b5893b, steel #9aa3ab, red paint #b4382f, cream #efe6cf, leaf green #4f8a4a, glass #9fd3e6, black #2a2a2a. Use metal near 0.9 for shiny metal and 0 for cloth, wood, clay and paper. glow true only for something that gives off light.',
   'Example, a pencil lying down: {"parts":[{"shape":"cylinder","size":[0.08,0.9,0.08],"pos":[0,0.04,0],"rot":[0,0,1.5708],"color":"#f2c230","seg":6},{"shape":"cone","size":[0.08,0.14,0.08],"pos":[0.52,0.04,0],"rot":[0,0,-1.5708],"color":"#e8c9a0"},{"shape":"cone","size":[0.03,0.05,0.03],"pos":[0.62,0.04,0],"rot":[0,0,-1.5708],"color":"#2a2a2a"},{"shape":"cylinder","size":[0.085,0.09,0.085],"pos":[-0.45,0.04,0],"rot":[0,0,1.5708],"color":"#b9bec4","metal":0.9},{"shape":"cylinder","size":[0.08,0.07,0.08],"pos":[-0.53,0.04,0],"rot":[0,0,1.5708],"color":"#e07a8a"}]}',
   'Example, a pocket watch lying flat: {"parts":[{"shape":"cylinder","size":[0.5,0.1,0.5],"pos":[0,0.05,0],"color":"#c9a24a","metal":0.9},{"shape":"cylinder","size":[0.43,0.02,0.43],"pos":[0,0.105,0],"color":"#f4efe0"},{"shape":"box","size":[0.02,0.01,0.14],"pos":[0,0.12,-0.06],"color":"#2a2a2a"},{"shape":"box","size":[0.015,0.01,0.19],"pos":[0.07,0.12,0.03],"rot":[0,0.7,0],"color":"#2a2a2a"},{"shape":"cylinder","size":[0.07,0.08,0.07],"pos":[0,0.05,-0.29],"rot":[1.5708,0,0],"color":"#c9a24a","metal":0.9},{"shape":"torus","size":[0.2,0.1,0.2],"pos":[0,0.05,-0.4],"rot":[1.5708,0,0],"color":"#c9a24a","metal":0.9}]}',

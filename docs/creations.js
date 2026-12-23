@@ -1,16 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzf';
-import { heightAt } from './terrain.js?v=20261221zzzzzf';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzf';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzf';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzf';
-import { growth } from './growth.js?v=20261221zzzzzf';
-import * as shapesMod from './shapes.js?v=20261221zzzzzf';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzf';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzf';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzf';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzh';
+import { heightAt } from './terrain.js?v=20261221zzzzzh';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzh';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzh';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzh';
+import { growth } from './growth.js?v=20261221zzzzzh';
+import * as shapesMod from './shapes.js?v=20261221zzzzzh';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzh';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzh';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzh';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -27,7 +27,7 @@ const BUILD = {
     // stones he set round the edge of the puddle go round the edge of the puddle
     if (EDGE.test(c.name || '') && Math.hypot(c.x - PLACES.puddle.x, c.z - PLACES.puddle.z) < 2.6 && !(c.up || c.y)) { const P = PLACES.puddle, e = stoneEdge(THREE, P, 1.72, 1.42, Math.atan2(c.z - P.z, c.x - P.x), 3.7, heightAt); e.position.set(-c.x, -heightAt(c.x, c.z), -c.z); g.add(e); g.userData.fixed = true; g.userData.designed = !!c.model; return g; }
     const model = cleanModel(c.model);
-    if (model) { g.add(buildModel(THREE, model, 0.9, `${c.name || ''}`)); g.userData.designed = true; return g; }
+    if (model || isNamed(c.name)) { g.add(buildModel(THREE, model, 0.9, `${c.name || ''}`)); g.userData.designed = true; return g; }
     g.add(mesh(boulder(THREE, 0.24), std(0x9a9a8c), 0, 0.18, 0));
     return g;
   },

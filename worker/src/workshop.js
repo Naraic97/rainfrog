@@ -18,6 +18,7 @@ const recentStations = (radio) => [...((radio && radio.recent) || []).map((e) =>
 import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
 export { frequenciesIn };
 import { tidyDesign } from './designcheck.js';
+import { draw as drawIt, howMade, stuffIn } from './designer.js';
 import { kindOf as drawnKind } from '../../docs/drawn.js';
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
 
@@ -52,15 +53,13 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
   }
   const item = w.items.find((i) => !drawnKind(i.name) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3);
   if (!item) return m;
-  const system = DESIGN_SYSTEM;
-  const res = await ask(system, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(tidyDesign(res.text, item.name)) : null;
+  const model = await drawIt(DESIGN_SYSTEM, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}`, item.name, null, env, fetchFn);
   const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model } : {}), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
 
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
-export const OWN_REV = 5; // a new set of rules for what he can make things from: everything he has made gets drawn again once
+export const OWN_REV = 6; // a new set of rules for what he can make things from: everything he has made gets drawn again once
 // how hand-made things really look, so they come out simple and believable rather than busy
 const OWN_BRIEF = [
   'FOR THIS ONE (this overrides the part count above): keep it a believable object with ONE clear silhouette, 10 to 16 parts, shaped by hand. Use the extra parts for the small details that show it was made and used by hand: a thick rolled rim, a band or ridge pressed round the body, a worn or chipped lip, a slightly uneven second layer, a lashing of cord or a seam, pegs, a handle or a beater that fits. Every part must touch or sit on another part and belong to the object. Nothing floats, no stray sticks poking out, no cages, no legs or arms unless the name says so, and no flat stone disc under it unless it really is a stand.',
@@ -69,12 +68,11 @@ const OWN_BRIEF = [
 export async function designOwnStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
   const triesOf = (x) => (x.designRev === OWN_REV ? x.designTries || 0 : 0);
-  const c = (m.creations || []).find((x) => x.kind === 'own' && !(x.designRev === OWN_REV && (x.designOk || triesOf(x) >= 3)));
+  const c = (m.creations || []).find((x) => x.kind === 'own' && !(drawnKind(x.name) && x.designOk) && !(x.designRev === OWN_REV && (x.designOk || triesOf(x) >= 3)));
   if (!c) return m;
   const allowed = madeFrom(c, materialsOf(m)).filter((k) => !isShell(c) || !['rawhide', 'leather', 'cord'].includes(k)); // a drum with no skin on it is a shell
   const system = DESIGN_SYSTEM + '\nIt was made by a small rain frog out of its own idea, so it can be odd and personal, but it should still look like what it is called.\n' + OWN_BRIEF + '\n' + materialRules(allowed);
-  const res = await ask(system, `Design: ${isShell(c) ? `a hollow shell for ${c.name}, open at the top, with nothing over it` : c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(tidyDesign(res.text, c.name), allowed) : null;
+  const model = await drawIt(system, `Design: ${isShell(c) ? `a hollow shell for ${c.name}, open at the top, with nothing over it` : c.name || 'a small made thing'}.${c.desc ? ` What it looks like: ${c.desc}` : ''}${howMade(m, c)}`, c.name, allowed, env, fetchFn);
   const mats = model ? [...new Set(model.parts.map((p) => p.mat).filter(Boolean))] : null;
   const creations = m.creations.map((x) => (x.id === c.id ? { ...x, ...(model ? { model, mats, designOk: true } : {}), designRev: OWN_REV, designTries: triesOf(x) + (model ? 0 : 1) } : x));
   return { ...m, creations, ownDesignAt: now + (model ? 15_000 : 3 * 60_000) };
@@ -94,8 +92,7 @@ export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
   if (used >= 12) return m;
-  const res = await ask(DESIGN_SYSTEM + '\nIt was found or shaped by hand by a small rain frog, with no tools to speak of. Draw exactly what the name and description say, no neater than that and with nothing added: if it is crude, uneven, marked or cracked, let that show. Use 6 to 14 parts, one clear shape, and the plain colours of the real material.', `Design: ${it.name}.${it.note ? ` ${it.note}` : ''}`, env, fetchFn, { design: true });
-  const model = res.text ? modelFromText(tidyDesign(res.text, it.name)) : null;
+  const stuff = it.made ? stuffIn(m, it) : null, model = await drawIt(DESIGN_SYSTEM + '\nIt was found or shaped by hand by a small rain frog, with no tools to speak of. Draw exactly what the name and description say, no neater than that and with nothing added: if it is crude, uneven, marked or cracked, let that show. One clear shape, and the plain colours of the real material.' + (stuff ? `\n${materialRules(stuff)}` : ''), `Design: ${it.name}.${it.note ? ` ${it.note}` : ''} It is small enough to be held in his hands.${howMade(m, it)}`, it.name, stuff, env, fetchFn);
   return { ...put(model ? { model } : { lookTries: (it.lookTries || 0) + 1 }), handDesignAt: now + (model ? 20_000 : 5 * 60_000), handDesignDay: day, handDesigns: used + 1 };
 }
 

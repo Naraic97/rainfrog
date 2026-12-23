@@ -780,7 +780,7 @@ test('the objects get little 3D models the model designs, made safe, one at a ti
   assert.equal(odd.parts[0].pos[0], 1.5);
   assert.equal(odd.parts[0].color, '#8f8f86');
   assert.equal(shapes.cleanModel({ parts: [] }), null);
-  assert.equal(shapes.cleanModel({ parts: Array.from({ length: 30 }, () => ({ shape: 'sphere' })) }).parts.length, shapes.MAX_PARTS);
+  assert.equal(shapes.cleanModel({ parts: Array.from({ length: 50 }, () => ({ shape: 'sphere' })) }).parts.length, shapes.MAX_PARTS);
   assert.equal(shapes.modelFromText('no json here'), null);
   const calls = net({ model: () => ({ status: 200, body: okBody(good) }) });
   const some = () => ({ items: ['a tin whistle', 'a small wooden boat', 'a wind-up mouse'].map((name, i) => ({ id: `s${i}`, name, note: '', where: 'bench', at: T0, looked: 0, ignored: 0 })), history: [], nextId: 9 });
@@ -3611,4 +3611,18 @@ test('about every other nap has the scrap of a dream in it, and he does not go o
   const calls = net({ model: () => ({ status: 200, body: okBody('The leather was a puddle and I was') }) }), even = Math.floor(T0 / 2000) * 2000, m = { ...brain.emptyMind(T0), started: T0 - 1e6 };
   assert.equal(await brain.dreamStep(nap(even), m, even + 60_000, env()), m, 'not at once'); const d = await brain.dreamStep(nap(even), m, even + 7 * 60_000, env()); assert.equal(d.dream.text, 'The leather was a puddle and I was'); assert.equal(calls.model.length, 1); assert.equal(await brain.dreamStep(nap(even), d, even + 9 * 60_000, env()), d, 'once'); assert.equal(await brain.dreamStep(nap(even + 1000), m, even + 8 * 60_000, env()), m, 'and not in every nap');
   const p = life.pose(nap(even), even + 5 * 60_000); assert.equal(p.mode, 'nap'); for (let k = 1; k < 28; k++) assert.equal(life.pose(nap(even), even + k * 60_000).fidget, null);
+});
+
+test('a drawing is tried on the ground: what would not stand goes back once, and what still would not is drawn the way it fell', async () => {
+  const Ph = await import('./src/physics.js'), D = await import('./src/designer.js'), P = (is, shape, size, pos, rot = [0, 0, 0], mat = 'sticks') => ({ is, shape, size, pos, rot, mat, color: '#7a5a3a' });
+  const table = [P('top', 'box', [1, 0.08, 0.6], [0, 0.5, 0]), ...[[-0.4, -0.2], [0.4, -0.2], [-0.4, 0.2], [0.4, 0.2]].map(([x, z]) => P('leg', 'cylinder', [0.07, 0.47, 0.07], [x, 0.23, z]))], oneLeg = table.slice(0, 2), lid = [P('pot', 'bowl', [0.7, 0.3, 0.4], [0, 0.15, 0], [0, 0, 0], 'clay'), P('lid', 'cylinder', [0.5, 0.05, 0.5], [0, 0.9, 0], [0, 0, 0], 'stone')];
+  assert.deepEqual(Ph.faults(table), []); assert.match(Ph.faults(oneLeg).join(' '), /fall over/); assert.match(Ph.faults(lid).join(' '), /The lid touches nothing/); assert.deepEqual(Ph.faults([P('ball', 'sphere', [0.4, 0.4, 0.4], [0, 0.2, 0])]), []); assert.match(Ph.faults([P('pole', 'cylinder', [0.05, 1, 0.05], [0, 0.5, 0])]).join(' '), /fall over/);
+  for (const l of [oneLeg, lid, [P('pole', 'cylinder', [0.05, 1, 0.05], [0, 0.5, 0])], [P('cone', 'cone', [0.4, 0.6, 0.4], [0, 0.3, 0], [Math.PI, 0, 0])]]) { const f = Ph.letFall(l); assert.deepEqual(Ph.faults(f), []); assert.ok(f.every((q) => q.pos.every(Number.isFinite) && q.rot.every(Number.isFinite))); }
+  assert.deepEqual(Ph.letFall(table).map((p) => p.rot), table.map((p) => p.rot), 'what stands is left alone');
+  // it goes back once, with what was wrong, and the better one is kept
+  let n = 0; const c1 = net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ parts: n++ ? table : oneLeg })) }) }), m = await D.draw('s', 'Design: a stick table.', 'a stick table', null, env(), fetch); assert.equal(c1.model.length, 2); assert.match(JSON.stringify(c1.model[1].body), /would fall over/); assert.equal(m.parts.length, 5); assert.equal(m.parts[0].is, undefined); assert.equal(m.stood, 1);
+  const c2 = net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ parts: oneLeg })) }) }), k = await D.draw('s', 'u', 'a stick table', null, env(), fetch); assert.equal(c2.model.length, 2, 'and only once'); assert.deepEqual(Ph.faults(k.parts), []);
+  // he is known by his work: what went in and how it came out are told, and a first thing is a rough one
+  const it = { id: 'p9', name: 'a crude clay cup', made: true, at: T0 }, mm = { ...brain.emptyMind(T0), pack: [it], tries: [{ t: T0, names: ['a lump of clay', 'a strip of leather'], intent: 'to shape a cup', what: 'One side slumped, but it holds together.', made: ['crude clay cup'] }] }, h = D.howMade(mm, it); assert.match(h, /from lump of clay, strip of leather/); assert.match(h, /One side slumped/); assert.match(h, /very first/); assert.ok(D.stuffIn(mm, it).includes('leather')); assert.ok(!D.stuffIn(mm, it).includes('metal'));
+  assert.match(D.howMade({ ...mm, creations: Array.from({ length: 9 }, (_, i) => ({ id: `c${i}`, kind: 'own', name: 'clay bowl', madeAt: T0 - 1e6 })) }, it), /neat and well shaped/);
 });

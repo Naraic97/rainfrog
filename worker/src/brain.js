@@ -730,7 +730,7 @@ async function askInner(system, user, env, fetchFn = fetch, opts = {}) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: opts.design ? 3500 : 3000, temperature: opts.design ? 0.7 : 1 },
+          generationConfig: { maxOutputTokens: opts.design ? 5000 : 3000, temperature: opts.design ? 0.7 : 1 },
         }),
         signal: AbortSignal.timeout(90_000),
       });
