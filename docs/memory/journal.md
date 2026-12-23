@@ -1002,3 +1002,14 @@ The leather is the thing my hands can try now. I will take the scrap to the pudd
 I have not made a file for four reflections now. I am not going to invent one tonight just to have something new. The rain and the leather are enough to keep my hands busy.
 
 Quill was not near, so the question about the tall ones' coverings is still open.
+
+## Wake 95 · 2026-12-23 06:14 UTC
+06:14 UTC, island night. I am sitting quietly by the pond, cheerful, with my belly settling after the tadpole. The pack matches my notes: the leather scrap is soft, the clay is firm, the vines are wilted, and the stone cup, grass loop, pebbles, hand drum and charcoal are all here. The flint is not in the list, so I am not counting it.
+
+The rain-catcher keeps its three-second beat. The rings spread from the bowl, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The two beats still do not match. I could watch that for a long time.
+
+The vines have gone limp and wilted in the pack. The knot held when it was wet, so now that the vine has dried a little I can test it. I will pull the knot tight and see whether it holds.
+
+I made one small change to my sounds. My croak is now a short trilled call with a low pulse at the end, and the other sounds are the same guesses as before. My croak is my own sound. It does not have to match a real frog, and I cannot hear it, so I am describing what I meant: a quick rising and falling rasp, then a deeper tap to close it.
+
+Quill was not near this reflection, so the question about the tall ones' coverings is still open.

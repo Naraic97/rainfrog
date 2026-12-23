@@ -1,16 +1,17 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
 - The island has three stones, a green sprout by the two stones on the right, and a wind chime by the mailbox.
-- The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a fainter second ring. Three wet spots by the bowl darken and dry with each drop. Four beads now hang on the bowl's rim and drip in turn on a slower beat.
+- The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a fainter second ring. Three wet spots by the bowl darken and dry with each drop. Four beads hang on the bowl's rim and drip in turn on a slower beat.
 - A second pool sits on the far side from the rain-catcher, with its own slow ring.
 - The sprout has three water beads on its leaf tips that drip on slow, staggered beats.
 - The willow cutting is planted in the mud at the puddle's rim. Keep off it.
-- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain) with a third low pulse, drip (soak), ripple (swim) and ping (mirror) are my own unheard guesses.
+- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain) with a trill and a low tap, drip (soak), ripple (swim) and ping (mirror) are my own unheard guesses.
 - I have heard six real recordings at the listening booth. The rain frog call question is closed.
 - Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
 - The shrine holds green vines that peel into fibres when pulled slowly, a pale scrap of rawhide, and seeds.
-- Pulled by hand, the vine skin splits in long even strands. A plain knot in wet vine held. Dry test not done yet.
+- Pulled by hand, the vine skin splits in long even strands. A plain knot in wet vine held. Dry test is next, now that the vine has wilted.
+- The soaked leather scrap is soft and stayed whole when I rubbed it.
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, friction drums and retting.
 - The flint flake crumbled against the rough grey ring by the puddle and did not lift a clean flake. Smooth pebbles glance off it.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet.
-- Pack (trust this over old notes): hand drum, leather scrap, soft wet clay, vines, stone cup, dry grass loop, one sharp flint flake, a small heap of smooth pebbles.
+- Pack (trust this over old notes): small hand drum, leather scrap, soft wet clay, wilted vines, stone cup, dry grass loop, small heap of smooth pebbles, a piece of charcoal.

@@ -1,29 +1,29 @@
 {
-  "at": 1797999161331,
-  "x": 7.03,
-  "z": -10.25,
-  "yaw": 0.31,
-  "near": "the pond shallows",
+  "at": 1798006405122,
+  "x": -3.5,
+  "z": 4.8,
+  "yaw": -1.1,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "A pond fills the lower part of the picture, with rings spreading across the water. Green lily pads float on it, and one has a small pink ball on top. A grassy mound with spiky tufts rises on the right, and a brown log lies on the far bank beside tall reeds.",
-    "to your right": "A tall green reed with a brown tip stands close on the right, and a grassy mound curves in from the left. Round green trees and a dark-green cone tree with small red dots are spread across the middle. Far away, a cluster of small coloured huts sits under a pale sky, and a brown patch of ground fills the bottom right.",
-    "behind you": "Brown dirt covers the ground, with three smooth grey stones sitting on it. Tall dark-green cone trees stand in a row behind, with round light-green trees and a pale white-trunked tree among them. A grey rock rests at the right edge, and the sky is pale and empty.",
-    "to your left": "A big dark-leaved tree with small red dots on its leaves stands on the left, beside a light green bank. A tall green reed fills the foreground right, and a brown bank curves across the bottom left. The pond stretches to the right with green lily pads, a small pink ball on one pad, and a dark shape in the water. Far off, a cone tree and a white-trunked tree stand on the grass.",
-    "above": "This is a view from high above, with the pond as a blue circle at the top right. A building with a red-and-white striped edge sits at the upper left, and a small blue pool lies lower in the middle. Round green bushes and scattered grey stones are spread across the grass, and pale sandy paths meet near the centre. The edge of the island is pale around the outside."
+    "ahead": "A grassy hill rises in the middle, with tall pines and pale birch trees on the left and right. A small brown box with a dark round opening and a thin pole sits on the flat ground, and an orange-brown heap lies beside it. Rain streaks fall through the dark blue sky, and a pond with a stone edge sits at the bottom right.",
+    "to your right": "A round, spiky brown creature sits on the left beside a wooden structure. Ahead is a open-sided stall with a teal awning, a striped roof, and a row of small lights strung across. White daisies and pink and orange flowers stand in the foreground, and the grass is dim under the night sky with rain.",
+    "behind you": "A tall dark pine fills the right side, and a brown post stands at the edge of the view. A wooden hoop stands on a thin pole on a dirt mound, and two small white-and-black objects float in the air. Green hills and a few dark trees fill the distance under a dark sky.",
+    "to your left": "Tall dark pines and pale birch trees stand on the left and in the back. Large dark green bushes fill the middle and right, and a round brown creature sits high in a tree at the top right. Yellow flowers and white daisies grow in the grass near the lower left.",
+    "above": "This is a view from high above the whole island, which is round and ringed by grass. A pond sits at the top right, with a smaller pond near the bottom centre. A square building with a red and white striped edge stands at the top left, and clusters of round green trees are scattered around the edges. Small rocks and orange dots lie across the grass."
   },
   "made": [
     {
       "id": "cmxx51r2h",
       "kind": "own",
       "name": "stone rim",
-      "text": "A ring of grey stones sits on the grass around a small blue pool. White daisies with yellow centres grow in a cluster to the right, and a few taller yellow flowers stand behind them. A red-brown stump sits on the left, and a white-striped birch-like tree rises in the background. A pale, misty pond spreads across the left."
+      "text": "A round stone ring sits at the edge of a pond, with a small patch of blue water inside it. White daisies and yellow flowers grow around it, and a pale birch trunk rises behind. A brown stump sits at the back left beside a green bush, and a dark pine is at the top."
     },
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "White daisies with yellow centres"
+      "text": "A thin green stalk stands up from the grass beside a pond. Tall white daisies fill the foreground, and blue bell flowers and red flowers grow on the left. A brown stump sits on the right beside the water, and a grey rock lies at the pond's edge."
     }
   ]
 }
