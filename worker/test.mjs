@@ -3184,3 +3184,11 @@ test('sea water leaves its salt behind, by sun or by fire, and salt does what sa
   assert.equal(S.work({ fires: [{ id: 'f1', state: 'flames', x: 0, z: 0 }] }, sim, req('to throw a pinch into the fire'), [salt], [{ type: 'fire', id: 'f1' }], { x: 1, z: 0 }, now).tint, 'f1');
   assert.equal(HT.heatFor([pot, salt]).id, 'glaze'); assert.equal(W.kindOf('a clay bowl of sea water').id, 'clay');
 });
+
+test('going to the shrine is looking at what is on it, and what he picks up is still itself', async () => {
+  const T = Date.parse('2026-12-23T12:00:00Z'); let sim = { ...life.initialState(T, 1337, ['cafe']), needs: { belly: 90, rest: 90, social: 90, curiosity: 90, comfort: 90 }, queue: [{ a: 'go', place: 'shrine' }] };
+  let seg = null; for (let i = 1; i < 12 && !seg; i++) { sim = life.advance(sim, T + i * 60_000).state; seg = sim.act && sim.act.segs.find((g) => g.use === 'offerings'); }
+  assert.ok(seg, 'he looks, he does not only pass by');
+  const ws = await import('./src/workshop.js'); const m = { ...brain.emptyMind(), pack: [], workshop: { items: [{ id: 'o9', name: 'a lump of charcoal', note: 'black', where: 'offered', at: T, visits: 1, traits: ['light'], model: { v: 1, parts: [] } }] } };
+  const r = await ws.shrineStep(sim, m, seg.start + 1000, {}, null); assert.equal(r.pack.length, 1); assert.deepEqual(r.pack[0].traits, ['light']); assert.ok(r.pack[0].model); assert.equal(r.pack[0].where, undefined); assert.equal(r.workshop.items.length, 0);
+});

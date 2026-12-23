@@ -240,6 +240,8 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
 // ---------- the offering shrine ----------
 // What people leave appears at the shrine. He walks over, looks, and decides for one thing at a time: take it to the workshop, keep it in
 // his pack, plant it, use it to make something, or leave it for now.
+// what is picked up is the same thing it was: its shape, its make and its state come with it
+const same = (it) => Object.fromEntries(['model', 'traits', 'fired', 'crop', 'fruit', 'fibre', 'wood', 'wet', 'marks', 'salt', 'salted', 'cooked', 'fungus', 'magic', 'brew', 'sea', 'art', 'made'].filter((k) => it[k] !== undefined && it[k] !== null).map((k) => [k, it[k]]));
 export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const at = doSeg(sim, 'offerings');
   if (!at || now < at.seg.start) return m;
@@ -255,7 +257,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
     let pack = m.pack || [], packNext = m.packNext || 1, items = w.items, taken = [];
     for (const it of grab) {
       if (pack.length >= MAX_PACK) break;
-      pack = [...pack, { id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }];
+      pack = [...pack, { ...same(it), id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }];
       items = items.filter((x) => x.id !== it.id); taken.push(it.name);
     }
     items = items.map((x) => (x.where === 'offered' ? { ...x, visits: (x.visits || 0) + 1 } : x));
@@ -294,7 +296,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   if (!it) return retry;
   let items = w.items, pack = m.pack || [], creations = m.creations || [], wishes = m.wishes || [], sentence = null, packNext = m.packNext || 1;
   const gone = () => { items = items.filter((i) => i.id !== it.id); };
-  const toPack = () => { if (pack.length < MAX_PACK) { pack = [...pack, { id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }]; return true; } return false; };
+  const toPack = () => { if (pack.length < MAX_PACK) { pack = [...pack, { ...same(it), id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }]; return true; } return false; };
   const words = it.name.toLowerCase().split(/\W+/).filter((x) => x.length >= 4);
   wishes = wishes.filter((x) => !words.some((wd) => x.name.toLowerCase().includes(wd)));
   if (act === 'carry') { items = items.map((i) => (i.id === it.id ? { ...i, where: 'carried' } : i)); sentence = `picked up ${it.name} at the shrine and put it in a pocket to keep with me`; }

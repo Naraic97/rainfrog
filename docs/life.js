@@ -715,6 +715,8 @@ function cafeRoute(from, to) {
 function buildAct(s, intent, cap) {
   const t = s.t;
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
+  // nobody walks all the way to the shrine or the mailbox and does not look at what is there
+  if (intent.a === 'go' && (intent.place === 'shrine' || (intent.place === 'mailbox' && !((s.cooldowns['mailbox:mail'] || 0) > s.t)))) intent = { ...intent, a: 'use' };
   const segs = [];
   let at = { ...s.pos };
   let cursor = t;
