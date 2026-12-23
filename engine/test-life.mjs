@@ -12,7 +12,7 @@ test('needs drain while awake at the stated rates', () => {
   const { state } = advance(fresh(), T0 + HOUR);
   // the frog does things in that hour, so compare against a frog told to sit still
   const still = fresh();
-  still.queue = [{ a: 'wait', minutes: 15 }, { a: 'wait', minutes: 15 }, { a: 'wait', minutes: 15 }, { a: 'wait', minutes: 15 }];
+  still.queue = Array.from({ length: 10 }, () => ({ a: 'wait', minutes: 6 }));
   const r = advance(still, T0 + HOUR).state;
   approx(r.needs.belly, 80 - 80 / NEED_HOURS.belly, 1e-3);
   approx(r.needs.curiosity, 80 - 80 / NEED_HOURS.curiosity, 1e-3);
