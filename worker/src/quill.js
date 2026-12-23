@@ -260,6 +260,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     (q.things || []).some((t) => t.made) ? `Things Quill has made: ${q.things.filter((t) => t.made).slice(-3).map((t) => t.name).join(', ')}.` : '',
     q.talks.length ? `Last time they talked about ${q.talks.at(-1).topic}.` : 'They have only just met.',
     weatherLine(sim),
+    `How the frog is just now: ${life.feeling(sim)}${life.coldOf(sim) ? '' : ', and warm enough, so he does not say that he is cold'}. Quill has his spines and his fat, and the cold matters to him only for what it does to slugs and beetles.`,
     'Write the conversation.',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn, { feature: 'quill' });

@@ -1,7 +1,7 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName } from './handmade.js?v=20261221zzzzzh';
+import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName } from './handmade.js?v=20261221zzzzzi';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome', 'wrap', 'sheet', 'chip', 'bent', 'bowl', 'plait'];
 export const MAX_PARTS = 32;
 export const MODEL_VERSION = 3;

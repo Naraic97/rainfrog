@@ -1,5 +1,6 @@
 // What he builds to keep the wind out of his home stands where that would work: beside the way in, on the side the wind has, with room to go past it.
 import * as life from '../../docs/life.js';
+import { kindOf } from '../../docs/drawn.js';
 const H = life.HOME, r2 = (v) => Math.round(v * 100) / 100;
 export const SCREEN = /\b(wind ?(?:screen|break|wall)|screen|low wall|stone wall|hurdle|fence|porch|shield)\b/i;
 export const forHome = (spec) => !!spec && spec.kind === 'build' && SCREEN.test(`${spec.name || ''}`) && (spec.where === 'burrow' || /burrow/.test(spec.near || ''));
@@ -13,7 +14,8 @@ export const progress = (c) => { if (!c || c.kind !== 'build' || c.done) return 
 // one that was meant for his doorway and was set down away in the grass goes where he meant it
 export function screenStep(m) { const l = (m.creations || []).filter((c) => forHome(c) && !(c.yaw !== undefined && [1, -1].map(mouthSpot).some((q) => q.x === c.x && q.z === c.z))); if (!l.length) return m; let have = m.creations.map((c) => (l.includes(c) ? { ...c, yaw: undefined } : c)); for (const c of l) { const at = placeScreen(have); have = have.map((x) => (x.id === c.id ? { ...x, ...(at || { yaw: 0 }) } : x)); } return { ...m, creations: have }; }
 // what stands there is in the way, and he goes round the end of it
-export const wallsOf = (m) => (m.creations || []).filter((c) => forHome(c) && c.yaw !== undefined && (c.stage || 0) > 0).map((c) => ({ x: c.x, z: c.z, yaw: c.yaw, h: 1.7 }));
+const ROOM = { own: 0.93, cairn: 0.9, bench: 0.95, lantern: 0.75, chime: 0.75, tower: 1, hut: 1.3, build: 1.3 }, EDGE = /\b(rim|edge|ring of stones|border)\b/i;
+export const wallsOf = (m) => [...(m.creations || []).filter((c) => ROOM[c.kind] && c.yaw === undefined && !c.up && !c.y && !EDGE.test(c.name || '') && !(c.kind === 'build' && !(c.stage > 0)) && Math.hypot(c.x - H.x, c.z - H.z) > H.r + 0.6).map((c) => ({ x: c.x, z: c.z, r: ROOM[c.kind] })), ...(m.out || []).filter((o) => kindOf(o.name) === 'slab' && !o.water).map((o) => ({ x: o.x, z: o.z, r: 1.42, big: 1 })), ...(m.creations || []).filter((c) => forHome(c) && c.yaw !== undefined && (c.stage || 0) > 0).map((c) => ({ x: c.x, z: c.z, yaw: c.yaw, h: 1.7 }))];
 // a wish that he has met by himself is not a wish any more
 const last = (n) => String(n || '').toLowerCase().replace(/\b(to|for|with|that|which|of)\b.*$/, '').trim().split(/[^a-z]+/).filter(Boolean).at(-1) || '', one = (w) => w.replace(/ies$/, 'y').replace(/s$/, ''), words = (n) => new Set(String(n || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3 && !/^(some|spare|more|small|little|piece|good|rough|with|that|from)$/.test(w)).map(one));
 export const meets = (wish, thing) => { const a = one(last(wish)), b = one(last(thing)); if (!a || a !== b) return false; const x = [...words(wish)].filter((w) => w !== a), y = words(thing); return !x.length || x.some((w) => y.has(w)); };

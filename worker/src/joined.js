@@ -1,6 +1,7 @@
 // When he fastens things together they are one thing, and the pieces that went into it are not lying about as well. What an old mark says about being on or in something else is only so while it is.
 import * as sticks from './sticks.js';
-import { PLACES, clearSpot } from '../../docs/life.js';
+import { PLACES, clearSpot, openGround, route } from '../../docs/life.js';
+import { TREES } from '../../docs/trees.js';
 import { kindOf } from '../../docs/drawn.js';
 const HOLD = /\b(lashed|bound|tied|wound|wrapped|pegged|wedged|threaded|fastened|fixed|knotted|stuck|glued|pushed)\b/i, FAIL = /\b(slip(?:s|ped)|fell (?:apart|off|away)|came (?:loose|undone|apart|away)|would not (?:hold|stay|tie|bend)|did not hold|snapped|sprang (?:apart|open)|let go)\b/i;
 const BINDER = /\b(vines?|cord|twine|string|strips?|strands?|thong|rope|fib(?:re|er)s?|withy|withies|tendril|lace)\b/i, ON = /\b(pushed|wound|wrapped|tied|bound|lashed|threaded|pegged|wedged|fitted|hung|sits?|crossed)\b[^.]*\b(through|round|around|into|onto|over|to|on|in an? x|at the middle|together|crossed)\b/i;
@@ -27,14 +28,21 @@ export function joinStep(m, now) {
     o = room ? { ...o, pack: [...rest, { id: `p${o.packNext || 1}`, ...made }], packNext: (o.packNext || 1) + 1 } : { ...o, pack: rest, workshop: o.workshop ? { ...o.workshop, nextId: o.workshop.nextId + 1, items: [...o.workshop.items, { id: `o${o.workshop.nextId}`, ...made, from: 'pack', where: 'bench', looked: 0, ignored: 0 }] } : o.workshop };
   }
   const W = o.workshop; if (W && W.items.some((i) => (i.done || []).some((d) => ON.test(d.now)) || (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name)))) o = { ...o, workshop: { ...W, items: W.items.map((i) => (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name) ? { ...i, src: { by: 'apart', how: APART }, note: i.note || { button: 'A round push button. It goes down and does not come up again by itself.', speaker: '', label: 'A bit of stuck-on paper. The print on it says: THIS IS A RAIN FROG IN THE WILD.' }[i.name.toLowerCase()] } : apart(i))) } };
-  if (o.workshop && o.workshop.items.some((i) => tooBig(i) && ['bench', 'shelf'].includes(i.where))) o = setOutside(o, now);
-  return o;
+  return setOutside(o, now);
 }
 // what is big enough to crouch under does not go on a bench: it stands outside, by the workshop
 const tooBig = (i) => kindOf(i.name) === 'slab' || /\b(shelter|boulder|hut|log|bench|tree)$/i.test(i.name || '');
-const ROUND = [[2.6, 1.6], [2.9, -0.6], [1.0, 3.0], [3.9, 0.6], [3.6, 2.6], [-0.8, 3.4]];
+// where something that big can stand and be no trouble to anybody: open ground near where it belongs, clear of what is there already, of the trees, and of the ways he walks
+const WAYS = (() => { const P = ['burrow', 'puddle', 'workshop', 'radio', 'shrine', 'mailbox', 'log', 'berrybush', 'bugpatch', 'pond', 'hill', 'mirror'].map((k) => PLACES[k]), out = []; return () => { if (!out.length) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { let a = { x: P[i].x, z: P[i].z }; for (const q of route(a, { x: P[j].x, z: P[j].z })) { const n = Math.max(1, Math.ceil(Math.hypot(q.x - a.x, q.z - a.z) / 0.5)); for (let k = 0; k <= n; k++) out.push([a.x + (q.x - a.x) * k / n, a.z + (q.z - a.z) * k / n]); a = q; } } return out; }; })();
+export function standFor(m, near, r = 1.4) {
+  const taken = [...(m.creations || []).map((c) => [c.x, c.z, c.kind === 'plant' ? 1.1 : 1.9]), ...(m.out || []).filter((o) => o.place !== 'burrow').map((o) => [o.x, o.z, kindOf(o.name) === 'slab' ? 5 : 1.2]), ...TREES.map((t) => [t.x, t.z, 1.7]), ...Object.values(PLACES).map((p) => [p.x, p.z, 2.4])]; let best = null;
+  for (let d = 2.4; d < 7; d += 0.4) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, x = near.x + Math.cos(a) * d, z = near.z + Math.sin(a) * d; if (!openGround(x, z) || Math.hypot(x, z) > 12.4) continue; const s = clearSpot({ x, z }); if (Math.hypot(s.x - x, s.z - z) > 0.02) continue; const free = Math.min(...taken.map(([a1, b1, q]) => Math.hypot(a1 - x, b1 - z) - q)), way = Math.min(...WAYS().map(([a1, b1]) => Math.hypot(a1 - x, b1 - z))) - r, score = Math.min(0, free) * 4 + Math.min(0, way) * 3 - d * 0.12; if (!best || score > best.score) best = { x, z, score }; }
+  return best || clearSpot({ x: near.x + 3, z: near.z });
+}
+const SPOTS = [['pond', 'by the pond, where the drips can be heard'], ['berrybush', 'by the berry bush'], ['log', 'by the old log']];
 export function setOutside(m, now) {
-  const W = m.workshop, big = W.items.filter((i) => tooBig(i) && ['bench', 'shelf'].includes(i.where)), out = [...(m.out || [])], P = PLACES.workshop;
-  for (const i of big) { const at = ROUND.map(([x, z]) => clearSpot({ x: P.x + x, z: P.z + z })).find((q) => !out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 1.1)) || clearSpot({ x: P.x + 3, z: P.z + 3.5 }), { where, looked, ignored, ...it } = i; out.push({ ...it, x: Math.round(at.x * 100) / 100, z: Math.round(at.z * 100) / 100, y: 0, place: 'workshop', at2: 'outside the workshop', leftAt: now, seen: { key: 'dry', text: 'standing where you left it', at: now } }); }
-  return { ...m, out, workshop: { ...W, items: W.items.filter((i) => !big.includes(i)) } };
+  const W = m.workshop, big = W ? W.items.filter((i) => tooBig(i) && ['bench', 'shelf'].includes(i.where)) : [], stray = (m.out || []).filter((o) => kindOf(o.name) === 'slab' && o.place === 'workshop'); if (!big.length && !stray.length) return m;
+  let o = { ...m, out: (m.out || []).filter((x) => !stray.includes(x)), ...(W ? { workshop: { ...W, items: W.items.filter((i) => !big.includes(i)) } } : {}) };
+  for (const i of [...stray, ...big]) { const { where, looked, ignored, ...it } = i, n = o.out.filter((x) => kindOf(x.name) === 'slab').length, [place, at2] = SPOTS[n % SPOTS.length], at = standFor(o, PLACES[place]); o = { ...o, out: [...o.out, { ...it, x: Math.round(at.x * 100) / 100, z: Math.round(at.z * 100) / 100, y: 0, place, at2, leftAt: now, seen: { key: 'dry', text: 'standing where you left it', at: now } }] }; }
+  return o;
 }

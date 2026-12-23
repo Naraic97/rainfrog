@@ -433,7 +433,7 @@ export const isQuillSlot = (slot) => ((slot % 2) + 2) % 2 === 1;
 const outsidePond = (x, z) => (Math.hypot(x - 9.2, z + 8.6) < 4.6 ? [-x, -z] : [x, z]);
 export function quillDen(seed = 1337, home = null) { if (home && Number.isFinite(home.x) && Number.isFinite(home.z)) return { x: home.x + 0.9, z: home.z + 0.6 }; const a = rnd(seed, 9001, 81) * Math.PI * 2, [x, z] = outsidePond(Math.cos(a) * 12.2, Math.sin(a) * 12.2); return { x, z }; }
 // a spot nobody has built on, for standing about
-const openGround = (x, z) => { const c = CAFE.local({ x, z }); return Math.hypot(x, z) < 13.6 && Math.hypot(x - 9.2, z + 8.6) > 4 && !(Math.abs(c.x) < CAFE.hw + 0.9 && Math.abs(c.z) < CAFE.hd + 0.9) && [['workshop', 3.4], ['burrow', 2.7], ['radio', 1.9], ['shrine', 1.8], ['mailbox', 1.4], ['log', 1.5], ['berrybush', 1.7]].every(([k, r]) => Math.hypot(x - PLACES[k].x, z - PLACES[k].z) > r); };
+export const openGround = (x, z) => { const c = CAFE.local({ x, z }); return Math.hypot(x, z) < 13.6 && Math.hypot(x - 9.2, z + 8.6) > 4 && !(Math.abs(c.x) < CAFE.hw + 0.9 && Math.abs(c.z) < CAFE.hd + 0.9) && [['workshop', 3.4], ['burrow', 2.7], ['radio', 1.9], ['shrine', 1.8], ['mailbox', 1.4], ['log', 1.5], ['berrybush', 1.7]].every(([k, r]) => Math.hypot(x - PLACES[k].x, z - PLACES[k].z) > r); };
 // a visit. He comes to where he means to say hello and waits there a little; after that he potters about, has a look at things, and now and then goes over to be near the frog.
 // ctx.frog: where the frog is, if whoever asks can see him. ctx.meeting: the two of them are saying hello
 function visitAt(v, t, seed, ctx) {
@@ -690,8 +690,8 @@ export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
 const LUMPS = [{ x: 12, z: -3, r: 1.42 }, { x: 10.5, z: 6, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
   ...[-1, 1].map((s) => ({ ...CAFE.w(s * 2.65, CAFE.hd + 1.33), r: 1.32, open: CAFE.w(s * 2.8, CAFE.hd + 3.15) }))]; // the last two are the tables and stools in front of the cafe
 // walls he has put up himself: he goes round those too
-let WALLS = [];
-export function setWalls(l) { WALLS = (l || []).filter((w) => Number.isFinite(w.x) && Number.isFinite(w.z)).map((w) => ({ x: w.x, z: w.z, c: Math.cos(w.yaw || 0), s: Math.sin(w.yaw || 0), h: w.h || 1.7 })); }
+let WALLS = [], MADE = []; // and round what he has made, unless that is what he is going to
+export function setWalls(l0) { MADE = (l0 || []).filter((w) => Number.isFinite(w.x) && Number.isFinite(w.z) && w.r > 0); const l = (l0 || []).filter((w) => !w.r); WALLS = (l || []).filter((w) => Number.isFinite(w.x) && Number.isFinite(w.z)).map((w) => ({ x: w.x, z: w.z, c: Math.cos(w.yaw || 0), s: Math.sin(w.yaw || 0), h: w.h || 1.7 })); }
 const alongWall = (w, p) => { const dx = p.x - w.x, dz = p.z - w.z; return { u: dx * w.c - dz * w.s, v: dx * w.s + dz * w.c }; }, offWall = (w, u, v) => ({ x: w.x + u * w.c + v * w.s, z: w.z - u * w.s + v * w.c });
 function roundWall(w, a, b) {
   const A = alongWall(w, a), B = alongWall(w, b), e = w.h + 0.6; if ((A.v > 0) === (B.v > 0)) return [b]; const k = A.v / (A.v - B.v), u = A.u + (B.u - A.u) * k; if (Math.abs(u) >= e - 0.05) return [b];
@@ -720,6 +720,7 @@ function clearOnce(p) {
   let { x, z } = p;
   if (inShed(p)) { const l = shedLocal(p), ex = SHED.hw - Math.abs(l.x), ez = SHED.hd - Math.abs(l.z), q = ex < ez ? shedWorld(Math.sign(l.x || 1) * SHED.hw, l.z) : shedWorld(l.x, Math.sign(l.z || 1) * SHED.hd); x = q.x; z = q.z; }
   for (const c of [...LUMPS, { x: HOME.x, z: HOME.z, r: HOME_WALL }]) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && !(c.r === HOME_WALL && atMouth({ x, z }))) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
+  for (const c of MADE) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && (r > c.r * 0.9 || (c.big && r > 0.3))) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
   for (const w of WALLS) { const q = alongWall(w, { x, z }); if (Math.abs(q.u) < w.h + 0.2 && Math.abs(q.v) < 0.75) ({ x, z } = offWall(w, q.u, q.v < 0 ? -0.75 : 0.75)); }
   return x === p.x && z === p.z ? p : { x, z };
 }
@@ -730,7 +731,22 @@ function roundHome(a, b) {
   for (let i = 1; i < n; i++) { const t = a0 + (turn * i) / n; out.push({ x: HOME.x + Math.cos(t) * R1, z: HOME.z + Math.sin(t) * R1 }); }
   return [...out, b];
 }
+// among the things he has made: the shortest way with room for him, by the open spots round each of them
+const passes = (c, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9, u = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.z - a.z) * dz) / L)); return Math.hypot(a.x + dx * u - c.x, a.z + dz * u - c.z) >= c.r - 0.01; };
+const openWay = (a, b) => detour(a, b).length === 1 && roundShed(a, b).length === 1 && roundHome(a, b).length === 1 && WALLS.every((w) => roundWall(w, a, b).length === 1) && LUMPS.every((c) => roundLump(c, a, b).length === 1);
+function amongMade(a, b) {
+  const C = MADE.filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r); if (C.every((c) => passes(c, a, b))) return [b];
+  const near = C.filter((c) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9, u = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.z - a.z) * dz) / L)); return Math.hypot(a.x + dx * u - c.x, a.z + dz * u - c.z) < c.r + 3; }), N = [a, b];
+  for (const c of near) for (let k = 0; k < 10; k++) { const t = k / 10 * Math.PI * 2, p = { x: c.x + Math.cos(t) * (c.r + 0.12), z: c.z + Math.sin(t) * (c.r + 0.12) }; if (C.every((q) => dist(q, p) >= q.r + 0.02) && dist(clearSpot(p), p) < 0.02) N.push(p); }
+  const D = N.map(() => Infinity), from = N.map(() => -1), done = N.map(() => false); D[0] = 0;
+  for (;;) { let i = -1; for (let k = 0; k < N.length; k++) if (!done[k] && D[k] < Infinity && (i < 0 || D[k] + dist(N[k], b) < D[i] + dist(N[i], b))) i = k; if (i < 0) return [b]; if (i === 1) break; done[i] = true; for (let k = 1; k < N.length; k++) { if (done[k]) continue; const d = D[i] + dist(N[i], N[k]); if (d < D[k] && C.every((c) => passes(c, N[i], N[k])) && openWay(N[i], N[k])) { D[k] = d; from[k] = i; } } }
+  const out = []; for (let i = 1; i > 0; i = from[i]) out.unshift({ x: N[i].x, z: N[i].z }); out[out.length - 1] = b; return out;
+}
 export function route(from, to) {
+  const l = plainRoute(from, to); if (!MADE.length) return l; const out = []; let at = from;
+  for (const p of l) { out.push(...(inHome(at) || inHome(p) || inCafe(at, 0) || inCafe(p, 0) ? [p] : amongMade(at, p))); at = p; } return out;
+}
+function plainRoute(from, to) {
   to = clearSpot(to);
   const inF = inHome(from), inT = inHome(to);
   if (inF && inT) return [to];
