@@ -40,7 +40,7 @@ import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
 import * as joined from './joined.js';
 import { toRead, goAndRead } from './meant.js';
-import { comesBack } from './remember.js';
+import { comesBack, readLines } from './remember.js';
 import { noticeLines } from './notice.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
@@ -597,6 +597,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of noticeLines(m, now)) parts.push(l);
   for (const l of lessonLines(m)) parts.push(l);
   if (!high.foggy(m, now)) for (const l of comesBack(sim, m, memory, now, recent(m))) parts.push(l);
+  if (!high.foggy(m, now)) for (const l of readLines(sim, m, now, recent(m))) parts.push(l);
   for (const l of dreamLines(m, now)) parts.push(l);
   { const l = untouched(m); if (l) parts.push(l); }
   if (eatenLine(m)) parts.push(eatenLine(m));
@@ -1884,7 +1885,7 @@ export function publicState(sim, m, now) {
     diary: (m.diary || []).slice(-12),
     granted: m.granted || [],
     browsing: m.browsing ? { ...m.browsing, before: undefined } : null,
-    browsed: (m.browsed || []).slice(-10),
+    browsed: (m.browsed || []).slice(-10), read: (m.read || []).map((r) => ({ title: r.title, at: r.at, times: r.times })),
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
     heard: (m.heard || []).slice(-6),
     wishes: realWishes(m.wishes).slice(-8),

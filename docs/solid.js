@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzm';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzp';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -23,6 +23,13 @@ export const addSolids = (list) => { for (const c of list || []) { c.wide = true
 let madeCircles = [];
 export function setMadeSolids(list) { for (const c of madeCircles) { const i = circles.indexOf(c); if (i >= 0) circles.splice(i, 1); } madeCircles = (list || []).map((c) => ({ x: c.x, z: c.z, r: c.r })); circles.push(...madeCircles); }
 
+// the way to step so as to go round somebody instead of into him. at, to and him are spots; side is which way round was begun, so that he does not dither
+export function goRound(at, to, him, side = 0, room = 1.75) {
+  const dx = to.x - at.x, dz = to.z - at.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, rx = him.x - at.x, rz = him.z - at.z, d = Math.hypot(rx, rz), along = rx * ux + rz * uz, off = rx * uz - rz * ux;
+  if (d > room + 1.2 || along <= 0 || along > L + room || Math.abs(off) > room) return { x: ux, z: uz, side: 0 };
+  const s = side || (off >= 0 ? -1 : 1), nx = rx / (d || 1), nz = rz / (d || 1), tx = s * nz, tz = -s * nx, k = Math.min(1, Math.max(0, (room + 1.2 - d) / 0.9)); // along the edge of the room he takes up
+  const x = ux * (1 - k) + tx * k, z = uz * (1 - k) + tz * k, n = Math.hypot(x, z) || 1; return { x: x / n, z: z / n, side: s };
+}
 // room beside somebody: `gap` away from him, on the side of `want` if that is free, and otherwise the nearest side that nothing stands on
 export function roomBy(him, want, gap = 1.8, r = 0.5) {
   const a0 = Math.atan2(want.z - him.z, want.x - him.x); let best = null;

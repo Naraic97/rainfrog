@@ -1,8 +1,8 @@
 // The radio on the page: the player bar, the dial (LW, MW and FM) and the sound. A visitor who switches the sound on hears what the frog
 // has on, or turns the dial and hears whatever really sits on that spot. Nothing here decides anything for the frog.
-import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261221zzzzzm';
-import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261221zzzzzm';
-import { weatherSentence } from './life.js?v=20261221zzzzzm';
+import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261221zzzzzp';
+import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261221zzzzzp';
+import { weatherSentence } from './life.js?v=20261221zzzzzp';
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -70,6 +70,7 @@ export function makeRadioUI({ getLive, getStatus }) {
     const msg = !radioAudio.enabled ? 'radio sound is off: press the play button to hear it' : state === 'connecting' ? 'connecting to the station...' : state === 'backup' ? `this station would not play on your device, so you are hearing ${name || 'another station'} instead` : state === 'fallback' ? 'this station would not play on your device, so the radio is making up its own sound instead' : '';
     if (statusEl) statusEl.textContent = msg;
     radioEl.classList.toggle('live', radioAudio.enabled && state !== 'connecting');
+    const sb = document.getElementById('sound'); if (sb && /^sound on/.test(sb.textContent)) sb.textContent = !radioAudio.enabled ? 'sound on' : state === 'connecting' ? 'sound on \u00b7 finding the station' : state === 'backup' ? `sound on \u00b7 ${name || 'another station'}` : 'sound on';
   }
   window.addEventListener('radio-state', (e) => { rstate = e.detail || { state: '', name: null }; paintState(); });
   // ----- the dial: LW, MW and FM, a slider, and a readout. Moving it plays whatever really sits on that spot, or static between stations. -----
@@ -121,5 +122,5 @@ export function makeRadioUI({ getLive, getStatus }) {
     radioKey = '';
     showRadio();
   });
-  return { show: showRadio, listen() { if (!radioAudio.enabled && radioBtn) radioBtn.click(); } };
+  return { show: showRadio, listen(want = true) { if (radioAudio.enabled !== want && radioBtn) radioBtn.click(); } };
 }

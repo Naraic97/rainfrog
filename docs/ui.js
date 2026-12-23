@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzm';
-import { makeSound } from './sound.js?v=20261221zzzzzm';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzm';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzzm';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzm';
-import { dialText } from './dial.js?v=20261221zzzzzm';
-import { renderArt } from './art.js?v=20261221zzzzzm';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzm';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzm';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzp';
+import { makeSound } from './sound.js?v=20261221zzzzzp';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzp';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzzp';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzp';
+import { dialText } from './dial.js?v=20261221zzzzzp';
+import { renderArt } from './art.js?v=20261221zzzzzp';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzp';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzp';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -599,7 +599,7 @@ if (soundBtn) soundBtn.addEventListener('click', async () => {
   const on = await sound.enable(!sound.enabled);
   soundBtn.textContent = on ? 'sound on' : 'sound off';
   soundBtn.classList.toggle('on', on);
-  if (on && radioUI.listen) radioUI.listen(); // one press for all the sound, the radio too
+  if (radioUI.listen) radioUI.listen(on); // one press for all the sound, the radio too
 });
 // the rain frog sound button: each time he presses it the recording plays (one press, one recording); once it has given out his own voice is a rain frog's
 let buttonSeen = null;

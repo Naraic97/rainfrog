@@ -2,13 +2,35 @@
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
 import { dropAt } from './happenings.js';
 import { COUNTED, countUp, toCount, settleCount } from './counts.js';
-import { work } from './quillhome.js';
+import { work, readIdea, STUFF } from './quillhome.js';
 import * as life from '../../docs/life.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
 // where his rounds take him. He knows all of it: he was walking it before there was a frog here
 const ROUNDS = { hedge: null, log: 'the old log', pond: 'the edge of the pond', hill: 'the hill', bugpatch: 'the long grass', berrybush: 'the thorn bush', wood: 'the trees', marsh: 'the wet ground', shore: 'the stones by the big water' };
+// where the thing he has in mind is, going by his own words
+const SPOTS = [['pond', /\b(pond|near bank|far bank|reeds?|big puddle)\b/i], ['shore', /\b(shore|sea|beach|stones by the)\b/i], ['marsh', /\b(marsh|wet ground|bog)\b/i], ['hill', /\bhill\b/i], ['log', /\blogs?\b/i], ['berrybush', /\b(thorn\w*|bramble\w*|berr\w+)\b/i], ['bugpatch', /\b(long grass|grass|slugs?|beetles?)\b/i], ['wood', /\b(woods?|trees?|leaves|moss|bark|sticks?|twigs?|owl)\b/i], ['den', /\b(nest|den|bed|bowl|home|hollow)\b/i]];
+export const spotOf = (t) => (SPOTS.find(([, re]) => re.test(t || '')) || ['hedge'])[0];
+const FETCH = /\b(bring|fetch|carry|drag|take|get|pick|gather|collect|pull|line|pad|patch|mend|build|make|put|pile)\b/i, HOMEWARD = /\b(home|nest|bed|bowl|den|hollow|back|lining|doorway|entrance|roof|wall)\b/i;
+// what comes of an errand of his own: what he means to drag home is dragged home, what he means to count is counted, and for the rest he has been there and seen to it
+function errand(m, q, o, now, c, rnd) {
+  const text = o.text || '', want = Object.keys(COUNTED).find((k) => new RegExp(`\\b${k.replace(/s$/, '')}s?\\b`, 'i').test(text)), fetches = FETCH.test(text) && HOMEWARD.test(text) && STUFF.some((s) => s.re.test(text));
+  const counted = want && (/\b(count|check|how many|still|missing|gone|fallen)\b/i.test(text)) ? countUp(m, q, COUNTED[want].where, now, rnd, want) : null; let out = { ...q }, came = '';
+  if (counted) { out = settleCount({ ...out, tally: counted.tally }, counted.k); came = counted.came; }
+  if (fetches) { const cut = text.search(FETCH), idea = readIdea(`${text.slice(Math.max(0, cut)).replace(/\|/g, ' ')} | ${/\b(bowl|bed|lining|line|pad)\b/i.test(text) ? 'inside' : text} | ${text}`), r = work({ ...out, idea }, now, c, rnd); out = r.q; came = `${came} ${r.came}`.trim(); }
+  return { q: out, came: came || pick(['Went and saw to it, properly this time, and came away with wet feet and his mind at rest about it.', 'It took longer than he had thought, and it was worth going.', 'Did it. It was not quite how he had pictured it, and he stood there a while on account of that.'], rnd) };
+}
+// the frog's own handiwork, as somebody with a good nose and no manners finds it
+const made = (m) => (m.creations || []).filter((x) => x.name && x.kind !== 'plant' && Number.isFinite(x.x) && !life.inHome(x));
+function nosed(m, o, rnd) {
+  const x = made(m).find((y) => y.id === o.on); if (!x) return 'It had gone. Somebody had moved it, or eaten it.'; const n = `the frog's ${String(x.name).replace(/^(a|an|the)\s+/i, '')}`, w = (x.clay || {}).wet, s = (x.clay || {}).slump || 0;
+  if (x.clay && s >= 0.4) return `Went round ${n} twice. It has sagged on one side since it was made. He put a paw on it and the paw stayed there after he had taken it away.`; if (x.clay && w > 34) return `Put his nose on ${n}. It was cold and soft, and now it has a nose in it.`; if (x.clay) return `Knocked on ${n} with a claw. It has gone hard, and it answered.`;
+  return pick([`Smelled ${n} all over. Frog, mostly, and wet frog underneath.`, `Got under ${n} to see what holds it up, and it held.`, `Leaned on ${n} to see what it would do. It did nothing, so he leaned harder, and then left it alone.`], rnd);
+}
 export const DEEDS = {
+  errand: { say: 'seeing to something he has been meaning to do', mode: 'forage', min: 12, at: ['hedge'], what: 'go and do what you have been meaning to do', plan: true, when: (c) => !!c.plan, came: () => '' },
+  own: { say: 'busy with an idea of his own', mode: 'forage', min: 11, at: ['hedge'], what: 'something else, of your own (say what under OWN)', own: true, came: () => '' },
+  nosey: { say: 'going over the frog\'s handiwork', mode: 'sniff', min: 7, at: ['hedge'], what: 'go and have a good nose round one of the things the frog has made, while it is not looking', when: (c) => c.made > 0, nose: true, came: () => '' },
   hunt: { say: 'hunting beetles and slugs', mode: 'forage', min: 9, at: ['log', 'bugpatch', 'wood', 'berrybush', 'hedge'], what: 'hunt for beetles, slugs and worms',
     came: (c, r) => c.frost ? pick(['The ground was too hard. One beetle, and it was mostly legs.', 'Nothing moving. Licked frost off a leaf and went without.'], r) : c.wet ? pick(['Slugs everywhere. Ate until lying down was the only thing left to do.', 'Nine worms, one of them longer than himself, and it did not want to come.'], r) : pick(['Four beetles, crunchy, and a slug that tasted of nettles.', 'Heard a beetle under the bark for ages. It heard him too. It won.', 'Six woodlice. They roll up as well, and it does them no good.'], r), fat: (c) => (c.frost ? 1 : c.wet ? 7 : 4) },
   follow: { say: 'following a smell', mode: 'sniff', min: 11, at: ['wood', 'marsh', 'shore', 'hill', 'hedge', 'log'], what: 'follow a smell and see where it goes',
@@ -38,23 +60,24 @@ export const DEEDS = {
 };
 // what may turn up when he really looks, by where he is looking
 const TROVE = { shore: [['a stone with a hole right through it', 'You can look through it, or put a paw in.'], ['a curl of dry black weed', 'It rattles. There are hard little cases on the ends.'], ['a bit of something clear and green', 'Smooth all over, like ice that has forgotten how to melt.']], wood: [['an owl\'s leavings, dry', 'A grey felty lump with tiny bones packed in it, all in order.'], ['a jay\'s blue feather', 'Striped blue and black, very small, much brighter than it needs to be.'], ['a hollow nut with a neat round hole', 'Somebody with good teeth has been in it.'], ['a sheet of birch bark', 'White, thin and papery. It curls up again when you let it go.']], hill: [['a chewed bit of antler', 'Hard as stone, with a point left on it.'], ['a stone shaped like a heart', 'Or like a potato. It depends which way it is held.']], marsh: [['a clump of white marsh fluff', 'So light it goes off if you breathe.'], ['a black stick from under the mud', 'It has been down there so long it has gone hard as horn.']], log: [['a beetle\'s wing case', 'Green and gold and purple when it is tipped.'], ['a rubbery ear of fungus', 'Cold and soft, and shaped exactly like an ear.']] };
-const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, fire: sim.fireAt && !['rain', 'storm'].includes(w.kind), things: (q.things || []).length, sinceGift: (now - (q.gaveAt || 0)) / H }; };
+const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, fire: sim.fireAt && !['rain', 'storm'].includes(w.kind), things: (q.things || []).length, plan: q.plan && !q.plan.done, made: made(m).length, sinceGift: (now - (q.gaveAt || 0)) / H }; };
 // what he could do just now: a handful, never what he has just been doing
 export function choices(sim, m, q, now, rnd = Math.random) {
   const c = cond(sim, m, q, now), last = (q.did || []).slice(-3).map((d) => d.kind);
   const want = toCount(q), stale = !want || now - ((((q.tally || {})[want]) || {}).at || 0) < 24 * H, counted = (q.did || []).some((d) => d.kind === 'count' && now - d.at < 12 * H); // once in a while, or to settle something he cannot leave alone
   const all = Object.keys(DEEDS).filter((k) => !last.includes(k) && !(k === 'count' && counted && stale) && (!DEEDS[k].when || DEEDS[k].when(c)));
   if ((q.fat ?? 45) < 30 && !last.includes('hunt')) return ['hunt', ...all.filter((k) => k !== 'hunt').sort(() => rnd() - 0.5).slice(0, 3)];
-  return (c.day ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.day ? -1 : k === 'home' ? rnd() * 0.5 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
+  return (c.day ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.day ? -1 : k === 'errand' ? -2 : k === 'own' ? 0.02 : k === 'home' ? rnd() * 0.5 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
 }
-export function begin(q, kind, sim, now, rnd = Math.random) {
+export function begin(q, kind, sim, now, rnd = Math.random, m = null) {
   const d = DEEDS[kind]; if (!d) return q; const den = life.quillDen(sim.seed || 1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null);
-  const been = (q.did || []).slice(-3).map((x) => x.where), opts = d.at.filter((a) => !been.includes(a)), count = kind === 'count' ? toCount(q) : null, where = count ? COUNTED[count].where : pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
-  const F = where === 'fire' && (sim.fireAt || null);
-  let p = F ? F : where === 'den' ? den : where === 'hedge' ? { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 } : life.PLACES[where]; const r = where === 'den' ? 0.5 : 1.2 + rnd() * 1.2;
+  const been = (q.did || []).slice(-3).map((x) => x.where), opts = d.at.filter((a) => !been.includes(a)), count = kind === 'count' ? toCount(q) : null, where0 = count ? COUNTED[count].where : pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
+  const text = d.plan ? (q.plan || {}).text : d.own ? q.own : null, mine = d.nose && m ? pick(made(m), rnd) : null, F = where0 === 'fire' && (sim.fireAt || null), where = text ? spotOf(text) : mine ? near(mine) : where0;
+  let p = F ? F : mine ? mine : where === 'den' ? den : where === 'hedge' ? { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 } : life.PLACES[where]; const r = where === 'den' ? 0.5 : 1.2 + rnd() * 1.2;
   p = life.clearSpot({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
-  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: now + d.min * MIN * (0.8 + rnd() * 0.5), mode: d.mode, label: count ? `counting the ${count}` : d.say, ...(count ? { count } : {}) } };
+  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: now + d.min * MIN * (0.8 + rnd() * 0.5), mode: d.mode, label: count ? `counting the ${count}` : d.say, ...(count ? { count } : {}), ...(text ? { text } : {}), ...(mine ? { on: mine.id, name: mine.name } : {}) }, ...(d.own ? { own: null } : {}) };
 }
+const near = (p) => Object.keys(ROUNDS).filter((k) => life.PLACES[k]).sort((a, b) => Math.hypot(life.PLACES[a].x - p.x, life.PLACES[a].z - p.z) - Math.hypot(life.PLACES[b].x - p.x, life.PLACES[b].z - p.z))[0];
 // when he has done with it, what came of it. Returns the mind, and whether something new has happened to him
 export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = m.quill; if (!q || !q.doing) return m;
@@ -63,6 +86,8 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   const o = q.doing, d = DEEDS[o.kind], c = cond(sim, m, q, now); let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
   if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
+  if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
+  if (d.nose) came = nosed(m, o, rnd);
   if (d.home) { const r = work(q, now, c, rnd); came = r.came; q = r.q; }
   if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd, o.count); came = n.came; q = settleCount({ ...q, tally: n.tally }, n.k); }
   if (d.find) {
@@ -73,7 +98,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
     if (got) { q = { ...q, things: [...(q.things || []), { name: got[0], note: got[1], at: now, from: 'found', ...(got[2] ? { model: got[2] } : {}) }].slice(-7) }; came = `Found ${got[0]}. ${got[1]} Took it home.`; }
   }
   if (d.give && (q.things || []).length) { const t = q.things[0], r = give({ ...out, quill: q }, t); if (r) { out = r; q = { ...r.quill, things: (q.things || []).slice(1), gaveAt: now, doing: null }; came = `Left ${t.name} for the frog and went before anybody could make a thing of it.`; } else came = 'Got there and thought better of it. Brought it home again.'; }
-  q = { ...q, did: [...(q.did || []), { at: now, kind: o.kind, where: o.where, what: `${d.say}${ROUNDS[o.where] ? ` by ${ROUNDS[o.where]}` : o.where === 'hedge' ? ' along the hedge' : ''}`, came }].slice(-10), lastThinkAt: 0 };
+  q = { ...q, did: [...(q.did || []), { at: now, kind: o.kind, where: o.where, what: `${o.text ? `did what he had in mind (${o.text.replace(/[.\s]+$/, '').slice(0, 130)})` : o.name ? `had a nose round the frog's ${String(o.name).replace(/^(a|an|the)\s+/i, '')}` : d.say}${ROUNDS[o.where] ? ` by ${ROUNDS[o.where]}` : o.where === 'hedge' ? ' along the hedge' : ''}`, came }].slice(-10), lastThinkAt: 0 };
   if (q.plan && now - q.plan.at > 8 * H) q = { ...q, plan: null };
   return { ...out, quill: q };
 }

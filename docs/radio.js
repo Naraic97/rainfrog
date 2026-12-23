@@ -173,7 +173,10 @@ export function broadcast(band, topic, r, ctx = {}) {
 // when nobody is listening the radio is still playing something: the dial wanders by itself, so this is what it is on
 // real streams that play almost everywhere, used when the chosen station will not play in a visitor's browser
 // SomaFM runs several servers and two formats; when one will not play on someone's phone, the others often do
+// the BBC's own addresses for the same stations, for when the public list that points at them does not answer
+const BBC_POOL = { bbc_radio_four_extra: 26173715, bbc_radio_fourfm: 55057080, bbc_radio_two: 74208725, bbc_6music: 81827798 };
 export function alternates(url) {
+  const b = /^https:\/\/lsn\.lv\/bbcradio\.m3u8\?station=(\w+)/.exec(url || ''); if (b && BBC_POOL[b[1]]) return [`https://as-hls-ww-live.akamaized.net/pool_${BBC_POOL[b[1]]}/live/ww/${b[1]}/${b[1]}.isml/${b[1]}-audio%3d96000.norewind.m3u8`];
   const m = /^https:\/\/ice\d\.somafm\.com\/([\w-]+?)-\d+-(?:mp3|aac)$/.exec(url || '');
   if (!m) return [];
   return [`https://ice2.somafm.com/${m[1]}-128-mp3`, `https://ice4.somafm.com/${m[1]}-128-mp3`, `https://ice1.somafm.com/${m[1]}-128-aac`].filter((u) => u !== url);
@@ -370,7 +373,7 @@ export function makeRadioAudio() {
       // a server that gave this device nothing a moment ago is not waited for again
       const quiet = (u) => { try { return (deadHosts.get(new URL(u).host) || 0) > Date.now() - 20 * 60000; } catch (e) { return false; } };
       { const live = tries.filter((t) => t.name || !quiet(t.url)); tries.length = 0; tries.push(...live); }
-      let i = 0, el = null, hls = null;
+      let i = 0, el = null, hls = null, again = 0;
       const kill = () => { try { if (hls) { hls.destroy(); hls = null; } } catch (e) { /* gone */ } try { if (el && el === shared && sharedOwner !== T) { el = null; return; } if (el) { el.onerror = null; el.onplaying = null; el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) { /* gone */ } };
       T.add({ stop: kill, disconnect() {} });
       let why = '';
@@ -389,6 +392,13 @@ export function makeRadioAudio() {
           if (!needsHls) mine.src = t.url;
           const mark = i; // which try this is, so a late error from an earlier one is ignored
           mine.onerror = () => { if (el === mine && i === mark) { if (!tries[mark - 1].name) why = `${new URL(t.url).host}: ${codeText(mine.error)}`; next(); } };
+          // a live station can drop out later on (a phone that locks, or goes from wifi to mobile data): when nothing has come for a while it is asked for again
+          let at = -1, since = Date.now(), heard = false; const began = Date.now();
+          const watch = () => { if (el !== mine || i !== mark || !cur || cur.T !== T) return; const c = mine.currentTime || 0, hid = typeof document !== 'undefined' && document.hidden; if (c !== at || hid) { if (c !== at && at >= 0) { heard = true; if (Date.now() - began > 60000) again = 0; } at = c; since = Date.now(); }
+            if (heard && !hid && Date.now() - since > 9000) { why = `${new URL(t.url).host}: it stopped`; if (again < 3) { again += 1; i -= 1; } return next(); }
+            T.later(watch, 3000); };
+          T.later(watch, 3000);
+          mine.onended = () => { if (el === mine && i === mark && mine.currentSrc !== SILENT && (heard || at > 0)) { if (again < 3) { again += 1; i -= 1; } next(); } };
           mine.onplaying = () => { if (el === mine && i === mark) tell(t.name ? 'backup' : 'playing', t.name); };
           tell('connecting');
           T.later(() => { if (el === mine && i === mark && (mine.paused || mine.readyState < 3)) { deadHosts.set(new URL(t.url).host, Date.now()); if (!t.name) why = `${new URL(t.url).host}: no sound after ${t.alt ? 8 : 12}s`; next(); } }, t.alt ? 8000 : 12000); // never waits for ever on a stream that goes nowhere
@@ -440,6 +450,8 @@ export function makeRadioAudio() {
     stopCur();
     start(st);
   }
+  // back from another app, the phone may have put the sound to sleep
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden || !on || !ac) return; try { if (ac.state !== 'running') ac.resume().catch(() => {}); if (shared && shared.paused && shared.src && sharedOwner && cur && cur.T === sharedOwner) { const p = shared.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* no sound */ } });
   return {
     get enabled() { return on; },
     async enable(want) {

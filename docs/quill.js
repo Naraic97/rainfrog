@@ -2,9 +2,9 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzm';
-import { roomBy } from './solid.js?v=20261221zzzzzm';
-import { makeDen } from './den.js?v=20261221zzzzzm';
+import { heightAt } from './terrain.js?v=20261221zzzzzp';
+import { roomBy, goRound } from './solid.js?v=20261221zzzzzp';
+import { makeDen } from './den.js?v=20261221zzzzzp';
 
 const SPEED = 1.5;
 
@@ -86,7 +86,7 @@ export function makeQuill(THREE, scene, life) {
   root.visible = false; root.name = 'quill';
   scene.add(root);
 
-  const GAP = 1.85; let beside = null, besideKey = '';
+  const asleepNow = (q) => !!q.asleep, GAP = 2.1; let beside = null, besideKey = '', round = 0;
   let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '';
   const home = makeDen(THREE, scene, heightAt), drawDen = (Q) => home.draw(Q); // his home, from what he has brought to it (den.js)
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
@@ -95,7 +95,7 @@ export function makeQuill(THREE, scene, life) {
   function update(now, t, dt, o = {}) {
     let q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing, meeting: !!o.meet, frog: o.frog });
     // beside the frog there is a place that is free, and he goes to that one
-    if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.5); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
+    if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
     if (!pos) pos = { x: q.x, z: q.z };
     // he goes round buildings, like anybody
     const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey) { goalKey = goal; path = life.route(pos, { x: q.x, z: q.z }); }
@@ -105,9 +105,9 @@ export function makeQuill(THREE, scene, life) {
     drawDen(o.den);
     let moving = false;
     if (far > 30) { pos.x = q.x; pos.z = q.z; } // first sight, or he has been away a while
-    else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1)); pos.x += dx / dist * step; pos.z += dz / dist * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(dx, dz), Math.min(1, dt * 6)); }
+    else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1)); const w = o.frog && !asleepNow(q) ? goRound(pos, to, o.frog, round) : { x: dx / dist, z: dz / dist, side: 0 }; round = w.side; pos.x += w.x * step; pos.z += w.z * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(w.x, w.z), Math.min(1, dt * 6)); }
     // room for a round frog: he does not stand inside him
-    if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.7) { const k = Math.min(1, dt * 5) * (1.7 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
+    if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.7) { const k = Math.min(1, dt * 12) * (1.7 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
     wide += ((o.trip ? 1 : 0) - wide) * Math.min(1, dt * 0.5); for (const e of eyes) e.pupil.scale.setScalar(1 + 0.48 * wide);
     const asleep = q.asleep && !moving;
     const withFrog = q.visiting && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));

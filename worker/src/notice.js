@@ -36,11 +36,30 @@ function flint(L) {
   if (chips) s.push('the chips are too small to hold, and even so each one has an edge'); if (lump) s.push('the lump is heavy, with a rough white skin, and black and glassy where it is broken'); if (pebble) s.push('beside them the pebbles are dull and round, and have no edge anywhere');
   return { key: `flint:${[flakes.length > 1 ? 'flakes' : flakes.length ? 'flake' : '', chips && 'chips', lump && 'lump', pebble && 'pebble', blunt && 'blunt'].filter(Boolean).join()}`, what: 'the flint', text: `${s.map(cap).join('. ')}.` };
 }
-export function laidOut(m) { const L = all(m); return [sticks(L), binds(L), flint(L)].filter(Boolean); }
+// the things that came from who knows where. He goes over those too: cold or warm to the hand, heavy or light, and what they do when they are moved
+const ODD = [
+  [/\bmusic box\b/i, 'the box is cold, and heavier than a stone that size, and something inside it ticks once when it is tipped. There is a small square hole in the side'], [/\bcompass\b/i, 'the round thing with the crack in it has a thin needle inside that shivers and swings, and always comes to rest the same way round however he turns it'],
+  [/\bpocket watch|\bwatch\b/i, 'the round shut thing on the shelf is cold and smooth, and opens like a mussel, and is full of tiny toothed wheels that fit into each other'], [/\bbuttons?\b/i, 'the buttons are all flat and round, and every one has little holes through the middle. Some are shell and cold, and some are wood and not cold'],
+  [/\bsnail shell\b/i, 'the snail shell weighs nothing, and the sea is not in it, but a sort of breath is'], [/\bacorn[- ]cup\b/i, 'the acorn-cup stone has a dip in it that the tip of a toe fits'], [/\bflat stone\b/i, 'the flat stones lie still on top of one another and do not rock'], [/\brawhide cap\b/i, 'the stiff cap keeps its shape when he presses it, and booms a little'], [/\bseeds?\b/i, 'the seeds are hard and round and run away when he lets go of them'], [/\bcharcoal\b/i, 'the black piece is so light that it might be a dry leaf, and it leaves itself on everything'],
+];
+function odds(L) {
+  const got = ODD.filter(([re]) => L.some(({ i, where }) => where === 'shelf' && re.test(i.name || ''))); if (got.length < 2) return null;
+  return { key: `odds:${got.map(([re]) => re.source.replace(/\W|b/g, '').slice(0, 6)).join()}`, what: 'the odd things off his shelves', text: `${got.map(([, t]) => cap(t)).join('. ')}.` };
+}
+export function laidOut(m) { const L = all(m); return [sticks(L), binds(L), flint(L), odds(L)].filter(Boolean); }
 const listOf = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+// sitting, listening and strolling can wait: he gets up from them when his hands want something
+const IDLE = ['listen', 'wait', 'think', 'amble', 'wander', 'look'];
+export function upNow(sim, now) {
+  const segs = (sim.act && sim.act.segs) || [], cur = segs.find((s) => now >= s.start && now < s.end); if (!cur || cur.k !== 'do' || !IDLE.includes(cur.use) || now - cur.start < 60_000) return sim;
+  const p = life.pose(sim, now); return { ...sim, act: null, pos: { x: p.x, z: p.z } };
+}
+// a good while with nothing in his hands: they get restless. It is how it feels, and not what to do about it
+export function restless(m, now) { const last = Math.max(0, m.tryAt || 0, ...(m.events || []).slice(-60).filter((e) => e.kind === 'make').map((e) => e.t)), T = (m.thoughts || []).filter((t) => t.at > last).length; return now - last > 60 * 60_000 && T >= 3 && !((m.warm ?? 60) < 46); }
 export function noticeStep(sim, m, now) {
   const N = m.noticed || { keys: [], at: 0 }, P = life.PLACES.workshop, seg = N.hold && sim.act && (sim.act.segs || []).find((s) => s.hold === N.hold), queued = N.hold && (sim.queue || []).some((q) => q.hold === N.hold);
   if (N.hold) {
+    if (queued && !seg && (sim.queue || []).findIndex((q) => q.hold === N.hold) <= 1) { const up = upNow(sim, now); if (up !== sim) return { sim: up, m }; }
     if (seg && now >= seg.start + 90_000) {
       const g = laidOut(m).filter((x) => !N.keys.includes(x.key)); if (!g.length) return { sim, m: { ...m, noticed: { ...N, hold: null } } };
       const les = g.map((x) => ({ at: now, by: 'hands', times: 1, text: `laid ${x.what} side by side: ${x.text}` })), old = (l) => g.some((x) => String(l.text).startsWith(`laid ${x.what} side by side:`));
@@ -50,10 +69,10 @@ export function noticeStep(sim, m, now) {
   }
   if ((N.at && now - N.at < 12 * H) || m.pendingTry || m.hands || (m.warm ?? 60) < 46 || life.daylight(now) < 0.4 || !sim.act || sim.act.kind === 'sleep' || (sim.queue || []).some((q) => q.hold) || (sim.needs || {}).belly < 25) return { sim, m };
   const g = laidOut(m).filter((x) => !N.keys.includes(x.key)); if (!g.length) return { sim, m };
-  const hold = `n${now.toString(36)}`; return { sim: { ...sim, queue: [{ a: 'go', place: 'workshop' }, { a: 'work', x: P.x, z: P.z, minutes: 5, hold, doing: 'laying his things out side by side' }, ...(sim.queue || [])].slice(0, 8) }, m: { ...m, noticed: { ...N, hold, since: now } } };
+  const hold = `n${now.toString(36)}`; return { sim: { ...upNow(sim, now), queue: [{ a: 'go', place: 'workshop' }, { a: 'work', x: P.x, z: P.z, minutes: 5, hold, doing: 'laying his things out side by side' }, ...(sim.queue || [])].slice(0, 8) }, m: { ...m, noticed: { ...N, hold, since: now } } };
 }
 // what it was like, while it is fresh
 export function noticeLines(m, now) {
-  const N = m.noticed; if (!N || !N.last || now - N.at > 3 * H) return [];
-  return [`You turned out your things ${now - N.at < 20 * 60_000 ? 'just now' : 'a while ago'}, laid them side by side, and went over them one at a time with your hands:\n${N.last.map((x) => `- ${cap(x.what)}. ${x.text}`).join('\n')}\nThey are yours, and nobody has said anything about them. What you make of them is up to you.`];
+  const N = m.noticed, itch = restless(m, now) ? ['You have mostly sat, listened, looked and thought for a good long while, and your hands have had nothing in them. They are restless. They want to be at something, and you have plenty lying about to be at it with.'] : []; if (!N || !N.last || now - N.at > 3 * H) return itch;
+  return [...itch, `You turned out your things ${now - N.at < 20 * 60_000 ? 'just now' : 'a while ago'}, laid them side by side, and went over them one at a time with your hands:\n${N.last.map((x) => `- ${cap(x.what)}. ${x.text}`).join('\n')}\nThey are yours, and nobody has said anything about them. What you make of them is up to you, but looking at a thing only tells you so much, and your hands are itching to find out the rest.`];
 }

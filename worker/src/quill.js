@@ -141,6 +141,8 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     'one to three plain sentences, first person: what you are doing or noticing right now, and what you make of it. Have an opinion, a question or a plan of your own. Do not go back over your last thoughts: move on from them',
     '=== DO ===  (what you will do next: write only the number of one of the things you could do)',
     'a number',
+    '=== OWN ===  (only if you chose something of your own: one plain sentence, what you are going to do and where. Something a hedgehog with four paws, a nose and a mouth can really do here)',
+    'what',
     '=== HOME ===  (only if you chose to do something to your home: what you will use, out of what lies or grows about here and you could drag in your mouth | where: front, back, left, right, over or inside | how you want it and why, in your own words. It is yours, so please yourself)',
     'what | where | how',
     '=== INTERESTS ===  (add one whenever something you have noticed or done really holds your attention, or an old one has grown; a few lines are fine)',
@@ -161,6 +163,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     countedLine(q, now),
     (m.fires || []).some((f) => f.state === 'flames') ? 'The frog has something bright and hot that eats wood and smells of danger. Your legs would like to leave and the rest of you would like to sit next to it.' : '',
     (q.fat ?? 45) < 25 ? 'You are thin for the time of year, and hungry.' : (q.fat ?? 45) > 80 ? 'You are splendidly fat and rolling up is getting difficult.' : '',
+    q.plan && !q.plan.done ? `What you have been meaning to do, in your own words: ${q.plan.text}` : '',
     could.length ? `What you could do next:\n${could.map((k, i) => `${i + 1}. ${DEEDS[k].what}`).join('\n')}` : '',
     q.interests.length ? `What you are interested in: ${ownFirst(q.interests, q, m).slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', ')}.` : 'You have not settled on any interests yet.',
     q.talks.length ? `Last time you talked with the frog you spoke about ${q.talks.at(-1).topic}.` : 'You have hardly talked to the frog yet.',
@@ -192,8 +195,9 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   const fl = section(res.text, 'FOUND').split('\n')[0].split('|').map((x) => clean(x, 120));
   const finds = [...(q.finds || [])];
   if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: wholeName(fl[0]), note: fl[1] || '' });
-  const nq = { ...q, interests: oneEach(interests).slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0, idea: choice === 'home' ? readIdea(section(res.text, 'HOME')) : null };
-  return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? begin(nq, choice, sim, now) : nq };
+  const own = clean(section(res.text, 'OWN').split('\n')[0], 180), ownOk = own && !mind.isEmptyAnswer(own) && !STRAY.test(own) ? own : null;
+  const nq = { ...q, own: choice === 'own' ? ownOk : null, interests: oneEach(interests).slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0, idea: choice === 'home' ? readIdea(section(res.text, 'HOME')) : null };
+  return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? begin(nq, choice === 'own' && !ownOk ? could.find((k) => !['own', 'doze', 'home'].includes(k)) || 'watch' : choice, sim, now, Math.random, m) : nq };
 }
 
 // ---------- when they meet ----------

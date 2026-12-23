@@ -1,7 +1,7 @@
 // One round of the island with no thinking in it: every system, in order, each in its own slot (steady.js). To add a system, add a line here.
 // The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
 import { meantStep } from './meant.js';
-import { backfill } from './remember.js';
+import { backfill, readList } from './remember.js';
 import { noticeStep } from './notice.js';
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
@@ -46,7 +46,7 @@ export const SYSTEMS = [
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
-  ['memory', (sim, m) => ({ sim, m: backfill(m) })],
+  ['memory', (sim, m) => ({ sim, m: readList(backfill(m)) })],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
