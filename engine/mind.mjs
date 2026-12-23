@@ -429,7 +429,9 @@ async function browseOnce(topic, opts = {}) {
       if (!pages.length) {
         // nothing to listen to: read about it instead, so the visit is not wasted on a blank page
         const alt = await browse(`wikipedia: ${q}`, opts);
-        if (alt && alt.extract) return { ...alt, extract: `There was no recording of that to listen to, so you read about it instead.\n\n${alt.extract}`, fellBack: true };
+        // a page that only shares a word with what was asked is not an answer (rain on leaves is not a game with rain in its name)
+        const near = alt && alt.title && asked.length && asked.filter((w) => String(alt.title).toLowerCase().includes(w.replace(/s$/, ''))).length >= Math.ceil(asked.length * 0.6);
+        if (near && alt.extract) return { ...alt, extract: `There was no recording of that to listen to, so you read about it instead.\n\n${alt.extract}`, fellBack: true };
         return none();
       }
       out.results = pages.map((p) => text(String(p.title).replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, ''), 80));

@@ -1,7 +1,8 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzu';
-import { portrait } from './portrait.js?v=20261221zzu';
+import * as life from './life.js?v=20261221zzw';
+import { growth } from './growth.js?v=20261221zzw';
+import { portrait } from './portrait.js?v=20261221zzw';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -46,7 +47,8 @@ function targetInfo(who) {
     const kind = c.kind === 'own' ? 'something he invented' : `a ${c.kind}`;
     now.push(`${c.name ? `"${c.name}", ` : ''}${kind}${c.near ? `, near ${c.near}` : ''}`);
     if ((c.mats || []).length) { const lab = {}; for (const x of (L.materials || [])) lab[x.id] = x.label; now.push(`made of ${c.mats.map((k) => lab[k] || k).join(', ')}`); }
-    if (c.madeAt) rows.push([c.madeAt, 'he made it']);
+    if (c.kind === 'plant') { if (c.cond === 'dead') now.push('It has died.'); else { const G = growth(c, Date.now()); now.push(`Stage ${G.n} of ${G.of}: ${G.name}${c.cond === 'wilting' ? ', and wilting' : ''}.`); if (G.next) now.push(`Next: ${G.next}, in about ${G.left < 48 ? `${G.left} h` : `${Math.round(G.left / 24)} days`} (sooner in warm wet weather).`); } }
+    if (c.madeAt) rows.push([c.madeAt, c.kind === 'plant' ? 'he planted it' : 'he made it']);
     for (const e of (L.events || [])) if (c.name && String(e.label || '').toLowerCase().includes(String(c.name).toLowerCase().slice(0, 14))) rows.push([e.t, e.label]);
     return { title: c.name || `A ${c.kind}`, now, rows, quill: quillRows(null, L.quill || {}, L, c) };
   }

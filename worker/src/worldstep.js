@@ -24,6 +24,7 @@ import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
 import { hearStep } from './hearing.js';
+import { letGo } from './settled.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
@@ -61,6 +62,7 @@ export const SYSTEMS = [
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['folk', (sim, m, now, o) => folkStep(sim, m, now, o.rnd)],
   ['hearing', (sim, m, now) => hearStep(sim, m, now)],
+  ['let go', (sim, m) => letGo(sim, m)],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],

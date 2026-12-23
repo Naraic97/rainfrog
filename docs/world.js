@@ -1,40 +1,40 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzu';
-import * as life from './life.js?v=20261221zzu';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzu';
-import { makeWeather } from './weather.js?v=20261221zzu';
-import { makeCritters } from './critters.js?v=20261221zzu';
-import { makeHome } from './home.js?v=20261221zzu';
-import { makeCreations } from './creations.js?v=20261221zzu';
-import { makeVisitors } from './folk.js?v=20261221zzu';
-import { makePointing } from './pointing.js?v=20261221zzu';
-import './portrait.js?v=20261221zzu';
-import { makeQuill } from './quill.js?v=20261221zzu';
-import './voice.js?v=20261221zzu';
-import './inspect.js?v=20261221zzu';
-import * as solidMod from './solid.js?v=20261221zzu';
+import { makeFrog } from './frog.js?v=20261221zzw';
+import * as life from './life.js?v=20261221zzw';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzw';
+import { makeWeather } from './weather.js?v=20261221zzw';
+import { makeCritters } from './critters.js?v=20261221zzw';
+import { makeHome } from './home.js?v=20261221zzw';
+import { makeCreations } from './creations.js?v=20261221zzw';
+import { makeVisitors } from './folk.js?v=20261221zzw';
+import { makePointing } from './pointing.js?v=20261221zzw';
+import './portrait.js?v=20261221zzw';
+import { makeQuill } from './quill.js?v=20261221zzw';
+import './voice.js?v=20261221zzw';
+import './inspect.js?v=20261221zzw';
+import * as solidMod from './solid.js?v=20261221zzw';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzu';
-import { makePond } from './pond.js?v=20261221zzu';
-import { makeFlutter } from './flutter.js?v=20261221zzu';
-import { tickWater } from './water.js?v=20261221zzu';
-import { makeWaterFx } from './waterfx.js?v=20261221zzu';
-import { makeStream, streamTint } from './stream.js?v=20261221zzu';
-import { makeMirror } from './mirror.js?v=20261221zzu';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzu';
-import { keepOnScreen, freeSide } from './screen.js?v=20261221zzu';
-import { makeFireFx } from './firefx.js?v=20261221zzu';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzu';
-import { makeHandling } from './handling.js?v=20261221zzu';
-import { makeTrees } from './trees.js?v=20261221zzu';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zzu';
-import { makeFlies } from './flies.js?v=20261221zzu';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzu';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzu';
-import './picture.js?v=20261221zzu';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzw';
+import { makePond } from './pond.js?v=20261221zzw';
+import { makeFlutter } from './flutter.js?v=20261221zzw';
+import { tickWater } from './water.js?v=20261221zzw';
+import { makeWaterFx } from './waterfx.js?v=20261221zzw';
+import { makeStream, streamTint } from './stream.js?v=20261221zzw';
+import { makeMirror } from './mirror.js?v=20261221zzw';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzw';
+import { keepOnScreen, freeSide } from './screen.js?v=20261221zzw';
+import { makeFireFx } from './firefx.js?v=20261221zzw';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzw';
+import { makeHandling } from './handling.js?v=20261221zzw';
+import { makeTrees } from './trees.js?v=20261221zzw';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zzw';
+import { makeFlies } from './flies.js?v=20261221zzw';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzw';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzw';
+import './picture.js?v=20261221zzw';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -251,7 +251,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzu'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzw'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();

@@ -5,6 +5,8 @@ import * as life from '../docs/life.js';
 import * as brain from './src/brain.js';
 import { applyMaterials } from '../docs/shapes.js';
 import worker, { Frog } from './src/index.js';
+import * as St from './src/settled.js';
+import * as Gr from '../docs/growth.js';
 
 const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // midday UTC, awake
 // the tests run on a clock that starts at that awake moment, so they do not depend on whether the frog is really asleep right now
@@ -3132,4 +3134,12 @@ test('what the radio plays by itself is what he last chose, and it does not wand
   const st = (n, u) => ({ stream: u, station: { name: n, country: '', genre: '' }, title: n, freq: 101.1, wave: 'FM', band: 'music' }), sim = life.initialState(T0), stationFn = async () => { throw new Error('nothing should be looked for'); };
   let m = { ...brain.emptyMind(), radio: { ...radio.emptyRadio(), house: { ...st('Some Other', 'https://s.example/o'), id: 'house1', at: T0 - 9e6 }, now: null, follow: { stream: 'https://s.example/t', station: 'Thistle', start: T0 - 7e6, last: T0 - 6e6, notes: [] } } };
   m = await ws.radioStep(sim, m, T0, env(), { nowFn: async () => null, stationFn }); assert.equal(m.radio.house.station.name, 'Thistle'); assert.ok(m.radio.house.mine); const id = m.radio.house.id; m = await ws.radioStep(sim, m, T0 + 5 * 3600_000, env(), { nowFn: async () => null, stationFn }); assert.equal(m.radio.house.id, id);
+});
+test('what is answered is let go, and going round the same thing is noticed without telling him what to do', () => {
+  const m = { ...brain.emptyMind(T0), heardHere: { leaves: T0 - 6e5 }, pendingLookup: { topic: 'sounds: rain on leaves', at: T0 }, lessons: [{ at: 1, by: 'page', text: 'Until I have heard it, I do not know what rain on leaves sounds like' }, { at: 2, by: 'hands', text: 'Clay sags.' }], thoughts: Array.from({ length: 5 }, (_, i) => ({ at: T0 - i, text: `I still want to hear rain on leaves, and the flint and vines can rest ${i}.` })) };
+  assert.match(St.whyNotAsk(m, 'sounds: rain on leaves', T0), /heard rain on leaves yourself/); const g = St.letGo({}, m); assert.equal(g.pendingLookup, null); assert.deepEqual(g.lessons.map((l) => l.text), ['Clay sags.']); assert.equal(St.letGo({}, g), g);
+  const L = St.settledLines({}, m, T0).join(' '); assert.match(L, /You HAVE heard rain on leaves/); assert.match(L, /flint/); assert.doesNotMatch(L, /\b(try|should|instead|why not)\b/i); assert.match(St.whyNotAsk({ browsed: [1, 2].map((i) => ({ at: T0 - i, topic: 'how: knapping' })) }, 'how: Knapping', T0), /2 times/); assert.equal(St.whyNotAsk({ browsed: [] }, 'how: knapping', T0), null);
+});
+test('everything that grows goes through stages that can be seen and told', () => {
+  for (const [k, l] of Object.entries(Gr.STAGES)) { assert.ok(l.length >= 4, k); for (let i = 1; i < l.length; i++) assert.ok(l[i][0] > l[i - 1][0]); } const w = Gr.growth({ species: 'willow', grown: 7.6 }, T0); assert.equal(w.n, 2); assert.match(w.next, /first small leaves/); assert.equal(w.left, 7); assert.equal(Gr.growth({ kind: 'plant', madeAt: T0 - 5 * 3600_000 }, T0).name, 'two seed leaves');
 });

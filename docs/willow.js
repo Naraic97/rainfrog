@@ -5,7 +5,7 @@ import * as THREE from 'three';
 const smooth = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 const lerp = (a, b, u) => a + (b - a) * u;
 export const willowGrowth = (c) => Math.max(0, Math.min(1, (Number(c && c.grown) || 0) / (14 * 24)));
-export const willowStep = (c) => Math.round(willowGrowth(c) * 60); // it is drawn again each time it has grown by a sixtieth
+export const willowStep = (c) => Math.round(willowGrowth(c) * (willowGrowth(c) < 0.12 ? 240 : 60)); // it is drawn again each time it has grown a little, more often while it is small
 
 // one narrow leaf, folded a little along its middle, hanging from its stalk at the origin
 function leafGeometry() {
@@ -58,12 +58,15 @@ export function buildWillow(id, growth, month = new Date().getUTCMonth()) {
 
   // buds along the twig while it is bare
   if (g < 0.14) {
-    const budMat = new THREE.MeshStandardMaterial({ color: 0xc3b45a, roughness: 0.6 });
-    const n = 6;
+    const wake = smooth(0.008, 0.045, g), open = smooth(0.018, 0.1, g), budMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xb89c52).lerp(new THREE.Color(0x9cc455), wake), roughness: 0.6 }), tipMat = new THREE.MeshStandardMaterial({ color: 0x9ed04f, roughness: 0.6, side: THREE.DoubleSide }), small = open > 0 ? leafGeometry() : null;
+    const n = 8;
     for (let i = 0; i < n; i++) {
       const u = 0.28 + (i / n) * 0.7, c = trunkCurve.getPointAt(u), a = i * 2.4, b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), budMat);
-      b.scale.set(0.8, 1.9 + g * 12, 0.8); b.position.set(c.x + Math.cos(a) * 0.02, c.y + 0.015, c.z + Math.sin(a) * 0.02); b.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
+      const fat = (0.62 + 0.4 * wake) * (1 - 0.72 * open); b.scale.set(0.8 * fat, (1.6 + 0.7 * wake) * fat, 0.8 * fat); b.position.set(c.x + Math.cos(a) * 0.02, c.y + 0.015, c.z + Math.sin(a) * 0.02); b.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
       root.add(b);
+      // the bud splits: a green point first, then two or three small leaves out of it
+      if (wake > 0.05) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.013 * (0.5 + wake), 0.05 * wake * (1 - open), 6), tipMat); t.position.set(c.x + Math.cos(a) * 0.034, c.y + 0.035 + 0.04 * wake, c.z + Math.sin(a) * 0.034); t.rotation.copy(b.rotation); root.add(t); }
+      if (small) for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(small, tipMat), s = 0.17 * Math.pow(open, 0.6) * (1 - k * 0.16); l.scale.set(s * 0.8, s, s); l.position.set(c.x + Math.cos(a) * 0.036, c.y + 0.045, c.z + Math.sin(a) * 0.036); l.rotation.set(2.45 - k * 0.45, 0, 0); const h = new THREE.Group(); h.rotation.y = -a + 1.57 + (k - 1) * 0.9; h.position.copy(l.position); l.position.set(0, 0, 0); h.add(l); root.add(h); }
     }
   }
   if (g < 0.045) return root;

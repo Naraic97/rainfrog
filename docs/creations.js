@@ -1,13 +1,14 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzu';
-import { heightAt } from './terrain.js?v=20261221zzu';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzu';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzu';
-import * as shapesMod from './shapes.js?v=20261221zzu';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzu';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzu';
+import { HOME } from './life.js?v=20261221zzw';
+import { heightAt } from './terrain.js?v=20261221zzw';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzw';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzw';
+import { growth } from './growth.js?v=20261221zzw';
+import * as shapesMod from './shapes.js?v=20261221zzw';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzw';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzw';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -102,6 +103,8 @@ const BUILD = {
     const h = hash(c.id), kind = kindFor(c.name, c.species, h), parts = plantParts(kind, h > 0.5 ? 1 : 0), mat = plantMaterial();
     const green = new THREE.Mesh(parts.green, mat), bloom = new THREE.Mesh(parts.bloom, mat);
     green.name = 'green'; bloom.name = 'bloom'; g.userData.full = { hemp: 1.7, elder: 1.75, apple: 2.1, hop: 1.5, barley: 1.45, flax: 1.5 }[kind] || 1.9;
+    // the first days: a pat of turned earth, and then two small seed leaves
+    const bed = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 6, 0, 6.3, 0, 1.57), new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: 1 })); bed.scale.y = 0.32; bed.name = 'bed'; const seed = new THREE.Group(); seed.name = 'seedling'; const sm = new THREE.MeshStandardMaterial({ color: 0x93c95a, roughness: 0.6 }); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.13, 6), sm); st.position.y = 0.065; seed.add(st); for (const s of [1, -1]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 6), sm); l.scale.set(1.25, 0.22, 0.8); l.position.set(s * 0.045, 0.135, 0); l.rotation.z = s * 0.35; seed.add(l); } g.add(bed, seed);
     g.add(green, bloom);
     return g;
   },
@@ -320,6 +323,7 @@ export function makeCreations(scene) {
         const green = it.g.getObjectByName('green'), bloom = it.g.getObjectByName('bloom');
         const wide = h * (0.7 + 0.3 * Math.min(1, age / 30)); // slender while young
         green.scale.set(wide, h, wide); bloom.scale.set(wide, h, wide);
+        { const G = growth({ species: it.species, grown: it.grown, madeAt: it.madeAt }, now), seed = it.g.getObjectByName('seedling'), bed = it.g.getObjectByName('bed'); green.visible = !G.sprout; if (seed) { seed.visible = G.sprout && G.up; seed.scale.setScalar(0.7 + 0.6 * Math.min(1, G.share * 6)); } if (bed) bed.visible = G.n <= 3; }
         bloom.visible = ripe ? (it.grown || 0) / ripe > (it.species === 'elder' || it.species === 'apple' ? 0.92 : 0.5) : age > 40;
         // thirsty plants droop and brown; a dead one lies over, dry and brown
         const dry = (now - (it.watered || it.madeAt)) / 3600000;

@@ -25,6 +25,8 @@ import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
+import { settledLines, whyNotAsk } from './settled.js';
+import { growth } from '../../docs/growth.js';
 import * as crops from './crops.js';
 import * as brew from './brew.js';
 import { climate } from './climate.js';
@@ -205,7 +207,7 @@ export function plantLook(c, now) {
   if (c.cond === 'dead') return 'dead and dry';
   if (c.species === 'willow') {
     const g = c.grown || 0;
-    return g < 30 ? 'a bare twig standing in the ground, with small buds' : g < 84 ? 'a twig with a few soft green shoots coming from its buds' : g < 150 ? 'a small bush of thin upright shoots, too young to spare more than one or two' : g < 250 ? 'a young tree, taller than you, with many long thin shoots that bend easily' : 'a tree with a rough trunk, and long thin shoots hanging right down to the ground, more than you could count';
+    return g < 4 ? 'a bare twig standing in the ground, with small buds' : g < 15 ? 'a twig standing in the ground, its buds grown fat, each with a green tip to it' : g < 30 ? 'a twig with its first small leaves open, and thin shoots starting' : g < 84 ? 'a twig with a few soft green shoots coming from its buds' : g < 150 ? 'a small bush of thin upright shoots, too young to spare more than one or two' : g < 250 ? 'a young tree, taller than you, with many long thin shoots that bend easily' : 'a tree with a rough trunk, and long thin shoots hanging right down to the ground, more than you could count';
   }
   if (crops.CROPS[c.species]) return `${crops.cropLook(c)}${c.cond === 'wilting' ? ', wilting' : ''}`;
   const h = (now - (c.madeAt || now)) / HOUR_MS;
@@ -585,6 +587,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.lastProblems || []).length && now - (m.lastProblemsAt || 0) < 3 * 3_600_000 && !high.foggy(m, now)) parts.push('Last time these did not work out, and why:\n' + m.lastProblems.map((x) => `- ${x}`).join('\n') + '\nChange what you try, or leave it for now.');
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now);
+  for (const l of settledLines(sim, m, now)) parts.push(l);
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
   return { system, user: parts.join('\n\n') };
 }
@@ -1754,9 +1757,10 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
+  { const no = r.lookup && whyNotAsk(m, r.lookup, now); if (no) { problems.push(`LOOK UP: ${no}`); r.lookup = null; } }
   const pendingLookup = r.lookup && sim.abilities.includes('cafe') ? { topic: r.lookup, at: now } : m.pendingLookup || (madeNow && sim.abilities.includes('cafe') ? { topic: `wikipedia: ${String(madeNow).slice(0, 40)}`, at: now } : null);
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
   return { sim: next, m: { ...m, ...btn, hands, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };

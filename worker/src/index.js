@@ -313,7 +313,8 @@ export default {
         const body = await r.text();
         let wild = null, werr = null; try { wild = (await mindmod.wildSound(q, 'https://api.inaturalist.org', async (u) => { const x = await fetch(u, { headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Accept: 'application/json' }, signal: AbortSignal.timeout(8000) }); if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); })).map((w) => w.name); } catch (e) { werr = String(e.message || e).slice(0, 120); }
         let audio = null; try { const ka = mindmod.keptSound(q)[0]; if (ka) { const a = await fetch(ka.audio, { signal: AbortSignal.timeout(8000) }); audio = { name: ka.name, status: a.status, type: a.headers.get('content-type'), bytes: Number(a.headers.get('content-length')) || null }; try { a.body.cancel(); } catch (e) { /* closed */ } } } catch (e) { audio = { error: String(e.message || e).slice(0, 80) }; }
-        return json({ status: r.status, bytes: body.length, head: body.slice(0, 120), wild, werr, kept: mindmod.keptSound(q).length, audio });
+        let booth = null; try { const b = await mindmod.browse(`sounds: ${q}`, {}); booth = { title: b.title, results: b.results, audio: b.audio || null, error: b.error || null }; if (b.audio) { const a = await fetch(b.audio, { headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Range: 'bytes=0-999' }, signal: AbortSignal.timeout(8000) }); booth.status = a.status; booth.type = a.headers.get('content-type'); try { a.body.cancel(); } catch (e) { /* closed */ } } } catch (e) { booth = { error: String(e.message || e).slice(0, 120) }; }
+        return json({ booth, status: r.status, bytes: body.length, head: body.slice(0, 120), wild, werr, kept: mindmod.keptSound(q).length, audio });
       } catch (e) { return json({ error: String(e.message || e).slice(0, 160) }); }
     }
     if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
