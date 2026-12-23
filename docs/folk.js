@@ -1,8 +1,9 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzr';
-import { clearSpot } from './life.js?v=20261221zzr';
+import { heightAt } from './terrain.js?v=20261221zzs';
+import { owlAt } from './owl.js?v=20261221zzs';
+import { clearSpot } from './life.js?v=20261221zzs';
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
 const tube = (pts, r, m, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 40, r, 10); if (taper) { const p = g.attributes.position, q = V(), n = 41; for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 11) / (n - 1), a = c.getPointAt(u); q.fromBufferAttribute(p, i).sub(a).multiplyScalar(1 - u * taper).add(a); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); } return new THREE.Mesh(g, m); };
@@ -64,13 +65,28 @@ export const BODY = {
     for (const s of [1, -1]) { B.add(ball(0.1, sk, s * 0.22, 0.09, -0.12, [0.72, 0.72, 1.35]), ball(0.055, sk, s * 0.2, 0.022, 0.02, [0.8, 0.38, 1.7]), ball(0.05, sk, s * 0.19, 0.1, 0.14, [0.72, 1.6, 0.72])); for (const k of [-1, 0, 1]) B.add(ball(0.018, sk, s * 0.2 + k * 0.024, 0.014, 0.2, [0.7, 0.6, 2], 0), ball(0.018, sk, s * 0.2 + k * 0.03, 0.014, 0.11, [0.7, 0.6, 2], 0)); }
     return { g, tick(t, k) { const hop = k.go > 0.2 ? Math.max(0, Math.sin(t * 3.2)) : 0; B.position.y = hop * 0.13; B.rotation.x = -hop * 0.22; th.scale.y = 0.6 + (0.5 + 0.5 * Math.sin(t * 9)) * (k.sing ? 0.6 : 0.12); B.scale.y = 1 + Math.sin(t * 1.9) * 0.012; H.rotation.y = Math.sin(t * 0.3) * 0.12; } };
   },
+  owl() {
+    const g = new THREE.Group(), B = new THREE.Group(); g.add(B); const br = std(0x8b6a48, 1), dk = std(0x5b432e, 1), pale = std(0xeadcc0, 1), face = std(0xe2cfa9, 1), dark = std(0x15100c, 0.15), bill = std(0xc9b278, 0.5), foot = std(0xb9a27a, 0.8);
+    B.add(ball(0.24, br, 0, 0.3, 0, [0.95, 1.28, 0.9]), ball(0.2, pale, 0, 0.27, 0.075, [0.92, 1.22, 0.75], 0)); for (let i = 0; i < 34; i++) { const a = -0.85 + (i % 7) * 0.283 + (Math.floor(i / 7) % 2) * 0.14, y = 0.12 + Math.floor(i / 7) * 0.075; B.add(ball(0.013, dk, Math.sin(a) * 0.195, y, 0.05 + Math.cos(a) * 0.168, [0.6, 1.9, 0.5], 0)); }
+    const H = new THREE.Group(); H.position.set(0, 0.62, 0.02); B.add(H); H.add(ball(0.19, br, 0, 0, 0, [1.12, 0.92, 0.95])); for (const s of [1, -1]) { H.add(ball(0.1, face, s * 0.078, -0.005, 0.108, [0.95, 1.1, 0.5], 0)); for (let i = 0; i < 9; i++) { const a = i * 0.698; H.add(ball(0.011, dk, s * 0.078 + Math.sin(a) * 0.096, -0.005 + Math.cos(a) * 0.11, 0.128, [1, 1, 0.7], 0)); } }
+    const eyes = [1, -1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.075, 0.008, 0.152); e.add(ball(0.043, dark, 0, 0, 0, [1, 1, 0.7], 0), ball(0.012, std(0xffffff, 0.2), 0.013, 0.016, 0.03, [1, 1, 1], 0)); H.add(e); return e; }); const nb = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.07, 8), bill); nb.position.set(0, -0.045, 0.176); nb.rotation.x = 2.75; H.add(nb);
+    const wings = [1, -1].map((s) => { const w = new THREE.Group(); w.position.set(s * 0.2, 0.44, -0.02); const shut = new THREE.Group(), open = new THREE.Group(); shut.add(ball(0.12, dk, s * 0.015, -0.14, 0, [0.4, 1.75, 1.05])); for (let i = 0; i < 4; i++) shut.add(ball(0.05, i % 2 ? br : pale, s * 0.045, -0.04 - i * 0.075, 0.02, [0.35, 0.7, 1.7], 0)); for (let i = 0; i < 8; i++) { const f = ball(0.11, i % 2 ? br : dk, s * (0.1 + i * 0.085), -0.005 * i, -0.07 - (i < 5 ? 0.02 * i : 0.1 - (i - 4) * 0.035), [0.55, 0.1, 1.75 - i * 0.12], 0); f.rotation.y = s * i * -0.1; open.add(f); } w.add(shut, open); B.add(w); return { w, shut, open, s }; });
+    const tail = ball(0.1, dk, 0, 0.06, -0.18, [0.85, 0.3, 1.7]); tail.rotation.x = 0.7; B.add(tail); for (const s of [1, -1]) for (const k of [-1, 0, 1]) B.add(ball(0.02, foot, s * 0.075 + k * 0.026, 0.012, 0.09, [0.7, 0.8, 1.7], 0));
+    return { g, tick(t, k) { const fly = k.fly || 0; wings.forEach(({ w, shut, open, s }) => { shut.visible = fly < 0.3; open.visible = fly >= 0.3; w.rotation.z = fly >= 0.3 ? s * (Math.sin(t * 7) * 0.55 + 0.1) : 0; }); B.rotation.x = fly * 1.05; H.rotation.x = -fly * 0.95; H.rotation.y = fly ? 0 : k.face ?? Math.sin(Math.floor(t / 5) * 2.4) * 1.5; const blink = Math.sin(t * 0.9) > 0.985 ? 0.1 : 1; eyes.forEach((e) => { e.scale.y = blink; }); } };
+  },
 };
 // how far each goes from where it settled, and how it goes about it
 const GAIT = { snail: [0.7, 0.012], moth: [1.2, 0.5], robin: [1.5, 0.23], beetle: [1.0, 0.11], mouse: [1.4, 0.2], toad: [0.6, 0.05] };
 export function makeVisitors(scene, life) {
-  let cur = null; const out = { group: null, kind: null, x: 0, z: 0, yaw: 0 };
+  let cur = null, owl = null, turn = 0; const out = { owl: null, group: null, kind: null, x: 0, z: 0, yaw: 0 };
   const hit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial());
   return Object.assign(out, {
+    // the owl: over the trees, onto its branch, and off again. It watches him if he is near
+    night(now, t, dt, seed, frog, trees) {
+      const o = owlAt(now, seed, trees || {}); if (!o) { if (owl) owl.g.visible = false; out.owl = null; return null; } if (!owl) { owl = BODY.owl(); const h = hit.clone(); h.visible = false; h.position.y = 0.4; h.scale.setScalar(1.3); owl.g.add(h); scene.add(owl.g); }
+      owl.g.visible = true; owl.g.position.set(o.x, heightAt(o.x, o.z) + o.up, o.z); owl.g.rotation.y = o.yaw; const near = frog && Math.hypot(frog.x - o.x, frog.z - o.z) < 9, want = near ? Math.atan2(Math.sin(Math.atan2(frog.x - o.x, frog.z - o.z) - o.yaw), Math.cos(Math.atan2(frog.x - o.x, frog.z - o.z) - o.yaw)) : Math.sin(Math.floor(t / 6) * 2.4) * 1.5; turn += (want - turn) * Math.min(1, dt * 3);
+      owl.tick(t, { fly: o.perched ? 0 : 1, face: turn }); out.owl = owl.g; return o;
+    },
     update(now, t, dt, seed, frog, still) {
       const v = life.visitorAt(now, seed);
       if (!v || !BODY[v.kind]) { if (cur) { scene.remove(cur.b.g); cur = null; } out.group = null; out.kind = null; return v; } // the hedgehog is Quill, who is drawn by himself (quill.js)

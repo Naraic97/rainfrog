@@ -198,6 +198,11 @@ export function makeSound() {
       if (!(r > 0)) return; const k = Math.min(14, Math.round((1 + 9 * r) * (0.15 + leaves + (roof ? 0.7 : 0)) * (0.6 + Math.random() * 0.8)));
       for (let i = 0; i < k; i++) { const at = T + Math.random() * 0.42, big = Math.random() < 0.14, o = ac.createOscillator(), g = ac.createGain(), f = roof ? 380 + Math.random() * 500 : big ? 700 + Math.random() * 500 : 2100 + Math.random() * 3200; o.type = 'triangle'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * 0.6, at + 0.03); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime((big ? 0.045 : 0.014) * (0.5 + Math.random()), at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + (big ? 0.07 : 0.025)); o.connect(g); g.connect(master); o.start(at); o.stop(at + 0.09); }
     },
+    // the owl in the dark: one long note, a wait, then a shaking one. k: how near
+    hoot(k) {
+      if (!ac || !enabled) return; const T = ac.currentTime + 0.05, note = (at, len, f, shake) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 0.94, at); o.frequency.linearRampToValueAtTime(f, at + 0.09); o.frequency.linearRampToValueAtTime(f * 0.93, at + len); l.frequency.value = 9; lg.gain.value = shake ? 0.5 : 0; const a = ac.createGain(); a.gain.value = 1; l.connect(lg); lg.connect(a.gain); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.13 * k, at + 0.08); g.gain.setValueAtTime(0.13 * k, at + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, at + len); o.connect(a); a.connect(g); g.connect(master); o.start(at); l.start(at); o.stop(at + len + 0.05); l.stop(at + len + 0.05); };
+      note(T, 0.75, 430, false); note(T + 2.1, 0.16, 415, false); note(T + 2.45, 1.5, 440, true);
+    },
     // running water, as loud as he is near it: a hiss with the bottom taken off, wobbling the way a brook does
     brook(g) {
       if (!ac || !enabled) { if (this.b) this.b.out.gain.value = 0; return; }

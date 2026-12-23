@@ -1,40 +1,40 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzr';
-import * as life from './life.js?v=20261221zzr';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzr';
-import { makeWeather } from './weather.js?v=20261221zzr';
-import { makeCritters } from './critters.js?v=20261221zzr';
-import { makeHome } from './home.js?v=20261221zzr';
-import { makeCreations } from './creations.js?v=20261221zzr';
-import { makeVisitors } from './folk.js?v=20261221zzr';
-import { makePointing } from './pointing.js?v=20261221zzr';
-import './portrait.js?v=20261221zzr';
-import { makeQuill } from './quill.js?v=20261221zzr';
-import './voice.js?v=20261221zzr';
-import './inspect.js?v=20261221zzr';
-import * as solidMod from './solid.js?v=20261221zzr';
+import { makeFrog } from './frog.js?v=20261221zzs';
+import * as life from './life.js?v=20261221zzs';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzs';
+import { makeWeather } from './weather.js?v=20261221zzs';
+import { makeCritters } from './critters.js?v=20261221zzs';
+import { makeHome } from './home.js?v=20261221zzs';
+import { makeCreations } from './creations.js?v=20261221zzs';
+import { makeVisitors } from './folk.js?v=20261221zzs';
+import { makePointing } from './pointing.js?v=20261221zzs';
+import './portrait.js?v=20261221zzs';
+import { makeQuill } from './quill.js?v=20261221zzs';
+import './voice.js?v=20261221zzs';
+import './inspect.js?v=20261221zzs';
+import * as solidMod from './solid.js?v=20261221zzs';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzr';
-import { makePond } from './pond.js?v=20261221zzr';
-import { makeFlutter } from './flutter.js?v=20261221zzr';
-import { tickWater } from './water.js?v=20261221zzr';
-import { makeWaterFx } from './waterfx.js?v=20261221zzr';
-import { makeStream, streamTint } from './stream.js?v=20261221zzr';
-import { makeMirror } from './mirror.js?v=20261221zzr';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzr';
-import { keepOnScreen, freeSide } from './screen.js?v=20261221zzr';
-import { makeFireFx } from './firefx.js?v=20261221zzr';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzr';
-import { makeHandling } from './handling.js?v=20261221zzr';
-import { makeTrees } from './trees.js?v=20261221zzr';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zzr';
-import { makeFlies } from './flies.js?v=20261221zzr';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzr';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzr';
-import './picture.js?v=20261221zzr';
+import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzs';
+import { makePond } from './pond.js?v=20261221zzs';
+import { makeFlutter } from './flutter.js?v=20261221zzs';
+import { tickWater } from './water.js?v=20261221zzs';
+import { makeWaterFx } from './waterfx.js?v=20261221zzs';
+import { makeStream, streamTint } from './stream.js?v=20261221zzs';
+import { makeMirror } from './mirror.js?v=20261221zzs';
+import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzs';
+import { keepOnScreen, freeSide } from './screen.js?v=20261221zzs';
+import { makeFireFx } from './firefx.js?v=20261221zzs';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzs';
+import { makeHandling } from './handling.js?v=20261221zzs';
+import { makeTrees } from './trees.js?v=20261221zzs';
+import { makeFlora, pathDistance } from './flora.js?v=20261221zzs';
+import { makeFlies } from './flies.js?v=20261221zzs';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzs';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzs';
+import './picture.js?v=20261221zzs';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -122,7 +122,7 @@ const mirrorFx = makeMirror(THREE, renderer, scene);
 let hopUntil = 0, wetWas = false, shownAt = null;
 const visitors = makeVisitors(scene, life);
 const quillChar = makeQuill(THREE, scene, life), flutter = makeFlutter(THREE, scene); let brood = [], hands = null, hearth = {}; const workFx = makeWorkFx(THREE, scene, (n) => window.dispatchEvent(new CustomEvent('rf-work', { detail: n }))), fireFx = makeFireFx(THREE, scene), handling = makeHandling(THREE, scene, (o) => creations.smallThing(o));
-let zoom = 1, frame20 = 0, swing = 0, hidden = 0;
+let zoom = 1, hootAt = -12, frame20 = 0, swing = 0, hidden = 0;
 function clearSide(want, far) { const c = freeSide(forest.tall, camTarget, want, far + (Math.min(far, 7) - far) * wilds.canopy(camTarget.x, camTarget.z), swing, view.yaw); hidden = c.hidden; return c.best; }
 // what he has made takes up room too, so nobody walks through a mound, a bench or a hut
 const MADE_R = { mound: 0.32, cairn: 0.3, bench: 0.45, hut: 1.0, build: 1.1, library: 1.0, workshop: 1.0, observatory: 0.9, lantern: 0.14, sign: 0.14, own: 0.3, chime: 0.12 };
@@ -138,7 +138,7 @@ scene.add(frog.group);
 const hitMat = new THREE.MeshBasicMaterial();
 const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitFrog.position.y = 0.8; hitFrog.scale.set(1.0, 1.0, 1.0); hitFrog.visible = false; frog.group.add(hitFrog);
 const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
-const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group]] });
+const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl]] });
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
 
 // ---------- looking around ----------
@@ -251,7 +251,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzr'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzs'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -408,6 +408,7 @@ renderer.setAnimationLoop(() => {
   home.update(dt, fx, fz, life.daylight(now));
   creations.clearView(camera.position, { x: fx, z: fz });
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
+  { const o = visitors.night(now, t, dt, sim.seed, { x: fx, z: fz }, hearth.trees); if (o && o.perched && t - hootAt > 24) { hootAt = t + Math.random() * 20; window.dispatchEvent(new CustomEvent('rf-owl', { detail: Math.max(0.12, 1 - Math.hypot(o.x - camTarget.x, o.z - camTarget.z) / 26) })); } }
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' });
   const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, talking: qTalking });
   { const sq = pushOut(quillChar.group.position.x, quillChar.group.position.z, 0.34); quillChar.group.position.x = sq.x; quillChar.group.position.z = sq.z; }

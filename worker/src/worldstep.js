@@ -24,7 +24,7 @@ import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
-import { folkStep, hearsay } from './folk.js';
+import { folkStep, owlStep, hearsay } from './folk.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
@@ -59,6 +59,7 @@ export const SYSTEMS = [
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['folk', (sim, m, now, o) => folkStep(sim, m, now, o.rnd)],
+  ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
   // time and weather work on what he carries and what he has left lying about

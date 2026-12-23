@@ -2,6 +2,7 @@
 // and is remembered. How well they know each other grows out of that and nothing else.
 import * as life from '../../docs/life.js';
 import { alight } from './fire.js';
+import { owlAt } from '../../docs/owl.js';
 const H = 3600_000, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), clamp = (v) => Math.max(0, Math.min(100, Math.round(v * 10) / 10));
 export const FOLK = {
   snail: { name: 'the snail with the chipped shell', re: /\bsnails?\b/i, about: 'Slow, damp and hard to hurry. There is a pale chip out of the top of its shell.' },
@@ -10,6 +11,7 @@ export const FOLK = {
   beetle: { name: 'the beetle with the yellow spot', re: /\bbeetles?\b/i, about: 'Always on its way somewhere, usually carrying something. A yellow spot on one side only.' },
   mouse: { name: 'the mouse with the nicked ear', re: /\bmouse|mice\b/i, about: 'Never still, and never far from something to get under. A nick out of one ear.' },
   toad: { name: 'the toad with the yellow stripe', re: /\btoads?\b/i, about: 'Old, heavy and in no hurry at all. A yellow line runs down its back.' },
+  owl: { name: 'the owl with the pale face', re: /\bowls?\b/i, about: 'Comes some nights without a sound, sits in a tree, and turns its whole head to look. It hunts mice.' },
 };
 const FOOD = /\b(berr\w+|nuts?|acorns?|seeds?|grains?|bread|crumbs?|hazel)\b/i, first = (n) => String(n || '').replace(/^the /, '');
 // when: what has to be so. do: what happens { say, bond, quill, m }. near: he is close enough for it to be about him
@@ -57,7 +59,7 @@ const ACTS = {
 };
 const none = () => ({ visits: 0, bond: 0, quill: 0, moments: [], acts: 0 });
 export function folkStep(sim, m, now, rnd = Math.random, keep = 400) {
-  const v = life.visitorAt(now, sim.seed || 1337); if (!v || !FOLK[v.kind]) return m; const F = FOLK[v.kind], all = m.folk || {}; let r = all[v.kind] || none(), out = m, events = m.events;
+  const v = life.visitorAt(now, sim.seed || 1337); if (!v || !ACTS[v.kind]) return m; const F = FOLK[v.kind], all = m.folk || {}; let r = all[v.kind] || none(), out = m, events = m.events;
   const p = life.pose(sim, now), at = life.clearSpot({ x: v.x, z: v.z }), d = p.sleeping ? 99 : d2(p, at), seen = d < 6; const moment = (text, bond, quill = 0) => { r = { ...r, bond: clamp(r.bond + bond), quill: Math.max(-50, Math.min(50, (r.quill || 0) + quill)), moments: [...r.moments, { at: now, text, seen }].slice(-12) }; };
   if (r.lastId !== v.id) { r = { ...r, lastId: v.id, last: now, first: r.first || now, visits: r.visits + 1, acts: 0, actAt: now, did: [] }; out = { ...out, folk: { ...all, [v.kind]: r } }; return out; }
   // he went over and said hello
@@ -72,6 +74,18 @@ export function folkStep(sim, m, now, rnd = Math.random, keep = 400) {
   if (seen) events = [...events, { t: now, kind: 'folk', label: `${F.name} ${x.say}`, text: null }].slice(-keep);
   return { ...out, events, folk: { ...all, [v.kind]: r } };
 }
+// the owl keeps to its tree. Mice go under things when it comes, Quill stands like a stone, and there is something under the branch in the morning
+export function owlStep(sim, m, now, rnd = Math.random, keep = 400) {
+  const o = owlAt(now, sim.seed || 1337, m.trees || {}); if (!o || !o.perched) return m; const all = m.folk || {}, p = life.pose(sim, now), d = p.sleeping || life.inHome(p) ? 99 : d2(p, o); let r = all.owl || none(), out = m; const at = { x: o.x, z: o.z };
+  const put = (text, seen, bond = 0, quill = 0) => { r = { ...r, bond: clamp(r.bond + bond), quill: Math.max(-50, Math.min(50, (r.quill || 0) + quill)), moments: [...r.moments, { at: now, text, seen }].slice(-12) }; }, tell = (label) => { out = { ...out, events: [...out.events, { t: now, kind: 'folk', label, text: null }].slice(-keep) }; }, once = (id) => { if ((r.did || []).includes(id)) return false; r = { ...r, did: [...(r.did || []), id] }; return true; };
+  if (r.lastId !== o.id) r = { ...r, lastId: o.id, last: now, first: r.first || now, visits: r.visits + 1, did: [] };
+  if (d < 9 && once('seen')) { put('sat on a branch over him and turned its whole head to look at him, and did not blink', true, 5); tell(r.moments.filter((x) => x.seen).length > 1 ? 'saw the owl on its branch, looking at him' : 'saw a big pale bird sitting quite still in a tree, looking straight at him'); }
+  const q = m.quill && life.quillAt(now, sim.seed || 1337, sim.qctx || {}); if (q && !q.asleep && d2(q, o) < 8 && once('quill')) { put('looked at Quill for a long time. Quill looked at a leaf', d < 9, 0, -6); out = { ...out, quill: { ...out.quill, doing: null, did: [...(out.quill.did || []), { at: now, kind: 'owl', where: 'wood', what: 'standing quite still under a tree', came: 'An owl. It looked at him for a long time and he looked at a leaf.' }].slice(-10), lastThinkAt: 0 } }; }
+  const v = life.visitorAt(now, sim.seed || 1337); if (v && v.kind === 'mouse' && now - o.start > 4 * 60_000 && once('mouse')) { put('dropped out of the tree without a sound. The mouse was quicker', d < 9); if (d < 9) tell('the owl dropped out of its tree without a sound, and the mouse was quicker'); const M = all.mouse || none(); out = { ...out, folk: { ...(out.folk || {}), mouse: { ...M, moments: [...M.moments, { at: now, text: 'was under a root before the owl touched the ground', seen: d < 9 }].slice(-12) } } }; }
+  if (o.end - now < 6 * 60_000 && out.hap && (out.lying || []).length < 9 && once('lump')) { put('left something grey under its branch', false); const s = life.clearSpot({ x: at.x * 0.94, z: at.z * 0.94 }); out = { ...out, hap: { ...out.hap, n: out.hap.n + 1 }, lying: [...(out.lying || []), { id: `w${out.hap.n}`, of: 'owl-lump', name: 'a dry grey felty lump', note: 'It was lying under a tree. Pulled apart it is fur, and packed in the fur, all in order, are tiny clean white bones and one very small skull.', model: dots('#8d8a83', 1, 0.26), at: now, uses: 0, goneAt: now + 160 * H, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, place: Object.keys(life.PLACES).filter((id) => !life.PLACES[id].wild && !['cafe', 'nook'].includes(id)).sort((i, j) => d2(life.PLACES[i], s) - d2(life.PLACES[j], s))[0] }] }; }
+  return { ...out, folk: { ...(out.folk || all), owl: r } };
+}
+export function owlLines(sim, m, now) { const o = owlAt(now, sim.seed || 1337, m.trees || {}), p = life.pose(sim, now); if (!o || !o.perched || p.sleeping) return []; const d = d2(p, o), was = ((m.folk || {}).owl || {}).visits || 0; if (d < 9 && !life.inHome(p)) return [`An owl is sitting in a tree close by, quite still, looking at you.${was > 1 ? ' You have seen it here before.' : ''}`]; return d < 26 ? ['Somewhere in the trees an owl is calling: one long low note, a wait, and then a shaking one.'] : []; }
 // what each of them has said about it, in their own words, picked out of what they think and say
 export function hearsay(sim, m, now) {
   let folk = m.folk; if (!folk) return m; const T = (m.thoughts || []).at(-1), Q = m.quill || {}, QT = (Q.thoughts || []).at(-1), line = (t, re) => { const s = (String(t || '').match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => re.test(x)); return s && s.length < 220 ? s : null; };
@@ -86,5 +100,5 @@ export function folkLines(sim, m, now) {
   return [`${F.name[0].toUpperCase()}${F.name.slice(1)} is about, ${d < 3 ? 'right by you' : d < 7 ? 'not far off' : 'over there'}. ${r.visits > 1 ? `It has come by ${r.visits} times that you know of.` : 'You have not seen it before.'}${was.length ? ` You remember that it ${was.map((x) => x.text).join(', and that it ')}.` : ''} It will be gone within the hour. You can say hello to it (greet) or leave it be.`];
 }
 export function folkPublic(sim, m, now) {
-  const v = life.visitorAt(now, (sim && sim.seed) || 1337); return Object.keys(FOLK).map((k) => { const r = (m.folk || {})[k] || none(); return { kind: k, name: first(FOLK[k].name), about: FOLK[k].about, visits: r.visits, bond: Math.round(r.bond), stage: knows(r.bond, r.visits), quill: r.visits ? quillOn(r.quill || 0) : null, first: r.first || null, last: r.last || null, here: !!(v && v.kind === k), moments: r.moments.slice(-6).reverse().map(({ at, text, seen }) => ({ at, text, seen })), said: r.said || null, quillSaid: r.quillSaid || null }; });
+  const v = life.visitorAt(now, (sim && sim.seed) || 1337); return Object.keys(FOLK).map((k) => { const r = (m.folk || {})[k] || none(); return { kind: k, name: first(FOLK[k].name), about: FOLK[k].about, visits: r.visits, bond: Math.round(r.bond), stage: knows(r.bond, r.visits), quill: r.visits ? quillOn(r.quill || 0) : null, first: r.first || null, last: r.last || null, here: k === 'owl' ? !!owlAt(now, (sim && sim.seed) || 1337, m.trees || {}) : !!(v && v.kind === k), moments: r.moments.slice(-6).reverse().map(({ at, text, seen }) => ({ at, text, seen })), said: r.said || null, quillSaid: r.quillSaid || null }; });
 }
