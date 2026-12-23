@@ -9,6 +9,7 @@ import { fireStep, stormStep } from './fire.js';
 import { warmthStep } from './warmth.js';
 import { clayStep } from './claywear.js';
 import { rememberKnot } from './carry.js';
+import { carried } from './knots.js';
 import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
@@ -69,6 +70,6 @@ export const SYSTEMS = [
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
   // time and weather work on what he carries and what he has left lying about
-  ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return rememberKnot(weatherAll(m, m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p))); }],
+  ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return carried(rememberKnot(weatherAll(m, m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p)))); }],
 ];
 export function worldStep(sim, m, now, o = {}) { let s = { sim, m }; const opt = { rnd: Math.random, ...o }; for (const [name, fn] of SYSTEMS) s = run(s, name, now, (a, b) => fn(a, b, now, opt)); return s; }

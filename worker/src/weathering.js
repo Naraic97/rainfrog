@@ -3,6 +3,7 @@
 // Every item carries `wet` (0 bone dry to 100 sodden) and a few hours counted up; how it looks and feels follows from those.
 // Pure: no clock, no network, no model.
 import { traitsOf, cleanTraits } from './props.js';
+import { seen as knotSeen } from './knots.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
 export const MAX_OUT = 12;
@@ -146,7 +147,9 @@ export function weather1(item, air, hours) {
 
 // ---------- how it looks and feels now ----------
 // key: which state it is in. text: what he would see and feel. add, drop: traits it gains and loses in that state.
-export function conditionOf(item) {
+// how a thing is, and how the knot in it looks, if he has tied one
+export function conditionOf(item) { const c = stateOf(item), k = knotSeen(item); return k ? { ...c, text: c.text + k } : c; }
+function stateOf(item) {
   if (item.sea) return { key: item.sea.water > 4 ? 'brine' : 'crusted', text: String(item.note || 'full of water').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.sea.water > 4 ? ['wet'] : [], drop: item.sea.water > 4 ? ['dry', 'burns'] : [] };
   if (item.brew) return { key: 'brew', text: String(item.note || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: ['wet'], drop: ['dry', 'burns'] };
   const k = kindOf(item.name).id, w = wetOf(item), has = (x) => (item.marks || []).includes(x);

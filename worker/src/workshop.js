@@ -241,7 +241,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
 // What people leave appears at the shrine. He walks over, looks, and decides for one thing at a time: take it to the workshop, keep it in
 // his pack, plant it, use it to make something, or leave it for now.
 // what is picked up is the same thing it was: its shape, its make and its state come with it
-const same = (it) => Object.fromEntries(['model', 'traits', 'fired', 'crop', 'fruit', 'fibre', 'wood', 'wet', 'marks', 'salt', 'salted', 'cooked', 'fungus', 'magic', 'brew', 'sea', 'art', 'made'].filter((k) => it[k] !== undefined && it[k] !== null).map((k) => [k, it[k]]));
+const same = (it) => Object.fromEntries(['model', 'traits', 'fired', 'crop', 'fruit', 'fibre', 'wood', 'wet', 'marks', 'salt', 'salted', 'cooked', 'fungus', 'magic', 'brew', 'sea', 'art', 'made', 'knot', 'base', 'done'].filter((k) => it[k] !== undefined && it[k] !== null).map((k) => [k, it[k]]));
 export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const at = doSeg(sim, 'offerings');
   if (!at || now < at.seg.start) return m;

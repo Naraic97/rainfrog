@@ -3201,3 +3201,23 @@ test('a film is not how a thing is done, and a cut vine is drying, not wilting',
   assert.equal(M.realPages([{ title: 'Moby-Dick', description: '1851 novel by Herman Melville' }, { title: 'Whale' }], 'moby dick')[0].title, 'Moby-Dick');
   const v = W.conditionOf({ name: 'a handful of long, tough vines', wet: 34 }); assert.match(v.text, /half dry/); assert.doesNotMatch(v.text, /wilt/);
 });
+
+test('a knot tied green works loose as it dries, a wetted one grips, and rawhide does the opposite', async () => {
+  const K = await import('./src/knots.js'), W = await import('./src/weathering.js'), C = await import('./src/carry.js'), h = { worked: C.worked, kindOf: W.kindOf, wetOf: W.wetOf };
+  const vine = (wet, tied) => ({ id: 'p1', name: 'a handful of long, tough vines', note: 'Green.', wet, ...(tied ? { knot: { wet: tied, at: T0 } } : {}) }), pull = (i, intent = 'to pull the knot tight and see if it holds') => K.work({ intent }, [i], h, T0 + 1);
+  // tying it is remembered, with how wet it was; a knot that failed is not
+  const p = K.note([vine(70)], ['p1'], { intent: 'to tie two strands together' }, 'He ties a plain knot and it holds.', W, T0); assert.equal(p[0].knot.wet, 70);
+  assert.ok(!K.note([vine(70)], ['p1'], { intent: 'to tie two strands together' }, 'The knot slipped out at once.', W, T0)[0].knot);
+  // tied green: fine at once, slides when half dry, gone when dry
+  const now = pull(vine(68, 70)); assert.match(now.fact, /held/);
+  const some = pull(vine(45, 70)); assert.match(some.fact, /bit and stopped/); assert.equal(some.edit.p1.knot.wet, 45);
+  assert.match(W.conditionOf(vine(30, 70)).text, /hangs open/); const off = pull(vine(30, 70)); assert.match(off.fact, /came apart in his hands/); assert.equal(off.edit.p1.knot, undefined); assert.ok('knot' in off.edit.p1);
+  // tied half dry it lasts all the way, and wet again it grips
+  assert.match(pull(vine(22, 34)).fact, /held/); assert.match(pull(vine(80, 34)).fact, /swelled/); assert.match(K.work({ intent: 'to untie the knot' }, [vine(80, 34)], h, T0).fact, /swallowed itself/);
+  // bone dry will not tie; wet skin draws up hard
+  assert.match(K.work({ intent: 'to tie two strands together' }, [vine(10)], h, T0).fact, /skin split/);
+  const skin = { id: 'p1', name: 'a strip of rawhide', wet: 10, knot: { wet: 80, at: T0 } }; assert.match(pull(skin).fact, /hard as a stone/);
+  // nothing to do with the knot is left to other rules; the one he already has is carried over as he last drew it
+  assert.equal(pull(vine(40, 70), 'to cut a strand off'), null); assert.equal(pull(vine(40)), null);
+  const m = K.carried({ pack: [{ ...vine(37.8), done: [{ at: 1, now: 'two strands joined by a plain knot' }] }] }); assert.equal(m.pack[0].knot.wet, 34.2); assert.equal(K.carried(m), m);
+});
