@@ -1,14 +1,14 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzza';
-import { heightAt } from './terrain.js?v=20261221zzza';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzza';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzza';
-import { growth } from './growth.js?v=20261221zzza';
-import * as shapesMod from './shapes.js?v=20261221zzza';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzza';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzza';
+import { HOME } from './life.js?v=20261221zzzc';
+import { heightAt } from './terrain.js?v=20261221zzzc';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzc';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzc';
+import { growth } from './growth.js?v=20261221zzzc';
+import * as shapesMod from './shapes.js?v=20261221zzzc';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzc';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzc';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 

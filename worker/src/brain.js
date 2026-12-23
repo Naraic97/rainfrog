@@ -54,6 +54,7 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 // bring the body forward and note what happened
 // what he eats, and what he makes of it. The meals are noted as he eats; the tastes are his own words, and they gently steer which food he walks to when he is hungry.
+export const METERS = /\b(?:(?:my |the )?curiosity|my (?:comfort|rest|social))\b[^.]{0,30}\b(?:full|topped|maxed|high enough|fine|low|at \d+)\b|\b(?:cafe|workbench|hill|puddle|radio|library|nook)\b[^.]{0,25}\b(?:not ready|ready (?:in|again|yet|now|soon)|be ready|used (?:too )?recently)\b|\badd little\b|\b(?:needs?|curiosity|comfort) (?:is|are) (?:already )?(?:full|met|fine)\b/i;
 export const FOOD_IDS = Object.keys(life.PLACES).filter((id) => { if (life.PLACES[id].wild) return false; const u = life.PLACES[id].uses && life.PLACES[id].uses[Object.keys(life.PLACES[id].uses)[0]]; return u && (u.restores.belly || 0) >= 10; });
 const foodOf = (id) => life.PLACES[id] ? life.PLACES[id].name : id;
 export function tasteMap(m) { const out = {}; for (const [id, t] of Object.entries(m.tastes || {})) out[id] = t.bias || 0; return out; }
@@ -583,6 +584,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (lastUses.length === 5 && lastUses.every((e) => e.place && e.place === lastUses[0].place)) parts.push(`You have been at ${lastUses[0].place} five times in a row. Staying is fine if you want to; you may also like to do something else.`);
   // he was once told of waits that are not in the world, and repeats it to himself: put right once he says it, until he stops
   if ((m.thoughts || []).slice(-8).some((t) => /\b(cool(?:ing|s|ed)? ?down|still cooling|cooldown)\b/i.test(t.text || ''))) parts.push('You wrote not long ago that places or things were cooling down. That was a mistake: nothing here has to cool down after you use it, unless it has really been in a fire. You can go back to the cafe, the workbench or anything you made whenever you like.');
+  // the same for the time he was shown his own feelings as numbers and thought of them as things to fill
+  if ((m.thoughts || []).slice(-8).some((t) => METERS.test(t.text || ''))) parts.push('You wrote not long ago as if curiosity or comfort were a jar that fills up, or as if a place had to get ready for you. They are not like that. You can want to know a thing for as long as you want to know it, and the cafe is there whenever you go in. Say what you want or feel, not how full you are of it.');
   // what he tried last time and could not do, and why, so he does not keep planning the same thing blind
   if ((m.lastProblems || []).length && now - (m.lastProblemsAt || 0) < 3 * 3_600_000 && !high.foggy(m, now)) parts.push('Last time these did not work out, and why:\n' + m.lastProblems.map((x) => `- ${x}`).join('\n') + '\nChange what you try, or leave it for now.');
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest

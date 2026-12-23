@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzza';
-import { makeSound } from './sound.js?v=20261221zzza';
-import { updateReadFx } from './readfx.js?v=20261221zzza';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzza';
-import { makeRadioUI } from './radioui.js?v=20261221zzza';
-import { dialText } from './dial.js?v=20261221zzza';
-import { renderArt } from './art.js?v=20261221zzza';
-import { renderInterestsTab } from './interests.js?v=20261221zzza';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzza';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzzc';
+import { makeSound } from './sound.js?v=20261221zzzc';
+import { updateReadFx } from './readfx.js?v=20261221zzzc';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzc';
+import { makeRadioUI } from './radioui.js?v=20261221zzzc';
+import { dialText } from './dial.js?v=20261221zzzc';
+import { renderArt } from './art.js?v=20261221zzzc';
+import { renderInterestsTab } from './interests.js?v=20261221zzzc';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzc';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -124,7 +124,7 @@ function renderActivity() {
   }
 }
 
-const dots = (n) => '●'.repeat(n) + '○'.repeat(5 - n);
+const dots = (n) => '●'.repeat(n = Math.max(0, Math.min(5, Math.round(n) || 0))) + '○'.repeat(5 - n);
 
 function renderInterests() { view.replaceChildren(); renderInterestsTab(view, data, live || {}, el, ago, mergeInterests); }
 

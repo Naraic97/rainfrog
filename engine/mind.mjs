@@ -516,16 +516,27 @@ export async function closeGifts(gifts, wake, env = process.env) {
 
 const hhmm = (t) => new Date(t).toISOString().slice(11, 16);
 
+// how his body feels, in the words a body has. He is never shown a number or told that anything is full or used up: a creature that sees its
+// own meters starts topping them up instead of living. What is well with him goes unsaid, and wanting to know things is never finished
+export function feels(needs = {}) {
+  const n = (k) => (Number.isFinite(needs[k]) ? needs[k] : 60), out = [];
+  if (n('belly') < 18) out.push('You are very hungry and it is hard to think of much else'); else if (n('belly') < 40) out.push('You are hungry'); else if (n('belly') < 58) out.push('You could eat');
+  if (n('rest') < 18) out.push('Your eyes keep closing by themselves'); else if (n('rest') < 38) out.push('You are tired');
+  if (n('comfort') < 18) out.push('Your skin is tight and sore and nowhere feels right'); else if (n('comfort') < 38) out.push('Your skin feels a bit dry and uncomfortable');
+  if (n('social') < 18) out.push('It has been very quiet, and you are lonely'); else if (n('social') < 38) out.push('You would not mind some company');
+  if (n('curiosity') < 38) out.push('You are restless, and everything near you has been looked at already');
+  return out.length ? `${out.join('. ')}.` : 'Nothing about your body is bothering you.';
+}
 export function describeBody(sim, events, n, nowMs) {
   const p = life.pose(sim, nowMs);
-  const needs = life.NEEDS.map((k) => `${k} ${Math.round(sim.needs[k])}`).join(', ');
   const mood = life.moodLabel(life.moodOf(sim.needs));
   const places = Object.entries(life.PLACES).filter(([id, pl]) => { if (!life.knows(sim, id)) return false; const u0 = Object.values(pl.uses)[0]; return !(u0.requires && !sim.abilities.includes(u0.requires)); }).map(([id, pl]) => {
     const [uid, u] = Object.entries(pl.uses)[0];
     const closed = u.requires && !sim.abilities.includes(u.requires);
     const wait = Math.max(0, Math.ceil(((sim.cooldowns[`${id}:${uid}`] || 0) - nowMs) / 60000));
-    const restores = Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ');
-    return `- ${id} (${pl.name}): ${u.doing}, ${u.minutes} min, helps ${restores}${closed ? ' [not open yet]' : wait ? ` [used recently, ready in ${wait} min]` : ''}`;
+    // only what really runs out is ever said to have: food that has been eaten, sleep he does not need, a box nobody has put anything in
+    const spent = !wait ? '' : uid === 'nap' ? ' [you have slept, and are not sleepy]' : uid === 'mail' ? ' [you looked not long ago and nothing has come since]' : life.runsOut(uid) ? ' [you have eaten what there was, and more has not come yet]' : '';
+    return `- ${id} (${pl.name}): ${u.doing}${closed ? ' [not open yet]' : spent}`;
   });
   // the last dozen things, plus any step that was refused (so it always learns why)
   const keep = new Set([...events.filter((e) => e.kind !== 'refused').slice(-12), ...events.filter((e) => e.kind === 'refused').slice(-6)]);
@@ -533,10 +544,10 @@ export function describeBody(sim, events, n, nowMs) {
   const nxt = nextAbility(n);
   const lines = [
     `It is ${life.partOfDay(nowMs)} on the island. Right now you are: ${p.label}.`,
-    `Needs (0 to 100, they drain by themselves while you are awake): ${needs}. You feel ${mood}.`,
+    `${feels(sim.needs)} You feel ${mood}.`,
     'A day on your island is six real hours long, so four island days and four nights pass in each real day; the sky follows that. You sleep for half an hour in the middle of each island night (about 05:30, 11:30, 17:30 and 23:30 UTC), in the burrow. That happens by itself.',
-    'If a need gets very low, your body goes and looks after it by itself before carrying on with your plan. When nothing is planned it potters about, strolls and visits places.',
-    life.visitorAt(nowMs, sim.seed) ? `A ${life.visitorAt(nowMs, sim.seed).kind} is visiting the island right now. It will go in about an hour. Saying hello restores your social need.` : null,
+    'If you get very hungry, tired or lonely, your body goes and sees to it by itself before carrying on with your plan. When nothing is planned it potters about, strolls and visits places.',
+    life.visitorAt(nowMs, sim.seed) ? `A ${life.visitorAt(nowMs, sim.seed).kind} is visiting the island right now. It will go in about an hour.` : null,
     'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
     (sim.things || []).length ? null : 'You have not made anything for the island yet. Things you make stay and make it yours. If something you keep coming back to suggests one, make one small thing this wake: write a little module in docs/things/ (and list it in docs/things.json), or a sound in docs/sounds.json if your skills allow it. Small and finished is better than big.',
     life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. Rain suits you; cold and heat wear you down, and shelter helps.` : null,

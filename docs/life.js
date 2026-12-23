@@ -321,6 +321,7 @@ function practise(s, use, done, thing) {
 // A bench, a cup, a cafe or a pond is never "cooling down". (The waits still steer what he does by himself, so that he does not go round in a ring.)
 const EATEN = (n) => `you ate at ${n} not long ago, and there is little left there until more comes`;
 const RUNS_OUT = { feed: EATEN, forage: EATEN, grub: EATEN, pick: EATEN, comb: EATEN, rootle: EATEN, nap: () => 'you have only just had a nap and are not sleepy', mail: () => 'you looked in the mailbox a little while ago and nothing has come since' };
+export const runsOut = (use) => !!RUNS_OUT[use];
 function thingsHere(s) { return (s.things || []).filter((x) => x && THING_USES[x.kind] && x.state !== 'dead' && (x.at === undefined || x.at <= s.t)); }
 export function thingsList(s, now) {
   const here = thingsHere({ ...s, t: now });
@@ -328,7 +329,7 @@ export function thingsList(s, now) {
   return ['Things you made or were given, which you can touch with a step like "touch bench" or "touch <its name>":',
     ...here.slice(0, 14).map((x) => {
       const u = usesOf(x);
-      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}, ${u.minutes} min, helps ${Object.entries(u.restores).map(([k, v]) => `${k} +${v}`).join(', ')}${playable(x) ? ' [it really plays: "play <its name> x.xX.x.o." lets you choose the rhythm, x a beat, X a hard one, o a soft tap, . a rest]' : ''}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}`;
+      return `- ${x.kind}${x.name ? ` "${x.name}"` : ''}: ${u.doing}${playable(x) ? ' [it really plays: "play <its name> x.xX.x.o." lets you choose the rhythm, x a beat, X a hard one, o a soft tap, . a rest]' : ''}${x.state === 'wilting' ? ' [wilting: it needs water, and tending it waters it]' : ''}`;
     })];
 }
 // find a thing by its id, its name, or its kind (the nearest one that is free)
@@ -591,10 +592,10 @@ function walkSeg(from, to, start) {
 }
 
 // going to the internet cafe is going to use it: he does not have to say "use" for the screen to be of any use to him,
-// unless he has only just used it, when it is just a visit
+// however lately he was last there: the screen does not need a rest
 function cafeReady(s, place = 'cafe') {
   const id = firstUse(place), u = useOf(place, id);
-  return !!u && (!u.requires || s.abilities.includes(u.requires)) && !((s.cooldowns[`${place}:${id}`] || 0) > s.t);
+  return !!u && (!u.requires || s.abilities.includes(u.requires));
 }
 
 // does the straight walk a -> b cross the cafe's walls (a box a little bigger than the building)?
