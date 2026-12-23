@@ -593,6 +593,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of artwork.artLines(m)) parts.push(l);
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}${Object.values(m.reading || {}).length ? `You have opened: ${Object.values(m.reading).slice(-8).map((b) => `"${b.title}" (${b.done ? 'read to the end' : 'not finished'})`).join(', ')}. Each time you sit down with one it goes on from where you stopped, so it is a new piece of it. ` : ''}To read one, sit in the nook, or LOOK UP library: and its title.`);
   for (const l of programmeLines(m, now)) parts.push(l);
+  for (const l of bitLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
   for (const l of noticeLines(m, now)) parts.push(l);
   for (const l of lessonLines(m)) parts.push(l);
@@ -1505,12 +1506,13 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
 }
 // something of his own that would hold a small quick thing: it helps in the shallows, whatever he calls it
 export const gearOf = (m) => { const g = [...(m.pack || []), ...(m.out || []).filter((o) => o.place === 'shallows' || o.place === 'pond')].find((i) => i.made && /\b(net|trap|basket|scoop|sieve|snare|creel)\b/i.test(i.name)); return g ? g.name : null; };
+export const bitLines = (m, now) => { const b = ((m.radio && m.radio.bits) || []).filter((x) => now - x.at < 5 * 3600_000).slice(-5); return b.length ? [`Bits that have reached you from the radio while you were at other things (you were only half listening):\n${b.map((x) => `- ${x.station}: ${x.text}`).join('\n')}`] : []; };
 // what he is following on the radio at this moment, or the last whole programme he sat through
 export function programmeLines(m, now) {
   const f = m.radio && m.radio.follow;
   if (f && f.notes.length && !f.done && now - f.notes.at(-1).at < 6 * 60_000) return [`You are following a programme on ${f.station}, from beginning to end as it goes along. So far: ${f.notes.slice(-8).map((n) => n.text).join(' ')} It is still going. Using the radio again carries on with it.`];
   const p = ((m.radio && m.radio.programmes) || []).at(-1);
-  return p && now - p.at < 36 * 3600_000 ? [`The last thing you sat and listened to all the way along (${p.station}, about ${p.minutes} minutes): ${p.text}`] : [];
+  return p && now - p.at < 36 * 3600_000 ? [`The last thing you sat and listened to all the way along (${p.station}, about ${p.minutes} minutes): ${p.text}${(p.kept || []).length ? `\nWhat you kept from it:\n${p.kept.map((x) => `- ${x}`).join('\n')}` : ''}${p.wonder ? `\nWhat it left you wanting to know: ${p.wonder}` : ''}`] : [];
 }
 // ---------- further out ----------
 export const unnamed = (sim) => ((sim && sim.found) || []).find((id) => life.PLACES[id] && !(sim.names && sim.names[id])) || null;

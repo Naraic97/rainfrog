@@ -1,7 +1,7 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { PLACES as LAND } from './life.js?v=20261221zzzzzr';
-import { BANDS } from './radio.js?v=20261221zzzzzr';
+import { PLACES as LAND } from './life.js?v=20261221zzzzzt';
+import { BANDS } from './radio.js?v=20261221zzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -30,7 +30,7 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     const rec = (R.recent || []).slice().reverse().slice(0, 4);
     if (rec.length) { wr.append(el('p', 'k', 'Lately it listened to:')); for (const e of rec) wr.append(el('p', 'quiet', `${ago(e.at)}: ${BANDS[e.band].name}${e.title ? ' · ' + e.title : ''}${e.solved ? ' (worked out the signal)' : ''}`)); }
     if (R.follow && R.follow.live) { wr.append(el('p', 'k', `Following along on ${R.follow.station}:`)); for (const n of R.follow.notes.slice(-4)) wr.append(el('p', 'quiet', n.text)); }
-    if ((R.programmes || []).length) { wr.append(el('p', 'k', 'What it has sat and listened to:')); for (const p of R.programmes.slice().reverse()) { wr.append(el('p', '', `${ago(p.at)}, ${p.station}, ${p.minutes} minutes. ${p.text}`)); if (p.mine) wr.append(el('p', 'quiet', `“${p.mine}”`)); } }
+    if ((R.programmes || []).length) { wr.append(el('p', 'k', 'What it has sat and listened to:')); for (const p of R.programmes.slice().reverse()) { wr.append(el('p', '', `${ago(p.at)}, ${p.station}, ${p.minutes} minutes. ${p.text}`)); for (const k of p.kept || []) wr.append(el('p', 'k', `kept: ${k}`)); if (p.wonder) wr.append(el('p', 'k', `wants to know: ${p.wonder}`)); if (p.mine) wr.append(el('p', 'quiet', `“${p.mine}”`)); } }
     view.append(wr);
     const wk = el('div', 'entry');
     wk.append(el('h2', '', 'WORKSHOP'));
@@ -118,8 +118,8 @@ if (L.tech.groups) { const n = L.tech.groups.flatMap((g) => g.items), d = n.filt
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zzzzzr';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzr';
+import * as life from './life.js?v=20261221zzzzzt';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzt';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;

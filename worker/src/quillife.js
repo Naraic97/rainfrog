@@ -98,7 +98,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
     if (got) { q = { ...q, things: [...(q.things || []), { name: got[0], note: got[1], at: now, from: 'found', ...(got[2] ? { model: got[2] } : {}) }].slice(-7) }; came = `Found ${got[0]}. ${got[1]} Took it home.`; }
   }
   if (d.give && (q.things || []).length) { const t = q.things[0], r = give({ ...out, quill: q }, t); if (r) { out = r; q = { ...r.quill, things: (q.things || []).slice(1), gaveAt: now, doing: null }; came = `Left ${t.name} for the frog and went before anybody could make a thing of it.`; } else came = 'Got there and thought better of it. Brought it home again.'; }
-  q = { ...q, did: [...(q.did || []), { at: now, kind: o.kind, where: o.where, what: `${o.text ? `did what he had in mind (${o.text.replace(/[.\s]+$/, '').slice(0, 130)})` : o.name ? `had a nose round the frog's ${String(o.name).replace(/^(a|an|the)\s+/i, '')}` : d.say}${ROUNDS[o.where] ? ` by ${ROUNDS[o.where]}` : o.where === 'hedge' ? ' along the hedge' : ''}`, came }].slice(-10), lastThinkAt: 0 };
+  q = { ...q, did: [...(q.did || []), { at: now, kind: o.kind, where: o.where, what: `${o.text ? `did what he had in mind (${o.text.replace(/[.\s]+$/, '').slice(0, 130)})` : o.name ? `had a nose round the frog's ${String(o.name).replace(/^(a|an|the)\s+/i, '')}` : d.say}${ROUNDS[o.where] ? ` by ${ROUNDS[o.where]}` : o.where === 'hedge' ? ' along the hedge' : ''}`, came }].slice(-10), lastThinkAt: 0, thinkTryAt: 0 }; // done, or awake again: he makes up his mind what is next there and then
   if (q.plan && now - q.plan.at > 8 * H) q = { ...q, plan: null };
   return { ...out, quill: q };
 }

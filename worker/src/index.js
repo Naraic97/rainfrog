@@ -11,7 +11,7 @@ import { worldStep } from './worldstep.js';
 import { run, runAsync, mend, fit } from './steady.js';
 import { drawStep, artWeather } from './art.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
-import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
+import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -143,10 +143,10 @@ export class Frog {
 
   async followRadio() {
     if (!this.env.GEMINI_API_KEY) return;
-    const { sim, m } = await this.snapshot(), w = followWant(sim, m, Date.now());
+    const { sim, m } = await this.snapshot(), w = followWant(sim, m, Date.now()) || overhearWant(sim, m, Date.now());
     if (!w) return;
     const got = await followHear(w, this.env);
-    await this.locked(async () => { const s = this.state.storage, cur = await s.get('mind'); if (cur) await s.put('mind', followNote(cur, w, got, Date.now())); });
+    await this.locked(async () => { const s = this.state.storage, cur = await s.get('mind'); if (cur) await s.put('mind', (w.over ? overhearNote : followNote)(cur, w, got, Date.now())); });
   }
 
   async fetch(request) {

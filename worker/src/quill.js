@@ -128,7 +128,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   if (JSON.stringify(q) !== JSON.stringify(m.quill)) m = { ...m, quill: q };
   if (!hasModel(env) || now < q.thinkTryAt || now - q.lastThinkAt < THINK_EVERY_MS) return m;
   const hour = new Date(now).getUTCHours();
-  if (qat(m, now, sim).asleep) return { ...m, quill: { ...q, thinkTryAt: now + 30 * 60_000 } }; // asleep in his den: the same body clock the page draws (01:00 to 05:00 UTC)
+  if (qat(m, now, sim).asleep) return { ...m, quill: { ...q, thinkTryAt: q.doing && q.doing.end > now ? q.doing.end : now + 30 * 60_000 } }; // asleep in his den: the same body clock the page draws (01:00 to 05:00 UTC)
   const system = [
     `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island, with a life of your own: you forage, wander, collect, notice things and get curious. You are a bit gruff and shy, warm underneath.`,
     HEDGEHOG, `How you sound (said of you by others): ${QUILL_VOICE}.`,

@@ -136,7 +136,21 @@ export function followWant(sim, m, now) {
   if (r.hearDay === day && (r.hears || 0) >= HEAR_PER_DAY) return null;
   return { stream: r.now.stream, station: (r.now.station && r.now.station.name) || r.now.title || 'the radio', after: f ? f.piece || null : null, soFar: f && f.notes.length ? f.notes.slice(-7).map((n) => n.text).join(' ').slice(-1800) : r.now.heard || '' };
 }
-export async function followHear(w, env, fetchFn = fetch) { return hearClip({ stream: w.stream }, env, fetchFn, 45_000, { soFar: w.soFar, after: w.after, pieces: 10 }); }
+// the radio is on and he is busy near it: he does not follow it, but bits of it reach him all the same
+export const OVERHEAR_EVERY_MS = 4 * 60_000, OVERHEAR_CAP = Math.round(HEAR_PER_DAY * 0.75);
+export function overhearWant(sim, m, now) {
+  const r = m.radio, h = r && r.house, name = h && ((h.station && h.station.name) || h.title); if (!r || !h || !h.stream || !(r.keep && r.keep.until > now) || doSeg(sim, 'listen') || ((r.shut || {})[name] || 0) > now || now - (r.overAt || 0) < OVERHEAR_EVERY_MS) return null;
+  if (r.hearDay === Math.floor(now / 86400000) && (r.hears || 0) >= OVERHEAR_CAP) return null; // what is left is for when he really sits down to it
+  const p = life.pose(sim, now), P = life.PLACES.radio; if (p.sleeping || ['sleep', 'nap', 'walk', 'swim', 'soak', 'catch'].includes(p.mode) || Math.hypot(p.x - P.x, p.z - P.z) > 9) return null;
+  return { over: true, stream: h.stream, station: name || 'the radio', soFar: '', doing: p.label };
+}
+export function overhearNote(m, w, got, now) {
+  const r = m.radio; if (!r) return m; const day = Math.floor(now / 86400000), base = { ...r, overAt: now, hearDay: day, hears: (r.hearDay === day ? r.hears || 0 : 0) + 1 }, text = got && got.text;
+  if (!text) return { ...m, radio: base }; if (SHUT.test(text)) return { ...m, radio: { ...base, shut: { ...(r.shut || {}), [w.station]: now + 2 * 3600_000 } } };
+  const out = { ...m, radio: { ...base, bits: [...(r.bits || []), { at: now, station: w.station, text: mind.clip(text, 420) }].slice(-10) } };
+  return now - (r.bitToldAt || 0) < 25 * 60_000 ? out : addEvent({ ...out, radio: { ...out.radio, bitToldAt: now } }, { t: now, kind: 'radio', label: `half heard ${w.station} while he was busy`, text: mind.clip(text, 420) });
+}
+export async function followHear(w, env, fetchFn = fetch) { return hearClip({ stream: w.stream }, env, fetchFn, 45_000, { soFar: w.soFar, after: w.after, pieces: w.over ? 6 : 10 }); }
 export function followNote(m, w, got, now) {
   const r = m.radio; if (!r) return m;
   const day = Math.floor(now / 86400000), old = r.follow && r.follow.stream === w.stream && now - (r.follow.last || r.follow.start) < 12 * 60_000 ? r.follow : { stream: w.stream, station: w.station, start: now, notes: [] };
@@ -153,16 +167,17 @@ export async function followEnd(sim, m, now, env, fetchFn = fetch) {
   if (now < (f.tryAt || 0)) return { sim, m };
   const minutes = Math.max(1, Math.round((f.last - f.start) / 60_000) + 1), stays = f.stays || 0;
   const res = await ask(['You are a small rain frog who has been sitting by the radio in your workshop, listening. You look back over what you followed.', mind.NAIVE,
-    'Reply in exactly this form:', 'WHOLE: <two to four plain sentences: what it was about from beginning to end, or how the music went, as you understood it>', 'MINE: <one or two sentences, first person: what you make of it, what puzzled you, or what it gives you an idea for>', 'STAY: <yes if you want to keep listening to the rest now, or no>'].join('\n'),
+    'Reply in exactly this form:', 'WHOLE: <two to four plain sentences: what it was about from beginning to end, or how the music went, as you understood it>', 'MINE: <one or two sentences, first person: what you make of it, what puzzled you, or what it gives you an idea for>', 'KEEP: <up to four separate things out of it that are worth remembering, with | between them: something you did not know, a word and what it seems to mean, how something is done, what somebody did and what came of it, a sound you would know again. Particular things, not that it was nice. Or none>', 'WONDER: <one thing it makes you want to find out, or try, in your own words, or none>', 'STAY: <yes if you want to keep listening to the rest now, or no>'].join('\n'),
   `You listened to ${f.station} for about ${minutes} minutes. What you heard, in order:\n${f.notes.map((n) => `- ${n.text}`).join('\n')}`, env, fetchFn);
   const line = (k) => { const x = String((res && res.text) || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; };
   const whole = mind.clip(line('WHOLE'), 700), mine = mind.clip(line('MINE'), 400);
   if (!whole) return { sim, m: { ...m, radio: { ...m.radio, follow: { ...f, tryAt: now + 4 * 60_000 } } } };
+  const kept = line('KEEP').split('|').map((x) => mind.clip(x.trim(), 220)).filter((x) => x.length > 8 && !mind.isEmptyAnswer(x)).slice(0, 4), w0 = mind.clip(line('WONDER'), 220), wonder = w0 && !mind.isEmptyAnswer(w0) ? w0 : null;
   const stay = /^yes/i.test(line('STAY')) && at && stays < 3; // up to about an hour and a half at one sitting
-  const programme = { at: now, station: f.station, minutes, text: whole, mine };
+  const programme = { at: now, station: f.station, minutes, text: whole, mine, ...(kept.length ? { kept } : {}), ...(wonder ? { wonder } : {}) };
   const programmes = [...(m.radio.programmes || []).filter((p) => !(stays && p.station === f.station && now - p.at < 40 * 60_000)), programme].slice(-10);
-  let out = { ...m, radio: { ...m.radio, programmes, follow: stay ? { ...f, stays: stays + 1, tryAt: now + 3 * 60_000 } : { ...f, done: true } }, lessons: addLesson(m.lessons, { at: now, by: 'radio', text: `${f.station}: ${whole}` }) };
-  out = addEvent(out, { t: now, kind: 'radio', label: `listened to ${f.station} for ${minutes} minutes: ${whole}`, text: mine || null });
+  let out = { ...m, radio: { ...m.radio, programmes, follow: stay ? { ...f, stays: stays + 1, tryAt: now + 3 * 60_000 } : { ...f, done: true } }, lessons: [whole, ...kept].reduce((L, x) => addLesson(L, { at: now, by: 'radio', text: `${f.station}: ${x}` }), m.lessons) };
+  out = addEvent(out, { t: now, kind: 'radio', label: `listened to ${f.station} for ${minutes} minutes: ${whole}`, text: [mine, kept.length ? `Kept: ${kept.join(' / ')}` : '', wonder ? `Wants to know: ${wonder}` : ''].filter(Boolean).join(' ') || null });
   out = practiseOn(out, learnedFrom(sim, out, `${whole} ${mine}`), 3);
   return { sim: stay ? { ...sim, cooldowns: { ...(sim.cooldowns || {}), 'radio:listen': 0 }, queue: [{ a: 'use', place: 'radio' }, ...(sim.queue || [])].slice(0, 8), radioStay: f.stream } : sim, m: out };
 }
