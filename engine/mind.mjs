@@ -178,8 +178,10 @@ export function parseLookups(text) {
   return String(text || '').split('\n').map((l) => clean(l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, ''), 80)).filter(Boolean).slice(0, 3);
 }
 
-async function getJson(url, ms = 8000) {
+async function getJson(url, ms = 8000, again = false) {
   const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project, GitHub Actions)', Accept: 'application/json' } });
+  // asked to slow down: wait a moment and ask once more
+  if (r.status === 429 && !again) { await new Promise((f) => setTimeout(f, 2500)); return getJson(url, ms, true); }
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -319,7 +321,9 @@ export function methodPassage(plain, q = '') {
   // when the question has words in it, the section that talks about them comes first; a section that does not is not an answer
   const onTopic = stems.length ? long.filter((x) => stemHits(stems, `${x.h} ${x.b}`) > 0).sort((a, b) => stemHits(stems, `${b.h} ${b.b}`) - stemHits(stems, `${a.h} ${a.b}`)) : long;
   if (stems.length && !onTopic.length) return '';
-  const pick = onTopic.find((x) => /method|technique|process|production|making|manufactur|preparation|procedure|construction|how|use|usage|working|build|strik|tool/i.test(x.h)) || onTopic.find((x) => !skip.test(x.h)) || (stems.length ? onTopic[0] : null);
+  // asked how to grow a thing, the part about growing it is the answer, whatever else mentions it
+  const grow = /\b(grow\w*|plant\w*|sow\w*|seeds?|garden\w*)\b/i.test(q) && long.find((x) => /cultivat|growing|planting|sowing|propagat|agricultur/i.test(x.h));
+  const pick = grow || onTopic.find((x) => /method|technique|process|production|making|manufactur|preparation|procedure|construction|how|use|usage|working|build|strik|tool/i.test(x.h)) || onTopic.find((x) => !skip.test(x.h)) || (stems.length ? onTopic[0] : null);
   if (pick) return readable(`${pick.h}. ${pick.b}`, 4500);
   return '';
 }

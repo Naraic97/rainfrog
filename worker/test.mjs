@@ -3286,3 +3286,10 @@ test('he reads the real page, word for word, a part at a time, and can read on o
     assert.ok((await visit(brain.emptyMind(), 'read on')).browsing.at, 'reading on with nothing begun is no trouble');
   } finally { globalThis.fetch = old; }
 });
+
+test('asking how opens the right page at the right place', async () => {
+  const M = await import('../engine/mind.mjs'), old = globalThis.fetch, long = (w) => `${w} `.repeat(60);
+  const text = { Flint: `Flint is a stone.\n\n== Uses ==\n${long('striking flint gives sparks.')}`, 'Flint sit-down strike': `A strike.\n\n== The strike ==\n${long('striking workers in Flint.')}`, Hemp: `Hemp is a plant.\n\n== Food ==\n${long('hemp seeds are food.')}\n\n== Cultivation ==\n${long('Hemp is sown close together.')}` };
+  let slow = 1; globalThis.fetch = async (u) => { u = decodeURIComponent(String(u)); if (slow) { slow = 0; return { ok: false, status: 429, json: async () => ({}) }; } const P = (t, d) => ({ key: t, title: t, description: d }); const b = u.includes('search/page') ? { pages: /q=flint/.test(u) ? [P('Flint', 'Kind of quartz')] : /flint/.test(u) ? [P('Flint sit-down strike', '1936–1937 strike'), P('Flint water crisis', 'Public health crisis')] : [P('Hemp', 'Plant')] } : { query: { pages: { 1: { title: Object.keys(text).find((k) => u.endsWith(`titles=${k}`)), extract: text[Object.keys(text).find((k) => u.endsWith(`titles=${k}`))] } } } }; return { ok: true, status: 200, json: async () => b }; };
+  try { const f = await M.browse('how: striking flint', { paged: true }); assert.equal(f.title, 'Flint'); const h = await M.browse('how: growing hemp seeds', { paged: true }); assert.match(h.extract, /sown close together/); } finally { globalThis.fetch = old; }
+});
