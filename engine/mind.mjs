@@ -390,9 +390,9 @@ async function browseOnce(topic, opts = {}) {
       if (!pages.length) return none();
       out.results = pages.map((p) => text(p.title, 80)).filter(Boolean);
       const stems = queryStems(q);
-      let best = null;
+      let best = null, missed = 0;
       for (const pg of pages.slice(0, 4)) {
-        const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(pg.title)}`).catch(() => null);
+        const d = await getJson(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=${encodeURIComponent(pg.title)}`).catch(() => { missed += 1; return null; });
         const page = d && d.query && Object.values(d.query.pages || {})[0];
         const passage = methodPassage(page && page.extract, q);
         if (!passage) continue;
@@ -403,6 +403,7 @@ async function browseOnce(topic, opts = {}) {
       if (best) { out.title = `${text(best.page.title, 80)}: how it is done`; out.extract = best.passage; out.url = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(best.page.title).replace(/ /g, '_'))}`; }
       // the page itself, opened at the part that tells how, so he can go on from there
       if (best && opts.paged) { const name = String(best.page.title), parts = articleParts(best.page.extract), h = best.passage.split('. ')[0]; if (parts.length) { out.title = text(name, 100); const n = (opts.pages || {})[name]; putPart(out, name, parts, n ? openPart(parts, { next: n }) : openPart(parts, { heading: h })); } }
+      if (!out.extract && missed) { out.error = 'The page would not load just now. It is still there for another time.'; return out; }
       if (!out.extract) return none();
     } else if (source === 'dictionary') {
       const base = opts.dictBase || 'https://en.wiktionary.org';
