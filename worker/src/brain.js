@@ -156,7 +156,8 @@ export const WILT_AFTER_MS = 30 * HOUR_MS, DIE_AFTER_MS = 50 * HOUR_MS, TIDY_AFT
 export function allInterests(m, memory = null) {
   const file = (memory && memory.interests && memory.interests.interests) || m.fileInterests || [];
   const out = [];
-  for (const i of [...(m.interests || []), ...file]) {
+  for (const i0 of [...(m.interests || []), ...file]) {
+    const i = /,/.test(i0.name || '') ? { ...i0, name: i0.name.split(',')[0].trim() } : i0; // one thing, not a list of what was talked about
     const key = life.interestKey(i.name);
     if (!key || /^=/.test(String(i.name).trim())) continue;
     const have = out.find((x) => life.interestKey(x.name) === key);
@@ -168,6 +169,11 @@ export function allInterests(m, memory = null) {
 export function skillsOf(sim, m, memory = null) {
   const list = allInterests(m, memory);
   return life.skillList(list, sim.xp || {}, life.skillExtra(list, m.practice || {}, m.codingXp || 0));
+}
+// what he can do: what he is into now, and what he once practised and has let go quiet. Losing interest in a thing does not take the knack away
+export function ableOf(sim, m, memory = null) {
+  const now = skillsOf(sim, m, memory), have = new Set(now.map((k) => k.key)), xp = {}; for (const src of [sim.xp || {}, m.practice || {}]) for (const [k, v] of Object.entries(src)) if (Number.isFinite(v)) xp[k] = (xp[k] || 0) + v;
+  return [...now, ...Object.entries(xp).filter(([k, v]) => !have.has(k) && life.levelOf(v) > 0).map(([key, v]) => ({ key, name: key.replace(/[-_]+/g, ' '), xp: v, level: life.levelOf(v), quiet: true }))];
 }
 // practice that does not happen in the body (looking things up, thinking, making) is kept on the mind, per interest
 export function practiseOn(m, keys, amount) {
@@ -272,7 +278,7 @@ export const inWorkshopZone = (x, z) => Math.hypot(x - life.PLACES.workshop.x, z
 export const isWorkshopWork = (c) => WORKSHOP_WORK.test(`${(c && c.name) || ''} ${(c && c.desc) || ''} ${(c && c.for) || ''}`);
 export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const have = m.creations || [];
-  const can = opts.force ? { ok: true } : life.canMake(spec.kind, skillsOf(sim, m, memory));
+  const can = opts.force ? { ok: true } : life.canMake(spec.kind, ableOf(sim, m, memory));
   if (!can.ok) return { error: `MAKE: you cannot make ${article(spec.kind)} ${spec.kind} yet. You still need ${can.missing.join(' and ')}. You get better at the things you are interested in by doing things about them.` };
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
@@ -464,7 +470,7 @@ function labLines(m) {
 
 export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const canMake = now - (m.lastMakeAt || 0) >= MAKE_EVERY_MS && (m.creations || []).length < MAX_CREATIONS;
-  const sk = skillsOf(sim, m, memory);
+  const sk = ableOf(sim, m, memory);
   const unlocked = [], locked = [];
   for (const k of CREATION_KINDS) {
     if (k === 'lantern' && !fire.lit(m)) continue; // nothing glows until he has a fire of his own
