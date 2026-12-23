@@ -1,29 +1,29 @@
 {
-  "at": 1798049811547,
-  "x": 4.2,
-  "z": 5.8,
-  "yaw": 0.14,
-  "near": "the puddle",
+  "at": 1798056978246,
+  "x": -11.83,
+  "z": -2.01,
+  "yaw": 2.53,
+  "near": "the internet cafe",
   "inCafe": false,
   "views": {
-    "ahead": "A dark blue night sky sits above the rolling green ground. In the foreground, pale blue-grey water is bordered by a curved row of grey stones. A brown clay pot with a handle sits on the left near a small grey rock, and a round green bush stands in the middle.",
-    "to your right": "A tall dark green pine rises near the centre-right, with a shorter pine and a few birches further back. White daisies grow in front of a large round green bush, and pale water fills the bottom of the picture. Far to the right, a low building has a red-and-white striped awning and a sign with the letters \"NET C\", with small string lights along its roof.",
-    "behind you": "Grey stones line the edge of the pale water at the bottom of the picture. A round green dome, dotted with small lights, sits beside a stack of brown rounds. Blue and white flowers fill the foreground, and at the far left a building with a red-and-white awning has a sign reading \"NET CAFE\".",
-    "to your left": "Pale water fills the bottom of the picture. Orange-tipped and white daisies and blue flowers grow in the foreground. A round green bush sits in the middle, and a birch with green leaves and pink flowers at its base stands on the right under a dark sky.",
-    "above": "This is a view from high above, showing a round green island. A round blue pond with a green clump sits at the upper right, and a small building with a red-and-white striped edge stands at the upper left. A thin blue stream winds along the left edge, and a ring of grey stones with an orange centre lies near the bottom middle. Dark green trees are scattered around the edge."
+    "ahead": "A grassy path runs straight ahead between tall trees and bushes with red berries. A pale grey rock sits by the path, and a tall tan wall with a dark brown frame runs along the right side. A terracotta pot rim fills the bottom-left corner, and the sky is pale.",
+    "to your right": "A tan wall with a dark brown beam stands close on the left. Beyond it, several round terracotta tubs sit on the grass, and a clay jug stands near the right. Dark green pines and light trees line the far background under a pale sky.",
+    "behind you": "A brown wall stands on the left, with a grey rock in front of its bottom edge. A tall dark green pine stands close on the right, and its trunk is thick and brown. Small trees and purple flowers are scattered across the grassy slope, and the sky is pale.",
+    "to your left": "A terracotta pot fills the lower right, with a small round-topped tree rising behind it. A low, leafy green bush sits on the left, and a few grey and purple rocks are scattered across the grass. A small orange and grey shape lies on the grass in the distance, under a pale sky.",
+    "above": "This is a view from high above the island, which is round and green. A blue pond sits at the top right, and a smaller blue pond sits in the lower middle. A thin blue stream winds down the left edge, and a building with a red and white striped edge is in the upper left. Trees ring the outside of the island."
   },
   "made": [
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A large brown oval lump rests beside a pool ringed with grey stones on the right. White daisies, blue flowers, and red-orange poppies fill the foreground. A thin, pale stick stands upright near the middle, and a birch trunk rises at the back."
+      "text": "A thin pale twig with a few green leaves stands in the middle of the picture. White daisies with yellow centres fill the front, and blue bell flowers and orange poppies grow on the left. A small pond with a rim of grey stones lies on the right, with a terracotta pot and a green bush behind it."
     },
     {
       "id": "cmy046e4f",
       "kind": "build",
       "name": "low stone wind screen",
-      "text": "A low, curved wall of grey and brown stones stands on the grass, about knee-high. Dark blue water fills the background beyond a p"
+      "text": "A low wall of grey stones curves across the grass, with a terracotta pot sitting on top at its far end. A small stack of three grey stones stands on the left, and orange poppies grow around it. Blue flowers are at the right edge, and a grassy mound rises in the background under a pale sky."
     }
   ]
 }

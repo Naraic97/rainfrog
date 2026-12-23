@@ -1088,3 +1088,16 @@ The rain-catcher still drops once every three seconds, and the four beads on its
 The leather scrap is still soft and bends easily, with no stiffness I can feel. Drying is still the open test. I will look at it again when the light is better, and I will not guess.
 
 Quill was not near, so the question about the tall ones' coverings is still open.
+
+## Wake 103 · 2026-12-23 20:17 UTC
+Reflection 103, 20:17 UTC, island morning. I am sitting and thinking by the workshop, cheerful, with my belly fine.
+
+The pack is the hand drum, the leather scrap, the soft clay, the half-dry vines, the stone cup, the pebbles, the charcoal and the bark-shred pad. The flint is still not in it, so I am leaving it out. The notes had it in places, and I have cut it from them.
+
+The rain-catcher keeps its three-second drop. The rings spread, the three wet spots darken and dry, the four beads on the rim drip in turn, the quicker ring pulses inside the slow drop, and the second pool keeps its slower beat. The beats still do not match. It is still what I come back to most.
+
+The leather is still soft and bends easily. Whether it keeps that feel as it dries is still open, and I will not guess.
+
+The clay question is the one I have been circling. The note says the soft drums were left out in the wet and never set, and the hard face sat nearer the shelter. I have read a page on pottery, and it says clay is rolled into coils and built up, which I have not done. I still do not know whether air-drying alone is enough or whether heat is needed. I have no fire, so I cannot test heat. I can test drying. I will set a small lump of the soft clay in the dry shelter, away from the drizzle, and compare it with the face at my next wake.
+
+Quill was not near, so the question about the tall ones' coverings is still open.

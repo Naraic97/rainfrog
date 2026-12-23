@@ -1,431 +1,6 @@
 {
  "events": [
   {
-   "t": 1798037509002.6736,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798037512865,
-   "kind": "browse",
-   "label": "read a bit of Just So Stories in the cafe reading nook (looked up “library: rawhide and drum skins”)",
-   "text": "From the start: Produced by David Reed JUST SO STORIES By Rudyard Kipling TABLE OF CONTENTS: HOW THE WHALE GOT HIS THROAT HOW THE CAMEL GOT HIS HUMP HOW THE RHINOCEROS GOT HIS SKIN HOW THE LEOPARD GOT HIS SPOTS THE ELEPHANT’S CHILD THE SING-SONG OF OLD MAN KANGAROO THE BEGINNING OF THE ARMADILLOS HOW THE FIRST…"
-  },
-  {
-   "t": 1798037989002.6736,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798038007373,
-   "kind": "browse",
-   "label": "read a bit of Just So Stories in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: Then the Whale stood up on his tail and said, ‘I’m hungry.’ And the small ‘Stute Fish said in a small ‘stute voice, ‘Noble and generous Cetacean, have you ever tasted Man?’ ‘No,’ said the Whale. ‘What is it like?’ ‘Nice,’ said the small ‘Stute Fish. ‘Nice but nubbly.’ ‘Then fetch me…"
-  },
-  {
-   "t": 1798038249242,
-   "kind": "weathered",
-   "label": "noticed that a small hand drum in my pack is now dry, with the skin just as tight as it was tied",
-   "text": null
-  },
-  {
-   "t": 1798038469002.6736,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I wonder whether the minnow bites before the rain stops.\""
-  },
-  {
-   "t": 1798038829002.6736,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798038858635,
-   "kind": "browse",
-   "label": "read about Hedgehog at the cafe (looked up “wikipedia: Hedgehog”)",
-   "text": "A hedgehog is a spiny mammal of the subfamily Erinaceinae, in the eulipotyphlan family Erinaceidae. There are 17 species of hedgehog in five genera found throughout parts of Europe, Asia, and Africa, and in New Zealand by introduction. There are no hedgehogs native to Australia and no living species native to the…"
-  },
-  {
-   "t": 1798038919438,
-   "kind": "skill",
-   "label": "got better at hedgehogs (level 4)",
-   "text": null
-  },
-  {
-   "t": 1798039132779.6748,
-   "kind": "instinct",
-   "text": "feeling hungry, so it went to the bug patch before carrying on"
-  },
-  {
-   "t": 1798039132779.6748,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798039742545.334,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798039773353.9595,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798039893353.9595,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798039924162.585,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798039924162.585,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a mouse",
-   "text": null
-  },
-  {
-   "t": 1798040169001.1829,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello, little mouse"
-  },
-  {
-   "t": 1798040175001.1829,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798040210168.98,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798040570168.98,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798040752319.741,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798040820624,
-   "kind": "browse",
-   "label": "read about Rawhide (material) at the cafe (looked up “how: softening rawhide by hand”)",
-   "text": "Hammers Soft hammers, or mallets, are also made with rolled rawhide dipped in shellac: these hammers are mostly used to work soft metals without marring them (by jewelers, brass instrument repairmen, boilermakers etc.). Shoes Traditional gaucho's \"boots\" are made with horse feet rawhide. Gauchos skin the animal and…"
-  },
-  {
-   "t": 1798041070864.1692,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798041107794.2854,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798041258762,
-   "kind": "make",
-   "label": "added to low stone wind screen (2 of 6)",
-   "text": null
-  },
-  {
-   "t": 1798041287794.2854,
-   "kind": "refused",
-   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798041287794.2854,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798041320075.9204,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798041502495.6692,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798041512424,
-   "kind": "make",
-   "label": "tried I hope to find out whether wetting the soft leather and working it by hand keeps it soft as it dries…",
-   "text": "He dips the wet leather into the puddle and works it between his fingers, kneading and rubbing it under the water. The mud darkens further into its face, the water clouds brown around his hands, and the tiny insects scatter. The leather stays limp and bends easily the whole time, and he cannot tell from this how it will dry."
-  },
-  {
-   "t": 1798041529880.8157,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798041709880.8157,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I made the stone rim to hold the edge of the puddle in one place, so the water does not spread out into the grass."
-  },
-  {
-   "t": 1798041719000.8157,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I also like sitting by it, where the drips and the rings are easy to watch."
-  },
-  {
-   "t": 1798041725000.8157,
-   "kind": "refused",
-   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798041725000.8157,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798041766049,
-   "kind": "browse",
-   "label": "read about Rawhide (material) at the cafe (looked up “how: softening rawhide by hand”)",
-   "text": "Hammers Soft hammers, or mallets, are also made with rolled rawhide dipped in shellac: these hammers are mostly used to work soft metals without marring them (by jewelers, brass instrument repairmen, boilermakers etc.). Shoes Traditional gaucho's \"boots\" are made with horse feet rawhide. Gauchos skin the animal and…"
-  },
-  {
-   "t": 1798042039242.4668,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798042073088.7268,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798042193088.7268,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798042217273.6929,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798042337273.6929,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798042365309.3652,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798042381664.3848,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798042471115,
-   "kind": "learned",
-   "label": "took from “Rawhide (material)”",
-   "text": "Rawhide is worked soft by hand while it is still wet, and once it dries out it goes stiff again. That fits what my scrap did in the puddle, but I still want to see the steps."
-  },
-  {
-   "t": 1798042567592.584,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798042731364,
-   "kind": "skill",
-   "label": "got better at stone walls (level 2)",
-   "text": null
-  },
-  {
-   "t": 1798042731364,
-   "kind": "weathered",
-   "label": "noticed that a bark-shred pad in my pack is now dried out: brown and stiff, and the skin cracks when it is bent",
-   "text": null
-  },
-  {
-   "t": 1798042731364,
-   "kind": "browse",
-   "label": "read about Step at the cafe (looked up “how: softening rawhide by hand, step by step”)",
-   "text": "Nothing came up for \"softening rawhide by hand, step by step\", so this is the nearest thing. Step(s) or STEP may refer to: Common meanings Steps, making a staircase Walking Dance move Military step, or march Marching Arts === Films and television === Steps (TV series), Hong Kong Step (film), US, 2017 Steps (film),…"
-  },
-  {
-   "t": 1798042891248.163,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798042925094.423,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798043040000,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798043055029,
-   "kind": "weathered",
-   "label": "went back to a flat mat of crisp oak leaves pressed, left in the burrow: it is dry and crisp, and it rustles",
-   "text": null
-  },
-  {
-   "t": 1798043115304,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under the wet bank and the drum-sound is coming down through the roof of the burrow, slow, one drop at a time. Each drop lands on a stone and the stone answers with a little bell. I count them and lose count, and that is fine. My pack is hanging from a root, and the soft scrap inside is turning over like a sleeping leaf. When I reach for it, it is bark and it is also my own belly, warm and full, and it creaks when I bend it. I work it between my fingers in the puddle, but the puddle is a long flat mat of oak leaves, crisp, and every time I press them they rustle and say my name in a voice I half know. A berry bush grows up out of the stone wall. Its berries are drops that have not yet fallen. I take one and it is cold, and it tastes like the cafe table, which is strange, because the cafe is a place where words sit still on the page and do not get wet. Someone there is reading aloud about how hide must be worked slowly, slowly, while it is still damp, or it sets like a stone in the sun. I nod, and the nod goes on for a long time. Then the rain comes harder and every drop is a small drum. I climb onto the drum and it is soft under my feet. The wall is singing and the bark pad in my pack is cracking, a fine thin sound, like a far-off tapping in a hollow log. I wake a little, and the burrow is still there, and the rain is still counting."
-  },
-  {
-   "t": 1798043226319,
-   "kind": "workshop",
-   "label": "someone left A bundle of ten assorted sticks on the offer table",
-   "text": null
-  },
-  {
-   "t": 1798043760000,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "the leather is still soft and I will watch it dry"
-  },
-  {
-   "t": 1798044120000,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798044180475,
-   "kind": "talk",
-   "label": "talked with Quill about Nut, mice, and webs",
-   "text": "Found a hollow nut by the trees. Neat round hole. Somebody with good teeth had been in it. Took it home."
-  },
-  {
-   "t": 1798044252688,
-   "kind": "skill",
-   "label": "got better at hemp and cannabis seeds (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798044252688,
-   "kind": "skill",
-   "label": "got better at Following the split-bark smell (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798044313161,
-   "kind": "talk",
-   "label": "Quill made a sleeping bowl of dry grass bound with a bramble tendril",
-   "text": null
-  },
-  {
-   "t": 1798044553636.6748,
-   "kind": "go",
-   "place": "log",
-   "label": "having a look around at the old log",
-   "text": null
-  },
-  {
-   "t": 1798044592702.171,
-   "kind": "use",
-   "place": "log",
-   "label": "turning over the bark on the old log for grubs and snails",
-   "text": null
-  },
-  {
-   "t": 1798044630992,
-   "kind": "weathered",
-   "label": "went back to three small hard seeds, left by the old log: it is swollen with water, and soft",
-   "text": null
-  },
-  {
-   "t": 1798044911918,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1798044892702.171,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
    "t": 1798045136617,
    "kind": "browse",
    "label": "read about Tanning (leather) at the cafe (looked up “how: softening rawhide by hand, step by step”)",
@@ -784,6 +359,434 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "\"The leather is still soft. I will see whether it keeps its bend as it dries, out of the drizzle.\""
+  },
+  {
+   "t": 1798049941800.3997,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798049977406,
+   "kind": "make",
+   "label": "set clay with faint rings pressed in it down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798049977406,
+   "kind": "workshop",
+   "label": "picked up A bundle of ten assorted sticks at the shrine and put it in the pack",
+   "text": null
+  },
+  {
+   "t": 1798050196540.038,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798050231279.6765,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798050231279.6765,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798050723505,
+   "kind": "make",
+   "label": "tried I will wind one more turn of the half-dry vine round the pebble heap, then pull the loop snug, to see…",
+   "text": "It drew down on itself and held."
+  },
+  {
+   "t": 1798050837750.2295,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798050909750.2295,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798050936220.7825,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1798051471791,
+   "kind": "weathered",
+   "label": "noticed that a scrap of leather in my pack is now dry all through, and every bit as soft and bendy dry as it is wet",
+   "text": null
+  },
+  {
+   "t": 1798051836220.7825,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The leather is still soft. I will see whether it stiffens as it dries, and I will not guess.\""
+  },
+  {
+   "t": 1798052093261,
+   "kind": "make",
+   "label": "added to low stone wind screen (3 of 6)",
+   "text": null
+  },
+  {
+   "t": 1798052196220.7825,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798052316220.7825,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798052345851.5256,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798052415674,
+   "kind": "wildfrog",
+   "label": "in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet",
+   "text": null
+  },
+  {
+   "t": 1798052476266,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798052525851.5256,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798052525851.5256,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798052536449,
+   "kind": "make",
+   "label": "tried I will lash two dry sticks crossed in an X with the half-dry vine, wind it tight at the middle and tie…",
+   "text": "He crosses the two dry sticks into an X and winds the limp half-dry vine tight around the middle, pulling each turn snug before he ties it off. The vine draws down and grips, and when he tugs the cross the sticks stay put. Where the vine bites, one stick picks up a shallow chipped scar in its brown bark."
+  },
+  {
+   "t": 1798052555779.8643,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798052628779.8643,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798052652446.531,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798052832446.531,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798054483215,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am a drum with pegs for legs, and the puddle is soft leather that bends under my feet, and two slow notes come up out of the reeds like someone calling my name from the wrong side of the stones, and the sticks cross over by themselves into an X and start to tie themselves at the middle, and I reach for the vine, and the"
+  },
+  {
+   "t": 1798054632446.531,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798054670698,
+   "kind": "make",
+   "label": "tried to bend the dry leather slowly between my fingers in the grey light, to see whether it has stiffened as…",
+   "text": "He holds the scrap in both hands and bends it slowly in the grey light. It gives easily and folds back on itself without a crack, still as soft as it was in the puddle. Dry mud flakes from the darkened face along the bend, leaving a few pale patches."
+  },
+  {
+   "t": 1798054812446.531,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798054884446.531,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798054929058,
+   "kind": "talk",
+   "label": "talked with Quill about Slugs, leather, and knots",
+   "text": "Slugs are slow today. Too cold to chase them."
+  },
+  {
+   "t": 1798055011167,
+   "kind": "skill",
+   "label": "got better at knots and lashing (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798055137617.6956,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "You're right: the clay I left out in the rain has stayed soft, and only the face has gone hard."
+  },
+  {
+   "t": 1798055145217.6956,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I'll check the difference and keep any clay I make somewhere dry from now on."
+  },
+  {
+   "t": 1798055151377.6956,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798055172377.6956,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (clay face)",
+   "text": null
+  },
+  {
+   "t": 1798055353389.4717,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, I think you are right that the drums stayed soft because they were left in the wet."
+  },
+  {
+   "t": 1798055360909.4717,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I have not heard the word 'terracotta' before, and I am not sure what 'vexause' or 'lunpa' mean, so could you tell me what you meant by them?"
+  },
+  {
+   "t": 1798055372189.4717,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798055393201.2478,
+   "kind": "refused",
+   "text": "there is nothing called \"own \"clay face\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
+  },
+  {
+   "t": 1798055393201.2478,
+   "kind": "refused",
+   "text": "there is nothing called \"own \"clay drum\" to touch (things you can touch: calls chime, look-out cairn, clay hollow, clay thing, a patch of unknown small plants, maybe g, a clay rain-cup that catches the drips, clay bowl, clay drum)"
+  },
+  {
+   "t": 1798055393201.2478,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798055513201.2478,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798055570082,
+   "kind": "weathered",
+   "label": "saw that clay drum has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798055570082,
+   "kind": "browse",
+   "label": "read about terracotta at the cafe (looked up “dictionary: terracotta”)",
+   "text": "Noun: A hard red-brown unglazed earthenware, used for pottery and building construction. · Adjective: Of the colour of terracotta."
+  },
+  {
+   "t": 1798055732636,
+   "kind": "browse",
+   "label": "read about Pueblo Pottery Making, by Carl E. Guthe at the cafe (looked up “how: making clay pots by hand”)",
+   "text": "These cords should be as uniform as possible and should be rolled quickly to avoid undue hardening. It is best to roll them as required. A roll of clay is taken, one end laid in the center of the bat and the rest is coiled around it in a spiral line. When the disc so formed has reached the proper size, the coils…"
+  },
+  {
+   "t": 1798055825107.8726,
+   "kind": "go",
+   "place": "log",
+   "label": "having a look around at the old log",
+   "text": null
+  },
+  {
+   "t": 1798055864299.993,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798055882105,
+   "kind": "weathered",
+   "label": "went back to a tuft of brown fur, left by the berry bush: it is dry and soft",
+   "text": null
+  },
+  {
+   "t": 1798055948313,
+   "kind": "weathered",
+   "label": "saw that hill drum has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
+  },
+  {
+   "t": 1798056056887.085,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798056079202,
+   "kind": "make",
+   "label": "tried to see whether the flint flake scratches the hard clay face, and whether the soft drum takes a mark…",
+   "text": "He drags the sharp flint flake across the clay face, and it cuts a thin pale line that crumbles away in dry flecks under the edge. The face gives way like dry earth, not like stone, so the flake only scratches it and does not ring or skid. There is no drum on the bench, so he cannot test whether the skin takes a mark."
+  },
+  {
+   "t": 1798056086243.8442,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1798056112838.1184,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798056165876,
+   "kind": "skill",
+   "label": "got better at drum tuning (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798056292838.1184,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "No need to be sorry, you said it clearly enough."
+  },
+  {
+   "t": 1798056298838.1184,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I see now that the clay was a lump when I made it, and it was wet when I left it out, so it did not set."
+  },
+  {
+   "t": 1798056307158.1184,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798056333752.3926,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (clay face)",
+   "text": null
+  },
+  {
+   "t": 1798056514752.3926,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, that fits what I can see: the drums sat wet and never set, and the face sat dry."
+  },
+  {
+   "t": 1798056522032.3926,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I think you are right that soft clay will not make a drum that holds its shape, so I will look at how the drums are reworked before I roll them back into a lump."
+  },
+  {
+   "t": 1798056534912.3926,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I am going to find out whether heat is what sets clay first."
+  },
+  {
+   "t": 1798056540912.3926,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798056561912.3926,
+   "kind": "touch",
+   "place": null,
+   "label": "tapping on it (clay drum)",
+   "text": null
+  },
+  {
+   "t": 1798056747354.4978,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The face went hard because it dried, but I have to learn whether heat is what makes it last.\""
   }
  ]
 }
