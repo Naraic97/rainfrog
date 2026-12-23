@@ -1,6 +1,6 @@
 // What Quill does with himself. He picks one thing at a time from what a hedgehog could really do just then; his body goes and does it, the
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
-import { countUp } from './counts.js';
+import { COUNTED, countUp, toCount, settleCount } from './counts.js';
 import { work } from './quillhome.js';
 import * as life from '../../docs/life.js';
 const MIN = 60_000, H = 3600_000;
@@ -41,17 +41,18 @@ const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: 
 // what he could do just now: a handful, never what he has just been doing
 export function choices(sim, m, q, now, rnd = Math.random) {
   const c = cond(sim, m, q, now), last = (q.did || []).slice(-3).map((d) => d.kind);
-  const all = Object.keys(DEEDS).filter((k) => !last.includes(k) && (!DEEDS[k].when || DEEDS[k].when(c)));
+  const want = toCount(q), stale = !want || now - ((((q.tally || {})[want]) || {}).at || 0) < 24 * H, counted = (q.did || []).some((d) => d.kind === 'count' && now - d.at < 12 * H); // once in a while, or to settle something he cannot leave alone
+  const all = Object.keys(DEEDS).filter((k) => !last.includes(k) && !(k === 'count' && counted && stale) && (!DEEDS[k].when || DEEDS[k].when(c)));
   if ((q.fat ?? 45) < 30 && !last.includes('hunt')) return ['hunt', ...all.filter((k) => k !== 'hunt').sort(() => rnd() - 0.5).slice(0, 3)];
   return (c.day ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.day ? -1 : k === 'home' ? rnd() * 0.5 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
 }
 export function begin(q, kind, sim, now, rnd = Math.random) {
   const d = DEEDS[kind]; if (!d) return q; const den = life.quillDen(sim.seed || 1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null);
-  const been = (q.did || []).slice(-3).map((x) => x.where), opts = d.at.filter((a) => !been.includes(a)), where = pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
+  const been = (q.did || []).slice(-3).map((x) => x.where), opts = d.at.filter((a) => !been.includes(a)), count = kind === 'count' ? toCount(q) : null, where = count ? COUNTED[count].where : pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
   const F = where === 'fire' && (sim.fireAt || null);
   let p = F ? F : where === 'den' ? den : where === 'hedge' ? { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 } : life.PLACES[where]; const r = where === 'den' ? 0.5 : 1.2 + rnd() * 1.2;
   p = life.clearSpot({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
-  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: now + d.min * MIN * (0.8 + rnd() * 0.5), mode: d.mode, label: d.say } };
+  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: now + d.min * MIN * (0.8 + rnd() * 0.5), mode: d.mode, label: count ? `counting the ${count}` : d.say, ...(count ? { count } : {}) } };
 }
 // when he has done with it, what came of it. Returns the mind, and whether something new has happened to him
 export function deedStep(sim, m, now, give, rnd = Math.random) {
@@ -61,7 +62,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   const o = q.doing, d = DEEDS[o.kind], c = cond(sim, m, q, now); let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
   if (d.home) { const r = work(q, now, c, rnd); came = r.came; q = r.q; }
-  if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd); came = n.came; q = { ...q, tally: n.tally }; }
+  if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd, o.count); came = n.came; q = settleCount({ ...q, tally: n.tally }, n.k); }
   if (d.find) {
     // whatever is really lying about near there is what he finds; otherwise now and then there is something
     const l = (m.lying || []).find((x) => !x.magic && Math.hypot(x.x - o.x, x.z - o.z) < 5), had = [...(q.things || []), ...(q.given || []).map((n) => ({ name: n }))].map((t) => t.name), t = (TROVE[o.where] || []).filter(([n]) => !had.includes(n));

@@ -3253,3 +3253,14 @@ test('he stands beside the old log and the berry bush, facing them, and never wa
   for (const a of spots) for (const b of spots) { let at = life.clearSpot(a); for (const q of life.route(at, b)) { for (let i = 0; i <= 20; i++) for (const c of [log, bush]) assert.ok(Math.hypot(at.x + (q.x - at.x) * i / 20 - c.x, at.z + (q.z - at.z) * i / 20 - c.z) > c.r); at = q; } }
   for (const place of ['log', 'berrybush']) { let s = { ...life.initialState(T0, 1337), pos: { x: 9, z: 1 }, queue: [{ a: 'use', place }] }, seen = 0; for (let i = 1; i < 200; i++) { const t = T0 + i * 1000; s = life.advance(s, t).state; const g = s.act && s.act.segs.find((x) => x.place === place && t > x.start && t < x.end); if (!g) continue; const p = life.pose(s, t), P = life.PLACES[place]; seen++; assert.ok(Math.hypot(p.x - P.x, p.z - P.z) > 1.2); assert.ok(Math.cos(Math.atan2(P.x - p.x, P.z - p.z) - p.yaw) > 0.7); } assert.ok(seen > 20); }
 });
+
+test('Quill counts the thing he meant to, and then lets it be; five names for the reeds are one interest', async () => {
+  const L = await import('./src/quillife.js'), C = await import('./src/counts.js'), Q = await import('./src/quill.js');
+  const list = ['Reed count, again', 'Reed count disagreement', 'Split-bark smell at the water end', 'Counting reeds', 'Rain-washed split-bark trail', 'Near bank reeds', 'Sharp smell that survives rain', 'Rain on the reeds'].map((name, i) => ({ name, strength: i < 4 ? 5 : 4, at: T0 }));
+  const one = Q.oneEach(list); assert.equal(one.filter((i) => /reed/i.test(i.name)).length, 1); assert.equal(one.filter((i) => /bark/i.test(i.name)).length, 1); assert.ok(one.some((i) => /Sharp smell/.test(i.name)));
+  const q0 = { interests: one, thoughts: [{ at: T0, text: 'The two reed counts still disagree. I will count the near bank.' }], plan: { at: T0, text: 'count every reed on the near bank' }, did: [], fat: 60 }, sim = { ...life.initialState(T0, 1337), weather: {} };
+  const q = L.begin(q0, 'count', sim, T0, () => 0.9); assert.equal(q.doing.where, 'pond'); assert.equal(q.doing.count, 'reeds'); assert.equal(q.doing.label, 'counting the reeds');
+  const s = C.settleCount({ ...q0, tally: C.countUp({}, q0, 'pond', T0, () => 0, 'reeds').tally }, 'reeds'); assert.equal(s.plan, null); assert.equal(s.interests.find((i) => /reed/i.test(i.name)).strength, 2); assert.match(C.countedLine(s, T0), /Already counted.*reeds standing up/);
+  // just counted, it is not offered again for a good while
+  const did = { ...s, did: [{ kind: 'count', at: T0 }, { kind: 'dig', at: T0 }, { kind: 'hunt', at: T0 }, { kind: 'watch', at: T0 }] }; for (let i = 0; i < 40; i++) assert.ok(!L.choices(sim, { weather: {} }, did, T0 + 3600_000).includes('count'));
+});

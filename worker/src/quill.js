@@ -4,6 +4,7 @@
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose } from './quillife.js';
 import { readIdea, homeLine } from './quillhome.js';
+import { countedLine } from './counts.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from './brain.js';
@@ -22,7 +23,11 @@ const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
 // the screen shows moving pictures. Interests and thoughts that are stuck on such a word are dropped, and it is never fed back in.
 const STRAY = /you ?tube|unknown word|the word|\bwords?\b|the frog'?s word|strange word/i;
 const scrub = (s) => String(s || '').replace(/you ?tube/gi, 'the glowing screen');
-const tidyQuill = (q, m) => ({ ...q, interests: ownFirst((q.interests || []).filter((i) => !STRAY.test(i.name)), q, m), thoughts: (q.thoughts || []).filter((t) => !/you ?tube|unknown word/i.test(t.text)) });
+// the same thing under five names is one interest. What a name is really about is the word in it that is not just how or where
+const HOW = /^(count\w*|recount\w*|again|disagree\w*|near|bank|rain\w*|washed|wash|water|smell\w*|scent|trail|survives?|sharp|strong|with|from|that|this|the|and|end|wet|cold|dry|old|new|things?|small|under|over|along|night|by|on|in|at|of|a|my|his|frog\w*)$/;
+export const about = (name) => String(name || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !HOW.test(w)).map((w) => w.replace(/(ings?|es|s)$/, ''));
+export function oneEach(list) { const out = []; for (const i of [...(list || [])].sort((a, b) => b.strength - a.strength || String(a.name).length - String(b.name).length)) { const w = about(i.name), same = out.find((o) => { const v = about(o.name); return w.some((x) => v.includes(x)); }); if (same) same.at = Math.max(same.at || 0, i.at || 0); else out.push({ ...i }); } return out; }
+const tidyQuill = (q, m) => ({ ...q, interests: ownFirst(oneEach(q.interests).filter((i) => !STRAY.test(i.name)), q, m), thoughts: (q.thoughts || []).filter((t) => !/you ?tube|unknown word/i.test(t.text)) });
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 // a name that is too long ends at a whole word, and not on one that leads nowhere
 export const wholeName = (s, n = 60) => { const t = clean(s, 400); return t.length <= n ? t : t.slice(0, n + 1).replace(/\s+\S*$/, '').replace(/(\s+(with|and|of|in|on|by|the|a|an|to|for|together|from))+$/i, ''); };
@@ -34,7 +39,7 @@ export function ownFirst(list, q, m) { let n = 0; return (list || []).slice().so
 // What being a hedgehog is like. Only his body and his senses: what he makes of them is his own business.
 const NATURE = 'sees badly and mostly in greys, so goes by nose first and ears second: knows who passed, when, and in what mood, by smell, and can hear a beetle walking under leaves. A night animal: dusk and dark are when he is properly awake and things happen to him, and bright day makes him short-tempered and sleepy. Rolls into a ball when something alarms him. A strong new smell makes him froth and lick it on to his own spines, and he could not say why. Eats beetles, slugs and worms, walks a long way every night on the same paths, puts on fat before the cold, climbs badly and swims better than anyone expects';
 export const HEDGEHOG = `Being a hedgehog is most of who you are. This is a hedgehog: ${NATURE}.`;
-export const QUILL_VOICE = 'short. Blunt. Dry. He says what a thing smells or sounds like before what it looks like. He does not say pretty things and does not go on about feelings: if he is fond of somebody he grumbles at them or brings them something. He is stubborn, holds small grudges, counts things, and likes a thing to be where it was yesterday';
+export const QUILL_VOICE = 'short. Blunt. Dry. He says what a thing smells or sounds like before what it looks like. He does not say pretty things and does not go on about feelings: if he is fond of somebody he grumbles at them or brings them something. He is stubborn, holds small grudges, and likes a thing to be where it was yesterday';
 // Things that happen to a hedgehog on his rounds: a couple between thoughts, from the weather and the hour. They are his, and nobody else saw them.
 const HAPPENS = [
   [() => true, ['a slug trail across the path stopped dead in the middle, with no slug at the end of it', 'somebody has moved the flat stone under the hedge, and the smell on it is nobody known', 'an owl went over so low that it was felt before it was heard', 'the gap in the hedge that is always used has a bramble grown across it', 'a beetle was followed by ear for a long way and lost at the wall', 'there were eleven snails under the board last night and nine tonight', 'something died behind the bank a while ago and today the smell of it has gone', 'there is a hole that goes further in than a nose does', 'a feather on the path smelled of the wrong bird']],
@@ -127,7 +132,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   const system = [
     `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island, with a life of your own: you forage, wander, collect, notice things and get curious. You are a bit gruff and shy, warm underneath.`,
     HEDGEHOG, `How you sound (said of you by others): ${QUILL_VOICE}.`,
-    'Your interests are yours: things on your own rounds that you sense, follow, collect, keep count of or argue with. The frog is your friend, not your hobby. Do not spend your thought on looking after the frog, and do not take on what the frog is into just because it is.',
+    'Your interests are yours: things on your own rounds that you sense, follow, collect or argue with, and more than one kind of thing. The frog is your friend, not your hobby. Do not spend your thought on looking after the frog, and do not take on what the frog is into just because it is.',
     'Nobody has told you what you like. Interests come only from what you actually do and notice. You are your own creature, not an assistant. A word you do not know the meaning of is not an interest, so let it go; only things you can sense or do are. There is a glowing screen at the island cafe that shows moving pictures and makes sounds: that is all you know of it. You may be curious about other things too: the weather, the hedgerow, what grows, what other animals do, the radio, what the frog is up to, what you could find or make.',
     mind.NAIVE.replace('on this island', 'in your hedgerow and the fields around it'),
     `A rain frog${m.name ? ` called ${m.name}` : ''} lives on the island. You visit every few hours and are ${q.bond < 10 ? 'still wary of it' : 'growing fond of it'}.`,
@@ -153,6 +158,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now),
     homeLine(q),
+    countedLine(q, now),
     (m.fires || []).some((f) => f.state === 'flames') ? 'The frog has something bright and hot that eats wood and smells of danger. Your legs would like to leave and the rest of you would like to sit next to it.' : '',
     (q.fat ?? 45) < 25 ? 'You are thin for the time of year, and hungry.' : (q.fat ?? 45) > 80 ? 'You are splendidly fat and rolling up is getting difficult.' : '',
     could.length ? `What you could do next:\n${could.map((k, i) => `${i + 1}. ${DEEDS[k].what}`).join('\n')}` : '',
@@ -186,7 +192,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   const fl = section(res.text, 'FOUND').split('\n')[0].split('|').map((x) => clean(x, 120));
   const finds = [...(q.finds || [])];
   if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: wholeName(fl[0]), note: fl[1] || '' });
-  const nq = { ...q, interests: interests.slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0, idea: choice === 'home' ? readIdea(section(res.text, 'HOME')) : null };
+  const nq = { ...q, interests: oneEach(interests).slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0, idea: choice === 'home' ? readIdea(section(res.text, 'HOME')) : null };
   return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? begin(nq, choice, sim, now) : nq };
 }
 
