@@ -207,6 +207,13 @@ export function offerItem(m, name, note, now, dest = 'bench') {
 }
 
 // ---------- the bench ----------
+// what the sky is doing, so that nothing he does at the bench lets him hear or feel rain that is not falling
+export function skyNow(w) {
+  if (!w || !w.kind) return '';
+  if (['drizzle', 'rain', 'storm'].includes(w.kind)) return `Outside right now: ${life.weatherSentence(w)}.`;
+  return `Outside right now: ${life.weatherSentence(w)}. No rain is falling, so in what you say happens now, no drops land on anything and nothing sounds of rain. You may wonder how it will be when it does rain, but you have not heard it yet.`;
+}
+
 export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   if (m.workshop && !m.workshop.buttonMade) m = { ...m, workshop: withButton(m.workshop, now) }; // the rain frog sound button, left at the shrine once
   const at = doSeg(sim, 'workbench');
@@ -238,6 +245,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     b.offered.length ? `Left for you by a visitor (yours only if you accept):\n${b.offered.join('\n')}` : '',
     b.bench.length ? `On the bench:\n${b.bench.join('\n')}` : '',
     b.shelf.length ? `Already kept on your shelves: ${b.shelf.join(', ')}.` : '',
+    skyNow(sim.weather || m.weather),
     'What do you do?',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn);
