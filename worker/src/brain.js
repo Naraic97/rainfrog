@@ -989,13 +989,13 @@ export function addPicture(m, caption, seen, now) {
 export async function describeSound(audioUrl, env = {}, fetchFn = fetch) {
   if (!env.GEMINI_API_KEY || !/^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com|upload\.wikimedia\.org)\//.test(String(audioUrl))) return null;
   try {
-    const r = await fetchFn(audioUrl, { signal: AbortSignal.timeout(20_000) });
-    if (!r.ok) return null;
-    const buf = new Uint8Array(await r.arrayBuffer());
-    if (!buf.length || buf.length > 4_000_000) return null;
+    // a long recording is only heard from its beginning. Commons keeps a small mp3 of most of them, which is tried first
+    const small = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(\w\/\w\w)\/([^/]+)$/.exec(String(audioUrl)), tries = [...(small && !/\.mp3$/i.test(small[2]) ? [`https://upload.wikimedia.org/wikipedia/commons/transcoded/${small[1]}/${small[2]}/${small[2]}.mp3`] : []), String(audioUrl)];
+    let buf = null; for (const u of tries) { try { const r = await fetchFn(u, { signal: AbortSignal.timeout(20_000), headers: { 'User-Agent': 'rainfrog/1.0 (small hobby project)', Range: 'bytes=0-1599999' } }); if (!r.ok) continue; const b = new Uint8Array(await r.arrayBuffer()); if (b.length) { buf = b.slice(0, 1_600_000); audioUrl = u; break; } } catch { /* the next one */ } }
+    if (!buf) return null;
     let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-    const ext = (String(audioUrl).match(/\.(mp3|m4a|wav|ogg|aac|oga|flac|opus)(\?|$)/i) || [])[1] || 'mp3';
-    const mime = { mp3: 'audio/mp3', m4a: 'audio/aac', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', flac: 'audio/flac', opus: 'audio/ogg' }[ext.toLowerCase()];
+    const ext = (String(audioUrl).match(/\.(mp3|m4a|wav|ogg|aac|oga|flac|opus|webm)(\?|$)/i) || [])[1] || 'mp3';
+    const mime = { mp3: 'audio/mp3', m4a: 'audio/aac', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', flac: 'audio/flac', opus: 'audio/ogg', webm: 'audio/webm' }[ext.toLowerCase()];
     const model = String(env.AUDIO_MODEL || env.FAST_MODELS || 'gemini-3.8-flash').split(',')[0].trim();
     const base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
     const g = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -1081,11 +1081,11 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   const page = await inHisWords(await browseFn(closed ? asked.q : topic, { youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])), finished: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.done])) }), env, fetchFn);
   // a real recording is listened to, and what it sounded like is remembered
   let heard = m.heard || [];
-  if (page.audio && page.wild) {
+  if (page.audio) {
     const desc = await describeSound(page.audio, env, fetchFn);
     page.heard = desc || null;
-    page.extract = `${page.extract} ${desc ? `You listened. What you heard: ${desc}` : 'You listened, but you cannot put into words what it was like.'}`;
-    heard = [...heard, { at: now, what: page.title, desc: desc || null }].slice(-6);
+    page.extract = `${page.extract} ${desc ? `You listened. What you heard: ${desc}` : page.wild ? 'You listened, but you cannot put into words what it was like.' : 'The booth had it, but it would not play for you this time, so you have not heard it.'}`;
+    if (desc || page.wild) heard = [...heard, { at: now, what: page.title, desc: desc || null }].slice(-6);
   }
   // a video from the cafe screen is watched, a stretch of it, and what it showed is remembered (not too often: the free allowance is small)
   if (page.source === 'youtube' && page.url && env.GEMINI_API_KEY && now - (m.watchedAt || 0) > 25 * 60_000) {

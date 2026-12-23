@@ -15,3 +15,9 @@ export function hearingLines(sim, m, now) {
   else if (!rain && wind > 24 && close) out.push(`The wind is in the trees: ${needles ? 'a long low sigh' : 'a rush that comes, and goes, and comes again'}.`);
   return out;
 }
+// the first time he hears each of these for himself, he knows that he has: it goes in the log, and among what he has found out
+const FIRST = [['leaves', /rain (?:is falling )?on the leaves/i, 'heard the rain falling on the leaves', 'Rain on leaves is a sound he has heard for himself, standing by the trees'], ['needles', /rain (?:is falling )?on the needles/i, 'heard the rain in the pine needles', 'Rain on pine needles is a soft fine hiss, quieter than on leaves'], ['roof', /on the roof over you/i, 'heard the rain on a roof', 'Under a roof the rain is louder than it is out in it'], ['earth', /rain through the earth/i, 'heard the rain through the ground from inside his burrow', 'From inside the burrow the rain is a dull sound a long way up'], ['wind', /wind is in the trees/i, 'stood and listened to the wind in the trees', 'Wind in the trees comes, and goes, and comes again']];
+export function hearStep(sim, m, now, keep = 400) {
+  const have = m.heardHere || {}; if (FIRST.every(([id]) => have[id])) return m; const said = hearingLines(sim, m, now)[0]; if (!said) return m; const f = FIRST.find(([id, re]) => !have[id] && re.test(said)); if (!f) return m;
+  return { ...m, heardHere: { ...have, [f[0]]: now }, events: [...m.events, { t: now, kind: 'found', label: f[2], text: said.replace(/\byou\b/g, 'him').replace(/\byour\b/g, 'his') }].slice(-keep), lessons: [...(m.lessons || []), { at: now, by: 'hands', text: `${f[3]}: ${said}` }].slice(-60) };
+}

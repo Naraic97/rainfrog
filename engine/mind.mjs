@@ -211,6 +211,8 @@ export function parseSource(topic) {
   return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
 }
 // does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
+// a recording on Commons that can be played: its plain address, without what is hung on the end of it
+export const playable = (u) => { const s = String(u || '').split(/[?#]/)[0]; return /^https:\/\/upload\.wikimedia\.org\/.+\.(ogg|oga|mp3|wav|flac|opus|webm)$/i.test(s) ? s : null; };
 export const soundish = (topic) => !/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how)\s*[:\-]/i.test(String(topic || '')) && /\b(calls?|sounds?|hear|listen\w*|recordings?|songs?|sing\w*|croak\w*|noises?|voices?)\b/i.test(String(topic || ''));
 const SOUND_FILLER = /\b(the|a|an|of|real|recordings?|recorded|calls?|sounds?|songs?|noises?|voices?|hear|listen\w*|sing\w*|croak\w*|what|does|do|like|how)\b/gi;
 const WILD_AUDIO = /^https:\/\/(static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/sounds\/[\w.\-]+\.(mp3|m4a|wav|ogg|aac)(\?\d+)?$/i;
@@ -420,8 +422,10 @@ async function browseOnce(topic, opts = {}) {
         return out;
       }
       const base = opts.commonsBase || 'https://commons.wikimedia.org';
-      const d = await getJson(`${base}/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=${encodeURIComponent(`filetype:audio ${q}`)}&prop=imageinfo&iiprop=url|extmetadata|size`);
-      const pages = Object.values((d.query && d.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).filter((p) => p.imageinfo && p.imageinfo[0]);
+      const d = await getJson(`${base}/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=${encodeURIComponent(`filetype:audio ${q}`)}&prop=imageinfo&iiprop=url|extmetadata|size`);
+      // the ones that will really play come first, and among those the ones whose names say most of what was asked for
+      const asked = q.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !/^(the|and|sounds?|recordings?)$/.test(w)), fits = (p) => asked.filter((w) => String(p.title).toLowerCase().includes(w.replace(/s$/, ''))).length;
+      const pages = Object.values((d.query && d.query.pages) || {}).filter((p) => p.imageinfo && p.imageinfo[0]).sort((a, b) => (!!playable(b.imageinfo[0].url) - !!playable(a.imageinfo[0].url)) || (fits(b) - fits(a)) || (a.index || 0) - (b.index || 0));
       if (!pages.length) {
         // nothing to listen to: read about it instead, so the visit is not wasted on a blank page
         const alt = await browse(`wikipedia: ${q}`, opts);
@@ -434,7 +438,7 @@ async function browseOnce(topic, opts = {}) {
       const desc = text(md.ImageDescription && md.ImageDescription.value, 400);
       const who = text(md.Artist && md.Artist.value, 60);
       out.extract = text(`A recording${who ? ` by ${who}` : ''}. ${desc || 'No description came with it.'}`, 600);
-      out.audio = typeof info.url === 'string' && /^https:\/\/upload\.wikimedia\.org\/.+\.(ogg|oga|mp3|wav|flac|opus)$/i.test(info.url) ? info.url : null;
+      out.audio = playable(info.url);
       out.url = typeof info.descriptionurl === 'string' && /^https:\/\/commons\.wikimedia\.org\//.test(info.descriptionurl) ? info.descriptionurl : null;
     } else if (source === 'news') {
       const base = opts.newsBase || 'https://hn.algolia.com';
