@@ -1,7 +1,7 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, bodyOf, dryWall, isDryWall, flintFlakes, isFlake } from './handmade.js?v=20261221zzzzl';
+import { handPart, bodyOf, dryWall, isDryWall, byName } from './handmade.js?v=20261221zzzzp';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome'];
 export const MAX_PARTS = 20;
 export const MODEL_VERSION = 3;
@@ -250,8 +250,8 @@ export function buildStructure(THREE, model, name = '') {
 const BY_NAME = [['clay', /\bclay\b/i], ['stone', /\b(stones?|pebbles?|flint|rock|slate)\b/i], ['leather', /\bleather\b/i], ['rawhide', /\b(raw)?hide\b/i], ['bark', /\bbark\b/i], ['reeds', /\b(reed|grass|straw|basket)\b/i], ['leaves', /\b(leaf|leaves|moss)\b/i], ['bone', /\bbone\b/i]];
 function withMats(model, name) { if (!name || model.parts.some((p) => p.mat)) return model; const m = BY_NAME.find(([, re]) => re.test(name)); return m ? { ...model, parts: model.parts.map((p) => ((p.metal || 0) > 0.3 || p.glow || (p.color === '#d8c9a0' && p.shape === 'torus') ? p : { ...p, mat: m[0] })) } : model; }
 export function buildModel(THREE, model0, fit = 0.26, name = '') {
-  const model = withMats(model0, name);
-  const parts = mendParts(model.parts, name), g = isFlake(name) ? flintFlakes(THREE, name) : partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
+  const named = byName(THREE, name); if (!named && !(model0 && model0.parts)) return null; const model = named ? model0 : withMats(model0, name);
+  const parts = named ? null : mendParts(model.parts, name), g = named || partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
   const k = fit / Math.max(size.x, size.y, size.z, 0.001);

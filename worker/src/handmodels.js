@@ -48,5 +48,10 @@ const CHARCOAL = [
   { shape: 'box', size: [0.09, 0.05, 0.07], pos: [0.36, 0.025, 0.22], rot: [0, 0.6, 0.1], color: COAL, metal: 0, glow: false, seg: 0 },
   { shape: 'box', size: [0.05, 0.035, 0.045], pos: [-0.2, 0.018, 0.27], rot: [0, 1.1, 0], color: '#333338', metal: 0, glow: false, seg: 0 },
 ];
-export const HAND_MODELS = [{ re: /\b(heap|pile|handful|clutch|few|lot|some|cluster)\b.*\bpebbles\b|^(smooth |river |round |small )*pebbles$/i, parts: PEBBLES }, { re: /\b(piece|lump|stick|bit|stub|nub) of (\w+ )?charcoal\b|^charcoal$/i, parts: CHARCOAL }, { re: /\bwillow (cutting|twig)\b/i, parts: TWIG }, { re: /\bvines?\b/i, parts: VINES }];
+// a hand drum somebody made with care: a low round frame, a cream skin drawn over it, pegs all round the rim and a loop of strap to hold it by
+const HP = (shape, size, pos, rot, mat, color) => ({ shape, size, pos, rot, mat, color, metal: 0, glow: false, seg: 0 });
+const HAND_DRUM = [HP('cylinder', [0.9, 0.24, 0.9], [0, 0.12, 0], [0, 0, 0], 'planks', '#8a5f38'), HP('cylinder', [0.94, 0.03, 0.94], [0, 0.255, 0], [0, 0, 0], 'rawhide', '#e6d9b8'), HP('torus', [0.95, 0.12, 0.95], [0, 0.235, 0], [1.5708, 0, 0], 'rawhide', '#d8c79f'),
+  ...Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4 + 0.2; return HP('cylinder', [0.05, 0.13, 0.05], [Math.cos(a) * 0.48, 0.16, Math.sin(a) * 0.48], [0, -a, 1.35], 'sticks', '#6b4a2c'); }), HP('torus', [0.24, 0.12, 0.24], [-0.54, 0.12, 0], [0, 0, 0], 'leather', '#7a4c2e')];
+const STONE_CUP = [HP('frustum', [0.5, 0.34, 0.78], [0, 0.17, 0], [0, 0, 0], 'stone', '#8c8f8c')];
+export const HAND_MODELS = [{ re: /\bhand drum\b/i, parts: HAND_DRUM }, { re: /\bstone cup$/i, parts: STONE_CUP }, { re: /\b(heap|pile|handful|clutch|few|lot|some|cluster)\b.*\bpebbles\b|^(smooth |river |round |small )*pebbles$/i, parts: PEBBLES }, { re: /\b(piece|lump|stick|bit|stub|nub) of (\w+ )?charcoal\b|^charcoal$/i, parts: CHARCOAL }, { re: /\bwillow (cutting|twig)\b/i, parts: TWIG }, { re: /\bvines?\b/i, parts: VINES }];
 export const handParts = (name, note = '') => { const it = { name: String(name || ''), note }; if (isLot(it)) return sticksModel(countOf(it), tied(it), woodsOf(it)); const h = HAND_MODELS.find((x) => x.re.test(String(name || ''))); return h ? h.parts : null; };

@@ -1,8 +1,9 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzl';
-import { heightAt } from './terrain.js?v=20261221zzzzl';
-import { buildModel } from './shapes.js?v=20261221zzzzl';
+import { PLACES } from './life.js?v=20261221zzzzp';
+import { heightAt } from './terrain.js?v=20261221zzzzp';
+import { buildModel } from './shapes.js?v=20261221zzzzp';
+import { isNamed } from './handmade.js?v=20261221zzzzp';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
@@ -84,8 +85,8 @@ export function makeWorkshop(THREE, scene) {
     for (const it of items) {
       const slot = spots[it.where] && spots[it.where][used[it.where]++];
       if (!slot) continue;
-      if (it.model && it.model.parts) try {
-        const mm = buildModel(THREE, it.model, sizeOf(it));
+      if ((it.model && it.model.parts) || isNamed(it.name)) try {
+        const mm = buildModel(THREE, it.model, sizeOf(it), it.name || '');
         mm.position.set(slot.x, slot.y, slot.z);
         mm.rotation.y = (hash(it.id) % 360) * 0.0174;
         mm.userData.item = it.id;

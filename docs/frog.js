@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzl';
+import { makeFace } from './face.js?v=20261221zzzzp';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -436,7 +436,7 @@ export function makeFrog() {
     rollBody += Math.sin(t * 3.25) * 0.05 * cur.dig;
     // carrying something in front of him, stooping to put it down or take it up, or reaching to set it somewhere high
     holdCur += ((motion.carry || 0) - holdCur) * (1 - Math.exp(-dt * 8)); stoopCur += ((motion.stoop || 0) - stoopCur) * (1 - Math.exp(-dt * 9)); highCur += ((motion.reachUp || 0) - highCur) * (1 - Math.exp(-dt * 9));
-    if (holdCur + stoopCur + highCur > 0.01) { for (const i of [0, 1]) { arm[i].rx += -1.35 * holdCur + 0.35 * stoopCur - 1.1 * highCur; arm[i].rz += 0.28 * holdCur; } pitchBody += 0.42 * stoopCur - 0.12 * highCur; squash += 0.1 * stoopCur - 0.06 * highCur; }
+    if (holdCur + stoopCur + highCur > 0.01) { for (const i of [0, 1]) { arm[i].rx += -1.35 * holdCur + 0.35 * stoopCur - 1.1 * highCur; arm[i].rz += 0.5 * holdCur; arm[i].rx += 0.3 * holdCur; } pitchBody += 0.42 * stoopCur - 0.12 * highCur; squash += 0.1 * stoopCur - 0.06 * highCur; }
     if (motion.tipsy) { rollBody += Math.sin(t * 1.15) * 0.13 * motion.tipsy; pitchBody += Math.sin(t * 0.8 + 1) * 0.06 * motion.tipsy; yawBody += Math.sin(t * 0.47) * 0.18 * motion.tipsy; }
     // cold: he shakes in bouts, arms held in and drawn up small. Worried: low, with his head going round. Something heavy on him: he sinks a little
     const F = face.update(t, dt, motion.face), shivers = F.cold > 0.12 ? F.cold * (0.45 + 0.55 * Math.max(0, Math.sin(t * 0.9 + Math.sin(t * 0.37) * 2))) : 0;
@@ -541,8 +541,8 @@ export function makeFrog() {
       // rz below zero swings the arm away from him. Whatever the movement, the hand and forearm are kept outside his round body: the arm
       // is opened outwards, a little at a time, until they are clear
       let rz = arm[i].rz;
-      const held = i === 1 ? cur.mirror : 0; // the arm with the mirror comes round in front of him
-      arms[i].pivot.rotation.y = -0.62 * held; arms[i].pivot.scale.y = 1 + 0.42 * held;
+      const held = Math.max(i === 1 ? cur.mirror : 0, Math.min(1, holdCur * 1.2)); // the arm with the mirror comes round in front of him, and both do when he is holding something
+      arms[i].pivot.rotation.y = (-0.62 * held - 0.95 * Math.min(1, holdCur * 1.2)) * (side / arms[1].side); arms[i].pivot.scale.y = 1 + 0.42 * held;
       if (held < 0.4) for (let k = 0; k < 40 && armInside(arms[i].pivot, side, arm[i].rx, rz); k++) rz -= 0.05;
       arms[i].pivot.rotation.x = arm[i].rx;
       arms[i].pivot.rotation.z = -side * rz;

@@ -3503,3 +3503,8 @@ test('a wall of loose stones is drawn as one, a flake as a flake, and the ear of
   for (const n of ['a sharp flint flake', 'flint flake', 'sharp flake of flint', 'a few flint chips']) assert.ok(H.isFlake(n), n); for (const n of ['a small piece of flint', 'a flint flake knife', 'wood chips']) assert.ok(!H.isFlake(n), n);
   const m = S.mendParts([{ shape: 'frustum', size: [0.44, 0.74, 0.6], pos: [0, 0.37, 0], rot: [0, 0, 0] }, { shape: 'torus', size: [0.27, 0.3, 0.27], pos: [0.325, 0.5, 0], rot: [1.5708, 0, 0] }, { shape: 'torus', size: [0.66, 0.3, 0.66], pos: [0, 0.74, 0], rot: [0, 0, 0] }], 'a clay cup'); assert.equal(m[1].rot[0], 0); assert.ok(m[2].rot[0] > 1.5);
 });
+test('what he was given is drawn too, not only what he made himself', async () => {
+  const W = await import('./src/workshop.js'), H = await import('../docs/handmade.js'), it = (id, name, o = {}) => ({ id, name, note: '', at: T0, uses: 0, ...o }); let m = { ...brain.emptyMind(T0), pack: [it('p1', 'a small hand drum'), it('p2', 'stone cup'), it('p3', 'a handful of long, tough vines'), it('p4', 'clay drum', { was: { id: 'c', kind: 'own', name: 'clay drum' } })] };
+  for (let i = 0; i < 4; i++) m = await W.handThingStep(m, T0 + i * 60_000, {}); assert.ok(m.pack.slice(0, 3).every((i) => i.model && i.model.parts.length)); assert.ok(!m.pack[3].model, 'his own shell keeps its own look');
+  for (const n of ['a scrap of leather', 'hide skin', 'dried rawhide cap']) assert.ok(H.isNamed(n), n); for (const n of ['a small hand drum', 'a leather bag', 'a drying rack for hides']) assert.ok(!H.isSkin(n), n);
+});

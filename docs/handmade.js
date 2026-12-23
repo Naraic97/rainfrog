@@ -97,6 +97,18 @@ export function flintFlakes(THREE, name) {
   const m = together(THREE, list, 0.38); m.material.side = THREE.DoubleSide; const g = new THREE.Group(); g.add(m); return g;
 }
 export const isFlake = (name) => /\bflint\b.*\b(flakes?|chips)\b|\b(flakes?|chips) of flint\b/i.test(name || '') && !/\b(knife|axe|handle|haft\w*)\b/i.test(name || '');
+// a piece of skin: a soft sheet with a cut, uneven edge that lies in folds; dried hide is pale and stiff and turns up at the rim; a cap has kept the shape of what it dried on
+export function skinPiece(THREE, name) {
+  const stiff = /\b(raw|dried|stiff)/i.test(name) || /\bhide\b/i.test(name), cap = /\bcap\b/i.test(name), R = 12, N = 34, pos = [], idx = [], up = (u, a) => cap ? 0.34 * Math.sqrt(Math.max(0, 1 - u ** 3)) + 0.012 * Math.sin(a * 7) * u : stiff ? 0.05 + 0.11 * u * u * (0.7 + 0.5 * Math.sin(a * 3 + 1)) + 0.012 * Math.sin(u * 9 + a) : 0.055 + 0.05 * Math.sin(Math.cos(a) * u * 6.5 + 0.8) * (0.4 + u * 0.6) + 0.026 * Math.sin(Math.sin(a) * u * 9 + Math.cos(a) * 3);
+  for (let j = 0; j <= R; j++) for (let i = 0; i < N; i++) { const u = j / R, a = (i / N) * TAU, e = cap ? 0.42 * (1 + 0.04 * Math.sin(a * 5)) : 0.48 * (1 + 0.13 * Math.sin(a * 2 + 0.6) + 0.07 * Math.sin(a * 5 + 2) + 0.035 * Math.sin(a * 11)); pos.push(Math.cos(a) * u * e * (cap ? 1 : 1.12), Math.max(0.008, up(u, a)), Math.sin(a) * u * e); }
+  for (let j = 0; j < R; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + ((i + 1) % N); idx.push(a, b, a + N, b, b + N, a + N); }
+  const top = new THREE.BufferGeometry(); top.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); top.setIndex(idx); smooth(top); shadeIt(THREE, top, 5, 0.1, 0.22);
+  const under = top.clone(); under.translate(0, -0.016, 0); const col = stiff ? '#d3bf96' : '#6d4429', M = (c, side) => new THREE.MeshStandardMaterial({ color: c, roughness: stiff ? 0.62 : 0.82, vertexColors: true, side }), g = new THREE.Group(); g.add(new THREE.Mesh(top, M(col, THREE.DoubleSide)), new THREE.Mesh(under, M(stiff ? '#b9a27a' : '#b08a64', THREE.DoubleSide))); return g;
+}
+export const isSkin = (name) => /\b(leather|raw ?hide|hides?|pelt)\b/i.test(name || '') && !/\b(drum|bag|pouch|strap|thong|belt|cord|strips?|lace|shoe|boot|jacket|bound|book|rack|ball)\b/i.test(name || '');
+// what is drawn from what it is called, whatever anybody has designed for it
+export const isNamed = (name) => isFlake(name) || isSkin(name);
+export const byName = (THREE, name) => (isFlake(name) ? flintFlakes(THREE, name) : isSkin(name) ? skinPiece(THREE, name) : null);
 // the meshes for one part, or null when the plain shape is the right one (things that were made in a factory)
 export function handPart(THREE, p, i, { hollow = false, laid = false } = {}) {
   if (!NATURAL.has(p.mat) || p.glow) return null; const [x, y, z] = p.size, s = i * 3.7 + x * 11 + y * 7 + 1, out = [], M = p.mat;

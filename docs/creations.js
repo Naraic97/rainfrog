@@ -1,16 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzl';
-import { heightAt } from './terrain.js?v=20261221zzzzl';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzl';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzl';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzl';
-import { growth } from './growth.js?v=20261221zzzzl';
-import * as shapesMod from './shapes.js?v=20261221zzzzl';
-import { stoneEdge, boulder } from './handmade.js?v=20261221zzzzl';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzl';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzl';
+import { HOME, PLACES } from './life.js?v=20261221zzzzp';
+import { heightAt } from './terrain.js?v=20261221zzzzp';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzp';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzp';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzp';
+import { growth } from './growth.js?v=20261221zzzzp';
+import * as shapesMod from './shapes.js?v=20261221zzzzp';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzp';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzp';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzp';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -369,7 +369,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
+    if (model || isNamed(o.name)) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else { g = new THREE.Group(); const b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); }
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
@@ -399,17 +399,19 @@ export function makeCreations(scene) {
     const s = o ? `${o.id}${sig(o)}` : '';
     if ((held ? held.s : '') === s) return;
     if (held) scene.remove(held.g);
-    held = o ? { s, id: o.id, g: smallThing(o) } : null; heldAt = null;
+    held = o ? { s, id: o.id, name: o.name, g: smallThing(o) } : null; heldAt = null;
     if (held) { held.g.visible = false; scene.add(held.g); }
   }
   // it lies on the ground just beside him while he is sitting or working, and is put away when he walks off
   let heldAt = null;
-  function placeHeld(p, still, room) {
+  const heldOut = () => !!held && held.g.visible;
+  function placeHeld(p, still, room, inHands) {
     if (!held) return;
     held.g.visible = still;
     if (!still) { heldAt = null; return; }
+    if (inHands) { heldAt = null; held.g.position.set(inHands.x, inHands.y, inHands.z); held.g.rotation.order = 'YXZ'; held.g.rotation.set(isNamed(held.name) ? 0.62 : 0.2, inHands.yaw, 0); held.g.scale.setScalar(isNamed(held.name) ? 1.3 : 1); return; } // fresh from working at it: he still has it in front of him
     if (!heldAt || Math.hypot(heldAt.px - p.x, heldAt.pz - p.z) > 0.35) heldAt = { px: p.x, pz: p.z, ...(room ? room() : { x: p.x + 1.1, z: p.z + 0.8 }) }; // where there is room for it, and it stays put
-    const { x, z } = heldAt; held.g.position.set(x, Math.hypot(x - HOME.x, z - HOME.z) < HOME.r ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
+    held.g.rotation.x = 0; held.g.scale.setScalar(1); const { x, z } = heldAt; held.g.position.set(x, Math.hypot(x - HOME.x, z - HOME.z) < HOME.r ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
   }
   // the grown willows, so that the view can go round them as it does round any other tree
   const willows = () => [...items].filter(([, it]) => it.willow >= 14).map(([id, it]) => ({ id, x: it.g.position.x, z: it.g.position.z, r: 0.2 + 0.7 * Math.min(1, it.willow / 60) }));
@@ -421,7 +423,7 @@ export function makeCreations(scene) {
   }
   // everything small that can be seen just now, and where, so that it can be pointed at
   const lying = () => [...[...small].filter(([, s]) => s.g.visible).map(([id, s]) => ({ id: `item:${id}`, x: s.g.position.x, y: s.g.position.y + 0.12, z: s.g.position.z })), ...(held && held.g.visible ? [{ id: `item:${held.id}`, x: held.g.position.x, y: held.g.position.y + 0.12, z: held.g.position.z }] : []), ...[...onGround].map(([id, a]) => ({ id: `art:${id}`, x: a.g.position.x, y: a.g.position.y, z: a.g.position.z, r: 0.8 }))];
-  return { lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, willows };
+  return { lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };
 }
 
 // ---------- visitors ----------
