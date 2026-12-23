@@ -1,6 +1,7 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
+import { handPart, bodyOf } from './handmade.js?v=20261221zzzz';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome'];
 export const MAX_PARTS = 20;
 export const MODEL_VERSION = 3;
@@ -69,6 +70,7 @@ export function materialRules(allowed) {
     'He is a small frog on an island with no shop. He can only make things from the materials he really has. Give every part a "mat" with exactly one of these names, and do not set colours, because the colour comes from the material:',
     ...ok.map((k) => `- ${k}: ${MATERIALS[k].label}, ${MATERIALS[k].hint}`),
     'Nothing is made of anything else: no paint, no plastic, no steel unless it is on the list. If the thing is usually made of something he does not have, make the nearest honest version out of what he does have (a clay pot instead of a metal one, a stick frame instead of a plank door).',
+    'Each material is already drawn the way it really looks when it has been worked by hand: stones are worn and uneven, sticks bend and taper and show their pale cut ends, clay is thick and a little lopsided, reeds are laid in bundles, leaves are heaps of leaves. So give the plain shapes of the thing and never add bits to suggest texture. Leave seg at 0: nothing made by hand has corners like a coin or a slice of cake. A pot, bowl, cup, dish or basin is ONE frustum, narrower at the foot, and it comes out hollow with a thick rim by itself: do not put a lid, a disc or anything else across its opening.',
     'Real-world rules: gravity works. Every part must touch the ground or touch another part that is held up, so nothing floats and nothing hangs in mid air. Roofs sit on walls, walls on a floor or footing, a heavy part sits on something wide enough to hold it. Joints overlap a little so they really connect. Stay simple and sturdy, built the way one small frog could build it by hand.',
   ].join('\n');
 }
@@ -187,11 +189,16 @@ export function buildingPartsFromText(text, room = MAX_BUILD_PARTS, allowed) {
 }
 
 // a group of meshes, shrunk or grown so the whole thing is about `fit` tall, sitting on y = 0
-function partsGroup(THREE, model) {
-  const g = new THREE.Group();
-  for (const p of model.parts) {
-    const [x, y, z] = p.size;
-    const seg = p.seg || 22;
+function partsGroup(THREE, model, name = '') {
+  const g = new THREE.Group(), body = bodyOf(model.parts, name);
+  for (const [i, p0] of model.parts.entries()) {
+    const p = { ...p0 };
+    let [x, y, z] = p.size;
+    if (body >= 0 && i !== body) { const B = model.parts[body], rim = B.shape === 'frustum' ? B.size[2] : B.size[0], over = Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) < rim * 0.18, y1 = B.pos[1] + B.size[1] * (B.shape === 'dome' ? 1 : 0.5), high = Math.abs(p.pos[1] - y1) < B.size[1] * 0.35; if (over && high && p.shape !== 'torus' && y < B.size[1] * 0.3 && x > rim * 0.45 && x < rim * 1.15 && !/\b(lid|cover\w*|full|of water|of \w+)\b/i.test(name)) continue; if (over && high && p.shape === 'torus' && x > rim * 1.12) { p.size = [rim * 1.02, y, rim * 1.02]; [x, y, z] = p.size; } }
+    // what is made by hand out of what the island gives is drawn the way that stuff is; the rest keeps its plain shapes. Nothing round has corners
+    let hand = null; try { hand = handPart(THREE, p, i, { hollow: i === body }); } catch { hand = null; }
+    if (hand && hand.length) { const h = hand.length === 1 ? hand[0] : new THREE.Group(); if (hand.length > 1) h.add(...hand); h.position.set(...p.pos); h.rotation.set(...(p.rot || [0, 0, 0])); g.add(h); continue; }
+    const seg = p.seg >= 4 && p.seg < 9 && (p.metal || 0) < 0.4 && x > 0.12 ? 22 : p.seg || 22;
     const geo = p.shape === 'box' ? new THREE.BoxGeometry(x, y, z)
       : p.shape === 'sphere' ? new THREE.SphereGeometry(x / 2, 20, 14)
       : p.shape === 'cylinder' ? new THREE.CylinderGeometry(x / 2, x / 2, y, seg)
@@ -210,14 +217,18 @@ function partsGroup(THREE, model) {
   return g;
 }
 // a building is drawn at its real size, standing on the ground
-export function buildStructure(THREE, model) {
-  const g = partsGroup(THREE, model);
+export function buildStructure(THREE, model, name = '') {
+  const g = partsGroup(THREE, model, name);
   const wrap = new THREE.Group();
   wrap.add(g);
   return wrap;
 }
-export function buildModel(THREE, model, fit = 0.26) {
-  const g = partsGroup(THREE, model);
+// a natural thing whose drawing does not say what it is made of: its name does
+const BY_NAME = [['clay', /\bclay\b/i], ['stone', /\b(stones?|pebbles?|flint|rock|slate)\b/i], ['leather', /\bleather\b/i], ['rawhide', /\b(raw)?hide\b/i], ['bark', /\bbark\b/i], ['reeds', /\b(reed|grass|straw|basket)\b/i], ['leaves', /\b(leaf|leaves|moss)\b/i], ['bone', /\bbone\b/i]];
+function withMats(model, name) { if (!name || model.parts.some((p) => p.mat)) return model; const m = BY_NAME.find(([, re]) => re.test(name)); return m ? { ...model, parts: model.parts.map((p) => ((p.metal || 0) > 0.3 || p.glow || (p.color === '#d8c9a0' && p.shape === 'torus') ? p : { ...p, mat: m[0] })) } : model; }
+export function buildModel(THREE, model0, fit = 0.26, name = '') {
+  const model = withMats(model0, name);
+  const g = partsGroup(THREE, model, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
   const k = fit / Math.max(size.x, size.y, size.z, 0.001);
@@ -231,8 +242,8 @@ export function buildModel(THREE, model, fit = 0.26) {
 // how the model is asked to design an object (shared, so every object is drawn from the same careful instructions)
 export const DESIGN_SYSTEM = [
   'You are a careful 3D modeller. You build a small, charming, instantly recognisable model of ONE object out of simple shapes. Reply with ONE JSON object and nothing else.',
-  '{"parts":[{"shape":"box|sphere|cylinder|cone|torus|capsule|frustum|dome","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false,"seg":0}]}',
-  'Think about the real object first: its silhouette, its proportions, what sticks out, what is round, what is flat. Then build it in layers: the main body, then the details that make it what it is (handle, lid, cap, tip, band, buttons, hands, bristles, strap), then small accents. Use 10 to 22 parts. Never make just one blob. If a description is given, every feature it mentions must be visible in the model (a cracked compass has a visible crack line, a music box has its winding key hole and lid, a jar of buttons has the buttons inside). Real colours and materials, as the object really is.',
+  '{"look":"one sentence, written first: its outline as you would draw it with one line, how wide against how tall, and what holds up what","parts":[{"shape":"box|sphere|cylinder|cone|torus|capsule|frustum|dome","size":[x,y,z],"pos":[x,y,z],"rot":[x,y,z],"color":"#rrggbb","metal":0-1,"glow":false,"seg":0}]}',
+  'Think about the real object first: its silhouette, its proportions, what sticks out, what is round, what is flat. Get the proportions right before anything else: a drum is as wide as it is tall or wider, a bowl is twice as wide as it is deep, a bench is low and long, legs are at the corners and reach the ground. Parts that belong in a row or a ring are the same size, evenly spaced, and touch. Then build it in layers: the main body, then the details that make it what it is (handle, lid, cap, tip, band, buttons, hands, bristles, strap), then small accents. Use 10 to 22 parts. Never make just one blob. If a description is given, every feature it mentions must be visible in the model (a cracked compass has a visible crack line, a music box has its winding key hole and lid, a jar of buttons has the buttons inside). Real colours and materials, as the object really is.',
   'Space: the whole object fits in about 1 unit across, y is up, and it rests on the ground at y = 0, so a part of height h that sits on the ground has pos y = h / 2. pos is the CENTRE of each part. rot is in radians.',
   'Shapes: box = [width, height, depth]. sphere = [diameter, diameter, diameter]. cylinder = [diameter, height, diameter], upright along y. cone = [diameter of the base, height, diameter], point up. frustum = [bottom diameter, height, top diameter] (a cup, a lamp shade, a bucket, a tapered tip). dome = [diameter, height, diameter], a half sphere with its flat side down (a lid, a cap, a hill). torus = [outer diameter, tube thickness x5, outer diameter] lying flat on x and y (a ring, a handle). capsule = [diameter, length, diameter], upright, round at both ends. To lay a cylinder, cone or capsule on its side, rotate it by 1.5708 around z (or around x). seg (3 to 24) is how many sides a cylinder, cone or frustum has: seg 6 is a hexagon, seg 4 a square post, 3 a triangle, 0 is smooth.',
   'Colour like the real thing: natural wood #a9743f, dark wood #6b4426, brass #b5893b, steel #9aa3ab, red paint #b4382f, cream #efe6cf, leaf green #4f8a4a, glass #9fd3e6, black #2a2a2a. Use metal near 0.9 for shiny metal and 0 for cloth, wood, clay and paper. glow true only for something that gives off light.',

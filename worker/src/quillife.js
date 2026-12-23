@@ -1,5 +1,6 @@
 // What Quill does with himself. He picks one thing at a time from what a hedgehog could really do just then; his body goes and does it, the
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
+import { dropAt } from './happenings.js';
 import { COUNTED, countUp, toCount, settleCount } from './counts.js';
 import { work } from './quillhome.js';
 import * as life from '../../docs/life.js';
@@ -61,6 +62,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null } }; }
   const o = q.doing, d = DEEDS[o.kind], c = cond(sim, m, q, now); let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
+  if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
   if (d.home) { const r = work(q, now, c, rnd); came = r.came; q = r.q; }
   if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd, o.count); came = n.came; q = settleCount({ ...q, tally: n.tally }, n.k); }
   if (d.find) {

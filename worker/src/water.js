@@ -20,7 +20,7 @@ export function waterStep(sim, m, now, keep = 400) {
   const p = life.pose(sim, now), near = (id) => Math.hypot(life.PLACES[id].x - p.x, life.PLACES[id].z - p.z) < 3.5, say = (label) => { events = [...events, { t: now, kind: 'weathered', label, text: null }].slice(-keep); };
   // a light thing left in running water does not stay: it goes down to the marsh
   out = (out || []).map((i) => {
-    if (i.place === 'stream' && level > 0.12 && now - (i.leftAt || now) > 0.7 * HOUR && FLOATS.has(kindOf(i.name).id)) { const q = MARSH_POOLS[1]; return { ...i, place: 'marsh', x: r2(q.x - 0.9), z: r2(q.z + 0.4), carried: true }; }
+    if (i.place === 'stream' && !i.setAt && level > 0.12 && now - (i.leftAt || now) > 0.7 * HOUR && FLOATS.has(kindOf(i.name).id)) { const q = MARSH_POOLS[1]; return { ...i, place: 'marsh', x: r2(q.x - 0.9), z: r2(q.z + 0.4), carried: true }; }
     if (i.carried && !i.lost && near('stream')) { say(`${i.name} is not where I left it in the water`); return { ...i, lost: true }; }
     if (i.carried && near('marsh')) { say(`found ${i.name} lying at the edge of a pool, a long way from where I left it`); const { carried, lost, ...rest } = i; return { ...rest, at2: 'at the edge of a pool', leftAt: now }; }
     return i;

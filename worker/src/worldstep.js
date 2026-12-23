@@ -27,6 +27,9 @@ import { craftStep } from './crafts.js';
 import { hearStep } from './hearing.js';
 import { letGo } from './settled.js';
 import { saltStep } from './salt.js';
+import { thirstStep, rainIn } from './fresh.js';
+import { fishStep } from './fish.js';
+import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
@@ -43,6 +46,7 @@ export const SYSTEMS = [
   ['clay', (sim, m, now) => clayStep(sim, m, now)],
   ['firelight', (sim, m) => { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); return { sim: { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }, m }; }],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],
+  ['thirst', (sim, m, now) => thirstStep(sim, m, now)],
   ['mushrooms', (sim, m, now, o) => fungiStep(sim, m, now, restingPlace, o.rnd)],
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
   ['butterflies', (sim, m, now, o) => broodStep(sim, m, now, o.rnd)],
@@ -58,6 +62,9 @@ export const SYSTEMS = [
   // lists of chat subjects that were once taken for things he cares about are let go
   ['stray interests', (sim, m) => { const odd = (i) => / talked about it$/.test(i.why || '') && /,| and /i.test(i.name || '') && (i.strength || 0) <= 3; return (m.interests || []).some(odd) ? { ...m, interests: m.interests.filter((i) => !odd(i)) } : m; }],
   ['turning', (sim, m, now) => turnStep(sim, m, now, life.pose(sim, now))],
+  ['rain in pots', (sim, m) => rainIn(m)],
+  ['fish', (sim, m, now, o) => fishStep(sim, m, now, o.rnd)],
+  ['whence', (sim, m) => whenceStep(m)],
   ['sea water', (sim, m, now) => saltStep(sim, m, now)],
   ['brewing', (sim, m, now, o) => quillSips(sim, brewStep(sim, m, now), now, o.rnd)],
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],

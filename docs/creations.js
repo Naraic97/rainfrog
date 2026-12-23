@@ -1,15 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME } from './life.js?v=20261221zzzu';
-import { heightAt } from './terrain.js?v=20261221zzzu';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzu';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzu';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzu';
-import { growth } from './growth.js?v=20261221zzzu';
-import * as shapesMod from './shapes.js?v=20261221zzzu';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzu';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzu';
+import { HOME, PLACES } from './life.js?v=20261221zzzz';
+import { heightAt } from './terrain.js?v=20261221zzzz';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzz';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzz';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzz';
+import { growth } from './growth.js?v=20261221zzzz';
+import * as shapesMod from './shapes.js?v=20261221zzzz';
+import { stoneEdge, boulder } from './handmade.js?v=20261221zzzz';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzz';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzz';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model)) : null; };
 
@@ -18,13 +19,16 @@ const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.im
 const PALETTE = [0xe86f7c, 0xf2c14e, 0xf2f0e6, 0xa98be0, 0x6fb7e8, 0xf29a5a];
 const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
 
+const EDGE = /\b(rim|kerb|edging|edge|border|ring of (?:flat )?stones|stone ring)\b/i;
 const BUILD = {
   // something the frog invented: a little model made of simple shapes, designed when it was made (a plain stone until the design arrives)
   own(c) {
     const g = new THREE.Group();
+    // stones he set round the edge of the puddle go round the edge of the puddle
+    if (EDGE.test(c.name || '') && Math.hypot(c.x - PLACES.puddle.x, c.z - PLACES.puddle.z) < 2.6 && !(c.up || c.y)) { const P = PLACES.puddle, e = stoneEdge(THREE, P, 1.72, 1.42, Math.atan2(c.z - P.z, c.x - P.x), 3.7, heightAt); e.position.set(-c.x, -heightAt(c.x, c.z), -c.z); g.add(e); g.userData.fixed = true; g.userData.designed = !!c.model; return g; }
     const model = cleanModel(c.model);
-    if (model) { g.add(buildModel(THREE, model, 0.9)); g.userData.designed = true; return g; }
-    g.add(mesh(new THREE.DodecahedronGeometry(0.22, 0), std(0x9a9a8c), 0, 0.2, 0));
+    if (model) { g.add(buildModel(THREE, model, 0.9, `${c.name || ''}`)); g.userData.designed = true; return g; }
+    g.add(mesh(boulder(THREE, 0.24), std(0x9a9a8c), 0, 0.18, 0));
     return g;
   },
   // a structure he is building: ground markers until the first parts arrive, then the parts themselves at real size
@@ -253,7 +257,7 @@ export function makeCreations(scene) {
       if (c.clay) weathered(g, c);
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
       g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z) + (Number(c.up) || 0), c.z);
-      g.rotation.y = c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2;
+      g.rotation.y = c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
       g.visible = false;
       scene.add(g);
       items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
@@ -365,7 +369,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62); // seeds are the size of seeds
+    if (model) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else { g = new THREE.Group(); const b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); }
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });

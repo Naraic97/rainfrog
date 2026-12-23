@@ -1,7 +1,7 @@
 // A bundle of sticks is a lot of sticks. He can untie it, draw one or two out, burn a few and keep the rest. How many there are is counted, and the
 // bundle looks as thin as it has become. Nothing here says what any of it is good for.
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], NUM = new RegExp(`\\b(${WORDS.slice(2).join('|')}|\\d{1,2}|a dozen)\\b`, 'i');
-const TIED = /\b(tied|bound|bundle|fibres?|twine|string|cord)\b/i, r2 = (v) => Math.round(v * 100) / 100;
+const TIED = /\b(tied|bound|bundle|fib(?:re|er)s?|twine|string|cord)\b/i, r2 = (v) => Math.round(v * 100) / 100;
 export const isLot = (i) => !!i && (i.n > 1 || /\b(sticks|branches|rods|twigs)\b/i.test(i.name || '') && !/\b(split|small|short|handful|drill|some|drum|wet|charred|burnt)\b/i.test(i.name || '') && (NUM.test(i.name || '') || /\b(bundle|bunch|armful|faggot)\b/i.test(i.name || '')));
 const toN = (w) => (/dozen/i.test(w) ? 12 : /^\d/.test(w) ? Number(w) : WORDS.indexOf(w.toLowerCase()));
 export const countOf = (i) => { if (Number.isFinite(i.n)) return i.n; const m = NUM.exec(i.name || '') || NUM.exec(i.note || ''); return Math.max(2, Math.min(12, m ? toN(m[1]) : 6)); };
@@ -12,7 +12,7 @@ const MIX = ['hazel', 'oak', 'willow', 'birch', 'pine', 'ash', 'hazel', 'oak', '
 export const woodsOf = (i) => (Array.isArray(i.woods) ? i.woods : MIXED.test(`${i.name || ''} ${i.note || ''}`) ? Array.from({ length: countOf(i) }, (_, k) => MIX[k % MIX.length]) : null);
 // which ones he takes: the ones he described, or else whichever come first to hand
 function choose(woods, k, say) { const left = [...woods], got = []; while (got.length < k && left.length) { let at = left.findIndex((w) => TREES[w][3].test(say) && !got.includes(w)); if (at < 0) at = (String(say).length * 7 + got.length * 3) % left.length; got.push(left.splice(at, 1)[0]); } return { got, left }; }
-export const tieOf = (i) => (/\b(cord|fibres?)\b/i.test(`${i.name || ''} ${i.note || ''}`) ? 'cord' : 'twine');
+export const tieOf = (i) => (/\b(cord|fib(?:re|er)s?|strands?)\b/i.test(`${i.name || ''} ${i.note || ''}`) ? 'cord' : 'twine');
 // ---- how they look ---- (about 1 unit long, lying down)
 const PALE = ['#c9a878', '#b8946a', '#d2b688', '#ab8558'], BARKY = ['#6d5440', '#7a614a', '#5c4735'], TWINE = '#c8b284';
 const rod = (d, l, x, y, z, yaw, tip, color) => ({ shape: 'cylinder', size: [r2(d), r2(l), r2(d)], pos: [r2(x), r2(y), r2(z)], rot: [0, r2(yaw), r2(1.5708 + tip)], color, metal: 0, glow: false, seg: 8 });

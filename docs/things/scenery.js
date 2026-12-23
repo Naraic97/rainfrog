@@ -1,7 +1,8 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
-import { PLACES, CAFE } from '../life.js?v=20261221zzzu';
-import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzu';
-import { addSolids } from '../solid.js?v=20261221zzzu';
+import { blades, lump, lit } from '../handmade.js?v=20261221zzzz';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzz';
+import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzz';
+import { addSolids } from '../solid.js?v=20261221zzzz';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -10,8 +11,8 @@ export default function (ctx) {
   const spots = Object.values(PLACES);
   const clear = (x, z) => Math.hypot(x, z) > 2.2 && !nearWater(x, z, 0.4) && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2) && Math.hypot(x - CAFE.c.x, z - CAFE.c.z) > 6.2 && Math.hypot(x - CAFE.doorOut.x, z - CAFE.doorOut.z) > 3.2; // nothing grows in the cafe's yard or across its doorstep
 
-  const tuft = new THREE.ConeGeometry(0.05, 0.26, 5);
-  const grass = new THREE.InstancedMesh(tuft, new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1 }), 560);
+  const tuft = blades(THREE, 0.34, 5, 0.022, 0.08); tuft.translate(0, -0.19, 0);
+  const grass = new THREE.InstancedMesh(tuft, new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1, side: THREE.DoubleSide }), 560);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
   let n = 0;
   while (n < 560) {
@@ -26,14 +27,14 @@ export default function (ctx) {
   }
   scene.add(grass);
 
-  const bush = new THREE.SphereGeometry(0.6, 16, 12);
+  const bush = lit(THREE, lump(THREE, 0.6, 0.6, 0.6, { amp: 0.07, s: 6, w: 22, h: 14, freq: 2.2 }), 0.72, 1.1);
   const bushes = [];
   let placed = 0;
   while (placed < 22) {
     const a = rand() * Math.PI * 2, r = 4 + rand() * 11;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (!clear(x, z)) continue;
-    const b = new THREE.Mesh(bush, new THREE.MeshStandardMaterial({ color: 0x5f8f5a, roughness: 1, transparent: true }));
+    const b = new THREE.Mesh(bush, new THREE.MeshStandardMaterial({ color: 0x5f8f5a, roughness: 1, transparent: true, vertexColors: true }));
     const s = 0.7 + rand() * 0.8;
     if (underBuilding(x, z, 0.7 * s)) { placed++; continue; } // not through somebody's wall
     b.scale.set(s * 1.3, s * 0.8, s * 1.3);

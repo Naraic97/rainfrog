@@ -212,9 +212,12 @@ export const SOURCES = ['wikipedia', 'wikibooks', 'how', 'dictionary', 'books', 
 // some places in the cafe only open once the frog has grown into them
 export const SOURCE_NEEDS = { library: 'library', poetry: 'library', sounds: 'listening' };
 export const sourcesFor = (abilities, hasYoutube) => SOURCES.filter((s) => (!SOURCE_NEEDS[s] || (abilities || []).includes(SOURCE_NEEDS[s])) && (s !== 'youtube' || hasYoutube));
+const HOWISH = /^\s*(?:how (?:to|do|does|is|are|people)\b|ways? (?:to|of)\b|making\b)|\b(?:step by step|by hand|instructions?|method (?:of|for))\b|^\s*(?!spring|morning|evening|king|ring|wing|string|living|being|feeling|building|lightning|sting|ceiling|pudding|wedding)[a-z]{3,}ing (?:a |an |the |some |wet |dry |raw |green )?(?:raw)?(?:hides?|skins?|leather|clay|pots?|bowls?|fire|flint|stones?|wood|sticks?|bark|cord|rope|string|vines?|reeds?|grass|baskets?|nets?|fish|traps?|water|roofs?|shelters?|bows?|drums?|paint|dye|bread|glue|beads?|bricks?|tiles?|cloth|wool|thread|mats?|knots?)\b/i;
 export function parseSource(topic) {
   const m = String(topic || '').match(/^\s*(wikipedia|wikibooks|dictionary|books|library|poetry|sounds|news|youtube|how|craft)\s*[:\-]\s*(.+)$/i);
-  return m ? { source: m[1].toLowerCase(), q: clean(m[2], 80) } : { source: 'wikipedia', q: clean(topic, 80) };
+  if (m) return { source: m[1].toLowerCase(), q: clean(m[2], 80) };
+  // asking how a thing is done, whether or not he says so in the right words, is not asking what the word means
+  return { source: HOWISH.test(String(topic || '')) ? 'how' : 'wikipedia', q: clean(topic, 80) };
 }
 // does a lookup sound like it wants to HEAR something? (used to send it to the listening booth when it did not name a source)
 // a recording on Commons that can be played: its plain address, without what is hung on the end of it
@@ -319,7 +322,7 @@ async function fullArticle(base, title, getJson, max) {
 
 // the part of an article that says how something is done (a section on method, technique, process, making...), as plain text
 // the words in a question that carry its meaning, cut to a stem so "soaking" finds "soaked"
-const HOW_STOP = new Set(['how', 'what', 'the', 'and', 'with', 'from', 'into', 'that', 'this', 'made', 'make', 'making', 'done', 'does', 'people', 'first', 'long', 'ago', 'simple', 'simply', 'way', 'ways', 'about', 'using', 'used', 'get', 'getting', 'hand', 'hands', 'without', 'over', 'when', 'keep', 'work', 'working', 'together', 'things', 'thing']);
+const HOW_STOP = new Set(['how', 'what', 'the', 'and', 'with', 'from', 'into', 'that', 'this', 'made', 'make', 'making', 'done', 'does', 'people', 'first', 'long', 'ago', 'simple', 'simply', 'way', 'ways', 'about', 'using', 'used', 'get', 'getting', 'hand', 'hands', 'without', 'over', 'when', 'keep', 'work', 'working', 'together', 'things', 'thing', 'step', 'steps', 'method', 'instructions']);
 export const queryStems = (q) => [...new Set(String(q || '').toLowerCase().match(/[a-z]{4,}/g) || [])].filter((w) => !HOW_STOP.has(w)).map((w) => w.slice(0, 5));
 const stemHits = (stems, t) => { const x = String(t || '').toLowerCase(); return stems.filter((w) => x.includes(w)).length; };
 
@@ -361,7 +364,7 @@ export async function browse(topic, opts = {}) {
 // a film, a game or a song that only shares a word with the question is a story about something else, not an answer to it
 const MADE_UP = /\b(films?|movies?|video ?games?|games?|television|tv|series|sitcom|episodes?|novels?|albums?|songs?|singles?|bands?|musicals?|soundtracks?|anime|manga|comics?|characters?|franchise|record label)\b/i;
 // people, towns, companies and things that happened once: not how a thing is done
-export const NEWSY = /\b(1[5-9]\d\d|20\d\d)\b|\b(born|died|actor|actress|politician|singer|musician|footballer|city|town|village|county|township|census|suburb|compan(?:y|ies)|corporation|labou?r union|trade union|sit-down|crisis|election|battle|war|ranch|school|university|airport|station|disambiguation|surname|topics referred)\b/i;
+export const NEWSY = /\b(1[5-9]\d\d|20\d\d)\b|\b(born|died|actor|actress|politician|singer|musician|footballer|city|town|village|county|township|census|suburb|compan(?:y|ies)|corporation|labou?r union|trade union|sit-down|crisis|election|battle|war|ranch|school|university|airport|station|disambiguation|surname|topics referred|brand|candy|confectionery|sweets?|snack|restaurant|manufacturer|trademark|software|nonprofit|ballet|dance|martial art)\b/i;
 export const isStory = (p) => /\((?:[^)]*\s)?(film|video game|game|tv series|series|novel|album|song|band|musical|soundtrack|comics|character|play)\)$/i.test(String(p.title || '')) || MADE_UP.test(String(p.description || ''));
 // asked is what he looked up. Stories go to the back (or out, when he wants to know how a thing is done), unless a story is what he asked for by name
 export function realPages(pages, asked, only = false) {

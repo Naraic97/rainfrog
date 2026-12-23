@@ -1,6 +1,7 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { PLACES, CAFE } from '../life.js?v=20261221zzzu';
-import { heightAt } from '../terrain.js?v=20261221zzzu';
+import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzz';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzz';
+import { heightAt } from '../terrain.js?v=20261221zzzz';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -11,13 +12,13 @@ export default function (ctx) {
   // the bug patch: clover and small tufts
   {
     const p = PLACES.bugpatch;
-    add(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.7, 0.04, 36), std(0x6f9a58)), p.x, 0.02, p.z);
-    const tuft = new THREE.ConeGeometry(0.06, 0.28, 5);
-    const m = std(0x5c8a47);
+    scene.add(layOn(THREE, p.x, p.z, 1.75, 0x83a868, heightAt, { s: 2 }));
+    const tuft = blades(THREE, 0.36, 6, 0.024, 0.09); tuft.translate(0, -0.16, 0);
+    const m = std(0x5c8a47); m.side = THREE.DoubleSide;
     for (let i = 0; i < 26; i++) {
       const a = i * 2.399, r = 0.2 + (i % 7) * 0.2;
       const t = new THREE.Mesh(tuft, m);
-      t.position.set(p.x + Math.cos(a) * r, 0.16, p.z + Math.sin(a) * r);
+      t.position.set(p.x + Math.cos(a) * r, heightAt(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r) + 0.15, p.z + Math.sin(a) * r);
       t.rotation.z = Math.sin(i) * 0.3;
       scene.add(t);
     }
@@ -30,21 +31,21 @@ export default function (ctx) {
   // the pond shallows: a muddy bank with reeds and a few flat stepping stones
   {
     const P = PLACES.shallows, y = heightAt(P.x, P.z);
-    const mud = add(new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), std(0x6b5a44, 1)), P.x, y + 0.03, P.z); mud.rotation.x = -Math.PI / 2;
+    scene.add(layOn(THREE, P.x, P.z, 1.4, 0x6b5a44, heightAt, { s: 4 })); const down = (dx, dz) => heightAt(P.x + dx, P.z + dz);
     for (let i = 0; i < 14; i++) {
       const a = i * 0.9, r = 1.0 + ((i * 37) % 7) * 0.12, h = 0.7 + ((i * 53) % 5) * 0.14;
-      add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, h, 5), std(0x7f9a4f)), P.x + Math.cos(a) * r, y + h / 2, P.z + Math.sin(a) * r);
-      if (i % 3 === 0) add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 6), std(0x5b4030)), P.x + Math.cos(a) * r, y + h, P.z + Math.sin(a) * r);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, h, 5), std(0x7f9a4f)), P.x + Math.cos(a) * r, down(Math.cos(a) * r, Math.sin(a) * r) + h / 2 - 0.02, P.z + Math.sin(a) * r);
+      if (i % 3 === 0) add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 6), std(0x5b4030)), P.x + Math.cos(a) * r, down(Math.cos(a) * r, Math.sin(a) * r) + h, P.z + Math.sin(a) * r);
     }
-    for (const [dx, dz] of [[-0.3, 0.2], [0.35, -0.1], [0.05, -0.55]]) { const st = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.08, 9), std(0x8a8a84)), P.x + dx, y + 0.06, P.z + dz); st.scale.z = 0.8; }
+    [[-0.3, 0.2], [0.35, -0.1], [0.05, -0.55]].forEach(([dx, dz], i) => { const st = add(new THREE.Mesh(boulder(THREE, 0.25, i + 3), std(0x8a8a84, 0.95, { vertexColors: true })), P.x + dx, down(dx, dz) + 0.03, P.z + dz); st.scale.set(1, 0.36, 0.84); st.rotation.y = i * 1.3; });
   }
   // the old log: moss on top, small toadstools down its side
   {
     const P = PLACES.log, y = heightAt(P.x, P.z);
     const g = new THREE.Group(); g.position.set(P.x, y, P.z); g.rotation.y = 0.5; scene.add(g);
     const put = (geo, mat, x, yy, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, yy, z); g.add(m); return m; };
-    put(new THREE.CylinderGeometry(0.3, 0.34, 2.0, 12), std(0x6b4a32), 0, 0.3, 0).rotation.z = Math.PI / 2;
-    for (const x of [-0.7, 0.2, 0.75]) { const mo = put(new THREE.SphereGeometry(0.2, 8, 6), std(0x5f8a45), x, 0.55, 0); mo.scale.set(1.5, 0.45, 1); }
+    put(lump(THREE, 0.34, 1.0, 0.34, { k: 9, amp: 0.045, s: 6, taper: 0.88, w: 26, h: 22, freq: 1.6 }), std(0x6b4a32), 0, 0.3, 0).rotation.z = Math.PI / 2;
+    for (const [x, zz, k] of [[-0.62, 0.05, 1.2], [0.12, -0.08, 0.9], [0.68, 0.06, 0.75]]) { const mo = put(foliage(THREE, 0.2, x * 5 + 7), std(0x5f8a45, 1, { vertexColors: true }), x, 0.53, zz); mo.scale.set(1.6 * k, 0.5, 1.15); }
     put(new THREE.CircleGeometry(0.3, 12), std(0xc9a77a), 1.0, 0.3, 0).rotation.y = Math.PI / 2;
     for (const [x, z, k] of [[-0.4, 0.34, 1], [0.4, 0.36, 0.8], [0.9, 0.3, 0.6]]) {
       put(new THREE.CylinderGeometry(0.03, 0.04, 0.14 * k, 6), std(0xe9e2cf), x, 0.07 * k, z);

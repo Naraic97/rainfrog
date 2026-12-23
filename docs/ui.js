@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzzu';
-import { makeSound } from './sound.js?v=20261221zzzu';
-import { updateReadFx } from './readfx.js?v=20261221zzzu';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzu';
-import { makeRadioUI } from './radioui.js?v=20261221zzzu';
-import { dialText } from './dial.js?v=20261221zzzu';
-import { renderArt } from './art.js?v=20261221zzzu';
-import { renderInterestsTab } from './interests.js?v=20261221zzzu';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzu';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, moodLabel, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel } from './life.js?v=20261221zzzz';
+import { makeSound } from './sound.js?v=20261221zzzz';
+import { updateReadFx } from './readfx.js?v=20261221zzzz';
+import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzz';
+import { makeRadioUI } from './radioui.js?v=20261221zzzz';
+import { dialText } from './dial.js?v=20261221zzzz';
+import { renderArt } from './art.js?v=20261221zzzz';
+import { renderInterestsTab } from './interests.js?v=20261221zzzz';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzz';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -131,14 +131,14 @@ function renderInterests() { view.replaceChildren(); renderInterestsTab(view, da
 
 // ---------- the Mind tab: how it feels, what it needs most, what it is up to ----------
 let lastStatus = null;
-const FIXES = { belly: 'the bug patch', rest: 'the burrow, or a nap', social: 'the mailbox, the hand mirror, or a visitor', curiosity: 'the cafe or the hill', comfort: 'the puddle' };
-const NEED_WORDS = { belly: 'hunger', rest: 'tiredness', social: 'loneliness', curiosity: 'boredom', comfort: 'comfort' };
+const FIXES = { belly: 'the bug patch', rest: 'the burrow, or a nap', social: 'the mailbox, the hand mirror, or a visitor', curiosity: 'the cafe or the hill', comfort: 'the puddle', water: 'the puddle or the stream' };
+const NEED_WORDS = { belly: 'hunger', rest: 'tiredness', social: 'loneliness', curiosity: 'boredom', comfort: 'comfort', water: 'thirst' };
 const meter = (pct, color) => { const o = el('div', 'meter'); const f = el('i'); f.style.width = Math.max(2, Math.min(100, pct)) + '%'; f.style.background = color; o.append(f); return o; };
 const hoursWords = (h) => (h < 1 ? 'under an hour' : h < 10 ? `about ${Math.round(h)} h` : `${Math.round(h)} h`);
 function renderMind() {
   view.replaceChildren();
   if (!lastStatus) { view.append(el('p', 'quiet', 'Waiting for the island to answer.')); return; }
-  const needs = lastStatus.needs;
+  const needs = { ...lastStatus.needs, ...(live && live.water >= 0 ? { water: live.water } : {}) };
   const mood = moodOf(needs);
   const low = Object.keys(needs).filter((n) => needs[n] < 40).length;
   const worst = Object.keys(needs).reduce((a, n) => a + Math.max(0, 50 - needs[n]), 0) / 5;
@@ -151,7 +151,7 @@ function renderMind() {
   feel.append(el('p', '', `${moodLabel(mood)}, and ${stressWord}`));
   const row1 = el('div', 'mrow'); row1.append(el('span', '', 'happiness'), meter(happy, happy > 55 ? '#6aa88a' : happy > 35 ? '#d6a74f' : '#c9684f'), el('b', '', `${happy}`));
   const row2 = el('div', 'mrow'); row2.append(el('span', '', 'stress'), meter(stress, stress < 30 ? '#6aa88a' : stress < 55 ? '#d6a74f' : '#c9684f'), el('b', '', `${stress}`));
-  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of its 5 needs are running low.` : 'Nothing is running low right now.'));
+  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of its needs are running low.` : 'Nothing is running low right now.'));
   view.append(feel);
 
   const pri = el('div', 'entry');
@@ -159,7 +159,7 @@ function renderMind() {
   const order = Object.keys(needs).sort((a, b) => needs[a] - needs[b]);
   order.forEach((n, i) => {
     const v = Math.max(0, Math.min(100, needs[n]));
-    const hrs = Math.max(0, (v / 80) * NEED_HOURS[n]);
+    const hrs = Math.max(0, (v / 80) * (NEED_HOURS[n] || 10));
     const r = el('div', 'mrow');
     r.append(el('span', '', `${i + 1}. ${NEED_WORDS[n]}`), meter(v, v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f'), el('b', '', `${Math.round(v)}`));
     pri.append(r);
@@ -459,7 +459,7 @@ Promise.all([getJson('memory/state.json'), getJson('memory/log.json'), getText('
 
 // live status from the island's rules: what it is doing now, and how its needs are
 const NEED_ROWS = {};
-for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort', 'warmth']) {
+for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort', 'warmth', 'water']) {
   const label = el('span', '', n);
   const track = el('i');
   const fill = el('b');
@@ -650,7 +650,7 @@ window.addEventListener('frog-status', (e) => {
   document.documentElement.classList.toggle('night', !!s.dark);
   doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`;
   for (const n of Object.keys(NEED_ROWS)) {
-    const v = Math.max(0, Math.min(100, n === 'warmth' ? (live && Number.isFinite(live.warm) ? live.warm : 70) : s.needs[n]));
+    const v = Math.max(0, Math.min(100, n === 'warmth' ? (live && live.warm) ?? 70 : n === 'water' ? (live && live.water) ?? 70 : s.needs[n]));
     NEED_ROWS[n].style.width = v + '%';
     NEED_ROWS[n].style.background = v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f';
   }

@@ -56,11 +56,11 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
 }
 
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
-export const OWN_REV = 4; // a new set of rules for what he can make things from: everything he has made gets drawn again once
+export const OWN_REV = 5; // a new set of rules for what he can make things from: everything he has made gets drawn again once
 // how hand-made things really look, so they come out simple and believable rather than busy
 const OWN_BRIEF = [
   'FOR THIS ONE (this overrides the part count above): keep it a believable object with ONE clear silhouette, 10 to 16 parts, shaped by hand. Use the extra parts for the small details that show it was made and used by hand: a thick rolled rim, a band or ridge pressed round the body, a worn or chipped lip, a slightly uneven second layer, a lashing of cord or a seam, pegs, a handle or a beater that fits. Every part must touch or sit on another part and belong to the object. Nothing floats, no stray sticks poking out, no cages, no legs or arms unless the name says so, and no flat stone disc under it unless it really is a stand.',
-  'How hand-made things really look: a clay drum is a barrel (a squat or tall cylinder of clay, slightly wider in the middle if you can) with a flat round skin stretched over the open top, held by a ring around the rim, and a small stick beater lying beside it; nothing else. A clay bowl is a wide frustum, narrower at the bottom, with a thick rim. A rain-cup is a narrow tall frustum with a thick lip. A hollow or dish is a shallow bowl pressed into a low mound. A bench is a flat seat on two to four legs. A face is a rounded lump with two eyes, a nose and a mouth pressed in. A rattle is a small hollow ball on a short handle. A whistle or pipe is a short tube with a mouthpiece end and small holes. A lump of clay is just a lump.',
+  'How hand-made things really look: a clay drum is a squat round barrel, about as wide as it is tall, with a flat round skin over the top a little wider than the barrel, a thin cord ring just under the edge of the skin, and one short stick lying beside it; nothing else. A clay bowl is a wide frustum, narrower at the bottom, with a thick rim. A rain-cup is a narrow tall frustum with a thick lip. A hollow or dish is a shallow bowl pressed into a low mound. A bench is a flat seat on two to four legs. A face is a rounded lump with two eyes, a nose and a mouth pressed in. A rattle is a small hollow ball on a short handle. A whistle or pipe is a short tube with a mouthpiece end and small holes. A lump of clay is just a lump.',
 ].join('\n');
 export async function designOwnStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.ownDesignAt || 0)) return m;
@@ -241,7 +241,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
 // What people leave appears at the shrine. He walks over, looks, and decides for one thing at a time: take it to the workshop, keep it in
 // his pack, plant it, use it to make something, or leave it for now.
 // what is picked up is the same thing it was: its shape, its make and its state come with it
-const same = (it) => Object.fromEntries(['model', 'traits', 'fired', 'crop', 'fruit', 'fibre', 'wood', 'wet', 'marks', 'salt', 'salted', 'cooked', 'fungus', 'magic', 'brew', 'sea', 'art', 'made', 'knot', 'base', 'done'].filter((k) => it[k] !== undefined && it[k] !== null).map((k) => [k, it[k]]));
+const same = (it) => Object.fromEntries(['model', 'traits', 'fired', 'crop', 'fruit', 'fibre', 'wood', 'wet', 'marks', 'salt', 'salted', 'cooked', 'fungus', 'magic', 'brew', 'sea', 'art', 'made', 'knot', 'base', 'done', 'src', 'why', 'caught', 'neck', 'bait', 'n', 'lots', 'woods', 'loose', 'from'].filter((k) => it[k] !== undefined && it[k] !== null).map((k) => [k, it[k]]));
 export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const at = doSeg(sim, 'offerings');
   if (!at || now < at.seg.start) return m;

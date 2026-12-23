@@ -72,7 +72,7 @@ export const KINDS = [
   K('cord', /\b(cord|cordage|rope|string|twine|thong|thread|yarn|sinew|gut)\b/i, { start: 14, rain: 6, soak: 1.5, dry: 6, rot: 220 }),
   K('flower', /\b(flowers?|buds?|blossoms?|petals?)\b/i, { start: 75, rain: 5, soak: 2, dry: 14, rot: 50 }),
   K('seed', /\b(seeds?|acorns?|nuts?|grains?|bulbs?)\b/i, { start: 8, rain: 14, soak: 8, dry: 8, rot: 150 }),
-  K('food', /\b(white ball)\b|\b(\w*berr(?:y|ies)|fruits?|apples?(?! (?:tree|branch|wood|twig))|mushrooms?|fungus|meat|fish|worms?|grubs?|slugs?|tadpoles?|eggs?|beetles?|flies)\b/i, { start: 85, rain: 10, soak: 6, dry: 20, rot: 40 }),
+  K('food', /\b(white ball)\b|\b(\w*berr(?:y|ies)|fruits?|apples?(?! (?:tree|branch|wood|twig))|mushrooms?|fungus|meat|fish|shrimps?|prawns?|crayfish|crabs?|worms?|grubs?|slugs?|tadpoles?|eggs?|beetles?|flies)\b/i, { start: 85, rain: 10, soak: 6, dry: 20, rot: 40 }),
   K('fibre', /\b(vines?|creepers?|lianas?|tendrils?|nettles?|hemp|flax|bast|bark|roots?|fibres?|fibers?|stalks?)\b/i, { start: 70, rain: 9, soak: 5, dry: 20, rot: 130 }),
   K('moss', /\b(moss|lichen)\b/i, { start: 60, rain: 2, soak: 0.5, dry: 8 }),
   K('grass', /\b(grass\w*|straw|hay|reeds?|rush(?:es)?|leaf|leaves|ferns?|fronds?|clover|dandelions?)\b/i, { start: 70, rain: 4, soak: 2, dry: 7, rot: 70 }),
