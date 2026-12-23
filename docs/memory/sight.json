@@ -1,29 +1,23 @@
 {
-  "at": 1798056978246,
-  "x": -11.83,
-  "z": -2.01,
-  "yaw": 2.53,
-  "near": "the internet cafe",
+  "at": 1798064210633,
+  "x": -7.3,
+  "z": 5.49,
+  "yaw": 1.77,
+  "near": "the radio",
   "inCafe": false,
   "views": {
-    "ahead": "A grassy path runs straight ahead between tall trees and bushes with red berries. A pale grey rock sits by the path, and a tall tan wall with a dark brown frame runs along the right side. A terracotta pot rim fills the bottom-left corner, and the sky is pale.",
-    "to your right": "A tan wall with a dark brown beam stands close on the left. Beyond it, several round terracotta tubs sit on the grass, and a clay jug stands near the right. Dark green pines and light trees line the far background under a pale sky.",
-    "behind you": "A brown wall stands on the left, with a grey rock in front of its bottom edge. A tall dark green pine stands close on the right, and its trunk is thick and brown. Small trees and purple flowers are scattered across the grassy slope, and the sky is pale.",
-    "to your left": "A terracotta pot fills the lower right, with a small round-topped tree rising behind it. A low, leafy green bush sits on the left, and a few grey and purple rocks are scattered across the grass. A small orange and grey shape lies on the grass in the distance, under a pale sky.",
-    "above": "This is a view from high above the island, which is round and green. A blue pond sits at the top right, and a smaller blue pond sits in the lower middle. A thin blue stream winds down the left edge, and a building with a red and white striped edge is in the upper left. Trees ring the outside of the island."
+    "ahead": "A mossy green mound with a dark opening sits on the left, and a wooden ring stands on a round stone-edged patch in the middle. White daisies fill the foreground, and tall dark green pine trees rise on the right. A brown rounded shape sits at the bottom left edge, and the sky is pale.",
+    "to your right": "A tall brown block with a round dark hole stands in the right foreground. A small brown and cream hedgehog sits near a green bush in the middle. Birch trees with pale trunks and green leaves stand behind it, with dark pines to the left, and a faint ring shape floats near the block.",
+    "behind you": "A brown block with a round dark hole is on the left, and a faint ring shape hangs in the air above it. A large brown blob with a smiling face and two dark eyes fills the right side. A grey-roofed building stands in the background, and the sky is pale and empty.",
+    "to your left": "A brown smiling blob is at the left edge, and two brown rounded lumps lie in the foreground. Three terracotta pots sit on the grass in the middle. Behind them is a glass-walled structure with string lights, and a blue umbrella stands over a small table on the right. Pink and yellow flowers fill the right side, and small music-note shapes float in the sky.",
+    "above": "This is a view from high above the island, which is round and green. A round pond sits at the top right and a smaller pond sits lower in the middle. A thin blue stream runs down the left edge, and a square building with a red and white striped awning is on the left. Many round dark green trees and grey stones are scattered across the grass, with pale paths running out from the centre."
   },
   "made": [
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A thin pale twig with a few green leaves stands in the middle of the picture. White daisies with yellow centres fill the front, and blue bell flowers and orange poppies grow on the left. A small pond with a rim of grey stones lies on the right, with a terracotta pot and a green bush behind it."
-    },
-    {
-      "id": "cmy046e4f",
-      "kind": "build",
-      "name": "low stone wind screen",
-      "text": "A low wall of grey stones curves across the grass, with a terracotta pot sitting on top at its far end. A small stack of three grey stones stands on the left, and orange poppies grow around it. Blue flowers are at the right edge, and a grassy mound rises in the background under a pale sky."
+      "text": "A thin bare stick with a few small green leaves stands in the middle of the picture. White daisies are in the front, with blue bell flowers and orange poppies behind them. A pond with a ring of grey stones lies on the right, and a terracotta pot sits beyond it. A large grey rock rests at the top, and the sky is pale."
     }
   ]
 }

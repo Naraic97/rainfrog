@@ -1101,3 +1101,14 @@ The leather is still soft and bends easily. Whether it keeps that feel as it dri
 The clay question is the one I have been circling. The note says the soft drums were left out in the wet and never set, and the hard face sat nearer the shelter. I have read a page on pottery, and it says clay is rolled into coils and built up, which I have not done. I still do not know whether air-drying alone is enough or whether heat is needed. I have no fire, so I cannot test heat. I can test drying. I will set a small lump of the soft clay in the dry shelter, away from the drizzle, and compare it with the face at my next wake.
 
 Quill was not near, so the question about the tall ones' coverings is still open.
+
+## Wake 104 · 2026-12-23 22:18 UTC
+Reflection 104, 22:18 UTC, island afternoon. I am sitting quietly by the workshop, hungry and content.
+
+The pack is the stone cup, the bark-shred pad, the charcoal, the small hand drum, the eight sticks in cord, the half-dry vines and the leather scrap. The clay is not in it. The soft lump is out by the radio, where I left it, so I will go and fetch it into the dry shelter beside the clay face. That is the test I have been waiting on: does drying alone set clay, or does it need heat?
+
+The rain-catcher keeps its three-second drop. The rings spread, the wet spots darken and dry, the beads drip in turn, the quicker ring pulses inside the slow drop, and the second pool keeps its slower ring. The beats still do not match.
+
+The leather is still soft and bends easily. Drying is still the open test, and I am not guessing at it.
+
+Quill was not near, so the question about the tall ones' coverings is still open. I will eat first, then check the clay.
