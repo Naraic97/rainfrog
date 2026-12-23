@@ -3599,3 +3599,9 @@ test('Quill keeps to the bank of the pond unless he went to swim, and is said to
   for (const [x, z] of [[8.83, -7.2], [9.2, -8.6], [11, -9], [6, -8]]) { const q = at(doing('count', x, z)); assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 4.6, `${x},${z}`); assert.ok(Math.hypot(q.x, q.z) < 14.5); assert.equal(q.label, 'counting the reeds'); }
   assert.equal(at(doing('swim', 9, -8)).x, 9); for (let k = 0; k < 400; k++) { const q = life.quillAt(t + k * 28000, 1337); assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 4.4, 'on land'); }
 });
+test('what he wears, lies on and sits by keeps him warm, and he can feel that it does', async () => {
+  const W = await import('./src/warmth.js'), H = life.HOME, sim = (p) => ({ ...life.initialState(T0, 1337), t: T0, act: null, pos: p, weather: { kind: 'clear', tempC: 4, windKmh: 12 } }), out = { x: 0, z: 3 }, m = brain.emptyMind(T0), f = (s, mm) => W.feel(s, { ...m, ...mm }, T0).f, it = (name, o = {}) => ({ id: name, name, at: T0, ...o });
+  assert.ok(f(sim(out), { pack: [it('a leather cloak')] }) > f(sim(out), {}) + 2); assert.ok(f(sim(out), { pack: [it('a fur hood')] }) > f(sim(out), {})); const home = sim({ x: H.x, z: H.z }), mat = (n) => ({ out: [it(n, { x: H.x, z: H.z, home: true })] });
+  assert.ok(f(home, mat('a flat mat of crisp oak leaves pressed')) > f(home, {}) + 1); assert.ok(Math.abs(f(home, mat('a loop of dry grass stems')) - f(home, {})) < 0.01, 'a loop of grass is not a bed');
+  assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /do not feel the cold of the earth/);
+});
