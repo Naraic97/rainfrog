@@ -2,25 +2,23 @@
 import { thumb } from './thumbs.js?v=20261221zzzzzzzy';
 import { targetInfo } from './inspect.js?v=20261221zzzzzzzy';
 import { map, svg } from './journey.js?v=20261221zzzzzzzy';
+import { everything, wholeName, bare } from './named.js?v=20261221zzzzzzzy';
 import * as life from './life.js?v=20261221zzzzzzzy';
-const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, bare = (n) => String(n || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').trim(), FIRST = 8;
+const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, FIRST = 8;
 let open = null; const all = new Set();
-const at = (id) => { const p = life.PLACES[id]; return { x: p.x, z: p.z }; };
-// everything there is, each with where it is in words and on the map
-export function everything(L) {
-  const sim = L.sim || {}, me = sim.needs ? life.pose(sim, Date.now()) : sim.pos || null, out = [];
-  for (const o of L.pack || []) out.push({ o, who: `item:${o.id}`, set: 'pack', where: 'with him', p: me });
-  for (const o of L.out || []) { const q = /^q\d+-/.test(o.id); out.push({ o, who: `item:${o.id}`, set: o.home && !q ? 'burrow' : q ? 'quill' : 'out', where: o.home && !q ? 'in his burrow' : o.place || 'out on the island', p: { x: o.x, z: o.z } }); }
-  for (const o of (L.workshop && L.workshop.items) || []) out.push({ o, who: `item:${o.id}`, set: o.where === 'offered' ? 'shrine' : o.where === 'carried' ? 'pack' : 'shop', where: { bench: 'on his workbench', shelf: 'on a workshop shelf', offered: 'waiting at the shrine', carried: 'in his pocket' }[o.where] || 'in the workshop', p: o.where === 'carried' ? me : at(o.where === 'offered' ? 'shrine' : 'workshop') });
-  for (const o of L.creations || []) out.push({ o, who: `thing:${o.id}`, set: life.inHome(o) ? 'burrow' : 'stands', where: life.inHome(o) ? 'in his burrow' : o.near ? `near ${o.near}` : 'out on the island', p: { x: o.x, z: o.z } });
-  return out;
-}
 // the thing somebody means by a name, if it is still there
 export const byName = (L, name) => { const k = bare(name), l = everything(L); return l.find((t) => bare(t.o.name) === k) || l.find((t) => k.length > 5 && bare(t.o.name).startsWith(k)) || null; };
-// names were once cut at forty letters, in the middle of a word: such a one ends at its last whole word
-export const wholeName = (n) => (String(n || '').length === 40 ? String(n).replace(/\s+\S*$/, '').replace(/(?:[\s,]+(?:maybe|or|and|a|an|the|of|with|for|to|in|on))+$/i, '') : n);
 // a thing that is mentioned: small picture, name and place
 export function thingTag(L, el, name) { const t = byName(L, name), r = el('span', 'ttag'); if (t) r.append(thumb(t.o)); const w = el('span'); w.append(el('b', '', cap(wholeName(t ? t.o.name || t.o.kind : name))), el('small', '', t ? cap(t.where) : 'Not about any more')); r.append(w); return r; }
+// each of them set apart under the line, with its picture and where it is now. Pressing one opens its card
+export function saidThings(L, el, list, go) {
+  const box = el('div', 'said'); for (const t of list) { const b = el('button', 'saidthing'); b.type = 'button'; b.append(thingTag(L, el, t.o.name)); b.addEventListener('click', () => { open = t.who; all.add(t.set); go(); }); box.append(b); } return box;
+}
+// a line from the workbench: the thing he had in his hands, there still or not, and what else it speaks of
+export function benchThings(L, el, h, inText, go) {
+  const t = byName(L, h.item), list = [...(t ? [t] : []), ...inText(h.text, true).filter((x) => !t || x.who !== t.who)].slice(0, 3), box = saidThings(L, el, list, go);
+  if (!t && h.item) { const s = el('span', 'saidthing gone'); s.append(thingTag(L, el, h.item)); box.prepend(s); } return box;
+}
 function detail(L, el, t, shut) {
   const d = el('div', 'tdetail'), I = targetInfo(t.who), words = el('div'), day = (x) => new Date(x).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
   words.append(el('h3', '', cap(wholeName(I.title || t.o.name)))); for (const x of I.now || []) words.append(el('p', '', cap(x))); if ((I.rows || []).length) { const ul = el('ul', 'moments'); for (const [x, s] of I.rows.slice(0, 4)) { const li = el('li', '', cap(s)); li.append(el('small', '', ` ${day(x)}`)); ul.append(li); } words.append(ul); }

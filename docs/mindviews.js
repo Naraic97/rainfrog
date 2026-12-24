@@ -8,7 +8,7 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     const W = L.workshop || { items: [], history: [] };
     const wk = el('div', 'entry');
     wk.append(el('h2', '', 'WHAT HE HAS DONE AT THE BENCH'));
-    for (const h of (W.history || []).slice().reverse().slice(0, 5)) wk.append(el('p', 'quiet', `${ago(h.at)}: ${h.text}`));
+    for (const h of (W.history || []).slice().reverse().slice(0, 5)) { const r = el('div', 'benchrow'); r.append(el('p', 'quiet', `${ago(h.at)}: ${h.text}`)); if (ctx.things) r.append(ctx.things(h)); wk.append(r); }
     view.append(wk);
   }
 

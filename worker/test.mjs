@@ -4538,3 +4538,11 @@ test('the wire loop that was told and never made is put right in his day log, on
   const m = { events: [{ t: 1, label: 'Read a book', text: 'x' }, { t: 2, kind: 'workshop', label: `U${said}`, text: 'It is mine.' }], workshop: { items: [], history: [{ action: 'use', item: 'small bright wire', text: `u${said}` }, { text: 'took a look' }] } };
   const a = unlooped(m); assert.match(a.events[1].label, /came to nothing/); assert.equal(a.events[1].t, 2); assert.equal(a.events[1].text, null); assert.deepEqual(a.events[0], m.events[0]); assert.ok(!/twig/.test(JSON.stringify(a))); assert.equal(unlooped(a), a);
 });
+
+test('a line of the diary knows which things it speaks of: whole names, the longest first, and one-word names only at work', async () => {
+  const { mentions } = await import('../docs/named.js'), L = { pack: [{ id: 'p1', name: 'a long grey feather' }], workshop: { items: [{ id: 'n1', name: 'button', where: 'bench' }, { id: 'n2', name: 'a jar of mismatched buttons', where: 'shelf' }, { id: 'n3', name: 'flint flake', where: 'bench' }, { id: 'n4', name: 'a sharp flint flake', where: 'bench' }, { id: 'n5', name: 'stone cup', where: 'bench' }] } };
+  const f = mentions(L), ids = (...a) => f(...a).map((t) => t.who);
+  assert.deepEqual(ids('Cut the vine with a sharp flint flake, and then the stone cup rang'), ['item:n4', 'item:n5']);
+  assert.deepEqual(ids('used the button', true), ['item:n1']); assert.deepEqual(ids('I will button up'), []); assert.deepEqual(ids('looked at a jar of mismatched buttons', true), ['item:n2']);
+  assert.deepEqual(ids('the sandstone cups'), []); assert.deepEqual(ids('nothing much'), []);
+});

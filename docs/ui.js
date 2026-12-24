@@ -10,11 +10,12 @@ import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzy';
 import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzy';
 import { renderArt } from './art.js?v=20261221zzzzzzzy';
 import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzy';
-import { renderThings, thingTag } from './thingcards.js?v=20261221zzzzzzzy';
+import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzy';
+import { mentions } from './named.js?v=20261221zzzzzzzy';
 import { renderSkills } from './skills.js?v=20261221zzzzzzzy';
 import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzy';
 import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzy';
-import { page, inUse, dayCard, longText } from './pages.js?v=20261221zzzzzzzy';
+import { page, inUse, dayCard, longText, turnTo } from './pages.js?v=20261221zzzzzzzy';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzy';
 
 
@@ -194,7 +195,7 @@ function renderMind() {
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
 
-  addWorldSections(view, L, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); renderTastes(view, L, el);
+  const inText = mentions(L); addWorldSections(view, L, el, ago, { things: (h) => benchThings(L, el, h, inText, toThing), mindUrl, getKey: keyGet, setKey: keySet }); renderTastes(view, L, el);
 
 
 }
@@ -228,6 +229,7 @@ function renderLife() {
   view.replaceChildren();
   const entries = dayLog();
   if (!entries.length) { view.append(el('p', '', 'Nothing recorded yet.')); return; }
+  const thingsIn = mentions(live || {});
   const born = (data.state && data.state.born) || null;
   const diaries = new Map(((live && live.diary) || []).map((d) => [d.day, d]));
   const days = new Map(); for (const e of entries) { const k = Math.floor(e.t / ISLAND_DAY); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
@@ -237,14 +239,17 @@ function renderLife() {
     const start = k * ISLAND_DAY, d = diaries.get(k), kept = everyStep ? list : list.filter((e) => KIND_LABEL[e.kind]);
     const label = `Island day ${born ? islandDay(start, born) : '?'}, ${new Date(start).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}, ${at(start)} to ${at(start + ISLAND_DAY)}`;
     if (!kept.length && !d) return;
-    view.append(dayCard(el, label, d && d.text, () => kept.map((e) => {
+    let nth = 0; const shown = new Map(); // a thing he keeps coming back to is not shown again on every line
+    view.append(dayCard(el, label, d && d.text, () => (nth = 0, shown.clear(), kept).map((e) => {
       const row = el('div', 'logrow ' + e.kind), body = el('div', 'what'), said = el('span', e.kind === 'thought' || e.kind === 'say' ? 'q' : '', e.text); row.append(el('span', 'when', at(e.t)));
       body.append(said); { const m = longText(el, said, `log|${e.t}|${e.kind}`); if (m) body.append(m); } if (e.more) body.append(el('small', 'quiet', e.more));
+      nth += 1; const things = thingsIn(`${e.text} ${e.more || ''}`, /^(make|workshop|touch|work|weathered)$/.test(e.kind)).filter((t) => !(nth - shown.get(t.who) < 8)); for (const t of things) shown.set(t.who, nth); if (things.length) body.append(saidThings(live || {}, el, things, toThing));
       row.append(el('span', 'badge', KIND_LABEL[e.kind] ? KIND_LABEL[e.kind].charAt(0).toUpperCase() + KIND_LABEL[e.kind].slice(1) : ''), body); return row;
     }), n === 0, `${kept.length} thing${kept.length === 1 ? '' : 's'}`));
   });
 }
 let everyStep = false;
+function toThing() { turnTo('Mind', 'His things'); show(TABS.findIndex((x) => x[0] === 'Mind')); const d = view.querySelector('.tdetail'); if (d) d.previousElementSibling.scrollIntoView({ block: 'start' }); panel.scrollTop -= 70; }
 
 function renderNotes() {
   view.replaceChildren();
