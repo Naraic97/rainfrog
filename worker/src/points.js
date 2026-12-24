@@ -12,7 +12,7 @@ export function grain(i) { const [weight, spring, straight, tough] = GRAIN[woodO
 const DAY = 86_400_000, r2 = (v) => Math.round(v * 100) / 100, bare = (n) => String(n || '').replace(/^(an?|the|some|my|his)\s+/i, '').trim(), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const TIPPED = /\b(?:spears?|harpoons?|arrows?(?!\s*heads?\b)|\w+-tipped|tipped with)\b/i; // one of these is a stick with something on it, whatever it is tipped with
 const STONEY = /\b(flint|flakes?|chips?|chipped stone|obsidian|slate|quartz|stone (?:tip|point|head)|arrow ?heads?)\b/i;
-const BINDER = /\b(vines?|cord|twine|string|strips?|strands?|thong|rope|fib(?:re|er)s?|sinews?|gut|rawhide|withy|withies|tendril|lace)\b/i, GLUE = /\b(resin|pitch|sap|gum|glue|wax)\b/i, FEATHER = /\bfeathers?\b/i;
+const BINDER = /\b(vines?|cord|twine|string|strips?|strands?|thong|rope|fib(?:re|er)s?|sinews?|gut|rawhide|withy|withies|tendril|lace)\b/i, GLUE = /\b(resin|pitch|sap|gum|glue|wax|tar)\b/i, FEATHER = /\bfeathers?\b/i;
 const FAIL = /\b(slip(?:s|ped)|fell (?:apart|off|away|out)|came (?:loose|undone|apart|away|off)|would not (?:hold|stay|tie)|(?:did|does) not (?:hold|stay)|snapped|let go|dropped off)\b/i;
 const HOLD = /\b(lashed|bound|tied|wound|wrapped|wedged|fastened|fixed|stuck|glued|pushed|jammed|set|seated|tipped|hafted|holds?|held)\b/i, FASTEN = /\b(tie|tying|bind|binding|lash\w*|fasten\w*|attach\w*|fix\w*|wedg\w*|haft\w*|stick (?:it|the|a|one)|put|push|set|glue|jam|wind|wrap|join\w*|make|making|spear|arrow|tip|head)\b/i;
 export const isArrow = (i) => !!i && /\barrows?\b(?!\s*heads?)/i.test(i.name || '') && !/\b(broken|snapped)\b/i.test(i.name) || !!(i && i.fletch);

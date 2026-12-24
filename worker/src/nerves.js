@@ -6,6 +6,8 @@ import * as life from '../../docs/life.js';
 import { owlAt } from '../../docs/owl.js';
 import { alight } from './fire.js';
 import { isSick } from './fungi.js';
+import { badly, load } from './injuries.js';
+import { frightOf } from './heron.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), KEEP = 400;
 export const fresh = (now) => ({ v: 8, at: now, jolts: [], known: {}, seen: null, bigAt: now });
 // how long each kind of thing takes to lose half its hold on him, in hours of real time (a day on the island is six)
@@ -48,6 +50,8 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
     if (x > 20 && !life.ashore(p) && !(sim.queue || []).some((k) => k.a === 'go' && k.place === 'burrow')) { say('saw something in a tree looking at him, and went home low and quickly', 'It did not make a sound. That was the worst of it.'); sim2 = { ...sim2, queue: [{ a: 'go', place: 'burrow' }, { a: 'wait', minutes: 3 }, ...(sim.queue || [])].slice(0, 6), ...(sim.act && sim.act.segs && sim.act.segs.every((g) => !['greet', 'sleep'].includes(g.use)) ? { act: null, pos: { x: p.x, z: p.z } } : {}) }; } }
   // and once it has gone: from indoors he cannot know, but as soon as he is out under the trees he can see that the branch is empty
   if (owlId && (!owl || owl.id !== owlId) && jolts.some((j) => j.id === 'owl' && /not moving$/.test(j.what || ''))) { const shut = p.sleeping || under; if (!shut) say('looked up, and there was nothing in the tree any more'); jolts = jolts.map((j) => (j.id !== 'owl' || !/not moving$|last you saw$/.test(j.what || '') ? j : shut ? j : { ...j, w: r2(j.w * 0.4), what: 'something big with round eyes that was up in a tree. It has gone now, and you did not see it go' })); }
+  // the heron: once when he sees it, and again when it comes for him. A frog that has come through worse is shaken less
+  const bird = frightOf(sim, m, now), tough = (m.body && m.body.tough) || 0; let birdSeen = N0.bird || null; if (bird) { const id = `${bird.id}${bird.stalking ? 's' : ''}`; if (birdSeen !== id && !(birdSeen === `${bird.id}s`)) { birdSeen = id; add(bird.stalking ? 'heron-near' : 'heron', 'fright', bird.w * (1 - 0.4 * tough), bird.what); } }
   // ---- things that will not come right ----
   let lastTry = N0.lastTry || 0; const T = (m.tries || []).filter((t) => t && t.t > lastTry);
   for (const t of T) { lastTry = Math.max(lastTry, t.t); if (first) continue; if ((t.made || []).length) { jolts = jolts.map((j) => (j.kind === 'cross' ? { ...j, w: j.w * (alike(j.what, t.intent) ? 0.15 : 0.6) } : j)); continue; } if (!FAILED.test(t.what || '') || (WAITS.test(t.intent || '') && !WENT.test(t.what || ''))) continue;
@@ -69,7 +73,7 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
   const lack = (v, k, from = 40) => (Number.isFinite(v) ? Math.max(0, (from - v) / from) * k : 0), press = [];
   const put = (x, what) => { if (x > 1.5) press.push({ w: r2(x), what }); };
   put(lack(n.belly, 30), 'your empty belly'); put(lack(n.rest, 22), 'how tired you are'); put(lack(n.social, 26), 'how long it is since there was anybody'); put(lack(n.comfort, 20), 'your sore tight skin'); put(lack(m.water, 34), 'how dry you are'); put(lack(m.warm, 34, 44), 'the cold');
-  if (isSick(m, now)) put(16, 'feeling ill'); if (m.trip && !m.trip.over && !m.trip.good && now - m.trip.at > 40 * 60_000) put(48, 'nothing being the shape it should be');
+  if (isSick(m, now)) put(16, 'feeling ill'); if (badly(m)) put(16, 'how much it hurts'); else if (load(m) > 0.3) put(7, 'being sore'); if (m.trip && !m.trip.over && !m.trip.good && now - m.trip.at > 40 * 60_000) put(48, 'nothing being the shape it should be');
   if (!under && !p.sleeping) { if (w.kind === 'storm') put(15, 'being out in the storm'); else if ((Number(w.windKmh) || 0) > 45) put(8, 'the wind, which hides every other sound'); if (dark && !withQ && !fire && Math.hypot(p.x - life.midOf(p).x, p.z - life.midOf(p).z) > 13) put(10, 'being so far out in the dark'); if (owl && owl.perched && near(owl, p) < 11) put(9, 'the thing in the tree'); }
   // several small things together are more than each of them
   const all = [...jolts, ...press].sort((a, b) => b.w - a.w), sum = all.reduce((a, j, i) => a + j.w * (i < 3 ? 1 : 0.6), 0), aim = clamp(100 * (1 - Math.exp(-sum / 62)) + 5), was = N0.v, v = r2(clamp(was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 26 : 5)))));
@@ -78,7 +82,7 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
   let needs = sim2.needs; if (v > 45 && needs) { const bite = (v - 45) / 55, d = (k, rate) => (needs[k] > 26 ? Math.max(26, needs[k] - rate * dt * bite) : needs[k]); needs = { ...needs, comfort: d('comfort', 14), rest: d('rest', p.sleeping ? 12 : 6) }; }
   let bad = N0.bad || 0; if (!bad && v >= 50) { bad = now; if (!p.sleeping) say(v >= 72 ? 'was frightened' : 'got badly on edge', why[0] ? /^(you|things|every|Quill)\b/.test(why[0]) ? `${ofHim(why[0])[0].toUpperCase()}${ofHim(why[0]).slice(1)}.` : `It was ${ofHim(why[0])}.` : null); } else if (bad && v < 24) { if (now - bad > 15 * 60_000) say('came down from it, and breathed out', withQ ? 'It is easier with somebody there.' : home ? 'His own walls helped.' : null); bad = 0; }
   const top = jolts.slice().sort((a, b) => b.w - a.w)[0] || null;
-  return { sim: { ...sim2, ...(needs !== sim2.needs ? { needs } : {}), strain: Math.round(v) }, m: { ...m, events, nerves: { v, at: now, jolts, known, seen, bigAt, bigs, lastTry, owl: owlId, why, bad, kind: top && top.w > 5 ? top.kind : press[0] ? 'press' : null } } };
+  return { sim: { ...sim2, ...(needs !== sim2.needs ? { needs } : {}), strain: Math.round(v) }, m: { ...m, events, nerves: { v, at: now, jolts, known, seen, bigAt, bigs, lastTry, owl: owlId, bird: birdSeen, why, bad, kind: top && top.w > 5 ? top.kind : press[0] ? 'press' : null } } };
 }
 // what he is told of it: what his body is doing and what it is about, and never how much
 export function nerveLines(m, now) {

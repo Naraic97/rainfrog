@@ -1,7 +1,8 @@
 // A small picture of somebody that turns slowly, for the card. It has a little stage of its own. The frog cannot change this file.
 import * as THREE from 'three';
-import { makeQuill } from './quill.js?v=20261221zzzzzzzn';
-import { BODY } from './folk.js?v=20261221zzzzzzzn';
+import { makeQuill } from './quill.js?v=20261221zzzzzzzo';
+import { BODY } from './folk.js?v=20261221zzzzzzzo';
+import { heronBody } from './heron.js?v=20261221zzzzzzzo';
 // Quill gets a body of his own for his picture, so that it is never caught in the middle of a blink or a sleep
 const sitting = { quillAt: () => ({ id: 'p', x: 0, z: 0, mode: 'sit', label: '', visiting: false, asleep: false }), route: (a, b) => [b] };
 function quillBody() { const q = makeQuill(THREE, new THREE.Group(), sitting), g = new THREE.Group(), at = q.group; at.removeFromParent(); g.add(at); let was = 0; const set = (t) => { q.update(0, t, Math.min(0.1, Math.max(0.001, t - was)), {}); was = t; at.position.set(0, 0, 0); at.rotation.set(0, 0, 0); }; set(1); return { g, tick: set }; }
@@ -17,7 +18,7 @@ function begin() {
 export function portrait(id, get) {
   try {
     if (!R) begin(); if (who !== id || !body) {
-      if (body) stage.remove(body.g); body = null; if (id === 'quill') body = quillBody(); else if (BODY[id]) body = BODY[id](); else { const g = get && get(id); if (!g) return null; const c = g.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; body = { g: c, tick(t) { c.position.y = Math.abs(Math.sin(t * 1.6)) * 0.012; } }; }
+      if (body) stage.remove(body.g); body = null; if (id === 'quill') body = quillBody(); else if (id === 'visitor:heron') body = heronBody(); else if (BODY[id]) body = BODY[id](); else { const g = get && get(id); if (!g) return null; const c = g.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; body = { g: c, tick(t) { c.position.y = Math.abs(Math.sin(t * 1.6)) * 0.012; } }; }
       who = id; turn = 0.45; stage.add(body.g); const box = new THREE.Box3(); body.g.updateMatrixWorld(true); body.g.traverse((o) => { if (o.isMesh && o.visible && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (!o.isInstancedMesh) box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
       const h = Math.max(0.2, box.max.y), w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, h * 1.1), d = w * 2.75; cam.position.set(0, h * 0.62 + w * 0.42, d); cam.lookAt(0, h * 0.43, 0); stage.getObjectByName('floor').scale.setScalar(w * 0.62);
     }

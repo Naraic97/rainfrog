@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzn';
-import { growth } from './growth.js?v=20261221zzzzzzzn';
-import { portrait } from './portrait.js?v=20261221zzzzzzzn';
+import * as life from './life.js?v=20261221zzzzzzzo';
+import { growth } from './growth.js?v=20261221zzzzzzzo';
+import { portrait } from './portrait.js?v=20261221zzzzzzzo';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzn';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzn';
-import { paint } from './art.js?v=20261221zzzzzzzn';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzo';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzo';
+import { paint } from './art.js?v=20261221zzzzzzzo';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ function frogInfo() {
   const t = (L.thoughts || []).at(-1);
   return {
     name: L.name || 'the frog',
-    mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves,
+    mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves, hurts: L.hurts,
     doing: nb ? nb.textContent : '', doingMore: ns ? ns.textContent : '',
     thought: t, needs: needs && { ...needs, ...(L.water >= 0 ? { water: L.water } : {}), ...(L.warm >= 0 ? { warmth: L.warm } : {}) },
     onMind: [...(L.skills || []).slice(0, 4).map((k) => `${k.name} (level ${k.level})`), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
@@ -121,7 +121,7 @@ function showTip(who, x, y) {
     if (!t.single && !t.rows[0] && !(t.quill && t.quill[0])) tip.append(el('small', '', 'Nothing much here lately'));
     tip.append(el('small', '', 'click for more'));
   } else if (/^visitor:/.test(who)) {
-    const f = folkOf(who); tip.append(el('b', '', f ? f.name : 'a visitor'), el('span', 'mood', f ? f.stage : '')); if (f && f.moments[0]) tip.append(el('p', '', `it ${clip(f.moments[0].text, 100)}`));
+    const f = folkOf(who); tip.append(el('b', '', f ? f.name : who === 'visitor:heron' ? 'a heron' : 'a visitor'), el('span', 'mood', f ? f.stage : '')); if (f && f.moments[0]) tip.append(el('p', '', `it ${clip(f.moments[0].text, 100)}`));
   } else if (who === 'frog') {
     const f = frogInfo();
     tip.append(el('b', '', f.name), el('span', 'mood', f.mood ? `feeling ${f.mood}` : ''));
@@ -170,6 +170,7 @@ function draw() {
   const body = el('div', 'sbody'); sheet.append(body);
   if (!isTarget) { const c = portrait(F ? F.kind : mode, window.rfBody); if (c) body.append(c); }
   if (/^visitor:/.test(mode)) {
+    if (mode === 'visitor:heron') { body.append(el('h3', '', 'The heron'), el('p', 'quiet', 'It comes to fish the shallows, now and then, and it is not fussy about what it catches. It is nobody\'s friend.')); company(body); return; }
     if (!F) { body.append(el('p', 'quiet', 'Nobody knows anything about it yet.')); return; }
     body.append(el('h3', '', `The ${F.name}`), el('p', 'quiet', F.about), bar2(`with ${n1}`, F.bond, F.stage)); if (F.quill) body.append(row(`${n2}`, F.quill)); body.append(row('Visits', String(F.visits))); if (F.first) body.append(row('First seen', ago(F.first))); body.append(row('Now', F.here ? 'on the island' : F.last ? `last came ${ago(F.last)}` : 'not come yet'));
     if (F.into) { body.append(el('h4', '', 'What it is taken up with')); for (const i of F.into) { const r = row(i.name, '●'.repeat(i.strength) + '○'.repeat(5 - i.strength)); body.append(r); if (i.why) body.append(el('small', '', i.why)); } if (F.since) body.append(el('h4', '', 'What it is turning over'), el('q', '', `“${F.since}”`)); }
@@ -195,7 +196,7 @@ function draw() {
     }
   } else if (mode === 'frog') {
     const f = frogInfo();
-    body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name)); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`));
+    body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name)); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`)); if (f.hurts && f.hurts.now.length) body.append(el('p', 'quiet', `Hurt: ${f.hurts.now.map((h) => h.text).join('; ')}.`));
     if (f.doing) { body.append(el('p', 'big', f.doing)); if (f.doingMore) body.append(el('p', 'quiet', f.doingMore)); }
     { const P = (live && live.pack) || []; body.append(el('h4', '', P.length ? `Carrying (${P.length} of 8)` : 'Carrying')); if (P.length) chips(body, P.map((x) => [`item:${x.id}`, x.name])); else body.append(el('p', 'quiet', 'Nothing. His hands and his pack are empty.')); }
     if (f.needs) {

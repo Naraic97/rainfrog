@@ -5,6 +5,7 @@
 import { traitsOf, cleanTraits } from './props.js';
 import { seen as knotSeen } from './knots.js';
 import { holdsText } from './larder.js';
+import { tarText } from './tar.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
 export const MAX_OUT = 12;
@@ -84,7 +85,7 @@ export const KINDS = [
   K('wood', /\b(sticks?|twigs?|branch\w*|logs?|wood\w*|planks?|boards?|poles?|shafts?|kindling|driftwood|pegs?|stub|pencil|bow|arrows?|spear)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }),
   K('feather', /\b(feathers?|down|wool|fur|hair|cloth|fabric)\b/i, { start: 10, rain: 4, soak: 1, dry: 5, rot: 260 }),
   K('coal', /\b(charcoal|ash(?:es)?|soot|tinder)\b/i, { start: 6, rain: 3, soak: 0.5, dry: 10 }),
-  K('resin', /\b(resin|sap|pitch|gum|wax)\b/i, { start: 5, rain: 50, soak: 50, dry: 2 }),
+  K('resin', /\b(resin|sap|pitch|gum|wax|tar|clear oil)\b/i, { start: 5, rain: 50, soak: 50, dry: 2 }),
   K('paper', /\b(paper|books?|pages?|letters?|maps?)\b/i, { start: 8, rain: 2, soak: 0.3, dry: 5, rot: 90 }),
   K('iron', /\b(iron|steel|nails?|(?<!bone |pine |thorn |wooden |a pine )needles?|knife|saw|hammer|compass|pocket watch|springs?|screws?)\b/i, { start: 3, rain: 1, soak: 0.3, dry: 2 }),
   K('stone', /\b(stones?|pebbles?|rocks?|shells?|bones?|antlers?|teeth|tooth|sand|gravel|glass)\b/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
@@ -108,6 +109,7 @@ export const wetOf = (item) => (Number.isFinite(item.wet) ? item.wet : startWet(
 // ---------- the passing of time ----------
 // one stretch of weather for one thing. `hours` are real hours.
 export function weather1(item, air, hours) {
+  if (item.tarred && (air.water || air.rain)) air = { ...air, water: false, ice: false, rain: 0, drying: air.drying || 0 }; // it runs off
   if (item.brew || item.sea) return item; // what is in a pot keeps its own time (brew.js, salt.js)
   const k = kindOf(item.name), h = clamp(hours, 0, 12) * ISLAND_HOURS;
   let wet = wetOf(item);
@@ -156,7 +158,7 @@ export function weather1(item, air, hours) {
 // ---------- how it looks and feels now ----------
 // key: which state it is in. text: what he would see and feel. add, drop: traits it gains and loses in that state.
 // how a thing is, and how the knot in it looks, if he has tied one
-export function conditionOf(item) { const c = stateOf(item), k = `${(item.smoked || 0) > 0.5 && c.key !== 'rotten' ? ', dark on the outside and smelling of smoke' : ''}${knotSeen(item) || ''}${item.holds ? holdsText(item) : ''}`; return k ? { ...c, text: c.text + k } : c; }
+export function conditionOf(item) { const c = stateOf(item), k = `${(item.smoked || 0) > 0.5 && c.key !== 'rotten' ? ', dark on the outside and smelling of smoke' : ''}${tarText(item)}${knotSeen(item) || ''}${item.holds ? holdsText(item) : ''}`; return k ? { ...c, text: c.text + k } : c; }
 function stateOf(item) {
   if (item.sea) return { key: item.sea.water > 4 ? 'brine' : 'crusted', text: String(item.note || 'full of water').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.sea.water > 4 ? ['wet'] : [], drop: item.sea.water > 4 ? ['dry', 'burns'] : [] };
   if (item.brew) return { key: 'brew', text: String(item.note || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: ['wet'], drop: ['dry', 'burns'] };
@@ -201,7 +203,7 @@ function stateOf(item) {
 // a few minutes in the water, worked with the hands: what is soft and thin takes it up at once, a dried hide hardly at all
 const DRINKS = { leather: 55, cloth: 70, moss: 80, paper: 60, feather: 60, grass: 35, flower: 40, cord: 50, hide: 16, clay: 14 };
 export const DIPS = /\b(dip\w*|dunk\w*|soak\w*|wet(?:s|ting|ted)?|wash\w*|rins\w*|steep\w*|under the water|in (?:the )?(?:water|puddle|pond|stream|sea))\b/i;
-export function dipped(item) { const k = DRINKS[kindOf(item.name).id]; if (!k || item.sea || item.brew) return item; const wet = Math.min(96, wetOf(item) + k); return { ...item, wet, ...(wet >= 60 ? { peak: Math.max(item.peak || 0, Math.round(wet)) } : {}) }; }
+export function dipped(item) { const k = DRINKS[kindOf(item.name).id]; if (!k || item.sea || item.brew || item.tarred) return item; const wet = Math.min(96, wetOf(item) + k); return { ...item, wet, ...(wet >= 60 ? { peak: Math.max(item.peak || 0, Math.round(wet)) } : {}) }; }
 // its traits as they are at this moment: what it is, changed by the state it is in
 export function traitsNow(item) {
   const c = conditionOf(item);
