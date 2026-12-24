@@ -8,7 +8,7 @@ const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, bare = 
 const VESSEL = /\b(bowls?|cups?|pots?|jars?|jugs?|vessels?|basins?|gourds?|troughs?|buckets?|beakers?)\b/i, FRUIT = /\b(\w*berr(?:y|ies)|round fruits?|fruits?|apples?|plums?|sloes?|grapes?|haws|hips)\b/i, HONEY = /\bhoney\w*\b/i, GRAIN = /\b(grains?|barley|oats?|wheat|rye|malt)\b/i, LID = /\b(leaf|leaves|bark|hide|skin|cloth|slate|slab|flat stone|lid|clay)\b/i, HOPS = /\b(papery green cones?|hops?)\b/i;
 export const DRINK = /\b(drink\w*|drank|sip\w*|taste\w*|swallow\w*|gulp\w*|lick\w*|try some)\b/i;
 export const isVessel = (i) => VESSEL.test(i.name || '') && !/\bcrushed\b/i.test(i.name || '');
-const raw = (i) => kindOf(i.name).id === 'clay' && !i.fired;
+const raw = (i) => kindOf(i.name).id === 'clay' && !i.fired && !i.tarred;
 export function look(b) { // how it looks and smells just now
   const s = b.sour > 2.2 ? 'It has gone quiet and thin, and smells so sharp that it makes his eyes run.' : b.mould ? 'There is grey fur on the top of it, and it smells of cellars.' : b.alc < 0.25 ? (b.age > 20 ? 'It lies there, cold and still, much as he left it.' : 'Wet and still.') : b.sugar > b.start * 0.55 ? 'Small bubbles keep climbing up the side of it, and it ticks when he puts his ear close.' : b.sugar > b.start * 0.15 ? 'It is working by itself: a thick froth has pushed the skins up to the top, and it whispers. It is a little warm.' : 'It has gone quiet, and clear on top with dregs under it. It smells sweet and sharp at once, with something in it that goes up his nose.';
   return b.hops && b.alc > 0.25 && b.sour <= 2.2 ? `${s} There is a green bitter smell over it.` : s;

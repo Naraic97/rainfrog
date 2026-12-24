@@ -51,7 +51,7 @@ const BASE = [
   [/\b(seeds?|acorns?|nuts?|berries|berry)\b/i, ['small', 'round', 'hard']],
   [/\b(moss|lichen)\b/i, ['soft', 'soaks', 'light', 'burns']],
   [/\b(charcoal|ash|soot)\b/i, ['brittle', 'light', 'rough']],
-  [/\b(resin|sap|pitch|gum|wax)\b/i, ['sticky', 'soft']],
+  [/\b(resin|sap|pitch|gum|wax|tar)\b/i, ['sticky', 'soft']],
   [/\b(water)\b/i, ['wet']],
 ];
 
