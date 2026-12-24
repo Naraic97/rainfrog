@@ -663,6 +663,7 @@ const stands = (id, d) => { const p = PLACES[id], r = Math.hypot(p.x, p.z) || 1;
 export const SHED = { ...stands('workshop', 2.1), hw: 2.35, hd: 2.05 };
 const shedLocal = (p) => { const dx = p.x - SHED.x, dz = p.z - SHED.z; return { x: dx * SHED.oz - dz * SHED.ox, z: dx * SHED.ox + dz * SHED.oz }; };
 const shedWorld = (x, z) => ({ x: SHED.x + x * SHED.oz + z * SHED.ox, z: SHED.z - x * SHED.ox + z * SHED.oz });
+export const inShedAt = (x, z) => shedWorld(x, z); // a spot in it, from its middle: z goes to the back
 export const inShed = (p, pad = 0) => { const l = shedLocal(p); return Math.abs(l.x) < SHED.hw - pad && Math.abs(l.z) < SHED.hd - pad; };
 function crossesShed(a, b) {
   const p = shedLocal(a), q = shedLocal(b); let t0 = 0, t1 = 1;

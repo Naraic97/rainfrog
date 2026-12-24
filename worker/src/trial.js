@@ -108,9 +108,10 @@ export function judgePrompt(m, items, intent, ctx) {
     '- Two or more things fastened into one (lashed, tied together, bound, pegged, stuck) are ONE new thing from then on: put it in new_items, named by what it is made of, and put every piece that went into it in used_up. From a handful or a bundle only what he took goes in, so leave the handful out of used_up. If it did not hold, make no new thing.',
     '- If something he is holding is still itself afterwards but is not as it was (split, bent, scratched, marked, rubbed), say so in "changes" too, with its own id (p1, p2...) and one short plain phrase for how it is now, for example that two of the strands are tied together. It stays that way until he changes it again. Do this instead of telling a change in "what_happens" and leaving it out here.',
     '- If he works on something that stays where it is (a thing he made, the ground, a tree, the water) and it is changed by it, say so in "changes": its id, or "here" for the place itself, and one short plain phrase for how it is different now. Leave it empty if nothing about it really changed. He cannot carry these away or wreck them with bare hands in a few minutes.',
+    '- If he lays, sets or hangs something down and leaves it there when he is done, put its id in "left", and say in "what_happens" where it lies. If he picks it up again, or only holds or works it, leave "left" empty. What is in "left" stays behind, and is not in his pack afterwards.',
     '- "what_happens" is one to three plain sentences, past tense, from his point of view. No game words, no numbers.',
     'Reply with strict JSON only, no other text:',
-    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "changes": [{"id": "here", "now": "..."}], "catch": "", "high": false}',
+    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "changes": [{"id": "here", "now": "..."}], "left": [], "catch": "", "high": false}',
   ].join('\n');
   const user = [
     `He is at ${ctx.placeName || 'a spot on the island'}. ${ctx.weather ? `The weather: ${ctx.weather}.` : ''}`,
@@ -156,7 +157,8 @@ export function readJudge(text, ids) {
   }
   const catchText = clip(j.catch, 160);
   const changes = (Array.isArray(j.changes) ? j.changes : []).slice(0, 3).map((x) => ({ id: clip(x && x.id, 20).toLowerCase(), now: clip(x && x.now, 120) })).filter((x) => x.id && x.now.length >= 4 && !/^(nothing|none|unchanged|no change)/i.test(x.now));
-  return { what, changes, usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
+  const left = pick(j.left).filter((x) => !usedUp.includes(x));
+  return { what, changes, ...(left.length ? { left } : {}), usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
 }
 
 // Clay left in rain or water does not harden, whatever the judge writes: it stays soft and slumps. A backstop for the physics rule in the prompt.

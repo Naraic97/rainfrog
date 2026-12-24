@@ -7,7 +7,7 @@ export const isRaw = (c) => !!c && c.kind === 'own' && !c.fired && !c.dismantleA
 export const covered = (c) => !!c.cover || life.inHome(c) || life.inShed(c, 0.85) || life.inCafe(c, 0) || (c.up > 0.5 && c.up < 1.2); // the slab of the shrine has its little roof over it
 export function lookOf(c) {
   const y = c.clay; if (!y) return ''; if (y.slump >= 3) return y.wet > 42 ? 'fallen in: a low heap of soft clay where it stood' : 'fallen in: a low heap of hard dry clay where it stood'; const s = y.slump || 0, w = y.wet;
-  return `${w > 70 ? (s > 1.5 ? 'soft and shapeless, sagging into itself' : s > 0.4 ? 'soft all over, its edges gone round and beginning to lean' : 'dark and slick on the outside, and a finger would sink into it') : w > 42 ? `dark with damp, and its skin gives a little${s > 0.4 ? '. It has sagged' : ''}` : `dry and hard${s > 1.5 ? ', but set in a slumped shape' : s > 0.4 ? ', with its edges worn round' : ''}`}${y.cracked ? ', with cracks in it' : ''}`;
+  return `${w > 70 ? (s > 1.5 ? 'soft and shapeless, sagging into itself' : s > 0.4 ? 'soft all over, its edges gone round and beginning to lean' : 'dark and slick on the outside, and a finger would sink into it') : w > 42 ? `dark with damp, and it gives under a finger${s > 0.4 ? '. It has sagged' : ''}` : `dry and hard${s > 1.5 ? ', but set in a slumped shape' : s > 0.4 ? ', with its edges worn round' : ''}`}${y.cracked ? ', with cracks in it' : ''}`;
 }
 export function clayStep(sim, m, now, keep = 400) {
   if (!(m.creations || []).some(isRaw)) return m; const last = m.clayAt || now, due = !m.clayAt || now - last >= 10 * 60_000, dt = Math.min(6, (now - last) / H), w = m.weather, p = life.pose(sim, now); let events = m.events || [], saw = m.sawClay || null, moved = false;

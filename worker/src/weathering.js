@@ -241,7 +241,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
     out = out.map((it) => step(it, it.place));
   }
   out = out.map((it) => {
-    if (near !== it.place) return it;
+    if (near !== it.place && !(it.by && it.by === near)) return it;
     const c = conditionOf(it), old = it.seen && it.seen.key;
     if (old && old !== c.key) say(`went back to ${it.name}, left ${it.at2 || 'there'}: it is ${c.text}`);
     return { ...it, seen: { key: c.key, text: c.text, at: now } };

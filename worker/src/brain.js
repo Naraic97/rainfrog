@@ -18,6 +18,7 @@ import * as fire from './fire.js';
 import { warmthLines } from './warmth.js';
 import { nerveLines, nervesPublic, handsShake } from './nerves.js';
 import * as clay from './claywear.js';
+import { setDown, meantToLeave } from './setdown.js';
 import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
@@ -588,7 +589,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of timber.treeLines(sim, m, now)) parts.push(l);
   for (const l of [...nerveLines(m, now), ...warmthLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now)]) parts.push(l);
-  { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).slice(0, 3); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
+  { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
   if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}${Object.values(m.reading || {}).length ? `You have opened: ${Object.values(m.reading).slice(-8).map((b) => `"${b.title}" (${b.done ? 'read to the end' : 'not finished'})`).join(', ')}. Each time you sit down with one it goes on from where you stopped, so it is a new piece of it. ` : ''}To read one, sit in the nook, or LOOK UP library: and its title.`);
@@ -1496,6 +1497,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${v.what}` }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
   if (ateIt) { const e = fungi.eat(needs, o, food, now); needs = e.needs; o = e.m; }
+  if (!axe && !burnt && !brewed && !cropped && !moved && !(salted && salted.leave)) { const held = can.items.filter((i) => o.pack.some((p) => p.id === i.id)), ids = [...new Set([...(v.left || []), ...(t.made.length || v.joined ? [] : meantToLeave(req.intent, held))])]; if (ids.length) o = setDown(o, ids, here, placeId, `${req.intent} ${v.what}`, now); }
   // the blue-stained mushrooms: eaten, or put into the ground
   const odd = can.items.find(trip.isMagic);
   if (odd && trip.EATS.test(req.intent)) {
