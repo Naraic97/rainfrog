@@ -1,297 +1,6 @@
 {
  "events": [
   {
-   "t": 1798077501064,
-   "kind": "workshop",
-   "label": "Looked closely at flat stone: No rain is falling, so I cannot hear the drops on it. I tap the flat stone with one front toe and listen to the small ring it makes, and I count how long the sound hangs before it goes quiet. It rings a little longer than the bare boards do.",
-   "text": "I like that the stone keeps a sound for a moment, like it is holding on to it."
-  },
-  {
-   "t": 1798077626023,
-   "kind": "refused",
-   "text": "TRY: You have done that: you put a lump of soft clay there half a day ago, and that is where it is. It is soft and cool, and it takes any mark. It goes on by itself, and there is nothing more to do to it for now."
-  },
-  {
-   "t": 1798077760604,
-   "kind": "radio",
-   "label": "half heard BBC Radio 4 Extra while he was busy",
-   "text": "A man and woman are talking. They sound like they are working."
-  },
-  {
-   "t": 1798077946436.394,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Good morning, Quill."
-  },
-  {
-   "t": 1798077952436.394,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, what are the tall ones' coverings made of?"
-  },
-  {
-   "t": 1798077958436.394,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798078304808,
-   "kind": "workshop",
-   "label": "Looked closely at flat stone: I sit with my belly on the cool stone and press one front toe flat against it, then tap again and feel the ring travel up through my legs before it fades. I tap the bare boards beside it and the ring dies sooner, so the stone holds the sound a little longer.",
-   "text": "The stone seems to keep the sound for a while, like it is listening back to me, and I like that."
-  },
-  {
-   "t": 1798078369065,
-   "kind": "make",
-   "label": "tried press the sharp flint flake edge-first into the soft clay lump, to see whether it leaves a clean sharp…",
-   "text": "He presses the flint flake edge-first into the soft clay lump, and the thin sharp edge goes in cleanly, leaving a crisp straight line with a narrow groove on each side. The flint comes away without a chip or a dull spot, and the clay still holds his finger marks around the cut."
-  },
-  {
-   "t": 1798078438436.394,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
-   "t": 1798078510436.394,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Good morning, Quill."
-  },
-  {
-   "t": 1798078516436.394,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, what are the tall ones' coverings made of?"
-  },
-  {
-   "t": 1798078522436.394,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798078866706,
-   "kind": "workshop",
-   "label": "Used flat stone to make a rain-drum stone, set out where drops can fall on it and ri. I set the flat stone out in the open, belly-down beside the boards, so that when drops fall they will tap it and the ring will hold a little longer than on bare wood. I cannot hear a drop yet, but I will wait and listen for it.",
-   "text": "I feel a small hope that when the rain comes, the stone will sing for me."
-  },
-  {
-   "t": 1798079002436.394,
-   "kind": "refused",
-   "text": "you have done use:workshop too often just now"
-  },
-  {
-   "t": 1798079002436.394,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798079052225,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (14% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: THIS Uninhabited Island Is off Cape Gardafui, By the Beaches of Socotra And the Pink Arabian Sea: But it’s hot--too hot from Suez For the likes of you and me Ever to go In a P. and O. And call on the Cake-Parsee! HOW THE LEOPARD GOT HIS SPOTS IN the days when everybody started fair,…"
-  },
-  {
-   "t": 1798079113579,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The leopard in Kipling's story goes unseen by keeping in the speckled shadows, and I wonder whether my own skin could ever do that for me. It is only a story, but it makes me think about how I hide."
-  },
-  {
-   "t": 1798079495328.491,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798079527798.7563,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798079546229,
-   "kind": "make",
-   "label": "tried then soak the dried rawhide cap and the hide skin in the puddle, to see whether they soften again when…",
-   "text": "He looks for the puddle, but there is none here, only the bench, the stone pile, the clay and the sticks. He has nothing to soak the rawhide in, so he turns the cap and the skin over in his hands and they stay dry, stiff and hard."
-  },
-  {
-   "t": 1798079557476,
-   "kind": "radio",
-   "label": "half heard BBC Radio 4 Extra while he was busy",
-   "text": "Two men are talking. One is angry and insults the other."
-  },
-  {
-   "t": 1798079707798.7563,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Good morning, Quill."
-  },
-  {
-   "t": 1798079713798.7563,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798079729403,
-   "kind": "weathered",
-   "label": "saw that a clay rain-cup that catches the drips has changed",
-   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
-  },
-  {
-   "t": 1798079789662,
-   "kind": "found",
-   "label": "saw that willow cutting has changed",
-   "text": "It was a twig with its first small leaves open, and thin shoots starting. Now it is a twig with a few soft green shoots coming from its buds."
-  },
-  {
-   "t": 1798079745360.4868,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798079789662,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798079919973,
-   "kind": "weathered",
-   "label": "saw that hill drum has changed",
-   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
-  },
-  {
-   "t": 1798079936238.2544,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Good morning, Quill."
-  },
-  {
-   "t": 1798079942238.2544,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798080524582,
-   "kind": "make",
-   "label": "set a bark-shred pad down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798080594700,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1798080553503.569,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798080578714.3032,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798080594700,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dark with damp, and its skin gives a little. It has sagged. Now it is dark with damp, and it gives under a finger. It has sagged."
-  },
-  {
-   "t": 1798080594700,
-   "kind": "make",
-   "label": "tried then soak them in the puddle, to see whether the dried rawhide, the hide skin and the firm ringed clay…",
-   "text": "He looks around for the puddle again, but there is still no water here, only the bench, the stone pile, the clay and the sticks. He turns the rawhide cap and the hide skin over in his hands, and they stay dry, stiff and hard. The ringed clay stays firm and cool, and a claw only scratches it."
-  },
-  {
-   "t": 1798080758714.3032,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Good morning, Quill."
-  },
-  {
-   "t": 1798080764714.3032,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798080777847,
-   "kind": "workshop",
-   "label": "Put flat stone together with speaker and made stone-footed speaker",
-   "text": "I feel a small hum of hope that the quiet speaker might be listening with me, even though I still do not know what it is for."
-  },
-  {
-   "t": 1798081244714.3032,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798081276276.0337,
-   "kind": "go",
-   "place": "log",
-   "label": "having a look around at the old log",
-   "text": null
-  },
-  {
-   "t": 1798081287785,
-   "kind": "found",
-   "label": "came across a twist of fox dung lying by the old log",
-   "text": "Dark, twisted to a point at one end, with fur and tiny bones in it. The smell of it goes right up into the head."
-  },
-  {
-   "t": 1798081287785,
-   "kind": "weathered",
-   "label": "went back to a twist of fox dung, left by the old log: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798081305738.375,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798081344601.661,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
    "t": 1798081373116,
    "kind": "make",
    "label": "tried then soak them in the puddle, to see whether the dried rawhide, the hide skin and the firm ringed clay…",
@@ -777,6 +486,288 @@
    "kind": "radio",
    "label": "listened to NTS 1 for 59 minutes: The programme began with slow, sad music and a wordless woman's voice, then a pipe, a talker with a French voice, and quick wooden flutes. Between them came talk in French and then in Spanish, a sad song with one plucked string, and bells ringing again and again. It ended with two men talking about relationships and Christmas presents, and a man singing in English with children's voices.",
    "text": "I did not know most of the words, so I could not follow what the people were saying, only how they sounded. The bells came back so often that I wondered whether they were the programme's way of closing each part, the way rain ends one shower before the next begins. Kept: Bells begin with one slow chime, then another higher and brighter joins, then many ring together in a joyful peal. / \"Spanish\" seems to be a kind of talk, since the same sort of talk came again and again with the folk tune, but I do not know where it is. / A sad song can be sung with only one plucked string sounding under the voice. / I do not know what Christmas is, but two men talked about giving presents and a food they share at that time. Wants to know: Whether the bells always come after the same kind of talk, so I could tell when a new part is about to start."
+  },
+  {
+   "t": 1798093276736.2295,
+   "kind": "refused",
+   "text": "you have done use:radio too often just now"
+  },
+  {
+   "t": 1798093276736.2295,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798093724327,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 8 of 20",
+   "text": null
+  },
+  {
+   "t": 1798093768217.7944,
+   "kind": "refused",
+   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798093768217.7944,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798093806733.3315,
+   "kind": "refused",
+   "text": "you have done use:radio too often just now"
+  },
+  {
+   "t": 1798093806733.3315,
+   "kind": "refused",
+   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798093806733.3315,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798093826733.3315,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a moth",
+   "text": null
+  },
+  {
+   "t": 1798093827822,
+   "kind": "folk",
+   "label": "the moth with the torn wing sat on his head for a while with its wings flat. He kept quite still",
+   "text": null
+  },
+  {
+   "t": 1798093873511,
+   "kind": "radio",
+   "label": "half heard NTS 1 while he was busy",
+   "text": "Smooth, jazzy music. It's not too fast, and has a relaxed feeling."
+  },
+  {
+   "t": 1798093977733.3315,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798094082284.4944,
+   "kind": "refused",
+   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798094082284.4944,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798094092757,
+   "kind": "weathered",
+   "label": "saw that clay bench has changed",
+   "text": "It was dark with damp, and its skin gives a little. It has sagged. Now it is dark with damp, and it gives under a finger. It has sagged."
+  },
+  {
+   "t": 1798094116382.3455,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1798094152834,
+   "kind": "radio",
+   "label": "tuned to BBC World Service (648 kHz MW): BBC World Service Online",
+   "text": "Two men are talking in the box, and one of them sounds worried about money and about people going back to their home country. I do not know those words well, so I only hear them as sounds from far away."
+  },
+  {
+   "t": 1798095294263,
+   "kind": "radio",
+   "label": "listened to BBC World Service for 18 minutes: Two voices first talked about a big holiday, the places they wanted to see, and things to buy, and one said some things were too dear. Then they talked about cars, and a worried voice spoke about how long the peace would last. After that, a serious announcer told of a new rule that frightened many people, and a worried man said it was very bad, that it hurt many people, and that it was not allowed by the law and treated some people unfairly. Last, a calm man with a slight accent said a club would not rush a player back from an injury, and another man, with an Italian accent, agreed the player would be alright.",
+   "text": "Many of the words went past me like flies I could not catch, such as holiday, peace, law, club and football, so I only had the feeling of the voices. I wonder why the worried voice kept coming back to the new rule, as if it sat on his chest the way a heavy leaf sits on a pond. Kept: You can hear whether a voice is happy or worried even when you do not know the words / A rule can make many people afraid, and someone can say it is unfair to some of them / A club can hold back a hurt player until he is well, so he is not pushed too soon / Two people can show they agree by saying the same kind of thing back Wants to know: What a holiday is, and what a club and a law are, and whether a hurt player is kept somewhere quiet and damp, like a cool stone, until he mends."
+  },
+  {
+   "t": 1798095321442.8079,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1798096481619,
+   "kind": "radio",
+   "label": "listened to BBC World Service for 38 minutes: The radio men talked first about a big holiday, the places one of them wanted to see, and the things he wanted to buy, which the other man said cost too much. Then they talked about cars, and later the news came on, where a man worried about how long the peace would last and a new rule was said to be unfair and against the law. Between these came a football club that would not rush a player back from an injury, a young woman singing about her musical family, a song about a mother, and a woman in Odessa saying she did not expect peace soon.",
+   "text": "I do not know what a ceasefire, Fado, AI or Odessa is, so the news parts were hard for me to hold on to. I could tell the worried voices from the happy ones, and I think the people in the news were scared of what would come next. Kept: A club would not rush a player back from an injury / a hurt leg needs time before it is trusted to run again / a woman in Odessa said she had seen war for five years and did not expect peace soon / a man said power cuts and weak internet stop people from getting on. Wants to know: What do the rain frogs of the wet hills do when the dry season is long, and would the radio people know?"
+  },
+  {
+   "t": 1798096521442.8079,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1798097670824,
+   "kind": "radio",
+   "label": "listened to BBC World Service for 57 minutes: The radio went from two men talking happily about a big holiday and cars, to news of a worried man and a serious announcer about a new rule that will hurt many people and that one man says the law does not allow. Then came football, where a club would not rush an injured player back, and a young singer spoke about her musical family and sang a slow song about a mother. The rest was news: a woman in Odessa said she expects no peace soon, several men talked about a gap in power and internet for the Global South, a golf report, and, at the end, a South African actor remembering a film by a director who has died.",
+   "text": "Many of the voices sounded worried about things far away from my pond, and I could not tell which words were the important ones. I want to know why a person who has lived through five years of something would say they expect nothing from a ceasefire. Kept: A slow song with guitar and a woman singing about a mother, with another woman singing along a little louder / The club would not rush the player back from injury, so waiting was their choice / A woman who said she is skeptical about a ceasefire, and that she and her circle know how to deal with it either way / Drums and guitars come in before a woman starts to sing, which I would know again Wants to know: What a ceasefire is, and whether it is like the quiet between rain showers when the pond stops moving."
+  },
+  {
+   "t": 1798097721442.8079,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798097737009,
+   "kind": "skill",
+   "label": "got better at radio bells (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798098095113.539,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798098116452,
+   "kind": "talk",
+   "label": "talked with Quill about Fox, feather, and nests",
+   "text": "Back. Slugs by the old log. Ate till I stopped."
+  },
+  {
+   "t": 1798098178188,
+   "kind": "radio",
+   "label": "half heard BBC World Service while he was busy",
+   "text": "Two people are talking on the radio. They sound sad and worried about their businesses and how to get around."
+  },
+  {
+   "t": 1798098349668.6587,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798098370728.8342,
+   "kind": "refused",
+   "text": "you have done use:radio too often just now"
+  },
+  {
+   "t": 1798098370728.8342,
+   "kind": "use",
+   "place": "log",
+   "label": "turning over the bark on the old log for grubs and snails",
+   "text": null
+  },
+  {
+   "t": 1798098441250,
+   "kind": "found",
+   "label": "came across a twist of fox dung lying by the old log",
+   "text": "Dark, twisted to a point at one end, with fur and tiny bones in it. The smell of it goes right up into the head."
+  },
+  {
+   "t": 1798098441250,
+   "kind": "weathered",
+   "label": "went back to a twist of fox dung, left by the old log: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798098689592.12,
+   "kind": "refused",
+   "text": "you ate at the old log not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798098689592.12,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798098710295,
+   "kind": "workshop",
+   "label": "Looked closely at stone-footed speaker: I lay my belly on the cool stone beside the speaker and tap it softly. The ring runs through the shell and fades the way it fades in the stone, so the speaker only carries the stone's sound and makes none of its own. Since no rain is falling, the drum in the sky is quiet, so I listen to the stone it",
+   "text": "I feel calm and a little pleased, like I have found the true voice under a borrowed one."
+  },
+  {
+   "t": 1798099188455.406,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798099692659.1401,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798099758579,
+   "kind": "radio",
+   "label": "half heard BBC World Service while he was busy",
+   "text": "There are two women talking about the internet. One sounds more serious than the other, and she is explaining how it is put together and why it can sometimes fail."
+  },
+  {
+   "t": 1798099717869.8743,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798099837869.8743,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Bells come after the same talk, or they do not. Quill will hear me at the burrow if he comes.\""
+  },
+  {
+   "t": 1798099893914,
+   "kind": "radio",
+   "label": "left the radio playing (BBC World Service) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798100197869.8743,
+   "kind": "refused",
+   "text": "you are not hungry"
+  },
+  {
+   "t": 1798100197869.8743,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798100217869.8743,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1798100272990,
+   "kind": "radio",
+   "label": "tuned to NTS 1 (93.7 MHz FM): NTS 1 - Holy Night! Outsider Christmas Bops (R)",
+   "text": "I hear high, gentle voices singing slowly over a keyboard, and it sounds calm, like rain easing off in the evening. I have not heard the words Christmas or Holy Night before, so I do not know what they mean."
   }
  ]
 }

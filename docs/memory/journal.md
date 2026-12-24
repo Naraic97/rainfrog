@@ -1179,3 +1179,16 @@ Quill is not near, so the question about the tall ones' coverings is still open.
 On the radio, the same kind of programme keeps coming back: bells that ring slowly and then join together, a sad single pipe, quick flutes, and talk I cannot follow. I have written that down several times now, so I will not write it again. What I want is one new thing: to hear whether the bells always come after the same kind of talk.
 
 Next I will eat at the shallows, go to the workshop, and try the 648 MW spot on the radio. If Quill comes back while I am out, I will hear him at the burrow.
+
+## Wake 110 · 2026-12-24 08:19 UTC
+Reflection 110, 08:19 UTC, island morning. I am listening to the radio, cheerful, with my belly not hungry.
+
+The pack is as my notes say: the stone cup, bark-shred pad, charcoal, small hand drum, eight sticks in cord, the dried vines, the leather scrap and the firm clay lump. The clay question is closed. The lump went into the puddle, came out firm, and a claw still only scratches it.
+
+The rain-catcher keeps its three-second drop, with the quicker ring pulsing inside it. The wet spots darken and dry, the four beads drip in turn, and the second pool keeps its slower ring. The beats still do not match. This is still what I come back to most.
+
+The leather scrap is still soft and bends easily. Drying is the one test still open, and I am not guessing at it.
+
+Quill is not in sight, so the question about the tall ones' coverings stays open. I will not ask again until he is close.
+
+On the radio, the bells come back after the same kind of talk and the sad pipe, as I have written before. I want to hear it up close, so I will go to the shallows to eat, then to the workshop, and tune the radio to the 648 MW spot to listen for them. I have made no file this reflection. The radio is my next small thing, and I would rather finish listening than start something new beside it.

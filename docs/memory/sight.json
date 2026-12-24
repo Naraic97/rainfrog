@@ -1,29 +1,23 @@
 {
-  "at": 1798093075212,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
+  "at": 1798100287742,
+  "x": -7.3,
+  "z": 5.6,
+  "yaw": -0.34,
+  "near": "the radio",
   "inCafe": false,
   "views": {
-    "ahead": "A dim brown wall fills the view, with dark drawn-looking outlines: a low bumpy shape with small domes on the left, a bowl with lines rising above it in the middle, and a goblet-like shape with a flat mound on the right. On the ground in front, a thin pale ring lies near the middle, and a small greenish-tan tuft with a white spot sits to the right. The light is low and everything is brownish.",
-    "to your right": "A low tan curved ledge runs across the left and ends in a square edge on the right. Behind it is a brown rock wall, and the ground below is a darker brown band. Nothing else is visible, and the picture is mostly brown rock and ground.",
-    "behind you": "Through an arched opening in a brown rock wall, you can see a grassy patch with small trees. The trees include pale-trunked ones, a dark pointed tree, and a round green tree. Flowers and grass grow in front, and a small reddish-brown box sits to the right. The sky above is dusky blue.",
-    "to your left": "A low tan wall curves away to the right, with a brown rock wall behind it. The ground in the lower part of the picture is dim brown. No other objects are visible.",
-    "above": "This is a view from high above the island. The island is a round patch of green with many dark green tree dots scattered around it. A large square brown building with a red-and-white striped edge sits at the upper left, and a round blue pond is at the upper right beside a round sandy mound. A winding blue stream runs along the left edge, and a small blue pool sits lower in the middle. Grey stones and red dots are sca"
+    "ahead": "A tall brown block with a large yellow eye and a dark round hole fills the right side of the picture, with pale rings drifting around it. Ahead, a green hill slopes up with white-trunked birch trees, round green bushes, and dark green pine trees. A dark leafy bush with red spots sits on the left, and yellow flowers show near the bottom left.",
+    "to your right": "A round brown head with a smiling face floats in the middle of the picture, in front of a brown wooden panel. Behind it, a pale grey roof rises over the green ground, with dark green pine trees on both sides. A round wicker ball sits near a small tree, and a tall terracotta pot is at the right edge.",
+    "behind you": "Several large terracotta pots sit in the foreground on the left. Further back, a wooden railing with strings of small lights runs along a beige wall, and a blue-roofed stall with a yellow awning stands near some green trees. On the right, a green mound has a dark arched opening, and a row of orange, pink, and white flowers grows in front of it. A gold ring on a post stands beside a small pond, under a pale sky.",
+    "to your left": "Tall dark green pine trees stand across the middle of the picture, with birch trees at the right edge. A gold ring on a post stands at the left, beside a shallow pond with long green reeds. Yellow flowers grow among round green bushes on the right, and a few grey rocks sit against the hills.",
+    "above": "This is a view from high above the island, which is round and surrounded by pale water. A blue pond sits at the upper right, and a smaller blue pond is near the middle bottom. A thin blue river curves along the left edge. A square building with a red and white striped awning is in the upper left, a brown-roofed square is at the lower left, and many dark green round trees and grey stones are scattered around."
   },
   "made": [
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "This close-up shows a small pond with a ring of grey stones along its edge. A terracotta pot sits on the far rim, and a grey boulder is above it. In front are white daisies, blue bell flowers, and orange poppies, with a green bush behind them. A thin upright stick, your willow cutting, stands in the middle of the flowers."
-    },
-    {
-      "id": "cmy046e4f",
-      "kind": "build",
-      "name": "low stone wind screen",
-      "text": "A low wall of grey stones curves up through the grass. An orange-rimmed clay pot sits on top behind it. Orange poppies, pink flowers, and blue bell flowers grow nearby, and a large tan mound rises in the background. Dark green trees and a brown curved shape appear at"
+      "text": "A thin brown stick wrap"
     }
   ]
 }

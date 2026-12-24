@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "Still what I come back to most. The two beats never match, and the quicker ring is my own guess at how the bowl moves.",
+   "why": "The two beats never match, and I keep coming back to the bowl and the second pool.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 109,
-   "mentions": 62,
+   "last": 110,
+   "mentions": 63,
    "history": [
-    [
-     68,
-     5
-    ],
     [
      69,
      5
@@ -169,6 +165,10 @@
     [
      109,
      5
+    ],
+    [
+     110,
+     5
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The leather is still soft and bendy. I want to see whether it keeps this feel as it dries.",
+   "why": "The leather is still soft. I want to see whether it keeps that feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 109,
-   "mentions": 18,
+   "last": 110,
+   "mentions": 19,
    "history": [
     [
      92,
@@ -252,6 +252,10 @@
     ],
     [
      109,
+     3
+    ],
+    [
+     110,
      3
     ]
    ]
@@ -345,71 +349,15 @@
    ]
   },
   {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "The flat stones might ring different notes, which could become a chime.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 109,
-   "mentions": 10,
-   "history": [
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ]
-   ]
-  },
-  {
    "key": "sounds",
    "name": "sounds",
    "strength": 2,
-   "why": "How a sound grows into a call. My own sounds are untested guesses.",
+   "why": "How a sound grows into a call. My own sounds are still untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 109,
-   "mentions": 58,
+   "last": 110,
+   "mentions": 59,
    "history": [
-    [
-     53,
-     2
-    ],
     [
      67,
      2
@@ -565,6 +513,10 @@
     [
      109,
      2
+    ],
+    [
+     110,
+     2
     ]
    ]
   },
@@ -575,13 +527,9 @@
    "why": "Quill is near at times. I want to know what the tall ones' coverings are.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 109,
-   "mentions": 54,
+   "last": 110,
+   "mentions": 55,
    "history": [
-    [
-     67,
-     2
-    ],
     [
      68,
      2
@@ -737,6 +685,10 @@
     [
      109,
      2
+    ],
+    [
+     110,
+     2
     ]
    ]
   },
@@ -744,11 +696,11 @@
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds",
    "strength": 2,
-   "why": "The seeds on my shelf are still unknown to me. I have read the pages but not planted any.",
+   "why": "The seeds on my shelf are still unknown to me, and I have not planted any.",
    "first": 99,
    "firstAt": "2026-12-23 14:00 UTC",
-   "last": 109,
-   "mentions": 10,
+   "last": 110,
+   "mentions": 11,
    "history": [
     [
      99,
@@ -789,6 +741,10 @@
     [
      109,
      2
+    ],
+    [
+     110,
+     2
     ]
    ]
   },
@@ -799,8 +755,8 @@
    "why": "The plain knot held. I want to see whether a crossed lashing holds the pebbles.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 109,
-   "mentions": 8,
+   "last": 110,
+   "mentions": 9,
    "history": [
     [
      101,
@@ -833,6 +789,10 @@
     [
      109,
      2
+    ],
+    [
+     110,
+     2
     ]
    ]
   },
@@ -840,34 +800,18 @@
    "key": "radio bells",
    "name": "radio bells",
    "strength": 2,
-   "why": "The bells keep coming back after the sad pipes and the talk. I want to know whether they always follow the same kind of talk.",
+   "why": "The bells keep returning after the same kind of talk. I want to know if they always do.",
    "first": 109,
    "firstAt": "2026-12-24 06:19 UTC",
-   "last": 109,
-   "mentions": 1,
+   "last": 110,
+   "mentions": 2,
    "history": [
     [
      109,
      2
-    ]
-   ]
-  },
-  {
-   "key": "glass bottles",
-   "name": "Glass bottles",
-   "strength": 2,
-   "why": "Quill talked about it.",
-   "first": 105,
-   "firstAt": "2026-12-24 01:52 UTC",
-   "last": 107,
-   "mentions": 2,
-   "history": [
-    [
-     105,
-     2
     ],
     [
-     107,
+     110,
      2
     ]
    ]
@@ -879,8 +823,8 @@
    "why": "My damp skin gave only a dull thump. I want to know what makes a skin ring.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 107,
-   "mentions": 33,
+   "last": 110,
+   "mentions": 34,
    "history": [
     [
      37,
@@ -1008,6 +952,82 @@
     ],
     [
      104,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     110,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "The flat stones might ring different notes, which could become a chime.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 109,
+   "mentions": 10,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "glass bottles",
+   "name": "Glass bottles",
+   "strength": 2,
+   "why": "Quill talked about it.",
+   "first": 105,
+   "firstAt": "2026-12-24 01:52 UTC",
+   "last": 107,
+   "mentions": 2,
+   "history": [
+    [
+     105,
      2
     ],
     [
@@ -3461,12 +3481,12 @@
   {
    "text": "to hear the bells on the radio up close, to see whether they always come after the same kind of talk",
    "first": 109,
-   "last": 109
+   "last": 110
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, while he is near",
    "first": 66,
-   "last": 109
+   "last": 110
   }
  ],
  "pastWants": [
