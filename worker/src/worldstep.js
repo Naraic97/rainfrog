@@ -51,6 +51,7 @@ import { strayStep } from './stray.js';
 import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
 import { step as mudStep } from './mud.js';
+import { step as thatchStep } from './thatch.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -72,6 +73,7 @@ export const SYSTEMS = [
   ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
   ['clay', (sim, m, now) => clayStep(sim, m, now)],
   ['mud', (sim, m, now) => mudStep(sim, m, now)],
+  ['thatch', (sim, m, now) => thatchStep(sim, m, now)],
   ['firelight', (sim, m) => { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); return { sim: { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }, m }; }],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],
   ['thirst', (sim, m, now) => thirstStep(sim, m, now)],

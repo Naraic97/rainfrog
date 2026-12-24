@@ -11,6 +11,7 @@ import { woodOf } from './points.js';
 import { isShell } from './drumhead.js';
 import { madeFrom } from './spend.js';
 import { OWN_REV } from './spend.js';
+import { drawBare } from './thatch.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
@@ -117,7 +118,7 @@ export async function buildStep(m, now, env, fetchFn = fetch) {
   const brief = (p) => `${p.shape} size ${p.size.map((v) => +v.toFixed(2)).join(',')} pos ${p.pos.map((v) => +v.toFixed(2)).join(',')}${p.rot.some((r) => r) ? ` rot ${p.rot.map((v) => +v.toFixed(2)).join(',')}` : ''} ${p.color}${p.glow ? ' glow' : ''}`;
   const user = `Structure: ${c.name || 'a small shelter'}.\nThis is stage ${stage} of ${BUILD_STAGES}.\nParts already built (${have.length}):\n${have.length ? have.map(brief).join('\n') : '(nothing yet)'}`;
   const allowed = madeFrom(c, materialsOf(m));
-  const res = await ask(BUILD_SYSTEM + '\n' + materialRules(allowed), user, env, fetchFn, { design: true });
+  const res = await ask(BUILD_SYSTEM + '\n' + materialRules(allowed) + drawBare(c), user, env, fetchFn, { design: true });
   const add = res.text ? buildingPartsFromText(res.text, MAX_BUILD_PARTS - have.length, allowed) : null;
   const wait = Number(env.BUILD_EVERY_MIN) > 0 ? Number(env.BUILD_EVERY_MIN) * 60_000 : 3 * 3600_000;
   if (!add || !add.length) {

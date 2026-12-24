@@ -4453,6 +4453,50 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   });
 }
 
+// ---- reeds on a frame: nobody gives him a roof, and what he lays himself does what a roof does ----
+{
+  const TH = await import('./src/thatch.js'), WA = await import('./src/weathering.js'), WM = await import('./src/warmth.js'), CR = await import('./src/crafts.js'), F = await import('./src/fire.js'), WK = await import('./src/workshop.js'), CW = await import('./src/claywear.js');
+  const MIN = 60_000, NOW = Date.parse('2026-12-24T12:00:00Z'), dry = { kind: 'partly', tempC: 9, windKmh: 14, humidity: 70, cloud: 60, day: true, rainMm: 0 }, wetDay = { ...dry, kind: 'rain', rainMm: 1.5, humidity: 96 };
+  const at = (x, z, now = NOW) => ({ ...life.initialState(now, 1337), t: now, pos: { x, z }, act: { kind: 'wait', segs: [{ k: 'do', use: 'wait', start: now - MIN, end: now + 30 * MIN, at: { x, z }, planned: 31 * MIN, doing: 'sitting' }], start: now - MIN, end: now + 30 * MIN } });
+  const hut = (o = {}) => ({ id: 'sh', kind: 'build', done: true, stage: 6, name: 'a stick shelter', mats: ['sticks'], x: 3, z: 3, at: 1, madeAt: 1, ...o }), mind0 = (o = {}) => ({ ...brain.emptyMind(NOW), started: 1, weather: dry, warm: 70, water: 80, packNext: 50, pack: [], out: [], creations: [hut()], stream: { ground: 0.4, level: 0, on: false, soak: 1, at: NOW, rainAt: NOW }, ...o });
+  const reed = (id, o = {}) => ({ id, name: 'a bundle of reeds', note: '', wet: 30, at: NOW, uses: 0, ...o }), cord = (id, left = 1) => ({ id, name: 'a length of twisted cord', note: '', wet: 12, at: NOW, uses: 0, left }), vine = (id, wet = 70) => ({ id, name: 'a few long, tough vines', note: '', wet, at: NOW, uses: 0 });
+  const judge = async () => ({ ok: true, status: 200, headers: new Map(), json: async () => ({ content: [{ type: 'text', text: '{"what_happens":"He looked at it.","used_up":[],"worn":[],"new_items":[],"changes":[]}' }], stop_reason: 'end_turn' }), text: async () => '{}' });
+  const go = async (m, ids, on, intent, w = dry) => { const r = await brain.resolveTry({ ...at(1.6, 2), weather: w }, { ...m, tryAt: 0 }, { ids, on, intent }, NOW, { ANTHROPIC_API_KEY: 'x', CLAUDE_FAST_MODEL: 'm' }, null, judge); assert.ok(!r.problem, r.problem); return r.m; }, S = ['a stick shelter'], last = (m) => m.tries.at(-1).what;
+  const four = () => ['p1', 'p2', 'p3', 'p4'].map((id) => reed(id));
+  test('loose reeds slide off, tied ones stay, and it takes four bundles and what ties them', async () => {
+    const loose = await go(mind0({ pack: four() }), ['p1', 'p2'], S, 'to lay the reeds over the top'); assert.ok(!loose.creations[0].thatch); assert.equal(loose.pack.length, 4, 'nothing is lost'); assert.match(last(loose), /slid/);
+    const half = await go(mind0({ pack: [...four(), cord('p5')] }), ['p1', 'p2', 'p3', 'p4', 'p5'], S, 'to tie the reeds over the top with the cord'); assert.equal(half.creations[0].thatch.coat, 0.5); assert.equal(half.pack.length, 2); assert.ok(!half.pack.some((i) => /cord/.test(i.name)));
+    const full = await go(mind0({ pack: [...four(), cord('p5', 3)] }), ['p1', 'p2', 'p3', 'p4', 'p5'], S, 'to tie the reeds over the top with the cord'); assert.equal(full.creations[0].thatch.coat, 1); assert.deepEqual(full.pack.map((i) => [i.id, i.left]), [['p5', 1]]);
+  });
+  test('reeds can be tied into bundles first, and those go further', async () => {
+    const b = await go(mind0({ pack: [...four(), cord('p5', 3)] }), ['p1', 'p2', 'p3', 'p4', 'p5'], [], 'to tie the reeds into bundles with the cord'), it = b.pack.find((i) => i.sheaf); assert.equal(it.sheaf, 4); assert.equal(it.name, 'four tied bundles of reeds'); assert.equal(WA.kindOf(it.name).id, 'grass');
+    const alone = await go(b, [it.id], S, 'to lay them on top'); assert.ok(!alone.creations[0].thatch); assert.match(last(alone), /one piece/); const on = await go(b, [it.id, 'p5'], S, 'to lay the bundles on top and tie them down'); assert.equal(on.creations[0].thatch.coat, 1); assert.equal(on.pack.length, 0);
+    const straw = await go(mind0({ pack: [reed('p1', { name: 'some barley straw' }), cord('p5')] }), ['p1', 'p5'], [], 'to bind the straw with cord'); assert.equal(straw.pack[0].name, 'a tied bundle of straw');
+    const part = await go(mind0({ creations: [hut({ thatch: { coat: 0.75, green: 0, wet: 12, at: NOW } })], pack: [reed('p1', { name: 'three tied bundles of reeds', sheaf: 3 }), cord('p5')] }), ['p1', 'p5'], S, 'to lay one more and tie it'); assert.equal(part.pack.find((i) => i.sheaf).sheaf, 2);
+  });
+  const roof = (o = {}) => hut({ thatch: { coat: 1, green: 0, wet: 12, at: NOW, ...o } }), pass = (m, hours) => { let t = NOW; for (let i = 0; i < hours * 6; i++) { t += 10 * MIN; m = TH.step(at(1.6, 2, t), m, t); } return m; };
+  test('green vines hold it until they dry, cord goes on holding', async () => {
+    const v = pass(await go(mind0({ pack: [...four(), vine('p5'), vine('p6')] }), ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], S, 'to tie the reeds on top with the vines'), 40), c = pass(await go(mind0({ pack: [...four(), cord('p5', 3)] }), ['p1', 'p2', 'p3', 'p4', 'p5'], S, 'to tie the reeds on top'), 40); assert.ok(v.creations[0].thatch.coat < 0.6 && c.creations[0].thatch.coat === 1); assert.ok(v.events.some((e) => /slid off/.test(e.label))); assert.ok(!c.events.some((e) => /slid off/.test(e.label)));
+    const stiff = await go(mind0({ pack: [reed('p1'), vine('p5', 8)] }), ['p1', 'p5'], S, 'to tie the reeds on top'); assert.ok(!stiff.creations[0].thatch); assert.match(last(stiff), /split/);
+  });
+  test('under a whole roof it is dry, for him, his things, his clay and his fire; laid from the top down it drips', async () => {
+    const out = (cr) => { let m = mind0({ creations: cr, weather: wetDay, out: [{ ...reed('p9', { name: 'some dry grass', wet: 12 }), x: 2, z: 2, place: 'open' }] }), t = NOW; for (let i = 0; i < 24; i++) { t += 10 * MIN; m = WA.weatherAll(m, wetDay, t, null); } return m.out[0].wet; }; assert.ok(out([roof()]) < 35, `${out([roof()])}`); assert.ok(out([hut()]) > 70);
+    const f = (cr) => WM.feel({ ...at(1.7, 2.2), weather: wetDay }, mind0({ creations: cr }), NOW).f; assert.ok(f([roof()]) > f([roof({ down: 1 })]) && f([roof({ down: 1 })]) > f([hut()]));
+    const clay = (cr) => { let m = mind0({ creations: [...cr, { id: 'cl', kind: 'own', name: 'a clay bowl', mats: ['clay'], x: 2, z: 2, at: 1, madeAt: 1, clay: { wet: 12, slump: 0 } }], weather: wetDay }), t = NOW; for (let i = 0; i < 48; i++) { t += 10 * MIN; m = CW.clayStep(at(9, 9, t), m, t); } return m.creations.at(-1).clay.wet; }; assert.ok(clay([roof()]) < 42 && clay([hut()]) > 42);
+    const burn = (cr) => F.fireStep({ ...at(9, 9), weather: wetDay }, mind0({ creations: cr, fires: [{ id: 'f1', x: 2, z: 2, state: 'flames', fuel: 4, wood: 'oak', hot: 380, last: NOW - 30 * MIN }] }), NOW, () => 0.9).fires[0].fuel; assert.ok(burn([roof()]) > burn([hut()]));
+    const w = await go(mind0({ pack: [...four(), cord('p5', 3)] }), ['p1', 'p2', 'p3', 'p4', 'p5'], S, 'to tie the reeds on, starting at the top and working down'); assert.equal(w.creations[0].thatch.down, 1); assert.ok(!CR.craftsNow(w).includes('thatch')); const fix = await go({ ...w, pack: [reed('p1'), cord('p5')] }, ['p1', 'p5'], S, 'to lay it again and tie it, beginning at the bottom edge'); assert.equal(fix.creations[0].thatch.down, 0); assert.ok(CR.craftsNow(fix).includes('thatch'));
+  });
+  test('the roof is his to lay: a shelter is drawn with bare rafters, none can be made in one go, and no line says what to do', async () => {
+    let seen = ''; const net1 = async (u, init) => { seen += init.body; return judge(); }; await WK.buildStep(mind0({ creations: [hut({ done: undefined, stage: 4, nextAddAt: 0 })] }), NOW, { ANTHROPIC_API_KEY: 'x', CLAUDE_FAST_MODEL: 'm' }, net1); assert.match(seen, /top of this one stays open/); assert.equal(TH.drawBare({ name: 'low stone wind screen', kind: 'build' }), ''); assert.equal(TH.drawBare({ name: 'a stone bridge', kind: 'build' }), '');
+    const no = brain.placeCreation(at(1, 1), mind0({ creations: [], practice: { building: 900 }, interests: [{ name: 'building', why: 'x', strength: 80, at: NOW }] }), { kind: 'build', name: 'a thatched shelter' }, NOW); assert.match(no.error, /all in one go/);
+    for (const c of [hut(), roof({ coat: 0.5 }), roof({ down: 1 }), roof()]) { const l = TH.thatchLines(at(1.6, 2), mind0({ creations: [c], weather: wetDay }), NOW).join(' '); assert.ok(l.length > 30); assert.doesNotMatch(l, /\b(should|try|could|need|thatch|tie|cord|better)\b/i); } assert.equal(TH.thatchLines(at(1.6, 2), mind0(), NOW).length, 0);
+    const m = mind0({ creations: [roof()] }), pub = brain.publicState(at(1, 1), m, NOW).creations[0]; assert.equal(pub.thatch.coat, 1); assert.match(pub.coated, /t20/); assert.ok(!brain.publicState(at(1, 1), mind0(), NOW).creations[0].thatch, 'nobody puts one up for him');
+  });
+  test('mats, brooms and other things tied out of reeds are not taken for a roof, nor is mud and grass', () => {
+    for (const s of ['to tie the reeds into a mat', 'to weave them with the cord']) { assert.equal(TH.work(mind0(), at(1, 1), { intent: s }, [reed('p1'), cord('p5')], [], NOW), null); } assert.equal(TH.work(mind0(), at(1, 1), { intent: 'to tie it on top' }, [reed('p1'), { id: 'p2', name: 'some brown mud' }], [{ type: 'made', c: hut() }], NOW), null); assert.ok(!TH.frame({ kind: 'build', done: true, name: 'low stone wind screen' })); assert.ok(!TH.frame({ kind: 'own', name: 'clay drum' }));
+  });
+}
+
 test('he finds his way between the trees, boulders and bushes, and nowhere on the island is shut in by them', async () => {
   const { STANDING } = await import('../docs/standing.js'), { execFileSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
   assert.match(execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/standing.mjs', import.meta.url)), '--check'], { encoding: 'utf8' }), /is right/); // the list the rules go by is what the page draws

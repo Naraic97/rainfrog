@@ -6,6 +6,7 @@ import { traitsOf, cleanTraits } from './props.js';
 import { seen as knotSeen } from './knots.js';
 import { holdsText } from './larder.js';
 import { tarText } from './tar.js';
+import { under } from './thatch.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
 export const MAX_OUT = 12;
@@ -238,7 +239,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   const hours = due ? (now - last) / HOUR : 0;
   const events = [];
   const say = (text) => events.push({ t: now, kind: 'weathered', label: text, text: null });
-  const step = (it, place) => { const n = weather1(it, airAt(w, place), hours); return { ...n, name: nameNow(n.name, conditionOf(n).key) }; };
+  const step = (it, place, sky = w) => { const n = weather1(it, airAt(sky, place), hours); return { ...n, name: nameNow(n.name, conditionOf(n).key) }; };
   let pack = m.pack || [], workshop = m.workshop, out = m.out || [];
   if (due) {
     pack = pack.map((it) => {
@@ -250,7 +251,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
     // close to a burning fire food dries and takes the smoke; by a fire that has gone out it is only lying outside
     out = out.map((it) => {
       const f = Number.isFinite(it.x) && (it.place === 'fire' || kindOf(it.name).id === 'food' || it.fungus || it.cooked) ? (m.fires || []).find((x) => (x.state === 'flames' || x.state === 'embers') && Math.hypot(x.x - it.x, x.z - it.z) < 2.2) : null;
-      if (!f) return step(it, it.place === 'fire' && (m.fires || []).length ? 'open' : it.place);
+      if (!f) return step(it, it.place === 'fire' && (m.fires || []).length ? 'open' : it.place, under(m, it, w));
       const n = step(it, it.place === 'burrow' ? 'burrow' : 'fire'); return kindOf(it.name).id === 'food' || it.fungus || it.cooked ? { ...n, smoked: Math.min(1, Math.round(((it.smoked || 0) + hours * ISLAND_HOURS * 0.07) * 1000) / 1000) } : n;
     });
   }

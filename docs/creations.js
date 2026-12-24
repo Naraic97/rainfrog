@@ -10,6 +10,7 @@ import { growth } from './growth.js?v=20261221zzzzzzzzb';
 import * as shapesMod from './shapes.js?v=20261221zzzzzzzzb';
 import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzb';
 import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzb';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzb';
 import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzb';
 import { air } from './breeze.js?v=20261221zzzzzzzzb';
 // looked up by name so an older cached shapes.js cannot break the page
@@ -249,7 +250,7 @@ export function makeCreations(scene) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
       // a design that was recoloured or redrawn since last time (grey clay turned to clay, say) is built again
-      const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}${(q.size || [])[0]}${(q.pos || [])[1]}`).join('') + `|${c.x},${c.z},${c.up || 0}|${c.clay ? `${Math.round((c.clay.slump || 0) * 4)},${c.clay.wet > 42},${!!c.clay.cracked},${!!c.cover}` : ''}` : '';
+      const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}${(q.size || [])[0]}${(q.pos || [])[1]}`).join('') + `|${c.x},${c.z},${c.up || 0}|${c.clay ? `${Math.round((c.clay.slump || 0) * 4)},${c.clay.wet > 42},${!!c.clay.cracked},${!!c.cover}` : ''}|${c.thatch ? c.coated : ''}` : '';
       if (items.has(c.id) && c.kind === 'own' && c.model && items.get(c.id).msig !== msig) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
@@ -258,6 +259,7 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
       if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).grown = c.grown; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
       const g = BUILD[c.kind](c);
+      if (c.thatch) layOver(THREE, g, c.thatch, hash(c.id));
       if (c.clay) weathered(g, c);
       if (Number.isFinite(c.yaw) && c.kind === 'build') g.scale.multiplyScalar(1.65); // what stands by his door is the size of his door
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;

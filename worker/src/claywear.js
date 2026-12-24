@@ -2,6 +2,7 @@
 // Nothing is ever lost: soft clay can be pushed back into shape. Under a roof it keeps. Fired, it is done with all that.
 import * as life from '../../docs/life.js';
 import { airAt, weather1 } from './weathering.js';
+import { keptOff } from './thatch.js';
 const H = 3600_000, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const isRaw = (c) => !!c && c.kind === 'own' && !c.fired && !c.oven && !c.dismantleAt && !/\b(fired|stone)\b/i.test(c.name || '') && (/\bclay\b/i.test(c.name || '') || (c.mats || [])[0] === 'clay' || (c.mats || []).length > 0 && c.mats.every((x) => ['clay', 'mud'].includes(x)));
 export const covered = (c) => !!c.cover || life.inHome(c) || life.inShed(c, 0.85) || life.inCafe(c, 0) || (c.up > 0.5 && c.up < 1.2); // the slab of the shrine has its little roof over it
@@ -13,7 +14,7 @@ export function clayStep(sim, m, now, keep = 400) {
   if (!(m.creations || []).some(isRaw)) return m; const last = m.clayAt || now, due = !m.clayAt || now - last >= 10 * 60_000, dt = Math.min(6, (now - last) / H), w = m.weather, p = life.pose(sim, now); let events = m.events || [], saw = m.sawClay || null, moved = false;
   const creations = m.creations.map((c) => {
     if (!isRaw(c) || (c.at || 0) > now) return c; let y = c.clay || { wet: 12, slump: 0 }; // everything he has made so far counts as properly dry
-    if (due) { const roof = covered(c), air = airAt(w, roof ? 'workshop' : 'hill'), n = weather1({ name: 'clay', wet: y.wet, marks: [] }, air, dt * 0.4), wet = Math.round(n.wet * 10) / 10; // a thick standing piece takes its time
+    if (due) { const roof = covered(c) || keptOff(m, c) > 0.85, air = airAt(w, roof ? 'workshop' : 'hill'), n = weather1({ name: 'clay', wet: y.wet, marks: [] }, air, dt * 0.4), wet = Math.round(n.wet * 10) / 10; // a thick standing piece takes its time
       y = { wet, slump: Math.round(Math.min(3, (y.slump || 0) + (wet > 76 && !roof ? dt / 26 : 0)) * 1000) / 1000, ...(y.cracked || (air.temp <= -1 && wet > 45) ? { cracked: true } : {}) }; moved = true; }
     let o = moved || !c.clay ? { ...c, clay: y } : c; const look = lookOf(o);
     if (!p.sleeping && near(c, p) < 3.4) { if (c.clayLook && c.clayLook !== look) { const worse = y.wet > 42 || y.slump > ((c.claySaw || {}).slump || 0) + 0.2; events = [...events, { t: now, kind: worse ? 'weathered' : 'found', label: `saw that ${c.name} has changed`, text: `It was ${c.clayLook}. Now it is ${look}.` }].slice(-keep); saw = { id: c.id, name: c.name, was: c.clayLook, is: look, at: now }; } if (c.clayLook !== look) o = { ...o, clayLook: look, claySaw: { slump: y.slump } }; }

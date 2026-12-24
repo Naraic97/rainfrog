@@ -1,6 +1,7 @@
 // Everything he has found out how to do, by kind of craft, for the people who watch. He is never shown this list, nor what is still open on it.
 // Each line: id, how it reads, and how it can be told that he has done it: a word in what he has made or holds, or something that has really happened. Once done it stays done.
 import { isShell, isDrum, view } from './drumhead.js';
+import { shed } from './thatch.js';
 import { isTar, isOil, isResin } from './tar.js';
 import { soundOf } from '../../docs/music.js';
 const w = (s) => new RegExp(`\\b(?:${s})\\b`, 'i'), kept = (m) => [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])];
@@ -19,7 +20,7 @@ export const CRAFTS = {
   Metal: [['ore', 'metal out of rock', w('spongy lump|smelt\\w*|bloom|ingot|dark metal')], ['forge', 'working it hot', w('bar of dark metal|metal blade|piece of dark metal|forged|anvil')], ['mtool', 'a metal tool', w('metal (?:blade|knife|axe|hook)|iron (?:knife|axe|blade)')]],
   'Sound and music': [['music', 'an instrument', w('drum|whistle|flute|rattle|pipe|horn|shaker|chime|tabor')], ['skindrum', 'a drum with a tight skin', (m) => (m.creations || []).some((c) => isDrum(c) && c.skin && c.skin.tight) || plays('drum')({ ...m, creations: [] })], ['shaker', 'something to shake or clap', plays('rattle', 'clappers')], ['rasp', 'something to scrape', plays('rasp', 'friction')], ['potdrum', 'a pot that booms', plays('pot', 'slit')], ['blown', 'something he blows', plays('flute', 'whistle', 'panpipe', 'horn', 'roarer')], ['strings', 'something with a string', plays('bow', 'strings')],
     ['scale', 'a row of different notes', plays('stones', 'bars', 'panpipe', 'flute', 'strings')], ['tune', 'a tune of his own', (m) => ((m.music && m.music.tunes) || []).length > 0], ['heart', 'a tune he knows by heart', (m) => ((m.music && m.music.tunes) || []).some((t) => t.plays >= 5)], ['listener', 'playing to somebody', (m) => (m.events || []).some((e) => e.kind === 'music' && /stopped what he was at and listened/.test(e.text || ''))]],
-  Home: [['house', 'a shelter', (m) => (m.creations || []).some(isShelter)], ['bed', 'a bed', w('bed|bedding|mattress|blanket')], ['door', 'a door', w('door|flap|curtain|door ?screen')], ['seat', 'furniture', w('bench|stool|table|shelf|rack')]],
+  Home: [['house', 'a shelter', (m) => (m.creations || []).some(isShelter)], ['thatch', 'a roof of reeds that keeps the rain out', (m) => (m.creations || []).some((c) => shed(c) > 0.9)], ['bed', 'a bed', w('bed|bedding|mattress|blanket')], ['door', 'a door', w('door|flap|curtain|door ?screen')], ['seat', 'furniture', w('bench|stool|table|shelf|rack')]],
 };
 // Made by him, and not brought by somebody. A flake he struck before that was written down still says so in its own words.
 export const madeByHim = (i) => !!i && !i.button && (!!(i.made || i.fired || i.cooked || i.did) || (i.src && i.src.by === 'made') || /^(struck off a piece of flint|\d+ thin chips knocked off flint)/i.test(i.note || ''));

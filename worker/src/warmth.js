@@ -6,6 +6,7 @@ import { wetOf } from './weathering.js';
 import { isSick } from './fungi.js';
 import { forHome, upSoFar } from './shelter.js';
 import { leeOf, tight, ovenWarm } from './mud.js';
+import { keptOff } from './thatch.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|nest|bracken|ferns?|bed|bedding|blanket|mat|hide|pelt|heather)\b/i, DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
 export function feel(sim, m, now) {
@@ -14,7 +15,7 @@ export function feel(sim, m, now) {
   if (home) { const in_ = [...(m.out || []), ...(m.creations || [])].filter((o) => near(o, life.HOME) < life.HOME.r), soft = in_.filter((o) => SOFT.test(o.name || '') && !/\b(loop|ring|cord|rope|necklace|picture)\b/i.test(o.name || '') && wetOf(o) < 45).length; why.bed = Math.min(4.5, soft * 1.7);
     why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); f += why.bed + why.door; }
   else if (hot(p)) { f += 12; why.hot = 1; }
-  else if (!shed) { const l = leeOf(m, p); if (l) { why.lee = l.k; f += ((Number(w.windKmh) || 0) / 13) * l.k; } if (['rain', 'storm', 'snow'].includes(w.kind)) f -= w.kind === 'storm' ? 3.5 : 2; }
+  else if (!shed) { const l = leeOf(m, p); if (l) { why.lee = l.k; f += ((Number(w.windKmh) || 0) / 13) * l.k; } if (['rain', 'storm', 'snow'].includes(w.kind)) f -= (w.kind === 'storm' ? 3.5 : 2) * (1 - keptOff(m, p)); }
   if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3; if ((m.pack || []).some((i) => WRAP.test(i.name || '') && wetOf(i) < 45)) { f += 3; why.wrap = 3; }
   { const n = Math.min(3, (m.pack || []).filter((i) => BITS.test(i.name || '') && wetOf(i) < 45).length); if (n) { f += n * 0.8; why.bits = n; } }
   for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 13 : 7) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); why.fire = Math.max(why.fire || 0, g); } }
