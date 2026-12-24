@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzv';
+import { PLACES, CAFE, route } from './life.js?v=20261221zzzzzzzv';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -64,4 +64,18 @@ export function pushOut(x, z, r0 = 0.4) {
     }
   }
   return { x, z };
+}
+// Where he is drawn when the island says he is somewhere else than he was a moment ago (a new plan has come in, or a tree has nudged him aside): he makes up the
+// difference on foot, and round what is in between, by the door of the burrow and not through its wall. If that is further than `lost`, he is simply there
+export function makeFollow(lost = 5) {
+  let way = [], goal = null;
+  return (at, to, most) => {
+    let left = Math.hypot(to.x - at.x, to.z - at.z); const far = goal ? Math.hypot(goal.x - to.x, goal.z - to.z) : left; // on the way round to a door he may be further off than when he set out
+    if (left <= most || far >= lost) { way = []; goal = null; return { x: to.x, z: to.z, behind: 0 }; }
+    if (left < 0.5 && !way.length) return { x: at.x + (to.x - at.x) / left * most, z: at.z + (to.z - at.z) / left * most, behind: 0 };
+    if (!goal || Math.hypot(goal.x - to.x, goal.z - to.z) > 0.4) { goal = { x: to.x, z: to.z }; way = route(at, goal).slice(0, -1).map((p) => ({ x: p.x, z: p.z })); }
+    let x = at.x, z = at.z;
+    for (let go = most, n = 0; go > 1e-6 && n < 20; n++) { const p = way[0] || to, d = Math.hypot(p.x - x, p.z - z); if (d > go) { x += (p.x - x) / d * go; z += (p.z - z) / d * go; break; } x = p.x; z = p.z; go -= d; if (!way.length) break; way.shift(); }
+    return { x, z, behind: left, yaw: Math.atan2(x - at.x, z - at.z) };
+  };
 }

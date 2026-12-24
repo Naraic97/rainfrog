@@ -4472,3 +4472,13 @@ test('a card says what a thing is, and keeps what he noticed about it apart', as
   assert.equal(W.howSaid('by putting stone foot together with thin stretched skin'), 'from two things, the stone foot and the thin stretched skin'); assert.equal(W.howSaid('when he set out to cut it'), 'when he set out to cut it');
   assert.equal(W.noticed(drum, [`Looked closely at rain drum: ${look}`]), ''); assert.equal(W.noticed(drum, []), look); assert.equal(W.noticed({ ...drum, note: 'A drum.', seen: 'It hums.' }, []), 'It hums.'); assert.equal(W.noticed({ note: 'A drum.' }, []), '');
 });
+
+test('when the page finds him somewhere else than it drew him, he goes there by the door of the burrow and not through its wall', async () => {
+  const { makeFollow } = await import('../docs/solid.js'); life.setWalls([]); const H = life.HOME; let tried = 0;
+  for (let k = 0; k < 24; k++) for (const out of [false, true]) {
+    const a = k * Math.PI / 12, off = life.clearSpot({ x: H.x + Math.cos(a) * 3.9, z: H.z + Math.sin(a) * 3.9 }), inn = { x: H.x + 0.3, z: H.z }, to = out ? off : inn, go = makeFollow(); let at = out ? inn : off, n = 0; if (Math.hypot(off.x - inn.x, off.z - inn.z) >= 5) continue; tried++;
+    while (Math.hypot(at.x - to.x, at.z - to.z) > 0.01 && n++ < 900) { const q = go(at, to, 0.08); assert.ok(Math.hypot(q.x - at.x, q.z - at.z) < 0.081, `side ${k}: he does not jump`); at = { x: q.x, z: q.z }; const r = Math.hypot(at.x - H.x, at.z - H.z); if (Math.abs(r - H.r) < 0.2) assert.ok(((at.x - H.x) * -H.ox + (at.z - H.z) * -H.oz) / r > 0.9, `side ${k}: he comes and goes by the door`); }
+    assert.ok(n < 900, `side ${k}: he gets there`);
+  }
+  assert.ok(tried > 30);
+});

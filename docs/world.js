@@ -18,7 +18,7 @@ import './voice.js?v=20261221zzzzzzzv';
 import './inspect.js?v=20261221zzzzzzzv';
 import * as solidMod from './solid.js?v=20261221zzzzzzzv';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
-const { addSolids, pushOut, roomBy } = solidMod;
+const { addSolids, pushOut, roomBy } = solidMod; const follow = solidMod.makeFollow();
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
 import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzv';
@@ -291,7 +291,7 @@ renderer.setAnimationLoop(() => {
   // buildings, the radio, trees and boulders are solid: it slides round them
   if (!p.sleeping && !p.sail) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
   // whatever nudges him aside, he slides there at a walking pace: he never jumps from one side of a thing to the other
-  if (shownAt && !viewAid.pos) { const dx = p.x - shownAt.x, dz = p.z - shownAt.z, d = Math.hypot(dx, dz), most = Math.max(2.4, (p.speed || 0) * 1.8) * Math.min(dt, 0.1); if (d > most && d < 5) { p.x = shownAt.x + (dx / d) * most; p.z = shownAt.z + (dz / d) * most; } }
+  if (shownAt && !viewAid.pos && !p.sail) { const n = follow(shownAt, p, Math.max(2.4, (p.speed || 0) * 1.8) * Math.min(dt, 0.1)); p.x = n.x; p.z = n.z; if (n.behind > 0.8 && !p.sleeping) { p.yaw = n.yaw; p.mode = 'walk'; p.speed = 1.2; p.fidget = null; } }
   shownAt = { x: p.x, z: p.z };
   // if Quill is in the way and has nowhere to go, he is the one who leans out of the way
   if (!viewAid.pos) { const q = quillChar.group.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, on = quillChar.group.visible && !p.sleeping && !life.inCafe(p) && !life.inHome(p) && d < 1.62, k = Math.min(1, dt * 6); aside.x += ((on ? dx / d * (1.62 - d) : 0) - aside.x) * k; aside.z += ((on ? dz / d * (1.62 - d) : 0) - aside.z) * k; p.x += aside.x; p.z += aside.z; }
@@ -315,7 +315,7 @@ renderer.setAnimationLoop(() => {
   diff = Math.atan2(Math.sin(diff), Math.cos(diff));
   heading += diff * (1 - Math.exp(-dt * (p.chase ? 3.6 : 8))); // round as he is, he does not spin on the spot in the water
   // asleep, it slides in through the mouth of the burrow and settles down inside; awake, it comes back out
-  sleepIn += ((p.sleeping && !p.away ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
+  sleepIn += ((p.sleeping && !p.away && life.inHome(p) ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
   const into = Math.min(1, sleepIn * 1.15);
   const fx = p.x + (bedAt.x - p.x) * into, fz = p.z + (bedAt.z - p.z) * into;
   // on a bench it sits up on the seat
