@@ -19,6 +19,9 @@ export function settle(v, items, lot, req) {
 }
 // a mark that says a thing is on, in or round something else goes when it has been taken off it
 export function apart(i) { if (!(i.done || []).some((d) => ON.test(d.now))) return i; const done = i.done.filter((d) => !ON.test(d.now)); return { ...i, done, note: `${done.map((d) => `${cap(d.now)}.`).join(' ')} ${i.base || ''}`.trim() }; }
+// the drum on the flat stone: when the speaker came off the stone its thin front was written down as a stretched skin, and it never was hide
+export const FRONT = 'the thin front of the speaker', WAS = 'by putting stone foot together with thin stretched skin';
+const front = (i) => (!(i.src && i.src.how === WAS) ? i : { ...i, src: { ...i.src, how: `by putting flat stone together with ${FRONT}` }, note: 'A flat stone with the thin front of the speaker tied over it. The front is light and stiff, and it is not hide.', seen: undefined, model: null, modelTries: 0, hand: undefined });
 const APART = 'the worn-out rain frog sound button';
 export function joinStep(m, now) {
   let o = m; const pack = o.pack || [], lot = pack.find((i) => sticks.isLot(i) && (i.done || []).some((d) => /\blashed\b.*\b(x|cross\w*)\b/i.test(d.now)));
@@ -27,6 +30,7 @@ export function joinStep(m, now) {
     const rest = pack.flatMap((i) => (i === lot ? [sticks.fewer(apart(lot), 2)].filter(Boolean) : i === tie ? [{ ...apart(tie), ...(less ? { name: less.name } : {}) }] : [i]));
     o = room ? { ...o, pack: [...rest, { id: `p${o.packNext || 1}`, ...made }], packNext: (o.packNext || 1) + 1 } : { ...o, pack: rest, workshop: o.workshop ? { ...o.workshop, nextId: o.workshop.nextId + 1, items: [...o.workshop.items, { id: `o${o.workshop.nextId}`, ...made, from: 'pack', where: 'bench', looked: 0, ignored: 0 }] } : o.workshop };
   }
+  if (o.workshop && o.workshop.items.some((i) => i.src && i.src.how === WAS)) o = { ...o, workshop: { ...o.workshop, items: o.workshop.items.map(front) } };
   const W = o.workshop; if (W && W.items.some((i) => (i.done || []).some((d) => ON.test(d.now)) || (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name)))) o = { ...o, workshop: { ...W, items: W.items.map((i) => (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name) ? { ...i, src: { by: 'apart', how: APART }, note: i.note || { button: 'A round push button. It goes down and does not come up again by itself.', speaker: '', label: 'A bit of stuck-on paper. The print on it says: THIS IS A RAIN FROG IN THE WILD.' }[i.name.toLowerCase()] } : apart(i))) } };
   return setOutside(o, now);
 }

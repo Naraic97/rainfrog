@@ -4494,3 +4494,14 @@ test('sound and music has steps of its own, each shown by something he has reall
   for (const id of life.WILDS) assert.ok(W.list.some((p) => p.id === id && p.has.length), id);
   const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });
+
+test('what he joined comes apart into what he joined, and nothing that was never in it', async () => {
+  const sh = await import('./src/shelf.js'), J = await import('./src/joined.js'), H = await import('./src/handmodels.js'), P = await import('./src/physics.js'), act = (w, t) => { const r = sh.applyDecision(w, sh.parseDecision(t), 5); assert.ok(!r.error, r.error); return r; };
+  const i = (id, name, more = {}) => ({ id, name, note: '', where: 'bench', from: 'made', at: 1, looked: 0, ignored: 0, ...more }); let r = act({ items: [i('s0', 'flat stone', { note: 'Cool.', src: { by: 'found' } }), i('s1', 'speaker')], history: [], nextId: 3 }, 'ACTION: combine\nITEM: s0\nWITH: s1\nNEW: stone-footed speaker\nRESULT: It stands.');
+  const id = r.w.items[0].id, TAKE = `ACTION: take apart\nITEM: ${id}\nNEW: stone foot; thin stretched skin; small bright wire\nRESULT: Underneath, a thin skin is stretched tight.`; const old = { ...r.w, items: r.w.items.map(({ parts, ...x }) => x) };
+  for (const w of [r.w, old]) { const t = act(w, TAKE); assert.deepEqual(t.w.items.map((x) => x.name), ['flat stone', 'speaker']); assert.equal(new Set(t.w.items.map((x) => x.id)).size, 2); assert.equal(t.sentence, 'took stone-footed speaker apart, back into flat stone and speaker'); }
+  assert.equal(act(r.w, TAKE).w.items[0].note, 'Cool.'); assert.equal(act({ items: [i('b', 'music box')], history: [], nextId: 1 }, 'ACTION: take apart\nITEM: b\nNEW: a spring; a comb').w.items.length, 2);
+  const drum = i('n65', 'rain drum', { note: 'I press my cheek to the skin.', model: { v: 3, parts: [] }, src: { by: 'made', at: 1, how: J.WAS } }), m = J.joinStep({ pack: [], out: [], creations: [], workshop: { items: [drum], history: [], nextId: 66 } }, T0), d = m.workshop.items[0];
+  assert.equal(d.src.how, 'by putting flat stone together with the thin front of the speaker'); assert.match(d.note, /not hide/); assert.equal(d.model, null); assert.deepEqual(P.faults(H.joinedParts(d)), []); assert.equal(H.joinedParts(drum), null);
+  const k = await ws.modelStep(m, T0, env(), async () => { throw new Error('no asking'); }); assert.equal(k.workshop.items[0].hand, true); assert.equal(k.workshop.items[0].model.parts.length, H.joinedParts(d).length); assert.equal(J.joinStep(k, T0).workshop.items[0], k.workshop.items[0], 'only once');
+});
