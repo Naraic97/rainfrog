@@ -4225,6 +4225,11 @@ test('resin flares; a fired pot of pitchy wood sweats tar, resin gives oil; tar 
   const flake = it('p9', 'a sharp flint flake', { traits: ['sharp'] }), j = (g) => P.join({ what: 'He set the flake in the split and bound it, and it held.', usedUp: ['p9', ...(g ? ['p6'] : [])], worn: [], changes: [], items: [] }, [st, flake, it('p10', 'a cord'), ...(g ? [tar] : [])], { intent: 'to tie the flake in the split end of the stick' }); assert.ok(j(true).points.tip.fast > j(false).points.tip.fast);
 });
 
+test('the card of a clay thing says whether it is solid', async () => {
+  const { clayNow } = await import('../docs/itemwords.js'), at = (wet, o = {}) => clayNow({ name: 'clay drum', clay: { wet, slump: 0 }, ...o });
+  assert.match(at(12), /^Solid: the clay is dry/); assert.match(at(38), /^Nearly solid/); assert.match(at(55), /^Not solid yet/); assert.match(at(85), /^Not solid: /); assert.match(at(12, { fired: true }), /has been fired/); assert.match(clayNow({ name: 'an unfired cup', clay: { wet: 12 } }), /not been fired/); assert.equal(clayNow({ name: 'cairn' }), '');
+  const C = await import('./src/claywear.js'); for (const wet of [10, 33, 34, 50, 90]) assert.equal(C.soft({ kind: 'own', name: 'clay drum', clay: { wet } }), !/^Solid/.test(at(wet)), 'the card agrees with the rules');
+});
 test('the wood it is made of tells: in how it flies, what it stands, and how it looks', async () => {
   const P = await import('./src/points.js'), H = await import('./src/handmodels.js'), log = [{ type: 'place', name: 'the old log' }], rock = [{ type: 'scene', name: 'the big rock' }], tip = { fast: 0.65, edge: 6, small: false, tie: 'cord', at: T0 };
   const spear = (wood) => ({ id: 's', name: 'a flint-tipped spear', wood, tip }), arrow = (wood) => ({ id: 'a', name: 'a flint-tipped arrow', wood, fletch: true, tip: { ...tip, small: true, edge: 3 } }), bow = (wood) => ({ id: 'b', name: 'a small bow with a cord', wood, traits: ['springy'] });

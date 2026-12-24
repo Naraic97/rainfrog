@@ -6,7 +6,7 @@ import { portrait } from './portrait.js?v=20261221zzzzzzzzb';
 import * as THREE from 'three';
 import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzb';
 import { isNamed } from './handmade.js?v=20261221zzzzzzzzb';
-import { noteParts, howSaid, noticed } from './itemwords.js?v=20261221zzzzzzzzb';
+import { noteParts, howSaid, noticed, clayNow } from './itemwords.js?v=20261221zzzzzzzzb';
 import { paint } from './art.js?v=20261221zzzzzzzzb';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
@@ -72,7 +72,8 @@ export function targetInfo(who) {
     const kind = c.kind === 'own' ? 'something he invented' : `a ${c.kind}`;
     now.push(`${c.name ? `"${c.name}", ` : ''}${kind}${c.near ? `, near ${c.near}` : ''}`);
     if (c.bare && c.desc) now.push(`It is ${c.desc}.`);
-    if ((c.mats || []).length) { const lab = {}; for (const [k, x] of Object.entries(MATERIALS)) lab[k] = x.label; now.push(`made of ${c.mats.map((k) => lab[k] || k).join(', ')}`); }
+    const hard = clayNow(c); if (hard) now.push(hard);
+    if ((c.mats || []).length) { const lab = {}; for (const [k, x] of Object.entries(MATERIALS)) lab[k] = x.label; now.push(`made of ${c.mats.map((k) => (hard && k === 'clay' ? 'clay' : lab[k] || k)).join(', ')}`); }
     if (c.kind === 'plant') { if (c.cond === 'dead') now.push('It has died.'); else { const G = growth(c, Date.now()); now.push(`Stage ${G.n} of ${G.of}: ${G.name}${c.cond === 'wilting' ? ', and wilting' : ''}.`); if (G.next) now.push(`Next: ${G.next}, in about ${G.left < 48 ? `${G.left} h` : `${Math.round(G.left / 24)} days`} (sooner in warm wet weather).`); } }
     if (c.madeAt) rows.push([c.madeAt, c.kind === 'plant' ? 'he planted it' : 'he made it']);
     for (const e of (L.events || [])) if (c.name && String(e.label || '').toLowerCase().includes(String(c.name).toLowerCase().slice(0, 14))) rows.push([e.t, e.label]);
