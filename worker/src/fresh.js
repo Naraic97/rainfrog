@@ -7,7 +7,7 @@ import { alight } from './fire.js';
 import { dress, empty, atSea, POT, LEAKS, FLAT } from './salt.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the)\s+/i, '');
 const DRINK = /\b(drink\w*|drank|sip\w*|swallow\w*|gulp\w*|lap\w*|quench\w*|wet (?:myself|himself|my skin|his skin)|(?:pour|tip|splash)\w* (?:it |some |water |the water )*(?:over|on|onto) (?:myself|himself|me|him|my|his)\b)/i, FILL = /\b(fill\w*|scoop\w*|dip\w*|collect\w*|catch\w*|carry|fetch\w*|bring|draw|gather\w*|take|get|store|save|keep)\b/i;
-export const isFresh = (i) => !!(i && i.sea && i.sea.fresh), holds = (i) => (POT.test(i.name || '') || /\bslate\b/i.test(i.name || '')) && !LEAKS.test(i.name || '') && !i.brew && !i.sea;
+export const isFresh = (i) => !!(i && i.sea && i.sea.fresh), holds = (i) => (POT.test(i.name || '') || (i.tarred && /\bbasket\b/i.test(i.name || '')) || /\bslate\b/i.test(i.name || '')) && (!LEAKS.test(i.name || '') || i.tarred) && !i.brew && !i.sea;
 // sweet water within reach of a spot: which it is, or null
 export function freshAt(p, m) {
   const P = life.PLACES; if (atSea(p) && !(near(p, P.marsh) < 5)) return null;
@@ -28,7 +28,7 @@ export function work(m, sim, req, items, targets, p, now) {
   }
   const pot = items.find(holds);
   if (pot && (from || raining) && FILL.test(said) && /\b(water|rain|puddle|pond|stream|drips?|drops?)\b|\bfill/i.test(said) && !/\b(sand|mud|clay|stones?|weed|shrimps?|crabs?|crayfish|fish|tadpoles?|beetles?|creature)\b/i.test(said)) {
-    if (kindOf(pot.name).id === 'clay' && !pot.fired) return R({ edit: { [pot.id]: { wet: 82, marks: [...new Set([...(pot.marks || []), 'slumped'])] } }, fact: 'It held for as long as it took to turn round. Then the clay drank it, went soft at the bottom, and let it all out over his feet.' });
+    if (kindOf(pot.name).id === 'clay' && !pot.fired && !pot.tarred) return R({ edit: { [pot.id]: { wet: 82, marks: [...new Set([...(pot.marks || []), 'slumped'])] } }, fact: 'It held for as long as it took to turn round. Then the clay drank it, went soft at the bottom, and let it all out over his feet.' });
     const s = { pot: pot.name, model: pot.model || null, flat: FLAT.test(pot.name), fresh: true, water: from ? 100 : 18, salt: 0, at: now };
     return R({ edit: { [pot.id]: dress(pot, s) }, fact: from ? `He pushed it under in ${from} and it filled with a gulp. It is a good deal heavier now, and it slops when he walks.` : 'He held it out in the rain. Drops rang in the bottom of it, and then they made no sound, and there was a little water there.' });
   }
@@ -38,7 +38,7 @@ export function work(m, sim, req, items, targets, p, now) {
 // a hollow thing left out under the sky has water in it after rain
 export function rainIn(m) {
   const w = m.weather || {}; if (!['rain', 'storm', 'drizzle'].includes(w.kind) || !(m.out || []).some((i) => holds(i))) return m;
-  return { ...m, out: m.out.map((i) => (!holds(i) || i.lost || i.holds || (kindOf(i.name).id === 'clay' && !i.fired) || Number(i.up) || ['puddle', 'pond', 'shallows', 'stream', 'burrow'].includes(i.place) || life.inHome(i) || life.inShed(i) || life.inCafe(i, 0) ? i : dress(i, { pot: i.name, model: i.model || null, flat: FLAT.test(i.name), fresh: true, water: 6, salt: 0, at: m.weather.at || 0 }))) };
+  return { ...m, out: m.out.map((i) => (!holds(i) || i.lost || i.holds || (kindOf(i.name).id === 'clay' && !i.fired && !i.tarred) || Number(i.up) || ['puddle', 'pond', 'shallows', 'stream', 'burrow'].includes(i.place) || life.inHome(i) || life.inShed(i) || life.inCafe(i, 0) ? i : dress(i, { pot: i.name, model: i.model || null, flat: FLAT.test(i.name), fresh: true, water: 6, salt: 0, at: m.weather.at || 0 }))) };
 }
 
 // ---- thirst ---- 100: he has all he can hold. It is worked out from the air he is in, and nobody shows him the number
