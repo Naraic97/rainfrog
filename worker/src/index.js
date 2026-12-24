@@ -10,6 +10,7 @@ import { lookBack } from './trip.js';
 import { worldStep } from './worldstep.js';
 import { saveStep, listSaves, restore } from './saves.js';
 import { lookOver } from './watcher.js';
+import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
 import { drawStep, artWeather } from './art.js';
@@ -115,6 +116,8 @@ export class Frog {
     await slot('quill home', (a, b) => quillHomeStep(b, now));
     await slot('quill visit', (a, b) => quillVisitStep(a, b, now));
     if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, env));
+    // the others who come by have minds of their own as well, and talk when he goes over to them
+    if (allowThink) await slot('folk talk', (a, b) => folkTalk(a, b, now, env));
     // at the end of each island day it writes a few lines in its diary
     if (allowThink && (env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY)) await slot('diary', async (a, b) => { const due = diaryDue(b, now); return due ? writeDiary(b, due, now, env) : b; });
     await slot('tidying', (a, b) => tidyCreations(fillLooks(tidyBench(slumpTile(restoreClay(tidyClay(a, b, now), now), now), now))));

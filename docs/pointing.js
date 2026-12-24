@@ -1,8 +1,8 @@
 // Pointing at things, and whom the view follows. A tap on a body, a building or something he made opens its card; the view goes to a body that is tapped, and back again.
 // The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzzzzzw';
-import * as life from './life.js?v=20261221zzzzzzw';
+import { heightAt } from './terrain.js?v=20261221zzzzzzx';
+import * as life from './life.js?v=20261221zzzzzzx';
 // the buildings and places that can be pointed at: where, how far out the thing stands, how big, how high
 const PLACE_HIT = { cafe: [0, 3.2, 1.0], shallows: [0, 1.3, 0.3], log: [0, 1.2, 0.3], berrybush: [0, 1.2, 0.7], workshop: [2.1, 1.9, 1.0], radio: [0.9, 0.9, 0.6], shrine: [0.9, 1.1, 0.9], mailbox: [0.9, 0.7, 0.8], burrow: [0, 1.1, 0.3], puddle: [0, 1.1, 0.1], pond: [0, 2.8, 0], hill: [0, 1.8, 0.3], bugpatch: [0, 1.0, 0.2], mirror: [0, 0.6, 0.4] };
 const say = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));

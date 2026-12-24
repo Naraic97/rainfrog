@@ -89,7 +89,7 @@ export const SYSTEMS = [
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
-  ['folk', (sim, m, now, o) => folkStep(sim, m, now, o.rnd)],
+  ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
   ['hearing', (sim, m, now) => hearStep(sim, m, now)],
   ['let go', (sim, m) => letGo(sim, m)],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],

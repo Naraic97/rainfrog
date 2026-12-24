@@ -260,7 +260,7 @@ test('a lonely frog goes to say hello to a visitor, once, and it helps its socia
   const a = advance(s, t0 + MIN);
   assert.equal(a.state.act && a.state.act.kind, 'greet');
   const done = advance(s, t0 + 12 * MIN);
-  assert.ok(done.events.some((e) => /saying hello to a|chatting with the/.test(e.label || '')));
+  assert.ok(done.events.some((e) => /that has come by|good look at a beetle|chatting with the/.test(e.label || '')));
   assert.ok(done.state.needs.social > 45, `social ${done.state.needs.social}`);
   const id = visitorAt(t0, seed).id;
   assert.ok(done.state.cooldowns[`greet:${id}`] > t0, 'it will not greet the same visitor twice');

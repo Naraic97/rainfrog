@@ -1,23 +1,24 @@
 // The words and little marks that float over them: what he says and dreams, what he is thinking of, what Quill says back, z's and book marks.
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzzzw';
-import { keepOnScreen } from './screen.js?v=20261221zzzzzzw';
-import { makeReader } from './chat.js?v=20261221zzzzzzw';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzw';
+import * as life from './life.js?v=20261221zzzzzzx';
+import { keepOnScreen } from './screen.js?v=20261221zzzzzzx';
+import { makeReader } from './chat.js?v=20261221zzzzzzx';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzx';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
   let lastSaid = null, lastQSays = null, lastFTalk = null, lastQReply = null, qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
-  return function update({ p, t, now, fx, fz, sleepIn, beat, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
+  return function update({ p, t, now, fx, fz, sleepIn, beat, fbeat, fname, fpos, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
     // when the hedgehog visits they really talk: one line at a time, each over the one who says it
     let qSays = null, frogSays = null;
     if (beat) { if (beat.who === 'quill') qSays = beat.text; else frogSays = beat.text; }
+    const other = !beat && fbeat && fbeat.who !== 'frog' ? fbeat.text : null; if (!beat && fbeat && fbeat.who === 'frog') frogSays = fbeat.text; // one of the others
     let saidNow = null;
     if (bubble) {
       // asleep, what it dreams floats over it in a cloud
       const dreamText = (p.sleeping || p.mode === 'nap') && liveDream && act && liveDream.actStart === act.start ? liveDream.text : null;
-      const said = beat ? frogSays : read(dreamText || p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null), now, !!dreamText);
+      const said = beat || fbeat ? frogSays : read(dreamText || p.text || (liveBubble && now < liveBubble.until ? liveBubble.text : null), now, !!dreamText);
       saidNow = said;
       bubble.classList.toggle('dream', !!dreamText);
       if (said !== lastSaid) { lastSaid = said; if (said) window.dispatchEvent(new CustomEvent('frog-say', { detail: said })); }
@@ -49,15 +50,15 @@ export function makeBubbles(camera, clip) {
     if (qReply !== lastQReply) { lastQReply = qReply; if (qReply) window.dispatchEvent(new CustomEvent('rf-say', { detail: { who: 'quill', text: qReply } })); }
     const qThought = !qSays && !qReply && !qs.asleep && now < qThoughtUntil && quillState && quillState.thought ? quillState.thought.text : null;
     if (qbubble) {
-      const qText = qSays || qReply || qThought; headPos.set(qs.x, qs.y, qs.z).project(camera);
+      const qText = other || qSays || qReply || qThought; if (other && fpos) headPos.set(fpos.x, fpos.y + (fname === 'owl' ? 1.05 : 0.75), fpos.z).project(camera); else headPos.set(qs.x, qs.y, qs.z).project(camera);
       // what he only thinks is a line over his head while he is in the picture, and the rest of it is on his card. What he says is a little longer
-      const there = headPos.z < 1 && Math.abs(headPos.x) < 0.98 && Math.abs(headPos.y) < 0.9, sheet = id('sheet'), hidden = !qText || (!qSays && !qReply && !there) || (sheet && sheet.style.display === 'block');
+      const there = headPos.z < 1 && Math.abs(headPos.x) < 0.98 && Math.abs(headPos.y) < 0.9, sheet = id('sheet'), hidden = !qText || (!other && !qSays && !qReply && !there) || (sheet && sheet.style.display === 'block');
       if (!hidden) {
         qbubble.style.display = 'block';
-        qbubble.classList.toggle('thought', !qSays && !qReply);
+        qbubble.classList.toggle('thought', !other && !qSays && !qReply);
         qbubble.replaceChildren();
-        const nm = document.createElement('b'); nm.textContent = ((quillState && quillState.name) || 'Quill') + (qSays || qReply ? '' : ' thinks');
-        qbubble.append(nm, document.createTextNode(clip(qText, qSays ? 220 : qReply ? 200 : 64)));
+        const nm = document.createElement('b'); nm.textContent = other ? `the ${fname}` : ((quillState && quillState.name) || 'Quill') + (qSays || qReply ? '' : ' thinks');
+        qbubble.append(nm, document.createTextNode(clip(qText, other || qSays ? 220 : qReply ? 200 : 64)));
         qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
         qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px'; keepOnScreen(qbubble);
       } else qbubble.style.display = 'none';

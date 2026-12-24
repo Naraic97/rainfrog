@@ -824,7 +824,7 @@ function buildAct(s, intent, cap = Infinity) {
     const v = visitorAt(t, s.seed);
     const friend = v.kind === 'hedgehog', gap = friend ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
     addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
-    addDo({ ms: (friend ? 4 : 2.5) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : `saying hello to a ${v.kind}`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
+    addDo({ ms: (v.kind === 'beetle' ? 1.5 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : v.kind === 'beetle' ? 'having a good look at a beetle' : `with a ${v.kind} that has come by`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
   } else if (intent.a === 'go') {
     place = intent.place;
     addWalk(place === 'pond' ? bank() : standAt(place));

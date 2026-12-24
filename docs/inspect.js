@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzw';
-import { growth } from './growth.js?v=20261221zzzzzzw';
-import { portrait } from './portrait.js?v=20261221zzzzzzw';
+import * as life from './life.js?v=20261221zzzzzzx';
+import { growth } from './growth.js?v=20261221zzzzzzx';
+import { portrait } from './portrait.js?v=20261221zzzzzzx';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzw';
-import { isNamed } from './handmade.js?v=20261221zzzzzzw';
-import { paint } from './art.js?v=20261221zzzzzzw';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzx';
+import { isNamed } from './handmade.js?v=20261221zzzzzzx';
+import { paint } from './art.js?v=20261221zzzzzzx';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -172,6 +172,9 @@ function draw() {
   if (/^visitor:/.test(mode)) {
     if (!F) { body.append(el('p', 'quiet', 'Nobody knows anything about it yet.')); return; }
     body.append(el('h3', '', `The ${F.name}`), el('p', 'quiet', F.about), bar2(`with ${n1}`, F.bond, F.stage)); if (F.quill) body.append(row(`${n2}`, F.quill)); body.append(row('Visits', String(F.visits))); if (F.first) body.append(row('First seen', ago(F.first))); body.append(row('Now', F.here ? 'on the island' : F.last ? `last came ${ago(F.last)}` : 'not come yet'));
+    if (F.into) { body.append(el('h4', '', 'What it is taken up with')); for (const i of F.into) { const r = row(i.name, '●'.repeat(i.strength) + '○'.repeat(5 - i.strength)); body.append(r); if (i.why) body.append(el('small', '', i.why)); } if (F.since) body.append(el('h4', '', 'What it is turning over'), el('q', '', `“${F.since}”`)); }
+    else if (F.quiet) body.append(el('p', 'quiet', `It has something on its mind, and ${n1} has not talked to it yet.`));
+    for (const k of F.talks || []) { body.append(el('h4', '', `They talked about ${k.topic}, ${ago(k.at)}`)); for (const l of k.lines) { const q = el('p'); q.style.margin = '2px 0'; q.append(el('b', '', l.who === 'frog' ? `${n1}: ` : `${F.kind[0].toUpperCase()}${F.kind.slice(1)}: `), document.createTextNode(l.text)); body.append(q); } }
     body.append(el('h4', '', 'Between them')); if (F.moments.length) lines(body, F.moments.map((x) => [x.at, `It ${x.text}.${x.seen ? '' : ` (${n1} did not see.)`}`])); else body.append(el('p', 'quiet', 'Nothing yet.'));
     quoteOf(body, n1, F.said, 'Nothing about it so far.'); quoteOf(body, n2, F.quillSaid, 'Nothing about it so far.'); company(body);
   } else if (isTarget) {

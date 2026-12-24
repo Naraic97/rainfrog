@@ -53,7 +53,7 @@ export function parsePlan(text, maxSteps) {
   for (const raw of String(text || '').split('\n')) {
     const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
     if (!line) continue;
-    const m = line.match(/^(use|go|touch|play|wander|explore|think|say|wait)\b\s*(.*)$/i);
+    const m = line.match(/^(use|go|touch|play|wander|explore|think|say|wait|greet)\b\s*(.*)$/i);
     if (!m) { problems.push(`plan line not understood: "${line.slice(0, 60)}"`); continue; }
     const verb = m[1].toLowerCase();
     const rest = m[2].trim();
@@ -76,6 +76,7 @@ export function parsePlan(text, maxSteps) {
       if (!dir) { problems.push('plan: explore needs a direction, such as north or south-west'); continue; }
       intents.push({ a: 'explore', dir: dir[1] });
     } else if (verb === 'wander') intents.push({ a: 'wander' });
+    else if (verb === 'greet') intents.push({ a: 'greet' });
     else if (verb === 'think') intents.push({ a: 'think', text: clip(clean(rest, 1500), 800) || undefined });
     else if (verb === 'say') {
       const t = clip(clean(rest.replace(/^["“]|["”]$/g, ''), 1000), 400);

@@ -3970,3 +3970,20 @@ test('who is here now is said as it is, with the owl in its tree, and he finds o
   assert.ok(r.m.events.some((e) => /nothing in the tree any more/.test(e.label || '')));
   assert.ok(TREES.some((x) => x.kind === 'birch'));
 });
+
+test('the others who come by have minds of their own: they talk when he goes over, remember it, move on, and never tell him what to do', async () => {
+  const M = await import('./src/minds.js'), F = await import('./src/folk.js'), mind = await import('../engine/mind.mjs');
+  assert.deepEqual(mind.parsePlan('greet\nwander', 5), { intents: [{ a: 'greet' }, { a: 'wander' }], problems: [] }); assert.ok(!M.hasMind('beetle')); assert.deepEqual(Object.keys(M.MINDS).sort(), ['moth', 'mouse', 'owl', 'robin', 'snail', 'toad']);
+  const BOSS = /\b(you (should|could|must)|try to|make a|how to)\b/i; for (const [k, D] of Object.entries(M.MINDS)) { assert.ok(D.seen.length >= 7 && D.seen.every((x) => !BOSS.test(x)), k); assert.ok(D.left.name && D.left.note); assert.ok(!/food|eat/i.test(D.love[0])); }
+  let T = T0, v; for (; !(v = life.visitorAt(T, 1337)) || !M.hasMind(v.kind); T += 60_000); const K = v.kind.toUpperCase(), at = life.clearSpot({ x: v.x, z: v.z }); T = v.start + 5 * 60_000;
+  const sim = { ...life.initialState(T, 1337), t: T, pos: at, queue: [], act: { kind: 'greet', start: T - 60_000, end: T + 180_000, intent: { a: 'greet' }, segs: [{ k: 'do', use: 'greet', visitor: v.id, start: T - 60_000, end: T + 180_000, at, doing: 'x' }] } };
+  const said = `${K}: I went round once. It was three and a bit.\nFROG: Three and a bit of what?\n${K}: You should try to measure it with a string.\n${K}: Of itself. I have told nobody.\nFROG: I like that it is a bit.\nTOPIC: going round and across\nGIST: it says that round is a little more than three times across\nSINCE: I will go round something smaller.\nINTERESTS\nwhy round is never even | 5 | it is always a bit over\nfood | 4 | hungry`; let asked = '';
+  const c = net({ model: (u, b) => { asked = JSON.stringify(b || ''); return { status: 200, body: okBody(said) }; } }); void c; const m0 = { ...brain.emptyMind(), started: 1, name: 'Mizzle', hap: { n: 1 }, lying: [], folk: { [v.kind]: { visits: 2, bond: 10, moments: [], lastId: v.id } } };
+  const o = await M.folkTalk(sim, m0, T, env()), r = o.m.folk[v.kind]; assert.equal(o.m.folkTalk.lines.length, 4, 'the line that told him what to do is left out'); assert.ok(o.m.folkTalk.lines.every((l) => !/should try/.test(l.text)));
+  assert.ok(r.mind.interests.some((i) => i.name === 'why round is never even')); assert.ok(r.mind.interests.some((i) => i.name === M.MINDS[v.kind].love[0]), 'its first love is still there'); assert.ok(!r.mind.interests.some((i) => /food/.test(i.name))); assert.match(r.mind.since, /something smaller/);
+  assert.match(o.m.lessons.at(-1).text, /says that round is|says round is/); assert.equal(o.m.lessons.at(-1).by, 'friend'); assert.ok(o.m.events.some((e) => e.kind === 'talk' && /talked with the/.test(e.label)));
+  const again = await M.folkTalk(sim, o.m, T + 60_000, env()); assert.equal(again.m, o.m, 'once a visit'); assert.match(M.talkLines(o.m, T + 3600_000)[0], /It may be so and it may not/);
+  const pub = F.folkPublic(sim, o.m, T).find((x) => x.kind === v.kind); assert.equal(pub.talks.length, 1); assert.ok(pub.into.length >= 2); assert.ok(F.folkPublic(sim, m0, T).find((x) => x.kind === v.kind).quiet);
+  // and a beetle is only a beetle
+  let B = T0, b; for (; !(b = life.visitorAt(B, 1337)) || b.kind !== 'beetle'; B += 60_000); const bat = life.clearSpot({ x: b.x, z: b.z }), bs = { ...life.initialState(B, 1337), t: B, pos: bat, act: null, queue: [], needs: { ...life.initialState(B, 1337).needs, belly: 40 } }; let bm = { ...brain.emptyMind(), started: 1, folk: {}, hap: { n: 1 }, lying: [], out: [] }, fed = 0; for (let t = b.start; t < b.end; t += 60_000) { bm = F.folkStep(bs, bm, t, () => 0.01); if (bm.fed) { fed += bm.fed; delete bm.fed; } } assert.equal(fed, 14, 'he ate it, once');
+});
