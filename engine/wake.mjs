@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import * as life from '../docs/life.js';
 import * as mind from './mind.mjs';
+import { keep, recapText } from './recap.mjs';
 import { check as soundCheck } from '../docs/sound.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -280,8 +281,9 @@ function buildUserMessage(ctx, budget) {
 
   const parts = [head];
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
-  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${ctx.state.at ? `${Math.max(1, Math.round((now - ctx.state.at) / 3600_000))} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)`);
+  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${ctx.state.notesAt || ctx.state.at ? `${Math.max(1, Math.round((now - (ctx.state.notesAt || ctx.state.at)) / 3600_000))} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
+  if (ctx.recap) parts.push(ctx.recap);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
   if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
   if (ctx.packText) parts.push(`## What you are carrying right now\n${ctx.packText}${ctx.shelfText ? `\nIn your workshop: ${ctx.shelfText}` : ''}\nYou are always told this as it is right now, so there is no need to write it in your notes: things move, and a list is wrong by the next time you read it.`);
@@ -500,6 +502,11 @@ async function main() {
     olderFound.length ? `Earlier you also looked up: ${olderFound.map((f) => f.topic).join('; ')}` : '',
   ].filter(Boolean).join('\n');
 
+  // the biggest things since he last wrote his notes, put by in case it is a while before he does
+  const notesAt = state.notesAt || 0, momentsFile = path.join(MEM, 'moments.json');
+  const big = keep(readJson(momentsFile, []), adv.events, notesAt, nowMs);
+  writeJson(momentsFile, big);
+
   const issueGifts = await mind.fetchGifts();
   const fileOfferings = readOfferings();
   const ctx = {
@@ -519,6 +526,7 @@ async function main() {
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
     seenText: seenText(readJson(path.join(MEM, 'sight.json'), null), nowMs),
+    recap: recapText(big, notesAt, nowMs),
     interestsText: interestsText(prevInterests, n, live, nowMs),
     heardCount,
     foundText,
@@ -619,9 +627,10 @@ async function main() {
     let t = mind.freshNotes(notesBlock.text, null).trim();
     if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
     fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
+    writeJson(momentsFile, []);
   }
   else if (ctx.notes) { const t = mind.freshNotes(ctx.notes, null).trim(); if (t && t !== ctx.notes.trim()) fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n'); }
-  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1 };
+  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1, ...(notesBlock || state.notesAt ? { notesAt: notesBlock ? nowMs : state.notesAt } : {}) };
   if (nameBlock) {
     const nm = nameBlock.text.split('\n')[0].trim();
     if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;
