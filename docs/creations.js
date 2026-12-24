@@ -413,7 +413,8 @@ export function makeCreations(scene) {
     if (!still) { heldAt = null; return; }
     if (inHands) { heldAt = null; held.g.position.set(inHands.x, inHands.y, inHands.z); held.g.rotation.order = 'YXZ'; held.g.rotation.set(isNamed(held.name) ? 0.62 : 0.2, inHands.yaw, 0); held.g.scale.setScalar(isNamed(held.name) ? 1.3 : 1); return; } // fresh from working at it: he still has it in front of him
     if (!heldAt || Math.hypot(heldAt.px - p.x, heldAt.pz - p.z) > 0.35) heldAt = { px: p.x, pz: p.z, ...(room ? room() : { x: p.x + 1.1, z: p.z + 0.8 }) }; // where there is room for it, and it stays put
-    held.g.rotation.x = 0; held.g.scale.setScalar(1); const { x, z } = heldAt; held.g.position.set(x, Math.hypot(x - HOME.x, z - HOME.z) < HOME.r ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
+    held.g.scale.setScalar(1); const { x, z } = heldAt, inside = Math.hypot(x - HOME.x, z - HOME.z) < HOME.r; held.g.position.set(x, inside ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
+    stance.lean(held.g, 0, inside ? { x: 0, z: 0 } : slopeAt(x, z, 0.2), 1); // it sits on a slope the way the slope goes, and not with one side of it in the air
   }
   // the grown willows, so that the view can go round them as it does round any other tree
   const willows = () => [...items].filter(([, it]) => it.willow >= 14).map(([id, it]) => ({ id, x: it.g.position.x, z: it.g.position.z, r: 0.2 + 0.7 * Math.min(1, it.willow / 60) }));

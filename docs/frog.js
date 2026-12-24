@@ -236,6 +236,7 @@ export function makeFrog() {
   body.add(sac);
 
   // feet with toes
+  const LEVEL = { up: 0, back: 0, pitch: 0, roll: 0 };
   const feet = [];
   for (const side of [-1, 1]) {
     const foot = new THREE.Group();
@@ -592,13 +593,14 @@ export function makeFrog() {
     for (const ft of feet) {
       const kick = Math.sin(stroke + 0.4) * cur.swim;
       ft.g.position.z = ft.z + (-air * 0.2 + Math.max(0, -hopS) * 0.08) * hopW + hopC * ft.side * 0.17 * wad - (0.3 + kick * 0.25) * cur.swim;
-      const under = (motion.feet && motion.feet[ft.side < 0 ? 0 : 1]) || 0; ft.on = (ft.on || 0) + (under * (1 - cur.swim) - (ft.on || 0)) * (1 - Math.exp(-dt * 14)); // the ground under this foot, when it is not level
-      ft.g.position.y = ft.y + ft.on * (1 - air) + air * 0.16 * hopW + Math.max(0, hopS * ft.side * -1) * 0.13 * wad - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
+      const under = (motion.feet && motion.feet[ft.side < 0 ? 0 : 1]) || LEVEL, on = ft.on || (ft.on = { ...LEVEL }); for (const k in LEVEL) on[k] += (under[k] * (1 - cur.swim) - on[k]) * (1 - Math.exp(-dt * 14)); // the ground under this foot, when it is not level
+      ft.g.position.y = ft.y + on.up * (1 - air) + air * 0.16 * hopW + Math.max(0, hopS * ft.side * -1) * 0.13 * wad - 0.1 * cur.swim + Math.max(0, kick) * 0.08;
       // sat down: legs splay out in front and the toes wiggle
-      ft.g.position.z += 0.2 * cur.slump;
+      ft.g.position.z += 0.2 * cur.slump - on.back;
       ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);
       ft.g.rotation.y = ft.side * 0.2 * cur.slump;
-      ft.g.rotation.x = -0.15 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.12 * cur.slump + Math.sin(t * 16 + ft.side) * 0.25 * twitch + Math.sin(t * 2.2 + (ft.side > 0 ? 1.5 : 0)) * 0.22 * cur.bench;
+      ft.g.rotation.z = on.roll * (1 - air);
+      ft.g.rotation.x = on.pitch * (1 - air) - 0.15 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.12 * cur.slump + Math.sin(t * 16 + ft.side) * 0.25 * twitch + Math.sin(t * 2.2 + (ft.side > 0 ? 1.5 : 0)) * 0.22 * cur.bench;
       ft.g.position.z += 0.2 * cur.bench; if (motion.play && ft.side > 0) { ft.g.rotation.x -= 0.42 * motion.play.foot; ft.g.position.y += 0.05 * motion.play.foot; }
       hipAt.set(ft.side * 0.6, 0.34, 0.3).multiply(body.scale).applyEuler(body.rotation).add(body.position);
       heelAt.set(0, 0.03, -0.2).applyEuler(ft.g.rotation).add(ft.g.position);
