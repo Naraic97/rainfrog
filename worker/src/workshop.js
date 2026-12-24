@@ -266,7 +266,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   if (r.error) return retry;
   let creations = m.creations || [];
   if (r.made) {
-    const spot = placeCreation(sim, m, { kind: 'own', where: 'workshop', name: r.made.slice(0, 40) }, now, null, { force: true, of: (w.items.find((i) => i.id === d.item) || {}).name });
+    const spot = placeCreation(sim, m, { kind: 'own', where: 'workshop', name: r.made.length > 40 ? r.made.slice(0, 41).replace(/\s+\S*$/, '') : r.made }, now, null, { force: true, of: (w.items.find((i) => i.id === d.item) || {}).name });
     const it = w.items.find((i) => i.id === d.item) || { name: 'it' };
     // it did not come to anything, so nothing is told as if it had
     if (!spot.creation) return addEvent({ ...m, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: `Meant to use ${it.name} to make ${r.made}, but it came to nothing`, text: null });
