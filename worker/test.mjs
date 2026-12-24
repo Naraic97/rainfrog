@@ -4382,6 +4382,25 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   test('driven off it stays away longer than if he had only gone home, and it is not killed', () => {
     const r = He.act(sat(5, -8.2), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01); assert.ok(r.won); assert.equal(r.m.heron.phase, 'leaving'); assert.ok(r.m.heronKnown.nextAt - DAY0 > 190 * HR); assert.ok(r.m.lying.some((l) => l.name === 'a long grey feather'));
   });
+  // a whole visit, a minute at a time, with him sitting at one spot; `each` is shown where the bird is every ten seconds
+  const visit = async (seed, at, each, flow = 0.7) => {
+    const { heronAt } = await import('../docs/heron-move.js'); let s = seed, m = mind0({ heronLook: DAY0 - HR, stream: { on: flow > 0, level: flow }, pool: { fish: 7, shrimps: 9, crayfish: 2 } }), first = true; const rnd = () => { if (first) { first = false; return 0; } s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 55; i++) { const now = DAY0 + i * MIN; ({ m } = He.heronStep(sat(at.x, at.z, now), m, now, rnd)); if (m.heron && m.heron.alarm) m = He.answered(m); if (!m.heron) break; const pub = JSON.parse(JSON.stringify(He.heronPublic(m))); for (let q = 0; q < 60; q += 10) { const p = heronAt(pub, now + q * 1000); if (p && !p.gone) each(p, m, now + q * 1000); } }
+    return m;
+  };
+  test('the heron lives at the water, does what herons do, and never stands in anything', async () => {
+    const W = await import('./src/heronwater.js'), did = new Set(), waters = new Set(); let on = 0, off = 0, pool = 7;
+    for (let v = 1; v <= 24; v++) { const m = await visit(v * 977, life.PLACES.burrow, (p, m) => { did.add(p.do); if (p.fly) return; const w = W.waterOf(p, m); waters.add(w.w.id); if (w.d < 0.6) on++; else off++; assert.ok(W.passable(p), `in something at ${p.x},${p.z}`); }); pool = Math.min(pool, m.pool.fish); assert.ok(!(m.hurts || []).length); }
+    for (const k of ['arrive', 'watch', 'wade', 'peck', 'swallow', 'rest', 'preen', 'hop']) assert.ok(did.has(k), k); assert.equal(off, 0); assert.ok(on > 1000); assert.ok(waters.has('pond') && waters.has('stream')); assert.ok(pool >= 5, `${pool}`);
+  });
+  test('it does not fish a dry stream, and the page is told far enough ahead', async () => {
+    const W = await import('./src/heronwater.js'); for (let v = 1; v <= 8; v++) await visit(v * 331, life.PLACES.workshop, (p, m, now) => { if (!p.fly) assert.ok(!['stream', 'bend'].includes(W.waterOf(p, m).w.id)); if (m.heron.phase === 'fishing' && now % MIN === 0) assert.ok(m.heron.segs.at(-1).end > now + 90_000); }, 0);
+  });
+  test('it comes up the island after him too, round everything, and goes back to the water', async () => {
+    const W = await import('./src/heronwater.js'); let struck = 0, inland = 0, back = 0;
+    for (const at of [life.PLACES.shallows, life.standAt('hill'), life.PLACES.puddle, life.PLACES.log, life.PLACES.radio, life.PLACES.workshop]) for (let v = 1; v <= 12; v++) { let was = false; const m = await visit(v * 613, at, (p, m) => { if (p.fly) return; assert.ok(W.passable(p), `in something at ${p.x},${p.z}`); const off = W.gapTo(p, m) > 1.5; if (off) inland++; if (was && !off) back++; was = off; }); struck += (m.heronKnown.hits || 0) + ((m.heron && m.heron.strikes) || 0); }
+    assert.ok(struck > 0); assert.ok(inland > 0, 'never inland'); assert.ok(back > 0, 'never back');
+  });
   test('strength comes slowly from use, goes again without it, and is shown nowhere', () => {
     let m = mind0(), t = DAY0; const swim = (now) => ({ ...sat(), act: { ...sat().act, segs: [{ k: 'do', use: 'swim', start: now - HR, end: now + HR, at: { x: 9, z: -8 }, planned: 2 * HR, doing: 'swimming' }] } });
     m = Bo.bodyStep(swim(t), m, t).m; for (let i = 0; i < 60; i++) { t += 10 * MIN; m = Bo.bodyStep(swim(t), m, t).m; } const day = m.body.legs; assert.ok(day > 0.1 && day < 0.2, `${day}`); for (let i = 0; i < 900; i++) { t += 10 * MIN; m = Bo.bodyStep(swim(t), m, t).m; } assert.ok(m.body.legs > 0.6);
