@@ -1,18 +1,18 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzzv';
-import { makeSound } from './sound.js?v=20261221zzzzzzzv';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzzzv';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzv';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzv';
-import { dialText } from './dial.js?v=20261221zzzzzzzv';
-import { renderWho } from './whoshere.js?v=20261221zzzzzzzv';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzv';
-import { renderArt } from './art.js?v=20261221zzzzzzzv';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzv';
-import { renderJourney, journeyNow } from './journey.js?v=20261221zzzzzzzv';
-import { page, inUse, dayCard, longText } from './pages.js?v=20261221zzzzzzzv';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzv';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzzw';
+import { makeSound } from './sound.js?v=20261221zzzzzzzw';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzzzw';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzw';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzw';
+import { dialText } from './dial.js?v=20261221zzzzzzzw';
+import { renderWho } from './whoshere.js?v=20261221zzzzzzzw';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzw';
+import { renderArt } from './art.js?v=20261221zzzzzzzw';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzw';
+import { renderJourney, journeyNow } from './journey.js?v=20261221zzzzzzzw';
+import { page, inUse, dayCard, longText } from './pages.js?v=20261221zzzzzzzw';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzw';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
