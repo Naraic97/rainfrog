@@ -13,4 +13,3 @@
 - Clay: air-drying sets clay (bench lump and face both firm). Open: does firm clay go soft again when wet?
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, terracotta, pottery and kilns.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet. I want the bells at 648 MW.
-- Pack (trust this over old notes): stone cup, charcoal, small hand drum, eight sticks tied in cord, long grey feather, leather scrap. The firm clay lump and dried vines are on the workshop shelf.
