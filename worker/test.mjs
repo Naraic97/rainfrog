@@ -3904,3 +3904,20 @@ test('a tied, knotted or coiled thing looks the way it really is, and anything h
 test('he keeps the whole of himself out of the burrow wall, and can still stand before its mouth and go in', () => {
   const H = life.HOME; for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2; for (const r of [2.5, 2.8, 3.1, 3.3]) { const p = life.clearSpot({ x: H.x + Math.cos(a) * r, z: H.z + Math.sin(a) * r }), d = Math.hypot(p.x - H.x, p.z - H.z); assert.ok(d > 3.3, `${k} ${r}: ${d}`); } } const inn = life.route({ x: 0, z: 0 }, { x: H.x, z: H.z }); assert.ok(life.inHome(inn.at(-1)));
 });
+
+test('he can set down and pick up several things in one go, and is told where everything is', async () => {
+  const B = await import('./src/belongings.js'), W = await import('./src/working.js'), L = await import('../docs/life.js'), M = await import('../engine/mind.mjs');
+  assert.deepEqual(B.readMoves('p1, p4 and [p6] stone cup | workshop | out of the wet', 'put')[0].ids, ['p1', 'p4', 'p6']); assert.equal(B.readMoves('none', 'put').length, 0);
+  assert.deepEqual(B.moveIds(B.readMoves('everything but p2 | burrow', 'put'), [{ id: 'p1' }, { id: 'p2' }, { id: 'p3' }], 8), ['p1', 'p3']);
+  const t = Date.UTC(2026, 11, 24, 9), pack = [1, 2, 3, 4].map((n) => ({ id: `p${n}`, name: ['a stone cup', 'a small hand drum', 'a grey feather', 'a scrap of leather'][n - 1], at: t }));
+  const said = '=== THOUGHT ===\nToo much to carry.\n=== PLAN ===\nwander\n=== PUT DOWN ===\neverything but p2 | workshop | dry\n=== END ===';
+  const sim = L.initialState(t, 5, ['cafe']), m0 = { ...brain.emptyMind(), started: t - 1e8, pack, packNext: 5 };
+  net({ model: () => ({ status: 200, body: okBody(said) }) }); const o = await brain.think(sim, m0, t, 3, {}, env()); assert.deepEqual(o.m.pack.map((p) => p.id), ['p2']);
+  const ev = o.m.events.filter((e) => /workshop shelf/.test(e.label || '')); assert.equal(ev.length, 1); assert.match(ev[0].label, /a stone cup, a grey feather and a scrap of leather down/);
+  const say = B.whereAll(o.m, 8); assert.match(say, /in your pack \(1 of 8\): \[p2\]/); assert.match(say, /in the workshop: .*stone cup.*grey feather/);
+  // what lies in the workshop he works at from the front of it, turned to it, and never from behind its wall
+  const heap = { x: -11.19, z: 2.35 }; assert.ok(L.inShed(heap)); const at = L.reachFor(heap, { x: 0, z: 0 }); assert.equal(at.x, L.PLACES.workshop.x);
+  assert.equal(W.busyWith(['a big heap of soft clay']), 'working with the big heap of soft clay');
+  // a list of what he carries is never kept in his notes, and what he has worked out is
+  const n = M.freshNotes('- Pack (trust this over old notes): stone cup, charcoal. The firm clay lump and dried vines are on the workshop shelf.\n- Dry vine bends without springing back.\n- The workshop is open.'); assert.equal(n, '- Dry vine bends without springing back.\n- The workshop is open.');
+});

@@ -701,6 +701,12 @@ function roundLump(c, a, b) {
 // a spot he can really stand on: anything inside a wall is moved out to its nearest side
 // (moving out of one thing can put him in the next, so it is looked at until he stands clear of them all)
 export function clearSpot(p) { let q = p; for (let i = 0; i < 4; i++) { const n = clearOnce(q); if (n === q || Math.hypot(n.x - q.x, n.z - q.z) < 0.02) return n; q = n; } return q; }
+// where to stand to work at a thing that lies somewhere: a step short of it on the side he comes from. What is in the workshop he works at from the open front of it
+export function reachFor(t, from) {
+  if (inShed(t)) return { x: PLACES.workshop.x, z: PLACES.workshop.z };
+  const a = inHome(t) ? HOME : from, d = Math.hypot(a.x - t.x, a.z - t.z), k = d < 0.3 ? 0 : Math.min(0.85, d), r2 = (v) => Math.round(v * 100) / 100, q = clearSpot({ x: t.x + (d ? ((a.x - t.x) / d) * k : 0), z: t.z + (d ? ((a.z - t.z) / d) * k : 0) });
+  return { x: r2(q.x), z: r2(q.z) };
+}
 function clearOnce(p) {
   if (inHome(p)) { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz); return r > 1.75 && !atMouth(p) ? { x: HOME.x + (dx / r) * 1.75, z: HOME.z + (dz / r) * 1.75 } : p; } // indoors he stands clear of the earth wall
   if (p.x === PLACES.hill.x && p.z === PLACES.hill.z) return { ...TOP.hill }; // only when the hill is where he means to go: passing the foot of it is not going up it
@@ -824,7 +830,7 @@ function buildAct(s, intent, cap = Infinity) {
   } else if (intent.a === 'work') {
     // up to something that stands somewhere, to work at it with his hands
     addWalk(clampIsland({ x: Number(intent.x) || 0, z: Number(intent.z) || 0 }));
-    addDo({ ms: Math.min(12, Math.max(0.3, intent.minutes || 6)) * MIN, extra: { use: 'work', ...(intent.hold ? { hold: String(intent.hold), act: intent.act || null } : {}), doing: String(intent.doing || 'working at something').slice(0, 60) } });
+    addDo({ ms: Math.min(12, Math.max(0.3, intent.minutes || 6)) * MIN, extra: { use: 'work', ...(intent.face ? { face: { x: Number(intent.face.x) || 0, z: Number(intent.face.z) || 0 } } : {}), ...(intent.hold ? { hold: String(intent.hold), act: intent.act || null } : {}), doing: String(intent.doing || 'working at something').slice(0, 60) } });
   } else if (intent.a === 'play') {
     // making music, where he is or beside the thing if it stands somewhere. What he plays goes along with the step, so that whoever looks on sees and hears the same
     if (Number.isFinite(intent.x)) addWalk(clampIsland({ x: intent.x, z: intent.z })); const P = intent.play || {};
@@ -1071,7 +1077,7 @@ function stroll(seg, now, seed) {
     const env = smooth(0, 5, tt) * (1 - smooth(dur - 5, dur, tt));
     return { x: Math.sin(tau * 0.42 + p1) * R * env, z: Math.cos(tau * 0.33 + p2) * R * env, tau };
   };
-  const thing = BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null, near = (q) => (thing ? { ...q, x: q.x * 0.3, z: q.z * 0.3 } : q); // busy with something in front of him, he keeps to it
+  const thing = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null), near = (q) => (thing ? { ...q, x: q.x * 0.3, z: q.z * 0.3 } : q); // busy with something in front of him, he keeps to it
   const o = near(at(t));
   const o2 = near(at(t + 0.4));
   const vx = (o2.x - o.x) / 0.4, vz = (o2.z - o.z) / 0.4;

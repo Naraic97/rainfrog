@@ -672,11 +672,13 @@ export function describeBody(sim, events, n, nowMs) {
 // there is no way or no step for doing something. What he carries is told to him fresh, and there is always a way to try, so those are left out when they are read back.
 const UNTRUE = /\b(?:wetting does not undo the drying|clay (?:question|lump) is (?:closed|settled)|lump went into the puddle\b[^.]*\bcame out(?: still)? firm)\b/i; // his clay never got properly wet: the tests were run where there was no water
 const STALE = /\bmy pack (?:holds|has|is|still)\b|\bnot in (?:my|the) pack\b|\bno (?:hand |tie |tying )?steps?\b|\bhand steps?\b|\bcan only look at\b|\b(?:cannot|can't|can not) (?:touch|pull|work|hold) (?:it|them|the \w+) (?:by name|from)|\bnot (?:something|a thing) I can (?:touch|pull)\b|\bwill not work any\b|\bnot (?:bind|work|touch|soak|try) (?:it|them|anything|any of them) on a guess\b/i;
+// where his things are changes by the hour, and he is always told it as it is. Written down it is wrong by the next time he reads it
+const MOVES = /^\s*(?:my |the )?pack\b\s*(?:\([^)]*\))?\s*(?::|holds|has|now)|\bin (?:my|the) pack\b|\b(?:is|are|lies?|sits?|kept|waiting|now) (?:\w+ )?(?:on|in|at) (?:the|my) (?:workshop(?: shel(?:f|ves)| bench)?|shel(?:f|ves)|bench|burrow)\b|\bnotes are out of date\b/i;
 export const heardSpots = (radio) => ((radio && radio.log) || []).filter((e) => e && e.freq).map((e) => new RegExp(`\\b${String(e.freq).replace('.', '\\.')}\\b`));
 export function freshNotes(text, heard = null) {
   return String(text || '').split('\n').map((line) => {
     const lead = (line.match(/^\s*[-*]\s*/) || [''])[0], body = line.slice(lead.length);
-    const kept = (body.match(/[^.!?]+[.!?]*\s*/g) || [body]).filter((x) => !STALE.test(x) && !UNTRUE.test(x) && !(heard && heard.some((h) => h.test(x)) && /\b(?:unheard|try|have not heard|not yet heard)\b/i.test(x))).join('').trim();
+    const kept = (body.match(/[^.!?]+[.!?]*\s*/g) || [body]).filter((x) => !STALE.test(x) && !MOVES.test(x) && !UNTRUE.test(x) && !(heard && heard.some((h) => h.test(x)) && /\b(?:unheard|try|have not heard|not yet heard)\b/i.test(x))).join('').trim();
     return body.trim() && !kept ? null : body.trim() ? lead + kept : line;
   }).filter((l) => l !== null).join('\n');
 }

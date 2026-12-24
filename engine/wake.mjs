@@ -277,11 +277,11 @@ function buildUserMessage(ctx, budget) {
 
   const parts = [head];
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
-  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}`);
+  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${ctx.state.at ? `${Math.max(1, Math.round((now - ctx.state.at) / 3600_000))} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
   if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
-  if (ctx.packText) parts.push(`## What you are carrying right now\n${ctx.packText}\nThis is what is really in your pack today. If your notes say otherwise (that something is gone, or that you have nothing to work with), the notes are out of date: trust this and fix the notes.`);
+  if (ctx.packText) parts.push(`## What you are carrying right now\n${ctx.packText}${ctx.shelfText ? `\nIn your workshop: ${ctx.shelfText}` : ''}\nYou are always told this as it is right now, so there is no need to write it in your notes: things move, and a list is wrong by the next time you read it.`);
   if (ctx.outText) parts.push(`## What you left out on the island, and how it was when you last looked\n${ctx.outText}`);
   if (ctx.lessonsText) parts.push(`## What you have found out\n${ctx.lessonsText}\nWhat your hands found out is yours for good. What a page said is only words until you have done something with it: a page can give you an idea for your hands, for a thing to make, or for the code of your world, even when it was about something else entirely.`);
   if (ctx.seenText) parts.push(`## What you can see\n${ctx.seenText}`);
@@ -504,9 +504,10 @@ async function main() {
     now,
     notes: read(path.join(MEM, 'notes.md')),
     packText: live && Array.isArray(live.pack) && live.pack.length ? live.pack.map((p) => `- ${String(p.name).slice(0, 60)}${p.now ? `: right now it is ${p.now}` : p.note ? ` (${String(p.note).slice(0, 80)})` : ''}`).join('\n') : '',
+    shelfText: ((live && live.workshop && live.workshop.items) || []).filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button).map((i) => String(i.name).slice(0, 60)).join('; '),
     outText: live && Array.isArray(live.out) && live.out.length ? live.out.map((p) => `- ${String(p.name).slice(0, 60)}, ${p.place}: ${p.seen || 'not looked at since'}`).join('\n') : '',
     heardSpots: mind.heardSpots(live && live.radio),
-    lessonsText: live && Array.isArray(live.lessons) && live.lessons.length ? live.lessons.slice(-12).map((l) => `- ${l.by === 'hands' ? 'By hand' : l.by === 'friend' ? 'From a friend' : l.by === 'radio' ? 'On the radio' : 'From a page'}: ${l.text}`).join('\n') : '',
+    lessonsText: live && Array.isArray(live.lessons) && live.lessons.length ? [...live.lessons.filter((l) => l.by === 'hands').slice(-9), ...live.lessons.filter((l) => l.by !== 'hands').slice(-5)].sort((a, b) => a.at - b.at).map((l) => `- ${l.by === 'hands' ? 'By hand' : l.by === 'friend' ? 'From a friend' : l.by === 'radio' ? 'On the radio' : 'From a page'}: ${l.text}`).join('\n') : '',
     heardText: live && live.heard && live.heard.length ? live.heard.slice(-6).map((h) => `- ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 300)}` : ' (you could not put it into words)'}`).join('\n') : '',
     feedback: read(path.join(MEM, 'feedback.md')),
     journal: read(path.join(MEM, 'journal.md')),
@@ -612,10 +613,11 @@ async function main() {
   if (entry) fs.appendFileSync(journalFile, `\n## Wake ${n} · ${stamp}\n${entry}\n`);
   else feedback.push('You did not write a journal entry last time. It is where you keep your own history.');
   if (notesBlock) {
-    let t = notesBlock.text;
+    let t = mind.freshNotes(notesBlock.text, null).trim();
     if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
     fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
   }
+  else if (ctx.notes) { const t = mind.freshNotes(ctx.notes, null).trim(); if (t && t !== ctx.notes.trim()) fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n'); }
   const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1 };
   if (nameBlock) {
     const nm = nameBlock.text.split('\n')[0].trim();

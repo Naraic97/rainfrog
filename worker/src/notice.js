@@ -50,8 +50,8 @@ export function laidOut(m) { const L = all(m); return [sticks(L), binds(L), flin
 const listOf = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 // sitting, listening and strolling can wait: he gets up from them when his hands want something
 const IDLE = ['listen', 'wait', 'think', 'amble', 'wander', 'look'];
-export function upNow(sim, now) {
-  const segs = (sim.act && sim.act.segs) || [], cur = segs.find((s) => now >= s.start && now < s.end); if (!cur || cur.k !== 'do' || !IDLE.includes(cur.use) || now - cur.start < 60_000) return sim;
+export function upNow(sim, now, also = []) {
+  const segs = (sim.act && sim.act.segs) || [], cur = segs.find((s) => now >= s.start && now < s.end); if (!cur || cur.k !== 'do' || ![...IDLE, ...also].includes(cur.use) || now - cur.start < 60_000) return sim;
   const p = life.pose(sim, now); return { ...sim, act: null, pos: { x: p.x, z: p.z } };
 }
 // a good while with nothing in his hands: they get restless. It is how it feels, and not what to do about it
