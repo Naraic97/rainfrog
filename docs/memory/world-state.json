@@ -1,35 +1,51 @@
 {
- "t": 1798143804048,
+ "t": 1798151027766,
  "pos": {
-  "x": -12.120609889573647,
-  "z": -0.8033077204731061
+  "name": "the offering shrine",
+  "x": -4.5,
+  "z": -9.6,
+  "uses": {
+   "offerings": {
+    "doing": "looking over what was left at the shrine",
+    "minutes": 4,
+    "cooldown": 5,
+    "restores": {
+     "curiosity": 14,
+     "comfort": 4
+    }
+   }
+  }
  },
- "yaw": -1.9685211336118487,
+ "yaw": -1.5707963267948954,
  "needs": {
-  "belly": 68.27275400673221,
-  "rest": 82.37145540807025,
-  "social": 74.2457275327329,
+  "belly": 69.7332382948131,
+  "rest": 71.14541085753905,
+  "social": 55.72303230703811,
   "curiosity": 100,
-  "comfort": 99.184022571818
+  "comfort": 91.55011842549602
  },
  "cooldowns": {
   "berrybush:pick": 1798147042231.7134,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798143756449.7927,
-  "wander": 1798143214022.1726,
-  "think": 1798144921969.7544,
+  "wander": 1798151220670.6223,
+  "think": 1798151050671.236,
   "workshop:workbench": 1798141877141.6833,
-  "bugpatch:feed": 1798124523508.1316,
-  "cafe:browse": 1798143992698.8726,
+  "bugpatch:feed": 1798151536903.974,
+  "cafe:browse": 1798144351002.4766,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798133053700.662,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798138543334.6785,
   "burrow:nap": 1798138233390.211,
-  "shrine:offerings": 1798142442598.6294,
-  "touch:cmxudcq9e": 1798146048015.2517
+  "shrine:offerings": 1798151321549.0396,
+  "touch:cmxudcq9e": 1798146048015.2517,
+  "explore": 1798147878442.0608,
+  "stray:southeast": 1798663344862.4094,
+  "stray": 1798165183442.0608,
+  "stray:east": 1798665573442.0608
  },
  "queue": [
   {
@@ -38,7 +54,7 @@
   },
   {
    "a": "think",
-   "text": "I will look at the violet caps, gills and stems closely, and not taste them until I know they are safe for a frog my size."
+   "text": "the violet mushrooms first, looking only, all round the caps, gills and stems"
   },
   {
    "a": "go",
@@ -47,177 +63,71 @@
   {
    "a": "touch",
    "thing": "clay drum"
+  },
+  {
+   "a": "say",
+   "text": "the clay pot has set, and I will tap it again"
   }
  ],
  "recent": [
-  "wander",
-  "go",
   "think",
+  "use:workshop",
   "go",
-  "touch",
+  "use:workshop",
   "go",
-  "use:cafe",
+  "go",
+  "wander",
   "go"
  ],
  "act": {
-  "kind": "use",
-  "place": "cafe",
+  "kind": "amble",
+  "place": null,
   "segs": [
    {
     "k": "walk",
-    "start": 1798143736595.4268,
-    "end": 1798143742075.0452,
+    "start": 1798151021549.0396,
+    "end": 1798151024166.8457,
     "from": {
-     "x": -12.120609889573647,
-     "z": -0.8033077204731061
-    },
-    "to": {
-     "x": -6,
-     "z": 1.6
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798143742075.0452,
-    "end": 1798143743075.0452,
-    "from": {
-     "x": -6,
-     "z": 1.6
-    },
-    "to": {
-     "x": -5.2,
-     "z": 1.6
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798143743075.0452,
-    "end": 1798143744075.0452,
-    "from": {
-     "x": -5.2,
-     "z": 1.6
-    },
-    "to": {
-     "x": -4.4,
-     "z": 0.8
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798143744075.0452,
-    "end": 1798143745075.0452,
-    "from": {
-     "x": -4.4,
-     "z": 0.8
-    },
-    "to": {
-     "x": -4.4,
-     "z": -0.2
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798143745075.0452,
-    "end": 1798143746758.8323,
-    "from": {
-     "x": -4.4,
-     "z": -0.2
-    },
-    "to": {
-     "x": -4.75,
-     "z": -2.19
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798143746758.8323,
-    "end": 1798143748585.8098,
-    "from": {
-     "x": -4.75,
-     "z": -2.19
-    },
-    "to": {
-     "x": -6.74,
-     "z": -3.11
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798143748585.8098,
-    "end": 1798143750002.4766,
-    "from": {
-     "x": -6.74,
-     "z": -3.11
-    },
-    "to": {
-     "x": -8.1,
-     "z": -2.09
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798143750002.4766,
-    "end": 1798143751002.4766,
-    "from": {
-     "x": -8.1,
-     "z": -2.09
-    },
-    "to": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
+     "name": "the offering shrine",
+     "x": -4.5,
+     "z": -9.6,
      "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
+      "offerings": {
+       "doing": "looking over what was left at the shrine",
+       "minutes": 4,
        "cooldown": 5,
        "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
+        "curiosity": 14,
+        "comfort": 4
+       }
       }
      }
+    },
+    "to": {
+     "x": -2.0186947017609653,
+     "z": -11.526476808862279
     }
    },
    {
     "k": "do",
-    "start": 1798143751002.4766,
-    "end": 1798144051002.4766,
+    "start": 1798151024166.8457,
+    "end": 1798151057963.9065,
     "at": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
-     "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
-      }
-     }
+     "x": -2.0186947017609653,
+     "z": -11.526476808862279
     },
-    "planned": 300000,
-    "use": "browse",
-    "place": "cafe",
-    "doing": "at the cafe, looking things up",
+    "planned": 33797.060748096555,
+    "use": "amble",
+    "doing": "ambling about",
     "restores": {
-     "curiosity": 35,
-     "social": 10
-    },
-    "cooldownKey": "cafe:browse",
-    "cooldownMs": 300000
+     "curiosity": 1
+    }
    }
   ],
-  "start": 1798143736595.4268,
-  "end": 1798144051002.4766,
+  "start": 1798151021549.0396,
+  "end": 1798151057963.9065,
   "intent": {
-   "a": "use",
-   "place": "cafe"
+   "a": "amble"
   }
  },
  "seed": 1337,
@@ -231,16 +141,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798143734136,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 6.2,
+  "at": 1798150599446,
+  "kind": "partly",
+  "code": 2,
+  "tempC": 5.5,
   "rainMm": 0,
-  "windKmh": 26,
-  "windFrom": 332,
-  "cloud": 93,
+  "windKmh": 17,
+  "windFrom": 306,
+  "cloud": 59,
   "day": true,
-  "humidity": 77,
+  "humidity": 70,
   "own": true
  },
  "things": [
@@ -274,7 +184,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798143801160,
+   "watered": 1798150972321,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -328,7 +238,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 41.4,
+    "wet": 37.1,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -731,14 +641,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798143801160,
+   "watered": 1798150972321,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 53.3047365082289,
+   "grown": 55.307694486740466,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798143801160,
+   "grownAt": 1798150972321,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1580,7 +1490,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 38.5,
+    "wet": 34.8,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1710,7 +1620,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 38.5,
+    "wet": 34.8,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1776,6 +1686,10 @@
    "name": "flint and rawhide"
   },
   {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins"
+  },
+  {
    "key": "drip sounds",
    "name": "drip sounds"
   },
@@ -1824,10 +1738,6 @@
    "name": "hedgehogs"
   },
   {
-   "key": "drum skins",
-   "name": "drum skins"
-  },
-  {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats"
   },
@@ -1854,6 +1764,10 @@
   {
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds"
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms"
   }
  ],
  "tended": {
@@ -1877,34 +1791,37 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.7829173257129053,
+ "flow": 0.7488780709570182,
  "qctx": {
   "home": null,
   "doing": {
    "kind": "own",
-   "where": "hedge",
-   "x": 9.92,
-   "z": 11.02,
-   "start": 1798143734136,
-   "end": 1798144305032.3035,
+   "where": "wood",
+   "x": -5.83,
+   "z": -17.89,
+   "start": 1798150599446,
+   "end": 1798151253284.68,
    "mode": "forage",
    "label": "busy with an idea of his own",
-   "text": "Go along the bank to the purple caps under the beech roots and nose over them, one at a time, to see if they smell right."
+   "text": "I am going to drag dry leaves from under the hedge bottom back to my nest and lay them thick across the floor."
   }
  },
  "ate": [
-  "bugpatch",
   "berrybush",
   "log",
   "shallows",
   "shallows",
-  "berrybush"
+  "berrybush",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 59,
+ "chill": 50,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
-  "stream"
+  "stream",
+  "ridge",
+  "shore",
+  "marsh"
  ],
  "strain": 5,
  "walls": [
@@ -1962,13 +1879,13 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 560.02,
+   "xp": 578.02,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 496.1,
+   "xp": 500.1,
    "level": 5
   },
   {
@@ -1986,7 +1903,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 338.2,
+   "xp": 342.2,
    "level": 5
   },
   {
@@ -1996,27 +1913,33 @@
    "level": 5
   },
   {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins",
+   "xp": 283.9,
+   "level": 5
+  },
+  {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 262.4,
+   "xp": 266.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 261,
+   "xp": 265,
    "level": 5
   },
   {
    "key": "clay setting",
    "name": "clay setting",
-   "xp": 235.6,
+   "xp": 255.6,
    "level": 5
   },
   {
    "key": "stone walls",
    "name": "stone walls",
-   "xp": 209,
+   "xp": 227,
    "level": 5
   },
   {
@@ -2068,12 +1991,6 @@
    "level": 2
   },
   {
-   "key": "drum skins",
-   "name": "drum skins",
-   "xp": 27,
-   "level": 2
-  },
-  {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats",
    "xp": 27,
@@ -2100,7 +2017,7 @@
   {
    "key": "charcoal",
    "name": "charcoal",
-   "xp": 8,
+   "xp": 12,
    "level": 1
   },
   {
@@ -2114,7 +2031,13 @@
    "name": "hemp and cannabis seeds",
    "xp": 6,
    "level": 0
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "xp": 0,
+   "level": 0
   }
  ],
- "plannedAt": 1798143813779
+ "plannedAt": 1798151041479
 }

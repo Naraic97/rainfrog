@@ -1,29 +1,29 @@
 {
-  "at": 1798143689451,
-  "x": -9.1,
-  "z": -2.55,
-  "yaw": -2,
-  "near": "the internet cafe",
-  "inCafe": true,
+  "at": 1798150925715,
+  "x": -4.5,
+  "z": -9.6,
+  "yaw": -1.57,
+  "near": "the offering shrine",
+  "inCafe": false,
   "views": {
-    "ahead": "A dark brown monitor with a white keyboard sits on a long brown table. The screen shows a web page with a heading that reads \"Christmas\" and a paragraph of small white text.",
-    "to your right": "A room with low tan walls and a brown floor holds a tall bookshelf full of colourful books. A red and yellow round rug lies in front of it, with a blue stool and a blue drum-shaped seat nearby. Green trees show through the open top of the room.",
-    "behind you": "Behind you, a red and white striped awning hangs over a brown counter on the right. Through the gap, a green grassy mound with a dark round opening sits on a flat green field. Small pine trees and grey stones are scattered beyond it, under a pale sky with little strings of coloured lights.",
-    "to your left": "A large round green bush grows in a rust-coloured pot in the middle of the view. A dark brown table edge is on the left and a light brown table corner on the right. Behind a tan wall there are pine trees, round green trees, and a grey hill under a pale sky.",
-    "above": "From high above, the island is green with many dark and light green trees scattered around. A round blue pond sits at the top right, with a green mound beside it. A small square building with a red and white striped edge is at the upper left, and a thin blue river curves along the left edge. A smaller blue pond sits near the bottom centre, and the island is ringed by a pale border."
+    "ahead": "A grey-brown rock sits in the grass on the left, and a green grassy hill rises behind it. A tall grey post stands in the right foreground, with a big leafy tree beyond it. Yellow and white flowers grow in the middle of the grass.",
+    "to your right": "A flat grey stone ledge fills the bottom left of the picture. Tall brown trunks with red dots and thin white birch-like trunks stand behind it, with green bushes at their feet. A grassy slope runs off to the right.",
+    "behind you": "A tall tree with a grey trunk stands on the left, next to a large grey boulder. A brown-and-green dome-shaped mound rises on the right, with a red sign on a post in front of it. A small spiky brown creature sits near a bush in the middle distance, and the sky is pale.",
+    "to your left": "A dark grey rock sits in the lower right of the picture. A long brown-framed building with a glass roof runs along the right side. In the middle, an orange canopy stands over some brown stumps, and a stack of grey stones lies on the left.",
+    "above": "Seen from above, the island is a round green patch with a light-blue pond at the upper right and a smaller pond in the lower middle. A thin blue stream winds along the left edge. A square area with a red-and-white striped border sits in the upper left, and a large round green mound lies at the centre right. Pale sandy ground surrounds the edges."
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "The same terracotta bowl with a yellow band floats above a grassy slope. Behind it are tall thin trees with leafy tops, dark green pine trees, and a pale grey sea under a hazy sky. A narrow blue stream with grey stones runs along the lower right."
+      "text": "A brown clay pot with a yellow band rests on a grassy slope. Behind it, a pale grey-blue water surface stretches across the background, with tall reeds and pine trees"
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "The same terracotta bowl with a yellow band floats above a grassy slope. Behind it are tall thin trees with leafy tops, dark green pine trees, and a pale grey sea under a hazy sky. A narrow blue stream with grey stones runs along the lower right."
+      "text": "A brown clay pot with a yellow band rests on a grassy slope. Behind it, a pale grey-blue water surface stretches across the background, with tall reeds and pine trees"
     }
   ]
 }

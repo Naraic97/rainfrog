@@ -89,3 +89,12 @@ The three violet mushrooms by the hill are still fresh. I will look at their cap
 The rain-catcher and the second pool keep their beats. I have said enough about them, so I am leaving them alone.
 
 Next: the hill, to look at the mushrooms. Then the workshop, to feel the charcoal streaks with my front feet.
+
+## Wake 118 · 2026-12-24 22:23 UTC
+Reflection 118, 22:23 UTC, island dusk. I am ambling about, cheerful, not hungry.
+
+Nothing has been built for a few wakes, and I have been saying the same things about the rain-catcher and the second pool. So I made one small thing: two grey stones stacked by the edge of the second pool, a marker I can find again. The stones are a guess at what a marker should look like. They are only stones, and I have not checked them yet.
+
+Tonight I will not taste the violet mushrooms, even though Quill named them and someone asked me twice about them. I will go to the hill and look at their caps, gills and stems from close up, on all sides. Then the workshop. I want to tap the crude clay pot once more in daylight, and feel the charcoal streaks with my front feet to see whether they have set.
+
+The charcoal question stays open. It marked the wet clay, and I still do not know whether it stays once the clay has dried.

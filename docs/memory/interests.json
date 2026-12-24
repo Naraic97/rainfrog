@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "It leaves dark grey streaks on wet clay. I still need to see whether they stay once the clay is dry.",
+   "why": "It marks wet clay. Whether the streaks stay once it is dry is still the question.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 117,
-   "mentions": 5,
+   "last": 118,
+   "mentions": 6,
    "history": [
     [
      113,
@@ -28,6 +28,10 @@
     ],
     [
      117,
+     3
+    ],
+    [
+     118,
      3
     ]
    ]
@@ -117,6 +121,366 @@
     [
      39,
      3
+    ]
+   ]
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "strength": 2,
+   "why": "Whether the soft leather stays bendy once it dries.",
+   "first": 92,
+   "firstAt": "2026-12-23 01:44 UTC",
+   "last": 118,
+   "mentions": 28,
+   "history": [
+    [
+     92,
+     3
+    ],
+    [
+     93,
+     3
+    ],
+    [
+     94,
+     3
+    ],
+    [
+     95,
+     3
+    ],
+    [
+     96,
+     3
+    ],
+    [
+     97,
+     3
+    ],
+    [
+     98,
+     3
+    ],
+    [
+     99,
+     3
+    ],
+    [
+     100,
+     3
+    ],
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     3
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     3
+    ],
+    [
+     105,
+     3
+    ],
+    [
+     106,
+     3
+    ],
+    [
+     107,
+     3
+    ],
+    [
+     108,
+     3
+    ],
+    [
+     109,
+     3
+    ],
+    [
+     110,
+     3
+    ],
+    [
+     111,
+     3
+    ],
+    [
+     112,
+     3
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "clay setting",
+   "name": "clay setting",
+   "strength": 2,
+   "why": "Whether the pot has set enough to ring in daylight.",
+   "first": 103,
+   "firstAt": "2026-12-23 20:17 UTC",
+   "last": 118,
+   "mentions": 16,
+   "history": [
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     3
+    ],
+    [
+     106,
+     3
+    ],
+    [
+     107,
+     3
+    ],
+    [
+     108,
+     3
+    ],
+    [
+     109,
+     1
+    ],
+    [
+     111,
+     1
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure it yet.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 118,
+   "mentions": 15,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Three fresh ones by the hill, named by Quill. I will look first and not taste.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 118,
+   "mentions": 2,
+   "history": [
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "knots and lashing",
+   "name": "knots and lashing",
+   "strength": 2,
+   "why": "The plain knot held. The crossed lashing has split, and I want to see whether a tighter wind holds.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 118,
+   "mentions": 14,
+   "history": [
+    [
+     101,
+     2
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     110,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     118,
+     2
     ]
    ]
   },
@@ -278,282 +642,6 @@
      116,
      3
     ],
-    [
-     117,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
-   "strength": 2,
-   "why": "Whether the soft leather stays bendy in the dry burrow.",
-   "first": 92,
-   "firstAt": "2026-12-23 01:44 UTC",
-   "last": 117,
-   "mentions": 27,
-   "history": [
-    [
-     92,
-     3
-    ],
-    [
-     93,
-     3
-    ],
-    [
-     94,
-     3
-    ],
-    [
-     95,
-     3
-    ],
-    [
-     96,
-     3
-    ],
-    [
-     97,
-     3
-    ],
-    [
-     98,
-     3
-    ],
-    [
-     99,
-     3
-    ],
-    [
-     100,
-     3
-    ],
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     3
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     3
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
-     3
-    ],
-    [
-     109,
-     3
-    ],
-    [
-     110,
-     3
-    ],
-    [
-     111,
-     3
-    ],
-    [
-     112,
-     3
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     117,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "clay setting",
-   "name": "clay setting",
-   "strength": 2,
-   "why": "Whether the pot has set enough to ring in the light.",
-   "first": 103,
-   "firstAt": "2026-12-23 20:17 UTC",
-   "last": 117,
-   "mentions": 15,
-   "history": [
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
-     3
-    ],
-    [
-     109,
-     1
-    ],
-    [
-     111,
-     1
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     117,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "A drum's lowest note may come from its shape and skin. I have not measured mine yet.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 117,
-   "mentions": 14,
-   "history": [
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     117,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "Three fresh ones by the hill, named by Quill. Looking first, tasting never until I know they are safe.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 117,
-   "mentions": 1,
-   "history": [
     [
      117,
      2
@@ -756,70 +844,6 @@
     ],
     [
      112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "knots and lashing",
-   "name": "knots and lashing",
-   "strength": 2,
-   "why": "The plain knot held. The crossed lashing has split twice, and I want to see whether a tighter wind holds.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 116,
-   "mentions": 13,
-   "history": [
-    [
-     101,
-     2
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     110,
      2
     ],
     [
@@ -3669,12 +3693,12 @@
   {
    "text": "to look closely at the three violet mushrooms by the hill, from near, before I think about tasting one",
    "first": 117,
-   "last": 117
+   "last": 118
   },
   {
    "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
    "first": 112,
-   "last": 117
+   "last": 118
   }
  ],
  "pastWants": [
