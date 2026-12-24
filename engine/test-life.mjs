@@ -294,7 +294,7 @@ test('skills grow from doing things, and the things it can make depend on skills
   // only real interests (strength 2 or more) are skills
   const list = skillList([{ name: 'Snails', strength: 3 }, { name: 'a passing thing', strength: 1 }, { name: 'snails', strength: 2 }], { snails: 9 }, { snails: 2 });
   assert.deepEqual(list.map((k) => [k.name, k.level]), [['Snails', 1]]);
-  assert.equal(skillExtra([{ name: 'coding', mentions: 2 }], {}, 10).coding, 14);
+  assert.equal(skillExtra([{ name: 'coding', mentions: 2 }], {}, 10).coding, 10);
   assert.equal(mentions('I found some puddles near the burrow', 'puddle hopping'), true);
   assert.equal(mentions('a quiet day', 'puddle hopping'), false);
   // doing something about an interest teaches it; doing something unrelated teaches nothing

@@ -204,7 +204,7 @@ export function skillExtra(interests, practice = {}, coding = 0) {
   for (const i of interests || []) {
     const k = interestKey(i.name);
     if (!k) continue;
-    out[k] = (i.mentions || 0) * 2 + (practice[k] || 0) + (relatesTo(i.name, CODE_WORDS) ? coding || 0 : 0);
+    out[k] = (practice[k] || 0) + (relatesTo(i.name, CODE_WORDS) ? coding || 0 : 0);
   }
   return out;
 }

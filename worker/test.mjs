@@ -575,10 +575,10 @@ test('its skills are its interests: they level with practice and the level-up is
   const sim = { ...sim0, xp: { moss: 9 } };
   const r = brain.tick(sim, m0, T0);
   assert.ok(r.m.events.some((e) => /got better at Moss \(level 1\)/.test(e.label)), JSON.stringify(r.m.events));
-  // each reflection that comes back to an interest deepens it, and coding counts for interests about code
+  // coming back to an interest in his thoughts is not practice, and coding counts for interests about code
   const m1 = { ...m0, fileInterests: [{ name: 'Moss', strength: 4, mentions: 12 }, { name: 'coding', strength: 3, mentions: 0 }], codingXp: 30 };
   const sk = Object.fromEntries(brain.skillsOf(sim0, m1).map((k) => [k.name, k.level]));
-  assert.equal(sk.Moss, 2, 'twelve returns to it make level 2');
+  assert.equal(sk.Moss, 0, 'twelve returns to it in thought teach his hands nothing');
   assert.equal(sk.coding, 2, '30 coding xp is level 2');
   // practice done away from the body (looking up, thinking, making) is kept on the mind
   const learners = brain.makeLearners(brain.skillsOf(sim0, { ...m1, interests: [] }), 'flower', 'Mossy');
@@ -3837,4 +3837,17 @@ test('the radio fills him up: after a long sit he has had enough, unless he is a
   const L = E.lessRadio(plan, m(prog(57, 90), prog(40, 10)), T0, false); assert.ok(L.cut); assert.deepEqual(L.steps.map((s) => s.place), ['workshop', 'cafe']); assert.equal(E.lessRadio(plan, m(prog(57, 90), prog(40, 10)), T0, true).cut, false); assert.equal(E.lessRadio(plan, m(prog(20, 10)), T0, false).cut, false);
   const th = Array.from({ length: 4 }, (_, i) => ({ at: T0 - (40 - i) * 60_000 })); assert.equal(N.restless({ tryAt: T0 - 2 * 3600_000, warm: 70, thoughts: th, events: [{ t: T0 - 60_000, kind: 'make', label: 'chased tadpoles and beetles round the shallows and caught 8 of 20' }] }, T0), true); assert.equal(N.restless({ tryAt: T0 - 2 * 3600_000, warm: 70, thoughts: th, events: [{ t: T0 - 60_000, kind: 'make', label: 'finished building the wind screen' }] }, T0), false);
   const M = await import('../engine/mind.mjs'), hs = M.heardSpots({ log: [{ wave: 'MW', freq: 648 }] }), txt = 'The clay question is closed. The lump went into the puddle water, came out firm. Next I will try the 648 MW spot. The leather is soft.'; assert.equal(M.freshNotes(txt, hs), 'The leather is soft.'); assert.match(M.freshNotes(txt), /648/);
+});
+
+test('what he said he would try and never did comes back to him in his own words, and goes once he has done it', async () => {
+  const U = await import('./src/unfinished.js'), h = 3600_000, th = (ago, text) => ({ at: T0 - ago * h, text }), m = { ...brain.emptyMind(), thoughts: [th(60, 'I will try the birch bark on the willow frame.'), th(10, 'The rain is soft. I want to see whether a crossed pair of sticks, bound at the middle, holds its shape when I pull on it.'), th(9, 'I will try the flint on the pale light stick and the dark heavy one from the bundle, to see which one shaves cleanly.'), th(5, 'I will try the 648 MW spot on the radio. I will eat at the shallows. I will ask Quill whether he makes coverings for his nest.'), th(4, 'I will soak the firm clay in the puddle and see whether it goes soft.'), th(0.2, 'I will make a small ring of pebbles by the hill path.')], tries: [{ t: T0 - 3.5 * h, intent: 'soak the firm clay in the puddle, to see if it goes soft', names: ['a lump of clay'], what: 'x' }] };
+  const u = U.unfinished(m, T0).map((x) => x.text); assert.equal(u.length, 2, u.join(' / ')); assert.match(u[0], /flint on the pale light stick/); assert.match(u[1], /crossed pair of sticks/);
+  const p = JSON.stringify(brain.buildPrompt({ ...life.initialState(T0) }, m, T0, 0, {}, env())); assert.match(p, /have not got round to/); assert.match(p, /crossed pair of sticks/);
+  const d = U.unfinished({ ...m, tries: [...m.tries, { t: T0 - h, intent: 'tie two sticks crossed at the middle and pull', names: ['sticks'], what: 'held' }] }, T0).map((x) => x.text); assert.ok(!d.some((x) => /crossed pair/.test(x))); assert.equal(U.unfinishedLines(brain.emptyMind(), T0).length, 0);
+});
+
+test('he does not get better at a thing by having it on his mind, only by doing something about it', () => {
+  const f = [{ name: 'hemp and cannabis seeds', strength: 2, mentions: 11 }, { name: 'knots and lashing', strength: 2, mentions: 4 }], m0 = { ...brain.emptyMind(), fileInterests: f, practice: { 'hemp and cannabis seeds': 3, 'knots and lashing': 20 } }, sim = life.initialState(T0), m = brain.earnedOnly(sim, m0), lv = (x) => Object.fromEntries(brain.skillsOf(sim, x).map((k) => [k.name, k.level]));
+  assert.equal(lv(m)['hemp and cannabis seeds'], 0); assert.equal(lv(m)['knots and lashing'], 2, 'what he had practised stands'); assert.equal(brain.earnedOnly(sim, m), m);
+  assert.deepEqual(lv({ ...m, fileInterests: f.map((x) => ({ ...x, mentions: 60 })) }), lv(m));
 });

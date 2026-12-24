@@ -44,6 +44,7 @@ import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import { noticeLines } from './notice.js';
 import { dialWish } from './spots.js';
+import { unfinishedLines } from './unfinished.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
@@ -109,6 +110,7 @@ export function eatenLine(m) {
 
 export function tick(sim, m, now, wake) {
   // `wake` is the number of wakes so far; leave it out to keep the abilities the body already has
+  m = earnedOnly(sim, m);
   const care = tendPlants(sim, m, now);
   const things = care.creations.map((c) => ({ ...drums.view(c), state: plantState(c, now) }));
   const interests = skillsOf(sim, m).map((k) => ({ key: k.key, name: k.name }));
@@ -189,6 +191,13 @@ export function allInterests(m, memory = null) {
 export function skillsOf(sim, m, memory = null) {
   const list = allInterests(m, memory);
   return life.skillList(list, sim.xp || {}, life.skillExtra(list, m.practice || {}, m.codingXp || 0));
+}
+// one time: having a thing on his mind used to count as practice, so he got better at things that he had never laid a hand on. What he had really practised
+// keeps as much again of it, so that nothing he can do is taken from him, and from now on only doing, reading and hearing about a thing count
+export function earnedOnly(sim, m) {
+  if (m.earned1) return m; const practice = { ...(m.practice || {}) }, seen = new Set(), xp = sim.xp || {};
+  for (const i of allInterests(m)) { const k = life.interestKey(i.name); if (!k || seen.has(k)) continue; seen.add(k); const real = (practice[k] || 0) + (xp[k] || 0), more = Math.min((i.mentions || 0) * 2, real); if (more > 0) practice[k] = Math.round(((practice[k] || 0) + more) * 100) / 100; }
+  return { ...m, practice, earned1: 1 };
 }
 // what he can do: what he is into now, and what he once practised and has let go quiet. Losing interest in a thing does not take the knack away
 export function ableOf(sim, m, memory = null) {
@@ -632,6 +641,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now);
   for (const l of settledLines(sim, m, now)) parts.push(l);
+  if (!fog) for (const l of unfinishedLines(m, now)) parts.push(l);
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
   return { system, user: parts.join('\n\n') };
 }
@@ -1626,7 +1636,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (!name && !memory.name && r.name) { name = r.name; add(`chose the name ${name}`, 'name'); }
   const interests = mergeLiveInterests(m.interests || [], r.interests, now);
   // thinking about an interest is a little practice at it
-  m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0.6);
+  m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0);
   let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0, hands = m.hands || null;
   // he goes right up to where it is to be, with it in his hands
   const inHands = (act, item, spot, shows) => { const h = handle(act, item, spot, life.pose(next, now), now, shows); hands = h.hands; next.queue = [h.step, ...(next.queue || []).filter((q) => q.a !== 'work' || !q.hold)].slice(0, maxSteps); };
