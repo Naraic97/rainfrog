@@ -136,6 +136,7 @@ export function makeWorkshop(THREE, scene) {
     // state: { items, radioOn, radioLevel }
     update(t, state) {
       setItems(state.items || []);
+      for (const g of [hut, tableG]) for (const c of g.children) if (c.userData.item) c.visible = !(state.busy || []).includes(c.userData.item); // not on its shelf while it is in his hands
       const lvl = state.radioLevel || 1;
       mast.visible = lvl >= 4;
       // the effects (notes, rings, glow) show only while Mizzle or Quill is actually using the radio

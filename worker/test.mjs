@@ -4399,3 +4399,31 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     const m = mind0({ creations: [oven({ heat: 300, cracked: true }), panel({ daub: { coat: 0.5, wet: 10, cracked: true } })].map((c) => ({ ...c, mudLook: 'dry and hard' })), weather: { ...dry, windKmh: 30 } }), l = M.mudLines(at(1.9, 1.9), m, NOW).join(' '); assert.ok(l.length > 40); assert.doesNotMatch(l, /\b(should|try|could|mix|daub|need|better if)\b/i); assert.ok(!brain.publicState(at(1, 1), m, NOW).creations.some((c) => c.oven && !c.model));
   });
 }
+
+test('what he walks somewhere to do, he is seen doing when he gets there', async () => {
+  const W = await import('./src/working.js'), F = await import('../docs/workfx.js'), A = await import('../docs/atwork.js'), TR = await import('../docs/terrain.js'), S = life.PLACES.stream;
+  const vines = { id: 'p1', name: 'a few long, tough vines', note: 'dry and stiff', at: T0, wet: 10 }, req = { ids: ['p1'], intent: 'soak them in the running water, then bend them and see whether they stop splitting' };
+  const text = JSON.stringify({ what_happens: 'He holds them under the water until they go limp.', used_up: [], worn: [], new_items: [], changes: [] });
+  net({ model: () => ({ status: 200, body: okBody(text) }) });
+  const at = (use) => ({ ...life.initialState(T0), found: ['stream'], pos: { x: S.x, z: S.z }, act: { kind: use, start: T0 - 5000, end: T0 + 170_000, segs: [{ k: 'do', use, start: T0 - 5000, end: T0 + 170_000, at: { x: S.x, z: S.z } }] }, queue: [...(use === 'look' ? [{ a: 'wait', minutes: 3 }] : []), { a: 'go', place: 'workshop' }] });
+  const m = { ...brain.emptyMind(), pack: [vines], pendingTry: { req, at: T0 - 60_000, place: 'stream' } };
+  for (const use of ['look', 'wait']) {
+    const r = await brain.tryStep(at(use), m, T0, env()); assert.equal(r.m.pendingTry, null); assert.equal(r.sim.act, null, 'he does not stand and look first');
+    const [a, b] = r.sim.queue; assert.equal(a.a, 'work'); assert.match(a.doing, /vines/); assert.equal(b.a, 'go', 'and then on with his day'); assert.ok(Math.abs(TR.streamAt(a.x, a.z).d - 0.95) < 0.1, 'at the edge'); assert.ok(TR.streamAt(a.face.x, a.face.z).d < 0.1, 'turned to the water');
+    const w = W.workingOn(r.m, r.sim.pos, T0 + 5000); assert.equal(w.kind, 'wash'); assert.deepEqual(w.ids, ['p1']);
+    assert.deepEqual(A.atHand(w, { pack: r.m.pack }, T0 + 5000).map((i) => i.id), ['p1']); assert.equal(A.atHand(w, { pack: r.m.pack }, T0 + 9 * 60_000).length, 0);
+    const go = life.advance(r.sim, T0 + 20_000).state, p = life.pose(go, T0 + 20_000); assert.equal(p.use, 'work');
+  }
+  const busy = await brain.tryStep(at('work'), m, T0, env()); assert.equal(busy.sim.queue.length, 1, 'he is at it already');
+  assert.deepEqual(W.inHands({ ids: ['o1', 'o2'], names: ['a smooth flat stone', 'crude clay pot'], intent: "tap the crude clay pot's side with the smooth flat stone, close to the hole" }).ids, ['o2', 'o1']);
+  assert.equal(F.kindOfWork("tap the crude clay pot's side with the smooth flat stone", ['crude clay pot']), 'tap'); assert.equal(F.kindOfWork('lash the two crossed sticks with the long vines', ['two sticks', 'vines']), 'weave');
+  for (const k of ['wash', 'tap', 'weave', 'hands']) for (const x of A.moves(k, 3.3)) assert.ok([x.x, x.y, x.z, x.tip].every(Number.isFinite));
+});
+test('he can say hello to Quill when Quill is close by at something of his own', () => {
+  let t = T0; while (life.visitorAt(t, 1337) || life.visitorAt(t + 10 * 60_000, 1337)) t += 5 * 60_000;
+  const doing = { kind: 'own', x: -5.4, z: 4, start: t - 1000, end: t + 30 * 60_000, mode: 'forage', label: 'busy' }, s = { ...life.initialState(t), t, pos: { x: -8, z: 3 }, qctx: { home: null, doing }, queue: [{ a: 'greet' }] };
+  assert.equal(life.refusal(s, { a: 'greet' }), null); assert.ok(life.refusal(s, { a: 'greet', idle: true }), 'only if he means to'); assert.match(life.refusal({ ...s, pos: { x: 9, z: 9 } }, { a: 'greet' }), /not close by/);
+  assert.match(life.refusal({ ...s, qctx: { home: null, doing: { ...doing, mode: 'sleep' } } }, { a: 'greet' }), /not close by/);
+  const r = life.advance(s, t + 15_000).state, p = life.pose(r, t + 15_000); assert.equal(p.use, 'greet'); assert.equal(p.hail, true); assert.ok(Math.hypot(p.x + 5.4, p.z - 4) < 3);
+  const after = life.advance(r, t + 3 * 60_000).state; assert.match(life.refusal({ ...after, pos: s.pos }, { a: 'greet' }), /already said hello/);
+});

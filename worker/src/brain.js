@@ -5,7 +5,7 @@ import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { nearWater, heightAt } from '../../docs/terrain.js';
+import { nearWater, heightAt, STREAM } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
 import * as knap from './knap.js';
 import * as carry from './carry.js';
@@ -59,7 +59,7 @@ import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
 import { folkLines, owlLines, folkPublic } from './folk.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
-import { atWork, busyWith, workingOn } from './working.js';
+import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
 import { readMoves, moveIds, whereAll } from './belongings.js';
 import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
@@ -1649,6 +1649,19 @@ export function pondStep(sim, m, now) {
   const label = `chased tadpoles and beetles round the shallows${sim.gear ? ` with ${sim.gear}` : ''} and caught ${c.hits} of ${c.tries}`;
   return { ...m, lastPond: { start: seg.start, at: now, ...c, gear: sim.gear || null }, events: [...m.events, { t: now, kind: 'make', label, text: null }].slice(-KEEP_EVENTS) };
 }
+// he has got to where he meant to do something and set to: he turns to it and works at it for a minute, instead of looking round and waiting first
+const WET_AT = ['stream', 'puddle', 'pond', 'shallows'];
+function atItNow(sim, m, done, p, here, now) {
+  const seg = ((sim.act && sim.act.segs) || []).find((g) => now >= g.start && now < g.end); if (seg && seg.use === 'work') return sim; // he is at it already
+  const at = life.PLACES[p.place], far = trial.targetsOf(trial.byName(m, p.req), m.creations || [], {}).find((t) => t.type === 'made' && Number.isFinite(t.x)), wet = WET_AT.includes(p.place);
+  let spot = here, face = faceOfTry(m, p.req).face || (far && { x: far.x, z: far.z }) || (at ? { x: at.x, z: at.z } : null);
+  if (p.place === 'stream' && !far) { const w = STREAM.reduce((a, b) => (Math.hypot(b.x - here.x, b.z - here.z) < Math.hypot(a.x - here.x, a.z - here.z) ? b : a)), d = Math.hypot(here.x - w.x, here.z - w.z) || 1; face = { x: Math.round(w.x * 100) / 100, z: Math.round(w.z * 100) / 100 }; spot = { x: w.x + ((here.x - w.x) / d) * 0.95, z: w.z + ((here.z - w.z) / d) * 0.95 }; } // right down at the edge, where his hands reach it
+  else if (far && Math.hypot(far.x - here.x, far.z - here.z) > 1.6) spot = life.reachFor(far, here); // up to the thing itself
+  else if (face && Math.hypot(face.x - here.x, face.z - here.z) < 0.3) face = null;
+  const idle = seg && ['look', 'wait'].includes(seg.use), queue = [...(sim.queue || [])]; if (queue[0] && queue[0].a === 'wait') queue.shift(); // the wait was only so that he would be there for it
+  const step = { ...atWork(spot, busyWith((done.tries.at(-1) || {}).names)), ...(wet ? { minutes: WORK_MIN + 0.4 } : {}), ...(face ? { face } : {}) };
+  return { ...sim, ...(idle ? { act: null, pos: { x: here.x, z: here.z } } : {}), queue: [step, ...queue].slice(0, 8) };
+}
 // a try he set out for: it happens once he has got there. If he never gets there, he lets it go.
 export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   const p = m.pendingTry; if (life.atSail(sim)) return { sim, m }; if (p && crossing.overThere(sim, m, trial.byName(m, p.req), now)) return { sim, m: { ...m, pendingTry: null } };
@@ -1678,7 +1691,9 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   }
   const t = await resolveTry(sim, m, p.req, now, env, null, fetchFn);
   const pend = t.problem && /nothing came of it/.test(t.problem) && !p.again ? { ...p, again: true } : null;
-  return { sim: { ...(t.bolt || sim), needs: t.needs }, m: { ...(t.problem ? t.m : unburden(sim, t.m, p.req.ids, now)), pendingTry: pend } };
+  // he walked here to do it, so he is seen doing it, and not only standing about where it was done
+  const seen = t.problem || t.bolt ? sim : atItNow(sim, m, t.m, p, here, now);
+  return { sim: { ...(t.bolt || seen), needs: t.needs }, m: { ...(t.problem ? t.m : unburden(sim, t.m, p.req.ids, now)), pendingTry: pend } };
 }
 
 export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {

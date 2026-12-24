@@ -463,6 +463,14 @@ export function makeFrog() {
         arm[0].rx += (-1.0 - up * 1.1) * c; arm[1].rx += (-1.0 - up * 1.1) * c;
         arm[0].rz += 0.25 * c; arm[1].rz += 0.25 * c;
         pitchBody += (0.12 - up * 0.1) * c;
+      } else if (K === 'dip') {
+        const d = 0.5 + 0.5 * Math.sin(t * 1.8); // down into the water with both hands, and up again to look at it
+        for (const i of [0, 1]) { arm[i].rx += (-1.45 + d * 0.75) * c; arm[i].rz += 0.3 * c; }
+        pitchBody += (0.08 + d * 0.26) * c; squash += d * 0.06 * c;
+      } else if (K === 'tap') {
+        const h = Math.max(0, Math.sin(t * 7.5)); // a light knock, with his head on one side to hear it
+        arm[0].rx += -1.35 * c; arm[0].rz += 0.3 * c; arm[1].rx += (-1.9 + h * 0.5) * c; arm[1].rz += 0.1 * c;
+        rollBody += 0.09 * c; pitchBody += 0.08 * c;
       } else if (K === 'bind') {
         arm[0].rx += (-1.6 + Math.sin(t * 11) * 0.14) * c; arm[1].rx += (-1.6 + Math.sin(t * 11 + 1.6) * 0.14) * c;
         arm[0].rz += 0.3 * c; arm[1].rz += 0.3 * c;

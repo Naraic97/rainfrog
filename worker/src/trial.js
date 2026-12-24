@@ -208,7 +208,7 @@ export function applyTry(m, req, items, verdict, now) {
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);
   }
-  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), what: verdict.what, made: made.map((x) => x.name) }].slice(-KEEP_TRIES);
+  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name) }].slice(-KEEP_TRIES);
   return { pack, packNext, made, tries, tryAt: now, what: verdict.what };
 }
 
