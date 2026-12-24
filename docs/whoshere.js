@@ -1,10 +1,10 @@
 // Who is on the island at this moment, and where: him, Quill, whoever has dropped by, and the owl if it is up in its tree. It goes by the same clock as the island itself,
 // so it says what is really there to be seen. Pressing a name takes the view to them. The frog cannot change this file.
-import { map, svg } from './journey.js?v=20261221zzzzzzzzc';
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzc';
-import * as life from './life.js?v=20261221zzzzzzzzc';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzc';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzc';
+import { map, svg } from './journey.js?v=20261221zzzzzzzzd';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzd';
+import * as life from './life.js?v=20261221zzzzzzzzd';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzd';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzd';
 const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow', 'sands'];
 const about = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'a minute' : `${m} minutes`; };
 export function whereabouts(p) {
@@ -40,7 +40,7 @@ export function renderWho(view, getLive, el, ago) {
     if (!here.length) { list.append(el('p', 'quiet', 'Looking…')); return; }
     for (const h of here) { const b = el('button', 'whorow'); b.type = 'button'; const dot = el('i'); dot.style.background = COLOUR[h.who.replace('visitor:', '')] || '#7a6a55';
       const t = el('span'); t.append(el('b', '', h.name), el('small', 'quiet', [h.doing, h.where, h.left > 0 ? `here for about ${about(h.left)} more` : ''].filter(Boolean).join(', '))); b.append(dot, t, el('span', 'op', 'Look')); b.addEventListener('click', () => go(h.who)); list.append(b); }
-    const on = new Set(here.map((h) => h.who.replace('visitor:', ''))), away = (live.folk || []).filter((f) => f.visits && f.last && !on.has(f.kind)).sort((a, b) => b.last - a.last); gone.textContent = away.length ? `Not here just now: ${away.map((f) => `the ${f.kind} (${ago(f.last)})`).join(', ')}.` : '';
+    const on = new Set(here.map((h) => h.who.replace('visitor:', ''))), away = [...(live.folk || []), ...(live.heronCard ? [live.heronCard] : [])].filter((f) => f.visits && f.last && !on.has(f.kind)).sort((a, b) => b.last - a.last); gone.textContent = away.length ? `Not here just now: ${away.map((f) => `the ${f.kind} (${ago(f.last)})`).join(', ')}.` : '';
   }
   draw(); const tick = setInterval(() => { if (!box.isConnected) clearInterval(tick); else draw(); }, 4000);
 }
@@ -50,9 +50,16 @@ export function renderFolk(view, live, el, ago) {
   if (!F.length) { view.append(el('p', 'quiet', 'Nobody has been heard of yet.')); return; }
   const card = (kind, title) => { const d = el('div', 'entry folk'); d.append(thumb({ creature: kind }), el('h2', '', title)); return d; }, how = { 'seen about': `${name} has seen it about.`, 'a stranger': `It is still a stranger to ${name}.` };
   if (Q) { const d = card('quill', Q.name || 'Quill'); d.append(el('p', '', `The hedgehog next door. He lives here, and has a tab of his own. He and ${name} ${Q.stage}.`)); const b = el('button', '', 'Go to him'); b.type = 'button'; b.addEventListener('click', () => go('quill')); d.append(b); view.append(d); }
+  const bird = live.heronCard, times = (n) => (n === 1 ? 'once' : `${n} times`);
+  const heron = () => { const f = bird, d = card('heron', `The ${f.name}`); d.append(el('p', '', f.about), el('p', 'quiet', `${f.here ? 'Here now' : `Last here ${ago(f.last)}`}. It has come ${times(f.visits)}.`), el('p', 'quiet', [f.saw ? `${name} has seen it.` : `${name} has not noticed it yet.`, f.hits ? `It has caught hold of him ${times(f.hits)}.` : '', f.won ? `He has driven it off ${times(f.won)}.` : '', f.fed ? `It has taken food from him ${times(f.fed)}.` : ''].filter(Boolean).join(' ')));
+    if (f.here) { const b = el('button', '', 'Go and look'); b.type = 'button'; b.addEventListener('click', () => go('visitor:heron')); d.append(b); }
+    const ul = el('ul', 'moments'); for (const x of (f.moments || []).slice(0, 4)) { const li = el('li', '', x.text.replace(/[.\s]*$/, '.')); li.append(el('small', '', ` ${ago(x.at)}`)); ul.append(li); } if (ul.children.length) d.append(ul); view.append(d); };
+  if (bird && bird.visits && bird.here) heron();
   for (const f of met) { const d = card(f.kind, cap(f.name)); d.append(el('p', '', f.about), el('p', 'quiet', `${f.here ? 'Here now' : `Last here ${ago(f.last)}`}. It has come ${f.visits === 1 ? 'once' : `${f.visits} times`}.`), el('p', 'quiet', `${how[f.stage] || `To ${name} it is ${f.stage}.`}${f.quill ? ` Quill ${f.quill}.` : ''}`));
     if (f.here) { const b = el('button', '', 'Go and look'); b.type = 'button'; b.addEventListener('click', () => go(`visitor:${f.kind}`)); d.append(b); }
     const ul = el('ul', 'moments'), said = new Set(); for (const x of f.moments || []) { if (said.has(x.text) || said.size >= 4) continue; said.add(x.text); const li = el('li', '', `It ${x.text}`.replace(/[.\s]*$/, '.')); li.append(el('small', '', ` ${ago(x.at)}${x.seen ? '' : `, and ${name} did not see it`}`)); ul.append(li); } if (said.size) d.append(ul);
     if (f.said && f.said.text) d.append(el('p', 'q', `${name}: “${f.said.text}”`)); if (f.quillSaid && f.quillSaid.text) d.append(el('p', 'q', `Quill: “${f.quillSaid.text}”`)); view.append(d); }
+  if (bird && bird.visits && !bird.here) heron();
+  if (bird && !bird.visits) not.push(bird);
   if (not.length) { const d = el('div', 'entry'); d.append(el('h2', '', 'Not met yet')); for (const f of not) { const r = el('div', 'notmet'); r.append(thumb({ creature: f.kind }), el('span', '', `${cap(f.name)}. ${f.about}`)); d.append(r); } view.append(d); }
 }

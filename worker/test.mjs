@@ -4406,6 +4406,15 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     m = Bo.bodyStep(swim(t), m, t).m; for (let i = 0; i < 60; i++) { t += 10 * MIN; m = Bo.bodyStep(swim(t), m, t).m; } const day = m.body.legs; assert.ok(day > 0.1 && day < 0.2, `${day}`); for (let i = 0; i < 900; i++) { t += 10 * MIN; m = Bo.bodyStep(swim(t), m, t).m; } assert.ok(m.body.legs > 0.6);
     const top = m.body.legs; for (let i = 0; i < 60 * 24; i++) { t += HR; m = Bo.bodyStep({ ...sat(), act: null }, m, t).m; } assert.ok(m.body.legs < top - 0.3); assert.ok(!('body' in brain.publicState(sat(), m, DAY0)));
   });
+  test('the bird has a card on the page, which keeps what passed between them, and none of it is put in front of him', () => {
+    let m = mind0({ heron: bird({ seen: 0 }), heronKnown: undefined }), s = sat(); assert.equal(He.heronCard(mind0({ heronKnown: undefined }), DAY0).visits, 0);
+    m = { ...m, heronKnown: { visits: 1, last: DAY0 } }; ({ sim: s, m } = He.heronStep(s, m, DAY0, () => 0)); const c = He.heronCard(m, DAY0); assert.equal(c.here, true); assert.equal(c.saw, true); assert.equal(c.visits, 1); assert.equal(c.moments.length, 1); assert.match(c.moments[0].text, /^He saw a grey bird/);
+    // a visit from before the card was kept still shows, and what is kept outlasts the list of events
+    assert.equal(He.heronCard({ ...m, heronKnown: { visits: 1 } }, DAY0).moments.length, 1); assert.equal(He.heronCard({ ...m, events: [] }, DAY0).moments.length, 1);
+    const r = He.act(sat(5, -8.2), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01), after = He.heronCard(r.m, DAY0 + MIN); assert.equal(after.here, false); assert.equal(after.won, 1); assert.ok(after.moments.some((x) => x.text === 'It was driven off'));
+    assert.equal(brain.publicState(s, m, DAY0).heronCard.kind, 'heron');
+    const told = JSON.stringify(brain.buildPrompt(s, m, DAY0, {}, {}, {})); assert.match(told, /tall grey bird/); assert.doesNotMatch(told, /\bheron\b|tall grey fisher|eat a frog/i);
+  });
   test('a whole go through his mind: he sees it, says he goes for it, and that is what happens', async () => {
     net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nIt is so big. I am going to stand.\n=== TRY ===\np1, the bird | to jab at the bird with the point\n=== PLAN ===\nwait 1\n=== END ===') }) });
     const s = sat(5, -8.2), m = mind0({ pack: [spear], heron: bird({ alarm: { at: DAY0, thought: false, n: 1 } }), nextThinkAt: DAY0 + HR }), r = await brain.think(s, m, DAY0, 90, {}, env()); assert.equal(r.m.heronKnown.fights, 1); assert.ok(r.m.events.some((e) => e.kind === 'heron' && /tried to jab/.test(e.label))); assert.equal(r.sim.act, null); assert.ok(r.m.tries.at(-1).what.length > 10);

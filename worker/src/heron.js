@@ -12,9 +12,11 @@ import { isArrow, isBow, isSpear, tipOf, bite, knock } from './points.js';
 const MIN = 60_000, H = 3600_000, KEEP = 400, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a = 0.04, b = 0.88) => Math.max(a, Math.min(b, v));
 export const REACH = 2, SEES = 9, FAR = 13, FLY = 14_000, SOON = 30_000;
 const NAME = 'the tall grey bird';
-const say = (m, now, label, text = null) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'heron', label, text }].slice(-KEEP) });
 const known = (m) => ({ visits: 0, fights: 0, won: 0, hits: 0, fed: 0, fear: 0, nextAt: 0, ...(m.heronKnown || {}) });
 const know = (m, patch) => ({ ...m, heronKnown: { ...known(m), ...patch } });
+// what has passed between them is kept with the bird as well, for the page: it comes so seldom that the list of events has moved on by the next time
+const jot = (m, now, text) => know(m, { moments: [...(known(m).moments || []), { at: now, text }].slice(-8) });
+const say = (m, now, label, text = null) => jot({ ...m, events: [...(m.events || []), { t: now, kind: 'heron', label, text }].slice(-KEEP) }, now, label);
 export const here = (m, now) => (m.heron && m.heron.phase !== 'leaving' && now < m.heron.until + 10 * MIN ? m.heron : null);
 const covered = (p) => p.sleeping || life.inHome(p) || life.inCafe(p, 0) || life.inShed(p);
 // he has seen it and has not yet had the chance to think what to do
@@ -121,7 +123,7 @@ export function act(sim, m, req, items, now, rnd = Math.random) {
   if (heronAt(h, now)?.fly || d > 11 || (how === 'fight' && d > 5)) return done('It was too far off. By the time he had got any nearer it had moved again.', m);
   if (how === 'feed') {
     const f = items.find((i) => FISH.test(i.name || '')); if (!f) return done('He had nothing it would want. It looked at his hands, one eye and then the other, and then at him.', m);
-    return done(`He let ${f.name} go in front of it and got back. It looked at him, and at that. Then it was gone, down the long neck, and the bird stood there and had no more interest in him.`, know({ ...m, heron: { ...h, ...whereIs(h, now), segs: [{ do: 'swallow', start: now, end: now + 7000, at: whereIs(h, now) }], phase: 'eating', until: Math.min(h.until, now + 7 * MIN) } }, { fed: K.fed + 1 }), { used: [f.id] });
+    return done(`He let ${f.name} go in front of it and got back. It looked at him, and at that. Then it was gone, down the long neck, and the bird stood there and had no more interest in him.`, know(jot({ ...m, heron: { ...h, ...whereIs(h, now), segs: [{ do: 'swallow', start: now, end: now + 7000, at: whereIs(h, now) }], phase: 'eating', until: Math.min(h.until, now + 7 * MIN) } }, now, `${NAME} ate what he let go of`), { fed: K.fed + 1 }), { used: [f.id] });
   }
   if (how === 'hide') { const lost = rnd() < clamp(0.6 + (d > 4 ? 0.2 : 0) - 0.2 * Math.min(1, K.hits * 0.3)); return done(lost ? 'He went down flat and did not so much as blink. The bird stood with its head on one side for a long time. Then it looked at the water again.' : 'He went down flat and kept still. The yellow eye did not move off him.', lost ? { ...m, heron: { ...h, phase: 'fishing', lost: now + 9 * MIN } } : m); }
   if (how === 'noise') {
@@ -145,7 +147,7 @@ export function act(sim, m, req, items, now, rnd = Math.random) {
 }
 // it goes, and it remembers. Sometimes a feather is left lying
 function drivenOff(m, now, rnd, fear) {
-  const K = known(m), h = m.heron; let o = leave(m, now, 200 + rnd() * 160); o = know(o, { won: K.won + 1, fear: Math.min(0.9, K.fear + fear) });
+  const K = known(m), h = m.heron; let o = leave(jot(m, now, `${NAME} was driven off`), now, 200 + rnd() * 160); o = know(o, { won: K.won + 1, fear: Math.min(0.9, K.fear + fear) });
   if (rnd() < 0.55 && o.hap && (o.lying || []).length < 9) o = { ...o, hap: { ...o.hap, n: o.hap.n + 1 }, lying: [...(o.lying || []), { id: `w${o.hap.n}`, of: 'heron-feather', name: 'a long grey feather', note: 'As long as his arm and stiff down the middle. It came off the tall grey bird.', at: now, uses: 0, goneAt: now + 200 * H, x: r2(h.x + 0.3), z: r2(h.z + 0.2), place: Object.keys(life.PLACES).filter((id) => !life.PLACES[id].wild && !['cafe', 'nook'].includes(id)).sort((a, b) => d2(life.PLACES[a], h) - d2(life.PLACES[b], h))[0], model: { v: 1, parts: [{ shape: 'cylinder', size: [0.028, 0.86, 0.028], pos: [0, 0.03, 0], rot: [0, 0, 1.5708], color: '#e4e0d4' }, { shape: 'box', size: [0.62, 0.012, 0.11], pos: [0.1, 0.03, 0.05], rot: [0, 0.05, 0], color: '#6f7a88' }, { shape: 'box', size: [0.6, 0.012, 0.08], pos: [0.11, 0.032, -0.05], rot: [0, -0.05, 0], color: '#8a94a1' }] } }] };
   return o;
 }
@@ -162,3 +164,8 @@ export function heronLines(sim, m, now) {
 }
 export const frightOf = (sim, m, now) => { const h = here(m, now), p = life.pose(sim, now); if (!h || !h.seen || covered(p)) return null; const d = d2(p, h); return d > 12 ? null : { id: h.id, w: h.phase === 'stalking' ? 44 : 22, what: h.phase === 'stalking' ? 'the tall grey bird, coming towards you' : 'the tall grey bird by the water', stalking: h.phase === 'stalking' }; };
 export const heronPublic = (m) => (m.heron ? { id: m.heron.id, phase: m.heron.phase, from: m.heron.from, to: m.heron.to, start: m.heron.start, end: m.heron.end, x: m.heron.x, z: m.heron.z, segs: m.heron.segs || null, away: m.heron.away ?? null, came: m.heron.came, until: m.heron.until, leaveAt: m.heron.leaveAt || null, stab: m.heron.stab || null } : null);
+// its card among the creatures on the page. Only the page is given this: none of it is ever put in front of him, and the name least of all
+export function heronCard(m, now) {
+  const K = known(m), old = (m.events || []).filter((e) => e.kind === 'heron').map((e) => ({ at: e.t, text: e.label })), kept = K.moments || [], all = [...old.filter((e) => !kept.some((k) => k.at === e.at)), ...kept].sort((a, b) => b.at - a.at).slice(0, 6);
+  return { kind: 'heron', name: 'heron', about: 'A tall grey fisher on long thin legs. It stands as still as a post in the shallows, and it would eat a frog if it could get one.', visits: K.visits, last: K.last || null, here: !!here(m, now), saw: !!K.saw, hits: K.hits, won: K.won, fed: K.fed, moments: all.map((e) => ({ at: e.at, text: e.text.startsWith(NAME) ? `It${e.text.slice(NAME.length)}` : `He ${e.text}` })) };
+}
