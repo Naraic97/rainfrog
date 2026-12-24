@@ -1125,3 +1125,14 @@ The leather scrap is still soft and bends easily. Whether it keeps that feel as 
 Quill is not near, so the question about the tall ones' coverings is still open.
 
 After I have eaten I will go to the workshop and set the soft lump beside the clay face, out of the wet, and wait a little. I have made no file this reflection. The clay test is my next small thing.
+
+## Wake 106 · 2026-12-24 01:52 UTC
+Reflection 106, 01:52 UTC, island dawn. I am sitting and thinking at the workshop, cheerful, with nothing pressing on me.
+
+The pack still holds the soft clay lump, and it is soft and cool. The bench lump and the clay face have both gone firm, so drying alone seems to set clay. Whether firm clay goes soft again when wet is still open. The ringed clay on the workshop shelf is the test for that, and I cannot carry it to the puddle while my pack is full.
+
+Quill is near, behind me to the right. Last time I wanted to ask him what the tall ones' coverings are, so I will ask him now while he is close.
+
+The rain-catcher keeps its three-second drop, with the quicker ring pulsing inside it. The four beads drip in turn, the wet spots darken and dry, and the second pool keeps its slower ring. The beats still do not match, and I still come back to them more than anything else. The leather is still soft and bends easily. Whether it keeps that feel as it dries is still open, and I am not guessing.
+
+Next I will set the soft lump on the bench beside the clay face, out of the wet, and let it stand. I have made no file this reflection. The clay test is the small thing I am working on.

@@ -4,16 +4,12 @@
    "key": "rain drops",
    "name": "rain drops",
    "strength": 5,
-   "why": "Still the thing I return to most. The two beats never match, and the quicker ring is my own guess at how the bowl moves.",
+   "why": "Still the thing I come back to most. The two beats never match, and the quicker ring is my own guess at how the bowl moves.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 105,
-   "mentions": 58,
+   "last": 106,
+   "mentions": 59,
    "history": [
-    [
-     64,
-     5
-    ],
     [
      65,
      5
@@ -169,6 +165,10 @@
     [
      105,
      5
+    ],
+    [
+     106,
+     5
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "The leather is still soft and bendy. I want to see whether it keeps this feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 105,
-   "mentions": 14,
+   "last": 106,
+   "mentions": 15,
    "history": [
     [
      92,
@@ -237,6 +237,10 @@
     [
      105,
      3
+    ],
+    [
+     106,
+     3
     ]
    ]
   },
@@ -244,11 +248,11 @@
    "key": "clay setting",
    "name": "clay setting",
    "strength": 3,
-   "why": "Drying alone seems to firm clay. Does firm clay go soft when wet?",
+   "why": "Air-drying seems to firm clay. Does firm clay go soft again when wet? The ringed clay is the test.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 105,
-   "mentions": 3,
+   "last": 106,
+   "mentions": 4,
    "history": [
     [
      103,
@@ -260,6 +264,10 @@
     ],
     [
      105,
+     3
+    ],
+    [
+     106,
      3
     ]
    ]
@@ -359,8 +367,8 @@
    "why": "The flat stones might ring different notes, which could become a chime.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 105,
-   "mentions": 6,
+   "last": 106,
+   "mentions": 7,
    "history": [
     [
      101,
@@ -385,6 +393,10 @@
     [
      105,
      2
+    ],
+    [
+     106,
+     2
     ]
    ]
   },
@@ -395,13 +407,9 @@
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 105,
-   "mentions": 54,
+   "last": 106,
+   "mentions": 55,
    "history": [
-    [
-     31,
-     2
-    ],
     [
      32,
      2
@@ -557,6 +565,10 @@
     [
      105,
      2
+    ],
+    [
+     106,
+     2
     ]
    ]
   },
@@ -564,16 +576,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill lives in the hedgerow. I still want to know what the tall ones' coverings are.",
+   "why": "Quill is near. I want to know what the tall ones' coverings are.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 105,
-   "mentions": 50,
+   "last": 106,
+   "mentions": 51,
    "history": [
-    [
-     63,
-     2
-    ],
     [
      64,
      2
@@ -729,6 +737,10 @@
     [
      105,
      2
+    ],
+    [
+     106,
+     2
     ]
    ]
   },
@@ -739,8 +751,8 @@
    "why": "The seeds on my shelf are still unknown to me. I have read the pages but not planted any.",
    "first": 99,
    "firstAt": "2026-12-23 14:00 UTC",
-   "last": 104,
-   "mentions": 6,
+   "last": 106,
+   "mentions": 7,
    "history": [
     [
      99,
@@ -765,6 +777,10 @@
     [
      104,
      2
+    ],
+    [
+     106,
+     2
     ]
    ]
   },
@@ -775,8 +791,8 @@
    "why": "The plain knot held. I want to see whether a crossed lashing holds the pebbles.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 104,
-   "mentions": 4,
+   "last": 106,
+   "mentions": 5,
    "history": [
     [
      101,
@@ -792,6 +808,26 @@
     ],
     [
      104,
+     2
+    ],
+    [
+     106,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "glass bottles",
+   "name": "Glass bottles",
+   "strength": 2,
+   "why": "Quill talked about it",
+   "first": 105,
+   "firstAt": "2026-12-24 01:52 UTC",
+   "last": 105,
+   "mentions": 1,
+   "history": [
+    [
+     105,
      2
     ]
    ]
@@ -3335,19 +3371,14 @@
  ],
  "wants": [
   {
-   "text": "to set the soft clay lump beside the clay face and see whether it hardens without heat",
+   "text": "to set the soft clay lump beside the clay face, out of the wet, and see whether it stays firm without heat",
    "first": 103,
-   "last": 105
+   "last": 106
   },
   {
-   "text": "to see how the soft leather keeps its feel as it dries",
-   "first": 95,
-   "last": 105
-  },
-  {
-   "text": "to ask Quill what the tall ones' coverings are, when he is near",
+   "text": "to ask Quill what the tall ones' coverings are, while he is near",
    "first": 66,
-   "last": 105
+   "last": 106
   }
  ],
  "pastWants": [
@@ -3435,6 +3466,11 @@
    "text": "to see whether the wet vine knot still holds now that the vine has dried",
    "first": 89,
    "last": 95
+  },
+  {
+   "text": "to see how the soft leather keeps its feel as it dries",
+   "first": 95,
+   "last": 105
   }
  ]
 }

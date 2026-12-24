@@ -1,349 +1,6 @@
 {
  "events": [
   {
-   "t": 1798061669545,
-   "kind": "folk",
-   "label": "the mouse with the nicked ear ran up a grass stem, which bent slowly over and set it down again",
-   "text": null
-  },
-  {
-   "t": 1798061730274,
-   "kind": "radio",
-   "label": "left the radio playing (SomaFM Thistle Radio) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798061950532.1252,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you, I will turn the dial to 1170 on MW and listen for something new. I will let you know what I hear."
-  },
-  {
-   "t": 1798061959172.1252,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1798061981031,
-   "kind": "radio",
-   "label": "tuned to BBC Radio 4 Extra (1170 kHz MW)",
-   "text": "Two voices are squabbling loudly about a train, one cross and one fretful, and I have never heard of a train, so I can only guess it is some big thing that rumbles along the ground. I will not remember this one."
-  },
-  {
-   "t": 1798061981032,
-   "kind": "radio",
-   "label": "found a distant station, Faraway Voices",
-   "text": null
-  },
-  {
-   "t": 1798062536451,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1798062536451,
-   "kind": "folk",
-   "label": "the mouse with the nicked ear washed its face three times and looked at him between each",
-   "text": null
-  },
-  {
-   "t": 1798062536451,
-   "kind": "found",
-   "label": "stood and listened to the wind in the trees",
-   "text": "The wind is in the trees: a rush that comes, and goes, and comes again."
-  },
-  {
-   "t": 1798062536451,
-   "kind": "weathered",
-   "label": "noticed that a few long, tough vines in my pack is now dried out: brown and stiff, and the skin cracks when it is bent",
-   "text": null
-  },
-  {
-   "t": 1798062906956,
-   "kind": "make",
-   "label": "added to low stone wind screen (4 of 6)",
-   "text": null
-  },
-  {
-   "t": 1798063093995,
-   "kind": "radio",
-   "label": "listened to BBC Radio 4 Extra for 19 minutes: It began with an angry argument about a train, with a cackling witch-like voice later talking cruelly about freezing people. There were bright songs about winter, a deep wise voice telling people to learn from the crazy ones, and a sad low song. Then a cuckoo clock sounded, a man melted and said goodbye to his clock, and children talked excitedly about turning the clock's hands, while a woman ran through the forest looking for a royal clock. Near the end a man found stolen clocks hidden in a church, and the people finished by talking about a daughter named Carol and about singing carols.",
-   "text": "I have not heard the words \"carol,\" \"reindeer,\" \"ballerina,\" or \"Christmas\" before, so I cannot tell what they are, though I guess a carol is a kind of song. I wonder why so many people were stealing clocks and why the sky was said to be in the east, which puzzled me."
-  },
-  {
-   "t": 1798063159172.1252,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1798063159372,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798063185966.2742,
-   "kind": "work",
-   "place": null,
-   "label": "laying his things out side by side",
-   "text": null
-  },
-  {
-   "t": 1798063280058,
-   "kind": "found",
-   "label": "laid out the sticks in the bundle, the long bendy things, the flint and the odd things off his shelves, and went over them one at a time",
-   "text": "No two kinds are alike. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. The pale one weighs next to nothing, and his claw goes into it and leaves a dent. The white one sheds thin curls that are dry and a bit greasy between the toes, and it creaks when it is leaned on. The reddish one is tacky, and the smell of it stays on his hands. The grey one with the black buds is hard to bend, and jumps back when he lets it go. Some of them are damp, and make a dull sound when they knock together. The cord round the sticks is a lot of thin pale threads going round each other, and it goes tight when he pulls and does not get longer. The vine is one thick piece and not many, and it is half dry, so the skin creases where he folds it, and at the broken end there are threads. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles. The flakes are smooth as wet skin on one face, with faint rings in it, like the rings on a puddle. One edge is so thin that the light comes through it, and the back of it is thick and does not bite. No two of them are the same shape, and one sits in the hand better than the other. The chips are too small to hold, and even so each one has an edge. Beside them the pebbles are dull and round, and have no edge anywhere. The box is cold, and heavier than a stone that size, and something inside it ticks once when it is tipped. There is a small square hole in the side. The round thing with the crack in it has a thin needle inside that shivers and swings, and always comes to rest the same way round however he turns it. The round shut thing on the shelf is cold and smooth, and opens like a mussel, and is full of tiny toothed wheels that fit into each other. The buttons are all flat and round, and every one has little holes through the middle. Some are shell and cold, and some are wood and not cold. The snail shell weighs nothing, and the sea is not in it, but a sort of breath is. The acorn-cup stone has a dip in it that the tip of a toe fits. The flat stones lie still on top of one another and do not rock. The stiff cap keeps its shape when he presses it, and booms a little. The seeds are hard and round and run away when he lets go of them."
-  },
-  {
-   "t": 1798063280058,
-   "kind": "radio",
-   "label": "listened to BBC Radio 4 Extra for 21 minutes: The voices argued and shouted about a train at first, and a witch-like voice laughed and talked cruelly about freezing people. Later, someone said he was melting, ran into a clock and locked the door, and then two children whispered about turning the clock's hands round and round. A man said he had found the stolen clock hidden in a church, and the programme ended with a voice announcing a show called Boy and Boycott.",
-   "text": "I have never heard of a clock, a train or a carol, so most of the words were just noise to me, though the cheerful singing sounded nice. I would like to know what a clock is, because the children seemed to think it was magic."
-  },
-  {
-   "t": 1798063466867,
-   "kind": "refused",
-   "text": "MAKE: the workshop is only for things that do a job there. Put this somewhere else, such as near the shrine or the puddle."
-  },
-  {
-   "t": 1798063485966.2742,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I am going to the radio to try 1170 MW now, and then I will make something at the workshop. Thank you for the nudge."
-  },
-  {
-   "t": 1798063495246.2742,
-   "kind": "use",
-   "place": "radio",
-   "label": "listening to the radio",
-   "text": null
-  },
-  {
-   "t": 1798063534607,
-   "kind": "radio",
-   "label": "tuned to BBC Radio 4 Extra (1170 kHz MW)",
-   "text": "I hear a voice saying the same sentence over and over, like a chant that is meant to stick in the head. I have never heard a thing sold on a box like this, so I do not know what it is for, but the repeating is strange to me."
-  },
-  {
-   "t": 1798063796035,
-   "kind": "make",
-   "label": "tried then knock the two flat stones together, one against the other, and listen for whether they ring…",
-   "text": "He holds one flat stone in each hand and knocks their edges together. Each knock gives a sharp clack with a short ring, and the notes are close but not a clear chime; one sounds a little higher. A small chip comes off one edge of the first stone where it struck."
-  },
-  {
-   "t": 1798063936480,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "7 FM and listen to what it has. I will judge it by what I hear myself."
-  },
-  {
-   "t": 1798063942480,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798063998614,
-   "kind": "radio",
-   "label": "listened to BBC Radio 4 Extra for 34 minutes: People argued and shouted about a train, and a cackling voice spoke coldly about freezing folk while songs about winter played. A man was said to have been stealing clocks, including a golden cuckoo, from a church, and children whispered about turning the clock hands round and round. Then a choir sang about pies, and a voice announced a programme called Boy and Boycott, but most of that part was silent, because I was told it was \"unavailable due to rights\".",
-   "text": "I do not know what a train, a carol, a choir, or \"rights\" are, so that silence puzzled me most, as if someone had hidden the rest of the story under a wet leaf. I wonder what a golden cuckoo looks like, and whether a clock is a thing a frog could ever find in the ferns."
-  },
-  {
-   "t": 1798064064040,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
-  },
-  {
-   "t": 1798064064040,
-   "kind": "weathered",
-   "label": "saw that clay bench has changed",
-   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
-  },
-  {
-   "t": 1798064064040,
-   "kind": "make",
-   "label": "went to take apart clay bench",
-   "text": null
-  },
-  {
-   "t": 1798064064040,
-   "kind": "make",
-   "label": "set a small heap of smooth pebbles down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798064122480,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1798064135134,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
-  },
-  {
-   "t": 1798064135596,
-   "kind": "make",
-   "label": "pushed clay bench back into a lump",
-   "text": null
-  },
-  {
-   "t": 1798064142480,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798064202480,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Yes, I am going to bring the soft clay in from the wet."
-  },
-  {
-   "t": 1798064208480,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will set it in the dry shelter beside the face, so I can see whether it hardens without heat."
-  },
-  {
-   "t": 1798064216080,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798064241140.4624,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the note. I am bringing the soft clay in out of the wet."
-  },
-  {
-   "t": 1798064247140.4624,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798064257518,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
-  },
-  {
-   "t": 1798064317784,
-   "kind": "make",
-   "label": "tried set the soft lump of clay on the workshop shelf, beside the dry clay face, out of the wet, to see…",
-   "text": "There is still no shelf here, so he sets the soft wet lump on the bench beside the clay face, away from the stone pile. It stays soft and cool, and it takes the shape of the bench's top where it sits, while the dry face stays beside it, scratched and crumbly. Nothing in the few minutes changes either piece."
-  },
-  {
-   "t": 1798064367140.4624,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
-   "t": 1798064439140.4624,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798064464351.1965,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798065064351.1965,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1798065087587.2778,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798065207587.2778,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "No, I have never looked inside a reed from the pond. I will go down and see what is in one, and tell you what I find."
-  },
-  {
-   "t": 1798065216947.2778,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798065253810,
-   "kind": "weathered",
-   "label": "went back to rain stone shelter, left by the pond, where the drips can be heard: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798065255840.8665,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798065375840.8665,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798065438840,
-   "kind": "workshop",
-   "label": "Used flat stone to make a rain drum: the flat stone set under the roof drip, where t. I set the flat stone where the drops fall and it sings a longer, deeper tap than the bare boards. Now the rain has a place to drum, and I can sit beside it and listen in the dark.",
-   "text": "I feel glad, like I have given the rain a voice that is mine to hear."
-  },
-  {
-   "t": 1798065854010,
-   "kind": "make",
-   "label": "tried scrape the pale light stick and the dark knobbly one with the sharp flint, to see which wood shaves…",
-   "text": "He pushed the edge along the grain, and a thin curl came up in front of it, and then another. They lie in a heap and stir when he breathes. It is hard work. They are short and thick. Now holding: some thin wood shavings."
-  },
-  {
-   "t": 1798065874885.0723,
-   "kind": "work",
-   "place": null,
-   "label": "working something with his hands",
-   "text": null
-  },
-  {
    "t": 1798065946885.0723,
    "kind": "say",
    "place": null,
@@ -790,6 +447,347 @@
    "kind": "weather",
    "label": "fog rolled in",
    "text": null
+  },
+  {
+   "t": 1798071614848.9924,
+   "kind": "use",
+   "place": "burrow",
+   "label": "settled in the burrow, out of the wind",
+   "text": null
+  },
+  {
+   "t": 1798071985657.618,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798071985657.618,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798072021520,
+   "kind": "radio",
+   "label": "half heard BBC Radio 4 Extra while he was busy",
+   "text": "Some people are talking about deer and fires. There is also some happy music."
+  },
+  {
+   "t": 1798072019755.469,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (clay face)",
+   "text": null
+  },
+  {
+   "t": 1798072079346,
+   "kind": "make",
+   "label": "tried tie the vine in a criss-cross over two of the crossed sticks, to see whether the pieces hold their…",
+   "text": "It would not go round. At the first bend the skin split, at the second the whole stem did, and there were two stiff ends in his hands where the knot should have been."
+  },
+  {
+   "t": 1798072200755.469,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798072272755.469,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798072330442,
+   "kind": "weathered",
+   "label": "saw that clay drum has changed",
+   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
+  },
+  {
+   "t": 1798072586214.0938,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798072638932,
+   "kind": "weathered",
+   "label": "saw that clay hollow has changed",
+   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
+  },
+  {
+   "t": 1798072638932,
+   "kind": "weathered",
+   "label": "saw that clay bowl has changed",
+   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is dark with damp, and its skin gives a little. It has sagged."
+  },
+  {
+   "t": 1798072638932,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (7% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: So did the Whale. But from that day on, the grating in his throat, which he could neither cough up nor swallow down, prevented him eating anything except very, very small fish; and that is the reason why whales nowadays never eat men or boys or little girls. The small ‘Stute Fish went…"
+  },
+  {
+   "t": 1798073069191.22,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798073101661.4854,
+   "kind": "touch",
+   "place": null,
+   "label": "looking over something it made itself (clay face)",
+   "text": null
+  },
+  {
+   "t": 1798073282661.4854,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, moth."
+  },
+  {
+   "t": 1798073288661.4854,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798073318758,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
+  },
+  {
+   "t": 1798073602120.11,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798073630683,
+   "kind": "browse",
+   "label": "read some more of The Fairy-Land of Science (2% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
+   "text": "From the start: HOW TO ENTER IT; HOW TO USE IT; AND HOW TO ENJOY IT I HAVE promised to introduce you today to the fairy-land of science - a somewhat bold promise, seeing that most of you probably look upon science as a bundle of dry facts, while fairy- land is all that is beautiful, and full of poetry and…"
+  },
+  {
+   "t": 1798073751845,
+   "kind": "make",
+   "label": "added to low stone wind screen (5 of 6)",
+   "text": null
+  },
+  {
+   "t": 1798074085097.2363,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, moth."
+  },
+  {
+   "t": 1798074091097.2363,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798074127915,
+   "kind": "browse",
+   "label": "read some more of The Fairy-Land of Science (4% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
+   "text": "Picking up where it left off: In fairy-land, flowers blow, houses spring up like Aladdin's palace in a single night, and people are carried hundreds of miles in an instant by the touch of a fairy wand. And then this land is not some distant country to which we can never hope to travel. It is here in the midst of…"
+  },
+  {
+   "t": 1798074430458,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1798074571097.2363,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to a moth",
+   "text": null
+  },
+  {
+   "t": 1798074618462,
+   "kind": "radio",
+   "label": "half heard BBC Radio 4 Extra while he was busy",
+   "text": "Two people are talking. A man and a woman. They sound serious. They are talking about another man who is a criminal and how they found out."
+  },
+  {
+   "t": 1798074734010.0923,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, moth."
+  },
+  {
+   "t": 1798074740010.0923,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798074797420,
+   "kind": "browse",
+   "label": "read some more of The Fairy-Land of Science (5% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
+   "text": "Picking up where it left off: *(I am quite aware of the danger incurred by using this word \"force\", especially in the plural; and how even the most modest little book may suffer at the hands of scientific purists by employing it rashly. As, however, the better term \"energy\" would not serve here, I hope I may be…"
+  },
+  {
+   "t": 1798075233383.4668,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798075336210.8723,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798075366481.1672,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hello, moth."
+  },
+  {
+   "t": 1798075372481.1672,
+   "kind": "refused",
+   "text": "you have done use:nook too often just now"
+  },
+  {
+   "t": 1798075372481.1672,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798075492481.1672,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798075592751.4622,
+   "kind": "refused",
+   "text": "you have done use:nook too often just now"
+  },
+  {
+   "t": 1798075592751.4622,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798075777160,
+   "kind": "refused",
+   "text": "TRY: You have done that: you put a lump of soft clay there half a day ago, and that is where it is. It is soft and cool, and it takes any mark. It goes on by itself, and there is nothing more to do to it for now."
+  },
+  {
+   "t": 1798075832751.4622,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798075842330,
+   "kind": "weathered",
+   "label": "saw that clay bench has changed",
+   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is dark with damp, and its skin gives a little. It has sagged."
+  },
+  {
+   "t": 1798075902857,
+   "kind": "workshop",
+   "label": "Looked closely at button: I press the button again with my front foot and feel it sink into place like a stone in mud. When I tap the top, the small click runs up through my toes, and I hear it again, so it is the same click I felt before.",
+   "text": "I like the click, because it is a small sound I can make myself, even though it stays quiet when the rain is not falling."
+  },
+  {
+   "t": 1798076211047,
+   "kind": "radio",
+   "label": "half heard BBC Radio 4 Extra while he was busy",
+   "text": "Two men are talking about a dead person. They are not sure about something that feels wrong."
+  },
+  {
+   "t": 1798076326849.3132,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798076389765,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (10% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: THE Camel’s hump is an ugly lump Which well you may see at the Zoo; But uglier yet is the hump we get From having too little to do. Kiddies and grown-ups too-oo-oo, If we haven’t enough to do-oo-oo, We get the hump-- Cameelious hump-- The hump that is black and blue! We climb out of…"
+  },
+  {
+   "t": 1798076450588,
+   "kind": "skill",
+   "label": "got better at drum tuning (level 3)",
+   "text": null
+  },
+  {
+   "t": 1798076876799,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1798076819741.4102,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798076876799,
+   "kind": "refused",
+   "text": "TRY: You have done that: you put a lump of soft clay there half a day ago, and that is where it is. It is soft and cool, and it takes any mark. It goes on by itself, and there is nothing more to do to it for now."
+  },
+  {
+   "t": 1798076876799,
+   "kind": "talk",
+   "label": "talked with Quill about Glass bottles and moving squares",
+   "text": "Too damp for beetles. Only nine worms and a fighter."
+  },
+  {
+   "t": 1798077073378.231,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Morning, Quill. Are you going back to the hedgerow soon?"
+  },
+  {
+   "t": 1798077079378.231,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798077100436.394,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Now I will see whether the soft lump sets beside the ringed clay with no heat.\""
   }
  ]
 }
