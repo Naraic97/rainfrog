@@ -1,218 +1,6 @@
 {
  "events": [
   {
-   "t": 1798074091097.2363,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798074127915,
-   "kind": "browse",
-   "label": "read some more of The Fairy-Land of Science (4% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
-   "text": "Picking up where it left off: In fairy-land, flowers blow, houses spring up like Aladdin's palace in a single night, and people are carried hundreds of miles in an instant by the touch of a fairy wand. And then this land is not some distant country to which we can never hope to travel. It is here in the midst of…"
-  },
-  {
-   "t": 1798074430458,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1798074571097.2363,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a moth",
-   "text": null
-  },
-  {
-   "t": 1798074618462,
-   "kind": "radio",
-   "label": "half heard BBC Radio 4 Extra while he was busy",
-   "text": "Two people are talking. A man and a woman. They sound serious. They are talking about another man who is a criminal and how they found out."
-  },
-  {
-   "t": 1798074734010.0923,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, moth."
-  },
-  {
-   "t": 1798074740010.0923,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798074797420,
-   "kind": "browse",
-   "label": "read some more of The Fairy-Land of Science (5% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
-   "text": "Picking up where it left off: *(I am quite aware of the danger incurred by using this word \"force\", especially in the plural; and how even the most modest little book may suffer at the hands of scientific purists by employing it rashly. As, however, the better term \"energy\" would not serve here, I hope I may be…"
-  },
-  {
-   "t": 1798075233383.4668,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798075336210.8723,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798075366481.1672,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, moth."
-  },
-  {
-   "t": 1798075372481.1672,
-   "kind": "refused",
-   "text": "you have done use:nook too often just now"
-  },
-  {
-   "t": 1798075372481.1672,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798075492481.1672,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798075592751.4622,
-   "kind": "refused",
-   "text": "you have done use:nook too often just now"
-  },
-  {
-   "t": 1798075592751.4622,
-   "kind": "work",
-   "place": null,
-   "label": "going over his things by feel",
-   "text": null
-  },
-  {
-   "t": 1798075777160,
-   "kind": "refused",
-   "text": "TRY: You have done that: you put a lump of soft clay there half a day ago, and that is where it is. It is soft and cool, and it takes any mark. It goes on by itself, and there is nothing more to do to it for now."
-  },
-  {
-   "t": 1798075832751.4622,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798075842330,
-   "kind": "weathered",
-   "label": "saw that clay bench has changed",
-   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is dark with damp, and its skin gives a little. It has sagged."
-  },
-  {
-   "t": 1798075902857,
-   "kind": "workshop",
-   "label": "Looked closely at button: I press the button again with my front foot and feel it sink into place like a stone in mud. When I tap the top, the small click runs up through my toes, and I hear it again, so it is the same click I felt before.",
-   "text": "I like the click, because it is a small sound I can make myself, even though it stays quiet when the rain is not falling."
-  },
-  {
-   "t": 1798076211047,
-   "kind": "radio",
-   "label": "half heard BBC Radio 4 Extra while he was busy",
-   "text": "Two men are talking about a dead person. They are not sure about something that feels wrong."
-  },
-  {
-   "t": 1798076326849.3132,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798076389765,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (10% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: THE Camel’s hump is an ugly lump Which well you may see at the Zoo; But uglier yet is the hump we get From having too little to do. Kiddies and grown-ups too-oo-oo, If we haven’t enough to do-oo-oo, We get the hump-- Cameelious hump-- The hump that is black and blue! We climb out of…"
-  },
-  {
-   "t": 1798076450588,
-   "kind": "skill",
-   "label": "got better at drum tuning (level 3)",
-   "text": null
-  },
-  {
-   "t": 1798076876799,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1798076819741.4102,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798076876799,
-   "kind": "refused",
-   "text": "TRY: You have done that: you put a lump of soft clay there half a day ago, and that is where it is. It is soft and cool, and it takes any mark. It goes on by itself, and there is nothing more to do to it for now."
-  },
-  {
-   "t": 1798076876799,
-   "kind": "talk",
-   "label": "talked with Quill about Glass bottles and moving squares",
-   "text": "Too damp for beetles. Only nine worms and a fighter."
-  },
-  {
-   "t": 1798077073378.231,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Morning, Quill. Are you going back to the hedgerow soon?"
-  },
-  {
-   "t": 1798077079378.231,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798077100436.394,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Now I will see whether the soft lump sets beside the ringed clay with no heat.\""
-  },
-  {
-   "t": 1798077460436.394,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, what are the tall ones' coverings made of?"
-  },
-  {
-   "t": 1798077466436.394,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
    "t": 1798077501064,
    "kind": "workshop",
    "label": "Looked closely at flat stone: No rain is falling, so I cannot hear the drops on it. I tap the flat stone with one front toe and listen to the small ring it makes, and I count how long the sound hangs before it goes quiet. It rings a little longer than the bare boards do.",
@@ -776,6 +564,219 @@
    "kind": "wildfrog",
    "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
    "text": null
+  },
+  {
+   "t": 1798086401213.5586,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798086431508.3535,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello"
+  },
+  {
+   "t": 1798086437508.3535,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the clay is in the water now; I will see whether the firm lump has gone soft"
+  },
+  {
+   "t": 1798086448241,
+   "kind": "make",
+   "label": "tried to see whether the firm clay lump has gone soft again after its soak in the puddle water.",
+   "text": "He pushes the firm clay lump under the puddle water and holds it there while the cold water runs over it. When he lifts it out the outside is dark and slick, and a claw pressed into the surface sinks a little and holds the dent, while the core under it stays firm and cool."
+  },
+  {
+   "t": 1798086797508.3535,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798086869508.3535,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1798087669811,
+   "kind": "talk",
+   "label": "Quill made a folded cup",
+   "text": null
+  },
+  {
+   "t": 1798087735343,
+   "kind": "feeling",
+   "label": "went very still for a while, and looked at nothing",
+   "text": null
+  },
+  {
+   "t": 1798087769508.3535,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798087795595,
+   "kind": "talk",
+   "label": "talked with Quill about this and that",
+   "text": "Smelled you before I saw you. Wet clay, puddle."
+  },
+  {
+   "t": 1798087868879,
+   "kind": "skill",
+   "label": "got better at Following the split-bark smell (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798088020092.157,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798088020092.157,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798088053961,
+   "kind": "make",
+   "label": "tried then soak the firm clay lump in the puddle water a while, press it with a claw, and see whether it has…",
+   "text": "He looks around for the puddle again, but there is still no water at the workshop, only the bench, the stone pile, the clay and the sticks. The fine drizzle beads on the firm clay lump and runs off without soaking in. He presses a claw into it, and it only scratches, stiff and cool as before."
+  },
+  {
+   "t": 1798088140092.157,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798088212092.157,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings?"
+  },
+  {
+   "t": 1798088218092.157,
+   "kind": "go",
+   "place": "puddle",
+   "label": "having a look around at the puddle",
+   "text": null
+  },
+  {
+   "t": 1798088248675.9604,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798088306273,
+   "kind": "wildfrog",
+   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
+   "text": null
+  },
+  {
+   "t": 1798088348970.7554,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1798089047637,
+   "kind": "radio",
+   "label": "left the radio playing (BBC Radio 4 Extra) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798089234174,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798089259265.5503,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798089289560.3452,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1798089355741,
+   "kind": "radio",
+   "label": "tuned to NTS 1 (93.7 MHz FM): NTS 1 - Time is Away : A Dance at the Hinge of the Year (R)",
+   "text": "The music is slow-ish and bright, with high and low sounds passing back and forth, and the violins sound sweet and graceful, like a happy dance over the water. I don't know what a \"hinge of the year\" is, so I can only listen to the tune."
+  },
+  {
+   "t": 1798090433292,
+   "kind": "radio",
+   "label": "listened to NTS 1 for 18 minutes: The sounds began slow and sad, with a woman singing a tune that had no words, then a single pipe played something light. A woman spoke calmly for a little while, then many wooden flutes danced a quick, bright tune, followed by bells and birdsong. After that, men and a woman talked in pleased voices, then deep pipes played a heavy sad tune, many bells rang out together in joy, and an accordion and small drum played a quick tune while a singer sang in a tongue I do not know.",
+   "text": "I do not know what a violin is, so the sad sound with the crying voice puzzled me most, and I wonder why the pleased talkers kept saying the same thing over and over. I could be happy like those flutes if I hopped to a dance. Kept: Many wooden flutes playing fast together make a bright dance tune / A single low pipe, then deeper pipes joining in, make a heavy sad tune / Many bells ringing together after a silence sound joyful, not sad / I have not heard the word \"accordion\"; I guess it is the squeezing box that played with the small drum. Wants to know: Why the bells are rung, and what the pleased talkers were so glad about. I might find out by listening again to hear if they say it."
+  },
+  {
+   "t": 1798090503148.2874,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1798091673981,
+   "kind": "radio",
+   "label": "listened to NTS 1 for 38 minutes: It was a long mix of music and talk. Sad violins and a woman singing with no words came first, then a light pipe, then quick wooden flutes dancing. People talked in a bright, pleased way in a tongue I don't know, which I think was French, and later more people talked in another tongue, which I think was Spanish. Bells rang, a guitar and an accordion played, and it ended with a woman singing alone and sadly before the bells came back.",
+   "text": "I did not understand the talk, so I only knew the mood of each part. The bells came after every quiet spell, so I wonder whether they are how the people here mark that one part has ended and another has begun. Kept: Bells ring slowly at first, one alone, then another higher and brighter joins, until many ring together in a joyful peal / \"Accent\" seems to mean a way of speaking that sounds different from your own, because the French voices had a tune I did not know / An accordion with a small drum plays a quick, light tune, and a singer follows it / A sad song can be one voice with one guitar, while a happy song is many voices singing over a guitar. Wants to know: Whether the bells and the slow sad pipes are made for the same reason each time, the way my kind calls in the wet season for the same reason. I want to hear the bells up close."
+  },
+  {
+   "t": 1798091703148.2874,
+   "kind": "use",
+   "place": "radio",
+   "label": "listening to the radio",
+   "text": null
+  },
+  {
+   "t": 1798092859119,
+   "kind": "radio",
+   "label": "listened to NTS 1 for 57 minutes: Lots of sounds came and went. First a woman hummed a high, sad tune with no words, then pipes played, and a calm voice talked in a tongue I do not know. Next came quick wooden flutes, bells, and men and women talking happily, followed by a slow sad pipe, then bells again, Spanish singing with a box that wheezed and a little drum, a sad guitar song from a woman, and finally two men talking about other people's love, and a gentle English song with children singing before the men laughed.",
+   "text": "I don't understand why the bells kept starting and stopping, or why so many voices said the same cheerful things again and again. The talk sounded like a language I have never heard, so I could only follow the feeling in it. Kept: Bells that ring together in a clear peal often start with one slow bell, then a higher, brighter one joins in / A slow sad song can have no words at all, and still makes you feel low / The \"box that wheezes\" with a small drum played a quick light tune / Voices that sound pleased, saying the same thing again and again, can keep going for a long while Wants to know: I want to listen near the damp stones after rain to see if the bells sound the same out there, and whether a frog's call can ever make a tune like that."
+  },
+  {
+   "t": 1798092903148.2874,
+   "kind": "refused",
+   "text": "you have done use:radio too often just now"
+  },
+  {
+   "t": 1798092903148.2874,
+   "kind": "use",
+   "place": "burrow",
+   "label": "settled in the burrow, out of the wind",
+   "text": null
+  },
+  {
+   "t": 1798093040012,
+   "kind": "radio",
+   "label": "listened to NTS 1 for 59 minutes: The programme began with slow, sad music and a wordless woman's voice, then a pipe, a talker with a French voice, and quick wooden flutes. Between them came talk in French and then in Spanish, a sad song with one plucked string, and bells ringing again and again. It ended with two men talking about relationships and Christmas presents, and a man singing in English with children's voices.",
+   "text": "I did not know most of the words, so I could not follow what the people were saying, only how they sounded. The bells came back so often that I wondered whether they were the programme's way of closing each part, the way rain ends one shower before the next begins. Kept: Bells begin with one slow chime, then another higher and brighter joins, then many ring together in a joyful peal. / \"Spanish\" seems to be a kind of talk, since the same sort of talk came again and again with the folk tune, but I do not know where it is. / A sad song can be sung with only one plucked string sounding under the voice. / I do not know what Christmas is, but two men talked about giving presents and a food they share at that time. Wants to know: Whether the bells always come after the same kind of talk, so I could tell when a new part is about to start."
   }
  ]
 }

@@ -7,13 +7,9 @@
    "why": "Still what I come back to most. The two beats never match, and the quicker ring is my own guess at how the bowl moves.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 108,
-   "mentions": 61,
+   "last": 109,
+   "mentions": 62,
    "history": [
-    [
-     67,
-     5
-    ],
     [
      68,
      5
@@ -169,6 +165,10 @@
     [
      108,
      5
+    ],
+    [
+     109,
+     5
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "The leather is still soft and bendy. I want to see whether it keeps this feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 108,
-   "mentions": 17,
+   "last": 109,
+   "mentions": 18,
    "history": [
     [
      92,
@@ -249,41 +249,9 @@
     [
      108,
      3
-    ]
-   ]
-  },
-  {
-   "key": "clay setting",
-   "name": "clay setting",
-   "strength": 3,
-   "why": "Drying firms clay. Does firm clay go soft again when wet? The puddle test is next.",
-   "first": 103,
-   "firstAt": "2026-12-23 20:17 UTC",
-   "last": 108,
-   "mentions": 6,
-   "history": [
-    [
-     103,
-     2
     ],
     [
-     104,
-     2
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
+     109,
      3
     ]
    ]
@@ -383,8 +351,8 @@
    "why": "The flat stones might ring different notes, which could become a chime.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 108,
-   "mentions": 9,
+   "last": 109,
+   "mentions": 10,
    "history": [
     [
      101,
@@ -421,6 +389,10 @@
     [
      108,
      2
+    ],
+    [
+     109,
+     2
     ]
    ]
   },
@@ -431,13 +403,9 @@
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 108,
-   "mentions": 57,
+   "last": 109,
+   "mentions": 58,
    "history": [
-    [
-     34,
-     2
-    ],
     [
      53,
      2
@@ -593,6 +561,10 @@
     [
      108,
      2
+    ],
+    [
+     109,
+     2
     ]
    ]
   },
@@ -603,13 +575,9 @@
    "why": "Quill is near at times. I want to know what the tall ones' coverings are.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 108,
-   "mentions": 53,
+   "last": 109,
+   "mentions": 54,
    "history": [
-    [
-     66,
-     2
-    ],
     [
      67,
      2
@@ -765,6 +733,10 @@
     [
      108,
      2
+    ],
+    [
+     109,
+     2
     ]
    ]
   },
@@ -775,8 +747,8 @@
    "why": "The seeds on my shelf are still unknown to me. I have read the pages but not planted any.",
    "first": 99,
    "firstAt": "2026-12-23 14:00 UTC",
-   "last": 108,
-   "mentions": 9,
+   "last": 109,
+   "mentions": 10,
    "history": [
     [
      99,
@@ -813,6 +785,10 @@
     [
      108,
      2
+    ],
+    [
+     109,
+     2
     ]
    ]
   },
@@ -823,8 +799,8 @@
    "why": "The plain knot held. I want to see whether a crossed lashing holds the pebbles.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 108,
-   "mentions": 7,
+   "last": 109,
+   "mentions": 8,
    "history": [
     [
      101,
@@ -852,6 +828,26 @@
     ],
     [
      108,
+     2
+    ],
+    [
+     109,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "radio bells",
+   "name": "radio bells",
+   "strength": 2,
+   "why": "The bells keep coming back after the sad pipes and the talk. I want to know whether they always follow the same kind of talk.",
+   "first": 109,
+   "firstAt": "2026-12-24 06:19 UTC",
+   "last": 109,
+   "mentions": 1,
+   "history": [
+    [
+     109,
      2
     ]
    ]
@@ -2297,6 +2293,46 @@
    ]
   },
   {
+   "key": "clay setting",
+   "name": "clay setting",
+   "strength": 1,
+   "why": "Settled: air-drying sets clay, and wetting does not soften it again.",
+   "first": 103,
+   "firstAt": "2026-12-23 20:17 UTC",
+   "last": 109,
+   "mentions": 7,
+   "history": [
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     3
+    ],
+    [
+     106,
+     3
+    ],
+    [
+     107,
+     3
+    ],
+    [
+     108,
+     3
+    ],
+    [
+     109,
+     1
+    ]
+   ]
+  },
+  {
    "key": "radio singing",
    "name": "radio singing",
    "strength": 1,
@@ -3423,14 +3459,14 @@
  ],
  "wants": [
   {
-   "text": "to soak the firm clay lump in the puddle water and see whether it goes soft again",
-   "first": 108,
-   "last": 108
+   "text": "to hear the bells on the radio up close, to see whether they always come after the same kind of talk",
+   "first": 109,
+   "last": 109
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, while he is near",
    "first": 66,
-   "last": 108
+   "last": 109
   }
  ],
  "pastWants": [
@@ -3528,6 +3564,11 @@
    "text": "to set the soft clay lump beside the clay face, out of the wet, and see whether it stays firm without heat",
    "first": 103,
    "last": 107
+  },
+  {
+   "text": "to soak the firm clay lump in the puddle water and see whether it goes soft again",
+   "first": 108,
+   "last": 108
   }
  ]
 }

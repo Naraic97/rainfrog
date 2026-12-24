@@ -1,29 +1,29 @@
 {
-  "at": 1798085855937,
+  "at": 1798093075212,
   "x": 5.5,
   "z": -4.5,
   "yaw": 2.26,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A pale brown wall fills most of the view, with faint drawings on it: a long flat shape with bumps, a bowl with a stem, and a wine-glass-like shape. A thin yellow-green coil lies on a low ledge in the middle, and a small tangle of dry grass sits on the ledge to the right.",
-    "to your right": "Mostly dark brown wall and sky, with a thin pale line standing up near the middle. A curved, raised ledge runs across the lower right, with the floor curving below it.",
-    "behind you": "Looking through a tall arch in the rock, there is a green meadow beyond. Inside the arch you can see a few trees, a grassy hill, flowers, and a small wooden house with a blue roof. Grey stones and grass sit in the foreground.",
-    "to your left": "Mostly dark brown wall and a dim, shadowy top edge. A low, curved ledge stands at the centre-left, with the floor curving in front of it.",
-    "above": "This is a view from high above, looking down on the whole round island. A pond with green lily pads sits at the top right, and a round stone pit lies near the middle right. A small square building with a brown roof and a red-and-white striped awning is on the left, with a blue stream running along the left edge. Trees and bushes ring the outside of the island, and a small pond sits lower in the middle."
+    "ahead": "A dim brown wall fills the view, with dark drawn-looking outlines: a low bumpy shape with small domes on the left, a bowl with lines rising above it in the middle, and a goblet-like shape with a flat mound on the right. On the ground in front, a thin pale ring lies near the middle, and a small greenish-tan tuft with a white spot sits to the right. The light is low and everything is brownish.",
+    "to your right": "A low tan curved ledge runs across the left and ends in a square edge on the right. Behind it is a brown rock wall, and the ground below is a darker brown band. Nothing else is visible, and the picture is mostly brown rock and ground.",
+    "behind you": "Through an arched opening in a brown rock wall, you can see a grassy patch with small trees. The trees include pale-trunked ones, a dark pointed tree, and a round green tree. Flowers and grass grow in front, and a small reddish-brown box sits to the right. The sky above is dusky blue.",
+    "to your left": "A low tan wall curves away to the right, with a brown rock wall behind it. The ground in the lower part of the picture is dim brown. No other objects are visible.",
+    "above": "This is a view from high above the island. The island is a round patch of green with many dark green tree dots scattered around it. A large square brown building with a red-and-white striped edge sits at the upper left, and a round blue pond is at the upper right beside a round sandy mound. A winding blue stream runs along the left edge, and a small blue pool sits lower in the middle. Grey stones and red dots are sca"
   },
   "made": [
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "Close up, a small pond with a ring of grey stones lies on the right, and a tall terracotta pot stands beyond it. Clusters of white daisies, blue bell flowers, and orange-red poppies fill the grass on the left. A thin willow cutting, a bare brown twig with a green bottom, stands upright in the middle."
+      "text": "This close-up shows a small pond with a ring of grey stones along its edge. A terracotta pot sits on the far rim, and a grey boulder is above it. In front are white daisies, blue bell flowers, and orange poppies, with a green bush behind them. A thin upright stick, your willow cutting, stands in the middle of the flowers."
     },
     {
       "id": "cmy046e4f",
       "kind": "build",
       "name": "low stone wind screen",
-      "text": "A pile of grey stones forms a low, stacked wall in the middle of the grass. A round terracotta pot sits behind it, and a curved brown ledge is at the far left. Orange and purple flowers grow around the stones, with a green hill and a few trees behind."
+      "text": "A low wall of grey stones curves up through the grass. An orange-rimmed clay pot sits on top behind it. Orange poppies, pink flowers, and blue bell flowers grow nearby, and a large tan mound rises in the background. Dark green trees and a brown curved shape appear at"
     }
   ]
 }

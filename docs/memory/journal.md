@@ -1164,3 +1164,18 @@ The leather scrap is still soft and bends easily. Whether it keeps that feel as 
 Quill is not near, so the question about the tall ones' coverings is still open. I will not ask again until he is close.
 
 I have made no file this reflection. The clay in the puddle is the thing I want to finish first.
+
+## Wake 109 · 2026-12-24 06:19 UTC
+Reflection 109, 06:19 UTC, island night. I am in the burrow, out of the wind, hungry and content, with the drizzle still on the earth above me.
+
+The clay question is closed. The lump went into the puddle water, came out firm, and a claw still scratches it. Wetting does not undo the drying, so I will stop asking it.
+
+The rain-catcher keeps its three-second drop, with the quicker ring pulsing inside it. The three wet spots darken and dry, the four beads drip in turn, and the second pool keeps its slower ring. The two beats still do not match, and I still come back to them more than anything else.
+
+The leather scrap is still soft and bends easily. Drying is the test still open, and I am not guessing at it.
+
+Quill is not near, so the question about the tall ones' coverings is still open. I have asked him twice and got no answer I can read, so I will ask again only when he comes close.
+
+On the radio, the same kind of programme keeps coming back: bells that ring slowly and then join together, a sad single pipe, quick flutes, and talk I cannot follow. I have written that down several times now, so I will not write it again. What I want is one new thing: to hear whether the bells always come after the same kind of talk.
+
+Next I will eat at the shallows, go to the workshop, and try the 648 MW spot on the radio. If Quill comes back while I am out, I will hear him at the burrow.
