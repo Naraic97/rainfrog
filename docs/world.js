@@ -7,7 +7,7 @@ import { makeCritters } from './critters.js?v=20261221zzzzzzzk';
 import { makeHome } from './home.js?v=20261221zzzzzzzk';
 import { makeCreations } from './creations.js?v=20261221zzzzzzzk';
 import { makeFish } from './fish.js?v=20261221zzzzzzzk';
-import { makeStance, makeGroundShadow, slopeAt, footing } from './stance.js?v=20261221zzzzzzzk';
+import { makeStance, makeGroundShadow, slopeAt, leanOf } from './stance.js?v=20261221zzzzzzzk';
 import { makeVisitors } from './folk.js?v=20261221zzzzzzzk';
 import { makeTalk } from './chat.js?v=20261221zzzzzzzk';
 import { makePointing } from './pointing.js?v=20261221zzzzzzzk';
@@ -321,9 +321,10 @@ renderer.setAnimationLoop(() => {
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
-  { const flat = swimHere || indoors > 0.02 || into > 0.02 || benchLift > 0.04, g = flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || benchLift > 0.04 ? gy : null); stance.lean(frog.group, heading, tipped, 0.6); }
+  { const flat = swimHere || indoors > 0.02 || into > 0.02 || benchLift > 0.04, g = flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || benchLift > 0.04 ? gy : null, tipped); stance.lean(frog.group, heading, leanOf(tipped), 1); }
   { const want = swimHere && ['dig', 'look', 'catch', 'idle', 'talk', 'think'].includes(p.mode) ? 0.4 : swimHere ? 0.26 : 0; sunk += (want - sunk) * (1 - Math.exp(-dt * 5)); } // whatever he is doing in the pond, he is in it and not on it
-  const foot = swimHere || indoors > 0.02 || benchLift > 0.04 ? { lift: 0, feet: [0, 0] } : footing(fx, gy, fz, heading, tipped, 0.6);
+  const foot = swimHere || indoors > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy, fz, tipped, FROG_SCALE);
+  const tip = leanOf(tipped), ahead = (tip.x * Math.sin(heading) + tip.z * Math.cos(heading)) * 0.86; // what he holds out in front of him goes up or down as he leans
   shadow.visible = !swimHere && into < 0.5;
 
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
@@ -354,9 +355,9 @@ renderer.setAnimationLoop(() => {
     if (rise > 0.15 || rise < -0.24 || wetNow !== wetWas || (indoors > 0.05 && indoors < 0.95)) hopUntil = t + 0.75;
     wetWas = wetNow;
   }
-  const inHand = heldUsed && nowMs() - heldUsed < 150000 && !hands; const held = handling.update(t, hands, p, frog.group.position, heading); creations.hideWhile(held.hidden || playing.item, now);
+  const inHand = heldUsed && nowMs() - heldUsed < 150000 && !hands; const held = handling.update(t, hands, p, { x: fx, y: frog.group.position.y + ahead, z: fz }, heading); creations.hideWhile(held.hidden || playing.item, now);
   const music = playing.update(t, dt, p, { x: fx, y: gy, z: fz, yaw: heading, scale: FROG_SCALE }, now, Math.max(0.25, 1 - Math.hypot(camTarget.x - fx, camTarget.z - fz) / 30));
-  frog.update(t, dt, camera, { play: music, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: faceOf(hearth, p, now), carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 - sunk : gy + foot.lift, feet: foot.feet.map((v) => v / FROG_SCALE), mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  frog.update(t, dt, camera, { play: music, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: faceOf(hearth, p, now), carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 - sunk : gy + foot.lift, feet: foot.feet, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -375,7 +376,7 @@ renderer.setAnimationLoop(() => {
   workshop.update(t, { ...wsState, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
-  creations.placeHeld({ x: fx, z: fz }, !hands && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 0.86, y: gy + 0.36 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 0.86, yaw: heading } : null);
+  creations.placeHeld({ x: fx, z: fz }, !hands && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 0.86, y: gy + foot.lift + ahead + 0.36 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 0.86, yaw: heading } : null);
   home.update(dt, fx, fz, life.daylight(now));
   forest.others = creations.willows();
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
