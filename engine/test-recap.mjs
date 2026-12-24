@@ -27,11 +27,17 @@ test('everyday things are left out, and only what came after his last notes is t
 });
 
 test('a busy day keeps the biggest, in the order they happened', () => {
-  const tries = Array.from({ length: 20 }, (_, i) => ev(i + 2, 'make', `tried to tap stone ${i}`, 'It clicked.'));
+  const tries = Array.from({ length: 20 }, (_, i) => ev(i + 2, 'make', `tried to tap ${'abcdefghijklmnopqrst'[i].repeat(6)}`, `It went ${'abcdefghijklmnopqrst'[i].repeat(5)}.`));
   const l = moments([ev(1, 'fire', 'made fire for the first time', 'A small flame stood up.'), ...tries, ev(40, 'found', 'came to a place he had never been before', 'Water, running.')], T, at(60));
   assert.equal(l.length, 8);
   assert.match(l[0], /^You made fire for the first time/);
   assert.match(l[7], /^You came to a place you had never been before\. Water, running\.$/);
+});
+
+test('the same try that went the same way is told once, and one that went another way is told by itself', () => {
+  const tap = (min, how) => ev(min, 'make', `tried tap the crude clay pot's side with the smooth flat stone, ${how}`, 'The blow gives only a dull thud, and the soft wall takes a dent.');
+  const l = moments([tap(1, 'to hear whether its hole rings'), tap(9, 'close to the ragged hole'), ev(20, 'make', 'tried tap the crude clay pot with the smooth flat stone', 'It rang, high and clear, for a long moment.')], T, at(60));
+  assert.equal(l.length, 2); assert.match(l[0], /\(2 times\)$/); assert.match(l[1], /It rang, high and clear/);
 });
 
 test('it says what happened and never that it settles anything', () => {
