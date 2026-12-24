@@ -2825,6 +2825,15 @@ test('gold is rare, real and never named for him', async () => {
 });
 
 // ---------- things that happen, and the blue-stained mushrooms ----------
+test('the blue-stained ones wait to be found, and cross his mind once more if he leaves them', async () => {
+  const H = await import('./src/happenings.js'), HR = 3600_000, calm = { kind: 'clear', tempC: 12, windKmh: 3 }, sim = { ...life.initialState(T0), pos: { x: 0, z: 0 }, act: null };
+  const l = { id: 'w3', of: 'magic', magic: true, name: 'three blue-stained mushrooms', note: 'Thin and pale.', at: T0, goneAt: T0 + 34 * HR, place: 'wood', x: 12, z: 12 }, on = (m, t) => H.happenStep({ ...sim, pos: m.where || sim.pos }, m, t, () => 1), base = { events: [], weather: calm, out: [] };
+  assert.equal(on({ ...base, lying: [l] }, T0 + 200 * HR).lying.length, 1, 'still there days later'); assert.equal(on({ ...base, lying: [{ ...l, magic: undefined }] }, T0 + 200 * HR).lying.length, 0, 'other things are not');
+  let t = T0 + 200 * HR, m = on({ ...base, lying: [{ ...l, x: 1, z: 1 }] }, t); assert.equal(m.out[0].goneAt, t + 34 * HR); assert.match(H.foundLines(m)[0], /just come across/);
+  m = { ...m, cameAcross: { ...m.cameAcross, thought: true } }; assert.equal(H.foundLines(on(m, t + 2 * HR)).length, 0);
+  let again = null; for (let h = 5; h < 30 && !again; h++) { const n = on(m, t + h * HR + 60_000); if (n.cameAcross.again) again = n; } assert.ok(again); assert.match(H.foundLines(again)[0], /\[w3\].*wondering/); assert.ok(!/\beat|taste/i.test(H.foundLines(again)[0]), 'nobody tells him to eat it');
+  assert.equal(H.foundLines(on({ ...again, cameAcross: { ...again.cameAcross, thought: true } }, again.cameAcross.at + 3 * HR)).length, 0, 'only once'); assert.equal(on(again, t + 35 * HR).out.length, 0, 'and then they go');
+});
 {
   const H = await import('./src/happenings.js'), P = await import('./src/trip.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), W = await import('./src/weathering.js'), R = await import('./src/trial.js');
   const HR = 3600_000, dice = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };

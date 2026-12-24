@@ -49,6 +49,7 @@ export const HAPPENS = [
 
 export const GREEN_FROM = Date.UTC(2027, 0, 7), GREEN_RE = /\b(plants?|seeds?|seedlings?|flowers?|grow\w*|garden\w*|leaves|herbs?|roots?|sprouts?|sow\w*|poppy|poppies)\b/i;
 export const MAX_A_DAY = 2, SPACE_H = 4;
+const LIFE_SEEN = 34 * H; // they stand until he has found them, and only then begin to go
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const nearestPlace = (x, z) => Object.keys(life.PLACES).filter((id) => !['cafe', 'nook'].includes(id)).sort((a, b) => near(life.PLACES[a], { x, z }) - near(life.PLACES[b], { x, z }))[0];
 // where it comes to rest: under a real tree, or close by the place, on open ground
@@ -66,16 +67,18 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   let lying = m.lying || [], out = m.out || [], events = m.events || [], extra = {};
   const p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, sim.qctx || {});
   // what has not been found does not wait for ever, and nor does what he saw and left where it lay
-  const t = Number.isFinite(w.tempC) ? w.tempC : 9, alive = (l) => now < l.goneAt && !(l.melts && t > 1.5);
+  const t = Number.isFinite(w.tempC) ? w.tempC : 9, alive = (l) => (now < l.goneAt || (l.magic && !l.seen)) && !(l.melts && t > 1.5);
   lying = lying.filter(alive); if (out.some((o) => o.wild && !alive(o))) out = out.filter((o) => !o.wild || alive(o));
   // he passes close by: now he has seen it
   if (!p.sleeping) for (const l of lying) if (near(l, p) < 3.2) {
     const { goneAt, melts, under, ...it } = l;
     lying = lying.filter((x) => x !== l);
-    out = [...out, { ...it, wild: true, goneAt, melts, at2: atWords(l), leftAt: l.at, seen: { key: 'found', text: 'just as you found it', at: now } }];
+    out = [...out, { ...it, wild: true, goneAt: l.magic ? now + LIFE_SEEN : goneAt, melts, at2: atWords(l), leftAt: l.at, seen: { key: 'found', text: 'just as you found it', at: now } }];
     events = [...events, { t: now, kind: 'found', label: `came across ${l.name} lying ${atWords(l)}`, text: l.note }].slice(-keep);
     extra = { cameAcross: { id: l.id, at: now } };
   }
+  // the blue-stained ones come so seldom: if he left them where they stood, they cross his mind once more some hours later, and then no more
+  { const l = extra.cameAcross || p.sleeping || (m.cameAcross && !m.cameAcross.thought) ? null : out.find((o) => o.wild && o.magic && !o.again && now - o.seen.at > 5 * H && o.goneAt - now > 2 * H); if (l) { out = out.map((o) => (o === l ? { ...o, again: true } : o)); extra = { cameAcross: { id: l.id, at: now, again: true } }; } }
   if (dt < 0.15 && m.hap) return { ...m, lying, ...(out !== m.out && (m.out || out.length) ? { out } : {}), events, ...extra };
   const wind = Number(w.windKmh) || 0, fade = Math.exp(-dt / 12), mm = { drizzle: 0.3, rain: 1.4, storm: 4, snow: 0.3 }[w.kind] || 0;
   const n = { ...s, at: now, wet: (s.wet + Math.max(mm, Number(w.rainMm) || 0) * dt) * fade, blow: wind >= 24 ? s.blow + dt : 0, sea: wind >= 26 ? s.sea + dt : Math.max(0, s.sea - dt * 0.5), frost: t <= -0.3 ? s.frost + dt : Math.max(0, s.frost - dt * 2), last: { ...s.last }, days: s.days.filter((x) => now - x < 24 * H) };
@@ -96,6 +99,7 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
 export function foundLines(m) {
   const c = m.cameAcross; if (!c || c.thought) return [];
   const it = (m.out || []).find((o) => o.id === c.id); if (!it) return [];
+  if (c.again) return [`Something you saw earlier has come back into your head: [${it.id}] ${it.name}, ${it.at2}. You left them where they were. You find you are wondering whether they are still the colour they were. It is only a thought. You can go and look, let it go, or PICK UP (its id).`];
   return [`You have just come across something that was not here before: [${it.id}] ${it.name}, lying ${it.at2}. ${it.note} Nobody left it for you. It is only there. You can look, leave it, or PICK UP (its id).`];
 }
 
