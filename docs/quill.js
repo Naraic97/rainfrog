@@ -2,9 +2,9 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzm';
-import { roomBy, goRound } from './solid.js?v=20261221zzzzzzzm';
-import { makeDen } from './den.js?v=20261221zzzzzzzm';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzn';
+import { roomBy, goRound } from './solid.js?v=20261221zzzzzzzn';
+import { makeDen } from './den.js?v=20261221zzzzzzzn';
 
 const SPEED = 1.5;
 
@@ -88,7 +88,7 @@ export function makeQuill(THREE, scene, life) {
 
   const asleepNow = (q) => !!q.asleep, GAP = 2.1; let beside = null, besideKey = '', round = 0;
   let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '';
-  const home = makeDen(THREE, scene, heightAt), drawDen = (Q) => home.draw(Q); // his home, from what he has brought to it (den.js)
+  const home = makeDen(THREE, scene, heightAt), camp = makeDen(THREE, scene, heightAt), drawDen = (Q) => { home.draw(Q); if (Q && Q.camp) camp.draw({ ...Q.camp, denAt: { x: Q.camp.x, z: Q.camp.z } }); }; // his home, from what he has brought to it (den.js)
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
   // returns where he is now and what he is doing, so the page can put his words above him
@@ -110,7 +110,7 @@ export function makeQuill(THREE, scene, life) {
     if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.7) { const k = Math.min(1, dt * 12) * (1.7 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
     wide += ((o.trip ? 1 : 0) - wide) * Math.min(1, dt * 0.5); for (const e of eyes) e.pupil.scale.setScalar(1 + 0.48 * wide);
     const asleep = q.asleep && !moving;
-    const withFrog = q.visiting && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));
+    const withFrog = (q.visiting || o.meet) && !asleep && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));
     if (withFrog) heading = lerpAngle(heading, Math.atan2(o.frog.x - pos.x, o.frog.z - pos.z), Math.min(1, dt * 3));
     walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 8);
     curl += ((asleep ? 1 : 0) - curl) * Math.min(1, dt * 2);

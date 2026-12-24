@@ -57,12 +57,20 @@ export function makeDen(THREE, scene, heightAt) {
     for (let k = 0; k < 5 + n * 5; k++) { const a = spot(); if (f) b.put(on(a, 0.8, 0.34 + r() * 0.12), new THREE.Quaternion().setFromAxisAngle(Y, a).multiply(turn(0.4, 0, (r() - 0.5) * 0.9)), V(0.8, 1.9, 1)); else b.put(on(a, 0.78 + r() * 0.32, r() < 0.5 ? 0.04 : 0.3), turn(r(), r() * 6, r()), V(0.045, 0.04, 0.045)); }
     b.end();
   }
+  // what he has put by: a hollow in the ground with nuts in it, and a flat stone shoved most of the way over
+  function store() {
+    const r = dice(53), at = V(-1.35, 0, 0.75), hole = new THREE.Mesh(new THREE.CircleGeometry(0.24, 18), std(0x3a281b)); hole.rotation.x = -Math.PI / 2; hole.position.set(at.x, 0.03, at.z); den.add(hole);
+    const lip = batch(G.blob, white, PAL.earth, r); for (let k = 0; k < 13; k++) { const a = (k / 13) * 6.283; lip.put(V(at.x + Math.cos(a) * 0.27, 0.02, at.z + Math.sin(a) * 0.27), turn(0, r() * 6, 0), V(0.08 + r() * 0.03, 0.045 + r() * 0.02, 0.07)); } lip.end();
+    const nuts = batch(G.blob, white, [0x9a6a3a, 0x84562c, 0xb07f48], r); for (let k = 0; k < 9; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.15; nuts.put(V(at.x + 0.05 + Math.cos(a) * d, 0.055, at.z + 0.05 + Math.sin(a) * d), turn(r(), r() * 6, r()), V(0.042, 0.05, 0.042)); } nuts.end();
+    const slab = batch(G.stone, white, PAL.stones, r); slab.put(V(at.x - 0.1, 0.1, at.z - 0.08), turn(0.06, 0.5, -0.05), V(0.3, 0.045, 0.24)); slab.end(true);
+  }
   return {
     group: den,
     draw(Q) {
-      if (!Q || !Q.denAt) return; const built = Array.isArray(Q.built) ? Q.built : [], k = `${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}`).join()}`; if (k === key) return; key = k;
+      if (!Q || !Q.denAt) return; const built = Array.isArray(Q.built) ? Q.built : [], k = `${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}`).join()}|${Q.store || 0}`; if (k === key) return; key = k;
       for (const m of [...den.children]) { den.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); }
       nest(Q.den || 1); built.slice(0, 18).forEach((p, i) => { try { piece(p, i); } catch (e) { /* one thing that will not draw does not take the rest with it */ } });
+      if (Q.store) store();
       den.position.set(Q.denAt.x, heightAt(Q.denAt.x, Q.denAt.z), Q.denAt.z); den.rotation.y = Math.atan2(-Q.denAt.x, -Q.denAt.z);
     },
   };

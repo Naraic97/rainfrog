@@ -8,7 +8,7 @@ export const readMoves = (section, kind) => String(section || '').split('\n').ma
 }).filter((x) => x.ids.length || x.all);
 // the ids he means. "Everything but p2" is all he carries, without that one
 export const moveIds = (moves, pack, max) => [...new Set((moves || []).flatMap((x) => (x.all && pack ? pack.map((p) => p.id).filter((id) => !x.all.includes(id)) : x.ids)))].slice(0, max);
-const line = (a) => a.map((i) => `[${i.id}] ${i.name}`).join('; ');
+const line = (a) => a.map((i) => `[${i.id}] ${i.name}${i.holds ? ` (${i.holds.length ? `in it: ${i.holds.map((x) => x.name).join(', ')}` : 'empty'}${i.lid ? `; covered with ${i.lid.name}` : ''})` : ''}`).join('; ');
 export function whereAll(m, max) {
   const pack = m.pack || [], shed = ((m.workshop || {}).items || []).filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button), out = (m.out || []).filter((i) => !i.wild && Number.isFinite(i.x)), by = {};
   for (const i of out) { const k = i.place === 'burrow' ? 'in your burrow' : i.at2 || 'out on the island'; (by[k] = by[k] || []).push(i); }

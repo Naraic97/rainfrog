@@ -38,7 +38,7 @@ export function work(m, sim, req, items, targets, p, now) {
 // a hollow thing left out under the sky has water in it after rain
 export function rainIn(m) {
   const w = m.weather || {}; if (!['rain', 'storm', 'drizzle'].includes(w.kind) || !(m.out || []).some((i) => holds(i))) return m;
-  return { ...m, out: m.out.map((i) => (!holds(i) || i.lost || (kindOf(i.name).id === 'clay' && !i.fired) || Number(i.up) || ['puddle', 'pond', 'shallows', 'stream', 'burrow'].includes(i.place) || life.inHome(i) || life.inShed(i) || life.inCafe(i, 0) ? i : dress(i, { pot: i.name, model: i.model || null, flat: FLAT.test(i.name), fresh: true, water: 6, salt: 0, at: m.weather.at || 0 }))) };
+  return { ...m, out: m.out.map((i) => (!holds(i) || i.lost || i.holds || (kindOf(i.name).id === 'clay' && !i.fired) || Number(i.up) || ['puddle', 'pond', 'shallows', 'stream', 'burrow'].includes(i.place) || life.inHome(i) || life.inShed(i) || life.inCafe(i, 0) ? i : dress(i, { pot: i.name, model: i.model || null, flat: FLAT.test(i.name), fresh: true, water: 6, salt: 0, at: m.weather.at || 0 }))) };
 }
 
 // ---- thirst ---- 100: he has all he can hold. It is worked out from the air he is in, and nobody shows him the number

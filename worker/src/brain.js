@@ -63,6 +63,8 @@ import * as mechanics from './mechanics.js';
 import * as high from './high.js';
 import * as trip from './trip.js';
 import { foundLines } from './happenings.js';
+import * as larder from './larder.js';
+import { campLines } from './quillcamp.js';
 import { wingLines, broodPublic } from './brood.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
 
@@ -603,6 +605,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
   for (const l of foundLines(m)) parts.push(l);
+  for (const l of [...larder.larderLines(m, now), ...campLines(sim, m, now)]) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of timber.treeLines(sim, m, now)) parts.push(l);
   for (const l of [...nerveLines(m, now), ...warmthLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
@@ -1419,6 +1422,7 @@ export const washFor = (sim, now) => { const r = life.rnd(sim.seed || 1, Math.fl
 // Working with what is on the workshop shelves as well as what he carries. For the length of a go only the things he is using are in his hands; the rest
 // of his pack is set to one side, and what came off the shelf goes back there.
 export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch) {
+  { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
   const req = trial.byName(m, req0), ground = trial.fromGround(m, req), lent = [...trial.fromShelf(m, req), ...ground]; if (!lent.length && (m.pack || []).length < trial.MAX_PACK - 2) return resolveOne(sim, m, req, now, env, memory, fetchFn);
   const taken = lent.map((id) => trial.onShelf(m, id) || trial.lying(m, id)), using = (m.pack || []).filter((p) => req.ids.includes(p.id)), aside = (m.pack || []).filter((p) => !req.ids.includes(p.id)), had = new Set([...lent, ...using.map((p) => p.id)]);
   const t = await resolveOne(sim, { ...m, pack: [...using, ...taken.map(({ where, from, looked, ignored, place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...i }) => i)], out: (m.out || []).filter((i) => !ground.includes(i.id)), ...(m.workshop ? { workshop: { ...m.workshop, items: m.workshop.items.filter((i) => !lent.includes(i.id)) } } : {}) }, req, now, env, memory, fetchFn);
@@ -1467,7 +1471,7 @@ export function aimTry(sim, m, req0, now) {
 }
 // he has got to a thing he came for, and takes it with him. Null if it is not there any more
 function takeUp(m, p, now) {
-  const l = trial.lying(m, p.fetch), s = l ? null : trial.onShelf(m, p.fetch); if (!l && !s) return null;
+  const l = trial.lying(m, p.fetch), s = l ? null : trial.onShelf(m, p.fetch); if ((!l && !s) || (l || s).gone) return null;
   const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, by, home, why, where, from, looked, ignored, ...rest } = l || s, id = l ? l.id : `p${m.packNext || 1}`;
   return { ...m, pack: [...(m.pack || []), { ...rest, id, ...(s ? { at: now, uses: 0 } : {}) }], ...(l ? { out: m.out.filter((i) => i.id !== l.id) } : { packNext: (m.packNext || 1) + 1, workshop: { ...m.workshop, items: m.workshop.items.filter((i) => i.id !== s.id) } }),
     pendingTry: { ...p, req: { ...p.req, ids: p.req.ids.map((k) => (k === p.fetch ? id : k)) } }, events: [...(m.events || []), { t: now, kind: 'make', label: `picked up ${rest.name} ${l ? at2 || 'where it lay' : 'from the workshop shelf'}, to work with it`, text: null }].slice(-KEEP_EVENTS) };
@@ -1497,7 +1501,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   // what he names in what he means to do, and which stands right there, is there to be worked on as well
   if (targets.some((x) => x.type === 'made')) for (const c of (m.creations || []).filter((c) => c.name && c.kind !== 'plant' && Math.hypot(c.x - here.x, c.z - here.z) < 5 && !targets.some((x) => x.id === c.id)).sort((a, b) => Math.hypot(a.x - here.x, a.z - here.z) - Math.hypot(b.x - here.x, b.z - here.z))) { const w = String(c.name).toLowerCase().split(/\s+/).at(-1); if (targets.length < 3 && !targets.some((x) => String(x.name).toLowerCase().endsWith(w)) && new RegExp(`\\b${w.replace(/[^a-z]/g, '')}s?\\b`, 'i').test(req.intent)) targets.push({ type: 'made', id: c.id, name: c.name, c, x: c.x, z: c.z }); }
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
-  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || kindle.work(req, can.items, trial.MAX_PACK - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
+  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || larder.work(m, sim, req, can.items, targets, room) || kindle.work(req, can.items, trial.MAX_PACK - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
   const tree = mended || salted || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
   ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
@@ -1529,7 +1533,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   let needs = { ...sim.needs };
   if (brewed) { o = { ...o, pack: o.pack.map((i) => (brewed.edit[i.id] ? { ...i, ...(fresh.isFresh(i) ? { sea: undefined } : {}), ...brewed.edit[i.id] } : i)) }; if (brewed.belly) needs.belly = Math.min(100, needs.belly + brewed.belly); if (brewed.dose) o = brew.drank(o, now, brewed.dose); }
   if (salted) {
-    o = { ...o, pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && salted.made.find((x) => x.name === i.name); return g ? { ...i, salt: g.salt, model: g.model, wet: g.wet } : salted.edit[i.id] ? { ...i, ...salted.edit[i.id] } : i; }) };
+    o = { ...o, pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && salted.made.find((x) => x.name === i.name); return g ? { ...i, salt: g.salt, model: g.model, wet: g.wet, ...(g.kept || {}) } : salted.edit[i.id] ? { ...i, ...salted.edit[i.id] } : i; }) };
     if (salted.plant) { const q = salted.plant; o = { ...o, creations: o.creations.map((c) => (c.id !== q.id ? c : q.fresh ? { ...c, watered: now } : q.fed ? { ...c, fed: q.fed } : salt.plantSalted(c, now, q.salted))) }; }
     if (salted.head) o = { ...o, creations: o.creations.map((c) => (c.id === salted.head.id ? { ...c, skin: salted.head.skin } : c)) };
     if (salted.pool) o = { ...o, pool: salted.pool }; if (salted.wets) o = { ...o, water: Math.min(100, (Number.isFinite(o.water) ? o.water : fresh.START) + salted.wets), dryNow: null };
@@ -1812,6 +1816,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const w1 = shelfed || btn.workshop || m.workshop;
     const it = lying || (w1 && w1.items.find((i) => i.id === pickId && (i.where === 'bench' || i.where === 'shelf') && !i.button));
     if (!it && !stood) problems.push(pack.some((p) => p.id === pickId) ? 'PICK UP: you already have that in your pack' : 'PICK UP: that is not anywhere you left it');
+    else if ((lying || it || {}).gone) { const g = lying || it, seen = larder.find({ ...m, events: [], out, workshop: w1 }, now, (i) => (lying ? i === lying : i === life.PLACES.workshop)); out = seen.out; if (!lying) shelfed = seen.workshop; for (const e of seen.events) { add(e.label, 'found'); events[events.length - 1].text = e.text; } m = { ...m, robbed: seen.robbed }; problems.push(`PICK UP: ${g.name} is not where you left it`); }
     else if (pack.length >= MAX_PACK_G) { problems.push('PICK UP: your pack is full. Set something down first.'); break; }
     else if (stood) {
       pack = [...pack, carry.toPack(stood, `p${packNext}`, now)]; packNext += 1; creations = creations.filter((c) => c.id !== stood.id);
@@ -1989,7 +1994,7 @@ export function publicState(sim, m, now) {
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text })),
     tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: look(p).model || null, ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, home: p.place === 'burrow', full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
+    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: look(p).model || null, ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, home: p.place === 'burrow', full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),
