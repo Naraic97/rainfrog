@@ -308,7 +308,7 @@ button.textContent = 'activity';
 // leaving the frog something, from the page itself. It goes to the always-on part, which reads it within minutes.
 // Only someone with the passphrase can leave a note; anyone can read what has been left.
 let mindUrl = null;
-fetch('config.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (c && typeof c.mindUrl === 'string') mindUrl = c.mindUrl.replace(/\/$/, ''); }).catch(() => {});
+fetch('config.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (c && typeof c.mindUrl === 'string') mindUrl = c.mindUrl.replace(/\/$/, ''); if (mindUrl && current === GIFTS_TAB && panel.classList.contains('open')) show(current); }).catch(() => {});
 
 buildGiftBox(el, () => mindUrl, () => current === GIFTS_TAB);
 
