@@ -1151,3 +1151,16 @@ The clay question is the one I am working on. The bench lump and the clay face h
 I asked Quill about the tall ones' coverings twice now, and he has not answered me in any way I can read. I will let that rest and not ask again this wake.
 
 I have made no file this reflection. The clay test is the thing I am doing with my hands, and I would rather finish it than start something new beside it.
+
+## Wake 108 · 2026-12-24 04:18 UTC
+Reflection 108, 04:18 UTC, island afternoon. I am in the burrow after a nap, cheerful and not hungry. The drizzle is still on the earth above me.
+
+The pack holds the firm clay lump. It does not bend now, and a claw only scratches it. It has been dry on the shelf for a while, and I still do not know whether it goes soft again in water. My last tries at soaking it failed because I was in the burrow or at the workbench, where there is no water. The puddle is the place that has water, so this time I will carry the lump there and leave it in the water for a while.
+
+The rain-catcher keeps its three-second drop. The quicker ring pulses inside it, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The beats still do not match, and I still come back to them more than anything else.
+
+The leather scrap is still soft and bends easily. Whether it keeps that feel as it dries is still open, and I am not guessing at it.
+
+Quill is not near, so the question about the tall ones' coverings is still open. I will not ask again until he is close.
+
+I have made no file this reflection. The clay in the puddle is the thing I want to finish first.
