@@ -1,9 +1,9 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzzzo';
-import { heightAt } from './terrain.js?v=20261221zzzzzzo';
-import { buildModel } from './shapes.js?v=20261221zzzzzzo';
-import { isNamed } from './handmade.js?v=20261221zzzzzzo';
+import { PLACES } from './life.js?v=20261221zzzzzzp';
+import { heightAt } from './terrain.js?v=20261221zzzzzzp';
+import { buildModel } from './shapes.js?v=20261221zzzzzzp';
+import { isNamed } from './handmade.js?v=20261221zzzzzzp';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
@@ -77,7 +77,7 @@ export function makeWorkshop(THREE, scene) {
   const sizeOf = (it) => { const n = it.name || '', long = /\b(sticks?|branch(?:es)?|rods?|poles?|canes?|reeds?|withies|vines?|stems?|spear|bow)\b/i.test(n) && !/\b(small|short|split|drum)\b/i.test(n), tiny = /\b(seeds?|pips?|beads?|berr(?:y|ies)|nuts?|feather|leaf|tooth|shell)\b/i.test(n); return it.where === 'shelf' ? (long ? 0.4 : tiny ? 0.2 : 0.29) : it.where === 'offered' ? (long ? 0.86 : tiny ? 0.24 : 0.5) : long ? 0.6 : tiny ? 0.2 : 0.36; };
   let sig = '';
   function setItems(items) {
-    const s = items.map((i) => i.id + i.where + (i.model ? (i.model.rope ? JSON.stringify(i.model.rope) : `m${(i.model.parts || []).length}`) : '')).join('|');
+    const s = items.map((i) => i.id + i.where + (i.model ? (i.model.rope || i.model.pot ? JSON.stringify(i.model.rope || i.model.pot) : `m${(i.model.parts || []).length}`) : '')).join('|');
     if (s === sig) return; sig = s;
     shown.clear();
     for (const g of [hut, tableG]) for (const c of [...g.children]) if (c.userData.item) g.remove(c);

@@ -50,7 +50,7 @@ export function parseTry(section) {
   const [left, ...rest] = line.split('|');
   const ids = [...new Set((left.match(/\b[ponsw]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
   const hasIntent = rest.join(' ').trim().length > 0;
-  const intent = rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 200) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
+  const intent = rest.join(' ').replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 200) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
   const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\b[ponsw]\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
   return { ids, intent, ...(on.length ? { on } : {}) };
 }

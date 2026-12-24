@@ -1,7 +1,7 @@
 // Him playing: the thing in his lap, at his mouth or in his hands, and his hands on it at the very moment of each sound. The same list of strokes moves his arms and is
 // heard, so what is seen and what is heard cannot come apart. The frog cannot change this file.
-import { KINDS, perform, whereIn, lengthOf, soundsIn } from './music.js?v=20261221zzzzzzo';
-import { buildInstrument } from './instrumodels.js?v=20261221zzzzzzo';
+import { KINDS, perform, whereIn, lengthOf, soundsIn } from './music.js?v=20261221zzzzzzp';
+import { buildInstrument } from './instrumodels.js?v=20261221zzzzzzp';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), AHEAD = 0.28;
 // for each way of holding a thing: where it is, in front of him, how it is tipped, and how far he is bent over it. His hands go to places on it
 const HOLD = {
@@ -14,10 +14,12 @@ export function makePlaying(THREE, scene, ownModel) {
   for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40), ringMat()); m.visible = false; m.rotation.x = -Math.PI / 2; scene.add(m); rings.push({ m, t: 9, vel: 0 }); }
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), new THREE.MeshStandardMaterial({ color: 0xc2ab77, roughness: 0.9 })), A0 = new THREE.Vector3(), B0 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0); cord.visible = false; scene.add(cord);
   const cordTo = ([hx, hz], hy) => { A0.set(hx, hy, hz); B0.copy(shown.position); cord.position.copy(A0).add(B0).multiplyScalar(0.5); B0.sub(A0); cord.scale.y = B0.length(); cord.quaternion.setFromUnitVectors(UP, B0.normalize()); cord.visible = true; };
+  // a pot he pinched himself is the one that he plays, as tall as his hands expect it to be
+  const hisPot = (item, s) => { const m = ownModel && ownModel(item); let pot = null; if (m) m.traverse((o) => { if (o.userData.pot) pot = o; }); if (!pot) return null; const g = new THREE.Group(), b = new THREE.Box3(); pot.position.set(0, 0, 0); pot.rotation.set(0, 0, 0); pot.scale.setScalar(1); b.setFromObject(pot); pot.scale.setScalar(0.74 / Math.max(0.2, b.max.y - b.min.y)); g.add(pot); g.scale.setScalar(s.size || 1); g.userData.kind = 'pot'; return g; };
   const drop = () => { cord.visible = false; if (shown) scene.remove(shown); shown = null; sig = ''; };
   function hold(play) {
     const s = play.sound, k = `${play.item.id}|${JSON.stringify(s)}`; if (k === sig) return; drop(); sig = k; if (s.kind === 'self') return;
-    shown = (['drum', 'shell', 'struck'].includes(s.kind) && ownModel && ownModel(play.item)) || buildInstrument(THREE, s); shown.userData.own = !shown.userData.kind; { const b = new THREE.Box3().setFromObject(shown), h = b.max.y - b.min.y; tall = h / (s.size || 1); shown.userData.low = b.min.y; } scene.add(shown);
+    shown = (['drum', 'shell', 'struck'].includes(s.kind) && ownModel && ownModel(play.item)) || (s.kind === 'pot' && hisPot(play.item, s)) || buildInstrument(THREE, s); shown.userData.own = !shown.userData.kind; { const b = new THREE.Box3().setFromObject(shown), h = b.max.y - b.min.y; tall = h / (s.size || 1); shown.userData.low = b.min.y; } scene.add(shown);
   }
   return {
     get item() { return state && state.item ? state.item.id : null; },

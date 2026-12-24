@@ -21,7 +21,7 @@ import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
 import { satBy } from './earful.js';
 export { frequenciesIn };
 import { tidyDesign } from './designcheck.js';
-import { ropeOf, look, noteNow } from './ropes.js';
+import { known, look, noteNow } from './ropes.js';
 import { draw as drawIt, howMade, stuffIn } from './designer.js';
 import { kindOf as drawnKind } from '../../docs/drawn.js';
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
@@ -46,7 +46,7 @@ export function peepStep(sim, m, now) {
 // ---------- what the objects look like ----------
 // One object at a time, the model designs a small 3D model out of simple shapes. It is only data; the page draws it.
 // what has been done to it that could be seen, and whether it has been drawn since
-const UNSEEN = /^(?:it (?:is|was) )?(?:still )?(?:firm|soft|cool|dry|damp|wet|unchanged|the same|held)\b/i, doneTo = (i) => (i.done || []).map((d) => String(d.now || '')).filter((t) => t && !UNSEEN.test(t)), doneKey = (i) => doneTo(i).join('|').slice(0, 200), stale = (i) => !!doneKey(i) && i.drawnFor !== doneKey(i) && !ropeOf(i) && !i.art && !drawnKind(i.name) && !isMaterialLump(i) && (i.staleTries || 0) < 2;
+const UNSEEN = /^(?:it (?:is|was) )?(?:still )?(?:firm|soft|cool|dry|damp|wet|unchanged|the same|held)\b/i, doneTo = (i) => (i.done || []).map((d) => String(d.now || '')).filter((t) => t && !UNSEEN.test(t)), doneKey = (i) => doneTo(i).join('|').slice(0, 200), stale = (i) => !!doneKey(i) && i.drawnFor !== doneKey(i) && !known(i) && !i.art && !drawnKind(i.name) && !isMaterialLump(i) && (i.staleTries || 0) < 2;
 const isMaterialLump = (i) => /\b(lump|heap|handful|pile)\b/i.test(i.name || '');
 const since = (i) => (doneKey(i) ? `\nWhat has been done to it since, which has to be seen on it, in the right place and as it would really look: ${doneTo(i).join('; ')}.${i.model && i.model.parts && i.model.parts.length ? ` This is how it looked before. Keep everything that has not changed exactly as it is: ${JSON.stringify({ parts: i.model.parts }).slice(0, 5000)}` : ''}` : '');
 const drawnNow = (i) => (doneKey(i) ? { drawnFor: doneKey(i), staleTries: 0 } : {});
@@ -60,7 +60,7 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
     const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note) }));
     if (model) return { ...m, workshop: { ...w, items: w.items.map((i) => (i.id === hand.id ? { ...i, model, hand: true, modelRev: MODEL_VERSION } : i)) }, modelAt: now };
   }
-  const item = w.items.find((i) => !drawnKind(i.name) && !ropeOf(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
+  const item = w.items.find((i) => !drawnKind(i.name) && !known(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
   if (!item) return m;
   const model = await drawIt(DESIGN_SYSTEM, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}${since(item)}`, item.name, null, env, fetchFn);
   const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model, ...drawnNow(i) } : { staleTries: (i.staleTries || 0) + 1 }), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
@@ -92,7 +92,7 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
   const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
-  const want = (i) => !i.art && !drawnKind(i.name) && !ropeOf(i) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
+  const want = (i) => !i.art && !drawnKind(i.name) && !known(i) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
   const it = old || (m.out || []).find(want) || (m.pack || []).find(want) || [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && stale(i));
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };

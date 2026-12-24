@@ -1,12 +1,12 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { PLACES as LAND } from './life.js?v=20261221zzzzzzo';
-import { BANDS } from './radio.js?v=20261221zzzzzzo';
+import { PLACES as LAND } from './life.js?v=20261221zzzzzzp';
+import { BANDS } from './radio.js?v=20261221zzzzzzp';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
   // what is in his home, where each thing came from, and why he has it
-  { const day = (t) => (t ? `, ${ago(t)}` : ''), from = (s) => (!s || s.by === 'unknown' ? 'Nobody wrote down where it came from' : s.by === 'quill' ? `Quill gave it to him${day(s.at)}` : s.by === 'you' ? `You left it for him${day(s.at)}` : s.by === 'found' ? `He found it${s.where ? ` ${s.where}` : ''}${day(s.at)}` : s.by === 'made' ? `He made it${s.how ? `, ${s.how}` : ''}${day(s.at)}` : 'It was there when he came');
+  { const day = (t) => (t ? `, ${ago(t)}` : ''), from = (s) => (!s || s.by === 'unknown' ? 'Nobody wrote down where it came from' : s.by === 'quill' ? `Quill gave it to him${day(s.at)}` : s.by === 'you' ? `You left it for him${day(s.at)}` : s.by === 'found' ? `He found it${s.where ? ` ${s.where}` : ''}${day(s.at)}` : s.by === 'made' ? `He made it${s.how ? ` ${s.how}` : ''}${s.how && s.how.length > 60 ? `. That was ${ago(s.at)}` : day(s.at)}` : 'It was there when he came');
     const H = { x: LAND.burrow.x, z: LAND.burrow.z }, things = [...(L.out || []).filter((p) => p.home), ...(L.creations || []).filter((c) => c.kind !== 'plant' && Math.hypot(c.x - H.x, c.z - H.z) < 2.5).map((c) => ({ name: c.name || c.kind, src: { by: 'made', at: c.madeAt }, why: c.for || null, now: null }))], he = el('div', 'entry');
     he.append(el('h2', '', 'IN HIS BURROW')); for (const p of things) { he.append(el('p', 'k', p.name)); he.append(el('p', '', `${from(p.src)}.${p.leftAt ? ` He put it here ${ago(p.leftAt)}.` : ''}${p.now ? ` It is ${p.now}.` : ''}`)); he.append(el('p', 'quiet', p.why ? `Why: ${p.why}` : 'He has not said why he keeps it here.')); }
     if (!things.length) he.append(el('p', 'quiet', 'Nothing yet. Whatever is in here, he will have brought in himself.')); view.append(he); }
@@ -118,8 +118,8 @@ if (L.tech.groups) { const n = L.tech.groups.flatMap((g) => g.items), d = n.filt
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zzzzzzo';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzo';
+import * as life from './life.js?v=20261221zzzzzzp';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzp';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;

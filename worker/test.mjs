@@ -3921,3 +3921,14 @@ test('he can set down and pick up several things in one go, and is told where ev
   // a list of what he carries is never kept in his notes, and what he has worked out is
   const n = M.freshNotes('- Pack (trust this over old notes): stone cup, charcoal. The firm clay lump and dried vines are on the workshop shelf.\n- Dry vine bends without springing back.\n- The workshop is open.'); assert.equal(n, '- Dry vine bends without springing back.\n- The workshop is open.');
 });
+
+test('a pot he hollowed out of clay is drawn from what is so of it, and nothing he did not make is on it', async () => {
+  const { potOf } = await import('./src/pots.js'), { look, known } = await import('./src/ropes.js'), { howOf, whenceStep } = await import('./src/whence.js'), { cleanModel } = await import('../docs/shapes.js');
+  const pot = { id: 'p40', name: 'crude clay pot', note: 'A small hollow pot with a narrow neck and one rough round hole in its side. It is made of soft, unfired clay, still wet. It is crude, and it has not been fired.', wet: 60 }, P = potOf(pot);
+  assert.equal(P.form, 'round'); assert.equal(P.neck, 1); assert.equal(P.holes, 1); assert.equal(P.handles, undefined); assert.equal(P.state, 'wet'); assert.ok(known(pot)); assert.deepEqual(cleanModel(look(pot).model).pot, P);
+  assert.equal(potOf({ ...pot, wet: 8 }).state, 'dry'); assert.equal(potOf({ id: 'a', name: 'clay bowl', note: 'It has no handle and no holes.' }).handles, undefined); assert.equal(potOf({ id: 'a', name: 'clay bowl', note: 'It has no handle and no holes.' }).holes, 0);
+  for (const n of ['stone cup', 'acorn cup stone', 'a folded cup', 'a big heap of soft clay', 'clay drum']) assert.equal(potOf({ id: 'z', name: n, note: 'clay' }), null, n);
+  assert.equal(howOf('then pinch a hollow pot from my soft clay, to see whether it rings'), 'when he set out to pinch a hollow pot from his soft clay, to see whether it rings');
+  const long = howOf(`I will ${'press the clay again and '.repeat(12)}`); assert.ok(long.length < 190 && /\w…$/.test(long));
+  const m = whenceStep({ events: [], tries: [{ made: ['crude clay pot'], intent: 'then pinch a hollow pot from the soft clay, to see whether it rings' }], pack: [{ ...pot, made: true, at: 5, src: { by: 'made', at: 5, how: 'then pinch a hollow pot from the soft clay, to see whether i' } }] }); assert.match(m.pack[0].src.how, /^when he set out to pinch .* whether it rings$/); assert.equal(m.pack[0].src.at, 5);
+});

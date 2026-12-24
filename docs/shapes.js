@@ -1,7 +1,8 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, ropeThing, ropeOk } from './handmade.js?v=20261221zzzzzzo';
+import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, ropeThing, ropeOk } from './handmade.js?v=20261221zzzzzzp';
+import { buildPot, cleanPot } from './pots.js?v=20261221zzzzzzp';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome', 'wrap', 'sheet', 'chip', 'bent', 'bowl', 'plait'];
 export const MAX_PARTS = 32;
 export const MODEL_VERSION = 3;
@@ -197,7 +198,7 @@ function cleanWith(json, lim, allowed) {
   if (out.length && lim.settle) out = settleParts(out);
   return out.length ? { v: MODEL_VERSION, ...(json.open === true ? { open: true } : {}), parts: out } : null;
 }
-export const cleanModel = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
+export const cleanModel = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : json && json.pot && cleanPot(json.pot) ? { v: MODEL_VERSION, pot: cleanPot(json.pot), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
 // a little building is bigger than an object: about 2.4 across and 2.4 tall, made at real size, grown a few parts at a time
 export const MAX_BUILD_PARTS = 40;
 export const cleanBuilding = (json) => cleanWith(json, { max: MAX_BUILD_PARTS, xz: 1.6, ylo: 0, yhi: 3.2, size: 3, settle: true });
@@ -255,7 +256,7 @@ export function buildStructure(THREE, model, name = '') {
 const BY_NAME = [['clay', /\bclay\b/i], ['stone', /\b(stones?|pebbles?|flint|rock|slate)\b/i], ['leather', /\bleather\b/i], ['rawhide', /\b(raw)?hide\b/i], ['bark', /\bbark\b/i], ['reeds', /\b(reed|grass|straw|basket)\b/i], ['leaves', /\b(leaf|leaves|moss)\b/i], ['bone', /\bbone\b/i]];
 function withMats(model, name) { if (!name || model.parts.some((p) => p.mat)) return model; const m = BY_NAME.find(([, re]) => re.test(name)); return m ? { ...model, parts: model.parts.map((p) => ((p.metal || 0) > 0.3 || p.glow || (p.color === '#d8c9a0' && p.shape === 'torus') ? p : { ...p, mat: m[0] })) } : model; }
 export function buildModel(THREE, model0, fit = 0.26, name = '') {
-  const named = model0 && model0.rope ? ropeThing(THREE, model0.rope) : byName(THREE, name); if (!named && !(model0 && model0.parts)) return null; const model = named ? model0 : withMats(model0, name);
+  const named = model0 && model0.rope ? ropeThing(THREE, model0.rope) : model0 && model0.pot && cleanPot(model0.pot) ? buildPot(THREE, cleanPot(model0.pot)) : byName(THREE, name); if (!named && !(model0 && model0.parts)) return null; const model = named ? model0 : withMats(model0, name);
   const parts = named ? null : mendParts(model.parts, name), g = named || partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());

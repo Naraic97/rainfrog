@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzo';
-import { growth } from './growth.js?v=20261221zzzzzzo';
-import { portrait } from './portrait.js?v=20261221zzzzzzo';
+import * as life from './life.js?v=20261221zzzzzzp';
+import { growth } from './growth.js?v=20261221zzzzzzp';
+import { portrait } from './portrait.js?v=20261221zzzzzzp';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzo';
-import { isNamed } from './handmade.js?v=20261221zzzzzzo';
-import { paint } from './art.js?v=20261221zzzzzzo';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzp';
+import { isNamed } from './handmade.js?v=20261221zzzzzzp';
+import { paint } from './art.js?v=20261221zzzzzzp';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -45,7 +45,7 @@ function quillRows(id, Q, L, thing) {
   return rows.slice(0, 5);
 }
 // where a thing came from, and why it is where it is
-const fromWhom = (src, L) => { const S = src || {}, q = (L.quill && L.quill.name) || 'Quill'; return { quill: `${q} gave it to him`, you: 'you gave it to him', found: 'he found it', made: `he made it${S.how ? `, ${S.how}` : ''}`, start: 'it was here from the beginning', apart: `it came out of ${S.how || 'something he took apart'}` }[S.by] || 'nobody wrote down where it came from'; };
+const fromWhom = (src, L) => { const S = src || {}, q = (L.quill && L.quill.name) || 'Quill'; return { quill: `${q} gave it to him`, you: 'you gave it to him', found: 'he found it', made: `he made it${S.how ? ` ${S.how}` : ''}`, start: 'it was here from the beginning', apart: `it came out of ${S.how || 'something he took apart'}` }[S.by] || 'nobody wrote down where it came from'; };
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 function itemInfo(id, L) {
   const rows = [], now = [], lies = (L.out || []).find((x) => x.id === id), mine = lies ? null : (L.pack || []).find((x) => x.id === id), kept = lies || mine ? null : ((L.workshop && L.workshop.items) || []).find((x) => x.id === id), o = lies || mine || kept; if (!o) return { title: 'Something small', now: ['It has gone from here.'], rows, single: true };
@@ -178,7 +178,7 @@ function draw() {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
     if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
-    if (t.model) { const c = portrait(`it:${t.model.key}${t.model.model && t.model.model.rope ? JSON.stringify(t.model.model.rope) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
+    if (t.model) { const c = portrait(`it:${t.model.key}${t.model.model && (t.model.model.rope || t.model.model.pot) ? JSON.stringify(t.model.model.rope || t.model.model.pot) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
     for (const n of t.now) body.append(el('p', 'big', n));
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }
     if ((t.inside || []).length) { body.append(el('h4', '', 'In here')); chips(body, t.inside); }
