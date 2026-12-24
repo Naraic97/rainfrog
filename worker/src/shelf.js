@@ -79,6 +79,8 @@ export function addOffer(w, name, note, now) {
 const findItem = (w, id) => w.items.find((i) => i.id === id) || null;
 const byWhere = (w, where) => w.items.filter((i) => i.where === where);
 
+// as many whole sentences as there is room for: a note that stops in the middle of one reads as nonsense
+export const whole = (s, max) => { const t = clean(s, 4000); if (t.length <= max) return t; const c = t.slice(0, max), i = Math.max(...['. ', '! ', '? '].map((e) => c.lastIndexOf(e)), /[.!?]$/.test(c) ? c.length - 1 : -1); return i > max * 0.3 ? c.slice(0, i + 1) : `${c.slice(0, c.lastIndexOf(' ')).replace(/[,;:\s]+$/, '')}…`; };
 // read the model's reply
 export function parseDecision(text) {
   const t = String(text || '');
@@ -88,7 +90,7 @@ export function parseDecision(text) {
   const names = line('NEW').split(/\s*[;|]\s*|\s*,\s*(?=an? |the |some )/).map((s) => clean(s, MAX_NAME)).filter((s) => s && !/^(none|nothing|n\/a)$/i.test(s));
   // he is shown ids in square brackets and gives them back the same way, sometimes with the name after
   const idIn = (x) => { const mm = String(x).toLowerCase().match(/\b(rfb|[a-z]\d+)\b/); return mm ? mm[1] : clean(x, 12); };
-  return { action, item: idIn(line('ITEM')), with: idIn(line('WITH')), result: clean(line('RESULT'), 300), names, thought: clean(line('THOUGHT'), 240) };
+  return { action, item: idIn(line('ITEM')), with: idIn(line('WITH')), result: whole(line('RESULT'), 300), names, thought: whole(line('THOUGHT'), 240) };
 }
 
 // do what it chose. Returns the new workshop and a short sentence for the day log, or an error.
@@ -108,7 +110,7 @@ export function applyDecision(w, d, now) {
   switch (d.action) {
     case 'accept': set(item.id, { where: 'bench' }); sentence = `took in ${item.name}`; break;
     case 'decline': drop(item.id); sentence = `politely turned down ${item.name}`; break;
-    case 'investigate': set(item.id, { looked: item.looked + 1, note: res || item.note }); sentence = `looked closely at ${item.name}${res ? `: ${res}` : ''}`; break;
+    case 'investigate': set(item.id, { looked: item.looked + 1, note: item.looked >= 2 ? item.note : res || item.note }); sentence = `looked closely at ${item.name}${res ? `: ${res}` : ''}`; break;
     case 'take apart': {
       if (item.where === 'shelf') set(item.id, { where: 'bench' });
       const parts = d.names.slice(0, 3);
@@ -127,7 +129,7 @@ export function applyDecision(w, d, now) {
       const other = findItem(w, d.with);
       if (!other || other.id === item.id) return { error: 'combining needs two different things' };
       const name = d.names[0] || `${item.name} joined with ${other.name}`;
-      drop(item.id); drop(other.id); make(name, res);
+      drop(item.id); drop(other.id); make(name, res, 'bench', { by: 'made', at: now, how: `by putting ${item.name} together with ${other.name}` });
       sentence = `put ${item.name} together with ${other.name} and made ${name}`;
       break;
     }
@@ -162,7 +164,7 @@ export function applyDecision(w, d, now) {
 export const keptList = (w) => (w ? w.items.filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button) : []);
 
 export function benchPrompt(w) {
-  const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}${i.looked > 1 ? `. You have looked closely at it ${i.looked} times, and it is the same as it was` : ''}`);
+  const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}${i.looked > 1 ? `. You have looked closely at it ${i.looked} times, and it is the same as it was. There is nothing more to be seen in it by looking` : ''}`);
   return { bench: list('bench'), offered: list('offered'), shelf: byWhere(w, 'shelf').map((i) => i.name) };
 }
 

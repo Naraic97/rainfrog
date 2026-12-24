@@ -237,8 +237,8 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     'ITEM: <the id in square brackets>',
     'WITH: <a second id, only for combine>',
     'NEW: <for take apart: up to 3 parts, separated by ;  for repair, modify or combine: the name of what it becomes;  for use: what you make with it, in a few plain words>',
-    'RESULT: <one or two sentences: what you found or did>',
-    'THOUGHT: <one sentence about how it felt>',
+    'RESULT: <one or two short plain sentences: what you did with your hands and what really happened, so that somebody who was not there could picture it. No likenesses and no riddles>',
+    'THOUGHT: <one short sentence about how it felt>',
   ].join('\n');
   const user = [
     m.name ? `Your name is ${m.name}.` : '',
