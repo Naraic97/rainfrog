@@ -4463,6 +4463,15 @@ test('his journey: every craft is on a path, what is next and missing is worked 
   const sim = life.initialState(T1, 1337), full = { ...s, story: [{ at: T1, kind: 'first', text: 'ZZSTORY' }] }; assert.ok(JSON.stringify(J.journeyPublic(sim, full, now, [])).includes('ZZSTORY'));
   const pr = JSON.stringify(brain.buildPrompt(sim, full, now, 3, {})); assert.ok(!pr.includes('ZZSTORY') && !pr.includes('binding a flake')); assert.ok(!fs.readFileSync(new URL('../docs/journey.js', import.meta.url), 'utf8').match(/twist|bow drill|binding a flake/), 'his own files do not tell him either');
 });
+test('a card says what a thing is, and keeps what he noticed about it apart', async () => {
+  const W = await import('../docs/itemwords.js'), look = 'I press my cheek to the skin and tap. The hum goes on.', drum = { name: 'rain drum', from: 'made', looked: 2, note: look, src: { by: 'made' } };
+  assert.deepEqual(W.noteParts(drum), { plain: '', own: look });
+  assert.equal(W.noteParts({ looked: 1, note: 'Has a small chip. I sat close to it.' }).plain, 'Has a small chip.');
+  assert.equal(W.noteParts({ looked: 0, src: { by: 'quill' }, note: 'I found it for you. A gift from Quill.' }).plain, 'I found it for you. A gift from Quill.');
+  assert.equal(W.howSaid('by putting stone foot together with thin stretched skin'), 'from two things, the stone foot and the thin stretched skin'); assert.equal(W.howSaid('when he set out to cut it'), 'when he set out to cut it');
+  assert.equal(W.noticed(drum, [`Looked closely at rain drum: ${look}`]), ''); assert.equal(W.noticed(drum, []), look); assert.equal(W.noticed({ ...drum, note: 'A drum.', seen: 'It hums.' }, []), 'It hums.'); assert.equal(W.noticed({ note: 'A drum.' }, []), '');
+});
+
 test('sound and music has steps of its own, each shown by something he has really done, and the places say where he has been', async () => {
   const J = await import('./src/journey.js'), C = await import('./src/crafts.js'), T1 = Date.parse('2026-12-28T09:00:00Z'), done = (m) => new Set(C.craftsPublic(m).flatMap((g) => g.items).filter((i) => i.done).map((i) => i.id)), base = { ...brain.emptyMind(T1), started: T1 };
   const none = done(base); for (const id of ['music', 'skindrum', 'shaker', 'rasp', 'potdrum', 'blown', 'strings', 'scale', 'tune', 'heart', 'listener', 'resin', 'tar', 'tarred', 'oil', 'blackmud', 'tipped']) assert.ok(!none.has(id), id);
