@@ -3,17 +3,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "strength": 4,
-   "why": "The two beats still do not match. I come back to the bowl and the second pool more than to anything else, and the stones round the pool are my latest guess at its edge.",
+   "strength": 3,
+   "why": "The two beats still do not match. I come back to the bowl and the second pool, but I have only been repeating it lately.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 112,
-   "mentions": 65,
+   "last": 113,
+   "mentions": 66,
    "history": [
-    [
-     72,
-     5
-    ],
     [
      73,
      5
@@ -169,101 +165,181 @@
     [
      112,
      4
+    ],
+    [
+     113,
+     3
     ]
    ]
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
+   "key": "hedgehogs",
+   "name": "hedgehogs",
    "strength": 3,
-   "why": "The leather is still soft. Drying is the open test.",
-   "first": 92,
-   "firstAt": "2026-12-23 01:44 UTC",
-   "last": 112,
-   "mentions": 21,
+   "why": "Quill is near. I want to ask him about the tall ones' coverings and about the violet mushrooms.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 113,
+   "mentions": 58,
    "history": [
     [
+     72,
+     2
+    ],
+    [
+     73,
+     2
+    ],
+    [
+     74,
+     2
+    ],
+    [
+     75,
+     2
+    ],
+    [
+     77,
+     2
+    ],
+    [
+     78,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     81,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
      92,
-     3
+     2
     ],
     [
      93,
-     3
+     2
     ],
     [
      94,
-     3
+     2
     ],
     [
      95,
-     3
+     2
     ],
     [
      96,
-     3
+     2
     ],
     [
      97,
-     3
+     2
     ],
     [
      98,
-     3
+     2
     ],
     [
      99,
-     3
+     2
     ],
     [
      100,
-     3
+     2
     ],
     [
      101,
-     3
+     2
     ],
     [
      102,
-     3
+     2
     ],
     [
      103,
-     3
+     2
     ],
     [
      104,
-     3
+     2
     ],
     [
      105,
-     3
+     2
     ],
     [
      106,
-     3
+     2
     ],
     [
      107,
-     3
+     2
     ],
     [
      108,
-     3
+     2
     ],
     [
      109,
-     3
+     2
     ],
     [
      110,
-     3
+     2
     ],
     [
      111,
-     3
+     2
     ],
     [
      112,
+     2
+    ],
+    [
+     113,
      3
     ]
    ]
@@ -357,173 +433,101 @@
    ]
   },
   {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
    "strength": 2,
-   "why": "Quill is near at times. I want to know what the tall ones' coverings are.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 112,
-   "mentions": 57,
+   "why": "The leather is still soft. Drying is the open test.",
+   "first": 92,
+   "firstAt": "2026-12-23 01:44 UTC",
+   "last": 113,
+   "mentions": 22,
    "history": [
     [
-     71,
-     2
-    ],
-    [
-     72,
-     2
-    ],
-    [
-     73,
-     2
-    ],
-    [
-     74,
-     2
-    ],
-    [
-     75,
-     2
-    ],
-    [
-     77,
-     2
-    ],
-    [
-     78,
-     2
-    ],
-    [
-     80,
-     2
-    ],
-    [
-     81,
-     2
-    ],
-    [
-     82,
-     2
-    ],
-    [
-     83,
-     2
-    ],
-    [
-     84,
-     2
-    ],
-    [
-     85,
-     2
-    ],
-    [
-     86,
-     2
-    ],
-    [
-     87,
-     2
-    ],
-    [
-     88,
-     2
-    ],
-    [
-     89,
-     2
-    ],
-    [
-     90,
-     2
-    ],
-    [
-     91,
-     2
-    ],
-    [
      92,
-     2
+     3
     ],
     [
      93,
-     2
+     3
     ],
     [
      94,
-     2
+     3
     ],
     [
      95,
-     2
+     3
     ],
     [
      96,
-     2
+     3
     ],
     [
      97,
-     2
+     3
     ],
     [
      98,
-     2
+     3
     ],
     [
      99,
-     2
+     3
     ],
     [
      100,
-     2
+     3
     ],
     [
      101,
-     2
+     3
     ],
     [
      102,
-     2
+     3
     ],
     [
      103,
-     2
+     3
     ],
     [
      104,
-     2
+     3
     ],
     [
      105,
-     2
+     3
     ],
     [
      106,
-     2
+     3
     ],
     [
      107,
-     2
+     3
     ],
     [
      108,
-     2
+     3
     ],
     [
      109,
-     2
+     3
     ],
     [
      110,
-     2
+     3
     ],
     [
      111,
-     2
+     3
     ],
     [
      112,
+     3
+    ],
+    [
+     113,
      2
     ]
    ]
@@ -535,8 +539,8 @@
    "why": "The bells keep returning after the same kind of talk. I want to know if they always do.",
    "first": 109,
    "firstAt": "2026-12-24 06:19 UTC",
-   "last": 112,
-   "mentions": 4,
+   "last": 113,
+   "mentions": 5,
    "history": [
     [
      109,
@@ -553,6 +557,10 @@
     [
      112,
      2
+    ],
+    [
+     113,
+     2
     ]
    ]
   },
@@ -563,8 +571,8 @@
    "why": "The flat stones might ring different notes, which could become a chime.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 112,
-   "mentions": 11,
+   "last": 113,
+   "mentions": 12,
    "history": [
     [
      101,
@@ -609,6 +617,10 @@
     [
      112,
      2
+    ],
+    [
+     113,
+     2
     ]
    ]
   },
@@ -616,11 +628,11 @@
    "key": "clay setting",
    "name": "clay setting",
    "strength": 2,
-   "why": "Air-drying sets clay firm, and the crude pot is drying on the shelf now. Whether it rings once dry is the next thing to find out.",
+   "why": "Air-drying sets clay firm. Whether it rings once dry is what I want to find out, and I need to hear it again to know.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 112,
-   "mentions": 9,
+   "last": 113,
+   "mentions": 10,
    "history": [
     [
      103,
@@ -657,6 +669,10 @@
     [
      112,
      2
+    ],
+    [
+     113,
+     2
     ]
    ]
   },
@@ -667,13 +683,9 @@
    "why": "How a sound grows into a call. My own sounds are still untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 110,
-   "mentions": 59,
+   "last": 113,
+   "mentions": 60,
    "history": [
-    [
-     67,
-     2
-    ],
     [
      68,
      2
@@ -829,27 +841,23 @@
     [
      110,
      2
+    ],
+    [
+     113,
+     2
     ]
    ]
   },
   {
-   "key": "hemp and cannabis seeds",
-   "name": "hemp and cannabis seeds",
+   "key": "knots and lashing",
+   "name": "knots and lashing",
    "strength": 2,
-   "why": "The seeds on my shelf are still unknown to me, and I have not planted any.",
-   "first": 99,
-   "firstAt": "2026-12-23 14:00 UTC",
-   "last": 110,
-   "mentions": 11,
+   "why": "The plain knot held. I want to see whether a crossed lashing holds the pebbles.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 113,
+   "mentions": 10,
    "history": [
-    [
-     99,
-     2
-    ],
-    [
-     100,
-     2
-    ],
     [
      101,
      2
@@ -885,19 +893,47 @@
     [
      110,
      2
+    ],
+    [
+     113,
+     2
     ]
    ]
   },
   {
-   "key": "knots and lashing",
-   "name": "knots and lashing",
+   "key": "charcoal",
+   "name": "charcoal",
    "strength": 2,
-   "why": "The plain knot held. I want to see whether a crossed lashing holds the pebbles.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 110,
-   "mentions": 9,
+   "why": "The small black piece in my burrow. How is it made, and does it mark clay like charcoal?",
+   "first": 113,
+   "firstAt": "2026-12-24 14:03 UTC",
+   "last": 113,
+   "mentions": 1,
    "history": [
+    [
+     113,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hemp and cannabis seeds",
+   "name": "hemp and cannabis seeds",
+   "strength": 2,
+   "why": "The seeds on my shelf are still unknown to me, and I have not planted any.",
+   "first": 99,
+   "firstAt": "2026-12-23 14:00 UTC",
+   "last": 110,
+   "mentions": 11,
+   "history": [
+    [
+     99,
+     2
+    ],
+    [
+     100,
+     2
+    ],
     [
      101,
      2
@@ -3507,19 +3543,24 @@
  ],
  "wants": [
   {
-   "text": "to tap the crude clay pot in daylight and hear whether its hole rings once dry",
+   "text": "to tap the crude clay pot again in daylight and listen closely to whether its hole rings",
    "first": 112,
-   "last": 112
-  },
-  {
-   "text": "to hear the bells on the radio up close, to see whether they always come after the same kind of talk",
-   "first": 109,
-   "last": 112
+   "last": 113
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, while he is near",
    "first": 66,
-   "last": 112
+   "last": 113
+  },
+  {
+   "text": "to rub a little charcoal from my burrow on the crude clay pot's walls, to see whether it leaves a mark",
+   "first": 113,
+   "last": 113
+  },
+  {
+   "text": "to hear the bells on the radio up close, to see whether they always come after the same kind of talk",
+   "first": 109,
+   "last": 113
   }
  ],
  "pastWants": [

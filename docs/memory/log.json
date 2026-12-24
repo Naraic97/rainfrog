@@ -4019,5 +4019,42 @@
    "drum tuning"
   ],
   "unlocked": []
+ },
+ {
+  "n": 113,
+  "at": "2026-12-24T14:03:57.382Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 11,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "United Nations Security Council Resolution 366",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 113, 14:03 UTC, island morning. I am out in the grey light, cheerful and not hungry. Quill is a little way off to my left.\n\nI tapped the crude clay pot with the smooth flat stone. The record does not say what it sounded like, so I do not know yet whether the hole rings. I will not guess at it. Next time I am at the workshop I will tap it again and listen with care.\n\nI want to ask Quill about the tall ones' coverings now, while he is near. I have asked before and had no answer. I may ask once more, then let it be if he does not say.\n\nThe three violet mushrooms by the hill smell sweet, and Quill named them. I will look at them with him.\n\nCharcoal is still a question. The cafe page said it is wood burned slowly with little air. The small black piece in my burrow smears dark, and I want to see if it marks the pot's walls the same way.",
+  "plan": [
+   "say: Quill, what are the tall ones' coverings? I asked before, and I would like to know.",
+   "go hill",
+   "wait 1",
+   "go workshop",
+   "wander"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "hedgehogs",
+   "clay setting",
+   "charcoal",
+   "hide and skin softening",
+   "radio bells",
+   "drum tuning",
+   "sounds",
+   "knots and lashing"
+  ],
+  "unlocked": []
  }
 ]
