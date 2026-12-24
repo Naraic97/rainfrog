@@ -15,12 +15,12 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     const R = L.radio, W = L.workshop || { items: [], history: [] };
     const wr = el('div', 'entry');
     wr.append(el('h2', '', 'RADIO'));
-    wr.append(el('p', '', `Level ${R.level} of 7: it ${R.words}.${R.next ? ` ${R.next} more listens to the next level.` : ''}`));
-    if (R.favourites && R.favourites.length) wr.append(el('p', 'quiet', `It keeps coming back to: ${R.favourites.map((b) => BANDS[b].name).join(', ')}.`));
-    if (R.schedule && Object.keys(R.schedule).length) wr.append(el('p', 'quiet', `Its own listening schedule: ${Object.entries(R.schedule).map(([p, b]) => `${p}: ${BANDS[b].name}`).join(', ')}.`));
-    if (R.found && R.found.length) wr.append(el('p', 'quiet', `Distant stations it has found: ${R.found.map((b) => BANDS[b].name).join(', ')}.`));
+    wr.append(el('p', '', `Level ${R.level} of 7: he ${R.words}.${R.next ? ` ${R.next} more listens to the next level.` : ''}`));
+    if (R.favourites && R.favourites.length) wr.append(el('p', 'quiet', `He keeps coming back to: ${R.favourites.map((b) => BANDS[b].name).join(', ')}.`));
+    if (R.schedule && Object.keys(R.schedule).length) wr.append(el('p', 'quiet', `His own listening schedule: ${Object.entries(R.schedule).map(([p, b]) => `${p}: ${BANDS[b].name}`).join(', ')}.`));
+    if (R.found && R.found.length) wr.append(el('p', 'quiet', `Distant stations he has found: ${R.found.map((b) => BANDS[b].name).join(', ')}.`));
     if (R.programme) { wr.append(el('p', 'q', `On air today: ${R.programme.title}`)); if (R.programme.text) wr.append(el('p', 'quiet', R.programme.text)); }
-    if (R.shows && R.shows.length) wr.append(el('p', '', `Its shows: ${R.shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}. It walks over to listen when the time comes.`));
+    if (R.shows && R.shows.length) wr.append(el('p', '', `His shows: ${R.shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}. He walks over to listen when the time comes.`));
     for (const c of (R.catalogue || []).slice().reverse()) {
       const p = el('p', 'quiet', `Saved (${c.station ? c.station.name : BANDS[c.band].name}): ${c.title}${c.note ? ' — ' + c.note : ''} `);
       const b = el('button', 'replay', '▶ play');
@@ -28,9 +28,9 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
       p.append(b); wr.append(p);
     }
     const rec = (R.recent || []).slice().reverse().slice(0, 4);
-    if (rec.length) { wr.append(el('p', 'k', 'Lately it listened to:')); for (const e of rec) wr.append(el('p', 'quiet', `${ago(e.at)}: ${BANDS[e.band].name}${e.title ? ' · ' + e.title : ''}${e.solved ? ' (worked out the signal)' : ''}`)); }
+    if (rec.length) { wr.append(el('p', 'k', 'Lately he listened to:')); for (const e of rec) wr.append(el('p', 'quiet', `${ago(e.at)}: ${BANDS[e.band].name}${e.title ? ' · ' + e.title : ''}${e.solved ? ' (worked out the signal)' : ''}`)); }
     if (R.follow && R.follow.live) { wr.append(el('p', 'k', `Following along on ${R.follow.station}:`)); for (const n of R.follow.notes.slice(-4)) wr.append(el('p', 'quiet', n.text)); }
-    if ((R.programmes || []).length) { wr.append(el('p', 'k', 'What it has sat and listened to:')); for (const p of R.programmes.slice().reverse()) { wr.append(el('p', '', `${ago(p.at)}, ${p.station}, ${p.minutes} minutes. ${p.text}`)); for (const k of p.kept || []) wr.append(el('p', 'k', `kept: ${k}`)); if (p.wonder) wr.append(el('p', 'k', `wants to know: ${p.wonder}`)); if (p.mine) wr.append(el('p', 'quiet', `“${p.mine}”`)); } }
+    if ((R.programmes || []).length) { wr.append(el('p', 'k', 'What he has sat and listened to:')); for (const p of R.programmes.slice().reverse()) { wr.append(el('p', '', `${ago(p.at)}, ${p.station}, ${p.minutes} minutes. ${p.text}`)); for (const k of p.kept || []) wr.append(el('p', 'k', `kept: ${k}`)); if (p.wonder) wr.append(el('p', 'k', `wants to know: ${p.wonder}`)); if (p.mine) wr.append(el('p', 'quiet', `“${p.mine}”`)); } }
     view.append(wr);
     const wk = el('div', 'entry');
     wk.append(el('h2', '', 'WORKSHOP'));
@@ -75,13 +75,9 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
     }
     view.append(sl);
   }
-  // how far his making has come, like the first people's, one craft from the last
+  // what he has to make things from. How far his making has come is in the Journey tab
   if (L.tech) {
-    const te = el('div', 'entry'); te.append(el('h2', '', 'HOW FAR HE HAS COME'));
-    te.append(el('p', 'k', L.tech.era));
-if (L.tech.groups) { const n = L.tech.groups.flatMap((g) => g.items), d = n.filter((x) => x.done).length; te.append(el('p', 'quiet', `${d} of ${n.length} crafts found out so far. He is not shown this list.`));
-      for (const g of L.tech.groups) { const got = g.items.filter((x) => x.done).map((x) => `✓ ${x.label}${x.by ? ` (${x.by})` : ''}`), not = g.items.filter((x) => !x.done).map((x) => x.label); te.append(el('p', 'k', `${g.name} (${got.length}/${g.items.length})`)); if (got.length) te.append(el('p', '', got.join(' · '))); if (not.length) te.append(el('p', 'quiet', not.join(' · '))); }
-    } else te.append(el('p', 'quiet', L.tech.steps.map((x) => `${x.done ? '✓' : '·'} ${x.label}`).join('   ')));
+    const te = el('div', 'entry');
     if ((L.materials || []).length) {
       const need = { planks: ['planks', 'a saw or an axe, or split wood'], firedclay: ['fired clay', 'a hot fire'], leather: ['leather', 'a tanned skin'], cord: ['cord', 'twisted fibre'], cloth: ['cloth', 'thread and weaving'], paper: ['papyrus', 'reed strips, pressed'], bone: ['bone'], bark: ['bark'], resin: ['resin'], charcoal: ['charcoal', 'a burnt-down fire'], ochre: ['ochre'], lime: ['lime', 'chalk in great heat'], glass: ['glass', 'sand, ash and great heat'], metal: ['metal', 'ore, charcoal and great heat'], light: ['a flame', 'fire'] };
       const have = new Set(L.materials.map((x) => x.id));
@@ -90,7 +86,7 @@ if (L.tech.groups) { const n = L.tech.groups.flatMap((g) => g.items), d = n.filt
       const lack = Object.keys(need).filter((k) => !have.has(k));
       if (lack.length) te.append(el('p', 'quiet', 'None of these just now: ' + lack.map((k) => (need[k][1] ? `${need[k][0]} (needs ${need[k][1]})` : need[k][0])).join(', ')));
     }
-    view.append(te);
+    if (te.children.length) view.append(te);
   }
   // real recordings it has listened to at the booth, and what it made of them
   if ((L.heard || []).length) {
@@ -111,7 +107,7 @@ if (L.tech.groups) { const n = L.tech.groups.flatMap((g) => g.items), d = n.filt
   const dreams = (L.dreams || []).slice(-4).reverse();
   const dr = el('div', 'entry');
   dr.append(el('h2', '', 'DREAMS'));
-  if (!dreams.length) dr.append(el('p', 'quiet', 'Nothing yet. It dreams once each sleep, about what has been on its mind.'));
+  if (!dreams.length) dr.append(el('p', 'quiet', 'Nothing yet. He dreams once each sleep, about what has been on his mind.'));
   for (const d of dreams) dr.append(el('p', 'q', `${ago(d.at)}: “${d.text}”`));
   view.append(dr);
 }
@@ -125,10 +121,6 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   const Q = L && L.quill;
   if (!Q) { view.append(el('p', 'quiet', 'Quill has not been heard from yet. The always-on part has to answer first.')); return; }
   const box = (title) => { const d = el('div', 'entry'); d.append(el('h2', '', title)); view.append(d); return d; };
-
-  const now = box(Q.name.toUpperCase());
-  now.append(el('p', '', Q.activity ? `Right now he is ${Q.activity.replace(/^(having|foraging|sniffing|turning|asleep|visiting)/, '$1')}.` : 'He is somewhere in the hedgerow.'));
-  now.append(el('p', 'quiet', 'A hedgehog with a life of his own. He lives in the hedgerow, comes to see the frog every few hours, and nobody told him what to like.'));
 
   // what he has really been up to: what he chose to do, and what came of it
   const rc = box('WHAT HE HAS BEEN UP TO');
@@ -170,11 +162,11 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
 
   const you = box(`TALK TO ${Q.name.toUpperCase()}`);
   if (Q.waiting) you.append(el('p', 'quiet', `He has ${Q.waiting} thing${Q.waiting > 1 ? 's' : ''} to answer and is thinking about it.`));
-  for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${clip(rp.to || '', 220)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
+  const key = document.createElement('input');
   if (ctx.mindUrl) {
     const row = el('div', 'tellrow');
     const said = document.createElement('input'); said.placeholder = `say something to ${Q.name}`; said.maxLength = 300;
-    const key = document.createElement('input'); key.type = 'password'; key.placeholder = 'passphrase'; key.value = (ctx.getKey && ctx.getKey()) || ''; key.autocomplete = 'off';
+    key.type = 'password'; key.placeholder = 'passphrase'; key.value = (ctx.getKey && ctx.getKey()) || ''; key.autocomplete = 'off';
     const go = el('button', '', 'tell him'); const note = el('span', 'quiet', '');
     go.addEventListener('click', async () => {
       if (!said.value.trim()) return;
@@ -187,6 +179,9 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
       go.disabled = false;
     });
     row.append(said, key, go, note); you.append(row);
+  }
+  for (const rp of (Q.replies || []).slice().reverse().slice(0, 4)) { you.append(el('p', 'quiet', `You: “${clip(rp.to || '', 220)}”`)); you.append(el('p', 'q', `${Q.name}: “${rp.text}”`)); }
+  if (ctx.mindUrl) {
     // leave something for him in particular: he decides whether to keep it, give it to the frog, take it to the frog's bench or wait
     const gift = box(`LEAVE SOMETHING FOR ${Q.name.toUpperCase()}`);
     gift.append(el('p', 'quiet', `He chooses what to do with it: keep it, give it to the frog, take it to the workshop bench, or wait.${Q.shelf ? ` He has ${Q.shelf} waiting to think about.` : ''}`));
@@ -256,7 +251,7 @@ export function renderWishes(view, L, el, ctx = {}) {
     box.append(el('p', 'k', `${w.name}${w.times > 1 ? ` (wished ${w.times} times)` : ''} · ${STATUS[w.status || 'open'] || w.status}`));
     if (w.why) box.append(el('p', '', w.why));
     if (w.reply) box.append(el('p', 'quiet', 'Told: ' + w.reply));
-    const text = document.createElement('input'); text.maxLength = 240; text.placeholder = w.status === 'granted' ? 'already came true' : 'what happened, or what to tell it (needed for "came true")';
+    const text = document.createElement('input'); text.maxLength = 240; text.placeholder = w.status === 'granted' ? 'already came true' : 'what happened, or what to tell him (needed for "came true")';
     box.append(text);
     for (const [action, label] of [['grant', 'it came true'], ['later', 'not yet'], ['decline', 'no']]) {
       const b = el('button', '', label);
@@ -267,7 +262,7 @@ export function renderWishes(view, L, el, ctx = {}) {
         try {
           const r = await fetch(ctx.mindUrl + '/wish-reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: w.id, action, text: text.value, key: key.value }) });
           const j = await r.json().catch(() => ({}));
-          if (r.ok) { ctx.setKey(key.value); msg.textContent = 'Told. It will find out.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+          if (r.ok) { ctx.setKey(key.value); msg.textContent = 'Told. He will find out.'; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
           else msg.textContent = j.error || 'That did not work.';
         } catch (e) { msg.textContent = 'Could not reach it just now.'; }
         b.disabled = false;

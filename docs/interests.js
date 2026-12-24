@@ -32,7 +32,7 @@ export function renderInterestsTab(view, data, L, el, ago, merge) {
   if (d.wants && d.wants.length) { const w = el('div', 'entry'); w.append(el('h2', '', 'WHAT HE WANTS')); for (const x of d.wants) w.append(el('p', '', cap(x.text))); view.append(w); }
   if (!now.length && !fresh.length) view.append(el('p', '', 'Nothing yet. He has not said he is interested in anything.'));
   for (const i of now) {
-    const b = el('div', 'entry'); b.append(el('h2', '', `${num(i.strength || 1)} \u00b7 ${trend(i, wake)}`), el('p', '', cap(i.name)));
+    const b = el('div', 'entry'); b.append(el('h2', '', cap(i.name)), el('p', 'k', `${num(i.strength || 1)} \u00b7 ${trend(i, wake)}`));
     const sp = spark(i.history); if (sp) b.append(sp);
     if (i.why) b.append(el('p', 'quiet', i.why));
     const did = doings(i.name, L);

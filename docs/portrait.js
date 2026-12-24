@@ -11,7 +11,7 @@ const canvas = document.createElement('canvas'); canvas.style.cssText = 'display
 function begin() {
   R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); stage = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, 1.7, 0.05, 30);
   stage.add(new THREE.HemisphereLight(0xfffbee, 0x8a7a5a, 2.1)); const s = new THREE.DirectionalLight(0xfff1d6, 2.3); s.position.set(2, 4, 4); stage.add(s); const b = new THREE.DirectionalLight(0xbfd4ff, 0.8); b.position.set(-3, 2, -3); stage.add(b);
-  const f = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ color: 0xcfc39a, roughness: 1 })); f.rotation.x = -1.5708; f.name = 'floor'; stage.add(f);
+  const f = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ color: 0x7f9f6d, roughness: 1 })); f.rotation.x = -1.5708; f.name = 'floor'; stage.add(f);
   let from = null; canvas.addEventListener('pointerdown', (e) => { from = e.clientX; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener('pointermove', (e) => { if (from !== null) { turn += (e.clientX - from) * 0.012; from = e.clientX; } }); canvas.addEventListener('pointerup', () => { from = null; });
 }
 // id: 'frog', 'quill' or a kind of visitor. get: gives the body as it stands on the island, to be copied (for the first two)

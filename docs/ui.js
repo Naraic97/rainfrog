@@ -11,6 +11,7 @@ import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzv';
 import { renderArt } from './art.js?v=20261221zzzzzzzv';
 import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzv';
 import { renderJourney, journeyNow } from './journey.js?v=20261221zzzzzzzv';
+import { page, inUse, dayCard, longText } from './pages.js?v=20261221zzzzzzzv';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzv';
 
 
@@ -91,8 +92,8 @@ function renderActivity() {
   if (!data.log.length) { view.append(el('p', 'quiet', 'Nothing has happened yet.')); return; }
   for (const e of data.log.slice().reverse().slice(0, 40)) {
     const box = el('div', 'entry');
-    const h = el('h2', '', (e.n ? `Reflection ${e.n}` : e.status === 'slept' ? 'Tried to reflect' : 'Reflection') + ` · ${ago(e.at)} · ${hhmm(e.at)}`);
-    h.append(el('span', 'badge ' + e.status, e.status === 'woke' ? 'done' : e.status === 'slept' ? 'missed' : 'unreadable'));
+    const h = el('h2', '', (e.n ? `Reflection ${e.n}` : e.status === 'slept' ? 'Tried to reflect' : 'Reflection') + `, ${ago(e.at)}`);
+    if (e.status !== 'woke') h.append(el('span', 'badge ' + e.status, e.status === 'woke' ? 'done' : e.status === 'slept' ? 'missed' : 'unreadable'));
     if (e.undone) h.append(el('span', 'badge undone', 'changes undone'));
     box.append(h);
     if (e.status === 'slept') {
@@ -101,20 +102,22 @@ function renderActivity() {
     } else if (e.status === 'unreadable') {
       box.append(el('p', '', 'The reply could not be read, so nothing changed.'));
     } else {
-      if (e.model) box.append(line('Thought with', el('span', '', e.model + (e.seconds ? ` (${e.seconds}s)` : ''))));
-      if (e.drift) box.append(line('Read about', el('span', '', e.drift)));
-      if (e.offerings && e.offerings.length) box.append(line('Gifts read:', ...e.offerings.map((f) => el('span', '', f))));
-      if (e.unlocked && e.unlocked.length) box.append(line('Unlocked:', ...e.unlocked.map((x) => el('span', '', x))));
-      if (e.plan && e.plan.length) box.append(line('Planned:', el('span', '', e.plan.join(' → '))));
-      if (e.lookedUp && e.lookedUp.length) box.append(line('Looked up at the cafe:', ...e.lookedUp.map((x) => el('span', '', x))));
-      if (e.interests && e.interests.length) box.append(line('Interests:', ...e.interests.map((x) => el('span', '', x))));
-      if (e.wrote && e.wrote.length) box.append(line('Wrote', ...e.wrote.map(fileLink)));
-      if (e.removed && e.removed.length) box.append(line('Removed', ...e.removed.map(fileLink)));
-      if (!(e.wrote && e.wrote.length) && !(e.removed && e.removed.length)) box.append(el('p', 'quiet', 'Changed nothing in its world.'));
-      if (e.turnedAway && e.turnedAway.length) { box.append(el('p', 'k', 'Turned away:')); for (const t of e.turnedAway) box.append(el('p', 'quiet', t)); }
-      if (e.undone) box.append(el('p', 'quiet', 'The browser check failed (' + (e.undone.problems || []).join('; ') + '), so its file changes were rolled back.'));
-      if (e.name) box.append(line('Name:', el('span', '', e.name)));
-      if (e.journal) box.append(el('p', '', e.journal));
+      if (e.journal) for (const x of e.journal.split(/\n\s*\n/)) box.append(el('p', '', x.trim()));
+      const how = el('details'); how.append(el('summary', '', 'How it went'));
+      if (e.model) how.append(line('Thought with', el('span', '', e.model + (e.seconds ? ` (${e.seconds}s)` : ''))));
+      if (e.drift) how.append(line('Read about', el('span', '', e.drift)));
+      if (e.offerings && e.offerings.length) how.append(line('Gifts read:', ...e.offerings.map((f) => el('span', '', f))));
+      if (e.unlocked && e.unlocked.length) how.append(line('Unlocked:', ...e.unlocked.map((x) => el('span', '', x))));
+      if (e.plan && e.plan.length) how.append(line('Planned:', el('span', '', e.plan.join(' → '))));
+      if (e.lookedUp && e.lookedUp.length) how.append(line('Looked up at the cafe:', ...e.lookedUp.map((x) => el('span', '', x))));
+      if (e.interests && e.interests.length) how.append(line('Interests:', ...e.interests.map((x) => el('span', '', x))));
+      if (e.wrote && e.wrote.length) how.append(line('Wrote', ...e.wrote.map(fileLink)));
+      if (e.removed && e.removed.length) how.append(line('Removed', ...e.removed.map(fileLink)));
+      if (!(e.wrote && e.wrote.length) && !(e.removed && e.removed.length)) how.append(el('p', 'quiet', 'Changed nothing in its world.'));
+      if (e.turnedAway && e.turnedAway.length) { how.append(el('p', 'k', 'Turned away:')); for (const t of e.turnedAway) how.append(el('p', 'quiet', t)); }
+      if (e.undone) how.append(el('p', 'quiet', 'The browser check failed (' + (e.undone.problems || []).join('; ') + '), so its file changes were rolled back.'));
+      if (e.name) how.append(line('Name:', el('span', '', e.name)));
+      box.append(how);
     }
     view.append(box);
   }
@@ -148,15 +151,15 @@ function renderMind() {
   const happy = Math.round(((mood + 1) / 2) * 100);
 
   const feel = el('div', 'entry');
-  feel.append(el('h2', '', 'HOW IT FEELS'));
+  feel.append(el('h2', '', 'HOW HE FEELS'));
   feel.append(el('p', '', `${feeling({ needs, chill: needs.warm })}, and ${N.word}`));
   const row1 = el('div', 'mrow'); row1.append(el('span', '', 'happiness'), meter(happy, happy > 55 ? '#6aa88a' : happy > 35 ? '#d6a74f' : '#c9684f'), el('b', '', `${happy}`));
   const row2 = el('div', 'mrow'); row2.append(el('span', '', 'stress'), meter(stress, stress < 30 ? '#6aa88a' : stress < 55 ? '#d6a74f' : '#c9684f'), el('b', '', `${stress}`));
-  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of its needs ${low > 1 ? 'are' : 'is'} running low.` : 'Nothing is running low right now.'), ...(N.why.length ? [el('p', 'quiet', `On his nerves: ${N.why.join('; ')}.`)] : []), ...(live && live.hurts && live.hurts.now.length ? [el('p', 'quiet', `Hurt: ${live.hurts.now.map((h) => h.text).join('; ')}.`)] : []));
+  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of his needs ${low > 1 ? 'are' : 'is'} running low.` : 'Nothing is running low right now.'), ...(N.why.length ? [el('p', 'quiet', `On his nerves: ${N.why.join('; ')}.`)] : []), ...(live && live.hurts && live.hurts.now.length ? [el('p', 'quiet', `Hurt: ${live.hurts.now.map((h) => h.text).join('; ')}.`)] : []));
   view.append(feel);
 
   const pri = el('div', 'entry');
-  pri.append(el('h2', '', 'WHAT IT NEEDS MOST'));
+  pri.append(el('h2', '', 'WHAT HE NEEDS MOST'));
   const order = Object.keys(needs).sort((a, b) => needs[a] - needs[b]);
   order.forEach((n, i) => {
     const v = Math.max(0, Math.min(100, needs[n]));
@@ -164,7 +167,7 @@ function renderMind() {
     const r = el('div', 'mrow');
     r.append(el('span', '', `${i + 1}. ${NEED_WORDS[n]}`), meter(v, v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f'), el('b', '', `${Math.round(v)}`));
     pri.append(r);
-    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : `${v < 40 ? 'Its first priority' : 'Next to run low'}: ${NEED_WORDS[n]}, empty in ${hoursWords(hrs)} if ignored. It would head for ${FIXES[n]}.`));
+    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : `${v < 40 ? 'His first priority' : 'Next to run low'}: ${NEED_WORDS[n]}, empty in ${hoursWords(hrs)} if ignored. He would head for ${FIXES[n]}.`));
   });
   view.append(pri);
 
@@ -176,7 +179,7 @@ function renderMind() {
   if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`));
   if (lastStatus && lastStatus.sleeping && L.dream && L.dream.text) now.append(el('p', 'q', `Dreaming: “${L.dream.text}”`));
   if (q.length) now.append(el('p', '', 'Plan: ' + q.slice(0, 5).map(stepWords).filter(Boolean).join(', then ')));
-  else now.append(el('p', 'quiet', 'Nothing planned. It is following its instincts and needs.'));
+  else now.append(el('p', 'quiet', 'Nothing planned. He is following his instincts and needs.'));
   const b = L.browsing;
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
@@ -186,40 +189,31 @@ function renderMind() {
   // skills are its interests, and what they unlock
   const skills = L.skills || skillList(data.interests.interests || [], (L.sim && L.sim.xp) || {}, skillExtra(data.interests.interests || []));
   const sk = el('div', 'entry');
-  sk.append(el('h2', '', 'WHAT IT IS GOOD AT'));
-  if (!skills.length) sk.append(el('p', 'quiet', 'Nothing yet. Its skills are whatever it becomes properly interested in, so they start when it picks something up.'));
+  sk.append(el('h2', '', 'WHAT HE IS GOOD AT'));
+  if (!skills.length) sk.append(el('p', 'quiet', 'Nothing yet. His skills are whatever he becomes properly interested in, so they start when he picks something up.'));
   for (const k of skills.slice(0, 10)) {
     const lv = k.level, nx = nextLevelXp(k.xp);
     const r = el('div', 'mrow');
     r.append(el('span', '', `${k.name}  L${lv}`), meter(nx ? ((k.xp - xpForLevel(lv)) / (nx - xpForLevel(lv))) * 100 : 100, '#6a8fb8'), el('b', '', nx ? '' : 'max'));
     sk.append(r);
   }
-  sk.append(el('p', 'quiet', 'Each interest is a skill. It gets better at one by using things that are about it, looking it up at the cafe, thinking about it, coming back to it and making things for it.'));
+  sk.append(el('p', 'quiet', 'Each interest is a skill. He gets better at one by using things about it, looking it up, thinking about it and making things for it.'));
   const can = [], locked = [];
   for (const kind of Object.keys(MAKE_REQS)) {
     const c = canMake(kind, skills);
     if (c.ok) can.push(kind); else locked.push(`${kind}: needs ${c.missing.join(' and ')}`);
   }
-  sk.append(el('p', '', 'It can make: ' + can.join(', ')));
+  sk.append(el('p', '', 'He can make: ' + can.join(', ')));
   const snd = canUnlock('sound', skills);
-  sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? `Its sound skill is level ${Math.max(1, soundLevel(skills))} of 5. It can write its own sounds, and better skill makes them richer.` : `It can only peep for now. To write its own sounds it needs ${snd.missing.join(' and ')}.`));
+  sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? `His sound skill is level ${Math.max(1, soundLevel(skills))} of 5. He can write his own sounds, and better skill makes them richer.` : `He can only peep for now. To write his own sounds he needs ${snd.missing.join(' and ')}.`));
   if (sound.names.length) {
-    const row = el('p', '', 'Sounds it has made:');
+    const row = el('p', '', 'Sounds he has made:');
     for (const n of sound.names.filter((x) => x !== 'wild' && x !== 'raincall' && x !== 'tongue' && x !== 'gulp')) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
     sk.append(row);
   }
   if (locked.length) { sk.append(el('p', 'k', 'Still locked:')); for (const l of locked) sk.append(el('p', 'quiet', l)); }
   view.append(sk);
 
-  const ints = [...(data.interests.interests || []), ...((L.interests || []).filter((x) => !(data.interests.interests || []).some((y) => y.name.toLowerCase() === String(x.name).toLowerCase())))];
-  const top = mergeInterests(ints).sort((a, b2) => (b2.strength || 0) - (a.strength || 0)).slice(0, 5);
-  const wants = data.interests.wants || [];
-  const int = el('div', 'entry');
-  int.append(el('h2', '', 'WHAT IT IS INTERESTED IN'));
-  if (!top.length) int.append(el('p', 'quiet', 'Nothing yet. These come from what it chooses to look up and think about.'));
-  for (const i of top) int.append(el('p', '', `${dots(i.strength || 1)}  ${i.name}`));
-  if (wants.length) { int.append(el('p', 'k', 'It wants:')); for (const w of wants.slice(0, 4)) int.append(el('p', '', w.text)); }
-  view.append(int);
 }
 
 let live = null; // what the always-on part last told us
@@ -236,7 +230,7 @@ function dayLog() {
   }
   for (const t of L.thoughts || []) out.push({ t: t.at, kind: 'thought', text: t.text, more: t.plan && t.plan.length ? 'then: ' + t.plan.join(', ') : '' });
   for (const g of L.gifts || []) {
-    out.push({ t: g.at, kind: 'note', text: `Someone left it a note: “${g.text}”` });
+    out.push({ t: g.at, kind: 'note', text: `Someone left him a note: “${g.text}”` });
     if (g.seenAt && g.reaction) out.push({ t: g.seenAt, kind: 'thought', text: g.reaction, more: 'in answer to the note' });
   }
   for (const c of L.creations || []) out.push({ t: c.madeAt, kind: 'make', text: `Made a ${c.kind}${c.name ? ` called “${c.name}”` : ''}${c.near ? ` near ${c.near}` : ''}` });
@@ -249,57 +243,30 @@ const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note
 
 function renderLife() {
   view.replaceChildren();
-  if (live) {
-    const m = live.mind || {};
-    view.append(el('p', 'quiet', `Running all the time. It thinks every so often when it is awake and has little planned${m.lastModel ? ` (last used ${m.lastModel})` : ''}. ${m.thinksToday || 0} live thoughts today.`));
-    if (m.lastError) view.append(el('p', 'quiet', 'The model was busy at its last try, so it is waiting a while before thinking again.'));
-    if (live.weather) view.append(el('p', 'quiet', `The weather on the island: ${weatherSentence(live.weather)}. Rain suits it; cold and heat wear it down.`));
-  }
   const entries = dayLog();
   if (!entries.length) { view.append(el('p', '', 'Nothing recorded yet.')); return; }
   const born = (data.state && data.state.born) || null;
   const diaries = new Map(((live && live.diary) || []).map((d) => [d.day, d]));
-  let lastDay = null, box = null;
-  const dayHeader = (k) => {
-    const start = k * ISLAND_DAY;
-    const label = `Island day ${born ? islandDay(start, born) : '?'} · ${new Date(start).toISOString().slice(5, 10)} ${new Date(start).toISOString().slice(11, 16)}–${new Date(start + ISLAND_DAY).toISOString().slice(11, 16)} UTC`;
-    const h = el('div', 'entry day');
-    h.append(el('h2', '', label));
-    const d = diaries.get(k);
-    if (d) { h.append(el('p', 'k', 'Its diary for the day:')); h.append(el('p', '', d.text)); }
-    return h;
-  };
-  for (const e of entries) {
-    const k = Math.floor(e.t / ISLAND_DAY);
-    if (k !== lastDay) { lastDay = k; view.append(dayHeader(k)); }
-    const row = el('div', 'logrow ' + e.kind);
-    row.append(el('span', 'when', new Date(e.t).toISOString().slice(11, 16)));
-    const body = el('div', 'what');
-    body.append(el('span', e.kind === 'thought' || e.kind === 'say' ? 'q' : '', e.text));
-    if (e.more) body.append(el('small', 'quiet', e.more));
-    if (KIND_LABEL[e.kind]) row.append(el('span', 'badge', KIND_LABEL[e.kind]));
-    row.append(body);
-    view.append(row);
-  }
+  const days = new Map(); for (const e of entries) { const k = Math.floor(e.t / ISLAND_DAY); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
+  const all = el('button', 'more', everyStep ? 'Show only what mattered' : 'Show every small step too'); all.type = 'button'; all.dataset.key = 'every'; all.addEventListener('click', () => { everyStep = !everyStep; show(current); }); view.append(all);
+  const at = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+  [...days].forEach(([k, list], n) => {
+    const start = k * ISLAND_DAY, d = diaries.get(k), kept = everyStep ? list : list.filter((e) => KIND_LABEL[e.kind]);
+    const label = `Island day ${born ? islandDay(start, born) : '?'}, ${new Date(start).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}, ${at(start)} to ${at(start + ISLAND_DAY)}`;
+    if (!kept.length && !d) return;
+    view.append(dayCard(el, label, d && d.text, () => kept.map((e) => {
+      const row = el('div', 'logrow ' + e.kind), body = el('div', 'what'), said = el('span', e.kind === 'thought' || e.kind === 'say' ? 'q' : '', e.text); row.append(el('span', 'when', at(e.t)));
+      body.append(said); { const m = longText(el, said, `log|${e.t}|${e.kind}`); if (m) body.append(m); } if (e.more) body.append(el('small', 'quiet', e.more));
+      row.append(el('span', 'badge', KIND_LABEL[e.kind] ? KIND_LABEL[e.kind].charAt(0).toUpperCase() + KIND_LABEL[e.kind].slice(1) : ''), body); return row;
+    }), n === 0, `${kept.length} thing${kept.length === 1 ? '' : 's'}`));
+  });
 }
-
-function renderJournal() {
-  view.replaceChildren();
-  const parts = data.journal.split(/^## /m).filter((p) => p.trim()).reverse();
-  if (!parts.length) { view.append(el('p', 'quiet', 'Nothing written yet.')); return; }
-  for (const p of parts) {
-    const lines = p.split('\n');
-    const box = el('div', 'entry');
-    box.append(el('h2', '', lines[0]), el('p', '', lines.slice(1).join('\n').trim()));
-    view.append(box);
-  }
-}
+let everyStep = false;
 
 function renderNotes() {
   view.replaceChildren();
-  view.append(el('p', 'quiet', 'What it keeps in mind between reflections.'));
-  const box = el('div', 'entry');
-  box.append(el('p', '', data.notes.trim() || 'Nothing yet.'));
+  const box = el('div', 'entry'); box.append(el('h2', '', 'What he keeps in mind'));
+  for (const l of (data.notes.trim() || 'Nothing yet.').split('\n')) if (l.trim() && !/^# /.test(l)) box.append(/^#/.test(l) ? el('h2', '', l.replace(/^#+\s*/, '')) : el('p', '', l.replace(/^\s*[-*]\s+/, '')));
   view.append(box);
 }
 
@@ -307,17 +274,18 @@ function renderWorld() {
   view.replaceChildren();
   renderWho(view, () => live, el, ago);
   const ab = el('div', 'entry');
-  ab.append(el('h2', '', 'UNLOCKS'));
+  ab.append(el('h2', '', 'WHAT IS OPEN TO HIM'));
   const wake = (data.abilities && data.abilities.wake) || 0;
   for (const a of data.abilities.list || []) {
-    ab.append(el('p', a.unlocked ? '' : 'quiet', (a.unlocked ? 'Unlocked: ' : `Reflection ${a.wake}: `) + a.label));
-    ab.append(el('p', 'quiet', a.desc));
+    ab.append(el('p', a.unlocked ? '' : 'quiet', (a.unlocked ? '' : `Not until reflection ${a.wake}: `) + a.label));
   }
   if (!(data.abilities.list || []).length) ab.append(el('p', 'quiet', 'Nothing recorded yet.'));
   view.append(ab);
+  renderTastes(view, live || {}, el);
+  renderHealth(view, live || {}, el);
   const box = el('div', 'entry');
-  box.append(el('h2', '', 'WHAT IT HAS ADDED'));
-  box.append(el('p', '', data.things.length ? `${data.things.length} thing${data.things.length === 1 ? '' : 's'}:` : 'It has not added anything yet.'));
+  box.append(el('h2', '', 'WHAT HE HAS ADDED'));
+  box.append(el('p', '', data.things.length ? `${data.things.length} thing${data.things.length === 1 ? '' : 's'}:` : 'He has not added anything yet.'));
   for (const t of data.things) { const p = el('p'); p.append(fileLink('docs/' + t)); box.append(p); }
   view.append(box);
 }
@@ -325,31 +293,42 @@ function renderWorld() {
 function renderGifts() {
   view.replaceChildren();
   renderWishes(view, live || {}, el, { mindUrl, getKey: keyGet, setKey: keySet });
-  renderTastes(view, live || {}, el);
-  renderHealth(view, live || {}, el);
-  view.append(el('p', 'quiet', 'Notes and things that have been left for it, and what it made of them.'));
   const list = ((live && live.gifts) || []).slice().reverse();
   if (!list.length) { view.append(el('p', '', 'Nothing has been left yet.')); return; }
   for (const g of list) {
     const box = el('div', 'entry');
-    const when = new Date(g.at).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-    box.append(el('h2', '', g.item ? `${when} · something left for it` : g.seenAt ? `${when} · read` : `${when} · waiting`));
+    const when = new Date(g.at).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).replace(' at ', ', ');
+    box.append(el('h2', '', g.item ? `${when}, something left for him` : g.seenAt ? when : `${when} (not read yet)`));
     box.append(el('p', '', g.text));
-    if (g.answer) box.append(el('p', '', 'It answered: ' + g.answer));
-    if (g.reaction) box.append(el('p', 'quiet', 'It thought: ' + g.reaction));
+    if (g.answer) box.append(el('p', '', 'He answered: ' + g.answer));
+    if (g.reaction) box.append(el('p', 'quiet', 'He thought: ' + g.reaction));
     view.append(box);
   }
 }
 
-const TABS = [['Journey', () => renderJourney(view, live, data, lastStatus, el, ago, () => button.click())], ['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['World', renderWorld], ['Art', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes]];
+const cap1 = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, plural = (n, w) => `${n || 'no'} ${w}${n === 1 ? '' : 's'}`;
+const paged = (name, band, parts) => [name, () => page(view, el, name, band, parts)];
+const TABS = [
+  ['Journey', () => renderJourney(view, live, data, lastStatus, el, ago, () => button.click())],
+  paged('Mind', () => { const t = ((live && live.thoughts) || []).at(-1); return [lastStatus ? `${cap1(lastStatus.label)}, feeling ${lastStatus.mood}` : 'His mind', t ? `“${clip(t.text, 220)}” (${ago(t.at)})` : '']; }, [
+    ['How he is', renderMind, /^(HOW HE FEELS|WHAT HE NEEDS MOST|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|DREAMS)$/], ['Skills', renderMind, /^WHAT HE IS GOOD AT$/], ['Interests', renderInterests], ['Things he keeps', renderMind, /^(IN HIS BURROW|WORKSHOP|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading and radio', renderMind, /^(RADIO|READING|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
+  paged('Quill', () => { const Q = live && live.quill; return Q ? [`${Q.name} is ${Q.activity || 'somewhere in the hedgerow'}`, `He and ${(live && live.name) || 'the frog'} ${Q.stage}. A hedgehog with a life of his own.`] : ['Quill', '']; }, [
+    ['Lately', quillTab, /^(WHAT HE HAS BEEN UP TO|WHAT QUILL MEANS TO DO|WHAT HE HAS BEEN THINKING|QUILL'S JOURNAL)$/], ['The two of them', quillTab, /^(FRIENDSHIP|WHAT THEY HAVE SAID TO EACH OTHER)$/], ['What he likes', quillTab, /^(WHAT HE IS INTO|WHAT HE HAS WATCHED|WHAT QUILL KEEPS|WHAT QUILL READ)$/], ['Talk to him', quillTab, /^(TALK TO|LEAVE SOMETHING FOR)/]]),
+  paged('Made', () => ['What he has made', `${cap1(plural(((live && live.art) || []).length, 'picture'))} and ${plural(((live && live.music && live.music.tunes) || []).length, 'tune')} so far.`], [['Pictures', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })]]),
+  paged('Diary', () => [data.state.born ? `Island day ${islandDay(Date.now(), data.state.born)}` : 'His days', metaEl.textContent.replace(/^island day \d+ · /, '').replace(/^./, (c) => c.toUpperCase()).replaceAll(' · ', ', ') + '.'], [['Day by day', renderLife, null, true], ['Reflections', renderActivity, null, true], ['Notes to himself', renderNotes, null, true]]),
+  paged('Island', () => ['The island', live && live.weather ? cap1(weatherSentence(live.weather)) + '.' : ''], [['Now', renderWorld]]),
+  paged('Gifts', () => ['Left for him', 'Notes, things and wishes, and what he made of them.'], [['Gifts', renderGifts]]),
+];
+function quillTab() { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }
 let current = 0;
 const GIFTS_TAB = TABS.findIndex((x) => x[0] === 'Gifts');
 function show(i) {
-  stopTune(); current = i; document.documentElement.classList.toggle('jwide', TABS[i][0] === 'Journey');
+  stopTune(); current = i; document.documentElement.classList.toggle('ongifts', i === GIFTS_TAB);
   [...tabsEl.children].forEach((b, j) => b.classList.toggle('on', j === i));
+  { const b = tabsEl.children[i]; if (b) tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2; }
   TABS[i][1]();
 }
-TABS.forEach(([label], i) => { const b = el('button', '', label); b.addEventListener('click', () => show(i)); tabsEl.append(b); });
+TABS.forEach(([label], i) => { const b = el('button', '', label); b.addEventListener('click', () => { show(i); panel.scrollTop = 0; }); tabsEl.append(b); });
 
 button.addEventListener('click', () => {
   const open = panel.classList.toggle('open');
@@ -448,7 +427,7 @@ function showMind() {
     const did = (live.events || []).filter((e) => e.kind === 'make' && e.label && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label);
     if (did.length) mindEl.append(el('small', '', `then he ${did.slice(0, 2).join(', and ')}`)); // what came of the thought, so it does not read as if it were still to do
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next.length ? ' · next: ' + next.join(', then ') : ''}`));
-  } else mindEl.append(el('small', '', 'no thoughts yet, it is just getting on with things'));
+  } else mindEl.append(el('small', '', 'no thoughts yet, he is just getting on with things'));
   renderQuillCard(document.getElementById('qcard'), live, el, ago, () => { panel.classList.add('open'); show(TABS.findIndex((x) => x[0] === 'Quill')); });
   const skl = document.getElementById('skillsline');
   if (skl) skl.textContent = (live.skills || []).slice(0, 4).map((k) => `${k.name} L${k.level}`).join(' · ');
@@ -517,7 +496,7 @@ window.addEventListener('frog-mind', (e) => {
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
   showMind();
-  if (panel.classList.contains('open') && ['Journey', 'Mind', 'Day log', 'Gifts', 'Interests', 'Quill'].includes(TABS[current][0])) show(current);
+  if (panel.classList.contains('open') && TABS[current][0] !== 'Made' && !inUse(view)) show(current);
 });
 // ---------- the radio lives in radioui.js ----------
 const radioUI = makeRadioUI({ getLive: () => live, getStatus: () => lastStatus });
@@ -572,17 +551,20 @@ window.addEventListener('frog-status', (e) => {
   if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
   wireMusic.live = live;
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
-  if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
+  if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 8000 && !inUse(view)) { renderMind.at = Date.now(); show(current); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Journey') journeyNow(live, s, ago);
   showCafe(s.mode === 'type' || !!s.atScreen);
   showRadio();
   showNow(s);
   if (live) showMind(); // keeps the "thought 3 min ago" fresh
   document.documentElement.classList.toggle('night', !!s.dark);
-  doingEl.textContent = `${s.label} · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`;
+  { const more = ` · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`; if (doingEl.dataset.was !== s.label + more) { doingEl.dataset.was = s.label + more; doingEl.replaceChildren(el('b', '', s.label), el('span', 'dot', ' · '), el('span', '', more.slice(3))); } }
+  const low = [];
   for (const n of Object.keys(NEED_ROWS)) {
     const v = Math.max(0, Math.min(100, n === 'warmth' ? (live && live.warm) ?? 70 : n === 'water' ? (live && live.water) ?? 70 : s.needs[n]));
     NEED_ROWS[n].style.width = v + '%';
+    if (v < 35) low.push(n);
     NEED_ROWS[n].style.background = v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f';
   }
+  { const e = document.getElementById('lowneeds'), t = low.length ? `Running low: ${low.join(', ')}` : ''; if (e && e.textContent !== t) e.textContent = t; }
 });

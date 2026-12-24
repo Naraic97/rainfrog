@@ -2,10 +2,6 @@
 // The frog cannot change this file.
 import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzv';
 const CSS = `
-.jwide #journal { width: min(1080px, 100vw); }
-.jwide #tabs { box-shadow: 0 -18px 0 #ecf1e9, 0 -36px 0 #ecf1e9, 0 -54px 0 #ecf1e9; } @media (min-width: 761px) { .jwide #tabs { margin: 0 -18px 8px; padding-left: 18px; padding-right: 18px; } }
-@media (min-width: 761px) and (max-width: 1440px) { .jwide.panelopen #hud, .jwide.panelopen #radiobox { visibility: hidden; } }
-@media (min-width: 901px) { .jwide.panelopen #side { right: 26px; z-index: 6; width: auto; } .jwide.panelopen #side #qcard, .jwide.panelopen #side #sound { display: none !important; } }
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
 .jy .now dl { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 9px 12px; margin: 14px 0 18px; } .jy dt { color: #c6d3c5; } .jy dd { margin: 0; overflow-wrap: anywhere; } .jy .where { color: #f0b98c; }

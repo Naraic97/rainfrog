@@ -32,6 +32,8 @@
   #mind small { display: block; color: #5d695e; font-size: 11px; margin-top: 2px; }
   .night #mind small { color: #dfe6dc; }
   .night #mind { text-shadow: 0 0 6px rgba(35,45,71,0.95); }
+  #doing b { font-weight: normal; } #lowneeds, #hudgo { display: none; }
+  #qcard, .night #qcard { background: rgba(36,57,46,.93) !important; border: 0 !important; color: #f2f5ec !important; } #qcard .act, #qcard q, #qcard h2 { color: #f2f5ec !important; } #qcard h2 small, #qcard small { color: #f0b98c !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; } #qcard .bond, #qcard .chips { display: none !important; } #qcard q { -webkit-line-clamp: 2 !important; }
   #needs { margin-top: 8px; display: inline-grid; grid-template-columns: 70px 90px; gap: 3px 8px; font-size: 11px; color: #5d695e; align-items: center; }
   #needs i { display: block; height: 5px; border-radius: 3px; background: #c4cfc1; overflow: hidden; }
   #needs b { display: block; height: 100%; border-radius: 3px; background: #6aa88a; }
@@ -156,27 +158,28 @@
   #bodytip { position: fixed; display: none; z-index: 4; max-width: 260px; pointer-events: none; padding: 8px 11px 9px; background: rgba(251,247,236,0.96); border: 1px solid #b9a97c; border-radius: 10px; box-shadow: 0 6px 18px rgba(40,30,20,0.22); font-size: 12.5px; color: #3b3326; }
   #bodytip b { font-size: 15px; font-weight: 600; margin-right: 8px; } #bodytip .mood { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #8a7448; }
   #bodytip p { margin: 3px 0 0; } #bodytip q { display: block; margin-top: 5px; font-style: italic; color: #4c4230; quotes: none; line-height: 1.38; } #bodytip small { display: block; margin-top: 4px; color: #7a6a4a; font-size: 11px; } #bodytip .hint { color: #a09070; font-style: italic; }
-  #sheet { position: fixed; display: none; left: 12px; top: 50%; transform: translateY(-50%); z-index: 3; width: 290px; max-height: min(78vh, 640px); overflow-y: auto; box-sizing: border-box; background: rgba(251,247,236,0.97); border: 1px solid #b9a97c; border-radius: 12px; box-shadow: 0 10px 30px rgba(40,30,20,0.28); font-size: 13px; color: #3b3326; }
-  #sheet .stabs { display: flex; gap: 4px; padding: 8px 8px 0; border-bottom: 1px solid #e0d5b8; position: sticky; top: 0; background: #fbf7ec; z-index: 2; }
-  #sheet .stabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: none; padding: 5px 14px; font: inherit; cursor: pointer; color: #7a6a4a; } #sheet .stabs button.on { background: #efe3c8; border-color: #d8c89c; color: #3b3326; font-weight: 600; }
+  #sheet { position: fixed; display: none; left: 12px; top: 50%; transform: translateY(-50%); z-index: 3; width: 290px; max-height: min(78vh, 640px); overflow-y: auto; box-sizing: border-box; background: #fbfcf8; border: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(40,30,20,0.28); font-size: 13px; color: #26302a; }
+  #sheet .stabs { display: flex; gap: 4px; padding: 8px 8px 0; position: sticky; top: 0; background: #24392e; z-index: 2; }
+  #sheet .stabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: none; padding: 5px 14px; font: inherit; cursor: pointer; color: #c6d3c5; } #sheet .stabs button.on { background: #35503f; color: #fff; }
   #sheet .stabs .x { margin-left: auto; font-size: 18px; line-height: 1; padding: 2px 8px; }
-  #sheet .sbody { padding: 10px 14px 14px; } #sheet h3 { margin: 0 0 4px; font-size: 17px; font-weight: normal; } #sheet h4 { margin: 12px 0 3px; font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: #8a7448; font-weight: 600; }
-  #sheet p { margin: 2px 0; line-height: 1.4; } #sheet .big { font-size: 14px; } #sheet .quiet, #sheet small { color: #7a6a4a; font-size: 11.5px; } #sheet small { display: block; } #sheet q { display: block; font-style: italic; line-height: 1.4; quotes: none; }
-  #sheet .arow { display: flex; gap: 10px; margin-top: 4px; align-items: baseline; } #sheet .arow .when { flex: 0 0 62px; color: #9a8a6a; font-size: 11px; } #sheet .arow .what { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
-  #sheet .srow { display: flex; justify-content: space-between; gap: 10px; margin-top: 3px; } #sheet .srow b { font-weight: normal; color: #b0793f; letter-spacing: 1px; font-size: 11px; white-space: nowrap; }
-  #sheet .needs2 { margin: 8px 0 0; display: grid; gap: 4px; } #sheet .nrow { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; font-size: 11.5px; color: #6a5d42; } #sheet .nrow i { height: 6px; border-radius: 3px; background: #e4dcc8; overflow: hidden; } #sheet .nrow b { display: block; height: 100%; background: #6aa88a; }
-  #sheet .more { margin-top: 14px; width: 100%; padding: 6px; border: 1px solid #b9a97c; border-radius: 8px; background: #f3ead2; font: inherit; cursor: pointer; } #sheet .more:hover { background: #ebdfbd; }
+  #sheet .sbody { padding: 10px 14px 14px; } #sheet h3 { margin: 0 0 4px; font-size: 17px; font-weight: normal; } #sheet h4 { margin: 12px 0 3px; font-size: 13px; color: #4f5c52; font-weight: normal; }
+  #sheet p { margin: 2px 0; line-height: 1.4; } #sheet .big { font-size: 14px; } #sheet .quiet, #sheet small { color: #4a564d; font-size: 12.5px; } #sheet small { display: block; } #sheet q { display: block; font-style: italic; line-height: 1.4; quotes: none; }
+  #sheet .arow { display: flex; gap: 10px; margin-top: 4px; align-items: baseline; } #sheet .arow .when { flex: 0 0 62px; color: #4f5c52; font-size: 12px; } #sheet .arow .what { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+  #sheet .srow { display: flex; justify-content: space-between; gap: 10px; margin-top: 3px; } #sheet .srow b { font-weight: normal; color: #2f6146; letter-spacing: 1px; font-size: 11px; white-space: nowrap; }
+  #sheet .needs2 { margin: 8px 0 0; display: grid; gap: 4px; } #sheet .nrow { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; font-size: 13px; color: #26302a; } #sheet .nrow i { height: 6px; border-radius: 3px; background: #c3cebf; overflow: hidden; } #sheet .nrow b { display: block; height: 100%; background: #2f6146; }
+  #sheet .more { margin-top: 14px; width: 100%; padding: 9px; border: 1px solid #2f6146; border-radius: 8px; background: none; color: #1f4530; font: inherit; cursor: pointer; } #sheet .more:hover { background: #ecf1e9; } #sheet .more + .more { margin-top: 8px; } #sheet .more.go { background: #d9752e; border-color: #d9752e; color: #1c1108; font-weight: bold; } #sheet .foot { margin-top: 12px; }
+  #sheet .shead { margin: -10px -14px 12px; padding: 4px 14px 14px; background: #24392e; color: #f2f5ec; } #sheet .shead h3 { font-size: 20px; line-height: 1.2; } #sheet .shead h3::first-letter { text-transform: uppercase; } #sheet .shead p { color: #f0b98c; } #sheet button:focus-visible { outline: 3px solid #d9752e; outline-offset: 2px; }
   @media (max-width: 900px) { #sheet { top: auto; bottom: 150px; transform: none; max-height: 55vh; left: 8px; width: calc(100vw - 16px); } }
   .mrow { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: center; margin: 3px 0; font-size: 13px; } .mrow b { font-weight: 500; text-align: right; }
   .meter { height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 4px; transition: width .6s; }
 </style>
 <style>#mnav,#mtoast{display:none}</style>
-<link rel="stylesheet" href="mobile.css?v=20261220d">
+<link rel="stylesheet" href="mobile.css?v=20261224b">
 </head>
 <body>
 <canvas id="scene"></canvas>
 <style>html.shot body > :not(canvas):not(script) { display: none !important; } html.shot canvas { position: fixed; inset: 0; }</style>
-<div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div></div>
+<div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div><p id="lowneeds"></p><div id="hudgo"></div></div>
 <div id="bubble"></div>
 <div id="qbubble"></div>
 <div id="nowbar"><b></b><span></span></div>
@@ -194,7 +197,7 @@
 <script type="module" src="world.js?v=20261221zzzzzzzv"></script>
 <script type="module" src="ui.js?v=20261221zzzzzzzvzzzzzzza"></script>
 <script type="module" src="layout.js?v=20261221zzzzzzzv"></script>
-<script src="mobile.js?v=20261224a" defer></script>
+<script src="mobile.js?v=20261224b" defer></script>
 <div id="audiocredit">Rain frog recording: <a href="https://xeno-canto.org/1162628" target="_blank" rel="noopener">Walter Wallner, XC1162628</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (shortened and filtered)</div>
 </body>
 </html>
