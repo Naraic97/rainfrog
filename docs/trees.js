@@ -1,7 +1,7 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
 import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzb';
-import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzb';
+import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzb';
 import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzb';
 export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
@@ -52,8 +52,8 @@ export const WILD_TREES = (() => {
   const P = PLACES, rand = wildDice, trees = [];
   const tryTree = (x, z, big) => {
     if (trees.some((t) => Math.hypot(t.x - x, t.z - z) < (big ? 1.25 : 2.1))) return;
-    const y = heightAt(x, z); if (y < -0.15) return;
-    trees.push({ x, z, y, s: big ? 1.45 + rand() * 0.95 : 0.8 + rand() * 0.8, pine: rand() > (big ? 0.42 : 0.55), rot: rand() * 6, big, up: big ? (1.35 + rand() * 0.3) : 0 }); // in the wood the branches start high, so there is a floor to walk on
+    const y = heightAt(x, z); if (plainHeight(x, z) < -0.15) return;
+    trees.push({ x, z, y, off: sandy(x, z) > 0.12, s: big ? 1.45 + rand() * 0.95 : 0.8 + rand() * 0.8, pine: rand() > (big ? 0.42 : 0.55), rot: rand() * 6, big, up: big ? (1.35 + rand() * 0.3) : 0 }); // in the wood the branches start high, so there is a floor to walk on
   };
   for (let i = 0; i < 900 && trees.length < 34; i++) { const a = rand() * 6.283, r = 2.7 + rand() * 4.6; const x = P.wood.x + Math.cos(a) * r, z = P.wood.z + Math.sin(a) * r, d = Math.hypot(x, z); if (d > 23.2 || d < 15.4) continue; if (Math.abs(x * P.wood.z - z * P.wood.x) / Math.hypot(P.wood.x, P.wood.z) < 1.35) continue; /* a way through between the trunks */ tryTree(x, z, true); }
   const wild = (x, z) => near(x, z, P.shore) > 6 && near(x, z, P.marsh) > 6.5 && near(x, z, P.ridge) > 5.5;

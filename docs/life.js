@@ -113,6 +113,9 @@ export const PLACES = {
   hollow: { wild: true, isle: true, name: 'the black hollow', x: 94.6, z: 22.6, look: 'a smooth dry hollow in the black rock, like the inside of an egg, with a ring of stones on the floor round old cold charcoal and rows of small marks scratched on the wall, and low down where it is driest a thin fur of fine white needles', uses: {
     nap: { doing: 'napping in the hollow in the black rock', minutes: 30, cooldown: 90, restores: { rest: 32, comfort: 8 } },
   } },
+  sands: { wild: true, name: 'the pale sand', x: 18.6, z: -10.2, look: 'a wide curve of soft pale sand going down so gently that it is hard to say where the land stops and the water starts, with stiff grass on the humps behind it, a wavy line of dry weed and shells, and rows of small ridges where the sand is wet', uses: {
+    dig: { doing: 'digging in the wet sand for cockles', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 10, comfort: 6 } },
+  } },
 };
 // what he has found by walking there, and what he calls it
 export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
@@ -953,6 +956,7 @@ function buildAct(s, intent, cap = Infinity) {
     if (dist(at, to) > 9 && !ashore(at)) { addWalk(openSpot({ x: to.x * 14.6 / r, z: to.z * 14.6 / r })); look(1, 'stopping to look at the ground ahead'); }
     addWalk(openSpot(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 })));
     addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
+    addDo({ ms: 15000, extra: { use: 'look', doing: 'looking back the way he came', cooldownKey: `stray:${intent.dir}`, cooldownMs: 6 * DAY } }); addDo({ ms: 10000, extra: { use: 'look', doing: 'looking back the way he came', cooldownKey: 'stray', cooldownMs: 5 * HOUR } });
   } else if (intent.a === 'sail') {
     // out on the water, on something that floats. `legs` is where the water takes him, and whether he is still on it or in the sea (worker/src/crossing.js decides)
     for (const l of (intent.legs || []).slice(0, 6)) { const to = { x: Number(l.x) || 0, z: Number(l.z) || 0 }, ms = Math.max(5000, (Number(l.minutes) || 1) * MIN); segs.push({ k: 'walk', start: cursor, end: cursor + ms, from: { ...at }, to, sail: l.swim ? 'swim' : 'raft', doing: String(l.doing || 'out on the water').slice(0, 80), ...(intent.craft && !l.swim ? { craft: String(intent.craft) } : {}) }); cursor += ms; at = to; }
@@ -1069,7 +1073,11 @@ function autopilot(s) {
     if (!inHome(s.pos)) return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow for the night' };
     return { a: 'work', x: HOME.x, z: HOME.z, minutes: 4, idle: true, doing: ['putting his home straight', 'keeping his feet warm under him, listening to the dark', 'going over his things by feel'][Math.floor(rnd(s.seed, t, 4) * 3)] };
   }
-  // nothing pressing: potter about. Mostly short strolls and visits, only now and then a proper sit.
+  // nothing pressing, a whole day in front of him and nothing the matter with him: now and then his feet simply keep going, some way that they have not gone lately
+  if (!ashore(s.pos) && daylight(t) > 0.55 && daylight(t + 20 * MIN) > 0.5 && NEEDS.every((n) => s.needs[n] >= 50) && !((s.cooldowns.stray || 0) > t) && !((s.cooldowns.explore || 0) > t) && !['storm', 'snow'].includes((weatherInfo(s.weather) || {}).kind) && (Number.isFinite(s.chill) ? s.chill : 70) >= 50 && rnd(s.seed, t, 11) < 0.16) {
+    const here = octant(s.pos.x, s.pos.z), ways = Object.keys(COMPASS).filter((d) => !((s.cooldowns[`stray:${d}`] || 0) > t)); if (ways.length) return { a: 'explore', dir: ways.includes(here) && Math.hypot(s.pos.x, s.pos.z) > 5 ? here : ways[Math.floor(rnd(s.seed, t, 12) * ways.length)] };
+  }
+  // potter about. Mostly short strolls and visits, only now and then a proper sit.
   const r = rnd(s.seed, t, 1);
   if (r < 0.5) return { a: 'amble' };
   if (r < 0.72) {

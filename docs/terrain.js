@@ -26,7 +26,7 @@ const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (
 export const KNOLL = out(PLACES.hill, 3.7);
 const FLAT = [
   { x: 0, z: 0, r: 3.2 },
-  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream' && !PLACES[id].isle).map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
+  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream' && id !== 'sands' && !PLACES[id].isle).map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
   { x: CAFE.c.x, z: CAFE.c.z, r: 5.6 },
   { ...out(PLACES.burrow, 2.7), r: 3.4 },
   { ...out(PLACES.hill, 3.7), r: 4.2 },
@@ -46,7 +46,14 @@ function rawHeight(x, z) {
 
 // the hill he looks out from: part of the ground, so he goes over it and not through it
 const knoll = (x, z) => 1.35 * (1 - smooth(0.3, 3.2, Math.hypot(x - KNOLL.x, z - KNOLL.z)));
-export const heightAt = (x, z) => (x > 45 ? isleHeight(x, z) : plainHeight(x, z) + knoll(x, z));
+export const heightAt = (x, z) => (x > 45 ? isleHeight(x, z) : withSand(x, z, plainHeight(x, z) + knoll(x, z)));
+// the beach: one long gentle slope of sand down into the sea, laid over the ground that was there, with low humps along the back of it
+export const SANDS = { x: PLACES.sands.x, z: PLACES.sands.z, r: 5.4 };
+export const sandy = (x, z) => 1 - smooth(SANDS.r - 1.2, SANDS.r + 1.8, Math.hypot(x - SANDS.x, z - SANDS.z) + 0.35 * Math.sin(x * 0.9 - z * 0.7));
+function withSand(x, z, h) {
+  const k = x < 8 || z > 0 ? 0 : sandy(x, z); if (k <= 0) return h; const r = Math.hypot(x, z), hump = 0.3 * smooth(18.6, 17, r) * (0.6 + 0.4 * Math.sin(x * 1.6 + z * 1.1));
+  const slope = (r < 23 ? 0.16 - 0.6 * smooth(17.6, 23.6, r) : -0.44 - 0.31 * smooth(23, 25, r)) + hump, at23 = 0.16 - 0.6 * smooth(17.6, 23.6, 23), y = r < 23 ? slope : at23 + (-0.75 - at23) * smooth(23, 25, r); return h * (1 - k) + y * k;
+}
 // ---------- the land over the water ----------
 // Black rock and black sand, low all round, with one steep hill that is open at the top. The pools lie in the soft ground at its foot.
 export const CONE = { x: 88.6, z: 15, r: 6.4, h: 2.7, rim: 1.9 };

@@ -2774,6 +2774,20 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
       L.applyNames({}); assert.notEqual(L.PLACES[id].name, 'the long quiet');
     }
   });
+  test('the beach: he finds it himself, it goes down gently into the sea, and nothing stands in it', async () => {
+    const G = await import('../docs/terrain.js'), T = await import('../docs/trees.js'), S = L.PLACES.sands, { atSea } = await import('./src/salt.js'), { mudAt } = await import('./src/mud.js'), u = Math.hypot(S.x, S.z), on = (r) => G.heightAt(S.x / u * r, S.z / u * r);
+    let t = now, sim = { ...L.initialState(t, 7), queue: M.parsePlan('explore northeast', 5).intents }, m = { events: [] }; for (let i = 0; i < 25 && !L.knows(sim, 'sands'); i++) { t += 60000; sim = L.advance(sim, t).state; ({ sim, m } = W.wildStep(sim, m, t)); }
+    assert.ok(L.knows(sim, 'sands')); assert.match(W.wildLines(sim, m, t).join(' '), /soft pale sand/); assert.equal(L.refusal({ ...sim, cooldowns: {}, needs: { ...sim.needs, belly: 40, curiosity: 40 } }, { a: 'use', place: 'sands' }), null);
+    for (let r = 18.6; r < 24.6; r += 0.2) assert.ok(on(r) >= on(r + 0.2) - 0.001 && on(r) - on(r + 0.2) < 0.09, `it goes down gently at ${r.toFixed(1)}`); assert.ok(on(21) > G.SEA_Y && on(24.4) < G.SEA_Y);
+    assert.ok(T.TREES.every((x) => Math.hypot(x.x - S.x, x.z - S.z) > 4.5)); assert.ok(atSea(S)); assert.equal(mudAt({}, 'sands'), 0); assert.ok(W.wildThing('sands', 'a handful of sand') && !W.wildThing('sands', 'a flint'));
+    assert.doesNotMatch(W.wildLines({ ...sim, pos: { x: S.x, z: S.z }, act: null }, {}, t).join(' '), /\b(glass|melt|quartz|cockles? are)\b/i, 'nobody tells him what it is good for');
+  });
+  test('left to himself on a good day he sometimes walks right out, a new way each time, and never at night or when he needs something', () => {
+    const noon = Date.parse('2026-06-20T08:10:00Z'), full = { belly: 74, rest: 90, social: 90, curiosity: 90, comfort: 90 }, run = (T, needs, days) => { const dirs = []; for (let seed = 1; seed <= days; seed++) { let s = { ...L.initialState(T, seed), needs: { ...needs }, weather: { kind: 'clear', tempC: 16, windKmh: 5 } }; for (let k = 0; k < 90; k++) { s = L.advance({ ...s, needs: { ...needs } }, T + k * 60_000).state; const g = ((s.act && s.act.segs) || []).find((x) => String(x.cooldownKey || '').startsWith('stray:')); if (g) { dirs.push(g.cooldownKey); break; } } } return dirs; };
+    const out = run(noon, full, 24); assert.ok(out.length >= 8, `he went ${out.length} times in 24`); assert.ok(new Set(out).size > 2, 'not always the same way');
+    assert.equal(run(noon, { ...full, belly: 40 }, 6).length, 0); assert.equal(run(Date.parse('2026-06-20T11:20:00Z'), full, 6).length, 0);
+    const near = W.wildLines({ ...L.initialState(noon, 7), pos: { x: 10.5, z: 4 } }, {}, noon).join(' '), knew = W.wildLines({ ...L.initialState(noon, 7), pos: { x: 10.5, z: 4 }, found: ['shore'] }, {}, noon).join(' '); assert.match(near, /comes again/); assert.doesNotMatch(near, /\b(sea|shore|beach|stones?)\b/); assert.doesNotMatch(knew, /comes again/);
+  });
   test('names are plain words; things from further out are only out there', () => {
     assert.equal(W.readName('The <b>Grumbling</b> Stones!'), 'The bGrumblingb Stones'); assert.equal(W.readName('none'), null);
     assert.ok(W.wildThing('ridge', 'a lump of chalk') && !W.wildThing('hill', 'a lump of chalk'));
