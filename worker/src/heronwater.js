@@ -20,18 +20,20 @@ export const WATERS = [
 const grown = new Map(); // what grows never moves, so each spot is looked at once
 const clearOfTrees = (p) => { const k = `${r2(p.x)},${r2(p.z)}`; if (!grown.has(k)) { if (grown.size > 4000) grown.clear(); grown.set(k, STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r)); } return grown.get(k); };
 const open = (p) => clearOfTrees(p) && life.openSpot(p) === p; // nothing that grows, was built or was made is in the way of a body there
+// on the way somewhere it may brush closer: the way round a thing goes right along the edge of the room a body needs, and its legs are thin
+export const passable = (p) => STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r - 0.15) && d2(life.clearSpot(p), p) < 0.15 && !life.inShed(p) && !life.inHome(p) && !life.inCafe(p, 0);
 const near = (l, p) => l.reduce((b, s) => { const d = d2(s, p); return !b || d < b.d ? { s, d } : b; }, null);
 export const waterOf = (p, m) => { let best = null; for (const w of WATERS) { if (!w.on(m)) continue; const n = near(w.spots, p); if (!best || n.d < best.d) best = { w, ...n }; } return best; };
 export const gapTo = (p, m) => waterOf(p, m).d;
 const samples = (a, b) => { const n = Math.max(1, Math.ceil(d2(a, b) / 0.2)); return Array.from({ length: n }, (_, i) => ({ x: a.x + ((b.x - a.x) * (i + 1)) / n, z: a.z + ((b.z - a.z) * (i + 1)) / n })); };
 export const openBetween = (a, b) => samples(a, b).every((p) => !life.inShed(p) && !life.inHome(p) && !life.inCafe(p, 0));
 
-// some of the way towards somebody: round what is in between, clear of everything, and never far from the water. Nothing, if there is no such way
-export function wayTo(at, to, most, m, far = 1.6) {
+// some of the way towards somebody: round what is in between and clear of everything. Nothing, if there is no such way
+export function wayTo(at, to, most) {
   const full = life.route(at, to);
   for (const k of [1, 0.6, 0.3]) {
     let left = most * k, a = at, ok = true; const out = [];
-    for (const p of full) { const d = d2(a, p); if (d < 0.01) continue; const u = Math.min(1, left / d), b = { x: a.x + (p.x - a.x) * u, z: a.z + (p.z - a.z) * u }; ok = ok && samples(a, b).every((q) => open(q) && gapTo(q, m) < far); out.push(b); left -= d; a = b; if (left <= 0.01 || !ok) break; }
+    for (const p of full) { const d = d2(a, p); if (d < 0.01) continue; const u = Math.min(1, left / d), b = { x: a.x + (p.x - a.x) * u, z: a.z + (p.z - a.z) * u }; ok = ok && samples(a, b).every(passable); out.push(b); left -= d; a = b; if (left <= 0.01 || !ok) break; }
     if (ok && out.length && d2(at, a) > 0.15) return out;
   }
   return null;
@@ -53,7 +55,7 @@ export function daily(h0, m, now, rnd) {
   for (let n = 0; n < 12 && t < now + AHEAD; n++) {
     const here = waterOf(at, m);
     if (here.d > 0.5) { // it has been up on the bank, and goes back in
-      const to = here.w.spots.slice().sort((a, b) => d2(a, at) - d2(b, at)).find(open) || here.s, way = life.route(at, to); if (d2(at, to) < 6 && way.every((p, i) => samples(i ? way[i - 1] : at, p).every(open))) { walk('back', way, 0.25); h = { ...h, water: here.w.id }; continue; }
+      const to = here.w.spots.slice().sort((a, b) => d2(a, at) - d2(b, at)).find(open) || here.s, way = life.route(at, to); if (d2(at, to) < 6 && way.every((p, i) => samples(i ? way[i - 1] : at, p).every(passable))) { walk('back', way, 0.25); h = { ...h, water: here.w.id }; continue; }
       add('hop', 7000, { path: [at, r3(to)] }); at = r3(to); h = { ...h, water: here.w.id }; continue;
     }
     if (h.water !== here.w.id) h = { ...h, water: here.w.id, since: t };

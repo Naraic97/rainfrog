@@ -4396,10 +4396,10 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   test('it does not fish a dry stream, and the page is told far enough ahead', async () => {
     const W = await import('./src/heronwater.js'); for (let v = 1; v <= 8; v++) await visit(v * 331, life.PLACES.workshop, (p, m, now) => { if (!p.fly) assert.ok(!['stream', 'bend'].includes(W.waterOf(p, m).w.id)); if (m.heron.phase === 'fishing' && now % MIN === 0) assert.ok(m.heron.segs.at(-1).end > now + 90_000); }, 0);
   });
-  test('it hunts him along the water and does not come up the island after him', async () => {
-    const W = await import('./src/heronwater.js'); let struck = 0;
-    for (let v = 1; v <= 16; v++) { const m = await visit(v * 613, life.PLACES.shallows, (p, m) => { if (!p.fly) { assert.ok(W.gapTo(p, m) < 1.7); assert.equal(life.openSpot(p), p); } }); struck += (m.heronKnown.hits || 0) + ((m.heron && m.heron.strikes) || 0); } assert.ok(struck > 0);
-    for (const at of [life.PLACES.workshop, life.PLACES.radio, life.PLACES.bugpatch, life.PLACES.puddle]) for (let v = 1; v <= 4; v++) { const m = await visit(v * 71, at, (p, m) => assert.notEqual(m.heron.phase, 'stalking')); assert.equal(m.heronKnown.hits, 0); }
+  test('it comes up the island after him too, round everything, and goes back to the water', async () => {
+    const W = await import('./src/heronwater.js'); let struck = 0, inland = 0, back = 0;
+    for (const at of [life.PLACES.shallows, life.standAt('hill'), life.PLACES.puddle, life.PLACES.log, life.PLACES.radio, life.PLACES.workshop]) for (let v = 1; v <= 12; v++) { let was = false; const m = await visit(v * 613, at, (p, m) => { if (p.fly) return; assert.ok(W.passable(p), `in something at ${p.x},${p.z}`); const off = W.gapTo(p, m) > 1.5; if (off) inland++; if (was && !off) back++; was = off; }); struck += (m.heronKnown.hits || 0) + ((m.heron && m.heron.strikes) || 0); }
+    assert.ok(struck > 0); assert.ok(inland > 0, 'never inland'); assert.ok(back > 0, 'never back');
   });
   test('strength comes slowly from use, goes again without it, and is shown nowhere', () => {
     let m = mind0(), t = DAY0; const swim = (now) => ({ ...sat(), act: { ...sat().act, segs: [{ k: 'do', use: 'swim', start: now - HR, end: now + HR, at: { x: 9, z: -8 }, planned: 2 * HR, doing: 'swimming' }] } });

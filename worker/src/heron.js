@@ -3,14 +3,14 @@
 // depends on what is in his hand, how near it is, how whole he is and how strong he has got. It cannot kill him and he cannot kill it. (How it looks is in docs/heron.js.)
 import * as life from '../../docs/life.js';
 import { heronAt } from '../../docs/heron-move.js';
-import { gapTo, daily, alight as comeDown, awayFrom, wayTo, openBetween } from './heronwater.js';
+import { daily, alight as comeDown, awayFrom, wayTo, openBetween } from './heronwater.js';
 import { alight } from './fire.js';
 import { hurt, load, handHurt, legHurt } from './injuries.js';
 import { bodyOf, harden } from './body.js';
 import { isArrow, isBow, isSpear, tipOf, bite, knock } from './points.js';
 
 const MIN = 60_000, H = 3600_000, KEEP = 400, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a = 0.04, b = 0.88) => Math.max(a, Math.min(b, v));
-export const REACH = 2, SEES = 9, BY = 2.6, FLY = 14_000, SOON = 30_000;
+export const REACH = 2, SEES = 9, FAR = 13, FLY = 14_000, SOON = 30_000;
 const NAME = 'the tall grey bird';
 const say = (m, now, label, text = null) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'heron', label, text }].slice(-KEEP) });
 const known = (m) => ({ visits: 0, fights: 0, won: 0, hits: 0, fed: 0, fear: 0, nextAt: 0, ...(m.heronKnown || {}) });
@@ -83,14 +83,14 @@ function decide(sim, m, now, rnd) {
     if (alarmed(o, now)) return { sim, m: o };
     const r = strike(sim, o, now, rnd, p, !h.seen); return r.hit ? { sim: r.sim, m: { ...r.m, heron: { ...r.m.heron, seen: now } } } : { sim: r.sim, m: alarm({ ...r.m, heron: { ...r.m.heron, seen: now } }, now) };
   }
-  const wants = !guarded && !h.hit && (h.strikes || 0) < 2 && !(h.lost && now < h.lost), range = K.visits <= 1 ? 4 : SEES - 4 * K.fear, byWater = gapTo(p, m) < BY; // it hunts along the water and does not come up the island after him
-  if (wants && byWater && d < range && rnd() < (still ? 0.3 : 0.85)) {
-    const way = wayTo(at, p, Math.min(1.7, d - REACH * 0.75), m), first = h.phase !== 'stalking'; if (!way) return { sim, m: o };
+  const wants = !guarded && !h.hit && (h.strikes || 0) < 2 && !(h.lost && now < h.lost), range = K.visits <= 1 ? 4 : FAR - 6 * K.fear; // it stands high, and sees what hops about on open ground from a good way off
+  if (wants && d < range && rnd() < (still ? 0.3 : 0.85)) {
+    const way = wayTo(at, p, Math.min(d > 5 ? 2.6 : 1.7, d - REACH * 0.75)), first = h.phase !== 'stalking'; if (!way) return { sim, m: { ...o, heron: { ...h, phase: 'fishing', lost: now + 4 * MIN } } }; // no way through to him: it gives him up and goes back to the water
     h = { ...go(h, way, now, 22_000, 'stalk'), phase: 'stalking' }; o = { ...o, heron: h };
     if (h.seen && first) { o = say(o, now, `${NAME} turned its head and began to walk, one slow foot at a time, towards him`); o = alarm(o, now); }
     return { sim, m: o };
   }
-  return { sim, m: h.phase === 'stalking' && (!wants || !byWater || d >= range) ? { ...o, heron: { ...h, phase: 'fishing' } } : o };
+  return { sim, m: h.phase === 'stalking' && (!wants || d >= range) ? { ...o, heron: { ...h, phase: 'fishing' } } : o };
 }
 
 // ---- what he does about it ----
