@@ -3795,3 +3795,17 @@ test('what he has set aside to dry he knows he has set aside, and does not do it
   assert.ok(!Tr.canTry(m, { ids: ['o50'], on: [], intent: 'to roll it into a bowl' }, T0).error); assert.ok(!Tr.canTry(m, { ids: ['o50'], on: [], intent: 'press my thumb into the lump to see how hard it is' }, T0).error, 'he may see how it is getting on');
   const l = M.asideLines(m, T0, () => 'soft')[0]; assert.match(l, /lump of soft clay, put there half a day ago. Just now it is soft/); assert.equal(M.asideLines({ ...m, workshop: { items: [] } }, T0, () => 'x').length, 0, 'gone, or made into something');
 });
+
+test('hunting in the pond he is in the water, and does not spin about', () => {
+  const at = life.PLACES.shallows, seg = { use: 'forage', start: T0, end: T0 + 12 * 24000, at: { x: at.x, z: at.z }, odds: 0.5 }; let last = null, turned = 0, wet = 0, n = 0;
+  for (let t = T0 + 4000; t < seg.end; t += 100) { const c = life.chaseAt(seg, t, 1337); n += 1; if (Math.hypot(c.x - 9.2, c.z + 8.6) <= 2.31) wet += 1; if (last && last.k === c.k && c.stage === 'chase' && last.stage === 'chase') { const d = Math.abs(Math.atan2(Math.sin(c.yaw - last.yaw), Math.cos(c.yaw - last.yaw))); if (d > 0.6) turned += 1; } last = c; }
+  assert.ok(wet / n > 0.98, `${wet / n}`); assert.ok(turned <= 18, `${turned} sudden turns`);
+});
+
+test('what is typed for him is the thing he named and nothing else, and a page about something else is no answer', async () => {
+  const Q = await import('./src/meant.js'), n = (t) => (Q.toRead(t) || {}).topic || null;
+  assert.equal(n('The clay test is done, and I want to try tying cut pieces criss-cross. First I will read on at the nook, then I will try the tying.'), null, 'he means his book'); assert.equal(n('I will read about knots, then try tying the sticks.'), 'knots'); assert.equal(n('I will look up what a kiln is, so I do not guess.'), 'kiln');
+  assert.equal(n('I will read about firing now and not guess. The clay is soft.'), 'firing clay'); assert.equal(n('I want to learn how rope is twisted from long fibres that come out of vines in the wood.'), null, 'too much to type'); assert.equal(n('How is glue made? I will look it up.'), 'glue');
+  assert.equal(Q.answers('nook try tying clay', { title: 'Silicon Valley', extract: 'Silicon Valley is the first global center for high technology. It is located in Santa Clara County.' }), false); assert.equal(Q.answers('firing clay', { title: 'Pottery', extract: 'Pottery is the process of forming vessels with clay, which are fired at high temperatures.' }), true); assert.equal(Q.answers('kiln', { title: 'Kiln', extract: '' }), true);
+  const m = Q.unread({ browsed: [{ title: 'Silicon Valley' }, { title: 'kiln' }], read: [{ title: 'Silicon Valley' }], lessons: [{ text: 'Silicon Valley: tall buildings' }, { text: 'x' }], events: [{ label: 'read about Silicon Valley at the cafe' }], browsing: { title: 'Silicon Valley' }, learned: ['nook Silicon Valley'], pages: { 'Silicon Valley': {}, Pottery: {} } }); assert.deepEqual([m.browsed.length, m.read.length, m.lessons.length, m.events.length, m.browsing, m.learned.length, Object.keys(m.pages).length], [1, 0, 1, 0, null, 0, 1]); assert.equal(Q.unread(m), m);
+});

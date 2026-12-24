@@ -41,3 +41,14 @@ outgoingLight = mix(outgoingLight, wSky, clamp(0.06 + wFres * 0.8, 0.0, 0.72)); 
   };
   m.customProgramCacheKey = () => 'rf-water'; return m;
 }
+
+// a ring on the water: soft at both edges, and gone before it gets to the bank
+export function ringMaterial(THREE, inner, pond) {
+  const m = new THREE.MeshBasicMaterial({ color: 0xe4f1f4, transparent: true, opacity: 0, depthWrite: false });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uPond = { value: new THREE.Vector3(pond.x, pond.z, pond.r) }; s.uniforms.uIn = { value: inner };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWld; varying float vRad;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRad = length(position.xy); vWld = (modelMatrix * vec4(position, 1.0)).xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uPond; uniform float uIn; varying vec2 vWld; varying float vRad;').replace('#include <color_fragment>', '#include <color_fragment>\n{ float e = (vRad - (1.0 + uIn) * 0.5) / ((1.0 - uIn) * 0.5), d = distance(vWld, uPond.xy); diffuseColor.a *= max(0.0, 1.0 - e * e); if (d < uPond.z + 3.0) diffuseColor.a *= 1.0 - smoothstep(uPond.z - 0.75, uPond.z - 0.2, d); }');
+  };
+  return m;
+}

@@ -1,8 +1,8 @@
 // Water that moves: the puddle itself (it grows a little in the rain), raindrop ripples on the pond and the puddle, splashes when the frog
 // goes into the water or sits in the puddle, and a drip trail while it swims. Only drawing, no data. The frog cannot change this file.
-import { waterMaterial } from './water.js?v=20261221zzzzzzb';
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzb';
-import { PLACES } from './life.js?v=20261221zzzzzzb';
+import { waterMaterial, ringMaterial } from './water.js?v=20261221zzzzzze';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzze';
+import { PLACES } from './life.js?v=20261221zzzzzze';
 
 export function makeWaterFx(THREE, scene, sky) {
   const g = new THREE.Group();
@@ -17,7 +17,7 @@ export function makeWaterFx(THREE, scene, sky) {
   // a pool of rings that spread and fade
   const rings = [];
   for (let i = 0; i < 18; i++) {
-    const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 44, 4), ringMaterial(THREE, 0.82, POND));
     m.rotation.x = -Math.PI / 2; m.visible = false; g.add(m);
     rings.push({ m, life: 0, max: 1, r0: 0.05, r1: 0.4, y: 0, op: 0.5 });
   }
@@ -50,12 +50,12 @@ export function makeWaterFx(THREE, scene, sky) {
       // raindrops land on the water
       if (wet && t > nextRain) {
         nextRain = t + 0.12 + Math.random() * 0.16;
-        if (Math.random() < 0.65) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (POND.r - 0.3); ring(POND.x + Math.cos(a) * r, WATER_Y + 0.035, POND.z + Math.sin(a) * r, 0.03, 0.3, 0.9, 0.45); }
+        if (Math.random() < 0.65) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (POND.r - 0.3); ring(POND.x + Math.cos(a) * r, WATER_Y + 0.01, POND.z + Math.sin(a) * r, 0.03, 0.3, 0.9, 0.45); }
         else { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * puddle.scale.x * 0.8; ring(P.x + Math.cos(a) * r, puddleY + 0.01, P.z + Math.sin(a) * r * 0.8, 0.03, 0.22, 0.8, 0.5); }
       }
       // going into or out of the pond: a splash, bigger when he is stronger at it
       const inNow = swimming > 0.35 ? 1 : 0;
-      if (inNow !== wasIn) { splash(frog.x, WATER_Y + 0.03, frog.z, 10 + level * 2, 0.9 + level * 0.12); ring(frog.x, WATER_Y + 0.04, frog.z, 0.2, 1.6, 1.3, 0.6); wasIn = inNow; }
+      if (inNow !== wasIn) { splash(frog.x, WATER_Y + 0.03, frog.z, 10 + level * 2, 0.9 + level * 0.12); ring(frog.x, WATER_Y + 0.01, frog.z, 0.2, 1.6, 1.3, 0.5); wasIn = inNow; }
       // swimming: drips off the strokes (more when he is a stronger swimmer)
       if (inNow && t > nextDrip) { nextDrip = t + (level >= 3 ? 0.35 : 0.7); splash(frog.x, WATER_Y + 0.05, frog.z, 2, 0.5); }
       // sitting in the puddle: now and then a little splash and a ring

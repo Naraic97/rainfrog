@@ -1,7 +1,7 @@
 // The pond: water that shimmers, lily pads, reeds on the bank, and ripples where the frog swims.
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzb';
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzb';
-import { REEDS } from './reeds.js?v=20261221zzzzzzb';
+import { ringMaterial, waterDisc, waterMaterial } from './water.js?v=20261221zzzzzze';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzze';
+import { REEDS } from './reeds.js?v=20261221zzzzzze';
 
 export function makePond(THREE, scene, sky) {
   const g = new THREE.Group();
@@ -52,7 +52,7 @@ export function makePond(THREE, scene, sky) {
   // ripples that follow the frog when it is in the water
   const rings = [];
   for (let i = 0; i < 3; i++) {
-    const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1.0, 56, 4), ringMaterial(THREE, 0.86, POND));
     m.rotation.x = -Math.PI / 2; m.visible = false; g.add(m); rings.push(m);
   }
   scene.add(g);
@@ -67,7 +67,7 @@ export function makePond(THREE, scene, sky) {
         m.visible = swimming > 0.3;
         if (!m.visible) return;
         const u = ((t * 0.7 + i / 3) % 1);
-        m.position.set(frogPos.x, WATER_Y + 0.03, frogPos.z);
+        m.position.set(frogPos.x, WATER_Y + 0.008, frogPos.z); // under the lily pads, not over them
         m.scale.setScalar(0.5 + u * 1.7);
         m.material.opacity = (1 - u) * 0.45;
       });

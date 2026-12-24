@@ -1107,7 +1107,7 @@ export function huntAt(seg, now, seed) {
 // He rummages under the weed, whatever was hiding there bolts, and he goes after one of them. Sometimes he gets it and sometimes it is
 // under the lily pads and gone. All of it follows from the clock, so everyone watching sees the same chase.
 export const CHASE_MS = 24000;
-const WATER = { x: 9.2, z: -8.6, r: 2.95 }; // the pond's middle, and how far out a tadpole will go (terrain.js)
+const IN_WATER = 2.3, WATER = { x: 9.2, z: -8.6, r: 2.95 }; // the pond's middle, and how far out a tadpole will go (terrain.js)
 const POND_MID = (() => { const p = PLACES.shallows, d = Math.hypot(WATER.x - p.x, WATER.z - p.z) || 1; return { x: p.x + ((WATER.x - p.x) / d) * 1.5, z: p.z + ((WATER.z - p.z) / d) * 1.5 }; })();
 // how likely a pounce is to land: better with practice at hunting or water, better still with something of his own to catch them in
 export function pondOdds(s) {
@@ -1122,10 +1122,10 @@ export function pondCount(seg, seed) { const tries = Math.floor((seg.end - seg.s
 // where he rummages in round k
 function rummageSpot(seg, k, seed) { const a = dice(seed, chaseKey(seg, k), 62) * 6.283, r = 0.25 + dice(seed, chaseKey(seg, k), 63) * 0.55; return { x: POND_MID.x + Math.cos(a) * r, z: POND_MID.z + Math.sin(a) * r }; }
 // where creature j of round k is, u through the round: hidden, then off in a zigzag. j = 0 is the one he is after.
-export function critterAt(seg, k, j, u, seed) {
+export function critterAt(seg, k, j, u, seed, zig = 0.2) {
   const s = rummageSpot(seg, k, seed), key = chaseKey(seg, k) * 7 + j, a0 = dice(seed, key, 64) * 6.283, turn = (dice(seed, key, 65) - 0.5) * 3.2;
   const f = smooth(0.22, 0.7, u), far = (1.5 + dice(seed, key, 66) * 0.5) * f, a = a0 + turn * f;
-  let x = s.x + Math.cos(a) * far + Math.cos(a + 1.571) * Math.sin(f * 15 + j) * 0.2 * f * (1 - f * 0.6), z = s.z + Math.sin(a) * far + Math.sin(a + 1.571) * Math.sin(f * 15 + j) * 0.2 * f * (1 - f * 0.6);
+  let x = s.x + Math.cos(a) * far + Math.cos(a + 1.571) * Math.sin(f * 15 + j) * zig * f * (1 - f * 0.6), z = s.z + Math.sin(a) * far + Math.sin(a + 1.571) * Math.sin(f * 15 + j) * zig * f * (1 - f * 0.6);
   const dx = x - WATER.x, dz = z - WATER.z, d = Math.hypot(dx, dz); if (d > WATER.r) { x = WATER.x + (dx / d) * WATER.r; z = WATER.z + (dz / d) * WATER.r; } // they keep to the water
   return { x, z, kind: dice(seed, key, 67) < 0.7 ? 'tadpole' : 'beetle', out: u > 0.215 };
 }
@@ -1135,13 +1135,14 @@ export function chaseAt(seg, now, seed) {
   const stage = u < 0.22 ? 'rummage' : u < 0.29 ? 'bolt' : u < 0.7 ? 'chase' : u < 0.76 ? 'pounce' : u < 0.9 ? (hit ? 'gulp' : 'miss') : 'wade';
   const spot = rummageSpot(seg, k, seed), at = (v) => {
     if (v < 0.29) return spot;
-    const c = critterAt(seg, k, 0, Math.max(0.22, Math.min(v, 0.76) - 0.045), seed), g = smooth(0.29, 0.4, v), x = spot.x + (c.x - spot.x) * g, z = spot.z + (c.z - spot.z) * g;
+    const c = critterAt(seg, k, 0, Math.max(0.22, Math.min(v, 0.76) - 0.045), seed, 0.03), g = smooth(0.29, 0.4, v), x = spot.x + (c.x - spot.x) * g, z = spot.z + (c.z - spot.z) * g;
     if (v < 0.9) return { x, z };
     const nx = k + 1 < n ? rummageSpot(seg, k + 1, seed) : seg.at, w = smooth(0.9, 1, v); return { x: x + (nx.x - x) * w, z: z + (nx.z - z) * w };
   };
-  const p = at(u), q = at(Math.min(0.999, u + 0.012)), first = k === 0 ? smooth(0, 0.12, u) : 1;
+  const keep = (o) => { const dx = o.x - WATER.x, dz = o.z - WATER.z, d = Math.hypot(dx, dz); return d > IN_WATER ? { x: WATER.x + (dx / d) * IN_WATER, z: WATER.z + (dz / d) * IN_WATER } : o; }; // the whole of him stays in the water while he is after something in it
+  const p = keep(at(u)), q = keep(at(Math.min(0.999, u + 0.012))), on = keep(at(Math.min(0.999, u + 0.07))), first = k === 0 ? smooth(0, 0.12, u) : 1;
   const c = critterAt(seg, k, 0, Math.min(u, 0.76), seed), speed = Math.hypot(q.x - p.x, q.z - p.z) / (0.012 * CHASE_MS / 1000);
-  return { k, u, hit, stage, kind: c.kind, x: seg.at.x + (p.x - seg.at.x) * first, z: seg.at.z + (p.z - seg.at.z) * first, speed, yaw: stage === 'rummage' ? Math.atan2(POND_MID.x - p.x, POND_MID.z - p.z) : speed > 0.05 && stage !== 'pounce' ? Math.atan2(q.x - p.x, q.z - p.z) : Math.atan2(c.x - p.x + 1e-4, c.z - p.z) };
+  return { k, u, hit, stage, kind: c.kind, x: seg.at.x + (p.x - seg.at.x) * first, z: seg.at.z + (p.z - seg.at.z) * first, speed, yaw: stage === 'rummage' ? Math.atan2(POND_MID.x - p.x, POND_MID.z - p.z) : stage !== 'pounce' && Math.hypot(on.x - p.x, on.z - p.z) > 0.12 ? Math.atan2(on.x - p.x, on.z - p.z) : Math.atan2(c.x - p.x + 1e-4, c.z - p.z) }; // he looks where he is going, and not at every flick of its tail
 }
 
 const FIDGETS = {

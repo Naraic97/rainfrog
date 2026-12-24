@@ -1,8 +1,8 @@
 // The radio on the page: the player bar, the dial (LW, MW and FM) and the sound. A visitor who switches the sound on hears what the frog
 // has on, or turns the dial and hears whatever really sits on that spot. Nothing here decides anything for the frog.
-import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261221zzzzzzb';
-import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261221zzzzzzb';
-import { weatherSentence } from './life.js?v=20261221zzzzzzb';
+import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261221zzzzzze';
+import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261221zzzzzze';
+import { weatherSentence } from './life.js?v=20261221zzzzzze';
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 

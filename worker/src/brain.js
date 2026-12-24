@@ -39,7 +39,7 @@ import * as fish from './fish.js';
 import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
 import * as joined from './joined.js';
-import { toRead, goAndRead, noIdle } from './meant.js';
+import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import { noticeLines } from './notice.js';
 import { dialWish } from './spots.js';
@@ -1124,6 +1124,8 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   const on = !isRead && /^\s*(?:wikipedia\s*:\s*)?(?:read|go|carry) on\b\s*(?:[:\-,]?\s*(?:with|to|at)?\s*(.*))?$/i.exec(topic), last = on && Object.entries(m.pages || {}).sort((a, b) => b[1].at - a[1].at)[0];
   if (on && !last) topic = fromInterest || 'rain frog';
   const page = await (browseFn(last ? `${last[1].source || 'wikipedia'}: ${last[0]}` : closed ? asked.q : on ? topic : topic, { paged: true, pages: Object.fromEntries(Object.entries(m.pages || {}).map(([k, v]) => [k, v.next])), ...(last ? { open: { title: last[0], next: last[1].next, heading: (on[1] || '').trim() }, noRetry: true } : {}), youtubeKey: env.YOUTUBE_API_KEY || '', reading: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.next])), finished: Object.fromEntries(Object.entries(m.reading || {}).map(([k, v]) => [k, v.done])) }));
+  // the screen came up with something else altogether: he sees that it is not what he asked for, and there is nothing in it to take away
+  if (fresh && !isRead && !on && !page.audio && !page.book && page.source !== 'youtube' && !answers(topic, page)) { const was = page.title; for (const k of Object.keys(page)) delete page[k]; page.title = null; page.extract = `Nothing about that. The screen put up a page called ${was}, which had nothing to do with it.`; }
   // a real recording is listened to, and what it sounded like is remembered
   let heard = m.heard || [];
   if (page.audio) {
