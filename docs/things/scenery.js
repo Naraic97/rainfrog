@@ -40,7 +40,7 @@ export default function (ctx) {
     const s = 0.7 + rand() * 0.8;
     placed++;
     if (underBuilding(x, z, 0.7 * s)) continue; // not through somebody's wall
-    if (Math.hypot(x - 2.97, z + 7.22) < 0.05) continue; // it filled the gap between the burrow and the pond, and sent him the long way round
+    if ([[2.97, -7.22], [9.23, 9.36]].some(([a, b]) => Math.hypot(x - a, z - b) < 0.05)) continue; // these filled the gaps toward the pond and the south, and sent him the long way round
     bushes.push({ x, z, y: heightAt(x, z) - 0.05 * s, s, r: 0.78 * s, turn: rand() * 6, shake: 0, px: 0, pz: 0 });
     addSolids([{ x, z, r: 0.12 * s, wide: false }]); // only the stems at the heart of it are in his way
   }

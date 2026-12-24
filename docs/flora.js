@@ -25,7 +25,7 @@ export function makeFlora(THREE, scene) {
     if (!free(x, z, 2.2)) continue;
     rocks.push({ x, z, y: heightAt(x, z), s: 0.35 + rand() * rand() * 1.6, rot: rand() * 6 });
   }
-  rocks.forEach((t) => { t.off = Math.hypot(t.x - 12.15, t.z + 0.5) < 0.05 /* it stood in the only near way to the old log */ || underBuilding(t.x, t.z, 0.66 * t.s + 0.35) || REEDS.some((q) => Math.hypot(q.x - t.x, q.z - t.z) < 0.6 * t.s + 0.12); }); // hidden, not removed, so the rest of the island stays where it is
+  rocks.forEach((t) => { t.off = [[12.15, -0.5], [8.3, 7.39]].some(([a, b]) => Math.hypot(t.x - a, t.z - b) < 0.05) /* one stood in the only near way to the old log, one in the way south */ || underBuilding(t.x, t.z, 0.66 * t.s + 0.35) || REEDS.some((q) => Math.hypot(q.x - t.x, q.z - t.z) < 0.6 * t.s + 0.12); }); // hidden, not removed, so the rest of the island stays where it is
   const rockM = new THREE.InstancedMesh(rockG, new THREE.MeshStandardMaterial({ color: 0x95948b, roughness: 0.95, vertexColors: true }), rocks.length);
   rocks.forEach((t, i) => { q.setFromEuler(e.set(rand() * 0.6, t.rot, rand() * 0.6)); m.compose(pos.set(t.x, t.y + 0.1 * t.s, t.z), q, sc.set(t.s * 1.3, t.s * 0.8, t.s).multiplyScalar(t.off ? 0.0001 : 1)); rockM.setMatrixAt(i, m); });
   scene.add(rockM);

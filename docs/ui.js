@@ -10,6 +10,7 @@ import { renderWho } from './whoshere.js?v=20261221zzzzzzzt';
 import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzt';
 import { renderArt } from './art.js?v=20261221zzzzzzzt';
 import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzt';
+import { renderJourney, journeyNow } from './journey.js?v=20261221zzzzzzzt';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzt';
 
 
@@ -340,11 +341,11 @@ function renderGifts() {
   }
 }
 
-const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['World', renderWorld], ['Art', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes]];
+const TABS = [['Journey', () => renderJourney(view, live, data, lastStatus, el, ago, () => button.click())], ['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['World', renderWorld], ['Art', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes]];
 let current = 0;
-const GIFTS_TAB = 3;
+const GIFTS_TAB = TABS.findIndex((x) => x[0] === 'Gifts');
 function show(i) {
-  stopTune(); current = i;
+  stopTune(); current = i; document.documentElement.classList.toggle('jwide', TABS[i][0] === 'Journey');
   [...tabsEl.children].forEach((b, j) => b.classList.toggle('on', j === i));
   TABS[i][1]();
 }
@@ -516,7 +517,7 @@ window.addEventListener('frog-mind', (e) => {
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
   showMind();
-  if (panel.classList.contains('open') && ['Mind', 'Day log', 'Gifts', 'Interests', 'Quill'].includes(TABS[current][0])) show(current);
+  if (panel.classList.contains('open') && ['Journey', 'Mind', 'Day log', 'Gifts', 'Interests', 'Quill'].includes(TABS[current][0])) show(current);
 });
 // ---------- the radio lives in radioui.js ----------
 const radioUI = makeRadioUI({ getLive: () => live, getStatus: () => lastStatus });
@@ -572,6 +573,7 @@ window.addEventListener('frog-status', (e) => {
   wireMusic.live = live;
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
+  if (panel.classList.contains('open') && TABS[current][0] === 'Journey') journeyNow(live, s, ago);
   showCafe(s.mode === 'type' || !!s.atScreen);
   showRadio();
   showNow(s);

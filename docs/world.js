@@ -447,7 +447,7 @@ renderer.setAnimationLoop(() => {
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
-      label: p.label, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: life.feeling(sim), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+      label: p.label, x: p.x, z: p.z, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: life.feeling(sim), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
     } }));
   }
 });

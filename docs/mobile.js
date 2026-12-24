@@ -4,7 +4,7 @@
   const root = document.documentElement;
   const nav = document.createElement('nav'); nav.id = 'mnav';
   const toast = document.createElement('div'); toast.id = 'mtoast';
-  const items = [['now', '🐸', 'Now'], ['Mind', '💭', 'Mind'], ['Activity', '📋', 'Log'], ['Art', '🎨', 'Art'], ['Gifts', '🎁', 'Gifts'], ['radio', '📻', 'Radio'], ['cafe', '☕', 'Cafe']];
+  const items = [['now', '🐸', 'Now'], ['Journey', '🧭', 'Journey'], ['Mind', '💭', 'Mind'], ['Activity', '📋', 'Log'], ['Art', '🎨', 'Art'], ['Gifts', '🎁', 'Gifts'], ['radio', '📻', 'Radio'], ['cafe', '☕', 'Cafe']];
   const btn = {};
   let toastT = 0;
   const say = (t) => { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2200); };

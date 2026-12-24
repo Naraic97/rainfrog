@@ -10,6 +10,7 @@ import { lookBack } from './trip.js';
 import { worldStep } from './worldstep.js';
 import { saveStep, listSaves, restore } from './saves.js';
 import { lookOver } from './watcher.js';
+import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
@@ -169,7 +170,7 @@ export class Frog {
     if (request.method === 'POST' && (url.pathname === '/saves' || url.pathname === '/restore')) return this.locked(() => this.copies(request, url.pathname));
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
-    if (url.pathname === '/state') { const now = Date.now(); let watch = []; try { watch = lookOver(sim, m, now); } catch (e) { console.error('could not look him over', e); } return new Response(leaner({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now), watch }, url.searchParams.get('have')), { headers: { 'Content-Type': 'application/json', ...CORS } }); }
+    if (url.pathname === '/state') { const now = Date.now(); let watch = []; try { watch = lookOver(sim, m, now); } catch (e) { console.error('could not look him over', e); } let journey = null; try { journey = journeyPublic(sim, m, now, watch); } catch (e) { console.error('could not join up his journey', e); } return new Response(leaner({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now), watch, journey }, url.searchParams.get('have')), { headers: { 'Content-Type': 'application/json', ...CORS } }); }
     return json({ ok: true });
   }
 
