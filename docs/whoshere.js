@@ -19,7 +19,7 @@ export function whoIsHere(live, now) {
   const v = life.visitorAt(now, seed); if (v && v.kind !== 'hedgehog') out.push({ who: `visitor:${v.kind}`, name: called(v.kind), doing: into(v.kind), where: whereabouts(v), left: v.end - now, at: v });
   const w = life.strayAt(sim, now); if (w) out.push({ who: `visitor:${w.kind}`, name: called(w.kind), doing: into(w.kind), where: whereabouts(w), left: w.end - now, at: w });
   const o = owlAt(now, seed, live.trees || {}); if (o) out.push({ who: 'visitor:owl', name: called('owl'), doing: o.perched ? `up in ${/^[aeiou]/.test(o.kind) ? 'an' : 'a'} ${o.kind} tree` : o.leaving ? 'flying off' : 'flying in', where: whereabouts(o), left: o.end - now, at: o });
-  const h = live.heron, b = h && heronAt(h, now); if (b && !b.gone) out.push({ who: 'visitor:heron', name: 'A heron', doing: h.phase === 'leaving' ? 'flying off' : b.fly ? 'flying in' : h.phase === 'stalking' ? 'stalking' : h.phase === 'eating' ? 'swallowing something' : 'fishing', where: whereabouts(b), left: 0, at: b });
+  const h = live.heron, b = h && heronAt(h, now); if (b && !b.gone) out.push({ who: 'visitor:heron', name: 'A heron', doing: h.phase === 'leaving' ? 'flying off' : b.fly ? 'flying in' : h.phase === 'stalking' ? 'stalking' : h.phase === 'eating' ? 'swallowing something' : { hop: 'flying over to other water', wade: 'wading', back: 'walking back to the water', swallow: 'swallowing something', rest: 'resting on one leg', preen: 'seeing to its feathers' }[b.do] || 'fishing', where: whereabouts(b), left: 0, at: b });
   return out;
 }
 // goes back to the island, with the view on whoever was pressed
