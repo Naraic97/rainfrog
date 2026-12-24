@@ -1,6 +1,6 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzs';
+import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzt';
 const CSS = `
 .jwide #journal { width: min(1080px, 100vw); }
 .jwide #tabs { box-shadow: 0 -18px 0 #ecf1e9, 0 -36px 0 #ecf1e9, 0 -54px 0 #ecf1e9; } @media (min-width: 761px) { .jwide #tabs { margin: 0 -18px 8px; padding-left: 18px; padding-right: 18px; } }
