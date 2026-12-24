@@ -3334,6 +3334,24 @@ test('the hill is ground he walks up, and a book opens at its first real page', 
   const p = M.nextPassage(`*** START OF THIS BOOK ***\nProduced by David Reed\n\nTABLE OF CONTENTS\n\nHOW THE WHALE\nHOW THE CAMEL\n\nCHAPTER ONE\n\n${story}\n\n${story.repeat(40)}`, 0, 300); assert.match(p.text, /^CHAPTER ONE Once upon/); assert.ok(p.next > 300);
 });
 
+test('nothing is used from across the island: he fetches the charcoal, has it on him, and marks the pot where the pot is', async () => {
+  const judge = '{"what_happens":"It left dark streaks on the pot.","used_up":[],"worn":[],"new_items":[],"effect":{},"catch":""}'; net({ model: () => ({ status: 200, body: okBody(judge) }) });
+  const W = life.PLACES.workshop, stand = (p) => ({ ...life.initialState(T0), pos: { x: p.x, z: p.z }, act: null, queue: [{ a: 'think' }] }), coal = { id: 'p23', name: 'A small piece of charcoal', note: 'black', x: 7.36, z: -3.81, y: 0.47, place: 'burrow', at2: 'in the burrow', leftAt: 1, at: 1, uses: 0 }, pot = { id: 'o56', name: 'crude clay pot', note: 'soft', where: 'shelf', from: 'pack', looked: 0, ignored: 0, at: 1 };
+  const base = { ...brain.emptyMind(), warm: 70, pack: [], packNext: 40, out: [coal], workshop: { nextId: 60, items: [pot] } }, req = { ids: ['p23', 'o56'], intent: 'rub the charcoal across the pot to see if it leaves a mark' };
+  for (const n of [0, 8]) { // with empty hands, and with a full pack
+    const m = { ...base, pack: Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `a round thing ${i}`, note: '', at: 1, uses: 0 })) }, home = stand(life.reachFor(coal, life.HOME));
+    const a = brain.aimTry(home, m, req, T0); assert.equal(a.pend.fetch, 'p23', 'in the burrow beside it, he picks it up first');
+    const r = await brain.tryStep(home, { ...m, pendingTry: a.pend }, T0 + 60_000, env());
+    assert.ok(r.m.pack.some((i) => i.id === 'p23'), 'it is on him'); assert.ok(!r.m.out.some((i) => i.id === 'p23')); assert.equal((r.m.tries || []).length, 0, 'nothing is marked from the burrow'); assert.equal(r.m.pendingTry.place, 'workshop'); assert.equal(r.sim.queue[0].place, 'workshop');
+    const still = await brain.tryStep(stand(life.PLACES.burrow), r.m, T0 + 120_000, env()); assert.equal((still.m.tries || []).length, 0);
+    const d = await brain.tryStep(stand(W), r.m, T0 + 300_000, env()); assert.equal(d.m.tries.length, 1); assert.equal(d.m.pendingTry, null); assert.ok(d.m.pack.length <= 8); assert.ok(d.m.workshop.items.some((i) => i.name === 'crude clay pot'));
+    assert.equal([...d.m.pack, ...d.m.workshop.items, ...d.m.out].filter((i) => /charcoal/.test(i.name)).length, 1, 'one piece, in one place'); if (!n) assert.ok(d.m.pack.some((i) => i.id === 'p23'), 'and he still has it');
+  }
+  // what is too big to carry he goes to, with the thing off the shelf in his pack
+  const big = { ...base, out: [{ ...coal, id: 'p34', name: 'a big heap of soft clay', x: 8, z: 8, y: 0, place: 'open', at2: 'on the ground' }] }, q = { ids: ['o56', 'p34'], intent: 'press the pot into the clay heap' }, b = brain.aimTry(stand(W), big, q, T0); assert.equal(b.pend.fetch, 'o56');
+  const c = await brain.tryStep(stand(W), { ...big, pendingTry: b.pend }, T0 + 60_000, env()); assert.ok(c.m.pack.some((i) => i.name === 'crude clay pot')); assert.match(c.m.pendingTry.spot, /clay/); assert.ok(!c.m.pendingTry.fetch); assert.ok(c.m.out.some((i) => i.id === 'p34'));
+});
+
 test('he works with what is on his shelves or lying about without carrying it first, several goes in a row, even with a full pack', async () => {
   const Tr = await import('./src/trial.js'), judge = '{"what_happens":"It worked, roughly.","used_up":["o4"],"worn":[],"new_items":[{"name":"a crude pointed stick","note":"scraped","traits":["sharp","long"]}],"effect":{},"catch":""}';
   net({ model: () => ({ status: 200, body: okBody(judge) }) });
