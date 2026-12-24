@@ -227,7 +227,7 @@ function draw() {
     const more = el('button', 'more', 'open his full page'); more.addEventListener('click', () => openTab('Quill')); body.append(more);
   }
 }
-function openTab(name) { $('journal').classList.add('open'); const b = [...$('tabs').children].find((c) => c.textContent === name); if (b) b.click(); closeSheet(); }
+function openTab(name) { if (!$('journal').classList.contains('open')) $('open').click(); const b = [...$('tabs').children].find((c) => c.textContent === name); if (b) b.click(); closeSheet(); }
 function closeSheet() { pinned = false; peer(null); sheet.style.display = 'none'; }
 window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } mode = w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });

@@ -3,7 +3,7 @@
 const CSS = `
 .jwide #journal { width: min(1080px, 100vw); background: #ecf1e9; }
 .jwide #tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; box-shadow: 0 -18px 0 #ecf1e9, 0 -36px 0 #ecf1e9, 0 -54px 0 #ecf1e9; }
-#gift { display: none; } .ongifts #gift { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; } .ongifts #gift .giftform { flex: 1 1 100%; max-width: 560px; }
+#gift { display: none; } .ongifts #gift { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; } .ongifts #gift > button { order: -1; } .ongifts #gift .giftform { flex: 1 1 100%; max-width: 560px; }
 .jwide #gift button { min-height: 44px; padding: 9px 16px; border: 1px solid #2f6146; border-radius: 8px; background: none; color: #1f4530; font: 14.5px Georgia, serif; text-decoration: none; cursor: pointer; } .jwide #gift > button.link { background: #d9752e; border-color: #d9752e; color: #1c1108; font-weight: bold; }
 @media (min-width: 761px) { .jwide #journal { padding-top: 12px; } .jwide #tabs { padding-right: 120px !important; top: -12px; }  .jwide #tabs { margin: 0 -18px 8px; padding: 4px 18px 8px; } .jwide #tabs button { font-size: 15px; padding: 7px 14px; border-radius: 8px; color: #3f4c42; } .jwide #tabs button.on { background: #24392e; border-color: #24392e; color: #fff; } }
 @media (min-width: 761px) and (max-width: 1440px) { .jwide.panelopen #hud, .jwide.panelopen #radiobox { visibility: hidden; } }

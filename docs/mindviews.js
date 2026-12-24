@@ -224,7 +224,7 @@ function drawCard(card, el, ago) {
   const label = qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label;
   card.classList.toggle('asleep', !!qa.asleep); card.classList.toggle('visiting', !!qa.visiting);
   card.replaceChildren();
-  const h = el('h2', '', Q.name); h.append(el('small', '', Q.stage));
+  const h = el('h2', '', Q.name); h.append(el('small', '', String(Q.stage).replace(/^(are|is) /, '')));
   const act = el('p', 'act'); act.append(el('i'), document.createTextNode(label));
   const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(3, Math.min(100, Q.bond)) + '%'; bar.append(fill);
   const bond = el('div', 'bond'); bond.append(bar, el('span', '', `friendship ${Q.bond}`));

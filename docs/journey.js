@@ -15,10 +15,12 @@ const CSS = `
 .jy .chips { display: flex; flex-wrap: wrap; gap: 7px; } .jy .chips span { border: 2px solid; border-radius: 6px; padding: 3px 9px; font-size: 13.5px; } .jy .foot { border-top: 1px solid #b3c0b0; padding-top: 14px; }
 .jy .pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 16px; } .jy .pick button { border: 1px solid #2f6146; border-radius: 8px; padding: 8px 13px; min-height: 44px; font: 14.5px Georgia, serif; background: none; color: #1f4530; cursor: pointer; } .jy .pick button[aria-pressed=true] { background: #2f6146; color: #fff; }
 .jy .day { border-top: 1px solid #c9d3c5; padding: 12px 0; } .jy .day h3 { font-weight: normal; font-size: 18px; margin-bottom: 6px; } .jy .ev { display: grid; grid-template-columns: 44px 76px minmax(0, 1fr); gap: 0 10px; align-items: baseline; padding: 4px 0; } .jy .ev time { font-size: 13.5px; color: #4f5c52; } .jy .ev p { overflow-wrap: anywhere; } .jy .ev b { font-size: 14px; } .jy .failed { color: #9a3f0a; } .jy .first, .jy .made { color: #2f6146; } .jy .found { color: #27566b; }
+.jy .sub { margin: 18px 0 6px !important; } .jy .use { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 0 28px; } .jy .use li { border-top: 1px solid #dbe3d7; padding: 6px 0; font-size: 14.5px; } .jy .use b { font-weight: normal; display: block; } .jy .use span { color: #4a564d; font-size: 14px; } .jy .use .got span { color: #2f6146; font-weight: bold; }
+.jy .explore { background: #d5e2dc; } .jy .ex { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 10px 28px; align-items: start; margin-top: 6px; } .jy .ex svg { width: 100%; display: block; margin-top: 14px; } .jy .spots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; } .jy .spot { background: #fbfcf8; border-radius: 10px; padding: 13px 15px; } .jy .spot h3 { font-weight: normal; font-size: 18px; } .jy .spot small { font-size: 13.5px; color: #4a564d; display: block; } .jy .spot p { margin: 6px 0; } @container (max-width: 700px) { .jy .ex { grid-template-columns: minmax(0, 1fr); } }
 .jy button:focus-visible { outline: 3px solid #d9752e; outline-offset: 2px; }
 @media (max-width: 760px) { .jy { margin: 0 -14px -24px; } .jy section { padding: 20px 16px 24px; } }
 `;
-let styled = false, open = null, pick = 'all', drawn = '', host = null;
+let styled = false, open = null, pick = 'all', land = 'new', drawn = '', host = null;
 const NS = 'http://www.w3.org/2000/svg', cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, list = (l) => (l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
 const word = (s) => new RegExp(`\\b(?:${s})\\b`, 'i');
 function svg(tag, o, text) { const e = document.createElementNS(NS, tag); for (const k of Object.keys(o)) e.setAttribute(k, o[k]); if (text) e.textContent = text; return e; }
@@ -27,11 +29,13 @@ const SHAPE = {
   burrow: [['path', { d: 'M-2.2 .9C-2-2.2 2-2.2 2.2 .9Z', fill: '#7b5b3f' }], ['path', { d: 'M-.8 .9C-.7-.7 .7-.7 .8 .9Z', fill: '#2c2119' }]], workshop: [['path', { d: 'M-2.7-.6L0-2.5L2.7-.6Z', fill: '#8a4b32' }], ['rect', { x: -2.1, y: -0.6, width: 4.2, height: 2, fill: '#d9b98a' }]],
   cafe: [['path', { d: 'M-2.5-.6L0-2.4L2.5-.6Z', fill: '#b5483a' }], ['rect', { x: -2, y: -0.6, width: 4, height: 1.9, fill: '#efe6d2' }]], pond: [['ellipse', { rx: 3, ry: 2.6, fill: '#5f97a3' }]], puddle: [['ellipse', { rx: 1.6, ry: 1, fill: '#6ea3ac' }]], hill: [['path', { d: 'M-2.4 .9C-1.8-2 1.8-2 2.4 .9Z', fill: '#6f905d' }]], shrine: [['path', { d: 'M-1 .9L0-1.3L1 .9Z', fill: '#e2decf' }]], berrybush: [['circle', { r: 1.2, fill: '#4f7446' }], ['circle', { cx: -0.4, cy: -0.3, r: 0.25, fill: '#a8324a' }], ['circle', { cx: 0.4, cy: 0.3, r: 0.25, fill: '#a8324a' }]],
 };
-function map(L) {
+function map(L, all = null) {
   const s = svg('svg', { viewBox: '-26 -25.5 52 51', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.7 }), sim = (L && L.sim) || {}; applyNames(sim);
   s.append(svg('ellipse', { cx: 0.3, cy: 1, rx: 24.4, ry: 24.2, fill: '#182820' }), svg('circle', { r: 24, fill: '#7f9f6d' }), svg('circle', { r: 14.4, fill: '#a3c08d' }));
   const seen = [...Object.keys(SHAPE), ...(sim.found || [])].filter((id) => PLACES[id] && !PLACES[id].isle), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8 }, side = { puddle: -1.4, berrybush: 1.6 }, words = [];
   for (const id of seen) { const q = PLACES[id], g = svg('g', { transform: `translate(${q.x} ${q.z})` }); for (const [t, o] of SHAPE[id] || [['circle', { r: 0.6, fill: '#e2decf' }]]) g.append(svg(t, o)); words.push(svg('text', { x: q.x + (side[id] || 0), y: q.z + (drop[id] === undefined ? 3 : drop[id]), 'text-anchor': 'middle', fill: '#16211a' }, (sim.names || {})[id] || q.name.replace(/^the (?:internet |offering |pond )?/, ''))); s.append(g); }
+  if (all) for (const p of all.filter((x) => x.wild && !x.isle && !x.been)) { s.append(svg('circle', { cx: p.x, cy: p.z, r: 1.7, fill: '#24392e', 'fill-opacity': 0.25, stroke: '#24392e', 'stroke-width': 0.3, 'stroke-dasharray': '0.8 0.6' })); words.push(svg('text', { x: Math.max(-16, Math.min(16, p.x)), y: p.z > 15 || p.x > 15 ? p.z - 2.5 : p.z + 3.4, 'text-anchor': 'middle', fill: '#16211a', 'font-style': 'italic' }, p.name.replace(/^the /, ''))); }
+  if (all) { s.append(...words); return s; }
   const me = svg('g', { id: 'jme' }); for (const [t, o] of [['circle', { r: 2.4, fill: 'none', stroke: '#fff6dc', 'stroke-width': 0.32 }], ['ellipse', { rx: 1.5, ry: 1.25, fill: '#b98a55' }], ['ellipse', { cy: 0.45, rx: 1, ry: 0.7, fill: '#ead2a6' }], ['circle', { cx: -0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }], ['circle', { cx: 0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }]]) me.append(svg(t, o));
   s.append(me, ...words); return s;
 }
@@ -56,7 +60,7 @@ export function renderJourney(view, L, data, status, el, ago, close) {
   for (const i of mem.interests || []) if (!wake || !i.last || i.last >= wake - 12) add(i); for (const i of L.interests || []) if (!(mem.interests || []).some((x) => String(x.name).toLowerCase() === String(i.name).toLowerCase())) add(i);
   const P = J.paths, [into] = share(P, [...ints.values()].sort((a, b) => (b.strength || 0) - (a.strength || 0) || (b.last || 0) - (a.last || 0))), skills = L.skills || [], [good, company] = share(P, skills);
   if (open === null) open = (P.find((p) => J.key && p.steps.some((s) => s.is === 'next' && s.label === J.key.label)) || P.find((p) => p.tone === 'busy') || P[0]).id;
-  const key = cache([J.paths, J.key, J.stuck, J.story.length, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], open, pick]);
+  const key = cache([J.paths, J.key, J.stuck, J.story.length, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], J.places && [J.places.count, J.places.isle, J.places.sea], open, pick, land]);
   if (key === drawn && host && host.isConnected) { journeyNow(L, status, ago); return; }
   const focus = document.activeElement && document.activeElement.id, top = view.parentElement ? view.parentElement.scrollTop : 0; drawn = key;
   const again = () => renderJourney(view, L, data, status, el, ago, close), btn = (id, f) => { const b = el('button'); b.type = 'button'; b.id = id; b.addEventListener('click', f); return b; }, root = el('div', 'jy');
@@ -79,17 +83,25 @@ export function renderJourney(view, L, data, status, el, ago, close) {
         col('What he\'s made →', p.made.length ? cap(list(p.made)) : 'Nothing yet', '');
         col('What comes next', p.next ? cap(p.next) : 'Every craft on this path is found out', p.after.length ? `After that: ${p.after.join(', ')}` : '');
         d.append(c); if (p.missing) { const m = el('p', 'miss'); m.append(el('strong', '', 'What\'s missing: '), p.missing); d.append(m); }
-        const chips = el('div', 'chips'); if (!p.missing) chips.style.marginTop = '14px'; for (const x of p.steps) { const e = el('span', x.is, x.label + (x.is === 'next' ? ' (next)' : '')); if (x.by) e.title = `Shown by: ${x.by}`; chips.append(e); } d.append(chips); box.append(d);
+        const chips = el('div', 'chips'); if (!p.missing) chips.style.marginTop = '14px'; for (const x of p.steps) { const e = el('span', x.is, x.label + (x.is === 'next' ? ' (next)' : '')); if (x.by) e.title = `Shown by: ${x.by}`; chips.append(e); } d.append(chips);
+        if ((p.use || []).length) { const u = el('ul', 'use'); for (const x of p.use) { const li = el('li', x.has ? 'got' : ''); li.append(el('b', '', cap(x.what)), el('span', '', x.has ? 'he has some' : !x.where.length ? 'not to be had just now' : `${x.known ? 'by' : 'he has not been there yet:'} ${x.where.join(' and ')}`)); u.append(li); } d.append(el('h3', 'sub', 'What it is made from, and where it is'), u); }
+        if ((p.helps || []).length) { const u = el('ul', 'use'); for (const x of p.helps) { const li = el('li', x.is ? 'got' : ''); li.append(el('b', '', cap(x.what)), el('span', '', `helps with ${x.to} (${x.path})`)); u.append(li); } d.append(el('h3', 'sub', 'How it helps his other paths'), u); } box.append(d);
       }
       s.append(box);
     }
     if (company.length) s.append(el('p', 'foot', `About company, and not making: ${list(company.map((x) => x.name.toLowerCase()))}.`)); root.append(s); }
+  // where he has been, and what is still out there
+  if (J.places) { const W = J.places, s = el('section', 'explore'), g = el('div', 'ex'), right = el('div'), row = el('div', 'pick'), sets = { new: ['Not found yet', W.list.filter((p) => p.wild && !p.isle && !p.been)], been: ['Been there', W.list.filter((p) => p.wild && p.been)], home: ['Near home', W.list.filter((p) => !p.wild)], sea: ['Over the sea', W.list.filter((p) => p.isle)] };
+    if (!sets[land][1].length) land = sets.new[1].length ? 'new' : 'been'; s.append(el('h2', '', `He has found ${W.count[0]} of the ${W.count[1]} wild places`), el('p', '', `There is another island over the sea with ${W.isle[1]} more. ${W.sea}`));
+    for (const [k, [t, l]] of Object.entries(sets)) { if (!l.length) continue; const b = btn(`jw-${k}`, () => { land = k; again(); }); b.textContent = `${t} (${l.length})`; b.setAttribute('aria-pressed', String(land === k)); row.append(b); }
+    const u = el('div', 'spots'); for (const p of sets[land][1]) { const d = el('div', 'spot'); d.append(el('h3', '', cap(p.his || p.name)), el('small', '', [p.his ? p.name : '', p.isle ? '' : `${p.way} of the middle`, p.wild ? (p.been ? 'he has been there' : 'he has not been there') : ''].filter(Boolean).join(', ')), el('p', '', cap(list(p.has)) + '.')); if (p.serves.length) d.append(el('small', '', `Good for: ${list(p.serves.map((x) => x.toLowerCase()))}`)); u.append(d); }
+    right.append(row, u); g.append(map(L, W.list), right); s.append(g); root.append(s); }
   // his story, newest first
   { const s = el('section', 'story'), row = el('div', 'pick'), names = { first: 'First', made: 'Made', failed: 'Failed', found: 'Found out' }; s.append(el('h2', '', 'His story so far'));
     for (const [k, t] of [['all', 'Everything'], ['first', 'Firsts'], ['made', 'Made'], ['failed', 'Failures'], ['found', 'Discoveries']]) { const b = btn(`jf-${k}`, () => { pick = k; again(); }); b.textContent = t; b.setAttribute('aria-pressed', String(pick === k)); row.append(b); } s.append(row);
     let day = null, box = null; const evs = J.story.filter((e) => pick === 'all' || e.kind === pick).slice().reverse(); if (!evs.length) s.append(el('p', '', 'Nothing of that kind yet.'));
     for (const e of evs) { const t = new Date(e.at), k = t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); if (k !== day) { day = k; box = el('div', 'day'); box.append(el('h3', '', k)); s.append(box); } const r = el('div', 'ev'); r.append(el('time', '', t.toISOString().slice(11, 16)), el('b', e.kind, names[e.kind] || cap(e.kind)), el('p', '', e.text)); box.append(r); }
     root.append(s); }
-  host = root; view.replaceChildren(root); if (view.parentElement) view.parentElement.scrollTop = top; if (focus && /^j[pfg]/.test(focus)) { const f = document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }
+  host = root; view.replaceChildren(root); if (view.parentElement) view.parentElement.scrollTop = top; if (focus && /^j[pfgw]/.test(focus)) { const f = document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }
   journeyNow(L, status, ago);
 }

@@ -428,7 +428,7 @@ function showMind() {
     if (did.length) mindEl.append(el('small', '', `then he ${did.slice(0, 2).join(', and ')}`)); // what came of the thought, so it does not read as if it were still to do
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next.length ? ' · next: ' + next.join(', then ') : ''}`));
   } else mindEl.append(el('small', '', 'no thoughts yet, he is just getting on with things'));
-  renderQuillCard(document.getElementById('qcard'), live, el, ago, () => { panel.classList.add('open'); show(TABS.findIndex((x) => x[0] === 'Quill')); });
+  renderQuillCard(document.getElementById('qcard'), live, el, ago, () => { if (!panel.classList.contains('open')) button.click(); show(TABS.findIndex((x) => x[0] === 'Quill')); });
   const skl = document.getElementById('skillsline');
   if (skl) skl.textContent = (live.skills || []).slice(0, 4).map((k) => `${k.name} L${k.level}`).join(' · ');
 }
