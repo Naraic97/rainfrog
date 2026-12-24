@@ -676,7 +676,7 @@ test('at the bench it asks the model what to do with what is there, once a visit
   const a = await ws.workshopStep(sim, m, T0 + 1000, env());
   assert.match(calls.model[0].body.contents[0].parts[0].text, /jar of mismatched buttons/);
   assert.ok(a.events.some((e) => e.kind === 'workshop' && /buttons/.test(e.label)));
-  assert.match(a.workshop.items.find((i) => i.id === 's1').note, /says keep/);
+  assert.match(a.workshop.items.find((i) => i.id === 's1').seen, /says keep/); assert.match(a.workshop.items.find((i) => i.id === 's1').note, /^Some are shell/);
   await ws.workshopStep(sim, a, T0 + 2000, env());
   assert.equal(calls.model.length, 1, 'once per visit');
   // an empty bench needs no thinking at all
@@ -3885,7 +3885,8 @@ test('what he writes at the bench is whole, says how a thing came to be, and doe
   const d = sh.parseDecision(`ACTION: investigate\nITEM: s0\nRESULT: ${long}`); assert.match(d.result, /none of its own\.$/); assert.equal(sh.whole('Short one.', 300), 'Short one.');
   let w = { items: [{ id: 's0', name: 'flat stone', note: '', where: 'bench', at: 1, looked: 0, ignored: 0 }, { id: 's1', name: 'speaker', note: '', where: 'bench', at: 1, looked: 0, ignored: 0 }], history: [], nextId: 3 };
   w = sh.applyDecision(w, sh.parseDecision('ACTION: combine\nITEM: s0\nWITH: s1\nNEW: stone-footed speaker\nRESULT: I set the speaker on the stone and it stands.'), 5).w; const it = w.items[0]; assert.deepEqual([it.src.by, it.src.how], ['made', 'by putting flat stone together with speaker']);
-  for (const x of ['It hums.', 'It is cold.', 'It is a fish.', 'It is the moon.']) w = sh.applyDecision(w, sh.parseDecision(`ACTION: investigate\nITEM: ${it.id}\nRESULT: ${x}`), 6).w; assert.equal(w.items[0].note, 'It is cold.');
+  for (const x of ['It hums.', 'It is cold.', 'It is a fish.', 'It is the moon.']) w = sh.applyDecision(w, sh.parseDecision(`ACTION: investigate\nITEM: ${it.id}\nRESULT: ${x}`), 6).w; assert.deepEqual([w.items[0].seen, w.items[0].note], ['It is cold.', 'I set the speaker on the stone and it stands.'], 'what he notices does not take the place of what it is');
+  assert.match(sh.benchPrompt(w).bench[0], /it stands\.\)\. You made it by putting flat stone together with speaker\. When you looked closely: It is cold\. You have looked/);
   const m = wh.whenceStep({ pack: [], out: [], events: [{ t: 1, label: 'Put flat stone together with speaker and made stone-footed speaker' }], workshop: { items: [{ id: 'n4', name: 'stone-footed speaker', from: 'made', at: 1, src: { by: 'unknown' }, note: long.slice(0, 300).trim() }] } }).workshop.items[0]; assert.equal(m.src.how, 'by putting flat stone together with speaker'); assert.match(m.note, /none of its own\.$/);
 });
 
@@ -4449,4 +4450,13 @@ test('his journey: every craft is on a path, what is next and missing is worked 
   const first = Date.parse('2026-12-18T12:00:00Z'), old = J.storyStep({}, { ...brain.emptyMind(first), started: first }, Date.parse('2026-12-24T16:00:00Z')); assert.equal(old.story.length, J.PAST.length);
   const sim = life.initialState(T1, 1337), full = { ...s, story: [{ at: T1, kind: 'first', text: 'ZZSTORY' }] }; assert.ok(JSON.stringify(J.journeyPublic(sim, full, now, [])).includes('ZZSTORY'));
   const pr = JSON.stringify(brain.buildPrompt(sim, full, now, 3, {})); assert.ok(!pr.includes('ZZSTORY') && !pr.includes('binding a flake')); assert.ok(!fs.readFileSync(new URL('../docs/journey.js', import.meta.url), 'utf8').match(/twist|bow drill|binding a flake/), 'his own files do not tell him either');
+});
+
+test('a card says what a thing is, and keeps what he noticed about it apart', async () => {
+  const W = await import('../docs/itemwords.js'), look = 'I press my cheek to the skin and tap. The hum goes on.', drum = { name: 'rain drum', from: 'made', looked: 2, note: look, src: { by: 'made' } };
+  assert.deepEqual(W.noteParts(drum), { plain: '', own: look });
+  assert.equal(W.noteParts({ looked: 1, note: 'Has a small chip. I sat close to it.' }).plain, 'Has a small chip.');
+  assert.equal(W.noteParts({ looked: 0, src: { by: 'quill' }, note: 'I found it for you. A gift from Quill.' }).plain, 'I found it for you. A gift from Quill.');
+  assert.equal(W.howSaid('by putting stone foot together with thin stretched skin'), 'from two things, the stone foot and the thin stretched skin'); assert.equal(W.howSaid('when he set out to cut it'), 'when he set out to cut it');
+  assert.equal(W.noticed(drum, [`Looked closely at rain drum: ${look}`]), ''); assert.equal(W.noticed(drum, []), look); assert.equal(W.noticed({ ...drum, note: 'A drum.', seen: 'It hums.' }, []), 'It hums.'); assert.equal(W.noticed({ note: 'A drum.' }, []), '');
 });
