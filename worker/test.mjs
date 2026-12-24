@@ -4546,3 +4546,10 @@ test('a line of the diary knows which things it speaks of: whole names, the long
   assert.deepEqual(ids('used the button', true), ['item:n1']); assert.deepEqual(ids('I will button up'), []); assert.deepEqual(ids('looked at a jar of mismatched buttons', true), ['item:n2']);
   assert.deepEqual(ids('the sandstone cups'), []); assert.deepEqual(ids('nothing much'), []);
 });
+
+test('no wire turns up inside anything, and the speaker stays in one piece', async () => {
+  const sh = await import('./src/shelf.js'), take = (name, parts) => sh.applyDecision({ items: [{ id: 'n1', name, note: '', where: 'bench', from: 'made', at: 1, looked: 0, ignored: 0 }], history: [], nextId: 2 }, sh.parseDecision(`ACTION: take apart\nITEM: n1\nNEW: ${parts}\nRESULT: A fine wire runs across it.`), 5), names = (r) => r.w.items.map((i) => i.name);
+  const a = take('speaker', 'thin skin; small bright wire'); assert.deepEqual(names(a), ['speaker']); assert.equal(a.sentence, 'tried to take speaker apart, and nothing came loose');
+  assert.deepEqual(names(take('music box', 'a comb; a bright wire')), ['a comb']); assert.deepEqual(names(take('music box', 'a bright wire')), ['music box']);
+  assert.doesNotMatch(take('music box', 'a comb; a bright wire').sentence, /wire/);
+});

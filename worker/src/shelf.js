@@ -95,6 +95,8 @@ export function parseDecision(text) {
   return { action, item: idIn(line('ITEM')), with: idIn(line('WITH')), result: whole(line('RESULT'), 300), names, thought: whole(line('THOUGHT'), 240) };
 }
 
+// wire is more than he should have yet, so none turns up inside anything, and the little speaker is all one piece
+const WIRE = /\bwires?\b/i;
 // what he joined comes apart into what he joined: the pieces as they went in, and nothing that was never there. null for a thing whose insides nobody has written down
 const piece = (i) => Object.fromEntries(['name', 'note', 'seen', 'src', 'traits', 'wood', 'wet', 'made', 'fired', 'parts', 'from'].filter((k) => i[k] !== undefined && i[k] !== null).map((k) => [k, i[k]]));
 export function joinedOf(i) {
@@ -122,7 +124,8 @@ export function applyDecision(w, d, now) {
     case 'investigate': set(item.id, { looked: item.looked + 1, ...(res && item.looked < 2 ? { seen: res } : {}) }); sentence = `looked closely at ${item.name}${res ? `: ${res}` : ''}`; break;
     case 'take apart': {
       if (item.where === 'shelf') set(item.id, { where: 'bench' });
-      const parts = d.names.slice(0, 3), whole2 = joinedOf(item);
+      const parts = d.names.filter((n) => !WIRE.test(n)).slice(0, 3), whole2 = joinedOf(item);
+      if (!whole2 && (/\bspeaker$/i.test(item.name) || (d.names.length && !parts.length))) { set(item.id, { looked: item.looked + 1 }); sentence = `tried to take ${item.name} apart, and nothing came loose`; break; }
       drop(item.id);
       if (whole2) {
         for (const p of whole2) items = [...items, { from: 'made', ...p, id: `n${nextId++}`, where: 'bench', at: now, looked: 0, ignored: 0 }];
@@ -130,7 +133,7 @@ export function applyDecision(w, d, now) {
         break;
       }
       for (const p of parts.length ? parts : ['a small spring', 'a handful of screws']) make(p, '', 'bench', { by: 'apart', how: item.name });
-      sentence = `took ${item.name} apart${res ? `. ${res}` : ''}`;
+      sentence = `took ${item.name} apart${res && !WIRE.test(res) ? `. ${res}` : ''}`;
       break;
     }
     case 'repair': case 'modify': {
