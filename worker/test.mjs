@@ -2830,9 +2830,23 @@ test('the blue-stained ones wait to be found, and cross his mind once more if he
   const l = { id: 'w3', of: 'magic', magic: true, name: 'three blue-stained mushrooms', note: 'Thin and pale.', at: T0, goneAt: T0 + 34 * HR, place: 'wood', x: 12, z: 12 }, on = (m, t) => H.happenStep({ ...sim, pos: m.where || sim.pos }, m, t, () => 1), base = { events: [], weather: calm, out: [] };
   assert.equal(on({ ...base, lying: [l] }, T0 + 200 * HR).lying.length, 1, 'still there days later'); assert.equal(on({ ...base, lying: [{ ...l, magic: undefined }] }, T0 + 200 * HR).lying.length, 0, 'other things are not');
   let t = T0 + 200 * HR, m = on({ ...base, lying: [{ ...l, x: 1, z: 1 }] }, t); assert.equal(m.out[0].goneAt, t + 34 * HR); assert.match(H.foundLines(m)[0], /just come across/);
-  m = { ...m, cameAcross: { ...m.cameAcross, thought: true } }; assert.equal(H.foundLines(on(m, t + 2 * HR)).length, 0);
+  m = { ...m, cameAcross: { ...m.cameAcross, thought: true }, where: { x: 9, z: 0 } }; assert.equal(H.foundLines(on(m, t + 2 * HR)).length, 0);
   let again = null; for (let h = 5; h < 30 && !again; h++) { const n = on(m, t + h * HR + 60_000); if (n.cameAcross.again) again = n; } assert.ok(again); assert.match(H.foundLines(again)[0], /\[w3\].*wondering/); assert.ok(!/\beat|taste/i.test(H.foundLines(again)[0]), 'nobody tells him to eat it');
   assert.equal(H.foundLines(on({ ...again, cameAcross: { ...again.cameAcross, thought: true } }, again.cameAcross.at + 3 * HR)).length, 0, 'only once'); assert.equal(on(again, t + 35 * HR).out.length, 0, 'and then they go');
+});
+test('passing by them again does not put the thought off, and it never comes while he is standing at them', async () => {
+  const H = await import('./src/happenings.js'), HR = 3600_000, sim = { ...life.initialState(T0), act: null }, at = (m, t, x) => H.happenStep({ ...sim, pos: { x, z: 0 } }, m, t, () => 1);
+  let m = at({ events: [], weather: { kind: 'clear', tempC: 12, windKmh: 3 }, out: [], lying: [{ id: 'w3', magic: true, name: 'three blue-stained mushrooms', note: '', at: T0, goneAt: T0 + 34 * HR, place: 'wood', x: 1, z: 1 }] }, T0, 0);
+  m = { ...m, cameAcross: { ...m.cameAcross, thought: true }, out: m.out.map((o) => ({ ...o, seen: { ...o.seen, at: T0 + 5.9 * HR } })) };
+  assert.ok(!at(m, T0 + 6 * HR, 0).cameAcross.again, 'he is right beside them'); assert.ok(at(m, T0 + 6 * HR, 9).cameAcross.again, 'and now he is away from them');
+});
+test('Quill never gets to the blue-stained ones before he has seen them and thought of them again', async () => {
+  const P = await import('./src/trip.js'), HR = 3600_000, sim = life.initialState(T0), it = { id: 'w3', magic: true, name: 'three blue-stained mushrooms', at: T0, x: 1, z: 1 }, left = { ...it, wild: true, goneAt: T0 + 100 * HR }, q = { name: 'Quill', things: [], finds: [] };
+  const nights = (m) => { for (let h = 5; h < 200; h++) m = P.quillStep(sim, m, T0 + h * HR, () => 0.1); return m; };
+  assert.equal(nights({ quill: q, lying: [it], out: [] }).lying.length, 1, 'not found yet'); assert.equal(nights({ quill: q, out: [left] }).out.length, 1, 'found, not thought of again');
+  assert.equal(nights({ quill: q, out: [{ ...left, again: true }], cameAcross: { id: 'w3', again: true } }).out.length, 1, 'the thought is still on its way');
+  const n = nights({ quill: q, out: [{ ...left, again: true }], cameAcross: { id: 'w3', again: true, thought: true } }); assert.equal(n.out.length, 0, 'after that Quill may'); assert.ok(n.quill.trip);
+  assert.ok(n.quill.trip.at >= T0 + 90 * HR, 'and only in their last ten hours');
 });
 {
   const H = await import('./src/happenings.js'), P = await import('./src/trip.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), W = await import('./src/weathering.js'), R = await import('./src/trial.js');

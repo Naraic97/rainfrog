@@ -77,8 +77,9 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
     events = [...events, { t: now, kind: 'found', label: `came across ${l.name} lying ${atWords(l)}`, text: l.note }].slice(-keep);
     extra = { cameAcross: { id: l.id, at: now } };
   }
-  // the blue-stained ones come so seldom: if he left them where they stood, they cross his mind once more some hours later, and then no more
-  { const l = extra.cameAcross || p.sleeping || (m.cameAcross && !m.cameAcross.thought) ? null : out.find((o) => o.wild && o.magic && !o.again && now - o.seen.at > 5 * H && o.goneAt - now > 2 * H); if (l) { out = out.map((o) => (o === l ? { ...o, again: true } : o)); extra = { cameAcross: { id: l.id, at: now, again: true } }; } }
+  // the blue-stained ones come so seldom: if he left them where they stood, they cross his mind once more some hours later, and then no more.
+  // counted from when he first found them, since passing by them again puts seen.at back to now
+  { const l = extra.cameAcross || p.sleeping || (m.cameAcross && !m.cameAcross.thought) ? null : out.find((o) => o.wild && o.magic && !o.again && now - (o.goneAt - LIFE_SEEN) > 5 * H && o.goneAt - now > 2 * H && near(o, p) > 3.2); if (l) { out = out.map((o) => (o === l ? { ...o, again: true } : o)); extra = { cameAcross: { id: l.id, at: now, again: true } }; } }
   if (dt < 0.15 && m.hap) return { ...m, lying, ...(out !== m.out && (m.out || out.length) ? { out } : {}), events, ...extra };
   const wind = Number(w.windKmh) || 0, fade = Math.exp(-dt / 12), mm = { drizzle: 0.3, rain: 1.4, storm: 4, snow: 0.3 }[w.kind] || 0;
   const n = { ...s, at: now, wet: (s.wet + Math.max(mm, Number(w.rainMm) || 0) * dt) * fade, blow: wind >= 24 ? s.blow + dt : 0, sea: wind >= 26 ? s.sea + dt : Math.max(0, s.sea - dt * 0.5), frost: t <= -0.3 ? s.frost + dt : Math.max(0, s.frost - dt * 2), last: { ...s.last }, days: s.days.filter((x) => now - x < 24 * H) };

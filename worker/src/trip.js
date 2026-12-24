@@ -93,10 +93,11 @@ export function bedsStep(m, now, make) {
 export function quillStep(sim, m, now, rnd = Math.random, keep = 400) {
   let q = m.quill; if (!q) return m;
   if (q.trip && !q.trip.over && now - q.trip.at >= TRIP_MS) q = { ...q, trip: { ...q.trip, over: now }, thinkTryAt: 0, lastThinkAt: 0 };
-  const l = (m.lying || []).find((x) => x.magic && now - x.at > 4 * H), at = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), fresh = !q.trip || now - q.trip.at > 21 * 24 * H;
+  // Mizzle comes first: Quill only finds the ones he has seen, thought of once more, and still left until their last ten hours
+  const l = (m.out || []).find((x) => x.wild && x.magic && x.again && x.goneAt - now < 10 * H && !(m.cameAcross && m.cameAcross.id === x.id && !m.cameAcross.thought)), at = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), fresh = !q.trip || now - q.trip.at > 21 * 24 * H;
   if (l && !at.asleep && life.daylight(now) < 0.45 && Math.floor(now / H) !== q.sniffed) {
     q = { ...q, sniffed: Math.floor(now / H) };
-    if (rnd() < 0.16) { const lying = m.lying.filter((x) => x !== l); if (fresh && rnd() < 0.55) return { ...m, lying, quill: { ...q, trip: { at: now, good: rnd() < 0.7 }, lastThinkAt: 0, thinkTryAt: now + 40 * MIN } }; return { ...m, lying, quill: { ...q, finds: [...(q.finds || []), { at: now, name: l.name, note: 'They smell of wet leaves and something else. He did not like to eat them.' }].slice(-6) } }; }
+    if (rnd() < 0.16) { const out = m.out.filter((x) => x !== l); if (fresh && rnd() < 0.55) return { ...m, out, quill: { ...q, trip: { at: now, good: rnd() < 0.7 }, lastThinkAt: 0, thinkTryAt: now + 40 * MIN } }; return { ...m, out, quill: { ...q, finds: [...(q.finds || []), { at: now, name: l.name, note: 'They smell of wet leaves and something else. He did not like to eat them.' }].slice(-6) } }; }
   }
   return q === m.quill ? m : { ...m, quill: q };
 }
