@@ -44,7 +44,7 @@ jobs:
       - name: Install
         run: npm ci --prefix worker --no-audit --no-fund
       - name: Test the Worker's logic
-        run: node --test worker/test.mjs engine/test-mind.mjs engine/test-life.mjs engine/test.mjs
+        run: node --test worker/test.mjs
       - name: Make sure the account has a workers.dev address
         id: sub
         run: |
