@@ -18,3 +18,11 @@ export function freeSide(tall, T, want, D, swing, yawNow) {
   for (let k = 0; k <= 15; k++) for (const o of k ? [k * 0.2, -k * 0.2] : [0]) { const c = inWay(want + o) + Math.abs(o) * 0.12; if (c < score) { score = c; best = o; } }
   return { best, hidden: inWay(yawNow) };
 }
+// which way round to look at somebody small and low down: not from inside a bank, or a wall, or with a tree or the frog himself in between. T: whom, want: the way it would be best,
+// D: how far off, up: how steeply down, round: what stands about { x, z, r }, high(x, z): the ground, shut(x, z): inside something built
+export function lowSide(T, want, D, up, round, high, shut, was) {
+  const near = round.filter((o) => Math.hypot(o.x - T.x, o.z - T.z) < D + 1.5), cost = (o) => { const dx = Math.sin(want + o), dz = Math.cos(want + o); let n = Math.abs(o) * 0.14 - (Math.abs(o - was) < 0.02 ? 0.2 : 0);
+    for (let i = 1; i <= 7; i++) { const u = (D * i) / 7, x = T.x + dx * u, z = T.z + dz * u; n += Math.max(0, high(x, z) + 0.25 - (T.y + Math.sin(up) * u)) * 2.2; if (u > 0.8 && shut(x, z)) n += 0.9; }
+    for (const b of near) { const u = (b.x - T.x) * dx + (b.z - T.z) * dz; if (u > 0.2 && u < D + 0.5 && Math.abs((b.x - T.x) * dz - (b.z - T.z) * dx) < b.r) n += 1.6; } return n; };
+  let best = 0, least = 1e9; for (let k = 0; k < 16; k++) { const o = k % 2 ? -Math.ceil(k / 2) * 0.39 : (k / 2) * 0.39, c = cost(o); if (c < least) { least = c; best = o; } } const w = cost(was); return w < least ? was : best;
+}

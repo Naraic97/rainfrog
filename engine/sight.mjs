@@ -87,6 +87,7 @@ export function lookAround(sim, m, now, opts = {}) {
     if (q && Number.isFinite(q.x)) add('Quill, the hedgehog', q);
     const v = life.visitorAt(now, sim.seed || 1337);
     if (v && v.kind !== 'hedgehog' && Number.isFinite(v.x)) add(`a visitor (${v.kind})`, v);
+    const w = life.strayAt(sim, now); if (w) add(`a stranger (${w.kind})`, w);
   } catch (e) { /* no visitors to see */ }
 
   out.sort((a, b) => a.d - b.d);

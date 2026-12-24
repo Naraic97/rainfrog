@@ -1,7 +1,7 @@
 // Who is on the island at this moment, and where: him, Quill, whoever has dropped by, and the owl if it is up in its tree. It goes by the same clock as the island itself,
 // so it says what is really there to be seen. Pressing a name takes the view to them. The frog cannot change this file.
-import * as life from './life.js?v=20261221zzzzzzzb';
-import { owlAt } from './owl.js?v=20261221zzzzzzzb';
+import * as life from './life.js?v=20261221zzzzzzzh';
+import { owlAt } from './owl.js?v=20261221zzzzzzzh';
 const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge'];
 const about = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'a minute' : `${m} minutes`; };
 export function whereabouts(p) {
@@ -14,6 +14,7 @@ export function whoIsHere(live, now) {
   if (Q) { const q = life.quillAt(now, seed, { home: Q.home, doing: Q.doing, frog: p, frogListens: p.use === 'listen', meeting: p.use === 'greet' }); out.push({ who: 'quill', name: Q.name || 'Quill', doing: q.label, where: whereabouts(q), at: q }); }
   const into = (k) => { const f = folk(k); return f && f.into && f.into[0] ? `taken up with ${f.into[0].name}` : k === 'beetle' ? 'dinner, if he is quick' : 'visiting'; };
   const v = life.visitorAt(now, seed); if (v && v.kind !== 'hedgehog') out.push({ who: `visitor:${v.kind}`, name: called(v.kind), doing: into(v.kind), where: whereabouts(v), left: v.end - now, at: v });
+  const w = life.strayAt(sim, now); if (w) out.push({ who: `visitor:${w.kind}`, name: called(w.kind), doing: into(w.kind), where: whereabouts(w), left: w.end - now, at: w });
   const o = owlAt(now, seed, live.trees || {}); if (o) out.push({ who: 'visitor:owl', name: called('owl'), doing: o.perched ? `up in ${/^[aeiou]/.test(o.kind) ? 'an' : 'a'} ${o.kind} tree` : o.leaving ? 'flying off' : 'flying in', where: whereabouts(o), left: o.end - now, at: o });
   return out;
 }

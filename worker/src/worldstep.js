@@ -43,6 +43,7 @@ import { nervesStep } from './nerves.js';
 import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
+import { strayStep } from './stray.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
@@ -92,6 +93,7 @@ export const SYSTEMS = [
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
+  ['stray', (sim, m, now, o) => strayStep(sim, m, now, o.rnd)],
   ['hearing', (sim, m, now) => hearStep(sim, m, now)],
   ['let go', (sim, m) => letGo(sim, m)],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],

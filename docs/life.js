@@ -483,6 +483,9 @@ export function visitorAt(t, seed = 1337) {
   const who = daylight(start) > 0.4 ? BY_DAY : BY_NIGHT;
   return { id: `v${slot}`, kind: quill ? 'hedgehog' : who[Math.floor(rnd(seed, die, 76) * who.length)], x: vx, z: vz, start, end };
 }
+// somebody who hardly ever turns up, and never to call: he can only run into it, out by the water (worker/src/stray.js). While it is about, it is the one he goes over to
+export const strayAt = (s, t) => (s && s.stray && t >= s.stray.start && t < s.stray.end ? s.stray : null);
+export const callerAt = (s, t) => strayAt(s, t) || visitorAt(t, s.seed || 1337);
 
 // ---------- feelings ----------
 
@@ -568,7 +571,7 @@ export function refusal(s, intent) {
     if (!COMPASS[intent.dir]) return 'to set off somewhere you need a direction, such as north or south-west';
     if ((s.cooldowns.explore || 0) > t) return 'you only just came back from a long walk';
   } else if (intent.a === 'greet') {
-    const v = visitorAt(t, s.seed);
+    const v = callerAt(s, t);
     if (!v) return 'nobody is visiting right now';
     // of his own accord he goes over once. If he means to go back to them a while later, he can (not to Quill, who comes to him)
     const left = (s.cooldowns[`greet:${v.id}`] || 0) - t; if (left > 0 && (intent.idle || v.kind === 'hedgehog' || left > 3 * HOUR - 15 * MIN)) return 'you have only just been to say hello to this visitor';
@@ -825,7 +828,7 @@ function buildAct(s, intent, cap = Infinity) {
     addWalk(u.use === 'sitbench' ? { x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 } : besideOf(th, s.pos));
     addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? (th.bare ? 'tapping on it' : 'making music on it') : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(u.use === 'sitbench' ? {} : { face: { x: th.x, z: th.z } }), ...(pat ? { pattern: pat } : {}) } });
   } else if (intent.a === 'greet') {
-    const v = visitorAt(t, s.seed);
+    const v = callerAt(s, t);
     const friend = v.kind === 'hedgehog', gap = friend ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
     addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
     addDo({ ms: (v.kind === 'beetle' ? 1.5 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : v.kind === 'beetle' ? 'having a good look at a beetle' : `with a ${v.kind} that has come by`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
@@ -937,7 +940,7 @@ function autopilot(s) {
     }
   }
   // a visitor is worth going to see, most of all when it is lonely
-  const vis = visitorAt(t, s.seed);
+  const vis = callerAt(s, t);
   if (vis && !refusal(s, { a: 'greet', idle: true })) {
     const value = 8 + (vis.kind === 'hedgehog' ? 14 : 0) + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'greet' } };

@@ -12,6 +12,7 @@ export const FOLK = {
   beetle: { name: 'a big black beetle', re: /\bbeetles?\b/i, about: 'Fat, shiny and slow. There is always another one. It has nothing to say, and it is very good to eat.' },
   mouse: { name: 'the mouse with the nicked ear', re: /\bmouse|mice\b/i, about: 'Never still, and never far from something to get under. A nick out of one ear.' },
   toad: { name: 'the toad with the yellow stripe', re: /\btoads?\b/i, about: 'Old, heavy and in no hurry at all. A yellow line runs down its back.' },
+  crab: { name: 'the crab with the furry claws', re: /\bcrabs?\b/i, about: 'Hardly ever seen, and always by itself. Broad and greenish, with a brush of dark fur round each claw, and one claw bigger than the other. It walks up out of the water sideways, stays a little, and goes.' },
   owl: { name: 'the owl with the pale face', re: /\bowls?\b/i, about: 'Comes some nights without a sound, sits in a tree, and turns its whole head to look. It hunts mice.' },
 };
 const FOOD = /\b(berr\w+|nuts?|acorns?|seeds?|grains?|bread|crumbs?|hazel)\b/i, first = (n) => String(n || '').replace(/^the /, '');
@@ -49,6 +50,11 @@ const ACTS = {
     { id: 'grass', when: (c) => c.d < 7, go: () => ({ say: 'ran up a grass stem, which bent slowly over and set it down again', bond: 1 }) },
     { id: 'quill', when: (c) => c.dq < 6, go: () => ({ say: 'and Quill met nose to nose and both pretended they had not', bond: 0, quill: 4 }) },
   ],
+  crab: [
+    { id: 'claw', when: (c) => c.d < 4, go: () => ({ say: 'held one big furry claw up at him, and after a while put it down again', bond: 4 }) },
+    { id: 'round', when: (c) => c.d < 5, go: () => ({ say: 'went all the way round him without once turning to face where it was going', bond: 3 }) },
+    { id: 'rain', when: (c) => c.wet && c.d < 7, go: () => ({ say: 'blew small bubbles in the rain and did not seem to mind who saw', bond: 3 }) },
+  ],
   toad: [
     { id: 'stare', when: (c) => c.d < 3, go: () => ({ say: 'sat down opposite him for a long time. Neither of them gave way', bond: 7 }) },
     { id: 'rain', when: (c) => c.wet && c.d < 7, go: () => ({ say: 'sat out in the rain with him, and shut its eyes', bond: 6 }) },
@@ -58,8 +64,8 @@ const ACTS = {
   ],
 };
 const none = () => ({ visits: 0, bond: 0, quill: 0, moments: [], acts: 0 });
-export function folkStep(sim, m, now, rnd = Math.random, keep = 400) {
-  const v = life.visitorAt(now, sim.seed || 1337); if (!v || !ACTS[v.kind]) return m; const F = FOLK[v.kind], all = m.folk || {}; let r = all[v.kind] || none(), out = m, events = m.events;
+export function folkStep(sim, m, now, rnd = Math.random, keep = 400, v = life.visitorAt(now, sim.seed || 1337)) {
+  if (!v || !ACTS[v.kind]) return m; const F = FOLK[v.kind], all = m.folk || {}; let r = all[v.kind] || none(), out = m, events = m.events;
   const p = life.pose(sim, now), at = life.clearSpot({ x: v.x, z: v.z }), d = p.sleeping ? 99 : d2(p, at), seen = d < 6; const moment = (text, bond, quill = 0) => { r = { ...r, bond: clamp(r.bond + bond), quill: Math.max(-50, Math.min(50, (r.quill || 0) + quill)), moments: [...r.moments, { at: now, text, seen }].slice(-12) }; };
   if (r.lastId !== v.id) { r = { ...r, lastId: v.id, last: now, first: r.first || now, visits: r.visits + 1, acts: 0, actAt: now, did: [] }; out = { ...out, folk: { ...all, [v.kind]: r } }; return out; }
   // he went over and said hello
@@ -96,9 +102,9 @@ export const knows = (b, n) => (n < 1 ? 'not met' : b < 8 ? 'a stranger' : b < 2
 export const quillOn = (v) => (v <= -12 ? 'cannot stand it' : v < -3 ? 'finds it a nuisance' : v <= 3 ? 'has no opinion yet' : v < 14 ? 'puts up with it' : 'would not say so, but likes it');
 // what he can see of it now, and what he remembers. Nothing about bonds or numbers
 export function folkLines(sim, m, now) {
-  const v = life.visitorAt(now, sim.seed || 1337), F = v && FOLK[v.kind], p = life.pose(sim, now); if (!F || p.sleeping) return p.sleeping ? [] : talkLines(m, now); const at = life.clearSpot({ x: v.x, z: v.z }), d = d2(p, at); if (d > 11) return talkLines(m, now); const r = (m.folk || {})[v.kind] || none(), was = r.moments.filter((x) => x.seen && x.text !== 'was said hello to').slice(-2);
-  return [`${F.name[0].toUpperCase()}${F.name.slice(1)} is about, ${d < 3 ? 'right by you' : d < 7 ? 'not far off' : 'over there'}. ${r.visits > 1 ? `It has come by ${r.visits} times that you know of.` : 'You have not seen it before.'}${was.length ? ` You remember that it ${was.map((x) => x.text).join(', and that it ')}.` : ''}${hasMind(v.kind) ? ' It has a mind of its own, and it talks if somebody goes over to it. To go over and say hello, put greet in your plan. It will be gone within the hour.' : ''}`, ...talkLines(m, now)];
+  const v = life.callerAt(sim, now), F = v && FOLK[v.kind], p = life.pose(sim, now); if (!F || p.sleeping) return p.sleeping ? [] : talkLines(m, now); const at = life.clearSpot({ x: v.x, z: v.z }), d = d2(p, at); if (d > 11) return talkLines(m, now); const r = (m.folk || {})[v.kind] || none(), was = r.moments.filter((x) => x.seen && x.text !== 'was said hello to').slice(-2);
+  return [`${F.name[0].toUpperCase()}${F.name.slice(1)} is about, ${d < 3 ? 'right by you' : d < 7 ? 'not far off' : 'over there'}. ${r.visits > 1 ? `It has come by ${r.visits} times that you know of.` : 'You have not seen it before.'}${was.length ? ` You remember that it ${was.map((x) => x.text).join(', and that it ')}.` : ''}${hasMind(v.kind) ? ` It has a mind of its own, and it talks if somebody goes over to it. To go over and say hello, put greet in your plan. It will be gone ${v.odd ? 'in a very little while' : 'within the hour'}.` : ''}`, ...talkLines(m, now)];
 }
 export function folkPublic(sim, m, now) {
-  const v = life.visitorAt(now, (sim && sim.seed) || 1337); return Object.keys(FOLK).map((k) => { const r = (m.folk || {})[k] || none(); return { kind: k, name: first(FOLK[k].name), about: FOLK[k].about, visits: r.visits, bond: Math.round(r.bond), stage: knows(r.bond, r.visits), quill: r.visits ? quillOn(r.quill || 0) : null, first: r.first || null, last: r.last || null, here: k === 'owl' ? !!owlAt(now, (sim && sim.seed) || 1337, m.trees || {}) : !!(v && v.kind === k), moments: r.moments.slice(-6).reverse().map(({ at, text, seen }) => ({ at, text, seen })), said: r.said || null, quillSaid: r.quillSaid || null, ...mindPublic(r, k, now) }; });
+  const v = life.visitorAt(now, (sim && sim.seed) || 1337), w = life.strayAt(sim, now); return Object.keys(FOLK).map((k) => { const r = (m.folk || {})[k] || none(); return { kind: k, name: first(FOLK[k].name), about: FOLK[k].about, visits: r.visits, bond: Math.round(r.bond), stage: knows(r.bond, r.visits), quill: r.visits ? quillOn(r.quill || 0) : null, first: r.first || null, last: r.last || null, here: k === 'owl' ? !!owlAt(now, (sim && sim.seed) || 1337, m.trees || {}) : !!((v && v.kind === k) || (w && w.kind === k)), moments: r.moments.slice(-6).reverse().map(({ at, text, seen }) => ({ at, text, seen })), said: r.said || null, quillSaid: r.quillSaid || null, ...mindPublic(r, k, now) }; });
 }
