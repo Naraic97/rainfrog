@@ -121,7 +121,7 @@ function showTip(who, x, y) {
     if (!t.single && !t.rows[0] && !(t.quill && t.quill[0])) tip.append(el('small', '', 'Nothing much here lately'));
     tip.append(el('small', '', 'click for more'));
   } else if (/^visitor:/.test(who)) {
-    const f = folkOf(who); tip.append(el('b', '', f ? f.name : 'a visitor'), el('span', 'mood', f ? f.stage : '')); if (f && f.moments[0]) tip.append(el('p', '', `it ${clip(f.moments[0].text, 100)}`));
+    const f = folkOf(who); tip.append(el('b', '', f ? f.name : who === 'visitor:heron' ? 'a heron' : 'a visitor'), el('span', 'mood', f ? f.stage : '')); if (f && f.moments[0]) tip.append(el('p', '', `it ${clip(f.moments[0].text, 100)}`));
   } else if (who === 'frog') {
     const f = frogInfo();
     tip.append(el('b', '', f.name), el('span', 'mood', f.mood ? `feeling ${f.mood}` : ''));
@@ -170,6 +170,7 @@ function draw() {
   const body = el('div', 'sbody'); sheet.append(body);
   if (!isTarget) { const c = portrait(F ? F.kind : mode, window.rfBody); if (c) body.append(c); }
   if (/^visitor:/.test(mode)) {
+    if (mode === 'visitor:heron') { body.append(el('h3', '', 'The heron'), el('p', 'quiet', 'It comes to fish the shallows, now and then, and it is not fussy about what it catches. It is nobody\'s friend.')); company(body); return; }
     if (!F) { body.append(el('p', 'quiet', 'Nobody knows anything about it yet.')); return; }
     body.append(el('h3', '', `The ${F.name}`), el('p', 'quiet', F.about), bar2(`with ${n1}`, F.bond, F.stage)); if (F.quill) body.append(row(`${n2}`, F.quill)); body.append(row('Visits', String(F.visits))); if (F.first) body.append(row('First seen', ago(F.first))); body.append(row('Now', F.here ? 'on the island' : F.last ? `last came ${ago(F.last)}` : 'not come yet'));
     if (F.into) { body.append(el('h4', '', 'What it is taken up with')); for (const i of F.into) { const r = row(i.name, '●'.repeat(i.strength) + '○'.repeat(5 - i.strength)); body.append(r); if (i.why) body.append(el('small', '', i.why)); } if (F.since) body.append(el('h4', '', 'What it is turning over'), el('q', '', `“${F.since}”`)); }
