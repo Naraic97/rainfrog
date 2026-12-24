@@ -3,17 +3,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "strength": 5,
-   "why": "The two beats never match, and I keep coming back to the bowl and the second pool.",
+   "strength": 4,
+   "why": "The two beats still do not match. I come back to the bowl and the second pool more than to anything else, and the stones round the pool are my latest guess at its edge.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 111,
-   "mentions": 64,
+   "last": 112,
+   "mentions": 65,
    "history": [
-    [
-     71,
-     5
-    ],
     [
      72,
      5
@@ -169,6 +165,10 @@
     [
      111,
      5
+    ],
+    [
+     112,
+     4
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "strength": 3,
-   "why": "The leather is still soft. I want to see whether it keeps that feel as it dries.",
+   "why": "The leather is still soft. Drying is the open test.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 111,
-   "mentions": 20,
+   "last": 112,
+   "mentions": 21,
    "history": [
     [
      92,
@@ -260,6 +260,10 @@
     ],
     [
      111,
+     3
+    ],
+    [
+     112,
      3
     ]
    ]
@@ -359,13 +363,9 @@
    "why": "Quill is near at times. I want to know what the tall ones' coverings are.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 111,
-   "mentions": 56,
+   "last": 112,
+   "mentions": 57,
    "history": [
-    [
-     69,
-     2
-    ],
     [
      71,
      2
@@ -521,6 +521,10 @@
     [
      111,
      2
+    ],
+    [
+     112,
+     2
     ]
    ]
   },
@@ -531,8 +535,8 @@
    "why": "The bells keep returning after the same kind of talk. I want to know if they always do.",
    "first": 109,
    "firstAt": "2026-12-24 06:19 UTC",
-   "last": 111,
-   "mentions": 3,
+   "last": 112,
+   "mentions": 4,
    "history": [
     [
      109,
@@ -544,6 +548,114 @@
     ],
     [
      111,
+     2
+    ],
+    [
+     112,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "The flat stones might ring different notes, which could become a chime.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 112,
+   "mentions": 11,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     112,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "clay setting",
+   "name": "clay setting",
+   "strength": 2,
+   "why": "Air-drying sets clay firm, and the crude pot is drying on the shelf now. Whether it rings once dry is the next thing to find out.",
+   "first": 103,
+   "firstAt": "2026-12-23 20:17 UTC",
+   "last": 112,
+   "mentions": 9,
+   "history": [
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     3
+    ],
+    [
+     106,
+     3
+    ],
+    [
+     107,
+     3
+    ],
+    [
+     108,
+     3
+    ],
+    [
+     109,
+     1
+    ],
+    [
+     111,
+     1
+    ],
+    [
+     112,
      2
     ]
    ]
@@ -968,58 +1080,6 @@
     ],
     [
      110,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "The flat stones might ring different notes, which could become a chime.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 109,
-   "mentions": 10,
-   "history": [
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
      2
     ]
    ]
@@ -2321,50 +2381,6 @@
    ]
   },
   {
-   "key": "clay setting",
-   "name": "clay setting",
-   "strength": 1,
-   "why": "Air-drying sets clay. Whether wetting softens it again is still open.",
-   "first": 103,
-   "firstAt": "2026-12-23 20:17 UTC",
-   "last": 111,
-   "mentions": 8,
-   "history": [
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
-     3
-    ],
-    [
-     109,
-     1
-    ],
-    [
-     111,
-     1
-    ]
-   ]
-  },
-  {
    "key": "radio singing",
    "name": "radio singing",
    "strength": 1,
@@ -3491,14 +3507,19 @@
  ],
  "wants": [
   {
+   "text": "to tap the crude clay pot in daylight and hear whether its hole rings once dry",
+   "first": 112,
+   "last": 112
+  },
+  {
    "text": "to hear the bells on the radio up close, to see whether they always come after the same kind of talk",
    "first": 109,
-   "last": 111
+   "last": 112
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, while he is near",
    "first": 66,
-   "last": 111
+   "last": 112
   }
  ],
  "pastWants": [
