@@ -62,8 +62,8 @@ export function keep(kept, events, since, now) {
 }
 
 // trying the same thing again and having it go the same way is one thing that he did several times
-const words = (t) => new Set(String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3));
-const alike = (a, b) => { const A = words(a), B = words(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n += 1; return n / Math.min(A.size, B.size) >= 0.5; };
+const words = (t) => new Set(String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3 && w !== 'tried'));
+const alike = (a, b) => { const A = words(a), B = words(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n += 1; return n >= 2 && n / Math.min(A.size, B.size) >= 0.5; };
 const again = (x, e) => (/^tried\b/i.test(e.label) ? /^tried\b/i.test(x.label || '') && alike(x.label, e.label) && alike(x.text, e.text) : x.label === e.label);
 
 export function moments(events, since, now) {
