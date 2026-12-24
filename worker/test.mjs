@@ -518,6 +518,17 @@ test('a LOOK UP line in a thought is kept for the next cafe visit, only if it ha
   if (r) assert.equal(r.lookup, 'rain frog calls');
 });
 
+test('"(none)" to look up is nothing to look up, not a page called None, and what he took from that page is let go', async () => {
+  const mind = await import('../engine/mind.mjs'), { worldStep } = await import('./src/worldstep.js');
+  for (const s of ['(none)', 'none', 'None.', '"none"', 'wikipedia: none', '- (none)', 'none this time', '']) assert.deepEqual(mind.parseLookups(s), [], s);
+  for (const s of ['nothing but flowers', 'no-knead bread', 'how: weaving a basket', 'ox', '苔', 'read on']) assert.deepEqual(mind.parseLookups(s), [s]);
+  assert.deepEqual(mind.parseLookups('(none)\nmoss'), ['moss']);
+  assert.equal(brain.readReply('=== THOUGHT ===\nhm\n=== LOOK UP ===\n(none)\n=== END ===', 4).lookup, null);
+  const T = Date.UTC(2026, 11, 24, 20), keep = { at: T, by: 'page', text: 'Charcoal: what is left after wood is burned slowly' };
+  const m = { ...brain.emptyMind(), lessons: [{ at: T, by: 'page', text: 'None: Nothing new from the cafe this time. The old pages still sit with me.' }, keep] };
+  assert.deepEqual(worldStep(life.initialState(T, 1337, ['cafe']), m, T).m.lessons.map((l) => l.text), [keep.text]);
+});
+
 test('the live body knows the things it has made and goes to them by itself when a need fits', async () => {
   const T0 = Date.UTC(2026, 11, 18, 15, 0, 0);
   let m = { ...brain.emptyMind(), creations: [{ id: 'c9', kind: 'bench', name: 'Rest', x: 1.5, z: 1, at: T0 - 5000 }] };

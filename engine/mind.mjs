@@ -181,8 +181,11 @@ export function mergeInterests(prev, newInterests, newWants, n, at) {
 
 // ---------- the cafe: looking things up ----------
 
+// "none", "(none)", "wikipedia: none", "none this time": nothing to look up, and not a page called None
+const NO_LOOKUP = /^(no|none|nothing|nil|n a|nope|same|unchanged|no change)( (new|yet|now|today|tonight|for now|right now|this time|at the moment|to look up|to read|to search))*$/;
+export const isNoLookup = (s) => NO_LOOKUP.test(String(s || '').toLowerCase().replace(/^\W*[a-z]+\s*:/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
 export function parseLookups(text) {
-  return String(text || '').split('\n').map((l) => clean(l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, ''), 80)).filter(Boolean).slice(0, 3);
+  return String(text || '').split('\n').map((l) => clean(l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, ''), 80)).filter((l) => l && !isNoLookup(l)).slice(0, 3);
 }
 
 async function getJson(url, ms = 8000, again = false) {
