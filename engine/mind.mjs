@@ -621,7 +621,7 @@ const hhmm = (t) => new Date(t).toISOString().slice(11, 16);
 // own meters starts topping them up instead of living. What is well with him goes unsaid, and wanting to know things is never finished
 export function feels(needs = {}) {
   const n = (k) => (Number.isFinite(needs[k]) ? needs[k] : 60), out = [];
-  if (n('belly') < 18) out.push('You are very hungry and it is hard to think of much else'); else if (n('belly') < 40) out.push('You are hungry'); else if (n('belly') < 58) out.push('You could eat');
+  if (n('belly') < 18) out.push('You are very hungry and it is hard to think of much else'); else if (n('belly') < 40) out.push('You are hungry, and there is not much in your belly'); else if (n('belly') < 58) out.push('What you ate last has gone down, and you could eat again');
   if (n('rest') < 18) out.push('Your eyes keep closing by themselves'); else if (n('rest') < 38) out.push('You are tired');
   if (n('comfort') < 18) out.push('Your skin is tight and sore and nowhere feels right'); else if (n('comfort') < 38) out.push('Your skin feels a bit dry and uncomfortable');
   if (n('social') < 18) out.push('It has been very quiet, and you are lonely'); else if (n('social') < 38) out.push('You would not mind some company');

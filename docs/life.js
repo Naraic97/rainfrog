@@ -567,7 +567,8 @@ export function refusal(s, intent) {
   } else if (intent.a === 'greet') {
     const v = visitorAt(t, s.seed);
     if (!v) return 'nobody is visiting right now';
-    if ((s.cooldowns[`greet:${v.id}`] || 0) > t) return 'you have already said hello to this visitor';
+    // of his own accord he goes over once. If he means to go back to them a while later, he can (not to Quill, who comes to him)
+    const left = (s.cooldowns[`greet:${v.id}`] || 0) - t; if (left > 0 && (intent.idle || v.kind === 'hedgehog' || left > 3 * HOUR - 15 * MIN)) return 'you have only just been to say hello to this visitor';
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     if (!th) return `there is nothing called "${String(intent.thing || '').slice(0, 30)}" to touch${thingsHere(s).length ? ` (things you can touch: ${thingsHere(s).map((x) => x.name || x.kind).slice(0, 8).join(', ')})` : ' (you have not made anything yet)'}`;
@@ -934,7 +935,7 @@ function autopilot(s) {
   }
   // a visitor is worth going to see, most of all when it is lonely
   const vis = visitorAt(t, s.seed);
-  if (vis && !refusal(s, { a: 'greet' })) {
+  if (vis && !refusal(s, { a: 'greet', idle: true })) {
     const value = 8 + (vis.kind === 'hedgehog' ? 14 : 0) + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'greet' } };
   }

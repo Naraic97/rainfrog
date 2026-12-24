@@ -26,6 +26,8 @@ export function mend(sim0, m0, now) {
   if (!sim.pos || !Number.isFinite(sim.pos.x) || !Number.isFinite(sim.pos.z) || Math.hypot(sim.pos.x, sim.pos.z) > life.ISLAND_RADIUS + 2) { sim = { ...sim, pos: { x: 1, z: 2 }, act: null, queue: [] }; say('where he is'); }
   if (sim.act && !(Array.isArray(sim.act.segs) && sim.act.segs.length && Number.isFinite(sim.act.end))) { sim = { ...sim, act: null }; say('what he is doing'); }
   if (!Array.isArray(sim.queue) || sim.queue.length > 8 || sim.queue.some((q) => !q || typeof q.a !== 'string')) { sim = { ...sim, queue: (Array.isArray(sim.queue) ? sim.queue : []).filter((q) => q && typeof q.a === 'string').slice(0, 8) }; say('his plans'); }
+  // waits that are over are let go of, or they pile up for ever
+  if (sim.cooldowns && Object.keys(sim.cooldowns).length > 60) sim = { ...sim, cooldowns: Object.fromEntries(Object.entries(sim.cooldowns).filter(([, t]) => Number(t) > now)) };
   // the lists of things: every entry a thing, with an id of its own, somewhere on the island
   for (const k of LISTS) {
     if (m[k] === undefined) continue; if (!Array.isArray(m[k])) { m = { ...m, [k]: [] }; say(k); continue; }

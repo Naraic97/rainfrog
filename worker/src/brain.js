@@ -41,6 +41,7 @@ import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
 import * as joined from './joined.js';
 import { toRead, goAndRead, noIdle, answers } from './meant.js';
+import { asFeel } from './feel.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import { noticeLines, upNow } from './notice.js';
 import { dialWish } from './spots.js';
@@ -640,6 +641,10 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // he was once told of waits that are not in the world, and repeats it to himself: put right once he says it, until he stops
   if ((m.thoughts || []).slice(-8).some((t) => /\b(cool(?:ing|s|ed)? ?down|still cooling|cooldown)\b/i.test(t.text || ''))) parts.push('You wrote not long ago that places or things were cooling down. That was a mistake: nothing here has to cool down after you use it, unless it has really been in a fire. You can go back to the cafe, the workbench or anything you made whenever you like.');
   // the same for the time he was shown his own feelings as numbers and thought of them as things to fill
+  // what he said of himself an hour ago he goes on saying: if it is no longer so, he is told how it is
+  { const b = (sim.needs || {}).belly; if (Number.isFinite(b) && b < 58 && (m.thoughts || []).slice(-4).some((t) => /\b(?:belly (?:is|feels|and i am) (?:very |quite |still )?full|full of|i am full|well fed|not hungry)\b/i.test(t.text || ''))) parts.push('You wrote that your belly was full. That was a while ago and it is not so now: it has all gone down.'); }
+  // the night is half of every day here, and it is not a wall
+  if (life.daylight(now) < 0.3 && !life.pose(sim, now).sleeping) parts.push(`It is dark, and it will be for a good while yet: the nights here are as long as the days. You see well in the dark, all but the colours of things, and your skin likes the night air.${(sim.needs || {}).rest > 60 ? ' You are wide awake.' : ''}`);
   if ((m.thoughts || []).slice(-8).some((t) => METERS.test(t.text || ''))) parts.push('You wrote not long ago as if curiosity or comfort were a jar that fills up, or as if a place had to get ready for you. They are not like that. You can want to know a thing for as long as you want to know it, and the cafe is there whenever you go in. Say what you want or feel, not how full you are of it.');
   // what he tried last time and could not do, and why, so he does not keep planning the same thing blind
   if ((m.lastProblems || []).length && now - (m.lastProblemsAt || 0) < 3 * 3_600_000 && !high.foggy(m, now)) parts.push('Last time these did not work out, and why:\n' + m.lastProblems.map((x) => `- ${x}`).join('\n') + '\nChange what you try, or leave it for now.');
@@ -1621,7 +1626,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const r = readReply(res.text, maxSteps);
   const next = { ...sim };
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
-  if (r.intents.length) { r.intents = noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now).map((s) => tunes.asPlay(sim, m, s, now)); next.queue = r.intents; }
+  if (r.intents.length) { r.intents = noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = r.intents; }
   if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
@@ -1636,7 +1641,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: mind.clip(x, 200).replace(/"/g, "'") })), ...(next.queue || [])];
   }
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
-  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => i.a + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
+  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => (/^feel:/.test(i.hold || '') ? 'touch' : i.a) + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
   let events = m.events;
   const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
   let name = m.name;
