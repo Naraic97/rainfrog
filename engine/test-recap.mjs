@@ -81,6 +81,9 @@ test('he is told until he has written his notes, and his notes are only ever cha
     events = []; // the live record has moved on
     assert.match(await reflect(d, '=== JOURNAL ===\nhi\n=== NOTES ===\n- mine\n=== END ===', port), told);
     assert.equal(fs.readFileSync(M('notes.md'), 'utf8'), '- mine\n');
-    assert.doesNotMatch(await reflect(d, '=== JOURNAL ===\nhi\n=== END ===', port), told);
+    const after = await reflect(d, '=== JOURNAL ===\nhi\n=== END ===', port); assert.doesNotMatch(after, told); assert.doesNotMatch(after, /since you last rewrote them/);
+    // notes that have been left a long time: he is told how old they are, and only that
+    fs.writeFileSync(M('state.json'), JSON.stringify({ born: '2026-12-18', wakes: 23, name: 'Moss', at: ago(60), notesFrom: ago(13 * 60) }));
+    for (let i = 0; i < 2; i++) { const old = await reflect(d, '=== JOURNAL ===\nhi\n=== END ===', port); assert.match(old, /Written 13 hours ago/); assert.match(old, /It is 13 hours since you last rewrote them\. They stay just as they are until you do/); }
   } finally { s.close(); fs.rmSync(d, { recursive: true, force: true }); }
 });

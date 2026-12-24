@@ -270,6 +270,7 @@ export async function fetchDrift(interests = [], n = 0) {
 
 // ---------- prompt assembly ----------
 
+const OLD_NOTES_H = 12; // after this long he is told that his notes are old, and that he may rewrite them. Never what is wrong with them
 function buildUserMessage(ctx, budget) {
   const { state, notes, feedback, offerings, drift, journal, files, now } = ctx;
   const n = (state.wakes || 0) + 1;
@@ -280,8 +281,9 @@ function buildUserMessage(ctx, budget) {
   ].filter(Boolean).join('\n');
 
   const parts = [head];
+  const wroteAt = state.notesAt || state.notesFrom || state.at, notesOld = wroteAt ? Math.max(1, Math.round((now - wroteAt) / 3600_000)) : 0;
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
-  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${ctx.state.notesAt || ctx.state.at ? `${Math.max(1, Math.round((now - (ctx.state.notesAt || ctx.state.at)) / 3600_000))} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)`);
+  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${notesOld ? `${notesOld} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)${notes.trim() && notesOld >= OLD_NOTES_H ? `\nIt is ${notesOld} hours since you last rewrote them. They stay just as they are until you do, and you can rewrite them whenever you like, under === NOTES ===.` : ''}`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.recap) parts.push(ctx.recap);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
@@ -630,7 +632,7 @@ async function main() {
     writeJson(momentsFile, []);
   }
   else if (ctx.notes) { const t = mind.freshNotes(ctx.notes, null).trim(); if (t && t !== ctx.notes.trim()) fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n'); }
-  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1, ...(notesBlock || state.notesAt ? { notesAt: notesBlock ? nowMs : state.notesAt } : {}) };
+  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1, ...(notesBlock || state.notesAt ? { notesAt: notesBlock ? nowMs : state.notesAt } : state.notesFrom ? { notesFrom: state.notesFrom } : {}) };
   if (nameBlock) {
     const nm = nameBlock.text.split('\n')[0].trim();
     if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;
