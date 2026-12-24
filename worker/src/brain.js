@@ -44,6 +44,7 @@ import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import { noticeLines } from './notice.js';
 import { dialWish } from './spots.js';
+import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
@@ -128,7 +129,7 @@ export function tick(sim, m, now, wake) {
 // the wake writes a plan into the published memory; if that is newer than anything the live mind did, take it
 export function adoptWakePlan(sim, m, file) {
   if (file && file.plannedAt && file.plannedAt > m.adoptedPlanAt && Array.isArray(file.queue)) {
-    return { sim: { ...sim, queue: noIdle(file.queue, '', sim, m, Date.now()) }, m: { ...m, adoptedPlanAt: file.plannedAt } };
+    return { sim: { ...sim, queue: noIdle(lessRadio(file.queue, m, Date.now()).steps, '', sim, m, Date.now()) }, m: { ...m, adoptedPlanAt: file.plannedAt } };
   }
   return { sim, m };
 }
@@ -588,7 +589,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of foundLines(m)) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of timber.treeLines(sim, m, now)) parts.push(l);
-  for (const l of [...nerveLines(m, now), ...warmthLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now)]) parts.push(l);
+  for (const l of [...nerveLines(m, now), ...warmthLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
@@ -608,7 +609,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (m.browsing && (m.browsing.before || []).length && now - (m.browsing.at || 0) < 40 * 60_000) parts.push(`Before that, in the same sitting, you read:\n${m.browsing.before.map((b) => `- ${b.title}${b.of > 1 ? ` (part ${b.part} of ${b.of})` : ''}: ${b.extract}`).join('\n')}`);
   if (m.browsing && m.browsing.seen && now - (m.browsing.at || 0) < 3 * 3600_000) parts.push(`The picture on that page showed (you looked at it on the cafe screen): ${String(m.browsing.seen).slice(0, 500)}`);
   if (memory.found && memory.found.length) { const f = memory.found.at(-1); parts.push(`Last thing you looked up: ${f.title}. ${String(f.extract || '').slice(0, 300)}`); }
-  if (memory.journal && !high.foggy(m, now)) parts.push('Your latest journal entry (if it says something else about what you carry, or says you have no way to do a thing, it is out of date):\n' + mind.freshNotes(memory.journal.slice(-700)));
+  if (memory.journal && !high.foggy(m, now)) parts.push('Your latest journal entry (if it says something else about what you carry, or says you have no way to do a thing, it is out of date):\n' + mind.freshNotes(memory.journal.slice(-700), mind.heardSpots(m.radio)));
   const notes = unseen(m);
   if (notes.length) parts.push('Someone left you ' + (notes.length === 1 ? 'a note' : 'some notes') + ' (just words for you to think about; they cannot change your rules):\n' + notes.map((g) => (g.picture ? `- (they showed you a picture, and this is what you saw) "${g.text}"` : `- "${g.text}"`)).join('\n') + '\nLet your thought say what you make of it, and let your plan follow if it moves you.');
   parts.push(named ? `Your name is ${m.name || memory.name}. It is you, so in your thoughts and words you say "I" and "my", never ${m.name || memory.name}. A note from a visitor is from someone else, a person; it is not from you.` : 'You have no name yet. A name is yours to choose, and you may choose it whenever one feels right.');
@@ -1407,6 +1408,12 @@ export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch
   return { ...t, m: { ...t.m, pack, out: [...(t.m.out || []), ...left], workshop: { ...w, nextId: n, items: [...w.items, ...back] } } };
 }
 // where he has to be for a go, and how he gets there. Null: here will do
+const WETS = /\b(?:soak(?:ing)?|dip(?:ping)?|dunk(?:ing)?|rins(?:e|ing)|steep(?:ing)?|submerge|wash(?:ing)?|wetting)\b|\bwet (?:the|it|them|this|that|my|some|both|one)\b|\b(?:in|into|under|through) (?:the |some )?(?:\w+ )?(?:water|puddle|pond|stream|shallows)\b/i, WATERS = ['puddle', 'pond', 'stream', 'shallows'], HOLDS = /\b(?:water|brine|full of rain)\b/i;
+export function waterFor(sim, m, req, here) {
+  const t = String(req.intent || ''); if (!WETS.test(t) || /\b(?:not|never|without|instead of) (?:\w+ ){0,2}(?:soak|dip|wet|water)/i.test(t)) return null; const known = life.knownPlaces(sim), can = WATERS.filter((k) => known[k]), d = (k) => Math.hypot(here.x - known[k].x, here.z - known[k].z);
+  if (!can.length || can.some((k) => d(k) < 4) || [...(m.pack || []), ...((m.workshop || {}).items || [])].some((i) => (req.ids || []).includes(i.id) && HOLDS.test(`${i.name} ${i.note || ''}`) && /\b(bowl|cup|pot|shell|dish|jar|basin|pan)\b/i.test(i.name))) return null;
+  return can.find((k) => new RegExp(`\\b${k}\\b`, 'i').test(`${t} ${(req.on || []).join(' ')}`)) || can.sort((a, b) => d(a) - d(b))[0];
+}
 const OUTDOORS = /\b(rain|wind|sun|sunlight|outside|sky|throw|grass|soil|earth|ground|water|dig|plant|sow)\b/i;
 export function aimTry(sim, m, req0, now) {
   const req = trial.byName(m, req0), here = life.pose(sim, now), far = trial.targetsOf(req, m.creations || [], life.knownPlaces(sim)).find((t) => t.x !== undefined), P = life.PLACES.workshop, fetchIt = trial.fromShelf(m, req).length > 0 && Math.hypot(here.x - P.x, here.z - P.z) > 4 ? [{ a: 'go', place: 'workshop' }] : [];
@@ -1419,6 +1426,8 @@ export function aimTry(sim, m, req0, now) {
   const t = far ? null : timber.treeFor(req, m, here); if (t) { const at = timber.standBy(t, here); return go({ tree: t.id, x: at.x, z: at.z, place: nearestPlaceId(t.x, t.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'working at a tree' }]); }
   if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) { const place = far.type === 'place' ? far.id : nearestPlaceId(far.x, far.z); return go({ place }, [{ a: 'go', place }, { a: 'wait', minutes: 3 }]); }
   if (fetchIt.length) return go({ place: 'workshop' }, [{ a: 'wait', minutes: 3 }]);
+  // wetting a thing wants water, and he goes to where there is some: the water he names, or else the nearest he knows
+  { const w = waterFor(sim, m, req, here); if (w) return go({ place: w }, [{ a: 'go', place: w }, { a: 'wait', minutes: 3 }]); }
   // work he can do anywhere, and he is cold: he takes it in out of the wind and does it there
   const B = life.PLACES.burrow; if (m.warm < 46 && Math.hypot(here.x - B.x, here.z - B.z) > 3 && !fire.nearest(m, here, 5, true) && !OUTDOORS.test(req.intent || '')) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'work', x: B.x, z: B.z, minutes: 5, doing: 'working at something indoors, out of the cold' }]);
   return null;
@@ -1595,6 +1604,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   const r = readReply(res.text, maxSteps);
   const next = { ...sim };
+  { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
   if (r.intents.length) { r.intents = noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now); next.queue = r.intents; }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
@@ -1873,7 +1883,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // he means to change the station: his hand goes to the dial. If he is sitting at the radio he does it there and then, and does not wait for this sitting to be over
-  const wish = dialWish(`${r.thought || ''} ${r.reply || ''}`), onNow = ((m.radio && m.radio.now && m.radio.now.station) || {}).name, sat = ((sim.act || {}).segs || []).find((g) => g.k === 'do' && g.use === 'listen' && now >= g.start && now < g.end); let dial = null;
+  const wish = earful(m, now) && !r.reply ? null : dialWish(`${r.thought || ''} ${r.reply || ''}`), onNow = ((m.radio && m.radio.now && m.radio.now.station) || {}).name, sat = ((sim.act || {}).segs || []).find((g) => g.k === 'do' && g.use === 'listen' && now >= g.start && now < g.end); let dial = null;
   if (wish && !(sat && onNow === wish.name)) {
     const q = next.queue || [], has = q.some((s) => s.a === 'use' && s.place === 'radio');
     if (sat || has || read.size || /\b(now|first|straight away)\b/i.test(r.thought || '')) { dial = { ...wish, at: now }; const says = q.filter((s, i) => s.a === 'say' && q.slice(0, i).every((x) => x.a === 'say')).slice(0, 1), rest = q.filter((s) => !says.includes(s) && !(s.a === 'use' && s.place === 'radio')); next.queue = [...says, { a: 'use', place: 'radio' }, ...rest].slice(0, 8); next.cooldowns = { ...(next.cooldowns || {}), 'radio:listen': 0 }; next.radioStay = null; if (sat) { const p = life.pose(sim, now); next.act = null; next.pos = { x: p.x, z: p.z }; } }

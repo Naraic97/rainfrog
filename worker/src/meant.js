@@ -28,6 +28,13 @@ export function unread(m) {
   if (m.unread1) return m; const bad = (x) => /silicon valley/i.test(`${(x && (x.title || x.text || x.label)) || x || ''}`), f = (l) => (Array.isArray(l) ? l.filter((x) => !bad(x)) : l);
   return { ...m, unread1: 1, browsed: f(m.browsed), read: f(m.read), lessons: f(m.lessons), learned: f(m.learned), events: f(m.events), ...(m.browsing && bad(m.browsing) ? { browsing: null } : {}), ...(m.pages ? { pages: Object.fromEntries(Object.entries(m.pages).filter(([k]) => !bad(k))) } : {}) };
 }
+// one time: seven tests of wetting clay and hide were run where there was no water, and told him things that are not so. The one in the puddle was real, and stays
+export function dryTests(m) {
+  if (m.dryTests1) return m; const from = 1798080300000, to = 1798088400000, bad = (x, at) => at >= from && at <= to && /\b(clay|rawhide|hide)\b/i.test(x) && /\b(soak\w*|wet\w*|water|puddle|drizzle)\b/i.test(x) && !/\bslick\b/i.test(x), f = (l, k, say) => (Array.isArray(l) ? l.filter((x) => !bad(say(x), x[k] || 0)) : l);
+  // and the lump that he did push under the puddle never took up any of the water. It has it now, and he will feel that it has gone soft
+  const owed = (i) => { if (!/\bclay\b/i.test(i.name || '') || /\b(cup|bowl|drum|face|fired|baked)\b/i.test(i.name) || !(i.wet < 45)) return i; const done = (i.done || []).filter((d) => !/\b(firm|does not bend|stiff|hard)\b/i.test(d.now)), base = i.base !== undefined ? i.base : i.note || ''; return { ...i, wet: Math.max(54, i.wet + 14), ...(i.done ? { done, base, note: `${done.map((d) => `${d.now}.`).join(' ')} ${base}`.trim() } : {}) }; };
+  return { ...m, dryTests1: 1, pack: (m.pack || []).map(owed), lessons: f(m.lessons, 'at', (x) => x.text || ''), tries: f(m.tries, 't', (x) => `${x.intent || ''} ${x.what || ''}`) };
+}
 // the walk to the cafe goes into his plan, if it is not in it already
 export function goAndRead(queue, soon, max) {
   const q = queue || []; if (q.some((s) => ['use', 'go'].includes(s.a) && ['cafe', 'nook'].includes(s.place))) return q; const step = { a: 'use', place: 'cafe' }, talk = q.findIndex((s) => s.a !== 'say'), at = soon ? (talk < 0 ? q.length : talk) : Math.min(q.length, max - 1); return [...q.slice(0, at), step, ...q.slice(at)].slice(0, max);

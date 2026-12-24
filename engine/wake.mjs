@@ -277,7 +277,7 @@ function buildUserMessage(ctx, budget) {
 
   const parts = [head];
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
-  parts.push(`## Your notes\n${mind.freshNotes(notes).trim() || '(empty)'}`);
+  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
   if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
@@ -298,7 +298,7 @@ function buildUserMessage(ctx, budget) {
   used += listing.length + 200;
 
   const journalRoom = Math.max(1500, Math.floor((budget - used) * 0.3));
-  let jtail = mind.freshNotes(journal).trim();
+  let jtail = mind.freshNotes(journal, ctx.heardSpots).trim();
   if (jtail.length > journalRoom) jtail = '...' + jtail.slice(-journalRoom);
   parts.push(`## Your recent journal\n${jtail || '(empty)'}`);
   used += jtail.length + 40;
@@ -505,6 +505,7 @@ async function main() {
     notes: read(path.join(MEM, 'notes.md')),
     packText: live && Array.isArray(live.pack) && live.pack.length ? live.pack.map((p) => `- ${String(p.name).slice(0, 60)}${p.now ? `: right now it is ${p.now}` : p.note ? ` (${String(p.note).slice(0, 80)})` : ''}`).join('\n') : '',
     outText: live && Array.isArray(live.out) && live.out.length ? live.out.map((p) => `- ${String(p.name).slice(0, 60)}, ${p.place}: ${p.seen || 'not looked at since'}`).join('\n') : '',
+    heardSpots: mind.heardSpots(live && live.radio),
     lessonsText: live && Array.isArray(live.lessons) && live.lessons.length ? live.lessons.slice(-12).map((l) => `- ${l.by === 'hands' ? 'By hand' : l.by === 'friend' ? 'From a friend' : l.by === 'radio' ? 'On the radio' : 'From a page'}: ${l.text}`).join('\n') : '',
     heardText: live && live.heard && live.heard.length ? live.heard.slice(-6).map((h) => `- ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 300)}` : ' (you could not put it into words)'}`).join('\n') : '',
     feedback: read(path.join(MEM, 'feedback.md')),

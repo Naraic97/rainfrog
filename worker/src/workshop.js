@@ -18,6 +18,7 @@ import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from
 export const SHUT = /\bNO PROGRAMME\b|\brights (?:restrictions?|reasons)\b|\b(?:programme|content|broadcast)\b[^.]{0,60}\b(?:not available|cannot be (?:played|broadcast|heard)|can't be (?:played|heard))\b/i, SHUT_SAID = 'Only one voice, saying again and again that what is on now cannot be sent here.';
 const recentStations = (radio) => [...Object.entries((radio && radio.shut) || {}).filter(([, t]) => t > Date.now()).map(([n]) => n), ...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
+import { satBy } from './earful.js';
 export { frequenciesIn };
 import { tidyDesign } from './designcheck.js';
 import { draw as drawIt, howMade, stuffIn } from './designer.js';
@@ -173,7 +174,7 @@ export async function followEnd(sim, m, now, env, fetchFn = fetch) {
   const whole = mind.clip(line('WHOLE'), 700), mine = mind.clip(line('MINE'), 400);
   if (!whole) return { sim, m: { ...m, radio: { ...m.radio, follow: { ...f, tryAt: now + 4 * 60_000 } } } };
   const kept = line('KEEP').split('|').map((x) => mind.clip(x.trim(), 220)).filter((x) => x.length > 8 && !mind.isEmptyAnswer(x)).slice(0, 4), w0 = mind.clip(line('WONDER'), 220), wonder = w0 && !mind.isEmptyAnswer(w0) ? w0 : null;
-  const stay = /^yes/i.test(line('STAY')) && at && stays < 3; // up to about an hour and a half at one sitting
+  const stay = /^yes/i.test(line('STAY')) && at && stays < 3 && minutes + satBy({ radio: { programmes: (m.radio.programmes || []).filter((p) => !(stays && p.station === f.station && now - p.at < 40 * 60_000)) } }, now) < 60; // up to about an hour and a half at one sitting
   const programme = { at: now, station: f.station, minutes, text: whole, mine, ...(kept.length ? { kept } : {}), ...(wonder ? { wonder } : {}) };
   const programmes = [...(m.radio.programmes || []).filter((p) => !(stays && p.station === f.station && now - p.at < 40 * 60_000)), programme].slice(-10);
   let out = { ...m, radio: { ...m.radio, programmes, follow: stay ? { ...f, stays: stays + 1, tryAt: now + 3 * 60_000 } : { ...f, done: true } }, lessons: [whole, ...kept].reduce((L, x) => addLesson(L, { at: now, by: 'radio', text: `${f.station}: ${x}` }), m.lessons) };

@@ -55,7 +55,7 @@ export function upNow(sim, now) {
   const p = life.pose(sim, now); return { ...sim, act: null, pos: { x: p.x, z: p.z } };
 }
 // a good while with nothing in his hands: they get restless. It is how it feels, and not what to do about it
-export function restless(m, now) { const last = Math.max(0, m.tryAt || 0, ...(m.events || []).slice(-60).filter((e) => e.kind === 'make').map((e) => e.t)), T = (m.thoughts || []).filter((t) => t.at > last).length; return now - last > 60 * 60_000 && T >= 3 && !((m.warm ?? 60) < 46); }
+export function restless(m, now) { const last = Math.max(0, m.tryAt || 0, ...(m.events || []).slice(-60).filter((e) => e.kind === 'make' && !/^(?:chased|left|set|took|noticed|caught)\b/i.test(e.label || '')).map((e) => e.t)), T = (m.thoughts || []).filter((t) => t.at > last).length; return now - last > 60 * 60_000 && T >= 3 && !((m.warm ?? 60) < 46); }
 export function noticeStep(sim, m, now) {
   const N = m.noticed || { keys: [], at: 0 }, P = life.PLACES.workshop, seg = N.hold && sim.act && (sim.act.segs || []).find((s) => s.hold === N.hold), queued = N.hold && (sim.queue || []).some((q) => q.hold === N.hold);
   if (N.hold) {

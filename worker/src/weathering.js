@@ -194,7 +194,7 @@ function stateOf(item) {
   }
 }
 // a few minutes in the water, worked with the hands: what is soft and thin takes it up at once, a dried hide hardly at all
-const DRINKS = { leather: 55, cloth: 70, moss: 80, paper: 60, feather: 60, grass: 35, flower: 40, cord: 50, hide: 16 };
+const DRINKS = { leather: 55, cloth: 70, moss: 80, paper: 60, feather: 60, grass: 35, flower: 40, cord: 50, hide: 16, clay: 14 };
 export const DIPS = /\b(dip\w*|dunk\w*|soak\w*|wet(?:s|ting|ted)?|wash\w*|rins\w*|steep\w*|under the water|in (?:the )?(?:water|puddle|pond|stream|sea))\b/i;
 export function dipped(item) { const k = DRINKS[kindOf(item.name).id]; if (!k || item.sea || item.brew) return item; const wet = Math.min(96, wetOf(item) + k); return { ...item, wet, ...(wet >= 60 ? { peak: Math.max(item.peak || 0, Math.round(wet)) } : {}) }; }
 // its traits as they are at this moment: what it is, changed by the state it is in
@@ -210,7 +210,7 @@ export function nameNow(name, key) {
   return n.replace(wrong, '').replace(/\s+/g, ' ').trim() || n;
 }
 // changes worth noticing (plain damp and drying surfaces are not)
-const WORTH = new Set(['rooted', 'slumped', 'dry', 'soaked', 'loosened', 'threads', 'rotten', 'sprouted', 'rusted', 'frozen', 'swollen', 'firm', 'wet']);
+const WORTH = new Set(['rooted', 'slumped', 'dry', 'soaked', 'loosened', 'threads', 'rotten', 'sprouted', 'rusted', 'frozen', 'swollen', 'firm', 'soft', 'wet']);
 const DULL = new Set(['stone', 'other', 'iron', 'pot', 'resin']);
 export function noticed(before, item) {
   const c = conditionOf(item);

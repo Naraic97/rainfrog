@@ -10,8 +10,8 @@ const NOT = /\b(do not|don't|not|never|without|before i|instead of) (?:to )?$/i;
 const headOf = (n) => { const w = String(n || '').toLowerCase().replace(/\b(?:of|with|in|on|from|tied|lashed)\b.*$/, '').replace(/[^a-z ]/g, ' ').trim().split(/\s+/).at(-1) || ''; return w.replace(/s$/, ''); };
 // what he meant to leave where it was, going by his own words. The island's answer is asked as well: this is for when it leaves it out
 export function meantToLeave(intent, items) {
-  const t = String(intent || ''); if (!STAY.test(t)) return []; const ids = [];
-  for (const x of t.matchAll(VERB)) { if (NOT.test(t.slice(0, x.index))) continue; const obj = x[2].split(/\b(?:on|onto|in|into|beside|by|near|under|against|next|over|out|where|to|and|so)\b/i)[0].toLowerCase();
+  const t = String(intent || ''), soaks = /\b(?:leave|leaving)\b[^.;]*\b(?:in|under) (?:the )?(?:\w+ )?(?:water|puddle|pond|stream)\b/i.test(t); if (!STAY.test(t) && !soaks) return []; const ids = [];
+  for (const x of t.matchAll(VERB)) { if (NOT.test(t.slice(0, x.index)) || (!STAY.test(t) && !/^leav/i.test(x[1]))) continue; const obj = x[2].split(/\b(?:on|onto|in|into|beside|by|near|under|against|next|over|out|where|to|and|so)\b/i)[0].toLowerCase();
     const hit = items.filter((i) => { const h = headOf(i.name); return h.length > 2 && new RegExp(`\\b${h}s?\\b`).test(obj); }), it = hit.length ? hit : /\b(it|this|that|them|these|those|one)\b/.test(obj) && items.length === 1 ? items : []; for (const i of it) if (!ids.includes(i.id)) ids.push(i.id); }
   return ids;
 }
