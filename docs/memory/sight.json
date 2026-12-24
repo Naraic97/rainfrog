@@ -1,29 +1,29 @@
 {
-  "at": 1798136459702,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
-  "inCafe": false,
+  "at": 1798143689451,
+  "x": -9.1,
+  "z": -2.55,
+  "yaw": -2,
+  "near": "the internet cafe",
+  "inCafe": true,
   "views": {
-    "ahead": "A dark, mostly empty scene with a flat brown ground in front. A long brown object with a pale top sits on the far left, and a few small green tufts of grass are on the horizon. The sky is very dark and takes up most of the picture.",
-    "to your right": "Dark sky fills the top of the picture. A small black, rounded shape sits on a raised tan bank to the right, and the ground curves away below it.",
-    "behind you": "You are looking back through a dark brown arch of rock toward an open grassy hillside. Trees, small huts, flowers, and rain streaks stand against a blue-dark sky, and the near ground is a plain brown slope.",
-    "to your left": "A brown rock wall fills the background, with a low tan ledge in the middle. A thin, pale stick stands upright on the right edge of the ledge, and the ground is brown in front.",
-    "above": "This is a view from high above the whole island. A blue round pond sits at the upper right, and a square building with a red-and-white striped edge is on the left. A large round green mound is near the top middle, a winding blue stream runs down the left edge, and many dark green and light green trees are scattered across the grass."
+    "ahead": "A dark brown monitor with a white keyboard sits on a long brown table. The screen shows a web page with a heading that reads \"Christmas\" and a paragraph of small white text.",
+    "to your right": "A room with low tan walls and a brown floor holds a tall bookshelf full of colourful books. A red and yellow round rug lies in front of it, with a blue stool and a blue drum-shaped seat nearby. Green trees show through the open top of the room.",
+    "behind you": "Behind you, a red and white striped awning hangs over a brown counter on the right. Through the gap, a green grassy mound with a dark round opening sits on a flat green field. Small pine trees and grey stones are scattered beyond it, under a pale sky with little strings of coloured lights.",
+    "to your left": "A large round green bush grows in a rust-coloured pot in the middle of the view. A dark brown table edge is on the left and a light brown table corner on the right. Behind a tan wall there are pine trees, round green trees, and a grey hill under a pale sky.",
+    "above": "From high above, the island is green with many dark and light green trees scattered around. A round blue pond sits at the top right, with a green mound beside it. A small square building with a red and white striped edge is at the upper left, and a thin blue river curves along the left edge. A smaller blue pond sits near the bottom centre, and the island is ringed by a pale border."
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "A reddish-brown clay pot with a yellow band stands on a grassy slope. Behind it are tall thin grasses, round-topped trees, and dark pine trees, with a calm blue water surface in the distance. A small stream with grey stones runs along the lower right, and the sky is dim blue."
+      "text": "The same terracotta bowl with a yellow band floats above a grassy slope. Behind it are tall thin trees with leafy tops, dark green pine trees, and a pale grey sea under a hazy sky. A narrow blue stream with grey stones runs along the lower right."
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A reddish-brown clay pot with a yellow band stands on a grassy slope. Behind it are tall thin grasses, round-topped trees, and dark pine trees, with a calm blue water surface in the distance. A small stream with grey stones runs along the lower right, and the sky is dim blue."
+      "text": "The same terracotta bowl with a yellow band floats above a grassy slope. Behind it are tall thin trees with leafy tops, dark green pine trees, and a pale grey sea under a hazy sky. A narrow blue stream with grey stones runs along the lower right."
     }
   ]
 }
