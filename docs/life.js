@@ -467,18 +467,21 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   const M = ['forage', 'forage', 'sniff', 'forage', 'forage', 'sit'][k], Lb = (H ? ['foraging near his home', 'turning over leaves by his home', 'sniffing about', 'having a sit by his door', 'tidying round his home', 'sniffing at the roots'] : ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'])[k];
   return { id: `q${leg}`, x, z, mode: M, label: Lb, visiting: false, asleep: false };
 }
+// the dice are thrown afresh for every visit. (Before this moment they only fell differently once a day, so it was the same visitor in the same place all day long.)
+const AFRESH = Math.floor(Date.UTC(2026, 11, 24, 13, 30) / VISIT_SLOT);
 export function visitorAt(t, seed = 1337) {
-  const slot = Math.floor(t / VISIT_SLOT);
+  const slot = Math.floor(t / VISIT_SLOT), die = slot >= AFRESH ? slot * 60_000 : slot * 60;
   const quill = isQuillSlot(slot);
-  if (!quill && rnd(seed, slot * 60, 71) > 0.45) return null;
-  const start = slot * VISIT_SLOT + (8 + rnd(seed, slot * 60, 72) * 12) * MIN;
-  const end = start + (quill ? 18 + rnd(seed, slot * 60, 73) * 12 : 40 + rnd(seed, slot * 60, 73) * 30) * MIN; // Quill has things of his own to be getting on with
+  if (!quill && rnd(seed, die, 71) > (slot >= AFRESH ? 0.62 : 0.45)) return null;
+  const start = slot * VISIT_SLOT + (8 + rnd(seed, die, 72) * 12) * MIN;
+  const end = start + (quill ? 18 + rnd(seed, die, 73) * 12 : 40 + rnd(seed, die, 73) * 30) * MIN; // Quill has things of his own to be getting on with
   if (t < start || t >= end) return null;
-  const ang = rnd(seed, slot * 60, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, slot * 60, 75) * 9;
+  const ang = rnd(seed, die, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, die, 75) * 9;
   let vx = Math.cos(ang) * rad, vz = Math.sin(ang) * rad;
   if (Math.hypot(vx - 9.2, vz + 8.6) < 4.6) { vx = -vx; vz = -vz; } // not in the pond
+  if (slot >= AFRESH) for (let i = 0; i < 24; i++) { const a = rnd(seed, die, 400 + i) * Math.PI * 2, r = 4 + Math.sqrt(rnd(seed, die, 430 + i)) * 7.5, x = Math.cos(a) * r, z = Math.sin(a) * r, c = clearSpot({ x, z }); if (openGround(x, z) && Math.hypot(c.x - x, c.z - z) < 0.05) { vx = x; vz = z; break; } } // somewhere out in the open, and not in anybody's house
   const who = daylight(start) > 0.4 ? BY_DAY : BY_NIGHT;
-  return { id: `v${slot}`, kind: quill ? 'hedgehog' : who[Math.floor(rnd(seed, slot * 60, 76) * who.length)], x: vx, z: vz, start, end };
+  return { id: `v${slot}`, kind: quill ? 'hedgehog' : who[Math.floor(rnd(seed, die, 76) * who.length)], x: vx, z: vz, start, end };
 }
 
 // ---------- feelings ----------
