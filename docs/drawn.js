@@ -3,6 +3,7 @@
 const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
 export const kindOf = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const is = (re) => re.test(n);
   if (is(/\b(drum|bag|necklace|string of|bracelet|picture|painting|house|hut)\b/)) return null;
+  if (is(/\b(spear|arrow|tipped|feathered stick)\b/)) return null; // a stick with something on it, and not the something
   if (is(/\bsnail shell\b/)) return 'snail';
   if (is(/^(an? )?(fired |small |round |soft )*clay face$/)) return 'face';
   if (is(/^(an? )?(fired |small |round |wide )*clay (bowl|hollow|dish)$/)) return 'bowl';

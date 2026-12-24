@@ -7,7 +7,7 @@ export const FLINT_STRIKES = 5; // a piece of flint gives out after this many st
 export const MAX_PACK = 8;
 export const FLAKE = { name: 'a sharp flint flake', note: 'struck off a piece of flint. It has a thin, sharp edge' };
 
-export const isFlint = (p) => /\bflint\b/i.test(p.name || '') && !/flake|blade|edge|knife|scraper|splinter|chips?\b/i.test(p.name || '');
+export const isFlint = (p) => /\bflint\b/i.test(p.name || '') && !/flake|blade|edge|knife|scraper|splinter|chips?\b|tip(?:ped)?\b|spear|arrow/i.test(p.name || '');
 export const isHammer = (p) => /\b(stones?|pebbles?|cobbles?|rocks?|hammerstone)\b/i.test(p.name || '') && !/flint|flake/i.test(p.name || '');
 export const flintIn = (m) => (m.pack || []).find(isFlint) || null;
 
