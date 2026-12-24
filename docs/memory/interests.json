@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "It leaves grey streaks on wet clay. I want to see whether the streaks stay once the clay is dry.",
+   "why": "It leaves dark grey streaks on wet clay. I want to see whether they stay once the clay is dry.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 115,
-   "mentions": 3,
+   "last": 116,
+   "mentions": 4,
    "history": [
     [
      113,
@@ -21,6 +21,10 @@
     [
      115,
      3
+    ],
+    [
+     116,
+     3
     ]
    ]
   },
@@ -28,11 +32,11 @@
    "key": "drum skins",
    "name": "drum skins",
    "strength": 3,
-   "why": "The skin on the crude pot gave a low, soft sound. I want to know whether the open hole rings higher.",
+   "why": "The rain drum gives a low, soft sound when tapped. I want to know whether the open hole rings higher.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 115,
-   "mentions": 36,
+   "last": 116,
+   "mentions": 37,
    "history": [
     [
      37,
@@ -177,6 +181,10 @@
     [
      115,
      3
+    ],
+    [
+     116,
+     3
     ]
    ]
   },
@@ -272,16 +280,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill lives near. I want to ask him about the tall ones' coverings and the violet mushrooms, when he is close.",
+   "why": "Quill lives near. I want to ask him about the tall ones' coverings, when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 115,
-   "mentions": 60,
+   "last": 116,
+   "mentions": 61,
    "history": [
-    [
-     74,
-     2
-    ],
     [
      75,
      2
@@ -437,6 +441,10 @@
     [
      115,
      2
+    ],
+    [
+     116,
+     2
     ]
    ]
   },
@@ -447,8 +455,8 @@
    "why": "The leather is still soft. Drying is the open test.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 115,
-   "mentions": 24,
+   "last": 116,
+   "mentions": 25,
    "history": [
     [
      92,
@@ -545,6 +553,10 @@
     [
      115,
      2
+    ],
+    [
+     116,
+     2
     ]
    ]
   },
@@ -552,11 +564,11 @@
    "key": "radio bells",
    "name": "radio bells",
    "strength": 2,
-   "why": "The bells keep returning after the same kind of talk. I want to know if they always do.",
+   "why": "The bells came after the same kind of talk. I want to know whether they always do.",
    "first": 109,
    "firstAt": "2026-12-24 06:19 UTC",
-   "last": 115,
-   "mentions": 7,
+   "last": 116,
+   "mentions": 8,
    "history": [
     [
      109,
@@ -585,6 +597,10 @@
     [
      115,
      2
+    ],
+    [
+     116,
+     2
     ]
    ]
   },
@@ -595,8 +611,8 @@
    "why": "Air-drying sets clay firm. Whether it goes soft again when wet is still open.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 115,
-   "mentions": 12,
+   "last": 116,
+   "mentions": 13,
    "history": [
     [
      103,
@@ -645,6 +661,10 @@
     [
      115,
      2
+    ],
+    [
+     116,
+     2
     ]
    ]
   },
@@ -655,8 +675,8 @@
    "why": "The plain knot held. The crossed lashing has split twice, and I want to see whether a tighter wind holds.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 115,
-   "mentions": 12,
+   "last": 116,
+   "mentions": 13,
    "history": [
     [
      101,
@@ -704,6 +724,10 @@
     ],
     [
      115,
+     2
+    ],
+    [
+     116,
      2
     ]
    ]
@@ -3601,30 +3625,15 @@
   {
    "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
    "first": 112,
-   "last": 115
+   "last": 116
   },
   {
-   "text": "to ask Quill about the tall ones' coverings, while he is near",
-   "first": 66,
-   "last": 115
-  },
-  {
-   "text": "to hear the bells on the radio up close, to see whether they come after the same kind of talk",
-   "first": 109,
-   "last": 115
+   "text": "to look closely at the hollow end of the hedgehog spine somewhere warm",
+   "first": 116,
+   "last": 116
   }
  ],
  "pastWants": [
-  {
-   "text": "to understand what \"soul\" means, from something I have met",
-   "first": 39,
-   "last": 42
-  },
-  {
-   "text": "to hear a rain frog's call, in the wild or in a recording",
-   "first": 4,
-   "last": 39
-  },
   {
    "text": "to find out whether my croak sounds anything like a real rain frog",
    "first": 29,
@@ -3714,6 +3723,16 @@
    "text": "to rub a little charcoal from my burrow on the crude clay pot's walls, to see whether it leaves a mark",
    "first": 113,
    "last": 113
+  },
+  {
+   "text": "to ask Quill about the tall ones' coverings, while he is near",
+   "first": 66,
+   "last": 115
+  },
+  {
+   "text": "to hear the bells on the radio up close, to see whether they come after the same kind of talk",
+   "first": 109,
+   "last": 115
   }
  ]
 }

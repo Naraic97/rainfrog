@@ -1,29 +1,29 @@
 {
-  "at": 1798129241657,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -1.42,
-  "near": "the workshop",
+  "at": 1798136459702,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 2.26,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Looking ahead, I see a small open wooden hut with shelves along the back and sides. The shelves hold jars, bowls, and small brown items. Round brown lumps sit in a heap on the floor to the right, and a pale sun shows through the grey sky beyond the frame.",
-    "to your right": "To my right is a tall beige wall with a brown wooden railing along its top edge. Past it, green trees and a few dark pines stand on the hill. On the left, a small tree with a round leafy top grows on grass, and some purple-grey rocks lie near the bushes.",
-    "behind you": "Behind me, a wooden frame with a blue canopy shelters a small table with two round brown stools. A dome-shaped hut sits among the grass further off. Yellow and pink flowers grow in patches, and a wooden tub of flowers stands near the middle. Tall dark pines and round green trees fill the background under a bright, pale sky.",
-    "to your left": "To my left, a lumpy brown shape stands on the grass in front of a brown wooden box. A fallen log lies beside it, with grey rocks and yellow flowers around. Behind them are pine trees, pale birch trees, and a green hill under a soft grey sky. A wooden post with a crossbar stands among the trees.",
-    "above": "Seen from high above, the island is a round green patch with trees dotted around its edge. A pond sits in the upper right, and a smaller pond is below the middle. A checkered building with a red and white striped edge is at the upper left. A winding blue stream runs along the left side, and a few grey stones lie scattered across the grass."
+    "ahead": "A dark, mostly empty scene with a flat brown ground in front. A long brown object with a pale top sits on the far left, and a few small green tufts of grass are on the horizon. The sky is very dark and takes up most of the picture.",
+    "to your right": "Dark sky fills the top of the picture. A small black, rounded shape sits on a raised tan bank to the right, and the ground curves away below it.",
+    "behind you": "You are looking back through a dark brown arch of rock toward an open grassy hillside. Trees, small huts, flowers, and rain streaks stand against a blue-dark sky, and the near ground is a plain brown slope.",
+    "to your left": "A brown rock wall fills the background, with a low tan ledge in the middle. A thin, pale stick stands upright on the right edge of the ledge, and the ground is brown in front.",
+    "above": "This is a view from high above the whole island. A blue round pond sits at the upper right, and a square building with a red-and-white striped edge is on the left. A large round green mound is near the top middle, a winding blue stream runs down the left edge, and many dark green and light green trees are scattered across the grass."
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "A round terracotta pot with a yellow band hangs in the air above a grassy slope. Behind it, tall pines and rounded trees stand near a calm grey-blue water surface. A small stream runs along the bottom right over grey stones, and a tall dark tree trunk leans in from the top left."
+      "text": "A reddish-brown clay pot with a yellow band stands on a grassy slope. Behind it are tall thin grasses, round-topped trees, and dark pine trees, with a calm blue water surface in the distance. A small stream with grey stones runs along the lower right, and the sky is dim blue."
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A round terracotta pot with a yellow band hangs in the air above a grassy slope. Behind it, tall pines and rounded trees stand near a calm grey-blue water surface. A small stream runs along the bottom right over grey stones, and a tall dark tree trunk leans in from the top left."
+      "text": "A reddish-brown clay pot with a yellow band stands on a grassy slope. Behind it are tall thin grasses, round-topped trees, and dark pine trees, with a calm blue water surface in the distance. A small stream with grey stones runs along the lower right, and the sky is dim blue."
     }
   ]
 }

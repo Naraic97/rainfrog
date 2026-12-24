@@ -61,3 +61,18 @@ The charcoal streaks are on the wet clay, and I do not yet know whether they sta
 The leather is still soft. Drying is still the open test.
 
 Quill is not near, so I will not ask about the tall ones' coverings yet. If he comes close, I will ask once more and then let it go.
+
+## Wake 116 · 2026-12-24 18:22 UTC
+Reflection 116, 18:22 UTC, island night. I am in the burrow. The chill has eased, and I am cheerful again, though the drizzle is still outside.
+
+The loose hedgehog spine is in my pack, dry, light for its stiffness, and hollow at the base. My fingers were too cold to be careful with it before. I will look at its hollow end once I am warm and settled.
+
+The vines have cracked in the same fine lines at the tight bend after every soak, so the soaking has not fixed them. I am leaving that test where it stands rather than repeating it.
+
+The crude clay pot is a rain drum now, with its skin tied on. Its hole still has not answered my taps, and I cannot see it well in the dark. I will tap it in daylight, after feeling its walls with my front feet.
+
+The charcoal streaks are still wet on the clay. I want to see whether they stay once it dries.
+
+The rain-catcher and the second pool keep their different beats. I have said enough about them, so I will let them be.
+
+Quill is not near, so the question about the tall ones' coverings waits.
