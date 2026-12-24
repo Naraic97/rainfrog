@@ -7,9 +7,10 @@
 - The willow cutting is planted at the puddle's rim. Keep off it.
 - Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror). The croak, drip, ripple and ping are my own unheard guesses.
 - I have heard six real rain frog recordings at the listening booth. That question is closed.
-- Quill is my friend and lives in the hedgerow. I have asked him about the tall ones' coverings twice; no answer yet.
+- Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
 - Vine: both tests are done. The plain knot held wet and when pulled dry. Dry vine bends without springing back.
 - The leather scrap is soft and bends easily. Drying is the open test.
-- Clay: air-drying sets clay (bench lump and face both firm). Open: does firm clay go soft again when wet?
+- Clay: air-drying sets clay (bench lump and face both firm). Open: does firm clay go soft again when wet? The crude clay pot has a hole that I tapped once; I did not record what it sounded like.
+- Charcoal: the cafe says it is wood burned slowly with little air.
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, terracotta, pottery and kilns.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet. I want the bells at 648 MW.

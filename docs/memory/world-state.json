@@ -1,189 +1,209 @@
 {
- "t": 1798114836656,
+ "t": 1798121037625,
  "pos": {
-  "x": -4.098481829263632,
-  "z": -2.1420790836347052
+  "x": 10.85,
+  "z": 1.81
  },
- "yaw": -1.524274394651753,
+ "yaw": 1.7508931590167498,
  "needs": {
-  "belly": 53.26555225558805,
-  "rest": 94.47900665995289,
-  "social": 99.87688146882233,
-  "curiosity": 99.8153222032335,
-  "comfort": 99.46708348049587
+  "belly": 86.09974725613053,
+  "rest": 85.31085376756458,
+  "social": 96.40237301432295,
+  "curiosity": 100,
+  "comfort": 92.23346264309355
  },
  "cooldowns": {
-  "wander": 1798108956997.179,
-  "cafe:browse": 1798083125593.701,
-  "think": 1798115964806.053,
-  "bugpatch:feed": 1798105092659.1401,
-  "puddle:soak": 1798089559265.5503,
-  "mailbox:mail": 1797936776802.817,
-  "hill:lookout": 1797913642795.7332,
-  "greet:v332890": 1797617787230.558,
-  "burrow:nap": 1798116144806.053,
-  "workshop:workbench": 1798110702161.1116,
-  "radio:listen": 1798102802930.3367,
-  "greet:v332893": 1797634153270.4106,
-  "touch:cmxtfg39i": 1798112110115.3643,
-  "greet:v332895": 1797645229646.1816,
-  "greet:v332897": 1797655875306.7693,
-  "greet:v332899": 1797666763250.9846,
-  "greet:v332900": 1797673168929.4314,
-  "greet:v332901": 1797677585008.8647,
-  "greet:v332903": 1797688707633.9841,
-  "shrine:offerings": 1798050496540.038,
-  "greet:v332905": 1797699171656.266,
-  "touch:cmxuhklsx": 1797692140735.7349,
-  "touch:cmxuk06gl": 1797988797353.5454,
-  "greet:v332907": 1797710077145.833,
-  "touch:cmxunxe1r": 1797703908405.0989,
-  "greet:v332908": 1797715833240.8816,
-  "touch:cmxuijwhq": 1797761550351.1287,
-  "greet:v332909": 1797720897868.0881,
-  "greet:v332910": 1797727862432.1116,
-  "greet:v332911": 1797731798907.6821,
-  "greet:v332913": 1797742441890.1628,
-  "greet:v332915": 1797753287790.4941,
-  "greet:v332917": 1797763601250.7876,
-  "touch:cmxv954kg": 1798059447354.4978,
-  "greet:v332919": 1797774417619.0234,
-  "greet:v332921": 1797785174358.6233,
-  "greet:v332923": 1797797586277.0308,
-  "greet:v332925": 1797806951148.1365,
-  "touch:cmxuh9spo": 1797802708857.6648,
-  "greet:v332927": 1797817701782.0598,
-  "greet:v332929": 1797828399708.5022,
-  "greet:v332931": 1797839500322.0989,
-  "touch:cmxwrhc9s": 1797842898861.9143,
-  "greet:v332933": 1797850174888.2085,
-  "greet:v332935": 1797861523206.7634,
-  "greet:v332936": 1797869272317.1333,
-  "greet:v332937": 1797872287706.8018,
-  "greet:v332938": 1797878817753.1116,
-  "greet:v332940": 1797891298240.3335,
-  "greet:v332941": 1797893902444.25,
-  "greet:v332943": 1797904782384.9336,
-  "shallows:forage": 1798108857992.3958,
-  "greet:v332944": 1797912781121.9438,
-  "greet:v332945": 1797915600000,
-  "greet:v332947": 1797926497771.6038,
-  "greet:v332949": 1797937026158.6616,
   "berrybush:pick": 1798117983286.683,
-  "greet:v332951": 1797947416447.7722,
-  "greet:v332953": 1797958212945.0051,
-  "mirror:gaze": 1797954984005.059,
-  "greet:v332954": 1797964547564.83,
-  "touch:cmxv19vsx": 1798075982661.4854,
-  "greet:v332955": 1797969533028.4004,
-  "greet:v332956": 1797974258011.479,
-  "greet:v332957": 1797980401962.1309,
-  "touch:cmxx51r2h": 1798017648305.615,
-  "greet:v332958": 1797985688765.6128,
-  "greet:v332959": 1797990640144.0613,
-  "greet:v332961": 1798001525133.4697,
-  "greet:v332963": 1798012479030.4138,
-  "log:grub": 1798101689592.12,
-  "greet:v332965": 1798023485723.4773,
-  "stream:dip": 1798024992753.451,
-  "greet:v332967": 1798036476875.4592,
-  "touch:cmxyz34fi": 1798033495774.682,
-  "nook:readbook": 1798080095328.491,
-  "greet:v332969": 1798044760718.5378,
-  "greet:v332970": 1798050969001.1829,
-  "greet:v332971": 1798055353636.6748,
-  "greet:v332973": 1798065937617.6956,
-  "greet:v332975": 1798078027823.1943,
-  "greet:v332976": 1798085534010.0923,
-  "greet:v332977": 1798087873378.231,
-  "greet:v332978": 1798093295889.9744,
-  "greet:v332979": 1798098820092.157,
-  "greet:v332980": 1798104777733.3315,
-  "greet:v332981": 1798109149668.6587,
   "greet:v332983": 1798120027069.617,
-  "greet:v332984": 1798125603413.9966
+  "greet:v332984": 1798128555292.6953,
+  "shallows:forage": 1798120543332.9543,
+  "wander": 1798120815314.118,
+  "think": 1798119307488.1304,
+  "workshop:workbench": 1798118541671.5515,
+  "bugpatch:feed": 1798124523508.1316,
+  "cafe:browse": 1798120022240.0198,
+  "greet:v332985": 1798130866265.7139
  },
  "queue": [
   {
-   "a": "use",
-   "place": "burrow"
+   "a": "say",
+   "text": "Quill, what are the tall ones' coverings? I asked before, and I would like to know."
+  },
+  {
+   "a": "go",
+   "place": "hill"
+  },
+  {
+   "a": "wait",
+   "minutes": 1
+  },
+  {
+   "a": "go",
+   "place": "workshop"
+  },
+  {
+   "a": "wander"
   }
  ],
  "recent": [
-  "go",
-  "use:burrow",
-  "go",
-  "use:berrybush",
-  "go",
   "think",
-  "use:burrow",
-  "greet"
+  "go",
+  "go",
+  "go",
+  "go",
+  "go",
+  "go",
+  "wander"
  ],
  "act": {
-  "kind": "work",
+  "kind": "wander",
   "place": null,
   "segs": [
    {
     "k": "walk",
-    "start": 1798114803413.9966,
-    "end": 1798114809355.2734,
+    "start": 1798120887971.012,
+    "end": 1798120891297.4487,
     "from": {
-     "x": -4.098481829263632,
-     "z": -2.1420790836347052
+     "x": 10.85,
+     "z": 1.81
     },
     "to": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
+     "x": 8.726248566129055,
+     "z": 5.189872941545116
     }
    },
    {
     "k": "walk",
-    "start": 1798114809355.2734,
-    "end": 1798114810771.9402,
+    "start": 1798120891297.4487,
+    "end": 1798120892297.4487,
     "from": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
+     "x": 8.726248566129055,
+     "z": 5.189872941545116
     },
     "to": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798114810771.9402,
-    "end": 1798114812021.9402,
-    "from": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    },
-    "to": {
-     "x": 5.5,
-     "z": -4.5
+     "x": 9.008309405656615,
+     "z": 5.842332087134135
     }
    },
    {
     "k": "do",
-    "start": 1798114812021.9402,
-    "end": 1798114902021.9402,
+    "start": 1798120892297.4487,
+    "end": 1798120937297.4487,
     "at": {
-     "x": 5.5,
-     "z": -4.5
+     "x": 9.008309405656615,
+     "z": 5.842332087134135
     },
-    "planned": 90000,
-    "use": "work",
-    "doing": "back in the burrow for the night"
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
+    "restores": {
+     "curiosity": 1.5
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798120937297.4487,
+    "end": 1798120939805.5117,
+    "from": {
+     "x": 9.008309405656615,
+     "z": 5.842332087134135
+    },
+    "to": {
+     "x": 7.900861798419038,
+     "z": 8.640850767586262
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798120939805.5117,
+    "end": 1798120984805.5117,
+    "at": {
+     "x": 7.900861798419038,
+     "z": 8.640850767586262
+    },
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
+    "restores": {
+     "curiosity": 1.5
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798120984805.5117,
+    "end": 1798120985805.5117,
+    "from": {
+     "x": 7.900861798419038,
+     "z": 8.640850767586262
+    },
+    "to": {
+     "x": 7.295886171337419,
+     "z": 8.215372964905463
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798120985805.5117,
+    "end": 1798120987970.1924,
+    "from": {
+     "x": 7.295886171337419,
+     "z": 8.215372964905463
+    },
+    "to": {
+     "x": 4.790529157232717,
+     "z": 7.529224647266676
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798120987970.1924,
+    "end": 1798121032970.1924,
+    "at": {
+     "x": 4.790529157232717,
+     "z": 7.529224647266676
+    },
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
+    "restores": {
+     "curiosity": 1.5
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798121032970.1924,
+    "end": 1798121035086.3186,
+    "from": {
+     "x": 4.790529157232717,
+     "z": 7.529224647266676
+    },
+    "to": {
+     "x": 2.4427112271896827,
+     "z": 8.496724631018333
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798121035086.3186,
+    "end": 1798121080086.3186,
+    "at": {
+     "x": 2.4427112271896827,
+     "z": 8.496724631018333
+    },
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
+    "restores": {
+     "curiosity": 1.5
+    },
+    "cooldownKey": "wander",
+    "cooldownMs": 480000
    }
   ],
-  "start": 1798114803413.9966,
-  "end": 1798114902021.9402,
+  "start": 1798120887971.012,
+  "end": 1798121080086.3186,
   "intent": {
-   "a": "work",
-   "x": 5.5,
-   "z": -4.5,
-   "minutes": 1.5,
-   "idle": true,
-   "doing": "back in the burrow for the night"
+   "a": "wander"
   }
  },
  "seed": 1337,
@@ -197,15 +217,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798114301443,
+  "at": 1798120590332,
   "kind": "partly",
   "code": 2,
-  "tempC": 8.3,
+  "tempC": 10.2,
   "rainMm": 0,
-  "windKmh": 16,
-  "cloud": 41,
-  "day": false,
-  "humidity": 81,
+  "windKmh": 14,
+  "windFrom": 310,
+  "cloud": 47,
+  "day": true,
+  "humidity": 66,
   "own": true
  },
  "things": [
@@ -239,7 +260,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798114798216,
+   "watered": 1798121026862,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -293,7 +314,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 17.3,
+    "wet": 16.9,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -696,14 +717,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798114798216,
+   "watered": 1798121026862,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 43.941402113564955,
+   "grown": 46.189017325120695,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798114798216,
+   "grownAt": 1798121026862,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1545,7 +1566,137 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 12,
+    "wet": 11.8,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   },
+   "bare": true,
+   "desc": "a hollow shell, open at the top"
+  },
+  {
+   "id": "cmy1kxdob",
+   "kind": "own",
+   "name": "clay drum",
+   "x": -12.75,
+   "z": 6.45,
+   "at": 1798117844711,
+   "madeAt": 1798117825403,
+   "watered": 1798117825403,
+   "near": "the workshop",
+   "from": "n58",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "frustum",
+      "size": [
+       0.7,
+       0.6,
+       0.85
+      ],
+      "pos": [
+       0,
+       0.3,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 3,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.875,
+       0.16,
+       0.875
+      ],
+      "pos": [
+       0,
+       0.463,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#d3b05f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.04,
+       0.07,
+       0.04
+      ],
+      "pos": [
+       0.162,
+       0.463,
+       0.392
+      ],
+      "rot": [
+       0,
+       0.39,
+       1.571
+      ],
+      "color": "#c9a85a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.8,
+       0.11,
+       0.8
+      ],
+      "pos": [
+       0,
+       0.25,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#b16f49",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     }
+    ],
+    "stood": 1,
+    "open": true
+   },
+   "mats": [
+    "clay",
+    "reeds",
+    "sticks"
+   ],
+   "designOk": true,
+   "designRev": 6,
+   "designTries": 0,
+   "nameFix": 1,
+   "clay": {
+    "wet": 11.8,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1631,16 +1782,20 @@
    "name": "calls"
   },
   {
+   "key": "clay setting",
+   "name": "clay setting"
+  },
+  {
    "key": "vines and fibres",
    "name": "vines and fibres"
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres"
-  },
-  {
    "key": "hide and skin softening",
    "name": "hide and skin softening"
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres"
   },
   {
    "key": "stone walls",
@@ -1707,35 +1862,26 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.66,
+ "flow": 0.6335068359308043,
  "qctx": {
   "home": null,
-  "doing": {
-   "kind": "froth",
-   "where": "berrybush",
-   "x": 9.07,
-   "z": 5.53,
-   "start": 1798114731320,
-   "end": 1798115024675.4377,
-   "mode": "sit",
-   "label": "frothing and licking his own spines"
-  }
+  "doing": null
  },
  "ate": [
-  "shallows",
-  "berrybush",
   "log",
   "bugpatch",
   "shallows",
-  "berrybush"
+  "berrybush",
+  "shallows",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 92,
+ "chill": 79,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream"
  ],
- "strain": 20,
+ "strain": 5,
  "walls": [
   {
    "x": -3.18,
@@ -1755,6 +1901,11 @@
   {
    "x": -4.11,
    "z": 2.61,
+   "r": 0.93
+  },
+  {
+   "x": -12.75,
+   "z": 6.45,
    "r": 0.93
   },
   {
@@ -1780,31 +1931,31 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 611.12,
+   "xp": 617.12,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 483.1,
+   "xp": 485.1,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 455.52,
+   "xp": 465.52,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 423.52,
+   "xp": 429.52,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 401.12,
+   "xp": 407.12,
    "level": 5
   },
   {
@@ -1816,7 +1967,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 316.2,
+   "xp": 320.2,
    "level": 5
   },
   {
@@ -1828,19 +1979,19 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 277.9,
+   "xp": 281.9,
    "level": 5
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 249.4,
+   "xp": 251.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 248,
+   "xp": 250,
    "level": 5
   },
   {
@@ -1850,9 +2001,21 @@
    "level": 4
   },
   {
+   "key": "clay setting",
+   "name": "clay setting",
+   "xp": 153.6,
+   "level": 4
+  },
+  {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 135.2,
+   "xp": 137.2,
+   "level": 4
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "xp": 107.6,
    "level": 4
   },
   {
@@ -1862,21 +2025,15 @@
    "level": 4
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
-   "xp": 103.6,
-   "level": 3
-  },
-  {
    "key": "stone walls",
    "name": "stone walls",
-   "xp": 96.5,
-   "level": 3
+   "xp": 106.5,
+   "level": 4
   },
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 82.7,
+   "xp": 86.7,
    "level": 3
   },
   {
@@ -1888,7 +2045,7 @@
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 33.4,
+   "xp": 36.4,
    "level": 2
   },
   {
@@ -1934,5 +2091,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798114843895
+ "plannedAt": 1798121049697
 }
