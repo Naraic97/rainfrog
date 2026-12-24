@@ -4072,7 +4072,7 @@ test('a flint on the end of a stick is one thing, bites better in the water, and
   const lost = P.knock({ ...spear, tip: { ...spear.tip, fast: 0.3 } }, T0, () => 0, true); assert.ok(lost.off && lost.patch.tip === null && !P.isSpear({ ...spear, ...lost.patch }));
   // in the air
   const bow = { id: 'b', name: 'a small bow with a cord', traits: ['springy', 'long'] }, go = (its, intent, r, shots, on = []) => P.work({ shots }, { intent }, its, on, {}, T0, r), log = [{ type: 'place', name: 'the old log' }];
-  assert.match(go([bow, st], 'to shoot the stick at the old log', () => 0.5, {}, log).fact, /end over end/); assert.match(go([bow, arrow], 'to shoot the arrow at the old log', () => 0.01, {}, log).fact, /went into the old log/); assert.equal(go([bow, arrow], 'to shoot it', () => 0.5, { bow: 3 }).shots.bow, 4);
+  assert.match(go([bow, st], 'to shoot the stick at the old log', () => 0.5, {}, log).fact, /end over end/); assert.match(go([bow, arrow], 'to shoot the arrow at the old log', () => 0.04, {}, log).fact, /went into the old log/); assert.equal(go([bow, arrow], 'to shoot it', () => 0.5, { bow: 3 }).shots.bow, 4);
   const rate = (n) => { let k = 0; for (let i = 0; i < 200; i++) if (/went into/.test(go([bow, arrow], 'to shoot the arrow at the old log', () => (i * 0.618) % 1, { bow: n }, log).fact)) k++; return k; }; assert.ok(rate(40) > rate(0) * 2, 'he gets better at it');
   assert.match(go([bow, arrow], 'to shoot the arrow at a bird', () => 0, { bow: 99 }).fact, /somewhere else/); assert.match(go([spear], 'to throw the spear at Quill', () => 0, {}).fact, /put it down/); assert.equal(go([bow, arrow], 'to tie the feather tighter', () => 0, {}), null); assert.equal(go([spear], 'to throw it at the old log', () => 0.01, {}, log).shots.arm, 1);
   for (const f of [go([bow, st], 'to shoot it', () => 0.5, {}).fact, go([bow, arrow], 'to shoot it', () => 0.5, {}).fact]) assert.ok(!/should|need|must|try|feather/i.test(f), f);
@@ -4085,4 +4085,17 @@ test('the whole go: he ties a flake to one stick of his bundle, and it is in his
   net({ model: () => ({ status: 200, body: okBody(JSON.stringify(say)) }) });
   const r = await brain.resolveTry(s, m, { ids: ['p1', 'p2', 'p3'], intent: 'to tie the flake to the end of the stick' }, T0, env(), {}); assert.equal(r.problem, undefined);
   const sp = r.m.pack.find((i) => i.name === 'a crude spear'); assert.ok(sp && sp.tip, JSON.stringify(r.m.pack)); assert.ok(r.m.pack.some((i) => /seven/.test(i.name)), 'one stick came out of the bundle'); assert.equal(r.m.pack.length, 2);
+});
+test('the wood it is made of tells: in how it flies, what it stands, and how it looks', async () => {
+  const P = await import('./src/points.js'), H = await import('./src/handmodels.js'), log = [{ type: 'place', name: 'the old log' }], rock = [{ type: 'scene', name: 'the big rock' }], tip = { fast: 0.65, edge: 6, small: false, tie: 'cord', at: T0 };
+  const spear = (wood) => ({ id: 's', name: 'a flint-tipped spear', wood, tip }), arrow = (wood) => ({ id: 'a', name: 'a flint-tipped arrow', wood, fletch: true, tip: { ...tip, small: true, edge: 3 } }), bow = (wood) => ({ id: 'b', name: 'a small bow with a cord', wood, traits: ['springy'] });
+  // a fixed run of throws, the same for every wood
+  const count = (its, intent, on, re, w = {}) => { let seed = 5, k = 0; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 1500; i++) if (re.test(P.work({ shots: { bow: 30, arm: 30 } }, { intent }, its, on, w, T0, r).fact)) k++; return k; };
+  const shot = (b, a, w) => count([bow(b), arrow(a)], 'to shoot the arrow at the old log', log, /went into the old log/, w); assert.ok(shot('yew', 'hazel') > shot('oak', 'hazel') * 1.5, 'a springy bow against a stiff one'); assert.ok(shot('yew', 'hazel') > shot('yew', 'oak') * 1.2, 'a straight arrow against a knobbly one');
+  assert.ok(shot('yew', 'willow', { windKmh: 40 }) / shot('yew', 'willow') < shot('yew', 'ash', { windKmh: 40 }) / shot('yew', 'ash'), 'the wind takes a light one further');
+  const breaks = (w) => count([spear(w)], 'to throw the spear at the big rock', rock, /broke across/); assert.ok(breaks('willow') > 20); assert.equal(breaks('ash'), 0);
+  assert.ok(P.bite(spear('hazel'), T0) > P.bite(spear('oak'), T0)); assert.equal(P.woodOf({ name: 'a hard, heavy, knobbly stick' }), 'oak');
+  const cols = ['oak', 'willow', 'birch', 'yew'].map((w) => JSON.stringify(H.handParts('a flint-tipped spear', '', w))); assert.equal(new Set(cols).size, 4); assert.ok(H.handParts('a flint-tipped arrow', 'feather', 'oak').length <= 20);
+  // the wood of the stick goes with it, whatever else was in his hands
+  const items = [{ id: 'p1', name: 'a hard, heavy, knobbly stick', wood: 'oak' }, { id: 'p2', name: 'a sharp flint flake' }, { id: 'p3', name: 'a length of cord' }, { id: 'p4', name: 'a split peg', wood: 'pine' }], v = P.join({ what: 'It held.', changes: [], usedUp: ['p1', 'p2', 'p3'], worn: [], items: [{ name: 'a crude spear', note: 'A flint flake is bound to it.', traits: [] }], effect: null, catchText: '' }, items, { intent: 'to tie the flake to the stick', now: T0 }); assert.equal(v.points.wood, 'oak');
 });
