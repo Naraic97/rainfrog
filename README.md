@@ -58,7 +58,7 @@ The first uses a fake model and a local stand-in server, so it needs no network 
 - **Interests** are tracked with history in `docs/memory/interests.json` and shown in the Interests tab.
 - **Unlocks**: the internet cafe (wake 3), longer plans (wake 5), permission to change the core page files (wake 8) and more files per wake (wake 15).
 - **Gifts**: open an issue on this repo as the owner. The frog reads it at its next wake, replies and closes it. Issues from anyone else are ignored.
-- Tests: `node engine/test.mjs`, `node engine/test-life.mjs`, `node --test engine/test-mind.mjs`, `node engine/test-smoke.mjs`.
+- Tests: `node engine/test.mjs`, `node engine/test-life.mjs`, `node --test engine/test-mind.mjs`, `node --test engine/test-recap.mjs`, `node engine/test-smoke.mjs`.
 
 ## Always-on part (Cloudflare Worker)
 

@@ -41,8 +41,11 @@ export function instrumentNotes(c) {
   const N = [];
   const tone = (wave, from, to, at, dur, gain, extra = {}) => N.push({ wave, from, to, at, dur, gain, ...extra });
   if (fam === 'drum' && c.bare) {
-    // only a hollow shell: a dull knock with a finger, twice, and nothing that rings
-    for (const [at, vel] of [[0, 1], [0.55, 0.7]]) { tone('sine', 330 * k, 255 * k, at, 0.09, 0.34 * vel, { low: 900 }); tone('noise', 0, 0, at, 0.025, 0.12 * vel, { low: 1800, high: 300 }); }
+    // only a hollow shell: a dull knock with a finger, twice. Short, with no one note to it, and nothing deep, or it sounds like a drum with a skin
+    for (const [at, vel] of [[0, 1], [0.55, 0.7]]) {
+      if (stuff !== 'clay') [[430, 0.16, 0.035], [632, 0.15, 0.03], [899, 0.11, 0.025]].forEach(([f, g, d]) => tone('sine', f * Math.sqrt(k), f * Math.sqrt(k), at, d, g * vel));
+      tone('noise', 0, 0, at, 0.025, 0.2 * vel, { low: stuff === 'clay' ? 900 : 2600, high: stuff === 'clay' ? 200 : 350 }); // unfired clay has no ring in it at all
+    }
   } else if (fam === 'drum') {
     // a deep thump with the pitch dropping, and a soft slap of the hand or stick on the skin
     const base = ({ clay: 125, wood: 165, stone: 230, reed: 150, other: 145 })[stuff] * k;

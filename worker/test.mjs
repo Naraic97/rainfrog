@@ -3892,6 +3892,10 @@ test('music: what sounds goes by how it is built, a tune is read, kept, changed 
   const M = await import('../docs/music.js'), S = await import('../docs/synth.js'), U = await import('./src/tunes.js'), is = (name, note, more = {}) => (M.soundOf({ name, note, ...more }) || {}).kind || null, his = { made: true };
   assert.equal(is('the small hand drum', ''), 'drum'); assert.equal(is('clay drum', 'a hollow clay body', his), 'shell'); assert.equal(is('a drum', 'a hide drawn tight over a stump', his), 'drum'); assert.equal(is('an udu', 'a round clay pot', his), 'shell'); assert.equal(is('a clay pot with a hole in its side', 'it whoomps', his), 'pot'); assert.equal(is('a reed flute', 'it gives only breath', his), null); assert.equal(is('a flute', 'hollow, with three holes', his), 'flute'); assert.equal(is('a lyre', 'a bare frame', his), null); assert.equal(is('a stone bowl', 'it rings when tapped', his), 'struck'); for (const x of ['a lump of soft clay', 'bow drill', 'eight sticks tied in cord', 'a stone cup', 'stone-footed speaker', 'three small hard seeds', 'a reed bundle']) assert.equal(is(x, 'dry', his), null, x);
   assert.equal(M.soundOf({ name: 'a small hand drum', wet: 80 }).slack, 1);
+  // a clay shell with no skin must not sound like a drum: next to nothing deep in it, and over at once. Wet clay is duller still
+  { const shell = (wet) => M.soundOf({ id: 'c9', kind: 'own', name: 'clay drum', mats: ['clay'], bare: true, desc: 'a hollow shell, open at the top', clay: { wet, slump: 0 } }), all = (x) => x.reduce((a, q) => a + q * q, 0), deep = (x) => { let lp = 0, l2 = 0, e = 0; for (const q of x) { lp += 0.025 * (q - lp); l2 += 0.025 * (lp - l2); e += l2 * l2; } return e / all(x); }, late = (x) => all(x.slice(Math.floor(44100 * 0.06))) / all(x);
+    assert.deepEqual([shell(12).kind, shell(12).slack, shell(60).slack], ['shell', 0, 1]); const skin = S.render(M.soundOf({ name: 'a small hand drum' }), 'd');
+    for (const v of ['d', 'e']) { const x = S.render(shell(12), v); assert.ok(late(x) < 0.01, `${v} stops at once`); assert.ok(deep(x) < deep(skin) / 5, `${v} is not deep`); assert.ok(Math.max(...x.map(Math.abs)) < 0.4, `${v} is faint`); } assert.ok(late(skin) > 0.2); }
   for (const k of Object.keys(M.KINDS)) { const s = { kind: k, stuff: 'wood', size: 1, slack: 0, tune: 3, ...(M.KINDS[k].notes ? { notes: 3 } : {}) }; for (const [v] of M.soundsIn(s)) { const x = S.render(s, v, 0.3, 8000); assert.ok(x.length > 500 && x.every(Number.isFinite) && x.some((q) => Math.abs(q) > 0.2), `${k} ${v}`); } }
   const d = M.soundOf({ name: 'a small hand drum' }), T = M.readTune('A: D..e d.e. | D..e ..e.\nB: zz e.s.\nfoot: x...x...\nhum: 1---3---\norder: A A B A', d, ['d', 'e']); assert.deepEqual([T.bar, T.order.join(''), T.foot, T.hum], [16, 'AABA', 'x...x...', '1---3---']); assert.doesNotMatch(T.parts.B, /s|z/, 'only the sounds he has found'); assert.equal(M.readTune('A: ....', d), null);
   const tune = { ...T, id: 'x', pace: 'steady' }, a = M.perform(tune, d, 0.05, 1), b = M.perform(tune, d, 1, 1), off = (E) => E.filter((e) => e.by !== 'foot' && e.by !== 'mouth').reduce((n, e) => n + Math.abs(e.t / M.stepOf(tune) - Math.round(e.t / M.stepOf(tune))), 0) / E.length; assert.ok(off(a) > off(b) * 1.5, 'practice makes it even'); assert.deepEqual(M.perform(tune, d, 0.5, 2), M.perform(tune, d, 0.5, 2)); assert.ok(b.every((e) => e.t >= 0 && e.t < M.lengthOf(tune) && e.vel <= 1));
@@ -4410,4 +4414,35 @@ test('he finds his way between the trees, boulders and bushes, and nowhere on th
     for (const p of way) { const n = Math.max(1, Math.ceil(Math.hypot(p.x - at.x, p.z - at.z) / 0.1)); for (let i = 0; i <= n; i++) { const x = at.x + (p.x - at.x) * i / n, z = at.z + (p.z - at.z) * i / n; if (Math.hypot(x - A.x, z - A.z) < 1.6 || Math.hypot(x - B.x, z - B.z) < 1.6) continue; for (const [cx, cz, r] of STANDING) if (Math.hypot(cx - x, cz - z) < r - 0.2) through += 0.1; } at = p; }
     assert.ok(Math.hypot(at.x - B.x, at.z - B.z) < 0.6, `${a} to ${b} gets there`); assert.ok(through < 0.3, `${a} to ${b} goes ${through.toFixed(1)} through something`);
   }
+
+test('what he walks somewhere to do, he is seen doing when he gets there', async () => {
+  const W = await import('./src/working.js'), F = await import('../docs/workfx.js'), A = await import('../docs/atwork.js'), TR = await import('../docs/terrain.js'), S = life.PLACES.stream;
+  const vines = { id: 'p1', name: 'a few long, tough vines', note: 'dry and stiff', at: T0, wet: 10 }, req = { ids: ['p1'], intent: 'soak them in the running water, then bend them and see whether they stop splitting' };
+  const text = JSON.stringify({ what_happens: 'He holds them under the water until they go limp.', used_up: [], worn: [], new_items: [], changes: [] });
+  net({ model: () => ({ status: 200, body: okBody(text) }) });
+  const at = (use) => ({ ...life.initialState(T0), found: ['stream'], pos: { x: S.x, z: S.z }, act: { kind: use, start: T0 - 5000, end: T0 + 170_000, segs: [{ k: 'do', use, start: T0 - 5000, end: T0 + 170_000, at: { x: S.x, z: S.z } }] }, queue: [...(use === 'look' ? [{ a: 'wait', minutes: 3 }] : []), { a: 'go', place: 'workshop' }] });
+  const m = { ...brain.emptyMind(), pack: [vines], pendingTry: { req, at: T0 - 60_000, place: 'stream' } };
+  for (const use of ['look', 'wait']) {
+    const r = await brain.tryStep(at(use), m, T0, env()); assert.equal(r.m.pendingTry, null); assert.equal(r.sim.act, null, 'he does not stand and look first');
+    const [a, b] = r.sim.queue; assert.equal(a.a, 'work'); assert.match(a.doing, /vines/); assert.equal(b.a, 'go', 'and then on with his day'); assert.ok(Math.abs(TR.streamAt(a.x, a.z).d - 0.95) < 0.1, 'at the edge'); assert.ok(TR.streamAt(a.face.x, a.face.z).d < 0.1, 'turned to the water');
+    const w = W.workingOn(r.m, r.sim.pos, T0 + 5000); assert.equal(w.kind, 'wash'); assert.deepEqual(w.ids, ['p1']);
+    assert.deepEqual(A.atHand(w, { pack: r.m.pack }, T0 + 5000).map((i) => i.id), ['p1']); assert.equal(A.atHand(w, { pack: r.m.pack }, T0 + 9 * 60_000).length, 0);
+    const go = life.advance(r.sim, T0 + 20_000).state, p = life.pose(go, T0 + 20_000); assert.equal(p.use, 'work');
+  }
+  const busy = await brain.tryStep(at('work'), m, T0, env()); assert.equal(busy.sim.queue.length, 1, 'he is at it already');
+  assert.deepEqual(W.inHands({ ids: ['o1', 'o2'], names: ['a smooth flat stone', 'crude clay pot'], intent: "tap the crude clay pot's side with the smooth flat stone, close to the hole" }).ids, ['o2', 'o1']);
+  assert.equal(F.kindOfWork("tap the crude clay pot's side with the smooth flat stone", ['crude clay pot']), 'tap'); assert.equal(F.kindOfWork('lash the two crossed sticks with the long vines', ['two sticks', 'vines']), 'weave');
+  for (const k of ['wash', 'tap', 'weave', 'hands']) for (const x of A.moves(k, 3.3)) assert.ok([x.x, x.y, x.z, x.tip].every(Number.isFinite));
+});
+test('he can say hello to Quill when Quill is close by at something of his own', () => {
+  let t = T0; while (life.visitorAt(t, 1337) || life.visitorAt(t + 10 * 60_000, 1337)) t += 5 * 60_000;
+  const doing = { kind: 'own', x: -5.4, z: 4, start: t - 1000, end: t + 30 * 60_000, mode: 'forage', label: 'busy' }, s = { ...life.initialState(t), t, pos: { x: -8, z: 3 }, qctx: { home: null, doing }, queue: [{ a: 'greet' }] };
+  assert.equal(life.refusal(s, { a: 'greet' }), null); assert.ok(life.refusal(s, { a: 'greet', idle: true }), 'only if he means to'); assert.match(life.refusal({ ...s, pos: { x: 9, z: 9 } }, { a: 'greet' }), /not close by/);
+  assert.match(life.refusal({ ...s, qctx: { home: null, doing: { ...doing, mode: 'sleep' } } }, { a: 'greet' }), /not close by/);
+  const r = life.advance(s, t + 15_000).state, p = life.pose(r, t + 15_000); assert.equal(p.use, 'greet'); assert.equal(p.hail, true); assert.ok(Math.hypot(p.x + 5.4, p.z - 4) < 3);
+  const after = life.advance(r, t + 3 * 60_000).state; assert.match(life.refusal({ ...after, pos: s.pos }, { a: 'greet' }), /already said hello/);
+});
+test('dry vines that he holds under the water come up soft, and go round without splitting', async () => {
+  const W = await import('./src/weathering.js'), K = await import('./src/knots.js'), v = { id: 'p1', name: 'a few long, tough vines', wet: 13, note: '' }, req = { ids: ['p1'], intent: 'lash the two sticks together' }, h = { worked: (i) => i, kindOf: W.kindOf, wetOf: W.wetOf };
+  assert.match(K.work(req, [v], h, T0).fact, /split/); const s = W.dipped(v); assert.ok(s.wet > 30 && s.wet < 45); assert.equal(K.work(req, [s], h, T0), null, 'the dryness is not what stops him now');
 });

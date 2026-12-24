@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import * as life from '../docs/life.js';
 import * as mind from './mind.mjs';
+import { keep, recapText } from './recap.mjs';
 import { check as soundCheck } from '../docs/sound.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -47,7 +48,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/flies.js') return 'docs/flies.js draws the flying insects it hunts and cannot be changed';
   if (p === 'docs/frog.js') return 'docs/frog.js is your own body and cannot be changed. Make new things and places in docs/things/ instead';
-  if (p === 'docs/blocks.js' || p === 'docs/drawn.js' || p === 'docs/reeds.js' || p === 'docs/folk.js' || p === 'docs/den.js' || p === 'docs/owl.js' || p === 'docs/growth.js' || p === 'docs/stance.js' || p === 'docs/isle.js' || p === 'docs/heron.js' || p === 'docs/heron-move.js' || p === 'docs/hurts.js' || p === 'docs/fish.js' || p === 'docs/chat.js' || p === 'docs/face.js' || p === 'docs/bubbles.js' || p === 'docs/handmade.js' || p === 'docs/portrait.js' || p === 'docs/pointing.js' || p === 'docs/workfx.js' || p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || ['docs/music.js', 'docs/synth.js', 'docs/playing.js', 'docs/instrumodels.js', 'docs/musicui.js', 'docs/ropes.js', 'docs/pots.js', 'docs/leanstate.js', 'docs/groundmesh.js', 'docs/giftbox.js', 'docs/whoshere.js', 'docs/breeze.js', 'docs/layout.js'].includes(p) || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/home.js' || p === 'docs/plants.js' || p === 'docs/critters.js' || p === 'docs/water.js' || p === 'docs/trees.js' || p === 'docs/handling.js' || p === 'docs/screen.js' || p === 'docs/firefx.js' || p === 'docs/flutter.js' || p === 'docs/art.js' || p === 'docs/wilds.js' || p === 'docs/interests.js' || p === 'docs/mirror.js' || p === 'docs/stream.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
+  if (p === 'docs/blocks.js' || p === 'docs/drawn.js' || p === 'docs/reeds.js' || p === 'docs/folk.js' || p === 'docs/den.js' || p === 'docs/owl.js' || p === 'docs/growth.js' || p === 'docs/stance.js' || p === 'docs/isle.js' || p === 'docs/atwork.js' || p === 'docs/heron.js' || p === 'docs/heron-move.js' || p === 'docs/hurts.js' || p === 'docs/fish.js' || p === 'docs/chat.js' || p === 'docs/face.js' || p === 'docs/bubbles.js' || p === 'docs/handmade.js' || p === 'docs/portrait.js' || p === 'docs/pointing.js' || p === 'docs/workfx.js' || p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || ['docs/music.js', 'docs/synth.js', 'docs/playing.js', 'docs/instrumodels.js', 'docs/musicui.js', 'docs/ropes.js', 'docs/pots.js', 'docs/leanstate.js', 'docs/groundmesh.js', 'docs/giftbox.js', 'docs/whoshere.js', 'docs/breeze.js', 'docs/layout.js'].includes(p) || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/home.js' || p === 'docs/plants.js' || p === 'docs/critters.js' || p === 'docs/water.js' || p === 'docs/trees.js' || p === 'docs/handling.js' || p === 'docs/screen.js' || p === 'docs/firefx.js' || p === 'docs/flutter.js' || p === 'docs/art.js' || p === 'docs/wilds.js' || p === 'docs/interests.js' || p === 'docs/mirror.js' || p === 'docs/stream.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
   if (p === 'docs/sounds.json' && skills) {
@@ -280,8 +281,9 @@ function buildUserMessage(ctx, budget) {
 
   const parts = [head];
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
-  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${ctx.state.at ? `${Math.max(1, Math.round((now - ctx.state.at) / 3600_000))} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)`);
+  parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${ctx.state.notesAt || ctx.state.at ? `${Math.max(1, Math.round((now - (ctx.state.notesAt || ctx.state.at)) / 3600_000))} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
+  if (ctx.recap) parts.push(ctx.recap);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
   if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
   if (ctx.packText) parts.push(`## What you are carrying right now\n${ctx.packText}${ctx.shelfText ? `\nIn your workshop: ${ctx.shelfText}` : ''}\nYou are always told this as it is right now, so there is no need to write it in your notes: things move, and a list is wrong by the next time you read it.`);
@@ -500,6 +502,11 @@ async function main() {
     olderFound.length ? `Earlier you also looked up: ${olderFound.map((f) => f.topic).join('; ')}` : '',
   ].filter(Boolean).join('\n');
 
+  // the biggest things since he last wrote his notes, put by in case it is a while before he does
+  const notesAt = state.notesAt || 0, momentsFile = path.join(MEM, 'moments.json');
+  const big = keep(readJson(momentsFile, []), adv.events, notesAt, nowMs);
+  writeJson(momentsFile, big);
+
   const issueGifts = await mind.fetchGifts();
   const fileOfferings = readOfferings();
   const ctx = {
@@ -519,6 +526,7 @@ async function main() {
     files: worldFiles(),
     body: mind.describeBody(sim, adv.events, n, nowMs),
     seenText: seenText(readJson(path.join(MEM, 'sight.json'), null), nowMs),
+    recap: recapText(big, notesAt, nowMs),
     interestsText: interestsText(prevInterests, n, live, nowMs),
     heardCount,
     foundText,
@@ -619,9 +627,10 @@ async function main() {
     let t = mind.freshNotes(notesBlock.text, null).trim();
     if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
     fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
+    writeJson(momentsFile, []);
   }
   else if (ctx.notes) { const t = mind.freshNotes(ctx.notes, null).trim(); if (t && t !== ctx.notes.trim()) fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n'); }
-  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1 };
+  const newState = { born: state.born || date, wakes: n, name: state.name || (live && live.name) || null, at: nowMs, quiet: accepted.length ? 0 : (state.quiet || 0) + 1, ...(notesBlock || state.notesAt ? { notesAt: notesBlock ? nowMs : state.notesAt } : {}) };
   if (nameBlock) {
     const nm = nameBlock.text.split('\n')[0].trim();
     if (/^[\p{L}\p{N} '\-]{1,40}$/u.test(nm)) newState.name = nm;

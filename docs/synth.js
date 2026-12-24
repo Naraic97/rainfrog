@@ -1,7 +1,7 @@
 // The sound of his instruments, worked out from how each one really makes it: a skin rings in several ways at once and drops in pitch as it is let go, a pot breathes
 // through its hole, a tube holds a column of air, a string is a wave going to and fro. Every sound is made once as plain numbers (so it can be checked without
 // any speakers), kept, and played from there. The frog cannot change this file.
-import { hash } from './music.js?v=20261221zzzzzzzq';
+import { hash } from './music.js?v=20261221zzzzzzzs';
 const TAU = Math.PI * 2, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const dice = (seed) => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
 // add one ringing tone: f may slide from f*(1+bend) down to f
@@ -48,7 +48,17 @@ export function render(s, v, dur = 0.4, sr = 44100, vary = 0) {
     const breath = (rise, open, long, amp) => { let ph = 0; for (let i = 0; i < o.length; i++) { const t = i / sr, u = 1 - Math.exp(-t / open), f = air * (1 + rise * u); ph += TAU * f / sr; const e = Math.min(1, t / 0.006) * Math.exp(-t / long); o[i] += (Math.sin(ph) + 0.2 * Math.sin(2 * ph) * Math.exp(-t / 0.05)) * amp * e; } };
     o = make(1.5); if (v === 't') tap(0.7); else if (v === 'k') { tap(0.7, 0, 1.55); breath(0.2, 0.02, 0.07, 0.25); } else if (v === 'd') { breath(0.42, 0.05, 0.26, 1); tap(0.12); hiss(o, sr, R, 260, 0.7, 0.7, 0.02); } else if (v === 'g') { breath(1.15, 0.24, 0.42, 0.95); hiss(o, sr, R, 240, 0.7, 0.5, 0.02); } else for (let k = 0; k < 4; k++) tap(0.3 + 0.1 * k, k * 0.066 + R() * 0.006, 1 + (k % 2) * 0.12);
   } else if (K === 'struck') { o = make(1.6); const f = (v === 'd' ? 205 : 330) / z * wall[0] * wob; [1, 1.83, 2.71, 4.2].forEach((r, i) => ring(o, sr, f * r, [0.8, 0.3, 0.16, 0.08][i], (0.05 + 0.3 * wall[1]) / (1 + i * 0.8) * (1 - 0.6 * slack))); hiss(o, sr, R, 1100, 1, 0.6, 0.009); }
-  else if (K === 'shell') { o = make(0.5); const f = (v === 'd' ? 250 : 560) / z * wall[0] * wob; [1, 1.7, 2.6].forEach((r, i) => ring(o, sr, f * r, [0.7, 0.3, 0.14][i], 0.035 * (0.4 + wall[1]) * (1 - 0.6 * slack))); hiss(o, sr, R, v === 'd' ? 420 : 1500, 1, 0.8, 0.012); }
+  else if (K === 'shell' && s.stuff === 'clay') { // clay that has only dried and never been in a fire hardly sounds at all: a dead pat, a little grit, and a crumb or two coming away
+    o = make(0.3); const rim = v !== 'd', low = (1 - 0.3 * slack) * (0.92 + (s.tune % 100) / 620) * wob / z, dry = 1 - 0.85 * slack;
+    hiss(o, sr, R, (rim ? 900 : 520) * low, 0.6, 1, rim ? 0.005 : 0.011, { attack: 0.0025 }); hiss(o, sr, R, (rim ? 2100 : 1000) * low, 0.5, (rim ? 0.3 : 0.12) * dry, 0.004, { attack: 0.0012 });
+    for (let k = 0; k < 4; k++) hiss(o, sr, R, 1200 + 1300 * R(), 1.5, (0.02 + 0.05 * R()) * dry, 0.0025, { at: 0.016 + 0.036 * R() });
+    const soft = 1 - Math.exp(-TAU * (rim ? 1500 : 950) / sr); let a = 0, b = 0; for (let i = 0; i < o.length; i++) { a += soft * (o[i] - a); b += soft * (a - b); o[i] = b; } // it takes the edge off everything
+  }
+  else if (K === 'shell') { // no skin, so nothing that swings and no note to it: a finger on a thick wall that stops almost as soon as it starts. Several ways of ringing at odd distances, none of them the main one, and damp clay swallows most of that too
+    o = make(0.3); const rim = v !== 'd', f = (rim ? 1180 : 430) / z * wall[0] * wob * (0.94 + (s.tune % 100) / 830) * (1 - 0.3 * slack), long = (rim ? 0.0065 : 0.013) * (0.6 + 1.2 * wall[1]) * (1 - 0.55 * slack), grit = 1 - 0.75 * slack;
+    [[1, 0.42, 1], [1.47, 0.4, 0.85], [2.09, 0.3, 0.7], [2.83, 0.2, 0.55], [3.96, 0.1, 0.4]].forEach(([r, a, d], i) => ring(o, sr, f * r, a * (i > 1 ? grit : 1), long * d, { attack: 0.0004, phase: i * 1.3 }));
+    hiss(o, sr, R, rim ? 2600 : 760, 0.9, rim ? 0.9 : 1.3, rim ? 0.003 : 0.007, { attack: 0.0003 }); hiss(o, sr, R, rim ? 5200 : 3100, 0.8, 0.45 * grit, 0.002, { attack: 0.0002 }); // the fingertip, and the dry face of the clay
+  }
   else if (K === 'slit') { o = make(0.9); const f = { d: 172, e: 236, k: 520 }[v] / z * wob; [1, 2.76, 4.9].forEach((r, i) => ring(o, sr, f * r, [0.85, 0.25, 0.1][i], (v === 'k' ? 0.05 : 0.17) / (1 + i * 1.4), { bend: 0.02 })); ring(o, sr, f * 1.012, 0.3, 0.12); hiss(o, sr, R, 900, 1, 0.7, 0.008); }
   else if (K === 'rattle') { // grains thrown against a wall, each one a tiny knock
     const L = v === 'w' ? Math.max(0.6, dur) : v === 'k' ? 0.16 : 0.3; o = make(L + 0.12); const hz = (s.stuff === 'clay' || s.stuff === 'fired' ? 2700 : s.stuff === 'metal' ? 5200 : 3900) / Math.sqrt(z), N = v === 'w' ? Math.floor(L * 210) : v === 'k' ? 26 : 46; for (let k = 0; k < N; k++) { const u = R(), at = v === 'w' ? u * L : v === 'k' ? 0.03 + u * u * 0.06 : 0.02 + Math.pow(u, 0.6) * 0.17, g = v === 'w' ? 0.28 * Math.sin(Math.PI * u) + 0.06 : 0.55 * Math.exp(-Math.abs(at - 0.11) / 0.06); hiss(o, sr, R, hz * (0.7 + R() * 0.8), 5, g * (0.5 + R()) * 1.7, 0.006, { at }); }
@@ -70,7 +80,7 @@ export function render(s, v, dur = 0.4, sr = 44100, vary = 0) {
   else if (v === 'p') { o = make(0.4); [1, 1.8, 2.7].forEach((r, i) => ring(o, sr, 168 * r * wob, [0.75, 0.25, 0.1][i], 0.05, { bend: 0.25, fall: 0.02 })); hiss(o, sr, R, 700, 0.9, 0.8, 0.012); }
   else { const L = clamp(dur, 0.16, 0.5); o = make(L + 0.05); let ph = 0, a = 0, b = 0, c = 0, d = 0; for (let i = 0; i < o.length; i++) { const t = i / sr, u = Math.min(1, t / L), rate = 62 + 26 * u; ph += rate / sr; const x = (ph % 1) < 0.1 ? 1 : -0.11, w1 = TAU * 1150 / sr, w2 = TAU * 2300 / sr; a += w1 * (x - a * 0.16 - b); b += w1 * a; c += w2 * (x - c * 0.2 - d); d += w2 * c; o[i] = (b * 0.1 + d * 0.05) * Math.sin(Math.PI * u) * 1.7; } } // a croak: quick clicks rung through a throat
   // all of them to about the same loudness, and no click at either end
-  let peak = 1e-6; for (const x of o) { const a = Math.abs(x); if (a > peak) peak = a; } const want = { foot: 0.5 }[v] || ({ rattle: 0.55, rasp: 0.55, clappers: 0.62, roarer: 0.8, stones: 0.62, chimes: 0.5, whistle: 0.42, flute: 0.62 }[K] || 0.85) * (/^h\d$/.test(v) ? 0.55 : 1) * (1 - 0.35 * slack) * (K === 'shell' ? 0.55 : 1), g = (want * (s.rough ? 0.8 : 1)) / peak, tail = Math.min(o.length, Math.floor(sr * 0.012)); for (let i = 0; i < o.length; i++) o[i] *= g; for (let i = 0; i < tail; i++) o[o.length - 1 - i] *= i / tail; o[0] = 0; return o;
+  let peak = 1e-6; for (const x of o) { const a = Math.abs(x); if (a > peak) peak = a; } const want = { foot: 0.5 }[v] || ({ rattle: 0.55, rasp: 0.55, clappers: 0.62, roarer: 0.8, stones: 0.62, chimes: 0.5, whistle: 0.42, flute: 0.62 }[K] || 0.85) * (/^h\d$/.test(v) ? 0.55 : 1) * (1 - 0.35 * slack) * (K === 'shell' ? (s.stuff === 'clay' ? 0.34 : 0.55) : 1), g = (want * (s.rough ? 0.8 : 1)) / peak, tail = Math.min(o.length, Math.floor(sr * 0.012)); for (let i = 0; i < o.length; i++) o[i] *= g; for (let i = 0; i < tail; i++) o[o.length - 1 - i] *= i / tail; o[0] = 0; return o;
 }
 
 // ---------- through the speakers ----------

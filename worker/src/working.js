@@ -9,9 +9,16 @@ export function busyWith(names) {
   const n = [...new Set((names || []).filter(Boolean).map((x) => String(x).replace(/^(?:a|an|the|some|my)\s+/i, '').replace(/^a big heap/i, 'big heap').toLowerCase()))].slice(0, 2);
   return n.length ? `working with the ${n.join(' and the ')}`.slice(0, 60).replace(/\s+\S*$/, (t) => (`working with the ${n.join(' and the ')}`.length > 60 ? '' : t)) : 'working something with his hands';
 }
+// which things he has in his hands for it: first the one that is worked, then the one he works it with
+export function inHands(t) {
+  const L = (t.ids || []).map((id, i) => ({ id, name: String((t.names || [])[i] || '').toLowerCase() })), s = String(t.intent || '').toLowerCase(), tool = (s.match(/\b(?:with|using) (.*)$/) || [])[1] || '';
+  const last = (x) => x.name.replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).at(-1), used = L.length > 1 && L.find((x) => last(x) && tool.split(/,|\b(?:to|and|so|then|until)\b/)[0].includes(last(x)));
+  return L.length ? { ids: (used ? [...L.filter((x) => x !== used), used] : L).map((x) => x.id).filter((x, i, a) => i === 0 || i === a.length - 1) } : {};
+}
 export function workingOn(m, p, now) {
   const fire = (m.fires || []).some((f) => alight(f) && near(f, p) < 4), h = m.hands; if (h && h.act === 'make') return { at: h.at, kind: kindOfWork('shape', [h.item && h.item.name], false) };
   const names = (ids) => (ids || []).map((id) => ((m.pack || []).find((i) => i.id === id) || {}).name).filter(Boolean), q = m.pendingTry && m.pendingTry.req, last = (m.tries || []).at(-1);
-  const all = [q && { at: m.pendingTry.at, kind: kindOfWork(q.intent, names(q.ids), fire) }, last && { at: last.at, kind: kindOfWork(last.intent, last.names, fire) }, m.strikeAt && { at: m.strikeAt, kind: 'knap' }, m.twistAt && { at: m.twistAt, kind: 'weave' }, m.codeAt && { at: m.codeAt, kind: 'slate' }].filter((x) => x && now - x.at < 40 * 60_000);
+  const did = last && (last.at || last.t);
+  const all = [q && { at: m.pendingTry.at, kind: kindOfWork(q.intent, names(q.ids), fire) }, last && { at: did, kind: kindOfWork(last.intent, last.names, fire), ...inHands(last) }, m.strikeAt && { at: m.strikeAt, kind: 'knap' }, m.twistAt && { at: m.twistAt, kind: 'weave' }, m.codeAt && { at: m.codeAt, kind: 'slate' }].filter((x) => x && now - x.at < 40 * 60_000);
   return all.sort((a, b) => b.at - a.at)[0] || null;
 }

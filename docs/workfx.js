@@ -20,7 +20,7 @@ export const KINDS = {
   dig: { n: 8, hz: 1.05, up: 1.7, out: 1.0, g: 6, size: 0.045, col: [0x5a4330, 0x6f543b, 0x46382a], life: 0.95, shape: 'bit', sound: 'dig' },
   weave: { n: 2, hz: 2, up: 0.45, out: 0.5, g: 0.9, size: 0.09, col: [0xc7b873, 0x9aa35c, 0xded3a0], life: 1.5, shape: 'thread', pose: 'bind', sound: 'rustle' },
   hide: { n: 4, hz: 1.8, up: 0.4, out: 0.6, g: 3, size: 0.04, col: [0xe0c9ae, 0xb79673], life: 0.9, shape: 'curl', sound: 'scrape' },
-  wash: { n: 14, hz: 1.8, up: 1.0, out: 0.7, g: 5.5, size: 0.028, col: [0xbfe0ea, 0xe8f6fa], life: 0.7, shape: 'drop', sound: 'splash' },
+  wash: { n: 14, hz: 1.8, up: 1.0, out: 0.7, g: 5.5, size: 0.028, col: [0xbfe0ea, 0xe8f6fa], life: 0.7, shape: 'drop', pose: 'dip', sound: 'splash' },
   pan: { n: 11, hz: 1.4, up: 0.6, out: 0.7, g: 5, size: 0.026, col: [0xbfe0ea, 0x6b5f50, 0x2a2724], life: 0.7, shape: 'drop', sound: 'splash' },
   feed: { n: 14, hz: 0.6, up: 2.2, out: 0.5, g: -0.4, size: 0.026, col: [0xffb347, 0xff7a26], life: 1.5, shape: 'spark', smoke: 0.5, at: 'fire', sound: 'crackle' },
   blow: { n: 5, hz: 0.7, up: 1.1, out: 0.5, g: -0.2, size: 0.022, col: [0xffc56b, 0xff8a3a], life: 1.0, shape: 'spark', glow: 0xff7a2a, smoke: 0.5, at: 'fire', sound: 'breath' },
@@ -28,6 +28,7 @@ export const KINDS = {
   paint: { n: 3, hz: 1.4, up: 0.35, out: 0.4, g: 4, size: 0.04, col: [0x9c4a2c, 0xd19a3c, 0x2c2724, 0xe9e2d2], life: 0.7, shape: 'drop', sound: 'rub' },
   crush: { n: 5, hz: 1.4, up: 0.7, out: 0.6, g: 4.5, size: 0.042, col: [0x6d8f3a, 0x8fae4e, 0x46632b], life: 0.8, shape: 'bit', sound: 'squelch' },
   sticky: { n: 2, hz: 0.9, up: 0.3, out: 0.3, g: 3, size: 0.05, col: [0xc98a2c, 0xe0a848], life: 0.9, shape: 'drop', sound: 'squelch' },
+  tap: { n: 1, hz: 1.2, up: 0.2, out: 0.3, g: 2.5, size: 0.016, col: [0xb7a98a], life: 0.6, shape: 'dust', pose: 'tap', sound: 'thud' },
   slate: { n: 4, hz: 1.6, up: 0.25, out: 0.4, g: 1.2, size: 0.018, col: [0xd7dade, 0xa9adb3], life: 1.0, shape: 'dust', sound: 'scrape' },
   hands: { n: 4, hz: 1.2, up: 0.4, out: 0.5, g: 2.2, size: 0.022, col: [0xb7a98a, 0x8d8268], life: 0.9, shape: 'dust', sound: 'rustle' },
 };
@@ -38,6 +39,7 @@ export function kindOfWork(intent, names = [], fire = false) {
   if (fire && has(METAL, a) && has(/\b(hammer\w*|beat\w*|forg\w*|smith\w*|strik\w*|hit\w*|shape|flatten\w*|draw\w* out)\b/i, s)) return 'forge';
   if (fire && has(/\b(melt\w*|smelt\w*|cast\w*|pour\w*)\b/i, s) && has(/\b(iron|copper|bronze|tin|metal|gold|silver|ore|resin|wax|sand|glass)\b/i, a)) return 'melt';
   if (has(/\b(quench\w*|douse|put (?:the )?fire out|put (?:it )?out)\b/i, s) || (has(/\b(hot|glowing)\b/i, a) && has(/\bwater\b/i, s))) return 'quench';
+  if (has(/^\W*(?:(?:to|then|and|i will|gently|softly)\s+)*(?:tap|knock on|rap)\w*\b/i, s) && !has(/\bsparks?\b/i, s)) return 'tap';
   if (has(/\b(pan(?:ning|ned)?|swirl\w*)\b/i, s) && has(/\b(gravel|sand|grit|stream|water|gold)\b/i, a)) return 'pan';
   if (has(/\b(blow\w*|fan(?:ning|ned)?|breathe)\b/i, s) && has(/\b(fire|embers?|glow\w*|coals?|flames?|smoke)\b/i, a)) return 'blow';
   if (has(/\bsparks?\b/i, s) || (has(/\b(strik\w*|hit\w*|knock\w*|bang\w*)\b/i, s) && has(STONE, n) && has(/\b(yellow cubes?|pyrite|iron|steel)\b/i, a))) return 'strike';

@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzq';
+import { STANDING } from './standing.js?v=20261221zzzzzzzs';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -516,6 +516,9 @@ export function visitorAt(t, seed = 1337) {
 }
 // somebody who hardly ever turns up, and never to call: he can only run into it, out by the water (worker/src/stray.js). While it is about, it is the one he goes over to
 export const strayAt = (s, t) => (s && s.stray && t >= s.stray.start && t < s.stray.end ? s.stray : null);
+// Quill is at something of his own, awake and near enough to go up to: that is not a visit, and he does not stay for a talk, but a hello is a hello
+export const HAIL_NEAR = 9, HAIL_AGAIN = 90 * MIN;
+export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null; const q = quillAt(t, s.seed || 1337, s.qctx); return q.visiting || q.asleep || ['camp', 'swim'].includes(q.doing) || dist(q, s.pos) > HAIL_NEAR ? null : q; }
 export const atSail = (s) => !!(s && s.act && s.act.kind === 'sail'); // out on the water
 export const callerAt = (s, t) => (ashore(s && s.pos) || atSail(s) ? null : strayAt(s, t) || visitorAt(t, s.seed || 1337)); // whoever comes by comes to the home island
 
@@ -609,7 +612,8 @@ export function refusal(s, intent) {
     if ((s.cooldowns.explore || 0) > t) return 'you only just came back from a long walk';
   } else if (intent.a === 'greet') {
     const v = callerAt(s, t);
-    if (!v) return 'nobody is visiting right now';
+    if (!v && !intent.idle && quillNear(s, t)) return (s.cooldowns['greet:quill'] || 0) > t ? 'you have already said hello to Quill, and he has gone back to what he was doing' : null;
+    if (!v) return 'nobody is visiting right now, and Quill is not close by';
     // of his own accord he goes over once. If he means to go back to them a while later, he can (not to Quill, who comes to him)
     const left = (s.cooldowns[`greet:${v.id}`] || 0) - t; if (left > 0 && (intent.idle || v.kind === 'hedgehog' || left > 3 * HOUR - 15 * MIN)) return 'you have only just been to say hello to this visitor';
   } else if (intent.a === 'touch') {
@@ -918,10 +922,13 @@ function buildAct(s, intent, cap = Infinity) {
     addWalk(u.use === 'sitbench' ? { x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 } : besideOf(th, s.pos));
     addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? (th.bare ? 'tapping on it' : 'making music on it') : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(u.use === 'sitbench' ? {} : { face: { x: th.x, z: th.z } }), ...(pat ? { pattern: pat } : {}) } });
   } else if (intent.a === 'greet') {
-    const v = callerAt(s, t);
+    const v = callerAt(s, t), Q = v ? null : quillNear(s, t);
+    if (Q) { const d = dist(at, Q) || 1; if (d > 2) addWalk(clampIsland({ x: Q.x + ((at.x - Q.x) / d) * 1.9, z: Q.z + ((at.z - Q.z) / d) * 1.9 })); addDo({ ms: 40_000, extra: { use: 'greet', hail: true, face: { x: Q.x, z: Q.z }, doing: 'saying hello to Quill', restores: { social: 8 }, cooldownKey: 'greet:quill', cooldownMs: HAIL_AGAIN } }); }
+    else {
     const friend = v.kind === 'hedgehog', gap = friend ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
     addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
     addDo({ ms: (v.kind === 'beetle' ? 1.5 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : v.kind === 'beetle' ? 'having a good look at a beetle' : `with a ${v.kind} that has come by`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
+    }
   } else if (intent.a === 'go') {
     place = intent.place;
     addWalk(place === 'pond' ? bank() : standAt(place));
@@ -1329,7 +1336,7 @@ export function pose(state, now) {
     sleeping: seg.use === 'sleep',
     use: seg.use,
     thing: seg.thing || null, ...(seg.play ? { play: { ...seg.play, start: seg.start } } : {}),
-    pattern: seg.pattern || null,
+    pattern: seg.pattern || null, ...(seg.hail ? { hail: true } : {}),
   };
   if (seg.use === 'feed') out.hunt = huntAt(seg, now, state.seed);
   if (out.sleeping) {

@@ -1,9 +1,9 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzzzzq';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzq';
-import { buildModel } from './shapes.js?v=20261221zzzzzzzq';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzq';
+import { PLACES } from './life.js?v=20261221zzzzzzzs';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzs';
+import { buildModel } from './shapes.js?v=20261221zzzzzzzs';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzs';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
@@ -136,6 +136,7 @@ export function makeWorkshop(THREE, scene) {
     // state: { items, radioOn, radioLevel }
     update(t, state) {
       setItems(state.items || []);
+      for (const g of [hut, tableG]) for (const c of g.children) if (c.userData.item) c.visible = !(state.busy || []).includes(c.userData.item); // not on its shelf while it is in his hands
       const lvl = state.radioLevel || 1;
       mast.visible = lvl >= 4;
       // the effects (notes, rings, glow) show only while Mizzle or Quill is actually using the radio
