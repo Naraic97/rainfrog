@@ -110,7 +110,7 @@ export function applyDecision(w, d, now) {
   switch (d.action) {
     case 'accept': set(item.id, { where: 'bench' }); sentence = `took in ${item.name}`; break;
     case 'decline': drop(item.id); sentence = `politely turned down ${item.name}`; break;
-    case 'investigate': set(item.id, { looked: item.looked + 1, note: item.looked >= 2 ? item.note : res || item.note }); sentence = `looked closely at ${item.name}${res ? `: ${res}` : ''}`; break;
+    case 'investigate': set(item.id, { looked: item.looked + 1, ...(res && item.looked < 2 ? { seen: res } : {}) }); sentence = `looked closely at ${item.name}${res ? `: ${res}` : ''}`; break;
     case 'take apart': {
       if (item.where === 'shelf') set(item.id, { where: 'bench' });
       const parts = d.names.slice(0, 3);
@@ -121,7 +121,7 @@ export function applyDecision(w, d, now) {
     }
     case 'repair': case 'modify': {
       const name = d.names[0] || item.name;
-      set(item.id, { name, note: res || item.note, looked: item.looked + 1, mended: true, ...(name !== item.name ? { model: null, modelTries: 0 } : {}) });
+      set(item.id, { name, note: res || item.note, seen: undefined, looked: item.looked + 1, mended: true, ...(name !== item.name ? { model: null, modelTries: 0 } : {}) });
       sentence = `${d.action === 'repair' ? 'repaired' : 'changed'} ${item.name}${name !== item.name ? ` into ${name}` : ''}${res ? `. ${res}` : ''}`;
       break;
     }
@@ -164,7 +164,7 @@ export function applyDecision(w, d, now) {
 export const keptList = (w) => (w ? w.items.filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button) : []);
 
 export function benchPrompt(w) {
-  const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}${i.looked > 1 ? `. You have looked closely at it ${i.looked} times, and it is the same as it was. There is nothing more to be seen in it by looking` : ''}`);
+  const list = (where) => byWhere(w, where).map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}${i.src && i.src.by === 'made' && /^by putting /.test(i.src.how || '') ? `. You made it ${i.src.how}` : ''}${i.seen ? `. When you looked closely: ${i.seen.replace(/[.\s]+$/, '')}` : ''}${i.looked > 1 ? `. You have looked closely at it ${i.looked} times, and it is the same as it was. There is nothing more to be seen in it by looking` : ''}`);
   return { bench: list('bench'), offered: list('offered'), shelf: byWhere(w, 'shelf').map((i) => i.name) };
 }
 
