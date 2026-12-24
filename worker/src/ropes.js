@@ -10,7 +10,8 @@ export function ropeOf(i) {
   if (/\bsticks?\b.*\b(?:lashed|crossed|bound|tied)\b.*\b(?:cross|crossed|x)\b/i.test(n)) return { k: stuff(n.replace(/^.*\b(?:cross|crossed|x)\b/i, '') || text), as: 'cross', dry, knot: /\b(loose|wobbl\w*|slack|slid\w*)\b/i.test(i.note || '') ? 'loose' : 'tight', woods: woodColors(i, 2) };
   if (isLot(i) && tied(i) && countOf(i) > 1) return { k: /\bfib(?:re|er)|cord|twine\b/i.test(text) ? 'cord' : stuff(text), as: 'bundle', n: countOf(i), dry, knot: /\b(loose\w*|slack)\b/i.test(i.note || '') ? 'loose' : 'tight', woods: woodColors(i, countOf(i)) };
   if (/\bloop of (?:\w+ )*grass\b/i.test(n)) return { k: 'grass', as: 'loop', dry };
-  if (!HEAD.test(n) || NOT.test(n)) return null; const k = stuff(n), m = /^(?:the |his |a |an )?(?:\w+ )??(one|two|three|four|five|few|some|several)\b/i.exec(n), many = m ? NUM[m[1].toLowerCase()] : /s\b/i.test(n.match(/\b(vines|cords|strips|thongs|laces|tendrils|creepers|strands)\b/i)?.[0] || '') ? 3 : 1;
+  const head = n.split(/\s*,?\s*\b(?:bound|tied|wrapped|lashed|held|hung|woven|with|on|in|from|over|under|round|and)\b/i)[0]; if (!HEAD.test(head) || NOT.test(n)) return null; const k = stuff(head), // it is the thing itself that has to be the cord, and not what it is bound with
+    m = /^(?:the |his |a |an )?(?:\w+ )??(one|two|three|four|five|few|some|several)\b/i.exec(n), many = m ? NUM[m[1].toLowerCase()] : /s\b/i.test(n.match(/\b(vines|cords|strips|thongs|laces|tendrils|creepers|strands)\b/i)?.[0] || '') ? 3 : 1;
   return { k, n: k === 'vine' ? many : Math.min(many, 3), dry, ...(knot ? { knot } : {}), ...(/\b(split|peeled|frayed|pulled apart)\b/i.test(`${n} ${(i.done || []).map((d) => d.now).join(' ')}`) ? { split: true } : {}) };
 }
 export const look = (i) => { const R = ropeOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : i; };
