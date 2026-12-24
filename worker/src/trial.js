@@ -183,7 +183,7 @@ const LIVES = [
   { re: /\bfeathers?\b/i, n: 5, hit: false, tired: 'Its edges have come apart and will not close again.', end: 'There was nothing left but the shaft.', left: { name: 'a bare feather shaft', note: 'Stiff, light and hollow at one end.', traits: ['light', 'hollow', 'stiff', 'small'] } },
   { re: /\b(leather|hide|rawhide|skin)\b/i, n: 12, hit: false, tired: 'It is worn thin in the middle.', end: 'It tore across where it was thin.', left: { name: 'a few small bits of skin', note: 'Too small to cover anything.', traits: ['tough', 'small'] } },
 ];
-export const lifeOf = (it) => (it.brew || it.fungus || it.art || KEPT.test(it.name || '') ? null : LIVES.find((l) => l.re.test(it.name || '')) || null);
+export const lifeOf = (it) => (it.tip || it.fletch || it.brew || it.fungus || it.art || KEPT.test(it.name || '') ? null : LIVES.find((l) => l.re.test(it.name || '')) || null);
 export function applyTry(m, req, items, verdict, now) {
   let pack = (m.pack || []).map((p) => ({ ...p }));
   let packNext = m.packNext || 1;

@@ -61,7 +61,7 @@ export function work(req, items, space = 1) {
 // doing something with a few of them: only those few are in his hands, and only those can be lost. `the bundle` or `all` means all
 export function share(req, items) {
   const i = items.find(isLot); if (!i) return null; const said = String(req.intent || ''), n = countOf(i);
-  const k = ALL.test(said) ? n : /\b(two|both|pair|couple|rub\w*|together)\b/i.test(said) ? 2 : /\b(one|a (?:\w+ )?(?:\w+ )?stick|single)\b/i.test(said) ? 1 : 3, t = Math.min(k, n);
+  const k = ALL.test(said) ? n : /\b(two|both|pair|couple|rub\w*|together)\b/i.test(said) ? 2 : /\b(one|(?:a|the|my) (?:\w+ )?(?:\w+ )?stick|an? (?:\S+ ){0,2}(?:spear|arrow)|single)\b/i.test(said) ? 1 : 3, t = Math.min(k, n);
   const woods = woodsOf(i), ch = woods && t < n ? choose(woods, t, said) : null;
   return { id: i.id, k: t, ...(ch ? { left: ch.left } : {}), items: items.map((x) => (x.id !== i.id ? x : t === n ? { ...x, n } : { ...x, n: t, woods: undefined, ...(ch ? { wood: ch.got[0] } : {}), name: t === 1 ? (ch ? TREES[ch.got[0]][0] : 'a stick') : `${WORDS[t]} sticks`, note: ch ? mixNote(ch.got) : 'Some are straight and smooth, some still have rough bark.' })) };
 }

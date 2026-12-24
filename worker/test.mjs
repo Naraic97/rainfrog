@@ -4048,3 +4048,41 @@ test('the other poppy waits for somebody who has taken to growing things, and it
   const h = H.HAPPENS.find((x) => x.id === 'greypoppy'); assert.ok(h.when({ green: true })); assert.ok(!h.when({ green: false })); assert.equal(C.cropOf({ name: h.name, crop: h.crop }), 'greypoppy');
   assert.equal(C.cropOf({ name: 'two round dry seed heads' }), 'greypoppy'); assert.equal(brain.plantedAs({ name: 'two round dry seed heads', note: '' }).species, 'greypoppy'); assert.equal(G.STAGES.greypoppy.at(-1)[0], C.CROPS.greypoppy.ripe); assert.ok(H.GREEN_RE.test('how things grow'));
 });
+test('a flint on the end of a stick is one thing, bites better in the water, and wears; arrows want feathers', async () => {
+  const P = await import('./src/points.js'), J = await import('./src/joined.js'), T = await import('./src/trial.js'), Fi = await import('./src/fish.js'), K = await import('./src/knap.js'), W = await import('./src/weathering.js'), H = await import('./src/handmodels.js'), S = await import('./src/sticks.js'), D = await import('../docs/drawn.js');
+  const st = { id: 'p1', name: 'a straight stick' }, fl = { id: 'p2', name: 'a sharp flint flake', note: 'struck off a piece of flint' }, co = { id: 'p3', name: 'a length of cord' }, chips = { id: 'p4', name: 'a few flint chips', chips: 2 }, fe = { id: 'p5', name: 'a long grey feather' };
+  const V = (o) => ({ what: 'He did it.', changes: [], usedUp: [], worn: [], items: [], effect: null, catchText: '', ...o }), run = (items, intent, v) => { const req = { intent, ids: items.map((i) => i.id), now: T0 }, x = J.settle(P.join(V(v), items, req), items, null, req), t = T.applyTry({ pack: items, packNext: 9 }, req, items, x, T0); return { x, pack: x.points ? P.settleIn(t.pack, t.made, x.points) : t.pack }; };
+  // the judge only marks the stick: still one thing, with the flake and cord in it
+  const a = run([st, fl, co], 'to tie the flake to the end of the stick for a spear', { what: 'The cord went round and it held.', changes: [{ id: 'p1', now: 'the flint flake is lashed to its end with cord' }] }); assert.equal(a.pack.length, 1); assert.equal(a.pack[0].name, 'a flint-tipped spear'); assert.ok(a.pack[0].tip.edge > 0); const spear = a.pack[0];
+  // the judge names it himself, and forgets the flake
+  const b = run([st, fl, co], 'to fix the flake on the stick', { what: 'It held.', usedUp: ['p1', 'p3'], items: [{ name: 'a crude spear', note: 'A flint flake bound to a stick.', traits: ['long', 'hard'] }] }); assert.deepEqual(b.pack.map((i) => i.name), ['a crude spear']); assert.ok(b.pack[0].tip); assert.ok(!b.pack[0].traits.includes('hard'));
+  // a flake that only cut, and a binding that slipped, stay what they are
+  assert.equal(run([st, fl], 'to cut a notch in the end of the stick', { what: 'The flake cut a notch.', changes: [{ id: 'p1', now: 'a notch is cut in the end with the flint flake' }] }).pack.length, 2);
+  assert.equal(run([st, fl, co], 'to tie the flake on the stick', { what: 'It slipped off.', changes: [{ id: 'p3', now: 'wound and slack' }] }).x.points, undefined);
+  // one chip out of the heap, and a feather
+  const c = run([st, chips, fe, co], 'to make an arrow: tie the chip on one end and the feather on the other', { what: 'Both were bound on, and held.', changes: [{ id: 'p1', now: 'a flint chip is bound to one end and a feather to the other' }] }), arrow = c.pack.find(P.isArrow); assert.equal(c.pack.length, 2); assert.equal(c.pack.find((i) => i.id === 'p4').chips, 1); assert.ok(arrow.fletch && arrow.tip.small); assert.ok(!P.isSpear(arrow));
+  // feathers put on afterwards keep the stone that was there
+  const plain = { id: 'p6', name: 'a flint-tipped arrow', tip: { fast: 0.6, edge: 3, small: true, tie: 'cord', at: T0 } }, d = run([plain, fe, co], 'to tie the feather to the arrow', { what: 'It held.', usedUp: ['p6', 'p5', 'p3'], items: [{ name: 'a feathered arrow', note: 'A feather is bound on.', traits: [] }] }).pack[0]; assert.ok(d.fletch && d.tip.edge === 3);
+  // it is wood with a stone on it: not a lump of flint to strike, nor drawn as one, and it gets wet as wood does
+  for (const n of ['a flint-tipped spear', 'a flint-tipped arrow', 'a stick tipped with a piece of flint']) { assert.ok(!K.isFlint({ name: n }), n); assert.equal(W.kindOf(n).id, 'wood', n); assert.equal(D.kindOf(n), null, n); }
+  assert.equal(S.share({ intent: 'to tie the flake to the end of the stick' }, [{ id: 'p7', name: 'eight sticks tied in cord', n: 8 }]).k, 1);
+  // in the water
+  const s = { ...life.initialState(T0, 1337), weather: { kind: 'clear', tempC: 9 } }, m = { ...brain.emptyMind(T0), pool: Fi.fresh() }, at = life.PLACES.pond, hits = (it) => { let n = 0; for (let i = 0; i < 400; i++) { let k = 0; const seq = [((i * 0.618) % 1), 0.99, 0.99, 0.99], r = Fi.work(m, s, { intent: 'to spear a fish' }, [it], [], at, T0, () => seq[k++ % 4]); n += r.made.length; } return n; };
+  const bareHits = hits({ id: 'q', name: 'a pointed stick' }), tipHits = hits(spear); assert.ok(tipHits > bareHits * 1.3, `${tipHits} against ${bareHits}`);
+  const lost = P.knock({ ...spear, tip: { ...spear.tip, fast: 0.3 } }, T0, () => 0, true); assert.ok(lost.off && lost.patch.tip === null && !P.isSpear({ ...spear, ...lost.patch }));
+  // in the air
+  const bow = { id: 'b', name: 'a small bow with a cord', traits: ['springy', 'long'] }, go = (its, intent, r, shots, on = []) => P.work({ shots }, { intent }, its, on, {}, T0, r), log = [{ type: 'place', name: 'the old log' }];
+  assert.match(go([bow, st], 'to shoot the stick at the old log', () => 0.5, {}, log).fact, /end over end/); assert.match(go([bow, arrow], 'to shoot the arrow at the old log', () => 0.01, {}, log).fact, /went into the old log/); assert.equal(go([bow, arrow], 'to shoot it', () => 0.5, { bow: 3 }).shots.bow, 4);
+  const rate = (n) => { let k = 0; for (let i = 0; i < 200; i++) if (/went into/.test(go([bow, arrow], 'to shoot the arrow at the old log', () => (i * 0.618) % 1, { bow: n }, log).fact)) k++; return k; }; assert.ok(rate(40) > rate(0) * 2, 'he gets better at it');
+  assert.match(go([bow, arrow], 'to shoot the arrow at a bird', () => 0, { bow: 99 }).fact, /somewhere else/); assert.match(go([spear], 'to throw the spear at Quill', () => 0, {}).fact, /put it down/); assert.equal(go([bow, arrow], 'to tie the feather tighter', () => 0, {}), null); assert.equal(go([spear], 'to throw it at the old log', () => 0.01, {}, log).shots.arm, 1);
+  for (const f of [go([bow, st], 'to shoot it', () => 0.5, {}).fact, go([bow, arrow], 'to shoot it', () => 0.5, {}).fact]) assert.ok(!/should|need|must|try|feather/i.test(f), f);
+  for (const w of ['to draw the bow back and forth and spin the stick until it smokes', 'to pluck the cord and draw out a note']) assert.equal(go([bow, st], w, () => 0, {}), null, 'a bow is good for other things: ' + w);
+  const Sh = await import('../docs/shapes.js'); for (const i of [spear, arrow, bow]) assert.ok(Sh.modelFromText(JSON.stringify({ parts: H.handParts(i.name, i.note) })).parts.length >= 5, i.name); assert.equal(H.handParts('a bow drill'), null);
+});
+test('the whole go: he ties a flake to one stick of his bundle, and it is in his pack as one thing', async () => {
+  const s = { ...life.initialState(T0, 7), pos: { x: 1, z: 2 }, act: null, weather: { kind: 'clear', tempC: 9, windKmh: 5 } }, m = { ...brain.emptyMind(T0), packNext: 5, pack: [{ id: 'p1', name: 'eight sticks', n: 8, note: '' }, { id: 'p2', name: 'a sharp flint flake', note: '' }, { id: 'p3', name: 'a length of cord', note: '' }] };
+  const say = { what_happens: 'He wound the cord round and it held.', used_up: ['p2', 'p3'], worn: [], new_items: [{ name: 'a crude spear', note: 'A flint flake lashed to a stick.', traits: ['long', 'sharp'] }], changes: [], left: [], catch: '' };
+  net({ model: () => ({ status: 200, body: okBody(JSON.stringify(say)) }) });
+  const r = await brain.resolveTry(s, m, { ids: ['p1', 'p2', 'p3'], intent: 'to tie the flake to the end of the stick' }, T0, env(), {}); assert.equal(r.problem, undefined);
+  const sp = r.m.pack.find((i) => i.name === 'a crude spear'); assert.ok(sp && sp.tip, JSON.stringify(r.m.pack)); assert.ok(r.m.pack.some((i) => /seven/.test(i.name)), 'one stick came out of the bundle'); assert.equal(r.m.pack.length, 2);
+});
