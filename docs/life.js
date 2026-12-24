@@ -110,7 +110,7 @@ export const PLACES = {
   vents: { wild: true, isle: true, name: 'the smoking hill', x: 87.1, z: 16.2, look: 'the rim of a steep black hill that is open at the top, with hot breath hissing up between the stones, yellow crusts round the cracks, and some heavy stones with a bright green skin on them', uses: {
     lookout: { doing: 'looking out from the rim of the black hill', minutes: 7, cooldown: 15, restores: { curiosity: 28 } },
   } },
-  hollow: { wild: true, isle: true, name: 'the black hollow', x: 94.6, z: 22.6, look: 'a smooth dry hollow in the black rock, like the inside of an egg, with a ring of stones on the floor round old cold charcoal and rows of small marks scratched on the wall', uses: {
+  hollow: { wild: true, isle: true, name: 'the black hollow', x: 94.6, z: 22.6, look: 'a smooth dry hollow in the black rock, like the inside of an egg, with a ring of stones on the floor round old cold charcoal and rows of small marks scratched on the wall, and low down where it is driest a thin fur of fine white needles', uses: {
     nap: { doing: 'napping in the hollow in the black rock', minutes: 30, cooldown: 90, restores: { rest: 32, comfort: 8 } },
   } },
 };

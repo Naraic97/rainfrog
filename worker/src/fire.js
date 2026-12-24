@@ -6,6 +6,7 @@ import { nearWater, underBuilding } from '../../docs/terrain.js';
 import { treeById } from '../../docs/trees.js';
 import { wetOf, kindOf } from './weathering.js';
 import { EATS } from './trip.js';
+import * as minerals from './minerals.js';
 import { ovenNear, mouthOf, ovenHot, isBricks, OVEN } from './mud.js';
 import { flareOf, flareSays, inPot, rakedOut, isPitchy, isOil } from './tar.js';
 const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), txt = (i) => `${i.name || ''} ${i.note || ''}`;
@@ -91,6 +92,8 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   // metal under a stone, and what great heat does to other things
   { const h = src.tree ? null : hammer(items, req, src); if (h) return R({ used: h.used || [], made: h.made || [], fact: h.fact }); }
   { const h = heatFor(items), l = h && partsOf(h, items); if (h && !src.tree && !taking0(req.intent) && BAKE.test(req.intent) && !(h.id === 'cooked' && EATS.test(req.intent))) return R({ used: l.map((i) => i.id), bake: { item: l[0], heat: h.id, fire: src.id, at: now, hot: 0 }, fact: `He pushed ${l.length > 1 ? 'them' : 'it'} in with a stick, where the red was. It is too bright to look at in there.` }); }
+  // yellow crystals or white cave crust
+  { const s = src.tree || taking0(req.intent) || !(FEED.test(req.intent) || HOT.test(req.intent)) ? null : minerals.inFire(items.filter((i) => wetOf(i) < 60), src.state === 'embers'); if (s) return R({ used: s.used, fires: s.flare ? fires.map((x) => (x.id === src.id ? { ...x, state: 'flames', fuel: Math.max(x.fuel || 0, 0.1), last: x.last || now, flare: Math.max(x.flare || 0, now + s.flare * MIN) } : x)) : fires, fact: s.fact }); }
   // clay put in the fire
   const clay = items.find(isClay);
   if (clay && !src.tree && BAKE.test(req.intent)) {

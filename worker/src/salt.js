@@ -1,6 +1,7 @@
 // Sea water, and what is in it. Water goes off into the air and what was dissolved in it stays behind: slowly on a dry windy day, fast over a fire, and hardly at all in
 // a wet winter, when the rain puts back more than the air takes. What is left draws the wet out of anything it lies on, and small lives cannot work without wet.
 // So a salted thing keeps; a salted plant thirsts; ice with it on goes to water. All of it is settled here, and none of it is told to him beforehand.
+import { isNitre } from './minerals.js';
 import * as life from '../../docs/life.js';
 import { kindOf, airAt, wetOf } from './weathering.js';
 import { heightAt, SEA_Y, POND } from '../../docs/terrain.js';
@@ -66,11 +67,11 @@ function cure(food, k, R, edit, used, how) {
 }
 // rain that salt cannot stand up to, and what it does when nothing else happens: the water in every pot, going or coming
 export function saltStep(sim, m, now) {
-  const all = [...(m.pack || []), ...(m.out || [])], dt = Math.min(2, (now - (m.seaAt || now)) / H); if (!all.some((i) => i.sea || isSalt(i))) return m.seaAt ? { ...m, seaAt: undefined } : m; if (m.seaAt && dt < 0.04) return m;
+  const all = [...(m.pack || []), ...(m.out || [])], dt = Math.min(2, (now - (m.seaAt || now)) / H); if (!all.some((i) => i.sea || isSalt(i) || isNitre(i))) return m.seaAt ? { ...m, seaAt: undefined } : m; if (m.seaAt && dt < 0.04) return m;
   const w = m.weather || {}, p = life.pose(sim, now); let events = m.events || [], lost = [];
   const one = (carried) => (i) => {
     // loose, in the rain or the pond, it goes back to water
-    if (!i.sea) { if (!carried && isSalt(i) && wetOf(i) > 82) { lost.push(i.id); events = [...events, { t: now, kind: 'weathered', label: `${i.name} went away in the wet`, text: 'There was a pale patch where they had been, and then the rain had that as well.' }].slice(-400); } return i; }
+    if (!i.sea) { if (!carried && (isSalt(i) || isNitre(i)) && wetOf(i) > 82) { lost.push(i.id); events = [...events, { t: now, kind: 'weathered', label: `${i.name} went away in the wet`, text: 'There was a pale patch where they had been, and then the rain had that as well.' }].slice(-400); } return i; }
     const s = i.sea, fire = !carried && (m.fires || []).find((f) => alight(f) && d2(f, i) < 2.2), close = fire && d2(fire, i) < 0.9, under = !carried && (life.inHome(i) || life.inShed(i) || life.inCafe(i, 0)), air = airAt(w, carried ? 'pack' : under ? 'indoors' : i.place === 'burrow' ? 'burrow' : 'hill');
     if (!carried && ['puddle', 'pond', 'shallows'].includes(i.place)) return i;
     const slow = carried ? 0 : Math.max(0, air.drying) * 1.75, hot = fire ? (fire.state === 'flames' ? (close ? 150 : 34) : close ? 50 : 9) : 0, gone = (slow + hot) * (s.flat ? 2.6 : 1) * dt, came = carried || under ? 0 : (air.rain || 0) * 9 * dt;

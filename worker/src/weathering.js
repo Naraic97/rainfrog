@@ -59,6 +59,7 @@ export function airAt(w, place) {
 const K = (id, re, o) => ({ id, re, start: 15, rain: 12, soak: 6, dry: 12, ...o });
 export const KINDS = [
   K('wood', /\b(spears?|harpoons?|arrows?(?!\s*heads?\b)|\w+-tipped|tipped with|feathered stick)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }), // the stick is what gets wet, whatever is on the end of it
+  K('salt', /\bcave (?:crust|fur)\b|\bsaltpet(?:re|er)\b/i, { start: 4, rain: 1.2, soak: 0.05, dry: 4 }), K('stone', /\byellow (?:crusts?|crystals?)\b|\bsulphur\b/i, { start: 4, rain: 1, soak: 0.3, dry: 1.5 }),
   K('salt', /\b(sea crystals?|sea ?salt|salt)\b(?!.*\bwater\b)/i, { start: 5, rain: 1.2, soak: 0.05, dry: 4 }), // it goes to nothing in the wet
   K('stone', /\b(yellow|golden|red|black) (sand|grains?|specks?|flakes?|cubes?)\b|\bcubes?\b|\b(gold|nuggets?|garnets?)\b/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('grass', /\b(bird'?s nest|papery ball)\b/i, { start: 14, rain: 8, soak: 2, dry: 8, rot: 300 }),

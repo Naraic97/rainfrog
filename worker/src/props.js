@@ -29,6 +29,7 @@ const BASE = [
   [/\b(pebbles?)\b/i, ['hard', 'small', 'round', 'smooth']],
   [/\b(?<!half-)(fired|baked)\b.*\b(clay|pot|bowl|cup|tile|bead|face|disc)\b/i, ['hard', 'brittle', 'heavy', 'rough']],
   [/\bhalf-baked\b/i, ['stiff', 'heavy', 'rough']],
+  [/\byellow (?:crusts?|crystals?)\b|\bsulphur\b/i, ['brittle', 'light', 'small', 'burns']], [/\bcave (?:crust|fur)\b|\bsaltpet(?:re|er)\b/i, ['brittle', 'light', 'small', 'dry']],
   [/\bcubes?\b/i, ['hard', 'heavy', 'smooth', 'small']],
   [/\bquartz(?:ite)?\b/i, ['hard', 'heavy', 'brittle']],
   [/\b(round|rounded|smooth|river|stream)\b.*\b(stones?|pebbles?|cobbles?)\b/i, ['hard', 'heavy', 'round', 'smooth']],

@@ -3335,6 +3335,19 @@ test('the hill is ground he walks up, and a book opens at its first real page', 
   const p = M.nextPassage(`*** START OF THIS BOOK ***\nProduced by David Reed\n\nTABLE OF CONTENTS\n\nHOW THE WHALE\nHOW THE CAMEL\n\nCHAPTER ONE\n\n${story}\n\n${story.repeat(40)}`, 0, 300); assert.match(p.text, /^CHAPTER ONE Once upon/); assert.ok(p.next > 300);
 });
 
+test('yellow crystals and white cave crust: found over the water, true to themselves wherever he takes them, and never named to him', async () => {
+  const M = await import('./src/minerals.js'), F = await import('./src/fire.js'), Wz = await import('./src/weathering.js'), Tr = await import('./src/trial.js'), S = await import('./src/salt.js');
+  const y = { id: 'p1', ...M.gathered('vents', 'yellow crystals') }, w = { id: 'p2', ...M.gathered('hollow', 'white needles') }, coal = { id: 'p3', name: 'some pieces of charcoal' };
+  assert.ok(brain.wildThing('hollow', 'white fur')); assert.ok(brain.wildThing('vents', 'yellow crusts')); assert.ok(!brain.wildThing('hill', 'white needles')); assert.equal(M.gathered('hollow', 'charcoal'), null); assert.equal(M.gathered('hill', 'yellow crystals'), null);
+  for (const i of [y, w]) assert.doesNotMatch(`${i.name} ${i.note}`, /sulphur|saltpet|powder|fire|burn/i); assert.doesNotMatch(life.PLACES.hollow.look + life.PLACES.vents.look, /sulphur|saltpet/i);
+  assert.ok(!M.isNitre({ name: 'some white sea crystals' })); assert.ok(!S.isSalt(w)); assert.ok(!M.isSulphur({ name: 'two small yellow cubes' }));
+  const p = { x: 8, z: 8 }, sim = { ...life.initialState(T0), pos: p }, go = (items, state = 'flames') => F.work({ fires: [{ id: 'f1', x: 8.5, z: 8, state, fuel: 1, hot: 500, last: T0 }] }, sim, { ids: [], on: ['fire'], intent: 'throw it on the fire to see what it does' }, items, [], p, T0);
+  const a = go([y]); assert.match(a.fact, /blue flame/); assert.deepEqual(a.used, ['p1']); const b = go([w], 'embers'); assert.match(b.fact, /leapt up/); assert.equal(b.fires[0].state, 'flames'); assert.ok(b.fires[0].flare > T0); const c = go([y, w, coal]); assert.deepEqual(c.used.sort(), ['p1', 'p2', 'p3']); assert.match(c.fact, /hiss/);
+  assert.equal(Wz.kindOf(w.name).id, 'salt'); assert.equal(Wz.kindOf(y.name).id, 'stone');
+  const wet = S.saltStep(sim, { out: [{ ...w, x: 1, z: 1, wet: 95 }, { ...y, x: 1, z: 1, wet: 95 }], pack: [], events: [] }, T0); assert.deepEqual(wet.out.map((i) => i.id), ['p1'], 'the rain takes the white crust and leaves the yellow');
+  assert.match(Tr.judgePrompt({ pack: [w] }, [w], 'crush it', {}).system, /saltpetre/); assert.doesNotMatch(Tr.judgePrompt({ pack: [coal] }, [coal], 'crush it', {}).system, /saltpetre|sulphur/);
+});
+
 test('nothing is used from across the island: he fetches the charcoal, has it on him, and marks the pot where the pot is', async () => {
   const judge = '{"what_happens":"It left dark streaks on the pot.","used_up":[],"worn":[],"new_items":[],"effect":{},"catch":""}'; net({ model: () => ({ status: 200, body: okBody(judge) }) });
   const W = life.PLACES.workshop, stand = (p) => ({ ...life.initialState(T0), pos: { x: p.x, z: p.z }, act: null, queue: [{ a: 'think' }] }), coal = { id: 'p23', name: 'A small piece of charcoal', note: 'black', x: 7.36, z: -3.81, y: 0.47, place: 'burrow', at2: 'in the burrow', leftAt: 1, at: 1, uses: 0 }, pot = { id: 'o56', name: 'crude clay pot', note: 'soft', where: 'shelf', from: 'pack', looked: 0, ignored: 0, at: 1 };
