@@ -2,12 +2,12 @@
 // The frog cannot change this file.
 import * as THREE from 'three';
 <<<<<<< HEAD
-import { heightAt, POND, WATER_Y } from './terrain.js?v=20261221zzzzzzzzd';
-import { ringMaterial } from './water.js?v=20261221zzzzzzzzd';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzd';
+import { heightAt, POND, WATER_Y } from './terrain.js?v=20261221zzzzzzzze';
+import { ringMaterial } from './water.js?v=20261221zzzzzzzze';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzze';
 =======
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzd';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzd';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzze';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzze';
 >>>>>>> origin/main
 const std = (c, r = 0.9) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
