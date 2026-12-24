@@ -58,7 +58,8 @@ export function makeWilds(THREE, scene, sky) {
   const greys = [0x8d8c88, 0x9b9993, 0x77787a, 0xa8a39a, 0x6d6f73];
   batch(pebG, std(0xffffff), ring(620, { x: P.shore.x + 1.2, z: P.shore.z }, 0.2, 6.2, (x, z, y) => (Math.hypot(x, z) < 18.6 + rand() * 1.8 ? null : { x, y: y + 0.03, z, sx: 0.5 + rand() * rand() * 1.9, sy: 0.35 + rand() * 0.35, sz: 0.5 + rand() * 1.0, ry: rand() * 6, c: pick([...greys, 0xc4bcae, 0x54565b]) })));
   const boulders = [];
-  const rock = (x, z, k, c, lift = 0.12) => { boulders.push({ x, y: heightAt(x, z) + lift * k, z, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.6, ry: rand() * 6, rz: rand() * 0.5, c }); if (k > 0.5) solids.push({ x, z, r: 0.45 * k }); };
+  const WAY_UP = [[-17.25, -3.45], [-17.24, -2.18]]; // two of them shut the only way up on to the ridge: those are small stones he can step over
+  const rock = (x, z, k, c, lift = 0.12) => { if (WAY_UP.some(([a, b]) => Math.hypot(a - x, b - z) < 0.05)) k = 0.3; boulders.push({ x, y: heightAt(x, z) + lift * k, z, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.6, ry: rand() * 6, rz: rand() * 0.5, c }); if (k > 0.5) solids.push({ x, z, r: 0.45 * k }); };
   for (const [dx, dz, k] of [[2.4, -3.2, 1.7], [3.1, -2.2, 1.1], [2.2, 4.2, 1.5], [1.2, 5.0, 0.9], [-2.2, -4.0, 0.8]]) rock(P.shore.x + dx, P.shore.z + dz, k, pick(greys));
   for (let i = 0; i < 46; i++) { const a = rand() * 6.283, r = 2.0 + rand() * 3.6, x = P.ridge.x + Math.cos(a) * r, z = P.ridge.z - 0.6 + Math.sin(a) * r, h = heightAt(x, z); if (Math.hypot(x, z) > 24 || Math.hypot(x, z) < 15.2) continue; rock(x, z, 0.4 + rand() * rand() * 1.7, h > 2.3 && h < 2.65 ? 0xe9e5da : h > 1.45 && h < 1.8 ? 0xa35a3c : pick(greys)); }
   for (let i = 0; i < 40; i++) { const a = rand() * 6.283, r = 15.8 + rand() * 7.4, x = Math.cos(a) * r, z = Math.sin(a) * r; if (wild(x, z)) rock(x, z, 0.35 + rand() * rand() * 1.3, pick(greys)); }

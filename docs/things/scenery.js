@@ -41,7 +41,7 @@ export default function (ctx) {
     placed++;
     if (underBuilding(x, z, 0.7 * s)) continue; // not through somebody's wall
     bushes.push({ x, z, y: heightAt(x, z) - 0.05 * s, s, r: 0.78 * s, turn: rand() * 6, shake: 0, px: 0, pz: 0 });
-    addSolids([{ x, z, r: 0.12 * s }]); // only the stems at the heart of it are in his way
+    addSolids([{ x, z, r: 0.12 * s, wide: false }]); // only the stems at the heart of it are in his way
   }
   const heaps = shapes.map((g, k) => { const list = bushes.filter((_, i) => i % 2 === k), im = new THREE.InstancedMesh(g, leafM, list.length); list.forEach((b, i) => { b.im = im; b.i = i; im.setColorAt(i, greens[(i * 3 + k) % 4]); }); im.frustumCulled = false; scene.add(im); return im; });
   const lay = (b, t) => { const k = b.shake; e.set(Math.sin(t * 21 + b.x) * 0.045 * k + b.pz * 0.1 * k, b.turn + Math.sin(t * 17) * 0.03 * k, Math.cos(t * 19 + b.z) * 0.045 * k - b.px * 0.1 * k); q.setFromEuler(e); m.compose(pos.set(b.x + b.px * 0.09 * k, b.y, b.z + b.pz * 0.09 * k), q, sc.set(b.s * 1.22, b.s * (1 - 0.05 * k + Math.sin(t * 24) * 0.02 * k), b.s * 1.22)); b.im.setMatrixAt(b.i, m); b.im.instanceMatrix.needsUpdate = true; };

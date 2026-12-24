@@ -4399,3 +4399,15 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     const m = mind0({ creations: [oven({ heat: 300, cracked: true }), panel({ daub: { coat: 0.5, wet: 10, cracked: true } })].map((c) => ({ ...c, mudLook: 'dry and hard' })), weather: { ...dry, windKmh: 30 } }), l = M.mudLines(at(1.9, 1.9), m, NOW).join(' '); assert.ok(l.length > 40); assert.doesNotMatch(l, /\b(should|try|could|mix|daub|need|better if)\b/i); assert.ok(!brain.publicState(at(1, 1), m, NOW).creations.some((c) => c.oven && !c.model));
   });
 }
+
+test('he finds his way between the trees, boulders and bushes, and nowhere on the island is shut in by them', async () => {
+  const { STANDING } = await import('../docs/standing.js'), { execFileSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
+  assert.match(execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/standing.mjs', import.meta.url)), '--check'], { encoding: 'utf8' }), /is right/); // the list the rules go by is what the page draws
+  life.setWalls([]);
+  const ids = Object.keys(life.PLACES).filter((k) => !life.ashore(life.PLACES[k]));
+  for (const a of ids) for (const b of ids) {
+    if (a === b) continue; const A = life.standAt(a), B = life.standAt(b), way = life.route(A, B); let at = A, through = 0;
+    for (const p of way) { const n = Math.max(1, Math.ceil(Math.hypot(p.x - at.x, p.z - at.z) / 0.1)); for (let i = 0; i <= n; i++) { const x = at.x + (p.x - at.x) * i / n, z = at.z + (p.z - at.z) * i / n; if (Math.hypot(x - A.x, z - A.z) < 1.6 || Math.hypot(x - B.x, z - B.z) < 1.6) continue; for (const [cx, cz, r] of STANDING) if (Math.hypot(cx - x, cz - z) < r - 0.2) through += 0.1; } at = p; }
+    assert.ok(Math.hypot(at.x - B.x, at.z - B.z) < 0.6, `${a} to ${b} gets there`); assert.ok(through < 0.3, `${a} to ${b} goes ${through.toFixed(1)} through something`);
+  }
+});

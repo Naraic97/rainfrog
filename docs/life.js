@@ -3,6 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
+import { STANDING } from './standing.js?v=20261221zzzzzzzq';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -789,9 +790,60 @@ function amongMade(a, b) {
   for (;;) { let i = -1; for (let k = 0; k < N.length; k++) if (!done[k] && D[k] < Infinity && (i < 0 || D[k] + dist(N[k], b) < D[i] + dist(N[i], b))) i = k; if (i < 0) return [b]; if (i === 1) break; done[i] = true; for (let k = 1; k < N.length; k++) { if (done[k]) continue; const d = D[i] + dist(N[i], N[k]); if (d < D[k] && C.every((c) => passes(c, N[i], N[k])) && openWay(N[i], N[k])) { D[k] = d; from[k] = i; } } }
   const out = []; for (let i = 1; i > 0; i = from[i]) out.unshift({ x: N[i].x, z: N[i].z }); out[out.length - 1] = b; return out;
 }
+// What grows and lies about the island is in his way too (standing.js): the page will not let him walk through it. He looks for the shortest way between it all
+// on a grid of the island. Leaves, the pond and the sea can be gone through at a pinch, and count as much further, so that there always is a way, also out of a thicket.
+const GROWN = STANDING.map(([x, z, r]) => ({ x, z, r })), CELL = 0.2, SPAN = 2 * Math.ceil(ISLAND_RADIUS / CELL) + 1, HALF = (SPAN - 1) / 2, SHUT = 255;
+const cellAt = (p) => { const f = (v) => Math.max(0, Math.min(SPAN - 1, Math.round(v / CELL) + HALF)); return f(p.z) * SPAN + f(p.x); }, spotOf = (i) => ({ x: ((i % SPAN) - HALF) * CELL, z: (Math.floor(i / SPAN) - HALF) * CELL });
+let GROUND = null; // how hard each bit of it is to cross. It never changes, so it is worked out once, the first time he needs it
+const shutHere = (p) => inHome(p) || Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME_WALL || crossesCafe(p, p) || inShed(p) || LUMPS.some((c) => dist(c, p) < c.r);
+function ground() {
+  if (GROUND) return GROUND; GROUND = new Uint8Array(SPAN * SPAN).fill(1);
+  for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); if (Math.hypot(p.x, p.z) > ISLAND_RADIUS || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6) GROUND[i] = 8; if (shutHere(p)) GROUND[i] = SHUT; }
+  for (const c of GROWN) mark(GROUND, c, 30); return GROUND;
+}
+function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && dist(spotOf(i), c) < c.r) g[i] = v; } }
+function amongThings(a, b) {
+  const made = MADE.filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...GROWN], clear = (p, q) => all.every((c) => passes(c, p, q));
+  if (clear(a, b) && openWay(a, b)) return [b];
+  const g = ground().slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
+  for (const w of WALLS) { const n = Math.ceil((w.h + 1) / CELL), m = cellAt(w); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i < 0 || i >= g.length) continue; const q = alongWall(w, spotOf(i)); if (Math.abs(q.u) < w.h + 0.5 && Math.abs(q.v) < 0.3) g[i] = SHUT; } }
+  const D = new Float32Array(g.length).fill(Infinity), from = new Int32Array(g.length).fill(-1), done = new Uint8Array(g.length), ex = e % SPAN, ez = Math.floor(e / SPAN), F = [], I = []; // F and I: a heap, soonest there first
+  const push = (i, f) => { let k = F.length; F.push(f); I.push(i); while (k) { const u = (k - 1) >> 1; if (F[u] <= f) break; F[k] = F[u]; I[k] = I[u]; k = u; } F[k] = f; I[k] = i; };
+  const pop = () => { const top = I[0], f = F.pop(), i = I.pop(), n = F.length; if (n) { let k = 0; for (;;) { let c = 2 * k + 1; if (c >= n) break; if (c + 1 < n && F[c + 1] < F[c]) c++; if (F[c] >= f) break; F[k] = F[c]; I[k] = I[c]; k = c; } F[k] = f; I[k] = i; } return top; };
+  D[s] = 0; push(s, 0);
+  while (F.length) {
+    const i = pop(); if (i === e) break; if (done[i]) continue; done[i] = 1; const x = i % SPAN, z = (i - x) / SPAN;
+    for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+      const nx = x + k, nz = z + j; if ((!j && !k) || nx < 0 || nz < 0 || nx >= SPAN || nz >= SPAN) continue; const m = nz * SPAN + nx; if (done[m]) continue;
+      const d = D[i] + (j && k ? 1.4142 : 1) * (g[m] === SHUT ? 100 : g[m]); if (d < D[m] - 1e-4) { const u = Math.abs(nx - ex), v = Math.abs(nz - ez); D[m] = d; from[m] = i; push(m, d + Math.max(u, v) + 0.4142 * Math.min(u, v)); }
+    }
+  }
+  if (from[e] < 0) return [b];
+  // and then pulled tight: from each spot straight to the furthest one that can be reached without brushing anything
+  const line = [b]; for (let i = from[e]; i !== s && i >= 0; i = from[i]) line.unshift(spotOf(i)); line.unshift(a);
+  // (only what lies near the way is looked at, and it goes on from each spot for as long as the straight line holds)
+  const hard = line.map((p, n) => n > 0 && n < line.length - 1 && g[cellAt(p)] >= 8), out = [];
+  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && dist(c, p) < c.r + 3)), sees = (p, q) => beside.every((c) => passes(c, p, q)) && all.every((c) => passes(c, p, q)) && openWay(p, q);
+  for (let i = 0; i < line.length - 1;) {
+    let to = i + 1; for (let k = i + 2, miss = 0; k < line.length && miss < 12 && !hard[k - 1]; k++) if (sees(line[i], line[k])) { to = k; miss = 0; } else miss++;
+    if (to === i + 1) while (to < line.length - 1 && hard[to] && dist(line[i], line[to]) < 0.8) to++;
+    out.push(line[to]); i = to;
+  }
+  return out;
+}
+// when he is only going somewhere to be there, the nearest open ground to it will do, rather than the middle of a thicket
+export function openSpot(p) {
+  const good = (q) => GROWN.every((c) => dist(c, q) >= c.r) && MADE.every((c) => dist(c, q) >= c.r) && dist(clearSpot(q), q) < 0.02 && dist(clampIsland(q), q) < 0.02; if (ashore(p) || good(p)) return p;
+  for (let r = 0.3; r < 5; r += 0.3) for (let k = 0; k < 16; k++) { const q = { x: p.x + Math.cos(k * 0.3927) * r, z: p.z + Math.sin(k * 0.3927) * r }; if (good(q)) return q; } return p;
+}
 export function route(from, to) {
-  const l = plainRoute(from, to); if (!MADE.length) return l; const out = []; let at = from;
-  for (const p of l) { out.push(...(inHome(at) || inHome(p) || inCafe(at, 0) || inCafe(p, 0) ? [p] : amongMade(at, p))); at = p; } return out;
+  const l = plainRoute(from, to), inside = (p) => inHome(p) || inCafe(p, 0), out = []; let at = from;
+  for (let i = 0; i < l.length; i++) {
+    if (ashore(at) || inside(at) || inside(l[i])) { out.push(...(MADE.length && !inside(at) && !inside(l[i]) ? amongMade(at, l[i]) : [l[i]])); at = l[i]; continue; }
+    while (i + 1 < l.length && !inside(l[i + 1])) i++; // out of doors it is all one walk, from door to door
+    out.push(...amongThings(at, l[i])); at = l[i];
+  }
+  return out;
 }
 function plainRoute(from, to) {
   to = clearSpot(to);
@@ -885,8 +937,8 @@ function buildAct(s, intent, cap = Infinity) {
   } else if (intent.a === 'explore') {
     // a long walk: out to where the ground he knows stops, a pause, then on
     const to = wayOut(intent.dir, at), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
-    if (dist(at, to) > 9 && !ashore(at)) { addWalk({ x: to.x * 14.6 / r, z: to.z * 14.6 / r }); look(1, 'stopping to look at the ground ahead'); }
-    addWalk(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 }));
+    if (dist(at, to) > 9 && !ashore(at)) { addWalk(openSpot({ x: to.x * 14.6 / r, z: to.z * 14.6 / r })); look(1, 'stopping to look at the ground ahead'); }
+    addWalk(openSpot(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 })));
     addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
   } else if (intent.a === 'sail') {
     // out on the water, on something that floats. `legs` is where the water takes him, and whether he is still on it or in the sea (worker/src/crossing.js decides)
@@ -898,7 +950,7 @@ function buildAct(s, intent, cap = Infinity) {
     for (let i = 0; i < stops; i++) {
       const rad = 2 + rnd(s.seed, t, 80 + i) * 3, c = midOf(at), edge = c.r - 10, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
       if (off(to) > (c === ISLE ? 10 : edge) && off(to) > r) { way = Math.atan2(c.z - at.z, c.x - at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
-      addWalk(clampIsland(to));
+      addWalk(openSpot(clampIsland(to)));
       addDo({ ms: (a.minutes * MIN) / stops, extra: { use: 'wander', doing: a.doing, restores: share, ...(i === stops - 1 ? { cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } : {}) } });
       way += (rnd(s.seed, t, 100 + i) - 0.5) * 2.4;
     }
@@ -906,7 +958,7 @@ function buildAct(s, intent, cap = Infinity) {
     // a short stroll to somewhere nearby, a pause to look about, then on to the next thing
     const ang = rnd(s.seed, t, 31) * Math.PI * 2;
     const rad = 2 + rnd(s.seed, t, 32) * 3.5;
-    addWalk(clampIsland({ x: at.x + Math.cos(ang) * rad, z: at.z + Math.sin(ang) * rad }));
+    addWalk(openSpot(clampIsland({ x: at.x + Math.cos(ang) * rad, z: at.z + Math.sin(ang) * rad })));
     addDo({ ms: (12 + rnd(s.seed, t, 33) * 22) * 1000, extra: { use: 'amble', doing: ACTIONS.amble.doing, restores: ACTIONS.amble.restores } });
   } else if (intent.a === 'think') {
     const a = ACTIONS.think;
