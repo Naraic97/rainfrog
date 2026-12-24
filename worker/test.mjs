@@ -3851,3 +3851,12 @@ test('he does not get better at a thing by having it on his mind, only by doing 
   assert.equal(lv(m)['hemp and cannabis seeds'], 0); assert.equal(lv(m)['knots and lashing'], 2, 'what he had practised stands'); assert.equal(brain.earnedOnly(sim, m), m);
   assert.deepEqual(lv({ ...m, fileInterests: f.map((x) => ({ ...x, mentions: 60 })) }), lv(m));
 });
+
+test('the round: every soft clay thing goes back to clay on one heap in the dry, and hard or fired ones are left standing', async () => {
+  const C = await import('./src/clayround.js'), day = (() => { let t = T0; while (life.daylight(t) < 0.6 || life.daylight(t + 80 * 60_000) < 0.5) t += 600_000; return t; })(), own = (id, name, x, z, wet, more = {}) => ({ id, kind: 'own', name, mats: ['clay'], x, z, at: 1, clay: { wet, slump: 0.5 }, ...more });
+  let sim = { ...life.initialState(day), needs: { belly: 80, rest: 85, social: 80, curiosity: 80, comfort: 80 } }, m = { ...brain.emptyMind(), started: 1, warm: 70, water: 80, packNext: 9, creations: [own('a', 'clay bowl', -4.6, -6.6, 57), own('b', 'clay drum', -8, 3, 57), own('c', 'clay bench', -4.7, -0.3, 57), own('d', 'clay thing', -3, -8.6, 57), own('e', 'clay face', -8.8, 4.6, 11), own('f', 'fired clay cup', 2, 2, 60, { fired: true })] };
+  let saw = 0; for (let k = 0; k < 120 && !(m.clayRound && m.clayRound.done); k++) { const now = day + k * 60_000, r = C.roundStep(sim, m, now); sim = r.sim; m = r.m; const t = brain.tick(sim, m, now); sim = t.sim; m = t.m; if (/plain clay/.test((sim.act && (sim.act.segs || []).map((s) => s.doing).join()) || '')) saw += 1; sim = { ...sim, needs: { ...sim.needs, belly: 80, rest: 85 } }; }
+  assert.ok(m.clayRound.done, JSON.stringify(m.clayRound)); assert.deepEqual(m.creations.map((c) => c.id).sort(), ['e', 'f']); assert.ok(saw > 3);
+  const heaps = m.out.filter((o) => /heap of soft clay/.test(o.name)); assert.equal(heaps.length, 1); assert.equal(heaps[0].left, 8); assert.ok(life.inShed(heaps[0])); assert.ok(m.lessons.some((l) => /made into something else/.test(l.text)));
+  assert.equal(C.startRound({ creations: [own('a', 'clay bowl', 0, 0, 57)] }, T0).clayRound, undefined, 'one soft thing is not a round'); const again = C.roundStep(sim, { ...m, creations: [own('x', 'clay cup', 1, 1, 60), own('y', 'clay cup', 2, 1, 60), own('z', 'clay cup', 3, 1, 60)] }, day + 9e6); assert.equal(again.m.creations.length, 3); assert.equal((again.sim.queue || []).filter((q) => q.hold).length, 0, 'it is done once, and not a habit');
+});

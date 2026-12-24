@@ -1,5 +1,6 @@
 // One round of the island with no thinking in it: every system, in order, each in its own slot (steady.js). To add a system, add a line here.
 // The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
+import { roundStep } from './clayround.js';
 import { meantStep, unread, dryTests } from './meant.js';
 import { backfill, readList } from './remember.js';
 import { noticeStep } from './notice.js';
@@ -45,6 +46,7 @@ export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
+  ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m) => ({ sim, m: readList(backfill(unread(dryTests(m)))) })],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],

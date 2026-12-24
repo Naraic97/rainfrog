@@ -44,6 +44,7 @@ import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import { noticeLines } from './notice.js';
 import { dialWish } from './spots.js';
+import { roundLines } from './clayround.js';
 import { unfinishedLines } from './unfinished.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
@@ -641,7 +642,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now);
   for (const l of settledLines(sim, m, now)) parts.push(l);
-  if (!fog) for (const l of unfinishedLines(m, now)) parts.push(l);
+  if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m)]) parts.push(l);
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
   return { system, user: parts.join('\n\n') };
 }

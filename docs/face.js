@@ -1,6 +1,6 @@
 // What shows on him. The brows, the mouth and the colour of his skin follow what weighs on him, how cold he is and what has just made him jump.
 // faceOf turns what is known about him into how much of each shows; makeFace draws it. The frog cannot change this file.
-import { SHIVERS } from './life.js?v=20261221zzzzzzj';
+import { SHIVERS } from './life.js?v=20261221zzzzzzk';
 const ease = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
 let seenClap = null, jumpUntil = 0;
 export function faceOf(live, p, now) {
