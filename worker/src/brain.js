@@ -601,7 +601,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push('You have only what the first people had: your hands, what the island gives, and what you work out or read about for yourself. Nobody tells you what to make or learn next, and there is no right order. What you find out is yours. The things you handle are real things: water wets and softens what is left in it, the sun dries, fire burns, a hard thing scratches a soft one. When you wonder whether an idea would work, you do not have to read about it first. Get hold of the thing and TRY it. You do not need to be told the steps: whatever your hands can do, you can try.');
   { const tools = [...new Set(ownedList(m).filter((x) => NEEDS.some((n) => !n.free && n.id !== 'hide' && n.have.test(x))))].slice(0, 8); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. The rest you have to work out with your hands, or read about, or wish for.${tools.length ? ` You have: ${tools.join(', ')}.` : ''}`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${stockOf(m).map((x) => `${MATERIALS[x.id].label}${x.from.length ? ` (${x.from.join('; ')}, and no more than that)` : ''}`).join(', ')}. What goes into a thing is gone from what you have. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
-  if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.tree ? 'a tree' : m.pendingTry.spot ? m.pendingTry.spot : placeName(m.pendingTry.place)} to try something: ${m.pendingTry.req.intent}.`);
+  if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.fetch ? m.pendingTry.spot : m.pendingTry.tree ? 'a tree' : m.pendingTry.spot ? m.pendingTry.spot : placeName(m.pendingTry.place)}${m.pendingTry.fetch ? ',' : ''} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
@@ -1440,23 +1440,51 @@ export function waterFor(sim, m, req, here) {
 // what lies in front of him while he works at it, so that he is turned to it
 const faceOfTry = (m, req0) => { const req = trial.byName(m, req0), l = trial.fromGround(m, req).map((id) => trial.lying(m, id))[0]; return l ? { face: { x: l.x, z: l.z } } : {}; };
 const OUTDOORS = /\b(rain|wind|sun|sunlight|outside|sky|throw|grass|soil|earth|ground|water|dig|plant|sow)\b/i;
-export function aimTry(sim, m, req0, now) {
-  const req = trial.byName(m, req0), here = life.pose(sim, now), far = trial.targetsOf(req, m.creations || [], life.knownPlaces(sim)).find((t) => t.x !== undefined), P = life.PLACES.workshop, fetchIt = trial.fromShelf(m, req).length > 0 && Math.hypot(here.x - P.x, here.z - P.z) > 4 ? [{ a: 'go', place: 'workshop' }] : [];
-  const go = (pend, steps) => ({ pend: { req, at: now, ...pend }, steps: [...fetchIt, ...steps] });
+// what he goes to rather than takes with him: what is too big to carry about, what was never his, and what is Quill's
+const TOO_BIG = /\b(heap|big|large|huge|heavy|shelter|roof|boulder|slab|log)\b/i, staysPut = (l) => !!l.wild || /^q/.test(l.id) || TOO_BIG.test(l.name);
+function whereTo(sim, m, req0, now) {
+  const req = trial.byName(m, req0), here = life.pose(sim, now), far = trial.targetsOf(req, m.creations || [], life.knownPlaces(sim)).find((t) => t.x !== undefined), P = life.PLACES.workshop, shelved = trial.fromShelf(m, req).length > 0, away = shelved && Math.hypot(here.x - P.x, here.z - P.z) > 4;
+  const go = (pend, steps) => ({ pend: { req, at: now, ...pend }, steps });
   if (!far && fire.FIREISH.test((req.on || []).join(' ')) && fire.nearest(m, here, 30)) {
     const f = fire.nearest(m, here, 30, true) || fire.nearest(m, here, 30), d = Math.hypot(here.x - f.x, here.z - f.z) || 1, at = { x: Math.round((f.x + (here.x - f.x) / d * 1.4) * 100) / 100, z: Math.round((f.z + (here.z - f.z) / d * 1.4) * 100) / 100 };
     return go({ spot: 'the fire', x: at.x, z: at.z, place: nearestPlaceId(f.x, f.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'crouched by the fire' }]);
   }
   { const at = heron.aim(m, req, here, now); if (at) return go({ spot: 'the tall grey bird', x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face: at.face, minutes: 1, doing: 'going at the tall grey bird' }]); }
-  const lies = trial.fromGround(m, req).map((id) => trial.lying(m, id))[0]; if (lies && !far) { const at = life.reachFor(lies, here), face = { x: lies.x, z: lies.z }; if (fetchIt.length || Math.hypot(here.x - at.x, here.z - at.z) > 1.2) return go({ spot: `where ${lies.name} lies`, x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face, minutes: 4, doing: busyWith([lies.name]) }]); }
+  const lies = trial.fromGround(m, req).map((id) => trial.lying(m, id)).find((l) => staysPut(l) || !shelved); if (lies && !far) { const at = life.reachFor(lies, here), face = { x: lies.x, z: lies.z }; if (Math.hypot(here.x - at.x, here.z - at.z) > 1.2) return go({ spot: `where ${lies.name} lies`, x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face, minutes: 4, doing: busyWith([lies.name]) }]); }
   const t = far ? null : timber.treeFor(req, m, here); if (t) { const at = timber.standBy(t, here); return go({ tree: t.id, x: at.x, z: at.z, place: nearestPlaceId(t.x, t.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'working at a tree' }]); }
   if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) { const place = far.type === 'place' ? far.id : nearestPlaceId(far.x, far.z); return go({ place }, [{ a: 'go', place }, { a: 'wait', minutes: 3 }]); }
-  if (fetchIt.length) return go({ place: 'workshop' }, [{ a: 'wait', minutes: 3 }]);
+  if (away) return go({ place: 'workshop' }, [{ a: 'go', place: 'workshop' }, { a: 'wait', minutes: 3 }]);
   // wetting a thing wants water, and he goes to where there is some: the water he names, or else the nearest he knows
   { const w = waterFor(sim, m, req, here); if (w) return go({ place: w }, [{ a: 'go', place: w }, { a: 'wait', minutes: 3 }]); }
   // work he can do anywhere, and he is cold: he takes it in out of the wind and does it there
   const B = life.PLACES.burrow; if (m.warm < 46 && Math.hypot(here.x - B.x, here.z - B.z) > 3 && !fire.nearest(m, here, 5, true) && !OUTDOORS.test(req.intent || '')) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'work', x: B.x, z: B.z, minutes: 5, doing: 'working at something indoors, out of the cold' }]);
   return null;
+}
+// Nothing is used from across the island. Whatever a go needs that is not with him, and is not where the work will be, he fetches first, one thing at a
+// time (pend.fetch), and it is on him from then on. Only then does he go to where he means to do it.
+export function aimTry(sim, m, req0, now) {
+  const req = trial.byName(m, req0), here = life.pose(sim, now), P = life.PLACES.workshop, to = whereTo(sim, m, req, now), pl = to && life.PLACES[to.pend.place];
+  const site = !to ? here : Number.isFinite(to.pend.x) ? to.pend : pl || here, atShed = Math.hypot(site.x - P.x, site.z - P.z) <= 4, inside = (l) => Math.hypot(l.x - P.x, l.z - P.z) <= 4;
+  const need = [...trial.fromGround(m, req).map((id) => trial.lying(m, id)).filter((l) => !staysPut(l) && !(atShed && inside(l))), ...(atShed ? [] : trial.fromShelf(m, req).map((id) => trial.onShelf(m, id)))].map((i) => { const at = Number.isFinite(i.x) && trial.lying(m, i.id) ? life.reachFor(i, here) : { x: P.x, z: P.z }; return { i, at, d: Math.hypot(here.x - at.x, here.z - at.z) }; }).sort((a, b) => a.d - b.d)[0];
+  if (!need) return to;
+  const { i, at } = need; return { pend: { req, at: now, fetch: i.id, spot: `fetch ${i.name}`, x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, steps: [{ a: 'work', x: at.x, z: at.z, ...(Number.isFinite(i.x) ? { face: { x: i.x, z: i.z } } : {}), minutes: 2, doing: `picking up ${i.name}` }] };
+}
+// he has got to a thing he came for, and takes it with him. Null if it is not there any more
+function takeUp(m, p, now) {
+  const l = trial.lying(m, p.fetch), s = l ? null : trial.onShelf(m, p.fetch); if (!l && !s) return null;
+  const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, by, home, why, where, from, looked, ignored, ...rest } = l || s, id = l ? l.id : `p${m.packNext || 1}`;
+  return { ...m, pack: [...(m.pack || []), { ...rest, id, ...(s ? { at: now, uses: 0 } : {}) }], ...(l ? { out: m.out.filter((i) => i.id !== l.id) } : { packNext: (m.packNext || 1) + 1, workshop: { ...m.workshop, items: m.workshop.items.filter((i) => i.id !== s.id) } }),
+    pendingTry: { ...p, req: { ...p.req, ids: p.req.ids.map((k) => (k === p.fetch ? id : k)) } }, events: [...(m.events || []), { t: now, kind: 'make', label: `picked up ${rest.name} ${l ? at2 || 'where it lay' : 'from the workshop shelf'}, to work with it`, text: null }].slice(-KEEP_EVENTS) };
+}
+// with more on him than he can carry, what he has just been using is put down where he is
+function unburden(sim, m, ids, now) {
+  const here = life.pose(sim, now), P = life.PLACES.workshop, by = trial.placeNear(life.PLACES, here.x, here.z); let o = m;
+  while (o.pack.length > trial.MAX_PACK) {
+    const it = o.pack.filter((i) => ids.includes(i.id)).at(-1) || o.pack.at(-1), w = o.workshop || shelf.emptyWorkshop(o.started || 0), home = life.inHome(here) ? freeHomeSpot(o.out, o.creations) : null; o = { ...o, pack: o.pack.filter((i) => i !== it) };
+    if (Math.hypot(here.x - P.x, here.z - P.z) <= 4) o = { ...o, workshop: { ...w, nextId: w.nextId + 1, items: [...w.items, { ...it, id: `o${w.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] } };
+    else o = { ...o, out: [...(o.out || []), { ...it, x: home ? home.x : Math.round((here.x + 0.8) * 100) / 100, z: home ? home.z : Math.round((here.z + 0.5) * 100) / 100, y: home ? home.y : 0, place: home ? 'burrow' : by || 'open', at2: home ? 'in the burrow' : by ? `by ${life.PLACES[by].name}` : 'on the ground', leftAt: now, seen: { key: 'made', text: 'as you left it', at: now } }] };
+  }
+  return o;
 }
 async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const same = (problem) => ({ m, needs: sim.needs, problem });
@@ -1469,7 +1497,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   { const b = heron.act(sim, m, req, can.items, now), n = b ? null : injuries.tend(m, req, can.items, here);
     if (b || n) {
       const o1 = b ? b.m : { ...m, hurts: injuries.settleWraps(n.hurts, now) }, r = b || n, t = trial.applyTry(o1, req, can.items, { what: r.fact, usedUp: r.used, worn: r.worn || [], items: [], changes: [] }, now), what = t.what;
-      const o = { ...o1, pack: t.pack, packNext: t.packNext, tries: t.tries, tryAt: heron.alarmed(o1, now) ? 0 : now, events: [...o1.events, { t: now, kind: b ? 'heron' : 'make', label: mind.clip(`tried ${/^to\b/i.test(req.intent) ? req.intent : `to ${req.intent}`}`, 110), text: what }].slice(-KEEP_EVENTS), lessons: addLesson(o1.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${what}` }) };
+      const o = { ...o1, pack: t.pack.map((i) => (r.edit && r.edit[i.id] ? { ...i, ...r.edit[i.id] } : i)), packNext: t.packNext, tries: t.tries, tryAt: heron.alarmed(o1, now) ? 0 : now, events: [...o1.events, { t: now, kind: b ? 'heron' : 'make', label: mind.clip(`tried ${/^to\b/i.test(req.intent) ? req.intent : `to ${req.intent}`}`, 110), text: what }].slice(-KEEP_EVENTS), lessons: addLesson(o1.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${what}` }) };
       const needs = { ...sim.needs }; if (n && n.comfort) needs.comfort = Math.max(0, Math.min(100, needs.comfort + n.comfort)); return { m: o, needs, ...(b && b.struck ? { bolt: b.sim } : {}) };
     } }
   const ctx = {
@@ -1615,12 +1643,21 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
     return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(life.pose(sim, now), busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(m1, req) }, ...(sim.queue || [])].slice(0, max) }, m: t.m };
   }
   if (!p) return { sim, m };
-  if (now - p.at > 40 * 60_000) return { sim, m: { ...m, pendingTry: null } };
+  if (now - p.at > 40 * 60_000) return { sim, m: { ...unburden(sim, m, p.req.ids, now), pendingTry: null } };
   const at = life.PLACES[p.place], here = life.pose(sim, now);
   if (p.tree || p.spot ? Math.hypot(here.x - p.x, here.z - p.z) > 1.2 : !at || Math.hypot(here.x - at.x, here.z - at.z) > 4) return { sim, m };
+  if (p.fetch) {
+    const m1 = takeUp(m, p, now); if (!m1) return { sim, m: { ...m, pendingTry: null } };
+    const { fetch: _f, spot: _s, x: _x, z: _z, ...q } = m1.pendingTry, aim = aimTry(sim, m1, q.req, now), rest = (sim.queue || []).filter((s) => !(s.a === 'work' && /^picking up /.test(s.doing || '')));
+    if (aim) return { sim: { ...sim, queue: [...aim.steps, ...rest].slice(0, 8) }, m: { ...m1, pendingTry: aim.pend } };
+    const t = await resolveTry(sim, m1, q.req, now, env, null, fetchFn), it = m1.pack.filter((i) => q.req.ids.includes(i.id)).map((i) => i.name);
+    if (t.problem) return { sim, m: { ...m1, pendingTry: { ...q, at: now, place: nearestPlaceId(here.x, here.z), x: here.x, z: here.z, spot: 'where you are', again: true } } };
+    if (t.bolt) return { sim: { ...t.bolt, needs: t.needs }, m: { ...t.m, pendingTry: null } };
+    return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(here, busyWith(it)) }, ...rest].slice(0, 8) }, m: { ...unburden(sim, t.m, q.req.ids, now), pendingTry: null } };
+  }
   const t = await resolveTry(sim, m, p.req, now, env, null, fetchFn);
   const pend = t.problem && /nothing came of it/.test(t.problem) && !p.again ? { ...p, again: true } : null;
-  return { sim: { ...(t.bolt || sim), needs: t.needs }, m: { ...t.m, pendingTry: pend } };
+  return { sim: { ...(t.bolt || sim), needs: t.needs }, m: { ...(t.problem ? t.m : unburden(sim, t.m, p.req.ids, now)), pendingTry: pend } };
 }
 
 export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {

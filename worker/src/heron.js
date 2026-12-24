@@ -6,6 +6,7 @@ import { heronAt } from '../../docs/heron-move.js';
 import { alight } from './fire.js';
 import { hurt, load, handHurt, legHurt } from './injuries.js';
 import { bodyOf, harden } from './body.js';
+import { isArrow, isBow, isSpear, tipOf, bite, knock } from './points.js';
 
 const MIN = 60_000, H = 3600_000, KEEP = 400, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a = 0.04, b = 0.88) => Math.max(a, Math.min(b, v));
 export const REACH = 2, SEES = 9, FLY = 14_000;
@@ -90,9 +91,10 @@ const NOISE = /\b(shout\w*|scream\w*|yell\w*|roar\w*|croak\w*|call\w*|wav\w*|puf
 const HIDE = /\b(hid\w*|keep still|stay still|be still|freeze|not move|crouch\w*|flatten\w*|dig (?:in|down|myself)|burrow (?:in|down)|bury|cover myself|back into|under (?:the|a|some)|play dead|slip away|creep\w*)\b/i;
 export const about = (m, req, now) => { const h = here(m, now); if (!h || !h.seen) return null; const t = `${req.intent || ''} ${(req.on || []).join(' ')}`; const named = /\b(bird|heron|beak)\b/i.test(t); if (!named && !(h.alarm && now - h.alarm.at < 12 * MIN && BIRD.test(t) && !FISH.test(t))) return null; return FEED.test(t) && FISH.test(t) ? 'feed' : SHOOT.test(t) ? 'shoot' : THROW.test(t) ? 'throw' : FIGHT.test(t) ? 'fight' : NOISE.test(t) ? 'noise' : HIDE.test(t) ? 'hide' : named ? 'other' : null; };
 // what is in his hand, and how much use it is against something three times his height. reach: he need not come inside the beak
-const ARMS = [[/\bflint\b.*\bspear\b|\bspear\b.*\bflint\b|\bstone[- ]tipped\b/i, 0.52, true], [/\b(spear|harpoon)\b/i, 0.42, true], [/\b(pointed|sharpened|sharp) (stick|branch|rod|pole)\b/i, 0.34, true], [/\b(axe|adze|club)\b/i, 0.32, false], [/\b(stick|branch|pole|rod|staff)\b/i, 0.24, true], [/\b(flake|blade|knife|flint)\b/i, 0.2, false], [/\b(stone|rock|pebble|cobble)\b/i, 0.16, false]];
-export function weaponOf(items, how) {
-  if (how === 'shoot') { const bow = items.find((i) => /\bbow\b/i.test(i.name || '')), arrow = items.find((i) => /\barrows?\b/i.test(i.name || '')); return bow && arrow ? { i: arrow, power: /\bflint|tipped\b/i.test(arrow.name) ? 0.5 : 0.36, reach: true, away: true } : null; }
+const ARMS = [[/\b(pointed|sharpened|sharp) (stick|branch|rod|pole)\b/i, 0.34, true], [/\b(axe|adze|club)\b/i, 0.32, false], [/\b(stick|branch|pole|rod|staff)\b/i, 0.24, true], [/\b(flake|blade|knife|flint)\b/i, 0.2, false], [/\b(stone|rock|pebble|cobble)\b/i, 0.16, false]];
+export function weaponOf(items, how, now = 0) {
+  if (how === 'shoot') { const bow = items.find(isBow), arrow = items.find((i) => i !== bow && isArrow(i)) || items.find((i) => i !== bow && isSpear(i)); return bow && arrow ? { i: arrow, power: 0.3 * bite(arrow, now) * (arrow.fletch || isArrow(arrow) ? 1 : 0.5), reach: true, away: true } : null; }
+  { const s = items.find(isSpear); if (s) return { i: s, power: Math.min(0.62, 0.34 * bite(s, now)), reach: true, ...(how === 'throw' ? { away: true } : {}) }; }
   for (const [re, power, reach] of ARMS) { const i = items.find((x) => re.test(x.name || '')); if (i) return how === 'throw' ? { i, power: power * (/\b(stone|rock|pebble|cobble|spear)\b/i.test(i.name) ? 0.95 : 0.6) + (/\b(stone|rock|pebble|cobble)\b/i.test(i.name) ? 0.12 : 0), reach: true, away: true } : { i, power, reach }; }
   return how === 'fight' ? { i: null, power: 0.08, reach: false } : null;
 }
@@ -117,12 +119,14 @@ export function act(sim, m, req, items, now, rnd = Math.random) {
     return done(`${tool ? `He made all the noise there was in ${tool.name}.` : 'He made himself big and loud.'} The bird stopped, and looked, and did not go.`, alarm(m, now));
   }
   // ---- he goes for it ----
-  const arm = weaponOf(items, how); if (!arm) return done(how === 'shoot' ? 'He had not got both a bow and an arrow in his hands, and there was nothing to let fly.' : 'He had nothing in his hands to throw.', m);
-  const skill = Math.min(0.15, K.fights * 0.04), odds = clamp(arm.power + 0.12 + 0.22 * (b.arms - 0.1) + skill - 0.3 * handHurt(m) - 0.12 * legHurt(m) - shaken - (arm.away && d > 6 ? 0.1 : 0)), it = arm.i ? arm.i.name : 'his bare hands', met = know(m, { fights: K.fights + 1 }), gone = arm.away && arm.i && rnd() < 0.5 ? [arm.i.id] : [], worn = arm.i && !gone.length && rnd() < 0.35 ? [arm.i.id] : [];
+  const arm = weaponOf(items, how, now); if (!arm) return done(how === 'shoot' ? 'He had not got both a bow and an arrow in his hands, and there was nothing to let fly.' : 'He had nothing in his hands to throw.', m);
+  const kind = how === 'shoot' ? 'bow' : 'arm', shots = (m.shots || {})[kind] || 0, skill = Math.min(0.15, K.fights * 0.04) + (arm.away ? 0.15 * (1 - Math.exp(-shots / 14)) - 0.06 : 0), odds = clamp(arm.power + 0.12 + 0.22 * (b.arms - 0.1) + skill - 0.3 * handHurt(m) - 0.12 * legHurt(m) - shaken - (arm.away && d > 6 ? 0.1 : 0)), it = arm.i ? arm.i.name : 'his bare hands', met = know(arm.away ? { ...m, shots: { ...(m.shots || {}), [kind]: shots + 1 } } : m, { fights: K.fights + 1 }), gone = arm.away && arm.i && rnd() < 0.5 ? [arm.i.id] : [], worn = arm.i && !gone.length && rnd() < 0.35 && !tipOf(arm.i) ? [arm.i.id] : [];
   const verb = how === 'shoot' ? `let fly with ${it}` : how === 'throw' ? `threw ${it}` : `went at it with ${it}`, lostIt = gone.length ? ' He did not see where it came down.' : '';
   if (rnd() < odds) {
-    const sore = (h.sore || 0) + 0.35 + arm.power; if (sore >= 0.8 || rnd() < 0.35 + arm.power) return done(`He ${verb}, and it went home, under the wing. The bird screamed, a dreadful sound, and beat at the air, and went up, and he was still standing there.${lostIt}`, harden(drivenOff(met, now, rnd, 0.2 + arm.power * 0.5), 0.05), { used: gone, worn, won: true });
-    return done(`He ${verb}, and it struck. The bird leapt back with its feathers on end. It did not go.${lostIt}`, alarm({ ...met, heron: { ...met.heron, sore } }, now), { used: gone, worn });
+    // the stone on the end takes a knock when it goes home
+    const k = arm.i && !gone.length ? knock(arm.i, now, rnd, false) : null, edit = k ? { [arm.i.id]: k.patch } : {};
+    const sore = (h.sore || 0) + 0.35 + arm.power; if (sore >= 0.8 || rnd() < 0.35 + arm.power) return done(`He ${verb}, and it went home, under the wing. The bird screamed, a dreadful sound, and beat at the air, and went up, and he was still standing there.${lostIt}`, harden(drivenOff(met, now, rnd, 0.2 + arm.power * 0.5), 0.05), { used: gone, worn, edit, won: true });
+    return done(`He ${verb}, and it struck. The bird leapt back with its feathers on end. It did not go.${lostIt}`, alarm({ ...met, heron: { ...met.heron, sore } }, now), { used: gone, worn, edit });
   }
   // missing it at close quarters is where it gets its turn
   if (d < 3.2 && !arm.away && rnd() < (arm.reach ? 0.45 : 0.7) && !h.hit) { const s = strike(sim, met, now, rnd, { mode: 'stand' }, false); const got = s.m.events.at(-1); if (s.hit) return { ...done(`He ${verb}, and it was not there. Then it was. ${got.text}`, { ...s.m, events: s.m.events.slice(0, -1) }, { worn }), sim: s.sim, struck: true }; return done(`He ${verb}, and it was not there. Its beak went past his head and into the ground.`, alarm({ ...s.m, events: s.m.events.slice(0, -1) }, now), { worn }); }
