@@ -93,6 +93,13 @@ export function parseDecision(text) {
   return { action, item: idIn(line('ITEM')), with: idIn(line('WITH')), result: whole(line('RESULT'), 300), names, thought: whole(line('THOUGHT'), 240) };
 }
 
+// what he joined comes apart into what he joined: the pieces as they went in, and nothing that was never there. null for a thing whose insides nobody has written down
+const piece = (i) => Object.fromEntries(['name', 'note', 'seen', 'src', 'traits', 'wood', 'wet', 'made', 'fired', 'parts', 'from'].filter((k) => i[k] !== undefined && i[k] !== null).map((k) => [k, i[k]]));
+export function joinedOf(i) {
+  if (Array.isArray(i.parts) && i.parts.length) return i.parts;
+  const m = i.src && i.src.by === 'made' && /^by putting (.+) together with (.+)$/i.exec(i.src.how || ''); return m ? m.slice(1).map((name) => ({ name, note: '' })) : null;
+}
+
 // do what it chose. Returns the new workshop and a short sentence for the day log, or an error.
 export function applyDecision(w, d, now) {
   const item = findItem(w, d.item);
@@ -113,8 +120,13 @@ export function applyDecision(w, d, now) {
     case 'investigate': set(item.id, { looked: item.looked + 1, ...(res && item.looked < 2 ? { seen: res } : {}) }); sentence = `looked closely at ${item.name}${res ? `: ${res}` : ''}`; break;
     case 'take apart': {
       if (item.where === 'shelf') set(item.id, { where: 'bench' });
-      const parts = d.names.slice(0, 3);
+      const parts = d.names.slice(0, 3), whole2 = joinedOf(item);
       drop(item.id);
+      if (whole2) {
+        for (const p of whole2) items = [...items, { from: 'made', ...p, id: `n${nextId++}`, where: 'bench', at: now, looked: 0, ignored: 0 }];
+        sentence = `took ${item.name} apart, back into ${whole2.map((p) => p.name).join(' and ')}`; // his own account can name things that were not in it
+        break;
+      }
       for (const p of parts.length ? parts : ['a small spring', 'a handful of screws']) make(p, '', 'bench', { by: 'apart', how: item.name });
       sentence = `took ${item.name} apart${res ? `. ${res}` : ''}`;
       break;
@@ -129,7 +141,7 @@ export function applyDecision(w, d, now) {
       const other = findItem(w, d.with);
       if (!other || other.id === item.id) return { error: 'combining needs two different things' };
       const name = d.names[0] || `${item.name} joined with ${other.name}`;
-      drop(item.id); drop(other.id); make(name, res, 'bench', { by: 'made', at: now, how: `by putting ${item.name} together with ${other.name}` });
+      drop(item.id); drop(other.id); make(name, res, 'bench', { by: 'made', at: now, how: `by putting ${item.name} together with ${other.name}` }); items = items.map((i, k) => (k === items.length - 1 ? { ...i, parts: [piece(item), piece(other)] } : i));
       sentence = `put ${item.name} together with ${other.name} and made ${name}`;
       break;
     }
