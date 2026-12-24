@@ -1,10 +1,10 @@
 // Small still pictures of things, drawn from the same models as on the island. One little stage makes them all, one after another, so a page full of them stays light. The frog cannot change this file.
 import * as THREE from 'three';
-import { buildModel } from './shapes.js?v=20261221zzzzzzzx';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzx';
-import { BODY } from './folk.js?v=20261221zzzzzzzx';
-import { quillBody } from './portrait.js?v=20261221zzzzzzzx';
-import { bodyOf, lumpOf } from './creations.js?v=20261221zzzzzzzx';
+import { buildModel } from './shapes.js?v=20261221zzzzzzzy';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzy';
+import { BODY } from './folk.js?v=20261221zzzzzzzy';
+import { quillBody } from './portrait.js?v=20261221zzzzzzzy';
+import { bodyOf, lumpOf } from './creations.js?v=20261221zzzzzzzy';
 const W = 300, H = 216, made = new Map(), queue = []; let R = null, stage = null, cam = null, busy = false, broken = false;
 function begin() {
   R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false); stage = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, W / H, 0.01, 60);
