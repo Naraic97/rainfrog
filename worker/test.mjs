@@ -4504,3 +4504,10 @@ test('what he joined comes apart into what he joined, and nothing that was never
   const drum = i('n65', 'rain drum', { src: { by: 'made', at: 1, how: J.WAS } }), wire = i('n59', 'small bright wire', { src: { by: 'apart', how: 'stone-footed speaker' } }), m = J.joinStep({ pack: [], out: [], creations: [], workshop: { items: [i('s1', 'label'), wire, drum], history: [], nextId: 66 } }, T0);
   assert.deepEqual(m.workshop.items.map((x) => [x.id, x.name]), [['s1', 'label'], ['n66', 'flat stone'], ['n67', 'speaker']]); assert.equal(m.workshop.nextId, 68); assert.equal(m.events.length, 1); assert.match(m.lessons[0].text, /not hide/); const again = J.joinStep(m, T0 + 1); assert.deepEqual(again.workshop.items, m.workshop.items); assert.equal(again.events.length, 1);
 });
+
+test('no wire turns up inside anything, and the speaker stays in one piece', async () => {
+  const sh = await import('./src/shelf.js'), take = (name, parts) => sh.applyDecision({ items: [{ id: 'n1', name, note: '', where: 'bench', from: 'made', at: 1, looked: 0, ignored: 0 }], history: [], nextId: 2 }, sh.parseDecision(`ACTION: take apart\nITEM: n1\nNEW: ${parts}\nRESULT: A fine wire runs across it.`), 5), names = (r) => r.w.items.map((i) => i.name);
+  const a = take('speaker', 'thin skin; small bright wire'); assert.deepEqual(names(a), ['speaker']); assert.equal(a.sentence, 'tried to take speaker apart, and nothing came loose');
+  assert.deepEqual(names(take('music box', 'a comb; a bright wire')), ['a comb']); assert.deepEqual(names(take('music box', 'a bright wire')), ['music box']);
+  assert.doesNotMatch(take('music box', 'a comb; a bright wire').sentence, /wire/);
+});
