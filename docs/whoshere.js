@@ -3,15 +3,15 @@
 import * as life from './life.js?v=20261221zzzzzzzp';
 import { owlAt } from './owl.js?v=20261221zzzzzzzp';
 import { heronAt } from './heron-move.js?v=20261221zzzzzzzp';
-const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge'];
+const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow'];
 const about = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'a minute' : `${m} minutes`; };
 export function whereabouts(p) {
-  const near = KEEP.map((k) => life.PLACES[k]).filter((q) => q && Number.isFinite(q.x)).map((q) => [Math.hypot(q.x - p.x, q.z - p.z), q.name]).sort((a, b) => a[0] - b[0])[0]; if (!near) return 'somewhere on the island';
+  const near = KEEP.map((k) => life.PLACES[k]).filter((q) => q && Number.isFinite(q.x) && !!q.isle === life.ashore(p)).map((q) => [Math.hypot(q.x - p.x, q.z - p.z), q.name]).sort((a, b) => a[0] - b[0])[0]; if (!near) return 'somewhere on the island';
   return near[0] < 3.6 ? `by ${near[1]}` : near[0] < 9 ? `not far from ${near[1]}` : `a good way out past ${near[1]}`;
 }
 export function whoIsHere(live, now) {
   if (!live || !live.sim || !live.sim.needs) return []; const sim = now - live.sim.t > 1000 && now - live.sim.t < 6 * 3600_000 ? life.advance(live.sim, now).state : live.sim; const out = [], seed = sim.seed || 1337, p = life.pose(sim, now), Q = live.quill, folk = (k) => (live.folk || []).find((f) => f.kind === k), called = (k) => { const f = folk(k); return f && f.visits ? `The ${f.name.replace(/^the /i, '')}` : `A ${k}`; };
-  out.push({ who: 'frog', name: live.name || 'Mizzle', doing: p.sleeping ? 'asleep in his burrow' : p.label || 'about', at: p });
+  out.push({ who: 'frog', name: live.name || 'Mizzle', doing: p.sleeping && !p.away ? 'asleep in his burrow' : p.label || 'about', at: p });
   if (Q) { const q = life.quillAt(now, seed, { home: Q.home, doing: Q.doing, frog: p, frogListens: p.use === 'listen', meeting: p.use === 'greet' }); out.push({ who: 'quill', name: Q.name || 'Quill', doing: q.label, where: whereabouts(q), at: q }); }
   const into = (k) => { const f = folk(k); return f && f.into && f.into[0] ? `taken up with ${f.into[0].name}` : k === 'beetle' ? 'dinner, if he is quick' : 'visiting'; };
   const v = life.visitorAt(now, seed); if (v && v.kind !== 'hedgehog') out.push({ who: `visitor:${v.kind}`, name: called(v.kind), doing: into(v.kind), where: whereabouts(v), left: v.end - now, at: v });

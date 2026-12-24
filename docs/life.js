@@ -9,6 +9,11 @@ export const DAY = 86400000;
 export const SPEED = 1.2; // walking speed, units per second
 let SLOW = 1; // 1 normally; less when his head is strange (set from the state at the start of advance)
 export const ISLAND_RADIUS = 24;
+// There is other land, a long way out over the water from the stony shore. It cannot be seen for what it is from here, nobody tells him it is there, and there is no walking to it.
+export const ISLE = { x: 84, z: 18, r: 14 };
+export const ashore = (p) => !!p && p.x > 45; // which side of the water somebody is on
+export const sameSide = (a, b) => ashore(a) === ashore(b);
+export const midOf = (p) => (ashore(p) ? ISLE : { x: 0, z: 0, r: ISLAND_RADIUS });
 
 export const NEEDS = ['belly', 'rest', 'social', 'curiosity', 'comfort'];
 export const START_NEED = 80;
@@ -91,20 +96,40 @@ export const PLACES = {
   ridge: { wild: true, name: 'the high ridge', x: -19.8, z: -3, look: 'a high back of bare rock, banded grey, white and rusty red, with wind-bent trees', uses: {
     lookout: { doing: 'looking out from the high rocks', minutes: 7, cooldown: 15, restores: { curiosity: 26 } },
   } },
+  // And over the water. New places go at the end, because the order of these settles some of his small choices.
+  blackshore: { wild: true, isle: true, name: 'the black beach', x: 71.6, z: 15.3, look: 'a beach of fine black sand running down to the water, with lumps of dark glassy stone shining in it and grey stones full of tiny holes along the tide line', uses: {
+    comb: { doing: 'turning over what the tide left on the black sand', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 16 } },
+  } },
+  grove: { wild: true, isle: true, name: 'the tall canes', x: 81, z: 9, look: 'smooth green canes in joints, hollow when you tap them and far taller than any reed, with fat round gourds hanging on vines, a low tree of knobbly orange fruit, and a small clear cold pool in among them', uses: {
+    pick: { doing: 'eating knobbly orange fruit under the tall canes', minutes: 6, cooldown: 60, restores: { belly: 26, comfort: 5, curiosity: 4 } },
+  } },
+  springs: { wild: true, isle: true, name: 'the steaming pools', x: 81, z: 26.4, look: 'round pools, clear blue in the middle and orange at the rim, with steam standing over them and soft mud all round in yellow, red and white', uses: {
+    soak: { doing: 'sitting in warm water up to his chin', minutes: 15, cooldown: 10, restores: { comfort: 45, rest: 6 } },
+  } },
+  vents: { wild: true, isle: true, name: 'the smoking hill', x: 87.1, z: 16.2, look: 'the rim of a steep black hill that is open at the top, with hot breath hissing up between the stones, yellow crusts round the cracks, and some heavy stones with a bright green skin on them', uses: {
+    lookout: { doing: 'looking out from the rim of the black hill', minutes: 7, cooldown: 15, restores: { curiosity: 28 } },
+  } },
+  hollow: { wild: true, isle: true, name: 'the black hollow', x: 94.6, z: 22.6, look: 'a smooth dry hollow in the black rock, like the inside of an egg, with a ring of stones on the floor round old cold charcoal and rows of small marks scratched on the wall', uses: {
+    nap: { doing: 'napping in the hollow in the black rock', minutes: 30, cooldown: 90, restores: { rest: 32, comfort: 8 } },
+  } },
 };
 // what he has found by walking there, and what he calls it
 export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
 const PLAIN_NAME = Object.fromEntries(WILDS.map((id) => [id, PLACES[id].name]));
 export const knows = (s, id) => !!PLACES[id] && (!PLACES[id].wild || ((s && s.found) || []).includes(id));
-export const knownPlaces = (s) => Object.fromEntries(Object.entries(PLACES).filter(([id]) => knows(s, id)));
+// the ones he knows on this side of the water, which are the only ones his feet can take him to
+export const canReach = (s, id) => knows(s, id) && !!PLACES[id].isle === ashore(s && s.pos);
+export const knownPlaces = (s) => Object.fromEntries(Object.entries(PLACES).filter(([id]) => canReach(s, id)));
 export function applyNames(s) { for (const id of WILDS) PLACES[id].name = (s && s.names && typeof s.names[id] === 'string' && s.names[id]) || PLAIN_NAME[id]; }
 // which way he can set off. x runs east, z runs south.
 const H = Math.SQRT1_2;
 export const COMPASS = { north: [0, -1], northeast: [H, -H], east: [1, 0], southeast: [H, H], south: [0, 1], southwest: [-H, H], west: [-1, 0], northwest: [-H, -H] };
 export const octant = (x, z) => Object.entries(COMPASS).sort((a, b) => (b[1][0] * x + b[1][1] * z) - (a[1][0] * x + a[1][1] * z))[0][0];
 // how far that way the ground goes: to the place that lies there if there is one, or else nearly to the water
-export function wayOut(dir) {
-  const [dx, dz] = COMPASS[dir], w = WILDS.filter((id) => id !== 'stream').map((id) => PLACES[id]).find((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9);
+export function wayOut(dir, from) {
+  const [dx, dz] = COMPASS[dir];
+  if (ashore(from)) { const at = WILDS.map((id) => PLACES[id]).filter((p) => p.isle).find((p) => ((p.x - ISLE.x) * dx + (p.z - ISLE.z) * dz) / Math.hypot(p.x - ISLE.x, p.z - ISLE.z) > 0.92); return at ? { x: at.x, z: at.z } : { x: ISLE.x + dx * 11.5, z: ISLE.z + dz * 11.5 }; }
+  const w = WILDS.filter((id) => id !== 'stream' && !PLACES[id].isle).map((id) => PLACES[id]).find((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9);
   return w ? { x: w.x, z: w.z } : { x: dx * 21, z: dz * 21 };
 }
 
@@ -490,7 +515,8 @@ export function visitorAt(t, seed = 1337) {
 }
 // somebody who hardly ever turns up, and never to call: he can only run into it, out by the water (worker/src/stray.js). While it is about, it is the one he goes over to
 export const strayAt = (s, t) => (s && s.stray && t >= s.stray.start && t < s.stray.end ? s.stray : null);
-export const callerAt = (s, t) => strayAt(s, t) || visitorAt(t, s.seed || 1337);
+export const atSail = (s) => !!(s && s.act && s.act.kind === 'sail'); // out on the water
+export const callerAt = (s, t) => (ashore(s && s.pos) || atSail(s) ? null : strayAt(s, t) || visitorAt(t, s.seed || 1337)); // whoever comes by comes to the home island
 
 // ---------- feelings ----------
 
@@ -550,14 +576,16 @@ export function initialState(now, seed = 1337, abilities = []) {
 }
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const clampIsland = (p) => {
-  const r = Math.hypot(p.x, p.z);
-  return r > ISLAND_RADIUS ? { x: (p.x / r) * ISLAND_RADIUS, z: (p.z / r) * ISLAND_RADIUS } : p;
+export const clampIsland = (p) => {
+  const c = midOf(p), dx = p.x - c.x, dz = p.z - c.z, r = Math.hypot(dx, dz);
+  return r > c.r ? { x: c.x + (dx / r) * c.r, z: c.z + (dz / r) * c.r } : p;
 };
+const OVER = 'that is on the other side of the water';
 
 function useOf(placeId, useId) { return PLACES[placeId]?.uses?.[useId]; }
 function firstUse(placeId) { const u = PLACES[placeId]?.uses; return u ? Object.keys(u)[0] : null; }
 
+const HOT = new Set(['springs']); // water that is warm by itself
 export const FULL = 75;
 export function refusal(s, intent) {
   const t = s.t;
@@ -566,12 +594,15 @@ export function refusal(s, intent) {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
     if (!u || !knows(s, intent.place)) return `there is no place called ${intent.place}`;
+    if (!canReach(s, intent.place)) return OVER;
     if (u.requires && !s.abilities.includes(u.requires)) return `${PLACES[intent.place].name} is not open to you yet`;
     if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t && RUNS_OUT[useId]) return RUNS_OUT[useId](PLACES[intent.place].name);
-    if (coldOf(s) >= 1 && ['soak', 'swim'].includes(useId)) return 'the water is too cold for you, shivering as you are';
+    if (coldOf(s) >= 1 && ['soak', 'swim'].includes(useId) && !HOT.has(intent.place)) return 'the water is too cold for you, shivering as you are';
     if (s.needs.belly >= FULL && (u.restores.belly || 0) >= 18) return 'you are not hungry'; // nobody sits down to eat on a full belly
   } else if (intent.a === 'go') {
     if (!knows(s, intent.place)) return `there is no place called ${intent.place}`;
+    if (!canReach(s, intent.place)) return OVER;
+  } else if ((intent.a === 'work' || intent.a === 'play') && Number.isFinite(intent.x) && !sameSide(intent, s.pos)) { return OVER;
   } else if (intent.a === 'explore') {
     if (!COMPASS[intent.dir]) return 'to set off somewhere you need a direction, such as north or south-west';
     if ((s.cooldowns.explore || 0) > t) return 'you only just came back from a long walk';
@@ -583,6 +614,7 @@ export function refusal(s, intent) {
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     if (!th) return `there is nothing called "${String(intent.thing || '').slice(0, 30)}" to touch${thingsHere(s).length ? ` (things you can touch: ${thingsHere(s).map((x) => x.name || x.kind).slice(0, 8).join(', ')})` : ' (you have not made anything yet)'}`;
+    if (!sameSide(th, s.pos)) return OVER;
     if (intent.pattern !== undefined && !playable(th)) return `${th.name || 'that'} makes no real sound to play a rhythm on (it only goes thud, or nothing)`;
   } else if (intent.a === 'wander' || intent.a === 'think') {
     if ((s.cooldowns[intent.a] || 0) > t) return intent.a === 'think' ? 'you have only just been sitting and thinking' : 'you are only just back from a wander';
@@ -624,6 +656,7 @@ function stepNeeds(s, act, a, b) {
 function walkSeg(from, to, start) {
   // out past the ground he has worn flat it is rough going: thick grass, roots, stones
   let rough = 0; for (let i = 0; i <= 8; i++) if (Math.hypot(from.x + (to.x - from.x) * i / 8, from.z + (to.z - from.z) * i / 8) > 15.5) rough += 1 / 9;
+  if (ashore(from)) rough = 0.35; // black rock and loose sand: slow, but nowhere is it far
   const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough));
   return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to } };
 }
@@ -788,7 +821,7 @@ function cafeRoute(from, to) {
 // a place to stand at a thing he has made: near enough to have his hands on it and not in it, with room for the whole of him, and nothing at his back
 export function besideOf(th, from) {
   const gap = { own: 1.28, cairn: 1.2, bench: 1.25, hut: 1.9, build: 1.9, tower: 1.4 }[th.kind] || 0.95, a0 = Math.atan2(from.z - th.z, from.x - th.x); let best = null; if (inHome(th)) return { x: th.x + Math.cos(a0) * 0.85, z: th.z + Math.sin(a0) * 0.85 };
-  for (let k = 0; k <= 24; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, p = { x: th.x + Math.cos(a) * gap, z: th.z + Math.sin(a) * gap }, l = CAFE.local(p), q = clearSpot(p), wall = Math.max(0, 1.05 - Math.max(Math.abs(l.x) - CAFE.hw, Math.abs(l.z) - CAFE.hd)), bad = dist(p, q) * 2 + wall * 2 + MADE.reduce((n, c) => n + (dist(c, th) < 0.2 ? 0 : Math.max(0, c.r - dist(c, p))), 0) + Math.max(0, Math.hypot(p.x, p.z) - 24); if (bad < 0.03) return p; if (!best || bad + k * 0.01 < best.bad) best = { ...q, bad: bad + k * 0.01 }; }
+  for (let k = 0; k <= 24; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, p = { x: th.x + Math.cos(a) * gap, z: th.z + Math.sin(a) * gap }, l = CAFE.local(p), q = clearSpot(p), wall = Math.max(0, 1.05 - Math.max(Math.abs(l.x) - CAFE.hw, Math.abs(l.z) - CAFE.hd)), bad = dist(p, q) * 2 + wall * 2 + MADE.reduce((n, c) => n + (dist(c, th) < 0.2 ? 0 : Math.max(0, c.r - dist(c, p))), 0) + Math.max(0, Math.hypot(p.x - midOf(p).x, p.z - midOf(p).z) - midOf(p).r); if (bad < 0.03) return p; if (!best || bad + k * 0.01 < best.bad) best = { ...q, bad: bad + k * 0.01 }; }
   return { x: best.x, z: best.z };
 }
 function buildAct(s, intent, cap = Infinity) {
@@ -804,7 +837,7 @@ function buildAct(s, intent, cap = Infinity) {
     if (dist(at, to) > 0.3) { const w = walkSeg(at, to, cursor); segs.push(w); cursor = w.end; at = { ...to }; }
   };
   // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
-  const addWalk = (to) => { if (dist(at, to) < 0.3) return; for (const p of route(at, to)) walkTo(p); };
+  const addWalk = (to) => { if (dist(at, to) < 0.3 || !sameSide(at, to)) return; for (const p of route(at, to)) walkTo(p); };
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
   // only swimming and working in the water happen out in the pond: to look round it, sit or think, he is on the bank
@@ -820,10 +853,10 @@ function buildAct(s, intent, cap = Infinity) {
     const pond = useId === 'forage' ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
     let gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
     // and anywhere else he eats until he has had enough
-    if (['soak', 'swim'].includes(useId) && coldOf(s) > 0) gives = { ...gives, comfort: Math.round((gives.comfort || 0) * 0.15) }; // cold water does a cold frog no good
+    if (['soak', 'swim'].includes(useId) && !HOT.has(place) && coldOf(s) > 0) gives = { ...gives, comfort: Math.round((gives.comfort || 0) * 0.15) }; // cold water does a cold frog no good
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
     // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
-    if (useId === 'nap' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
+    if (useId === 'nap' && place === 'burrow' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
     else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: u.doing, restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
@@ -851,16 +884,20 @@ function buildAct(s, intent, cap = Infinity) {
     addDo({ ms: Math.min(6 * MIN, Math.max(20000, intent.ms || 90000)), extra: { use: 'play', play: P, doing: String(intent.doing || 'making music').slice(0, 90), restores: { comfort: 12, social: 10, curiosity: 12 }, ...(intent.face ? { face: intent.face } : {}) } });
   } else if (intent.a === 'explore') {
     // a long walk: out to where the ground he knows stops, a pause, then on
-    const to = wayOut(intent.dir), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
-    if (dist(at, to) > 9) { addWalk({ x: to.x * 14.6 / r, z: to.z * 14.6 / r }); look(1, 'stopping to look at the ground ahead'); }
+    const to = wayOut(intent.dir, at), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
+    if (dist(at, to) > 9 && !ashore(at)) { addWalk({ x: to.x * 14.6 / r, z: to.z * 14.6 / r }); look(1, 'stopping to look at the ground ahead'); }
     addWalk(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 }));
     addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
+  } else if (intent.a === 'sail') {
+    // out on the water, on something that floats. `legs` is where the water takes him, and whether he is still on it or in the sea (worker/src/crossing.js decides)
+    for (const l of (intent.legs || []).slice(0, 6)) { const to = { x: Number(l.x) || 0, z: Number(l.z) || 0 }, ms = Math.max(5000, (Number(l.minutes) || 1) * MIN); segs.push({ k: 'walk', start: cursor, end: cursor + ms, from: { ...at }, to, sail: l.swim ? 'swim' : 'raft', doing: String(l.doing || 'out on the water').slice(0, 80), ...(intent.craft && !l.swim ? { craft: String(intent.craft) } : {}) }); cursor += ms; at = to; }
+    addDo({ ms: 2 * MIN, extra: { use: 'look', doing: String(intent.after || 'getting his breath back on the stones').slice(0, 80), restores: { curiosity: intent.over ? 30 : 8 } } });
   } else if (intent.a === 'wander') {
     // a real wander: off one way, a pause to look at something, then on another way. Not round and round the same spot
     const a = ACTIONS.wander, stops = 4, share = Object.fromEntries(Object.entries(a.restores).map(([k, v]) => [k, v / stops])); let way = rnd(s.seed, t, 7) * Math.PI * 2;
     for (let i = 0; i < stops; i++) {
-      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, r = Math.hypot(at.x, at.z); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
-      if (Math.hypot(to.x, to.z) > 14 && Math.hypot(to.x, to.z) > r) { way = Math.atan2(-at.z, -at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
+      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, c = midOf(at), edge = c.r - 10, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
+      if (off(to) > (c === ISLE ? 10 : edge) && off(to) > r) { way = Math.atan2(c.z - at.z, c.x - at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
       addWalk(clampIsland(to));
       addDo({ ms: (a.minutes * MIN) / stops, extra: { use: 'wander', doing: a.doing, restores: share, ...(i === stops - 1 ? { cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } : {}) } });
       way += (rnd(s.seed, t, 100 + i) - 0.5) * 2.4;
@@ -884,6 +921,7 @@ function buildAct(s, intent, cap = Infinity) {
 
   // nothing runs into a sleep: cut the activity at the start of the next one
   for (const seg of segs) {
+    if (intent.a === 'sail') break; // nobody nods off half way over
     if (seg.start >= cap) seg.dead = true;
     else if (seg.end > cap) seg.end = cap;
   }
@@ -895,7 +933,7 @@ function buildAct(s, intent, cap = Infinity) {
 
 function sleepAct(s) {
   const t = s.t;
-  const home = PLACES.burrow;
+  const away = ashore(s.pos), home = !away ? PLACES.burrow : knows(s, 'hollow') ? PLACES.hollow : clampIsland(s.pos), bed = !away ? 'burrow' : knows(s, 'hollow') ? 'hollow' : null; // over the water there is no burrow: the dry hollow if he has found it, or else where he is
   const segs = [];
   let cursor = t;
   const at = { ...s.pos };
@@ -904,8 +942,8 @@ function sleepAct(s) {
     for (const p of route(at, home)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor); segs.push(wk); cursor = wk.end; from = p; }
   }
   const ms = sleepFor(s.needs.rest);
-  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', place: 'burrow', doing: 'asleep in the burrow', restores: { rest: 3 * (ms / MIN), comfort: 16 } });
-  return { kind: 'sleep', place: 'burrow', segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
+  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', ...(bed ? { place: bed } : {}), doing: bed === 'burrow' ? 'asleep in the burrow' : bed ? 'asleep in the hollow in the black rock' : 'asleep in the open, tucked in against a rock', restores: { rest: 3 * (ms / MIN), comfort: 16 } });
+  return { kind: 'sleep', place: bed, segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
 }
 
 // the weather nudges where it likes to be: out in the wet, in the burrow when it is cold
@@ -952,7 +990,7 @@ function autopilot(s) {
   }
   // things it has made are worth a visit too
   for (const th of thingsHere(s)) {
-    if ((s.cooldowns[`touch:${th.id}`] || 0) > t) continue;
+    if ((s.cooldowns[`touch:${th.id}`] || 0) > t || !sameSide(th, s.pos)) continue;
     const u = usesOf(th);
     let value = 1.5 + (th.state === 'wilting' ? 11 : 0);
     for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
@@ -961,6 +999,7 @@ function autopilot(s) {
   }
   if (best && best.value >= 6) return best.intent;
   // nothing pressing, and it is dark: small animals do not hang about in the open at night. He goes in, unless he is by his fire, and has things to do indoors
+  if (dark && ashore(s.pos)) { const h = knows(s, 'hollow') ? PLACES.hollow : s.pos; return { a: 'work', x: h.x, z: h.z, minutes: 4, idle: true, doing: knows(s, 'hollow') ? 'sitting in the mouth of the hollow, listening to the sea' : 'keeping low among the black rocks for the night' }; }
   if (daylight(t) < 0.25 && !(s.fireAt && dist(s.pos, s.fireAt) < 5)) {
     if (!inHome(s.pos)) return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow for the night' };
     return { a: 'work', x: HOME.x, z: HOME.z, minutes: 4, idle: true, doing: ['putting his home straight', 'keeping his feet warm under him, listening to the dark', 'going over his things by feel'][Math.floor(rnd(s.seed, t, 4) * 3)] };
@@ -969,9 +1008,9 @@ function autopilot(s) {
   const r = rnd(s.seed, t, 1);
   if (r < 0.5) return { a: 'amble' };
   if (r < 0.72) {
-    const ids = Object.keys(PLACES).filter((id) => knows(s, id));
+    const ids = Object.keys(PLACES).filter((id) => canReach(s, id));
     const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
-    return refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
+    return !pick || refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
   }
   if (r < 0.92 && !refusal(s, { a: 'wander' })) return { a: 'wander' };
   return r < 0.96 ? { a: 'amble' } : { a: 'wait', minutes: 1 };
@@ -1221,6 +1260,7 @@ export function pose(state, now) {
     const f = Math.min(1, Math.max(0, (now - seg.start) / (seg.end - seg.start)));
     const dx = seg.to.x - seg.from.x, dz = seg.to.z - seg.from.z;
     const where = a.place ? PLACES[a.place].name : null;
+    if (seg.sail) return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: seg.sail === 'swim' ? 'swim' : 'sit', sail: seg.sail, craft: seg.craft || null, u: f, label: seg.doing, text: null, sleeping: false };
     return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
@@ -1245,6 +1285,7 @@ export function pose(state, now) {
     const f = (now - seg.start) / Math.max(1, seg.end - seg.start);
     out.sleepPhase = f < 0.12 ? 'drifting' : f < 0.3 ? 'deep' : f < 0.68 ? 'dreaming' : f < 0.88 ? 'deep' : 'stirring';
     out.label = { drifting: 'curled up in the burrow, asleep and drifting off', deep: 'fast asleep in the burrow', dreaming: 'asleep and dreaming in the burrow', stirring: 'asleep, stirring in the burrow' }[out.sleepPhase];
+    if (ashore(seg.at)) { out.away = true; out.label = `${{ drifting: 'drifting off', deep: 'fast asleep', dreaming: 'asleep and dreaming', stirring: 'asleep, stirring' }[out.sleepPhase]} ${seg.place ? 'in the hollow in the black rock' : 'out among the black rocks'}`; }
     return out;
   }
   if (seg.use === 'forage') {
@@ -1273,3 +1314,9 @@ export function describeNow(state, now) {
   const p = pose(state, now);
   return p.label;
 }
+
+// ---------- out over the sea ----------
+// he is on the water from this moment, whatever he had been about to do
+export function setSail(state, intent, now = state.t) { setWalls(state.walls); const s = { ...structuredClone(state), t: now, act: null }; s.act = buildAct(s, intent); return s; }
+// On a very clear, still day, and not on many of those, there is something to be made out where the sea stops. Everybody looking sees it on the same days.
+export const farClear = (t, seed, w) => !!w && ['clear', 'partly'].includes(w.kind) && (Number(w.windKmh) || 0) < 24 && daylight(t) > 0.35 && rnd(seed || 1337, Math.floor(t / (6 * HOUR)) * 6 * HOUR, 2407) < 0.3;

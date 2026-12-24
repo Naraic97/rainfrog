@@ -2775,7 +2775,7 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
 
 test('he goes round the buildings, never through them', async () => {
   const L = await import('../docs/life.js'), { pushOut } = await import('../docs/solid.js');
-  const pts = [...Object.values(L.PLACES), { x: -13.5, z: 3.8 }, { x: -11, z: 6 }, { x: 8.6, z: -3.4 }]; let bad = 0;
+  const pts = [...Object.values(L.PLACES).filter((p) => !p.isle), { x: -13.5, z: 3.8 }, { x: -11, z: 6 }, { x: 8.6, z: -3.4 }]; let bad = 0;
   for (const a of pts) for (const b of pts) { let p = L.clearSpot(a), last = null; for (const q of L.route(p, b)) { for (let i = 0; i <= 60; i++) { const s = pushOut(p.x + (q.x - p.x) * i / 60, p.z + (q.z - p.z) * i / 60, 0.6); if (last && Math.hypot(s.x - last.x, s.z - last.z) > 0.9) bad++; last = s; } p = q; } assert.ok(Math.hypot(p.x - L.clearSpot(b).x, p.z - L.clearSpot(b).z) < 0.01); }
   assert.equal(bad, 0);
 });
@@ -4185,6 +4185,79 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   // the wood of the stick goes with it, whatever else was in his hands
   const items = [{ id: 'p1', name: 'a hard, heavy, knobbly stick', wood: 'oak' }, { id: 'p2', name: 'a sharp flint flake' }, { id: 'p3', name: 'a length of cord' }, { id: 'p4', name: 'a split peg', wood: 'pine' }], v = P.join({ what: 'It held.', changes: [], usedUp: ['p1', 'p2', 'p3'], worn: [], items: [{ name: 'a crude spear', note: 'A flint flake is bound to it.', traits: [] }], effect: null, catchText: '' }, items, { intent: 'to tie the flake to the stick', now: T0 }); assert.equal(v.points.wood, 'oak');
 });
+
+// ---------- over the sea ----------
+{
+  const X = await import('./src/crossing.js'), L = life, B = brain, W = await import('./src/worldstep.js'), Terrain = await import('../docs/terrain.js'), H = 3600_000;
+  let NOON = Math.floor(T0 / (6 * H)) * 6 * H; while (L.daylight(NOON) < 0.95) NOON += 10 * 60_000; // broad daylight
+  const calm = { kind: 'clear', tempC: 8, windKmh: 10, humidity: 70, cloud: 10, day: true, own: true, at: NOON + 90 * 24 * H };
+  const at = (x, z, o = {}) => ({ ...L.initialState(NOON, 1337), pos: { x, z }, weather: calm, found: ['shore'], needs: { belly: 80, rest: 80, social: 80, curiosity: 80, comfort: 80 }, ...o });
+  const mind0 = (o = {}) => ({ ...B.emptyMind(NOON), weather: calm, pack: [], out: [], lying: [], creations: [], ...o });
+  const raft = { id: 'p1', name: 'a raft of driftwood', note: 'Four logs side by side, lashed with cord.', at: 0 }, paddle = { id: 'p2', name: 'a flat paddle', note: 'carved from oak', at: 0 }, S = L.PLACES.shore;
+  const go = (items, intent, sim = at(S.x, S.z), o = {}) => X.work(mind0({ pack: items }), { ...sim, ...o }, { ids: items.map((i) => i.id), intent }, items, [], sim.pos, NOON);
+  test('the land over the water is there, is dry, and there is no walking to it', () => {
+    for (const [id, p] of Object.entries(L.PLACES)) if (p.isle) { assert.ok(L.ashore(p), id); assert.ok(Terrain.heightAt(p.x, p.z) > Terrain.SEA_Y, id); } else assert.ok(!L.ashore(p), id);
+    for (let x = 27; x < 66; x += 1) assert.ok(Terrain.heightAt(x, 4 + (x - 20) * 0.2) < Terrain.SEA_Y, `sea at ${x}`);
+    const s = at(S.x, S.z, { found: ['shore', 'blackshore', 'springs'] });
+    for (const i of [{ a: 'go', place: 'blackshore' }, { a: 'use', place: 'springs' }, { a: 'work', x: 84, z: 18 }]) assert.match(L.refusal(s, i), /other side of the water/);
+    assert.ok(!Object.keys(L.knownPlaces(s)).includes('springs')); assert.ok(!Object.keys(L.knownPlaces({ ...s, pos: { x: 80, z: 18 } })).includes('burrow'));
+    for (const d of Object.keys(L.COMPASS)) { assert.ok(!L.ashore(L.wayOut(d, s.pos))); const o = L.wayOut(d, { x: 84, z: 18 }); assert.ok(L.ashore(o) && Terrain.heightAt(o.x, o.z) > Terrain.SEA_Y - 0.1, d); }
+  });
+  test('nothing tells him it is there', () => {
+    const s = at(0, 0, { found: ['shore', 'ridge'] }), said = [B.buildPrompt(s, mind0(), NOON, 0, {}, {})].map((r) => JSON.stringify(r)).join(' ');
+    assert.ok(!/black beach|steaming pools|smoking hill|tall canes|black hollow|over the water|blackshore/i.test(said));
+    assert.deepEqual(X.seaLines(s, mind0(), NOON), []);
+  });
+  test('what it is made of decides how it goes', () => {
+    assert.match(go([{ id: 'p1', name: 'a raft of flat stones', note: 'slate, on slate' }], 'to sail out over the sea').fact, /went under/);
+    assert.match(go([raft], 'to see if it floats in the sea').fact, /It floats/); assert.ok(!go([raft], 'to see if it floats in the sea').sail);
+    assert.match(go([{ id: 'p1', name: 'a raft of logs', note: 'four of them side by side' }], 'to see if it floats').fact, /moved apart/);
+    const how = (items, w = calm, m = mind0(), roll = 0.01) => X.outcome(go(items, 'to paddle out across the sea').sail, m, w, false, roll);
+    assert.equal(how([{ id: 'p1', name: 'a raft of logs', note: 'side by side' }, paddle]), 'apart'); assert.equal(how([{ id: 'p1', name: 'a long log' }, paddle].map((i) => i)), 'rolled'); assert.equal(how([raft]), 'carried');
+    assert.equal(how([raft, paddle], { ...calm, windKmh: 40 }), 'swamped'); assert.equal(how([raft, paddle]), 'over'); assert.equal(how([raft, paddle], calm, mind0(), 0.9), 'turned');
+    assert.equal(how([raft, paddle], calm, mind0({ oversea: { goes: 5, marks: [{ how: 'smudge' }] } }), 0.8), 'over', 'he gets better at it');
+    assert.match(go([raft, paddle], 'to sail over the sea', at(S.x, S.z), { weather: { ...calm, kind: 'storm' } }).fact, /threw it back/);
+    assert.equal(go([paddle], 'to carve a spoon'), null); assert.equal(go([{ id: 'p1', name: 'a stick' }], 'to float an idea past myself'), null);
+  });
+  const play = (sim, m, hours, rnd = () => 0.01, every = 60_000) => { const seen = []; for (let t = sim.t + every; t < sim.t + hours * H; t += every) { m = { ...m, weather: calm }; ({ sim, m } = W.worldStep({ ...sim, t: sim.t }, m, t, { rnd })); seen.push({ t, p: L.pose(sim, t), act: sim.act && sim.act.kind }); if (t - NOON > hours * H) break; } return { sim, m, seen }; };
+  test('he can go over, live there and come home again, and his raft goes with him', () => {
+    let sim = at(S.x, S.z), m = mind0({ pack: [raft, paddle], packNext: 5 }); m = { ...m, setOut: { ...go([raft, paddle], 'to sail over the sea').sail, at: NOON } };
+    let r = play(sim, m, 0.75); assert.deepEqual(r.m.faults || {}, {}); assert.deepEqual((r.m.mended || []), []);
+    assert.ok(r.seen.some((x) => x.p.sail === 'raft' && x.p.x > 45)); assert.ok(L.ashore(r.sim.pos)); assert.ok(r.sim.found.includes('blackshore')); assert.ok(r.m.oversea.crossed);
+    const lies = r.m.out.find((o) => o.id === 'p1'); assert.ok(L.ashore(lies)); assert.ok(!r.m.pack.some((i) => i.id === 'p1'));
+    assert.match(X.seaLines(r.sim, r.m, r.sim.t).join(' '), /raft of driftwood is pulled up/);
+    // some days of it: he keeps to the land he is on, sleeps there, and in the end goes home by himself
+    const d = play(r.sim, r.m, 120, () => 0.5, 5 * 60_000); assert.deepEqual(d.m.faults || {}, {}); assert.deepEqual((d.m.mended || []), []);
+    for (const x of d.seen) if (!x.p.sail && L.ashore(x.p)) assert.ok(Math.hypot(x.p.x - L.ISLE.x, x.p.z - L.ISLE.z) <= L.ISLE.r + 1.7, `${x.p.x},${x.p.z} ${x.p.label}`);
+    let last = null; for (const x of d.seen) { if (last && !x.p.sail && !last.p.sail && x.act !== 'sail' && last.act !== 'sail') assert.equal(L.ashore(x.p), L.ashore(last.p), 'he never crosses but on the water'); last = x; }
+    assert.ok(!L.ashore(d.sim.pos), 'he came home'); assert.ok(d.seen.some((x) => x.p.sleeping && L.ashore(x.p))); assert.ok(!L.ashore(d.m.out.find((o) => o.id === 'p1')), 'and so did the raft');
+  });
+  test('a poor go brings him home wet, with everything he had', () => {
+    for (const [how, craft] of [['apart', { ...raft, note: 'logs side by side' }], ['carried', raft]]) { const it = how === 'carried' ? [craft] : [craft, paddle], r = play(at(S.x, S.z), mind0({ pack: it, setOut: { ...go(it, 'to sail over the sea').sail, at: NOON } }), 0.5); assert.ok(!L.ashore(r.sim.pos)); assert.equal(r.m.oversea.goes, 1); assert.ok(!r.m.oversea.crossed); assert.equal([...r.m.pack, ...r.m.out].filter((i) => it.some((k) => k.id === i.id)).length, it.length); assert.ok(r.m.lessons.some((l) => /Out on the sea/.test(l.text)), how); }
+  });
+  test('from over there anything that floats, or nothing at all, will bring him back', () => { for (const s of [{ swim: true }, { craft: 'x', holds: false }, { single: true }]) assert.equal(X.outcome(s, mind0(), calm, true, 0.99), 'home'); });
+  test('a raft that stands inland is hauled down to the sea and then taken out', () => {
+    const c = { id: 'c1', kind: 'own', name: 'a raft', desc: 'driftwood logs lashed with cord, and a paddle', x: 12, z: 9.5, at: 0, madeAt: 0 }, sim = at(12, 8), m = mind0({ creations: [c] }), t = [{ type: 'made', id: 'c1', name: c.name, c, x: c.x, z: c.z }], req = { ids: [], on: ['a raft'], intent: 'to sail it out over the sea' };
+    const w = X.work(m, sim, req, [], t, sim.pos, NOON); assert.equal(w.haul.to, 'home'); const r = play(sim, { ...m, haul: { ...w.haul, at: NOON, req } }, 0.5); const c2 = r.m.creations[0]; assert.ok(Math.hypot(c2.x - X.LANDING.home.x, c2.z - X.LANDING.home.z) < 0.1, `${c2.x},${c2.z}`); assert.match(r.m.pendingTry.req.intent, /sail/);
+  });
+  test('the far line is seen on few days, from the shore, and only said as it looks', () => {
+    let days = 0; for (let d = 0; d < 400; d++) if (L.farClear(NOON + d * 6 * H, 1337, calm)) days += 1; assert.ok(days > 60 && days < 180, `${days}`); assert.ok(!L.farClear(NOON, 1337, { ...calm, kind: 'overcast' }));
+    let t = NOON; while (!L.farClear(t, 1337, calm)) t += 6 * H; const s = { ...at(S.x, S.z), t }, r = X.crossingStep(s, mind0(), t); assert.equal(r.m.oversea.marks[0].how, 'smudge'); assert.ok(!/island|land\b/i.test(JSON.stringify(r.m.oversea) + r.m.events.at(-1).label + r.m.events.at(-1).text)); assert.equal(X.crossingStep({ ...s, pos: { x: 0, z: 0 } }, mind0(), t).m.oversea, undefined);
+  });
+  test('only a few of the others know of it, and they say it rarely and once', () => {
+    let n = 0; for (let i = 0; i < 600; i++) if (X.tale('robin', 3, {}, NOON + i * 7 * 60_000)) n += 1; assert.ok(n > 40 && n < 160, `${n}`);
+    for (const k of ['snail', 'moth', 'mouse', 'owl', 'hedgehog']) for (let i = 0; i < 40; i++) assert.equal(X.tale(k, 9, {}, NOON + i * 60_000), null);
+    const m = X.heardTale({}, 'robin', 'the robin', NOON); for (let i = 0; i < 200; i++) { assert.equal(X.tale('robin', 9, m, NOON + i * H * 20), null); assert.equal(X.tale('toad', 9, m, NOON + i * 60_000), null); }
+  });
+  test('over there: the pools are warm, the steam cooks, and home is out of reach', async () => {
+    const F = await import('./src/fresh.js'), Wm = await import('./src/warmth.js'), P = L.PLACES.springs, V = L.PLACES.vents, sim = at(P.x, P.z, { found: ['blackshore', 'springs', 'grove'] });
+    assert.ok(X.airOver(sim, calm).tempC > calm.tempC + 5); assert.equal(X.airOver(at(0, 0), calm), calm); assert.ok(Wm.feel(sim, mind0(), NOON).f > Wm.feel(at(74, 18), mind0(), NOON).f + 8);
+    const fish = { id: 'p1', name: 'a small raw fish' }, c = X.steam(sim, { intent: 'to cook it in the steam' }, [fish], V, () => true); assert.ok(c.edit.p1.cooked); assert.equal(X.steam(sim, { intent: 'to cook it' }, [fish], { x: 0, z: 0 }, () => true), null);
+    assert.equal(F.freshAt(Terrain.COLD_POOL, mind0()), 'the small cold pool'); assert.equal(F.freshAt(L.PLACES.blackshore, mind0()), null);
+    assert.match(X.overThere(sim, mind0({ out: [{ id: 'p7', name: 'a bowl', x: 1, z: 2 }] }), { ids: ['p7'], intent: 'x' }, NOON), /other side/); assert.equal(X.overThere(sim, mind0({ pack: [{ id: 'p7', name: 'a bowl' }] }), { ids: ['p7'], intent: 'x' }, NOON), null);
+    const said = JSON.stringify(B.buildPrompt(sim, mind0(), NOON, 0, {}, {})); assert.match(said, /on other ground/);
+  });
+}
 {
   const In = await import('./src/injuries.js'), He = await import('./src/heron.js'), Bo = await import('./src/body.js'), HR = 3600_000, MIN = 60_000, D0 = Date.UTC(2026, 5, 10, 0, 0, 0);
   // a moment of full day, with him sat out in the open and the bird standing by him
@@ -4266,6 +4339,7 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     const g = (ground, on = false) => ({ stream: { ground, on } }); assert.ok(M.mudAt(g(0.4), 'marsh') > M.mudAt(g(0.4), 'pond')); assert.ok(M.mudAt(g(0.9), 'pond') > M.mudAt(g(0.05), 'pond')); assert.equal(M.mudAt(g(0.4), 'hill'), 0); assert.ok(M.mudAt(g(0.9), 'hill') > 0.42); assert.equal(M.mudAt(g(1), 'burrow'), 0);
     const s = M.scoop(g(0.05), 'puddle', []); assert.ok(!s.item); assert.match(s.fact, /baked hard/); assert.ok(M.scoop(g(0.05), 'shallows', []).item, 'at the pond there is always some');
   });
+  test('over the sea there is mud at the steaming pools and none on the black rock, however much it has rained', () => { const m = { stream: { ground: 0.9 } }; assert.match(M.scoop(m, 'springs', []).item.name, /yellow mud/); assert.ok(!M.scoop(m, 'springs', []).item.rich); for (const k of ['blackshore', 'hollow']) assert.ok(!M.scoop(m, k, []).item); });
   test('bare hands bring home one lump, and something to carry it in brings three or more', async () => {
     const a = M.scoop(mind0(), 'shallows', []), b = M.scoop(mind0(), 'shallows', [{ name: 'a clay bowl' }]), c = M.scoop(mind0(), 'shallows', [{ name: 'a clay bowl', holds: [] }]); assert.equal(a.item.lumps, 1); assert.ok(b.item.lumps >= 3); assert.equal(c.item.lumps, 1); assert.ok(a.item.rich); assert.ok(!M.scoop(mind0(), 'puddle', []).item.rich);
     const m = await go(at(P.shallows.x, P.shallows.z), mind0({ pack: [{ id: 'p1', name: 'a clay bowl', note: '', wet: 8 }] }), ['p1'], ['the pond shallows'], 'to scoop up some mud with it'); const got = m.pack.find(M.isMud); assert.ok(got && got.lumps >= 3 && got.rich); assert.ok(m.pack.some((i) => i.name === 'a clay bowl'));

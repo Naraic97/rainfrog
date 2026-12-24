@@ -23,7 +23,7 @@ function scrub(x, path, hits, depth = 0) {
 export function mend(sim0, m0, now) {
   const fixed = []; let sim = scrub(sim0, 'sim', fixed), m = scrub(m0, 'mind', fixed); const say = (t) => fixed.push(t);
   const needs = {}; let off = false; for (const k of ['belly', 'rest', 'social', 'curiosity', 'comfort']) { const v = num(sim.needs && sim.needs[k], 60), c = Math.max(0, Math.min(100, v)); needs[k] = c; if (!sim.needs || sim.needs[k] !== c) off = true; } if (off) { sim = { ...sim, needs: { ...sim.needs, ...needs } }; say('needs'); }
-  if (!sim.pos || !Number.isFinite(sim.pos.x) || !Number.isFinite(sim.pos.z) || Math.hypot(sim.pos.x, sim.pos.z) > life.ISLAND_RADIUS + 2) { sim = { ...sim, pos: { x: 1, z: 2 }, act: null, queue: [] }; say('where he is'); }
+  if (!sim.pos || !Number.isFinite(sim.pos.x) || !Number.isFinite(sim.pos.z) || Math.hypot(sim.pos.x - life.midOf(sim.pos).x, sim.pos.z - life.midOf(sim.pos).z) > life.midOf(sim.pos).r + 2) { sim = { ...sim, pos: { x: 1, z: 2 }, act: null, queue: [] }; say('where he is'); }
   if (sim.act && !(Array.isArray(sim.act.segs) && sim.act.segs.length && Number.isFinite(sim.act.end))) { sim = { ...sim, act: null }; say('what he is doing'); }
   if (!Array.isArray(sim.queue) || sim.queue.length > 8 || sim.queue.some((q) => !q || typeof q.a !== 'string')) { sim = { ...sim, queue: (Array.isArray(sim.queue) ? sim.queue : []).filter((q) => q && typeof q.a === 'string').slice(0, 8) }; say('his plans'); }
   // waits that are over are let go of, or they pile up for ever
