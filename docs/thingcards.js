@@ -3,6 +3,7 @@ import { thumb } from './thumbs.js?v=20261221zzzzzzzz';
 import { targetInfo } from './inspect.js?v=20261221zzzzzzzz';
 import { map, svg } from './journey.js?v=20261221zzzzzzzz';
 import { everything, wholeName, bare } from './named.js?v=20261221zzzzzzzz';
+export { wholeName };
 import * as life from './life.js?v=20261221zzzzzzzz';
 const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, FIRST = 8;
 let open = null; const all = new Set();

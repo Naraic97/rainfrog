@@ -2,6 +2,7 @@
 // One Durable Object holds the island's state and keeps its own clock with an alarm.
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
+import { keepGifts, allGifts } from './giftlog.js';
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
 import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, wildStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
@@ -127,6 +128,7 @@ export class Frog {
     m = { ...m, health: healthSnapshot() };
     await s.put('sim', sim);
     await s.put('mind', m);
+    try { await keepGifts(s, m); } catch (e) { console.error('what was left for him was not written down this time', e); }
     try { await saveStep(s, sim, m, now); } catch (e) { console.error('no copy was kept this time', e); }
     return { sim, m, now };
   }
@@ -170,6 +172,7 @@ export class Frog {
     if (request.method === 'POST' && (url.pathname === '/saves' || url.pathname === '/restore')) return this.locked(() => this.copies(request, url.pathname));
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
+    if (url.pathname === '/gifts') return json({ gifts: await allGifts(this.state.storage, m) });
     if (url.pathname === '/state') { const now = Date.now(); let watch = []; try { watch = lookOver(sim, m, now); } catch (e) { console.error('could not look him over', e); } let journey = null; try { journey = journeyPublic(sim, m, now, watch); } catch (e) { console.error('could not join up his journey', e); } return new Response(leaner({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now), watch, journey }, url.searchParams.get('have')), { headers: { 'Content-Type': 'application/json', ...CORS } }); }
     return json({ ok: true });
   }
@@ -339,6 +342,7 @@ export default {
         return json({ booth, status: r.status, bytes: body.length, head: body.slice(0, 120), wild, werr, kept: mindmod.keptSound(q).length, audio });
       } catch (e) { return json({ error: String(e.message || e).slice(0, 160) }); }
     }
+    if (url.pathname === '/gifts') return stub.fetch(new Request(new URL('/gifts', request.url), { method: 'GET' }));
     if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
     return stub.fetch(new Request(new URL(`/state${url.searchParams.has('have') ? `?have=${encodeURIComponent(url.searchParams.get('have').slice(0, 4000))}` : ''}`, request.url), { method: 'GET' }));
   },

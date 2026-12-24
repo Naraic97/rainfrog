@@ -11,6 +11,7 @@ import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzz';
 import { renderArt } from './art.js?v=20261221zzzzzzzz';
 import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzz';
 import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzz';
+import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzz';
 import { mentions } from './named.js?v=20261221zzzzzzzz';
 import { renderSkills } from './skills.js?v=20261221zzzzzzzz';
 import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzz';
@@ -214,7 +215,8 @@ function dayLog() {
   }
   for (const t of L.thoughts || []) out.push({ t: t.at, kind: 'thought', text: t.text, more: t.plan && t.plan.length ? 'then: ' + t.plan.join(', ') : '' });
   for (const g of L.gifts || []) {
-    out.push({ t: g.at, kind: 'note', text: `Someone left him a note: “${g.text}”` });
+    if (g.item) continue; // the thing itself is in his log already
+    out.push({ t: g.at, kind: 'note', text: `Someone ${g.picture ? 'showed him a picture' : g.toQuill ? 'left Quill a message' : 'left him a message'}: “${g.text}”` });
     if (g.seenAt && g.reaction) out.push({ t: g.seenAt, kind: 'thought', text: g.reaction, more: 'in answer to the note' });
   }
   for (const c of L.creations || []) out.push({ t: c.madeAt, kind: 'make', text: `Made a ${c.kind}${c.name ? ` called “${c.name}”` : ''}${c.near ? ` near ${c.near}` : ''}` });
@@ -267,21 +269,8 @@ function renderRunning() {
   if (!data.things.length) box.append(el('p', 'quiet', 'None yet.')); view.append(box);
 }
 
-function renderGifts() {
-  view.replaceChildren();
-  renderWishes(view, live || {}, el, { mindUrl, getKey: keyGet, setKey: keySet });
-  const list = ((live && live.gifts) || []).slice().reverse();
-  if (!list.length) { view.append(el('p', '', 'Nothing has been left yet.')); return; }
-  for (const g of list) {
-    const box = el('div', 'entry');
-    const when = new Date(g.at).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).replace(' at ', ', ');
-    box.append(el('h2', '', g.item ? `${when}, something left for him` : g.seenAt ? when : `${when} (not read yet)`));
-    box.append(el('p', '', g.text));
-    if (g.answer) box.append(el('p', '', 'He answered: ' + g.answer));
-    if (g.reaction) box.append(el('p', 'quiet', 'He thought: ' + g.reaction));
-    view.append(box);
-  }
-}
+const giftPart = (want) => () => { askGifts(mindUrl, live, () => { if (current === GIFTS_TAB && !inUse(view)) show(current); }); renderGifts(view, live || {}, el, want, toThing); };
+function wishPart() { view.replaceChildren(); renderWishes(view, live || {}, el, { mindUrl, getKey: keyGet, setKey: keySet }); }
 
 const cap1 = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, plural = (n, w) => `${n || 'no'} ${w}${n === 1 ? '' : 's'}`;
 const paged = (name, band, parts) => [name, () => page(view, el, name, band, parts)];
@@ -295,7 +284,7 @@ const TABS = [
   paged('Radio', () => radioBand(live), [['On now', () => renderOnNow(view, live || {}, el, ago, radioUI.dock)], ['Stations', () => (radioUI.dock(null), renderStations(view, live || {}, el, ago, () => show(current))), null, 'full'], ['What he heard', () => (radioUI.dock(null), renderHeard(view, live || {}, el, ago))], ['Saved', () => (radioUI.dock(null), renderSaved(view, live || {}, el, ago))]]),
   paged('Diary', () => [data.state.born ? `Island day ${islandDay(Date.now(), data.state.born)}` : 'His days', metaEl.textContent.replace(/^island day \d+ · /, '').replace(/^./, (c) => c.toUpperCase()).replaceAll(' · ', ', ') + '.'], [['Day by day', renderLife, null, true], ['Reflections', renderActivity, null, true], ['Notes to himself', renderNotes, null, true]]),
   paged('Island', () => ['The island', live && live.weather ? cap1(weatherSentence(live.weather)) + '.' : ''], [['Map', () => { view.replaceChildren(); renderWho(view, () => live, el, ago); }, null, 'full'], ['Creatures', () => { view.replaceChildren(); renderFolk(view, live, el, ago); }], ['How it runs', renderRunning]]),
-  paged('Gifts', () => ['Left for him', 'Notes, things and wishes, and what he made of them.'], [['Gifts', renderGifts]]),
+  paged('Gifts', () => { const all = giftList(live), first = all.length ? Math.min(...all.map((g) => g.at)) : 0; return ['Left for him', first ? `${countOf(all)} since ${new Date(first).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.` : '']; }, [['Everything', giftPart('all'), null, true], ['Objects', giftPart('thing'), null, true], ['Messages', giftPart('said'), null, true], ['Wishes', wishPart, null, true]]),
 ];
 function quillTab() { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }
 useTags(thingTag); let current = 0, radioUI = null;

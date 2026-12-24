@@ -8,49 +8,52 @@ export function keySet(v) { try { localStorage.setItem('frogKey', v); } catch (e
 export function buildGiftBox(el, at, onGifts) {
   let mindUrl = null; const ready = () => { mindUrl = at(); return mindUrl; };
   if (!giftEl) return;
-  const open = el('button', 'link', 'Leave him something');
-  const form = el('div', 'giftform');
-  form.hidden = true;
+  const open = el('button', 'link', 'Send him a message'), openThing = el('button', 'link', 'Leave him an object');
+  const form = el('div', 'giftform'), thing = el('div', 'giftform');
+  form.hidden = true; thing.hidden = true;
   const text = document.createElement('textarea');
   text.rows = 3; text.maxLength = 500; text.placeholder = 'A fact, a question, something to wonder about, a story...';
   const key = document.createElement('input');
   key.type = 'password'; key.placeholder = 'passphrase'; key.autocomplete = 'off'; key.value = keyGet();
-  const send = el('button', '', 'give it');
-  const msg = el('div', 'quiet');
+  const key2 = key.cloneNode(); key2.value = key.value;
+  const send = el('button', '', 'send it');
+  const msg = el('div', 'quiet'), msg2 = el('div', 'quiet');
   const item = document.createElement('select');
-  item.append(new Option('or hand him something…', ''), new Option('a hand mirror', 'mirror'));
+  item.append(new Option('or hand him something made for him…', ''), new Option('a hand mirror', 'mirror'));
   const hand = el('button', '', 'hand it over');
-  const offName = document.createElement('input'); offName.placeholder = 'an object to leave at his offering shrine (seeds, paints, a tool, anything)'; offName.maxLength = 60;
+  const offName = document.createElement('input'); offName.placeholder = 'what the object is (seeds, paints, a tool, anything)'; offName.maxLength = 60;
   const offNote = document.createElement('textarea'); offNote.rows = 3; offNote.placeholder = 'what it is like (optional, as long as you like)'; offNote.maxLength = 700;
   const offer = el('button', '', 'leave it at the shrine');
-  form.append(text, key, send, item, hand, offName, offNote, offer, msg);
+  form.append(el('p', 'quiet', 'Words for him to read and think about. Start with @quill to write to Quill instead.'), text, key, send, msg);
+  thing.append(el('p', 'quiet', 'Something real, which appears at his shrine. He can pick it up, use it, or leave it.'), offName, offNote, key2, offer, item, hand, msg2);
   offer.addEventListener('click', async () => {
-    msg.textContent = '';
-    if (!ready()) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
-    if (!offName.value.trim()) { msg.textContent = 'Say what the object is first.'; return; }
+    msg2.textContent = '';
+    if (!ready()) { msg2.textContent = 'The always-on part is not reachable yet.'; return; }
+    if (!offName.value.trim()) { msg2.textContent = 'Say what the object is first.'; return; }
     offer.disabled = true;
     try {
-      const r = await fetch(mindUrl + '/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: offName.value, note: offNote.value, key: key.value }) });
+      const r = await fetch(mindUrl + '/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: offName.value, note: offNote.value, key: key2.value }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { keySet(key.value); msg.textContent = 'It has appeared at the offering shrine. He will go and look, and decide what to do with it.'; offName.value = ''; offNote.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
-      else msg.textContent = j.error || 'That did not work.';
-    } catch (e) { msg.textContent = 'Could not reach it just now.'; }
+      if (r.ok) { keySet(key2.value); msg2.textContent = 'It has appeared at the offering shrine. He will go and look, and decide what to do with it.'; offName.value = ''; offNote.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      else msg2.textContent = j.error || 'That did not work.';
+    } catch (e) { msg2.textContent = 'Could not reach it just now.'; }
     offer.disabled = false;
   });
   hand.addEventListener('click', async () => {
-    msg.textContent = '';
-    if (!ready()) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
-    if (!item.value) { msg.textContent = 'Pick something to give it first.'; return; }
+    msg2.textContent = '';
+    if (!ready()) { msg2.textContent = 'The always-on part is not reachable yet.'; return; }
+    if (!item.value) { msg2.textContent = 'Pick something to give it first.'; return; }
     hand.disabled = true;
     try {
-      const r = await fetch(mindUrl + '/grant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: item.value, key: key.value }) });
+      const r = await fetch(mindUrl + '/grant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: item.value, key: key2.value }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { keySet(key.value); msg.textContent = 'Handed over. He will go and try it out.'; item.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
-      else msg.textContent = j.error || 'That did not work.';
-    } catch (e) { msg.textContent = 'Could not reach it just now.'; }
+      if (r.ok) { keySet(key2.value); msg2.textContent = 'Handed over. He will go and try it out.'; item.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      else msg2.textContent = j.error || 'That did not work.';
+    } catch (e) { msg2.textContent = 'Could not reach it just now.'; }
     hand.disabled = false;
   });
-  open.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) text.focus(); });
+  open.addEventListener('click', () => { form.hidden = !form.hidden; thing.hidden = true; if (!form.hidden) text.focus(); });
+  openThing.addEventListener('click', () => { thing.hidden = !thing.hidden; form.hidden = true; if (!thing.hidden) offName.focus(); });
   send.addEventListener('click', async () => {
     msg.textContent = '';
     if (!ready()) { msg.textContent = 'The always-on part is not reachable yet.'; return; }
@@ -64,5 +67,5 @@ export function buildGiftBox(el, at, onGifts) {
     } catch (e) { msg.textContent = 'Could not reach it just now.'; }
     send.disabled = false;
   });
-  giftEl.append(open, form);
+  giftEl.append(open, openThing, form, thing);
 }
