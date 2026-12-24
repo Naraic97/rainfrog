@@ -27,7 +27,7 @@ function shrink(file, max = 1024) {
 function build() {
   const box = document.getElementById('gift');
   if (!box || document.getElementById('picform')) return;
-  const open = document.createElement('button'); open.className = 'link'; open.textContent = 'Show him a picture'; open.style.marginLeft = '10px';
+  const open = document.createElement('button'); open.className = 'link'; open.textContent = 'Show him a picture';
   const form = document.createElement('div'); form.id = 'picform'; form.className = 'giftform'; form.hidden = true;
   const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*';
   const cap = document.createElement('textarea'); cap.rows = 2; cap.maxLength = 200; cap.placeholder = 'what you would like to say about it (optional)';

@@ -4575,3 +4575,20 @@ test('no wire turns up inside anything, and the speaker stays in one piece', asy
   assert.deepEqual(names(take('music box', 'a comb; a bright wire')), ['a comb']); assert.deepEqual(names(take('music box', 'a bright wire')), ['music box']);
   assert.doesNotMatch(take('music box', 'a comb; a bright wire').sentence, /wire/);
 });
+
+test('everything left for him is kept for good, with objects, messages and pictures told apart', async () => {
+  const gl = await import('./src/giftlog.js'), st = new FakeStorage(), T = Date.parse('2027-01-31T23:50:00Z');
+  let m = { ...brain.emptyMind(), gifts: [{ id: 'a', at: T, text: 'hello', seenAt: null }, { id: 'b', at: T + 1, text: 'look [a picture: a pot]', picture: true, seenAt: T + 5 }, { id: 'c', at: T + 2, text: '@quill hello', toQuill: true, answer: '(Quill) What.' }] };
+  m = ws.offerItem(m, 'a blue bead', 'round and cold', T + 10).m; m = { ...m, events: [...m.events, { t: T + 20 * 60_000, kind: 'workshop', label: 'someone left a leaf on the offer table' }, { t: T + 20 * 60_000 + 1, kind: 'talk', label: 'Quill brought it a leaf' }, { t: T + 3, kind: 'workshop', label: 'someone left a worm for Quill' }] };
+  await gl.keepGifts(st, m);
+  // the notes are answered, the bead is used up, and his log and notes have rolled over
+  await gl.keepGifts(st, { ...m, workshop: { ...m.workshop, items: [] }, gifts: m.gifts.map((g) => (g.id === 'a' ? { ...g, seenAt: T + 9, answer: 'hi' } : g)) });
+  const all = await gl.allGifts(st, brain.emptyMind()), at = (id) => all.find((g) => g.id === id), named = (n) => all.find((g) => g.name === n && g.at >= T);
+  assert.equal(at('a').answer, 'hi'); assert.equal(at('a').kind, 'message'); assert.equal(at('b').kind, 'picture'); assert.equal(at('c').to, 'quill');
+  assert.equal(named('a blue bead').note, 'round and cold'); assert.equal(named('a blue bead').by, undefined); assert.equal(named('a leaf').by, 'quill'); assert.equal(named('a worm').to, 'quill');
+  assert.ok(all.length >= 94 + 6 && all.every((g, i) => !i || all[i - 1].at <= g.at)); assert.equal(new Set(all.map((g) => g.id)).size, all.length);
+  let puts = 0; const put = st.put.bind(st); st.put = (...a) => { puts += 1; return put(...a); }; await gl.keepGifts(st, brain.emptyMind()); assert.equal(puts, 0);
+});
+test('the whole list of what was left can be asked for from outside', async () => {
+  const { frog } = makeFrog(), r = await frog.fetch(new Request('https://x/gifts')), j = await r.json(); assert.equal(r.status, 200); assert.ok(j.gifts.length >= 94);
+});
