@@ -5,7 +5,7 @@ import { windy } from './breeze.js?v=20261221zzzzzzzzb';
 import { wildDice } from './trees.js?v=20261221zzzzzzzzb';
 import { PLACES } from './life.js?v=20261221zzzzzzzzb';
 import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzb';
-import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzb';
+import { heightAt, sandy, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzb';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -20,7 +20,27 @@ export function tint(c, x, z, r) {
   if (rk > 0) { const h = heightAt(x, z), band = h > 2.3 && h < 2.65 ? [1.55, 1.3, 1.4] : h > 1.45 && h < 1.8 ? [1.25, 0.72, 0.55] : [1.1, 0.93, 1.12]; mix(band[0], band[1], band[2], 0.9 * rk); }
   mix(1.42, 1.14, 1.06, ease(22.2 + spot, 23.6 + spot, r)); // sand all round the edge
   mix(1.17, 0.94, 1.1, 0.95 * (1 - ease(4, 7.5, near(x, z, { x: P.shore.x + 1.5, z: P.shore.z }) + spot)));
+  { const k = x > 8 && z < 0 ? sandy(x, z) : 0; if (k > 0) { const h = heightAt(x, z), wet = ease(-0.2 + spot * 0.12, -0.36 + spot * 0.12, h), rib = 0.05 * Math.sin((r + spot * 0.5) * 11) * wet; mix(2.12 + rib, 1.4 + rib, 1.24 + rib, k); mix(1.42 + rib, 1.0 + rib, 0.96 + rib, 0.8 * k * wet); } } // pale sand, darker and ribbed where the water has been
   if (r > 24) mix(0.7, 0.72, 0.75, ease(24, 25, r));
+}
+
+// what lies on the beach. It has dice of its own, so that nothing else on the island moves for it
+function makeSands(THREE, batch, std, leafG, grassG) {
+  let a0 = 90210; const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)], S = P.sands, mid = Math.atan2(S.z, S.x), at = (r, a) => { const x = Math.cos(a) * r, z = Math.sin(a) * r; return { x, z, y: heightAt(x, z) }; };
+  const some = (n, f) => { const out = []; for (let i = 0; i < n; i++) { const t = f(i); if (t && sandy(t.x, t.z) > 0.5) out.push(t); } return out; }, line = (a) => 21.1 + 0.28 * Math.sin(a * 17) + 0.16 * Math.sin(a * 41); // where the last high water stopped
+  // stiff grass on the humps, in clumps
+  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.0 }), Array.from({ length: 34 }, () => at(15.6 + rand() * 2.5, mid + (rand() - 0.5) * 0.5)).filter((c) => near(c.x, c.z, S) < 6.4).flatMap((c) => Array.from({ length: 7 }, (_, k) => { const x = c.x + Math.cos(k * 0.9) * 0.16 * rand(), z = c.z + Math.sin(k * 0.9) * 0.16 * rand(); return { x, y: heightAt(x, z) - 0.02, z, sx: 0.9, sy: 1.1 + rand() * 0.8, rx: Math.sin(k * 0.9) * 0.36, rz: -Math.cos(k * 0.9) * 0.36, c: pick([0xb9bd84, 0xa8b27a, 0xc8c593]) }; })));
+  // the line of weed, with bits of shell caught in it
+  batch(leafG, std(0xffffff, { side: THREE.DoubleSide, roughness: 0.6 }), some(230, () => { const a = mid + (rand() - 0.5) * 0.5, t = at(line(a) + (rand() - 0.5) * 0.3, a); return { ...t, y: t.y + 0.025, sx: 0.5 + rand() * 0.7, sz: 1.4 + rand() * 2.2, ry: -a + (rand() - 0.5) * 1.3, rx: (rand() - 0.5) * 0.12, c: pick([0x4d3f26, 0x5e4c2a, 0x3f4428, 0x6d5a35]) }; }));
+  // shells: half a cockle is a small ribbed dome, and the long ones are turned to a point
+  const cockle = new THREE.SphereGeometry(0.07, 12, 5, 0, 6.2832, 0, 1.5708); { const p = cockle.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.07 * Math.cos(Math.atan2(p.getZ(i), p.getX(i)) * 12); p.setXYZ(i, p.getX(i) * k, p.getY(i) * 0.62, p.getZ(i) * k * 0.86); } cockle.computeVertexNormals(); }
+  const lying = (n, far, f) => some(n, () => { const a = mid + (rand() - 0.5) * 0.5, t = at(line(a) + (rand() - 0.4) * far, a); return { ...t, ...f(t) }; });
+  batch(cockle, std(0xffffff, { roughness: 0.6, side: THREE.DoubleSide }), lying(80, 2.6, (t) => ({ y: t.y + 0.005, sx: 0.6 + rand() * 0.8, ry: rand() * 6, rx: (rand() - 0.5) * 0.5, c: pick([0xf4ead8, 0xe9d2b4, 0xe3b9a0, 0xfaf5ea, 0xcfc3b4]) })));
+  batch(new THREE.ConeGeometry(0.035, 0.17, 8), std(0xffffff, { roughness: 0.55 }), lying(16, 2.2, (t) => ({ y: t.y + 0.03, sx: 0.8 + rand() * 0.5, rx: 1.5, rz: rand() * 6, yx: true, c: pick([0xe8d3ae, 0xd9b48c, 0xf0e4cf]) })));
+  // one long pale piece of a tree that the sea has had for years, and some small ones
+  batch(new THREE.CylinderGeometry(0.05, 0.09, 1, 9), std(0xffffff), [{ ...at(20.2, mid + 0.13), sx: 1.5, sy: 1.9, rx: Math.PI / 2, rz: 0.5, c: 0xc9bfae }, { ...at(20.35, mid + 0.112), sx: 0.7, sy: 0.7, rx: 1.0, rz: 1.5, c: 0xbcb09c }, ...some(5, () => { const a = mid + (rand() - 0.5) * 0.4; return { ...at(line(a), a), sx: 0.4, sy: 0.4 + rand() * 0.5, rx: Math.PI / 2, rz: rand() * 6, c: 0xb8ab98 }; })].map((t) => ({ ...t, y: t.y + 0.07 * t.sx })));
+  // little coils that something under the wet sand has left
+  batch(new THREE.TorusGeometry(0.035, 0.012, 5, 12), std(0xb7a27a), some(26, () => { const a = mid + (rand() - 0.5) * 0.44, t = at(21.7 + rand() * 0.9, a); return { ...t, y: t.y + 0.012, sx: 0.7 + rand() * 0.6, rx: Math.PI / 2 }; }));
 }
 
 export function makeWilds(THREE, scene, sky) {
@@ -59,7 +79,7 @@ export function makeWilds(THREE, scene, sky) {
   batch(pebG, std(0xffffff), ring(620, { x: P.shore.x + 1.2, z: P.shore.z }, 0.2, 6.2, (x, z, y) => (Math.hypot(x, z) < 18.6 + rand() * 1.8 ? null : { x, y: y + 0.03, z, sx: 0.5 + rand() * rand() * 1.9, sy: 0.35 + rand() * 0.35, sz: 0.5 + rand() * 1.0, ry: rand() * 6, c: pick([...greys, 0xc4bcae, 0x54565b]) })));
   const boulders = [];
   const WAY_UP = [[-17.25, -3.45], [-17.24, -2.18]]; // two of them shut the only way up on to the ridge: those are small stones he can step over
-  const rock = (x, z, k, c, lift = 0.12) => { if (WAY_UP.some(([a, b]) => Math.hypot(a - x, b - z) < 0.05)) k = 0.3; boulders.push({ x, y: heightAt(x, z) + lift * k, z, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.6, ry: rand() * 6, rz: rand() * 0.5, c }); if (k > 0.5) solids.push({ x, z, r: 0.45 * k }); };
+  const rock = (x, z, k, c, lift = 0.12) => { const bare = sandy(x, z) > 0.1; if (WAY_UP.some(([a, b]) => Math.hypot(a - x, b - z) < 0.05)) k = 0.3; const b = { x, y: heightAt(x, z) + lift * k, z, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.6, ry: rand() * 6, rz: rand() * 0.5, c }; if (bare) return; boulders.push(b); if (k > 0.5) solids.push({ x, z, r: 0.45 * k }); };
   for (const [dx, dz, k] of [[2.4, -3.2, 1.7], [3.1, -2.2, 1.1], [2.2, 4.2, 1.5], [1.2, 5.0, 0.9], [-2.2, -4.0, 0.8]]) rock(P.shore.x + dx, P.shore.z + dz, k, pick(greys));
   for (let i = 0; i < 46; i++) { const a = rand() * 6.283, r = 2.0 + rand() * 3.6, x = P.ridge.x + Math.cos(a) * r, z = P.ridge.z - 0.6 + Math.sin(a) * r, h = heightAt(x, z); if (Math.hypot(x, z) > 24 || Math.hypot(x, z) < 15.2) continue; rock(x, z, 0.4 + rand() * rand() * 1.7, h > 2.3 && h < 2.65 ? 0xe9e5da : h > 1.45 && h < 1.8 ? 0xa35a3c : pick(greys)); }
   for (let i = 0; i < 40; i++) { const a = rand() * 6.283, r = 15.8 + rand() * 7.4, x = Math.cos(a) * r, z = Math.sin(a) * r; if (wild(x, z)) rock(x, z, 0.35 + rand() * rand() * 1.3, pick(greys)); }
@@ -108,7 +128,8 @@ export function makeWilds(THREE, scene, sky) {
   // ---- long grass on the rough ground ----
   const grassG = blades(THREE, 0.46, 5, 0.024, 0.09);
   const grass = []; for (let i = 0; i < 2400 && grass.length < 900; i++) { const a = rand() * 6.283, r = Math.sqrt(230 + rand() * 280), x = Math.cos(a) * r, z = Math.sin(a) * r; if (near(x, z, P.wood) < 5.5 || near(x, z, P.shore) < 5.5 || near(x, z, P.ridge) < 4) continue; grass.push({ x, y: heightAt(x, z), z, sx: 1, sy: 0.6 + rand() * 0.9, rx: (rand() - 0.5) * 0.5, rz: (rand() - 0.5) * 0.5, c: pick([0x86a35f, 0x9aab66, 0x779a5b, 0xb0ad70]) }); }
-  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), grass);
+  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), grass.filter((t) => sandy(t.x, t.z) < 0.15));
+  makeSands(THREE, batch, std, leafG, grassG);
 
   // ---- the sea ----
   const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7 });

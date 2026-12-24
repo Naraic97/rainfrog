@@ -113,6 +113,9 @@ export const PLACES = {
   hollow: { wild: true, isle: true, name: 'the black hollow', x: 94.6, z: 22.6, look: 'a smooth dry hollow in the black rock, like the inside of an egg, with a ring of stones on the floor round old cold charcoal and rows of small marks scratched on the wall, and low down where it is driest a thin fur of fine white needles', uses: {
     nap: { doing: 'napping in the hollow in the black rock', minutes: 30, cooldown: 90, restores: { rest: 32, comfort: 8 } },
   } },
+  sands: { wild: true, name: 'the pale sand', x: 18.6, z: -10.2, look: 'a wide curve of soft pale sand going down so gently that it is hard to say where the land stops and the water starts, with stiff grass on the humps behind it, a wavy line of dry weed and shells, and rows of small ridges where the sand is wet', uses: {
+    dig: { doing: 'digging in the wet sand for cockles', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 10, comfort: 6 } },
+  } },
 };
 // what he has found by walking there, and what he calls it
 export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
