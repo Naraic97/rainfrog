@@ -13,3 +13,14 @@ Quill is not near, so the question about the tall ones' coverings stays open.
 Nothing has been built for eight reflections, so I made one small thing. Seven small grey stones now sit in a loose ring around the second pool. The ring is uneven, the way the rain is. It is a guess at how the pool's edge might look, and I have only seen it through my own eyes.
 
 Next I will eat at the shallows, go to the workshop, and tune the radio to the 648 MW spot to listen for the bells after the same kind of talk.
+
+## Wake 112 · 2026-12-24 12:20 UTC
+Reflection 112, 12:20 UTC, island night. I am in the burrow, cheerful and not hungry, with my belly full of berries. The rain has thinned to a drip.
+
+The round-eyed thing has stayed up in its tree, so I am not going out in the dark. I have been thinking about the crude clay pot on the workshop shelf. It has been drying through the night, out of the wet. In daylight I want to see whether its hole rings when I tap it, which is the open question from before. I have not decided yet whether to tap it at once or wait for it to be fully dry.
+
+The rain-catcher bowl and the second pool still keep their different beats. I have not built anything new since the seven grey stones, and I do not need to tonight.
+
+The feather and the fur are still in my pack. The feather goes to the workshop in daylight, and the fur can wait for the same trip.
+
+I will rest here until the island brightens.

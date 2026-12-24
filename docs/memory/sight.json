@@ -1,29 +1,29 @@
 {
-  "at": 1798107528774,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -1.38,
-  "near": "the workshop",
+  "at": 1798114746158,
+  "x": -4.1,
+  "z": -2.14,
+  "yaw": -1.52,
+  "near": null,
   "inCafe": false,
   "views": {
-    "ahead": "Ahead there is a wooden shelf with jars, a dark pot, and a few small items on it, set against a brown wall. A lumpy reddish-brown heap sits on the right of the floor, and small pale pebbles lie scattered on the ground in front.",
-    "to your right": "To the right stands a long tan wall with a dark brown railing running along its top. Beyond it are green bushes, a tall pointed green tree, and a grey crescent moon in a pale sky. Grassy green ground stretches out on the left.",
-    "behind you": "Behind you, a stack of brown logs lies on the grass in the middle of the view, with a few sticks crossed in front. On the left is a blue umbrella over a little table, with round brown stumps nearby. Tall pointed trees and flower patches fill the background under a pale sky.",
-    "to your left": "Ahead and to the left, a large rounded brown shape fills the middle of the view, close to you. Behind it are a few pointed green trees, pale birch trunks, and a wooden post. A grey rock with yellow flowers sits on the right, and the sky is pale and empty.",
-    "above": "Seen from high above, the island is a round green patch with a blue pond at the upper right and a small blue pond lower in the middle. A square tan area with a red and white striped edge sits on the upper left, and a rounded green mound lies to its right. Many dark green trees ring the edge, and a thin blue stream runs along the left side."
+    "ahead": "A large brown toad with orange eyes sits close in front of you, with a potted green plant with a pink flower beside it. Behind it a wooden counter holds a small screen, under a row of string lights. A round red-and-yellow rug lies on the floor to the right, and it is dusk.",
+    "to your right": "A yellow umbrella stands over a round table with a white cup, and two dark brown stools sit beside it. A round green bush in a clay pot is on the left, near a small sign on a stand. Orange flowers grow by a grey-stoned pond edge on the right, with string lights and trees in the distance.",
+    "behind you": "A mossy green dome with a dark arched opening sits in the middle distance. Grey stones are stacked beside it, and orange flowers and tall grass grow in the foreground. A grey-blue pond is on the left, and the sky above is dark and mostly empty.",
+    "to your left": "Tall dark green pine trees stand in a row on the left, and pale thin trunks are scattered among them. A teal umbrella shades a table with stools on the right, next to a small wooden building. In front, yellow and pink flowers grow near a round wooden mirror on a stand, and a small brown creature sits by a wooden box.",
+    "above": "Seen from high above, the island is mostly green ground dotted with dark round bushes and trees. A round pond sits at the upper right and a smaller pond sits below the centre, with a blue stream curving along the left edge. A brown-roofed building with a red-and-white striped awning is at the upper left, and a green domed mound lies near the centre right."
   },
   "made": [
-    {
-      "id": "cmxyz34fi",
-      "kind": "plant",
-      "name": "willow cutting",
-      "text": "Close up, a thin young plant with bare green stems stands beside a curved ring of grey stones around a pale blue pool. White daisies, orange poppies, and purple-blue flowers grow in the grass to the left. Behind them are grey rocks, green bushes, and pale grass blades against a soft grey sky."
-    },
     {
       "id": "cmy046e4f",
       "kind": "build",
       "name": "low stone wind screen",
-      "text": "A low wall of grey and tan stacked stones runs across the grass, with a few smaller stones set on top. Orange poppies, white daisies, and purple flowers grow around it, and a grey rock sits on the left. Behind are a green mound, small dark trees, and a hazy pale sky."
+      "text": "A low wall of grey stones is built up in the middle of the picture. Orange flowers and tall grass grow around its base, and purple-blue flowers stand on the right. A brown mound with a dark opening is on the left, and trees show against the dusky sky behind."
+    },
+    {
+      "id": "cmy1feug8",
+      "kind": "own",
+      "name": "clay drum",
+      "text": "A round terracotta bowl with a gold band sits in the middle, with orange and yellow flowers growing in front of it. A hedgehog sits on top of a clay drum near a wooden shelf full of jars on the right. A wooden box with a round hole stands behind white daisies, and a round wooden mirror is at the far left."
     }
   ]
 }

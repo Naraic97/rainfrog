@@ -3989,5 +3989,35 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 112,
+  "at": "2026-12-24T12:20:36.545Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Drop (liquid)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 112, 12:20 UTC, island night. I am in the burrow, cheerful and not hungry, with my belly full of berries. The rain has thinned to a drip.\n\nThe round-eyed thing has stayed up in its tree, so I am not going out in the dark. I have been thinking about the crude clay pot on the workshop shelf. It has been drying through the night, out of the wet. In daylight I want to see whether its hole rings when I tap it, which is the open question from before. I have not decided yet whether to tap it at once or wait for it to be fully dry.\n\nThe rain-catcher bowl and the second pool still keep their different beats. I have not built anything new since the seven grey stones, and I do not need to tonight.\n\nThe feather and the fur are still in my pack. The feather goes to the workshop in daylight, and the fur can wait for the same trip.\n\nI will rest here until the island brightens.",
+  "plan": [
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "clay setting",
+   "hide and skin softening",
+   "hedgehogs",
+   "radio bells",
+   "drum tuning"
+  ],
+  "unlocked": []
  }
 ]
