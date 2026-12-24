@@ -151,7 +151,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     '=== END ===',
   ].join('\n');
   const could = choices(sim, m, q, now);
-  const user = [
+  const user = [...whisperLines(m.quill, now), 
     `It is ${life.partOfDay(now)}. ${weatherLine(sim)}`,
     `Right now you are ${qat(m, now, sim).label}. It is ${seasonOf(now)}.`,
     broughtBy(m, q).length ? `Things you have already found or given away, so they are old news: ${[...broughtBy(m, q), ...(q.finds || []).map((f) => f.name)].slice(-10).join(', ')}.` : '',
@@ -243,7 +243,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     ...(staying ? ['STAY: yes'] : []),
     ...(canGift ? ['GIFT: <a small found object Quill brings the frog, or none> | <one sentence about it>'] : []),
   ].join('\n');
-  const user = [
+  const user = [...whisperLines(m.quill, now), 
     quillTrip(q, now) ? `How Quill is (said to Quill): ${quillTrip(q, now)}` : '',
     m.trip && !m.trip.over && now - m.trip.at > 28 * 60_000 ? `The frog is not himself: he ate a strange mushroom, his eyes are enormous and what he says jumps about and hardly makes sense. It is going ${m.trip.good ? 'well' : 'badly, and he is frightened; Quill, gruffly, stays by him'}.` : '',
     (q.did || []).length ? `What Quill has really been doing, newest last:\n${didLines(q, 4).map((x) => `- ${x}`).join('\n')}` : `What has happened on Quill's rounds: ${whatHappened(sim, now).join('; ')}.`,
@@ -337,6 +337,21 @@ export function tellQuill(m, text, now) {
   return { m: { ...m, quill: { ...q, inbox: [...(q.inbox || []), { at: now, text: t }] } } };
 }
 
+// A whisper: a note starting @whisper goes to him without a word to anybody. It is not a gift, nothing is answered and nothing is written where the frog could see it.
+// It sits at the back of his mind for two days and colours what he thinks of doing, and he takes it for a notion of his own.
+export const WHISPER = /^\s*@\s*whisper\b[\s,:;.!-]*/i;
+const WHISPER_MS = 48 * 3600_000;
+export function whisper(m, text, now) {
+  const t = clean(String(text || '').replace(WHISPER, ''), 400);
+  if (t.length < 2) return { error: 'Say what to whisper after @whisper.' };
+  const q = m.quill || emptyQuill(now);
+  return { m: { ...m, quill: { ...q, whispers: [...(q.whispers || []).filter((w) => now - w.at < WHISPER_MS), { at: now, text: t }].slice(-3), lastThinkAt: 0, thinkTryAt: 0 } } };
+}
+export function whisperLines(q, now) {
+  const l = ((q && q.whispers) || []).filter((w) => now - w.at < WHISPER_MS);
+  return l.length ? [`A notion has got into your head, you could not say from where, and it will not leave: ${l.map((w) => w.text).join(' / ')} You take it for your own idea. You may act on it, or bring it up, in your own way and your own words. You never say that anybody told you, and you do not repeat it word for word.`] : [];
+}
+
 // a note that starts with his name (@quill ...) is his, wherever it was left: it goes to him and not to the frog, and his answer is shown under it
 const FOR_QUILL = /^\s*@\s*quill\b[\s,:;.!-]*/i;
 export function routeNotes(m, now) {
@@ -423,7 +438,7 @@ export async function quillDecide(sim, m, now, env, fetchFn = fetch) {
     'ACTION: keep | give | bench | leave',
     'SAY: <one plain sentence, first person, about why>',
   ].join('\n');
-  const user = [
+  const user = [...whisperLines(m.quill, now), 
     `They left: ${it.name}${it.note ? ` (${it.note})` : ''}.`,
     q.interests.length ? `You are into: ${q.interests.slice(0, 5).map((i) => i.name).join(', ')}.` : '',
     (q.things || []).length ? `What you already keep: ${q.things.slice(-5).map((t) => t.name).join(', ')}.` : '',
@@ -495,7 +510,7 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
     'PLAN: <one plain sentence: what you mean to do over the next few hours. Something you could really finish, and not the plan you had last time unless it is still undone>',
     ...(canMake ? ['MAKE: <the name of one small thing you make with your paws from what you have found or been given> | <how it looks and feels> (or: none)', 'GIVE: yes or no, whether you mean to give it to the frog'] : []),
   ].join('\n');
-  const user = [
+  const user = [...whisperLines(m.quill, now), 
     q.interests.length ? `You are into: ${q.interests.slice(0, 5).map((i) => i.name).join(', ')}.` : '',
     `It is ${seasonOf(now)}. ${weatherLine(sim)}`,
     (q.learned || []).length ? `What the frog has shown you: ${q.learned.slice(-3).map((l) => l.text).join(' / ')}` : '',

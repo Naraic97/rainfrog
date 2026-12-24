@@ -14,7 +14,7 @@ import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
 import { drawStep, artWeather } from './art.js';
-import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
+import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisper, WHISPER } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
@@ -199,6 +199,7 @@ export class Frog {
     { const no = this.barred(request, body); if (no) return no; }
     const s = this.state.storage;
     const m = (await s.get('mind')) || emptyMind();
+    if (WHISPER.test(String(body.text || ''))) { const w = whisper(m, body.text, Date.now()); if (w.error) return json({ error: w.error }, 400); await s.put('mind', w.m); return json({ ok: true, whispered: true }); }
     const r = addGift(m, body.text, Date.now());
     if (r.error) return json({ error: r.error }, 400);
     await s.put('mind', r.m);

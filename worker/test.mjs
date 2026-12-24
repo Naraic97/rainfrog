@@ -4016,3 +4016,11 @@ test('a crab that hardly ever turns up is only run into out at the water, and ca
   net({ model: () => ({ status: 200, body: okBody('CRAB: That is my left. Or it was.\nFROG: It was when?\nCRAB: Before I turned round.\nFROG: Is mine this one?\nCRAB: Now it is.\nFROG: And now?\nTOPIC: left and right\nGIST: it says they change places when you turn round\nSINCE: I will turn round slowly and watch.\nINTERESTS\nwhen left stops being left | 4 | it must be somewhere') }) }); const t2 = seg.start + 2000, o = await M.folkTalk({ ...g, t: t2 }, q.m, t2, env()); assert.equal(o.m.folkTalk.kind, 'crab'); assert.equal(o.m.folkTalk.lines.length, 6);
   const gone = S.strayStep(sim, m, c.end + 1000); assert.equal(gone.sim.stray, null); assert.equal(S.strayStep(at(c.end + 3600_000, P.stream), gone.m, c.end + 3600_000, () => 0).sim.stray, null === gone.sim.stray ? undefined : null, 'and not again for a good while');
 });
+
+test('a whisper reaches only Quill, a long trip comes round, and a burnt tree leaves something to find', async () => {
+  const Q = await import('./src/quill.js'), L = await import('./src/quillife.js'), H = await import('./src/heat.js');
+  const m0 = { ...brain.emptyMind(), started: 1, gifts: [], events: [] }, w = Q.whisper(m0, '@whisper the high rocks would be a fine place to sleep', T0); assert.equal(w.m.quill.whispers.length, 1); assert.deepEqual(w.m.gifts, []); assert.deepEqual(w.m.events, []);
+  assert.match(Q.whisperLines(w.m.quill, T0 + 3600_000)[0], /high rocks/); assert.ok(!JSON.stringify([brain.publicState(life.initialState(T0, 1337), w.m, T0), Q.quillPublic(w.m, T0)]).includes('high rocks')); assert.deepEqual(Q.whisperLines(w.m.quill, T0 + 49 * 3600_000), []); assert.ok(Q.whisper(m0, '@whisper ', T0).error);
+  const night = Array.from({ length: 24 }, (_, h) => T0 + h * 900_000).find((t) => life.daylight(t) < 0.3), sim = { ...life.initialState(night, 1337), t: night }, c = L.choices(sim, w.m, { ...w.m.quill, fat: 50, did: [] }, night, () => 0.5); assert.equal(c[0], 'trip');
+  const pot = { id: 'a', name: 'a fired clay pot', fired: true }, ash = { id: 'b', name: 'a heap of soft grey ash' }; assert.equal(H.heatFor([pot, ash]).id, 'ashglaze'); assert.notEqual((H.heatFor([{ id: 'c', name: 'an ash stick' }, pot]) || {}).id, 'ashglaze');
+});

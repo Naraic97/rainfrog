@@ -59,7 +59,7 @@ export function buildGiftBox(el, at, onGifts) {
     try {
       const r = await fetch(mindUrl + '/gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text.value, key: key.value }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { keySet(key.value); text.value = ''; msg.textContent = 'Given. It will read it when it next has a moment.'; if (onGifts()) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      if (r.ok) { keySet(key.value); text.value = ''; msg.textContent = j.whispered ? 'Whispered to Quill. Nobody else heard.' : 'Given. It will read it when it next has a moment.'; if (onGifts()) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
       else msg.textContent = j.error || 'That did not work.';
     } catch (e) { msg.textContent = 'Could not reach it just now.'; }
     send.disabled = false;
