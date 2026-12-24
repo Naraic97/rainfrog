@@ -16,3 +16,9 @@ export function noticed(o, labels) {
   const end = /[.!?…]["”')]*$/.test(said) ? said : `${said}…`;
   return !said || (labels || []).some((l) => flat(l).includes(k)) ? '' : end;
 }
+// how hard a clay thing he has shaped and stood somewhere is just now. Below 34 it is dry right through and can no longer be squashed into a lump (worker/src/claywear.js)
+export function clayNow(c) {
+  const y = c && c.clay; if (!y || !Number.isFinite(y.wet)) return ''; if (c.fired || /\b(?<!un)fired\b/i.test(c.name || '')) return 'Solid: it has been fired, and rain cannot soften it.';
+  if ((y.slump || 0) >= 3) return 'It has slumped into a heap.'; const w = y.wet, more = `${(y.slump || 0) > 0.4 ? ' It has sagged a little.' : ''}${y.cracked ? ' There are cracks in it.' : ''}`;
+  return `${w > 70 ? 'Not solid: the clay is wet and soft.' : w > 42 ? 'Not solid yet: the clay is damp and still gives when it is pressed.' : w >= 34 ? 'Nearly solid: firm on the outside, but not dry all the way through.' : 'Solid: the clay is dry and hard.'}${more} It has not been fired, so a lot of rain would soften it.`;
+}
