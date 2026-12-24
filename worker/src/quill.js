@@ -323,6 +323,7 @@ export function quillPublic(m, now) {
 
 // ---------- he is there when the frog is: a visit starts with a hello, and he answers what he is told ----------
 export function quillVisitStep(sim, m, now) {
+  if (life.ashore(sim.pos) || life.atSail(sim)) return { sim, m }; // the frog is over the water, and there is nobody home to visit
   const qa = qat(m, now, sim);
   if (!qa.visiting) return { sim, m };
   const q = m.quill || emptyQuill(now);

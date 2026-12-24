@@ -23,6 +23,7 @@ export const SPOTS = {
   cafe: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, nook: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 },
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
   stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
+  blackshore: { rain: 1, wind: 1.5, sun: 1.2 }, grove: { rain: 0.5, wind: 0.4, sun: 0.4, damp: true }, springs: { rain: 1, wind: 0.6, sun: 0.9, temp: 26, rh: 0.97 }, vents: { rain: 0.7, wind: 1.6, sun: 1, temp: 38, rh: 0.35 }, hollow: { rain: 0, wind: 0.15, sun: 0, temp: 17, rh: 0.6 },
   fire: { rain: 0.4, wind: 1.5, sun: 0, temp: 45, rh: 0.15 },
   lidded: { rain: 0, wind: 0, sun: 0, rh: 0.6 }, sweat: { rain: 0, wind: 0, sun: 0, rh: 0.985 }, // in a covered pot: dry things stay dry, and damp ones stew in their own damp
   pack: { rain: 0.04, wind: 0.4, sun: 0, body: 0.4 }, // on his back, closed: hard rain gets in a little, drizzle does not
@@ -64,6 +65,7 @@ export const KINDS = [
   K('shavings', /\b(shavings?|strings of wood|curls of wood|wood curls|saw ?dust|wood dust)\b/i, { start: 14, rain: 2, soak: 0.4, dry: 5, rot: 300 }), // thin: wet in a moment, and dry again nearly as fast
   K('wood', /\b(hoof|felt|touchwood|pine ?cones?|cones?|green rods?|straight rods?)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }),
   K('withy', /\bwillow\b(?!.*\b(basket|bow|tree|bark)\b)|\b(withy|withies|osiers?|wicker|cuttings?|saplings?)\b/i, { start: 72, rain: 9, soak: 6, dry: 18, rot: 400 }),
+  K('gourd', /\b(gourds?|calabash\w*)\b/i, { start: 14, rain: 20, soak: 60, dry: 20, rot: 700 }), K('wood', /\b(canes?|bamboo)\b/i, { start: 26, rain: 20, soak: 24, dry: 24, rot: 700 }), // both have a skin that keeps water out for a long while
   K('stone', /\b(flint|obsidian|slate|quartz|chalk|limestone)\b|\b(stones?|pebbles?|rocks?|cobbles?|boulders?)$/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('clay', /\bhalf-baked\b/i, { start: 8, rain: 16, soak: 12, dry: 26 }), // it still goes back to clay, only slower
   K('pot', /\b(fired|baked|pottery|ceramic)\b/i, { start: 5, rain: 6, soak: 3, dry: 6 }),

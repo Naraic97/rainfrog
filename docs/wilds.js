@@ -119,5 +119,5 @@ export function makeWilds(THREE, scene, sky) {
     const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.y = SEA_Y + 0.02; scene.add(f); return f;
   });
   // how far in under the trees somebody is, 0 to 1: the view comes down below the branches there
-  return { solids, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t) { foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
+  return { solids, sea, foam, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t) { foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
 }

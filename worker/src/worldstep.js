@@ -46,9 +46,11 @@ import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
 import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
+import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
-  ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
+  ['gear', (sim, m) => ({ sim: { ...sim, weather: airOver(sim, m.weather), gear: gearOf(m) }, m })],
+  ['putting out', (sim, m, now, o) => putOut(sim, m, now, o.rnd)],
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
@@ -76,6 +78,7 @@ export const SYSTEMS = [
   ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],
   ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],
+  ['the sea', (sim, m, now, o) => crossingStep(sim, m, now, o.rnd)],
   ['wild places', (sim, m, now) => wildStep(sim, m, now)],
   ['notes', (sim, m, now) => routeNotes(m, now)],
   // names that were once cut off in the middle of a word

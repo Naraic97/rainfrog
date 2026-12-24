@@ -287,7 +287,7 @@ export function renderTastes(view, L, el) {
     const d = el('div', 'entry'); d.append(el('h2', '', 'PLACES HE HAS FOUND'));
     if (!found.length) d.append(el('p', 'quiet', 'He has not been past the ground he knows yet. There is more out there, and he has to walk to it to find it.'));
     for (const id of found) d.append(el('p', '', `${(sim.names && sim.names[id]) || 'Not named yet'}: ${LAND[id].look}.`));
-    if (found.length && found.length < Object.values(LAND).filter((p) => p.wild).length) d.append(el('p', 'quiet', 'There is still more he has not found.'));
+    if (found.length && found.length < Object.values(LAND).filter((p) => p.wild && (!p.isle || found.some((id) => LAND[id].isle))).length) d.append(el('p', 'quiet', 'There is still more he has not found.'));
     view.append(d);
   }
   const list = ((L && L.tastes) || []).filter((t) => t.note);

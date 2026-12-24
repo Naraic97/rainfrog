@@ -1,6 +1,6 @@
 // The shape of the island's ground. Pure maths, shared by the page, the Worker and the frog's own scenery,
 // so everything that sits on the ground agrees about how high the ground is.
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzn';
+import { PLACES, CAFE, ISLE } from './life.js?v=20261221zzzzzzzn';
 
 export const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -26,7 +26,7 @@ const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (
 export const KNOLL = out(PLACES.hill, 3.7);
 const FLAT = [
   { x: 0, z: 0, r: 3.2 },
-  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream').map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
+  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream' && !PLACES[id].isle).map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
   { x: CAFE.c.x, z: CAFE.c.z, r: 5.6 },
   { ...out(PLACES.burrow, 2.7), r: 3.4 },
   { ...out(PLACES.hill, 3.7), r: 4.2 },
@@ -46,9 +46,24 @@ function rawHeight(x, z) {
 
 // the hill he looks out from: part of the ground, so he goes over it and not through it
 const knoll = (x, z) => 1.35 * (1 - smooth(0.3, 3.2, Math.hypot(x - KNOLL.x, z - KNOLL.z)));
-export const heightAt = (x, z) => plainHeight(x, z) + knoll(x, z);
+export const heightAt = (x, z) => (x > 45 ? isleHeight(x, z) : plainHeight(x, z) + knoll(x, z));
+// ---------- the land over the water ----------
+// Black rock and black sand, low all round, with one steep hill that is open at the top. The pools lie in the soft ground at its foot.
+export const CONE = { x: 88.6, z: 15, r: 6.4, h: 2.7, rim: 1.9 };
+export const HOT_POOLS = [[0, 0.15, 1.35], [2.5, 1.2, 0.8], [-2.3, 1.5, 0.95], [1.7, -2, 0.6]].map(([x, z, r]) => ({ x: PLACES.springs.x + x, z: PLACES.springs.z + z, r }));
+export const COLD_POOL = { x: PLACES.grove.x - 1.7, z: PLACES.grove.z - 1.5, r: 0.85 };
+export function isleHeight(x, z) {
+  const dx = x - ISLE.x, dz = z - ISLE.z, a = Math.atan2(dz, dx), r = Math.hypot(dx, dz) - 0.7 * Math.sin(a * 3 + 1) - 0.4 * Math.sin(a * 5 + 2.2);
+  let h = 0.16 + 0.11 * Math.sin(x * 0.7 + 0.6) * Math.cos(z * 0.6) + 0.05 * Math.sin(x * 1.7 - z * 1.1);
+  for (const p of [PLACES.hollow, PLACES.springs, PLACES.grove]) h = h * smooth(1.6, 4, Math.hypot(x - p.x, z - p.z)) + 0.14 * (1 - smooth(1.6, 4, Math.hypot(x - p.x, z - p.z)));
+  const c = Math.hypot(x - CONE.x, z - CONE.z), up = 1 - smooth(CONE.rim, CONE.r, c); h += CONE.h * up - 1.25 * (1 - smooth(0.3, CONE.rim - 0.35, c));
+  for (const p of HOT_POOLS) h -= 0.42 * (1 - smooth(p.r * 0.35, p.r + 0.15, Math.hypot(x - p.x, z - p.z)));
+  h -= 0.4 * (1 - smooth(COLD_POOL.r * 0.3, COLD_POOL.r + 0.12, Math.hypot(x - COLD_POOL.x, z - COLD_POOL.z)));
+  return h * (1 - smooth(11.8, 15.2, r)) - 0.75 * smooth(12.6, 15.6, r);
+}
 // the same without that hill, for where the trees were planted: they keep the marks they have always had
 export function plainHeight(x, z) {
+  if (x > 45) return isleHeight(x, z);
   const h = landAt(x, z);
   if (x > 5 || z < -5 || (x > -11 && z < 9)) return h; // nowhere near it
   const s = streamAt(x, z); if (s.d > 2.8) return h;

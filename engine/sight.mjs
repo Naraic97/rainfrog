@@ -48,6 +48,7 @@ export function lookAround(sim, m, now, opts = {}) {
   const p = life.pose(sim, now);
   if (!p || !Number.isFinite(p.x)) return null;
   if (p.sleeping) return 'You are asleep, so you cannot see anything.';
+  if (life.atSail(sim)) return 'What you can see from where you are: water on every side of you, moving, and the sky.';
   const pos = { x: p.x, z: p.z }, yaw = p.yaw || 0;
   const dark = life.daylight(now) < 0.22 && !life.inCafe(life.pose(sim, now), 0);
   const reach = dark ? 4 : 11;
@@ -92,8 +93,8 @@ export function lookAround(sim, m, now, opts = {}) {
 
   out.sort((a, b) => a.d - b.d);
   const lines = [];
-  const r = Math.hypot(pos.x, pos.z);
-  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : r > 21.5 ? 'You are at the far edge of the land; open water lies beyond.' : r > 15.5 ? 'You are out past the ground you know well. The grass is long and nothing has worn a path.' : null);
+  const mid = life.midOf(pos), r = life.ashore(pos) ? Math.hypot(pos.x - mid.x, pos.z - mid.z) + 9.5 : Math.hypot(pos.x, pos.z);
+  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : r > 21.5 ? 'You are at the far edge of the land; open water lies beyond.' : r > 15.5 && !life.ashore(pos) ? 'You are out past the ground you know well. The grass is long and nothing has worn a path.' : null);
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
   const hereH = heightAt(pos.x, pos.z), aheadH = heightAt(pos.x + fx * 2.2, pos.z + fz * 2.2);
   if (!inside && aheadH - hereH > 0.35) lines.push('The ground rises ahead of you.');

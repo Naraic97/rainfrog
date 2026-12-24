@@ -28,6 +28,7 @@ import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzn';
 import { makeStream } from './stream.js?v=20261221zzzzzzzn';
 import { makeMirror } from './mirror.js?v=20261221zzzzzzzn';
 import { makeWilds } from './wilds.js?v=20261221zzzzzzzn';
+import { makeIsle } from './isle.js?v=20261221zzzzzzzn';
 import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzn';
 import { makeFireFx } from './firefx.js?v=20261221zzzzzzzn';
 import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzn';
@@ -232,6 +233,7 @@ const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE,
 // the burrow is his home (home.js); asleep, he settles down on his bed in there
 const home = makeHome(THREE, scene), bedAt = life.homeSpot('bed'), burrowC = life.HOME;
 let sleepIn = 0, benchLift = 0, liveDream = null;
+const isle = makeIsle(THREE, scene, sky, { own: (o) => creations.smallThing(o), homeOnly: [wilds.sea, ...wilds.foam] }); let afloat = null; // the land over the water, and what he goes there on (isle.js)
 let huntStageSeen = null;
 let lastStatus = 0;
 
@@ -265,7 +267,7 @@ const shot = (() => {
 })();
 if (shot) { camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shot = { ready: false }; setTimeout(() => { window.__shot.ready = true; }, 3500); }
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
-const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos') }; })();
+const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos'), sail: q.get('sail') }; })();
 const viewAidOn = !!(viewAid.fidget || viewAid.mode);
 { const q = new URLSearchParams(location.search); if (viewAidOn) { if (q.get('yaw')) view.yaw = Number(q.get('yaw')); if (q.get('pitch')) view.pitch = Number(q.get('pitch')); if (q.get('dist')) view.dist = Number(q.get('dist')); } } // a viewing aid for looking at one spot
 let heading = 0.5;
@@ -281,10 +283,11 @@ renderer.setAnimationLoop(() => {
   const p = lastPose;
   if (viewAid.fidget) p.fidget = { kind: viewAid.fidget, u: viewAid.u === null ? (t * 0.4) % 1 : viewAid.u };
   if (viewAid.mode) p.mode = viewAid.mode;
+  if (viewAid.sail) p.sail = viewAid.sail; // ?mode=sit&sail=raft&pos=47,11 looks at him out on the water
   if (viewAid.pos) { const [px, pz] = viewAid.pos.split(',').map(Number); p.x = px; p.z = pz; }
   if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
   // buildings, the radio, trees and boulders are solid: it slides round them
-  if (!p.sleeping) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
+  if (!p.sleeping && !p.sail) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
   // whatever nudges him aside, he slides there at a walking pace: he never jumps from one side of a thing to the other
   if (shownAt && !viewAid.pos) { const dx = p.x - shownAt.x, dz = p.z - shownAt.z, d = Math.hypot(dx, dz), most = Math.max(2.4, (p.speed || 0) * 1.8) * Math.min(dt, 0.1); if (d > most && d < 5) { p.x = shownAt.x + (dx / d) * most; p.z = shownAt.z + (dz / d) * most; } }
   shownAt = { x: p.x, z: p.z };
@@ -304,29 +307,30 @@ renderer.setAnimationLoop(() => {
     const w = visitors.stray || (visitors.group ? visitors : null) || quillChar.group.position; p.yaw = Math.atan2(w.x - p.x, w.z - p.z);
     { const B = beat || fbeat; if (B) { const mine = B.who === 'frog', ask = B.tone === 'ask'; p.mode = mine ? (ask ? 'asks' : 'talk') : ask ? 'wonder' : 'hear'; p.fidget = null; if (B.tone === 'glad' && B.ms < 90) hopUntil = t + (mine ? 0.7 : 0.35); } }
   }
-  if (p.sleeping) p.yaw = Math.atan2(-burrowC.ox, -burrowC.oz) + 0.5;
+  if (p.sleeping && !p.away) p.yaw = Math.atan2(-burrowC.ox, -burrowC.oz) + 0.5;
   // face the way it is going, turning the short way round
   let diff = p.yaw - heading;
   diff = Math.atan2(Math.sin(diff), Math.cos(diff));
   heading += diff * (1 - Math.exp(-dt * (p.chase ? 3.6 : 8))); // round as he is, he does not spin on the spot in the water
   // asleep, it slides in through the mouth of the burrow and settles down inside; awake, it comes back out
-  sleepIn += ((p.sleeping ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
+  sleepIn += ((p.sleeping && !p.away ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
   const into = Math.min(1, sleepIn * 1.15);
   const fx = p.x + (bedAt.x - p.x) * into, fz = p.z + (bedAt.z - p.z) * into;
   // on a bench it sits up on the seat
   const onBench = p.use === 'sitbench' && p.thing && (sim.things || []).some((x) => x.id === p.thing && x.kind === 'bench');
   benchLift += ((onBench ? 0.3 : 0) - benchLift) * (1 - Math.exp(-dt * 5));
-  const swimHere = inWater(fx, fz);
+  { const s = hearth.sea && hearth.sea.sailing, k = s && s.craft, c = p.sail === 'raft' ? [...(hearth.creations || []), ...(hearth.out || []), ...(hearth.pack || [])].find((o) => o && o.id === k) || (s ? { name: s.name } : { name: 'a raft' }) : null; afloat = isle.afloat({ x: fx, z: fz, sail: p.sail, yaw: heading }, t, c); }
+  const swimHere = inWater(fx, fz) || !!(afloat && afloat.wet);
   const gh = Math.hypot(fx - burrowC.x, fz - burrowC.z), indoors = Math.max(0, Math.min(1, (burrowC.r + 0.25 - gh) / 0.4)); // up onto the floor of his home
-  const gy = heightAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + 0.05 * into;
+  const gy = afloat ? afloat.y : heightAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + 0.05 * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
-  { const flat = swimHere || indoors > 0.02 || into > 0.02 || benchLift > 0.04, g = flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || benchLift > 0.04 ? gy : null, tipped); stance.lean(frog.group, heading, leanOf(tipped), 1); }
+  { const flat = swimHere || afloat || indoors > 0.02 || into > 0.02 || benchLift > 0.04, g = afloat ? afloat.tip : flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || benchLift > 0.04 ? gy : null, tipped); stance.lean(frog.group, heading, leanOf(tipped), 1); }
   { const want = swimHere && ['dig', 'look', 'catch', 'idle', 'talk', 'think'].includes(p.mode) ? 0.4 : swimHere ? 0.26 : 0; sunk += (want - sunk) * (1 - Math.exp(-dt * 5)); } // whatever he is doing in the pond, he is in it and not on it
-  const foot = swimHere || indoors > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy, fz, tipped, FROG_SCALE);
+  const foot = afloat || swimHere || indoors > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy, fz, tipped, FROG_SCALE);
   const tip = leanOf(tipped), ahead = (tip.x * Math.sin(heading) + tip.z * Math.cos(heading)) * 0.86; // what he holds out in front of him goes up or down as he leans
-  shadow.visible = !swimHere && into < 0.5;
+  shadow.visible = !swimHere && !afloat && into < 0.5;
 
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
   // with the radio left on he still hears it near the workshop, and sways a little (not while he is walking, swimming, or asleep)
@@ -353,12 +357,12 @@ renderer.setAnimationLoop(() => {
   {
     const hx = Math.sin(heading), hz = Math.cos(heading), rise = heightAt(fx + hx * 0.7, fz + hz * 0.7) - heightAt(fx, fz), P = life.PLACES.puddle;
     const wetNow = inWater(fx + hx * 0.5, fz + hz * 0.5) || (stream.level > 0.02 && fx < 5 && fz > -5 && streamAt(fx + hx * 0.4, fz + hz * 0.4).d < 0.5) || Math.hypot(fx + hx * 0.5 - P.x, fz + hz * 0.5 - P.z) < 1.05;
-    if (rise > 0.15 || rise < -0.24 || wetNow !== wetWas || (indoors > 0.05 && indoors < 0.95)) hopUntil = t + 0.75;
+    if (afloat) hopUntil = Math.min(hopUntil, t); else if (rise > 0.15 || rise < -0.24 || wetNow !== wetWas || (indoors > 0.05 && indoors < 0.95)) hopUntil = t + 0.75;
     wetWas = wetNow;
   }
-  const inHand = heldUsed && nowMs() - heldUsed < 150000 && !hands; const held = handling.update(t, hands, p, { x: fx, y: frog.group.position.y + ahead, z: fz }, heading); creations.hideWhile(held.hidden || playing.item, now);
+  const inHand = heldUsed && nowMs() - heldUsed < 150000 && !hands; const held = handling.update(t, hands, p, { x: fx, y: frog.group.position.y + ahead, z: fz }, heading); creations.hideWhile(held.hidden || playing.item || (p.sail === 'raft' && p.craft) || null, now);
   const music = playing.update(t, dt, p, { x: fx, y: gy, z: fz, yaw: heading, scale: FROG_SCALE }, now, Math.max(0.25, 1 - Math.hypot(camTarget.x - fx, camTarget.z - fz) / 30));
-  frog.update(t, dt, camera, { play: music, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: faceOf(hearth, p, now), carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? -0.1 - sunk : gy + foot.lift, feet: foot.feet, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  frog.update(t, dt, camera, { play: music, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: faceOf(hearth, p, now), carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -425,6 +429,7 @@ renderer.setAnimationLoop(() => {
     tripK += ((tripNow && tripNow.phase === 'peak' ? 1 : tripNow && tripNow.phase !== 'before' ? 0.4 : 0) - tripK) * (1 - Math.exp(-dt * 0.35));
     const css = tripK < 0.02 ? '' : `saturate(${(1 + 0.55 * tripK).toFixed(2)}) hue-rotate(${Math.round(Math.sin(t * 0.35) * 16 * tripK)}deg)`; if (css !== tripCss) { tripCss = css; canvas.style.filter = css; }
   }
+  isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: viewWeather || sim.weather, day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
   flora.update(camera.position, frog.group.position, dt); wilds.update(t); forest.update(nowMs());
   { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = viewWeather || sim.weather || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { b: air.s, r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it
