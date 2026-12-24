@@ -6,12 +6,12 @@ const HEAVY = /\b(haul\w*|drag\w*|heav\w*|lift\w*|carry\w*|push\w*|roll\w*|dig\w
 export const fresh = () => ({ arms: BASE, legs: BASE, wind: BASE, tough: 0 });
 export const bodyOf = (m) => ({ ...fresh(), ...(m.body || {}) });
 // the same work does less and less for him the stronger he is
-const grow = (v, hours) => v + (1 - v) * 0.022 * hours, fade = (v, hours) => BASE + (v - BASE) * 0.5 ** (hours / FADE);
+const grow = (v, hours) => v + (1 - v) * 0.008 * hours, fade = (v, hours) => BASE + (v - BASE) * 0.5 ** (hours / FADE);
 const NOTICED = { arms: ['Your arms do not ache after work the way they used to.', 'Things that were too heavy for you once are only heavy now.'], legs: ['You are hardly out of breath at the top of a slope that used to stop you.', 'Your legs push off harder than they did. You notice it getting up a bank.'], wind: ['You can keep at a thing longer than you once could before you have to sit down.', 'You get to the end of a long job and there is still something left in you.'] };
 export function bodyStep(sim, m, now) {
   const b0 = bodyOf(m), dt = Math.max(0, Math.min(1, (now - (b0.at || now)) / H)), p = life.pose(sim, now), out = Math.hypot(p.x, p.z) > 15.5; let b = { ...b0, at: now }, s = sim;
   const last = (m.tries || []).at(-1), heavy = !!last && now - last.t < 6 * 60_000 && HEAVY.test(last.intent || '');
-  const does = { arms: ['dig', 'place'].includes(p.mode) ? 0.7 : p.mode === 'swim' ? 0.6 : 0, legs: p.mode === 'swim' ? 1 : p.mode === 'walk' ? (out ? 1.4 : 0.6) : 0, wind: 0 }; if (heavy) does.arms += 1.5; does.wind = Math.max(does.arms, does.legs) * 0.8;
+  const does = { arms: ['dig', 'place'].includes(p.mode) ? 0.7 : p.mode === 'swim' ? 0.6 : 0, legs: p.mode === 'swim' ? 1 : p.mode === 'walk' ? (out ? 1.4 : 0.35) : 0, wind: 0 }; if (heavy) does.arms += 1.5; does.wind = Math.max(does.arms, does.legs) * 0.8;
   for (const k of ['arms', 'legs', 'wind']) b[k] = r4(clamp(grow(fade(b[k], dt), does[k] * dt)));
   // tiring less: some of what the work took is not taken
   if (does.wind && s.needs && !p.sleeping) s = { ...s, needs: { ...s.needs, rest: Math.min(100, s.needs.rest + dt * (life.START_NEED / life.NEED_HOURS.rest) * 0.6 * Math.max(0, b.wind - BASE)) } };

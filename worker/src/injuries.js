@@ -60,15 +60,15 @@ export function hurtStep(sim, m, now, rnd = Math.random) {
       let d = h.dirt || 0; if (washed) d -= dt * 90; else if (h.deep > 0.12 && age < 48) d += dt * open * (DIRTY.includes(p.mode) ? 14 : lying ? 0.4 : 1.8); if (age >= 48 || h.wrap) d -= dt * 2.4;
       h.dirt = Math.round(clamp(d, 0, 100) * 100) / 100;
     }
-    const wrap = h.wrap ? 1 + 0.5 * h.wrap.good : 1, rest = lying ? 1.9 : still ? 1.2 : h.part === 'leg' && p.mode === 'walk' ? 0.35 : 0.9;
-    h.deep = r3(h.deep - dt * 0.012 * rest * wrap * fed * warm * (1 + 0.3 * tough) * (isHot(h) ? 0.2 : 1));
+    const wrap = h.wrap ? 1 + 0.5 * h.wrap.good : 1, rest = lying ? 1.9 : still ? 1.2 : h.part === 'leg' && p.mode === 'walk' ? 0.6 : 0.9;
+    h.deep = r3(h.deep - dt * 0.02 * rest * wrap * fed * warm * (1 + 0.3 * tough) * (isHot(h) ? 0.35 : 1));
     return h;
   }).filter((h) => { if (h.deep > 0.02) return true; healed.push(h); return false; });
   // it gets hot and sore if dirt has got into it, once, and he feels that
   for (const h of next) { const was = list.find((x) => x.id === h.id); if (isHot(h) && !isHot(was) && !h.told) { h.told = true; o = say(o, now, `${nameOf(h)} has gone hot and tight`, 'It was getting better, and now it is not.'); } }
   for (const h of healed) {
-    o = say(o, now, `${nameOf(h)} has healed`, h.worst >= 0.6 && isOpen(h) ? 'There is a pale line where it was. It does not go away.' : null);
-    if (h.worst >= 0.6 && isOpen(h)) o = { ...o, scars: [...(o.scars || []), { part: h.part, side: h.side, by: h.by, at: h.at }].slice(-4) };
+    o = say(o, now, `${nameOf(h)} has healed`, h.worst >= 0.68 && isOpen(h) ? 'There is a pale line where it was. It does not go away.' : null);
+    if (h.worst >= 0.68 && isOpen(h)) o = { ...o, scars: [...(o.scars || []), { part: h.part, side: h.side, by: h.by, at: h.at }].slice(-4) };
     if (h.worst >= 0.25) o = { ...o, body: { ...(o.body || {}), tough: r3(clamp(tough + 0.12 * h.worst * (1 - tough))) } };
   }
   // what it takes out of him, and never past what a rest will mend

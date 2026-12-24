@@ -50,9 +50,9 @@ export function heronStep(sim, m, now, rnd = Math.random) {
     if (!day || foul || now < K.nextAt || !ready(m, now) || rnd() >= dt * 0.45) return { sim, m: o };
     const s = BANKS[Math.floor(rnd() * BANKS.length)], a = Math.atan2(s.x, s.z);
     h = { id: `h${K.visits + 1}`, phase: 'fishing', from: { x: r2(s.x + Math.sin(a) * 24), z: r2(s.z + Math.cos(a) * 24) }, to: { ...s }, x: s.x, z: s.z, start: now, end: now + FLY, came: now, until: now + (24 + rnd() * 24) * MIN };
-    return { sim, m: know({ ...o, heron: h }, { visits: K.visits + 1, last: now }) };
+    return { sim, m: know({ ...o, heron: h }, { visits: K.visits + 1, last: now, fear: r2(K.fear * 0.85) }) };
   }
-  if (now >= h.until || !day || foul) return { sim, m: leave(o, now, h.hit ? 30 : 48 + rnd() * 48) };
+  if (now >= h.until || !day || foul) return { sim, m: leave(o, now, h.hit ? 60 + rnd() * 40 : 96 + rnd() * 90) };
   if (now < h.end) return { sim, m: o };
   const p = life.pose(sim, now), hid = covered(p), at = { x: h.x, z: h.z }, d = hid ? 99 : d2(p, at);
   if (h.phase === 'eating') return { sim, m: o };
@@ -66,7 +66,7 @@ export function heronStep(sim, m, now, rnd = Math.random) {
   // ---- does it notice him? What moves, it sees. What keeps still it may look straight past
   const still = p.speed < 0.05 && !busy && p.mode !== 'walk', quill = m.quill && life.quillAt(now, sim.seed || 1337, sim.qctx || {}), guarded = (quill && !quill.asleep && d2(quill, p) < 3) || (m.fires || []).some((f) => alight(f) && d2(f, p) < 3.2);
   // he called out at it, or just called out: it looks up, and now and then thinks better of it
-  if (p.text && h.heard !== p.text && p.use === 'say' && d < 7) { h = { ...h, heard: p.text }; o = { ...o, heron: h }; if (rnd() < 0.12 + 0.3 * K.fear) return { sim, m: leave(say(o, now, `${NAME} heard him, and lifted off`), now, 40) }; }
+  if (p.text && h.heard !== p.text && p.use === 'say' && d < 7) { h = { ...h, heard: p.text }; o = { ...o, heron: h }; if (rnd() < 0.12 + 0.3 * K.fear) return { sim, m: leave(say(o, now, `${NAME} heard him, and lifted off`), now, 120) }; }
   if (d < REACH + 0.3 && !guarded && (h.strikes || 0) < 2 && !h.hit) {
     if (h.lost && now < h.lost) return { sim, m: o };
     // if he has only this moment seen it there is time for one thought first
@@ -94,7 +94,7 @@ export const about = (m, req, now) => { const h = here(m, now); if (!h || !h.see
 const ARMS = [[/\b(pointed|sharpened|sharp) (stick|branch|rod|pole)\b/i, 0.34, true], [/\b(axe|adze|club)\b/i, 0.32, false], [/\b(stick|branch|pole|rod|staff)\b/i, 0.24, true], [/\b(flake|blade|knife|flint)\b/i, 0.2, false], [/\b(stone|rock|pebble|cobble)\b/i, 0.16, false]];
 export function weaponOf(items, how, now = 0) {
   if (how === 'shoot') { const bow = items.find(isBow), arrow = items.find((i) => i !== bow && isArrow(i)) || items.find((i) => i !== bow && isSpear(i)); return bow && arrow ? { i: arrow, power: 0.3 * bite(arrow, now) * (arrow.fletch || isArrow(arrow) ? 1 : 0.5), reach: true, away: true } : null; }
-  { const s = items.find(isSpear); if (s) return { i: s, power: Math.min(0.62, 0.34 * bite(s, now)), reach: true, ...(how === 'throw' ? { away: true } : {}) }; }
+  { const s = items.find(isSpear); if (s) return { i: s, power: Math.min(0.5, 0.27 * bite(s, now)), reach: true, ...(how === 'throw' ? { away: true } : {}) }; }
   for (const [re, power, reach] of ARMS) { const i = items.find((x) => re.test(x.name || '')); if (i) return how === 'throw' ? { i, power: power * (/\b(stone|rock|pebble|cobble|spear)\b/i.test(i.name) ? 0.95 : 0.6) + (/\b(stone|rock|pebble|cobble)\b/i.test(i.name) ? 0.12 : 0), reach: true, away: true } : { i, power, reach }; }
   return how === 'fight' ? { i: null, power: 0.08, reach: false } : null;
 }
@@ -125,7 +125,7 @@ export function act(sim, m, req, items, now, rnd = Math.random) {
   if (rnd() < odds) {
     // the stone on the end takes a knock when it goes home
     const k = arm.i && !gone.length ? knock(arm.i, now, rnd, false) : null, edit = k ? { [arm.i.id]: k.patch } : {};
-    const sore = (h.sore || 0) + 0.35 + arm.power; if (sore >= 0.8 || rnd() < 0.35 + arm.power) return done(`He ${verb}, and it went home, under the wing. The bird screamed, a dreadful sound, and beat at the air, and went up, and he was still standing there.${lostIt}`, harden(drivenOff(met, now, rnd, 0.2 + arm.power * 0.5), 0.05), { used: gone, worn, edit, won: true });
+    const sore = (h.sore || 0) + 0.35 + arm.power; if (sore >= 1.1 || rnd() < 0.2 + arm.power * 0.7) return done(`He ${verb}, and it went home, under the wing. The bird screamed, a dreadful sound, and beat at the air, and went up, and he was still standing there.${lostIt}`, harden(drivenOff(met, now, rnd, 0.2 + arm.power * 0.5), 0.05), { used: gone, worn, edit, won: true });
     return done(`He ${verb}, and it struck. The bird leapt back with its feathers on end. It did not go.${lostIt}`, alarm({ ...met, heron: { ...met.heron, sore } }, now), { used: gone, worn, edit });
   }
   // missing it at close quarters is where it gets its turn
@@ -134,7 +134,7 @@ export function act(sim, m, req, items, now, rnd = Math.random) {
 }
 // it goes, and it remembers. Sometimes a feather is left lying
 function drivenOff(m, now, rnd, fear) {
-  const K = known(m), h = m.heron; let o = leave(m, now, 96 + rnd() * 96); o = know(o, { won: K.won + 1, fear: Math.min(0.9, K.fear + fear) });
+  const K = known(m), h = m.heron; let o = leave(m, now, 200 + rnd() * 160); o = know(o, { won: K.won + 1, fear: Math.min(0.9, K.fear + fear) });
   if (rnd() < 0.55 && o.hap && (o.lying || []).length < 9) o = { ...o, hap: { ...o.hap, n: o.hap.n + 1 }, lying: [...(o.lying || []), { id: `w${o.hap.n}`, of: 'heron-feather', name: 'a long grey feather', note: 'As long as his arm and stiff down the middle. It came off the tall grey bird.', at: now, uses: 0, goneAt: now + 200 * H, x: r2(h.x + 0.3), z: r2(h.z + 0.2), place: Object.keys(life.PLACES).filter((id) => !life.PLACES[id].wild && !['cafe', 'nook'].includes(id)).sort((a, b) => d2(life.PLACES[a], h) - d2(life.PLACES[b], h))[0], model: { v: 1, parts: [{ shape: 'cylinder', size: [0.028, 0.86, 0.028], pos: [0, 0.03, 0], rot: [0, 0, 1.5708], color: '#e4e0d4' }, { shape: 'box', size: [0.62, 0.012, 0.11], pos: [0.1, 0.03, 0.05], rot: [0, 0.05, 0], color: '#6f7a88' }, { shape: 'box', size: [0.6, 0.012, 0.08], pos: [0.11, 0.032, -0.05], rot: [0, -0.05, 0], color: '#8a94a1' }] } }] };
   return o;
 }
