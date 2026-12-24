@@ -1,101 +1,223 @@
 {
- "t": 1798136556086,
+ "t": 1798143804048,
  "pos": {
-  "name": "the burrow",
-  "x": 5.5,
-  "z": -4.5,
-  "uses": {
-   "nap": {
-    "doing": "napping in the burrow",
-    "minutes": 30,
-    "cooldown": 90,
-    "restores": {
-     "rest": 35,
-     "comfort": 10
-    }
-   }
-  }
+  "x": -12.120609889573647,
+  "z": -0.8033077204731061
  },
- "yaw": 2.256525837701183,
+ "yaw": -1.9685211336118487,
  "needs": {
-  "belly": 66.53920956228775,
-  "rest": 92.91362612689827,
-  "social": 79.32184712185334,
-  "curiosity": 97.14046407063798,
-  "comfort": 100
+  "belly": 68.27275400673221,
+  "rest": 82.37145540807025,
+  "social": 74.2457275327329,
+  "curiosity": 100,
+  "comfort": 99.184022571818
  },
  "cooldowns": {
-  "berrybush:pick": 1798131407781.0156,
+  "berrybush:pick": 1798147042231.7134,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798139641369.5327,
-  "wander": 1798130912904.8557,
-  "think": 1798137017426,
-  "workshop:workbench": 1798130526687.6316,
+  "shallows:forage": 1798143756449.7927,
+  "wander": 1798143214022.1726,
+  "think": 1798144921969.7544,
+  "workshop:workbench": 1798141877141.6833,
   "bugpatch:feed": 1798124523508.1316,
-  "cafe:browse": 1798129114337.6248,
+  "cafe:browse": 1798143992698.8726,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798133053700.662,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
-  "log:grub": 1798138543334.6785
+  "log:grub": 1798138543334.6785,
+  "burrow:nap": 1798138233390.211,
+  "shrine:offerings": 1798142442598.6294,
+  "touch:cmxudcq9e": 1798146048015.2517
  },
  "queue": [
   {
-   "a": "use",
-   "place": "burrow"
+   "a": "go",
+   "place": "hill"
+  },
+  {
+   "a": "think",
+   "text": "I will look at the violet caps, gills and stems closely, and not taste them until I know they are safe for a frog my size."
+  },
+  {
+   "a": "go",
+   "place": "workshop"
+  },
+  {
+   "a": "touch",
+   "thing": "clay drum"
   }
  ],
  "recent": [
-  "think",
-  "use:stream",
-  "think",
-  "use:log",
-  "use:shallows",
+  "wander",
   "go",
+  "think",
   "go",
-  "use:burrow"
+  "touch",
+  "go",
+  "use:cafe",
+  "go"
  ],
  "act": {
   "kind": "use",
-  "place": "burrow",
+  "place": "cafe",
   "segs": [
    {
-    "k": "do",
-    "start": 1798136373390.211,
-    "end": 1798136733390.211,
-    "at": {
-     "name": "the burrow",
-     "x": 5.5,
-     "z": -4.5,
+    "k": "walk",
+    "start": 1798143736595.4268,
+    "end": 1798143742075.0452,
+    "from": {
+     "x": -12.120609889573647,
+     "z": -0.8033077204731061
+    },
+    "to": {
+     "x": -6,
+     "z": 1.6
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798143742075.0452,
+    "end": 1798143743075.0452,
+    "from": {
+     "x": -6,
+     "z": 1.6
+    },
+    "to": {
+     "x": -5.2,
+     "z": 1.6
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798143743075.0452,
+    "end": 1798143744075.0452,
+    "from": {
+     "x": -5.2,
+     "z": 1.6
+    },
+    "to": {
+     "x": -4.4,
+     "z": 0.8
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798143744075.0452,
+    "end": 1798143745075.0452,
+    "from": {
+     "x": -4.4,
+     "z": 0.8
+    },
+    "to": {
+     "x": -4.4,
+     "z": -0.2
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798143745075.0452,
+    "end": 1798143746758.8323,
+    "from": {
+     "x": -4.4,
+     "z": -0.2
+    },
+    "to": {
+     "x": -4.75,
+     "z": -2.19
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798143746758.8323,
+    "end": 1798143748585.8098,
+    "from": {
+     "x": -4.75,
+     "z": -2.19
+    },
+    "to": {
+     "x": -6.74,
+     "z": -3.11
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798143748585.8098,
+    "end": 1798143750002.4766,
+    "from": {
+     "x": -6.74,
+     "z": -3.11
+    },
+    "to": {
+     "x": -8.1,
+     "z": -2.09
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798143750002.4766,
+    "end": 1798143751002.4766,
+    "from": {
+     "x": -8.1,
+     "z": -2.09
+    },
+    "to": {
+     "name": "the internet cafe",
+     "x": -9.1,
+     "z": -2.55,
      "uses": {
-      "nap": {
-       "doing": "napping in the burrow",
-       "minutes": 30,
-       "cooldown": 90,
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
        "restores": {
-        "rest": 35,
-        "comfort": 10
-       }
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798143751002.4766,
+    "end": 1798144051002.4766,
+    "at": {
+     "name": "the internet cafe",
+     "x": -9.1,
+     "z": -2.55,
+     "uses": {
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
       }
      }
     },
-    "planned": 360000,
-    "use": "wait",
-    "place": "burrow",
-    "doing": "settled in the burrow, out of the rain",
+    "planned": 300000,
+    "use": "browse",
+    "place": "cafe",
+    "doing": "at the cafe, looking things up",
     "restores": {
-     "comfort": 10
+     "curiosity": 35,
+     "social": 10
     },
-    "cooldownKey": "burrow:nap",
-    "cooldownMs": 1500000
+    "cooldownKey": "cafe:browse",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798136373390.211,
-  "end": 1798136733390.211,
+  "start": 1798143736595.4268,
+  "end": 1798144051002.4766,
   "intent": {
    "a": "use",
-   "place": "burrow"
+   "place": "cafe"
   }
  },
  "seed": 1337,
@@ -109,16 +231,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798136230762,
-  "kind": "drizzle",
-  "code": 51,
-  "tempC": 6.3,
-  "rainMm": 0.2,
-  "windKmh": 25,
-  "windFrom": 341,
-  "cloud": 91,
-  "day": false,
-  "humidity": 93,
+  "at": 1798143734136,
+  "kind": "overcast",
+  "code": 3,
+  "tempC": 6.2,
+  "rainMm": 0,
+  "windKmh": 26,
+  "windFrom": 332,
+  "cloud": 93,
+  "day": true,
+  "humidity": 77,
   "own": true
  },
  "things": [
@@ -152,7 +274,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798136543588,
+   "watered": 1798143801160,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -206,7 +328,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 27.2,
+    "wet": 41.4,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -609,14 +731,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798136543588,
+   "watered": 1798143801160,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 51.26378568957233,
+   "grown": 53.3047365082289,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798136543588,
+   "grownAt": 1798143801160,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1458,7 +1580,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 23.8,
+    "wet": 38.5,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1588,7 +1710,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 23.8,
+    "wet": 38.5,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1606,7 +1728,7 @@
   "youtube rain frog call recording": 34.5,
   "calls": 10,
   "sounds": 17.5,
-  "stones and sprouts": 89.52,
+  "stones and sprouts": 92.02,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
   "rain drums": 92.52,
@@ -1619,7 +1741,7 @@
   "drip sounds": 15,
   "drip and ripple sounds": 15,
   "plant fibres": 1.5,
-  "stone walls": 22.5,
+  "stone walls": 25,
   "drum tuning": 2.5,
   "clay setting": 10,
   "radio bells": 2.5
@@ -1646,16 +1768,12 @@
    "name": "rain drums"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
-  },
-  {
    "key": "drum sounds",
    "name": "drum sounds"
   },
   {
-   "key": "flint",
-   "name": "flint"
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "drip sounds",
@@ -1706,16 +1824,16 @@
    "name": "hedgehogs"
   },
   {
+   "key": "drum skins",
+   "name": "drum skins"
+  },
+  {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats"
   },
   {
    "key": "radio bells",
    "name": "radio bells"
-  },
-  {
-   "key": "drum skins",
-   "name": "drum skins"
   },
   {
    "key": "squeakers",
@@ -1749,7 +1867,8 @@
   "cmxwrhc9s": 1797840198861.9143,
   "cmxv19vsx": 1798073282661.4854,
   "cmxx51r2h": 1798014948305.615,
-  "cmxyz34fi": 1798030795774.682
+  "cmxyz34fi": 1798030795774.682,
+  "cmxudcq9e": 1798143348015.2517
  },
  "slow": 1,
  "taste": {
@@ -1758,35 +1877,36 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.67,
+ "flow": 0.7829173257129053,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "trip",
-   "where": "ridge",
-   "x": -18.28,
-   "z": -4.77,
-   "start": 1798133814728,
-   "end": 1798136587820.2717,
-   "mode": "sniff",
-   "label": "off on a long way round, further than usual"
+   "kind": "own",
+   "where": "hedge",
+   "x": 9.92,
+   "z": 11.02,
+   "start": 1798143734136,
+   "end": 1798144305032.3035,
+   "mode": "forage",
+   "label": "busy with an idea of his own",
+   "text": "Go along the bank to the purple caps under the beech roots and nose over them, one at a time, to see if they smell right."
   }
  },
  "ate": [
-  "berrybush",
-  "shallows",
   "bugpatch",
   "berrybush",
   "log",
-  "shallows"
+  "shallows",
+  "shallows",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 52,
+ "chill": 59,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream"
  ],
- "strain": 15,
+ "strain": 5,
  "walls": [
   {
    "x": -3.18,
@@ -1836,31 +1956,37 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 630.12,
+   "xp": 632.12,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 549.52,
+   "xp": 560.02,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 494.1,
+   "xp": 496.1,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 442.52,
+   "xp": 444.52,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 420.12,
+   "xp": 422.12,
+   "level": 5
+  },
+  {
+   "key": "drum sounds",
+   "name": "drum sounds",
+   "xp": 338.2,
    "level": 5
   },
   {
@@ -1870,45 +1996,33 @@
    "level": 5
   },
   {
-   "key": "drum sounds",
-   "name": "drum sounds",
-   "xp": 333.2,
-   "level": 5
-  },
-  {
-   "key": "flint",
-   "name": "flint",
-   "xp": 282.6,
-   "level": 5
-  },
-  {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 260.4,
+   "xp": 262.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 259,
+   "xp": 261,
    "level": 5
   },
   {
    "key": "clay setting",
    "name": "clay setting",
-   "xp": 227.6,
+   "xp": 235.6,
    "level": 5
   },
   {
    "key": "stone walls",
    "name": "stone walls",
-   "xp": 198.5,
+   "xp": 209,
    "level": 5
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 185.2,
+   "xp": 193.2,
    "level": 5
   },
   {
@@ -1926,13 +2040,13 @@
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 106.9,
+   "xp": 114.9,
    "level": 4
   },
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 97.7,
+   "xp": 100.7,
    "level": 3
   },
   {
@@ -1944,13 +2058,19 @@
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 47.4,
-   "level": 2
+   "xp": 55.4,
+   "level": 3
   },
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 31.2,
+   "xp": 39.2,
+   "level": 2
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "xp": 27,
    "level": 2
   },
   {
@@ -1963,12 +2083,6 @@
    "key": "radio bells",
    "name": "radio bells",
    "xp": 24.5,
-   "level": 2
-  },
-  {
-   "key": "drum skins",
-   "name": "drum skins",
-   "xp": 24,
    "level": 2
   },
   {
@@ -2002,5 +2116,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798136562657
+ "plannedAt": 1798143813779
 }

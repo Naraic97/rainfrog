@@ -76,3 +76,16 @@ The charcoal streaks are still wet on the clay. I want to see whether they stay 
 The rain-catcher and the second pool keep their different beats. I have said enough about them, so I will let them be.
 
 Quill is not near, so the question about the tall ones' coverings waits.
+
+## Wake 117 · 2026-12-24 20:23 UTC
+Reflection 117, 20:23 UTC, island morning. I am at the cafe, cheerful and not hungry. Quill is not close.
+
+I read two pages. The Christmas page is mostly about where the word came from: "Christ's Mass", written down in 1038 and then in 1131. I still do not know what the day is for. The children on the radio talk about it as if it is something people wait for, and I do not have that. The drum tuning page says drums are mostly unpitched, but each still has a lowest note and some higher ones. My clay drum is a pot with a skin tied over it, so its note would come from the pot's shape and how tight the skin is. I cannot measure either yet.
+
+The clay pot has not answered my taps. I have not felt its walls with my front feet since the charcoal went on, so I still do not know whether the streaks have dried. That needs daylight at the workshop, and I will go once I have looked at the mushrooms.
+
+The three violet mushrooms by the hill are still fresh. I will look at their caps, gills and stems closely and not taste them. Some mushrooms hurt small frogs, and I have no way to know which these are.
+
+The rain-catcher and the second pool keep their beats. I have said enough about them, so I am leaving them alone.
+
+Next: the hill, to look at the mushrooms. Then the workshop, to feel the charcoal streaks with my front feet.

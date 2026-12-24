@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "It leaves dark grey streaks on wet clay. I want to see whether they stay once the clay is dry.",
+   "why": "It leaves dark grey streaks on wet clay. I still need to see whether they stay once the clay is dry.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 116,
-   "mentions": 4,
+   "last": 117,
+   "mentions": 5,
    "history": [
     [
      113,
@@ -25,18 +25,110 @@
     [
      116,
      3
+    ],
+    [
+     117,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls",
+   "strength": 3,
+   "why": "I have only words about them, and I want to compare them with my croak.",
+   "first": 34,
+   "firstAt": "2026-12-20 05:16 UTC",
+   "last": 39,
+   "mentions": 6,
+   "history": [
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 3,
+   "why": "I want to match my own call to a real one.",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 39,
+   "mentions": 10,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
     ]
    ]
   },
   {
    "key": "drum skins",
    "name": "drum skins",
-   "strength": 3,
+   "strength": 2,
    "why": "The rain drum gives a low, soft sound when tapped. I want to know whether the open hole rings higher.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 116,
-   "mentions": 37,
+   "last": 117,
+   "mentions": 38,
    "history": [
     [
      37,
@@ -185,94 +277,286 @@
     [
      116,
      3
+    ],
+    [
+     117,
+     2
     ]
    ]
   },
   {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls",
-   "strength": 3,
-   "why": "I have only words about them, and I want to compare them with my croak.",
-   "first": 34,
-   "firstAt": "2026-12-20 05:16 UTC",
-   "last": 39,
-   "mentions": 6,
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "strength": 2,
+   "why": "Whether the soft leather stays bendy in the dry burrow.",
+   "first": 92,
+   "firstAt": "2026-12-23 01:44 UTC",
+   "last": 117,
+   "mentions": 27,
    "history": [
     [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     37,
+     92,
      3
     ],
     [
-     38,
+     93,
      3
     ],
     [
-     39,
+     94,
      3
+    ],
+    [
+     95,
+     3
+    ],
+    [
+     96,
+     3
+    ],
+    [
+     97,
+     3
+    ],
+    [
+     98,
+     3
+    ],
+    [
+     99,
+     3
+    ],
+    [
+     100,
+     3
+    ],
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     3
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     3
+    ],
+    [
+     105,
+     3
+    ],
+    [
+     106,
+     3
+    ],
+    [
+     107,
+     3
+    ],
+    [
+     108,
+     3
+    ],
+    [
+     109,
+     3
+    ],
+    [
+     110,
+     3
+    ],
+    [
+     111,
+     3
+    ],
+    [
+     112,
+     3
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     117,
+     2
     ]
    ]
   },
   {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "I want to match my own call to a real one.",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 39,
-   "mentions": 10,
+   "key": "clay setting",
+   "name": "clay setting",
+   "strength": 2,
+   "why": "Whether the pot has set enough to ring in the light.",
+   "first": 103,
+   "firstAt": "2026-12-23 20:17 UTC",
+   "last": 117,
+   "mentions": 15,
    "history": [
     [
-     10,
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
      3
     ],
     [
-     17,
+     106,
      3
     ],
     [
-     33,
-     4
-    ],
-    [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     36,
+     107,
      3
     ],
     [
-     37,
+     108,
      3
     ],
     [
-     38,
+     109,
+     1
+    ],
+    [
+     111,
+     1
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     117,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "A drum's lowest note may come from its shape and skin. I have not measured mine yet.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 117,
+   "mentions": 14,
+   "history": [
+    [
+     101,
      3
     ],
     [
-     39,
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
      3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     117,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Three fresh ones by the hill, named by Quill. Looking first, tasting never until I know they are safe.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 117,
+   "mentions": 1,
+   "history": [
+    [
+     117,
+     2
     ]
    ]
   },
@@ -449,118 +733,6 @@
    ]
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
-   "strength": 2,
-   "why": "The leather is still soft. Drying is the open test.",
-   "first": 92,
-   "firstAt": "2026-12-23 01:44 UTC",
-   "last": 116,
-   "mentions": 25,
-   "history": [
-    [
-     92,
-     3
-    ],
-    [
-     93,
-     3
-    ],
-    [
-     94,
-     3
-    ],
-    [
-     95,
-     3
-    ],
-    [
-     96,
-     3
-    ],
-    [
-     97,
-     3
-    ],
-    [
-     98,
-     3
-    ],
-    [
-     99,
-     3
-    ],
-    [
-     100,
-     3
-    ],
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     3
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     3
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
-     3
-    ],
-    [
-     109,
-     3
-    ],
-    [
-     110,
-     3
-    ],
-    [
-     111,
-     3
-    ],
-    [
-     112,
-     3
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ]
-   ]
-  },
-  {
    "key": "radio bells",
    "name": "radio bells",
    "strength": 2,
@@ -581,70 +753,6 @@
     [
      111,
      2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "clay setting",
-   "name": "clay setting",
-   "strength": 2,
-   "why": "Air-drying sets clay firm. Whether it goes soft again when wet is still open.",
-   "first": 103,
-   "firstAt": "2026-12-23 20:17 UTC",
-   "last": 116,
-   "mentions": 13,
-   "history": [
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
-     3
-    ],
-    [
-     109,
-     1
-    ],
-    [
-     111,
-     1
     ],
     [
      112,
@@ -897,70 +1005,6 @@
     [
      113,
      3
-    ],
-    [
-     114,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "The flat stones might ring different notes, which could become a chime.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 114,
-   "mentions": 13,
-   "history": [
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
     ],
     [
      114,
@@ -3623,22 +3667,17 @@
  ],
  "wants": [
   {
-   "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
-   "first": 112,
-   "last": 116
+   "text": "to look closely at the three violet mushrooms by the hill, from near, before I think about tasting one",
+   "first": 117,
+   "last": 117
   },
   {
-   "text": "to look closely at the hollow end of the hedgehog spine somewhere warm",
-   "first": 116,
-   "last": 116
+   "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
+   "first": 112,
+   "last": 117
   }
  ],
  "pastWants": [
-  {
-   "text": "to find out whether my croak sounds anything like a real rain frog",
-   "first": 29,
-   "last": 39
-  },
   {
    "text": "to find out which seeds might grow into something I know",
    "first": 23,
@@ -3733,6 +3772,11 @@
    "text": "to hear the bells on the radio up close, to see whether they come after the same kind of talk",
    "first": 109,
    "last": 115
+  },
+  {
+   "text": "to look closely at the hollow end of the hedgehog spine somewhere warm",
+   "first": 116,
+   "last": 116
   }
  ]
 }
