@@ -174,7 +174,7 @@ test('the starting page itself passes the engine\'s own checks', async () => {
   const { checkContent, checkPath } = await import(path.join(REPO, 'engine/wake.mjs'));
   assert.equal(checkPath('docs/index.html'), null);
   for (const f of ['index.html', 'frog.js', 'world.js', 'ui.js', 'things.json']) {
-    assert.equal(checkContent('docs/' + f, r(REPO, 'docs/' + f)), null, f);
+    if (checkPath('docs/' + f, ['more_hands'], 111, []) === null) assert.equal(checkContent('docs/' + f, r(REPO, 'docs/' + f), 60_000), null, f); // the ones that are his to change, at the size he may write
   }
 });
 
@@ -224,7 +224,7 @@ test('Gemini is tried first: request shape is right, default model is used, repl
   assert.match(q.body.systemInstruction.parts[0].text, /small rain frog/);
   const shownPrompt = q.body.contents[0].parts[0].text;
   assert.match(shownPrompt, /Reflection number 1/);
-  assert.match(shownPrompt, /export function makeFrog/, 'the frog can see its own body code');
+  assert.match(shownPrompt, /docs\/world\.js/, 'the frog is told of the files of his world');
   assert.match(r(d, 'docs/memory/journal.md'), /hello from a model/);
 });
 

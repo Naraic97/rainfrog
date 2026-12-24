@@ -47,7 +47,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/flies.js') return 'docs/flies.js draws the flying insects it hunts and cannot be changed';
   if (p === 'docs/frog.js') return 'docs/frog.js is your own body and cannot be changed. Make new things and places in docs/things/ instead';
-  if (p === 'docs/blocks.js' || p === 'docs/drawn.js' || p === 'docs/reeds.js' || p === 'docs/folk.js' || p === 'docs/den.js' || p === 'docs/owl.js' || p === 'docs/growth.js' || p === 'docs/stance.js' || p === 'docs/fish.js' || p === 'docs/chat.js' || p === 'docs/face.js' || p === 'docs/bubbles.js' || p === 'docs/handmade.js' || p === 'docs/portrait.js' || p === 'docs/pointing.js' || p === 'docs/workfx.js' || p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || ['docs/music.js', 'docs/synth.js', 'docs/playing.js', 'docs/instrumodels.js', 'docs/musicui.js', 'docs/ropes.js', 'docs/pots.js'].includes(p) || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/home.js' || p === 'docs/plants.js' || p === 'docs/critters.js' || p === 'docs/water.js' || p === 'docs/trees.js' || p === 'docs/handling.js' || p === 'docs/screen.js' || p === 'docs/firefx.js' || p === 'docs/flutter.js' || p === 'docs/art.js' || p === 'docs/wilds.js' || p === 'docs/interests.js' || p === 'docs/mirror.js' || p === 'docs/stream.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
+  if (p === 'docs/blocks.js' || p === 'docs/drawn.js' || p === 'docs/reeds.js' || p === 'docs/folk.js' || p === 'docs/den.js' || p === 'docs/owl.js' || p === 'docs/growth.js' || p === 'docs/stance.js' || p === 'docs/fish.js' || p === 'docs/chat.js' || p === 'docs/face.js' || p === 'docs/bubbles.js' || p === 'docs/handmade.js' || p === 'docs/portrait.js' || p === 'docs/pointing.js' || p === 'docs/workfx.js' || p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || ['docs/music.js', 'docs/synth.js', 'docs/playing.js', 'docs/instrumodels.js', 'docs/musicui.js', 'docs/ropes.js', 'docs/pots.js', 'docs/leanstate.js', 'docs/groundmesh.js', 'docs/giftbox.js'].includes(p) || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/home.js' || p === 'docs/plants.js' || p === 'docs/critters.js' || p === 'docs/water.js' || p === 'docs/trees.js' || p === 'docs/handling.js' || p === 'docs/screen.js' || p === 'docs/firefx.js' || p === 'docs/flutter.js' || p === 'docs/art.js' || p === 'docs/wilds.js' || p === 'docs/interests.js' || p === 'docs/mirror.js' || p === 'docs/stream.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/creations.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
   if (p === 'docs/sounds.json' && skills) {
@@ -79,12 +79,15 @@ function syntaxCheckScript(code, asModule) {
   }
 }
 
+const CREDITS = ['https://xeno-canto.org/1162628', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'];
 export function checkContent(p, text, maxBytes = LIMITS.maxFileBytes, skills = null) {
   const ext = path.posix.extname(p).toLowerCase();
   if (!text.trim()) return 'file is empty';
   if (Buffer.byteLength(text) > maxBytes) return `file is over ${maxBytes} bytes`;
 
-  for (const m of text.matchAll(/https?:\/\/([^\s"'<>)\/\\]+)/gi)) {
+  // the credit for the recording of the real rain frog has to stay on the page, and it links to two places outside. Those two, whole, and no others
+  const looked = p === 'docs/index.html' ? CREDITS.reduce((t, c) => t.split(`href="${c}"`).join('href=""'), text) : text;
+  for (const m of looked.matchAll(/https?:\/\/([^\s"'<>)\/\\]+)/gi)) {
     if (m[1].toLowerCase() !== 'www.w3.org') return `external address ${m[1]} is not allowed`;
   }
   if (/["'(]\s*\/\/[a-z0-9-]+\.[a-z]{2,}/i.test(text)) return 'external address is not allowed';

@@ -1,0 +1,48 @@
+# Every two hours: is Mizzle stuck, idle or broken? If so it is written in one issue, "Mizzle watch". He never reads it: he only reads issues the owner writes.
+# The same sort of finding is not written down again for eight hours.
+name: watch
+on:
+  schedule:
+    - cron: '37 */2 * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Look him over
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          URL: https://rainfrog-mind.rainfrog-92634a.workers.dev/state
+        run: |
+          python3 - <<'PY'
+          import json, os, re, time, urllib.request
+          API = 'https://api.github.com/repos/' + os.environ['REPO']
+          def gh(path, body=None, method=None):
+              r = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None, method=method, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'User-Agent': 'rainfrog-watch'})
+              return json.load(urllib.request.urlopen(r, timeout=30))
+          try:
+              found = json.load(urllib.request.urlopen(urllib.request.Request(os.environ['URL'], headers={'User-Agent': 'rainfrog-watch'}), timeout=60)).get('watch') or []
+          except Exception as e:
+              found = [{'key': 'offline', 'text': f'His always-on part did not answer ({type(e).__name__}).'}]
+          print(json.dumps(found, indent=1, ensure_ascii=False))
+          if not found: raise SystemExit
+          mine = [i for i in gh('/issues?state=open&per_page=50') if i['title'] == 'Mizzle watch' and i['user']['login'] == 'github-actions[bot]']
+          body = mine[0]['body'] if mine else ''
+          m = re.search(r'<!-- told (\{.*?\}) -->', body or ''); told = json.loads(m.group(1)) if m else {}
+          now = int(time.time()); sort = lambda f: f['key'].split(':')[0]
+          new = [f for f in found if now - told.get(sort(f), 0) > 8 * 3600]
+          if not new: raise SystemExit
+          told.update({sort(f): now for f in new}); safe = lambda t: t.replace('@', '@\u200b').replace('<', '&lt;')
+          text = '\n'.join('- ' + safe(f['text']) for f in new)
+          head = 'Things that look off with Mizzle, for the people looking after him. He never reads this. Close it whenever you like and a new one starts when there is something to say.\n\nTell Claude about any of these and it can look into it.\n\n'
+          full = head + ('' if mine else '**First seen**\n' + text + '\n\n') + (re.sub(r'<!-- told .*? -->', '', body[len(head):]).strip() + '\n\n' if mine and body.startswith(head) else '') + '<!-- told ' + json.dumps(told) + ' -->'
+          if mine:
+              gh(f"/issues/{mine[0]['number']}/comments", {'body': text}); gh(f"/issues/{mine[0]['number']}", {'body': full}, 'PATCH')
+          else: gh('/issues', {'title': 'Mizzle watch', 'body': full})
+          PY

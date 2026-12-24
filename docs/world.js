@@ -1,46 +1,48 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzzzzzp';
-import * as life from './life.js?v=20261221zzzzzzp';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzp';
-import { makeWeather } from './weather.js?v=20261221zzzzzzp';
-import { makeCritters } from './critters.js?v=20261221zzzzzzp';
-import { makeHome } from './home.js?v=20261221zzzzzzp';
-import { makeCreations } from './creations.js?v=20261221zzzzzzp';
-import { makeFish } from './fish.js?v=20261221zzzzzzp';
-import { makeStance, makeGroundShadow, slopeAt, footing } from './stance.js?v=20261221zzzzzzp';
-import { makeVisitors } from './folk.js?v=20261221zzzzzzp';
-import { makeTalk } from './chat.js?v=20261221zzzzzzp';
-import { makePointing } from './pointing.js?v=20261221zzzzzzp';
-import './portrait.js?v=20261221zzzzzzp';
-import { makeQuill } from './quill.js?v=20261221zzzzzzp';
-import './voice.js?v=20261221zzzzzzp';
-import './inspect.js?v=20261221zzzzzzp';
-import * as solidMod from './solid.js?v=20261221zzzzzzp';
+import { makeFrog } from './frog.js?v=20261221zzzzzzq';
+import * as life from './life.js?v=20261221zzzzzzq';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzq';
+import { makeWeather } from './weather.js?v=20261221zzzzzzq';
+import { makeCritters } from './critters.js?v=20261221zzzzzzq';
+import { makeHome } from './home.js?v=20261221zzzzzzq';
+import { makeCreations } from './creations.js?v=20261221zzzzzzq';
+import { makeFish } from './fish.js?v=20261221zzzzzzq';
+import { makeStance, makeGroundShadow, slopeAt, footing } from './stance.js?v=20261221zzzzzzq';
+import { makeVisitors } from './folk.js?v=20261221zzzzzzq';
+import { makeTalk } from './chat.js?v=20261221zzzzzzq';
+import { makePointing } from './pointing.js?v=20261221zzzzzzq';
+import './portrait.js?v=20261221zzzzzzq';
+import { makeQuill } from './quill.js?v=20261221zzzzzzq';
+import './voice.js?v=20261221zzzzzzq';
+import './inspect.js?v=20261221zzzzzzq';
+import * as solidMod from './solid.js?v=20261221zzzzzzq';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut, roomBy } = solidMod;
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, POND, streamAt } from './terrain.js?v=20261221zzzzzzp';
-import { makePond } from './pond.js?v=20261221zzzzzzp';
-import { makeFlutter } from './flutter.js?v=20261221zzzzzzp';
-import { tickWater } from './water.js?v=20261221zzzzzzp';
-import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzp';
-import { makeStream, streamTint } from './stream.js?v=20261221zzzzzzp';
-import { makeMirror } from './mirror.js?v=20261221zzzzzzp';
-import { makeWilds, tint as wildTint } from './wilds.js?v=20261221zzzzzzp';
-import { freeSide } from './screen.js?v=20261221zzzzzzp';
-import { makeFireFx } from './firefx.js?v=20261221zzzzzzp';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzp';
-import { makeHandling } from './handling.js?v=20261221zzzzzzp';
-import { makePlaying } from './playing.js?v=20261221zzzzzzp';
-import { makeTrees } from './trees.js?v=20261221zzzzzzp';
-import { makeFlora, pathDistance } from './flora.js?v=20261221zzzzzzp';
-import { makeFlies } from './flies.js?v=20261221zzzzzzp';
-import { isNamed } from './handmade.js?v=20261221zzzzzzp';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzp';
-import { makeBubbles } from './bubbles.js?v=20261221zzzzzzp';
-import { faceOf } from './face.js?v=20261221zzzzzzp';
-import './picture.js?v=20261221zzzzzzp';
+import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzq';
+import { makePond } from './pond.js?v=20261221zzzzzzq';
+import { makeFlutter } from './flutter.js?v=20261221zzzzzzq';
+import { tickWater } from './water.js?v=20261221zzzzzzq';
+import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzq';
+import { makeStream } from './stream.js?v=20261221zzzzzzq';
+import { makeMirror } from './mirror.js?v=20261221zzzzzzq';
+import { makeWilds } from './wilds.js?v=20261221zzzzzzq';
+import { freeSide } from './screen.js?v=20261221zzzzzzq';
+import { makeFireFx } from './firefx.js?v=20261221zzzzzzq';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzq';
+import { makeHandling } from './handling.js?v=20261221zzzzzzq';
+import { makePlaying } from './playing.js?v=20261221zzzzzzq';
+import { makeTrees } from './trees.js?v=20261221zzzzzzq';
+import { makeFlora } from './flora.js?v=20261221zzzzzzq';
+import { makeFlies } from './flies.js?v=20261221zzzzzzq';
+import { isNamed } from './handmade.js?v=20261221zzzzzzq';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzq';
+import { makeBubbles } from './bubbles.js?v=20261221zzzzzzq';
+import { faceOf } from './face.js?v=20261221zzzzzzq';
+import { readState } from './leanstate.js?v=20261221zzzzzzq';
+import { makeGround } from './groundmesh.js?v=20261221zzzzzzq';
+import './picture.js?v=20261221zzzzzzq';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -64,44 +66,8 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(4, 8, 5);
 scene.add(sun);
 
-// the ground: a grid of points lifted by terrain.js, shaded so hills, banks and the pond read at a glance
-const R = life.ISLAND_RADIUS + 1;
-const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 200, 200);
-groundGeo.rotateX(-Math.PI / 2);
-{
-  const pos = groundGeo.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i), z = pos.getZ(i);
-    const r = Math.hypot(x, z);
-    if (r > R) { x *= R / r; z *= R / r; pos.setX(i, x); pos.setZ(i, z); } // square corners fold into a round edge
-    const h = heightAt(x, z);
-    pos.setY(i, h);
-    // greener in the low ground, paler and drier on the tops, sandy at the pond, darker under the water
-    const dp = Math.hypot(x - POND.x, z - POND.z);
-    const hill = Math.min(1, Math.max(0, h / 1.6));
-    c.setRGB(1.02 - 0.12 * hill + (Math.sin(x * 0.9) * Math.cos(z * 0.8)) * 0.03, 1.0 + 0.05 * hill, 0.98 - 0.1 * hill);
-    if (dp < POND.r + 1.0) { const s = Math.min(1, Math.max(0, (POND.r + 1.0 - dp) / 1.2)); c.r += 0.28 * s; c.g += 0.05 * s; c.b -= 0.12 * s; }
-    if (h < -0.15) { const d = Math.min(1, -h / 0.7); c.multiplyScalar(1 - 0.35 * d); }
-    wildTint(c, x, z, Math.min(r, R)); streamTint(c, x, z);
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  groundGeo.computeVertexNormals();
-  const nor = groundGeo.attributes.normal;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i), h = pos.getY(i);
-    const slope = 1 - nor.getY(i); // 0 on the flat, larger on steep ground
-    let r = col[i * 3], g = col[i * 3 + 1], b = col[i * 3 + 2];
-    if (slope > 0.06 && h > -0.1) { const s = Math.min(1, (slope - 0.06) / 0.16); r += (0.98 - r) * s * 0.5 - 0.05 * s; g += (0.86 - g) * s * 0.5 - 0.1 * s; b += (0.8 - b) * s * 0.55 - 0.12 * s; }
-    const pd = pathDistance(x, z);
-    if (pd < 0.75 && h > -0.1) { const s = Math.min(1, (0.75 - pd) / 0.35); r += (1.22 - r) * s * 0.7; g += (0.98 - g) * s * 0.7; b += (0.72 - b) * s * 0.7; }
-    col[i * 3] = r; col[i * 3 + 1] = g; col[i * 3 + 2] = b;
-  }
-  groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-
-}
-const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ color: 0x9fb592, roughness: 1, vertexColors: true }));
+// the ground (groundmesh.js)
+const R = life.ISLAND_RADIUS + 1, ground = makeGround(THREE);
 scene.add(ground);
 // the rim and underside, so the island looks like a thick slab of turf
 const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x7d6a52, roughness: 1, side: THREE.DoubleSide }));
@@ -193,9 +159,8 @@ async function loadSnapshot() {
   // the always-on body is the truth when it exists; the file written at each wake is the fallback
   if (mindUrl) {
     try {
-      const r = await fetch(mindUrl + '/state', { cache: 'no-store' });
-      if (r.ok) {
-        const d = await r.json();
+      const d = await readState(mindUrl);
+      if (d) {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
           creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs());
@@ -251,7 +216,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzp'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzq'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();

@@ -591,7 +591,7 @@ export async function fetchGifts(env = process.env) {
     if (!r.ok) return [];
     const issues = await r.json();
     return issues
-      .filter((i) => !i.pull_request && i.user && i.user.login === owner)
+      .filter((i) => !i.pull_request && i.user && i.user.login === owner && !/^\s*mizzle watch\b/i.test(i.title || ''))
       .slice(0, 4)
       .map((i) => ({ file: `gift #${i.number}`, number: i.number, text: `${i.title}\n${i.body || ''}`.trim().slice(0, 1500) }));
   } catch { return []; }

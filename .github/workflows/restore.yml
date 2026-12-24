@@ -1,0 +1,51 @@
+# Putting Mizzle back to how he was at an earlier time. Nothing here happens by itself: it is started by hand on the Actions page, and only
+# puts a copy back when its name is given AND the word RESTORE is typed in full. How he is just before is always kept first, so it can be undone.
+name: restore
+on:
+  workflow_dispatch:
+    inputs:
+      copy:
+        description: 'Leave empty to just list the copies. To put one back, its name (like s1a2b3c4)'
+        required: false
+        default: ''
+      word:
+        description: 'To put it back, type RESTORE'
+        required: false
+        default: ''
+permissions: {}
+concurrency:
+  group: restore
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List the copies, or put one back
+        env:
+          KEY: ${{ secrets.GIFT_KEY }}
+          COPY: ${{ inputs.copy }}
+          WORD: ${{ inputs.word }}
+          URL: https://rainfrog-mind.rainfrog-92634a.workers.dev
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.request, urllib.error
+          def ask(path, **body):
+              r = urllib.request.Request(os.environ['URL'] + path, data=json.dumps({'key': os.environ['KEY'], **body}).encode(), headers={'Content-Type': 'application/json', 'User-Agent': 'rainfrog-restore'})
+              try: return json.load(urllib.request.urlopen(r, timeout=60))
+              except urllib.error.HTTPError as e:
+                  try: return json.load(e)
+                  except Exception: return {'error': f'HTTP {e.code}'}
+          when = lambda t: time.strftime('%a %d %b %H:%M UTC', time.gmtime(t / 1000))
+          out, copy, word = [], os.environ['COPY'].strip(), os.environ['WORD'].strip()
+          got = ask('/saves')
+          if 'error' in got: sys.exit(got['error'])
+          out.append('| name | when | thoughts | things made |\n|---|---|---|---|')
+          for s in got['saves']: out.append(f"| `{s['id']}` | {when(s['at'])}{' (just before a restore)' if s['why'] == 'before' else ''} | {s['thoughts']} | {s['made']} |")
+          bad = None
+          if copy:
+              r = ask('/restore', id=copy, word=word)
+              if 'error' in r: bad = r['error']; out.append('\n**' + bad + '**')
+              else: out.append(f"\n**He is back to how he was on {when(r['restored']['at'])}.** How he was until now is kept as `{(r['before'] or {}).get('id', 'nothing')}`, if you want to go back.")
+          text = '\n'.join(out); print(text); open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write('## Copies of Mizzle\n' + text + '\n')
+          if bad: sys.exit(1)
+          PY

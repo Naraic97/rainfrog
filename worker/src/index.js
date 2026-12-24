@@ -8,6 +8,9 @@ import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, try
 import { wildFrogStep } from './wildfrog.js';
 import { lookBack } from './trip.js';
 import { worldStep } from './worldstep.js';
+import { saveStep, listSaves, restore } from './saves.js';
+import { lookOver } from './watcher.js';
+import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
 import { drawStep, artWeather } from './art.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes } from './quill.js';
@@ -120,6 +123,7 @@ export class Frog {
     m = { ...m, health: healthSnapshot() };
     await s.put('sim', sim);
     await s.put('mind', m);
+    try { await saveStep(s, sim, m, now); } catch (e) { console.error('no copy was kept this time', e); }
     return { sim, m, now };
   }
 
@@ -159,10 +163,20 @@ export class Frog {
     if (request.method === 'POST' && url.pathname === '/offer') return this.locked(() => this.receiveOffer(request));
     if (request.method === 'POST' && url.pathname === '/tell-quill') return this.locked(() => this.receiveTellQuill(request));
     if (request.method === 'POST' && url.pathname === '/offer-quill') return this.locked(() => this.receiveOfferQuill(request));
+    if (request.method === 'POST' && (url.pathname === '/saves' || url.pathname === '/restore')) return this.locked(() => this.copies(request, url.pathname));
     // a light read for the page: advance the body, never call the model from here
     const { sim, m } = await this.snapshot();
-    if (url.pathname === '/state') { const now = Date.now(); return json({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now) }); }
+    if (url.pathname === '/state') { const now = Date.now(); let watch = []; try { watch = lookOver(sim, m, now); } catch (e) { console.error('could not look him over', e); } return new Response(leaner({ ...publicState(sim, m, now), ...workshopPublic(sim, m, now), ...quillPublic(m, now), watch }, url.searchParams.get('have')), { headers: { 'Content-Type': 'application/json', ...CORS } }); }
     return json({ ok: true });
+  }
+
+  // the copies of him: what there is, and putting one back. Only for the owner, and nothing on the page asks for it
+  async copies(request, what) {
+    if (!this.env.GIFT_KEY) return json({ error: 'There is no passphrase set, so this stays shut.' }, 503);
+    let body; try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
+    { const no = this.barred(request, body); if (no) return no; } const s = this.state.storage;
+    if (what === '/saves') return json({ saves: await listSaves(s) });
+    const r = await restore(s, String(body.id || ''), body.word, Date.now()); return json(r, r.error ? 400 : 200);
   }
 
   // wrong guesses are counted: after a few from one place it has to wait, longer each time. The right one clears it
@@ -302,7 +316,7 @@ export default {
       if (text.length > 700_000) return json({ error: 'That picture is too big.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json', 'x-from': request.headers.get('CF-Connecting-IP') || 'unknown' } }));
     }
-    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/wish-reply' || url.pathname === '/offer' || url.pathname === '/tell-quill' || url.pathname === '/offer-quill')) {
+    if (request.method === 'POST' && (url.pathname === '/gift' || url.pathname === '/grant' || url.pathname === '/wish-reply' || url.pathname === '/offer' || url.pathname === '/tell-quill' || url.pathname === '/offer-quill' || url.pathname === '/saves' || url.pathname === '/restore')) {
       const text = await request.text();
       if (text.length > 4000) return json({ error: 'That is too long.' }, 413);
       return stub.fetch(new Request(new URL(url.pathname, request.url), { method: 'POST', body: text, headers: { 'Content-Type': 'application/json', 'x-from': request.headers.get('CF-Connecting-IP') || 'unknown' } }));
@@ -321,7 +335,7 @@ export default {
       } catch (e) { return json({ error: String(e.message || e).slice(0, 160) }); }
     }
     if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
-    return stub.fetch(new Request(new URL('/state', request.url), { method: 'GET' }));
+    return stub.fetch(new Request(new URL(`/state${url.searchParams.has('have') ? `?have=${encodeURIComponent(url.searchParams.get('have').slice(0, 4000))}` : ''}`, request.url), { method: 'GET' }));
   },
   async scheduled(event, env, ctx) {
     const stub = env.FROG.get(env.FROG.idFromName('frog'));

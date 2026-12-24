@@ -3932,3 +3932,33 @@ test('a pot he hollowed out of clay is drawn from what is so of it, and nothing 
   const long = howOf(`I will ${'press the clay again and '.repeat(12)}`); assert.ok(long.length < 190 && /\w…$/.test(long));
   const m = whenceStep({ events: [], tries: [{ made: ['crude clay pot'], intent: 'then pinch a hollow pot from the soft clay, to see whether it rings' }], pack: [{ ...pot, made: true, at: 5, src: { by: 'made', at: 5, how: 'then pinch a hollow pot from the soft clay, to see whether i' } }] }); assert.match(m.pack[0].src.how, /^when he set out to pinch .* whether it rings$/); assert.equal(m.pack[0].src.at, 5);
 });
+
+test('copies of him are kept, a broken him is never kept, and one can be put back and that undone', async () => {
+  const S = await import('./src/saves.js'), box = new Map(), st = { get: async (k) => structuredClone(box.get(k)), put: async (k, v) => { box.set(k, structuredClone(v)); }, delete: async (k) => { box.delete(k); } };
+  const H = 3600_000, t0 = Date.UTC(2026, 11, 1), sim = { ...life.initialState(t0, 3, []) }, m = { ...brain.emptyMind(), started: t0, name: 'Mizzle' };
+  for (let k = 0; k < 24 * 20; k++) { const now = t0 + k * H; await S.saveStep(st, { ...sim, t: now }, { ...m, lessons: [{ text: `n${k}` }] }, now); }
+  const list = await S.listSaves(st); assert.ok(list.length >= 14 && list.length <= 18, `${list.length}`); assert.equal([...box.keys()].filter((k) => k.endsWith(':mind')).length, list.length); assert.ok(list[0].at - list.at(-1).at > 8 * 24 * H);
+  assert.equal(await S.save(st, { ...sim, pos: null }, m, t0), null); assert.equal(await S.save(st, sim, { ...m, thoughts: null }, t0), null);
+  const end = t0 + 480 * H; await st.put('sim', sim); await st.put('mind', { ...m, name: 'Now' }); const old = list.at(-1);
+  for (const w of ['', 'restore', 'yes', undefined]) assert.match((await S.restore(st, old.id, w, end)).error, /Nothing was changed/); assert.match((await S.restore(st, 'nope', 'RESTORE', end)).error, /no copy/); assert.equal((await st.get('mind')).name, 'Now');
+  const r = await S.restore(st, old.id, 'RESTORE', end); assert.ok(r.ok); assert.equal((await st.get('mind')).name, 'Mizzle'); assert.equal(r.before.why, 'before');
+  await S.restore(st, r.before.id, 'RESTORE', end + 60000); assert.equal((await st.get('mind')).name, 'Now');
+});
+test('putting a copy back asks for the passphrase first', async () => {
+  const { Frog } = await import('./src/index.js'); const box = new Map(), f = new Frog({ storage: { get: async (k) => box.get(k), put: async (k, v) => box.set(k, v), delete: async (k) => box.delete(k), getAlarm: async () => 1, setAlarm: async () => {} } }, { GIFT_KEY: 'right' });
+  const ask = (p, b) => f.fetch(new Request(`https://frog${p}`, { method: 'POST', body: JSON.stringify(b) }));
+  assert.equal((await ask('/saves', { key: 'wrong' })).status, 401); assert.equal((await ask('/restore', { key: 'wrong', id: 'a', word: 'RESTORE' })).status, 401); assert.deepEqual(await (await ask('/saves', { key: 'right' })).json(), { saves: [] }); assert.equal((await ask('/restore', { key: 'right', id: 'a' })).status, 400);
+});
+test('the ways he goes wrong are noticed, by the people who watch and never by him', async () => {
+  const { lookOver } = await import('./src/watcher.js'), now = T0 + 9 * 3600_000, sim = { ...life.initialState(now, 3, []), t: now }, M = 60_000;
+  const say = ['I will pinch a hollow pot from the big heap of soft clay and see whether it rings.', 'First I will empty the pack, and then I will pinch the hollow pot from the soft clay heap.', 'I will set the feather down, then pinch a hollow pot from the heap of soft clay.', 'Then I will pinch the pot, hollow, from the big heap of clay.', 'I will pinch a hollow pot from the heap of soft clay now.'];
+  const m = { ...brain.emptyMind(), started: 1, thoughts: say.map((text, i) => ({ at: now - (75 - i * 15) * M, text })) }, got = lookOver(sim, m, now); assert.ok(got.some((x) => /^stuck:/.test(x.key) && /5 times/.test(x.text)), JSON.stringify(got));
+  assert.ok(!lookOver(sim, { ...m, tries: [{ at: now - 5 * M, intent: 'pinch a hollow pot from the soft clay heap', names: ['a heap of soft clay'] }] }, now).some((x) => /^stuck:/.test(x.key)), 'once it is done it is no longer said');
+  assert.deepEqual(lookOver(sim, { ...brain.emptyMind(), thoughts: [{ at: now - M, text: 'The rain has a soft sound today.' }] }, now), []);
+  const p = brain.buildPrompt(sim, m, now, 3, {}, env()); assert.doesNotMatch(p.system + p.user, /said much the same thing/);
+});
+test('the page is only sent what has changed', async () => {
+  const { leaner } = await import('./src/lean.js'), s = { now: 1, a: 'x'.repeat(900), b: Array.from({ length: 90 }, (_, i) => ({ i, t: 'é"' })), none: undefined }; assert.deepEqual(JSON.parse(leaner(s, null)), JSON.parse(JSON.stringify(s)));
+  let sent = 0, cur = s; const was = globalThis.fetch; globalThis.fetch = async (u) => { const t = leaner(cur, new URL(u).searchParams.get('have')); sent = t.length; return new Response(t); };
+  try { const { readState } = await import('../docs/leanstate.js'); const bare = (x) => JSON.parse(JSON.stringify(x)); assert.deepEqual(bare(await readState('https://w')), bare({ ...s, _marks: undefined, _same: undefined })); const first = sent; const two = await readState('https://w'); two.b.length = 0; assert.ok(sent < first / 5); cur = { ...s, now: 3, a: 'y'.repeat(900) }; assert.deepEqual(bare(await readState('https://w')), bare(cur)); } finally { globalThis.fetch = was; }
+});
