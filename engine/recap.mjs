@@ -61,6 +61,11 @@ export function keep(kept, events, since, now) {
   return [...all.values()].sort((a, b) => a.t - b.t).slice(-KEPT);
 }
 
+// trying the same thing again and having it go the same way is one thing that he did several times
+const words = (t) => new Set(String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3));
+const alike = (a, b) => { const A = words(a), B = words(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n += 1; return n / Math.min(A.size, B.size) >= 0.5; };
+const again = (x, e) => (/^tried\b/i.test(e.label) ? /^tried\b/i.test(x.label || '') && alike(x.label, e.label) && alike(x.text, e.text) : x.label === e.label);
+
 export function moments(events, since, now) {
   const seen = new Set(), all = [], groups = GROUPS.map(() => []);
   for (const e of events || []) {
@@ -68,8 +73,8 @@ export function moments(events, since, now) {
     if (seen.has(idOf(e))) continue; seen.add(idOf(e));
     const g = groupOf(e); if (g >= 0) { groups[g].push(e); continue; }
     const w = weigh(e); if (w < LEAST) continue;
-    const same = all.find((x) => x.label === e.label && !/^tried\b/i.test(e.label));
-    if (same) { same.n += 1; same.t = e.t; } else all.push({ t: e.t, w, n: 1, label: e.label, say: plain(e) });
+    const same = all.find((x) => again(x, e)), it = { t: e.t, w, label: e.label, text: e.text, say: plain(e) };
+    if (same) Object.assign(same, it, { n: same.n + 1 }); else all.push({ ...it, n: 1 });
   }
   groups.forEach((l, i) => {
     if (l.length === 1) all.push({ t: l[0].t, w: 7, n: 1, say: plain(l[0]) });
