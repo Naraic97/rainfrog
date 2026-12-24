@@ -4048,6 +4048,70 @@ test('the other poppy waits for somebody who has taken to growing things, and it
   const h = H.HAPPENS.find((x) => x.id === 'greypoppy'); assert.ok(h.when({ green: true })); assert.ok(!h.when({ green: false })); assert.equal(C.cropOf({ name: h.name, crop: h.crop }), 'greypoppy');
   assert.equal(C.cropOf({ name: 'two round dry seed heads' }), 'greypoppy'); assert.equal(brain.plantedAs({ name: 'two round dry seed heads', note: '' }).species, 'greypoppy'); assert.equal(G.STAGES.greypoppy.at(-1)[0], C.CROPS.greypoppy.ripe); assert.ok(H.GREEN_RE.test('how things grow'));
 });
+
+test('a fire cooks what blunders into it, cooked food goes bad, and the smoke, the cold pot and the stone lid each do something about it', async () => {
+  const L = await import('./src/larder.js'), W = await import('./src/weathering.js'), F = await import('./src/fire.js');
+  const base = { ...life.initialState(T0, 1337), t: T0, pos: { x: 2, z: 5 }, act: null, queue: [] }, p = life.pose(base, T0), wx = { kind: 'partly', tempC: 12, windKmh: 8, humidity: 80, cloud: 60 };
+  const m0 = { ...brain.emptyMind(), started: 1, weather: wx, hap: { n: 1, wet: 0 }, lying: [], out: [], pack: [], larderAt: T0 - 600_000, fires: [{ id: 'f1', x: p.x + 1.4, z: p.z, state: 'flames', fuel: 6, hot: 500, litAt: T0 - 3600_000, last: T0 }] };
+  const r = L.step(base, m0, T0, () => 0); assert.match(r.lying[0].name, /beetle, roasted/); assert.ok(r.lying[0].cooked); assert.match(r.events.at(-1).label, /ran|run out/); assert.equal(L.step(base, { ...m0, cookedAt: 5 }, T0, () => 0).lying.length, 0, 'only until he has cooked');
+  assert.equal(L.step(base, { ...m0, fires: [] }, T0, () => 0).lying.length, 0, 'and never without a fire');
+  // out of the fire it is soft and wet, and left alone it goes bad
+  const bake = F.fireStep(base, { ...m0, baking: [{ item: { id: 'p1', name: 'a small silver fish', wet: 85, dampH: 30 }, heat: 'cooked', fire: 'f1', at: T0 - 900_000, last: T0 - 60_000, hours: 0.25, hot: 500 }] }, T0, () => 1), hot = bake.out.at(-1); assert.ok(hot.cooked && hot.wet > 50 && !hot.dampH);
+  const days = (it, place, h, w = wx) => { let x = it; for (let i = 0; i < h; i++) x = W.weather1(x, W.airAt(w, place), 1); return x; }; assert.equal(W.conditionOf(days(hot, 'sweat', 30)).key, 'rotten');
+  // close by a burning fire it dries and takes the smoke, and then it keeps
+  let m = { ...m0, out: [{ ...hot, x: m0.fires[0].x + 0.8, z: m0.fires[0].z, place: 'fire' }], weatheredAt: T0 }; for (let i = 1; i <= 30; i++) m = W.weatherAll(m, wx, T0 + i * 600_000, 'x'); const s = m.out[0]; assert.ok(s.smoked > 0.9 && W.wetOf(s) < 25, `${s.smoked} ${s.wet}`); assert.match(W.conditionOf(s).text, /smoke/); assert.notEqual(W.conditionOf(days(s, 'burrow', 200)).key, 'rotten');
+  // by a dead fire it is only lying outside
+  const cold = W.weatherAll({ ...m0, fires: [{ ...m0.fires[0], state: 'out', outAt: T0 }], out: [{ ...hot, x: m0.fires[0].x + 0.8, z: m0.fires[0].z, place: 'fire' }], weatheredAt: T0 }, wx, T0 + 3600_000, 'x').out[0]; assert.ok(!cold.smoked && cold.wet > 45);
+});
+
+test('what he stores draws a mouse; he learns of it only when he is there; a soft lid is gnawed and a hard one holds', async () => {
+  const L = await import('./src/larder.js'), H = 3600_000, S = life.PLACES.shrine; const at = (t, x, z) => ({ ...life.initialState(t, 1337), t, pos: { x, z }, act: null, queue: [] }), old = T0 - 30 * H;
+  const food = (id, name, o = {}) => ({ id, name, note: '', at: old, leftAt: old, x: S.x, z: S.z, y: 0, place: 'shrine', at2: 'by the shrine', wet: 20, ...o }), pot = food('p9', 'a fired clay pot', { fired: true, wet: 5 }), base = { ...brain.emptyMind(), started: 1, weather: { kind: 'partly', tempC: 9 }, hap: { n: 1 }, lying: [], pack: [], cookedAt: 5 };
+  let T = T0; while (life.daylight(T) > 0.3) T += 900_000; const far = at(T, S.x > 0 ? -8 : 8, 8), go = (m, sim = far, rnd = () => 0) => L.step(sim, { ...m, larderAt: T - H }, T, rnd);
+  const berries = food('p1', 'some dried berries'), nuts = food('p2', 'some split nuts', { crop: 'apple', name: 'some shiny brown pips' });
+  const a = go({ ...base, out: [berries, nuts] }); assert.ok(a.out[0].gone); assert.equal(a.events.length, 0, 'nobody tells him'); assert.ok(!brain.publicState(far, a, T).out.some((i) => i.id === 'p1')); assert.ok(!go({ ...base, out: [berries, nuts] }, at(T, S.x + 1, S.z + 1)).out[0].gone, 'not while he is standing there');
+  const b = L.step(at(T, S.x + 1, S.z + 1), a, T + 60_000, () => 1); assert.equal(b.out.length, 1); assert.match(b.events.at(-1).text, /black grains/); assert.ok(!/mouse|mice/i.test(JSON.stringify(b.events)), 'he is not told who'); assert.match(L.larderLines(b, T + 120_000)[0], /You went to where you had left some dried berries/);
+  { const up = L.step(far, { ...base, larderAt: T, out: [], pack: [{ ...pot, holds: [{ ...berries, gone: T - 5 }], x: undefined }] }, T + 1000, () => 1); assert.equal(up.pack[0].holds.length, 0, 'a pot picked up and looked into'); assert.match(up.events.at(-1).label, /looked into/); }
+  // reaching for it from afar finds it out too
+  const t = await brain.resolveTry(far, a, { ids: ['p1'], on: [], intent: 'to eat it' }, T, env()); assert.match(t.problem, /not where you left it/); assert.equal(t.m.out.length, 1);
+  // put away
+  const W = (items, intent, room = 4) => L.work({}, far, { intent }, items, [], room), put = W([pot, berries, nuts], 'to put them in the pot to keep them'); assert.deepEqual(put.used, ['p1', 'p2']); assert.equal(put.edit.p9.holds.length, 2); assert.equal(W([pot, berries], 'to crush them in the pot'), null, 'that is another thing altogether');
+  const full = { ...pot, ...put.edit.p9 }, leaf = { id: 'p3', name: 'a big leaf' }, slate = { id: 'p4', name: 'a flat piece of slate' };
+  const open = go({ ...base, out: [full] }); assert.ok(open.out[0].holds[0].gone); const soft = { ...full, ...W([full, leaf], 'to cover it with the leaf').edit.p9 }, s1 = go({ ...base, out: [soft] }); assert.ok(s1.out[0].gnawed && !s1.out[0].holds.some((x) => x.gone)); const s2 = go({ ...s1, mice: {} }); assert.ok(s2.out[0].holds.some((x) => x.gone));
+  const shut = { ...full, ...W([full, slate], 'to put the slate over the top').edit.p9 }; let h = { ...base, out: [shut] }; for (let i = 0; i < 6; i++) h = go({ ...h, mice: {} }); assert.equal(h.out[0].holds.filter((x) => !x.gone).length, 2); const seen = L.step(at(T, S.x + 1, S.z + 1), h, T + 60_000, () => 1); assert.match(seen.events.at(-1).text, /had not moved, and everything was still inside/); assert.equal(seen.robbed.n, 0);
+  // and out again, just as it was
+  const out = W([shut], 'to take them out of the pot'); assert.equal(out.made.length, 3); assert.equal(out.made.find((x) => /pips/.test(x.name)).kept.crop, 'apple'); assert.equal(out.edit.p9.lid, undefined); assert.ok(W([shut], 'to eat some berries from the pot').belly > 5);
+  // what was carried off comes up somewhere by itself
+  const g = L.step(far, { ...base, larderAt: T - H, mice: { last: T, hid: [{ at: T - 40 * H, name: 'some shiny brown pips', crop: 'apple', note: '' }] } }, T, () => 0.4); assert.equal(g.lying[0].crop, 'apple'); assert.deepEqual(g.lying[0].marks, ['sprouted']);
+});
+
+test('a pot of food goes through a whole try and keeps what was in it', async () => {
+  const S = life.PLACES.shrine, sim = { ...life.initialState(T0, 1337), t: T0, pos: { x: S.x + 1, z: S.z + 1 }, act: null, queue: [] }; net({ model: () => ({ status: 500, body: '' }) });
+  let m = { ...brain.emptyMind(), started: 1, packNext: 5, pack: [{ id: 'p1', name: 'a fired clay pot', note: '', fired: true, wet: 5 }, { id: 'p2', name: 'some dried berries', note: 'small', wet: 12, salted: 1 }, { id: 'p3', name: 'a flat piece of slate', note: '' }] };
+  let r = await brain.resolveTry(sim, m, { ids: ['p1', 'p2', 'p3'], on: [], intent: 'to put the berries in the pot and cover it with the slate' }, T0, env()); assert.equal(r.problem, undefined); assert.equal(r.m.pack.length, 1); assert.equal(r.m.pack[0].holds.length, 1); assert.equal(r.m.pack[0].lid.name, 'a flat piece of slate');
+  assert.match(brain.buildPrompt(sim, r.m, T0, 90, {}).user || JSON.stringify(brain.buildPrompt(sim, r.m, T0, 90, {})), /in it: some dried berries; covered with a flat piece of slate/);
+  r = await brain.resolveTry(sim, { ...r.m, tryAt: 0 }, { ids: ['p1'], on: [], intent: 'to take the berries out of the pot' }, T0 + 3600_000, env()); assert.equal(r.problem, undefined); const b = r.m.pack.find((i) => /berries/.test(i.name)); assert.equal(b.salted, 1); assert.ok(!r.m.pack.find((i) => i.id === 'p1').holds); assert.ok(r.m.pack.some((i) => /slate/.test(i.name)));
+});
+
+test('Quill takes to a place far off, builds it, sleeps out there, and the frog only knows once he is told or walks into it', async () => {
+  const C = await import('./src/quillcamp.js'), L = await import('./src/quillife.js'), G = await import('../docs/terrain.js'), H = 3600_000; let k = 3; const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+  const q0 = { ...quill.emptyQuill(T0), bond: 60, fat: 60, did: [] }; assert.ok(!C.minded(q0, T0)); assert.ok(!C.minded(C.wentFar(C.wentFar(q0, 'marsh'), 'shore'), T0)); let q = C.wentFar(C.wentFar(C.wentFar(q0, 'marsh'), 'shore'), 'marsh'); assert.ok(C.minded(q, T0));
+  assert.equal(C.found({ ...q0, whispers: [{ at: T0, text: 'a second home up on the high rocks would be fine' }] }, T0, rnd).camp.place, 'ridge', 'a notion that got into his head');
+  for (const where of C.FAR_PLACES) for (let i = 0; i < 15; i++) { const c = C.found({ ...q0, far: { [where]: 3 } }, T0, rnd).camp; assert.equal(c.place, where); assert.ok(G.heightAt(c.x, c.z) > G.SEA_Y + 0.2, where); assert.ok(Math.hypot(c.x - life.PLACES[where].x, c.z - life.PLACES[where].z) < 9); }
+  // he picks it, and it grows a visit at a time
+  let t = T0; while (life.visitorAt(t, 1337) || new Date(t).getUTCHours() < 6 || new Date(t).getUTCHours() > 19) t += 600_000; const free = (x) => { while (life.visitorAt(x, 1337) || life.visitorAt(x + H, 1337) || new Date(x).getUTCHours() < 5 || new Date(x).getUTCHours() > 19) x += 600_000; return x; };
+  let sim = { ...life.initialState(t, 1337), t, pos: { x: 0, z: 4 }, act: null, queue: [] }, m = { ...brain.emptyMind(), started: 1, quill: { ...q, did: [] }, events: [] }; t = free(t); assert.equal(L.choices(sim, m, m.quill, t, rnd).includes('camp'), true);
+  for (let i = 0; i < 7; i++) { t = free(t + 10 * H); m = { ...m, quill: L.begin(m.quill, 'camp', sim, t, rnd, m) }; t = m.quill.doing.end + 1000; m = L.deedStep(sim, m, t, () => null, rnd); assert.equal(m.quill.did.at(-1).kind, 'camp'); }
+  const c = m.quill.camp; assert.ok(c.built.length >= 3 && c.visits === 7 && c.store && !c.known, JSON.stringify(c)); assert.equal(c.place, 'marsh'); assert.match(m.quill.did[0].came, /round and round/); assert.deepEqual(C.campLines(sim, m, t), []);
+  // a night out: he is really there through the small hours, and home is still home
+  let e = Date.UTC(2026, 11, 28, 22, 0); while (life.visitorAt(e, 1337)) e += 600_000; for (; [0, 1, 2, 3, 4, 5, 6].some((h) => life.visitorAt(e + h * H, 1337)) && e < Date.UTC(2027, 1, 1); ) e += 24 * H; const out = L.begin(m.quill, 'campsleep', sim, e, rnd, m), n = life.quillAt(e + 4 * H, 1337, { doing: out.doing }); assert.ok(n.asleep && Math.hypot(n.x - c.x, n.z - c.z) < 1); assert.ok(out.doing.end >= Date.UTC(new Date(e).getUTCFullYear(), new Date(e).getUTCMonth(), new Date(e).getUTCDate() + 1, 5)); assert.equal(life.quillAt(e + 4 * H, 1337, {}).label, 'asleep in his den');
+  // he may let it slip
+  assert.match(C.talkLines(m.quill, sim)[0], /further off than the frog has been/); assert.equal(C.heardOf(m.quill, 'TOPIC: mud\nOTHERPLACE: no', t).camp.known, null); const told = C.heardOf(m.quill, 'TOPIC: mud\nOTHERPLACE: yes', t); assert.equal(told.camp.known.how, 'told'); assert.match(C.campLines(sim, { ...m, quill: told }, t)[0], /further off than you have been\. He told you so himself/);
+  // or the frog walks into it, and Quill is in
+  t = free(t + 10 * H); m = { ...m, quill: L.begin(m.quill, 'camp', sim, t, rnd, m) }; const s2 = { ...sim, t, pos: { x: c.x + 2, z: c.z }, found: ['marsh'] }, r = C.campStep(s2, m, t + 60_000); assert.equal(r.m.quill.camp.known.how, 'saw'); assert.match(r.m.events.map((x) => x.text).join(' '), /not a tooth mark/); assert.match(r.m.events.at(-1).label, /found Quill at his other place/); assert.equal(C.campStep(r.sim, r.m, t + 120_000).m.events.length, r.m.events.length, 'once');
+  net({ model: () => ({ status: 200, body: okBody('QUILL: Oh. It is you.\nFROG: You have a whole other bed.\nQUILL: Somebody has to.\nTOPIC: the other place') }) }); const o = await quill.quillTalk({ ...r.sim, act: null }, r.m, t + 120_000, env()); assert.equal(o.quill.talks.length, 1); assert.equal(o.quill.talks[0].visit, life.quillAt(t + 130_000, 1337, { doing: o.quill.doing }).id, 'the page can show it'); assert.equal(quill.quillPublic(o, t).quill.camp.known, 'saw');
+});
+
 test('a flint on the end of a stick is one thing, bites better in the water, and wears; arrows want feathers', async () => {
   const P = await import('./src/points.js'), J = await import('./src/joined.js'), T = await import('./src/trial.js'), Fi = await import('./src/fish.js'), K = await import('./src/knap.js'), W = await import('./src/weathering.js'), H = await import('./src/handmodels.js'), S = await import('./src/sticks.js'), D = await import('../docs/drawn.js');
   const st = { id: 'p1', name: 'a straight stick' }, fl = { id: 'p2', name: 'a sharp flint flake', note: 'struck off a piece of flint' }, co = { id: 'p3', name: 'a length of cord' }, chips = { id: 'p4', name: 'a few flint chips', chips: 2 }, fe = { id: 'p5', name: 'a long grey feather' };
@@ -4150,66 +4214,3 @@ test('the whole go: he ties a flake to one stick of his bundle, and it is in his
     const f = await brain.think(sat(5, -5), { ...m, tryAt: 0 }, DAY0, 90, {}, env()); assert.ok(f.m.pendingTry && /bird/.test(f.m.pendingTry.spot)); assert.equal(f.sim.queue[0].a, 'work');
   });
 }
-
-test('a fire cooks what blunders into it, cooked food goes bad, and the smoke, the cold pot and the stone lid each do something about it', async () => {
-  const L = await import('./src/larder.js'), W = await import('./src/weathering.js'), F = await import('./src/fire.js');
-  const base = { ...life.initialState(T0, 1337), t: T0, pos: { x: 2, z: 5 }, act: null, queue: [] }, p = life.pose(base, T0), wx = { kind: 'partly', tempC: 12, windKmh: 8, humidity: 80, cloud: 60 };
-  const m0 = { ...brain.emptyMind(), started: 1, weather: wx, hap: { n: 1, wet: 0 }, lying: [], out: [], pack: [], larderAt: T0 - 600_000, fires: [{ id: 'f1', x: p.x + 1.4, z: p.z, state: 'flames', fuel: 6, hot: 500, litAt: T0 - 3600_000, last: T0 }] };
-  const r = L.step(base, m0, T0, () => 0); assert.match(r.lying[0].name, /beetle, roasted/); assert.ok(r.lying[0].cooked); assert.match(r.events.at(-1).label, /ran|run out/); assert.equal(L.step(base, { ...m0, cookedAt: 5 }, T0, () => 0).lying.length, 0, 'only until he has cooked');
-  assert.equal(L.step(base, { ...m0, fires: [] }, T0, () => 0).lying.length, 0, 'and never without a fire');
-  // out of the fire it is soft and wet, and left alone it goes bad
-  const bake = F.fireStep(base, { ...m0, baking: [{ item: { id: 'p1', name: 'a small silver fish', wet: 85, dampH: 30 }, heat: 'cooked', fire: 'f1', at: T0 - 900_000, last: T0 - 60_000, hours: 0.25, hot: 500 }] }, T0, () => 1), hot = bake.out.at(-1); assert.ok(hot.cooked && hot.wet > 50 && !hot.dampH);
-  const days = (it, place, h, w = wx) => { let x = it; for (let i = 0; i < h; i++) x = W.weather1(x, W.airAt(w, place), 1); return x; }; assert.equal(W.conditionOf(days(hot, 'sweat', 30)).key, 'rotten');
-  // close by a burning fire it dries and takes the smoke, and then it keeps
-  let m = { ...m0, out: [{ ...hot, x: m0.fires[0].x + 0.8, z: m0.fires[0].z, place: 'fire' }], weatheredAt: T0 }; for (let i = 1; i <= 30; i++) m = W.weatherAll(m, wx, T0 + i * 600_000, 'x'); const s = m.out[0]; assert.ok(s.smoked > 0.9 && W.wetOf(s) < 25, `${s.smoked} ${s.wet}`); assert.match(W.conditionOf(s).text, /smoke/); assert.notEqual(W.conditionOf(days(s, 'burrow', 200)).key, 'rotten');
-  // by a dead fire it is only lying outside
-  const cold = W.weatherAll({ ...m0, fires: [{ ...m0.fires[0], state: 'out', outAt: T0 }], out: [{ ...hot, x: m0.fires[0].x + 0.8, z: m0.fires[0].z, place: 'fire' }], weatheredAt: T0 }, wx, T0 + 3600_000, 'x').out[0]; assert.ok(!cold.smoked && cold.wet > 45);
-});
-
-test('what he stores draws a mouse; he learns of it only when he is there; a soft lid is gnawed and a hard one holds', async () => {
-  const L = await import('./src/larder.js'), H = 3600_000, S = life.PLACES.shrine; const at = (t, x, z) => ({ ...life.initialState(t, 1337), t, pos: { x, z }, act: null, queue: [] }), old = T0 - 30 * H;
-  const food = (id, name, o = {}) => ({ id, name, note: '', at: old, leftAt: old, x: S.x, z: S.z, y: 0, place: 'shrine', at2: 'by the shrine', wet: 20, ...o }), pot = food('p9', 'a fired clay pot', { fired: true, wet: 5 }), base = { ...brain.emptyMind(), started: 1, weather: { kind: 'partly', tempC: 9 }, hap: { n: 1 }, lying: [], pack: [], cookedAt: 5 };
-  let T = T0; while (life.daylight(T) > 0.3) T += 900_000; const far = at(T, S.x > 0 ? -8 : 8, 8), go = (m, sim = far, rnd = () => 0) => L.step(sim, { ...m, larderAt: T - H }, T, rnd);
-  const berries = food('p1', 'some dried berries'), nuts = food('p2', 'some split nuts', { crop: 'apple', name: 'some shiny brown pips' });
-  const a = go({ ...base, out: [berries, nuts] }); assert.ok(a.out[0].gone); assert.equal(a.events.length, 0, 'nobody tells him'); assert.ok(!brain.publicState(far, a, T).out.some((i) => i.id === 'p1')); assert.ok(!go({ ...base, out: [berries, nuts] }, at(T, S.x + 1, S.z + 1)).out[0].gone, 'not while he is standing there');
-  const b = L.step(at(T, S.x + 1, S.z + 1), a, T + 60_000, () => 1); assert.equal(b.out.length, 1); assert.match(b.events.at(-1).text, /black grains/); assert.ok(!/mouse|mice/i.test(JSON.stringify(b.events)), 'he is not told who'); assert.match(L.larderLines(b, T + 120_000)[0], /You went to where you had left some dried berries/);
-  { const up = L.step(far, { ...base, larderAt: T, out: [], pack: [{ ...pot, holds: [{ ...berries, gone: T - 5 }], x: undefined }] }, T + 1000, () => 1); assert.equal(up.pack[0].holds.length, 0, 'a pot picked up and looked into'); assert.match(up.events.at(-1).label, /looked into/); }
-  // reaching for it from afar finds it out too
-  const t = await brain.resolveTry(far, a, { ids: ['p1'], on: [], intent: 'to eat it' }, T, env()); assert.match(t.problem, /not where you left it/); assert.equal(t.m.out.length, 1);
-  // put away
-  const W = (items, intent, room = 4) => L.work({}, far, { intent }, items, [], room), put = W([pot, berries, nuts], 'to put them in the pot to keep them'); assert.deepEqual(put.used, ['p1', 'p2']); assert.equal(put.edit.p9.holds.length, 2); assert.equal(W([pot, berries], 'to crush them in the pot'), null, 'that is another thing altogether');
-  const full = { ...pot, ...put.edit.p9 }, leaf = { id: 'p3', name: 'a big leaf' }, slate = { id: 'p4', name: 'a flat piece of slate' };
-  const open = go({ ...base, out: [full] }); assert.ok(open.out[0].holds[0].gone); const soft = { ...full, ...W([full, leaf], 'to cover it with the leaf').edit.p9 }, s1 = go({ ...base, out: [soft] }); assert.ok(s1.out[0].gnawed && !s1.out[0].holds.some((x) => x.gone)); const s2 = go({ ...s1, mice: {} }); assert.ok(s2.out[0].holds.some((x) => x.gone));
-  const shut = { ...full, ...W([full, slate], 'to put the slate over the top').edit.p9 }; let h = { ...base, out: [shut] }; for (let i = 0; i < 6; i++) h = go({ ...h, mice: {} }); assert.equal(h.out[0].holds.filter((x) => !x.gone).length, 2); const seen = L.step(at(T, S.x + 1, S.z + 1), h, T + 60_000, () => 1); assert.match(seen.events.at(-1).text, /had not moved, and everything was still inside/); assert.equal(seen.robbed.n, 0);
-  // and out again, just as it was
-  const out = W([shut], 'to take them out of the pot'); assert.equal(out.made.length, 3); assert.equal(out.made.find((x) => /pips/.test(x.name)).kept.crop, 'apple'); assert.equal(out.edit.p9.lid, undefined); assert.ok(W([shut], 'to eat some berries from the pot').belly > 5);
-  // what was carried off comes up somewhere by itself
-  const g = L.step(far, { ...base, larderAt: T - H, mice: { last: T, hid: [{ at: T - 40 * H, name: 'some shiny brown pips', crop: 'apple', note: '' }] } }, T, () => 0.4); assert.equal(g.lying[0].crop, 'apple'); assert.deepEqual(g.lying[0].marks, ['sprouted']);
-});
-
-test('a pot of food goes through a whole try and keeps what was in it', async () => {
-  const S = life.PLACES.shrine, sim = { ...life.initialState(T0, 1337), t: T0, pos: { x: S.x + 1, z: S.z + 1 }, act: null, queue: [] }; net({ model: () => ({ status: 500, body: '' }) });
-  let m = { ...brain.emptyMind(), started: 1, packNext: 5, pack: [{ id: 'p1', name: 'a fired clay pot', note: '', fired: true, wet: 5 }, { id: 'p2', name: 'some dried berries', note: 'small', wet: 12, salted: 1 }, { id: 'p3', name: 'a flat piece of slate', note: '' }] };
-  let r = await brain.resolveTry(sim, m, { ids: ['p1', 'p2', 'p3'], on: [], intent: 'to put the berries in the pot and cover it with the slate' }, T0, env()); assert.equal(r.problem, undefined); assert.equal(r.m.pack.length, 1); assert.equal(r.m.pack[0].holds.length, 1); assert.equal(r.m.pack[0].lid.name, 'a flat piece of slate');
-  assert.match(brain.buildPrompt(sim, r.m, T0, 90, {}).user || JSON.stringify(brain.buildPrompt(sim, r.m, T0, 90, {})), /in it: some dried berries; covered with a flat piece of slate/);
-  r = await brain.resolveTry(sim, { ...r.m, tryAt: 0 }, { ids: ['p1'], on: [], intent: 'to take the berries out of the pot' }, T0 + 3600_000, env()); assert.equal(r.problem, undefined); const b = r.m.pack.find((i) => /berries/.test(i.name)); assert.equal(b.salted, 1); assert.ok(!r.m.pack.find((i) => i.id === 'p1').holds); assert.ok(r.m.pack.some((i) => /slate/.test(i.name)));
-});
-
-test('Quill takes to a place far off, builds it, sleeps out there, and the frog only knows once he is told or walks into it', async () => {
-  const C = await import('./src/quillcamp.js'), L = await import('./src/quillife.js'), G = await import('../docs/terrain.js'), H = 3600_000; let k = 3; const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
-  const q0 = { ...quill.emptyQuill(T0), bond: 60, fat: 60, did: [] }; assert.ok(!C.minded(q0, T0)); assert.ok(!C.minded(C.wentFar(C.wentFar(q0, 'marsh'), 'shore'), T0)); let q = C.wentFar(C.wentFar(C.wentFar(q0, 'marsh'), 'shore'), 'marsh'); assert.ok(C.minded(q, T0));
-  assert.equal(C.found({ ...q0, whispers: [{ at: T0, text: 'a second home up on the high rocks would be fine' }] }, T0, rnd).camp.place, 'ridge', 'a notion that got into his head');
-  for (const where of C.FAR_PLACES) for (let i = 0; i < 15; i++) { const c = C.found({ ...q0, far: { [where]: 3 } }, T0, rnd).camp; assert.equal(c.place, where); assert.ok(G.heightAt(c.x, c.z) > G.SEA_Y + 0.2, where); assert.ok(Math.hypot(c.x - life.PLACES[where].x, c.z - life.PLACES[where].z) < 9); }
-  // he picks it, and it grows a visit at a time
-  let t = T0; while (life.visitorAt(t, 1337) || new Date(t).getUTCHours() < 6 || new Date(t).getUTCHours() > 19) t += 600_000; const free = (x) => { while (life.visitorAt(x, 1337) || life.visitorAt(x + H, 1337) || new Date(x).getUTCHours() < 5 || new Date(x).getUTCHours() > 19) x += 600_000; return x; };
-  let sim = { ...life.initialState(t, 1337), t, pos: { x: 0, z: 4 }, act: null, queue: [] }, m = { ...brain.emptyMind(), started: 1, quill: { ...q, did: [] }, events: [] }; t = free(t); assert.equal(L.choices(sim, m, m.quill, t, rnd).includes('camp'), true);
-  for (let i = 0; i < 7; i++) { t = free(t + 10 * H); m = { ...m, quill: L.begin(m.quill, 'camp', sim, t, rnd, m) }; t = m.quill.doing.end + 1000; m = L.deedStep(sim, m, t, () => null, rnd); assert.equal(m.quill.did.at(-1).kind, 'camp'); }
-  const c = m.quill.camp; assert.ok(c.built.length >= 3 && c.visits === 7 && c.store && !c.known, JSON.stringify(c)); assert.equal(c.place, 'marsh'); assert.match(m.quill.did[0].came, /round and round/); assert.deepEqual(C.campLines(sim, m, t), []);
-  // a night out: he is really there through the small hours, and home is still home
-  let e = Date.UTC(2026, 11, 28, 22, 0); while (life.visitorAt(e, 1337)) e += 600_000; for (; [0, 1, 2, 3, 4, 5, 6].some((h) => life.visitorAt(e + h * H, 1337)) && e < Date.UTC(2027, 1, 1); ) e += 24 * H; const out = L.begin(m.quill, 'campsleep', sim, e, rnd, m), n = life.quillAt(e + 4 * H, 1337, { doing: out.doing }); assert.ok(n.asleep && Math.hypot(n.x - c.x, n.z - c.z) < 1); assert.ok(out.doing.end >= Date.UTC(new Date(e).getUTCFullYear(), new Date(e).getUTCMonth(), new Date(e).getUTCDate() + 1, 5)); assert.equal(life.quillAt(e + 4 * H, 1337, {}).label, 'asleep in his den');
-  // he may let it slip
-  assert.match(C.talkLines(m.quill, sim)[0], /further off than the frog has been/); assert.equal(C.heardOf(m.quill, 'TOPIC: mud\nOTHERPLACE: no', t).camp.known, null); const told = C.heardOf(m.quill, 'TOPIC: mud\nOTHERPLACE: yes', t); assert.equal(told.camp.known.how, 'told'); assert.match(C.campLines(sim, { ...m, quill: told }, t)[0], /further off than you have been\. He told you so himself/);
-  // or the frog walks into it, and Quill is in
-  t = free(t + 10 * H); m = { ...m, quill: L.begin(m.quill, 'camp', sim, t, rnd, m) }; const s2 = { ...sim, t, pos: { x: c.x + 2, z: c.z }, found: ['marsh'] }, r = C.campStep(s2, m, t + 60_000); assert.equal(r.m.quill.camp.known.how, 'saw'); assert.match(r.m.events.map((x) => x.text).join(' '), /not a tooth mark/); assert.match(r.m.events.at(-1).label, /found Quill at his other place/); assert.equal(C.campStep(r.sim, r.m, t + 120_000).m.events.length, r.m.events.length, 'once');
-  net({ model: () => ({ status: 200, body: okBody('QUILL: Oh. It is you.\nFROG: You have a whole other bed.\nQUILL: Somebody has to.\nTOPIC: the other place') }) }); const o = await quill.quillTalk({ ...r.sim, act: null }, r.m, t + 120_000, env()); assert.equal(o.quill.talks.length, 1); assert.equal(o.quill.talks[0].visit, life.quillAt(t + 130_000, 1337, { doing: o.quill.doing }).id, 'the page can show it'); assert.equal(quill.quillPublic(o, t).quill.camp.known, 'saw');
-});
