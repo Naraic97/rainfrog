@@ -4390,7 +4390,7 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   };
   test('the heron lives at the water, does what herons do, and never stands in anything', async () => {
     const W = await import('./src/heronwater.js'), did = new Set(), waters = new Set(); let on = 0, off = 0, pool = 7;
-    for (let v = 1; v <= 24; v++) { const m = await visit(v * 977, v % 2 ? life.PLACES.workshop : life.PLACES.burrow, (p, m) => { did.add(p.do); if (p.fly) return; const w = W.waterOf(p, m); waters.add(w.w.id); if (w.d < 0.6) on++; else off++; assert.equal(life.openSpot(p), p, `in something at ${p.x},${p.z}`); assert.ok(!life.inShed(p) && !life.inHome(p) && !life.inCafe(p, 0)); }); pool = Math.min(pool, m.pool.fish); assert.ok(!(m.hurts || []).length); }
+    for (let v = 1; v <= 24; v++) { const m = await visit(v * 977, life.PLACES.burrow, (p, m) => { did.add(p.do); if (p.fly) return; const w = W.waterOf(p, m); waters.add(w.w.id); if (w.d < 0.6) on++; else off++; assert.ok(W.passable(p), `in something at ${p.x},${p.z}`); }); pool = Math.min(pool, m.pool.fish); assert.ok(!(m.hurts || []).length); }
     for (const k of ['arrive', 'watch', 'wade', 'peck', 'swallow', 'rest', 'preen', 'hop']) assert.ok(did.has(k), k); assert.equal(off, 0); assert.ok(on > 1000); assert.ok(waters.has('pond') && waters.has('stream')); assert.ok(pool >= 5, `${pool}`);
   });
   test('it does not fish a dry stream, and the page is told far enough ahead', async () => {

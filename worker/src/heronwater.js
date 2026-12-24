@@ -21,7 +21,7 @@ const grown = new Map(); // what grows never moves, so each spot is looked at on
 const clearOfTrees = (p) => { const k = `${r2(p.x)},${r2(p.z)}`; if (!grown.has(k)) { if (grown.size > 4000) grown.clear(); grown.set(k, STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r)); } return grown.get(k); };
 const open = (p) => clearOfTrees(p) && life.openSpot(p) === p; // nothing that grows, was built or was made is in the way of a body there
 // on the way somewhere it may brush closer: the way round a thing goes right along the edge of the room a body needs, and its legs are thin
-export const passable = (p) => STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r - 0.15) && d2(life.clearSpot(p), p) < 0.15 && !life.inShed(p) && !life.inHome(p) && !life.inCafe(p, 0);
+export const passable = (p, slack = 0.15) => STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r - slack) && d2(life.clearSpot(p), p) < slack && !life.inShed(p) && !life.inHome(p) && !life.inCafe(p, 0);
 const near = (l, p) => l.reduce((b, s) => { const d = d2(s, p); return !b || d < b.d ? { s, d } : b; }, null);
 export const waterOf = (p, m) => { let best = null; for (const w of WATERS) { if (!w.on(m)) continue; const n = near(w.spots, p); if (!best || n.d < best.d) best = { w, ...n }; } return best; };
 export const gapTo = (p, m) => waterOf(p, m).d;
@@ -33,7 +33,7 @@ export function wayTo(at, to, most) {
   const full = life.route(at, to);
   for (const k of [1, 0.6, 0.3]) {
     let left = most * k, a = at, ok = true; const out = [];
-    for (const p of full) { const d = d2(a, p); if (d < 0.01) continue; const u = Math.min(1, left / d), b = { x: a.x + (p.x - a.x) * u, z: a.z + (p.z - a.z) * u }; ok = ok && samples(a, b).every(passable); out.push(b); left -= d; a = b; if (left <= 0.01 || !ok) break; }
+    for (const p of full) { const d = d2(a, p); if (d < 0.01) continue; const u = Math.min(1, left / d), b = { x: a.x + (p.x - a.x) * u, z: a.z + (p.z - a.z) * u }; ok = ok && samples(a, b).every((q) => passable(q, 0.12)); out.push(b); left -= d; a = b; if (left <= 0.01 || !ok) break; }
     if (ok && out.length && d2(at, a) > 0.15) return out;
   }
   return null;
@@ -46,16 +46,16 @@ function waterFor(m, rnd, not = null) { const l = WATERS.filter((w) => w.on(m) &
 export function alight(m, rnd) { const c = waterFor(m, rnd); if (!c) return null; const a = awayFrom(c.to); return { water: c.w.id, to: c.to, from: r3({ x: c.to.x + Math.sin(a) * 24, z: c.to.z + Math.cos(a) * 24 }) }; }
 
 // ---- its day ----
-// carries its plan on until it reaches far enough ahead. Gives back the bird, and what is left in the water when it has caught something
+// carries its plan on until it reaches far enough ahead. Gives back the bird, what is left in the water when it takes something, and whether it has had something since it was last looked at
 export function daily(h0, m, now, rnd) {
-  let h = h0, pool = null, got = false; const segs = (h.segs || []).filter((s) => s.end > now - 5000 && s.do !== 'stalk'), last = segs.at(-1);
+  let h = h0, pool = null; const got = (h.segs || []).some((s) => s.do === 'peck' && s.got && s.end <= now); const segs = (h.segs || []).filter((s) => (s.end > now - 5000 || s === h.segs.at(-1)) && s.do !== 'stalk'), last = segs.at(-1);
   let t = Math.max(now, last ? last.end : 0), at = last ? last.at || last.path.at(-1) : (() => { const p = heronAt(h, now) || h; return { x: r2(p.x), z: r2(p.z) }; })(), face = last && last.face !== undefined ? last.face : last && last.path ? r2(turn(last.path.at(-2), last.path.at(-1))) : heronAt(h, now)?.yaw ?? r2(rnd() * 6);
   const add = (doing, ms, more = {}) => { segs.push({ do: doing, start: t, end: t + Math.round(ms), ...(more.path ? {} : { at, face }), ...more }); t += Math.round(ms); };
   const walk = (doing, path, speed) => { const l = [at, ...path.map(r3)], len = l.reduce((n, p, i) => n + (i ? d2(l[i - 1], p) : 0), 0); if (len < 0.1) return; add(doing, (len / speed) * 1000, { path: l }); at = l.at(-1); face = r2(turn(l.at(-2), at)); };
   for (let n = 0; n < 12 && t < now + AHEAD; n++) {
     const here = waterOf(at, m);
     if (here.d > 0.5) { // it has been up on the bank, and goes back in
-      const to = here.w.spots.slice().sort((a, b) => d2(a, at) - d2(b, at)).find(open) || here.s, way = life.route(at, to); if (d2(at, to) < 6 && way.every((p, i) => samples(i ? way[i - 1] : at, p).every(passable))) { walk('back', way, 0.25); h = { ...h, water: here.w.id }; continue; }
+      const to = here.w.spots.slice().sort((a, b) => d2(a, at) - d2(b, at)).find(open) || here.s, way = life.route(at, to); if (d2(at, to) < 6 && way.every((p, i) => samples(i ? way[i - 1] : at, p).every((q) => passable(q, 0.12)))) { walk('back', way, 0.25); h = { ...h, water: here.w.id }; continue; }
       add('hop', 7000, { path: [at, r3(to)] }); at = r3(to); h = { ...h, water: here.w.id }; continue;
     }
     if (h.water !== here.w.id) h = { ...h, water: here.w.id, since: t };
@@ -67,7 +67,7 @@ export function daily(h0, m, now, rnd) {
       face = r2(face + (rnd() - 0.5) * 1.4); add('watch', 16_000 + rnd() * 26_000);
       if (rnd() < 0.5) {
         const hit = rnd() < 0.4; add('peck', 1300, hit ? { got: 1 } : {}); if (!hit) { add('watch', 9000); continue; }
-        add('swallow', 6000); got = true; const P = pool || m.pool, food = here.w.food.find((f) => P && P[f] >= 3); if (food && (h.ate || 0) < 2) { pool = { ...P, [food]: r2(P[food] - 1) }; h = { ...h, ate: (h.ate || 0) + 1 }; } // it leaves some, and most of what it gets is too small to count
+        add('swallow', 6000); const P = pool || m.pool, food = here.w.food.find((f) => P && P[f] >= 3); if (food && (h.ate || 0) < 2) { pool = { ...P, [food]: r2(P[food] - 1) }; h = { ...h, ate: (h.ate || 0) + 1 }; } // it leaves some, and most of what it gets is too small to count
       }
     } else if (k < 0.84) {
       const l = here.w.spots.filter((s) => { const d = d2(s, at); return d > 0.4 && d < 1.7 && samples(at, s).every((q) => near(here.w.spots, q).d < 0.32); }); let to = null; for (let i = 0; l.length && !to && i < 6; i++) { const s = pick(l, rnd); if (samples(at, s).every(open)) to = s; } if (to) walk('wade', [to], 0.085); else add('watch', 15_000);
