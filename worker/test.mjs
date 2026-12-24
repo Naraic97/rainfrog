@@ -4071,6 +4071,7 @@ test('what he stores draws a mouse; he learns of it only when he is there; a sof
   const berries = food('p1', 'some dried berries'), nuts = food('p2', 'some split nuts', { crop: 'apple', name: 'some shiny brown pips' });
   const a = go({ ...base, out: [berries, nuts] }); assert.ok(a.out[0].gone); assert.equal(a.events.length, 0, 'nobody tells him'); assert.ok(!brain.publicState(far, a, T).out.some((i) => i.id === 'p1')); assert.ok(!go({ ...base, out: [berries, nuts] }, at(T, S.x + 1, S.z + 1)).out[0].gone, 'not while he is standing there');
   const b = L.step(at(T, S.x + 1, S.z + 1), a, T + 60_000, () => 1); assert.equal(b.out.length, 1); assert.match(b.events.at(-1).text, /black grains/); assert.ok(!/mouse|mice/i.test(JSON.stringify(b.events)), 'he is not told who'); assert.match(L.larderLines(b, T + 120_000)[0], /You went to where you had left some dried berries/);
+  { const up = L.step(far, { ...base, larderAt: T, out: [], pack: [{ ...pot, holds: [{ ...berries, gone: T - 5 }], x: undefined }] }, T + 1000, () => 1); assert.equal(up.pack[0].holds.length, 0, 'a pot picked up and looked into'); assert.match(up.events.at(-1).label, /looked into/); }
   // reaching for it from afar finds it out too
   const t = await brain.resolveTry(far, a, { ids: ['p1'], on: [], intent: 'to eat it' }, T, env()); assert.match(t.problem, /not where you left it/); assert.equal(t.m.out.length, 1);
   // put away

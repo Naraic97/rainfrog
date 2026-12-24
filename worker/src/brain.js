@@ -1470,7 +1470,7 @@ export function aimTry(sim, m, req0, now) {
 }
 // he has got to a thing he came for, and takes it with him. Null if it is not there any more
 function takeUp(m, p, now) {
-  const l = trial.lying(m, p.fetch), s = l ? null : trial.onShelf(m, p.fetch); if (!l && !s) return null;
+  const l = trial.lying(m, p.fetch), s = l ? null : trial.onShelf(m, p.fetch); if ((!l && !s) || (l || s).gone) return null;
   const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, by, home, why, where, from, looked, ignored, ...rest } = l || s, id = l ? l.id : `p${m.packNext || 1}`;
   return { ...m, pack: [...(m.pack || []), { ...rest, id, ...(s ? { at: now, uses: 0 } : {}) }], ...(l ? { out: m.out.filter((i) => i.id !== l.id) } : { packNext: (m.packNext || 1) + 1, workshop: { ...m.workshop, items: m.workshop.items.filter((i) => i.id !== s.id) } }),
     pendingTry: { ...p, req: { ...p.req, ids: p.req.ids.map((k) => (k === p.fetch ? id : k)) } }, events: [...(m.events || []), { t: now, kind: 'make', label: `picked up ${rest.name} ${l ? at2 || 'where it lay' : 'from the workshop shelf'}, to work with it`, text: null }].slice(-KEEP_EVENTS) };

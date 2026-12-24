@@ -67,14 +67,14 @@ function mouseComes(sim, m, now, dt, rnd) {
 const hit = (i) => !!i.gone || !!i.tried || (i.holds || []).some((x) => x.gone);
 // he is there and looks: what is gone is gone, and what is left of it is on the ground
 export function find(m, now, here = () => true, keep = 400) {
-  const S = life.PLACES.workshop, l = [...(m.out || []).filter((i) => hit(i) && here(i)), ...((m.workshop || {}).items || []).filter((i) => hit(i) && here(S))]; if (!l.length) return m;
+  const S = life.PLACES.workshop, l = [...(m.pack || []).filter(hit), ...(m.out || []).filter((i) => hit(i) && here(i)), ...((m.workshop || {}).items || []).filter((i) => hit(i) && here(S))]; if (!l.length) return m;
   const ids = new Set(l.map((i) => i.id)), tidy = (list) => list.flatMap((i) => (!ids.has(i.id) || !hit(i) ? [i] : i.gone ? [] : [{ ...i, tried: undefined, ...(i.holds ? { holds: i.holds.filter((x) => !x.gone) } : {}) }]));
   const lost = l.filter((i) => i.gone), pots = l.filter((i) => !i.gone && (i.holds || []).some((x) => x.gone)), kept = l.filter((i) => !i.gone && i.tried && !(i.holds || []).some((x) => x.gone)), says = [];
   if (lost.length) says.push([`went to where he had left ${listed(lost.map((i) => i.name))}, and there was nothing there`, `Only crumbs, and ${BLACK}. He had not eaten it.`]);
   for (const i of pots) says.push([`looked into ${i.name}, and some of what he had put there was gone`, `${i.lid ? `There was a hole in the ${bare(i.lid.name)}, with tiny tooth marks all round the edge of it. ` : ''}${listed(i.holds.filter((x) => x.gone).map((x) => x.name)).replace(/^\w/, (c) => c.toUpperCase())}: gone. In the bottom lay crumbs, and ${BLACK}.`]);
   for (const i of kept) says.push([`found small scratches all round ${i.name}`, `Somebody had been at it, and there were ${BLACK} on the ground beside it. The ${bare(i.lid ? i.lid.name : 'cover')} had not moved, and everything was still inside.`]);
   const took = lost.length + pots.length, r = m.robbed || { n: 0 };
-  return { ...m, out: tidy(m.out || []), ...(m.workshop ? { workshop: { ...m.workshop, items: tidy(m.workshop.items) } } : {}), events: [...(m.events || []), ...says.map(([label, text], i) => ({ t: now + i, kind: 'found', label, text }))].slice(-keep), robbed: { at: now, n: r.n + (took ? 1 : 0), text: says.map(([a, b]) => `You ${a.replace(/\bhe had\b/g, 'you had')}. ${b.replace(/\bHe had\b/g, 'You had')}`).join(' ') }, ...(m.nextThinkAt ? { nextThinkAt: Math.min(m.nextThinkAt, now + 90_000) } : {}) };
+  return { ...m, pack: tidy(m.pack || []), out: tidy(m.out || []), ...(m.workshop ? { workshop: { ...m.workshop, items: tidy(m.workshop.items) } } : {}), events: [...(m.events || []), ...says.map(([label, text], i) => ({ t: now + i, kind: 'found', label, text }))].slice(-keep), robbed: { at: now, n: r.n + (took ? 1 : 0), text: says.map(([a, b]) => `You ${a.replace(/\bhe had\b/g, 'you had')}. ${b.replace(/\bHe had\b/g, 'You had')}`).join(' ') }, ...(m.nextThinkAt ? { nextThinkAt: Math.min(m.nextThinkAt, now + 90_000) } : {}) };
 }
 export const missing = (m, ids) => [...(m.out || []), ...((m.workshop || {}).items || [])].filter((i) => i.gone && (ids || []).includes(i.id));
 export function step(sim, m, now, rnd = Math.random) {
