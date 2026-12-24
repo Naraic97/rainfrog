@@ -2316,6 +2316,7 @@ test('an empty section stays empty and does not swallow the header after it', ()
 import * as hemp from './src/high.js';
 import * as props from './src/props.js';
 import * as cordage from './src/cordage.js';
+import fs from 'node:fs';
 test('hemp: seeds, stalks and flowers have the right traits; stalks are good fibre', () => {
   assert.ok(props.traitsOf({ name: 'Cannabis Seeds', note: '' }).includes('small'));
   assert.ok(props.traitsOf({ name: 'hemp stalks', note: 'long, green' }).includes('fibrous'));
@@ -4434,4 +4435,18 @@ test('he can say hello to Quill when Quill is close by at something of his own',
 test('dry vines that he holds under the water come up soft, and go round without splitting', async () => {
   const W = await import('./src/weathering.js'), K = await import('./src/knots.js'), v = { id: 'p1', name: 'a few long, tough vines', wet: 13, note: '' }, req = { ids: ['p1'], intent: 'lash the two sticks together' }, h = { worked: (i) => i, kindOf: W.kindOf, wetOf: W.wetOf };
   assert.match(K.work(req, [v], h, T0).fact, /split/); const s = W.dipped(v); assert.ok(s.wet > 30 && s.wet < 45); assert.equal(K.work(req, [s], h, T0), null, 'the dryness is not what stops him now');
+});
+test('his journey: every craft is on a path, what is next and missing is worked out, and he is never told', async () => {
+  const T1 = Date.parse('2026-12-28T09:00:00Z'), J = await import('./src/journey.js'), C = await import('./src/crafts.js'), ids = Object.values(C.CRAFTS).flat().map(([id]) => id);
+  assert.deepEqual([...J.ORDER].sort(), [...ids].sort(), 'each craft once'); for (const id of ids) { const n = J.needsOf(id); assert.ok(n && n.idea, id); for (const a of [...n.after, ...n.eased]) assert.ok(ids.includes(a), `${id} waits on ${a}`); }
+  const flake = { id: 'p1', name: 'a sharp flint flake', made: true }, m = { ...brain.emptyMind(T1), started: T1, pack: [flake] }, of = (x, id) => J.paths(x, T1).find((p) => p.id === id);
+  assert.match(of(m, 'fibres').missing, /have to find|all he needs/); assert.equal(of({ ...m, pack: [flake, { id: 'p2', name: 'a few long, tough vines' }] }, 'stone').next, 'a handle on a tool'); assert.match(of({ ...m, pack: [flake, { id: 'p2', name: 'a few long, tough vines' }] }, 'stone').missing, /binding a flake/);
+  const tied = { ...m, pack: [{ id: 'p2', name: 'a few long, tough vines' }, { id: 'p3', name: 'two sticks lashed in a cross with vine', made: true }] }, k = J.keystone(tied); assert.equal(k.label, 'cord'); assert.ok(k.helps.includes('Fire and metal') && k.helps.includes('Wood and bark'));
+  const bad = (t, i) => ({ t, intent: 'tap the clay pot with the smooth flat stone, to hear whether its hole rings', names: ['clay pot'], what: `He taps it. The blow gives only a dull thud, with no ring (${i}).`, made: [] }), tries = [1, 2, 3].map((i) => bad(T1 + i * 60_000, i)), now = T1 + 10 * 60_000;
+  assert.match(J.stuck({ ...m, tries }, now)[0].title, /3 times/); assert.equal(J.stuck({ ...m, tries: tries.slice(0, 1) }, now).length, 0); assert.ok(!J.failed({ what: 'They curve in a wide arc without a crack, though the old split places still whiten.', made: [] }));
+  const s = J.storyStep({}, { ...m, tries, crafted: { flake: T1 + 5000 } }, now); assert.equal(s.story.filter((x) => x.kind === 'failed').length, 1, 'the same failure is told once'); assert.ok(s.story.some((x) => x.kind === 'first' && /sharp flake/.test(x.text)));
+  assert.equal(J.storyStep({}, s, now + 60_000), s, 'nothing new, nothing written'); assert.equal(J.storyStep({}, s, now + 20 * 60_000).story.length, s.story.length);
+  const first = Date.parse('2026-12-18T12:00:00Z'), old = J.storyStep({}, { ...brain.emptyMind(first), started: first }, Date.parse('2026-12-24T16:00:00Z')); assert.equal(old.story.length, J.PAST.length);
+  const sim = life.initialState(T1, 1337), full = { ...s, story: [{ at: T1, kind: 'first', text: 'ZZSTORY' }] }; assert.ok(JSON.stringify(J.journeyPublic(sim, full, now, [])).includes('ZZSTORY'));
+  const pr = JSON.stringify(brain.buildPrompt(sim, full, now, 3, {})); assert.ok(!pr.includes('ZZSTORY') && !pr.includes('binding a flake')); assert.ok(!fs.readFileSync(new URL('../docs/journey.js', import.meta.url), 'utf8').match(/twist|bow drill|binding a flake/), 'his own files do not tell him either');
 });

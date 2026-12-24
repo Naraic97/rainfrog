@@ -30,6 +30,7 @@ import { run } from './steady.js';
 import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
+import { storyStep } from './journey.js';
 import { step as drumStep } from './drumhead.js';
 import { screenStep, wallsOf, wishStep } from './shelter.js';
 import { thingsOf } from './brain.js';
@@ -102,6 +103,7 @@ export const SYSTEMS = [
   ['brewing', (sim, m, now, o) => quillSips(sim, brewStep(sim, m, now), now, o.rnd)],
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
+  ['story', (sim, m, now) => storyStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['larder', (sim, m, now, o) => larderStep(sim, m, now, o.rnd)],
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
