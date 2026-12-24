@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzl';
-import { growth } from './growth.js?v=20261221zzzzzzzl';
-import { portrait } from './portrait.js?v=20261221zzzzzzzl';
+import * as life from './life.js?v=20261221zzzzzzzm';
+import { growth } from './growth.js?v=20261221zzzzzzzm';
+import { portrait } from './portrait.js?v=20261221zzzzzzzm';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzl';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzl';
-import { paint } from './art.js?v=20261221zzzzzzzl';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzm';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzm';
+import { paint } from './art.js?v=20261221zzzzzzzm';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ function frogInfo() {
   const t = (L.thoughts || []).at(-1);
   return {
     name: L.name || 'the frog',
-    mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves,
+    mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves, hurts: L.hurts,
     doing: nb ? nb.textContent : '', doingMore: ns ? ns.textContent : '',
     thought: t, needs: needs && { ...needs, ...(L.water >= 0 ? { water: L.water } : {}), ...(L.warm >= 0 ? { warmth: L.warm } : {}) },
     onMind: [...(L.skills || []).slice(0, 4).map((k) => `${k.name} (level ${k.level})`), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
@@ -195,7 +195,7 @@ function draw() {
     }
   } else if (mode === 'frog') {
     const f = frogInfo();
-    body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name)); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`));
+    body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name)); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`)); if (f.hurts && f.hurts.now.length) body.append(el('p', 'quiet', `Hurt: ${f.hurts.now.map((h) => h.text).join('; ')}.`));
     if (f.doing) { body.append(el('p', 'big', f.doing)); if (f.doingMore) body.append(el('p', 'quiet', f.doingMore)); }
     { const P = (live && live.pack) || []; body.append(el('h4', '', P.length ? `Carrying (${P.length} of 8)` : 'Carrying')); if (P.length) chips(body, P.map((x) => [`item:${x.id}`, x.name])); else body.append(el('p', 'quiet', 'Nothing. His hands and his pack are empty.')); }
     if (f.needs) {
@@ -215,6 +215,7 @@ function draw() {
     const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill); body.append(bar, el('small', '', `friendship ${Q.bond} of 100`));
     body.append(row('Fed', Q.fat > 70 ? 'round as a stone' : Q.fat > 40 ? 'well enough' : Q.fat > 20 ? 'could eat' : 'hungry'), row('His nest', Q.den > 4 ? 'deep and dry' : Q.den > 2 ? 'coming on' : 'a thin heap of leaves'), row('Things he keeps', String((Q.things || []).length)), row('Talks with the frog', String((Q.talks || []).length >= 5 ? 'many' : (Q.talks || []).length)));
     if ((Q.built || []).length) { body.append(el('h4', '', 'His home, his way')); for (const b of Q.built.slice(-6)) { body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); if (b.how) body.append(el('p', 'quiet', `“${b.how}”`)); } }
+    if (Q.camp) { body.append(el('h4', '', 'His other place')); body.append(row('Where', { shore: 'above the stony shore', wood: 'under the big trees', marsh: 'on a dry hump in the marsh', ridge: 'below the high rocks' }[Q.camp.place] || 'far off'), row('Nights there', String(Q.camp.nights || 0)), row('Does the frog know?', Q.camp.known === 'saw' ? 'he has seen it' : Q.camp.known ? 'he has been told' : 'no')); for (const b of (Q.camp.built || []).slice(-5)) body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); }
     if (Q.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${Q.thought.text}”`)); body.append(el('small', '', `${ago(Q.thought.at)}${Q.waiting ? ` · ${Q.waiting} to answer` : ''}`)); }
     if ((Q.interests || []).length) { body.append(el('h4', '', 'Into')); for (const i of Q.interests.slice(0, 5)) { body.append(row(i.name, dots(i.strength))); if (i.why) body.append(el('p', 'quiet', i.why)); } }
     if ((Q.did || []).length) { body.append(el('h4', '', 'What he has been doing')); lines(body, Q.did.slice(-4).reverse().map((d) => [d.at, `${d.what[0].toUpperCase()}${d.what.slice(1)}. ${d.came}`])); }

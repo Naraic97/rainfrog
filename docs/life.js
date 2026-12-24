@@ -449,6 +449,8 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   const H = ctx.home && Number.isFinite(ctx.home.x) && Number.isFinite(ctx.home.z) ? ctx.home : null;
   const [dx, dz] = H ? [H.x + 0.9, H.z + 0.6] : outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
   const hour = new Date(t).getUTCHours();
+  // now and then he sleeps out, at his other place (worker/src/quillcamp.js)
+  { const D = ctx.doing; if (D && D.out && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: 'sleep', label: D.label, visiting: false, asleep: true, doing: D.kind }; }
   if (hour >= 1 && hour < 5) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
   // something he has chosen to do (worker/src/quillife.js)
   const D = ctx.doing; if (D && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: D.mode === 'sleep' ? 'sleep' : D.mode, label: D.label, visiting: false, asleep: D.mode === 'sleep', doing: D.kind };

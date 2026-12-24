@@ -4,6 +4,7 @@
 // Pure: no clock, no network, no model.
 import { traitsOf, cleanTraits } from './props.js';
 import { seen as knotSeen } from './knots.js';
+import { holdsText } from './larder.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
 export const MAX_OUT = 12;
@@ -23,6 +24,7 @@ export const SPOTS = {
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
   stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
   fire: { rain: 0.4, wind: 1.5, sun: 0, temp: 45, rh: 0.15 },
+  lidded: { rain: 0, wind: 0, sun: 0, rh: 0.6 }, sweat: { rain: 0, wind: 0, sun: 0, rh: 0.985 }, // in a covered pot: dry things stay dry, and damp ones stew in their own damp
   pack: { rain: 0.04, wind: 0.4, sun: 0, body: 0.4 }, // on his back, closed: hard rain gets in a little, drizzle does not
   indoors: { rain: 0, wind: 0.35, sun: 0, body: 0.5 }, warmroom: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, // the same pack when he is under a roof
 };
@@ -139,7 +141,7 @@ export function weather1(item, air, hours) {
     default:
   }
   // nothing small can live where the salt has drawn the wet out, until water has washed it off again
-  if (item.salted && (air.water || (air.rain > 0.5 && wet > 88))) n.salted = Math.max(0, Math.round((item.salted - h * 0.04) * 1000) / 1000); const keeps = 1 + 13 * (n.salted || 0);
+  if (item.salted && (air.water || (air.rain > 0.5 && wet > 88))) n.salted = Math.max(0, Math.round((item.salted - h * 0.04) * 1000) / 1000); const keeps = 1 + 13 * (n.salted || 0) + 6 * (n.smoked || 0);
   if (k.rot && (n.dampH || 0) >= k.rot * keeps && !(k.id === 'seed' && set.has('sprouted') && !air.water)) set.add('rotten');
   n.wet = Math.round(wet * 100) / 100; // small steps add up
   n.cold = air.temp <= -1 && wet > 45;
@@ -152,7 +154,7 @@ export function weather1(item, air, hours) {
 // ---------- how it looks and feels now ----------
 // key: which state it is in. text: what he would see and feel. add, drop: traits it gains and loses in that state.
 // how a thing is, and how the knot in it looks, if he has tied one
-export function conditionOf(item) { const c = stateOf(item), k = knotSeen(item); return k ? { ...c, text: c.text + k } : c; }
+export function conditionOf(item) { const c = stateOf(item), k = `${(item.smoked || 0) > 0.5 && c.key !== 'rotten' ? ', dark on the outside and smelling of smoke' : ''}${knotSeen(item) || ''}${item.holds ? holdsText(item) : ''}`; return k ? { ...c, text: c.text + k } : c; }
 function stateOf(item) {
   if (item.sea) return { key: item.sea.water > 4 ? 'brine' : 'crusted', text: String(item.note || 'full of water').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.sea.water > 4 ? ['wet'] : [], drop: item.sea.water > 4 ? ['dry', 'burns'] : [] };
   if (item.brew) return { key: 'brew', text: String(item.note || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: ['wet'], drop: ['dry', 'burns'] };
@@ -239,7 +241,12 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
       return { ...n, key: conditionOf(n).key };
     });
     if (workshop) workshop = { ...workshop, items: workshop.items.map((it) => (it.button ? it : step(it, 'workshop'))) };
-    out = out.map((it) => step(it, it.place));
+    // close to a burning fire food dries and takes the smoke; by a fire that has gone out it is only lying outside
+    out = out.map((it) => {
+      const f = Number.isFinite(it.x) && (it.place === 'fire' || kindOf(it.name).id === 'food' || it.fungus || it.cooked) ? (m.fires || []).find((x) => (x.state === 'flames' || x.state === 'embers') && Math.hypot(x.x - it.x, x.z - it.z) < 2.2) : null;
+      if (!f) return step(it, it.place === 'fire' && (m.fires || []).length ? 'open' : it.place);
+      const n = step(it, it.place === 'burrow' ? 'burrow' : 'fire'); return kindOf(it.name).id === 'food' || it.fungus || it.cooked ? { ...n, smoked: Math.min(1, Math.round(((it.smoked || 0) + hours * ISLAND_HOURS * 0.07) * 1000) / 1000) } : n;
+    });
   }
   out = out.map((it) => {
     if (near !== it.place && !(it.by && it.by === near)) return it;
