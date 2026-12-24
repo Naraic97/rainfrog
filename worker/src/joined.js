@@ -19,9 +19,14 @@ export function settle(v, items, lot, req) {
 }
 // a mark that says a thing is on, in or round something else goes when it has been taken off it
 export function apart(i) { if (!(i.done || []).some((d) => ON.test(d.now))) return i; const done = i.done.filter((d) => !ON.test(d.now)); return { ...i, done, note: `${done.map((d) => `${cap(d.now)}.`).join(' ')} ${i.base || ''}`.trim() }; }
-// the drum on the flat stone: when the speaker came off the stone its thin front was written down as a stretched skin, and it never was hide
-export const FRONT = 'the thin front of the speaker', WAS = 'by putting stone foot together with thin stretched skin';
-const front = (i) => (!(i.src && i.src.how === WAS) ? i : { ...i, src: { ...i.src, how: `by putting flat stone together with ${FRONT}` }, note: 'A flat stone with the thin front of the speaker tied over it. The front is light and stiff, and it is not hide.', seen: undefined, model: null, modelTries: 0, hand: undefined });
+// when the speaker came off its flat stone, its thin front was written down as a stretched skin, and a drum was made with that. He never had such a skin: the stone and the speaker are what there is
+export const WAS = 'by putting stone foot together with thin stretched skin';
+function unskin(m, now) {
+  const W = m.workshop, drum = W && W.items.find((i) => i.src && i.src.how === WAS); if (!drum) return m;
+  let n = W.nextId; const back = (name, src) => ({ id: `n${n++}`, name, note: '', from: 'made', where: 'bench', at: now, looked: 0, ignored: 0, src });
+  const items = [...W.items.filter((i) => i !== drum && !(i.name === 'small bright wire' && i.src && i.src.how === 'stone-footed speaker')), back('flat stone', { by: 'apart', how: 'the stone-footed speaker' }), back('speaker', { by: 'apart', how: APART })]; // the wire was the speaker's own
+  return { ...m, workshop: { ...W, nextId: n, items }, events: [...(m.events || []), { t: now, kind: 'workshop', label: `${drum.name} came apart on the bench, back into flat stone and speaker`, text: null }], lessons: [...(m.lessons || []), { at: now, by: 'hands', times: 1, text: 'what was over the stone in the rain drum was only the thin front of the speaker, and it was not hide' }].slice(-200) };
+}
 const APART = 'the worn-out rain frog sound button';
 export function joinStep(m, now) {
   let o = m; const pack = o.pack || [], lot = pack.find((i) => sticks.isLot(i) && (i.done || []).some((d) => /\blashed\b.*\b(x|cross\w*)\b/i.test(d.now)));
@@ -30,7 +35,7 @@ export function joinStep(m, now) {
     const rest = pack.flatMap((i) => (i === lot ? [sticks.fewer(apart(lot), 2)].filter(Boolean) : i === tie ? [{ ...apart(tie), ...(less ? { name: less.name } : {}) }] : [i]));
     o = room ? { ...o, pack: [...rest, { id: `p${o.packNext || 1}`, ...made }], packNext: (o.packNext || 1) + 1 } : { ...o, pack: rest, workshop: o.workshop ? { ...o.workshop, nextId: o.workshop.nextId + 1, items: [...o.workshop.items, { id: `o${o.workshop.nextId}`, ...made, from: 'pack', where: 'bench', looked: 0, ignored: 0 }] } : o.workshop };
   }
-  if (o.workshop && o.workshop.items.some((i) => i.src && i.src.how === WAS)) o = { ...o, workshop: { ...o.workshop, items: o.workshop.items.map(front) } };
+  o = unskin(o, now);
   const W = o.workshop; if (W && W.items.some((i) => (i.done || []).some((d) => ON.test(d.now)) || (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name)))) o = { ...o, workshop: { ...W, items: W.items.map((i) => (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name) ? { ...i, src: { by: 'apart', how: APART }, note: i.note || { button: 'A round push button. It goes down and does not come up again by itself.', speaker: '', label: 'A bit of stuck-on paper. The print on it says: THIS IS A RAIN FROG IN THE WILD.' }[i.name.toLowerCase()] } : apart(i))) } };
   return setOutside(o, now);
 }

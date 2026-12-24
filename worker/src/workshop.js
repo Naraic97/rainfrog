@@ -6,7 +6,7 @@ import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
 import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
-import { handParts, joinedParts } from './handmodels.js';
+import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
 import { isShell } from './drumhead.js';
 import { madeFrom } from './spend.js';
@@ -57,9 +57,9 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
   const w = m.workshop || emptyWorkshop(m.started || 0);
   const triesOf = (i) => (i.modelRev === MODEL_VERSION ? i.modelTries || 0 : 0); // a new design brief gives every object a fresh few tries
   // a few things are drawn by hand (see handmodels.js): no model needed, and any earlier drawing of them is replaced once
-  const byHand = (i) => joinedParts(i) || handParts(i.name, i.note, woodOf(i)), hand = w.items.find((i) => !i.hand && byHand(i));
+  const hand = w.items.find((i) => !i.hand && handParts(i.name, i.note, woodOf(i)));
   if (hand) {
-    const model = modelFromText(JSON.stringify({ parts: byHand(hand) }));
+    const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note, woodOf(hand)) }));
     if (model) return { ...m, workshop: { ...w, items: w.items.map((i) => (i.id === hand.id ? { ...i, model, hand: true, modelRev: MODEL_VERSION } : i)) }, modelAt: now };
   }
   const item = w.items.find((i) => !drawnKind(i.name) && !known(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
