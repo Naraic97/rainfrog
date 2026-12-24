@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzq';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzr';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do

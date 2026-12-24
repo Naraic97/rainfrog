@@ -1,17 +1,17 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzq';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzq';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzq';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzq';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzq';
-import { growth } from './growth.js?v=20261221zzzzzzzq';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzq';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzq';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzq';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzq';
-import { air } from './breeze.js?v=20261221zzzzzzzq';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzr';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzr';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzr';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzr';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzr';
+import { growth } from './growth.js?v=20261221zzzzzzzr';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzr';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzr';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzr';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzr';
+import { air } from './breeze.js?v=20261221zzzzzzzr';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 

@@ -1,6 +1,6 @@
 // The stream: its stony bed, and the water when there is any. How much there is comes from the real rain (worker/src/water.js).
 // Channels he has dug are drawn here too. The frog cannot change this file.
-import { STREAM, streamAt, heightAt } from './terrain.js?v=20261221zzzzzzzq';
+import { STREAM, streamAt, heightAt } from './terrain.js?v=20261221zzzzzzzr';
 export function streamTint(c, x, z) { if (x > 5 || z < -5) return; const d = streamAt(x, z).d; if (d < 1.5) { const k = Math.min(1, (1.5 - d) / 0.9) * 0.8, s = d < 0.6; c.r += ((s ? 0.92 : 0.8) - c.r) * k; c.g += ((s ? 0.78 : 0.88) - c.g) * k; c.b += ((s ? 0.78 : 0.6) - c.b) * k; } }
 export function makeStream(THREE, scene) {
   let seed = 77; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
