@@ -28,7 +28,7 @@ const BUILD = {
     // stones he set round the edge of the puddle go round the edge of the puddle
     if (EDGE.test(c.name || '') && Math.hypot(c.x - PLACES.puddle.x, c.z - PLACES.puddle.z) < 2.6 && !(c.up || c.y)) { const P = PLACES.puddle, e = stoneEdge(THREE, P, 1.72, 1.42, Math.atan2(c.z - P.z, c.x - P.x), 3.7, heightAt); e.position.set(-c.x, -heightAt(c.x, c.z), -c.z); g.add(e); g.userData.fixed = true; g.userData.designed = !!c.model; return g; }
     const model = cleanModel(c.model);
-    if (model || isNamed(c.name)) { g.add(buildModel(THREE, model, 0.9, `${c.name || ''}`)); g.userData.designed = true; return g; }
+    if (model || isNamed(c.name)) { g.add(buildModel(THREE, model, c.oven ? 1.55 : 0.9, `${c.name || ''}`)); g.userData.designed = true; return g; }
     g.add(mesh(boulder(THREE, 0.24), std(0x9a9a8c), 0, 0.18, 0));
     return g;
   },
@@ -250,7 +250,7 @@ export function makeCreations(scene) {
       if (items.has(c.id) && c.kind === 'own' && c.model && items.get(c.id).msig !== msig) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
-      if (items.has(c.id) && c.kind === 'build' && ((c.stage || 0) !== items.get(c.id).stage || (Number.isFinite(c.yaw) && Math.hypot(items.get(c.id).g.position.x - c.x, items.get(c.id).g.position.z - c.z) > 0.3))) { scene.remove(items.get(c.id).g); items.delete(c.id); }
+      if (items.has(c.id) && c.kind === 'build' && ((c.stage || 0) !== items.get(c.id).stage || (c.coated || '') !== items.get(c.id).coated || (Number.isFinite(c.yaw) && Math.hypot(items.get(c.id).g.position.x - c.x, items.get(c.id).g.position.z - c.z) > 0.3))) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a willow is drawn again each time it has grown a little
       if (items.has(c.id) && c.species === 'willow' && items.get(c.id).willow !== willowStep(c)) { const it = items.get(c.id); it.g.clear(); it.g.add(buildWillow(c.id, willowGrowth(c))); it.willow = willowStep(c); }
       if (items.has(c.id)) { items.get(c.id).cond = c.cond; items.get(c.id).grown = c.grown; if (Number(c.at) > items.get(c.id).at + 15000) { items.get(c.id).at = Number(c.at); items.get(c.id).madeAt = Number(c.madeAt) || Number(c.at); } items.get(c.id).dis = Number(c.dismantleAt) || 0; items.get(c.id).watered = Number(c.watered) || items.get(c.id).watered; continue; }
@@ -262,7 +262,7 @@ export function makeCreations(scene) {
       g.rotation.y = Number.isFinite(c.yaw) ? c.yaw : c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, coated: c.coated || '', g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
   }

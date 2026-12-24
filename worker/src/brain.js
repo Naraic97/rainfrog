@@ -67,6 +67,8 @@ import * as high from './high.js';
 import * as trip from './trip.js';
 import { foundLines } from './happenings.js';
 import * as larder from './larder.js';
+import * as mudwork from './mud.js';
+import { OWN_REV } from './spend.js';
 import { campLines } from './quillcamp.js';
 import { wingLines, broodPublic } from './brood.js';
 import { MATERIALS, BASE_MATERIALS, applyMaterials } from '../../docs/shapes.js';
@@ -242,18 +244,19 @@ export function willowRate(c, w, damp = nearDrink(c) ? 0.9 : 0) {
 // how a plant looks now, for him and for the judge of what his hands can do with it
 export function plantLook(c, now) {
   if (c.kind !== 'plant') return '';
-  if (c.cond === 'dead') return 'dead and dry';
+  if (c.cond === 'dead') return c.rotted ? 'gone, with something soft and black in the wet ground where it was' : 'dead and dry';
   if (c.species === 'willow') {
     const g = c.grown || 0;
     return g < 4 ? 'a bare twig standing in the ground, with small buds' : g < 15 ? 'a twig standing in the ground, its buds grown fat, each with a green tip to it' : g < 30 ? 'a twig with its first small leaves open, and thin shoots starting' : g < 84 ? 'a twig with a few soft green shoots coming from its buds' : g < 150 ? 'a small bush of thin upright shoots, too young to spare more than one or two' : g < 250 ? 'a young tree, taller than you, with many long thin shoots that bend easily' : 'a tree with a rough trunk, and long thin shoots hanging right down to the ground, more than you could count';
   }
-  if (crops.CROPS[c.species]) return `${crops.cropLook(c)}${fish.fedLook(c, now)}${c.cond === 'wilting' ? ', wilting' : ''}`;
+  if (crops.CROPS[c.species]) return `${crops.cropLook(c)}${mudwork.bogLook(c)}${fish.fedLook(c, now)}${c.cond === 'wilting' ? ', wilting' : ''}`;
   const h = (now - (c.madeAt || now)) / HOUR_MS;
   return `${h < 12 ? 'a small seedling' : h < 40 ? 'a leafy young plant' : 'full grown, with flowers'}${c.cond === 'wilting' ? ', wilting' : ''}`;
 }
 // how a plant is doing, from when it was last watered
 export function plantState(c, now) {
   if (c.kind !== 'plant') return 'ok';
+  if (c.rotted) return 'dead';
   if (c.dud) return now - (c.madeAt || now) > 14 * HOUR_MS ? 'dead' : 'ok';
   if (c.species === 'willow' && (c.grown || 0) >= WILLOW_ROOTED_H) return 'ok';
   const dry = now - (c.watered || c.madeAt || 0);
@@ -277,7 +280,7 @@ export function tendPlants(sim, m, now) {
     let n = { ...c, watered };
     if (c.salt) { const k = c.salt.k - (wet ? Math.min(6, (now - c.salt.at) / HOUR_MS) / 3 : 0); n.salt = k > 0 ? { at: now, k: Math.round(k * 100) / 100 } : undefined; } // rain washes it down out of reach, in time
     if (c.species === 'willow' && !c.dud && c.at <= now) { n.grown = Math.min(WILLOW_FULL_H * 1.2, (c.grown || 0) + (Math.min(6 * HOUR_MS, Math.max(0, now - (c.grownAt || c.at || now))) / HOUR_MS) * (c.cond === 'wilting' ? 0 : willowRate(c, sim.weather, damp) * fish.fedRate(c, now))); n.grownAt = now; }
-    if (crops.CROPS[c.species] && !c.dud && c.at <= now) { n.grown = crops.cropGrow(c, sim.weather, damp, Math.min(6, Math.max(0, now - (c.grownAt || c.at || now)) / HOUR_MS) * fish.fedRate(c, now)); n.grownAt = now; }
+    if (crops.CROPS[c.species] && !c.dud && c.at <= now) { const dt = Math.min(6, Math.max(0, now - (c.grownAt || c.at || now)) / HOUR_MS), fed = mudwork.fedBy(m, c, now); n = { ...n, ...mudwork.bogStep(m, c, crops.share(c), dt), ...(fed ? { fed } : {}) }; n.grown = crops.cropGrow(c, sim.weather, damp, dt * fish.fedRate(c, now) * mudwork.bogRate(n, crops.share(c))); n.grownAt = now; }
     const after = plantState(n, now);
     n.cond = after;
     // he only knows how it looked when he last passed it. If it is different now, he sees that it is
@@ -286,10 +289,10 @@ export function tendPlants(sim, m, now) {
     if (after !== 'dead') n.diedAt = undefined;
     if (before !== after) {
       if (after === 'wilting') add(`${c.name || 'a plant'} is wilting and needs water`, 'plant');
-      else if (after === 'dead') add(c.dud ? `nothing has come of ${c.name || 'what he planted'}. It is dry and dead` : `${c.name || 'a plant'} has died from thirst`, 'plant');
+      else if (after === 'dead') add(n.rotted ? `${c.name || 'what he planted'} has rotted where he put it. The ground there is full of water, and what was in it had gone soft and black` : c.dud ? `nothing has come of ${c.name || 'what he planted'}. It is dry and dead` : `${c.name || 'a plant'} has died from thirst`, 'plant');
       else if (before === 'wilting') add(`${c.name || 'a plant'} perked up after a drink`, 'plant');
     }
-    if (after === 'dead' && now - (n.diedAt || now) > TIDY_AFTER_MS) { add(`the withered ${c.name || 'plant'} blew away`, 'plant'); continue; }
+    if (after === 'dead' && now - (n.diedAt || now) > TIDY_AFTER_MS) { add(c.rotted ? `there is nothing left of ${c.name || 'what he planted'} but black water` : `the withered ${c.name || 'plant'} blew away`, 'plant'); continue; }
     out.push(n);
   }
   return { creations: out, events, sawPlant };
@@ -321,6 +324,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const have = m.creations || [];
   const can = opts.force ? { ok: true } : life.canMake(spec.kind, ableOf(sim, m, memory));
   if (!can.ok) return { error: `MAKE: you turned it over in your head, and your hands do not know enough yet for ${article(spec.kind)} ${spec.kind}.` };
+  if (spec.kind === 'build' && mudwork.OVEN.test(spec.name || '')) spec = { ...spec, kind: 'own' }; // it goes up in one go, while the mud is wet
   const big = life.BIG_KINDS.includes(spec.kind);
   if (big && have.some((c) => c.kind === spec.kind && !c.done && plantState(c, now) !== 'dead')) return { error: spec.kind === 'build' ? 'MAKE: you are still building something. Finish it first, a little at a time.' : `MAKE: you already have ${article(spec.kind)} ${spec.kind}` };
   if (!opts.force && now - (m.lastMakeAt || 0) < MAKE_EVERY_MS) return { error: 'MAKE: you are still tired from the last thing you made, so you did not start' };
@@ -343,8 +347,10 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const placeId = Object.keys(life.PLACES).find((id) => life.knows(sim, id) && (id === spec.where || life.PLACES[id].name.replace(/^the /, '') === spec.where)) || null;
   const work = isWorkshopWork(spec);
   const base = placeId ? life.PLACES[placeId] : { x: here.x, z: here.z };
+  const hot = !opts.force && spec.kind === 'own' && mudwork.OVEN.test(spec.name || '') && !/\bstones?\b/i.test(spec.name || '') ? mudwork.ovenStock(m, base, placeId) : null;
+  if (hot && !hot.oven) return { error: `MAKE: you marked out how big it would have to be, and ${hot.short > 0 ? 'what you have there of mud or clay would not go half way round it' : 'you have no mud, clay or bricks with you or lying there to build it of'}.` };
   // something small made for his home stands in his home
-  const indoors = placeId === 'burrow' && !big && !work && spec.kind !== 'plant' && spec.kind !== 'mound' && spec.kind !== 'cairn' && !weathering.isWillow({ name: spec.name || '' });
+  const indoors = placeId === 'burrow' && !hot && !big && !work && spec.kind !== 'plant' && spec.kind !== 'mound' && spec.kind !== 'cairn' && !weathering.isWillow({ name: spec.name || '' });
   const room = indoors ? freeHomeSpot(m.out, have, true) : null;
   if (spec.kind === 'lantern' && !fire.lit(m)) return { error: 'MAKE: you have nothing that gives light to put in it.' };
   if (indoors && !room) return { error: 'MAKE: there is no room left in your burrow. Take something out of it first.' };
@@ -372,8 +378,8 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     }
     const travelMs = (Math.hypot(here.x - x, here.z - z) / life.SPEED) * 1000;
     return {
-      go: placeId,
-      creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
+      go: placeId, ...(hot ? { spent: hot.spent } : {}),
+      creation: { ...(hot ? { oven: hot.oven, yaw: mudwork.faceOf({ x, z }), mats: ['mud', 'stone'], model: mudwork.ovenModel(hot.oven), designOk: true, designRev: OWN_REV } : {}), id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x, z, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: placeId ? life.PLACES[placeId].name : null, ...(spec.kind === 'build' ? { stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } : {}) },
     };
   }
   return { error: 'MAKE: there was no clear spot there' };
@@ -609,7 +615,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
   for (const l of foundLines(m)) parts.push(l);
-  for (const l of [...larder.larderLines(m, now), ...campLines(sim, m, now)]) parts.push(l);
+  for (const l of [...mudwork.mudLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now)]) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of timber.treeLines(sim, m, now)) parts.push(l);
   for (const l of [...injuries.hurtLines(m), ...bodyLines(m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
@@ -1513,7 +1519,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   // what he names in what he means to do, and which stands right there, is there to be worked on as well
   if (targets.some((x) => x.type === 'made')) for (const c of (m.creations || []).filter((c) => c.name && c.kind !== 'plant' && Math.hypot(c.x - here.x, c.z - here.z) < 5 && !targets.some((x) => x.id === c.id)).sort((a, b) => Math.hypot(a.x - here.x, a.z - here.z) - Math.hypot(b.x - here.x, b.z - here.z))) { const w = String(c.name).toLowerCase().split(/\s+/).at(-1); if (targets.length < 3 && !targets.some((x) => String(x.name).toLowerCase().endsWith(w)) && new RegExp(`\\b${w.replace(/[^a-z]/g, '')}s?\\b`, 'i').test(req.intent)) targets.push({ type: 'made', id: c.id, name: c.name, c, x: c.x, z: c.z }); }
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
-  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || larder.work(m, sim, req, can.items, targets, room) || kindle.work(req, can.items, trial.MAX_PACK - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
+  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || mudwork.work(m, sim, req, can.items, targets, here, placeId, now, room) || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || larder.work(m, sim, req, can.items, targets, room) || kindle.work(req, can.items, trial.MAX_PACK - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
   const tree = mended || salted || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
   ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
@@ -1547,6 +1553,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (salted) {
     o = { ...o, pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && salted.made.find((x) => x.name === i.name); return g ? { ...i, salt: g.salt, model: g.model, wet: g.wet, ...(g.kept || {}) } : salted.edit[i.id] ? { ...i, ...salted.edit[i.id] } : i; }) };
     if (salted.plant) { const q = salted.plant; o = { ...o, creations: o.creations.map((c) => (c.id !== q.id ? c : q.fresh ? { ...c, watered: now } : q.fed ? { ...c, fed: q.fed } : salt.plantSalted(c, now, q.salted))) }; }
+    if (salted.patch) o = { ...o, creations: o.creations.map((c) => (c.id === salted.patch.id ? { ...c, ...salted.patch } : c)) }; if (salted.bed) o = { ...o, mudBeds: [...(o.mudBeds || []), salted.bed].slice(-6) };
     if (salted.head) o = { ...o, creations: o.creations.map((c) => (c.id === salted.head.id ? { ...c, skin: salted.head.skin } : c)) };
     if (salted.pool) o = { ...o, pool: salted.pool }; if (salted.wets) o = { ...o, water: Math.min(100, (Number.isFinite(o.water) ? o.water : fresh.START) + salted.wets), dryNow: null };
     if (salted.shots) o = { ...o, shots: salted.shots };
@@ -1717,6 +1724,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const placed = placeCreation(next, m, r.make, now, memory);
     if (placed.error) { problems.push(placed.error); if (placed.needs) toolWish = placed.needs; }
     else {
+      if (placed.spent) m = placed.spent(m);
       const skin = drums.start(m, placed.creation), text = `${r.make.name || ''} ${r.make.desc || ''}`, bareDrum = drums.isDrum(placed.creation) && !skin.skin;
       const sp = ['own', 'build'].includes(r.make.kind) ? spend(m, [...mentioned(text).filter((k) => !bareDrum || !['rawhide', 'leather', 'cord'].includes(k)), ...(skin.skin ? ['rawhide'] : [])]) : { m, used: [], gone: [] }; m = sp.m;
       creations = [...creations, { ...placed.creation, ...skin, ...(sp.used.length ? { used: sp.used } : {}) }];
@@ -1869,6 +1877,11 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (!gatherable(g.name) && !wildThing(g.where, g.name)) problems.push('GATHER: you cannot find that lying about on the island.');
     else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you have only just come back from gathering, so you did not go again yet');
     else if (pack.length >= MAX_PACK_G) problems.push('GATHER: your pack is full. Use something from it first.');
+    else if (mudwork.MUD.test(g.name) && !/\b(stick|wood)\b/i.test(g.name)) { // it is where water has been, and what he brings home of it depends on what he has to carry it in
+      const got = mudwork.gather(m, g.where, pack);
+      if (!got.item) problems.push(`GATHER: ${got.fact.replace(/\bhis\b/g, 'your').replace(/\bhe\b/g, 'you')}`);
+      else { pack = [...pack, { id: `p${packNext}`, at: now, uses: 0, ...got.item }]; packNext += 1; gatherAt = now; next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps); add(`went to ${gatherAt2(sim)[g.where]} to gather mud`, 'make'); events[events.length - 1] = { ...events.at(-1), text: got.fact }; }
+    }
     else {
       pack = [...pack, { id: `p${packNext}`, name: g.name, note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}${timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? `, fallen from ${timber.WOODS[timber.kindAt(g.where)].look}` : ''}`, ...(timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? { wood: timber.kindAt(g.where) } : {}), at: now, uses: 0 }]; packNext += 1; gatherAt = now;
       next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
@@ -2025,7 +2038,7 @@ export function publicState(sim, m, now) {
     })].sort((a, b) => a.at - b.at),
     name: m.name || null,
     weather: m.weather || null,
-    creations: (m.creations || []).slice(-30).map(drums.view),
+    creations: (m.creations || []).slice(-30).map((c) => mudwork.view(drums.view(c))),
     interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)),
     skills: skillsOf(sim, m),
     dream: m.dream && m.dream.text ? m.dream : null,

@@ -164,6 +164,7 @@ export function readJudge(text, ids) {
 
 // Clay left in rain or water does not harden, whatever the judge writes: it stays soft and slumps. A backstop for the physics rule in the prompt.
 export function softenClay(it, usedItems, text) {
+  if (it.kept && it.kept.mud) return it; // that is settled already, and dries by itself
   const usedClay = (usedItems || []).some((i) => /\b(clay|mud)\b/i.test(`${i.name}`));
   const wet = /\b(rain\w*|puddle|wet\w*|soak\w*|damp|water\w*)\b/i.test(text), fired = /\b(fire|fired|kiln|hearth|baked|embers?)\b/i.test(text);
   const hard = /\b(tile|brick|hard\w*|set|baked|fired|tablet|slab|dried)\b/i.test(`${it.name} ${it.note}`);

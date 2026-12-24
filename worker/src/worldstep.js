@@ -49,6 +49,7 @@ import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
 import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
+import { step as mudStep } from './mud.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
   ['gear', (sim, m) => ({ sim: { ...sim, weather: m.weather, gear: gearOf(m) }, m })],
@@ -67,6 +68,7 @@ export const SYSTEMS = [
   ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
   ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
   ['clay', (sim, m, now) => clayStep(sim, m, now)],
+  ['mud', (sim, m, now) => mudStep(sim, m, now)],
   ['firelight', (sim, m) => { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); return { sim: { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }, m }; }],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],
   ['thirst', (sim, m, now) => thirstStep(sim, m, now)],

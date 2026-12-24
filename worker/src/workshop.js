@@ -10,6 +10,7 @@ import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
 import { isShell } from './drumhead.js';
 import { madeFrom } from './spend.js';
+import { OWN_REV } from './spend.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
@@ -69,7 +70,7 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
 }
 
 // a thing the frog invented on its own gets a design of simple shapes, like the objects on the bench
-export const OWN_REV = 6; // a new set of rules for what he can make things from: everything he has made gets drawn again once
+export { OWN_REV };
 // how hand-made things really look, so they come out simple and believable rather than busy
 const OWN_BRIEF = [
   'FOR THIS ONE (this overrides the part count above): keep it a believable object with ONE clear silhouette, 10 to 16 parts, shaped by hand. Use the extra parts for the small details that show it was made and used by hand: a thick rolled rim, a band or ridge pressed round the body, a worn or chipped lip, a slightly uneven second layer, a lashing of cord or a seam, pegs, a handle or a beater that fits. Every part must touch or sit on another part and belong to the object. Nothing floats, no stray sticks poking out, no cages, no legs or arms unless the name says so, and no flat stone disc under it unless it really is a stand.',

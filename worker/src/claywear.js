@@ -3,7 +3,7 @@
 import * as life from '../../docs/life.js';
 import { airAt, weather1 } from './weathering.js';
 const H = 3600_000, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-export const isRaw = (c) => !!c && c.kind === 'own' && !c.fired && !c.dismantleAt && !/\b(fired|stone)\b/i.test(c.name || '') && (/\bclay\b/i.test(c.name || '') || (c.mats || [])[0] === 'clay' || (c.mats || []).length > 0 && c.mats.every((x) => ['clay', 'mud'].includes(x)));
+export const isRaw = (c) => !!c && c.kind === 'own' && !c.fired && !c.oven && !c.dismantleAt && !/\b(fired|stone)\b/i.test(c.name || '') && (/\bclay\b/i.test(c.name || '') || (c.mats || [])[0] === 'clay' || (c.mats || []).length > 0 && c.mats.every((x) => ['clay', 'mud'].includes(x)));
 export const covered = (c) => !!c.cover || life.inHome(c) || life.inShed(c, 0.85) || life.inCafe(c, 0) || (c.up > 0.5 && c.up < 1.2); // the slab of the shrine has its little roof over it
 export function lookOf(c) {
   const y = c.clay; if (!y) return ''; if (y.slump >= 3) return y.wet > 42 ? 'fallen in: a low heap of soft clay where it stood' : 'fallen in: a low heap of hard dry clay where it stood'; const s = y.slump || 0, w = y.wet;

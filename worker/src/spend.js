@@ -28,6 +28,7 @@ export function spend(m, mats) {
 // what a thing of his may be drawn from: what lies about, what went into it, and what it is made of already
 // what really went into it: what lies about anywhere, what was used up on it, and what its own name says it is (a leather flap is of leather)
 export const reallyOf = (c) => new Set([...BASE_MATERIALS, ...(c.used || []), ...mentioned(c.name), ...(c.skin ? [c.skin.kind || 'rawhide', 'cord'] : []), ...(c.kind === 'lantern' || /\b(lantern|lamp)\b/i.test(c.name || '') ? ['light'] : []), ...(c.fired || /\bfired\b/i.test(c.name || '') ? ['firedclay'] : [])]);
+export const OWN_REV = 6; // a new set of rules for what he can make things from: everything he has made gets drawn again once
 export const madeFrom = (c, can = []) => [...new Set([...reallyOf(c), ...can.filter((k) => k === 'firedclay' || k === 'light')])];
 // A drawing once took its trimmings from whatever he happened to own on the day it was drawn: rawhide bands and charcoal eyes on a cup shaped days before he had either.
 // Marks become marks pressed in the clay; bands and lashings that were never there are left off. The drawing itself is kept as it was

@@ -68,7 +68,7 @@ export const KINDS = [
   K('clay', /\bhalf-baked\b/i, { start: 8, rain: 16, soak: 12, dry: 26 }), // it still goes back to clay, only slower
   K('pot', /\b(fired|baked|pottery|ceramic)\b/i, { start: 5, rain: 6, soak: 3, dry: 6 }),
   K('clay', /\bclay\b/i, { start: 60, rain: 10, soak: 6, dry: 26 }),
-  K('mud', /\bmud\b/i, { start: 75, rain: 5, soak: 2, dry: 12 }),
+  K('mud', /\bmud\b/i, { start: 75, rain: 5, soak: 2, dry: 12 }), // bricks too, till they have been through a fire
   K('drum', /\bdrums?\b/i, { start: 14, rain: 10, soak: 5, dry: 12, rot: 160 }),
   K('leather', /\bleather\b/i, { start: 14, rain: 16, soak: 8, dry: 16, rot: 260 }),
   K('hide', /\b(rawhide|hides?|pelts?|skins?)\b/i, { start: 14, rain: 14, soak: 5, dry: 12, rot: 80 }),
@@ -127,9 +127,10 @@ export function weather1(item, air, hours) {
   if (Math.max(was, wet) >= 60) n.peak = Math.max(item.peak || 0, Math.round(Math.max(was, wet)));
   switch (k.id) {
     case 'clay': case 'mud':
-      if (wet >= 88 && (thin || set.has('cracked') || /\b(marks?|rings?|ridged|shaped|pressed)\b/i.test(item.name || ''))) { set.add('slumped'); set.delete('cracked'); }
+      if (wet >= 88 && (thin || set.has('cracked') || /\b(marks?|rings?|ridged|shaped|pressed|bricks?)\b/i.test(item.name || ''))) { set.add('slumped'); set.delete('cracked'); }
       if (air.temp <= -1 && mid > 45) set.add('cracked'); // frost
-      if (air.drying > 1.8 && was > 30 && was < 75 && wet < was - 1) set.add('cracked'); // dried too fast: the outside shrinks before the inside
+      if (item.bricks && !item.temper && was > 30 && wet <= 30) set.add('cracked'); // it shrinks as it dries, with nothing in it to hold it
+      if (!item.temper && air.drying > 1.8 && was > 30 && was < 75 && wet < was - 1) set.add('cracked'); // dried too fast: the outside shrinks before the inside
       break;
     case 'hide': case 'drum': if ((n.peak || 0) >= 60 && wet < 24) set.add('shrunk'); if (wet >= 60) set.delete('shrunk'); break;
     case 'leather': if ((n.peak || 0) >= 60 && wet < 24) set.add('stiffened'); break;
@@ -165,7 +166,7 @@ function stateOf(item) {
   if (has('rotten')) return k === 'fibre' ? c('rotten', 'rotted: slimy and dark, and the threads fall apart when pulled', ['soft', 'wet'], ['tough', 'long', 'springy', 'stiff']) : c('rotten', 'gone bad: soft, dark and sour-smelling', ['soft'], ['tough', 'hard', 'springy', 'stiff']);
   switch (k) {
     case 'clay': case 'mud': {
-      const crack = has('cracked') ? ', with cracks running through it' : '';
+      const crack = has('cracked') ? `, with cracks running through it${item.bricks && !item.temper && w < 45 ? ', all but one of them, where a few blades of grass had got into the mud' : ''}` : item.temper && w < 18 ? ', and all in one piece' : '';
       if (w >= 88) return c('slumped', `sodden and slick${has('slumped') ? '. It has slumped and lost its shape' : ', too soft to hold a shape'}`, ['soft', 'wet', 'sticky', 'heavy'], ['hard', 'brittle', 'dry', 'flat', 'round', 'hollow']);
       if (damp) return c('soft', `soft and cool${has('slumped') ? ', a shapeless lump' : ''}, and it takes any mark${crack}`, ['soft', 'sticky', 'heavy'], ['hard', 'brittle', 'dry']);
       if (w >= 18) return c('firm', `firm and cool. It does not bend any more, but a claw still scratches it${crack}`, ['stiff', 'heavy'], ['soft', 'sticky', 'wet']);
