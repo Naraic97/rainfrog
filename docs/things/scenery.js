@@ -1,8 +1,9 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
-import { blades, leafy } from '../handmade.js?v=20261221zzzzzzq';
-import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzq';
-import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzzzzq';
-import { addSolids } from '../solid.js?v=20261221zzzzzzq';
+import { blades, leafy } from '../handmade.js?v=20261221zzzzzzw';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzw';
+import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzzzzw';
+import { addSolids } from '../solid.js?v=20261221zzzzzzw';
+import { windy } from '../breeze.js?v=20261221zzzzzzw';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -12,7 +13,7 @@ export default function (ctx) {
   const clear = (x, z) => Math.hypot(x, z) > 2.2 && !nearWater(x, z, 0.4) && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2) && Math.hypot(x - CAFE.c.x, z - CAFE.c.z) > 6.2 && Math.hypot(x - CAFE.doorOut.x, z - CAFE.doorOut.z) > 3.2; // nothing grows in the cafe's yard or across its doorstep
 
   const tuft = blades(THREE, 0.34, 5, 0.022, 0.08); tuft.translate(0, -0.19, 0);
-  const grass = new THREE.InstancedMesh(tuft, new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1, side: THREE.DoubleSide }), 560);
+  const grass = new THREE.InstancedMesh(tuft, windy(new THREE.MeshStandardMaterial({ color: 0x7fa86a, roughness: 1, side: THREE.DoubleSide }), { hang: 1.6 }), 560);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
   let n = 0;
   while (n < 560) {
@@ -29,7 +30,7 @@ export default function (ctx) {
 
   // bushes: low heaps of small leaves. He can push in among them, and they shake and drop a leaf or two when he does
   const shapes = [leafy(THREE, [[0, 0.3, 0, 0.44], [0.36, 0.2, 0.12, 0.33], [-0.34, 0.22, 0.16, 0.34], [0.05, 0.18, -0.36, 0.33], [-0.1, 0.5, 0.02, 0.29]], 300, 0.085, 4), leafy(THREE, [[-0.12, 0.28, 0.05, 0.42], [0.3, 0.26, -0.1, 0.38], [0.02, 0.16, 0.38, 0.31], [-0.42, 0.14, -0.12, 0.27], [0.2, 0.52, 0.06, 0.26]], 300, 0.085, 9)];
-  const leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide }), greens = [0x7aa865, 0x6c9c5c, 0x86ad62, 0x729f6b].map((c) => new THREE.Color(c));
+  const leafM = windy(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide }), { hang: 0.14, flutter: 0.014 }), greens = [0x7aa865, 0x6c9c5c, 0x86ad62, 0x729f6b].map((c) => new THREE.Color(c));
   const bushes = [];
   let placed = 0;
   while (placed < 22) {

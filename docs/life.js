@@ -408,8 +408,10 @@ export function weatherInfo(w) {
 }
 export function weatherSentence(w) {
   const i = weatherInfo(w);
-  return i ? `${i.word}, ${Math.round(i.tempC)}°C` : null;
+  return i ? `${i.word}, ${Math.round(i.tempC)}°C${windWord(w) ? `, ${windWord(w)}` : ''}` : null;
 }
+// the wind, in a word, if there is enough of it to feel
+export const windWord = (w) => { const k = Number(w && w.windKmh) || 0; return k >= 55 ? 'a gale' : k >= 38 ? 'very windy' : k >= 24 ? 'windy' : k >= 12 ? 'a light breeze' : ''; };
 
 
 // ---------- visitors ----------
@@ -809,7 +811,7 @@ function buildAct(s, intent, cap = Infinity) {
     if (['soak', 'swim'].includes(useId) && coldOf(s) > 0) gives = { ...gives, comfort: Math.round((gives.comfort || 0) * 0.15) }; // cold water does a cold frog no good
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
     // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
-    if (useId === 'nap' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: 'settled in the burrow, out of the wind', restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
+    if (useId === 'nap' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
     else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: u.doing, restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);

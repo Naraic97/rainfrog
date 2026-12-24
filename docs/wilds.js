@@ -1,10 +1,11 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzq';
-import { wildDice } from './trees.js?v=20261221zzzzzzq';
-import { PLACES } from './life.js?v=20261221zzzzzzq';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzq';
-import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzq';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzw';
+import { windy } from './breeze.js?v=20261221zzzzzzw';
+import { wildDice } from './trees.js?v=20261221zzzzzzw';
+import { PLACES } from './life.js?v=20261221zzzzzzw';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzw';
+import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzw';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -44,7 +45,7 @@ export function makeWilds(THREE, scene, sky) {
   const leafG = new THREE.CircleGeometry(0.09, 5); leafG.rotateX(-Math.PI / 2);
   batch(leafG, std(0xffffff, { side: THREE.DoubleSide }), ring(420, P.wood, 0.3, 6.6, (x, z, y) => ({ x, y: y + 0.03 + rand() * 0.03, z, sx: 0.7 + rand() * 1.1, rx: (rand() - 0.5) * 0.7, ry: rand() * 6, c: pick([0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f]) })));
   const frond = new THREE.ConeGeometry(0.09, 0.75, 4); frond.scale(1, 1, 0.25); frond.translate(0, 0.37, 0);
-  batch(frond, std(0x5c8a4a), ring(34, P.wood, 1.4, 6.6, (x, z, y) => Array.from({ length: 7 }, (_, k) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.5, yx: true, rx: 0.95, ry: (k / 7) * 6.283 + rand() * 0.4, rz: 0 }))));
+  batch(frond, windy(std(0x5c8a4a), { hang: 0.16 }), ring(34, P.wood, 1.4, 6.6, (x, z, y) => Array.from({ length: 7 }, (_, k) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.5, yx: true, rx: 0.95, ry: (k / 7) * 6.283 + rand() * 0.4, rz: 0 }))));
   {
     const g = new THREE.Group(), bark = std(0x5d4633), x = P.wood.x + 1.9, z = P.wood.z + 1.2; g.position.set(x, heightAt(x, z) + 0.2, z); g.rotation.y = 0.7;
     const t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.6, 10), bark); t.rotation.z = Math.PI / 2; g.add(t);
@@ -97,16 +98,16 @@ export function makeWilds(THREE, scene, sky) {
     g.setAttribute('depth', new THREE.BufferAttribute(d, 1)); const w = new THREE.Mesh(g, poolM); w.position.set(p.x, heightAt(p.x, p.z) + 0.07, p.z); scene.add(w); }
   const reedG = new THREE.CylinderGeometry(0.012, 0.022, 1, 4); reedG.translate(0, 0.5, 0);
   const reeds = MARSH_POOLS.flatMap((p) => ring(30, p, p.r * 0.85, p.r + 0.55, (x, z, y) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.9, rx: (rand() - 0.5) * 0.24, rz: (rand() - 0.5) * 0.24, c: pick([0x8a9a55, 0x9aa562, 0x748a4c, 0xb3a86a]) })));
-  batch(reedG, std(0xffffff), reeds);
-  batch(new THREE.CapsuleGeometry(0.035, 0.14, 3, 6), std(0x5b3d27), reeds.filter((_, i) => i % 4 === 0).map((t) => ({ x: t.x + Math.sin(-t.rz) * t.sy, y: t.y + t.sy * 0.98, z: t.z + Math.sin(t.rx) * t.sy, sx: 1 })));
+  batch(reedG, windy(std(0xffffff), { hang: 0.34 }), reeds);
+  batch(new THREE.CapsuleGeometry(0.035, 0.14, 3, 6), windy(std(0x5b3d27), { lean: 0.34 }), reeds.filter((_, i) => i % 4 === 0).map((t) => ({ x: t.x + Math.sin(-t.rz) * t.sy, y: t.y + t.sy * 0.98, z: t.z + Math.sin(t.rx) * t.sy, sx: 1 })));
   const blade = blades(THREE, 0.55, 3, 0.02, 0.03);
-  batch(blade, std(0xffffff, { side: THREE.DoubleSide }), ring(56, P.marsh, 0.8, 6.4, (x, z, y) => (MARSH_POOLS.some((p) => near(x, z, p) < p.r) ? null : Array.from({ length: 8 }, (_, k) => { const c = pick([0x7d8f4a, 0x93994f, 0x6b7f45]); return { x: x + Math.cos(k * 0.785) * 0.07, y, z: z + Math.sin(k * 0.785) * 0.07, sx: 1, sy: 0.7 + rand() * 0.7, rx: Math.sin(k * 0.785) * 0.55, rz: -Math.cos(k * 0.785) * 0.55, c }; }))));
+  batch(blade, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 0.75 }), ring(56, P.marsh, 0.8, 6.4, (x, z, y) => (MARSH_POOLS.some((p) => near(x, z, p) < p.r) ? null : Array.from({ length: 8 }, (_, k) => { const c = pick([0x7d8f4a, 0x93994f, 0x6b7f45]); return { x: x + Math.cos(k * 0.785) * 0.07, y, z: z + Math.sin(k * 0.785) * 0.07, sx: 1, sy: 0.7 + rand() * 0.7, rx: Math.sin(k * 0.785) * 0.55, rz: -Math.cos(k * 0.785) * 0.55, c }; }))));
   for (const [dx, dz] of [[-0.4, -2.4], [4.3, -0.6]]) { const x = P.marsh.x + dx, z = P.marsh.z + dz, t = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.2, 0.8, 7), std(0x6d6255)); t.position.set(x, heightAt(x, z) + 0.36, z); t.rotation.z = 0.14; scene.add(t); solids.push({ x, z, r: 0.22 }); }
 
   // ---- long grass on the rough ground ----
   const grassG = blades(THREE, 0.46, 5, 0.024, 0.09);
   const grass = []; for (let i = 0; i < 2400 && grass.length < 900; i++) { const a = rand() * 6.283, r = Math.sqrt(230 + rand() * 280), x = Math.cos(a) * r, z = Math.sin(a) * r; if (near(x, z, P.wood) < 5.5 || near(x, z, P.shore) < 5.5 || near(x, z, P.ridge) < 4) continue; grass.push({ x, y: heightAt(x, z), z, sx: 1, sy: 0.6 + rand() * 0.9, rx: (rand() - 0.5) * 0.5, rz: (rand() - 0.5) * 0.5, c: pick([0x86a35f, 0x9aab66, 0x779a5b, 0xb0ad70]) }); }
-  batch(grassG, std(0xffffff, { side: THREE.DoubleSide }), grass);
+  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), grass);
 
   // ---- the sea ----
   const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7 });

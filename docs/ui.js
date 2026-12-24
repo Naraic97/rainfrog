@@ -1,15 +1,16 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzq';
-import { makeSound } from './sound.js?v=20261221zzzzzzq';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzzq';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzq';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzq';
-import { dialText } from './dial.js?v=20261221zzzzzzq';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzq';
-import { renderArt } from './art.js?v=20261221zzzzzzq';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzq';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzq';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzw';
+import { makeSound } from './sound.js?v=20261221zzzzzzw';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzzw';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzw';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzw';
+import { dialText } from './dial.js?v=20261221zzzzzzw';
+import { renderWho } from './whoshere.js?v=20261221zzzzzzw';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzw';
+import { renderArt } from './art.js?v=20261221zzzzzzw';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzw';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzw';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -303,6 +304,7 @@ function renderNotes() {
 
 function renderWorld() {
   view.replaceChildren();
+  renderWho(view, () => live, el, ago);
   const ab = el('div', 'entry');
   ab.append(el('h2', '', 'UNLOCKS'));
   const wake = (data.abilities && data.abilities.wake) || 0;
@@ -338,7 +340,7 @@ function renderGifts() {
   }
 }
 
-const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Art', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
+const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['World', renderWorld], ['Art', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes]];
 let current = 0;
 const GIFTS_TAB = 3;
 function show(i) {
@@ -554,7 +556,7 @@ function buttonSounds(d) {
 let lastMode = null, lastRain = 0;
 wireMusic(sound);
 window.addEventListener('frog-say', () => sound.trigger('say'));
-window.addEventListener('rf-rain', (e) => sound.rain && sound.rain(e.detail.r, e.detail.leaves, e.detail.roof));
+window.addEventListener('rf-rain', (e) => { if (sound.rain) sound.rain(e.detail.r, e.detail.leaves, e.detail.roof); if (sound.blow) sound.blow(e.detail.b || 0, e.detail.leaves, e.detail.roof); });
 window.addEventListener('rf-owl', (e) => sound.hoot && sound.hoot(e.detail));
 window.addEventListener('rf-work', (e) => sound.work && sound.work(e.detail));
 window.addEventListener('rf-thunder', (e) => sound.thunder && sound.thunder(e.detail));

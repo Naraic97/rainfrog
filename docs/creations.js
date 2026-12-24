@@ -1,16 +1,17 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzq';
-import { heightAt } from './terrain.js?v=20261221zzzzzzq';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzq';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzq';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzq';
-import { growth } from './growth.js?v=20261221zzzzzzq';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzq';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzq';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzq';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzq';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzw';
+import { heightAt } from './terrain.js?v=20261221zzzzzzw';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzw';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzw';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzw';
+import { growth } from './growth.js?v=20261221zzzzzzw';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzw';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzw';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzw';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzw';
+import { air } from './breeze.js?v=20261221zzzzzzw';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -320,7 +321,7 @@ export function makeCreations(scene) {
       const glow = it.g.getObjectByName('glow');
       if (glow) glow.material.emissiveIntensity = 0.3 + (1 - daylight) * 1.6;
       if (it.willow !== undefined) {
-        swayWillow(it.g, t, 1);
+        swayWillow(it.g, t, 0.15 + 3.4 * air.s);
         const bad = it.cond === 'dead' ? 1 : it.cond === 'wilting' ? 0.5 : 0;
         if (it.bad !== bad) { it.bad = bad; it.g.traverse((o) => { if (o.material && o.material.color) { if (o.material.userData.base === undefined) o.material.userData.base = o.material.color.getHex(); o.material.color.setHex(o.material.userData.base).lerp(WILT, bad * 0.8); } }); }
       } else if (it.kind === 'plant') {
@@ -341,7 +342,7 @@ export function makeCreations(scene) {
         if (dead) bloom.visible = false;
       }
       const sway = it.g.getObjectByName('sway');
-      if (sway) sway.rotation.z = Math.sin(t * 1.3) * 0.12;
+      if (sway) sway.rotation.z = Math.sin(t * 1.3) * (0.015 + 0.3 * air.s) + 0.12 * air.s;
       const spin = it.g.getObjectByName('spin');
       if (spin) spin.rotation.x = t * 0.9;
       const dome = it.g.getObjectByName('dome');

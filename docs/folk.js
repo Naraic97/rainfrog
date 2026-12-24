@@ -1,10 +1,10 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzzzzzq';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzq';
-import { owlAt } from './owl.js?v=20261221zzzzzzq';
-import { clearSpot } from './life.js?v=20261221zzzzzzq';
+import { heightAt } from './terrain.js?v=20261221zzzzzzw';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzw';
+import { owlAt } from './owl.js?v=20261221zzzzzzw';
+import { clearSpot } from './life.js?v=20261221zzzzzzw';
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
 const tube = (pts, r, m, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 40, r, 10); if (taper) { const p = g.attributes.position, q = V(), n = 41; for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 11) / (n - 1), a = c.getPointAt(u); q.fromBufferAttribute(p, i).sub(a).multiplyScalar(1 - u * taper).add(a); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); } return new THREE.Mesh(g, m); };

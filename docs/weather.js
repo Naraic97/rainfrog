@@ -1,5 +1,6 @@
 // Rain, snow and a greyer sky, drawn from the real weather that the always-on part reports.
 // Everything here is only for looking at: the weather rules that touch the frog live in life.js.
+import { air } from './breeze.js?v=20261221zzzzzzw';
 
 const LOOK = {
   // grey: how far the sky goes grey, dark: how much the light dims, rain/snow: how heavy, fog: how thick
@@ -49,14 +50,14 @@ export function makeWeather(THREE, scene) {
       const n = Math.floor(N * Math.min(1, rainAmt * 0.8));
       const a = rainGeo.attributes.position.array;
       const speed = 9 + rainAmt * 3;
-      const lean = info && info.kind === 'storm' ? 0.35 : 0.08;
+      const lx = air.x * (0.02 + 0.55 * air.s), lz = air.z * (0.02 + 0.55 * air.s); // it comes down slantwise, the way the wind takes it
       for (let i = 0; i < N; i++) {
         const j = i * 6;
         if (i >= n) { a[j] = a[j + 1] = a[j + 2] = a[j + 3] = a[j + 4] = a[j + 5] = 0; continue; }
         const y = H - ((t * speed + seed(i, 3) * H * 3) % H);
         const x = center.x + (seed(i, 1) - 0.5) * W, z = center.z + (seed(i, 2) - 0.5) * W;
-        a[j] = x; a[j + 1] = y; a[j + 2] = z;
-        a[j + 3] = x + lean; a[j + 4] = y + 0.55; a[j + 5] = z;
+        const f = (H * 0.5 - y) / 0.55; a[j] = x + lx * f; a[j + 1] = y; a[j + 2] = z + lz * f;
+        a[j + 3] = a[j] - lx; a[j + 4] = y + 0.55; a[j + 5] = a[j + 2] - lz;
       }
       rainGeo.attributes.position.needsUpdate = true;
     }
@@ -64,9 +65,9 @@ export function makeWeather(THREE, scene) {
       const a = snowGeo.attributes.position.array;
       for (let i = 0; i < N; i++) {
         const y = H - ((t * (0.9 + seed(i, 4) * 0.6) + seed(i, 3) * H * 3) % H);
-        a[i * 3] = center.x + (seed(i, 1) - 0.5) * W + Math.sin(t * 0.7 + i) * 0.4;
+        a[i * 3] = center.x + (seed(i, 1) - 0.5) * W + Math.sin(t * 0.7 + i) * 0.4 + air.x * air.s * 1.6 * (H * 0.5 - y);
         a[i * 3 + 1] = y;
-        a[i * 3 + 2] = center.z + (seed(i, 2) - 0.5) * W + Math.cos(t * 0.6 + i) * 0.4;
+        a[i * 3 + 2] = center.z + (seed(i, 2) - 0.5) * W + Math.cos(t * 0.6 + i) * 0.4 + air.z * air.s * 1.6 * (H * 0.5 - y);
       }
       snowGeo.attributes.position.needsUpdate = true;
     }

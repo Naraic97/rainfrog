@@ -1,6 +1,7 @@
 // The island's flowers and small plants. Each kind is grown here from stems, leaves and petals into one light piece of geometry, so a meadow
 // of them costs a phone very little. To add a new plant, write one more entry in KINDS: `g` is its greenery, `b` is its flowers.
 import * as THREE from 'three';
+import { airUniform as U } from './breeze.js?v=20261221zzzzzzw';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -123,17 +124,19 @@ export const wind = { value: 0 };
 export function plantMaterial() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = wind;
+    sh.uniforms.uT = wind; sh.uniforms.uAir = U;
     // petals and leaves are thin: light comes through, so their undersides are not dark
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n      normal = normalize(vNormal);');
-    sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uT; uniform vec4 uAir;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 root = vec3(0.0);
       #ifdef USE_INSTANCING
         root = instanceMatrix[3].xyz;
       #endif
       float nod = position.y * position.y * 0.22;
-      transformed.x += nod * sin(uT * 1.5 + root.x * 1.7 + root.z);
-      transformed.z += nod * cos(uT * 1.2 + root.z * 1.9);`);
+      float gust = 0.55 + 0.3 * sin(dot(root.xz, uAir.xy) * 0.42 - uAir.w * 1.15) + 0.15 * sin(uAir.w * 2.1 + root.x);
+      transformed.xz += uAir.xy * nod * uAir.z * (1.4 + 4.2 * gust);
+      transformed.x += nod * uAir.z * 1.5 * sin(uAir.w * 3.1 + root.x * 1.7 + root.z);
+      transformed.z += nod * uAir.z * 1.5 * cos(uAir.w * 2.7 + root.z * 1.9);`);
   };
   return m;
 }

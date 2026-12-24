@@ -1,7 +1,8 @@
 // The pond: water that shimmers, lily pads, reeds on the bank, and ripples where the frog swims.
-import { ringMaterial, waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzq';
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzq';
-import { REEDS } from './reeds.js?v=20261221zzzzzzq';
+import { ringMaterial, waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzw';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzw';
+import { REEDS } from './reeds.js?v=20261221zzzzzzw';
+import { air, gustAt } from './breeze.js?v=20261221zzzzzzw';
 
 export function makePond(THREE, scene, sky) {
   const g = new THREE.Group();
@@ -62,7 +63,7 @@ export function makePond(THREE, scene, sky) {
     standing(n) { reeds.forEach((r, i) => { r.visible = !Number.isFinite(n) || i < n; }); },
     update(t, frogPos, swimming) {
       pads.forEach((p, i) => { p.position.y = WATER_Y + 0.02 + Math.sin(t * 0.9 + i) * 0.008; });
-      reeds.forEach((r, i) => { r.rotation.z = r.userData.tilt[1] + Math.sin(t * 0.8 + i * 0.7) * 0.035; });
+      reeds.forEach((r, i) => { const G = gustAt(r.position.x, r.position.z), b = air.s * (0.05 + 0.24 * G), o = Math.sin(air.run * 3 + i * 0.7) * 0.035 * Math.min(1, air.s * 2.4); r.rotation.z = r.userData.tilt[1] - air.x * b + o; r.rotation.x = r.userData.tilt[0] + air.z * b; });
       rings.forEach((m, i) => {
         m.visible = swimming > 0.3;
         if (!m.visible) return;

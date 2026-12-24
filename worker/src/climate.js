@@ -16,5 +16,5 @@ export function climate(t, seed = SKY) {
   if (['drizzle', 'rain'].includes(kind) && temp <= 1) kind = 'snow';
   if (['overcast', 'partly', 'clear'].includes(kind) && wind < 9 && damp > 0.12 && light < 0.6 && temp < 14) kind = 'fog';
   const mm = kind === 'storm' ? 3.5 + (wet - 1) * 6 : kind === 'rain' ? 0.6 + (wet - 0.62) * 5.5 : kind === 'drizzle' ? 0.08 + (wet - 0.42) * 0.8 : kind === 'snow' ? 0.4 + (wet - 0.4) * 1.5 : 0;
-  return { at: t, kind, code: { clear: 0, partly: 2, overcast: 3, fog: 45, drizzle: 51, rain: 61, snow: 73, storm: 95 }[kind], tempC: temp, rainMm: Math.round(mm * 100) / 100, windKmh: wind, cloud: Math.round(cloud * 100), day: light > 0.5, humidity: Math.round(clamp(0.7 + 0.2 * wet + (kind === 'fog' ? 0.2 : 0) - (light - 0.5) * 0.12 - 0.06 * warm, 0.35, 0.99) * 100), own: true };
+  return { at: t, kind, code: { clear: 0, partly: 2, overcast: 3, fog: 45, drizzle: 51, rain: 61, snow: 73, storm: 95 }[kind], tempC: temp, rainMm: Math.round(mm * 100) / 100, windKmh: wind, windFrom: Math.round((235 + 75 * drift(t, 9, 1211, seed) + 60 * drift(t, 40, 1212, seed) + 360) % 360), cloud: Math.round(cloud * 100), day: light > 0.5, humidity: Math.round(clamp(0.7 + 0.2 * wet + (kind === 'fog' ? 0.2 : 0) - (light - 0.5) * 0.12 - 0.06 * warm, 0.35, 0.99) * 100), own: true };
 }

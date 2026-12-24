@@ -3779,7 +3779,7 @@ test('he does not plan to sit about, goes in when it is dark and there is nothin
   const r = life.advance(at(night), night + 3 * 60_000).state; assert.ok(life.inHome(life.pose(r, night + 3 * 60_000)), 'in, for the night'); assert.equal(life.pose(r, night + 3 * 60_000).sleeping, false);
   { const cold = { kind: 'clear', tempC: 5 }, peck = at(night, { chill: 46, weather: cold, needs: { belly: 58, rest: 90, social: 95, curiosity: 95, comfort: 60 } }); assert.ok(life.inHome(life.pose(life.advance(peck, night + 3 * 60_000).state, night + 3 * 60_000)), 'a bit peckish in the cold and the dark: it can wait'); assert.equal(life.refusal(peck, { a: 'use', place: 'puddle' }), null, 'if he means to, he may'); const out = life.advance({ ...peck, needs: { ...peck.needs, belly: 25 } }, night + 60_000).state; assert.ok(life.isFood(out.act.place), 'really hungry, he goes'); }
   assert.ok(brain.shouldThink({ ...r, queue: [] }, { ...brain.emptyMind(night), day: new Date(night).toISOString().slice(0, 10), thinksToday: 1, thoughts: [{ at: night - 9e5, text: 'x' }], nextThinkAt: night + 9e6 }, night + 4 * 60_000, { maxPerDay: 120 }), 'and he goes on thinking there');
-  const n = life.advance(at(day, { queue: [{ a: 'use', place: 'burrow' }] }), day + 3 * 60_000).state, p = life.pose(n, day + 3 * 60_000); assert.notEqual(p.mode, 'nap'); assert.match(p.label, /out of the wind/);
+  const n = life.advance(at(day, { queue: [{ a: 'use', place: 'burrow' }] }), day + 3 * 60_000).state, p = life.pose(n, day + 3 * 60_000); assert.notEqual(p.mode, 'nap'); assert.match(p.label, /settled in the burrow/); assert.equal(life.windWord({ windKmh: 4 }), ''); assert.match(life.weatherSentence({ kind: 'partly', tempC: 8, windKmh: 15 }), /a light breeze$/);
   const tired = life.advance(at(day, { queue: [{ a: 'use', place: 'burrow' }], needs: { belly: 90, rest: 40, social: 95, curiosity: 95, comfort: 95 } }), day + 3 * 60_000).state; assert.equal(life.pose(tired, day + 3 * 60_000).mode, 'nap');
 });
 
@@ -3961,4 +3961,12 @@ test('the page is only sent what has changed', async () => {
   const { leaner } = await import('./src/lean.js'), s = { now: 1, a: 'x'.repeat(900), b: Array.from({ length: 90 }, (_, i) => ({ i, t: 'é"' })), none: undefined }; assert.deepEqual(JSON.parse(leaner(s, null)), JSON.parse(JSON.stringify(s)));
   let sent = 0, cur = s; const was = globalThis.fetch; globalThis.fetch = async (u) => { const t = leaner(cur, new URL(u).searchParams.get('have')); sent = t.length; return new Response(t); };
   try { const { readState } = await import('../docs/leanstate.js'); const bare = (x) => JSON.parse(JSON.stringify(x)); assert.deepEqual(bare(await readState('https://w')), bare({ ...s, _marks: undefined, _same: undefined })); const first = sent; const two = await readState('https://w'); two.b.length = 0; assert.ok(sent < first / 5); cur = { ...s, now: 3, a: 'y'.repeat(900) }; assert.deepEqual(bare(await readState('https://w')), bare(cur)); } finally { globalThis.fetch = was; }
+});
+
+test('who is here now is said as it is, with the owl in its tree, and he finds out when it has gone', async () => {
+  const { owlAt } = await import('../docs/owl.js'), { nervesStep } = await import('./src/nerves.js'), { whereabouts } = await import('../docs/whoshere.js'), { TREES } = await import('../docs/trees.js');
+  assert.match(whereabouts(life.PLACES.pond), /^by the pond/); let t = T0, o = null; for (; !(o && o.perched); t += 60_000) o = owlAt(t, 1337, {}); const at = life.clearSpot({ x: o.x * 0.75, z: o.z * 0.75 }), sit = (now) => ({ ...life.initialState(now, 1337, []), t: now, pos: at, act: null, queue: [] });
+  let r = nervesStep(sit(t), { ...brain.emptyMind(), started: 1 }, t); assert.ok(r.m.nerves.jolts.some((j) => j.id === 'owl' && /not moving$/.test(j.what)), 'it frightened him'); const later = o.end + 120_000; r = nervesStep(sit(later), r.m, later); if (life.daylight(later) < 0.3 || true) assert.ok(r.m.nerves.jolts.every((j) => j.id !== 'owl' || /has gone now/.test(j.what)));
+  assert.ok(r.m.events.some((e) => /nothing in the tree any more/.test(e.label || '')));
+  assert.ok(TREES.some((x) => x.kind === 'birch'));
 });

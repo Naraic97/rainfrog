@@ -1,8 +1,9 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzq';
-import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzq';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzq';
+import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzw';
+import { heightAt, plainHeight, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzw';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzw';
+export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
 export function pathDistance(x, z) {
@@ -76,16 +77,19 @@ function parts(t) { // everything about one tree standing at its foot, before it
   if (t.kind === 'yew') { P('trunk', 0, 0, 0, w, H, w, 0x7d4431, 0, a0); for (let k = 0; k < 3; k++) { P('limb', Math.cos(k * 2.1) * 0.07 * w, 0, Math.sin(k * 2.1) * 0.07 * w, 0.8, H * 0.9, 0.8, 0x8c4f38, 0.05, k * 2.1 + a0, 0.05); } const c = pick([0x24482f, 0x2a5235, 0x20422c]); for (let k = 0; k < 6; k++) { const a = a0 + k * 1.05, q = k < 5 ? 0.42 : 0; P('blob', Math.cos(a) * q, H * 0.95 + (k === 5 ? 0.45 : 0.08 * (k % 2)), Math.sin(a) * q, 0.78, 0.66, 0.78, c, 0, a); } for (let k = 0; k < 12; k++) { const a = r() * G, y = r() * 0.5; P('wedge', Math.cos(a) * 0.85, H * 0.8 + y, Math.sin(a) * 0.85, 0.034, 0.034, 0.034, 0xc2352d); } }
   if (t.kind === 'oak') { P('trunk', 0, 0, 0, w, H, w, 0x5b4838, 0, a0); for (let k = 0; k < 5; k++) P('limb', Math.cos(k * 1.257) * 0.12 * w, -0.03, Math.sin(k * 1.257) * 0.12 * w, 0.9, 0.24, 0.9, 0x54412f, 0, -k * 1.257, 0.75); for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.72, 0.62, 0.85, 1.0, 0x5b4838); const c = pick([0x4d7a3a, 0x567f3d, 0x466f37]); for (let k = 0; k < 7; k++) { const a = a0 + k * 1.05, q = k < 6 ? 0.62 : 0; P('blob', Math.cos(a) * q, H + (k === 6 ? 0.42 : 0.08 + 0.12 * (k % 2)), Math.sin(a) * q, 0.82, 0.68, 0.82, c, 0, a); } }
   if (t.kind === 'ash') { P('trunk', 0, 0, 0, w, H * 0.85, w, 0x9a9a8c, 0, a0); const c = pick([0x7ea253, 0x88ab5c, 0x769a50]); for (let k = 0; k < 4; k++) { const a = a0 + k * 1.57, l = 0.62 + 0.1 * (k % 2); limb(a, H * 0.62, l, 0.5, 0.75, 0x9a9a8c); const [x, y, z] = tip(a, H * 0.62, l, 0.5); P('blob', x * 1.15, y + 0.12, z * 1.15, 0.62, 0.72, 0.62, c, 0, a); } P('blob', 0, H + 0.12, 0, 0.6, 0.78, 0.6, c); }
-  if (t.kind === 'birch') { P('trunk', 0, 0, 0, w, H * 1.08, w, 0xe9e6dc, 0, a0); for (let k = 0; k < 11; k++) P('ring', 0, 0.12 + k * (H * 0.085), 0, w * (1.02 - k * 0.028), 1 + (k % 3), w * (1.02 - k * 0.028), 0x3a3632, 0, r() * G); const c = pick([0x9dc05f, 0xa9c866, 0x93b657]); for (let k = 0; k < 6; k++) { const a = a0 + k * 2.4, q = 0.36 - k * 0.045; P('blob', Math.cos(a) * q, H * 0.72 + k * 0.17, Math.sin(a) * q, 0.44 - k * 0.025, 0.5, 0.44 - k * 0.025, c, 0, a); } for (let k = 0; k < 9; k++) { const a = r() * G; P('strand', Math.cos(a) * 0.46, H * 0.78 + r() * 0.3, Math.sin(a) * 0.46, 0.7, 0.42, 0.7, c); } }
+  if (t.kind === 'birch') { // a white stem that thins away to nothing inside its own leaves, fine branches going up, and thin twigs hanging from the ends of them
+    const top = H * 1.05, deep = Math.min(1.5, H * 0.56), lo = top - deep, stem = top - deep * 0.42, wide = (y) => w * (1.02 - 0.37 * (y / stem)); P('trunk', 0, 0, 0, w, stem, w, 0xe9e6dc, 0, a0); P('limb', 0, stem - 0.02, 0, w * 1.78, deep * 0.44, w * 1.78, 0xdcd8cb, 0, a0);
+    for (let y = 0.12, k = 0; y < stem - 0.12; y += 0.17 + 0.06 * (k % 3), k++) P('ring', 0, y, 0, wide(y), 1 + (k % 3), wide(y), 0x3a3632, 0, r() * G);
+    const c = pick([0x9dc05f, 0xa9c866, 0x93b657]), n = 9; for (let k = 0; k < n; k++) { const u = k / (n - 1), a = a0 + k * 2.4, y = lo + 0.2 + u * (deep - 0.14), q = k === n - 1 ? 0 : 0.38 * Math.sin(Math.PI * (0.28 + 0.62 * u)), z = 0.36 + 0.16 * Math.sin(Math.PI * (0.25 + 0.6 * u)); if (q > 0.1) limb(a, y - 0.3, 0.42, 0.75, 0.55, 0xcfcabb); P('blob', Math.cos(a) * q, y, -Math.sin(a) * q, z, z * 1.12, z, c, 0, a); for (let j = 0; j < 2; j++) { const b = a + (j - 0.5) * 1.1; if (q > 0.1) P('strand', Math.cos(b) * (q + z * 0.4), y + 0.02, -Math.sin(b) * (q + z * 0.4), 0.7, 0.36 + 0.14 * r(), 0.7, c); } } }
   if (t.kind === 'hazel') { const c = pick([0x86ab52, 0x7da24c, 0x90b25a]); for (let k = 0; k < 8; k++) { const a = a0 + k * 0.785, lean = 0.14 + 0.16 * (k % 3) / 2; P('limb', Math.cos(a) * 0.09, 0, -Math.sin(a) * 0.09, 0.62, H * (0.9 + 0.12 * (k % 2)), 0.62, k % 2 ? 0x8b7253 : 0x9a8060, 0, a, -lean); const [x, y, z] = tip(a, 0, H, lean); if (k % 2) P('blob', x * 1.1, y * 0.96, z * 1.1, 0.5, 0.44, 0.5, c, 0, a); } P('blob', 0, H + 0.14, 0, 0.55, 0.46, 0.55, c); for (let k = 0; k < 10; k++) { const a = r() * G; P('strand', Math.cos(a) * 0.52, H * 0.92 + r() * 0.2, Math.sin(a) * 0.52, 0.9, 0.17, 0.9, 0xd8c765); } }
   if (t.kind === 'willow') { P('trunk', 0, 0, 0, w, H, w, 0x7f7462, 0, a0); for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.75, 0.55, 0.8, 0.8, 0x7f7462); const c = pick([0xa9ba72, 0x9fb169, 0xb2c17c]); for (let k = 0; k < 5; k++) { const a = a0 + k * 1.57, q = k < 4 ? 0.4 : 0; P('blob', Math.cos(a) * q, H + (k === 4 ? 0.34 : 0.14), Math.sin(a) * q, 0.68, 0.46, 0.68, c, 0, a); } for (let k = 0; k < 26; k++) { const a = a0 + k * 0.2417, q = 0.5 + 0.1 * (k % 3); P('strand', Math.cos(a) * q, H + 0.06 - 0.06 * (k % 3), Math.sin(a) * q, 1, 0.75 + 0.4 * ((k * 7) % 5) / 5, 1, k % 2 ? c : 0x93a660); } }
   return out;
 }
-export function makeTrees(THREE, scene) {
+export function makeTrees(THREE, scene, windy = null) {
   const up = (g) => { g.translate(0, 0.5, 0); return g; };
   const geos = { trunk: up(new THREE.CylinderGeometry(0.085, 0.135, 1, 14)), limb: up(new THREE.CylinderGeometry(0.028, 0.048, 1, 6)), blob: leafy(THREE, [[0, 0, 0, 0.6]], 84, 0.15, 3), cone: lit(THREE, new THREE.ConeGeometry(0.55, 0.95, 16, 3), 0.62, 1.12), strand: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), ring: new THREE.CylinderGeometry(0.1335, 0.1345, 0.022, 9, 1, true, 0, 2.2), stump: up(new THREE.CylinderGeometry(0.125, 0.14, 1, 11)), face: new THREE.CylinderGeometry(0.112, 0.112, 1, 11), wedge: new THREE.SphereGeometry(1, 9, 6) };
   for (const k of Object.keys(geos)) if (!geos[k].attributes.color) white(THREE, geos[k]);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true, side: THREE.DoubleSide }), look = new Map(TREES.map((t) => [t.id, parts(t)]));
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true, side: THREE.DoubleSide }), airy = {}, look = new Map(TREES.map((t) => [t.id, parts(t)])); if (windy) for (const k of Object.keys(AIR)) airy[k] = windy(mat.clone(), AIR[k]);
   const m = new THREE.Matrix4(), tm = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), col = new THREE.Color();
   let near = 1, meshes = [], state = {}, sig = null, first = true; const falling = new Map();
   const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (t.kind === 'yew' || t.kind === 'pine' ? 0.35 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
@@ -111,7 +115,7 @@ export function makeTrees(THREE, scene) {
       if (S.grown > 0.03) { const o = { ...t, x: t.x + (S.seedling ? 0.45 : 0), z: t.z + (S.seedling ? 0.3 : 0) }; for (const x of all) add(o, x, Math.max(0.1, S.grown)); }
     }
     for (const x of meshes) { scene.remove(x); x.dispose(); } meshes = [];
-    for (const [geo, l] of Object.entries(lists)) { const im = new THREE.InstancedMesh(geos[geo], mat, l.length); l.forEach(([mm, c], i) => { im.setMatrixAt(i, mm); im.setColorAt(i, col.set(c)); }); im.frustumCulled = false; scene.add(im); meshes.push(im); }
+    for (const [geo, l] of Object.entries(lists)) { const im = new THREE.InstancedMesh(geos[geo], airy[geo] || mat, l.length); l.forEach(([mm, c], i) => { im.setMatrixAt(i, mm); im.setColorAt(i, col.set(c)); }); im.frustumCulled = false; scene.add(im); meshes.push(im); }
     for (const l of [solids, tall]) for (const o of l) { const S = state[o.id], gone = S && S.down && S.grown < 0.5; o.x = gone ? 9999 : o.x0; }
   }
   draw(0);

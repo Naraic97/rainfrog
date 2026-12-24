@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzq';
-import { growth } from './growth.js?v=20261221zzzzzzq';
-import { portrait } from './portrait.js?v=20261221zzzzzzq';
+import * as life from './life.js?v=20261221zzzzzzw';
+import { growth } from './growth.js?v=20261221zzzzzzw';
+import { portrait } from './portrait.js?v=20261221zzzzzzw';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzq';
-import { isNamed } from './handmade.js?v=20261221zzzzzzq';
-import { paint } from './art.js?v=20261221zzzzzzq';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzw';
+import { isNamed } from './handmade.js?v=20261221zzzzzzw';
+import { paint } from './art.js?v=20261221zzzzzzw';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -153,7 +153,7 @@ const lines = (body, list) => { for (const [at, text] of list) { const r = el('d
 const about = (list, re, by) => { for (const t of (list || []).slice().reverse()) { const s = (String(t.text || '').match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => re.test(x)); if (s) return { at: t.at, text: s, by }; } return null; };
 const quoteOf = (body, name, q, none) => { body.append(el('h4', '', `What ${name} says`)); if (q) body.append(el('q', '', `“${q.text}”`), el('small', '', ago(q.at))); else body.append(el('p', 'quiet', none)); };
 // the others who come by: a row of names that open their cards
-function company(body) { const known = ((live && live.folk) || []).filter((f) => f.visits); if (!known.length) return; body.append(el('h4', '', 'Who comes by')); const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px'; for (const f of known) { const b = el('button', '', `${f.kind}${f.here ? ' · here now' : ''}`); b.style.cssText = 'border:1px solid #cdbf96;border-radius:999px;background:#f6efdb;padding:4px 11px;font:inherit;font-size:12.5px;color:#6a5a3a;cursor:pointer'; b.addEventListener('click', () => { mode = `visitor:${f.kind}`; if (f.here) window.dispatchEvent(new CustomEvent('rf-follow', { detail: mode })); draw(); sheet.scrollTop = 0; }); w.append(b); } body.append(w); }
+function company(body) { const known = ((live && live.folk) || []).filter((f) => f.visits).sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0) || (b.last || 0) - (a.last || 0)); if (!known.length) return; body.append(el('h4', '', 'Who comes by')); const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px'; for (const f of known) { const b = el('button', '', f.here ? `${f.kind} · here now` : `${f.kind} · gone, ${ago(f.last)}`); b.style.cssText = 'border:1px solid #cdbf96;border-radius:999px;background:#f6efdb;padding:4px 11px;font:inherit;font-size:12.5px;color:#6a5a3a;cursor:pointer' + (f.here ? ';border-color:#6aa88a;font-weight:600' : ';opacity:.62'); b.addEventListener('click', () => { mode = `visitor:${f.kind}`; if (f.here) window.dispatchEvent(new CustomEvent('rf-follow', { detail: mode })); draw(); sheet.scrollTop = 0; }); w.append(b); } body.append(w); }
 // things as a row of buttons, each opening its own card
 function chips(body, list) { const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 4px'; for (const [who, name] of list) { const b = el('button', '', clip(name, 60)); b.style.cssText = 'border:1px solid #cdbf96;border-radius:14px;background:#f6efdb;padding:6px 12px;font:inherit;font-size:13px;color:#5a4a2c;text-align:left;cursor:pointer'; b.addEventListener('click', () => { mode = who; draw(); }); w.append(b); } body.append(w); }
 function row(label, value) { const r = el('div', 'srow'); r.append(el('span', '', label), el('b', '', value)); return r; }
