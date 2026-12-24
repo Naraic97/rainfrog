@@ -28,7 +28,7 @@ const weigh = (e) => {
 
 // the record is kept about him; he is told it as his own. What is about Quill is left as it is, because there "he" is Quill
 const toHim = (t) => (/\bQuill\b/.test(t) ? t : t.replace(/\bhimself\b/g, 'yourself').replace(/\b[Hh]e was\b/g, 'you were').replace(/\b[Hh]e is\b/g, 'you are').replace(/\b[Hh]e (?:has|does)\b/g, (x) => (/has/.test(x) ? 'you have' : 'you do')).replace(/\b(?:[Hh]e|him)\b/g, 'you').replace(/\b(?:his|my)\b/g, 'your'));
-const HIS = /^(?:\w+ed|saw|went|made|came (?:to|upon|across|down from)|found|took|set|struck|heard|felt|got|cut|began|put|had|slept|ate|built|lit|let|left|laid|kept|broke|tied|threw|hit|shot|caught|dug|fell|swam|flung|bent|wove|ground)\b/;
+const HIS = /^(?:\w+ed|saw|went|made|came (?:to|upon|across|home|down from)|found|took|set|struck|heard|felt|got|cut|began|put|had|slept|ate|built|lit|let|left|laid|kept|broke|tied|threw|hit|shot|caught|dug|fell|swam|flung|bent|wove|ground)\b/;
 const sentence = (t) => { const s = (t.charAt(0).toUpperCase() + t.slice(1)).replace(/[,;:]+\.?$/, ''); return /[.!?…”]$/.test(s) ? s : `${s}.`; };
 function plain(e) {
   const label = String(e.label || '').trim().replace(/[,;:]\.(?= )/g, '.'), text = String(e.text || '').trim();
