@@ -8,6 +8,7 @@ export const STAGES = {
   apple: [[0, 'in the ground'], [16, 'two seed leaves'], [70, 'a thin leafy stem'], [165, 'a little tree in blossom'], [330, 'a small tree with fruit']],
   hop: [[0, 'in the ground'], [8, 'two seed leaves'], [35, 'a shoot looking for something to climb'], [75, 'a climbing vine'], [150, 'hung with green cones']],
   hemp: [[0, 'in the ground'], [3, 'two seed leaves'], [7, 'first toothed leaves'], [15, 'a tall stem with leaves like open hands'], [26, 'pale flower heads starting'], [36, 'full grown, heavy with sticky flowers']],
+  greypoppy: [[0, 'in the ground'], [6, 'two thin seed leaves'], [20, 'a low clump of wavy grey-blue leaves'], [42, 'a tall stem with one wide pale flower'], [70, 'hung with round smooth seed heads']],
   plant: [[0, 'in the ground'], [3, 'two seed leaves'], [12, 'a leafy young plant'], [40, 'full grown, in flower']],
 };
 export const hoursOf = (c, now) => (STAGES[c.species] ? Number(c.grown) || 0 : Math.max(0, now - (c.madeAt || now)) / 3600_000);

@@ -4024,3 +4024,9 @@ test('a whisper reaches only Quill, a long trip comes round, and a burnt tree le
   const night = Array.from({ length: 24 }, (_, h) => T0 + h * 900_000).find((t) => life.daylight(t) < 0.3), sim = { ...life.initialState(night, 1337), t: night }, c = L.choices(sim, w.m, { ...w.m.quill, fat: 50, did: [] }, night, () => 0.5); assert.equal(c[0], 'trip');
   const pot = { id: 'a', name: 'a fired clay pot', fired: true }, ash = { id: 'b', name: 'a heap of soft grey ash' }; assert.equal(H.heatFor([pot, ash]).id, 'ashglaze'); assert.notEqual((H.heatFor([{ id: 'c', name: 'an ash stick' }, pot]) || {}).id, 'ashglaze');
 });
+
+test('the other poppy waits for somebody who has taken to growing things, and its seeds grow the same again', async () => {
+  const H = await import('./src/happenings.js'), C = await import('./src/crops.js'), G = await import('../docs/growth.js');
+  const h = H.HAPPENS.find((x) => x.id === 'greypoppy'); assert.ok(h.when({ green: true })); assert.ok(!h.when({ green: false })); assert.equal(C.cropOf({ name: h.name, crop: h.crop }), 'greypoppy');
+  assert.equal(C.cropOf({ name: 'two round dry seed heads' }), 'greypoppy'); assert.equal(brain.plantedAs({ name: 'two round dry seed heads', note: '' }).species, 'greypoppy'); assert.equal(G.STAGES.greypoppy.at(-1)[0], C.CROPS.greypoppy.ripe); assert.ok(H.GREEN_RE.test('how things grow'));
+});

@@ -1,17 +1,17 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzj';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzj';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzj';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzj';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzj';
-import { growth } from './growth.js?v=20261221zzzzzzzj';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzj';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzj';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzj';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzj';
-import { air } from './breeze.js?v=20261221zzzzzzzj';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzk';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzk';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzk';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzk';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzk';
+import { growth } from './growth.js?v=20261221zzzzzzzk';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzk';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzk';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzk';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzk';
+import { air } from './breeze.js?v=20261221zzzzzzzk';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -108,7 +108,7 @@ const BUILD = {
     g.name = 'plant';
     const h = hash(c.id), kind = kindFor(c.name, c.species, h), parts = plantParts(kind, h > 0.5 ? 1 : 0), mat = plantMaterial();
     const green = new THREE.Mesh(parts.green, mat), bloom = new THREE.Mesh(parts.bloom, mat);
-    green.name = 'green'; bloom.name = 'bloom'; g.userData.full = { hemp: 1.7, elder: 1.75, apple: 2.1, hop: 1.5, barley: 1.45, flax: 1.5 }[kind] || 1.9;
+    green.name = 'green'; bloom.name = 'bloom'; g.userData.full = { hemp: 1.7, elder: 1.75, apple: 2.1, hop: 1.5, barley: 1.45, flax: 1.5, greypoppy: 1.5 }[kind] || 1.9;
     // the first days: a pat of turned earth, and then two small seed leaves
     const bed = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 6, 0, 6.3, 0, 1.57), new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: 1 })); bed.scale.y = 0.32; bed.name = 'bed'; const seed = new THREE.Group(); seed.name = 'seedling'; const sm = new THREE.MeshStandardMaterial({ color: 0x93c95a, roughness: 0.6 }); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.13, 6), sm); st.position.y = 0.065; seed.add(st); for (const s of [1, -1]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 6), sm); l.scale.set(1.25, 0.22, 0.8); l.position.set(s * 0.045, 0.135, 0); l.rotation.z = s * 0.35; seed.add(l); } g.add(bed, seed);
     g.add(green, bloom);
@@ -229,7 +229,7 @@ function buildMirrorStand() {
 
 const WILT = new THREE.Color(0x8a7440);
 
-const CROP_RIPE = { barley: 100, flax: 88, elder: 190, apple: 330, hop: 150, hemp: 36 }; // good hours until each is ripe (worker/src/crops.js)
+const CROP_RIPE = { barley: 100, flax: 88, elder: 190, apple: 330, hop: 150, hemp: 36, greypoppy: 70 }; // good hours until each is ripe (worker/src/crops.js)
 export function makeCreations(scene) {
   const items = new Map();
   let mirror = null;

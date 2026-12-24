@@ -1,7 +1,7 @@
 // The island's flowers and small plants. Each kind is grown here from stems, leaves and petals into one light piece of geometry, so a meadow
 // of them costs a phone very little. To add a new plant, write one more entry in KINDS: `g` is its greenery, `b` is its flowers.
 import * as THREE from 'three';
-import { airUniform as U } from './breeze.js?v=20261221zzzzzzzj';
+import { airUniform as U } from './breeze.js?v=20261221zzzzzzzk';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -77,6 +77,13 @@ export const KINDS = {
     const s = stem(g, V(0, 0, 0), V(0.05, 0.42, 0.02), V(-0.04, 0, 0.03), 0.008, col(0x6f8a4c)), up = V(0.25, 1, 0.1).normalize();
     ring(b, s.top, up, 2, 0.1, 0.15, 0.55, col(0x5a2418), col(0xf0713c), { cup: 0.3, blunt: 0.95 }); ring(b, s.top, up, 2, 0.095, 0.145, 0.72, col(0x5a2418), col(0xf58a52), { cup: 0.25, turn: 0.5, blunt: 0.95 }); dome(b, s.top.clone().addScaledVector(up, 0.01), up, 0.022, 0.032, col(0x3a2b30), col(0x77885a));
     const k = stem(g, V(0, 0, 0), V(-0.11, 0.25, -0.05), V(-0.01, 0.17, 0), 0.006, col(0x6f8a4c), 5); dome(g, k.top, V(-0.3, -1, 0).normalize(), 0.02, 0.05, col(0x7f9a5a), PALE);
+  },
+  // the other poppy: grey-blue wavy leaves clasping a tall stem, one wide pale lilac flower with a dark middle, and round smooth heads with a flat lid
+  greypoppy(g, b, rnd) {
+    const LEAF = col(0x7f9e92), LEAF2 = col(0xa9c2b6), s = stem(g, V(0, 0, 0), V(0.03, 0.8, 0.01), V(-0.02, 0, 0.02), 0.014, LEAF);
+    for (let i = 0; i < 8; i++) { const a = i * 2.4 + rnd() * 0.3; blade(g, V(0, 0.04 + i * 0.07, 0), V(Math.cos(a), 0.45, Math.sin(a)).normalize(), UP, 0.27 - i * 0.018, 0.085, -0.35, LEAF, LEAF2); }
+    ring(b, s.top, UP, 4, 0.17, 0.23, 0.6, col(0x3a1f48), col(0xc9b2e2), { cup: 0.35, blunt: 0.95 }); dome(b, s.top.clone().add(V(0, 0.01, 0)), UP, 0.035, 0.05, col(0x6f8f7c), col(0xa9c2a6));
+    for (const [x, y, z] of [[-0.19, 0.62, 0.07], [0.17, 0.55, -0.12]]) { const k = stem(g, V(0, 0.18, 0), V(x, y, z), V(x * 0.3, 0.05, z * 0.3), 0.01, LEAF, 5); dome(b, k.top, UP, 0.06, 0.11, col(0x8aa694), col(0xb5cbbb)); ring(b, k.top.clone().add(V(0, 0.11, 0)), UP, 9, 0.03, 0.018, 0.05, col(0x6d7f62), col(0x8f9b78)); }
   },
   // hemp: a straight stalk, whorls of long toothed-looking fingers, and thick green flower heads
   hemp(g, b, rnd) {
