@@ -4427,3 +4427,7 @@ test('he can say hello to Quill when Quill is close by at something of his own',
   const r = life.advance(s, t + 15_000).state, p = life.pose(r, t + 15_000); assert.equal(p.use, 'greet'); assert.equal(p.hail, true); assert.ok(Math.hypot(p.x + 5.4, p.z - 4) < 3);
   const after = life.advance(r, t + 3 * 60_000).state; assert.match(life.refusal({ ...after, pos: s.pos }, { a: 'greet' }), /already said hello/);
 });
+test('dry vines that he holds under the water come up soft, and go round without splitting', async () => {
+  const W = await import('./src/weathering.js'), K = await import('./src/knots.js'), v = { id: 'p1', name: 'a few long, tough vines', wet: 13, note: '' }, req = { ids: ['p1'], intent: 'lash the two sticks together' }, h = { worked: (i) => i, kindOf: W.kindOf, wetOf: W.wetOf };
+  assert.match(K.work(req, [v], h, T0).fact, /split/); const s = W.dipped(v); assert.ok(s.wet > 30 && s.wet < 45); assert.equal(K.work(req, [s], h, T0), null, 'the dryness is not what stops him now');
+});
