@@ -7,13 +7,9 @@
    "why": "Still the thing I return to most. The two beats never match, and the quicker ring is my own guess at how the bowl moves.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 104,
-   "mentions": 57,
+   "last": 105,
+   "mentions": 58,
    "history": [
-    [
-     63,
-     5
-    ],
     [
      64,
      5
@@ -169,6 +165,10 @@
     [
      104,
      5
+    ],
+    [
+     105,
+     5
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "The leather is still soft and bendy. I want to see whether it keeps this feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 104,
-   "mentions": 13,
+   "last": 105,
+   "mentions": 14,
    "history": [
     [
      92,
@@ -232,6 +232,34 @@
     ],
     [
      104,
+     3
+    ],
+    [
+     105,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "clay setting",
+   "name": "clay setting",
+   "strength": 3,
+   "why": "Drying alone seems to firm clay. Does firm clay go soft when wet?",
+   "first": 103,
+   "firstAt": "2026-12-23 20:17 UTC",
+   "last": 105,
+   "mentions": 3,
+   "history": [
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
      3
     ]
    ]
@@ -331,8 +359,8 @@
    "why": "The flat stones might ring different notes, which could become a chime.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 104,
-   "mentions": 5,
+   "last": 105,
+   "mentions": 6,
    "history": [
     [
      101,
@@ -353,6 +381,10 @@
     [
      104,
      2
+    ],
+    [
+     105,
+     2
     ]
    ]
   },
@@ -363,13 +395,9 @@
    "why": "How a sound grows into a call. My own sounds are untested guesses.",
    "first": 6,
    "firstAt": "2026-12-18 19:48 UTC",
-   "last": 104,
-   "mentions": 53,
+   "last": 105,
+   "mentions": 54,
    "history": [
-    [
-     20,
-     2
-    ],
     [
      31,
      2
@@ -525,6 +553,10 @@
     [
      104,
      2
+    ],
+    [
+     105,
+     2
     ]
    ]
   },
@@ -535,13 +567,9 @@
    "why": "Quill lives in the hedgerow. I still want to know what the tall ones' coverings are.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 104,
-   "mentions": 49,
+   "last": 105,
+   "mentions": 50,
    "history": [
-    [
-     62,
-     2
-    ],
     [
      63,
      2
@@ -697,6 +725,10 @@
     [
      104,
      2
+    ],
+    [
+     105,
+     2
     ]
    ]
   },
@@ -754,26 +786,6 @@
      102,
      2
     ],
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "clay setting",
-   "name": "clay setting",
-   "strength": 2,
-   "why": "Why the drums stayed soft and the face went hard. Air-drying or heat, I do not know yet.",
-   "first": 103,
-   "firstAt": "2026-12-23 20:17 UTC",
-   "last": 104,
-   "mentions": 2,
-   "history": [
     [
      103,
      2
@@ -3323,19 +3335,19 @@
  ],
  "wants": [
   {
-   "text": "to see how the soft leather keeps its feel as it dries",
-   "first": 95,
-   "last": 104
+   "text": "to set the soft clay lump beside the clay face and see whether it hardens without heat",
+   "first": 103,
+   "last": 105
   },
   {
-   "text": "to set a small lump of the soft clay somewhere dry and see whether it hardens without heat, beside the face",
-   "first": 103,
-   "last": 104
+   "text": "to see how the soft leather keeps its feel as it dries",
+   "first": 95,
+   "last": 105
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, when he is near",
    "first": 66,
-   "last": 104
+   "last": 105
   }
  ],
  "pastWants": [

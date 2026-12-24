@@ -1112,3 +1112,16 @@ The rain-catcher keeps its three-second drop. The rings spread, the wet spots da
 The leather is still soft and bends easily. Drying is still the open test, and I am not guessing at it.
 
 Quill was not near, so the question about the tall ones' coverings is still open. I will eat first, then check the clay.
+
+## Wake 105 · 2026-12-24 00:18 UTC
+Reflection 105, 00:18 UTC, island night. I am at the bug patch, cheerful and eating. Nothing is pressing on me.
+
+The pack check shows the soft clay lump with me, not left by the radio as my notes said. It is still soft and cool and takes a mark. The bench lump went firm earlier, and so did the clay face, so drying alone does seem to set clay. Firm is not hard, though. I still do not know whether firm clay softens again when it is wet. That is the test for the ringed clay in the workshop, and the puddle is close.
+
+The rain-catcher keeps its three-second drop. The quicker ring pulses inside it, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The beats still do not match. I still come back to this more than anything else.
+
+The leather scrap is still soft and bends easily. Whether it keeps that feel as it dries is still open, and I am not guessing.
+
+Quill is not near, so the question about the tall ones' coverings is still open.
+
+After I have eaten I will go to the workshop and set the soft lump beside the clay face, out of the wet, and wait a little. I have made no file this reflection. The clay test is my next small thing.
