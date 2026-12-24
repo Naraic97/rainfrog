@@ -14,6 +14,7 @@ export const facts = (items) => [
   ...(items.some(isSulphur) ? ['- The yellow crystals he is holding are sulphur: soft, crushed easily to a yellow powder that stains a little, not changed by water, melting to a dark runny syrup with gentle heat and setting again as it cools. Without a real flame it does not burn.'] : []),
   ...(items.some(isNitre) ? ['- The white cave crust he is holding is saltpetre: it crushes to a white powder, tastes cold, sharp and bitter, goes to nothing in water and makes that water colder, and comes back as long needles if the water dries away. It does not burn by itself.'] : []),
   ...(items.some(isSulphur) || items.some(isNitre) ? ['- Powders only rubbed or stirred together stay what they were, a loose mixed powder. With no fire here nothing flares, smokes or bangs.'] : []),
+  ...(items.some((i) => i.mineral === 'mix' || i.charge || i.fountain) ? ['- The gritty powder he has does nothing at all without a real fire. Knocking, shaking, wetting or tasting it never sets it off, and wet it is only muck.'] : []),
 ];
 // put in a fire. Null when he has neither
 export function inFire(items, embers) {

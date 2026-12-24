@@ -27,6 +27,8 @@ const BANKS = [{ x: 4.6, z: -9.6 }, { x: 8.6, z: -3.9 }, { x: 13.2, z: -6.6 }, {
 const go = (h, to, now, ms) => { const at = heronAt(h, now); return { ...h, from: { x: r2(at.x), z: r2(at.z) }, to: { x: r2(to.x), z: r2(to.z) }, start: now, end: now + ms, x: r2(to.x), z: r2(to.z) }; };
 const leave = (m, now, hours) => know({ ...m, heron: { ...go(m.heron, m.heron, now, 1), phase: 'leaving', leaveAt: now, until: now } }, { nextAt: now + hours * H, last: now });
 
+// something so loud that no bird stays for it
+export function startle(m, now, label) { return here(m, now) ? leave(say(m, now, label), now, 150) : m; }
 // once he has been here a while and has things of his own, and not before
 export const ready = (m, now) => !!m.started && now - m.started > 4 * 24 * H && (m.creations || []).length >= 4;
 

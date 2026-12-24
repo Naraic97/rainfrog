@@ -7,6 +7,7 @@ import { treeById } from '../../docs/trees.js';
 import { wetOf, kindOf } from './weathering.js';
 import { EATS } from './trip.js';
 import * as minerals from './minerals.js';
+import * as blast from './blast.js';
 import { ovenNear, mouthOf, ovenHot, isBricks, OVEN } from './mud.js';
 import { flareOf, flareSays, inPot, rakedOut, isPitchy, isOil } from './tar.js';
 const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), txt = (i) => `${i.name || ''} ${i.note || ''}`;
@@ -67,6 +68,8 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
     if (STRIKE.test(said)) {
       const shaving = /\b(scrap\w*|shav\w*)\b/i.test(said) && !/\b(strik\w*|struck|knock\w*|spark\w*)\b/i.test(said);
       const flint = items.find((i) => FLINTY.test(txt(i)) && !BRASSY.test(i.name)), bright = items.find((i) => BRASSY.test(txt(i)));
+      // the powder does not wait to be blown on. If there is anything by it to burn, that is alight as well
+      const powder = items.find(blast.isMix); if (flint && bright && powder && wetOf(powder) < 45) { const s = start('The first fat spark that touched the powder was enough. It went up in a white rush, all at once, and scorched the air in front of his face.', null); return { ...s, used: [...s.used, powder.id] }; }
       if (flint && bright) { const chance = tinder[0] * 0.5; if (chance > 0 && rnd() < chance) return start('Fat orange sparks fell, and one of them did not go out.', tinder[1]); return R({ near: true, fact: `Each knock threw fat orange sparks that lasted all the way to the ground, and smelled of bad eggs. ${tinder[1] && tinder[0] > 0 ? `Some landed on the ${plain(tinder[1].name)} and left black specks, and one of them glowed for a breath.` : tinder[1] ? `They landed on the ${plain(tinder[1].name)} and went out.` : 'They landed on the ground and went out.'}` }); }
       if (flint && items.length > 1 && HOT.test(req.intent) && !shaving) return R({ fact: `${life.daylight(now) < 0.4 ? 'In the dark he could see it: a' : 'A'} dull quick spark now and then, gone before it had fallen a hand's width, and a smell like hot dust. Nothing it touched was even warm.` });
     }
@@ -87,6 +90,8 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   if (BLOW.test(req.intent) && src.state === 'flames' && !FEED.test(req.intent.replace(BLOW, ''))) return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, blown: now + 25 * MIN } : x)), fact: 'It roared when the air went into it, and the middle went from orange to yellow, and he had to turn his face away.' });
   if (!items.length) { if (BLOW.test(req.intent) && src.state === 'embers') return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, glow: now } : x)), fact: 'The grey fell off and it went bright orange underneath, and hot on his face. With nothing new to burn it faded again.' }); return null; }
   const about = FIREISH.test(said) || HOT.test(req.intent) || targets.some((t) => t.type === 'fire' || (t.c && t.c.oven)); if (!about) return null;
+  // the powder, loose or shut up in something
+  { const b = src.tree ? null : blast.lit(req, items); if (b) return R({ used: b.used, ...(b.made ? { made: b.made } : {}), ...(b.jet ? { jet: { fire: src, k: b.jet } } : {}), ...(b.bang ? { bang: { fire: src, k: b.bang, back: b.back } } : {}), fires: b.flare ? fires.map((x) => (x.id === src.id ? { ...x, state: 'flames', fuel: Math.max(x.fuel || 0, 0.1), last: x.last || now, flare: Math.max(x.flare || 0, now + b.flare * MIN) } : x)) : fires, fact: b.fact }); }
   // something resinous shut in a pot
   { const s = src.tree ? null : inPot(items, req); if (s) return R({ used: s.used, bake: { ...s.bake, fire: src.id, at: now, hot: 0 }, fact: s.fact }); }
   // metal under a stone, and what great heat does to other things

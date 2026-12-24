@@ -45,6 +45,7 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
   const since = N0.at || now, first = !N0.seen;
   // ---- frights ----
   if (m.thunder && m.thunder.at > since && !p.sleeping) add('thunder', 'fright', (9 + 20 * (m.thunder.loud || 0.4)) * (under ? 0.5 : 1), 'the thunder');
+  if (m.bang && m.bang.at > since && !p.sleeping && near(m.bang, p) < 30) add('bang', 'fright', 14 + 26 * m.bang.k, 'the bang');
   const owl = dark ? owlAt(now, sim.seed || 1337, m.trees || {}) : null; let owlId = N0.owl || null;
   if (owl && owl.perched && !p.sleeping && !under && near(owl, p) < 11 && owlId !== owl.id) { owlId = owl.id; const x = add('owl', 'fright', near(owl, p) < 6 ? 38 : 26, 'something big with round eyes, sitting up in a tree and not moving');
     if (x > 20 && !life.ashore(p) && !(sim.queue || []).some((k) => k.a === 'go' && k.place === 'burrow')) { say('saw something in a tree looking at him, and went home low and quickly', 'It did not make a sound. That was the worst of it.'); sim2 = { ...sim2, queue: [{ a: 'go', place: 'burrow' }, { a: 'wait', minutes: 3 }, ...(sim.queue || [])].slice(0, 6), ...(sim.act && sim.act.segs && sim.act.segs.every((g) => !['greet', 'sleep'].includes(g.use)) ? { act: null, pos: { x: p.x, z: p.z } } : {}) }; } }

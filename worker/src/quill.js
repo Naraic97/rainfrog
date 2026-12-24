@@ -1,6 +1,7 @@
 // Quill, the hedgehog. A second small mind that lives its own life beyond the island, thinks on its own, gathers interests nobody gave it,
 // and visits the frog every few hours. When they meet they really talk, and what they talk about moves both of their interests on.
 // The friendship is a number that grows from talking and fades a little when they do not meet.
+import { quillLine as bangLine } from './blast.js';
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose } from './quillife.js';
 import { readIdea, homeLine } from './quillhome.js';
@@ -157,7 +158,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     `Right now you are ${qat(m, now, sim).label}. It is ${seasonOf(now)}.`,
     broughtBy(m, q).length ? `Things you have already found or given away, so they are old news: ${[...broughtBy(m, q), ...(q.finds || []).map((f) => f.name)].slice(-10).join(', ')}.` : '',
     frogNews(m) ? `What the frog has been trying with its hands lately, as far as you know: ${frogNews(m)}` : '',
-    quillTrip(q, now),
+    quillTrip(q, now), bangLine(q, now),
     (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now),
     homeLine(q),
@@ -267,6 +268,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     (q.finds || []).length ? `Quill found lately: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.` : '',
     (q.read || []).length ? `Quill read lately: ${q.read.at(-1).title}. ${String(q.read.at(-1).extract).slice(0, 200)}` : '',
     (q.things || []).some((t) => t.made) ? `Things Quill has made: ${q.things.filter((t) => t.made).slice(-3).map((t) => t.name).join(', ')}.` : '',
+    bangLine(q, now) ? `Quill's own news: ${bangLine(q, now)}` : '',
     q.talks.length ? `Last time they talked about ${q.talks.at(-1).topic}.` : 'They have only just met.',
     weatherLine(sim),
     `How the frog is just now: ${life.feeling(sim)}${life.coldOf(sim) ? '' : ', and warm enough, so he does not say that he is cold'}. Quill has his spines and his fat, and the cold matters to him only for what it does to slugs and beetles.`,

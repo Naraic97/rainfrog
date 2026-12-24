@@ -5,7 +5,7 @@ const ease = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))
 let seenClap = null, jumpUntil = 0;
 export function faceOf(live, p, now) {
   const L = live || {}, N = L.nerves || { v: 0, kind: null }, n = (L.sim && L.sim.needs) || {}, low = Math.min(...['belly', 'rest', 'social', 'comfort'].map((k) => (Number.isFinite(n[k]) ? n[k] : 60))), asleep = !!p.sleeping;
-  const clap = (L.thunder && L.thunder.at) || 0; if (clap !== seenClap) { if (seenClap !== null && now - clap < 150_000 && !asleep) jumpUntil = now + 2600; seenClap = clap; }
+  const clap = Math.max((L.thunder && L.thunder.at) || 0, (L.bang && L.bang.at) || 0); if (clap !== seenClap) { if (seenClap !== null && now - clap < 150_000 && !asleep) jumpUntil = now + 2600; seenClap = clap; }
   const heavy = ease(26, 58, N.v), cross = N.kind === 'cross' ? heavy : 0, down = ['loss', 'big', 'own'].includes(N.kind) ? ease(18, 46, N.v) : 0, cold = Number.isFinite(L.warm) ? (L.warm < SHIVERS ? 0.68 + 0.32 * ease(SHIVERS, 20, L.warm) : 0.3 * ease(45, SHIVERS, L.warm)) : L.chill ? 0.7 : 0; // if he shivers he is blue with it: the two go together
   const poor = ease(34, 14, low) * 0.8, jump = now < jumpUntil ? 1 : 0;
   const shiver = Number.isFinite(L.warm) ? (L.warm < SHIVERS ? 0.35 + 0.65 * ease(SHIVERS, 18, L.warm) : 0) : L.chill ? 0.6 : 0;
