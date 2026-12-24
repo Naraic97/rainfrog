@@ -1,29 +1,23 @@
 {
-  "at": 1798077067043,
-  "x": -9.52,
-  "z": 1.35,
-  "yaw": -2.69,
+  "at": 1798078637166,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": 0.18,
   "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A tall dark green pine stands close on the left, with a round green bush in front of it. In the middle, a small round tree grows in a brown pot. On the right, a glass-roofed frame with a beige wall stands beside the grass, and grey rocks and purple flowers sit far off under a pale sky.",
-    "to your right": "Large brown clay pots fill the foreground on the right. Behind them, a small blue-roofed shelter with wooden posts stands in the middle distance, with pink and yellow flowers below it. A glass-roofed frame with a brown edge is on the left, and the sky is pale and bright.",
-    "behind you": "Several tall pine trees and round leafy trees stand in the distance across the grass. Big brown clay pots sit on the left and in the middle, and a tan egg-shaped pot stands near the centre. On the right, a brown wooden wall fills the edge, and a spiky brown round shape sits by a grey rock. White daisies dot the green ground.",
-    "to your left": "A wooden stall stands on the left, with shelves holding jars, bowls and small items. A table with a dark bowl sits under the shelves, and the floor is brown wood. On the right, a tall pine and a grey rock stand on green grass, with purple flowers further off.",
-    "above": "This is a view from high above. A round blue pond sits at the top right, next to a large round green tree. A small building with a red and white striped edge sits at the upper left, and a thin light-blue stream winds down the left side. Many dark round bushes line the edges, and the rest is mostly green ground with grey stones scattered about."
+    "ahead": "A large brown clay pot sits on the left with a few small pale pebbles in front of it. In the middle, a tall brown oval shape stands on a round base, with a golden ring on a brown block behind it. A thin wooden post rises beside a dark green bush, and a brown spiky mound sits near a grey rock on the right. Tall pine trees and pale birches fill the background under a light grey sky.",
+    "to your right": "You are looking into a brown wooden hut with a table against the far wall. Shelves line both side walls and hold small items like a glass jar, bowls, and a round cream shape. Light comes in from the back of the room, and the floor is dark brown.",
+    "behind you": "A wide brown clay pot fills the lower right corner. In the middle, a small round-topped tree grows in a clay pot on the grass. A low green bush and a tall dark pine stand on the left, with a pale beige wall and a brown railing stretching across the right side under a grey sky.",
+    "to your left": "Two big brown clay pots sit in the foreground, one on the left and one on the right, with a third one in the middle distance. A blue umbrella stands over a small table on the left. Tall dark pines and bright flowers fill the right side, and a golden ring stands on a stick farther away.",
+    "above": "This is an overhead view of the whole island, which is round and green. A round blue pond sits at the top right, and a smaller pond sits lower in the middle. A small square building with a red and white striped edge stands on the left, and a blue stream winds along the left edge. Dark round trees ring the outside of the island, and a large round green tree stands on the right."
   },
   "made": [
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A small pool with a grey stone rim sits on the right, with a brown clay pot standing beyond it. In front on the left, white daisies, blue bell flowers and orange poppies grow in the grass. A thin bare stick stands in the middle, and a grey rock floats above the scene near the top."
-    },
-    {
-      "id": "cmy046e4f",
-      "kind": "build",
-      "name": "low stone wind screen",
-      "text": "A low wall of grey stones runs across the grass, with a brown clay pot sitting on top at the far end. Stacked flat stones rise at the near end, and a small stone pile sits on the left. Orange, pink and blue flowers grow around"
+      "text": "A thin stick with small leaves stands upright in the middle of the picture, which is your willow cutting up close. White daisies with yellow centres fill the bottom, and blue bell flowers and orange poppies grow on the left. On the right, a pond"
     }
   ]
 }

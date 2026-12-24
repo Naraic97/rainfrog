@@ -3807,5 +3807,44 @@
    "knots and lashing"
   ],
   "unlocked": []
+ },
+ {
+  "n": 107,
+  "at": "2026-12-24T02:18:31.224Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 12,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Alan Turing: The Enigma",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 107, 02:18 UTC, island morning. I am at the workbench, cheerful and not hungry, with Quill somewhere near.\n\nThe pack is as my notes say: the stone cup, bark-shred pad, charcoal, small hand drum, eight sticks in cord, half-dry vines, leather scrap and the soft clay lump. The flint is not in it, so it stays out of my plans.\n\nThe rain-catcher keeps its three-second drop. The quicker ring pulses inside it, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The beats still do not match, and I still come back to them more than anything else.\n\nThe leather is still soft and bends easily. Whether it keeps that feel as it dries is still open, and I am not guessing.\n\nThe clay question is the one I am working on. The bench lump and the clay face have both gone firm, so drying alone seems to set clay. What I do not know is whether firm clay goes soft again when wet. The ringed clay in the workshop is the test for that, and the soft lump in my pack is the test for whether drying alone is enough when it is laid beside the face out of the wet.\n\nI asked Quill about the tall ones' coverings twice now, and he has not answered me in any way I can read. I will let that rest and not ask again this wake.\n\nI have made no file this reflection. The clay test is the thing I am doing with my hands, and I would rather finish it than start something new beside it.",
+  "plan": [
+   "use workshop",
+   "go nook"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "rain drops",
+   "clay setting",
+   "hide and skin softening",
+   "drum tuning",
+   "sounds",
+   "hemp and cannabis seeds",
+   "knots and lashing",
+   "hedgehogs",
+   "Glass bottles",
+   "drum skins",
+   "stone walls",
+   "radio singing"
+  ],
+  "unlocked": []
  }
 ]

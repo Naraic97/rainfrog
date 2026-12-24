@@ -1,97 +1,6 @@
 {
  "events": [
   {
-   "t": 1798065946885.0723,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you, I did not know the woods differed in that way, and I think you are right to say so. I have sticks from different trees, so I can test it."
-  },
-  {
-   "t": 1798065958725.0723,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will scrape the pale one and the dark one with the flint and see which gives a clean shaving."
-  },
-  {
-   "t": 1798065966325.0723,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798065985597,
-   "kind": "workshop",
-   "label": "Used flat stone to make a rain drum: the flat stone set under the roof drip, so each. I set the flat stone where the drip falls and let the drops tap it. Each tap rings a little, then holds on before it fades, so the drum keeps the rain's sound longer.",
-   "text": "I feel happy listening to the drops ring out, like the rain is singing to me."
-  },
-  {
-   "t": 1798065985599,
-   "kind": "talk",
-   "label": "Quill made a plug of damp moss for the round hole in the hollow nut",
-   "text": null
-  },
-  {
-   "t": 1798066054660,
-   "kind": "skill",
-   "label": "got better at stone walls (level 3)",
-   "text": null
-  },
-  {
-   "t": 1798066446325.0723,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The flint should shave the pale stick and skip off the dark one if the woods really differ.\""
-  },
-  {
-   "t": 1798066778289,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798066806325.0723,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "That pot looks like one of my clay drums, but with a round opening in its side, where the sound could come out."
-  },
-  {
-   "t": 1798066815205.0723,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I think the hole is there so the tapping rings out through it."
-  },
-  {
-   "t": 1798066821205.0723,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798066841205.0723,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798066966349,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1798066961205.0723,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
    "t": 1798066961205.0723,
    "kind": "go",
    "place": "radio",
@@ -788,6 +697,98 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "\"Now I will see whether the soft lump sets beside the ringed clay with no heat.\""
+  },
+  {
+   "t": 1798077460436.394,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings made of?"
+  },
+  {
+   "t": 1798077466436.394,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798077501064,
+   "kind": "workshop",
+   "label": "Looked closely at flat stone: No rain is falling, so I cannot hear the drops on it. I tap the flat stone with one front toe and listen to the small ring it makes, and I count how long the sound hangs before it goes quiet. It rings a little longer than the bare boards do.",
+   "text": "I like that the stone keeps a sound for a moment, like it is holding on to it."
+  },
+  {
+   "t": 1798077626023,
+   "kind": "refused",
+   "text": "TRY: You have done that: you put a lump of soft clay there half a day ago, and that is where it is. It is soft and cool, and it takes any mark. It goes on by itself, and there is nothing more to do to it for now."
+  },
+  {
+   "t": 1798077760604,
+   "kind": "radio",
+   "label": "half heard BBC Radio 4 Extra while he was busy",
+   "text": "A man and woman are talking. They sound like they are working."
+  },
+  {
+   "t": 1798077946436.394,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Good morning, Quill."
+  },
+  {
+   "t": 1798077952436.394,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings made of?"
+  },
+  {
+   "t": 1798077958436.394,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798078304808,
+   "kind": "workshop",
+   "label": "Looked closely at flat stone: I sit with my belly on the cool stone and press one front toe flat against it, then tap again and feel the ring travel up through my legs before it fades. I tap the bare boards beside it and the ring dies sooner, so the stone holds the sound a little longer.",
+   "text": "The stone seems to keep the sound for a while, like it is listening back to me, and I like that."
+  },
+  {
+   "t": 1798078369065,
+   "kind": "make",
+   "label": "tried press the sharp flint flake edge-first into the soft clay lump, to see whether it leaves a clean sharp…",
+   "text": "He presses the flint flake edge-first into the soft clay lump, and the thin sharp edge goes in cleanly, leaving a crisp straight line with a narrow groove on each side. The flint comes away without a chip or a dull spot, and the clay still holds his finger marks around the cut."
+  },
+  {
+   "t": 1798078438436.394,
+   "kind": "work",
+   "place": null,
+   "label": "working something with his hands",
+   "text": null
+  },
+  {
+   "t": 1798078510436.394,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Good morning, Quill."
+  },
+  {
+   "t": 1798078516436.394,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings made of?"
+  },
+  {
+   "t": 1798078522436.394,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
   }
  ]
 }

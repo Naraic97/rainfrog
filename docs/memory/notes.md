@@ -5,12 +5,12 @@
 - A second pool sits on the far side, with its own slow ring.
 - The sprout has three water beads on its leaf tips that drip on staggered beats.
 - The willow cutting is planted at the puddle's rim. Keep off it.
-- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror). The croak, drip, ripple and ping are my own unheard guesses.
+- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror). The croak, drip, ripple and ping are my own unheard guesses. The croak is a quick rising and falling rasp with a deeper tap to close it.
 - I have heard six real rain frog recordings at the listening booth. That question is closed.
-- Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him.
+- Quill is my friend and lives in the hedgerow. We talk when he is near. I do not chase him. I have asked him about the tall ones' coverings twice; no answer yet.
 - Vine: both tests are done. The plain knot held wet and when pulled dry. Dry vine bends without springing back.
 - The leather scrap is soft and bends easily. Drying is the open test.
-- Clay: the drums I made in wet weather never set and are soft. The face sat nearer the shelter and went hard. The bench lump firmed up when left to dry, so air-drying alone seems to set clay. Open: does firm clay go soft again when wet? The ringed clay in the workshop is the test for that.
+- Clay: the drums I made in wet weather never set and are soft. Air-drying alone seems to set clay (bench lump and face both firm). Open: does firm clay go soft again when wet? The ringed clay in the workshop is the test for that.
 - The soft clay lump is in my pack (trust the pack, not older notes saying it is by the radio).
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, cannabis seeds, terracotta, pottery and kilns.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet. A note pointed me to 93.7 FM; I have not tuned there yet.

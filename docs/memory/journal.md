@@ -1136,3 +1136,18 @@ Quill is near, behind me to the right. Last time I wanted to ask him what the ta
 The rain-catcher keeps its three-second drop, with the quicker ring pulsing inside it. The four beads drip in turn, the wet spots darken and dry, and the second pool keeps its slower ring. The beats still do not match, and I still come back to them more than anything else. The leather is still soft and bends easily. Whether it keeps that feel as it dries is still open, and I am not guessing.
 
 Next I will set the soft lump on the bench beside the clay face, out of the wet, and let it stand. I have made no file this reflection. The clay test is the small thing I am working on.
+
+## Wake 107 · 2026-12-24 02:18 UTC
+Reflection 107, 02:18 UTC, island morning. I am at the workbench, cheerful and not hungry, with Quill somewhere near.
+
+The pack is as my notes say: the stone cup, bark-shred pad, charcoal, small hand drum, eight sticks in cord, half-dry vines, leather scrap and the soft clay lump. The flint is not in it, so it stays out of my plans.
+
+The rain-catcher keeps its three-second drop. The quicker ring pulses inside it, the three wet spots darken and dry, the four beads on the rim drip in turn, and the second pool keeps its slower ring. The beats still do not match, and I still come back to them more than anything else.
+
+The leather is still soft and bends easily. Whether it keeps that feel as it dries is still open, and I am not guessing.
+
+The clay question is the one I am working on. The bench lump and the clay face have both gone firm, so drying alone seems to set clay. What I do not know is whether firm clay goes soft again when wet. The ringed clay in the workshop is the test for that, and the soft lump in my pack is the test for whether drying alone is enough when it is laid beside the face out of the wet.
+
+I asked Quill about the tall ones' coverings twice now, and he has not answered me in any way I can read. I will let that rest and not ask again this wake.
+
+I have made no file this reflection. The clay test is the thing I am doing with my hands, and I would rather finish it than start something new beside it.
