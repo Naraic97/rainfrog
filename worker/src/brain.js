@@ -1642,6 +1642,8 @@ export function wildLines(sim, m, now) {
   // from the rim of what he knows, or from up high, he can see that the ground goes on
   const all = ['hill', 'ridge'].some((id) => Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 3), near = life.octant(p.x, p.z);
   const ahead = Object.keys(life.COMPASS).filter((d) => !(m.ways || []).includes(d) && (all || (r > 7.5 && d === near)));
+  // from the east side the sea can be heard before it has ever been seen
+  if (!p.sleeping && p.x > 6.5 && Math.abs(p.z) < 11 && !['shore', 'sands'].some((k) => life.knows(sim, k)) && !life.inHome(p) && !['rain', 'storm'].includes((m.weather || {}).kind)) out.push('From somewhere to the east, past the trees, there is a long hush that comes, and stops, and comes again. It is not the wind: it keeps its own time.');
   if (ahead.length && !p.sleeping) out.push(`From where you are you can see that the ground goes on past the trees to the ${ahead.map((d) => d.replace(/(north|south)(east|west)/, '$1-$2')).join(', ')}, further than you have ever walked.`);
   return out;
 }
