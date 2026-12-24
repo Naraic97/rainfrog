@@ -20,16 +20,18 @@ const CSS = `
 .jy button:focus-visible { outline: 3px solid #d9752e; outline-offset: 2px; }
 @media (max-width: 760px) { .jy { margin: 0 -14px -24px; } .jy section { padding: 20px 16px 24px; } }
 `;
+// how a thing that is mentioned is shown, with its picture: given by the page, so that this file does not need the models
+let tag = null; export const useTags = (f) => { tag = f; };
 let styled = false, open = null, pick = 'all', land = 'new', drawn = '', host = null;
 const NS = 'http://www.w3.org/2000/svg', cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, list = (l) => (l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
 const word = (s) => new RegExp(`\\b(?:${s})\\b`, 'i');
-function svg(tag, o, text) { const e = document.createElementNS(NS, tag); for (const k of Object.keys(o)) e.setAttribute(k, o[k]); if (text) e.textContent = text; return e; }
+export function svg(tag, o, text) { const e = document.createElementNS(NS, tag); for (const k of Object.keys(o)) e.setAttribute(k, o[k]); if (text) e.textContent = text; return e; }
 // ---- the map: the land, the places he knows, and him
 const SHAPE = {
   burrow: [['path', { d: 'M-2.2 .9C-2-2.2 2-2.2 2.2 .9Z', fill: '#7b5b3f' }], ['path', { d: 'M-.8 .9C-.7-.7 .7-.7 .8 .9Z', fill: '#2c2119' }]], workshop: [['path', { d: 'M-2.7-.6L0-2.5L2.7-.6Z', fill: '#8a4b32' }], ['rect', { x: -2.1, y: -0.6, width: 4.2, height: 2, fill: '#d9b98a' }]],
   cafe: [['path', { d: 'M-2.5-.6L0-2.4L2.5-.6Z', fill: '#b5483a' }], ['rect', { x: -2, y: -0.6, width: 4, height: 1.9, fill: '#efe6d2' }]], pond: [['ellipse', { rx: 3, ry: 2.6, fill: '#5f97a3' }]], puddle: [['ellipse', { rx: 1.6, ry: 1, fill: '#6ea3ac' }]], hill: [['path', { d: 'M-2.4 .9C-1.8-2 1.8-2 2.4 .9Z', fill: '#6f905d' }]], shrine: [['path', { d: 'M-1 .9L0-1.3L1 .9Z', fill: '#e2decf' }]], berrybush: [['circle', { r: 1.2, fill: '#4f7446' }], ['circle', { cx: -0.4, cy: -0.3, r: 0.25, fill: '#a8324a' }], ['circle', { cx: 0.4, cy: 0.3, r: 0.25, fill: '#a8324a' }]],
 };
-function map(L, all = null) {
+export function map(L, all = null) {
   const s = svg('svg', { viewBox: '-26 -25.5 52 51', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.7 }), sim = (L && L.sim) || {}; applyNames(sim);
   s.append(svg('ellipse', { cx: 0.3, cy: 1, rx: 24.4, ry: 24.2, fill: '#182820' }), svg('circle', { r: 24, fill: '#7f9f6d' }), svg('circle', { r: 14.4, fill: '#a3c08d' }));
   const seen = [...Object.keys(SHAPE), ...(sim.found || [])].filter((id) => PLACES[id] && !PLACES[id].isle), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8 }, side = { puddle: -1.4, berrybush: 1.6 }, words = [];
@@ -51,7 +53,7 @@ export function journeyNow(L, s, ago) {
   put('jnext', !q ? 'Nothing planned.' : q.a === 'use' || q.a === 'go' ? `Going to ${(PLACES[q.place] || { name: q.place || 'somewhere' }).name}.` : q.a === 'work' ? `${cap(q.doing || 'something with his hands')}.` : { think: 'Sitting and thinking.', say: 'Saying something.', wait: 'Resting a while.', greet: 'Saying hello.', amble: 'Ambling about.' }[q.a] || `${cap(q.a)}.`);
 }
 // which of his interests and skills belong to which path: the first one that fits has them, and the rest are about company
-function share(P, all) { const out = Object.fromEntries(P.map((p) => [p.id, []])), rest = []; for (const x of all) { const p = P.find((q) => word(q.like).test(x.name) && !(q.not && word(q.not).test(x.name))); (p ? out[p.id] : rest).push(x); } return [out, rest]; }
+export function share(P, all) { const out = Object.fromEntries(P.map((p) => [p.id, []])), rest = []; for (const x of all) { const p = P.find((q) => word(q.like).test(x.name) && !(q.not && word(q.not).test(x.name))); (p ? out[p.id] : rest).push(x); } return [out, rest]; }
 const cache = (o) => JSON.stringify(o);
 export function renderJourney(view, L, data, status, el, ago, close) {
   if (!styled) { styled = true; const c = document.createElement('style'); c.textContent = CSS; document.head.append(c); }
@@ -79,11 +81,12 @@ export function renderJourney(view, L, data, status, el, ago, close) {
         const d = el('div', 'box'), c = el('div', 'cols'), I = into[p.id], S = good[p.id].slice().sort((a, z) => z.level - a.level), col = (t, main, small) => { const x = el('div'); x.append(el('h3', '', t), el('p', '', main)); if (small) x.append(el('small', '', small)); c.append(x); };
         const why = I.find((i) => i.why);
         col('What he\'s into →', I.length ? cap(list(I.slice(0, 4).map((i) => (/quill|kipling/i.test(i.name) ? i.name : i.name.toLowerCase())))) : 'Nothing on this path lately', why ? `“${why.why}”` : '');
-        col('What he\'s getting good at →', S.length ? `Level ${S[0].level} of 5` : 'No skill of his own yet', S.length ? `${S.length > 1 ? `${S.length} skills in one: ` : ''}${S.map((x) => x.name.toLowerCase()).join(', ')}` : '');
-        col('What he\'s made →', p.made.length ? cap(list(p.made)) : 'Nothing yet', '');
+        col('What he knows most about →', S.length ? cap(list(S.slice(0, 4).map((x) => x.name.toLowerCase()))) : 'Nothing on this path yet', p.tried && p.tried.n ? `${p.tried.n} ${p.tried.n === 1 ? 'try' : 'tries'} with his hands lately` : '');
+        col('What he\'s made →', p.made.length ? `${p.made.length} ${p.made.length === 1 ? 'thing' : 'things'}, shown below` : 'Nothing yet', '');
         col('What comes next', p.next ? cap(p.next) : 'Every craft on this path is found out', p.after.length ? `After that: ${p.after.join(', ')}` : '');
         d.append(c); if (p.missing) { const m = el('p', 'miss'); m.append(el('strong', '', 'What\'s missing: '), p.missing); d.append(m); }
         const chips = el('div', 'chips'); if (!p.missing) chips.style.marginTop = '14px'; for (const x of p.steps) { const e = el('span', x.is, x.label + (x.is === 'next' ? ' (next)' : '')); if (x.by) e.title = `Shown by: ${x.by}`; chips.append(e); } d.append(chips);
+        if (p.made.length) { const tags = el('div', 'tags'); for (const n of p.made) { if (/ on his wall$/.test(n)) tags.append(el('span', 'ttag plain', cap(n))); else tags.append(tag ? tag(L, el, n) : el('span', 'ttag plain', cap(n))); } d.append(el('h3', 'sub', 'What he has made, and where it is'), tags); }
         if ((p.use || []).length) { const u = el('ul', 'use'); for (const x of p.use) { const li = el('li', x.has ? 'got' : ''); li.append(el('b', '', cap(x.what)), el('span', '', x.has ? 'he has some' : !x.where.length ? 'not to be had just now' : `${x.known ? 'by' : 'he has not been there yet:'} ${x.where.join(' and ')}`)); u.append(li); } d.append(el('h3', 'sub', 'What it is made from, and where it is'), u); }
         if ((p.helps || []).length) { const u = el('ul', 'use'); for (const x of p.helps) { const li = el('li', x.is ? 'got' : ''); li.append(el('b', '', cap(x.what)), el('span', '', `helps with ${x.to} (${x.path})`)); u.append(li); } d.append(el('h3', 'sub', 'How it helps his other paths'), u); } box.append(d);
       }

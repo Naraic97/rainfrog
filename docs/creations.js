@@ -230,6 +230,9 @@ function buildMirrorStand() {
 const WILT = new THREE.Color(0x8a7440);
 
 const CROP_RIPE = { barley: 100, flax: 88, elder: 190, apple: 330, hop: 150, hemp: 36, greypoppy: 70 }; // good hours until each is ripe (worker/src/crops.js)
+const LOOK = { clay: 0xa8694a, mud: 0x5d4a38, hide: 0xcdb48c, leather: 0x7a5236, fibre: 0x6f8f4c, withy: 0x8a8f50, wood: 0x8a6a45, seed: 0xb79a62, stone: 0x92928a, grass: 0x8fae5c, moss: 0x5c8a47, food: 0x7b3b5a, feather: 0xe9e4d6, flower: 0x8bb06a, cord: 0xcdbb8c };
+// a small thing nobody has drawn yet lies there as a plain lump of its own colour
+export function lumpOf(o) { const g = new THREE.Group(), b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); return g; }
 export function makeCreations(scene) {
   const items = new Map();
   let mirror = null;
@@ -351,7 +354,6 @@ export function makeCreations(scene) {
   }
   // ---- small things: what he has left lying about, and what he has just been working with ----
   // wet things look darker and shinier, dry clay pales, a slumped thing sags, a rotten one browns
-  const LOOK = { clay: 0xa8694a, mud: 0x5d4a38, hide: 0xcdb48c, leather: 0x7a5236, fibre: 0x6f8f4c, withy: 0x8a8f50, wood: 0x8a6a45, seed: 0xb79a62, stone: 0x92928a, grass: 0x8fae5c, moss: 0x5c8a47, food: 0x7b3b5a, feather: 0xe9e4d6, flower: 0x8bb06a, cord: 0xcdbb8c };
   const small = new Map(), artById = new Map(), onGround = new Map();
   // his pictures: those on things are drawn on the thing, those on the ground lie on the ground until the rain has them
   function syncArt(list) {
@@ -372,7 +374,7 @@ export function makeCreations(scene) {
     let g;
     if (art) return pictureSlab(THREE, art);
     if (model || isNamed(o.name)) g = buildModel(THREE, model, /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\b(shelter|roof)\b/i.test(o.name || '') ? 1.7 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
-    else { g = new THREE.Group(); const b = mesh(new THREE.DodecahedronGeometry(0.15, 1), std(LOOK[o.kind] || 0x9a8f78), 0, 0.07, 0); b.scale.set(1.2, 0.5, 0.9); g.add(b); }
+    else g = lumpOf(o);
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
     if (o.state === 'slumped') g.scale.y *= 0.45;
@@ -431,3 +433,5 @@ export function makeCreations(scene) {
 
 // ---------- visitors ----------
 // Little visitors drawn from life.visitorAt(); they bob about where they are.
+// one made thing by itself, for its picture on the page
+export function bodyOf(c) { const f = BUILD[c.kind]; return f ? f(c) : null; }

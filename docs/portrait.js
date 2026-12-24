@@ -5,7 +5,7 @@ import { BODY } from './folk.js?v=20261221zzzzzzzx';
 import { heronBody } from './heron.js?v=20261221zzzzzzzx';
 // Quill gets a body of his own for his picture, so that it is never caught in the middle of a blink or a sleep
 const sitting = { quillAt: () => ({ id: 'p', x: 0, z: 0, mode: 'sit', label: '', visiting: false, asleep: false }), route: (a, b) => [b] };
-function quillBody() { const q = makeQuill(THREE, new THREE.Group(), sitting), g = new THREE.Group(), at = q.group; at.removeFromParent(); g.add(at); let was = 0; const set = (t) => { q.update(0, t, Math.min(0.1, Math.max(0.001, t - was)), {}); was = t; at.position.set(0, 0, 0); at.rotation.set(0, 0, 0); }; set(1); return { g, tick: set }; }
+export function quillBody() { const q = makeQuill(THREE, new THREE.Group(), sitting), g = new THREE.Group(), at = q.group; at.removeFromParent(); g.add(at); let was = 0; const set = (t) => { q.update(0, t, Math.min(0.1, Math.max(0.001, t - was)), {}); was = t; at.position.set(0, 0, 0); at.rotation.set(0, 0, 0); }; set(1); return { g, tick: set }; }
 let R = null, stage = null, cam = null, who = null, body = null, live = false, last = 0, turn = 0;
 const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:170px;border-radius:10px;touch-action:pan-y;margin:0 0 8px';
 function begin() {

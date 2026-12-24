@@ -5,7 +5,7 @@ import { plantable } from './weathering.js';
 import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
 import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
-import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
+import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, tunedTo, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
 import { isShell } from './drumhead.js';
@@ -266,8 +266,13 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   if (r.error) return retry;
   let creations = m.creations || [];
   if (r.made) {
-    const spot = placeCreation(sim, m, { kind: 'own', where: 'workshop', name: r.made.slice(0, 40) }, now, null, { force: true });
-    if (spot.creation) creations = [...creations, { ...spot.creation, from: d.item }];
+    const spot = placeCreation(sim, m, { kind: 'own', where: 'workshop', name: r.made.slice(0, 40) }, now, null, { force: true, of: (w.items.find((i) => i.id === d.item) || {}).name });
+    const it = w.items.find((i) => i.id === d.item) || { name: 'it' };
+    // it did not come to anything, so nothing is told as if it had
+    if (!spot.creation) return addEvent({ ...m, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: `Meant to use ${it.name} to make ${r.made}, but it came to nothing`, text: null });
+    creations = [...creations, { ...spot.creation, from: d.item }];
+    // a thing made out of the thing itself, a loop out of the wire: the wire is in the loop now, and no longer on the bench
+    const what = String(it.name).toLowerCase().trim().split(/\s+/).at(-1); if (what.length > 2 && !it.button && new RegExp(`\\b${what.replace(/[^a-z]/g, '')}\\b`, 'i').test(r.made) && !/\b(paints?|pencil|chalk|crayon|ink|charcoal|tools?|knife|flake|needle)\b/i.test(what)) r.w = { ...r.w, items: r.w.items.filter((i) => i.id !== it.id) };
   }
   let out = addEvent({ ...m, creations, workshop: r.w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: r.sentence.charAt(0).toUpperCase() + r.sentence.slice(1), text: d.thought || null });
   out = practiseOn(out, learnedFrom(sim, out, `${d.names.join(' ')} ${d.result} ${(w.items.find((i) => i.id === d.item) || {}).name || ''}`), 2);
@@ -548,7 +553,7 @@ export function workshopPublic(sim, m, now) {
       favourites: favouritesOf(r), schedule: scheduleOf(r), found: level >= 4 ? r.found : [],
       shows: showsOf(r),
       catalogue: level >= 5 ? (r.catalogue || []).slice(-8) : [], programme: level >= 7 ? r.programme || null : null,
-      recent: (r.log || []).slice(-8).map(entry),
+      recent: (r.log || []).slice(-8).map(entry), tuned: tunedTo(r), aerial: level >= 4,
       follow: r.follow && r.follow.notes.length ? { station: r.follow.station, start: r.follow.start, live: !r.follow.done, notes: r.follow.notes.slice(-6) } : null, programmes: (r.programmes || []).slice(-5),
     },
   };

@@ -33,13 +33,13 @@ const CSS = `
 const id = (x) => document.getElementById(x), make = (n) => { const e = document.createElement('div'); e.id = n; return e; };
 const style = document.createElement('style'); style.textContent = CSS; document.head.append(style);
 const dock = make('dock'), side = make('side'), btns = make('btns'), gap = document.createElement('div'); gap.className = 'gap'; side.append(btns); const wide = matchMedia('(min-width: 901px)'), homes = new Map();
-const take = (e, into) => { if (!e) return; if (!homes.has(e)) { const h = document.createComment(e.id); e.before(h); homes.set(e, h); } into.append(e); };
+const take = (e, into) => { if (!e || e.closest('.rhome')) return; if (!homes.has(e)) { const h = document.createComment(e.id); e.before(h); homes.set(e, h); } into.append(e); };
 function settle() {
   if (wide.matches) {
     document.body.append(dock, side); take(id('hud'), dock); dock.append(gap); take(id('cafe'), dock); take(id('radiobox'), dock); take(id('open'), btns); take(id('sound'), btns); take(id('qcard'), side);
-  } else { for (const [e, h] of homes) h.after(e); dock.remove(); side.remove(); }
+  } else { for (const [e, h] of homes) if (!e.closest('.rhome')) h.after(e); dock.remove(); side.remove(); }
 }
-settle(); wide.addEventListener('change', settle);
+settle(); wide.addEventListener('change', settle); addEventListener('radio-home', settle); // the radio is put in its place again when it leaves its tab
 // his thought is cut short unless somebody wants all of it
 { const m = id('mind'); if (m) m.addEventListener('click', () => { if (wide.matches) m.classList.toggle('all'); }); }
 // the rest of him is one press away: his own card, and his journey

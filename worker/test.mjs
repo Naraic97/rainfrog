@@ -4504,3 +4504,37 @@ test('what he joined comes apart into what he joined, and nothing that was never
   const drum = i('n65', 'rain drum', { src: { by: 'made', at: 1, how: J.WAS } }), wire = i('n59', 'small bright wire', { src: { by: 'apart', how: 'stone-footed speaker' } }), m = J.joinStep({ pack: [], out: [], creations: [], workshop: { items: [i('s1', 'label'), wire, drum], history: [], nextId: 66 } }, T0);
   assert.deepEqual(m.workshop.items.map((x) => [x.id, x.name]), [['s1', 'label'], ['n66', 'flat stone'], ['n67', 'speaker']]); assert.equal(m.workshop.nextId, 68); assert.equal(m.events.length, 1); assert.match(m.lessons[0].text, /not hide/); const again = J.joinStep(m, T0 + 1); assert.deepEqual(again.workshop.items, m.workshop.items); assert.equal(again.events.length, 1);
 });
+
+test('a thing made at the bench is really there afterwards, and one that came to nothing is not told as made', async () => {
+  const sh = await import('./src/shelf.js'), wk = await import('./src/workshop.js'), said = 'a small bent wire loop, hung on a low twig outside so rain drops ring on it';
+  assert.equal(sh.parseDecision(`ACTION: use\nITEM: n59\nNEW: ${said}\nRESULT: I bend it.`).names[0], 'a small bent wire loop');
+  assert.ok(!/\s\S{1,2}$/.test(sh.shortName('a painting of the long grey rain falling over the pond and the old grey stones beside it')));
+  const T = Date.parse('2026-12-24T16:29:00Z'), s0 = life.initialState(T - 60_000, 1337), W = life.PLACES.workshop, sim = { ...s0, pos: { x: W.x, z: W.z }, act: { start: T - 1000, end: T + 600_000, label: 'x', segs: [{ k: 'do', use: 'workbench', start: T - 1000, end: T + 600_000, at: { x: W.x, z: W.z }, doing: 'working' }] } };
+  const m = { name: 'Mizzle', events: [], creations: [], pack: [], interests: [], workshop: { items: [{ id: 'n59', name: 'small bright wire', note: 'cold', where: 'bench', at: 1, looked: 1, ignored: 0 }], history: [], nextId: 60, buttonMade: true } };
+  const says = (t) => async () => new Response(JSON.stringify({ content: [{ type: 'text', text: t }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+  const env = { ANTHROPIC_API_KEY: 'x' }, a = await wk.workshopStep(sim, m, T, env, says(`ACTION: use\nITEM: n59\nNEW: ${said}\nRESULT: I bend it round.\nTHOUGHT: good`));
+  assert.equal(a.creations.length, 1, JSON.stringify(a.events)); assert.match(a.creations[0].name, /wire loop$/); assert.ok(!a.workshop.items.some((i) => i.id === 'n59'), 'the wire is in the loop now');
+  const full = { ...m, creations: Array.from({ length: 400 }, (_, i) => ({ id: `c${i}`, kind: 'cairn', name: `pile ${i}`, x: 0, z: 0 })) }, b = await wk.workshopStep(sim, full, T, env, says('ACTION: use\nITEM: n59\nNEW: a wire loop\nRESULT: I hang it up.\nTHOUGHT: good'));
+  assert.equal(b.creations.length, 400); assert.match(b.events.at(-1).label, /came to nothing/); assert.ok(b.workshop.items.some((i) => i.id === 'n59')); assert.ok(!/hang it up/.test(JSON.stringify(b.events)));
+});
+
+test('the radio keeps count of every station he has had on, and the page is told', async () => {
+  const D = await import('../docs/radio.js'), wk = await import('./src/workshop.js'); let r = { ...D.emptyRadio(), log: [{ at: 5, band: 'music', station: 'FIP' }], catalogue: [{ at: 3, station: { name: 'KEXP' } }], listens: 1 };
+  assert.deepEqual(D.tunedTo(r), { FIP: [1, 5], KEXP: [1, 3] }); for (let i = 0; i < 40; i++) r = D.noteListen(r, { at: 10 + i, band: 'music', station: 'NTS 1' }, 10 + i); r = D.noteListen(r, { at: 60, band: 'signal' }, 60);
+  assert.deepEqual(r.tuned, { FIP: [1, 5], KEXP: [1, 3], 'NTS 1': [40, 49] }); assert.deepEqual(wk.workshopPublic({ act: null }, { radio: r }, 100).radio.tuned, r.tuned);
+});
+
+test('a pile of stones is not a wall, a wind screen is, and tries are counted by what they are about', async () => {
+  const j = await import('./src/journey.js'), T = Date.parse('2026-12-24T16:00:00Z'), base = { events: [], pack: [], interests: [], workshop: { items: [], history: [] } };
+  const wall = (c) => j.paths({ ...base, creations: c }, T).flatMap((p) => p.steps).find((x) => x.label === 'a dry stone wall').is;
+  const pile = wall([{ id: 'a', kind: 'cairn', name: 'grey cairn', at: 1, x: 0, z: 0 }]), screen = wall([{ id: 'b', kind: 'own', name: 'low stone wind screen', at: 1, x: 0, z: 0 }]);
+  assert.notEqual(pile, 'done'); assert.equal(screen, 'done');
+  const P = j.paths({ ...base, creations: [], tries: [{ t: T - 1000, intent: 'twist nettle fibres into cord', names: ['nettle'], made: [{ name: 'cord' }] }, { t: T - 500, intent: 'twist grass into cord', names: ['grass'] }] }, T);
+  assert.ok(P.some((p) => p.tried.n === 2 && p.tried.made === 1), JSON.stringify(P.map((p) => [p.id, p.tried])));
+});
+
+test('the wire loop that was told and never made is put right in his day log, once, and nothing else is touched', async () => {
+  const { unlooped } = await import('./src/joined.js'), said = 'sed small bright wire to make a small bent wire loop, hung on a low twig outside so rain d. I bend it.';
+  const m = { events: [{ t: 1, label: 'Read a book', text: 'x' }, { t: 2, kind: 'workshop', label: `U${said}`, text: 'It is mine.' }], workshop: { items: [], history: [{ action: 'use', item: 'small bright wire', text: `u${said}` }, { text: 'took a look' }] } };
+  const a = unlooped(m); assert.match(a.events[1].label, /came to nothing/); assert.equal(a.events[1].t, 2); assert.equal(a.events[1].text, null); assert.deepEqual(a.events[0], m.events[0]); assert.ok(!/twig/.test(JSON.stringify(a))); assert.equal(unlooped(a), a);
+});

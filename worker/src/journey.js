@@ -101,7 +101,8 @@ export function paths(m, now, sim = null) {
     // what these steps do for other paths, and what other paths do for these
     const helps = []; for (const id of ids) for (const q of PATHS) if (q !== p) for (const o of q.of.split(' ')) if (by.has(o) && !done.has(o) && [...NEED[o].after, ...NEED[o].eased].includes(id)) helps.push({ is: done.has(id), what: label(id), to: label(o), path: q.title });
     const use = USE[p.id].map(([what, re, at2]) => { const spots = where(at2), known = spots.filter((id) => life.PLACES[id] && life.knows(sim || {}, id)); return { what, has: w(re).test(held), where: (known.length ? known : spots.slice(0, 1)).slice(0, 2).map((id) => life.PLACES[id].name), known: !spots.length || known.length > 0 }; });
-    return { id: p.id, title: p.title, use, helps: helps.sort((a, b) => b.is - a.is).filter((h, i, l) => l.findIndex((x) => x.what === h.what && x.path === h.path) === i).slice(0, 5), like: p.like, not: p.not || null,
+    const did = T.filter((t) => p.act.test(`${t.intent} ${(t.names || []).join(' ')}`));
+    return { id: p.id, title: p.title, tried: { n: did.length, made: did.filter((t) => (t.made || []).length).length }, use, helps: helps.sort((a, b) => b.is - a.is).filter((h, i, l) => l.findIndex((x) => x.what === h.what && x.path === h.path) === i).slice(0, 5), like: p.like, not: p.not || null,
       steps: ids.map((id) => ({ label: label(id), is: done.has(id) ? 'done' : id === next ? 'next' : 'later', ...((by.get(id) || {}).by ? { by: by.get(id).by } : {}) })),
       made: p.id === 'marks' && (m.art || []).length ? [`${m.art.length} picture${m.art.length > 1 ? 's' : ''} on his wall`, ...names] : names,
       next: next ? label(next) : null, after: open.filter((id) => id !== next).slice(0, 3).map(label), missing: lack + (x && x.ready && x.ease.length ? ` It would be far easier with ${x.ease.map(label).join(', or ')}.` : ''),

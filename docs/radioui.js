@@ -18,6 +18,11 @@ export function makeRadioUI({ getLive, getStatus }) {
     radioPlay = { st: e.detail, until: Date.now() + 4 * 60000 };
     radioKey = ''; showRadio();
   });
+  // a station picked from the list in the Radio tab
+  window.addEventListener('radio-tune', (e) => { const d = e.detail || {}; if (WAVES[d.wave] && Number.isFinite(d.freq)) { radioPlay = null; userTune = { wave: d.wave, freq: d.freq }; applyDial(true); } });
+  // the player sits in the Radio tab while that is open, and goes back to its own place afterwards
+  const spot = document.createComment('radio');
+  function dock(host) { if (!radioEl) return; if (host) { if (!spot.parentNode) radioEl.before(spot); host.append(radioEl); } else if (spot.parentNode) { spot.after(radioEl); spot.remove(); window.dispatchEvent(new Event('radio-home')); } }
   function showRadio() {
     const live = getLive(), lastStatus = getStatus();
     const R = live && live.radio;
@@ -122,5 +127,5 @@ export function makeRadioUI({ getLive, getStatus }) {
     radioKey = '';
     showRadio();
   });
-  return { show: showRadio, listen(want = true) { if (radioAudio.enabled !== want && radioBtn) radioBtn.click(); } };
+  return { show: showRadio, dock, listen(want = true) { if (radioAudio.enabled !== want && radioBtn) radioBtn.click(); } };
 }

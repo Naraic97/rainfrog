@@ -82,12 +82,14 @@ const byWhere = (w, where) => w.items.filter((i) => i.where === where);
 // as many whole sentences as there is room for: a note that stops in the middle of one reads as nonsense
 export const whole = (s, max) => { const t = clean(s, 4000); if (t.length <= max) return t; const c = t.slice(0, max), i = Math.max(...['. ', '! ', '? '].map((e) => c.lastIndexOf(e)), /[.!?]$/.test(c) ? c.length - 1 : -1); return i > max * 0.3 ? c.slice(0, i + 1) : `${c.slice(0, c.lastIndexOf(' ')).replace(/[,;:\s]+$/, '')}…`; };
 // read the model's reply
+// a name that is too long ends at a whole word, and at the first comma if what comes after is where it goes and what it is for
+export const shortName = (s) => { const t = clean(s, 400), a = t.split(/\s*[,:]\s+|\s+(?:hung|set|laid|placed|put|so that|so the|so rain)\s/i)[0]; const n = t.length > MAX_NAME && a.length >= 4 ? a : t; return n.length <= MAX_NAME ? n : n.slice(0, MAX_NAME + 1).replace(/\s+\S*$/, ''); };
 export function parseDecision(text) {
   const t = String(text || '');
   const line = (k) => { const m = t.match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return m ? m[1].trim() : ''; };
   const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
   const action = ACTIONS.find((a) => act === a || act.startsWith(a)) || (act.startsWith('take') ? 'take apart' : act.startsWith('give') ? 'give away' : null);
-  const names = line('NEW').split(/\s*[;|]\s*|\s*,\s*(?=an? |the |some )/).map((s) => clean(s, MAX_NAME)).filter((s) => s && !/^(none|nothing|n\/a)$/i.test(s));
+  const names = line('NEW').split(/\s*[;|]\s*|\s*,\s*(?=an? |the |some )/).map((s) => shortName(s)).filter((s) => s && !/^(none|nothing|n\/a)$/i.test(s));
   // he is shown ids in square brackets and gives them back the same way, sometimes with the name after
   const idIn = (x) => { const mm = String(x).toLowerCase().match(/\b(rfb|[a-z]\d+)\b/); return mm ? mm[1] : clean(x, 12); };
   return { action, item: idIn(line('ITEM')), with: idIn(line('WITH')), result: whole(line('RESULT'), 300), names, thought: whole(line('THOUGHT'), 240) };

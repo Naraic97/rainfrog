@@ -118,14 +118,20 @@ export function signalContent(r) {
   return { kind: 'morse', title: 'A beeping signal', answer, extract: `Short and long beeps, with gaps: ${code}. Then silence, then the same again.`, morse: code };
 }
 
+// every station he has had on: how many times, and when last. Before this was kept it is counted from what is still written down
+export function tunedTo(radio) {
+  if (radio.tuned) return radio.tuned; const out = {}; for (const e of radio.log || []) if (e.station) out[e.station] = [((out[e.station] || [0])[0]) + 1, e.at];
+  for (const c of [...(radio.catalogue || []).map((c) => [c.station && c.station.name, c.at]), ...(radio.programmes || []).map((p) => [p.station, p.at])]) if (c[0] && !out[c[0]]) out[c[0]] = [1, c[1]];
+  return out;
+}
 // what a listen adds to the radio's memory
 export function noteListen(radio, entry, now) {
   const counts = { ...radio.counts, [entry.band]: (radio.counts[entry.band] || 0) + 1 };
   const p = period(now);
   const periods = { ...radio.periods, [p]: { ...(radio.periods[p] || {}), [entry.band]: ((radio.periods[p] || {})[entry.band] || 0) + 1 } };
   const found = entry.discovered && !(radio.found || []).includes(entry.discovered) ? [...(radio.found || []), entry.discovered] : radio.found || [];
-  const listens = radio.listens + 1;
-  return { ...radio, listens, level: radioLevel(listens), counts, periods, found, log: [...(radio.log || []), entry].slice(-30) };
+  const listens = radio.listens + 1, was = tunedTo(radio), tuned = entry.station ? { ...was, [entry.station]: [((was[entry.station] || [0])[0]) + 1, entry.at || now] } : was;
+  return { ...radio, listens, tuned, level: radioLevel(listens), counts, periods, found, log: [...(radio.log || []), entry].slice(-30) };
 }
 
 

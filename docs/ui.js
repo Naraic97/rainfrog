@@ -1,16 +1,19 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzzx';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, mergeInterests, weatherInfo, feeling, coldWords } from './life.js?v=20261221zzzzzzzx';
 import { makeSound } from './sound.js?v=20261221zzzzzzzx';
 import { updateReadFx } from './readfx.js?v=20261221zzzzzzzx';
 import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzx';
 import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzx';
 import { dialText } from './dial.js?v=20261221zzzzzzzx';
-import { renderWho } from './whoshere.js?v=20261221zzzzzzzx';
+import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzx';
 import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzx';
 import { renderArt } from './art.js?v=20261221zzzzzzzx';
 import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzx';
-import { renderJourney, journeyNow } from './journey.js?v=20261221zzzzzzzx';
+import { renderThings, thingTag } from './thingcards.js?v=20261221zzzzzzzx';
+import { renderSkills } from './skills.js?v=20261221zzzzzzzx';
+import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzx';
+import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzx';
 import { page, inUse, dayCard, longText } from './pages.js?v=20261221zzzzzzzx';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzx';
 
@@ -132,6 +135,13 @@ function renderActivity() {
 
 const dots = (n) => '●'.repeat(n = Math.max(0, Math.min(5, Math.round(n) || 0))) + '○'.repeat(5 - n);
 
+// what he can do and knows, with the sounds he has written there to be heard
+function skillsPart() {
+  const names = sound.names.filter((x) => !['wild', 'raincall', 'tongue', 'gulp'].includes(x)); let box = null;
+  if (names.length) { box = el('div', 'entry'); box.append(el('h2', '', 'Sounds he has written')); const row = el('p');
+    for (const n of names) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); } box.append(row); }
+  renderSkills(view, live || {}, el, box);
+}
 function renderInterests() { view.replaceChildren(); renderInterestsTab(view, data, live || {}, el, ago, mergeInterests); }
 
 
@@ -184,35 +194,8 @@ function renderMind() {
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
 
-  addWorldSections(view, L, el, ago, { mindUrl, getKey: keyGet, setKey: keySet });
+  addWorldSections(view, L, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); renderTastes(view, L, el);
 
-  // skills are its interests, and what they unlock
-  const skills = L.skills || skillList(data.interests.interests || [], (L.sim && L.sim.xp) || {}, skillExtra(data.interests.interests || []));
-  const sk = el('div', 'entry');
-  sk.append(el('h2', '', 'WHAT HE IS GOOD AT'));
-  if (!skills.length) sk.append(el('p', 'quiet', 'Nothing yet. His skills are whatever he becomes properly interested in, so they start when he picks something up.'));
-  for (const k of skills.slice(0, 10)) {
-    const lv = k.level, nx = nextLevelXp(k.xp);
-    const r = el('div', 'mrow');
-    r.append(el('span', '', `${k.name}  L${lv}`), meter(nx ? ((k.xp - xpForLevel(lv)) / (nx - xpForLevel(lv))) * 100 : 100, '#6a8fb8'), el('b', '', nx ? '' : 'max'));
-    sk.append(r);
-  }
-  sk.append(el('p', 'quiet', 'Each interest is a skill. He gets better at one by using things about it, looking it up, thinking about it and making things for it.'));
-  const can = [], locked = [];
-  for (const kind of Object.keys(MAKE_REQS)) {
-    const c = canMake(kind, skills);
-    if (c.ok) can.push(kind); else locked.push(`${kind}: needs ${c.missing.join(' and ')}`);
-  }
-  sk.append(el('p', '', 'He can make: ' + can.join(', ')));
-  const snd = canUnlock('sound', skills);
-  sk.append(el('p', snd.ok ? '' : 'quiet', snd.ok ? `His sound skill is level ${Math.max(1, soundLevel(skills))} of 5. He can write his own sounds, and better skill makes them richer.` : `He can only peep for now. To write his own sounds he needs ${snd.missing.join(' and ')}.`));
-  if (sound.names.length) {
-    const row = el('p', '', 'Sounds he has made:');
-    for (const n of sound.names.filter((x) => x !== 'wild' && x !== 'raincall' && x !== 'tongue' && x !== 'gulp')) { const b = el('button', 'play', n); b.addEventListener('click', async () => { if (!sound.enabled) { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } sound.play(n, true); }); row.append(b); }
-    sk.append(row);
-  }
-  if (locked.length) { sk.append(el('p', 'k', 'Still locked:')); for (const l of locked) sk.append(el('p', 'quiet', l)); }
-  view.append(sk);
 
 }
 
@@ -270,24 +253,13 @@ function renderNotes() {
   view.append(box);
 }
 
-function renderWorld() {
-  view.replaceChildren();
-  renderWho(view, () => live, el, ago);
-  const ab = el('div', 'entry');
-  ab.append(el('h2', '', 'WHAT IS OPEN TO HIM'));
-  const wake = (data.abilities && data.abilities.wake) || 0;
-  for (const a of data.abilities.list || []) {
-    ab.append(el('p', a.unlocked ? '' : 'quiet', (a.unlocked ? '' : `Not until reflection ${a.wake}: `) + a.label));
-  }
-  if (!(data.abilities.list || []).length) ab.append(el('p', 'quiet', 'Nothing recorded yet.'));
-  view.append(ab);
-  renderTastes(view, live || {}, el);
-  renderHealth(view, live || {}, el);
-  const box = el('div', 'entry');
-  box.append(el('h2', '', 'WHAT HE HAS ADDED'));
-  box.append(el('p', '', data.things.length ? `${data.things.length} thing${data.things.length === 1 ? '' : 's'}:` : 'He has not added anything yet.'));
-  for (const t of data.things) { const p = el('p'); p.append(fileLink('docs/' + t)); box.append(p); }
-  view.append(box);
+// how the whole thing runs, for whoever looks after it
+const ADDED = { places: 'the six places', scenery: 'grass and bushes', pebble: 'a pebble', sprout: 'a sprout', raincatcher: 'a rain catcher', rainrings: 'rings where rain falls', raintick: 'the tick of rain', leafdrip: 'drips off leaves', poolrim: 'a rim round the pool', bowlbeads: 'beads of water in a bowl', secondpool: 'a second pool', wetmarks: 'wet marks where he has walked' };
+function renderRunning() {
+  view.replaceChildren(); renderHealth(view, live || {}, el);
+  const box = el('div', 'entry'); box.append(el('h2', '', 'Files that build the island'));
+  for (const t of data.things) { const k = t.replace(/^.*\//, '').replace(/\.js$/, ''), p = el('p', '', ADDED[k] ? `${cap1(ADDED[k])}: ` : ''); p.append(fileLink('docs/' + t)); box.append(p); }
+  if (!data.things.length) box.append(el('p', 'quiet', 'None yet.')); view.append(box);
 }
 
 function renderGifts() {
@@ -311,19 +283,20 @@ const paged = (name, band, parts) => [name, () => page(view, el, name, band, par
 const TABS = [
   ['Journey', () => renderJourney(view, live, data, lastStatus, el, ago, () => button.click())],
   paged('Mind', () => { const t = ((live && live.thoughts) || []).at(-1); return [lastStatus ? `${cap1(lastStatus.label)}, feeling ${lastStatus.mood}` : 'His mind', t ? `“${clip(t.text, 220)}” (${ago(t.at)})` : '']; }, [
-    ['How he is', renderMind, /^(HOW HE FEELS|WHAT HE NEEDS MOST|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|DREAMS)$/], ['Skills', renderMind, /^WHAT HE IS GOOD AT$/], ['Interests', renderInterests], ['Things he keeps', renderMind, /^(IN HIS BURROW|WORKSHOP|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading and radio', renderMind, /^(RADIO|READING|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
+    ['How he is', renderMind, /^(HOW HE FEELS|WHAT HE NEEDS MOST|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|WHAT HE THINKS OF HIS FOOD|DREAMS)$/], ['Skills', skillsPart, null, 'full'], ['Interests', renderInterests, null, 'full'], ['His things', () => renderThings(view, live || {}, el, () => show(current)), null, 'full'], ['Materials', renderMind, /^(WHAT HE HAS DONE AT THE BENCH|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading', renderMind, /^(READING|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
   paged('Quill', () => { const Q = live && live.quill; return Q ? [`${Q.name} is ${Q.activity || 'somewhere in the hedgerow'}`, `He and ${(live && live.name) || 'the frog'} ${Q.stage}. A hedgehog with a life of his own.`] : ['Quill', '']; }, [
     ['Lately', quillTab, /^(WHAT HE HAS BEEN UP TO|WHAT QUILL MEANS TO DO|WHAT HE HAS BEEN THINKING|QUILL'S JOURNAL)$/], ['The two of them', quillTab, /^(FRIENDSHIP|WHAT THEY HAVE SAID TO EACH OTHER)$/], ['What he likes', quillTab, /^(WHAT HE IS INTO|WHAT HE HAS WATCHED|WHAT QUILL KEEPS|WHAT QUILL READ)$/], ['Talk to him', quillTab, /^(TALK TO|LEAVE SOMETHING FOR)/]]),
   paged('Made', () => ['What he has made', `${cap1(plural(((live && live.art) || []).length, 'picture'))} and ${plural(((live && live.music && live.music.tunes) || []).length, 'tune')} so far.`], [['Pictures', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })]]),
+  paged('Radio', () => radioBand(live), [['On now', () => renderOnNow(view, live || {}, el, ago, radioUI.dock)], ['Stations', () => (radioUI.dock(null), renderStations(view, live || {}, el, ago, () => show(current))), null, 'full'], ['What he heard', () => (radioUI.dock(null), renderHeard(view, live || {}, el, ago))], ['Saved', () => (radioUI.dock(null), renderSaved(view, live || {}, el, ago))]]),
   paged('Diary', () => [data.state.born ? `Island day ${islandDay(Date.now(), data.state.born)}` : 'His days', metaEl.textContent.replace(/^island day \d+ · /, '').replace(/^./, (c) => c.toUpperCase()).replaceAll(' · ', ', ') + '.'], [['Day by day', renderLife, null, true], ['Reflections', renderActivity, null, true], ['Notes to himself', renderNotes, null, true]]),
-  paged('Island', () => ['The island', live && live.weather ? cap1(weatherSentence(live.weather)) + '.' : ''], [['Now', renderWorld]]),
+  paged('Island', () => ['The island', live && live.weather ? cap1(weatherSentence(live.weather)) + '.' : ''], [['Map', () => { view.replaceChildren(); renderWho(view, () => live, el, ago); }, null, 'full'], ['Creatures', () => { view.replaceChildren(); renderFolk(view, live, el, ago); }], ['How it runs', renderRunning]]),
   paged('Gifts', () => ['Left for him', 'Notes, things and wishes, and what he made of them.'], [['Gifts', renderGifts]]),
 ];
 function quillTab() { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }
-let current = 0;
+useTags(thingTag); let current = 0, radioUI = null;
 const GIFTS_TAB = TABS.findIndex((x) => x[0] === 'Gifts');
 function show(i) {
-  stopTune(); current = i; document.documentElement.classList.toggle('ongifts', i === GIFTS_TAB);
+  stopTune(); if (radioUI) radioUI.dock(null); current = i; document.documentElement.classList.toggle('ongifts', i === GIFTS_TAB);
   [...tabsEl.children].forEach((b, j) => b.classList.toggle('on', j === i));
   { const b = tabsEl.children[i]; if (b) tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2; }
   TABS[i][1]();
@@ -334,7 +307,7 @@ button.addEventListener('click', () => {
   const open = panel.classList.toggle('open');
   button.textContent = open ? 'close' : 'activity';
   document.documentElement.classList.toggle('panelopen', open);
-  if (open) show(current);
+  if (open) show(current); else radioUI.dock(null);
 });
 button.textContent = 'activity';
 
@@ -499,7 +472,7 @@ window.addEventListener('frog-mind', (e) => {
   if (panel.classList.contains('open') && TABS[current][0] !== 'Made' && !inUse(view)) show(current);
 });
 // ---------- the radio lives in radioui.js ----------
-const radioUI = makeRadioUI({ getLive: () => live, getStatus: () => lastStatus });
+radioUI = makeRadioUI({ getLive: () => live, getStatus: () => lastStatus });
 const showRadio = () => radioUI.show();
 
 // ---------- sound: only what the frog has made for itself, and only when a visitor switches it on ----------

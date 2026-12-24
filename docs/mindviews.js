@@ -1,47 +1,13 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
-import { PLACES as LAND } from './life.js?v=20261221zzzzzzzx';
-import { BANDS } from './radio.js?v=20261221zzzzzzzx';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
-  // what is in his home, where each thing came from, and why he has it
-  { const day = (t) => (t ? `, ${ago(t)}` : ''), from = (s) => (!s || s.by === 'unknown' ? 'Nobody wrote down where it came from' : s.by === 'quill' ? `Quill gave it to him${day(s.at)}` : s.by === 'you' ? `You left it for him${day(s.at)}` : s.by === 'found' ? `He found it${s.where ? ` ${s.where}` : ''}${day(s.at)}` : s.by === 'made' ? `He made it${s.how ? ` ${s.how}` : ''}${s.how && s.how.length > 60 ? `. That was ${ago(s.at)}` : day(s.at)}` : 'It was there when he came');
-    const H = { x: LAND.burrow.x, z: LAND.burrow.z }, things = [...(L.out || []).filter((p) => p.home), ...(L.creations || []).filter((c) => c.kind !== 'plant' && Math.hypot(c.x - H.x, c.z - H.z) < 2.5).map((c) => ({ name: c.name || c.kind, src: { by: 'made', at: c.madeAt }, why: c.for || null, now: null }))], he = el('div', 'entry');
-    he.append(el('h2', '', 'IN HIS BURROW')); for (const p of things) { he.append(el('p', 'k', p.name)); he.append(el('p', '', `${from(p.src)}.${p.leftAt ? ` He put it here ${ago(p.leftAt)}.` : ''}${p.now ? ` It is ${p.now}.` : ''}`)); he.append(el('p', 'quiet', p.why ? `Why: ${p.why}` : 'He has not said why he keeps it here.')); }
-    if (!things.length) he.append(el('p', 'quiet', 'Nothing yet. Whatever is in here, he will have brought in himself.')); view.append(he); }
-  // the workshop and the radio
+  // the workshop
   if (L.radio) {
-    const R = L.radio, W = L.workshop || { items: [], history: [] };
-    const wr = el('div', 'entry');
-    wr.append(el('h2', '', 'RADIO'));
-    wr.append(el('p', '', `Level ${R.level} of 7: he ${R.words}.${R.next ? ` ${R.next} more listens to the next level.` : ''}`));
-    if (R.favourites && R.favourites.length) wr.append(el('p', 'quiet', `He keeps coming back to: ${R.favourites.map((b) => BANDS[b].name).join(', ')}.`));
-    if (R.schedule && Object.keys(R.schedule).length) wr.append(el('p', 'quiet', `His own listening schedule: ${Object.entries(R.schedule).map(([p, b]) => `${p}: ${BANDS[b].name}`).join(', ')}.`));
-    if (R.found && R.found.length) wr.append(el('p', 'quiet', `Distant stations he has found: ${R.found.map((b) => BANDS[b].name).join(', ')}.`));
-    if (R.programme) { wr.append(el('p', 'q', `On air today: ${R.programme.title}`)); if (R.programme.text) wr.append(el('p', 'quiet', R.programme.text)); }
-    if (R.shows && R.shows.length) wr.append(el('p', '', `His shows: ${R.shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}. He walks over to listen when the time comes.`));
-    for (const c of (R.catalogue || []).slice().reverse()) {
-      const p = el('p', 'quiet', `Saved (${c.station ? c.station.name : BANDS[c.band].name}): ${c.title}${c.note ? ' — ' + c.note : ''} `);
-      const b = el('button', 'replay', '▶ play');
-      b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('radio-play', { detail: { id: 'saved' + c.at, band: c.band, freq: c.freq || 90, topic: c.topic, title: c.title, extract: (c.lines || []).join(' '), lines: c.lines || [], stream: c.stream, station: c.station, nowPlaying: c.nowPlaying, digits: c.digits, morse: c.morse } })));
-      p.append(b); wr.append(p);
-    }
-    const rec = (R.recent || []).slice().reverse().slice(0, 4);
-    if (rec.length) { wr.append(el('p', 'k', 'Lately he listened to:')); for (const e of rec) wr.append(el('p', 'quiet', `${ago(e.at)}: ${BANDS[e.band].name}${e.title ? ' · ' + e.title : ''}${e.solved ? ' (worked out the signal)' : ''}`)); }
-    if (R.follow && R.follow.live) { wr.append(el('p', 'k', `Following along on ${R.follow.station}:`)); for (const n of R.follow.notes.slice(-4)) wr.append(el('p', 'quiet', n.text)); }
-    if ((R.programmes || []).length) { wr.append(el('p', 'k', 'What he has sat and listened to:')); for (const p of R.programmes.slice().reverse()) { wr.append(el('p', '', `${ago(p.at)}, ${p.station}, ${p.minutes} minutes. ${p.text}`)); for (const k of p.kept || []) wr.append(el('p', 'k', `kept: ${k}`)); if (p.wonder) wr.append(el('p', 'k', `wants to know: ${p.wonder}`)); if (p.mine) wr.append(el('p', 'quiet', `“${p.mine}”`)); } }
-    view.append(wr);
+    const W = L.workshop || { items: [], history: [] };
     const wk = el('div', 'entry');
-    wk.append(el('h2', '', 'WORKSHOP'));
-    const names = (where) => { const n = new Map(); for (const i of W.items.filter((i) => i.where === where)) n.set(i.name, (n.get(i.name) || 0) + 1); return [...n].map(([k, v]) => (v > 1 ? `${k} (×${v})` : k)); };
-    const line = (label, arr) => { if (arr.length) wk.append(el('p', '', `${label}: ${arr.join(', ')}.`)); };
-    if ((L.pack || []).length) wk.append(el('p', '', `In his pack: ${L.pack.map((p) => `${p.name}${p.now ? ` (${p.now})` : ''}${p.src && p.src.by === 'quill' ? ', from Quill' : p.src && p.src.by === 'you' ? ', from you' : ''}`).join('; ')}.`));
-    const left = (L.out || []).filter((p) => p.place && !p.home); if (left.length) wk.append(el('p', '', `Left out on the island: ${left.map((p) => `${p.name}, ${p.place} (${p.now})`).join('; ')}.`));
-    line('Waiting at the shrine', names('offered'));
-    line('On the bench', names('bench'));
-    line('Kept on the shelves', names('shelf'));
-    if (!W.items.length) wk.append(el('p', 'quiet', 'The bench is empty. Leave something at the shrine and he may carry it here.'));
+    wk.append(el('h2', '', 'WHAT HE HAS DONE AT THE BENCH'));
     for (const h of (W.history || []).slice().reverse().slice(0, 5)) wk.append(el('p', 'quiet', `${ago(h.at)}: ${h.text}`));
     view.append(wk);
   }
@@ -277,14 +243,6 @@ export function renderWishes(view, L, el, ctx = {}) {
 
 // what he thinks of his food, in his own words
 export function renderTastes(view, L, el) {
-  { // the places he found by walking out past what he knew, by the names he gave them
-    const sim = (L && L.sim) || {}, found = (sim.found || []).filter((id) => LAND[id]);
-    const d = el('div', 'entry'); d.append(el('h2', '', 'PLACES HE HAS FOUND'));
-    if (!found.length) d.append(el('p', 'quiet', 'He has not been past the ground he knows yet. There is more out there, and he has to walk to it to find it.'));
-    for (const id of found) d.append(el('p', '', `${(sim.names && sim.names[id]) || 'Not named yet'}: ${LAND[id].look}.`));
-    if (found.length && found.length < Object.values(LAND).filter((p) => p.wild && (!p.isle || found.some((id) => LAND[id].isle))).length) d.append(el('p', 'quiet', 'There is still more he has not found.'));
-    view.append(d);
-  }
   const list = ((L && L.tastes) || []).filter((t) => t.note);
   if (!list.length) return;
   const d = el('div', 'entry'); d.append(el('h2', '', 'WHAT HE THINKS OF HIS FOOD'));

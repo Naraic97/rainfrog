@@ -1,6 +1,6 @@
 // The Interests tab: what he is into now, which way each is going, and what he has really done about it. The frog cannot change this file.
 import { mentions } from './life.js?v=20261221zzzzzzzx';
-const num = (n) => '\u25cf'.repeat(n) + '\u25cb'.repeat(5 - n);
+import { openRows } from './pages.js?v=20261221zzzzzzzx';
 // a small line of how strong it has been, reflection by reflection
 function spark(history) {
   const h = (history || []).slice(-24); if (h.length < 4 || h.every((x) => x[1] === h[0][1])) return null;
@@ -31,13 +31,12 @@ export function renderInterestsTab(view, data, L, el, ago, merge) {
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   if (d.wants && d.wants.length) { const w = el('div', 'entry'); w.append(el('h2', '', 'WHAT HE WANTS')); for (const x of d.wants) w.append(el('p', '', cap(x.text))); view.append(w); }
   if (!now.length && !fresh.length) view.append(el('p', '', 'Nothing yet. He has not said he is interested in anything.'));
-  for (const i of now) {
-    const b = el('div', 'entry'); b.append(el('h2', '', cap(i.name)), el('p', 'k', `${num(i.strength || 1)} \u00b7 ${trend(i, wake)}`));
-    const sp = spark(i.history); if (sp) b.append(sp);
-    if (i.why) b.append(el('p', 'quiet', i.why));
-    const did = doings(i.name, L);
-    if (did.length) for (const x of did) b.append(el('p', 'k', `${x.s.length > 110 ? x.s.slice(0, 107) + '...' : x.s} (${ago(x.at)})`)); else b.append(el('p', 'k', 'Only thinking about it lately.'));
-    view.append(b);
+  if (now.length) {
+    // one line for each, strongest first, and the rest of it when it is opened
+    const box = el('div', 'entry'), n = (t) => now.filter((i) => trend(i, wake) === t).length, said = [['new', 'new'], ['growing', 'growing'], ['fading', 'fading']].map(([k, w]) => [n(k), w]).filter(([c]) => c).map(([c, w]) => `${c} ${w}`); box.append(el('h2', '', 'What he is into'), el('p', 'quiet', `${now.length} just now${said.length ? `: ${said.join(', ')}` : ''}. The fuller the bar, the more he cares about it.`));
+    const ORDER = { new: 0, growing: 1, steady: 2, fading: 3 }, rows = now.map((i) => ({ i, t: trend(i, wake) })).sort((a, b) => (b.i.strength || 1) - (a.i.strength || 1) || ORDER[a.t] - ORDER[b.t]).map(({ i, t }) => ({ name: cap(i.name), pips: [i.strength || 1, 5], side: cap(t), tone: t === 'growing' || t === 'new' ? 'ready' : t === 'fading' ? 'busy' : '', body: () => {
+      const out = [], sp = spark(i.history), did = doings(i.name, L); if (i.why) out.push(el('p', '', `\u201c${i.why}\u201d`)); for (const x of did) out.push(el('p', 'quiet', `${x.s.length > 160 ? `${x.s.slice(0, 157).replace(/\s+\S*$/, '')}\u2026` : x.s} (${ago(x.at)})`)); if (!did.length) out.push(el('p', 'quiet', 'Only thinking about it lately.')); if (sp) { sp.setAttribute('aria-hidden', 'true'); out.push(sp); } return out; } }));
+    box.append(openRows(el, 'into', rows, 8)); view.append(box);
   }
   if (fresh.length) { const b = el('div', 'entry'); b.append(el('h2', '', 'JUST CAUGHT HIS EYE')); for (const i of fresh) { b.append(el('p', '', cap(i.name))); if (i.why) b.append(el('p', 'quiet', i.why)); } view.append(b); }
   if (past.length) { const b = el('div', 'entry'); b.append(el('h2', '', 'GONE QUIET'), el('p', 'quiet', past.map((i) => i.name).join(' \u00b7 ')), el('p', 'k', 'Any of these can come back if something stirs it.')); view.append(b); }

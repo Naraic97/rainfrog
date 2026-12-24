@@ -62,7 +62,7 @@ function artInfo(id, L) {
 // what is in a place, each a button that opens it
 const atWork = (L, where) => ((L.workshop && L.workshop.items) || []).filter((i) => i.where === where).map((i) => [`item:${i.id}`, i.name]);
 const insideOf = (id, L) => (id === 'shrine' ? atWork(L, 'offered') : id !== 'burrow' ? [] : [...(L.out || []).filter((o) => o.home).map((o) => [`item:${o.id}`, o.name]), ...(L.creations || []).filter((c) => life.inHome(c)).map((c) => [`thing:${c.id}`, c.name || c.kind]), ...(L.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => [`art:${a.id}`, a.title ? `picture: ${a.title}` : 'a picture'])]);
-function targetInfo(who) {
+export function targetInfo(who) {
   const L = live || {}, rows = [], now = [];
   if (who.startsWith('item:')) return itemInfo(who.slice(5), L);
   if (who.startsWith('art:')) return artInfo(who.slice(4), L);
@@ -99,7 +99,7 @@ function frogInfo() {
     mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves, hurts: L.hurts,
     doing: nb ? nb.textContent : '', doingMore: ns ? ns.textContent : '',
     thought: t, needs: needs && { ...needs, ...(L.water >= 0 ? { water: L.water } : {}), ...(L.warm >= 0 ? { warmth: L.warm } : {}) },
-    onMind: [...(L.skills || []).slice(0, 4).map((k) => `${k.name} (level ${k.level})`), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
+    onMind: [...(L.skills || []).slice(0, 4).map((k) => k.name), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
   };
 }
 function quillInfo() {

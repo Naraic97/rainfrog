@@ -35,20 +35,8 @@
   #view button, #gift button { min-height: 40px; }
   #view input, #view textarea, #gift input, #gift textarea, #view select { font-size: 16px; }
 
-  /* radio and cafe: hidden until opened from the bar, then a full page */
+  /* radio and cafe: hidden until opened from the bar. The radio opens in its own tab, the cafe as a full page */
   #radiobox, #cafe { display: none !important; }
-  .m-radio #radiobox { display: flex !important; position: fixed; left: 0; right: 0; top: 0; bottom: var(--nav); width: auto; max-width: none; border-radius: 0; border: 0; transform: none; opacity: 1; pointer-events: auto; z-index: 5; padding: calc(var(--top) + 18px) 16px 24px; align-content: flex-start; overflow-y: auto; box-sizing: border-box; font-size: 15px; }
-  .m-radio #radiobox { overflow-x: hidden; box-sizing: border-box; }
-  .m-radio #radiobox .meta { overflow: hidden; }
-  .m-radio #radiobox .top { flex-wrap: wrap; row-gap: 2px; }
-  .m-radio #radiobox .top span { white-space: normal; }
-  .m-radio #radiobox .rstate { white-space: normal; }
-  .m-radio #radiobox .play { width: 56px; height: 56px; font-size: 22px; }
-  .m-radio #radiobox h3 { font-size: 18px; white-space: normal; }
-  .m-radio #radiobox .line { white-space: normal; font-size: 14px; }
-  .m-radio #radiobox .waves button { font-size: 13px; padding: 7px 16px; border-radius: 18px; }
-  .m-radio #radiobox .tuner { height: 36px; }
-  .m-radio #radiobox .dialtext { font-size: 13px; }
   .m-cafe #cafe { display: block !important; position: fixed; left: 0; right: 0; top: 0; bottom: var(--nav); width: auto; max-width: none; border-radius: 0; border-width: 0; box-shadow: none; transform: none; opacity: 1; pointer-events: auto; z-index: 5; overflow-y: auto; font-size: 15px; }
   .m-cafe #cafe .bar { padding: calc(var(--top) + 10px) 12px 10px; font-size: 13px; }
   .m-cafe #cafe .body { max-height: none; padding: 14px 16px 28px; }

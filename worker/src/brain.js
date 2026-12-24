@@ -333,7 +333,9 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   if (spec.kind === 'own' || spec.kind === 'build') {
     const mk = toolMaking(m, `${spec.name || ''} ${spec.desc || ''}`);
     if (mk && mk.error) return { error: mk.error };
-    const miss = mk ? null : missingFor(m, `${spec.name || ''} ${spec.desc || ''}`);
+    // what it is made out of is already in his hands: a loop bent out of a wire he has needs no forge
+    const has = String(opts.of || '').toLowerCase().match(/[a-z]{3,}/g) || [], says = `${spec.name || ''} ${spec.desc || ''}`;
+    const miss = mk ? null : missingFor(m, has.length ? says.replace(/[a-z]+/gi, (x) => (has.includes(x.toLowerCase()) ? '' : x)) : says);
     if (miss) return { error: 'MAKE: you cannot make that yet, not with what you have. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. Anything past that you will have to find a way to do, or find out how.', needs: miss };
   }
   if (spec.kind === 'own' && spec.name && (sigWords(spec.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(spec.name))) return { error: `MAKE: give it a short name, like "a clay rain-cup" or "a hand drum", not a sentence about what you do. What you do goes in the last part, the description.` };
@@ -1780,7 +1782,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       else if (twin) problems.push(`USE: you already made "${twin.name}". Make something different, or go and use it.`);
       else if (!seedy && it.lastUsedAt && now - it.lastUsedAt < USE_ITEM_EVERY_MS) problems.push(`USE: your hands are tired of ${it.name} for now, so you left it. It is as you left it.`);
       else {
-        const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name, ...(r.use.purpose ? { for: r.use.purpose } : {}) }, now, memory, { force: true });
+        const placed = placeCreation(next, { ...m, creations }, { kind: seedy ? 'plant' : 'own', where: r.use.where, name, ...(r.use.purpose ? { for: r.use.purpose } : {}) }, now, memory, { force: true, of: it.name });
         if (placed.error) { problems.push(placed.error.replace(/^MAKE/, 'USE')); if (placed.needs) toolWish = placed.needs; }
         else {
           const stuff = seedy ? [] : stuffOf(it); // the thing in his hand is what it is made of
