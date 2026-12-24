@@ -4463,7 +4463,6 @@ test('his journey: every craft is on a path, what is next and missing is worked 
   const sim = life.initialState(T1, 1337), full = { ...s, story: [{ at: T1, kind: 'first', text: 'ZZSTORY' }] }; assert.ok(JSON.stringify(J.journeyPublic(sim, full, now, [])).includes('ZZSTORY'));
   const pr = JSON.stringify(brain.buildPrompt(sim, full, now, 3, {})); assert.ok(!pr.includes('ZZSTORY') && !pr.includes('binding a flake')); assert.ok(!fs.readFileSync(new URL('../docs/journey.js', import.meta.url), 'utf8').match(/twist|bow drill|binding a flake/), 'his own files do not tell him either');
 });
-
 test('a card says what a thing is, and keeps what he noticed about it apart', async () => {
   const W = await import('../docs/itemwords.js'), look = 'I press my cheek to the skin and tap. The hum goes on.', drum = { name: 'rain drum', from: 'made', looked: 2, note: look, src: { by: 'made' } };
   assert.deepEqual(W.noteParts(drum), { plain: '', own: look });
@@ -4481,4 +4480,17 @@ test('when the page finds him somewhere else than it drew him, he goes there by 
     assert.ok(n < 900, `side ${k}: he gets there`);
   }
   assert.ok(tried > 30);
+});
+
+test('sound and music has steps of its own, each shown by something he has really done, and the places say where he has been', async () => {
+  const J = await import('./src/journey.js'), C = await import('./src/crafts.js'), T1 = Date.parse('2026-12-28T09:00:00Z'), done = (m) => new Set(C.craftsPublic(m).flatMap((g) => g.items).filter((i) => i.done).map((i) => i.id)), base = { ...brain.emptyMind(T1), started: T1 };
+  const none = done(base); for (const id of ['music', 'skindrum', 'shaker', 'rasp', 'potdrum', 'blown', 'strings', 'scale', 'tune', 'heart', 'listener', 'resin', 'tar', 'tarred', 'oil', 'blackmud', 'tipped']) assert.ok(!none.has(id), id);
+  const own = (name, desc) => ({ id: 'p9', name, note: desc, made: true, src: { by: 'made' } }), has = (i) => done({ ...base, pack: [i] });
+  assert.ok(has(own('a bone flute with three holes', 'He blows across the end and it gives a clear note.')).has('blown')); assert.ok(has(own('a gourd rattle', 'Dry seeds are shut up inside it.')).has('shaker'));
+  assert.ok(!has({ id: 'p9', name: 'a bone flute with three holes', note: 'He blows across the end.', src: { by: 'you' } }).has('blown'), 'a thing he was given is not his making');
+  assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('tune')); assert.ok(!done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('heart')); assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 6 }] } }).has('heart'));
+  assert.ok(done({ ...base, mudBeds: [{ x: 1, z: 1, until: T1 }] }).has('blackmud')); assert.ok(has({ id: 'p9', name: 'a reed basket', tarred: 1 }).has('tarred'));
+  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 5]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
+  for (const id of life.WILDS) assert.ok(W.list.some((p) => p.id === id && p.has.length), id);
+  const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });

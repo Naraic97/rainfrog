@@ -8,7 +8,7 @@ export function keySet(v) { try { localStorage.setItem('frogKey', v); } catch (e
 export function buildGiftBox(el, at, onGifts) {
   let mindUrl = null; const ready = () => { mindUrl = at(); return mindUrl; };
   if (!giftEl) return;
-  const open = el('button', 'link', 'leave it something');
+  const open = el('button', 'link', 'Leave him something');
   const form = el('div', 'giftform');
   form.hidden = true;
   const text = document.createElement('textarea');
@@ -18,7 +18,7 @@ export function buildGiftBox(el, at, onGifts) {
   const send = el('button', '', 'give it');
   const msg = el('div', 'quiet');
   const item = document.createElement('select');
-  item.append(new Option('or hand it something…', ''), new Option('a hand mirror', 'mirror'));
+  item.append(new Option('or hand him something…', ''), new Option('a hand mirror', 'mirror'));
   const hand = el('button', '', 'hand it over');
   const offName = document.createElement('input'); offName.placeholder = 'an object to leave at his offering shrine (seeds, paints, a tool, anything)'; offName.maxLength = 60;
   const offNote = document.createElement('textarea'); offNote.rows = 3; offNote.placeholder = 'what it is like (optional, as long as you like)'; offNote.maxLength = 700;
@@ -45,7 +45,7 @@ export function buildGiftBox(el, at, onGifts) {
     try {
       const r = await fetch(mindUrl + '/grant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: item.value, key: key.value }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { keySet(key.value); msg.textContent = 'Handed over. It will go and try it out.'; item.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      if (r.ok) { keySet(key.value); msg.textContent = 'Handed over. He will go and try it out.'; item.value = ''; setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
       else msg.textContent = j.error || 'That did not work.';
     } catch (e) { msg.textContent = 'Could not reach it just now.'; }
     hand.disabled = false;
@@ -59,7 +59,7 @@ export function buildGiftBox(el, at, onGifts) {
     try {
       const r = await fetch(mindUrl + '/gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text.value, key: key.value }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { keySet(key.value); text.value = ''; msg.textContent = j.whispered ? 'Whispered to Quill. Nobody else heard.' : 'Given. It will read it when it next has a moment.'; if (onGifts()) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
+      if (r.ok) { keySet(key.value); text.value = ''; msg.textContent = j.whispered ? 'Whispered to Quill. Nobody else heard.' : 'Given. He will read it when he next has a moment.'; if (onGifts()) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), 1500); }
       else msg.textContent = j.error || 'That did not work.';
     } catch (e) { msg.textContent = 'Could not reach it just now.'; }
     send.disabled = false;

@@ -1,13 +1,13 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzv';
-import { growth } from './growth.js?v=20261221zzzzzzzv';
-import { portrait } from './portrait.js?v=20261221zzzzzzzv';
+import * as life from './life.js?v=20261221zzzzzzzw';
+import { growth } from './growth.js?v=20261221zzzzzzzw';
+import { portrait } from './portrait.js?v=20261221zzzzzzzw';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzv';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzv';
-import { noteParts, howSaid, noticed } from './itemwords.js?v=20261221zzzzzzzv';
-import { paint } from './art.js?v=20261221zzzzzzzv';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzw';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzw';
+import { noteParts, howSaid, noticed } from './itemwords.js?v=20261221zzzzzzzw';
+import { paint } from './art.js?v=20261221zzzzzzzw';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -154,9 +154,9 @@ const lines = (body, list) => { for (const [at, text] of list) { const r = el('d
 const about = (list, re, by) => { for (const t of (list || []).slice().reverse()) { const s = (String(t.text || '').match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => re.test(x)); if (s) return { at: t.at, text: s, by }; } return null; };
 const quoteOf = (body, name, q, none) => { body.append(el('h4', '', `What ${name} says`)); if (q) body.append(el('q', '', `“${q.text}”`), el('small', '', ago(q.at))); else body.append(el('p', 'quiet', none)); };
 // the others who come by: a row of names that open their cards
-function company(body) { const known = ((live && live.folk) || []).filter((f) => f.visits).sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0) || (b.last || 0) - (a.last || 0)); if (!known.length) return; body.append(el('h4', '', 'Who comes by')); const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px'; for (const f of known) { const b = el('button', '', f.here ? `${f.kind} · here now` : `${f.kind} · gone, ${ago(f.last)}`); b.style.cssText = 'border:1px solid #cdbf96;border-radius:999px;background:#f6efdb;padding:4px 11px;font:inherit;font-size:12.5px;color:#6a5a3a;cursor:pointer' + (f.here ? ';border-color:#6aa88a;font-weight:600' : ';opacity:.62'); b.addEventListener('click', () => { mode = `visitor:${f.kind}`; if (f.here) window.dispatchEvent(new CustomEvent('rf-follow', { detail: mode })); draw(); sheet.scrollTop = 0; }); w.append(b); } body.append(w); }
+function company(body) { const known = ((live && live.folk) || []).filter((f) => f.visits).sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0) || (b.last || 0) - (a.last || 0)); if (!known.length) return; body.append(el('h4', '', 'Who comes by')); const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px'; for (const f of known) { const b = el('button', '', f.here ? `${f.kind} · here now` : `${f.kind} · gone, ${ago(f.last)}`); b.style.cssText = 'border:1px solid #b3c0b0;border-radius:999px;background:#ecf1e9;padding:4px 11px;font:inherit;font-size:12.5px;color:#26302a;cursor:pointer' + (f.here ? ';border-color:#2f6146;font-weight:600' : ';opacity:.62'); b.addEventListener('click', () => { mode = `visitor:${f.kind}`; if (f.here) window.dispatchEvent(new CustomEvent('rf-follow', { detail: mode })); draw(); sheet.scrollTop = 0; }); w.append(b); } body.append(w); }
 // things as a row of buttons, each opening its own card
-function chips(body, list) { const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 4px'; for (const [who, name] of list) { const b = el('button', '', clip(name, 60)); b.style.cssText = 'border:1px solid #cdbf96;border-radius:14px;background:#f6efdb;padding:6px 12px;font:inherit;font-size:13px;color:#5a4a2c;text-align:left;cursor:pointer'; b.addEventListener('click', () => { mode = who; draw(); }); w.append(b); } body.append(w); }
+function chips(body, list) { const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 4px'; for (const [who, name] of list) { const b = el('button', '', clip(name, 60)); b.style.cssText = 'border:1px solid #b3c0b0;border-radius:14px;background:#ecf1e9;padding:6px 12px;font:inherit;font-size:13px;color:#26302a;text-align:left;cursor:pointer'; b.addEventListener('click', () => { mode = who; draw(); }); w.append(b); } body.append(w); }
 function row(label, value) { const r = el('div', 'srow'); r.append(el('span', '', label), el('b', '', value)); return r; }
 let peering = null; const peer = (on) => { if (peering !== on) { peering = on; window.dispatchEvent(new CustomEvent('rf-look', { detail: on })); } };
 function draw() {
@@ -169,11 +169,11 @@ function draw() {
   const x = el('button', 'x', '×'); x.title = 'close'; x.addEventListener('click', closeSheet); tabs.append(x);
   sheet.append(tabs);
   const body = el('div', 'sbody'); sheet.append(body);
-  if (!isTarget) { const c = portrait(F ? F.kind : mode, window.rfBody); if (c) body.append(c); }
+  const head = el('div', 'shead'); if (!isTarget) { const c = portrait(F ? F.kind : mode, window.rfBody); if (c) head.append(c); body.append(head); }
   if (/^visitor:/.test(mode)) {
-    if (mode === 'visitor:heron') { body.append(el('h3', '', 'The heron'), el('p', 'quiet', 'It comes to fish the shallows, now and then, and it is not fussy about what it catches. It is nobody\'s friend.')); company(body); return; }
+    if (mode === 'visitor:heron') { head.append(el('h3', '', 'The heron')); body.append(el('p', 'quiet', 'It comes to fish the shallows, now and then, and it is not fussy about what it catches. It is nobody\'s friend.')); company(body); return; }
     if (!F) { body.append(el('p', 'quiet', 'Nobody knows anything about it yet.')); return; }
-    body.append(el('h3', '', `The ${F.name}`), el('p', 'quiet', F.about), bar2(`with ${n1}`, F.bond, F.stage)); if (F.quill) body.append(row(`${n2}`, F.quill)); body.append(row('Visits', String(F.visits))); if (F.first) body.append(row('First seen', ago(F.first))); body.append(row('Now', F.here ? 'on the island' : F.last ? `last came ${ago(F.last)}` : 'not come yet'));
+    head.append(el('h3', '', `The ${F.name}`), el('p', '', F.about)); body.append( bar2(`with ${n1}`, F.bond, F.stage)); if (F.quill) body.append(row(`${n2}`, F.quill)); body.append(row('Visits', String(F.visits))); if (F.first) body.append(row('First seen', ago(F.first))); body.append(row('Now', F.here ? 'on the island' : F.last ? `last came ${ago(F.last)}` : 'not come yet'));
     if (F.into) { body.append(el('h4', '', 'What it is taken up with')); for (const i of F.into) { const r = row(i.name, '●'.repeat(i.strength) + '○'.repeat(5 - i.strength)); body.append(r); if (i.why) body.append(el('small', '', i.why)); } if (F.since) body.append(el('h4', '', 'What it is turning over'), el('q', '', `“${F.since}”`)); }
     else if (F.quiet) body.append(el('p', 'quiet', `It has something on its mind, and ${n1} has not talked to it yet.`));
     for (const k of F.talks || []) { body.append(el('h4', '', `They talked about ${k.topic}, ${ago(k.at)}`)); for (const l of k.lines) { const q = el('p'); q.style.margin = '2px 0'; q.append(el('b', '', l.who === 'frog' ? `${n1}: ` : `${F.kind[0].toUpperCase()}${F.kind.slice(1)}: `), document.createTextNode(l.text)); body.append(q); } }
@@ -197,23 +197,22 @@ function draw() {
     }
   } else if (mode === 'frog') {
     const f = frogInfo();
-    body.append(el('h3', '', f.mood ? `Feeling ${f.mood}` : f.name)); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`)); if (f.hurts && f.hurts.now.length) body.append(el('p', 'quiet', `Hurt: ${f.hurts.now.map((h) => h.text).join('; ')}.`));
-    if (f.doing) { body.append(el('p', 'big', f.doing)); if (f.doingMore) body.append(el('p', 'quiet', f.doingMore)); }
-    { const P = (live && live.pack) || []; body.append(el('h4', '', P.length ? `Carrying (${P.length} of 8)` : 'Carrying')); if (P.length) chips(body, P.map((x) => [`item:${x.id}`, x.name])); else body.append(el('p', 'quiet', 'Nothing. His hands and his pack are empty.')); }
+    head.append(el('h3', '', f.doing || f.name), el('p', '', f.mood ? `Feeling ${f.mood}` : '')); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`)); if (f.hurts && f.hurts.now.length) body.append(el('p', 'quiet', `Hurt: ${f.hurts.now.map((h) => h.text).join('; ')}.`));
+    if (f.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${f.thought.text}”`)); body.append(el('small', '', ago(f.thought.at))); }
     if (f.needs) {
-      const g = el('div', 'needs2');
+      body.append(el('h4', '', 'How he is')); const g = el('div', 'needs2');
       for (const n of Object.keys(f.needs)) { const r = el('div', 'nrow'); const bar = el('i'); const fill = el('b'); fill.style.width = Math.max(2, Math.min(100, f.needs[n])) + '%'; bar.append(fill); r.append(el('span', '', n), bar); g.append(r); }
       body.append(g);
     }
-    if (f.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${f.thought.text}”`)); body.append(el('small', '', ago(f.thought.at))); }
-    if ((live && live.skills || []).length) { body.append(el('h4', '', 'Getting good at')); for (const k of live.skills.slice(0, 5)) body.append(row(k.name, dots(k.level))); }
+    { const P = (live && live.pack) || []; body.append(el('h4', '', P.length ? `Carrying (${P.length} of 8)` : 'Carrying')); if (P.length) chips(body, P.map((x) => [`item:${x.id}`, x.name])); else body.append(el('p', 'quiet', 'Nothing. His hands and his pack are empty.')); }
     company(body);
-    const more = el('button', 'more', 'open the full Mind page'); more.addEventListener('click', () => openTab('Mind')); body.append(more);
+    for (const [t, tab] of [['See his journey', 'Journey'], ['Everything on his mind', 'Mind']]) { const more = el('button', `more${tab === 'Journey' ? ' go' : ''}`, t); more.addEventListener('click', () => openTab(tab)); body.append(more); }
+    if ($('meta') && $('meta').textContent) body.append(el('small', 'foot', $('meta').textContent));
   } else {
     const qi = quillInfo();
     if (!qi) { body.append(el('p', 'quiet', 'Quill has not been heard from yet.')); return; }
     const { Q, label } = qi;
-    body.append(el('h3', '', `${Q.name} · ${String(Q.stage).replace(/^(are|is) /, '')}`), el('p', 'big', label));
+    head.append(el('h3', '', label), el('p', '', String(Q.stage).replace(/^(are|is) /, '')));
     const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill); body.append(bar, el('small', '', `friendship ${Q.bond} of 100`));
     body.append(row('Fed', Q.fat > 70 ? 'round as a stone' : Q.fat > 40 ? 'well enough' : Q.fat > 20 ? 'could eat' : 'hungry'), row('His nest', Q.den > 4 ? 'deep and dry' : Q.den > 2 ? 'coming on' : 'a thin heap of leaves'), row('Things he keeps', String((Q.things || []).length)), row('Talks with the frog', String((Q.talks || []).length >= 5 ? 'many' : (Q.talks || []).length)));
     if ((Q.built || []).length) { body.append(el('h4', '', 'His home, his way')); for (const b of Q.built.slice(-6)) { body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); if (b.how) body.append(el('p', 'quiet', `“${b.how}”`)); } }
@@ -228,7 +227,7 @@ function draw() {
     const more = el('button', 'more', 'open his full page'); more.addEventListener('click', () => openTab('Quill')); body.append(more);
   }
 }
-function openTab(name) { $('journal').classList.add('open'); const b = [...$('tabs').children].find((c) => c.textContent === name); if (b) b.click(); closeSheet(); }
+function openTab(name) { if (!$('journal').classList.contains('open')) $('open').click(); const b = [...$('tabs').children].find((c) => c.textContent === name); if (b) b.click(); closeSheet(); }
 function closeSheet() { pinned = false; peer(null); sheet.style.display = 'none'; }
 window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } mode = w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
@@ -241,7 +240,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet()
   const look = async (back) => {
     if (!had || document.hidden || note) return; let now = null; try { const r = await fetch(`index.html?fresh=${Date.now()}`, { cache: 'no-store' }); if (r.ok) now = ver(await r.text()); } catch { return; }
     if (!now || now === had) return; const go = () => { const u = new URL(location.href); u.searchParams.set('n', now); location.replace(u.href); }; if (back && !busy() && new URL(location.href).searchParams.get('n') !== now) { go(); return; }
-    note = el('button', '', 'The island has been updated. Tap to see it'); note.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(196px + env(safe-area-inset-bottom));z-index:4;padding:9px 18px;border-radius:999px;border:1px solid #cdbf96;background:#fbf7ec;color:#3b3326;font:14px Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap'; note.addEventListener('click', go); document.body.append(note);
+    note = el('button', '', 'The island has been updated. Tap to see it'); note.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(196px + env(safe-area-inset-bottom));z-index:4;padding:9px 18px;border-radius:999px;border:1px solid #b3c0b0;background:#fbf7ec;color:#3b3326;font:14px Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap'; note.addEventListener('click', go); document.body.append(note);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else look(Date.now() - hidAt > 20_000); }); setInterval(() => look(false), 150_000);
 }

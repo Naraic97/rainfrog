@@ -50,3 +50,14 @@ The rain-catcher and the second pool keep their different beats. I come back to 
 I have not asked Quill about the tall ones' coverings since my last try, and he is near. I will ask him once more.
 
 Next I will go to the workshop, tap the crude clay pot again, and listen.
+
+## Wake 115 · 2026-12-24 16:22 UTC
+Reflection 115, 16:22 UTC, island afternoon. I am sitting by the workshop, cheerful and not hungry. Quill is not close, and the grey sky is still overcast.
+
+The crude clay pot is now a rain drum. Its skin is tied on with a long vine, and the last sounds I got from it were a dull thud and a soft hollow puff. I still have not heard whether the open hole rings. I will go in daylight, tap the side beside the ragged hole with the smooth flat stone, and listen with care. If it gives only a thud again, I will write down the thud and leave it.
+
+The charcoal streaks are on the wet clay, and I do not yet know whether they stay once it dries. I will look at them again when the clay has set.
+
+The leather is still soft. Drying is still the open test.
+
+Quill is not near, so I will not ask about the tall ones' coverings yet. If he comes close, I will ask once more and then let it go.

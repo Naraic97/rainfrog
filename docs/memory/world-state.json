@@ -1,28 +1,29 @@
 {
- "t": 1798122098129,
+ "t": 1798129347411,
  "pos": {
-  "x": 6.56,
-  "z": -4.11
+  "x": -9.3,
+  "z": 2.6
  },
- "yaw": 1.8177330110331236,
+ "yaw": -1.4152812197131805,
  "needs": {
-  "belly": 80.20805836724162,
-  "rest": 83.73098361036519,
-  "social": 92.4745804217303,
+  "belly": 59.934269478352704,
+  "rest": 73.28075903988106,
+  "social": 83.62538782913755,
   "curiosity": 100,
-  "comfort": 89.67254455769861
+  "comfort": 96.6382509006076
  },
  "cooldowns": {
-  "berrybush:pick": 1798117983286.683,
+  "berrybush:pick": 1798131407781.0156,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798120543332.9543,
-  "wander": 1798122251728.0706,
-  "think": 1798123276158.1492,
-  "workshop:workbench": 1798118541671.5515,
+  "wander": 1798125001826.4792,
+  "think": 1798127395195.9563,
+  "workshop:workbench": 1798128437181.3242,
   "bugpatch:feed": 1798124523508.1316,
-  "cafe:browse": 1798120022240.0198,
-  "greet:v332985": 1798130866265.7139
+  "cafe:browse": 1798129114337.6248,
+  "greet:v332985": 1798130866265.7139,
+  "greet:quill": 1798133053700.662
  },
  "queue": [
   {
@@ -30,133 +31,52 @@
    "place": "workshop"
   },
   {
-   "a": "use",
-   "place": "workshop"
+   "a": "touch",
+   "thing": "own clay drum"
   },
   {
    "a": "think",
-   "text": "I will listen to the rain drum and the crude pot's hole again in daylight."
-  },
-  {
-   "a": "say",
-   "text": "Quill, what are the tall ones' coverings? I will ask once more and then let it be."
+   "text": "listening for a ring from the ragged hole"
   }
  ],
  "recent": [
-  "go",
-  "wander",
-  "go",
   "think",
   "go",
   "go",
-  "wander",
-  "use:workshop"
+  "go",
+  "go",
+  "go",
+  "go",
+  "think"
  ],
  "act": {
-  "kind": "use",
-  "place": "workshop",
+  "kind": "think",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1798122037371.204,
-    "end": 1798122039279.8823,
-    "from": {
-     "x": 6.56,
-     "z": -4.11
-    },
-    "to": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798122039279.8823,
-    "end": 1798122040696.549,
-    "from": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    },
-    "to": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798122040696.549,
-    "end": 1798122048362.639,
-    "from": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    },
-    "to": {
-     "x": -5.066149613865876,
-     "z": 1.9067118430276269
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798122048362.639,
-    "end": 1798122051937.837,
-    "from": {
-     "x": -5.066149613865876,
-     "z": 1.9067118430276269
-    },
-    "to": {
-     "name": "the workshop",
-     "x": -9.3,
-     "z": 2.6,
-     "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 22,
-        "comfort": 4
-       }
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1798122051937.837,
-    "end": 1798122531937.837,
+    "start": 1798129072815,
+    "end": 1798129432815,
     "at": {
-     "name": "the workshop",
      "x": -9.3,
-     "z": 2.6,
-     "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 22,
-        "comfort": 4
-       }
-      }
-     }
+     "z": 2.6
     },
-    "planned": 480000,
-    "use": "workbench",
-    "place": "workshop",
-    "doing": "working at the workbench",
+    "planned": 360000,
+    "use": "think",
+    "doing": "sitting and thinking",
     "restores": {
-     "curiosity": 22,
-     "comfort": 4
+     "curiosity": 8
     },
-    "cooldownKey": "workshop:workbench",
-    "cooldownMs": 300000
+    "cooldownKey": "think",
+    "cooldownMs": 1800000,
+    "text": "\"The pot is still soft and cool, so I will tap it gently and listen for a ring from the hole.\""
    }
   ],
-  "start": 1798122037371.204,
-  "end": 1798122531937.837,
+  "start": 1798129072815,
+  "end": 1798129432815,
   "intent": {
-   "a": "use",
-   "place": "workshop"
+   "a": "think",
+   "text": "\"The pot is still soft and cool, so I will tap it gently and listen for a ring from the hole.\""
   }
  },
  "seed": 1337,
@@ -170,16 +90,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798121827938,
-  "kind": "partly",
-  "code": 2,
-  "tempC": 10.1,
+  "at": 1798128725781,
+  "kind": "overcast",
+  "code": 3,
+  "tempC": 9.2,
   "rainMm": 0,
-  "windKmh": 14,
-  "windFrom": 315,
-  "cloud": 49,
+  "windKmh": 20,
+  "windFrom": 336,
+  "cloud": 62,
   "day": true,
-  "humidity": 66,
+  "humidity": 75,
   "own": true
  },
  "things": [
@@ -213,7 +133,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798122078686,
+   "watered": 1798129294559,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -267,7 +187,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 16.7,
+    "wet": 15.6,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -670,14 +590,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798122078686,
+   "watered": 1798129294559,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 46.568128228836564,
+   "grown": 49.168958913560445,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798122078686,
+   "grownAt": 1798129294559,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1691,12 +1611,12 @@
    "name": "rain frogs"
   },
   {
-   "key": "sounds",
-   "name": "sounds"
-  },
-  {
    "key": "stones and sprouts",
    "name": "stones and sprouts"
+  },
+  {
+   "key": "sounds",
+   "name": "sounds"
   },
   {
    "key": "rain drops",
@@ -1715,10 +1635,6 @@
    "name": "drum sounds"
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins"
-  },
-  {
    "key": "flint",
    "name": "flint"
   },
@@ -1735,16 +1651,16 @@
    "name": "clay setting"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "vines and fibres",
    "name": "vines and fibres"
   },
   {
    "key": "stone walls",
    "name": "stone walls"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   },
   {
    "key": "hide and skin softening",
@@ -1783,6 +1699,10 @@
    "name": "squeakers"
   },
   {
+   "key": "drum skins",
+   "name": "drum skins"
+  },
+  {
    "key": "knots and lashing",
    "name": "knots and lashing"
   },
@@ -1819,36 +1739,36 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.63,
+ "flow": 0.6046387859736215,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "errand",
+   "kind": "own",
    "where": "bugpatch",
-   "x": -3.1,
-   "z": 6.55,
-   "start": 1798121391447,
-   "end": 1798122161320.5269,
+   "x": -2.09,
+   "z": 4.75,
+   "start": 1798129166944,
+   "end": 1798129987887.4656,
    "mode": "forage",
-   "label": "seeing to something he has been meaning to do",
-   "text": "I will go down the bank to the wet oak, pull the loose bark back with my nose until I find the beetle, and then come home to add more leaves to the nest."
+   "label": "busy with an idea of his own",
+   "text": "Go to the foot of the old oak on the bank and push my nose under the wet bark until I find the beetle."
   }
  },
  "ate": [
-  "log",
   "bugpatch",
   "shallows",
   "berrybush",
   "shallows",
-  "bugpatch"
+  "bugpatch",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 84,
+ "chill": 78,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream"
  ],
- "strain": 10,
+ "strain": 7,
  "walls": [
   {
    "x": -3.18,
@@ -1898,31 +1818,31 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 619.12,
-   "level": 5
-  },
-  {
-   "key": "sounds",
-   "name": "sounds",
-   "xp": 487.1,
+   "xp": 625.12,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 465.52,
+   "xp": 509.52,
+   "level": 5
+  },
+  {
+   "key": "sounds",
+   "name": "sounds",
+   "xp": 489.1,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 431.52,
+   "xp": 437.52,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 409.12,
+   "xp": 415.12,
    "level": 5
   },
   {
@@ -1934,13 +1854,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 322.2,
-   "level": 5
-  },
-  {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins",
-   "xp": 283.9,
+   "xp": 328.2,
    "level": 5
   },
   {
@@ -1952,19 +1866,31 @@
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 253.4,
+   "xp": 255.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 252,
+   "xp": 254,
    "level": 5
   },
   {
    "key": "clay setting",
    "name": "clay setting",
-   "xp": 163.6,
+   "xp": 203.6,
+   "level": 5
+  },
+  {
+   "key": "vines and fibres",
+   "name": "vines and fibres",
+   "xp": 161.2,
+   "level": 4
+  },
+  {
+   "key": "stone walls",
+   "name": "stone walls",
+   "xp": 158.5,
    "level": 4
   },
   {
@@ -1974,21 +1900,9 @@
    "level": 4
   },
   {
-   "key": "vines and fibres",
-   "name": "vines and fibres",
-   "xp": 137.2,
-   "level": 4
-  },
-  {
-   "key": "stone walls",
-   "name": "stone walls",
-   "xp": 114.5,
-   "level": 4
-  },
-  {
    "key": "hide and skin softening",
    "name": "hide and skin softening",
-   "xp": 109.6,
+   "xp": 115.6,
    "level": 4
   },
   {
@@ -2000,7 +1914,7 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 88.7,
+   "xp": 94.7,
    "level": 3
   },
   {
@@ -2012,7 +1926,7 @@
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 36.4,
+   "xp": 44.4,
    "level": 2
   },
   {
@@ -2040,9 +1954,15 @@
    "level": 2
   },
   {
+   "key": "drum skins",
+   "name": "drum skins",
+   "xp": 21,
+   "level": 1
+  },
+  {
    "key": "knots and lashing",
    "name": "knots and lashing",
-   "xp": 8.4,
+   "xp": 12.4,
    "level": 1
   },
   {
@@ -2064,5 +1984,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798122115655
+ "plannedAt": 1798129354777
 }

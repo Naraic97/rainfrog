@@ -5,7 +5,8 @@
 
   /* title bar: name and what he is doing, tap for the rest */
   #hud { left: 8px; right: 8px; top: calc(var(--top) + 8px); max-width: none; box-sizing: border-box; padding: 7px 12px 8px; pointer-events: auto; border-radius: 12px; }
-  #hud h1 { margin: 0; font-size: 19px; line-height: 1.15; }
+  #hud, .night #hud { background: rgba(36,57,46,.94); border: 0; color: #f2f5ec; } #hud #doing span, #hud #mind small, .night #hud #meta, #hud #meta { color: #c6d3c5; } #hud #mind { text-shadow: none; } #hud.full #needs { color: #c6d3c5; }
+  #hud h1 { color: #f0b98c; margin: 0; font-size: 19px; line-height: 1.15; }
   #hud #doing { margin: 2px 0 0; font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #hud #meta, #hud #mind, #hud #skillsline, #hud #needs { display: none; }
   #hud.full #doing { -webkit-line-clamp: unset; display: block; }

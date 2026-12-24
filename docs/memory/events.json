@@ -1,733 +1,6 @@
 {
  "events": [
   {
-   "t": 1798113524846.683,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I am picking up the fur by the berry bush now, and I will bring the flint from the shrine to the workshop."
-  },
-  {
-   "t": 1798113533326.683,
-   "kind": "refused",
-   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798113533326.683,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798113564806.053,
-   "kind": "work",
-   "place": null,
-   "label": "keeping his feet warm under him, listening to the dark",
-   "text": null
-  },
-  {
-   "t": 1798113804806.053,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798113804806.053,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The pot will wait for daylight, so I can see whether its hole rings.\""
-  },
-  {
-   "t": 1798113806827,
-   "kind": "wildfrog",
-   "label": "a soft rattle answers from the pond edge, close to the sound you made",
-   "text": null
-  },
-  {
-   "t": 1798114164806.053,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798114284806.053,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the wind",
-   "text": null
-  },
-  {
-   "t": 1798114644806.053,
-   "kind": "greet",
-   "place": null,
-   "label": "saying hello to a toad",
-   "text": null
-  },
-  {
-   "t": 1798114803413.9966,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798114902021.9402,
-   "kind": "work",
-   "place": null,
-   "label": "going over his things by feel",
-   "text": null
-  },
-  {
-   "t": 1798115142021.9402,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you. I cannot see it from here, so I will check from the burrow mouth when it is lighter."
-  },
-  {
-   "t": 1798115147777,
-   "kind": "wildfrog",
-   "label": "a soft rattle answers from the pond edge, close to the sound you made",
-   "text": null
-  },
-  {
-   "t": 1798115147777,
-   "kind": "talk",
-   "label": "Quill answered what he was told",
-   "text": "I can smell it from here, sweet and rotten under the wind, which is the good kind. Mizzle can look at it if they like, but I'm not taking a bite until I know it won't turn my insides out. Leaves first, though. The oak ones won't drag themselves home."
-  },
-  {
-   "t": 1798115149621.9402,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798115269621.9402,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798115271769,
-   "kind": "feeling",
-   "label": "looked up, and there was nothing in the tree any more",
-   "text": null
-  },
-  {
-   "t": 1798115332289,
-   "kind": "workshop",
-   "label": "Took stone-footed speaker apart. I hook my claws under the edge where the stone foot meets the body and pull until it lifts free, cool and heavy in my arms. Underneath, a thin skin is stretched tight like the top of a drum, and a fine wire runs across it.",
-   "text": "I feel nervous to have broken something I only just understood, but the sound under my fingers is curious."
-  },
-  {
-   "t": 1798115411968,
-   "kind": "skill",
-   "label": "got better at hide and skin softening (level 4)",
-   "text": null
-  },
-  {
-   "t": 1798115763529.8948,
-   "kind": "refused",
-   "text": "there is nothing called \"crude clay pot\" to touch (things you can touch: calls chime, look-out cairn, a patch of unknown small plants, maybe g, clay face, stone rim, willow cutting, clay drum)"
-  },
-  {
-   "t": 1798115763529.8948,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798115812259,
-   "kind": "browse",
-   "label": "read about Christmas at the cafe (looked up “wikipedia: Christmas”)",
-   "text": "Christmas is a religious and cultural celebration commemorating the birth of Jesus Christ, observed primarily on December 25 among billions of people around the world. A liturgical feast central to Christianity, Christmas preparation begins on the First Sunday of Advent. Advent is followed by Christmastide, which…"
-  },
-  {
-   "t": 1798115946996,
-   "kind": "browse",
-   "label": "read about Compost at the cafe (looked up “wikipedia: Composting”)",
-   "text": "Compost is a mixture of ingredients used as plant fertilizer and to improve soil's physical, chemical, and biological properties. It is commonly prepared by decomposing plant and food waste, recycling organic materials, and manure. The resulting mixture is rich in plant nutrients and beneficial organisms, such as…"
-  },
-  {
-   "t": 1798116075436.5195,
-   "kind": "refused",
-   "text": "you have already said hello to this visitor"
-  },
-  {
-   "t": 1798116075436.5195,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798116106947.7532,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798116130128,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
-   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
-  },
-  {
-   "t": 1798116312715,
-   "kind": "folk",
-   "label": "the toad with the yellow stripe took the very fly he had been looking at",
-   "text": null
-  },
-  {
-   "t": 1798116418854.378,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798116451851.3894,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "text": null
-  },
-  {
-   "t": 1798116933853,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 11 of 20",
-   "text": null
-  },
-  {
-   "t": 1798116943332.9543,
-   "kind": "refused",
-   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798116943332.9543,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798117147488.1304,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The pot rings once it is dry, or it does not. Daylight will tell me.\""
-  },
-  {
-   "t": 1798117507488.1304,
-   "kind": "greet",
-   "place": null,
-   "label": "with a toad that has come by",
-   "text": null
-  },
-  {
-   "t": 1798117562992,
-   "kind": "talk",
-   "label": "talked with the toad with the yellow stripe about what was here before",
-   "text": "Up on the high stones there are shells. I saw them last week."
-  },
-  {
-   "t": 1798117639379,
-   "kind": "folk",
-   "label": "the toad with the yellow stripe sat down opposite him for a long time. Neither of them gave way",
-   "text": null
-  },
-  {
-   "t": 1798117755292.6953,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798117825403,
-   "kind": "workshop",
-   "label": "Used thin stretched skin to make a small drum of stretched skin, set out on the bench for tap. I pull the thin stretched skin flat across the open top of the crude clay pot and tie its edge down with a few long vines so it stays tight. I tap it with one front foot, and it gives a soft drum sound that runs through the pot and out into the workshop.",
-   "text": "This is like the sound of rain drums, so I feel at home with it."
-  },
-  {
-   "t": 1798118151458,
-   "kind": "weathered",
-   "label": "went back to a big heap of clay, left on the floor of the workshop, under the roof: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798118241671.5515,
-   "kind": "refused",
-   "text": "nobody is visiting right now"
-  },
-  {
-   "t": 1798118241671.5515,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798118261671.5515,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798118295579.506,
-   "kind": "work",
-   "place": null,
-   "label": "putting his home straight",
-   "text": null
-  },
-  {
-   "t": 1798118535579.506,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798119079249,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798119123508.1316,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798119145317,
-   "kind": "make",
-   "label": "tried to feel it, only feel it, with my front feet to see whether the clay has gone firm and cool, so I know…",
-   "text": "He sets his front feet on the crude clay pot and feels along its walls. The clay is still soft and cool, and it gives under his pads, leaving faint marks where his toes press. It has not gone firm, so the hole is not ready for tapping."
-  },
-  {
-   "t": 1798119193447,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "A singer with a deep voice sings slowly and sadly to a sweet sound."
-  },
-  {
-   "t": 1798119148677.4858,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798119328677.4858,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I have a small piece of charcoal in my burrow, and I do not know how it was made or how it works."
-  },
-  {
-   "t": 1798119336437.4858,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I think it may be burnt wood, but that is only a guess until I look into it."
-  },
-  {
-   "t": 1798119342517.4858,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798119376425.4404,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798119410333.395,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798119477885,
-   "kind": "browse",
-   "label": "read about Charcoal at the cafe (looked up “how: charcoal”)",
-   "text": "Peak of production and decline ==== Deforestation and scarcity ==== The massive production of charcoal (at its height employing hundreds of thousands, mainly in Alpine and neighbouring forests) was a major cause of deforestation, especially in Central Europe. Complaints (as early as the Stuart period) about…"
-  },
-  {
-   "t": 1798119605766,
-   "kind": "browse",
-   "label": "read about Charcoal at the cafe (looked up “wikipedia: Charcoal”)",
-   "text": "Production methods (carried on) Wood charcoal is obtained as the residue by destructive distillation of wood such that the products are: Liquid products – pyroligneous acid and wood tar Gaseous products – wood gas Residual product – wood charcoal Types Common charcoal is made from peat, coal, wood, coconut shell,…"
-  },
-  {
-   "t": 1798119722240.0198,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798119756086.2798,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798119770582.699,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798119808626.0046,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798119818531,
-   "kind": "make",
-   "label": "went back for some sticks and twigs, left where it stood about 18 hours ago: it is dry and light, and it snaps clean",
-   "text": null
-  },
-  {
-   "t": 1798119818531,
-   "kind": "make",
-   "label": "went back for some sticks and twigs, left where it stood about 17 hours ago: it is dry and light, and it snaps clean",
-   "text": null
-  },
-  {
-   "t": 1798119818531,
-   "kind": "make",
-   "label": "went back for some sticks and twigs, left where it stood about 16 hours ago: it is dry and light, and it snaps clean",
-   "text": null
-  },
-  {
-   "t": 1798119818531,
-   "kind": "make",
-   "label": "went back for a bundle of reeds, left where it stood about 18 hours ago: it is wilted and limp",
-   "text": null
-  },
-  {
-   "t": 1798119818531,
-   "kind": "make",
-   "label": "went back for a bundle of reeds, left where it stood about 16 hours ago: it is wilted and limp",
-   "text": null
-  },
-  {
-   "t": 1798119893135,
-   "kind": "talk",
-   "label": "talked with Quill about Nests, singing, and leaves",
-   "text": "Cold coming up through the floor."
-  },
-  {
-   "t": 1798120066265.7139,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798120066265.7139,
-   "kind": "work",
-   "place": null,
-   "label": "picking something up",
-   "text": null
-  },
-  {
-   "t": 1798120099508.7751,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "You are right, the sticks and reeds have been getting wet out there. I am bringing them in under cover now."
-  },
-  {
-   "t": 1798120108068.7751,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798120130832.8428,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "You are right, the sticks and reeds were getting wet. I have them now."
-  },
-  {
-   "t": 1798120136832.8428,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The crude clay pot is still wet, so I will feel it and not tap it yet."
-  },
-  {
-   "t": 1798120142832.8428,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798120151987,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798120151987,
-   "kind": "learned",
-   "label": "took from “Charcoal”",
-   "text": "Charcoal is what is left after wood is burned slowly with little air, and I had guessed as much. The page says some kinds are made in great heat with gas, which is more than I can do with my hands, so I will start with the simple way."
-  },
-  {
-   "t": 1798120295491,
-   "kind": "talk",
-   "label": "Quill answered what he was told",
-   "text": "Smell first, that's how I go about it. There's sweet rot coming off them under the wind, like a log gone soft, and I don't put my nose to anything I don't know. Mizzle can go ahead and look, but I'm sticking to beetles and slugs."
-  },
-  {
-   "t": 1798120335314.118,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798120366555.2722,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The pot should be firm by now. I will feel its walls with my front feet, and I will not tap it until I know it is dry.\""
-  },
-  {
-   "t": 1798120457346,
-   "kind": "make",
-   "label": "tried to tap the side of the crude clay pot lightly with the smooth flat stone, to hear whether its hole…",
-   "text": "He lifts the smooth flat stone and taps the side of the crude pot close to its ragged hole. The stone gives only a dull, soft thud, and its blow presses a small dent into the wet, unfired wall. No ring comes back from the hole or the wall, and the pot does not stand firm under the knock."
-  },
-  {
-   "t": 1798120457346,
-   "kind": "work",
-   "place": null,
-   "label": "working with the crude clay pot and the smooth flat stone",
-   "text": null
-  },
-  {
-   "t": 1798120469237,
-   "kind": "skill",
-   "label": "got better at stone walls (level 4)",
-   "text": null
-  },
-  {
-   "t": 1798120529346,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I will come and look at those mushrooms with you once I have tapped my clay pot in the workshop. Stay near the burrow for a little while."
-  },
-  {
-   "t": 1798120540866,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798120560866,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798120560866,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, I will look at the mushrooms with you now. Lead the way, and show me where they came up."
-  },
-  {
-   "t": 1798120568466,
-   "kind": "refused",
-   "text": "you are only just back from a wander"
-  },
-  {
-   "t": 1798120568466,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798120590332,
-   "kind": "found",
-   "label": "came across three stout violet mushrooms lying by the hill",
-   "text": "Thick and heavy, violet all over when young and going brown on top. They smell sweet, almost like flowers."
-  },
-  {
-   "t": 1798120603957.1484,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798120629856.537,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798120653857.369,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798120673438.4473,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798120713523.706,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798120739908.5203,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798120765370.7378,
-   "kind": "go",
-   "place": "shallows",
-   "label": "having a look around at the pond shallows",
-   "text": null
-  },
-  {
-   "t": 1798120802577.8484,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798120846356.6355,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798120887971.012,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798121080086.3186,
-   "kind": "refused",
-   "text": "nobody is visiting right now"
-  },
-  {
-   "t": 1798121080086.3186,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, what are the tall ones' coverings, the ones they wear? Have you seen one up close?"
-  },
-  {
-   "t": 1798121087206.3186,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798121116158.1492,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If Quill knows the violet mushrooms, I will ask whether they are safe to touch before I go near.\""
-  },
-  {
-   "t": 1798121476158.1492,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, what are the tall ones' coverings? I asked before, and I would like to know."
-  },
-  {
-   "t": 1798121482798.1492,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798121502798.1492,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798121539664.202,
-   "kind": "refused",
-   "text": "you are only just back from a wander"
-  },
-  {
-   "t": 1798121539664.202,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798121577012.5696,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798121578370,
-   "kind": "make",
-   "label": "set some sticks and twigs, some sticks and twigs, some sticks and twigs, a bundle of reeds and a bundle of reeds down on the workshop shelf to keep them safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798121578370,
-   "kind": "refused",
-   "text": "MAKE: \"(none)\" is not something you can make"
-  },
-  {
    "t": 1798121578370,
    "kind": "refused",
    "text": "TAKE APART: you have nothing of that name to take apart"
@@ -775,6 +48,738 @@
    "kind": "workshop",
    "label": "Used thin stretched skin to make a rain drum. I spread the thin stretched skin over the open top of the crude clay pot and pulled its edge down tight. I tied it in place with a long tough vine. When I tapped it with one claw, it gave a low, soft drum sound that rolled around inside the pot.",
    "text": "I felt a little thrill at the sound coming up through my feet, and I wanted to tap it again."
+  },
+  {
+   "t": 1798122531937.837,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798122573779,
+   "kind": "make",
+   "label": "tried tap the side of the crude clay pot lightly with the smooth flat stone, to hear whether its hole rings…",
+   "text": "He lifts the smooth flat stone and taps the side of the soft pot again, close to its ragged hole. The blow gives only a dull, soft thud, the same as before, with no ring from the hole or the wall. The wet clay gives under the knock, so the dent deepens and the edge of the hole slumps a little."
+  },
+  {
+   "t": 1798122573779,
+   "kind": "workshop",
+   "label": "Looked closely at stone foot: I climb onto the bench and press my belly against the stone foot, then tap its flat top with my front toes. It is cool and a little damp, and the grooves on its side fill with my wet fingerprints. The tap makes a low knock that rolls back to me off the wooden bench.",
+   "text": "The stone feels steady and quiet under my toes, like a rock after rain."
+  },
+  {
+   "t": 1798123011937.837,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798123083937.837,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798123083937.837,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings? I have asked before, and if you do not know, I will let it be."
+  },
+  {
+   "t": 1798123092257.837,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798123298983.668,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798123328575.955,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798123334272,
+   "kind": "make",
+   "label": "tried tap the crude clay pot's side lightly with the smooth flat stone, and listen for whether the hole rings…",
+   "text": "He lifts the smooth flat stone and taps the side of the soft pot close to its ragged hole. The blow gives only a dull thud with no ring from the hole or the wall, and the unfired clay gives under the knock, so the dent sinks deeper and the edge of the hole slumps further inward."
+  },
+  {
+   "t": 1798123508575.955,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798123508575.955,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings? I have asked before, and if you do not know, I will let it be."
+  },
+  {
+   "t": 1798123516895.955,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798123519803,
+   "kind": "workshop",
+   "label": "Put stone foot together with thin stretched skin and made rain drum",
+   "text": "I hope the drum will sound like rain when the rain comes."
+  },
+  {
+   "t": 1798123906629,
+   "kind": "make",
+   "label": "tried tap the crude clay pot's side lightly with the smooth flat stone, close to the ragged hole, and listen…",
+   "text": "He lifts the smooth flat stone and taps the soft pot's side beside the ragged hole. The blow gives only a dull, soft thud, with no ring from the hole or the wall. The wet clay gives under the knock, so the dent sinks deeper and the edge of the hole slumps further inward."
+  },
+  {
+   "t": 1798123906629,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798123915060,
+   "kind": "skill",
+   "label": "got better at clay setting (level 5)",
+   "text": null
+  },
+  {
+   "t": 1798123978629,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798123978629,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings? If you do not know, I will let it be."
+  },
+  {
+   "t": 1798123984949,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798124097419,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is soft and cool, and it takes any mark",
+   "text": null
+  },
+  {
+   "t": 1798124056949,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124073198.2378,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124097419,
+   "kind": "found",
+   "label": "came across a dry grey felty lump lying by the bug patch",
+   "text": "It was lying under a tree. Pulled apart it is fur, and packed in the fur, all in order, are tiny clean white bones and one very small skull."
+  },
+  {
+   "t": 1798124107946.8098,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798124167946.8098,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798124167946.8098,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings? If you do not know, I will let it be."
+  },
+  {
+   "t": 1798124174266.8098,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798124200428.714,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798124288468,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is soft and cool, and it takes any mark",
+   "text": null
+  },
+  {
+   "t": 1798124272428.714,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124299204.4636,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124322334.213,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798124409912,
+   "kind": "make",
+   "label": "tried tap the crude clay pot's side with the smooth flat stone, close to the ragged hole, in daylight, to…",
+   "text": "He lifts the smooth flat stone and taps the soft pot's side beside its ragged hole. The blow gives only a dull thud, with no ring from the hole or the wall. The wet clay gives under the knock, so the dent sinks deeper and the edge of the hole slumps further inward."
+  },
+  {
+   "t": 1798124521826.4792,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798124601526,
+   "kind": "talk",
+   "label": "Quill answered what he was told",
+   "text": "Mizzle says that about every wet night, and most nights are wet. This den is where it was yesterday, and it smells right: cold ground, dry oak leaves, sweet rot when the wind turns. I'll think about moving when the frog is right about something other than rain."
+  },
+  {
+   "t": 1798124602097.9812,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798124602097.9812,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings? If you do not know, I will let it be."
+  },
+  {
+   "t": 1798124608417.9812,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798124630683.238,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798124725658,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is soft and cool, and it takes any mark",
+   "text": null
+  },
+  {
+   "t": 1798124702683.238,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124721676.2876,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124744296.886,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798124744296.886,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, thank you for telling me about your den. I will let the coverings question rest."
+  },
+  {
+   "t": 1798124751256.886,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798124774927.3333,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1798124791884,
+   "kind": "talk",
+   "label": "Quill answered what he was told",
+   "text": "The high ridge smells of wind and bare stone, and I climb badly, so it can keep its view. Bring Mizzle down here if you want a camp. There's dry oak leaf under the bank and sweet rot on the wind, and the beetles under the wet bark are fat this time of year."
+  },
+  {
+   "t": 1798124797980.5833,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124819808.5957,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124837701.5427,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124866784.358,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124889249.3896,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124906089.1084,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124938661.6707,
+   "kind": "go",
+   "place": "log",
+   "label": "having a look around at the old log",
+   "text": null
+  },
+  {
+   "t": 1798124975359.588,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798124977150,
+   "kind": "found",
+   "label": "found a hairy crawling thing, brown with dark spots",
+   "text": "It was eating a leaf from the edge in, and there was not much leaf left."
+  },
+  {
+   "t": 1798124977150,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, left by the old log: it is split open, with a small pale root pushing out",
+   "text": null
+  },
+  {
+   "t": 1798124995903.255,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798125035195.9563,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798125043942,
+   "kind": "make",
+   "label": "tried lash the two crossed sticks with the long tough vines in Kipling's criss-cross, then pull on them, to…",
+   "text": "It would not go round. At the first bend the skin split, at the second the whole stem did, and there were two stiff ends in his hands where the knot should have been."
+  },
+  {
+   "t": 1798125215195.9563,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798125215195.9563,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798125235195.9563,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A lashing that is wound tight in a criss-cross should hold two sticks together when I pull. If it slips, I will see where.\""
+  },
+  {
+   "t": 1798125408984,
+   "kind": "talk",
+   "label": "Quill answered what he was told",
+   "text": "Mm. Somebody's been talking about forests and sunlight while I'm trying to sleep. Deep woods would mean more beetles, but I'd need to smell the way there first, and I'm not leaving this den on the word of a passing voice."
+  },
+  {
+   "t": 1798125595195.9563,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798125655195.9563,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a few long, tough vines",
+   "text": null
+  },
+  {
+   "t": 1798125654806,
+   "kind": "make",
+   "label": "picked up a few long, tough vines from the workshop shelf, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798125775195.9563,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798125789694,
+   "kind": "make",
+   "label": "tried soak them in the running water, then bend them and see whether they stop splitting",
+   "text": "He sinks the dry vines into the cold running water and holds them under the current with a stone until they darken and go limp. When he draws them out and bends them slowly, they curve in a wide arc without a crack, though the old split places near the middle still whiten a little. The skin feels slick and the fibres give under his fingers."
+  },
+  {
+   "t": 1798125802459.8396,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798125982459.8396,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798125982459.8396,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798126002459.8396,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798126029723.723,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798126050232.733,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798126050232.733,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798126103203,
+   "kind": "workshop",
+   "label": "Looked closely at small bright wire: I lift the small bright wire with both front feet and turn it slowly in the light from the window. It is cold and smooth, and when I bend one end a little, it stays bent. I bend it back, and it springs straight again, so I know it remembers its shape.",
+   "text": "It is a small surprise that something so still can keep the shape I give it."
+  },
+  {
+   "t": 1798126532289.8672,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798126907781.0156,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798126943272.164,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798126975214,
+   "kind": "make",
+   "label": "tried lash two sticks crossed in an X with the soaked vine, wind it tight at the middle and tie it off, then…",
+   "text": "It would not go round. At the first bend the skin split, at the second the whole stem did, and there were two stiff ends in his hands where the knot should have been."
+  },
+  {
+   "t": 1798127123272.164,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798127123272.164,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798127158207,
+   "kind": "workshop",
+   "label": "Looked closely at rain drum: I put my belly flat on the bench beside the rain drum and tap the stretched skin with one toe, then with two. I listen with my head down. Each tap makes a low hum that lasts longer than I expect, and the bench carries it back up into my feet.",
+   "text": "I like how the hum stays in my body after the tap, like something still talking after it has stopped."
+  },
+  {
+   "t": 1798127538220,
+   "kind": "make",
+   "label": "tried lash two dry sticks crossed in an X with the soaked vine, wind it tight at the middle and tie it off…",
+   "text": "It would not go round. At the first bend the skin split, at the second the whole stem did, and there were two stiff ends in his hands where the knot should have been."
+  },
+  {
+   "t": 1798127538220,
+   "kind": "work",
+   "place": null,
+   "label": "working with the few long, tough vines and the sticks and",
+   "text": null
+  },
+  {
+   "t": 1798127610220,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to Quill",
+   "text": null
+  },
+  {
+   "t": 1798127653700.662,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798127665756,
+   "kind": "workshop",
+   "label": "Looked closely at rain drum: I press my cheek to the skin of the rain drum and tap near its edge, then in the middle, and listen to how each hum fades. The hum from the edge stops sooner, and the hum from the middle goes on and on, so the skin must be more than one kind of quiet.",
+   "text": "I like that the same tap can sound different in different places, and I want to keep listening."
+  },
+  {
+   "t": 1798128137181.3242,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the soaked vine holds, I will try the same knot with a longer stick.\""
+  },
+  {
+   "t": 1798128284431,
+   "kind": "make",
+   "label": "tried lash two dry sticks crossed in an X with the soaked vine, wind it tight at the middle and tie it off…",
+   "text": "It would not go round. At the first bend the skin split, at the second the whole stem did, and there were two stiff ends in his hands where the knot should have been."
+  },
+  {
+   "t": 1798128284431,
+   "kind": "work",
+   "place": null,
+   "label": "working with the few long, tough vines and the sticks and",
+   "text": null
+  },
+  {
+   "t": 1798128356431,
+   "kind": "refused",
+   "text": "you have already said hello to Quill, and he has gone back to what he was doing"
+  },
+  {
+   "t": 1798128356431,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "What are the tall ones' coverings made of?"
+  },
+  {
+   "t": 1798128362431,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798128382431,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798128502431,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798128543124,
+   "kind": "browse",
+   "label": "read about None at the cafe (looked up “(none)”)",
+   "text": "None most often refers to: Zero, the mathematical concept of the quantity \"none\" Empty set, the mathematical concept of the collection of things represented by \"none\" none, an indefinite pronoun in the English language None may also refer to: Music None (Meshuggah EP), 1994 None (Cloak of Altering EP), 2016 Other…"
+  },
+  {
+   "t": 1798128725781,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798128814337.6248,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798128842021.8857,
+   "kind": "go",
+   "place": "berrybush",
+   "label": "having a look around at the berry bush",
+   "text": null
+  },
+  {
+   "t": 1798128878609.5361,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798128906109.8381,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798128938679.763,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798128973429.843,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798128974815,
+   "kind": "make",
+   "label": "tried tap the crude clay pot's side beside its ragged hole with the smooth flat stone, in daylight, to hear…",
+   "text": "He lifts the smooth flat stone and taps the clay beside the ragged hole. Each blow sinks into the soft wall with a dull thud and leaves a small thumbprint-shaped dent; nothing rings, and the hole only breathes out a faint hollow puff. The unfired clay gives under the stone and takes the mark."
+  },
+  {
+   "t": 1798128974815,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798129046815,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798129046815,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "What are the tall ones' coverings made of?"
+  },
+  {
+   "t": 1798129052815,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798129072815,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The pot is still soft and cool, so I will tap it gently and listen for a ring from the hole.\""
   }
  ]
 }

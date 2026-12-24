@@ -6,12 +6,13 @@ const CSS = `
   #dock, #side { position: fixed; top: 14px; z-index: 4; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
   #dock { left: 14px; bottom: 14px; width: 318px; } #side { right: 14px; width: 278px; max-height: calc(100vh - 28px); transition: right .25s; }
   #dock > *, #side > * { pointer-events: auto; }
-  #dock #hud { position: static; width: 100%; max-width: none; flex: 0 0.05 auto; min-height: 150px; overflow-y: auto; padding: 12px 16px 14px; scrollbar-width: thin; }
-  #dock #name { font-size: 22px; line-height: 1.1; } #dock #meta { font-size: 12px; margin-top: 3px; } #dock #doing { font-size: 14.5px; line-height: 1.35; margin-top: 9px; }
-  #dock #mind { max-width: none; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(128,140,150,.35); text-shadow: none !important; }
-  #dock #mind q { font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; cursor: pointer; } #dock #mind.all q { -webkit-line-clamp: unset; }
-  #dock #skillsline { font-size: 11.5px !important; line-height: 1.5; opacity: .8; margin: 9px 0 0; }
-  #dock #needs { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px 9px; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(128,140,150,.35); }
+  #dock #hud, .night #dock #hud { position: static; width: 100%; max-width: none; flex: none; padding: 13px 16px 14px; background: rgba(36,57,46,.93); border: 0; border-radius: 12px; color: #f2f5ec; }
+  #dock #name { font-size: 14px; color: #f0b98c; } #dock #meta, #dock #skillsline, #dock #needs { display: none; }
+  #dock #doing { margin-top: 1px; font-size: 13px; line-height: 1.4; color: #c6d3c5; } #dock #doing b { display: block; font-size: 19px; line-height: 1.2; color: #f2f5ec; margin-bottom: 4px; } #dock #doing .dot { display: none; } #dock #doing b::first-letter { text-transform: uppercase; }
+  #dock #mind { max-width: none; margin-top: 9px; text-shadow: none !important; color: #f2f5ec; } #dock #mind small { display: none; }
+  #dock #mind q { font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; cursor: pointer; } #dock #mind.all q { -webkit-line-clamp: unset; }
+  #dock #lowneeds:not(:empty) { display: block; margin: 9px 0 0; font-size: 13px; color: #f0b98c; }
+  #dock #hudgo { display: flex; gap: 8px; margin-top: 12px; } #hudgo button { flex: 1 1 0; min-height: 34px; border: 1px solid #7f9f6d; border-radius: 8px; background: none; color: #f2f5ec; font: 13.5px Georgia, serif; cursor: pointer; } #hudgo button:hover { background: rgba(255,255,255,.1); } #hudgo button:focus-visible { outline: 3px solid #d9752e; outline-offset: 2px; }
   #dock .gap { flex: 1 1 0; min-height: 0; pointer-events: none; }
   #dock #cafe, #dock #radiobox { position: static; width: 100%; max-width: none; box-sizing: border-box; transform: none; transition: none; }
   #dock #cafe { flex: 0 1 auto; left: 0; bottom: 0; min-height: 110px; max-height: 38vh; display: flex; flex-direction: column; } #dock #cafe .bar { flex: none; } #dock #cafe .body { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
@@ -27,7 +28,7 @@ const CSS = `
   #sheet { left: 346px !important; top: 14px !important; transform: none !important; max-height: calc(100vh - 28px) !important; width: 320px !important; z-index: 5; }
   #audiocredit { left: auto !important; right: 14px; bottom: 5px !important; }
 }
-@media (min-width: 901px) and (max-height: 720px) { #dock #skillsline { display: none; } #dock #mind q { -webkit-line-clamp: 3; } #dock #cafe { max-height: 32vh; } }
+@media (min-width: 901px) and (max-height: 720px) { #dock #cafe { max-height: 32vh; } }
 `;
 const id = (x) => document.getElementById(x), make = (n) => { const e = document.createElement('div'); e.id = n; return e; };
 const style = document.createElement('style'); style.textContent = CSS; document.head.append(style);
@@ -41,5 +42,7 @@ function settle() {
 settle(); wide.addEventListener('change', settle);
 // his thought is cut short unless somebody wants all of it
 { const m = id('mind'); if (m) m.addEventListener('click', () => { if (wide.matches) m.classList.toggle('all'); }); }
+// the rest of him is one press away: his own card, and his journey
+{ const go = id('hudgo'); if (go) for (const [t, f] of [['More about him', () => window.dispatchEvent(new CustomEvent('rf-pick', { detail: { who: 'frog' } }))], ['His journey', () => { if (!id('journal').classList.contains('open')) id('open').click(); const b = [...id('tabs').children].find((c) => c.textContent === 'Journey'); if (b) b.click(); }]]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); go.append(b); } }
 // the dial is there when it is wanted
 { const r = id('radiobox'); if (r) { const b = document.createElement('button'); b.id = 'dialbtn'; b.type = 'button'; const say = () => { b.textContent = r.classList.contains('open') ? 'put the dial away' : 'turn the dial'; b.style.display = wide.matches ? '' : 'none'; }; b.addEventListener('click', (e) => { e.stopPropagation(); r.classList.toggle('open'); say(); }); say(); wide.addEventListener('change', say); const keep = () => { if (b.parentNode !== r) r.append(b); }; keep(); new MutationObserver(keep).observe(r, { childList: true }); } }

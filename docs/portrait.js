@@ -1,8 +1,8 @@
 // A small picture of somebody that turns slowly, for the card. It has a little stage of its own. The frog cannot change this file.
 import * as THREE from 'three';
-import { makeQuill } from './quill.js?v=20261221zzzzzzzv';
-import { BODY } from './folk.js?v=20261221zzzzzzzv';
-import { heronBody } from './heron.js?v=20261221zzzzzzzv';
+import { makeQuill } from './quill.js?v=20261221zzzzzzzw';
+import { BODY } from './folk.js?v=20261221zzzzzzzw';
+import { heronBody } from './heron.js?v=20261221zzzzzzzw';
 // Quill gets a body of his own for his picture, so that it is never caught in the middle of a blink or a sleep
 const sitting = { quillAt: () => ({ id: 'p', x: 0, z: 0, mode: 'sit', label: '', visiting: false, asleep: false }), route: (a, b) => [b] };
 function quillBody() { const q = makeQuill(THREE, new THREE.Group(), sitting), g = new THREE.Group(), at = q.group; at.removeFromParent(); g.add(at); let was = 0; const set = (t) => { q.update(0, t, Math.min(0.1, Math.max(0.001, t - was)), {}); was = t; at.position.set(0, 0, 0); at.rotation.set(0, 0, 0); }; set(1); return { g, tick: set }; }
@@ -11,7 +11,7 @@ const canvas = document.createElement('canvas'); canvas.style.cssText = 'display
 function begin() {
   R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); stage = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, 1.7, 0.05, 30);
   stage.add(new THREE.HemisphereLight(0xfffbee, 0x8a7a5a, 2.1)); const s = new THREE.DirectionalLight(0xfff1d6, 2.3); s.position.set(2, 4, 4); stage.add(s); const b = new THREE.DirectionalLight(0xbfd4ff, 0.8); b.position.set(-3, 2, -3); stage.add(b);
-  const f = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ color: 0xcfc39a, roughness: 1 })); f.rotation.x = -1.5708; f.name = 'floor'; stage.add(f);
+  const f = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ color: 0x7f9f6d, roughness: 1 })); f.rotation.x = -1.5708; f.name = 'floor'; stage.add(f);
   let from = null; canvas.addEventListener('pointerdown', (e) => { from = e.clientX; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener('pointermove', (e) => { if (from !== null) { turn += (e.clientX - from) * 0.012; from = e.clientX; } }); canvas.addEventListener('pointerup', () => { from = null; });
 }
 // id: 'frog', 'quill' or a kind of visitor. get: gives the body as it stands on the island, to be copied (for the first two)
