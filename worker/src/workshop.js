@@ -7,6 +7,7 @@ import * as mind from '../../engine/mind.mjs';
 import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
+import { woodOf } from './points.js';
 import { isShell } from './drumhead.js';
 import { madeFrom } from './spend.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
@@ -55,9 +56,9 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
   const w = m.workshop || emptyWorkshop(m.started || 0);
   const triesOf = (i) => (i.modelRev === MODEL_VERSION ? i.modelTries || 0 : 0); // a new design brief gives every object a fresh few tries
   // a few things are drawn by hand (see handmodels.js): no model needed, and any earlier drawing of them is replaced once
-  const hand = w.items.find((i) => !i.hand && handParts(i.name, i.note));
+  const hand = w.items.find((i) => !i.hand && handParts(i.name, i.note, woodOf(i)));
   if (hand) {
-    const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note) }));
+    const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note, woodOf(hand)) }));
     if (model) return { ...m, workshop: { ...w, items: w.items.map((i) => (i.id === hand.id ? { ...i, model, hand: true, modelRev: MODEL_VERSION } : i)) }, modelAt: now };
   }
   const item = w.items.find((i) => !drawnKind(i.name) && !known(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
@@ -91,12 +92,12 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 // and not only read about. One at a time, once each, and never more than a dozen a day.
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
-  const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name, i.note), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
+  const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name, i.note, woodOf(i)), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
   const want = (i) => !i.art && !drawnKind(i.name) && !known(i) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
   const it = old || (m.out || []).find(want) || (m.pack || []).find(want) || [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && stale(i));
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
-  const hand = stale(it) ? null : handParts(it.name, it.note);
+  const hand = stale(it) ? null : handParts(it.name, it.note, woodOf(it));
   if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model, handDrawn: true }), handDesignAt: now }; }
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzn';
+import { makeFace } from './face.js?v=20261221zzzzzzzo';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzo';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -168,6 +169,7 @@ export function makeFrog() {
     arms.push({ pivot, side });
   }
 
+  const hurts = makeHurts(THREE, body, arms);
   const mInv = new THREE.Matrix4(), reachTo = new THREE.Vector3(), restDir = new THREE.Vector3(), qReach = new THREE.Quaternion();
   // a hand mirror it can hold up (only seen while it is looking in the mirror)
   const handMirror = new THREE.Group();
@@ -333,6 +335,9 @@ export function makeFrog() {
       yawBody += hopC * 0.1 * wad; lift += Math.abs(hopS) * 0.045 * wad;
       arm[0].rx += hopS * 0.42 * wad; arm[1].rx -= hopS * 0.42 * wad; arm[0].rz -= 0.2 * wad; arm[1].rz -= 0.2 * wad;
     }
+    // a hurt leg: he drops onto the good one and gets off the bad one quickly
+    hurts.set(motion.hurts); const limp = (motion.hurts && motion.hurts.limp) || 0, bad = limp ? ((motion.hurts.now.find((h) => h.part === 'leg') || {}).side === 'left' ? 1 : -1) : 0;
+    if (limp && wad > 0.02) { const on = Math.max(0, hopC * bad); rollBody -= bad * (0.05 + 0.16 * on) * Math.min(1, 0.5 + limp) * wad; lift -= 0.05 * on * wad; pitchBody += 0.07 * limp * wad; }
     if (kind === 'hop') {
       const u = f.u;
       if (u < 0.2) squash = Math.sin((u / 0.2) * Math.PI * 0.5) * 0.1;

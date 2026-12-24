@@ -40,6 +40,9 @@ import { saltStep } from './salt.js';
 import { thirstStep, rainIn } from './fresh.js';
 import { fishStep } from './fish.js';
 import { nervesStep } from './nerves.js';
+import { hurtStep } from './injuries.js';
+import { bodyStep } from './body.js';
+import { heronStep } from './heron.js';
 import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
@@ -102,6 +105,9 @@ export const SYSTEMS = [
   ['let go', (sim, m) => letGo(sim, m)],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
+  ['heron', (sim, m, now, o) => heronStep(sim, m, now, o.rnd)],
+  ['hurts', (sim, m, now, o) => hurtStep(sim, m, now, o.rnd)],
+  ['strength', (sim, m, now) => bodyStep(sim, m, now)],
   ['nerves', (sim, m, now, o) => nervesStep(sim, m, now, o.rnd)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
   // time and weather work on what he carries and what he has left lying about

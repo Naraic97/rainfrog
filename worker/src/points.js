@@ -3,6 +3,12 @@
 import { oneLess } from './joined.js';
 import { traitsOf } from './props.js';
 import { kindOf, wetOf } from './weathering.js';
+// what each kind of wood is like as a shaft or a bow. weight and spring as they feel in the hand, straight: how true it runs, tough: how much knocking it takes
+const GRAIN = { hazel: [1, 0.7, 1, 0.8], birch: [1, 0.5, 0.8, 0.5], oak: [1.5, 0.25, 0.55, 1], pine: [0.9, 0.35, 0.9, 0.45], willow: [0.55, 0.45, 0.7, 0.3], ash: [1.15, 0.9, 1, 1], yew: [1.25, 1, 0.75, 1], holly: [1.2, 0.4, 0.75, 0.9] };
+// a stick nobody noted the tree of still shows it, if what is written of it does
+const LOOKS = [['birch', /\b(white|peeling)\b.*\bbark\b/i], ['oak', /\bknobbly\b/i], ['pine', /\bsmells of sap\b|\bscaly\b/i], ['willow', /\b(willow|very light|weighs almost nothing)\b/i], ['ash', /\bblack buds\b/i], ['yew', /\bred-brown\b|\borange-red\b/i], ['hazel', /\b(pale specks|straight smooth)\b/i]];
+export const woodOf = (i) => (!i ? null : GRAIN[i.wood] ? i.wood : (LOOKS.find(([, re]) => re.test(`${i.name || ''} ${i.note || ''}`)) || [null])[0]);
+export function grain(i) { const [weight, spring, straight, tough] = GRAIN[woodOf(i)] || [1, 0.6, 0.85, 0.7], sodden = wetOf(i) > 60; return { weight: weight * (sodden ? 1.25 : 1), spring: spring * (sodden ? 0.6 : 1), straight: straight * (sodden ? 0.85 : 1), tough }; } // soaked through, any of them is heavy and slack
 const DAY = 86_400_000, r2 = (v) => Math.round(v * 100) / 100, bare = (n) => String(n || '').replace(/^(an?|the|some|my|his)\s+/i, '').trim(), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const TIPPED = /\b(?:spears?|harpoons?|arrows?(?!\s*heads?\b)|\w+-tipped|tipped with)\b/i; // one of these is a stick with something on it, whatever it is tipped with
 const STONEY = /\b(flint|flakes?|chips?|chipped stone|obsidian|slate|quartz|stone (?:tip|point|head)|arrow ?heads?)\b/i;
@@ -39,10 +45,10 @@ export function join(v, items, req) {
   // of a little heap of chips only one goes in
   const heap = stone && point.chips > 1, gone = [shaft.id, ...(stone && !heap ? [point.id] : []), ...(plume ? [quill.id] : []), ...(tie && !left ? [tie.id] : []), ...(glue && v.usedUp.includes(glue.id) ? [glue.id] : [])];
   return { ...v, joined: left ? { id: tie.id, name: left.name } : null, usedUp: [...new Set([...v.usedUp.filter((id) => !(heap && id === point.id)), ...gone])], worn: v.worn.filter((id) => !gone.includes(id)), changes: v.changes.filter((c) => ![shaft.id, point && point.id, quill && quill.id, tie && tie.id].includes(c.id)),
-    items: [{ name, note, traits: [...new Set([...own, ...(tip ? ['sharp'] : [])])].slice(0, 5) }, ...v.items.filter((x) => x !== best)].slice(0, 2), points: { name, tip, fletch, edit: heap ? { [point.id]: chipHeap(point.chips - 1) } : {} } };
+    items: [{ name, note, traits: [...new Set([...own, ...(tip ? ['sharp'] : [])])].slice(0, 5) }, ...v.items.filter((x) => x !== best)].slice(0, 2), points: { name, tip, fletch, wood: woodOf(shaft), edit: heap ? { [point.id]: chipHeap(point.chips - 1) } : {} } };
 }
 // put what is known of it on the thing itself, and take the one chip out of the heap
-export const settleIn = (pack, made, P) => { const it = made.find((x) => x.name === P.name); return pack.map((i) => (it && i.id === it.id ? { ...i, tip: P.tip, ...(P.fletch ? { fletch: true } : {}) } : P.edit[i.id] ? { ...i, ...P.edit[i.id] } : i)); };
+export const settleIn = (pack, made, P) => { const it = made.find((x) => x.name === P.name); return pack.map((i) => (it && i.id === it.id ? { ...i, tip: P.tip, ...(P.fletch ? { fletch: true } : {}), ...(P.wood ? { wood: P.wood } : {}) } : P.edit[i.id] ? { ...i, ...P.edit[i.id] } : i)); };
 
 // the stone after a knock: it chips, works loose, and in the end comes off
 export function knock(i, now, rnd, hard) {
@@ -52,7 +58,7 @@ export function knock(i, now, rnd, hard) {
   return { off: false, dull, patch: { tip: { ...t, edge, fast }, ...(dull ? { note: `The stone on the end is chipped blunt. ${i.note || ''}`.slice(0, 240), traits: [...traitsOf(i).filter((x) => x !== 'sharp'), 'blunt'] } : {}) } };
 }
 // how much better than a bare point it goes in and stays in
-export const bite = (i, now) => { const t = tipOf(i); return !t ? 1 : t.edge > 0 ? 1.25 + 0.6 * grip(t, now) : 0.8; };
+export const bite = (i, now) => { const t = tipOf(i), g = grain(i), hand = woodOf(i) ? Math.max(0.75, 1.1 - 0.45 * Math.max(0, g.weight - 1)) * (0.7 + 0.3 * g.straight) : 1; return (!t ? 1 : t.edge > 0 ? 1.25 + 0.6 * grip(t, now) : 0.8) * hand; }; // a heavy one is slow to jab with
 
 const SHOOT = /\b(shoot\w*|shot|loose (?:it|the|an|one)|let (?:it |the arrow |an arrow |one )?(?:fly|go)|fire (?:it|the|an|one|at)|send (?:it|the|an|one)|draw\w*|aim\w*)\b/i, THROW = /\b(throw\w*|hurl\w*|cast|fling\w*|toss\w*)\b/i, MAKING = /\b(tie|bind|lash|fasten|fix|attach|carve|whittle|sharpen|glue|make (?:a|an|the|another)|picture|drawing|spin\w*|twirl\w*|drill\w*|rub\w*|smok\w*|embers?|(?:light|make|start) (?:a )?fire|across|pluck\w*|hum\w*|sounds?|notes?|music)\b/i;
 const QUILL = /\b(quill|hedgehog|frog|visitor|somebody|someone)\b/i, BEAST = /\b(birds?|jay|gull|crow|robin|wren|owl|heron|ducks?|hares?|rabbits?|mouse|mice|voles?|fox|deer|squirrel|snails?|beetles?|fl(?:y|ies)|moths?|butterfl\w+|fish|crabs?|animals?|creatures?)\b/i;
@@ -68,13 +74,18 @@ export function work(m, req, items, targets, weather, now, rnd = Math.random) {
   const mark = targets.find((t) => t.type !== 'fire'), name = mark ? bare(mark.name) : (/\bat (?:the|a|an|my|that|some) ((?:\w+ ){0,2}?\w+?)(?=$|[,.;]| (?:to|and|from|with|by|on|so|until)\b)/i.exec(said) || [])[1] || null, what = isArrow(dart) ? 'arrow' : isSpear(dart) ? 'spear' : 'stick';
   if (BEAST.test(name || '') || (!name && BEAST.test(said))) return R(`${shoot ? 'The cord hummed' : 'It left his hand'}, and whatever he had been looking at was already somewhere else. The ${what} stood in the ground where it had been.`);
   const tip = tipOf(dart), plume = feathered(dart), wind = (Number(weather.windKmh) || 0) > 30;
+  const g = grain(dart), B = shoot ? grain(bow) : null;
+  if (shoot && B.spring < 0.4 && rnd() < 0.6) return R(`The bow hardly gave when he drew it, and the arrow hopped off the cord and lay down a few steps in front of him.`);
   // a bare stick has no weight in front and nothing to hold its tail straight
   if (shoot && !plume && rnd() < 0.75) return R(tip ? `It went off with its head down and its tail swinging round after it, and hit the ground side on, not far off.` : `It went end over end like a thrown twig, and came down flat.`);
-  const skill = 1 - Math.exp(-n / 14), chance = Math.min(0.85, (0.1 + 0.6 * skill) * (shoot ? 1.1 : 1) * (tip ? 1.15 : 0.9) * (wind ? 0.6 : 1)), hit = !!name && rnd() < chance;
+  const skill = 1 - Math.exp(-n / 14), chance = Math.min(0.85, (0.1 + 0.6 * skill) * (shoot ? 0.7 + 0.5 * B.spring : 1) * (0.55 + 0.5 * g.straight) * (shoot ? (g.weight > 1.3 ? 0.7 : 1) : g.weight < 0.8 ? 0.7 : g.weight > 1.1 && g.weight < 1.4 ? 1.1 : 1) * (tip ? 1.15 : 0.9) * (wind ? (g.weight < 0.8 ? 0.4 : g.weight > 1.1 ? 0.75 : 0.6) : 1)), hit = !!name && rnd() < chance;
   const hard = hit && /\b(stone|rock|cairn|boulder|wall|slab|pebble|shrine)\b/i.test(name), k = hit || rnd() < 0.3 ? knock(dart, now, rnd, hard) : null, edit = k ? { [dart.id]: k.patch } : {}, after = !k ? '' : k.off ? ` When he ${hit ? 'pulled it out' : 'picked it up'} there was nothing on the end of it.` : k.dull ? ' The edge of the stone has gone.' : '';
   const back = k && k.off && !tip.small && rnd() < 0.6 ? [{ name: 'a sharp flint flake', note: 'struck off a piece of flint. It has a thin, sharp edge', traits: ['sharp', 'hard', 'brittle'], wet: 5 }] : [];
+  // soft wood does not take a hard stop
+  if (hit && rnd() < (1 - g.tough) * (hard ? 0.5 : 0.12)) return R(`It went straight, and struck the ${name}, and the shaft broke across behind the front of it.${tip && !tip.small ? ' The stone was still whole when he unwound it.' : ''}`, { used: [dart.id], made: tip && !tip.small ? [{ name: 'a sharp flint flake', note: 'struck off a piece of flint. It has a thin, sharp edge', traits: ['sharp', 'hard', 'brittle'], wet: 5 }] : [] });
+  const way = g.weight > 1.3 ? ' It dropped sooner than he had thought it would.' : g.weight < 0.8 ? ' It wavered in the air like a blown straw.' : g.straight < 0.8 ? ' It wagged from side to side as it went.' : '';
   if (hit) return R(`${shoot ? 'The cord hummed against his arm, and the arrow went' : `The ${what} went`} straight${plume && shoot ? ', turning a little as it flew' : ''}. ${hard ? `It struck the ${name} with a crack and sprang off.` : tip && tip.edge > 0 ? `It went into the ${name} and stood there, shaking.` : `It knocked against the ${name} and dropped.`}${after}${back.length ? ' He felt about in the grass until he found the stone.' : ''}`, { edit, made: back });
   if (!name) return R(`${shoot ? 'The cord hummed, and the arrow' : `The ${what}`} went up and over and came down a long way off, and he had to go and look for it.${after}`, { edit, made: back });
   if (shoot && rnd() < 0.12) return R(`It went wide of the ${name} and into the long stuff behind. He looked until he had looked everywhere twice.`, { used: [dart.id] });
-  return R(`It went ${wind ? 'straight until the wind got hold of it, and then past' : rnd() < 0.5 ? 'over' : 'past'} the ${name}${shoot ? ', and the cord stung the inside of his arm' : ' and slid along the ground'}. He walked after it and brought it back.${after}`, { edit, made: back });
+  return R(`It went ${wind ? 'straight until the wind got hold of it, and then past' : rnd() < 0.5 ? 'over' : 'past'} the ${name}${shoot ? ', and the cord stung the inside of his arm' : ' and slid along the ground'}.${way} He walked after it and brought it back.${after}`, { edit, made: back });
 }

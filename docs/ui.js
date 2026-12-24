@@ -1,16 +1,16 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzzn';
-import { makeSound } from './sound.js?v=20261221zzzzzzzn';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzzzn';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzn';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzn';
-import { dialText } from './dial.js?v=20261221zzzzzzzn';
-import { renderWho } from './whoshere.js?v=20261221zzzzzzzn';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzn';
-import { renderArt } from './art.js?v=20261221zzzzzzzn';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzn';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzn';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzzo';
+import { makeSound } from './sound.js?v=20261221zzzzzzzo';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzzzo';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzo';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzo';
+import { dialText } from './dial.js?v=20261221zzzzzzzo';
+import { renderWho } from './whoshere.js?v=20261221zzzzzzzo';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzo';
+import { renderArt } from './art.js?v=20261221zzzzzzzo';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzo';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzo';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -151,7 +151,7 @@ function renderMind() {
   feel.append(el('p', '', `${feeling({ needs, chill: needs.warm })}, and ${N.word}`));
   const row1 = el('div', 'mrow'); row1.append(el('span', '', 'happiness'), meter(happy, happy > 55 ? '#6aa88a' : happy > 35 ? '#d6a74f' : '#c9684f'), el('b', '', `${happy}`));
   const row2 = el('div', 'mrow'); row2.append(el('span', '', 'stress'), meter(stress, stress < 30 ? '#6aa88a' : stress < 55 ? '#d6a74f' : '#c9684f'), el('b', '', `${stress}`));
-  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of its needs ${low > 1 ? 'are' : 'is'} running low.` : 'Nothing is running low right now.'), ...(N.why.length ? [el('p', 'quiet', `On his nerves: ${N.why.join('; ')}.`)] : []));
+  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of its needs ${low > 1 ? 'are' : 'is'} running low.` : 'Nothing is running low right now.'), ...(N.why.length ? [el('p', 'quiet', `On his nerves: ${N.why.join('; ')}.`)] : []), ...(live && live.hurts && live.hurts.now.length ? [el('p', 'quiet', `Hurt: ${live.hurts.now.map((h) => h.text).join('; ')}.`)] : []));
   view.append(feel);
 
   const pri = el('div', 'entry');
