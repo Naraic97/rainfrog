@@ -91,12 +91,12 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 // and not only read about. One at a time, once each, and never more than a dozen a day.
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
-  const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
+  const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name, i.note), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
   const want = (i) => !i.art && !drawnKind(i.name) && !known(i) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
   const it = old || (m.out || []).find(want) || (m.pack || []).find(want) || [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && stale(i));
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
-  const hand = stale(it) ? null : handParts(it.name);
+  const hand = stale(it) ? null : handParts(it.name, it.note);
   if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model, handDrawn: true }), handDesignAt: now }; }
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;

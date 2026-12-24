@@ -40,6 +40,7 @@ import * as fish from './fish.js';
 import * as drums from './drumhead.js';
 import * as shelter from './shelter.js';
 import * as joined from './joined.js';
+import * as points from './points.js';
 import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { asFeel } from './feel.js';
 import { comesBack, readLines, asideLines } from './remember.js';
@@ -1468,12 +1469,12 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   // what he names in what he means to do, and which stands right there, is there to be worked on as well
   if (targets.some((x) => x.type === 'made')) for (const c of (m.creations || []).filter((c) => c.name && c.kind !== 'plant' && Math.hypot(c.x - here.x, c.z - here.z) < 5 && !targets.some((x) => x.id === c.id)).sort((a, b) => Math.hypot(a.x - here.x, a.z - here.z) - Math.hypot(b.x - here.x, b.z - here.z))) { const w = String(c.name).toLowerCase().split(/\s+/).at(-1); if (targets.length < 3 && !targets.some((x) => String(x.name).toLowerCase().endsWith(w)) && new RegExp(`\\b${w.replace(/[^a-z]/g, '')}s?\\b`, 'i').test(req.intent)) targets.push({ type: 'made', id: c.id, name: c.name, c, x: c.x, z: c.z }); }
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
-  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || kindle.work(req, can.items, trial.MAX_PACK - (m.pack || []).length) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
+  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || kindle.work(req, can.items, trial.MAX_PACK - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
   const tree = mended || salted || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, trial.MAX_PACK - (m.pack || []).length, here) : null;
   ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
-  try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(x, can.items, lot, req); } } catch { /* the island is quiet this time */ }
+  try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(points.join(x, can.items, { ...req, now }), can.items, lot, req); } } catch { /* the island is quiet this time */ }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || (burnt.made || []).length)) v.what = burnt.fact; }
@@ -1483,6 +1484,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const spent = lot && lot.k && (v.usedUp || []).includes(lot.id) ? lot : null; if (spent) v = { ...v, usedUp: v.usedUp.filter((x) => x !== lot.id) };
   const t = trial.applyTry(m, req, can.items, v, now); if (spent) t.pack = t.pack.flatMap((i) => (i.id !== spent.id ? [i] : [sticks.fewer(i, spent.k, spent.left ? { woods: spent.left } : {})].filter(Boolean)));
   if (t.what !== v.what) v = { ...v, what: t.what };
+  if (v.points) t.pack = points.settleIn(t.pack, t.made, v.points);
   if (v.joined) t.pack = t.pack.map((i) => (i.id === v.joined.id ? { ...i, name: v.joined.name } : i));
   let o = { ...m, pack: t.pack, packNext: t.packNext, tryAt: t.tryAt, tries: t.tries };
   if (axe) {
@@ -1503,6 +1505,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (salted.plant) { const q = salted.plant; o = { ...o, creations: o.creations.map((c) => (c.id !== q.id ? c : q.fresh ? { ...c, watered: now } : q.fed ? { ...c, fed: q.fed } : salt.plantSalted(c, now, q.salted))) }; }
     if (salted.head) o = { ...o, creations: o.creations.map((c) => (c.id === salted.head.id ? { ...c, skin: salted.head.skin } : c)) };
     if (salted.pool) o = { ...o, pool: salted.pool }; if (salted.wets) o = { ...o, water: Math.min(100, (Number.isFinite(o.water) ? o.water : fresh.START) + salted.wets), dryNow: null };
+    if (salted.shots) o = { ...o, shots: salted.shots };
     if (salted.belly) { needs.belly = Math.min(100, needs.belly + salted.belly); }
     if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && (o.out || []).filter((x) => x.place !== 'burrow').length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
     if (salted.tint) o = { ...o, fires: o.fires.map((f) => (f.id === salted.tint ? { ...f, tint: now + 12 * 60_000 } : f)) };
