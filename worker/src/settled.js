@@ -17,6 +17,9 @@ export function settledLines(sim, m, now) {
   if (T.length === 5 && round.length) out.push(`The same things have been in nearly every thought you have had lately: ${round.join(', ')}. You have been over them, and nothing about them has changed since. There is no need to say them again.`);
   return out;
 }
+// once: he wrote "(none)" to look up, and the cafe opened a page called None. What he "took" from it is not something he learned
+const notRead = (l) => l.by === 'page' && /^None: Nothing new from the cafe\b/.test(l.text || '');
+export const letGoNone = (m) => ((m.lessons || []).some(notRead) ? { ...m, lessons: m.lessons.filter((l) => !notRead(l)) } : m);
 // once: a page's "I have not heard it" is let go when he has
 export function letGo(sim, m) {
   const h = m.heardHere || {}; if (!h.leaves) return m; const stale = (l) => /\brain on leaves\b/i.test(l.text || '') && /\b(until i have|not heard|only read|do not know what)\b/i.test(l.text || ''), old = (l) => /^Rain on leaves is a sound he has heard/.test(l.text || ''), P = m.pendingLookup && KNOWN.some(([id, re]) => h[id] && re.test(m.pendingLookup.topic || ''));

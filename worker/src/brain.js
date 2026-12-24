@@ -706,7 +706,7 @@ export function readReply(text, maxSteps = 5) {
   const draw = artwork.parseDraw(section('DRAW')), play = tunes.readPlay(section('PLAY'));
   const placeName2 = readName(section('NAME'));
   const codeReq = parseCode(section('CODE'));
-  const lookups = mind.parseLookups(section('LOOK UP')).filter((x) => !/^(none|no|nothing)\.?$/i.test(x)), lookup = lookups[0] || null;
+  const lookups = mind.parseLookups(section('LOOK UP')), lookup = lookups[0] || null;
   const gl = section('GATHER').split('\n')[0].split('|').map((x) => x.trim());
   const gather = gl[0] && gl[1] && !/^(none|no|nothing)\b/i.test(gl[0]) ? { where: gl[0].toLowerCase().replace(/^near\s+/, '').replace(/^(at|in|on)\s+/, '').replace(/^the\s+/, '').replace(/\s+/g, ''), name: cleanName(gl.slice(1).join(' ')) } : null;
   const madeId = (x) => { const mm = /^\W*(c[a-z0-9]{7,11})\b/i.exec(String(x || '')); return mm ? mm[1].toLowerCase() : null; };

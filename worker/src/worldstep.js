@@ -36,7 +36,7 @@ import { screenStep, wallsOf, wishStep } from './shelter.js';
 import { thingsOf } from './brain.js';
 import { joinStep } from './joined.js';
 import { hearStep } from './hearing.js';
-import { letGo } from './settled.js';
+import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
 import { thirstStep, rainIn } from './fresh.js';
 import { fishStep } from './fish.js';
@@ -109,7 +109,7 @@ export const SYSTEMS = [
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
   ['stray', (sim, m, now, o) => strayStep(sim, m, now, o.rnd)],
   ['hearing', (sim, m, now) => hearStep(sim, m, now)],
-  ['let go', (sim, m) => letGo(sim, m)],
+  ['let go', (sim, m) => letGo(sim, letGoNone(m))],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
   ['heron', (sim, m, now, o) => heronStep(sim, m, now, o.rnd)],
