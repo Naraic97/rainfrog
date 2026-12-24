@@ -50,9 +50,9 @@ export function render(s, v, dur = 0.4, sr = 44100, vary = 0) {
   } else if (K === 'struck') { o = make(1.6); const f = (v === 'd' ? 205 : 330) / z * wall[0] * wob; [1, 1.83, 2.71, 4.2].forEach((r, i) => ring(o, sr, f * r, [0.8, 0.3, 0.16, 0.08][i], (0.05 + 0.3 * wall[1]) / (1 + i * 0.8) * (1 - 0.6 * slack))); hiss(o, sr, R, 1100, 1, 0.6, 0.009); }
   else if (K === 'shell' && s.stuff === 'clay') { // clay that has only dried and never been in a fire hardly sounds at all: a dead pat, a little grit, and a crumb or two coming away
     o = make(0.3); const rim = v !== 'd', low = (1 - 0.3 * slack) * (0.92 + (s.tune % 100) / 620) * wob / z, dry = 1 - 0.85 * slack;
-    hiss(o, sr, R, (rim ? 900 : 380) * low, 0.6, 1, rim ? 0.005 : 0.011, { attack: 0.0025 }); hiss(o, sr, R, (rim ? 2100 : 1000) * low, 0.5, (rim ? 0.3 : 0.12) * dry, 0.004, { attack: 0.0012 });
+    hiss(o, sr, R, (rim ? 900 : 520) * low, 0.6, 1, rim ? 0.005 : 0.011, { attack: 0.0025 }); hiss(o, sr, R, (rim ? 2100 : 1000) * low, 0.5, (rim ? 0.3 : 0.12) * dry, 0.004, { attack: 0.0012 });
     for (let k = 0; k < 4; k++) hiss(o, sr, R, 1200 + 1300 * R(), 1.5, (0.02 + 0.05 * R()) * dry, 0.0025, { at: 0.016 + 0.036 * R() });
-    const soft = 1 - Math.exp(-TAU * (rim ? 1500 : 750) / sr); let a = 0, b = 0; for (let i = 0; i < o.length; i++) { a += soft * (o[i] - a); b += soft * (a - b); o[i] = b; } // it takes the edge off everything
+    const soft = 1 - Math.exp(-TAU * (rim ? 1500 : 950) / sr); let a = 0, b = 0; for (let i = 0; i < o.length; i++) { a += soft * (o[i] - a); b += soft * (a - b); o[i] = b; } // it takes the edge off everything
   }
   else if (K === 'shell') { // no skin, so nothing that swings and no note to it: a finger on a thick wall that stops almost as soon as it starts. Several ways of ringing at odd distances, none of them the main one, and damp clay swallows most of that too
     o = make(0.3); const rim = v !== 'd', f = (rim ? 1180 : 430) / z * wall[0] * wob * (0.94 + (s.tune % 100) / 830) * (1 - 0.3 * slack), long = (rim ? 0.0065 : 0.013) * (0.6 + 1.2 * wall[1]) * (1 - 0.55 * slack), grit = 1 - 0.75 * slack;
