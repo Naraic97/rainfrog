@@ -1559,7 +1559,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   }
   let needs = { ...sim.needs };
   if (burnt && burnt.jet) { const g = blast.fountain(sim, o, burnt.jet.fire, burnt.jet.k, now); o = g.m; needs = g.needs; }
-  if (burnt && burnt.bang) { const g = blast.go(sim, o, burnt.bang.fire, burnt.bang.k, burnt.bang.back, now); o = g.m; needs = g.needs; }
+  if (burnt && burnt.bang) { const g = blast.go(sim, o, burnt.bang.fire, burnt.bang.k, burnt.bang.back, now, Math.random, burnt.bang.shot); o = g.m; needs = g.needs; }
   if (brewed) { o = { ...o, pack: o.pack.map((i) => (brewed.edit[i.id] ? { ...i, ...(fresh.isFresh(i) ? { sea: undefined } : {}), ...brewed.edit[i.id] } : i)) }; if (brewed.belly) needs.belly = Math.min(100, needs.belly + brewed.belly); if (brewed.dose) o = brew.drank(o, now, brewed.dose); }
   if (salted) {
     o = { ...o, pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && salted.made.find((x) => x.name === i.name); return g ? { ...i, salt: g.salt, model: g.model, wet: g.wet, ...(g.kept || {}) } : salted.edit[i.id] ? { ...i, ...salted.edit[i.id] } : i; }) };

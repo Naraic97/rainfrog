@@ -1,5 +1,6 @@
 // One round of the island with no thinking in it: every system, in order, each in its own slot (steady.js). To add a system, add a line here.
 // The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
+import { shoveStep } from './blast.js';
 import { roundStep } from './clayround.js';
 import { musicStep } from './tunes.js';
 import { meantStep, unread, dryTests } from './meant.js';
@@ -85,6 +86,7 @@ export const SYSTEMS = [
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],
   ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],
   ['the sea', (sim, m, now, o) => crossingStep(sim, m, now, o.rnd)],
+  ['the push of a bang', (sim, m, now) => shoveStep(sim, m, now)],
   ['wild places', (sim, m, now) => wildStep(sim, m, now)],
   ['notes', (sim, m, now) => routeNotes(m, now)],
   // names that were once cut off in the middle of a word
