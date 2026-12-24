@@ -1,24 +1,24 @@
 {
- "t": 1798121037625,
+ "t": 1798122098129,
  "pos": {
-  "x": 10.85,
-  "z": 1.81
+  "x": 6.56,
+  "z": -4.11
  },
- "yaw": 1.7508931590167498,
+ "yaw": 1.8177330110331236,
  "needs": {
-  "belly": 86.09974725613053,
-  "rest": 85.31085376756458,
-  "social": 96.40237301432295,
+  "belly": 80.20805836724162,
+  "rest": 83.73098361036519,
+  "social": 92.4745804217303,
   "curiosity": 100,
-  "comfort": 92.23346264309355
+  "comfort": 89.67254455769861
  },
  "cooldowns": {
   "berrybush:pick": 1798117983286.683,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798120543332.9543,
-  "wander": 1798120815314.118,
-  "think": 1798119307488.1304,
+  "wander": 1798122251728.0706,
+  "think": 1798123276158.1492,
   "workshop:workbench": 1798118541671.5515,
   "bugpatch:feed": 1798124523508.1316,
   "cafe:browse": 1798120022240.0198,
@@ -26,184 +26,137 @@
  },
  "queue": [
   {
-   "a": "say",
-   "text": "Quill, what are the tall ones' coverings? I asked before, and I would like to know."
-  },
-  {
-   "a": "go",
-   "place": "hill"
-  },
-  {
-   "a": "wait",
-   "minutes": 1
-  },
-  {
    "a": "go",
    "place": "workshop"
   },
   {
-   "a": "wander"
+   "a": "use",
+   "place": "workshop"
+  },
+  {
+   "a": "think",
+   "text": "I will listen to the rain drum and the crude pot's hole again in daylight."
+  },
+  {
+   "a": "say",
+   "text": "Quill, what are the tall ones' coverings? I will ask once more and then let it be."
   }
  ],
  "recent": [
+  "go",
+  "wander",
+  "go",
   "think",
   "go",
   "go",
-  "go",
-  "go",
-  "go",
-  "go",
-  "wander"
+  "wander",
+  "use:workshop"
  ],
  "act": {
-  "kind": "wander",
-  "place": null,
+  "kind": "use",
+  "place": "workshop",
   "segs": [
    {
     "k": "walk",
-    "start": 1798120887971.012,
-    "end": 1798120891297.4487,
+    "start": 1798122037371.204,
+    "end": 1798122039279.8823,
     "from": {
-     "x": 10.85,
-     "z": 1.81
+     "x": 6.56,
+     "z": -4.11
     },
     "to": {
-     "x": 8.726248566129055,
-     "z": 5.189872941545116
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
     }
    },
    {
     "k": "walk",
-    "start": 1798120891297.4487,
-    "end": 1798120892297.4487,
+    "start": 1798122039279.8823,
+    "end": 1798122040696.549,
     "from": {
-     "x": 8.726248566129055,
-     "z": 5.189872941545116
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
     },
     "to": {
-     "x": 9.008309405656615,
-     "z": 5.842332087134135
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798122040696.549,
+    "end": 1798122048362.639,
+    "from": {
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    },
+    "to": {
+     "x": -5.066149613865876,
+     "z": 1.9067118430276269
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798122048362.639,
+    "end": 1798122051937.837,
+    "from": {
+     "x": -5.066149613865876,
+     "z": 1.9067118430276269
+    },
+    "to": {
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     }
    },
    {
     "k": "do",
-    "start": 1798120892297.4487,
-    "end": 1798120937297.4487,
+    "start": 1798122051937.837,
+    "end": 1798122531937.837,
     "at": {
-     "x": 9.008309405656615,
-     "z": 5.842332087134135
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
+    "planned": 480000,
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "curiosity": 1.5
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798120937297.4487,
-    "end": 1798120939805.5117,
-    "from": {
-     "x": 9.008309405656615,
-     "z": 5.842332087134135
+     "curiosity": 22,
+     "comfort": 4
     },
-    "to": {
-     "x": 7.900861798419038,
-     "z": 8.640850767586262
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798120939805.5117,
-    "end": 1798120984805.5117,
-    "at": {
-     "x": 7.900861798419038,
-     "z": 8.640850767586262
-    },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
-    "restores": {
-     "curiosity": 1.5
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798120984805.5117,
-    "end": 1798120985805.5117,
-    "from": {
-     "x": 7.900861798419038,
-     "z": 8.640850767586262
-    },
-    "to": {
-     "x": 7.295886171337419,
-     "z": 8.215372964905463
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798120985805.5117,
-    "end": 1798120987970.1924,
-    "from": {
-     "x": 7.295886171337419,
-     "z": 8.215372964905463
-    },
-    "to": {
-     "x": 4.790529157232717,
-     "z": 7.529224647266676
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798120987970.1924,
-    "end": 1798121032970.1924,
-    "at": {
-     "x": 4.790529157232717,
-     "z": 7.529224647266676
-    },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
-    "restores": {
-     "curiosity": 1.5
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798121032970.1924,
-    "end": 1798121035086.3186,
-    "from": {
-     "x": 4.790529157232717,
-     "z": 7.529224647266676
-    },
-    "to": {
-     "x": 2.4427112271896827,
-     "z": 8.496724631018333
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798121035086.3186,
-    "end": 1798121080086.3186,
-    "at": {
-     "x": 2.4427112271896827,
-     "z": 8.496724631018333
-    },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
-    "restores": {
-     "curiosity": 1.5
-    },
-    "cooldownKey": "wander",
-    "cooldownMs": 480000
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798120887971.012,
-  "end": 1798121080086.3186,
+  "start": 1798122037371.204,
+  "end": 1798122531937.837,
   "intent": {
-   "a": "wander"
+   "a": "use",
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -217,14 +170,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798120590332,
+  "at": 1798121827938,
   "kind": "partly",
   "code": 2,
-  "tempC": 10.2,
+  "tempC": 10.1,
   "rainMm": 0,
   "windKmh": 14,
-  "windFrom": 310,
-  "cloud": 47,
+  "windFrom": 315,
+  "cloud": 49,
   "day": true,
   "humidity": 66,
   "own": true
@@ -260,7 +213,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798121026862,
+   "watered": 1798122078686,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -314,7 +267,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 16.9,
+    "wet": 16.7,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -717,14 +670,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798121026862,
+   "watered": 1798122078686,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 46.189017325120695,
+   "grown": 46.568128228836564,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798121026862,
+   "grownAt": 1798122078686,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1566,7 +1519,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 11.8,
+    "wet": 11.6,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1696,7 +1649,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 11.8,
+    "wet": 11.6,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1762,12 +1715,12 @@
    "name": "drum sounds"
   },
   {
-   "key": "flint",
-   "name": "flint"
-  },
-  {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins"
+  },
+  {
+   "key": "flint",
+   "name": "flint"
   },
   {
    "key": "drip sounds",
@@ -1778,16 +1731,20 @@
    "name": "drip and ripple sounds"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "clay setting",
    "name": "clay setting"
   },
   {
+   "key": "calls",
+   "name": "calls"
+  },
+  {
    "key": "vines and fibres",
    "name": "vines and fibres"
+  },
+  {
+   "key": "stone walls",
+   "name": "stone walls"
   },
   {
    "key": "hide and skin softening",
@@ -1796,10 +1753,6 @@
   {
    "key": "plant fibres",
    "name": "plant fibres"
-  },
-  {
-   "key": "stone walls",
-   "name": "stone walls"
   },
   {
    "key": "drum tuning",
@@ -1834,6 +1787,10 @@
    "name": "knots and lashing"
   },
   {
+   "key": "charcoal",
+   "name": "charcoal"
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles"
   },
@@ -1862,10 +1819,20 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.6335068359308043,
+ "flow": 0.63,
  "qctx": {
   "home": null,
-  "doing": null
+  "doing": {
+   "kind": "errand",
+   "where": "bugpatch",
+   "x": -3.1,
+   "z": 6.55,
+   "start": 1798121391447,
+   "end": 1798122161320.5269,
+   "mode": "forage",
+   "label": "seeing to something he has been meaning to do",
+   "text": "I will go down the bank to the wet oak, pull the loose bark back with my nose until I find the beetle, and then come home to add more leaves to the nest."
+  }
  },
  "ate": [
   "log",
@@ -1876,12 +1843,12 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 79,
+ "chill": 84,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream"
  ],
- "strain": 5,
+ "strain": 10,
  "walls": [
   {
    "x": -3.18,
@@ -1931,13 +1898,13 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 617.12,
+   "xp": 619.12,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 485.1,
+   "xp": 487.1,
    "level": 5
   },
   {
@@ -1949,13 +1916,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 429.52,
+   "xp": 431.52,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 407.12,
+   "xp": 409.12,
    "level": 5
   },
   {
@@ -1967,7 +1934,13 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 320.2,
+   "xp": 322.2,
+   "level": 5
+  },
+  {
+   "key": "rawhide and drum skins",
+   "name": "rawhide and drum skins",
+   "xp": 283.9,
    "level": 5
   },
   {
@@ -1977,33 +1950,27 @@
    "level": 5
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins",
-   "xp": 281.9,
-   "level": 5
-  },
-  {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 251.4,
+   "xp": 253.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 250,
+   "xp": 252,
    "level": 5
+  },
+  {
+   "key": "clay setting",
+   "name": "clay setting",
+   "xp": 163.6,
+   "level": 4
   },
   {
    "key": "calls",
    "name": "calls",
    "xp": 157.6,
-   "level": 4
-  },
-  {
-   "key": "clay setting",
-   "name": "clay setting",
-   "xp": 153.6,
    "level": 4
   },
   {
@@ -2013,9 +1980,15 @@
    "level": 4
   },
   {
+   "key": "stone walls",
+   "name": "stone walls",
+   "xp": 114.5,
+   "level": 4
+  },
+  {
    "key": "hide and skin softening",
    "name": "hide and skin softening",
-   "xp": 107.6,
+   "xp": 109.6,
    "level": 4
   },
   {
@@ -2025,15 +1998,9 @@
    "level": 4
   },
   {
-   "key": "stone walls",
-   "name": "stone walls",
-   "xp": 106.5,
-   "level": 4
-  },
-  {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 86.7,
+   "xp": 88.7,
    "level": 3
   },
   {
@@ -2079,6 +2046,12 @@
    "level": 1
   },
   {
+   "key": "charcoal",
+   "name": "charcoal",
+   "xp": 8,
+   "level": 1
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles",
    "xp": 6,
@@ -2091,5 +2064,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798121049697
+ "plannedAt": 1798122115655
 }

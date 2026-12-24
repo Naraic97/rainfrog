@@ -1,139 +1,6 @@
 {
  "events": [
   {
-   "t": 1798111913574.8035,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798112093574.8035,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798112127482.758,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798112231390.7126,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the wind",
-   "text": null
-  },
-  {
-   "t": 1798112591390.7126,
-   "kind": "work",
-   "place": null,
-   "label": "going over his things by feel",
-   "text": null
-  },
-  {
-   "t": 1798112831390.7126,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798112831390.7126,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798112951390.7126,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798112971390.7126,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798113070804,
-   "kind": "make",
-   "label": "left a small hand drum and A small piece of charcoal in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798113070804,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798113095804,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for reminding me."
-  },
-  {
-   "t": 1798113101804,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I am putting the drum and the charcoal down in the burrow now, and the feather will go to the workshop when there is light."
-  },
-  {
-   "t": 1798113111644,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798113111644,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798113245125,
-   "kind": "talk",
-   "label": "Quill answered what he was told",
-   "text": "Castle? Knight? I don't know either word, and Mizzle has been sitting in the wet too long if they think my nest is one. It's dry oak leaves and it smells of them, which is more than most places round here can say. What's a knight, anyway? Sounds like something that would walk on my leaves."
-  },
-  {
-   "t": 1798113482089,
-   "kind": "make",
-   "label": "went back for a tuft of brown fur, left by the berry bush about 6 days ago: it is dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798113483286.683,
-   "kind": "work",
-   "place": null,
-   "label": "picking something up",
-   "text": null
-  },
-  {
-   "t": 1798113508286.683,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the note."
-  },
-  {
-   "t": 1798113514286.683,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I have not heard the word 'composting', so I will look it up at the cafe before I decide what to do with the seeds, dung and sticks."
-  },
-  {
    "t": 1798113524846.683,
    "kind": "say",
    "place": null,
@@ -782,6 +649,132 @@
    "place": null,
    "label": "wandering about",
    "text": null
+  },
+  {
+   "t": 1798121080086.3186,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798121080086.3186,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings, the ones they wear? Have you seen one up close?"
+  },
+  {
+   "t": 1798121087206.3186,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798121116158.1492,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If Quill knows the violet mushrooms, I will ask whether they are safe to touch before I go near.\""
+  },
+  {
+   "t": 1798121476158.1492,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings? I asked before, and I would like to know."
+  },
+  {
+   "t": 1798121482798.1492,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798121502798.1492,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798121539664.202,
+   "kind": "refused",
+   "text": "you are only just back from a wander"
+  },
+  {
+   "t": 1798121539664.202,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798121577012.5696,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798121578370,
+   "kind": "make",
+   "label": "set some sticks and twigs, some sticks and twigs, some sticks and twigs, a bundle of reeds and a bundle of reeds down on the workshop shelf to keep them safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798121578370,
+   "kind": "refused",
+   "text": "MAKE: \"(none)\" is not something you can make"
+  },
+  {
+   "t": 1798121578370,
+   "kind": "refused",
+   "text": "TAKE APART: you have nothing of that name to take apart"
+  },
+  {
+   "t": 1798121771728.0706,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small piece of charcoal",
+   "text": null
+  },
+  {
+   "t": 1798121827938,
+   "kind": "make",
+   "label": "tried rub the small piece of charcoal across the crude clay pot's walls, to see whether it leaves a dark mark…",
+   "text": "He rubs the dry charcoal fragment along the outside of the soft clay pot, and its dust and grit drag dark grey streaks across the wet walls. The marks sink into the damp surface and show clearly, and the charcoal comes away a little shorter and more crumbled at its edge."
+  },
+  {
+   "t": 1798121891924,
+   "kind": "skill",
+   "label": "got better at charcoal (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798122029051.204,
+   "kind": "refused",
+   "text": "nobody is visiting right now"
+  },
+  {
+   "t": 1798122029051.204,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, what are the tall ones' coverings? I have asked before, and if you do not know, I will let it be."
+  },
+  {
+   "t": 1798122037371.204,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798122078686,
+   "kind": "workshop",
+   "label": "Used thin stretched skin to make a rain drum. I spread the thin stretched skin over the open top of the crude clay pot and pulled its edge down tight. I tied it in place with a long tough vine. When I tapped it with one claw, it gave a low, soft drum sound that rolled around inside the pot.",
+   "text": "I felt a little thrill at the sound coming up through my feet, and I wanted to tap it again."
   }
  ]
 }

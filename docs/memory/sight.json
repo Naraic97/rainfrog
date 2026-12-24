@@ -1,16 +1,16 @@
 {
-  "at": 1798120932390,
-  "x": 9.05,
-  "z": 6.37,
-  "yaw": 0.41,
-  "near": "the berry bush",
+  "at": 1798121977485,
+  "x": 6.56,
+  "z": -4.11,
+  "yaw": 1.21,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A grey, rounded rock sits on the left beside a pale green path. A dark green bush fills the middle and right, with a grey tree trunk and leafy tree behind it. Pink flowers and an orange, cup-shaped bloom stand in the front right, and the sky above is pale and mostly empty.",
-    "to your right": "To the right, a tall tree with a pale trunk and a leafy top stands near a small pond edged with grey stones. White and yellow flowers grow by the water, and several pine trees and a wooden hut with a blue roof sit in the distance. An orange flower stands in the front left, with a grey stone at the bottom of the picture.",
-    "behind you": "Behind you, a field of white daisies, orange poppies and thin blue flowers fills the front. A large round green mound rises in the middle, with a grey stone wall at its base and a small purple shape beside it. On the far left, a building with a red and white striped awning sits among trees, and a big grey-green hill with a dense bush fills the top right.",
-    "to your left": "A big dark green bush fills most of the picture, close enough that its leaves look large. Two purple round berries sit on its top, and three red round berries hang on its left edge. A tree with a rounded leafy crown and grey trunk stands at the upper right, and pale sky fills the top.",
-    "above": "This is a top-down view of the whole round island. A blue pond with small"
+    "ahead": "A large dark grey-black rounded shape lies on a tan ledge against a brown wall. A small pale sliver sits on its top right, and a tiny grey pebble lies on the ground nearby. A sprig of olive-green plant shows at the far left edge.",
+    "to your right": "A big dark brown curved wall fills the top of the picture, with a tan ledge curving across the bottom left. Through an opening on the right, a green grassy area shows pink and yellow flowers, small brown clay-coloured mounds, and a few tall green plants. Bright pale sky and a few dark trees are visible in the distance.",
+    "behind you": "Through a bright opening on the left, a green grassy field shows small brown wooden structures, a blue canopy, dark green conifer trees, and clusters of pink and yellow flowers. Dark brown wall fills the upper right, and a tan ledge curves across the foreground.",
+    "to your left": "Dark brown wall fills the background, and a tan ledge curves across the picture. On the ledge sit a small pale tan oval object on the left, a long thin olive-green coil in the middle, and a spiky olive-green leafy clump on the right.",
+    "above": "This is a view from high above the whole island, which is a round green patch. A pond with pale green pads sits at the upper right, and a small pond lies near the centre-lower area. A brown building with a red-and-white striped edge and a yellow circle stands at the upper left, and a blue-grey stream winds along the left edge. Many dark green and light green trees, grey boulders, and scattered small coloured dots fil"
   },
   "made": []
 }
