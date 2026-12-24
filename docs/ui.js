@@ -1,14 +1,14 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzk';
-import { makeSound } from './sound.js?v=20261221zzzzzzk';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzzk';
-import { instrumentNotes, rhythmHits } from './instruments.js?v=20261221zzzzzzk';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzk';
-import { dialText } from './dial.js?v=20261221zzzzzzk';
-import { renderArt } from './art.js?v=20261221zzzzzzk';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzk';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzk';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzl';
+import { makeSound } from './sound.js?v=20261221zzzzzzl';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzzl';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzl';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzl';
+import { dialText } from './dial.js?v=20261221zzzzzzl';
+import { renderArt } from './art.js?v=20261221zzzzzzl';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzl';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzl';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -337,11 +337,11 @@ function renderGifts() {
   }
 }
 
-const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Art', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
+const TABS = [['Mind', renderMind], ['Activity', renderActivity], ['Interests', renderInterests], ['Gifts', renderGifts], ['Art', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })], ['Quill', () => { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }], ['Day log', renderLife], ['Journal', renderJournal], ['Notes', renderNotes], ['World', renderWorld]];
 let current = 0;
 const GIFTS_TAB = 3;
 function show(i) {
-  current = i;
+  stopTune(); current = i;
   [...tabsEl.children].forEach((b, j) => b.classList.toggle('on', j === i));
   TABS[i][1]();
 }
@@ -615,7 +615,7 @@ function buttonSounds(d) {
   } catch {}
 }
 let lastMode = null, lastRain = 0;
-const instrAt = {};
+wireMusic(sound);
 window.addEventListener('frog-say', () => sound.trigger('say'));
 window.addEventListener('rf-rain', (e) => sound.rain && sound.rain(e.detail.r, e.detail.leaves, e.detail.roof));
 window.addEventListener('rf-owl', (e) => sound.hoot && sound.hoot(e.detail));
@@ -630,15 +630,7 @@ window.addEventListener('frog-status', (e) => {
   updateReadFx(live, s);
   if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
   if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
-  // a thing he made that is an instrument: when he is at it, it plays its own sound every so often
-  if (s.mode === 'tinker' && s.thing && s.pattern && sound.enabled && sound.playPattern) {
-    // he chose a rhythm for it: play exactly that, over and over while he is at it
-    const c = ((live && live.creations) || []).find((x) => x.id === s.thing);
-    if (c && Date.now() - (instrAt['p' + c.id] || 0) > 600) { const hits = rhythmHits(c, s.pattern); if (hits.length && sound.playPattern(hits)) instrAt['p' + c.id] = Date.now(); }
-  } else if (s.mode === 'tinker' && s.thing && sound.enabled && sound.playNotes) {
-    const c = ((live && live.creations) || []).find((x) => x.id === s.thing), nowMs = Date.now();
-    if (c && nowMs - (instrAt[c.id] || 0) > 9000 + (c.id.length * 997) % 5000) { const notes = instrumentNotes(c); if (notes) { instrAt[c.id] = nowMs; sound.playNotes(notes); } }
-  }
+  wireMusic.live = live;
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 2500) { renderMind.at = Date.now(); renderMind(); }
   showCafe(s.mode === 'type' || !!s.atScreen);

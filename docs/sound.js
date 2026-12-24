@@ -176,6 +176,7 @@ export function makeSound() {
 
   const api = {
     get enabled() { return enabled; },
+    get audio() { return ac && enabled ? { ac, out: master } : null; }, // for the instruments (synth.js)
     // the small noises of work. f: pitch, q: how pure, len: seconds, v: how loud, ring: a clear note in it as well
     work(name) {
       const W = { clang: [2600, 6, 0.5, 0.16, 1480], clack: [2300, 3, 0.07, 0.3, 0], thock: [520, 4, 0.12, 0.42, 190], scrape: [3100, 1.2, 0.22, 0.09, 0], rub: [1300, 0.9, 0.2, 0.08, 0], thud: [210, 1.5, 0.14, 0.4, 0], squelch: [560, 2.5, 0.16, 0.16, 0], dig: [760, 0.8, 0.2, 0.18, 0], rustle: [4200, 0.7, 0.18, 0.06, 0], splash: [1700, 0.8, 0.26, 0.12, 0], hiss: [5200, 0.5, 0.5, 0.08, 0], crackle: [2900, 5, 0.05, 0.2, 0], breath: [900, 0.6, 0.55, 0.08, 0] }[name];

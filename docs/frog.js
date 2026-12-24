@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzk';
+import { makeFace } from './face.js?v=20261221zzzzzzl';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -168,6 +168,7 @@ export function makeFrog() {
     arms.push({ pivot, side });
   }
 
+  const mInv = new THREE.Matrix4(), reachTo = new THREE.Vector3(), restDir = new THREE.Vector3(), qReach = new THREE.Quaternion();
   // a hand mirror it can hold up (only seen while it is looking in the mirror)
   const handMirror = new THREE.Group();
   handMirror.add(ball(std({ color: 0x9a7634, roughness: 0.5, metalness: 0.4 }), 0.2, [0, 0.2, -0.012], [1, 1, 0.1], [24, 14]));
@@ -537,6 +538,8 @@ export function makeFrog() {
     arm[0].rz -= 0.4 * cur.slump; arm[1].rz -= 0.4 * cur.slump;
     arm[0].rx += -0.25 * cur.slump;
     arm[1].rx += -0.25 * cur.slump;
+    // playing something: his arms go where the music has them, with his foot, his breath and a sway of his whole body in it
+    const M = motion.play; if (M) { const k = M.k; for (const i of [0, 1]) { arm[i].rx *= 1 - k; arm[i].rz *= 1 - k; } rollBody += M.sway * k; pitchBody += (M.bend + M.nod) * k; puff = Math.max(puff, M.puff * k); squash += 0.03 * M.foot * k; mouth *= 1 - k; }
     for (let i = 0; i < 2; i++) {
       const side = arms[i].side;
       // rz below zero swings the arm away from him. Whatever the movement, the hand and forearm are kept outside his round body: the arm
@@ -583,6 +586,8 @@ export function makeFrog() {
     const puffAmt = 0.001 + puff * 1 + cur.talk * (0.35 + 0.35 * Math.sin(t * 9)) * 0.5;
     sac.scale.set(Math.max(0.001, puffAmt) * 1.2, Math.max(0.001, puffAmt), Math.max(0.001, puffAmt) * 0.55);
 
+    // hands that are playing go to the very spot, wherever his body has swayed to: the arm turns from the shoulder and reaches as far as it has to
+    if (M && M.hands && M.k > 0.01) { body.updateMatrix(); mInv.copy(body.matrix).invert(); for (const i of [0, 1]) { const q = arms[i].pivot; reachTo.set(...M.hands[i]).applyMatrix4(mInv).sub(q.position); const far = reachTo.length(); restDir.set(arms[i].side * 0.06, -0.72, 0.1).normalize(); qReach.setFromUnitVectors(restDir, reachTo.divideScalar(far || 1)); q.quaternion.slerp(qReach, M.k); q.scale.y += (clamp(far / 0.74, 0.75, 1.75) - q.scale.y) * M.k; } }
     // feet step while walking
     for (const ft of feet) {
       const kick = Math.sin(stroke + 0.4) * cur.swim;
@@ -594,7 +599,7 @@ export function makeFrog() {
       ft.g.position.x = ft.side * (0.55 + 0.1 * cur.slump);
       ft.g.rotation.y = ft.side * 0.2 * cur.slump;
       ft.g.rotation.x = -0.15 * cur.slump + Math.sin(t * 2.6 + (ft.side > 0 ? 1.7 : 0)) * 0.12 * cur.slump + Math.sin(t * 16 + ft.side) * 0.25 * twitch + Math.sin(t * 2.2 + (ft.side > 0 ? 1.5 : 0)) * 0.22 * cur.bench;
-      ft.g.position.z += 0.2 * cur.bench;
+      ft.g.position.z += 0.2 * cur.bench; if (motion.play && ft.side > 0) { ft.g.rotation.x -= 0.42 * motion.play.foot; ft.g.position.y += 0.05 * motion.play.foot; }
       hipAt.set(ft.side * 0.6, 0.34, 0.3).multiply(body.scale).applyEuler(body.rotation).add(body.position);
       heelAt.set(0, 0.03, -0.2).applyEuler(ft.g.rotation).add(ft.g.position);
       ft.shin.position.copy(hipAt).lerp(heelAt, 0.5);

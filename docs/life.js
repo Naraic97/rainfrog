@@ -825,6 +825,10 @@ function buildAct(s, intent, cap = Infinity) {
     // up to something that stands somewhere, to work at it with his hands
     addWalk(clampIsland({ x: Number(intent.x) || 0, z: Number(intent.z) || 0 }));
     addDo({ ms: Math.min(12, Math.max(0.3, intent.minutes || 6)) * MIN, extra: { use: 'work', ...(intent.hold ? { hold: String(intent.hold), act: intent.act || null } : {}), doing: String(intent.doing || 'working at something').slice(0, 60) } });
+  } else if (intent.a === 'play') {
+    // making music, where he is or beside the thing if it stands somewhere. What he plays goes along with the step, so that whoever looks on sees and hears the same
+    if (Number.isFinite(intent.x)) addWalk(clampIsland({ x: intent.x, z: intent.z })); const P = intent.play || {};
+    addDo({ ms: Math.min(6 * MIN, Math.max(20000, intent.ms || 90000)), extra: { use: 'play', play: P, doing: String(intent.doing || 'making music').slice(0, 90), restores: { comfort: 12, social: 10, curiosity: 12 }, ...(intent.face ? { face: intent.face } : {}) } });
   } else if (intent.a === 'explore') {
     // a long walk: out to where the ground he knows stops, a pause, then on
     const to = wayOut(intent.dir), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
@@ -1202,7 +1206,7 @@ export function pose(state, now) {
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const by = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null); // turned to what he has walked up to
   const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk', play: 'play' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
@@ -1212,7 +1216,7 @@ export function pose(state, now) {
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
     sleeping: seg.use === 'sleep',
     use: seg.use,
-    thing: seg.thing || null,
+    thing: seg.thing || null, ...(seg.play ? { play: { ...seg.play, start: seg.start } } : {}),
     pattern: seg.pattern || null,
   };
   if (seg.use === 'feed') out.hunt = huntAt(seg, now, state.seed);

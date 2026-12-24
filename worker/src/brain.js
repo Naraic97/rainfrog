@@ -45,6 +45,7 @@ import { comesBack, readLines, asideLines } from './remember.js';
 import { noticeLines } from './notice.js';
 import { dialWish } from './spots.js';
 import { roundLines } from './clayround.js';
+import * as tunes from './tunes.js';
 import { unfinishedLines } from './unfinished.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
@@ -545,6 +546,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry && !(m.tryNext || []).length ? [`=== TRY ===  (${now - (m.tryAt || 0) > 3 * 3600_000 && !(m.warm < 46) ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. A try is for something: a thing you need, a thing you are making, or a question you really want the answer to. If you could not say what it is for, leave this out. If your thought says you mean to try a thing, write it here: this is how it happens. You can write up to three goes, one line each, and you do them one after another, each going on from how the last came out. Up to five things in each: from your pack, your workshop or lying about the island, by id (you do not have to pick them up first), something you have just made by its name, or anything out on the island by its name: something you made, a place, the ground, a tree (by its mark, like t12), the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, o4 | what I mean to do with them, and what it is for\n(another go, if you have one in mind)'] : []),
     ...(unnamed(sim) ? [`=== NAME ===  (optional: you have found a place that nobody has named: ${life.PLACES[unnamed(sim)].look}. What will you call it? A few plain words)`, 'what you call it'] : []),
     ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head)', 'wall | claws | what it shows'] : []),
+    ...tunes.playSection(sim, m, now),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
     ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
@@ -642,7 +644,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now);
   for (const l of settledLines(sim, m, now)) parts.push(l);
-  if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m)]) parts.push(l);
+  if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
   return { system, user: parts.join('\n\n') };
 }
@@ -674,7 +676,7 @@ export function readReply(text, maxSteps = 5) {
   const took = section('TOOK').replace(/\s+/g, ' ').trim().slice(0, 420);
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const tryReqs = trial.parseTries(section('TRY')), tryReq = tryReqs[0] || null;
-  const draw = artwork.parseDraw(section('DRAW'));
+  const draw = artwork.parseDraw(section('DRAW')), play = tunes.readPlay(section('PLAY'));
   const placeName2 = readName(section('NAME'));
   const codeReq = parseCode(section('CODE'));
   const lookups = mind.parseLookups(section('LOOK UP')).filter((x) => !/^(none|no|nothing)\.?$/i.test(x)), lookup = lookups[0] || null;
@@ -689,7 +691,7 @@ export function readReply(text, maxSteps = 5) {
   const taste = parseTaste(section('TASTE'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, lookups, draw, placeName2, putDown, putWhere, putWhy, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1616,7 +1618,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const r = readReply(res.text, maxSteps);
   const next = { ...sim };
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
-  if (r.intents.length) { r.intents = noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now); next.queue = r.intents; }
+  if (r.intents.length) { r.intents = noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now).map((s) => tunes.asPlay(sim, m, s, now)); next.queue = r.intents; }
+  if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
   // his reply to the note is what he says; if he gave none, the start of his thought is said instead
@@ -1930,6 +1933,7 @@ export function publicState(sim, m, now) {
     tech: { ...techOf(m), groups: craftsPublic(m) },
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: stockOf(m).map((x) => ({ id: x.id, label: MATERIALS[x.id].label, from: x.from })),
+    music: tunes.publicMusic(sim, m, now),
     pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...drums.item(p), now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text })),
     tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
