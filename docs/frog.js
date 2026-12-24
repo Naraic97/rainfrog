@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzu';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzu';
+import { makeFace } from './face.js?v=20261221zzzzzzzv';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzv';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 

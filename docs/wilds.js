@@ -1,11 +1,11 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzu';
-import { windy } from './breeze.js?v=20261221zzzzzzzu';
-import { wildDice } from './trees.js?v=20261221zzzzzzzu';
-import { PLACES } from './life.js?v=20261221zzzzzzzu';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzu';
-import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzu';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzv';
+import { windy } from './breeze.js?v=20261221zzzzzzzv';
+import { wildDice } from './trees.js?v=20261221zzzzzzzv';
+import { PLACES } from './life.js?v=20261221zzzzzzzv';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzv';
+import { heightAt, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzv';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
