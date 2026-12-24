@@ -46,6 +46,7 @@ import { noticeLines } from './notice.js';
 import { dialWish } from './spots.js';
 import { roundLines } from './clayround.js';
 import * as tunes from './tunes.js';
+import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
@@ -1934,10 +1935,10 @@ export function publicState(sim, m, now) {
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: stockOf(m).map((x) => ({ id: x.id, label: MATERIALS[x.id].label, from: x.from })),
     music: tunes.publicMusic(sim, m, now),
-    pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...drums.item(p), now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text })),
+    pack: (m.pack || []).slice(-MAX_PACK_G).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text })),
     tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: p.model || null, ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, src: p.src || null, note: p.note || null, why: p.why || null, home: p.place === 'burrow', full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
+    out: [...(m.out || []), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, model: look(p).model || null, ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: p.at2, leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, home: p.place === 'burrow', full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),

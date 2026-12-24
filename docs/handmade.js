@@ -1,8 +1,9 @@
 // How a thing made by hand looks. The design says "a box of stone here, a cylinder of sticks there"; this gives each part the shape that stuff really has when somebody
 // with two hands has worked it: worn stones, sticks that bend and taper, thick uneven clay that is hollow if it is a pot, reeds in bundles, skins that sag.
 // Only drawing, the same every time for the same thing. The frog cannot change this file.
-import { blockPart as block } from './blocks.js?v=20261221zzzzzzl';
-import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzl';
+import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzm';
+import { blockPart as block } from './blocks.js?v=20261221zzzzzzm';
+import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzm';
 const TAU = Math.PI * 2;
 const rnd = (s) => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const wave = (x, y, z, s) => Math.sin(x * 2.3 + s * 1.7) * Math.sin(y * 2.9 + s * 2.3) * 0.6 + Math.sin(z * 3.1 + s * 3.1 + x * 1.3) * 0.5 + Math.sin(x * 5.3 - y * 4.1 + z * 4.7 + s) * 0.22;
@@ -190,3 +191,6 @@ export function layOn(THREE, x, z, r, color, heightAt, { lift = 0.03, s = 1, une
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(alpha, 4)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: rough, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(x, 0, z); return m;
 }
+
+// vines, cord, and things that have been tied: drawn from how they really are
+export const ropeThing = (THREE, R) => buildRope(THREE, cleanRope(R), { lump, shadeIt, branch }), ropeOk = cleanRope;

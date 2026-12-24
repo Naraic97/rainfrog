@@ -21,6 +21,7 @@ import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
 import { satBy } from './earful.js';
 export { frequenciesIn };
 import { tidyDesign } from './designcheck.js';
+import { ropeOf, look, noteNow } from './ropes.js';
 import { draw as drawIt, howMade, stuffIn } from './designer.js';
 import { kindOf as drawnKind } from '../../docs/drawn.js';
 import { emptyWorkshop, addOffer, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
@@ -44,6 +45,11 @@ export function peepStep(sim, m, now) {
 
 // ---------- what the objects look like ----------
 // One object at a time, the model designs a small 3D model out of simple shapes. It is only data; the page draws it.
+// what has been done to it that could be seen, and whether it has been drawn since
+const UNSEEN = /^(?:it (?:is|was) )?(?:still )?(?:firm|soft|cool|dry|damp|wet|unchanged|the same|held)\b/i, doneTo = (i) => (i.done || []).map((d) => String(d.now || '')).filter((t) => t && !UNSEEN.test(t)), doneKey = (i) => doneTo(i).join('|').slice(0, 200), stale = (i) => !!doneKey(i) && i.drawnFor !== doneKey(i) && !ropeOf(i) && !i.art && !drawnKind(i.name) && !isMaterialLump(i) && (i.staleTries || 0) < 2;
+const isMaterialLump = (i) => /\b(lump|heap|handful|pile)\b/i.test(i.name || '');
+const since = (i) => (doneKey(i) ? `\nWhat has been done to it since, which has to be seen on it, in the right place and as it would really look: ${doneTo(i).join('; ')}.${i.model && i.model.parts && i.model.parts.length ? ` This is how it looked before. Keep everything that has not changed exactly as it is: ${JSON.stringify({ parts: i.model.parts }).slice(0, 5000)}` : ''}` : '');
+const drawnNow = (i) => (doneKey(i) ? { drawnFor: doneKey(i), staleTries: 0 } : {});
 export async function modelStep(m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < (m.modelAt || 0)) return m;
   const w = m.workshop || emptyWorkshop(m.started || 0);
@@ -54,10 +60,10 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
     const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note) }));
     if (model) return { ...m, workshop: { ...w, items: w.items.map((i) => (i.id === hand.id ? { ...i, model, hand: true, modelRev: MODEL_VERSION } : i)) }, modelAt: now };
   }
-  const item = w.items.find((i) => !drawnKind(i.name) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3);
+  const item = w.items.find((i) => !drawnKind(i.name) && !ropeOf(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
   if (!item) return m;
-  const model = await drawIt(DESIGN_SYSTEM, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}`, item.name, null, env, fetchFn);
-  const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model } : {}), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
+  const model = await drawIt(DESIGN_SYSTEM, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}${since(item)}`, item.name, null, env, fetchFn);
+  const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model, ...drawnNow(i) } : { staleTries: (i.staleTries || 0) + 1 }), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
 
@@ -86,17 +92,17 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
   const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
-  const want = (i) => !i.art && !drawnKind(i.name) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
-  const it = old || (m.out || []).find(want) || (m.pack || []).find(want);
+  const want = (i) => !i.art && !drawnKind(i.name) && !ropeOf(i) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
+  const it = old || (m.out || []).find(want) || (m.pack || []).find(want) || [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && stale(i));
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
-  const hand = handParts(it.name);
+  const hand = stale(it) ? null : handParts(it.name);
   if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model, handDrawn: true }), handDesignAt: now }; }
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
   if (used >= 12) return m;
-  const stuff = it.made ? stuffIn(m, it) : null, model = await drawIt(DESIGN_SYSTEM + '\nIt was found or shaped by hand by a small rain frog, with no tools to speak of. Draw exactly what the name and description say, no neater than that and with nothing added: if it is crude, uneven, marked or cracked, let that show. One clear shape, and the plain colours of the real material.' + (stuff ? `\n${materialRules(stuff)}` : ''), `Design: ${it.name}.${it.note ? ` ${it.note}` : ''} It is small enough to be held in his hands.${howMade(m, it)}`, it.name, stuff, env, fetchFn);
-  return { ...put(model ? { model } : { lookTries: (it.lookTries || 0) + 1 }), handDesignAt: now + (model ? 20_000 : 5 * 60_000), handDesignDay: day, handDesigns: used + 1 };
+  const stuff = it.made ? stuffIn(m, it) : null, model = await drawIt(DESIGN_SYSTEM + '\nIt was found or shaped by hand by a small rain frog, with no tools to speak of. Draw exactly what the name and description say, no neater than that and with nothing added: if it is crude, uneven, marked or cracked, let that show. One clear shape, and the plain colours of the real material.' + (stuff ? `\n${materialRules(stuff)}` : ''), `Design: ${it.name}.${it.note ? ` ${it.note}` : ''} It is small enough to be held in his hands.${howMade(m, it)}${since(it)}`, it.name, stuff, env, fetchFn);
+  return { ...put(model ? { model, ...drawnNow(it) } : { lookTries: (it.lookTries || 0) + 1, staleTries: (it.staleTries || 0) + 1 }), handDesignAt: now + (model ? 20_000 : 5 * 60_000), handDesignDay: day, handDesigns: used + 1 };
 }
 
 // a structure he has started grows a few parts at a time, every few hours, until it is finished (one at a time)
@@ -532,7 +538,7 @@ export function workshopPublic(sim, m, now) {
   const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, heard: e.heard, solved: e.solved });
   return {
     voice: m.voice || null,
-    workshop: { items: w.items, history: w.history.slice(-10) },
+    workshop: { items: w.items.map((i) => ({ ...look(i), note: noteNow(i) })), history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
       keep: r.keep && r.keep.until > now ? { until: r.keep.until } : null,

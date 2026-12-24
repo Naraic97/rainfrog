@@ -654,7 +654,7 @@ function waitingAt(p) {
   return 'sitting quietly';
 }
 // The burrow is hollow and its walls are solid: he goes in and out by its mouth, and round it when it is in the way.
-const HOME_WALL = HOME.r + 0.55;
+const HOME_WALL = HOME.r + 0.55, HOME_STAND = HOME.r + 0.88; // the turf is thick at the foot, and he is wide: he may brush past it, but where he stops he keeps the whole of himself out of it
 const homeDoor = (r) => ({ x: HOME.x - HOME.ox * r, z: HOME.z - HOME.oz * r });
 export const inHome = (p) => Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME.r - 0.05;
 const atMouth = (p) => { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz) || 1; return (dx * -HOME.ox + dz * -HOME.oz) / r > 0.93; };
@@ -713,7 +713,7 @@ function clearOnce(p) {
   }
   let { x, z } = p;
   if (inShed(p)) { const l = shedLocal(p), ex = SHED.hw - Math.abs(l.x), ez = SHED.hd - Math.abs(l.z), q = ex < ez ? shedWorld(Math.sign(l.x || 1) * SHED.hw, l.z) : shedWorld(l.x, Math.sign(l.z || 1) * SHED.hd); x = q.x; z = q.z; }
-  for (const c of [...LUMPS, { x: HOME.x, z: HOME.z, r: HOME_WALL }]) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && !(c.r === HOME_WALL && atMouth({ x, z }))) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
+  for (const c of [...LUMPS, { x: HOME.x, z: HOME.z, r: HOME_STAND }]) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && c.r === HOME_STAND && atMouth({ x, z })) ({ x, z } = homeDoor(HOME_STAND + 0.05)); else if (r < c.r) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
   for (const c of MADE) { const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) || 1; if (r < c.r && (r > c.r * 0.9 || (c.big && r > 0.3))) { x = c.x + (dx / r) * c.r; z = c.z + (dz / r) * c.r; } }
   for (const w of WALLS) { const q = alongWall(w, { x, z }); if (Math.abs(q.u) < w.h + 0.2 && Math.abs(q.v) < 0.75) ({ x, z } = offWall(w, q.u, q.v < 0 ? -0.75 : 0.75)); }
   return x === p.x && z === p.z ? p : { x, z };

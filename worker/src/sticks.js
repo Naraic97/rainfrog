@@ -65,3 +65,5 @@ export function share(req, items) {
   const woods = woodsOf(i), ch = woods && t < n ? choose(woods, t, said) : null;
   return { id: i.id, k: t, ...(ch ? { left: ch.left } : {}), items: items.map((x) => (x.id !== i.id ? x : t === n ? { ...x, n } : { ...x, n: t, woods: undefined, ...(ch ? { wood: ch.got[0] } : {}), name: t === 1 ? (ch ? TREES[ch.got[0]][0] : 'a stick') : `${WORDS[t]} sticks`, note: ch ? mixNote(ch.got) : 'Some are straight and smooth, some still have rough bark.' })) };
 }
+
+export const woodColors = (i, n) => { const w = woodsOf(i); return Array.from({ length: n }, (_, k) => (w && w[k % w.length] && TREES[w[k % w.length]] ? TREES[w[k % w.length]][2] : i.wood && TREES[i.wood] ? TREES[i.wood][2] : ['#94744c', '#7f6243', '#a08057', '#6d5440'][k % 4])); };

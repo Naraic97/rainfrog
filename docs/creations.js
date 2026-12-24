@@ -1,16 +1,16 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzl';
-import { heightAt } from './terrain.js?v=20261221zzzzzzl';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzl';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzl';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzl';
-import { growth } from './growth.js?v=20261221zzzzzzl';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzl';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzl';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzl';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzl';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzm';
+import { heightAt } from './terrain.js?v=20261221zzzzzzm';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzm';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzm';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzm';
+import { growth } from './growth.js?v=20261221zzzzzzm';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzm';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzm';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzm';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzm';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -377,7 +377,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.up || 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.x},${o.z}`;
+  const sig = (o) => `${o.up || 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && o.model.rope ? JSON.stringify(o.model.rope) : ''}|${o.x},${o.z}`;
   const stance = makeStance(THREE);
   function syncSmall(list) {
     const ids = new Set(), spots = [];

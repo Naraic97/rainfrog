@@ -1,12 +1,12 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzl';
-import { growth } from './growth.js?v=20261221zzzzzzl';
-import { portrait } from './portrait.js?v=20261221zzzzzzl';
+import * as life from './life.js?v=20261221zzzzzzm';
+import { growth } from './growth.js?v=20261221zzzzzzm';
+import { portrait } from './portrait.js?v=20261221zzzzzzm';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzl';
-import { isNamed } from './handmade.js?v=20261221zzzzzzl';
-import { paint } from './art.js?v=20261221zzzzzzl';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzm';
+import { isNamed } from './handmade.js?v=20261221zzzzzzm';
+import { paint } from './art.js?v=20261221zzzzzzm';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -49,9 +49,9 @@ const fromWhom = (src, L) => { const S = src || {}, q = (L.quill && L.quill.name
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 function itemInfo(id, L) {
   const rows = [], now = [], lies = (L.out || []).find((x) => x.id === id), mine = lies ? null : (L.pack || []).find((x) => x.id === id), kept = lies || mine ? null : ((L.workshop && L.workshop.items) || []).find((x) => x.id === id), o = lies || mine || kept; if (!o) return { title: 'Something small', now: ['It has gone from here.'], rows, single: true };
-  if (o.note) now.push(cap(o.note)); if (o.now) now.push(`Right now it is ${o.now}.`); now.push(cap(`${fromWhom(o.src, L)}.`)); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
+  const told = !!(o.src && o.src.by && o.src.by !== 'unknown'); if (o.note && !(o.src && o.src.by === 'apart')) now.push(cap(o.note)); if (o.now) now.push(`Right now it is ${o.now}.`); now.push(told ? cap(`${fromWhom(o.src, L)}.`) : ''); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
   if (lies) now.push(o.why ? `Why it is here: ${o.why}` : o.home ? 'He has not said why he keeps it here.' : o.place ? `It is lying ${o.place}.` : ''); else if (kept) now.push({ bench: 'It is on his workbench.', shelf: 'It is on a shelf in the workshop.', offered: 'It is waiting at the shrine. He has not made up his mind about it.' }[kept.where] || ''); else now.push('He is carrying it with him.');
-  if (o.full) now.push('There is something in it.'); if (o.leftAt) rows.push([o.leftAt, `put it ${o.home ? 'in the burrow' : o.place || 'down here'}`]); const key = String(o.name || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').slice(0, 16);
+  if (o.full) now.push('There is something in it.'); if (o.leftAt) rows.push([o.leftAt, `${/^where\b/.test(o.place || '') ? 'laid' : 'put'} it ${o.home ? 'in the burrow' : o.place || 'down here'}`]); const key = String(o.name || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').slice(0, 16);
   if (key.length > 3) for (const e of (L.events || [])) if (String(e.label || '').toLowerCase().includes(key)) rows.push([e.t, e.label]); rows.sort((a, b) => b[0] - a[0]); return { title: cap(o.name), model: (o.model && o.model.parts) || isNamed(o.name) ? { key: id, name: o.name, model: o.model } : null, back: kept && kept.where !== 'offered' ? ['place:workshop', 'everything in the workshop'] : null, now: now.filter(Boolean), rows: rows.slice(0, 7), single: true };
 }
 function artInfo(id, L) {
@@ -178,7 +178,7 @@ function draw() {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
     if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
-    if (t.model) { const c = portrait(`it:${t.model.key}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
+    if (t.model) { const c = portrait(`it:${t.model.key}${t.model.model && t.model.model.rope ? JSON.stringify(t.model.model.rope) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
     for (const n of t.now) body.append(el('p', 'big', n));
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }
     if ((t.inside || []).length) { body.append(el('h4', '', 'In here')); chips(body, t.inside); }

@@ -12,7 +12,7 @@ export function startRound(m, now) { if (m.clayRound !== undefined) return m; co
 const heapSpot = () => { const p = life.inShedAt(-0.75, -0.35); return { x: r2(p.x), z: r2(p.z) }; };
 function knead(m, c, now) {
   const R = m.clayRound, w = (c.clay || {}).wet ?? 60, rest = [...new Set(partsMadeOf(c))].filter((x) => x !== 'clay' && x !== 'mud' && RECOVER[x]); let next = m.packNext || 1;
-  const left = rest.map((x) => ({ id: `p${next++}`, name: RECOVER[x], note: `It came out of ${c.name}.`, at: now, uses: 0, x: r2(c.x + 0.4), z: r2(c.z + 0.2), y: 0, place: 'open', at2: 'where it stood', leftAt: now, seen: { key: 'made', text: 'as you left it', at: now } }));
+  const left = rest.map((x) => ({ id: `p${next++}`, name: RECOVER[x], note: `It came out of the ${String(c.name).replace(/^(a|an|the) /i, '')}.`, at: now, uses: 0, x: r2(c.x + 0.4), z: r2(c.z + 0.2), y: 0, place: 'open', at2: `where the ${String(c.name || 'thing').replace(/^(a|an|the) /i, '')} stood`, leftAt: now, seen: { key: 'made', text: 'as you left it', at: now } }));
   return { ...m, packNext: next, creations: m.creations.filter((x) => x.id !== c.id), out: [...(m.out || []), ...left], clayRound: { ...R, n: R.n + 1, load: R.load + 1, wet: R.wet + w, names: [...R.names, c.name || 'something of clay'], hold: null },
     events: [...(m.events || []), { t: now, kind: 'make', label: `pushed ${the(c.name || 'something of clay')} back into plain clay and took it up`, text: `It gave way under his hands and lost its shape. He folded it over on itself until there was no seam left in it.${left.length ? ` ${left.map((x) => x.name).join(' and ')} came out of it, and he laid that to one side.` : ''}` }].slice(-KEEP) };
 }

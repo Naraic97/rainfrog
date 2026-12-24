@@ -6,6 +6,7 @@ const cutOff = (i) => { const t = String((i && i.note) || ''); return t.length >
 export function whence(i, m) {
   const n = bare(i.name), note = String(i.note || ''), ev = (m.events || []).filter((e) => String(e.label || '').toLowerCase().includes(n));
   const put = ev.map((e) => /^put (.+) together with (.+) and made /i.exec(e.label)).find((x) => x); if (put && i.from === 'made') return { by: 'made', at: i.at, how: `by putting ${put[1]} together with ${put[2]}` };
+  const out = /^it came out of (?:the |a )?(.+?)\.?$/i.exec(note); if (out) return { by: 'apart', at: i.at, how: `the ${out[1]}, when he pushed it back into clay` };
   if (i.from === 'quill' || /\bmade by quill\b|\bquill (?:made|brought|found|gave)\b/i.test(note) || ev.some((e) => new RegExp(`(quill|hedgehog)[^.]*(brought|left|gave|made)`, 'i').test(e.label))) return { by: 'quill', at: (ev[0] || i).at || (ev[0] || {}).t || i.at };
   if (i.from === 'visitor' || ev.some((e) => /^someone left\b/i.test(e.label))) return { by: 'you', at: i.at };
   if (i.wild || ev.some((e) => /^came across\b/i.test(e.label))) return { by: 'found', at: i.at, where: i.at2 || null };
