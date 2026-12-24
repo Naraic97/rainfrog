@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzs';
+import { STANDING } from './standing.js?v=20261221zzzzzzzt';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -803,11 +803,17 @@ const shutHere = (p) => inHome(p) || Math.hypot(p.x - HOME.x, p.z - HOME.z) < HO
 function ground() {
   if (GROUND) return GROUND; GROUND = new Uint8Array(SPAN * SPAN).fill(1);
   for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); if (Math.hypot(p.x, p.z) > ISLAND_RADIUS || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6) GROUND[i] = 8; if (shutHere(p)) GROUND[i] = SHUT; }
-  for (const c of GROWN) mark(GROUND, c, 30); return GROUND;
+  for (const c of GROWN) mark(GROUND, c, 14); return GROUND;
 }
 function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && dist(spotOf(i), c) < c.r) g[i] = v; } }
+// does the straight way from a to b keep clear of every one of these? Asked very often, so it is plain sums (the same as in `passes`)
+function allPass(list, a, b) {
+  const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9;
+  for (let i = 0; i < list.length; i++) { const c = list[i], ox = c.x - a.x, oz = c.z - a.z; let u = (ox * dx + oz * dz) / L; u = u < 0 ? 0 : u > 1 ? 1 : u; const x = dx * u - ox, z = dz * u - oz, r = c.r - 0.01; if (x * x + z * z < r * r) return false; }
+  return true;
+}
 function amongThings(a, b) {
-  const made = MADE.filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...GROWN], clear = (p, q) => all.every((c) => passes(c, p, q));
+  const made = MADE.filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...GROWN], clear = (p, q) => allPass(all, p, q);
   if (clear(a, b) && openWay(a, b)) return [b];
   const g = ground().slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
   for (const w of WALLS) { const n = Math.ceil((w.h + 1) / CELL), m = cellAt(w); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i < 0 || i >= g.length) continue; const q = alongWall(w, spotOf(i)); if (Math.abs(q.u) < w.h + 0.5 && Math.abs(q.v) < 0.3) g[i] = SHUT; } }
@@ -827,7 +833,7 @@ function amongThings(a, b) {
   const line = [b]; for (let i = from[e]; i !== s && i >= 0; i = from[i]) line.unshift(spotOf(i)); line.unshift(a);
   // (only what lies near the way is looked at, and it goes on from each spot for as long as the straight line holds)
   const hard = line.map((p, n) => n > 0 && n < line.length - 1 && g[cellAt(p)] >= 8), out = [];
-  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && dist(c, p) < c.r + 3)), sees = (p, q) => beside.every((c) => passes(c, p, q)) && all.every((c) => passes(c, p, q)) && openWay(p, q);
+  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && dist(c, p) < c.r + 3)), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q);
   for (let i = 0; i < line.length - 1;) {
     let to = i + 1; for (let k = i + 2, miss = 0; k < line.length && miss < 12 && !hard[k - 1]; k++) if (sees(line[i], line[k])) { to = k; miss = 0; } else miss++;
     if (to === i + 1) while (to < line.length - 1 && hard[to] && dist(line[i], line[to]) < 0.8) to++;

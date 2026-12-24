@@ -1,16 +1,16 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzzs';
-import { makeSound } from './sound.js?v=20261221zzzzzzzs';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzzzs';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzs';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzs';
-import { dialText } from './dial.js?v=20261221zzzzzzzs';
-import { renderWho } from './whoshere.js?v=20261221zzzzzzzs';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzs';
-import { renderArt } from './art.js?v=20261221zzzzzzzs';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzs';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzs';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, levelOf, nextLevelXp, xpForLevel, MAKE_REQS, canMake, skillList, mergeInterests, skillExtra, weatherInfo, canUnlock, soundLevel, feeling, coldWords } from './life.js?v=20261221zzzzzzzt';
+import { makeSound } from './sound.js?v=20261221zzzzzzzt';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzzzt';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzt';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzt';
+import { dialText } from './dial.js?v=20261221zzzzzzzt';
+import { renderWho } from './whoshere.js?v=20261221zzzzzzzt';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzt';
+import { renderArt } from './art.js?v=20261221zzzzzzzt';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzt';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzt';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
