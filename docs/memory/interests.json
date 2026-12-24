@@ -7,13 +7,9 @@
    "why": "The two beats never match, and I keep coming back to the bowl and the second pool.",
    "first": 46,
    "firstAt": "2026-12-20 17:59 UTC",
-   "last": 110,
-   "mentions": 63,
+   "last": 111,
+   "mentions": 64,
    "history": [
-    [
-     69,
-     5
-    ],
     [
      71,
      5
@@ -169,6 +165,10 @@
     [
      110,
      5
+    ],
+    [
+     111,
+     5
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "The leather is still soft. I want to see whether it keeps that feel as it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 110,
-   "mentions": 19,
+   "last": 111,
+   "mentions": 20,
    "history": [
     [
      92,
@@ -256,6 +256,10 @@
     ],
     [
      110,
+     3
+    ],
+    [
+     111,
      3
     ]
    ]
@@ -349,6 +353,202 @@
    ]
   },
   {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 2,
+   "why": "Quill is near at times. I want to know what the tall ones' coverings are.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 111,
+   "mentions": 56,
+   "history": [
+    [
+     69,
+     2
+    ],
+    [
+     71,
+     2
+    ],
+    [
+     72,
+     2
+    ],
+    [
+     73,
+     2
+    ],
+    [
+     74,
+     2
+    ],
+    [
+     75,
+     2
+    ],
+    [
+     77,
+     2
+    ],
+    [
+     78,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     81,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     92,
+     2
+    ],
+    [
+     93,
+     2
+    ],
+    [
+     94,
+     2
+    ],
+    [
+     95,
+     2
+    ],
+    [
+     96,
+     2
+    ],
+    [
+     97,
+     2
+    ],
+    [
+     98,
+     2
+    ],
+    [
+     99,
+     2
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     101,
+     2
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     110,
+     2
+    ],
+    [
+     111,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "radio bells",
+   "name": "radio bells",
+   "strength": 2,
+   "why": "The bells keep returning after the same kind of talk. I want to know if they always do.",
+   "first": 109,
+   "firstAt": "2026-12-24 06:19 UTC",
+   "last": 111,
+   "mentions": 3,
+   "history": [
+    [
+     109,
+     2
+    ],
+    [
+     110,
+     2
+    ],
+    [
+     111,
+     2
+    ]
+   ]
+  },
+  {
    "key": "sounds",
    "name": "sounds",
    "strength": 2,
@@ -437,178 +637,6 @@
     [
      90,
      3
-    ],
-    [
-     91,
-     2
-    ],
-    [
-     92,
-     2
-    ],
-    [
-     93,
-     2
-    ],
-    [
-     94,
-     2
-    ],
-    [
-     95,
-     2
-    ],
-    [
-     96,
-     2
-    ],
-    [
-     97,
-     2
-    ],
-    [
-     98,
-     2
-    ],
-    [
-     99,
-     2
-    ],
-    [
-     100,
-     2
-    ],
-    [
-     101,
-     2
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     110,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 2,
-   "why": "Quill is near at times. I want to know what the tall ones' coverings are.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 110,
-   "mentions": 55,
-   "history": [
-    [
-     68,
-     2
-    ],
-    [
-     69,
-     2
-    ],
-    [
-     71,
-     2
-    ],
-    [
-     72,
-     2
-    ],
-    [
-     73,
-     2
-    ],
-    [
-     74,
-     2
-    ],
-    [
-     75,
-     2
-    ],
-    [
-     77,
-     2
-    ],
-    [
-     78,
-     2
-    ],
-    [
-     80,
-     2
-    ],
-    [
-     81,
-     2
-    ],
-    [
-     82,
-     2
-    ],
-    [
-     83,
-     2
-    ],
-    [
-     84,
-     2
-    ],
-    [
-     85,
-     2
-    ],
-    [
-     86,
-     2
-    ],
-    [
-     87,
-     2
-    ],
-    [
-     88,
-     2
-    ],
-    [
-     89,
-     2
-    ],
-    [
-     90,
-     2
     ],
     [
      91,
@@ -786,26 +814,6 @@
      108,
      2
     ],
-    [
-     109,
-     2
-    ],
-    [
-     110,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "radio bells",
-   "name": "radio bells",
-   "strength": 2,
-   "why": "The bells keep returning after the same kind of talk. I want to know if they always do.",
-   "first": 109,
-   "firstAt": "2026-12-24 06:19 UTC",
-   "last": 110,
-   "mentions": 2,
-   "history": [
     [
      109,
      2
@@ -2316,11 +2324,11 @@
    "key": "clay setting",
    "name": "clay setting",
    "strength": 1,
-   "why": "Settled: air-drying sets clay, and wetting does not soften it again.",
+   "why": "Air-drying sets clay. Whether wetting softens it again is still open.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 109,
-   "mentions": 7,
+   "last": 111,
+   "mentions": 8,
    "history": [
     [
      103,
@@ -2348,6 +2356,10 @@
     ],
     [
      109,
+     1
+    ],
+    [
+     111,
      1
     ]
    ]
@@ -3481,12 +3493,12 @@
   {
    "text": "to hear the bells on the radio up close, to see whether they always come after the same kind of talk",
    "first": 109,
-   "last": 110
+   "last": 111
   },
   {
    "text": "to ask Quill what the tall ones' coverings are, while he is near",
    "first": 66,
-   "last": 110
+   "last": 111
   }
  ],
  "pastWants": [

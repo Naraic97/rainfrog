@@ -1,23 +1,29 @@
 {
-  "at": 1798100287742,
-  "x": -7.3,
-  "z": 5.6,
-  "yaw": -0.34,
-  "near": "the radio",
+  "at": 1798107528774,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": -1.38,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A tall brown block with a large yellow eye and a dark round hole fills the right side of the picture, with pale rings drifting around it. Ahead, a green hill slopes up with white-trunked birch trees, round green bushes, and dark green pine trees. A dark leafy bush with red spots sits on the left, and yellow flowers show near the bottom left.",
-    "to your right": "A round brown head with a smiling face floats in the middle of the picture, in front of a brown wooden panel. Behind it, a pale grey roof rises over the green ground, with dark green pine trees on both sides. A round wicker ball sits near a small tree, and a tall terracotta pot is at the right edge.",
-    "behind you": "Several large terracotta pots sit in the foreground on the left. Further back, a wooden railing with strings of small lights runs along a beige wall, and a blue-roofed stall with a yellow awning stands near some green trees. On the right, a green mound has a dark arched opening, and a row of orange, pink, and white flowers grows in front of it. A gold ring on a post stands beside a small pond, under a pale sky.",
-    "to your left": "Tall dark green pine trees stand across the middle of the picture, with birch trees at the right edge. A gold ring on a post stands at the left, beside a shallow pond with long green reeds. Yellow flowers grow among round green bushes on the right, and a few grey rocks sit against the hills.",
-    "above": "This is a view from high above the island, which is round and surrounded by pale water. A blue pond sits at the upper right, and a smaller blue pond is near the middle bottom. A thin blue river curves along the left edge. A square building with a red and white striped awning is in the upper left, a brown-roofed square is at the lower left, and many dark green round trees and grey stones are scattered around."
+    "ahead": "Ahead there is a wooden shelf with jars, a dark pot, and a few small items on it, set against a brown wall. A lumpy reddish-brown heap sits on the right of the floor, and small pale pebbles lie scattered on the ground in front.",
+    "to your right": "To the right stands a long tan wall with a dark brown railing running along its top. Beyond it are green bushes, a tall pointed green tree, and a grey crescent moon in a pale sky. Grassy green ground stretches out on the left.",
+    "behind you": "Behind you, a stack of brown logs lies on the grass in the middle of the view, with a few sticks crossed in front. On the left is a blue umbrella over a little table, with round brown stumps nearby. Tall pointed trees and flower patches fill the background under a pale sky.",
+    "to your left": "Ahead and to the left, a large rounded brown shape fills the middle of the view, close to you. Behind it are a few pointed green trees, pale birch trunks, and a wooden post. A grey rock with yellow flowers sits on the right, and the sky is pale and empty.",
+    "above": "Seen from high above, the island is a round green patch with a blue pond at the upper right and a small blue pond lower in the middle. A square tan area with a red and white striped edge sits on the upper left, and a rounded green mound lies to its right. Many dark green trees ring the edge, and a thin blue stream runs along the left side."
   },
   "made": [
     {
       "id": "cmxyz34fi",
       "kind": "plant",
       "name": "willow cutting",
-      "text": "A thin brown stick wrap"
+      "text": "Close up, a thin young plant with bare green stems stands beside a curved ring of grey stones around a pale blue pool. White daisies, orange poppies, and purple-blue flowers grow in the grass to the left. Behind them are grey rocks, green bushes, and pale grass blades against a soft grey sky."
+    },
+    {
+      "id": "cmy046e4f",
+      "kind": "build",
+      "name": "low stone wind screen",
+      "text": "A low wall of grey and tan stacked stones runs across the grass, with a few smaller stones set on top. Orange poppies, white daisies, and purple flowers grow around it, and a grey rock sits on the left. Behind are a green mound, small dark trees, and a hazy pale sky."
     }
   ]
 }

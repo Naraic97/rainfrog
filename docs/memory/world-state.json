@@ -1,31 +1,19 @@
 {
- "t": 1798100355560,
+ "t": 1798107609876,
  "pos": {
-  "name": "the workshop",
-  "x": -9.3,
-  "z": 2.6,
-  "uses": {
-   "workbench": {
-    "doing": "working at the workbench",
-    "minutes": 8,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 22,
-     "comfort": 4
-    }
-   }
-  }
+  "x": -6.97,
+  "z": 2.15
  },
- "yaw": -1.7414954343321585,
+ "yaw": -1.4330164018246965,
  "needs": {
-  "belly": 93.51608558892141,
-  "rest": 79.05758424479171,
-  "social": 93.45497056550202,
+  "belly": 70.21433003336574,
+  "rest": 68.75425342949768,
+  "social": 85.25493333333337,
   "curiosity": 100,
-  "comfort": 97.42119111111114
+  "comfort": 94.6962484415691
  },
  "cooldowns": {
-  "wander": 1798080416238.2544,
+  "wander": 1798107495132.6616,
   "cafe:browse": 1798083125593.701,
   "think": 1798101997869.8743,
   "bugpatch:feed": 1798105092659.1401,
@@ -35,7 +23,7 @@
   "greet:v332890": 1797617787230.558,
   "burrow:nap": 1798094776736.2295,
   "workshop:workbench": 1798099488455.406,
-  "radio:listen": 1798097901442.8079,
+  "radio:listen": 1798102802930.3367,
   "greet:v332893": 1797634153270.4106,
   "touch:cmxtfg39i": 1797982827517.4983,
   "greet:v332895": 1797645229646.1816,
@@ -76,7 +64,7 @@
   "greet:v332940": 1797891298240.3335,
   "greet:v332941": 1797893902444.25,
   "greet:v332943": 1797904782384.9336,
-  "shallows:forage": 1798097368217.7944,
+  "shallows:forage": 1798108857992.3958,
   "greet:v332944": 1797912781121.9438,
   "greet:v332945": 1797915600000,
   "greet:v332947": 1797926497771.6038,
@@ -127,32 +115,54 @@
    "place": "radio"
   },
   {
-   "a": "wait",
-   "minutes": 2
-  },
-  {
-   "a": "think"
+   "a": "think",
+   "text": "listening for the bells after the same kind of talk"
   }
  ],
  "recent": [
   "go",
-  "use:log",
-  "use:workshop",
-  "use:bugpatch",
+  "use:radio",
+  "use:radio",
+  "use:radio",
+  "use:shallows",
   "go",
-  "think",
-  "go",
-  "use:radio"
+  "wander",
+  "use:workshop"
  ],
  "act": {
   "kind": "use",
-  "place": "radio",
+  "place": "workshop",
   "segs": [
    {
     "k": "walk",
-    "start": 1798100217869.8743,
-    "end": 1798100219446.512,
+    "start": 1798107277292.6394,
+    "end": 1798107279270.187,
     "from": {
+     "x": -6.97,
+     "z": 2.15
+    },
+    "to": {
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798107279270.187,
+    "end": 1798107759270.187,
+    "at": {
      "name": "the workshop",
      "x": -9.3,
      "z": 2.6,
@@ -168,102 +178,23 @@
       }
      }
     },
-    "to": {
-     "x": -7.435532155906305,
-     "z": 2.921390657890089
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798100219446.512,
-    "end": 1798100220446.512,
-    "from": {
-     "x": -7.435532155906305,
-     "z": 2.921390657890089
-    },
-    "to": {
-     "x": -6.910532155906305,
-     "z": 3.302825485092903
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798100220446.512,
-    "end": 1798100221446.512,
-    "from": {
-     "x": -6.910532155906305,
-     "z": 3.302825485092903
-    },
-    "to": {
-     "x": -6.71,
-     "z": 3.92
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798100221446.512,
-    "end": 1798100222930.3367,
-    "from": {
-     "x": -6.71,
-     "z": 3.92
-    },
-    "to": {
-     "name": "the radio",
-     "x": -7.3,
-     "z": 5.6,
-     "uses": {
-      "listen": {
-       "doing": "listening to the radio",
-       "minutes": 20,
-       "cooldown": 3,
-       "restores": {
-        "curiosity": 10,
-        "social": 8,
-        "comfort": 6
-       }
-      }
-     }
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798100222930.3367,
-    "end": 1798101422930.3367,
-    "at": {
-     "name": "the radio",
-     "x": -7.3,
-     "z": 5.6,
-     "uses": {
-      "listen": {
-       "doing": "listening to the radio",
-       "minutes": 20,
-       "cooldown": 3,
-       "restores": {
-        "curiosity": 10,
-        "social": 8,
-        "comfort": 6
-       }
-      }
-     }
-    },
-    "planned": 1200000,
-    "use": "listen",
-    "place": "radio",
-    "doing": "listening to the radio",
+    "planned": 480000,
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "curiosity": 10,
-     "social": 8,
-     "comfort": 6
+     "curiosity": 22,
+     "comfort": 4
     },
-    "cooldownKey": "radio:listen",
-    "cooldownMs": 180000
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798100217869.8743,
-  "end": 1798101422930.3367,
+  "start": 1798107277292.6394,
+  "end": 1798107759270.187,
   "intent": {
    "a": "use",
-   "place": "radio"
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -277,15 +208,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798099832461,
+  "at": 1798107356711,
   "kind": "overcast",
   "code": 3,
-  "tempC": 9.3,
+  "tempC": 10.1,
   "rainMm": 0,
-  "windKmh": 12,
-  "cloud": 81,
+  "windKmh": 11,
+  "cloud": 79,
   "day": true,
-  "humidity": 75,
+  "humidity": 73,
   "own": true
  },
  "things": [
@@ -312,604 +243,6 @@
    "near": "the hill"
   },
   {
-   "id": "cmxuh9spo",
-   "kind": "own",
-   "name": "clay hollow",
-   "x": -6.8,
-   "z": -8.49,
-   "at": 1797688440196,
-   "madeAt": 1797688423068,
-   "watered": 1797688423068,
-   "near": "the offering shrine",
-   "from": "o1",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.52,
-       0.2,
-       0.74
-      ],
-      "pos": [
-       0,
-       0.64,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.94,
-       0.7,
-       0.94
-      ],
-      "pos": [
-       0,
-       0.61,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.78,
-       0.28,
-       0.78
-      ],
-      "pos": [
-       0.008,
-       0.738,
-       -0.006
-      ],
-      "rot": [
-       0.025,
-       0,
-       -0.018
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.27,
-       0.14,
-       0.23
-      ],
-      "pos": [
-       -0.35,
-       0.61,
-       0.22
-      ],
-      "rot": [
-       0,
-       0.9,
-       0
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.24,
-       0.12,
-       0.2
-      ],
-      "pos": [
-       0.37,
-       0.6,
-       0.2
-      ],
-      "rot": [
-       0,
-       -0.8,
-       0
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.3,
-       0.15,
-       0.22
-      ],
-      "pos": [
-       0.12,
-       0.615,
-       -0.39
-      ],
-      "rot": [
-       0,
-       0.3,
-       0
-      ],
-      "color": "#b06e48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.2,
-       0.1,
-       0.18
-      ],
-      "pos": [
-       -0.33,
-       0.59,
-       -0.27
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#664b37",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.07,
-       0.09
-      ],
-      "pos": [
-       0.12,
-       0.65,
-       0.43
-      ],
-      "rot": [
-       0,
-       0.4,
-       0
-      ],
-      "color": "#98988e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.05,
-       0.08
-      ],
-      "pos": [
-       -0.04,
-       0.66,
-       0.425
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#95958b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.18,
-       0.07,
-       0.14
-      ],
-      "pos": [
-       -0.42,
-       0.65,
-       -0.08
-      ],
-      "rot": [
-       0,
-       0.5,
-       0
-      ],
-      "color": "#5e8d48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "leaves"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.05,
-       0.11
-      ],
-      "pos": [
-       -0.36,
-       0.665,
-       -0.2
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#5c8a47",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "leaves"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.025,
-       0.02,
-       0.09
-      ],
-      "pos": [
-       0.375,
-       0.766,
-       -0.045
-      ],
-      "rot": [
-       0,
-       0.2,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     }
-    ]
-   },
-   "designRev": 5,
-   "designTries": 0,
-   "mats": [
-    "clay",
-    "mud",
-    "stone",
-    "leaves"
-   ],
-   "designOk": true,
-   "greyFix": 1,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and its skin gives a little. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   }
-  },
-  {
-   "id": "cmxuhklsx",
-   "kind": "own",
-   "name": "clay thing",
-   "x": -4.18,
-   "z": -11.81,
-   "at": 1797688943559,
-   "madeAt": 1797688927329,
-   "watered": 1797688927329,
-   "near": "the offering shrine",
-   "from": "p1",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.6,
-       0.55,
-       0.8
-      ],
-      "pos": [
-       0,
-       0.275,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.83,
-       0.42,
-       0.79
-      ],
-      "pos": [
-       0.005,
-       0.54,
-       0
-      ],
-      "rot": [
-       1.64,
-       0.05,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.75,
-       0.24,
-       0.73
-      ],
-      "pos": [
-       0,
-       0.27,
-       0
-      ],
-      "rot": [
-       1.5,
-       -0.09,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.15,
-       0.11,
-       0.13
-      ],
-      "pos": [
-       -0.23,
-       0.565,
-       0.29
-      ],
-      "rot": [
-       0,
-       0.6,
-       0.1
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.11,
-       0.08,
-       0.1
-      ],
-      "pos": [
-       0.1,
-       0.54,
-       -0.36
-      ],
-      "rot": [
-       0,
-       0.3,
-       0
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.16,
-       0.08,
-       0.12
-      ],
-      "pos": [
-       -0.41,
-       0.55,
-       -0.02
-      ],
-      "rot": [
-       0,
-       0,
-       -0.2
-      ],
-      "color": "#b06e48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "bent",
-      "size": [
-       0.3,
-       0.18,
-       0.1
-      ],
-      "pos": [
-       0.43,
-       0.31,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       -1.45
-      ],
-      "color": "#ac6b46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.13,
-       0.11,
-       0.14
-      ],
-      "pos": [
-       0.375,
-       0.45,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0.3
-      ],
-      "color": "#c0784e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.12,
-       0.13,
-       0.13
-      ],
-      "pos": [
-       0.335,
-       0.17,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       -0.2
-      ],
-      "color": "#bc764d",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.22,
-       0.17,
-       0.07
-      ],
-      "pos": [
-       -0.08,
-       0.19,
-       0.32
-      ],
-      "rot": [
-       0.12,
-       -0.2,
-       0.3
-      ],
-      "color": "#b9734b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       0.17,
-       0.39,
-       0.33
-      ],
-      "rot": [
-       0.1,
-       0.45,
-       -0.4
-      ],
-      "color": "#b5714a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     }
-    ],
-    "stood": 1
-   },
-   "designRev": 6,
-   "designTries": 0,
-   "mats": [
-    "clay"
-   ],
-   "designOk": true,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "soft all over, its edges gone round and beginning to lean",
-   "claySaw": {
-    "slump": 0.403
-   }
-  },
-  {
    "id": "cmxuijwhq",
    "kind": "plant",
    "name": "a patch of unknown small plants, maybe g",
@@ -917,1554 +250,11 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798100272990,
+   "watered": 1798107588420,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
    "sawLook": "full grown, with flowers"
-  },
-  {
-   "id": "cmxuk06gl",
-   "kind": "own",
-   "name": "a clay rain-cup that catches the drips",
-   "x": 5.18,
-   "z": 7.81,
-   "at": 1797693040306,
-   "madeAt": 1797693013173,
-   "watered": 1797693013173,
-   "near": "the puddle",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.44,
-       0.74,
-       0.6
-      ],
-      "pos": [
-       0,
-       0.66,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.5,
-       0.25,
-       0.5
-      ],
-      "pos": [
-       0,
-       0.3,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.66,
-       0.32,
-       0.66
-      ],
-      "pos": [
-       0,
-       1.025,
-       0
-      ],
-      "rot": [
-       0.025,
-       0,
-       -0.02
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.59,
-       0.19,
-       0.59
-      ],
-      "pos": [
-       0,
-       0.8,
-       0
-      ],
-      "rot": [
-       0.02,
-       0,
-       0.015
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.565,
-       0.12,
-       0.565
-      ],
-      "pos": [
-       0,
-       0.745,
-       0
-      ],
-      "rot": [
-       -0.015,
-       0,
-       0
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.27,
-       0.3,
-       0.27
-      ],
-      "pos": [
-       0.325,
-       0.78,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b9734b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.05,
-       0.09
-      ],
-      "pos": [
-       0.35,
-       0.905,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       -0.2
-      ],
-      "color": "#b5714a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.11,
-       0.06,
-       0.07
-      ],
-      "pos": [
-       -0.15,
-       1.035,
-       0.275
-      ],
-      "rot": [
-       0,
-       0.5,
-       0
-      ],
-      "color": "#694d39",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.055,
-       0.055,
-       0.025
-      ],
-      "pos": [
-       -0.05,
-       0.6,
-       0.251
-      ],
-      "rot": [
-       -0.08,
-       -0.2,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "cone",
-      "size": [
-       0.045,
-       0.06,
-       0.02
-      ],
-      "pos": [
-       -0.05,
-       0.64,
-       0.255
-      ],
-      "rot": [
-       0.08,
-       -0.2,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.04,
-       0.048,
-       0.022
-      ],
-      "pos": [
-       0.07,
-       0.66,
-       0.254
-      ],
-      "rot": [
-       -0.08,
-       0.27,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     }
-    ]
-   },
-   "designRev": 5,
-   "designTries": 0,
-   "mats": [
-    "clay",
-    "mud"
-   ],
-   "designOk": true,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and it gives under a finger. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   }
-  },
-  {
-   "id": "cmxunxe1r",
-   "kind": "own",
-   "name": "clay bowl",
-   "x": -4.67,
-   "z": -6.66,
-   "at": 1797699618465,
-   "madeAt": 1797699601503,
-   "watered": 1797699601503,
-   "near": null,
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "cylinder",
-      "size": [
-       0.53,
-       0.06,
-       0.53
-      ],
-      "pos": [
-       0,
-       0.203,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.55,
-       0.37,
-       0.9
-      ],
-      "pos": [
-       0,
-       0.403,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.95,
-       0.25,
-       0.95
-      ],
-      "pos": [
-       0,
-       0.583,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.81,
-       0.14,
-       0.81
-      ],
-      "pos": [
-       0,
-       0.433,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.045,
-       0.06
-      ],
-      "pos": [
-       -0.33,
-       0.598,
-       0.32
-      ],
-      "rot": [
-       0,
-       -0.8,
-       0
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.04,
-       0.05,
-       0.025
-      ],
-      "pos": [
-       0,
-       0.503,
-       0.415
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.035,
-       0.045,
-       0.025
-      ],
-      "pos": [
-       0.142,
-       0.503,
-       0.39
-      ],
-      "rot": [
-       0,
-       0.35,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.035,
-       0.045,
-       0.025
-      ],
-      "pos": [
-       -0.142,
-       0.503,
-       0.39
-      ],
-      "rot": [
-       0,
-       -0.35,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.04,
-       0.048,
-       0.025
-      ],
-      "pos": [
-       0.267,
-       0.503,
-       0.318
-      ],
-      "rot": [
-       0,
-       0.7,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.032,
-       0.042,
-       0.025
-      ],
-      "pos": [
-       -0.267,
-       0.503,
-       0.318
-      ],
-      "rot": [
-       0,
-       -0.7,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.035,
-       0.044,
-       0.025
-      ],
-      "pos": [
-       0.359,
-       0.503,
-       0.208
-      ],
-      "rot": [
-       0,
-       1.05,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.038,
-       0.046,
-       0.025
-      ],
-      "pos": [
-       -0.359,
-       0.503,
-       0.208
-      ],
-      "rot": [
-       0,
-       -1.05,
-       0
-      ],
-      "color": "#4a382a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "mud"
-     }
-    ]
-   },
-   "designRev": 5,
-   "designTries": 0,
-   "mats": [
-    "clay",
-    "mud"
-   ],
-   "designOk": true,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and its skin gives a little. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   }
-  },
-  {
-   "id": "cmxv954kg",
-   "kind": "own",
-   "name": "clay drum",
-   "x": -12.28,
-   "z": -2.83,
-   "at": 1797735255749,
-   "madeAt": 1797735234400,
-   "watered": 1797735234400,
-   "near": null,
-   "from": "p2",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.7,
-       0.64,
-       0.82
-      ],
-      "pos": [
-       0,
-       0.32,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.87,
-       0.27,
-       0.87
-      ],
-      "pos": [
-       0,
-       0.625,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.785,
-       0.14,
-       0.785
-      ],
-      "pos": [
-       0,
-       0.22,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       0.41,
-       0.49,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       1.571
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       0.29,
-       0.49,
-       0.29
-      ],
-      "rot": [
-       0,
-       -0.785,
-       1.571
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       0,
-       0.49,
-       0.41
-      ],
-      "rot": [
-       0,
-       -1.571,
-       1.571
-      ],
-      "color": "#b06e48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       -0.29,
-       0.49,
-       0.29
-      ],
-      "rot": [
-       0,
-       -2.356,
-       1.571
-      ],
-      "color": "#ac6b46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       -0.41,
-       0.49,
-       0
-      ],
-      "rot": [
-       0,
-       -3.142,
-       1.571
-      ],
-      "color": "#c0784e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       -0.29,
-       0.49,
-       -0.29
-      ],
-      "rot": [
-       0,
-       2.356,
-       1.571
-      ],
-      "color": "#bc764d",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       0,
-       0.49,
-       -0.41
-      ],
-      "rot": [
-       0,
-       1.571,
-       1.571
-      ],
-      "color": "#b9734b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.11,
-       0.06
-      ],
-      "pos": [
-       0.29,
-       0.49,
-       -0.29
-      ],
-      "rot": [
-       0,
-       0.785,
-       1.571
-      ],
-      "color": "#b5714a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     }
-    ],
-    "stood": 1,
-    "open": true
-   },
-   "designRev": 6,
-   "designTries": 0,
-   "mats": [
-    "clay"
-   ],
-   "designOk": true,
-   "greyFix": 1,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and it gives under a finger. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   },
-   "bare": true,
-   "desc": "a hollow shell, open at the top"
-  },
-  {
-   "id": "cmxwrhc9s",
-   "kind": "own",
-   "name": "hill drum",
-   "x": 6.43,
-   "z": -0.02,
-   "at": 1797826530883,
-   "madeAt": 1797826503520,
-   "watered": 1797826503520,
-   "near": "the hill",
-   "from": "p2",
-   "for": "striking the skin with the beaters to hear its sound outside",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.72,
-       0.7,
-       0.86
-      ],
-      "pos": [
-       0,
-       0.35,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.9,
-       0.25,
-       0.9
-      ],
-      "pos": [
-       0,
-       0.69,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.8,
-       0.16,
-       0.8
-      ],
-      "pos": [
-       0,
-       0.24,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.875,
-       0.13,
-       0.875
-      ],
-      "pos": [
-       0,
-       0.575,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#cbaa5b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "reeds"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.87,
-       0.12,
-       0.87
-      ],
-      "pos": [
-       0,
-       0.55,
-       0
-      ],
-      "rot": [
-       1.571,
-       0.02,
-       0
-      ],
-      "color": "#c7a659",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "reeds"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.05,
-       0.05,
-       0.05
-      ],
-      "pos": [
-       0.113,
-       0.562,
-       0.421
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#c3a357",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "reeds"
-     }
-    ],
-    "stood": 1,
-    "open": true
-   },
-   "mats": [
-    "clay",
-    "reeds",
-    "sticks"
-   ],
-   "designOk": true,
-   "designRev": 6,
-   "designTries": 0,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and its skin gives a little. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   },
-   "bare": true,
-   "desc": "a hollow shell, open at the top"
-  },
-  {
-   "id": "cmxuphqck",
-   "kind": "own",
-   "name": "clay thing",
-   "x": -2.98,
-   "z": -8.62,
-   "at": 1797840807997,
-   "madeAt": 1797702230180,
-   "watered": 1797840807997,
-   "near": null,
-   "from": "p1",
-   "designRev": 6,
-   "designTries": 0,
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.56,
-       0.6,
-       0.74
-      ],
-      "pos": [
-       0,
-       0.3,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.8,
-       0.3,
-       0.8
-      ],
-      "pos": [
-       0,
-       0.595,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0.03
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.71,
-       0.16,
-       0.71
-      ],
-      "pos": [
-       0,
-       0.39,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       -0.02
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "bent",
-      "size": [
-       0.3,
-       0.16,
-       0.07
-      ],
-      "pos": [
-       0.39,
-       0.34,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       -1.571
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.11,
-       0.11,
-       0.11
-      ],
-      "pos": [
-       0.33,
-       0.49,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.1,
-       0.1,
-       0.1
-      ],
-      "pos": [
-       0.3,
-       0.19,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b06e48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.17,
-       0.17,
-       0.17
-      ],
-      "pos": [
-       -0.14,
-       0.65,
-       0.34
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#ac6b46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.16,
-       0.16,
-       0.16
-      ],
-      "pos": [
-       0.14,
-       0.645,
-       0.34
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#c0784e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "pos": [
-       -0.14,
-       0.66,
-       0.42
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#95958b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.055,
-       0.055,
-       0.055
-      ],
-      "pos": [
-       0.14,
-       0.655,
-       0.415
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#929289",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "stone"
-     },
-     {
-      "shape": "bent",
-      "size": [
-       0.24,
-       0.065,
-       0.032
-      ],
-      "pos": [
-       0,
-       0.24,
-       0.31
-      ],
-      "rot": [
-       3.142,
-       0,
-       0
-      ],
-      "color": "#b5714a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     }
-    ],
-    "stood": 1
-   },
-   "mats": [
-    "clay",
-    "stone"
-   ],
-   "designOk": true,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "soft all over, its edges gone round and beginning to lean",
-   "claySaw": {
-    "slump": 0.403
-   }
-  },
-  {
-   "id": "cmxuzdjzs",
-   "kind": "own",
-   "name": "clay drum",
-   "x": -7.37,
-   "z": 1.95,
-   "at": 1797840807997,
-   "madeAt": 1797718831480,
-   "watered": 1797840807997,
-   "near": "the workshop",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.72,
-       0.7,
-       0.84
-      ],
-      "pos": [
-       0,
-       0.35,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.89,
-       0.3,
-       0.89
-      ],
-      "pos": [
-       0,
-       0.69,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.825,
-       0.2,
-       0.825
-      ],
-      "pos": [
-       0,
-       0.3,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "wrap",
-      "size": [
-       0.825,
-       0.05,
-       0.825
-      ],
-      "pos": [
-       0,
-       0.565,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#cbaa5b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "reeds"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.055,
-       0.055,
-       0.055
-      ],
-      "pos": [
-       0.107,
-       0.565,
-       0.4
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#c7a659",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "reeds"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.035,
-       0.25,
-       0.035
-      ],
-      "pos": [
-       -0.05,
-       0.165,
-       0.378
-      ],
-      "rot": [
-       0.085,
-       0,
-       0
-      ],
-      "color": "#b16f49",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.085,
-       0.05,
-       0.07
-      ],
-      "pos": [
-       0.25,
-       0.712,
-       0.338
-      ],
-      "rot": [
-       0,
-       0.64,
-       0
-      ],
-      "color": "#ae6c47",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     }
-    ],
-    "stood": 1,
-    "open": true
-   },
-   "designRev": 6,
-   "designTries": 0,
-   "mats": [
-    "clay",
-    "reeds",
-    "sticks"
-   ],
-   "designOk": true,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and it gives under a finger. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   },
-   "bare": true,
-   "desc": "a hollow shell, open at the top"
   },
   {
    "id": "cmxv19vsx",
@@ -2514,7 +304,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 18.6,
+    "wet": 17.4,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -2528,780 +318,6 @@
     }
    ],
    "desc": "a thin pale scratch runs across its face, with dry crumbs lying along the line. "
-  },
-  {
-   "id": "cmxv2zhs8",
-   "kind": "own",
-   "name": "clay drum",
-   "x": -7.76,
-   "z": 3.92,
-   "at": 1797840807997,
-   "madeAt": 1797724893896,
-   "watered": 1797840807997,
-   "near": "the workshop",
-   "from": "p1",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.74,
-       0.7,
-       0.84
-      ],
-      "pos": [
-       0,
-       0.35,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.81,
-       0.16,
-       0.81
-      ],
-      "pos": [
-       0,
-       0.19,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.845,
-       0.16,
-       0.845
-      ],
-      "pos": [
-       0,
-       0.47,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.89,
-       0.25,
-       0.89
-      ],
-      "pos": [
-       0,
-       0.688,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       0.388,
-       0.585,
-       0.161
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       0.161,
-       0.585,
-       0.388
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b06e48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       -0.161,
-       0.585,
-       0.388
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#ac6b46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       -0.388,
-       0.585,
-       0.161
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#c0784e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       -0.388,
-       0.585,
-       -0.161
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#bc764d",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       -0.161,
-       0.585,
-       -0.388
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b9734b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       0.161,
-       0.585,
-       -0.388
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b5714a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.07,
-       0.07,
-       0.07
-      ],
-      "pos": [
-       0.388,
-       0.585,
-       -0.161
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b16f49",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     }
-    ],
-    "stood": 1,
-    "open": true
-   },
-   "designRev": 6,
-   "designTries": 0,
-   "mats": [
-    "clay"
-   ],
-   "designOk": true,
-   "greyFix": 1,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and it gives under a finger. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   },
-   "bare": true,
-   "desc": "a hollow shell, open at the top"
-  },
-  {
-   "id": "cmxv3f77j",
-   "kind": "own",
-   "name": "clay drum",
-   "x": -8.41,
-   "z": 1.28,
-   "at": 1797840807997,
-   "madeAt": 1797725626687,
-   "watered": 1797840807997,
-   "near": "the workshop",
-   "from": "p1",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "frustum",
-      "size": [
-       0.78,
-       0.75,
-       0.86
-      ],
-      "pos": [
-       0,
-       0.375,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 3,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.85,
-       0.17,
-       0.85
-      ],
-      "pos": [
-       0,
-       0.29,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.875,
-       0.14,
-       0.875
-      ],
-      "pos": [
-       0,
-       0.55,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "torus",
-      "size": [
-       0.9,
-       0.25,
-       0.9
-      ],
-      "pos": [
-       0,
-       0.74,
-       0
-      ],
-      "rot": [
-       1.571,
-       0,
-       0
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     }
-    ],
-    "stood": 1,
-    "open": true
-   },
-   "designRev": 6,
-   "designTries": 0,
-   "mats": [
-    "clay",
-    "sticks"
-   ],
-   "designOk": true,
-   "greyFix": 1,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and it gives under a finger. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   },
-   "bare": true,
-   "desc": "a hollow shell, open at the top"
-  },
-  {
-   "id": "cmxvavolx",
-   "kind": "own",
-   "name": "clay bench",
-   "x": -4.74,
-   "z": -0.33,
-   "at": 1797840807997,
-   "madeAt": 1797738153045,
-   "watered": 1797840807997,
-   "near": null,
-   "from": "p1",
-   "model": {
-    "v": 3,
-    "parts": [
-     {
-      "shape": "box",
-      "size": [
-       0.9,
-       0.09,
-       0.36
-      ],
-      "pos": [
-       0,
-       0.305,
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#aa6a46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.15,
-       0.28,
-       0.12
-      ],
-      "pos": [
-       -0.35,
-       0.14,
-       0.11
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#be774e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.145,
-       0.28,
-       0.115
-      ],
-      "pos": [
-       0.35,
-       0.14,
-       0.11
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#ba744c",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.14,
-       0.28,
-       0.12
-      ],
-      "pos": [
-       -0.35,
-       0.14,
-       -0.11
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b7724b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "frustum",
-      "size": [
-       0.15,
-       0.28,
-       0.125
-      ],
-      "pos": [
-       0.35,
-       0.14,
-       -0.11
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#b37049",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.085,
-       0.95,
-       0.085
-      ],
-      "pos": [
-       0,
-       0.315,
-       0.175
-      ],
-      "rot": [
-       0,
-       0,
-       1.5708
-      ],
-      "color": "#b06e48",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.08,
-       0.94,
-       0.08
-      ],
-      "pos": [
-       0,
-       0.315,
-       -0.175
-      ],
-      "rot": [
-       0,
-       0,
-       1.5708
-      ],
-      "color": "#ac6b46",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.09,
-       0.43,
-       0.09
-      ],
-      "pos": [
-       -0.445,
-       0.315,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#c0784e",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.085,
-       0.42,
-       0.085
-      ],
-      "pos": [
-       0.445,
-       0.315,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#bc764d",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.26,
-       0.06
-      ],
-      "pos": [
-       -0.35,
-       0.11,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b9734b",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "capsule",
-      "size": [
-       0.06,
-       0.26,
-       0.06
-      ],
-      "pos": [
-       0.35,
-       0.11,
-       0
-      ],
-      "rot": [
-       1.5708,
-       0,
-       0
-      ],
-      "color": "#b5714a",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "box",
-      "size": [
-       0.74,
-       0.025,
-       0.25
-      ],
-      "pos": [
-       -0.02,
-       0.355,
-       0.005
-      ],
-      "rot": [
-       0,
-       0.025,
-       0
-      ],
-      "color": "#b16f49",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     },
-     {
-      "shape": "sphere",
-      "size": [
-       0.09,
-       0.09,
-       0.09
-      ],
-      "pos": [
-       0.33,
-       0.325,
-       0.175
-      ],
-      "rot": [
-       0,
-       0,
-       0
-      ],
-      "color": "#ae6c47",
-      "metal": 0,
-      "glow": false,
-      "seg": 0,
-      "mat": "clay"
-     }
-    ]
-   },
-   "designRev": 5,
-   "designTries": 0,
-   "mats": [
-    "clay"
-   ],
-   "designOk": true,
-   "nameFix": 1,
-   "clay": {
-    "wet": 53.2,
-    "slump": 0.536
-   },
-   "clayLook": "dark with damp, and it gives under a finger. It has sagged",
-   "claySaw": {
-    "slump": 0.536
-   }
   },
   {
    "id": "cmxx51r2h",
@@ -3691,14 +707,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798100272990,
+   "watered": 1798107588420,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 38.6469528348619,
+   "grown": 41.32543592910245,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798100272990,
+   "grownAt": 1798107588420,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -4426,16 +1442,8 @@
    "name": "calls"
   },
   {
-   "key": "soul",
-   "name": "soul"
-  },
-  {
    "key": "vines and fibres",
    "name": "vines and fibres"
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs"
   },
   {
    "key": "plant fibres",
@@ -4454,32 +1462,40 @@
    "name": "drum tuning"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
+   "key": "soul",
+   "name": "soul"
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs"
   },
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell"
   },
   {
-   "key": "hemp and cannabis seeds",
-   "name": "hemp and cannabis seeds"
-  },
-  {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats"
   },
   {
-   "key": "knots and lashing",
-   "name": "knots and lashing"
+   "key": "squeakers",
+   "name": "squeakers"
   },
   {
    "key": "radio bells",
    "name": "radio bells"
   },
   {
+   "key": "knots and lashing",
+   "name": "knots and lashing"
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles"
+  },
+  {
+   "key": "hemp and cannabis seeds",
+   "name": "hemp and cannabis seeds"
   }
  ],
  "tended": {
@@ -4502,36 +1518,35 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.72,
+ "flow": 0.6851396815680395,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "errand",
+   "kind": "nest",
    "where": "wood",
-   "x": -6.58,
-   "z": -21.48,
-   "start": 1798100084515,
-   "end": 1798100850075.9368,
+   "x": -4.76,
+   "z": -19.78,
+   "start": 1798107164163,
+   "end": 1798107850459.9197,
    "mode": "forage",
-   "label": "seeing to something he has been meaning to do",
-   "text": "When I wake, I will gather an armful of dry oak leaves from under the hedge and pack the nest with them before the cold settles in."
+   "label": "dragging leaves home"
   }
  },
  "ate": [
   "bugpatch",
-  "bugpatch",
   "shallows",
   "berrybush",
   "log",
-  "bugpatch"
+  "bugpatch",
+  "shallows"
  ],
  "fireAt": null,
- "chill": 74,
- "radioStay": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+ "chill": 75,
+ "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream"
  ],
- "strain": 16,
+ "strain": 9,
  "walls": [
   {
    "x": -3.18,
@@ -4544,63 +1559,8 @@
    "r": 0.9
   },
   {
-   "x": -6.8,
-   "z": -8.49,
-   "r": 0.93
-  },
-  {
-   "x": -4.18,
-   "z": -11.81,
-   "r": 0.93
-  },
-  {
-   "x": 5.18,
-   "z": 7.81,
-   "r": 0.93
-  },
-  {
-   "x": -4.67,
-   "z": -6.66,
-   "r": 0.93
-  },
-  {
-   "x": -12.28,
-   "z": -2.83,
-   "r": 0.93
-  },
-  {
-   "x": 6.43,
-   "z": -0.02,
-   "r": 0.93
-  },
-  {
-   "x": -2.98,
-   "z": -8.62,
-   "r": 0.93
-  },
-  {
-   "x": -7.37,
-   "z": 1.95,
-   "r": 0.93
-  },
-  {
    "x": -8.83,
    "z": 4.61,
-   "r": 0.93
-  },
-  {
-   "x": -7.76,
-   "z": 3.92,
-   "r": 0.93
-  },
-  {
-   "x": -8.41,
-   "z": 1.28,
-   "r": 0.93
-  },
-  {
-   "x": -4.74,
-   "z": -0.33,
    "r": 0.93
   },
   {
@@ -4626,31 +1586,31 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 601.62,
+   "xp": 606.62,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 467.6,
+   "xp": 477.6,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 447.02,
+   "xp": 449.02,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 410.02,
+   "xp": 417.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 391.62,
+   "xp": 396.62,
    "level": 5
   },
   {
@@ -4662,7 +1622,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 298.7,
+   "xp": 306.7,
    "level": 5
   },
   {
@@ -4680,13 +1640,13 @@
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 235.9,
+   "xp": 243.9,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 234.5,
+   "xp": 242.5,
    "level": 5
   },
   {
@@ -4696,21 +1656,9 @@
    "level": 4
   },
   {
-   "key": "soul",
-   "name": "soul",
-   "xp": 138.2,
-   "level": 4
-  },
-  {
    "key": "vines and fibres",
    "name": "vines and fibres",
    "xp": 135.2,
-   "level": 4
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "xp": 123.6,
    "level": 4
   },
   {
@@ -4722,13 +1670,13 @@
   {
    "key": "hide and skin softening",
    "name": "hide and skin softening",
-   "xp": 101.6,
+   "xp": 103.6,
    "level": 3
   },
   {
    "key": "stone walls",
    "name": "stone walls",
-   "xp": 88,
+   "xp": 90,
    "level": 3
   },
   {
@@ -4738,9 +1686,15 @@
    "level": 3
   },
   {
-   "key": "squeakers",
-   "name": "squeakers",
-   "xp": 36,
+   "key": "soul",
+   "name": "soul",
+   "xp": 76.4,
+   "level": 3
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "xp": 31.2,
    "level": 2
   },
   {
@@ -4750,35 +1704,41 @@
    "level": 2
   },
   {
-   "key": "hemp and cannabis seeds",
-   "name": "hemp and cannabis seeds",
-   "xp": 23,
-   "level": 1
-  },
-  {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats",
-   "xp": 23,
+   "xp": 27,
+   "level": 2
+  },
+  {
+   "key": "squeakers",
+   "name": "squeakers",
+   "xp": 24,
+   "level": 2
+  },
+  {
+   "key": "radio bells",
+   "name": "radio bells",
+   "xp": 22,
    "level": 1
   },
   {
    "key": "knots and lashing",
    "name": "knots and lashing",
-   "xp": 20.2,
-   "level": 1
-  },
-  {
-   "key": "radio bells",
-   "name": "radio bells",
-   "xp": 11,
+   "xp": 8.4,
    "level": 1
   },
   {
    "key": "glass bottles",
    "name": "Glass bottles",
-   "xp": 7,
+   "xp": 6,
+   "level": 0
+  },
+  {
+   "key": "hemp and cannabis seeds",
+   "name": "hemp and cannabis seeds",
+   "xp": 6,
    "level": 0
   }
  ],
- "plannedAt": 1798100362124
+ "plannedAt": 1798107626238
 }
