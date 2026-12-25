@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzx';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzy';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -1262,7 +1262,7 @@ export function bugsAt(s, t) {
 let bugSpot = {}; // finding open ground takes a while, and this is asked for in every picture
 const TURNS_UP = [
   ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['hill', 'shrine'], (o) => o.c < 9],
-  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'marsh'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'marsh'], (o) => o.c < 7],
+  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'shrine'], (o) => o.c < 7],
 ];
 // what has turned up somewhere just now, and where: { id, kind, place, x, z }, or null, which it is most of the time
 export function bugsOut(s, t) {

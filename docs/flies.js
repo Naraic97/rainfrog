@@ -1,8 +1,8 @@
 // The small live things: what is at the bug patch, and what has turned up somewhere else for a while. They are only
 // drawn here; what there is and where, which one he hunts and whether the snap lands comes from life.js (bugsAt, bugsOut, huntAt). When he hunts, the one he is after drifts in, or climbs a
 // stem, to where his tongue will reach, and is gone if it is caught.
-import { FLIES, BUGS, PLACES, standAt, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzx';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzx';
+import { FLIES, BUGS, PLACES, standAt, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzy';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzy';
 
 const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 const CROWD = 60;
@@ -42,7 +42,7 @@ export function makeFlies(THREE, scene) {
   // kind and c: which sort and where, or null when there is nothing. hunt: how his hunt stands, if it is these he is after
   return (now, t, frog, kind, c, hunt) => {
       if (!kind) { stem.visible = crowd.visible = false; for (const f of flies) { f.g.visible = false; f.vis = 0; } return; }
-      const ts = now / 1000, air = !!BUGS[kind].air;
+      const ts = now / 1000, air = !!BUGS[kind].air, rise = Math.max(0, heightAt(c.x, c.z)); // on a slope they fly higher
       if (hunt && (air || hunt.stage === 'stalk' || held !== hunt.k)) { // a stem stays where it grows while he lunges at it, and stands a little way off from his chin
         frog.strikePoint(strike); held = hunt.k;
         if (!air) { const b = frog.group.position, dx = strike.x - b.x, dz = strike.z - b.z, d = Math.hypot(dx, dz) || 1; strike.x += (dx / d) * 0.32; strike.z += (dz / d) * 0.32; strike.y -= 0.2; }
@@ -54,7 +54,7 @@ export function makeFlies(THREE, scene) {
         const f = flies[i], mine = !!hunt && hunt.fly === i;
         if (f.kind !== kind) dress(f, kind);
         let x, y, z, want = 1, climbing = false;
-        if (air) { ({ x, y, z } = flyAt(i, ts, c)); } else { ({ x, z } = crawlAt(i, ts, c)); y = footing(x, z); if (kind === 'crickets' || kind === 'specks') y += Math.max(0, Math.sin(ts * 1.3 + i * 2.2) - 0.86) * (kind === 'specks' ? 1.4 : 2.6); }
+        if (air) { ({ x, y, z } = flyAt(i, ts, c)); y += rise; } else { ({ x, z } = crawlAt(i, ts, c)); y = footing(x, z); if (kind === 'crickets' || kind === 'specks') y += Math.max(0, Math.sin(ts * 1.3 + i * 2.2) - 0.86) * (kind === 'specks' ? 1.4 : 2.6); }
         if (mine && air) {
           const u = hunt.u;
           if (hunt.stage === 'stalk') {
@@ -74,7 +74,7 @@ export function makeFlies(THREE, scene) {
         f.g.visible = f.vis > 0.05;
         f.g.scale.setScalar(Math.max(0.01, f.vis) * (BIG[kind] || 1));
         f.g.position.set(x, y, z);
-        if (!(mine && hunt.stage !== 'rest') || (!air && !climbing)) { const nb = air ? flyAt(i, ts + 0.05, c) : crawlAt(i, ts + 0.5, c); ahead.set(nb.x, air ? nb.y : y, nb.z); f.g.lookAt(ahead); }
+        if (!(mine && hunt.stage !== 'rest') || (!air && !climbing)) { const nb = air ? flyAt(i, ts + 0.05, c) : crawlAt(i, ts + 0.5, c); ahead.set(nb.x, air ? nb.y + rise : y, nb.z); f.g.lookAt(ahead); }
         else if (!air) f.g.rotation.set(-Math.PI / 2, 0, 0); // head up the stem
         if (kind === 'worms') f.parts.forEach((o, k) => { o.position.x = Math.sin(k * 0.8 - t * 2.2 + i) * 0.022; });
         const flap = Math.sin(t * (kind === 'moths' ? 24 : 70) + i * 2) * 0.9;
