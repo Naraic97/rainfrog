@@ -2,6 +2,7 @@
 // drier, colder or older, at a rate that comes from the real weather, from where it was left, and from what it is made of.
 // Every item carries `wet` (0 bone dry to 100 sodden) and a few hours counted up; how it looks and feels follows from those.
 // Pure: no clock, no network, no model.
+import { inWater } from '../../docs/terrain.js';
 import { traitsOf, cleanTraits } from './props.js';
 import { seen as knotSeen } from './knots.js';
 import { holdsText } from './larder.js';
@@ -34,6 +35,9 @@ export const SPOTS = {
   pack: { rain: 0.04, wind: 0.4, sun: 0, body: 0.4 }, // on his back, closed: hard rain gets in a little, drizzle does not
   indoors: { rain: 0, wind: 0.35, sun: 0, body: 0.5 }, warmroom: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, // the same pack when he is under a roof
 };
+// what lies by the water, or under a tree near it, is out in the open and not in the water
+const BY = /^(?:under a tree|by|beside|near)\b/i;
+export const liesAt = (it) => (SPOTS[it.place] && SPOTS[it.place].water && (it.under || BY.test(it.at2 || '') || (!it.at2 && !inWater(it.x, it.z))) ? 'open' : it.place);
 export const spotOf = (place) => SPOTS[place] || SPOTS.open;
 
 const RH_OF = { clear: 0.7, partly: 0.76, overcast: 0.84, fog: 0.98, drizzle: 0.94, rain: 0.96, snow: 0.92, storm: 0.95 };
@@ -62,7 +66,7 @@ export function airAt(w, place) {
 // rot: damp warm hours before it goes bad. The first match on the name wins.
 const K = (id, re, o) => ({ id, re, start: 15, rain: 12, soak: 6, dry: 12, ...o });
 export const KINDS = [
-  K('paper', /\bbook called\b/i, { start: 8, rain: 2, soak: 0.3, dry: 5, rot: 400 }),
+  K('paper', /\bbook called\b/i, { start: 8, rain: 2, soak: 0.3, dry: 5, rot: 400 }), K('paper', /\bsheets? of (?:\w+ )?(?:reeds?|rush|pith)\b|\bpapyrus\b/i, { start: 45, rain: 2, soak: 0.3, dry: 5, rot: 300 }),
   K('wood', /\b(spears?|harpoons?|arrows?(?!\s*heads?\b)|\w+-tipped|tipped with|feathered stick)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }), // the stick is what gets wet, whatever is on the end of it
   K('salt', /\bcave (?:crust|fur)\b|\bsaltpet(?:re|er)\b/i, { start: 4, rain: 1.2, soak: 0.05, dry: 4 }), K('stone', /\byellow (?:crusts?|crystals?)\b|\bsulphur\b/i, { start: 4, rain: 1, soak: 0.3, dry: 1.5 }),
   K('salt', /\b(sea crystals?|sea ?salt|salt)\b(?!.*\bwater\b)/i, { start: 5, rain: 1.2, soak: 0.05, dry: 4 }), // it goes to nothing in the wet
@@ -174,7 +178,7 @@ export function weather1(item, air, hours) {
 // the two things anybody wants to know of a thing before they pick it up: how dry it is, and whether it is hard or soft. For the cards on the page
 const ALWAYS_HARD = /\b(brass|metal|glass|jar|box|compass|watch|speaker|button|shell|spine|bone|tooth|stone|stones|ball|hoof|wedge)\b/i, ALWAYS_SOFT = /\b(fur|wool|hair|fluff|down|cloth|felty|pellet)\b/i;
 // leaves and grass that were dry when he got them do not come fresh again by getting wet
-export const onceDry = (i) => /\b(dry|dried|crisp|dead|fallen|withered|hay|straw)\b/i.test((i && i.name) || '');
+export const onceDry = (i) => /\b(dry|dried|crisp|dead|fallen|withered|hay|straw|nest|mats?|pads?|roof|papery)\b/i.test((i && i.name) || '');
 const SOAKS = /\b(dung|felty|fur|wool|fluff|dust|ash)\b/i; // what drinks, among the things that are of no particular stuff
 // things whose feel does not go by what they are called: all of it is in their own words
 // things from away, that somebody has left for him. How they feel is said only where their name makes it plain
@@ -237,7 +241,7 @@ function stateOf(item) {
     case 'shavings': return damp ? c('wet', 'wet, flat and stuck together', ['wet', 'soft'], ['dry', 'burns', 'light']) : dry ? c('dry', 'dry and crisp, and it stirs at a breath', ['dry', 'light', 'burns'], ['wet', 'soft']) : c('plain', 'a little damp, and limp', ['light'], ['dry', 'burns', 'wet']);
     case 'feather': return damp ? c('wet', 'wet and clumped together', ['wet'], ['dry', 'light']) : c('dry', 'dry and soft', ['dry', 'soft', 'light'], ['wet']);
     case 'coal': return damp ? c('wet', 'wet and black, coming off on everything', ['wet'], ['dry', 'burns']) : c('dry', 'dry and light', ['dry', 'light'], ['wet']);
-    case 'paper': return damp ? c('wet', 'wet, and coming apart', ['wet', 'soft'], ['dry', 'stiff']) : c('dry', (item.peak || 0) >= 60 ? 'dry again, but wrinkled' : 'dry', ['dry'], ['wet']);
+    case 'paper': return damp && item.reedpaper && (item.peak || 0) <= 55 ? c('damp', 'damp and limp, and all one piece', ['wet', 'soft'], ['dry', 'stiff']) : damp ? c('wet', 'wet, and coming apart', ['wet', 'soft'], ['dry', 'stiff']) : c('dry', (item.peak || 0) >= 60 ? 'dry again, but wrinkled' : 'dry', ['dry'], ['wet']);
     case 'iron': return c(has('rusted') ? 'rusted' : damp ? 'wet' : 'dry', has('rusted') ? 'spotted with rough red-brown crumbs' : damp ? 'wet' : 'dry', has('rusted') ? ['rough'] : damp ? ['wet'] : [], damp ? ['dry'] : ['wet']);
     default: return damp ? c('wet', w >= 75 && SOAKS.test(item.name || '') ? 'soaked through' : 'wet on the outside', ['wet'], ['dry']) : c('dry', 'dry', [], ['wet']);
   }
@@ -293,17 +297,22 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
     // close to a burning fire food dries and takes the smoke; by a fire that has gone out it is only lying outside
     out = out.map((it) => {
       const f = Number.isFinite(it.x) && (it.place === 'fire' || kindOf(it.name).id === 'food' || it.fungus || it.cooked) ? (m.fires || []).find((x) => (x.state === 'flames' || x.state === 'embers') && Math.hypot(x.x - it.x, x.z - it.z) < 2.2) : null;
-      if (!f) return step(it, it.place === 'fire' && (m.fires || []).length ? 'open' : it.place, under(m, it, w));
+      if (!f) return step(it, it.place === 'fire' ? 'open' : liesAt(it), under(m, it, w));
       const n = step(it, it.place === 'burrow' ? 'burrow' : 'fire'); return kindOf(it.name).id === 'food' || it.fungus || it.cooked ? { ...n, smoked: Math.min(1, Math.round(((it.smoked || 0) + hours * ISLAND_HOURS * 0.07) * 1000) / 1000) } : n;
     });
   }
+  // what nobody has come across yet gets rained on like everything else, and so do the things Quill keeps out by his nest. Only the wet of it: nothing is spoilt before it is found
+  let lying = m.lying, quill = m.quill;
+  const wetted = (it, place) => { const n = weather1(it, airAt(w, place), hours), { cold, ...rest } = it; return { ...rest, wet: n.wet, ...(n.cold ? { cold: true } : {}) }; };
+  if (due && (lying || []).length) lying = lying.map((it) => (it.fungus || it.magic || it.melts ? it : wetted(it, it.place === 'fire' ? 'open' : liesAt(it))));
+  if (due && quill && (quill.things || []).length) quill = { ...quill, things: quill.things.map((it) => wetted(it, 'open')) };
   out = out.map((it) => {
     if (near !== it.place && !(it.by && it.by === near)) return it;
     const c = conditionOf(it), old = it.seen && it.seen.key;
     if (old && old !== c.key) say(`went back to ${it.name}, left ${it.at2 || 'there'}: it is ${c.text}`);
     return { ...it, seen: { key: c.key, text: c.text, at: now } };
   });
-  return { ...m, pack, out, ...(workshop ? { workshop } : {}), weatheredAt: due ? now : last, ...(events.length ? { events: [...(m.events || []), ...events].slice(-keep) } : {}) };
+  return { ...m, pack, out, ...(lying ? { lying } : {}), ...(quill ? { quill } : {}), ...(workshop ? { workshop } : {}), weatheredAt: due ? now : last, ...(events.length ? { events: [...(m.events || []), ...events].slice(-keep) } : {}) };
 }
 // can this be put in the ground and grow? Seeds, bulbs and cuttings, and a green willow twig, because that is how willow is.
 export const plantable = (it) => !it.brew && !it.cooked && !it.fibre && /seed|bulb|sapling|acorn|spore|cutting|\bgrains?\b(?! of)|\bpips?\b|papery green cone/i.test(`${it.name} ${it.note || ''}`) || (/\bwillow\b/i.test(it.name || '') && kindOf(it.name).id === 'withy');

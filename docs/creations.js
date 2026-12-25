@@ -1,19 +1,19 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzze';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzf';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzze';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzze';
-import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzze';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzze';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzze';
-import { growth } from './growth.js?v=20261221zzzzzzzzzze';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzze';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzze';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzze';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzze';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzze';
-import { air } from './breeze.js?v=20261221zzzzzzzzzze';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzf';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzf';
+import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzzf';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzf';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzf';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzf';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzf';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzf';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzf';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzzf';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzf';
+import { air } from './breeze.js?v=20261221zzzzzzzzzzf';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -390,7 +390,8 @@ export function makeCreations(scene) {
     for (const o0 of Array.isArray(list) ? list : []) {
       // two things left on the very same spot lie next to each other, not inside each other
       const inRing = !!(o0 && o0.laid && !canLay(o0) && list.some((q) => q && q !== o0 && q.home && /\b(loop|ring|nest)\b/i.test(q.name || '') && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.05)); // unless he tucked it into the other
-      const k = o0 && !o0.up && !inRing ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in if (o0) spots.push(o0);
+      const k = o0 && !o0.up && !inRing ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in
+      if (o0) spots.push(o0);
       if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
       ids.add(o.id);
       const had = small.get(o.id);
@@ -419,7 +420,7 @@ export function makeCreations(scene) {
   const heldOut = () => !!held && held.g.visible;
   function placeHeld(p, still, room, inHands) {
     if (!held) return;
-    held.g.visible = still;
+    held.g.visible = still; held.g.userData.inHands = !!(still && inHands);
     if (!still) { heldAt = null; return; }
     if (inHands) { heldAt = null; held.g.position.set(inHands.x, inHands.y, inHands.z); held.g.rotation.order = 'YXZ'; held.g.rotation.set(isNamed(held.name) ? 0.62 : 0.2, inHands.yaw, 0); held.g.scale.setScalar(isNamed(held.name) ? 1.3 : 1); return; } // fresh from working at it: he still has it in front of him
     if (!heldAt || Math.hypot(heldAt.px - p.x, heldAt.pz - p.z) > 0.35) heldAt = { px: p.x, pz: p.z, ...(room ? room() : { x: p.x + 1.1, z: p.z + 0.8 }) }; // where there is room for it, and it stays put

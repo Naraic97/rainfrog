@@ -1,10 +1,10 @@
 // The words and little marks that float over them: what he says and dreams, what he is thinking of, what Quill says back, z's and book marks.
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzzzzzzze';
-import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzze';
-import { makeReader } from './chat.js?v=20261221zzzzzzzzzze';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzze';
+import * as life from './life.js?v=20261221zzzzzzzzzzf';
+import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzzf';
+import { makeReader } from './chat.js?v=20261221zzzzzzzzzzf';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzzf';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip, { tall = () => [], built = () => [], high = null } = {}) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
@@ -83,7 +83,7 @@ export function makeBubbles(camera, clip, { tall = () => [], built = () => [], h
       // at the cafe screen, or reading: little marks drift up above his head, the way z's do when he sleeps
       const lab = String(p.label || '');
       const atPc = !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3;
-      const kind = p.mode === 'type' || atPc || /cafe screen|looking things up/.test(lab) ? '💻' : p.mode === 'readbook' || /nook|reading a book/.test(lab) ? '📖' : '';
+      const kind = p.mode === 'walk' ? '' : p.mode === 'type' || atPc || /cafe screen|looking things up/.test(lab) ? '💻' : p.mode === 'readbook' ? '📖' : ''; // not on his way there
       if (kind && !p.sleeping) {
         if (fxread.dataset.k !== kind) { fxread.dataset.k = kind; for (const i of fxread.children) i.textContent = kind; }
         headPos.set(fx, 1.5, fz).project(camera);
