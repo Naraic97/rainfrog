@@ -1,18 +1,18 @@
 {
  "from": 1798183966260,
- "to": 1798378366260,
- "islandDays": 9,
- "minutes": 69,
- "steps": 3240,
+ "to": 1798414366260,
+ "islandDays": 10.7,
+ "minutes": 82,
+ "steps": 3840,
  "stop": null,
  "spent": {
-  "usd": 0.9896327000000001,
+  "usd": 1.1681251000000001,
   "calls": {
-   "other": 535,
-   "thought": 267
+   "other": 635,
+   "thought": 311
   },
-  "inTok": 6401637,
-  "outTok": 698938,
+  "inTok": 7539891,
+  "outTok": 828272,
   "failed": 0,
   "longIn": 0
  },
@@ -23,53 +23,11 @@
    "why": "Quill wants to stay and has nowhere to shelter, and I want to see whether my hands can make a home for a friend.",
    "is": "open",
    "at": 1798217386260,
-   "seen": 1798338646260,
-   "touched": 1798338706260,
-   "shownAt": 1798370566260,
-   "shown": 3,
+   "seen": 1798408966260,
+   "touched": 1798409026260,
+   "shownAt": 1798408966260,
+   "shown": 0,
    "steps": [
-    {
-     "at": 1798217446260,
-     "did": "bind the reeds and sticks into a little frame, to see whether it stands up by itself as a shelter for Quill",
-     "came": "He lays four of the dry sticks side by side and lashes their ends together with strips torn from the fresh reeds, binding each joint several times.",
-     "made": [
-      "stick frame"
-     ],
-     "with": [
-      "a bundle of reeds",
-      "some sticks and twigs"
-     ]
-    },
-    {
-     "at": 1798218106260,
-     "did": "I will bind the fresh reeds round the cracked corner of the stick frame, tight, to see whether it stands by itself as a shelter for Quill.",
-     "came": "He binds the fresh reed strips round the cracked corner of the frame, pulling each turn tight while the reeds are still green and bendy.",
-     "with": [
-      "a bundle of reeds",
-      "stick frame"
-     ]
-    },
-    {
-     "at": 1798219486260,
-     "did": "I will set the stick frame on the workshop floor and prop its low side up on a few of the smooth pebbles, to see whether it stands without…",
-     "came": "He sets the stick frame on the workshop floor and tucks a few smooth pebbles under its low side. The round pebbles roll under the sticks and the frame slides off them, then leans over again on its own weight and does…",
-     "with": [
-      "stick frame",
-      "a small heap of smooth pebbles"
-     ]
-    },
-    {
-     "at": 1798220386260,
-     "did": "lash the five loose sticks into a frame with the feet spread wide, using the fresh reeds, to see whether it stands by itself on its own feet",
-     "came": "He has only three sticks, not five, so he lashes those three together at their tops with strips torn from the fresh reeds, binding each joint several times while the reeds are still green.",
-     "made": [
-      "three-stick stand"
-     ],
-     "with": [
-      "three sticks",
-      "a bundle of reeds"
-     ]
-    },
     {
      "at": 1798222486260,
      "did": "bind the two sticks and the fresh reeds into a small standing frame for Quill's shelter, feet spread wide, to see whether it stands alone",
@@ -200,10 +158,119 @@
       "lashed stick stand",
       "a bundle of reeds"
      ]
+    },
+    {
+     "at": 1798387786260,
+     "did": "bind the bundle of reeds to the three-stick stand with the bark-shred pad, so the roof stays on",
+     "came": "It would not go round. At the first bend the skin split, at the second the whole stem did, and there were two stiff ends in his hands where the knot should have been.",
+     "with": [
+      "a bark-shred pad",
+      "a bundle of reeds"
+     ]
+    },
+    {
+     "at": 1798389646260,
+     "did": "I want to bind the bundle of reeds to the three-stick stand with the leather scrap, so the roof stays on for Quill.",
+     "came": "He winds the dry leather scrap round the reed bundle and the top of the three-stick stand and knots it. The leather is soft and does not draw tight as it would wet, so the wrap sits loose, and when he pulls it snug one…",
+     "made": [
+      "reed frame on stand"
+     ],
+     "with": [
+      "a scrap of leather",
+      "a bundle of reeds",
+      "three-stick stand"
+     ]
+    },
+    {
+     "at": 1798390186260,
+     "did": "bind the reed frame on the stand with the thin curled strip, to see whether it holds the reeds for Quill's shelter where the grass and the…",
+     "came": "He winds the thin curled strip round the reed bundle and the stand, but it is too dry to lie flat or draw tight, and it springs back off the reeds as he lets go.",
+     "with": [
+      "a thin curled strip",
+      "reed frame on stand"
+     ]
+    },
+    {
+     "at": 1798395346260,
+     "did": "wrap the hide skin round the reed frame on the stand, to see whether it stays put as it dries",
+     "came": "He lifts the dry hide cap off its stone and tries to bend it round the reed bundle, but the rawhide is stiff and flat and will not curve round the stems. It only lies across the top like a lid.",
+     "with": [
+      "hide skin",
+      "reed frame on stand"
+     ]
+    },
+    {
+     "at": 1798397026260,
+     "did": "soak the hide skin in the puddle so it goes limp, then wrap it round the reed frame on the stand while it is still damp",
+     "came": "He lowers the rawhide cap into the brown puddle and holds it under with his fingers. The rim darkens and drinks up the water and goes limp, but the middle stays stiff and will not curve when he tries to bend it toward…",
+     "with": [
+      "hide skin"
+     ]
+    },
+    {
+     "at": 1798399786260,
+     "did": "if it has tightened, leave it on the stand for Quill's shelter and go to the burrow",
+     "came": "He lays the damp rawhide cap across the top of the reed bundle as a loose lid, not wrapped, and steps back. The frame stands on its three sticks with the wobble still in it, and he turns away from it toward the burrow.",
+     "with": [
+      "hide skin",
+      "reed frame on stand"
+     ]
+    },
+    {
+     "at": 1798401106260,
+     "did": "wrap the damp hide skin round the mended reed frame, so that it tightens as it dries and holds the reeds for Quill's shelter",
+     "came": "He draws the damp rawhide off its stone and wraps it round the reed bundle. It bends, but the stiff flat cap only curves partway, so the edges gap and overlap loosely over the stems.",
+     "with": [
+      "hide skin",
+      "mended reed frame"
+     ]
+    },
+    {
+     "at": 1798403446260,
+     "did": "bind the mended reed frame with the twisted cord, to see whether it holds the reeds together for Quill's shelter, where the thin strip and…",
+     "came": "He draws the dry cord round the reed bundle where it is lashed to the stand, winding it tight and tying it off on itself.",
+     "made": [
+      "cord-bound reed bundle"
+     ],
+     "with": [
+      "a twisted cord",
+      "mended reed frame"
+     ]
+    },
+    {
+     "at": 1798407346260,
+     "did": "I will see whether the cord-bound reed bundle stands upright on the lashed stick stand, which is what Quill's shelter needs first.",
+     "came": "He sets the cord-bound reed bundle upright on the top of the lashed stick stand. The uneven feet tip the frame, and the light dry bundle leans over and slides off the top onto the ground, where it lies beside the stand…",
+     "with": [
+      "lashed stick stand",
+      "cord-bound reed bundle"
+     ]
+    },
+    {
+     "at": 1798407946260,
+     "did": "I want to wedge the uneven feet of the lashed stick stand level with the grass and beech pad, and see whether the cord-bound reed bundle…",
+     "came": "He pulls the dry grass and beech pad apart and tucks pinches of it under the two shortest feet of the stand. The frame sits a little less askew, but the pad squashes under the load and one piece slips out, so the stand…",
+     "with": [
+      "lashed stick stand",
+      "cord-bound reed bundle",
+      "a small pad of woven grass stems and beech litter"
+     ]
+    },
+    {
+     "at": 1798408966260,
+     "did": "the vine from the bendy things, wound round the uneven feet of the stand and pulled tight, so the feet cannot splay; then the reed bundle…",
+     "came": "He works at the vine lashing on the cross, but it is bitten into the X and will not come free without breaking the cross, so he eases it loose and the two sticks fall apart.",
+     "made": [
+      "dry vine length"
+     ],
+     "with": [
+      "lashed stick stand",
+      "two sticks lashed in a cross with vine"
+     ]
     }
    ],
    "lacks": [],
-   "count": 17
+   "count": 28
   },
   {
    "id": "k2",
@@ -211,10 +278,10 @@
    "why": "Quill wants to stay, and I want to see whether my hands can make a home for a friend.",
    "is": "open",
    "at": 1798260226260,
-   "seen": 1798338646260,
-   "touched": 1798338706260,
-   "shownAt": 1798370566260,
-   "shown": 3,
+   "seen": 1798408966260,
+   "touched": 1798409026260,
+   "shownAt": 1798408966260,
+   "shown": 0,
    "steps": [
     {
      "at": 1798268146260,
@@ -284,19 +351,145 @@
       "lashed stick stand",
       "a bundle of reeds"
      ]
+    },
+    {
+     "at": 1798384426260,
+     "did": "soak the dry grass loop in water, then bind the reed bundle with it while the stems still give, to see whether it holds the reeds together",
+     "came": "There is no water anywhere on the workshop floor or bench, so the dry grass loop cannot be soaked, and he has nothing else to wet it with. He tries to draw the brittle loop round the reed bundle anyway.",
+     "with": [
+      "a loop of dry grass stems",
+      "a bundle of reeds"
+     ]
+    },
+    {
+     "at": 1798385206260,
+     "did": "soak the dry grass loop in the puddle water, to see whether it softens enough to bind the reed bundle",
+     "came": "He dips the loose grass pieces into the puddle and holds them under the brown water with his fingers. The dry stems darken and drink up the water, going limp and bendable, though the snapped bends stay broken and the…",
+     "with": [
+      "a loop of dry grass stems"
+     ]
+    },
+    {
+     "at": 1798387786260,
+     "did": "bind the bundle of reeds to the three-stick stand with the bark-shred pad, so the roof stays on",
+     "came": "It would not go round. At the first bend the skin split, at the second the whole stem did, and there were two stiff ends in his hands where the knot should have been.",
+     "with": [
+      "a bark-shred pad",
+      "a bundle of reeds"
+     ]
+    },
+    {
+     "at": 1798389646260,
+     "did": "I want to bind the bundle of reeds to the three-stick stand with the leather scrap, so the roof stays on for Quill.",
+     "came": "He winds the dry leather scrap round the reed bundle and the top of the three-stick stand and knots it. The leather is soft and does not draw tight as it would wet, so the wrap sits loose, and when he pulls it snug one…",
+     "made": [
+      "reed frame on stand"
+     ],
+     "with": [
+      "a scrap of leather",
+      "a bundle of reeds",
+      "three-stick stand"
+     ]
+    },
+    {
+     "at": 1798390186260,
+     "did": "bind the reed frame on the stand with the thin curled strip, to see whether it holds the reeds for Quill's shelter where the grass and the…",
+     "came": "He winds the thin curled strip round the reed bundle and the stand, but it is too dry to lie flat or draw tight, and it springs back off the reeds as he lets go.",
+     "with": [
+      "a thin curled strip",
+      "reed frame on stand"
+     ]
+    },
+    {
+     "at": 1798395346260,
+     "did": "wrap the hide skin round the reed frame on the stand, to see whether it stays put as it dries",
+     "came": "He lifts the dry hide cap off its stone and tries to bend it round the reed bundle, but the rawhide is stiff and flat and will not curve round the stems. It only lies across the top like a lid.",
+     "with": [
+      "hide skin",
+      "reed frame on stand"
+     ]
+    },
+    {
+     "at": 1798397026260,
+     "did": "soak the hide skin in the puddle so it goes limp, then wrap it round the reed frame on the stand while it is still damp",
+     "came": "He lowers the rawhide cap into the brown puddle and holds it under with his fingers. The rim darkens and drinks up the water and goes limp, but the middle stays stiff and will not curve when he tries to bend it toward…",
+     "with": [
+      "hide skin"
+     ]
+    },
+    {
+     "at": 1798399786260,
+     "did": "if it has tightened, leave it on the stand for Quill's shelter and go to the burrow",
+     "came": "He lays the damp rawhide cap across the top of the reed bundle as a loose lid, not wrapped, and steps back. The frame stands on its three sticks with the wobble still in it, and he turns away from it toward the burrow.",
+     "with": [
+      "hide skin",
+      "reed frame on stand"
+     ]
+    },
+    {
+     "at": 1798401106260,
+     "did": "wrap the damp hide skin round the mended reed frame, so that it tightens as it dries and holds the reeds for Quill's shelter",
+     "came": "He draws the damp rawhide off its stone and wraps it round the reed bundle. It bends, but the stiff flat cap only curves partway, so the edges gap and overlap loosely over the stems.",
+     "with": [
+      "hide skin",
+      "mended reed frame"
+     ]
+    },
+    {
+     "at": 1798403446260,
+     "did": "bind the mended reed frame with the twisted cord, to see whether it holds the reeds together for Quill's shelter, where the thin strip and…",
+     "came": "He draws the dry cord round the reed bundle where it is lashed to the stand, winding it tight and tying it off on itself.",
+     "made": [
+      "cord-bound reed bundle"
+     ],
+     "with": [
+      "a twisted cord",
+      "mended reed frame"
+     ]
+    },
+    {
+     "at": 1798407346260,
+     "did": "I will see whether the cord-bound reed bundle stands upright on the lashed stick stand, which is what Quill's shelter needs first.",
+     "came": "He sets the cord-bound reed bundle upright on the top of the lashed stick stand. The uneven feet tip the frame, and the light dry bundle leans over and slides off the top onto the ground, where it lies beside the stand…",
+     "with": [
+      "lashed stick stand",
+      "cord-bound reed bundle"
+     ]
+    },
+    {
+     "at": 1798407946260,
+     "did": "I want to wedge the uneven feet of the lashed stick stand level with the grass and beech pad, and see whether the cord-bound reed bundle…",
+     "came": "He pulls the dry grass and beech pad apart and tucks pinches of it under the two shortest feet of the stand. The frame sits a little less askew, but the pad squashes under the load and one piece slips out, so the stand…",
+     "with": [
+      "lashed stick stand",
+      "cord-bound reed bundle",
+      "a small pad of woven grass stems and beech litter"
+     ]
+    },
+    {
+     "at": 1798408966260,
+     "did": "the vine from the bendy things, wound round the uneven feet of the stand and pulled tight, so the feet cannot splay; then the reed bundle…",
+     "came": "He works at the vine lashing on the cross, but it is bitten into the X and will not come free without breaking the cross, so he eases it loose and the two sticks fall apart.",
+     "made": [
+      "dry vine length"
+     ],
+     "with": [
+      "lashed stick stand",
+      "two sticks lashed in a cross with vine"
+     ]
     }
    ],
    "lacks": [],
-   "count": 7
+   "count": 20
   }
  ],
  "faults": {},
  "health": {
   "day": "2026-12-27",
   "counts": {
-   "mind": 113,
-   "quill": 88,
-   "folk": 2
+   "mind": 213,
+   "quill": 152,
+   "folk": 4
   },
   "errors": {
    "art": {
