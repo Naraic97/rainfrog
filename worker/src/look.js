@@ -5,7 +5,7 @@ import * as life from '../../docs/life.js';
 import * as weathering from './weathering.js';
 import { closeUp } from './fungi.js';
 import { stems } from './remember.js';
-const H = 3600_000, SMALL = new Set([...stems('one two three four five few old lying found')]), LOOK = /\b(?:look(?:ing)?|see|study|examine|inspect|watch)\b/i, LATER = /\b(?:can|will|must|have to) (?:wait|keep)(?= (?:until|till|for)\b|\s*[.,;!]|\s*$)|\b(?:not|never) (?:going to )?(?:go|look)\b|\binstead of\b|\bhave (?:already )?(?:looked|seen)\b/i;
+const H = 3600_000, SMALL = new Set([...stems('one two three four five few old lying found')]), LOOK = /\b(?:look(?:ing)?|see|study|examine|inspect|watch)\b/i, LATER = /\b(?:not|never) (?:going to )?(?:go|look)\b|\binstead of\b|\bhave (?:already )?(?:looked|seen)\b/i;
 const bare = (n) => String(n || '').toLowerCase().replace(/^(?:the|a|an|my|some|his)\s+/, ''), key = (n) => [...stems(bare(n))].filter((w) => !SMALL.has(w));
 const lies = (m) => (m.out || []).filter((i) => i && i.name && !i.gone && Number.isFinite(i.x));
 // the thing he says he will look at, if it lies by the place he is going to
