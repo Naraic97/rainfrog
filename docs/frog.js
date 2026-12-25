@@ -602,7 +602,7 @@ export function makeFrog() {
     sac.scale.set(Math.max(0.001, puffAmt) * 1.2, Math.max(0.001, puffAmt), Math.max(0.001, puffAmt) * 0.55);
 
     // hands that are playing go to the very spot, wherever his body has swayed to: the arm turns from the shoulder and reaches as far as it has to
-    if (M && M.hands && M.k > 0.01) { body.updateMatrix(); mInv.copy(body.matrix).invert(); for (const i of [0, 1]) if (M.hands[i]) { const q = arms[i].pivot; reachTo.set(...M.hands[i]).applyMatrix4(mInv).sub(q.position); const far = reachTo.length(); restDir.set(arms[i].side * 0.06, -0.72, 0.1).normalize(); qReach.setFromUnitVectors(restDir, reachTo.divideScalar(far || 1)); q.quaternion.slerp(qReach, M.k); q.scale.y += (clamp(far / 0.74, 0.75, 1.75) - q.scale.y) * M.k; } }
+    if (M && M.hands && M.k > 0.01) { body.updateMatrix(); mInv.copy(body.matrix).invert(); for (const i of [0, 1]) if (M.hands[i]) { const q = arms[i].pivot; reachTo.set(...M.hands[i]).applyMatrix4(mInv).sub(q.position); const far = reachTo.length(); restDir.set(arms[i].side * 0.06, -0.72, 0.1).normalize(); qReach.setFromUnitVectors(restDir, reachTo.divideScalar(far || 1)); q.quaternion.slerp(qReach, M.k); q.scale.y += (clamp(far / 0.74, 0.75, 1.95) - q.scale.y) * M.k; } }
     // feet step while walking
     for (const ft of feet) {
       const kick = Math.sin(stroke + 0.4) * cur.swim;

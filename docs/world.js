@@ -378,7 +378,7 @@ renderer.setAnimationLoop(() => {
     wetWas = wetNow;
   }
   if (SN) {
-    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
+    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
     if (landed(SN.sc, sceneWas, SN.C)) workFx.once((ACT[SN.sc.act] || {}).fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, soundOf(SN.sc)); sceneWas = SN.C;
   }
   const using = !SN && p.use === 'work' && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], handIds = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading }); // the very things he is working with
