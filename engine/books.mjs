@@ -18,9 +18,15 @@ export const SHELF = [
   { id: 5726, title: 'The Fairy-Land of Science', by: 'Arabella B. Buckley', about: 'rain drops water sunbeams sounds voices coal how why' },
   { id: 11339, title: "Aesop's Fables", by: 'Aesop', about: 'animals short stories frog ox fox crow' },
 ];
+// two that are his own: they came in the Christmas parcel, so they are never on the shelf, and he asks for them by name
+export const GIFT_BOOKS = [
+  { id: 44215, title: 'The Book of Camp-Lore and Woodcraft', by: 'Dan Beard', kind: 'a how-to book about living outdoors: making fire, cooking, axes and tools' },
+  { id: 28255, title: 'Shelters, Shacks and Shanties', by: 'D. C. Beard', kind: 'a how-to book about building shelters out of poles, bark and brush' },
+];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
 // the book he asked for by name, or else the one nearest to what he asked about; `rest` are ones to leave for now (finished)
 export function bookFor(q, rest = []) {
+  const own = GIFT_BOOKS.find((b) => !rest.includes(String(b.id)) && String(q || '').toLowerCase().includes(b.title.toLowerCase())); if (own) return own;
   const Q = words(q), left = SHELF.filter((b) => !rest.includes(String(b.id)));
   const score = (b) => { const t = words(b.title), a = words(b.about); return Q.reduce((n, w) => n + (t.includes(w) ? 3 : 0) + (a.includes(w) ? 1 : 0), 0); };
   const best = left.map((b) => [score(b), b]).sort((x, y) => y[0] - x[0])[0];

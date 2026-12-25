@@ -2,6 +2,7 @@ import { atOf } from './bedding.js';
 import { isLot, countOf, tied, tieOf } from './sticks.js';
 import { frequenciesIn } from './spots.js';
 import * as weathering from './weathering.js';
+import * as present from './present.js';
 // The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
 // (plus a few it starts with); what happens to them is the frog's own choice.
 import { BANDS, radioLevel, LEVEL_AT, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
@@ -101,6 +102,7 @@ const WIRE = /\bwires?\b/i;
 // what he joined comes apart into what he joined: the pieces as they went in, and nothing that was never there. null for a thing whose insides nobody has written down
 const piece = (i) => Object.fromEntries(['name', 'note', 'seen', 'src', 'traits', 'wood', 'wet', 'made', 'fired', 'parts', 'from'].filter((k) => i[k] !== undefined && i[k] !== null).map((k) => [k, i[k]]));
 export function joinedOf(i) {
+  if (present.isParcel(i)) return present.benchParts(i);
   if (Array.isArray(i.parts) && i.parts.length) return i.parts;
   const m = i.src && i.src.by === 'made' && /^by putting (.+) together with (.+)$/i.exec(i.src.how || ''); return m ? m.slice(1).map((name) => ({ name, note: '' })) : null;
 }
@@ -118,6 +120,7 @@ export function applyDecision(w, d, now) {
   let sentence;
   const res = d.result;
   if (buttonLocked(item) && !['investigate', 'ignore', 'accept'].includes(d.action)) return { error: 'the button is still working, so it stays as it is' };
+  if (!present.benchOk(item, d.action)) return { error: 'that is not a thing to do to this one' };
   if (item.where === 'offered' && !['accept', 'decline', 'ignore'].includes(d.action)) set(item.id, { where: 'bench' }); // it took it in by working on it
   switch (d.action) {
     case 'accept': set(item.id, { where: 'bench' }); sentence = `took in ${item.name}`; break;
@@ -167,7 +170,7 @@ export function applyDecision(w, d, now) {
     case 'give away': drop(item.id); sentence = `gave away ${item.name}${res ? `. ${res}` : ''}`; break;
     case 'ignore': {
       const ignored = item.ignored + 1;
-      if (ignored >= 3 && !item.button) { drop(item.id); sentence = `left ${item.name} alone for so long that it was taken away`; } else { set(item.id, { ignored }); sentence = `left ${item.name} where it was`; }
+      if (ignored >= 3 && !item.button && !present.keepsake(item)) { drop(item.id); sentence = `left ${item.name} alone for so long that it was taken away`; } else { set(item.id, { ignored }); sentence = `left ${item.name} where it was`; }
       break;
     }
     default: return { error: 'unknown action' };

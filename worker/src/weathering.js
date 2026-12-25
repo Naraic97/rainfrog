@@ -61,6 +61,7 @@ export function airAt(w, place) {
 // rot: damp warm hours before it goes bad. The first match on the name wins.
 const K = (id, re, o) => ({ id, re, start: 15, rain: 12, soak: 6, dry: 12, ...o });
 export const KINDS = [
+  K('paper', /\bbook called\b/i, { start: 8, rain: 2, soak: 0.3, dry: 5, rot: 400 }),
   K('wood', /\b(spears?|harpoons?|arrows?(?!\s*heads?\b)|\w+-tipped|tipped with|feathered stick)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }), // the stick is what gets wet, whatever is on the end of it
   K('salt', /\bcave (?:crust|fur)\b|\bsaltpet(?:re|er)\b/i, { start: 4, rain: 1.2, soak: 0.05, dry: 4 }), K('stone', /\byellow (?:crusts?|crystals?)\b|\bsulphur\b/i, { start: 4, rain: 1, soak: 0.3, dry: 1.5 }),
   K('salt', /\b(sea crystals?|sea ?salt|salt)\b(?!.*\bwater\b)/i, { start: 5, rain: 1.2, soak: 0.05, dry: 4 }), // it goes to nothing in the wet
@@ -79,7 +80,7 @@ export const KINDS = [
   K('drum', /\bdrums?\b/i, { start: 14, rain: 10, soak: 5, dry: 12, rot: 160 }),
   K('leather', /\bleather\b/i, { start: 14, rain: 16, soak: 8, dry: 16, rot: 260 }),
   K('hide', /\b(rawhide|hides?|pelts?|skins?)\b/i, { start: 14, rain: 14, soak: 5, dry: 12, rot: 80 }),
-  K('cord', /\b(cord|cordage|rope|string|twine|thong|thread|yarn|sinew|gut)\b/i, { start: 14, rain: 6, soak: 1.5, dry: 6, rot: 220 }),
+  K('cord', /\b(cord|cordage|ribbon|rope|string|twine|thong|thread|yarn|sinew|gut)\b/i, { start: 14, rain: 6, soak: 1.5, dry: 6, rot: 220 }),
   K('flower', /\b(flowers?|buds?|blossoms?|petals?)\b/i, { start: 75, rain: 5, soak: 2, dry: 14, rot: 50 }),
   K('seed', /\b(seeds?|acorns?|nuts?|grains?|bulbs?)\b/i, { start: 8, rain: 14, soak: 8, dry: 8, rot: 150 }),
   K('food', /\b(white ball)\b|\b(\w*berr(?:y|ies)|fruits?|apples?(?! (?:tree|branch|wood|twig))|mushrooms?|fungus|meat|fish|shrimps?|prawns?|crayfish|crabs?|worms?|grubs?|slugs?|tadpoles?|eggs?|beetles?|flies)\b/i, { start: 85, rain: 10, soak: 6, dry: 20, rot: 40 }),

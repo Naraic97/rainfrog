@@ -2,6 +2,7 @@
 // One Durable Object holds the island's state and keeps its own clock with an alarm.
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
+import { givePresent } from './present.js';
 import { keepGifts, allGifts } from './giftlog.js';
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
@@ -284,7 +285,7 @@ export class Frog {
     try { body = await request.json(); } catch { return json({ error: 'That did not come through properly.' }, 400); }
     { const no = this.barred(request, body); if (no) return no; }
     const { sim, m } = await this.snapshot();
-    const r = grantItem(sim, m, String(body.item || ''), Date.now());
+    const r = body.item === 'parcel' ? givePresent(sim, m, Date.now(), offerItem) : grantItem(sim, m, String(body.item || ''), Date.now());
     if (r.error) return json({ error: r.error }, 400);
     await this.state.storage.put('sim', r.sim);
     await this.state.storage.put('mind', r.m);

@@ -4913,3 +4913,44 @@ test('the same undertaking said in other words is not a second one', async () =>
   let m = P.apply({}, a, T).m; m = P.apply(m, b, T + 9 * H).m; assert.equal(P.openOnes(m).length, 1);
   m = P.apply(m, { do: 'keep', text: 'a flute out of a hollow reed for Quill', why: 'to hear what it does' }, T + 9 * H).m; assert.equal(P.openOnes(m).length, 2);
 });
+
+{
+  const PR = await import('./src/present.js'), SH = await import('./src/shelf.js'), WK = await import('./src/workshop.js'), DR = await import('../docs/drawn.js');
+  const MIN = 60_000, XMAS = Date.UTC(2026, 11, 25, 12), at = (x, z, now) => ({ ...life.initialState(now, 1337), t: now, pos: { x, z }, act: { kind: 'wait', segs: [{ k: 'do', use: 'wait', start: now - MIN, end: now + 30 * MIN, at: { x, z }, planned: 31 * MIN, doing: 'sitting' }], start: now - MIN, end: now + 30 * MIN } });
+  const mind0 = (o = {}) => ({ ...brain.emptyMind(XMAS), started: 1, packNext: 50, pack: [], out: [], workshop: { ...SH.emptyWorkshop(XMAS), buttonMade: true }, ...o });
+  const parcel = (id = 'p1') => ({ id, ...PR.PARCEL, at: XMAS, uses: 0, wet: 8 }), ball = (o = {}) => ({ id: 'p2', name: PR.inside()[0].name, note: PR.inside()[0].note, at: XMAS, uses: 0, wet: 8, ...o });
+  const judge = (says = {}) => async () => ({ ok: true, status: 200, headers: new Map(), text: async () => JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ what_happens: 'He looked at it.', used_up: [], worn: [], new_items: [], changes: [], ...says }) }] }) });
+  const go = async (m, ids, intent, says) => { const r = await brain.resolveTry(at(1.6, 2, XMAS), { ...m, tryAt: 0 }, { ids, intent }, XMAS, { ANTHROPIC_API_KEY: 'x', CLAUDE_FAST_MODEL: 'm' }, null, judge(says)); assert.ok(!r.problem, r.problem); return r.m; }, last = (m) => m.tries.at(-1).what, names = (l) => l.map((i) => i.name);
+  test('the Christmas parcel is given by hand, once, with the passphrase, and he goes to look', async () => {
+    const off = (m) => m.workshop.items.filter((i) => i.where === 'offered'), sim = at(0, 9, XMAS), r = PR.givePresent(sim, mind0(), XMAS, WK.offerItem);
+    assert.deepEqual(names(off(r.m)), [PR.PARCEL.name]); assert.match(r.m.events.at(-1).label, /^someone left a bright red parcel on the offer table$/); assert.deepEqual(r.sim.queue[0], { a: 'use', place: 'shrine' }); assert.ok(PR.givePresent(sim, r.m, XMAS, WK.offerItem).error, 'never a second one');
+    assert.doesNotMatch(JSON.stringify(r.m), /island in it|clear ball|Shanties/, 'nothing says what is in it'); assert.equal(brain.publicState(sim, r.m, XMAS).parcel, XMAS); assert.equal(brain.publicState(sim, mind0(), XMAS).parcel, null);
+    const full = mind0(); full.workshop.items = [1, 2, 3, 4].map((n) => ({ id: `o${n}`, name: `thing ${n}`, where: 'offered', at: 1 })); assert.ok(PR.givePresent(sim, full, XMAS, WK.offerItem).error);
+    net(); const { frog, storage } = makeFrog(env({ GIFT_KEY: 'k' })); const ask = (key) => frog.fetch(new Request('http://x/grant', { method: 'POST', body: JSON.stringify({ item: 'parcel', key }) }));
+    assert.notEqual((await ask('wrong')).status, 200); assert.ok(!((await storage.get('mind')) || {}).presentAt); assert.equal((await ask('k')).status, 200); const m = await storage.get('mind'); assert.ok(m.presentAt); assert.equal(off(m).filter(PR.isParcel).length, 1); assert.equal((await ask('k')).status, 400);
+  });
+  test('the parcel only comes open when he opens it, and everything in it is his', async () => {
+    const m0 = mind0({ pack: [parcel()] }), sh = await go(m0, ['p1'], 'to shake it and listen'); assert.deepEqual(names(sh.pack), [PR.PARCEL.name]); assert.match(last(sh), /shifted inside/);
+    const lift = await go(m0, ['p1'], 'to lift it up', { used_up: ['p1'] }); assert.deepEqual(names(lift.pack), [PR.PARCEL.name]); const wait = await go(m0, ['p1'], 'to feel it all over without opening it'); assert.equal(wait.pack.length, 1);
+    for (const how of ['to pull the green ribbon', 'I want to see what is inside it', 'to unwrap the paper']) { const o = await go(m0, ['p1'], how); assert.deepEqual(names(o.pack), names(PR.inside())); assert.ok(o.pack.every((i) => i.src.by === 'you' && !i.made)); }
+    const crowd = Array.from({ length: 7 }, (_, i) => ({ id: `p${i + 10}`, name: `thing ${i}`, note: '', at: 1, uses: 0 })), c = await go(mind0({ pack: [...crowd, parcel()] }), ['p1'], 'to open it'); assert.deepEqual(names([...c.pack, ...c.out]).slice(7), names(PR.inside()), 'what he cannot carry lies beside him'); assert.equal(new Set([...c.pack, ...c.out].map((i) => i.id)).size, 11);
+  });
+  test('the specks fly up when the ball is shaken, and it cannot be broken or lost', async () => {
+    const m0 = mind0({ pack: [ball()] }), s = await go(m0, ['p2'], 'to turn it upside down'); assert.equal(s.pack[0].shaken, XMAS); assert.match(last(s), /flew up/); assert.ok(brain.publicState(at(1, 2, XMAS), s, XMAS).pack[0].shaken);
+    assert.match(last(await go(m0, ['p2'], 'to look into it from close to')), /It is a frog/); const h = await go(m0, ['p2'], 'to smash it with my hands'); assert.equal(h.pack.length, 1); assert.match(last(h), /not a mark/);
+    const j = await go(m0, ['p2'], 'to warm it against my belly', { used_up: ['p2'] }); assert.equal(j.pack.length, 1);
+  });
+  test('the two books in the parcel are his to read in the nook, the one he has not opened first', async () => {
+    const BK = await import('../engine/books.mjs'), books = PR.inside().filter(PR.bookIn).map((i, k) => ({ id: `p${k + 1}`, ...i, at: XMAS, uses: 0 })); assert.equal(books.length, 2); assert.ok(books.every((b) => b.name.length <= 60));
+    const m0 = mind0({ pack: books }), r = await go(m0, ['p2'], 'to open it and read a little'); assert.equal(r.pendingLookup.topic, `library: ${BK.GIFT_BOOKS[1].title}`); assert.equal(r.pack.length, 2);
+    for (const b of BK.GIFT_BOOKS) { assert.equal(BK.bookFor(b.title).id, b.id); assert.ok(!BK.SHELF.some((x) => x.id === b.id)); } assert.equal(BK.bookFor('pottery'), null);
+    assert.match(PR.bookLines(m0)[0], /not opened yet/); assert.match(PR.bookLines(m0)[0], /how-to book about building shelters/); assert.ok(books.every((b) => /^A how-to book about/.test(b.note))); assert.deepEqual(PR.bookLines(mind0()), []); assert.equal(PR.unread({ ...m0, reading: { 44215: { title: 'x', next: 5 } } }).id, 28255); assert.equal(PR.unread(mind0()), null);
+    let asked = null; const sit = { ...life.initialState(XMAS, 1337), abilities: ['cafe', 'library'], act: { start: XMAS - MIN, segs: [{ k: 'do', use: 'readbook', start: XMAS - MIN, end: XMAS + 8 * MIN }] } }; await brain.browseStep(sit, m0, XMAS, async (t) => { asked = t; return { title: 'x', extract: 'y', results: [] }; }); assert.equal(asked, 'library: The Book of Camp-Lore and Woodcraft');
+  });
+  test('at the bench the parcel comes apart into what was in it, and neither can be spoiled there', () => {
+    const w = { ...SH.emptyWorkshop(XMAS), items: [{ ...parcel('o1'), where: 'bench', looked: 0, ignored: 0 }], nextId: 5 }, r = SH.applyDecision(w, { action: 'take apart', item: 'o1', names: ['a wire', 'a spring'], result: '' }, XMAS); assert.deepEqual(names(r.w.items), names(PR.inside()));
+    const b = r.w.items.find(PR.isBall).id; for (const action of ['take apart', 'modify', 'repair', 'give away', 'combine']) assert.ok(SH.applyDecision(r.w, { action, item: b, with: 'n6', names: ['x'], result: '' }, XMAS).error, action);
+    let v = r.w; for (let i = 0; i < 6; i++) v = SH.applyDecision(v, { action: 'ignore', item: b, names: [], result: '' }, XMAS).w; assert.ok(v.items.some(PR.isBall));
+    assert.deepEqual([PR.PARCEL, ...PR.inside()].map((i) => DR.kindOf(i.name)), ['parcel', 'snowball', 'ribbon', 'book', 'book']);
+  });
+}
