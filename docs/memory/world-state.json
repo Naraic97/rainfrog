@@ -1,25 +1,25 @@
 {
- "t": 1798165494615,
+ "t": 1798172711643,
  "pos": {
-  "x": -9.336067494466343,
-  "z": 2.583838445069462
+  "x": 5.082174923907501,
+  "z": -5.710623127647139
  },
- "yaw": 1.295394963801368,
+ "yaw": 2.8103119945292154,
  "needs": {
-  "belly": 58.1374173795774,
-  "rest": 80.73402879427262,
-  "social": 57.38924830435262,
-  "curiosity": 100,
-  "comfort": 97.92390880226898
+  "belly": 55.264431083550235,
+  "rest": 76.00539322319436,
+  "social": 60.79045198853066,
+  "curiosity": 97.86442034098307,
+  "comfort": 100
  },
  "cooldowns": {
-  "berrybush:pick": 1798147042231.7134,
+  "berrybush:pick": 1798171208330.6038,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798159581670.2847,
-  "wander": 1798163851328.716,
-  "think": 1798164973974.0881,
-  "workshop:workbench": 1798165156100.2585,
+  "wander": 1798172807238.6614,
+  "think": 1798172070336.5532,
+  "workshop:workbench": 1798170210336.5532,
   "bugpatch:feed": 1798164392321.1729,
   "cafe:browse": 1798144351002.4766,
   "greet:v332985": 1798130866265.7139,
@@ -27,8 +27,8 @@
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798138543334.6785,
-  "burrow:nap": 1798159499666.013,
-  "shrine:offerings": 1798151321549.0396,
+  "burrow:nap": 1798172144167.5662,
+  "shrine:offerings": 1798172356266.5115,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798161117257.2322,
   "stray:southeast": 1798663344862.4094,
@@ -37,7 +37,9 @@
   "stray:north": 1798678812257.2322,
   "puddle:soak": 1798163087511.4497,
   "greet:v332993": 1798174461607.6558,
-  "touch:cmy1feug8": 1798167000841.9172
+  "touch:cmy1feug8": 1798172085521.6626,
+  "mailbox:mail": 1798169921015.222,
+  "wood:rootle": 1798174486450.518
  },
  "queue": [
   {
@@ -45,8 +47,8 @@
    "place": "burrow"
   },
   {
-   "a": "wait",
-   "minutes": 2
+   "a": "think",
+   "text": "I will rest until the storm has passed, then go to the workshop in the grey light."
   },
   {
    "a": "go",
@@ -57,51 +59,86 @@
    "thing": "clay drum"
   },
   {
-   "a": "think"
-  },
-  {
-   "a": "go",
-   "place": "hill"
+   "a": "say",
+   "text": "the clay pot: is the hole ringing yet?"
   }
  ],
  "recent": [
-  "touch",
-  "use:workshop",
+  "use:wood",
   "go",
   "go",
   "go",
   "go",
   "go",
-  "think"
+  "wander",
+  "use:burrow"
  ],
  "act": {
-  "kind": "think",
-  "place": null,
+  "kind": "use",
+  "place": "burrow",
   "segs": [
    {
+    "k": "walk",
+    "start": 1798172327238.6614,
+    "end": 1798172328305.9094,
+    "from": {
+     "x": 5.082174923907501,
+     "z": -5.710623127647139
+    },
+    "to": {
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
+    }
+   },
+   {
     "k": "do",
-    "start": 1798165359948,
-    "end": 1798165719948,
+    "start": 1798172328305.9094,
+    "end": 1798174128305.9094,
     "at": {
-     "x": -9.336067494466343,
-     "z": 2.583838445069462
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
+    "planned": 1800000,
+    "use": "nap",
+    "place": "burrow",
+    "doing": "napping in the burrow",
     "restores": {
-     "curiosity": 8
+     "rest": 35,
+     "comfort": 10
     },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"The roof is over me. Feel the charcoal streaks, then tap the pot and listen for a ring.\""
+    "cooldownKey": "burrow:nap",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1798165359948,
-  "end": 1798165719948,
+  "start": 1798172327238.6614,
+  "end": 1798174128305.9094,
   "intent": {
-   "a": "think",
-   "text": "\"The roof is over me. Feel the charcoal streaks, then tap the pot and listen for a ring.\""
+   "a": "use",
+   "place": "burrow"
   }
  },
  "seed": 1337,
@@ -115,16 +152,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798164947237,
-  "kind": "rain",
-  "code": 61,
-  "tempC": 3.1,
-  "rainMm": 1.54,
-  "windKmh": 37,
-  "windFrom": 263,
+  "at": 1798172311888,
+  "kind": "storm",
+  "code": 95,
+  "tempC": 3.3,
+  "rainMm": 3.78,
+  "windKmh": 22,
+  "windFrom": 260,
   "cloud": 100,
   "day": true,
-  "humidity": 85,
+  "humidity": 90,
   "own": true
  },
  "things": [
@@ -158,7 +195,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798165443406,
+   "watered": 1798172679869,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -212,10 +249,10 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 57.5,
-    "slump": 0
+    "wet": 98.8,
+    "slump": 0.069
    },
-   "clayLook": "dark with damp, and it gives under a finger",
+   "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
     "slump": 0
    },
@@ -615,14 +652,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798165443406,
+   "watered": 1798172679869,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 59.31641267802264,
+   "grown": 61.35145637501197,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798165443406,
+   "grownAt": 1798172679869,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1464,12 +1501,12 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 56.1,
-    "slump": 0
+    "wet": 98.8,
+    "slump": 0.069
    },
-   "clayLook": "dark with damp, and it gives under a finger",
+   "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
-    "slump": 0
+    "slump": 0.014
    },
    "bare": true,
    "desc": "a hollow shell, open at the top"
@@ -1594,8 +1631,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 56.1,
-    "slump": 0
+    "wet": 98.8,
+    "slump": 0.069
    },
    "clayLook": "dry and hard",
    "claySaw": {
@@ -1612,22 +1649,22 @@
   "youtube rain frog call recording": 34.5,
   "calls": 10,
   "sounds": 17.5,
-  "stones and sprouts": 94.52,
+  "stones and sprouts": 99.52,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 96.52,
+  "rain drums": 101.52,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
   "rain drops": 69.02,
-  "rawhide and drum skins": 15,
-  "drum sounds": 22.5,
+  "rawhide and drum skins": 20,
+  "drum sounds": 27.5,
   "drip sounds": 15,
   "drip and ripple sounds": 15,
   "plant fibres": 1.5,
-  "stone walls": 27.5,
-  "drum tuning": 5,
-  "clay setting": 12.5,
+  "stone walls": 32.5,
+  "drum tuning": 10,
+  "clay setting": 17.5,
   "radio bells": 2.5
  },
  "interests": [
@@ -1761,7 +1798,7 @@
   "cmxx51r2h": 1798014948305.615,
   "cmxyz34fi": 1798030795774.682,
   "cmxudcq9e": 1798143348015.2517,
-  "cmy1feug8": 1798164300841.9172
+  "cmy1feug8": 1798169385521.6626
  },
  "slow": 1,
  "taste": {
@@ -1770,21 +1807,21 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.934857373133899,
+ "flow": 1,
  "qctx": {
   "home": null,
   "doing": null
  },
  "ate": [
-  "shallows",
-  "shallows",
   "berrybush",
   "bugpatch",
   "shallows",
-  "bugpatch"
+  "bugpatch",
+  "berrybush",
+  "wood"
  ],
  "fireAt": null,
- "chill": 31,
+ "chill": 51,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1793,7 +1830,7 @@
   "marsh",
   "wood"
  ],
- "strain": 29,
+ "strain": 27,
  "walls": [
   {
    "x": -3.18,
@@ -1855,7 +1892,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 596.52,
+   "xp": 609.52,
    "level": 5
   },
   {
@@ -1873,13 +1910,13 @@
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 426.12,
+   "xp": 431.12,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 347.7,
+   "xp": 352.7,
    "level": 5
   },
   {
@@ -1891,13 +1928,13 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 286.4,
+   "xp": 291.4,
    "level": 5
   },
   {
    "key": "clay setting",
    "name": "clay setting",
-   "xp": 277.1,
+   "xp": 290.1,
    "level": 5
   },
   {
@@ -1915,7 +1952,7 @@
   {
    "key": "stone walls",
    "name": "stone walls",
-   "xp": 245.5,
+   "xp": 258.5,
    "level": 5
   },
   {
@@ -1945,8 +1982,8 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 103.2,
-   "level": 3
+   "xp": 108.2,
+   "level": 4
   },
   {
    "key": "soul",
@@ -2021,5 +2058,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798165502733
+ "plannedAt": 1798172723855
 }

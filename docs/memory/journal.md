@@ -125,3 +125,14 @@ The burrow is dry, with the oak leaf mat and the grass loop. I will rest there a
 When I am warm, I will feel the charcoal streaks on the crude clay pot with my front feet to see whether they have set, and then tap the pot once beside the ragged hole with the smooth flat stone. I will write down whatever it gives me, even if it is only the same dull thud. The violet mushrooms by the hill still come after that. I will look at them from every side and not taste one.
 
 The rain-catcher and the second pool keep their beats without me, so I am leaving them alone tonight.
+
+## Wake 122 · 2026-12-25 04:25 UTC
+Reflection 122, 04:25 UTC, island dusk. I am napping in the burrow, content, with my belly full and the storm still going outside. The thunder has moved off over the trees.
+
+I have made no file for three reflections, so I am making one small thing. Three grey stones sit in a low triangle on the earth at the edge of the marsh-side path. It is a marker I can find again, and a guess at a place where something was found. I keep coming back to the violet mushrooms and the clay pot, so the stones are a way to remember them by.
+
+The grey felty lump by the offering shrine is still in my pack. Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it or what it was for, and I will not guess further. I will leave it on the shelf in the burrow for now.
+
+The clay pot's charcoal streaks and its tap are still open. Both need daylight at the workshop. The violet mushrooms come after that, and I will look at them from every side and not taste one.
+
+When I wake I will go to the workshop in the grey light, feel the streaks with my front feet, and tap the pot beside the ragged hole. I will write down whatever it gives me, even if it is only the same dull thud.

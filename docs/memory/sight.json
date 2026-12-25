@@ -1,29 +1,29 @@
 {
-  "at": 1798165392083,
-  "x": -9.34,
-  "z": 2.58,
-  "yaw": 1.3,
-  "near": "the workshop",
+  "at": 1798172631323,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 0.33,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A brown dome hut sits to the left under a blue canopy, and a brown bowl of flowers stands in the middle of the grass. Pine trees and round green trees fill the background, with a pale tall post on the right. Thin rain streaks fall through the grey-white sky.",
-    "to your right": "A wooden shelf with a glass jar and a dark cloth-covered item stands on the right. In the foreground on the left, a large brown lumpy shape sits near a small brown box. Behind them are a log, a grey rock, a tall thin pole, and a pine tree on a green hill, with rain falling.",
-    "behind you": "A wooden shelf holding a glass jar, bowls, and small items stands at the left, and a heap of round brown lumps sits on the floor. Through the open side, a tall dark pine and a round green tree are visible, with a pale sun low in the sky. Small purple flat shapes lie in the grass.",
-    "to your left": "A low tan wall with a dark wooden frame and a glass top stands in the middle of the view. On the right, a blue canopy shelters two brown stump seats and a small table. A tree with a thin trunk stands on the left, and a pale sun or moon shows above, with rain falling.",
-    "above": "Seen from above, a square building with a red and white striped edge sits on the upper left, with a winding blue stream running down the left side. A round blue pond with lily pads lies at the top right, and a smaller blue pond sits in the lower middle. A large round green bush stands near the top middle, and a pale sandy strip runs along the right edge."
+    "ahead": "A tall dark brown rock wall fills the upper part of the view. In front is a curved, low brown ledge, and a thin white stick stands up in the middle. A black shape sits at the far left edge, and some pink flowers and green plants peek in at the right.",
+    "to your right": "Looking through a pale, arch-shaped opening in the rock, I can see a green meadow beyond. Trees and dark pine shapes stand in the distance, along with a small brown hut with a blue roof. Pink flowers and grass tufts grow on the near left, and the bright sky shows through the arch.",
+    "behind you": "Behind you is a plain dark brown wall with a curved ledge along its top. On the right edge lies a long, tan and cream object with a loop at one end. A thin white stick stands at the far left.",
+    "to your left": "A dark wall with pale carved drawings covers the background: a bowl, a goblet, and some wavy lines. A tan, boat-like object sits at the far left edge. In the middle there is a small pile of straw-coloured bits, and on the right lies a dark, log-shaped object.",
+    "above": "This is a view from high above the round, green island. A blue pond sits at the top right, and a round, sandy-brown pit is near the centre right. A small building with a red and white striped awning is at the upper left, and a brown walled hut is at the lower left. A thin light-blue stream winds down the left side, and a small grey-blue pond sits near the bottom centre. Trees and bushes are scattered all over, with s"
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "A brown clay pot with a yellow band hangs in the air above a grassy slope. Behind it, a pale grey sea stretches across the horiz"
+      "text": "A reddish-brown clay pot with a yellow band sits on a grassy slope. Dark green pine trees and leafy trees stand around it. A thin blue stream with grey stones runs at the right, and calm grey-blue water fills the hazy background under a pale sky."
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A brown clay pot with a yellow band hangs in the air above a grassy slope. Behind it, a pale grey sea stretches across the horiz"
+      "text": "A reddish-brown clay pot with a yellow band sits on a grassy slope. Dark green pine trees and leafy trees stand around it. A thin blue stream with grey stones runs at the right, and calm grey-blue water fills the hazy background under a pale sky."
     }
   ]
 }

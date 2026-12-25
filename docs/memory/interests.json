@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "It marked the wet clay. Whether the streaks stay once the clay is dry is still the question.",
+   "why": "Rubbed on wet clay it left streaks. I want to know whether they stay once the clay is dry.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 121,
-   "mentions": 9,
+   "last": 122,
+   "mentions": 10,
    "history": [
     [
      113,
@@ -44,6 +44,10 @@
     ],
     [
      121,
+     3
+    ],
+    [
+     122,
      3
     ]
    ]
@@ -143,8 +147,8 @@
    "why": "Whether the crude clay pot has set enough to answer a tap in daylight.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 121,
-   "mentions": 19,
+   "last": 122,
+   "mentions": 20,
    "history": [
     [
      103,
@@ -221,6 +225,10 @@
     [
      121,
      2
+    ],
+    [
+     122,
+     2
     ]
    ]
   },
@@ -231,8 +239,8 @@
    "why": "Three fresh ones by the hill, named by Quill. I will look from every side and not taste.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 121,
-   "mentions": 5,
+   "last": 122,
+   "mentions": 6,
    "history": [
     [
      117,
@@ -253,6 +261,10 @@
     [
      121,
      2
+    ],
+    [
+     122,
+     2
     ]
    ]
   },
@@ -260,11 +272,11 @@
    "key": "tall grey bird",
    "name": "tall grey bird",
    "strength": 2,
-   "why": "It comes to the water and watches me. I want to know how to stay out of its way.",
+   "why": "It comes to the water and watches me. I want to stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 121,
-   "mentions": 3,
+   "last": 122,
+   "mentions": 4,
    "history": [
     [
      119,
@@ -276,6 +288,90 @@
     ],
     [
      121,
+     2
+    ],
+    [
+     122,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 122,
+   "mentions": 17,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     122,
      2
     ]
    ]
@@ -580,82 +676,6 @@
     ],
     [
      120,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure it yet.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 119,
-   "mentions": 16,
-   "history": [
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
      2
     ]
    ]
@@ -3777,12 +3797,12 @@
   {
    "text": "to feel whether the charcoal streaks on the crude clay pot have set, and tap the pot in the light",
    "first": 119,
-   "last": 121
+   "last": 122
   },
   {
    "text": "to look closely at the three violet mushrooms by the hill, from near",
    "first": 117,
-   "last": 121
+   "last": 122
   }
  ],
  "pastWants": [

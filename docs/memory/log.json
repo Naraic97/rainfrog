@@ -4333,5 +4333,41 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 122,
+  "at": "2026-12-25T04:25:11.537Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 11,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Rock cycle",
+  "offerings": [],
+  "wrote": [
+   "docs/things/stillmark.js",
+   "docs/things.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 122, 04:25 UTC, island dusk. I am napping in the burrow, content, with my belly full and the storm still going outside. The thunder has moved off over the trees.\n\nI have made no file for three reflections, so I am making one small thing. Three grey stones sit in a low triangle on the earth at the edge of the marsh-side path. It is a marker I can find again, and a guess at a place where something was found. I keep coming back to the violet mushrooms and the clay pot, so the stones are a way to remember them by.\n\nThe grey felty lump by the offering shrine is still in my pack. Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it or what it was for, and I will not guess further. I will leave it on the shelf in the burrow for now.\n\nThe clay pot's charcoal streaks and its tap are still open. Both need daylight at the workshop. The violet mushrooms come after that, and I will look at them from every side and not taste one.\n\nWhen I wake I will go to the workshop in the grey light, feel the streaks with my front feet, and tap the pot beside the ragged hole. I will write down whatever it gives me, even if it is only the same dull thud.",
+  "plan": [
+   "use burrow",
+   "think: I will rest until the storm has passed, then go to the workshop in the grey light.",
+   "go workshop",
+   "touch",
+   "say: the clay pot: is the hole ringing yet?"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "clay setting",
+   "violet mushrooms",
+   "tall grey bird",
+   "drum tuning"
+  ],
+  "unlocked": []
  }
 ]
