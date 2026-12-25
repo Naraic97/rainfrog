@@ -4,6 +4,8 @@ import { slack, SLIPS, GIVES } from './knots.js';
 import { justColour, wetOf } from './weathering.js';
 import { potOf } from './pots.js';
 import { srcOf } from './thread.js';
+import { isCone, coneModel, coneNote } from './pines.js';
+import { lookAt, saysNow } from './pieces.js';
 import { isLot, countOf, tied, woodColors, kindsOf } from './sticks.js';
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, few: 3, some: 3, several: 4 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const HEAD = /\b(vines?|tendrils?|creepers?|cords?|twine|string|rope|thread|yarn|cordage|fib(?:re|er)s?|strands?|thongs?|laces?|sinews?|strips? of (?:\w+ )?(?:hide|rawhide|leather|skin))\b(?:\s*,?\s*(?:tied|knotted|twisted|split|coiled|joined|with (?:a|the) knot|in a (?:coil|hank|knot))\b.*)?$/i, NOT = /\b(drum|basket|net|mat|bag|necklace|bracelet|bow|sling|snare|trap|basketry|ladder|fringe|tangle|tuft|frayed|on a|wrapped in)\b/i;
@@ -28,11 +30,11 @@ export function lumpOf(i) {
   const n = String((i && i.name) || ''); if (!LUMP.test(n) || i.art) return null; const t = `${i.note || ''} ${(i.done || []).map((d) => d.now).join(' ')}`, w = wetOf(i);
   return { state: i.fired ? 'baked' : w > 52 ? 'wet' : w > 24 ? 'damp' : 'dry', ...(/\b(line|cut|groove|scratch)\b/i.test(t) ? { line: 1 } : {}), ...(/\bfeather/i.test(t) ? { feather: 1 } : {}) };
 }
-export const known = (i) => ropeOf(i) || potOf(i);
+export const known = (i) => (i && i.asm && i.asm.length > 1) || ropeOf(i) || potOf(i);
 // one stick with no drawing of its own yet looks like a stick of the tree it came off, and not like a lump
 const ONE = /^(?:an? |the |his |one )?(?:[\w-]+ ){0,4}(?:stick|branch|rod|twig|pole|stake|log)$/i;
 const oneStick = (i) => (!i.model && !i.art && ONE.test(i.name || '') && !/\b(?:flint|stone|tipped|bow|drum|fire)\b/i.test(i.name) ? { k: 'cord', as: 'pile', n: 1, dry: Math.round(clamp(1 - (wetOf(i) - 14) / 42, 0, 1) * 100) / 100, woods: woodColors(i, 1), ...kindsOf(i, 1) } : null);
-export const look = (i) => { const R = ropeOf(i) || oneStick(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : i; };
+export const look = (i) => { if (i && i.asm && i.asm.length > 1) return lookAt(i); if (isCone(i)) return { ...i, model: coneModel(i) }; const R = ropeOf(i) || oneStick(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : i; };
 // words written when it was fresh are left out once it no longer is, and the other way about
 const FRESH = /\b(green|bendy|supple|fresh|juicy|damp|wet|springy)\b/i, OLD = /\b(dry|dried|brittle|stiff|crisp)\b/i;
 // The words are put in the order somebody would want them: what it is, and then what has been done to it. Nothing stops in the middle of a word, and what only a maker of pictures would say is left out
@@ -43,4 +45,4 @@ function inOrder(i) {
   const all = marks.length && base ? (own ? [...marks.map(say), base] : [stop(up(base)), ...marks.map(say), worn]).join(' ') : t.replace(/^has\b/, 'It has');
   return whole(all.replace(/\s*\((?:thin |flat |short |tall )?(?:cylinder|sphere|box|cone|torus|capsule|frustum|dome|disc)[^)]*(?:\)|$)/gi, '')).replace(/^What was (?=([^.]+)\.)/, (x, n) => `It used to be ${/^(an?|the|some|his)\s/i.test(n) ? '' : 'the '}`).replace(/([a-z]) (Made by Quill|Quill left it)\./, '$1. $2.').trim();
 }
-export function noteNow(i) { let t = inOrder(i); if (/\bclay\b/i.test(i.name || '') && Number.isFinite(i.wet) && i.wet < 45) t = t.replace(/\bsoft,? (?=(?:unfired )?clay\b)/gi, '').replace(/,? still wet\b(?=[,.])/gi, ''); if (!t || !Number.isFinite(i.wet)) return t; const bad = i.wet < 22 ? FRESH : i.wet > 55 ? OLD : null; if (!bad) return t; const keep = (t.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || []).filter((x) => !bad.test(justColour(i.name) ? x.replace(/\bgreen\b/gi, '') : x) || /\b(was|were|had been)\b/i.test(x)); return keep.join('').trim(); }
+export function noteNow(i) { if (isCone(i)) return coneNote(i); if (i.asm) { const { asm, ...rest } = i; return [noteNow(rest), saysNow(i)].filter(Boolean).join(' '); } let t = inOrder(i); if (/\bclay\b/i.test(i.name || '') && Number.isFinite(i.wet) && i.wet < 45) t = t.replace(/\bsoft,? (?=(?:unfired )?clay\b)/gi, '').replace(/,? still wet\b(?=[,.])/gi, ''); if (!t || !Number.isFinite(i.wet)) return t; const bad = i.wet < 22 ? FRESH : i.wet > 55 ? OLD : null; if (!bad) return t; const keep = (t.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || []).filter((x) => !bad.test(justColour(i.name) ? x.replace(/\bgreen\b/gi, '') : x) || /\b(was|were|had been)\b/i.test(x)); return keep.join('').trim(); }

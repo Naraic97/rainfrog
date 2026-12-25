@@ -17,13 +17,13 @@ export const mentioned = (text) => Object.keys(STUFF).filter((k) => STUFF[k][1].
 const less = (it) => { const n = portionsLeft(it); return n !== null && n > 1 ? { ...it, left: n - 1, uses: (it.uses || 0) + 1 } : null; };
 // takes one lot of each from his pack, or else from his bench and shelves. Returns what is left, what went in, and what is now all gone
 export function spend(m, mats) {
-  let pack = m.pack || [], w = m.workshop, used = [], gone = [], took = [];
+  let pack = m.pack || [], w = m.workshop, used = [], gone = [], took = [], woods = [];
   for (const k of [...new Set(mats)]) {
     if (!STUFF[k]) continue; const p = pack.find((i) => isStuff(i, k)), s = p ? null : ((w && w.items) || []).find((i) => (i.where === 'bench' || i.where === 'shelf') && isStuff(i, k)), it = p || s; if (!it) continue;
-    const rest = less(it); used.push(k); took.push(it.name); if (!rest) gone.push(it.name); const f = (l) => l.flatMap((i) => (i.id !== it.id ? [i] : rest ? [rest] : []));
+    const rest = less(it); used.push(k); took.push(it.name); if (it.wood || it.woods) woods.push(...(it.woods || [it.wood])); if (!rest) gone.push(it.name); const f = (l) => l.flatMap((i) => (i.id !== it.id ? [i] : rest ? [rest] : []));
     if (p) pack = f(pack); else w = { ...w, items: f(w.items) };
   }
-  return { m: used.length ? { ...m, pack, ...(w ? { workshop: w } : {}) } : m, used, gone, took };
+  return { m: used.length ? { ...m, pack, ...(w ? { workshop: w } : {}) } : m, used, gone, took, woods: [...new Set(woods)] };
 }
 // what a thing of his may be drawn from: what lies about, what went into it, and what it is made of already
 // what really went into it: what lies about anywhere, what was used up on it, and what its own name says it is (a leather flap is of leather)

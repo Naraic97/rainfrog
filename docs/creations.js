@@ -1,18 +1,18 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzz';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzz';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzz';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzz';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzz';
-import { growth } from './growth.js?v=20261221zzzzzzzzz';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzz';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzz';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzz';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzz';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzz';
-import { air } from './breeze.js?v=20261221zzzzzzzzz';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzb';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzb';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzzb';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzb';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzb';
+import { growth } from './growth.js?v=20261221zzzzzzzzzb';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzb';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzb';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzb';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzb';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzb';
+import { air } from './breeze.js?v=20261221zzzzzzzzzb';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -382,7 +382,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump) : ''}|${o.x},${o.z}`;
+  const sig = (o) => `${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.x},${o.z}`;
   const stance = makeStance(THREE);
   function syncSmall(list) {
     const ids = new Set(), spots = [];

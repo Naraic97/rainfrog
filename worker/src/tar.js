@@ -8,7 +8,7 @@ export const isResin = (i) => RESIN.test(t(i)) && !TAR.test(t(i)), isTar = (i) =
 const WOODY = /\b(sticks?|twigs?|branch\w*|logs?|wood|kindling|stump|roots?|splinters|shavings?|curls|length)\b/i;
 export const isPitchy = (i) => !i.tar && !i.tarred && ((i.wood === 'birch' || /\b(birch|white|papery)\b/i.test(t(i))) && /\bbark\b/i.test(t(i)) || i.wood === 'pine' && WOODY.test(t(i)) || /\bpine\b.*\b(cones?|sticks?|wood|knots?|stump|bark)\b/i.test(t(i)));
 // how fiercely it goes up when it is given to a fire, in minutes of flaring
-export const flareOf = (i) => (isOil(i) ? 6 : isResin(i) || i.tar ? 25 : i.tarred ? 15 : (i.wood === 'birch' || /\bbirch\b/i.test(t(i))) && /\bbark\b/i.test(t(i)) ? 8 : 0);
+export const flareOf = (i) => (isOil(i) ? 6 : isResin(i) || i.tar ? 25 : i.fat ? 14 : i.tarred ? 15 : (i.wood === 'birch' || /\bbirch\b/i.test(t(i))) && /\bbark\b/i.test(t(i)) ? 8 : 0);
 export const flareSays = (items) => (items.some(isOil) ? 'It never reached the wood. The whole of it went up in the air at once with a thump, and he sat down backwards. It smelled of pines.' : items.some((i) => isResin(i) || i.tar) ? 'It bubbled, ran, and went up in a tall yellow flame that roared, with black smoke rolling off the top. He had to move back from it.' : 'It curled up as if it were alive, crackled, and burned bright yellow with black smoke.');
 const POTTED = (i) => (i.fired || /\b(fired|baked)\b/i.test(t(i))) && /\b(pots?|jars?|bowls?|cups?|jugs?|vessels?)\b/i.test(t(i)) && !i.brew && !i.sea && !i.holds;
 const COVER = /\b(slate|slabs?|flat (?:\w+ )?stones?|lid|dish|plate|clay)\b/i, INTO = /\b(put\w*|fill\w*|pack\w*|cover\w*|shut\w*|seal\w*|heat\w*|cook\w*|bak\w*|burn\w*|warm\w*|melt\w*|set\w*|lay\w*|push\w*|bury|plac\w*|boil\w*|roast\w*|leav\w*|keep\w*)\b/i;

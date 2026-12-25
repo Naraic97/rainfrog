@@ -1,13 +1,13 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzz';
-import { growth } from './growth.js?v=20261221zzzzzzzzz';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzz';
+import * as life from './life.js?v=20261221zzzzzzzzzb';
+import { growth } from './growth.js?v=20261221zzzzzzzzzb';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzb';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzz';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzz';
-import { noteParts, howSaid, noticed, clayNow } from './itemwords.js?v=20261221zzzzzzzzz';
-import { paint } from './art.js?v=20261221zzzzzzzzz';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzb';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzzb';
+import { noteParts, howSaid, noticed, clayNow } from './itemwords.js?v=20261221zzzzzzzzzb';
+import { paint } from './art.js?v=20261221zzzzzzzzzb';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -55,7 +55,7 @@ function itemInfo(id, L) {
   const told = !!(o.src && o.src.by && o.src.by !== 'unknown'); const plain = noteParts(o).plain; if (plain) now.push(cap(plain)); if (o.now && !(o.feel && o.now === o.feel.dry)) now.push(`Right now it is ${o.now}.`); now.push(told ? cap(`${fromWhom(o.src, L)}.`) : ''); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
   if (lies) now.push(o.why ? `Why it is here: ${o.why}` : o.home ? `It is ${o.place || 'in the burrow'}. He has not said why he keeps it here.` : o.place ? `It is lying ${o.place}.` : ''); else if (kept) now.push({ bench: 'It is on his workbench.', shelf: 'It is on a shelf in the workshop.', offered: 'It is waiting at the shrine. He has not made up his mind about it.' }[kept.where] || ''); else now.push('He is carrying it with him.');
   if (o.full) now.push('There is something in it.'); if (o.leftAt) rows.push([o.leftAt, `${/^where\b/.test(o.place || '') ? 'laid' : 'put'} it ${o.place || (o.home ? 'in the burrow' : 'down here')}`]); const key = String(o.name || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').slice(0, 16);
-  if (key.length > 3) for (const e of (L.events || [])) if (String(e.label || '').toLowerCase().includes(key)) rows.push([e.t, e.label]); rows.sort((a, b) => b[0] - a[0]); const saw = noticed(o, rows.slice(0, 7).map((x) => x[1])); if (saw) now.push(`What he noticed: “${saw}”`); return { title: cap(o.name), model: (o.model && o.model.parts) || isNamed(o.name) ? { key: id, name: o.name, model: o.model } : null, back: kept && kept.where !== 'offered' ? ['place:workshop', 'everything in the workshop'] : null, now: now.filter(Boolean), facts: o.feel ? [['How dry', o.feel.dry], ['Hard or soft', o.feel.hard], ...woodRows(o, L)].filter(([, v]) => v) : [], rows: rows.slice(0, 7), single: true };
+  if (key.length > 3) for (const e of (L.events || [])) if (String(e.label || '').toLowerCase().includes(key)) rows.push([e.t, e.label]); rows.sort((a, b) => b[0] - a[0]); const saw = noticed(o, rows.slice(0, 7).map((x) => x[1])); if (saw) now.push(`What he noticed: “${saw}”`); if (o.chose) now.push(`Why he picked what he did: “${o.chose}”`); for (const j of o.joins || []) now.push(`${cap(j.name)}: ${j.text}${j.now && j.now !== 'firm' ? `. It is ${j.now} now` : ''}.`); return { title: cap(o.name), model: (o.model && o.model.parts) || isNamed(o.name) ? { key: id, name: o.name, model: o.model } : null, back: kept && kept.where !== 'offered' ? ['place:workshop', 'everything in the workshop'] : null, now: now.filter(Boolean), facts: o.feel ? [['How dry', o.feel.dry], ['Hard or soft', o.feel.hard], ...woodRows(o, L)].filter(([, v]) => v) : [], rows: rows.slice(0, 7), single: true };
 }
 function artInfo(id, L) {
   const a = (L.art || []).find((x) => x.id === id); if (!a) return { title: 'A picture', now: ['It has faded away.'], rows: [], single: true };
@@ -185,7 +185,7 @@ function draw() {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
     if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
-    if (t.model) { const c = portrait(`it:${t.model.key}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
+    if (t.model) { const c = portrait(`it:${t.model.key}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
     for (const [k, v] of t.facts || []) body.append(row(k, cap(v)));
     for (const n of t.now) body.append(el('p', 'big', n));
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }

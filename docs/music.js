@@ -26,9 +26,15 @@ export const KINDS = {
   self: { pose: 'self', hum: true, words: 'your own hands, feet and voice', sounds: [['c', 'a clap'], ['s', 'a stamp'], ['p', 'a pat on the belly'], ['r', 'a short croak']] },
 };
 export const NOTES = '1234567';
+// the same strokes on clay that has never been in a fire: it does not ring, and the air in it hardly stirs
+const RAW = { t: 'a dull pat on the side, with one finger', d: 'a faint puff, with a hand clapped over the hole and off again', k: 'a dead knock on the neck', g: 'a long faint puff, with the hand lifted slowly', r: 'a patter of fingertips on the belly' };
+export const isRaw = (s) => !!s && s.stuff === 'clay' && ['pot', 'shell', 'struck', 'stones', 'bars', 'chimes', 'clappers', 'slit'].includes(s.kind);
 
 // is there something here that sounds, and what sort of thing is it? `i` is anything he carries, keeps or has made
 const VESSEL = /\b(pot|jar|jug|vessel|urn|bottle|flask|gourd|bowl|cup)s?\b/i, FULL = /\b(seeds?|pebbles?|grit|beans?|stones?|berries|peas|sand|gravel|teeth|buttons?)\b/i, INSIDE = /\b(inside|shut up in|shut in|sealed|closed up|that rattles?|rattling|rattles)\b/i;
+// has it been through a fire? Words like "unfired" and "it has not been fired" are about a fire too, and mean the opposite
+const NOT_FIRED = /\b(?:un|non-?)(?:fired|baked)\b|\b(?:not|never|hasn't|isn't|wasn't|nor|without being)\b(?: \w+){0,4} (?:fired|baked)\b|\b(?:before|until|till|once|when|if|after) (?:it|they|he|she|this|that)?(?: \w+){0,3} ?(?:fired|baked)\b|\b(?:to be|ready to be|could be|can be|should be|must be|wants to be|needs to be|waiting to be) (?:fired|baked)\b/g;
+export function isFired(i) { if (!i) return false; if (i.fired || (i.mats || []).includes('firedclay')) return true; return /\b(fired|baked)\b/.test(`${i.name || ''}. ${i.desc || ''}. ${i.base || i.note || ''}`.toLowerCase().replace(NOT_FIRED, ' ')); }
 export function soundOf(i) {
   if (!i || !i.name) return null; const n = String(i.name).toLowerCase(), t = `${n}. ${i.desc || ''}. ${i.base || i.note || ''}`.toLowerCase(), has = (re) => re.test(t), is = (re) => re.test(n), mats = i.mats || [];
   if (/\b(drill|page|book|painting|picture|drawing|recording|broken|half of|pieces of|bits of|sticks? for|beater|loudspeaker|speaker|button)\b/.test(n)) return null;
@@ -58,14 +64,15 @@ export function soundOf(i) {
   // and a thing nobody has a word for, that answers all the same
   if (!kind && his && !mute && has(/\b(?:rings?|booms?|hums?|sings?|chimes?|clacks?|knocks?|sounds?) (?:\w+ ){0,4}(?:when|if|as) (?:it is |he |you |they are )?(?:struck|hits?|taps?|tapped|knock\w*|beat\w*)\b|\b(?:struck|tapped|hit|knocked)\b[^.]{0,40}\b(?:rings?|booms?|hums?|sings?|gives? (?:out )?an? (?:\w+ ){0,3}(?:note|sound|boom|ring))\b/)) kind = 'struck';
   if (!kind) return null; const rough = his && has(/\b(crude|crudely|rough|roughly|uneven|leaks?|leaky|wobbl\w*|weak|loose(?:ly)?|badly|lopsided|cracked)\b/) ? 1 : 0;
-  const stuff = has(/\b(fired|baked)\b/) || mats.includes('firedclay') ? 'fired' : has(/\bclay\b/) || mats.includes('clay') ? 'clay' : has(/\bbone|antler|ivory\b/) ? 'bone' : has(/\bstones?|slate|flint\b/) || mats.includes('stone') ? 'stone' : has(/\bshells?\b/) ? 'shell' : has(/\breeds?|cane|bamboo|straw\b/) || mats.includes('reeds') ? 'reed' : has(/\b(brass|metal|copper|bronze|iron|tin)\b/) ? 'metal' : { pot: 'clay', stones: 'stone', chimes: 'shell', horn: 'shell', flute: 'reed', panpipe: 'reed', whistle: 'clay' }[kind] || 'wood';
+  // a pot that came to him ready made has been fired by whoever made it, unless it says otherwise
+  const given = !his && kind === 'pot' && !/\bunfired\b|\bnot (?:been |yet )*fired\b/.test(t), stuff = isFired(i) || given && has(/\b(clay|pot|udu|ghatam)\b/) ? 'fired' : has(/\bclay\b/) || mats.includes('clay') ? 'clay' : has(/\bbone|antler|ivory\b/) ? 'bone' : has(/\bstones?|slate|flint\b/) || mats.includes('stone') ? 'stone' : has(/\bshells?\b/) ? 'shell' : has(/\breeds?|cane|bamboo|straw\b/) || mats.includes('reeds') ? 'reed' : has(/\b(brass|metal|copper|bronze|iron|tin)\b/) ? 'metal' : { pot: 'clay', stones: 'stone', chimes: 'shell', horn: 'shell', flute: 'reed', panpipe: 'reed', whistle: 'clay' }[kind] || 'wood';
   const parts = (i.model && i.model.parts) || [], big = parts.length ? Math.max(...parts.map((p) => Math.max(...(p.size || [0.3])))) : 0, size = clamp((is(/\b(small|little|tiny)\b/) ? 0.78 : is(/\b(big|large|great|huge|long)\b/) ? 1.3 : 1) * (kind === 'drum' && !is(/\b(small|big|little|large)\b/) && big ? clamp(big / 0.7, 0.8, 1.25) : 1), 0.7, 1.45);
   const wet = Number.isFinite(i.wet) ? i.wet : kind !== 'drum' && stuff === 'clay' && i.clay && Number.isFinite(i.clay.wet) ? i.clay.wet : i.skin && !i.skin.tight ? 70 : 12, slack = ['drum', 'friction', 'strings', 'bow'].includes(kind) ? (wet > 45 ? 1 : wet > 28 ? 0.45 : 0) : stuff === 'clay' && wet > 34 ? 1 : 0; // a wet skin only thuds, and so does soft clay
   const K = KINDS[kind]; return { kind, stuff, size: r3(size), slack, ...(rough ? { rough } : {}), ...(K.notes ? { notes: clamp(notes || K.notes[0], K.notes[0], K.notes[1]) } : {}), tune: hash(i.id || n) % 1000 };
 }
 export const SELF = { kind: 'self', stuff: 'self', size: 1, slack: 0, tune: 7 };
 // all its sounds, in the order in which they are come upon
-export const soundsIn = (s) => (!s ? [] : s.notes ? NOTES.slice(0, s.notes).split('').map((c, k) => [c, k === 0 ? 'the lowest' : k === s.notes - 1 ? 'the highest' : 'one between']) : KINDS[s.kind].sounds.filter(([c]) => !(s.kind === 'pot' && s.slack && c !== 't')));
+export const soundsIn = (s) => (!s ? [] : s.notes ? NOTES.slice(0, s.notes).split('').map((c, k) => [c, k === 0 ? 'the lowest' : k === s.notes - 1 ? 'the highest' : 'one between']) : KINDS[s.kind].sounds.filter(([c]) => !(s.kind === 'pot' && s.slack && c !== 't')).map(([c, w]) => [c, s.kind === 'pot' && isRaw(s) ? RAW[c] : w]));
 
 // ---------- how a tune is written down ----------
 // One line for each part of it, a letter or number for each sound, a dot for a rest, a dash to let the last note go on. Capitals are loud. Lines under it: his foot, and his voice if his mouth is free.
@@ -129,6 +136,7 @@ export function fiddle(s, known, seed) {
 export function heardIn(tune, s, ease) {
   const all = tune.order.map((k) => tune.parts[k]).join(''), hits = all.replace(/[.\-]/g, ''), used = new Set(hits.toLowerCase()), full = hits.length / Math.max(1, all.replace(/-/g, '').length), ids = new Set(tune.order), out = [];
   if (s.slack) out.push(['drum', 'friction', 'strings', 'bow'].includes(s.kind) ? 'It was damp and slack, and every sound in it was dull.' : 'It was too soft to ring.');
+  else if (isRaw(s)) out.push('It was a dull pat every time, and nothing in it rang.');
   if (ease < 0.25) out.push('Your hands got in each other\'s way, and it never came out twice alike.'); else if (ease < 0.55) out.push('It held together for a while and then slipped, and you found it again.'); else if (ease > 0.85) out.push('Your hands went by themselves, and you could listen to it as if somebody else were playing.');
   if (used.size === 1) out.push('It was the one sound all through.'); else if (used.size >= 4) out.push('There were a good many different sounds in it.');
   if (full > 0.72) out.push('There was hardly a gap in it anywhere.'); else if (full < 0.24) out.push('There was more quiet in it than sound.');

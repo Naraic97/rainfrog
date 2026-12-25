@@ -18,10 +18,23 @@ const SEALED = /\b(resin|tar|tarred|pitch|tallow|wax\w*|greased)\b/i, SAIL = /\b
 const GO = /\b(sail\w*|set (?:off|out)|put out|cross\w*|paddl\w*|row(?:ing)?|push\w* (?:off|out)|rid(?:e|ing)|drift(?:ing)?|float\w* (?:out|off|over|across|away|on|home|back|to)|go (?:out|over|across|home|back|to)|get (?:on|onto|aboard|across|over|home)|climb\w* (?:on|onto|aboard)|sit on|take (?:it|the \w+) (?:out|over|across|to sea)|head (?:out|over|back|home)|reach)\b/i;
 const FLOAT = /\b(float\w*|(?:hold|bear|carry|take)s? (?:me|him|my|his|the) ?(?:up|weight)?|(?:put|set|push|launch|slide|drag|try|lay)\w*\b.*\b(?:water|sea|pond|waves?)|launch\w*)\b/i, SWIM = /\bswim\w* (?:\w+ ){0,3}?(?:out|over|across|home|back|to|toward|for)\b/i, SEA = /\b(sea|waves?|tide|ocean|over there|other side|across|horizon|far (?:shore|side|land|line)|grey line|smudge|shore|home)\b/i, POND = /\b(pond|shallows)\b/i;
 const wordsOf = (i) => [i.name, i.note, i.desc, i.for, ...(i.used || []).map((u) => (typeof u === 'string' ? u : (u && u.name) || '')), ...(i.changed || []).map((c) => c.now), ...(i.done || []).map((d) => d.now)].filter(Boolean).join('. ');
+// How each wood sits in the water. Light ones ride high, heavy ones lie awash, and one of them drinks until it is no more than a thing that is wet. A skin over a frame, or bark sewn and
+// sealed, weighs next to nothing; the same with its seams open lets the sea in. He finds that out by looking at it in the water.
+const RIDES = { pine: ['high', 0.1], lime: ['high', 0.08], willow: ['high', 0.05], birch: ['even', 0], hazel: ['even', 0], ash: ['low', -0.06], yew: ['low', -0.1], oak: ['low', -0.14], beech: ['drinks', -0.2] }, NAMED = Object.keys(RIDES);
+export const woodsIn = (thing, t = '') => { const l = [...(thing.woods || []), thing.wood].filter((k) => RIDES[k]); return l.length ? l : NAMED.filter((k) => new RegExp(`\\b${k}\\b(?! ?bark)`, 'i').test(t)); };
+const SKINNED = /\b(bark|hides?|rawhide|skins?|leather)\b[^.]*\b(boat|canoe|coracle|kayak|punt|over|round|stretched|sewn|stitched|cover\w*|hull|frame)\b|\b(boat|canoe|coracle|kayak|punt|frame|hull)\b[^.]*\b(bark|hides?|rawhide|skins?|leather)\b/i;
+function ridesOf(thing, t) {
+  if (SKINNED.test(t) && !/\braft\b/i.test(thing.name || '')) return SEALED.test(t) || thing.tarred ? ['skin', 0.16] : ['leaks', -0.5];
+  const l = woodsIn(thing, t); if (!l.length) return ['', 0]; const n = l.reduce((a, k) => a + RIDES[k][1], 0) / l.length; return [l.filter((k) => k === 'beech').length > l.length / 2 ? 'drinks' : n >= 0.045 ? 'high' : n <= -0.05 ? 'low' : 'even', r2(n)];
+}
+const SITS = {
+  high: 'It is very light, and sat high, and slid about on the top like a leaf.', even: '', low: 'It is heavy wood. It lay so low that the smallest wave ran right over the top of it.', drinks: 'It sat a little lower every time he looked. The wood drinks: the wet had crept up all the ends of it, dark.',
+  skin: 'It is hardly heavier than the air in it. It sat on the very top of the water, and he put his nose down inside, and it was dry.', leaks: 'Along every seam stood a row of drops, and then a row of threads of water, and before long his feet were in it.',
+};
 // what it is like, from what it is made of and what has been done to it
 export function build(thing, made = '') {
   const t = `${wordsOf(thing)}. ${made}`, craft = CRAFT.test(thing.name || ''), light = LIGHT.test(t), one = !craft && /\b(log|trunk)\b/i.test(thing.name || '');
-  return { id: thing.id, name: thing.name || 'what he made', craft, sinks: !light && DENSE.test(t), single: one, holds: BOUND.test(t) || WHOLE.test(t), sealed: SEALED.test(t), sail: SAIL.test(t), drive: /\b(paddles?|oars?|sails?|sculls?)\b/i.test(t), sodden: !thing.kind && wetOf(thing) > 88 };
+  const [rides, ride] = ridesOf(thing, t); return { rides, ride, id: thing.id, name: thing.name || 'what he made', craft, sinks: !light && DENSE.test(t), single: one, holds: BOUND.test(t) || WHOLE.test(t), sealed: SEALED.test(t), sail: SAIL.test(t), drive: /\b(paddles?|oars?|sails?|sculls?)\b/i.test(t), sodden: !thing.kind && wetOf(thing) > 88 };
 }
 // is this go about being on the water? Which thing he means to be on, and what he means to do
 export function meaning(req, items, targets, madeOf = () => '') {
@@ -50,14 +63,14 @@ export function work(m, sim, req, items, targets, p, now, madeOf) {
   if (!sea && !pond) return R({ fact: 'There was no water here to do it in.' });
   if (T && T.sinks) return R({ fact: `${cap(the(T.name))} went under as if it had been waiting to, and lay on the bottom looking up at him. He had to feel about for it with his feet to get it back.` });
   if (!M.go || pond) {
-    const f = T.single ? 'It floats, and floats well. But it is round, and it does not care which side is up: every time he got on top it turned over, slowly, and put him in the water.' : !T.holds ? 'Every piece of it floats. But nothing keeps them to each other, and when he put his weight on the middle they moved apart to let him through.' : T.sodden ? 'It floats, only just. It has drunk so much that the top of it was under water before he was on it.' : 'It floats. When he leaned on it, it went down and came up again. With the whole of him on it the water came nearly to the top, and stopped there.';
+    const f = T.single ? 'It floats, and floats well. But it is round, and it does not care which side is up: every time he got on top it turned over, slowly, and put him in the water.' : !T.holds ? 'Every piece of it floats. But nothing keeps them to each other, and when he put his weight on the middle they moved apart to let him through.' : T.sodden ? 'It floats, only just. It has drunk so much that the top of it was under water before he was on it.' : `It floats. ${SITS[T.rides] ? `${SITS[T.rides]} ` : ''}${T.rides === 'low' || T.rides === 'leaks' ? '' : 'When he leaned on it, it went down and came up again. '}${T.rides === 'high' || T.rides === 'skin' ? 'With the whole of him on it there was still a good deal of it dry.' : T.rides === 'leaks' ? 'He got off it while there was still something to get off.' : 'With the whole of him on it the water came nearly to the top, and stopped there.'}`;
     return R({ curiosity: 1, fact: pond && M.go && T.holds && !T.single ? `${f} He went out on it to the middle, and it began to turn, ${T.drive || DRIVE.test(items.map((i) => i.name).join(' ')) ? 'until he pushed at the water on one side and it went the other way.' : 'and he found that being on the water and going somewhere on it are two different things.'}` : f });
   }
   if (life.daylight(now) < 0.3) return R({ fact: 'It was too dark to see where one wave stopped and the next began. He stood with his feet in it for a while, and it kept pulling at them.' });
   if (w.kind === 'storm') return R({ fact: `The first wave took ${T ? the(T.name) : 'him'} and threw ${T ? 'it' : 'him'} back up the stones. So did the second. There was no getting past them.` });
   if (sim.needs.rest < 22) return R({ fact: 'He got as far as his knees. His arms were too tired to lift, and he sat down in the edge of it instead.' });
   const tools = [...items, ...(m.pack || [])].map((i) => i.name).join(' | '), drive = !!T && (T.drive || DRIVE.test(tools)), legs = LEGS.test(M.said);
-  return R({ sail: { at: now, craft: T ? T.id : null, name: T ? T.name : null, single: !!T && T.single, holds: !!T && T.holds, sealed: !!T && T.sealed, sail: !!T && (T.sail || SAIL.test(tools)), drive, legs, swim: !T, wind }, fact: T ? `He pushed ${the(T.name)} out until it stopped touching the stones, and got on. The ground went away from under him.` : 'He went in, and further in, until there was nothing under his feet.' });
+  return R({ sail: { at: now, craft: T ? T.id : null, name: T ? T.name : null, single: !!T && T.single, holds: !!T && T.holds, sealed: !!T && T.sealed, ...(T && T.rides ? { rides: T.rides, ride: T.ride } : {}), sail: !!T && (T.sail || SAIL.test(tools)), drive, legs, swim: !T, wind }, fact: T ? `He pushed ${the(T.name)} out until it stopped touching the stones, and got on. The ground went away from under him.` : 'He went in, and further in, until there was nothing under his feet.' });
 }
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
@@ -66,16 +79,17 @@ export const SEEN_FAR = (m) => ((m.oversea || {}).marks || []).some((x) => x.how
 // what comes of it, once he is off. `roll` is the luck of the sea
 export function outcome(s, m, w, onIsle, roll) {
   if (onIsle) return 'home';
-  if (s.swim) return 'tired'; if (s.single) return 'rolled'; if (!s.holds) return 'apart'; if ((Number(w.windKmh) || 0) >= 32) return 'swamped'; if (!s.drive && !s.legs) return 'carried';
-  const O = m.oversea || {}, p = (s.drive ? 0.28 : 0.12) + Math.min(4, O.goes || 0) * 0.13 + (SEEN_FAR(m) ? 0.16 : 0) + Math.min(3, (O.marks || []).length) * 0.03 + (s.sail ? 0.12 : 0) + (s.sealed ? 0.08 : 0) - (w.kind === 'fog' ? 0.4 : 0);
-  return roll < Math.max(0.04, Math.min(0.94, O.crossed ? Math.max(p, 0.8) : p)) ? 'over' : 'turned';
+  if (s.swim) return 'tired'; if (s.single) return 'rolled'; if (!s.holds) return 'apart'; if (s.rides === 'leaks') return 'filled'; if ((Number(w.windKmh) || 0) >= 32) return 'swamped'; if (!s.drive && !s.legs) return 'carried';
+  const O = m.oversea || {}, p = (s.drive ? 0.28 : 0.12) + Math.min(4, O.goes || 0) * 0.13 + (SEEN_FAR(m) ? 0.16 : 0) + Math.min(3, (O.marks || []).length) * 0.03 + (s.sail ? 0.12 : 0) + (s.sealed ? 0.08 : 0) + (s.ride || 0) - (w.kind === 'fog' ? 0.4 : 0);
+  return roll < Math.max(0.04, Math.min(0.94, O.crossed ? Math.max(p, 0.8 + (s.ride || 0) / 2) : p)) ? 'over' : 'turned';
 }
-const FAR = { rolled: 5, apart: 9, swamped: 10, carried: 8, tired: 11, turned: 18 }, WET = ['rolled', 'apart', 'swamped', 'tired'];
+const FAR = { rolled: 5, filled: 7, apart: 9, swamped: 10, carried: 8, tired: 11, turned: 18 }, WET = ['rolled', 'filled', 'apart', 'swamped', 'tired'];
 export const TOLD = {
   over: ['came to land on the other side of the water', 'The low grey thing got edges, and then it got colours, and they were the wrong ones. The bottom scraped on sand, and the sand was black. Behind him, where he had come from, there was only a line.'],
   home: ['came home over the water', 'It was easier this way. The water was going there already, and he had only to stay on. The grey stones came up out of the haze one at a time, and he knew every one of them.'],
   rolled: ['went out on the sea, and it rolled over with him', 'It was round, and it turned over as soon as a wave asked it to. He got on again and it did it again. He came in beside it, holding on.'],
   apart: ['went out on the sea, and it came apart under him', 'It was all there, and it was still floating, but it was not one thing any more. The pieces went off side by side and he swam in between them.'],
+  filled: ['went out on the sea, and it filled under him', 'It came in along the seams. At first he scooped it out with his hands, and then it was coming faster than his hands, and then there was as much sea in it as round it. He swam in, pulling it behind him.'],
   swamped: ['went out on the sea, and the waves came over', 'With the wind behind them they did not go under him, they went over. He was thrown off and came in on his back with his mouth full of salt.'],
   carried: ['went out on the sea, and it took him where it liked', 'It held him, and it held together. But he had nothing to push with. The water went along the stones and in again, and it took him with it and set him down not far from where he had begun.'],
   tired: ['swam out into the sea, and came back', 'Whichever way he swam, the water was coming the other way. It was not fierce about it. When he stopped, it carried him back in, a good deal faster than he had gone.'],

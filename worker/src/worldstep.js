@@ -36,6 +36,7 @@ import { step as drumStep } from './drumhead.js';
 import { screenStep, wallsOf, wishStep } from './shelter.js';
 import { thingsOf } from './brain.js';
 import { joinStep } from './joined.js';
+import { joinsStep } from './pieces.js';
 import { tellApart } from './sticks.js';
 import { hearStep } from './hearing.js';
 import { projectStep } from './projects.js';
@@ -44,6 +45,7 @@ import { saltStep } from './salt.js';
 import { setRight } from './bark.js';
 import * as woods from './woods.js';
 import { nettleStep } from './nettles.js';
+import { coneStep } from './pines.js';
 import { thirstStep, rainIn } from './fresh.js';
 import { fishStep } from './fish.js';
 import { nervesStep } from './nerves.js';
@@ -84,6 +86,7 @@ export const SYSTEMS = [
   ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
   ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
   ['what his wood has done', (sim, m, now) => ({ sim, m: woods.seeStep(sim, m, now) })],
+  ['pine cones', (sim, m, now) => coneStep(m, now)],
   ['toothed plants', (sim, m, now, o) => nettleStep(sim, m, now, o.rnd)],
   ['clay', (sim, m, now) => clayStep(sim, m, now)],
   ['mud', (sim, m, now) => mudStep(sim, m, now)],
@@ -112,7 +115,7 @@ export const SYSTEMS = [
   ['fish', (sim, m, now, o) => fishStep(sim, m, now, o.rnd)],
   ['whence', (sim, m) => whenceStep(m)],
   ['kinds of stick', (sim, m) => tellApart(m)],
-  ['joined things', (sim, m, now) => joinStep(m, now)],
+  ['joined things', (sim, m, now) => joinStep(m, now)], ['joins', (sim, m, now) => joinsStep(m, now)],
   ['doorway', (sim, m) => { const n = screenStep(m), w = wallsOf(n); return { sim: w.length || sim.walls ? { ...sim, walls: w } : sim, m: n }; }],
   ['met wishes', (sim, m) => wishStep(m, thingsOf(m).map((i) => i.name))],
   ['drum skins', (sim, m, now) => drumStep(sim, m, now)],

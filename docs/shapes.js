@@ -1,8 +1,9 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, ropeThing, ropeOk } from './handmade.js?v=20261221zzzzzzzzz';
-import { buildPot, cleanPot } from './pots.js?v=20261221zzzzzzzzz';
+import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, ropeThing, ropeOk } from './handmade.js?v=20261221zzzzzzzzzb';
+import { buildPot, cleanPot } from './pots.js?v=20261221zzzzzzzzzb';
+import { buildBit, cleanBit } from './bits.js?v=20261221zzzzzzzzzb';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome', 'wrap', 'sheet', 'chip', 'bent', 'bowl', 'plait'];
 export const MAX_PARTS = 32;
 export const MODEL_VERSION = 3;
@@ -188,7 +189,7 @@ function cleanWith(json, lim, allowed) {
       rot: vec(p.rot, -Math.PI, Math.PI, [0, 0, 0]),
       color: typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#8f8f86',
       metal: num(p.metal, 0, 1, 0.1),
-      glow: p.glow === true,
+      glow: p.glow === true, ...(p.liq ? { liq: num(p.liq, 0, 1, 0.5) } : {}),
       seg: Math.round(num(p.seg, 3, 24, 0)) || 0,
       ...(lim.is && typeof p.is === 'string' ? { is: p.is.slice(0, 30) } : {}),
       ...(typeof p.mat === 'string' && MATERIALS[p.mat] ? { mat: p.mat } : {}),
@@ -198,7 +199,7 @@ function cleanWith(json, lim, allowed) {
   if (out.length && lim.settle) out = settleParts(out);
   return out.length ? { v: MODEL_VERSION, ...(json.open === true ? { open: true } : {}), parts: out } : null;
 }
-export const cleanModel = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : json && json.pot && cleanPot(json.pot) ? { v: MODEL_VERSION, pot: cleanPot(json.pot), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
+export const cleanModel = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : json && json.pot && cleanPot(json.pot) ? { v: MODEL_VERSION, pot: cleanPot(json.pot), parts: [] } : json && json.bit && cleanBit(json.bit) ? { v: MODEL_VERSION, bit: cleanBit(json.bit), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
 // a little building is bigger than an object: about 2.4 across and 2.4 tall, made at real size, grown a few parts at a time
 export const MAX_BUILD_PARTS = 40;
 export const cleanBuilding = (json) => cleanWith(json, { max: MAX_BUILD_PARTS, xz: 1.6, ylo: 0, yhi: 3.2, size: 3, settle: true });
@@ -223,6 +224,7 @@ function partsGroup(THREE, model, name = '', laid = false) {
   for (const [i, p0] of model.parts.entries()) {
     const p = { ...p0 };
     let [x, y, z] = p.size;
+    if (p.liq && body >= 0) { const B = model.parts[body], fr = B.shape === 'frustum', r1 = (fr ? B.size[2] : B.size[0]) / 2, r0 = B.size[0] / 2, solid = !['clay', 'firedclay', 'mud', 'bark', 'stone'].includes(B.mat), f = solid ? 1.012 : 0.45 + 0.42 * Math.min(1, p.liq), m = new THREE.Mesh(new THREE.CircleGeometry(solid ? r1 * 0.86 : (r0 + (r1 - r0) * f) * 0.93, 32), new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.12, transparent: true, opacity: 0.93 })); m.rotation.x = -Math.PI / 2; m.position.set(B.pos[0], B.pos[1] - B.size[1] / 2 + B.size[1] * f, B.pos[2]); g.add(m); continue; } // what is in it lies inside it, as high as there is of it
     if (body >= 0 && i !== body) { const B = model.parts[body], rim = B.shape === 'frustum' ? B.size[2] : B.size[0], over = Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) < rim * 0.18, y1 = B.pos[1] + B.size[1] * (B.shape === 'dome' ? 1 : 0.5), high = Math.abs(p.pos[1] - y1) < B.size[1] * 0.35; if (over && high && p.shape !== 'torus' && y < B.size[1] * 0.3 && x > rim * 0.45 && x < rim * 1.15 && !/\b(lid|cover\w*|full|of water|of \w+)\b/i.test(name)) continue; if (over && high && p.shape === 'torus' && x > rim * 1.12) { p.size = [rim * 1.02, y, rim * 1.02]; [x, y, z] = p.size; } }
     // what is made by hand out of what the island gives is drawn the way that stuff is; the rest keeps its plain shapes. Nothing round has corners
     let hand = null; try { hand = blockPart(THREE, p, i) || handPart(THREE, p, i, { hollow: i === body, laid }); } catch { hand = null; }
@@ -256,7 +258,7 @@ export function buildStructure(THREE, model, name = '') {
 const BY_NAME = [['clay', /\bclay\b/i], ['stone', /\b(stones?|pebbles?|flint|rock|slate)\b/i], ['leather', /\bleather\b/i], ['rawhide', /\b(raw)?hide\b/i], ['bark', /\bbark\b/i], ['reeds', /\b(reed|grass|straw|basket)\b/i], ['leaves', /\b(leaf|leaves|moss)\b/i], ['bone', /\bbone\b/i]];
 function withMats(model, name) { if (!name || model.parts.some((p) => p.mat)) return model; const m = BY_NAME.find(([, re]) => re.test(name)); return m ? { ...model, parts: model.parts.map((p) => ((p.metal || 0) > 0.3 || p.glow || (p.color === '#d8c9a0' && p.shape === 'torus') ? p : { ...p, mat: m[0] })) } : model; }
 export function buildModel(THREE, model0, fit = 0.26, name = '') {
-  const named = model0 && model0.rope ? ropeThing(THREE, model0.rope) : model0 && model0.pot && cleanPot(model0.pot) ? buildPot(THREE, cleanPot(model0.pot)) : byName(THREE, name, model0); if (!named && !(model0 && model0.parts)) return null; const model = named ? model0 : withMats(model0, name);
+  const named = model0 && model0.rope ? ropeThing(THREE, model0.rope) : model0 && model0.pot && cleanPot(model0.pot) ? buildPot(THREE, cleanPot(model0.pot)) : model0 && model0.bit && cleanBit(model0.bit) ? buildBit(THREE, cleanBit(model0.bit)) : byName(THREE, name, model0); if (!named && !(model0 && model0.parts)) return null; const model = named ? model0 : withMats(model0, name);
   const parts = named ? null : mendParts(model.parts, name), g = named || partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
