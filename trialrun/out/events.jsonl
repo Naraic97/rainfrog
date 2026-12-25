@@ -384,3 +384,429 @@
 {"t":1798226914387.197,"kind":"refused","text":"you have already said hello to Quill, and he has gone back to what he was doing"}
 {"t":1798226914387.197,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
 {"t":1798226945251.597,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798227185251.597,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798227226262,"kind":"talk","label":"Quill made bramble-cane hoop","text":null}
+{"t":1798227346260,"kind":"weather","label":"it started to rain","text":null}
+{"t":1798227425251.597,"kind":"use","place":"berrybush","label":"picking berries from the bush","text":null}
+{"t":1798227796212.4294,"kind":"refused","text":"you ate at the berry bush not long ago, and there is little left there until more comes"}
+{"t":1798227796212.4294,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798227819391.637,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798227851187.7751,"kind":"go","place":"pond","label":"having a look around at the pond","text":null}
+{"t":1798227875401.1267,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798227908456.086,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798227947305.6934,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798227971438.5962,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798227991408.8516,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798228192703.9963,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798228225402.9497,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Look at the caps, gills and stems of the three violet mushrooms from every side. Do not taste any.\""}
+{"t":1798228585402.9497,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798228616267.3496,"kind":"use","place":"mailbox","label":"checking the mailbox","text":null}
+{"t":1798228803510.1792,"kind":"go","place":"berrybush","label":"having a look around at the berry bush","text":null}
+{"t":1798228836284.2795,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798228896284.2795,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798228956284.2795,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798228979463.487,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798229010327.887,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798229026260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798229028401.9312,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798229052984.795,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798229146260,"kind":"wildfrog","label":"from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone","text":null}
+{"t":1798229386260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798229412984.795,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798229437913.7505,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798229626260,"kind":"found","label":"came across a dry grey felty lump lying by the radio","text":"It was lying under a tree. Pulled apart it is fur, and packed in the fur, all in order, are tiny clean white bones and one very small skull."}
+{"t":1798229626260,"kind":"weathered","label":"went back to a dry grey felty lump, left by the radio: it is dry","text":null}
+{"t":1798229631559.4019,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798229668322.24,"kind":"use","place":"burrow","label":"settled in the burrow, out of the rain","text":null}
+{"t":1798230039186.64,"kind":"explore","place":null,"label":"stopping to look at the ground ahead","text":null}
+{"t":1798230399704.4966,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798230458687.9316,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798230489552.3315,"kind":"use","place":"sands","label":"digging in the wet sand for cockles","text":null}
+{"t":1798230946260,"kind":"wildfrog","label":"from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone","text":null}
+{"t":1798230999086.1348,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798231034392.3728,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798231075275.7786,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798231105401.0732,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Caps, gills and stems, all round. Don't taste.\""}
+{"t":1798231426260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798231465401.0732,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798231496265.4731,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798231686786.614,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798231746786.614,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798231776481.121,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798231786260,"kind":"found","label":"heard the rain on a roof","text":"The rain is drumming on the roof over me."}
+{"t":1798231813339.0386,"kind":"go","place":"marsh","label":"having a look around at the marsh","text":null}
+{"t":1798231878570.5098,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798231932614.617,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798231963479.0168,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798232001868.7256,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798232028187.2227,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798232048139.9165,"kind":"go","place":"berrybush","label":"having a look around at the berry bush","text":null}
+{"t":1798232085435.779,"kind":"go","place":"stream","label":"having a look around at nothing new","text":null}
+{"t":1798232127957.8975,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798232171589.7686,"kind":"go","place":"berrybush","label":"having a look around at the berry bush","text":null}
+{"t":1798232194768.976,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798232227550.079,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798232416867.7422,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798232437549.6682,"kind":"use","place":"berrybush","label":"picking berries from the bush","text":null}
+{"t":1798232807572.7705,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798232830751.978,"kind":"use","place":"burrow","label":"settled in the burrow, out of the rain","text":null}
+{"t":1798233201616.378,"kind":"use","place":"mailbox","label":"checking the mailbox","text":null}
+{"t":1798233388859.2075,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798233421057.981,"kind":"refused","text":"you have only just had a nap and are not sleepy"}
+{"t":1798233421057.981,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233441785.2153,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233461323.0027,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233495658.467,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798233686615.1506,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233705921.0085,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233735234.208,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233756616.9773,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233785971.5469,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233827026.7283,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233863662.2468,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798233884052.6172,"kind":"go","place":"marsh","label":"having a look around at the marsh","text":null}
+{"t":1798233945980.5718,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798234006115.1113,"kind":"refused","text":"you have only just had a nap and are not sleepy"}
+{"t":1798234006115.1113,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Warm first, then the violet mushrooms by the hill.\""}
+{"t":1798234366115.1113,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798234366260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798234412860.9065,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798234438293.7708,"kind":"use","place":"nook","label":"reading a book in the cafe","text":null}
+{"t":1798234486260,"kind":"browse","label":"read some more of Just So Stories (29% through) in the cafe reading nook (looked up “library: Just So Stories”)","text":"Picking up where it left off: He went especially out of his way to find a broad Hippopotamus (she was no relation of his), and he spanked her very hard, to make sure that the Bi-Coloured-Python-Rock-Snake had spoken the truth about his new trunk. The rest of the time he picked up the melon rinds that he had dropped…"}
+{"t":1798234666260,"kind":"make","label":"tried the hollow end of the hedgehog spine, tapped once on the cafe floor, to hear whether it rings or knocks","text":"There is no cafe floor here, so he taps the hollow tip of the spine on a loose flat stone at the edge of the open ground. It gives a small, hard click and nothing more, no ring and no note, and he bends close and hears nothing from inside the spine. The tip is still sharp and unmarked."}
+{"t":1798234943562.605,"kind":"work","place":null,"label":"working with the one loose hedgehog spine","text":null}
+{"t":1798235015562.605,"kind":"use","place":"nook","label":"reading a book in the cafe","text":null}
+{"t":1798235026260,"kind":"browse","label":"read some more of Just So Stories (33% through) in the cafe reading nook (looked up “library: Just So Stories”)","text":"Picking up where it left off: He had to! He hopped through the Flinders; he hopped through the Cinders; he hopped through the deserts in the middle of Australia. He hopped like a Kangaroo. First he hopped one yard; then he hopped three yards; then he hopped five yards; his legs growing stronger; his legs growing…"}
+{"t":1798235146260,"kind":"weather","label":"it started to drizzle","text":null}
+{"t":1798235495562.605,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798235566260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798235747728.4453,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798235806260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798235987728.4453,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798236024182.3218,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798236070243.5527,"kind":"go","place":"radio","label":"having a look around at the radio","text":null}
+{"t":1798236106260,"kind":"weathered","label":"went back to a grey felty lump, left by the radio: it is wet on the outside","text":null}
+{"t":1798236125852.988,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798236143125.255,"kind":"go","place":"shallows","label":"having a look around at the pond shallows","text":null}
+{"t":1798236166260,"kind":"found","label":"came across an empty bird's nest lying under a tree near the pond shallows","text":"Small and round and light. Thin twigs, dry grass, moss and fine hairs go round and round, over and under each other. Nothing is tied, and it holds."}
+{"t":1798236166260,"kind":"weathered","label":"went back to an empty bird's nest, left under a tree near the pond shallows: it is dry and crisp, and it rustles","text":null}
+{"t":1798236182409.3025,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798236374019.457,"kind":"work","place":null,"label":"working with the empty bird's nest","text":null}
+{"t":1798236406260,"kind":"weathered","label":"went back to an empty bird's nest, left under a tree near the pond shallows: it is wilted and limp","text":null}
+{"t":1798236406260,"kind":"make","label":"tried to lift one side of the nest gently and see whether the twigs stay together, so I learn how a thing…","text":"You lift one side of the wilted nest between your fingers, slowly. The damp twigs and grass lift together as one bowl, and the moss and fine hairs stay wound through them. A few loose strands of grass at the lifted edge slip free, but the rest of the weave holds with nothing tied."}
+{"t":1798236466260,"kind":"skill","label":"got better at tall grey bird (level 1)","text":null}
+{"t":1798236628406.675,"kind":"think","place":null,"label":"sitting and thinking","text":"\"A nest holds with nothing tied. I want to know how far that goes.\""}
+{"t":1798236826260,"kind":"weathered","label":"went back to an empty bird's nest, left under a tree near the pond shallows: it is fresh and bendy","text":null}
+{"t":1798236988406.675,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798237006260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798237126260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798237243796.6174,"kind":"refused","text":"you have only just been sitting and thinking"}
+{"t":1798237243796.6174,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798237444540.5293,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798237486260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798237695854.7,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798237727156.9526,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798237846260,"kind":"wildfrog","label":"from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone","text":null}
+{"t":1798238086260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798238146260,"kind":"weather","label":"it turned grey and overcast","text":null}
+{"t":1798238087156.9526,"kind":"use","place":"cafe","label":"at the cafe, looking things up","text":null}
+{"t":1798238146260,"kind":"browse","label":"read about Drum tuning at the cafe (looked up “drum tuning”)","text":"Drum tuning is the process of adjusting the frequency or pitch of a drum. Although most drums are unpitched instruments, they still have a fundamental pitch and overtones. Drums require tuning for a variety of reasons: to sound good together as a kit, to sound pleasing as an individual drum, to achieve the desired…"}
+{"t":1798238400549.3552,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798238438131.0562,"kind":"use","place":"cafe","label":"at the cafe, looking things up","text":null}
+{"t":1798238506260,"kind":"browse","label":"read about Hide (skin) at the cafe (looked up “rawhide and drum skins”)","text":"History (carried on) High fur demand led to over-hunting of species like sea otters and even prompted wars among native tribes competing for the most productive areas. Natural leather continues to be used for many expensive products from limousine upholstery to designer cellular phone cases. There are, however,…"}
+{"t":1798238566260,"kind":"skill","label":"got better at rawhide and drum skins (level 3)","text":null}
+{"t":1798238755862.2607,"kind":"use","place":"bugpatch","label":"eating at the bug patch","text":null}
+{"t":1798239365627.92,"kind":"work","place":null,"label":"working with the empty bird's nest","text":null}
+{"t":1798239406260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798239406260,"kind":"make","label":"tried lift one side of the nest gently and watch whether the twigs stay together, so I learn how a thing…","text":"You lift the same side of the wet nest again, more slowly this time, and the twigs and grass rise together as one bowl. A couple more grass strands slip loose at the lifted edge, but the moss and fine hairs stay wound through everything, and nothing is tied."}
+{"t":1798239626188.8425,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798239666759.6685,"kind":"think","place":null,"label":"sitting and thinking","text":"\"the caps, gills and stems of the violet mushrooms, all the way round, and whether they match\""}
+{"t":1798240026759.6685,"kind":"go","place":"shallows","label":"having a look around at the pond shallows","text":null}
+{"t":1798240063331.7214,"kind":"sleep","place":"burrow","label":"asleep in the burrow","text":null}
+{"t":1798240186260,"kind":"dream","label":"dreamed","text":"I am sitting on a stone wall that keeps getting longer, and every stone I step on is warm like a sleeping animal. The nest is there under the tree, but it has no bottom, and when I put my hand in, the twigs hold my fingers the way water holds a drop. Somebody is tapping a drum, and each tap is a rain drop falling slower than it should. The drum skin stretches and turns into a violet cap, and under the cap the gills are rows of tiny doors that open when I breathe on them. Quill is there, but Quill is also the blue feather, and the feather is folded like a letter I have not been allowed to read. I try to pick it up and my fingers are made of cold sprouts that keep growing toward the light of a window that is not a window but a cafe with the lamps on. A book is open on a table. It is Just So Stories, and the pages are damp, and the words wiggle off the paper and go hopping away into the pond shallows. I want to say something to the nest, but it is listening so hard that it goes still, and the wind comes through the walls and shakes the stones loose one by one, very gently, the way you lift one side of something to see if it will stay together. It stays together. I feel pleased about that, and then the drum starts again, and I am back under the ground in the dark, with rain tapping on the roof above me."}
+{"t":1798240666260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798240795158.9597,"kind":"refused","text":"you have only just been sitting and thinking"}
+{"t":1798240795158.9597,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798240996664.6614,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798241146260,"kind":"weather","label":"cloud drifted over","text":null}
+{"t":1798241092194.554,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798241146260,"kind":"wildfrog","label":"from the black water, a soft rattling croak, again and again, never quite the same twice","text":null}
+{"t":1798241332194.554,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798241572194.554,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798241812194.554,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798242052194.554,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798242292194.554,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798242532194.554,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798242772194.554,"kind":"work","place":null,"label":"going over his things by feel","text":null}
+{"t":1798243012194.554,"kind":"work","place":null,"label":"going over his things by feel","text":null}
+{"t":1798243252194.554,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798243282821.8484,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Three violet caps, gills underneath, stems from every side, no tasting.\""}
+{"t":1798243426260,"kind":"weathered","label":"noticed that a lump of clay in my pack is now firm and cool. It does not bend any more, but a claw still scratches it","text":null}
+{"t":1798243642821.8484,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798243666260,"kind":"weathered","label":"went back to a sharp flint flake, left by the offering shrine: it is dry","text":null}
+{"t":1798243666260,"kind":"weathered","label":"went back to a few stones, left where it stood: it is dry","text":null}
+{"t":1798243666260,"kind":"weathered","label":"went back to a few stones, left where it stood: it is dry","text":null}
+{"t":1798243666260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798243726260,"kind":"feeling","label":"went very still for a while, and looked at nothing","text":null}
+{"t":1798243898892.8145,"kind":"refused","text":"you have only just been sitting and thinking"}
+{"t":1798243898892.8145,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798244000195.0671,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798244030822.3616,"kind":"explore","place":null,"label":"stopping to look at the ground ahead","text":null}
+{"t":1798244146260,"kind":"found","label":"came across a hard grey hoof off a dead tree lying by the deep wood","text":"Shaped just like a hoof, banded grey, and as hard as wood outside. Where it broke away the inside is brown and soft as felt."}
+{"t":1798244146260,"kind":"found","label":"came across a twist of fox dung lying by the deep wood","text":"Dark, twisted to a point at one end, with fur and tiny bones in it. The smell of it goes right up into the head."}
+{"t":1798244146260,"kind":"found","label":"watched a soft furry flying thing with brown and buff wings, spotted go by","text":null}
+{"t":1798244146260,"kind":"weathered","label":"went back to a hard grey hoof off a dead tree, left by the deep wood: it is dry and light","text":null}
+{"t":1798244146260,"kind":"weathered","label":"went back to a twist of fox dung, left by the deep wood: it is dry","text":null}
+{"t":1798244206260,"kind":"found","label":"found a smooth crawling thing, ringed orange and yellow","text":"It was eating a leaf from the edge in, and there was not much leaf left."}
+{"t":1798244389739.0457,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798244446260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798244626260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798244648763.1018,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798244686260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798244888763.1018,"kind":"use","place":"hill","label":"looking out from the hill","text":null}
+{"t":1798245265216.9783,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798245286260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798245366081.3782,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798245406260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798245617383.6309,"kind":"use","place":"hill","label":"looking out from the hill","text":null}
+{"t":1798245826260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798245826260,"kind":"weathered","label":"noticed that a bundle of reeds in my pack is now dry and crisp, and it rustles","text":null}
+{"t":1798245993837.5073,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798246024701.9072,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798246066260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798246276004.16,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798246312458.0364,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Round each violet mushroom, slowly: the cap, the gills, the stem, from every side. No tasting.\""}
+{"t":1798246672458.0364,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798246879809.4883,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798246906260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798247124194.3618,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798247160648.2383,"kind":"refused","text":"you are only just back from a wander"}
+{"t":1798247160648.2383,"kind":"use","place":"shore","label":"turning over stones along the water","text":null}
+{"t":1798247266260,"kind":"folk","label":"something broad and many-legged came up out of the water sideways, quite close to him","text":null}
+{"t":1798247266260,"kind":"feeling","label":"got badly on edge","text":"Things are left for him at the shrine, and he has never once seen who leaves them, or been told why."}
+{"t":1798247326260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798247666870.298,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798247746260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798247948125.2783,"kind":"use","place":"hill","label":"looking out from the hill","text":null}
+{"t":1798248324579.1548,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798248346260,"kind":"wildfrog","label":"in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet","text":null}
+{"t":1798248355443.5547,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798248576792.23,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798248598666.403,"kind":"greet","place":null,"label":"with a crab that has come by","text":null}
+{"t":1798248826261,"kind":"workshop","label":"someone left a little cup from the split conker husk on the offer table","text":null}
+{"t":1798248826262,"kind":"talk","label":"Quill made a little cup from the split conker husk and brought it for the frog","text":null}
+{"t":1798248863282.9514,"kind":"use","place":"burrow","label":"settled in the burrow, out of the wind","text":null}
+{"t":1798249257570.582,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Once I am warm I will walk to the three violet mushrooms by the hill and look at their caps, gills and stems from every side, without tasting any.\""}
+{"t":1798249486260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798249546260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798249617570.582,"kind":"use","place":"berrybush","label":"picking berries from the bush","text":null}
+{"t":1798249988531.4146,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798250026260,"kind":"weathered","label":"went back to a grey felty lump, left by the offering shrine: it is dry","text":null}
+{"t":1798250026260,"kind":"weathered","label":"went back to a grey felty lump, left by the offering shrine: it is dry","text":null}
+{"t":1798250026260,"kind":"weathered","label":"went back to a grey felty lump, left there: it is dry","text":null}
+{"t":1798250026260,"kind":"workshop","label":"looked over a jay's blue feather at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798250206260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798250245389.6394,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798250281843.5159,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798250471186.488,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798250506090.446,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798250506260,"kind":"make","label":"tried by the offering shrine, to make room in my pack for Quill's things","text":"He looks for the offering shrine, but there is none at the burrow, so he lays the sticks on the earth ledge beside the flat clay slab instead. He stacks the stiff, not-quite-dry twigs into a small pile, and they hold for a moment before one slides off. The rest stay leaning together, and the ends press faint marks into the soft clay."}
+{"t":1798250506260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798250532912.857,"kind":"work","place":null,"label":"working with the sticks and twigs","text":null}
+{"t":1798250608404.0728,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798250626260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798250858111.9485,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798250894565.825,"kind":"use","place":"log","label":"turning over the bark on the old log for grubs and snails","text":null}
+{"t":1798251197897.9185,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798251219577.6892,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798251226260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798251286260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798251475539.2483,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798251526260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798251715539.2483,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798251751993.1248,"kind":"touch","place":null,"label":"ringing the wind chime (calls chime)","text":null}
+{"t":1798251884592.5208,"kind":"use","place":"cafe","label":"at the cafe, looking things up","text":null}
+{"t":1798251886260,"kind":"skill","label":"got better at drum sounds (level 3)","text":null}
+{"t":1798251946260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798251946260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798251946260,"kind":"browse","label":"read about Hide (skin) at the cafe (looked up “read on”)","text":"A hide or skin is an animal skin treated for human use. The word \"hide\" is related to the Dutch word huid and the German word Haut, which mean skin. The industry defines hides as \"skins\" of large animals e.g. cow, buffalo; while skins refer to \"skins\" of smaller animals: goat, sheep, deer, pig, fish, alligator,…"}
+{"t":1798252006260,"kind":"skill","label":"got better at hide and skin softening (level 1)","text":null}
+{"t":1798252193957.4854,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798252246260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798252426260,"kind":"feeling","label":"came down from it, and breathed out","text":null}
+{"t":1798252426260,"kind":"weathered","label":"went back to some leaves and moss, left where it stood: it is springy and barely damp","text":null}
+{"t":1798252446292.9316,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798252482746.808,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798252486260,"kind":"weathered","label":"went back to a grey felty lump, left by the berry bush: it is dry","text":null}
+{"t":1798252546260,"kind":"wildfrog","label":"in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet","text":null}
+{"t":1798252674496.5627,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798252704713.8188,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798252735341.1133,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Now I can look at the three violet mushrooms from every side, one at a time, and not taste any.\""}
+{"t":1798253095341.1133,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798253143812.0847,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798253160955.8079,"kind":"use","place":"burrow","label":"settled in the burrow, out of the wind","text":null}
+{"t":1798253550007.844,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798253580635.1384,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798253626260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798253626260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798253787219.2686,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798253806260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798254039463.71,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798254075917.5864,"kind":"refused","text":"you are only just back from a wander"}
+{"t":1798254075917.5864,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798254104660.252,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798254106260,"kind":"workshop","label":"pressed the rain frog sound button. The label says: This is a rain frog in the wild.","text":null}
+{"t":1798254126482.0388,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798254148555.5188,"kind":"refused","text":"you are only just back from a wander"}
+{"t":1798254148555.5188,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798254166260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798254404626.4849,"kind":"use","place":"wood","label":"rootling through the deep leaves under the trees","text":null}
+{"t":1798254902117.7778,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798254954702.251,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798255149967.9688,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798255186260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798255412335.335,"kind":"use","place":"cafe","label":"at the cafe, looking things up","text":null}
+{"t":1798255426260,"kind":"browse","label":"read about Desert rain frog at the cafe (looked up “rain frogs”)","text":"Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"}
+{"t":1798255546260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798255725374.216,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798255786260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798255977709.6624,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798256014163.5388,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Three violet mushrooms by the hill: look at the caps, gills and stems from every side, and do not taste any.\""}
+{"t":1798256146260,"kind":"weather","label":"it turned grey and overcast","text":null}
+{"t":1798256266260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798256374163.5388,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798256446260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798256630234.505,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798256666688.3813,"kind":"refused","text":"you have only just been sitting and thinking"}
+{"t":1798256666688.3813,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798256686260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798256687666.4917,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798256746260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798256945258.8599,"kind":"use","place":"hill","label":"looking out from the hill","text":null}
+{"t":1798257321712.7363,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798257346260,"kind":"found","label":"came across a tuft of slippery orange mushrooms lying by the old log","text":"Small and shining as if wet, on dark stems as soft as fur. There is frost on the wood round them and they do not seem to have noticed."}
+{"t":1798257346260,"kind":"weathered","label":"went back to a tuft of slippery orange mushrooms, left by the old log: it is fresh","text":null}
+{"t":1798257346260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798257351024.6873,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798257406260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798257607557.7834,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798257644011.66,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798257646260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798257680254.2134,"kind":"refused","text":"you have done use:shrine too often just now"}
+{"t":1798257680254.2134,"kind":"use","place":"hill","label":"looking out from the hill","text":null}
+{"t":1798258042743.2673,"kind":"use","place":"log","label":"turning over the bark on the old log for grubs and snails","text":null}
+{"t":1798258346075.3608,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798258544447.2883,"kind":"use","place":"pond","label":"swimming in the pond","text":null}
+{"t":1798258546260,"kind":"wildfrog","label":"in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet","text":null}
+{"t":1798258666260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798258666260,"kind":"feeling","label":"got out of the water","text":"It had gone from cool to cold, and his skin was tight with it."}
+{"t":1798258700082.6123,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798259060082.6123,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798259086260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798259086260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798259311384.865,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Set the sticks down, take Quill's things, then get warm in the burrow.\""}
+{"t":1798259671384.865,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798259702687.1177,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798259738048.2515,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798259746260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798259798048.2515,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798259866260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798260046464.8386,"kind":"use","place":"burrow","label":"napping in the burrow","text":null}
+{"t":1798260346260,"kind":"weather","label":"it started to drizzle","text":null}
+{"t":1798260466260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798260466260,"kind":"dream","label":"dreamed","text":"I am drumming on a stone wall with my feet, and every drop that lands on the moss is a small voice answering me, and the sprouts lean in to listen, and the jay's blue feather is floating up out of the pond toward the"}
+{"t":1798260646260,"kind":"wildfrog","label":"out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end","text":null}
+{"t":1798261857767.0913,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798261888394.3857,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798261906260,"kind":"make","label":"left some sticks and twigs on the ledge in the burrow","text":null}
+{"t":1798261906260,"kind":"make","label":"picked up A small piece of charcoal on the ledge in the burrow, to work with it","text":null}
+{"t":1798261906260,"kind":"make","label":"tried to rub the small piece of charcoal across the firm clay lump, to see whether a black streak stays on…","text":"You press the small charcoal fragment against the firm grey clay slab on the ledge and drag it across. A black streak stays on the clay, dark and smudgy, and the charcoal crumbles a little more at its edge as it rubs."}
+{"t":1798261919258.7856,"kind":"work","place":null,"label":"working with the lump of clay and the small piece of","text":null}
+{"t":1798261966260,"kind":"skill","label":"got better at charcoal (level 1)","text":null}
+{"t":1798261992258.7856,"kind":"work","place":null,"label":"setting something down","text":null}
+{"t":1798262017366.837,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798262048779.7588,"kind":"think","place":null,"label":"sitting and thinking","text":"\"The three violet mushrooms: I will look at the caps, gills and stems from every side, and not taste one.\""}
+{"t":1798262408779.7588,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798262446260,"kind":"weathered","label":"went back to a sharp flint flake, left by the offering shrine: it is wet on the outside","text":null}
+{"t":1798262446260,"kind":"weathered","label":"went back to a few stones, left where it stood: it is wet on the outside","text":null}
+{"t":1798262446260,"kind":"weathered","label":"went back to some leaves and moss, left where it stood: it is plump and full of water","text":null}
+{"t":1798262446260,"kind":"weathered","label":"went back to a few stones, left where it stood: it is wet on the outside","text":null}
+{"t":1798262446260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798262626260,"kind":"refused","text":"PUT DOWN: you have left a good many things about already. Pick something up first."}
+{"t":1798262664850.7249,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798262686260,"kind":"workshop","label":"looked over a jay's blue feather, a little cup from the split conker husk at the shrine, but my pack is full, so they stay there until I make room","text":null}
+{"t":1798262746260,"kind":"weather","label":"it started to rain","text":null}
+{"t":1798262904850.7249,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798262941304.6013,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798263042169.0012,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798263072796.2957,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798263281057.3818,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798263312964.562,"kind":"work","place":null,"label":"going over his things by feel","text":null}
+{"t":1798263346260,"kind":"make","label":"left a bundle of reeds on the ledge in the burrow","text":null}
+{"t":1798263552964.562,"kind":"work","place":null,"label":"setting something down","text":null}
+{"t":1798263577964.562,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798263598964.562,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798263646260,"kind":"workshop","label":"picked up a jay's blue feather at the shrine and put it in the pack","text":null}
+{"t":1798263850266.8147,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798263886720.6912,"kind":"use","place":"berrybush","label":"picking berries from the bush","text":null}
+{"t":1798264249899.8987,"kind":"refused","text":"you ate at the berry bush not long ago, and there is little left there until more comes"}
+{"t":1798264249899.8987,"kind":"greet","place":null,"label":"saying hello to Quill","text":null}
+{"t":1798264290899.8987,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798264313884.6895,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798264505049.1802,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798264529428.7888,"kind":"refused","text":"you are only just back from a wander"}
+{"t":1798264529428.7888,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Three violet mushrooms: caps, gills, stems, from every side. Look, don't taste.\""}
+{"t":1798264889428.7888,"kind":"refused","text":"you have only just had a nap and are not sleepy"}
+{"t":1798264889428.7888,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798264990293.1887,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798265020920.4832,"kind":"refused","text":"you have already said hello to Quill, and he has gone back to what he was doing"}
+{"t":1798265020920.4832,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798265051784.883,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798265146260,"kind":"wildfrog","label":"from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone","text":null}
+{"t":1798265291784.883,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798265322412.1775,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798265353276.5774,"kind":"work","place":null,"label":"going over his things by feel","text":null}
+{"t":1798265593276.5774,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798265623903.8718,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798265686260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798265879974.838,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798265999974.838,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798266031277.0906,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798266271277.0906,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798266301904.385,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798266346260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798266557975.351,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798266659277.6038,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798266689904.8982,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798266706260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798266945975.8643,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798267047278.117,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798267066260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798267298580.3696,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798267335034.246,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Three violet mushrooms: caps, gills, stems, from every side, and no tasting.\""}
+{"t":1798267695034.246,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798267715034.246,"kind":"refused","text":"you have only just been sitting and thinking"}
+{"t":1798267715034.246,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798267786260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798267971105.2122,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798268002407.4648,"kind":"use","place":"bugpatch","label":"eating at the bug patch","text":null}
+{"t":1798268026260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798268326260,"kind":"weathered","label":"noticed that A small piece of charcoal in my pack is now wet and black, coming off on everything","text":null}
+{"t":1798268613216.0903,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798268644024.7158,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798268686260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798268746260,"kind":"weather","label":"a storm set in","text":null}
+{"t":1798268746260,"kind":"weather","label":"heard thunder roll across the island","text":null}
+{"t":1798268895326.9685,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798268931780.845,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798268962645.2449,"kind":"work","place":null,"label":"going over his things by feel","text":null}
+{"t":1798269202645.2449,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798269226260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798269346260,"kind":"weather","label":"it started to rain","text":null}
+{"t":1798269453947.4976,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798269490401.374,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798269521265.774,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798269761265.774,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798269826260,"kind":"workshop","label":"looked over a little cup from the split conker husk at the shrine, but my pack is full, so it stays there until I make room","text":null}
+{"t":1798270012568.0266,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798270049021.903,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Those three violet mushrooms, caps up, gills down, and nothing eaten.\""}
