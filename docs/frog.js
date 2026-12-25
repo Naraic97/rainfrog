@@ -234,7 +234,7 @@ export function makeFrog() {
   }
 
   let nextBlink = 2.5;
-  let blinkUntil = 0, shutK = 0, gazeK = 0; const gaze = { x: 0, y: 0 }, mood = { proud: 0, down: 0, curious: 0, ouch: 0, busy: 0 };
+  let blinkUntil = 0, shutK = 0, gazeK = 0; const gaze = { x: 0, y: 0 }, mood = { proud: 0, down: 0, curious: 0, ouch: 0, busy: 0, fond: 0 };
   let phase = 0;
   let hopCur = 0;
   let sitTime = 0, danceCur = 0, danceBeat = 0;
@@ -538,7 +538,8 @@ export function makeFrog() {
     // how he takes it: proud he stands tall and gives a small bounce, let down he sinks, curious he puts his head on one side, and over fiddly work the tip of his tongue shows
     for (const n in mood) mood[n] += ((motion.feel === n ? 1 : 0) - mood[n]) * (1 - Math.exp(-dt * 4)); gazeK += ((motion.gaze ? 1 : 0) - gazeK) * (1 - Math.exp(-dt * 6)); if (motion.gaze) { gaze.x = motion.gaze.x; gaze.y = motion.gaze.y; }
     if (mood.proud > 0.01) { squash -= (0.055 + 0.025 * Math.sin(t * 5)) * mood.proud; pitchBody -= 0.07 * mood.proud; rollBody += Math.sin(t * 2.5) * 0.035 * mood.proud; mouth = Math.max(mouth, 0.22 * mood.proud); }
-    squash += 0.075 * mood.down; pitchBody += 0.07 * mood.down; rollBody += 0.1 * mood.curious * Math.sin(t * 0.9 + 1); tongueExt = Math.max(tongueExt, 0.13 * mood.busy);
+    if (motion.shake > 0) { const k = Math.sin(Math.min(1, motion.shake) * Math.PI); rollBody += Math.sin(t * 34) * 0.1 * k; yawBody += Math.sin(t * 34 + 1) * 0.09 * k; squash += 0.04 * k; arm[0].rz -= 0.35 * k; arm[1].rz -= 0.35 * k; droopEyes = Math.max(droopEyes, 0.9 * k); } // out of the water: he shakes himself, eyes shut
+    rollBody += 0.05 * mood.fond * Math.sin(t * 0.8); squash += 0.075 * mood.down; pitchBody += 0.07 * mood.down; rollBody += 0.1 * mood.curious * Math.sin(t * 0.9 + 1); tongueExt = Math.max(tongueExt, 0.13 * mood.busy);
     for (let i = 0; i < 2; i++) {
       const side = arms[i].side;
       // rz below zero swings the arm away from him. Whatever the movement, the hand and forearm are kept outside his round body: the arm
@@ -634,7 +635,7 @@ export function makeFrog() {
     if (t > nextBlink) { blinkUntil = t + 0.11; nextBlink = t + 2.5 + ((t * 7.31) % 3.5) * (1 + tired); }
     shutK += ((t < blinkUntil || cur.sleep > 0.6 || droopEyes > 0.85 ? 1 : 0) - shutK) * (1 - Math.exp(-dt * (cur.sleep > 0.3 ? 5 : 26))); // the lids come down and go up again, slowly when he is falling asleep
     const closed = shutK > 0.8, droop = Math.max(droopEyes, tired * 0.55);
-    for (const ey of eyes) { ey.lid.visible = closed; ey.pupil.visible = !closed; const open = (1 - droop * 0.45) * (1 - 0.16 * face.now.cross - 0.1 * face.now.sad + 0.08 * face.now.fright) * (1 - 0.2 * mood.proud - 0.12 * mood.busy - 0.1 * mood.down + 0.04 * mood.curious); ey.eye.scale.y = closed ? 0.25 : open + (0.25 - open) * shutK; if (!closed) { const k = ey.pupil.scale.x * (1 - 0.38 * face.now.fright) * (1 + 0.1 * mood.curious); if (k !== ey.pupil.scale.x) ey.pupil.scale.set(k, k, 1); } }
+    for (const ey of eyes) { ey.lid.visible = closed; ey.pupil.visible = !closed; const open = (1 - droop * 0.45) * (1 - 0.16 * face.now.cross - 0.1 * face.now.sad + 0.08 * face.now.fright) * (1 - 0.2 * mood.proud - 0.12 * mood.busy - 0.1 * mood.down + 0.04 * mood.curious - 0.2 * mood.fond); ey.eye.scale.y = closed ? 0.25 : open + (0.25 - open) * shutK; if (!closed) { const k = ey.pupil.scale.x * (1 - 0.38 * face.now.fright) * (1 + 0.1 * mood.curious); if (k !== ey.pupil.scale.x) ey.pupil.scale.set(k, k, 1); } }
   }
 
   // where a fly hangs when the tongue is fully out, in the world (the hunt pulls the fly it is after to this spot)
