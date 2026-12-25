@@ -1,11 +1,11 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad, an owl, very seldom a crab, and more seldom still a terrapin or a great sea turtle. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt, openIsle } from './terrain.js?v=20261221zzzzzzzzzm';
-import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzm';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzzm';
-import { clearSpot, openGround as openHome, ashore } from './life.js?v=20261221zzzzzzzzzm';
-import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzm';
+import { heightAt, openIsle } from './terrain.js?v=20261221zzzzzzzzzr';
+import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzr';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzzr';
+import { clearSpot, openGround as openHome, ashore } from './life.js?v=20261221zzzzzzzzzr';
+import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzr';
 const openGround = (x, z) => (ashore({ x, z }) ? openIsle(x, z) : openHome(x, z));
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };

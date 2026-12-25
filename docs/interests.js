@@ -1,6 +1,6 @@
 // The Interests tab: what he is into now, which way each is going, and what he has really done about it. The frog cannot change this file.
-import { mentions } from './life.js?v=20261221zzzzzzzzzm';
-import { openRows } from './pages.js?v=20261221zzzzzzzzzm';
+import { mentions } from './life.js?v=20261221zzzzzzzzzr';
+import { openRows } from './pages.js?v=20261221zzzzzzzzzr';
 // a small line of how strong it has been, reflection by reflection
 function spark(history) {
   const h = (history || []).slice(-24); if (h.length < 4 || h.every((x) => x[1] === h[0][1])) return null;

@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzm';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzr';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -479,6 +479,8 @@ export const onBank = (q) => { const dx = q.x - 9.2, dz = q.z + 8.6, d = Math.hy
 export const quillLives = (q) => (q && q.stay && q.stay.state === 'settled' ? q.stay.home : q && q.camp && q.camp.home ? { x: r2(q.camp.x - 0.9), z: r2(q.camp.z - 0.6), name: 'a place of his own, far off', own: true } : null);
 const r2 = (v) => Math.round(v * 100) / 100;
 // a long way from home on business of his own: he does not turn round for a visit, and nobody has him to say hello to
+// fetching something from his old nest: first he is there, getting it out, and then he is on his way home with it
+export const fetchBack = (D, t) => t >= D.start + (D.end - D.start) * 0.45;
 export const FAR_DEEDS = ['trip', 'camp', 'campsleep', 'move'];
 export const quillAway = (D, t) => !!(D && FAR_DEEDS.includes(D.kind) && t >= D.start && t < D.end);
 export function quillAt(t, seed = 1337, ctx = {}) { return onBank(quillSpot(t, seed, ctx)); }
@@ -496,7 +498,8 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   { const D = ctx.doing; if (D && D.kind === 'trip' && quillAway(D, t)) { const leg = Math.floor((t - D.start) / 90_000), a = rnd(seed, leg * 60000, 88) * 6.283, d = leg % 3 ? rnd(seed, leg * 60000, 89) * 1.4 : 0; return { id: `d${D.start}`, x: D.x + Math.cos(a) * d, z: D.z + Math.sin(a) * d, mode: D.mode, label: D.label, visiting: false, asleep: false, doing: 'trip' }; } }
   if (hour >= 1 && hour < 5 && !quillAway(ctx.doing, t)) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
   // something he has chosen to do (worker/src/quillife.js)
-  const D = ctx.doing; if (D && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: D.mode === 'sleep' ? 'sleep' : D.mode, label: D.label, visiting: false, asleep: D.mode === 'sleep', doing: D.kind };
+  const D = ctx.doing; if (D && D.kind === 'fetch' && D.from && t >= D.start && t < D.end && !fetchBack(D, t)) return { id: `d${D.start}`, x: D.from.x, z: D.from.z, mode: 'forage', label: 'getting something out of his old nest', visiting: false, asleep: false, doing: D.kind };
+  if (D && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: D.mode === 'sleep' ? 'sleep' : D.mode, label: D.label, visiting: false, asleep: D.mode === 'sleep', doing: D.kind };
   // when Mizzle is listening to the radio, Quill usually wanders over and listens with him
   if (ctx.frogListens && rnd(seed, Math.floor(t / (6 * MIN)) * 60000, 87) < 0.7) {
     const R = PLACES.radio, d = Math.hypot(R.x, R.z) || 1, off = 1.5;
@@ -1076,8 +1079,16 @@ function appetite(s, pid) {
   return 10 + fill * 0.3 - had * 4 - last + (s.taste ? s.taste[pid] || 0 : 0) + rnd(s.seed, s.t, 300 + Object.keys(PLACES).indexOf(pid)) * 5;
 }
 
+// a chill on him and a cold day out: with nothing of his own in mind he stays in where it is warmer, or goes there, until it has gone off. Hunger comes first
+const CHILLED = 46, WARMED = 52;
+function warmFirst(s) {
+  const c = Number.isFinite(s.chill) ? s.chill : 70, home = inHome(s.pos);
+  if (c >= (home ? WARMED : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5)) return null;
+  return { a: 'work', x: HOME.x, z: HOME.z, minutes: home ? 4 : 1.5, idle: true, doing: home ? 'lying still at the back of the burrow, to get warm' : 'back in the burrow, out of the cold' };
+}
+
 function autopilot(s) {
-  const t = s.t, dark = daylight(t) < 0.25;
+  const t = s.t, dark = daylight(t) < 0.25, inFirst = warmFirst(s); if (inFirst) return inFirst;
   let best = null;
   for (const [pid, p] of Object.entries(PLACES)) {
     for (const uid of Object.keys(p.uses)) {

@@ -1,417 +1,6 @@
 {
  "events": [
   {
-   "t": 1798206095021.4536,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798206140401,
-   "kind": "browse",
-   "label": "read about Turtle at the cafe (looked up “wikipedia: Turtle”)",
-   "text": "Turtles (order Testudines) are reptiles characterized by a special shell developed mainly from their ribs. Modern turtles are divided into two major groups, the Pleurodira (side necked turtles) and Cryptodira (hidden necked turtles), which differ in the way the head retracts. There are 360 living and recently…"
-  },
-  {
-   "t": 1798206267924,
-   "kind": "browse",
-   "label": "read about Turtle at the cafe (looked up “read on: Physiology”)",
-   "text": "Naming and etymology The word turtle is borrowed from the French word tortue or tortre 'turtle, tortoise'. It is a common name and may be used without knowledge of taxonomic distinctions. In North America, it may denote the order as a whole. In Britain, the name is used for sea turtles as opposed to freshwater…"
-  },
-  {
-   "t": 1798206389360,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (64% through) at the cafe (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: s after the biggest trees you can see are all chopped up for firewood.’ So they went home, and all that evening Tegumai sat on one side of the fire and Taffy on the other, drawing ya’s and yo’s and shu’s and shi’s in the smoke on the wall and giggling together till her Mummy said,…"
-  },
-  {
-   "t": 1798206389360,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "Taffy and her Daddy drew a picture for each sound, and when they drew the same picture many times it got plainer and easier / a Beaver stands for B, a nose for N, a pike's open mouth for Ga, and a spear behind the pike's mouth for Ka / the Eldest Magician told each animal to play at being what it is, and the animals played at it / Wants to know: What the Eldest Magician will do when the Man comes up with his little girl, and how a crab plays with the sea."
-  },
-  {
-   "t": 1798206408413.8562,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798206454568,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (68% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: ghter?)--Yes, with his own best beloved little girl-daughter sitting upon his shoulder, and he said, ‘What is this play, Eldest Magician?’ And the Eldest Magician said, ‘Ho, Son of Adam, this is the play of the Very Beginning; but you are too wise for this play.’ And the Man saluted…"
-  },
-  {
-   "t": 1798206830723,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "When the Eldest Magician asked \"Is this right?\" (Kun?) the answer \"Payah kun\" meant \"That is quite right.\" / When All-the-Elephant-there-was, All-the-Cow-there-was and All-the-Turtle-there-was made their plays, the Eldest Magician breathed on the leftover earth they had thrown up, and it became big lands. / The little girl saw that one beast, before it was taught its play, went away naughtily into the Sea. / Wants to know: Which beast it was that went into the Sea, and whether the Sea will ever be made to play properly."
-  },
-  {
-   "t": 1798206830724,
-   "kind": "workshop",
-   "label": "someone left a windbreak hoop of bramble on the offer table",
-   "text": null
-  },
-  {
-   "t": 1798206830725,
-   "kind": "talk",
-   "label": "Quill made a windbreak hoop of bramble and brought it for the frog",
-   "text": null
-  },
-  {
-   "t": 1798206901721,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (71% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: And the Eldest Magician said, ‘How wise are little children who see and are silent! What was the beast like?’ And the little girl-daughter said, ‘He was round and he was flat; and his eyes grew upon stalks; and he walked sideways like this; and he was covered with strong armour upon…"
-  },
-  {
-   "t": 1798207180254,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798207306890,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "Pau Amma goes out once a day and once a night to find food, and when he goes out the water pours down into the hollow and the beaches are left bare, and when he comes back the sea rises. / The Magician made Pau Amma's shell fall off with just the little finger of his left hand, and it came off like a husk. / Pusat Tasek seems to mean the Heart of the Sea, the deep hollow that leads down to the middle of the world. / Wants to know: What a kris is, the thing the Man might cut Pau Amma with, because I have never heard of one and I want to know what it looks like."
-  },
-  {
-   "t": 1798207410661,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (75% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: What will she do for me?’ And the little girl-daughter said, ‘This is a good nut that I am eating. If you choose, I will make a Magic and I will give you this pair of scissors, very sharp and strong, so that you and your children can eat cocoa-nuts like this all day long when you come…"
-  },
-  {
-   "t": 1798207839791,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The Magician shrank Pau Amma with a Magic made with all five fingers of his right hand. / Pau Amma's babies make little Pusat Taseks under stones and weed, and they nip with their scissors when they are taken out of them. / Once a year all Pau Ammas go soft, so it is not fair to hunt their babies. / Wants to know: What is a pickle-bottle, and why would anyone carry a crab home in one?"
-  },
-  {
-   "t": 1798207905624,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (79% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: went on Past Natal to Cheribon, Then great Mr. Lloyds would come With a wire and drag them home! You’ll know what my riddle means When you’ve eaten mangosteens. Or if you can’t wait till then, ask them to let you have the outside page of the Times; turn over to page 2 where it is…"
-  },
-  {
-   "t": 1798208270369,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The Woman hung a dried wild-horse skin, tail-down, across the mouth of the Cave and told the Man to wipe his feet when he came in / she made a Magic by sitting up with the big blade-bone of a shoulder of mutton, looking at its marks while she put more wood on the fire / \"Nenni\" seems to be the Cat's way of saying no. / Wants to know: What are the marks on the blade-bone, and will the Cat ever go up to the Cave with the others?"
-  },
-  {
-   "t": 1798208341350,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (82% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: Wild Thing out of the Wild Woods what do you want?’ Wild Horse said, ‘O my Enemy and Wife of my Enemy, where is Wild Dog?’ The Woman laughed, and picked up the blade-bone and looked at it, and said, ‘Wild Thing out of the Wild Woods, you did not come here for Wild Dog, but for the sake…"
-  },
-  {
-   "t": 1798208587040,
-   "kind": "weather",
-   "label": "a storm set in",
-   "text": null
-  },
-  {
-   "t": 1798208587040,
-   "kind": "weather",
-   "label": "the sky went white and then broke, right overhead",
-   "text": "He felt it in his belly before he heard it."
-  },
-  {
-   "t": 1798208769848,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The Woman's bargain with the Cat: one word of praise lets him in the Cave, two words let him sit by the fire, three words let him drink the warm white milk / The Bat hangs upside down in the Cave and flies out each evening to tell the Cat what is happening / The Baby likes soft things that tickle, warm things to hold when he sleeps, and being played with / Wants to know: What the Cat is going to do to the Baby, and whether the Woman will say any words of praise to him in the end."
-  },
-  {
-   "t": 1798208840077,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (86% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: So she carried him outside the Cave and gave him a handful of pebbles to play with. But still the Baby cried. Then the Cat put out his paddy paw and patted the Baby on the cheek, and it cooed; and the Cat rubbed against its fat knees and tickled it under its fat chin with his tail. And…"
-  },
-  {
-   "t": 1798208901711,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798209204920,
-   "kind": "weather",
-   "label": "the sky went white and then broke, right overhead",
-   "text": "He felt it in his belly before he heard it."
-  },
-  {
-   "t": 1798209265902,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "Dragging a thread tied to a little clay thing across the floor made the Baby laugh and chase it / when the Woman made a Still Magic with the broad flat bone of a shoulder of mutton, the Cave went so quiet that a little mouse came out / the Cat purred loud and low, and the Baby fell asleep in his arms / Wants to know: I want to know what the Man and the Dog will do when they come home and hear about the bargain, and whether the Cat's place by the fire will last."
-  },
-  {
-   "t": 1798209291390.9824,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798209324218.388,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798209684218.388,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798209706184,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798209706184,
-   "kind": "browse",
-   "label": "read about Turtle excluder device at the cafe (looked up “wikipedia: Sea turtle breathing underwater”)",
-   "text": "A turtle excluder device (TED) is a specialized device that allows a captured sea turtle to escape when caught in a fisherman's net. In particular, sea turtles can be caught when bottom trawling is used by the commercial shrimp fishing industry. In order to catch shrimp, a fine meshed trawl net is needed. This…"
-  },
-  {
-   "t": 1798209997610.7905,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798210034540.9067,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798210069767,
-   "kind": "weathered",
-   "label": "went back to a sharp flint flake, left by the offering shrine: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798210069767,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, left by the offering shrine: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798210069767,
-   "kind": "workshop",
-   "label": "Used a windbreak hoop of bramble to make a bramble ring set out on the island to . I turned the stiff bramble ring over in my front paws and felt the thorns prick, but it stood up on its own when I let go. I think it would keep the wind off small green sprouts.",
-   "text": "It feels good that Quill made something that stands up straight, and I like the idea of it keeping something small safe."
-  },
-  {
-   "t": 1798210291399.1316,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798210668418.2542,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798210703940.2632,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798210733642,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dry and hard. Now it is soft all over, its edges gone round and beginning to lean."
-  },
-  {
-   "t": 1798210799805,
-   "kind": "found",
-   "label": "came across a dry grey felty lump lying by the radio",
-   "text": "It was lying under a tree. Pulled apart it is fur, and packed in the fur, all in order, are tiny clean white bones and one very small skull."
-  },
-  {
-   "t": 1798210799805,
-   "kind": "weathered",
-   "label": "saw that clay face has changed",
-   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
-  },
-  {
-   "t": 1798210799805,
-   "kind": "weathered",
-   "label": "went back to a dry grey felty lump, left by the radio: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798210860669,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, left by the radio: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798210966679.9172,
-   "kind": "refused",
-   "text": "nobody is visiting right now, and Quill is not close by"
-  },
-  {
-   "t": 1798210966679.9172,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, which of the violet mushrooms by the hill are safe to eat?"
-  },
-  {
-   "t": 1798210972679.9172,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798211055715.0833,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch, pulling small worms out of the wet ground",
-   "text": null
-  },
-  {
-   "t": 1798211108701,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dark and slick on the outside, and a finger would sink into it. Now it is soft all over, its edges gone round and beginning to lean."
-  },
-  {
-   "t": 1798211108701,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, left by the bug patch: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798211351377,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798211660884.4375,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798211660884.4375,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798211686053.7917,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Under the roof the cold can ease off. The charcoal streaks on the crude clay pot can wait until I am warm enough to feel them properly.\""
-  },
-  {
-   "t": 1798211976424,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798212046053.7917,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798212072703.8047,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798212097240.2751,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798212303630.013,
-   "kind": "work",
-   "place": null,
-   "label": "picking up crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798212353773,
-   "kind": "make",
-   "label": "picked up crude clay pot from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798212432363.966,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798212466194.979,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798212475401,
-   "kind": "make",
-   "label": "tried feel whether the charcoal streaks on the crude clay pot have set firm and cool, now that I am under the roof",
-   "text": "He runs his claws and palms over the crude clay pot under the roof. It is firm and cool, as it was, and it does not bend. He finds no charcoal streaks on it, only the two faint pale scuffs from the stone, so there is nothing black to feel set or unset."
-  },
-  {
-   "t": 1798212538799,
-   "kind": "skill",
-   "label": "got better at tortoise under water (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798212766194.979,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798212800073.367,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
    "t": 1798212847262,
    "kind": "workshop",
    "label": "Meant to use speaker to make a rain drum, but it came to nothing",
@@ -764,6 +353,411 @@
    "t": 1798216137844,
    "kind": "make",
    "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216177642,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a loop of dry grass stems",
+   "text": null
+  },
+  {
+   "t": 1798216198270,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216265369,
+   "kind": "make",
+   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216297642,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a loop of dry grass stems",
+   "text": null
+  },
+  {
+   "t": 1798216325997,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216386941,
+   "kind": "make",
+   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216417642,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a loop of dry grass stems",
+   "text": null
+  },
+  {
+   "t": 1798216447502,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216508420,
+   "kind": "make",
+   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216508420,
+   "kind": "wildfrog",
+   "label": "from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops",
+   "text": null
+  },
+  {
+   "t": 1798216537642,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a loop of dry grass stems",
+   "text": null
+  },
+  {
+   "t": 1798216569457,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216630413,
+   "kind": "make",
+   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216657642,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a loop of dry grass stems",
+   "text": null
+  },
+  {
+   "t": 1798216690991,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216756973,
+   "kind": "make",
+   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216777642,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a loop of dry grass stems",
+   "text": null
+  },
+  {
+   "t": 1798216817465,
+   "kind": "make",
+   "label": "left a hard grey hoof off a dead tree on the ledge in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798216817465,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216887434,
+   "kind": "make",
+   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798216887434,
+   "kind": "make",
+   "label": "tried lie down on them at the back of the burrow, to keep my belly off the cold earth. I hope they hold the cold off and stay dry enough to rustle.",
+   "text": "He drags the flat mat of pressed oak leaves to the back of the burrow and lays it on the earth, then lowers his belly onto it. The leaves are wet and limp now, so they lie flat and quiet without any crackle, and the cold of the floor is kept off him, though only a little. He sets the loop of grass stems down beside the mat, where it sits round and damp against the wall."
+  },
+  {
+   "t": 1798216897642,
+   "kind": "work",
+   "place": null,
+   "label": "working with the loop of dry grass stems and the flat mat",
+   "text": null
+  },
+  {
+   "t": 1798216953402,
+   "kind": "weathered",
+   "label": "went back to a flat mat of crisp oak leaves pressed, left on the ledge in the burrow: it is wet and limp",
+   "text": null
+  },
+  {
+   "t": 1798216969642,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798216994642,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798217385210,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am lying on a loop of grass that rustles when I breathe, and the drops are drumming on a hoof that is also a stone, and the oak mat has grown wet and softly sings the wrong note when I try to"
+  },
+  {
+   "t": 1798217447439,
+   "kind": "feeling",
+   "label": "went very still for a while, and looked at nothing",
+   "text": null
+  },
+  {
+   "t": 1798218515215,
+   "kind": "weather",
+   "label": "it started to snow",
+   "text": null
+  },
+  {
+   "t": 1798218795642,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798218824182,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
+  },
+  {
+   "t": 1798219109034.4026,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798219135367,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (89% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: Then the Man said, ‘Yes, but he has not made a bargain with me or with all proper Men after me.’ Then he took off his two leather boots and he took up his little stone axe (that makes three) and he fetched a piece of wood and a hatchet (that is five altogether), and he set them out in…"
+  },
+  {
+   "t": 1798219560546,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The Man throws things at the Cat and the Dog chases him up a tree, and that is how it has been ever since / Turning Suleiman's ring once brings the Afrits out of the earth, twice brings the Fairies down from the sky, and three times brings the angel Azrael / Suleiman tried to feed all the animals in one day, and a creature from the deep sea ate the food in three mouthfuls / Wants to know: What the Butterfly that Stamped does, and what Afrits and Djinns look like, since I have never heard of them."
+  },
+  {
+   "t": 1798219627829,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (93% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: Suleiman-bin-Daoud was very surprised and said, ‘O Animal, who are you?’ And the Animal said, ‘O King, live for ever! I am the smallest of thirty thousand brothers, and our home is at the bottom of the sea. We heard that you were going to feed all the animals in all the world, and my…"
+  },
+  {
+   "t": 1798220052706,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The king laughed at the butterfly's boast and called him over, and the butterfly came to his hand, even though he was frightened / Suleiman would not turn his ring to make his wives into mules or grey dogs, because he thought that would be showing off / \"vex\" seems to mean to worry or annoy someone, since the wives vex the king. / Wants to know: What the butterfly will say to his wife when she asks what the king told him, and whether the king really knows what wives are like."
+  },
+  {
+   "t": 1798220119854,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (96% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: Oh, what did he say?’ ‘Well,’ said the Butterfly, fanning himself most importantly, ‘between you and me, my dear--of course I don’t blame him, because his Palace must have cost a great deal and the oranges are just ripening,--he asked me not to stamp, and I promised I wouldn’t.’…"
+  },
+  {
+   "t": 1798220484971,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The king turned his ring for the little butterfly's sake, not to show off / Stamping the left front foot made the palace rise with a great thunderclap, and stamping again brought it back down / Balkis helped by daring the wife to make her husband prove his boast, so the wife learned to hold her tongue. / Wants to know: What a Djinn is, and whether a small butterfly could ever really stamp a palace into the air, or whether it was all just a joke."
+  },
+  {
+   "t": 1798220550772,
+   "kind": "browse",
+   "label": "read the last of Just So Stories (100% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: I’ll be good!’ Suleiman-bin-Daolld could hardly speak for laughing. He leaned back all weak and hiccoughy, and shook his finger at the Butterfly and said, ‘O great wizard, what is the sense of returning to me my Palace if at the same time you slay me with mirth!’ Then came a terrible…"
+  },
+  {
+   "t": 1798220977164,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The Queens were so frightened that they put their veils over their heads and their hands over their mouths and tiptoed back quietly / Balkis set the trap on purpose, by asking the butterfly's wife to dare her husband to stamp, so the Queens would see the magic and be scared / \"vexatious\" seems to mean something that annoys or troubles people, like the wives who vex the king. / Wants to know: What a camphor-tree is like, and whether it smells strong, since the king sat under one with the butterflies."
+  },
+  {
+   "t": 1798221032011.5288,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The Cat is warm by the fire, and the Baby sleeps in his arms. I want to see whether the Woman keeps her word about the next praise.\""
+  },
+  {
+   "t": 1798221392011.5288,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798221424838.9343,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798221424838.9343,
+   "kind": "use",
+   "place": "shore",
+   "label": "turning over stones along the water",
+   "text": null
+  },
+  {
+   "t": 1798221520662,
+   "kind": "found",
+   "label": "came across a piece of driftwood lying by the stony shore",
+   "text": "Grey, smooth and salty, and much lighter than it looks. There is a hole right through it."
+  },
+  {
+   "t": 1798221520662,
+   "kind": "weathered",
+   "label": "went back to a piece of driftwood, left by the stony shore: it is dry and light, and it snaps clean",
+   "text": null
+  },
+  {
+   "t": 1798221591900,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798221719326,
+   "kind": "weathered",
+   "label": "went back to a piece of driftwood, left by the stony shore: it is not quite dry",
+   "text": null
+  },
+  {
+   "t": 1798221939942.2556,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798221963305,
+   "kind": "found",
+   "label": "came across soft grey shelves of mushroom lying by the old log",
+   "text": "Growing one above another out of dead wood, like ears. Grey-blue on top, white and finely pleated below."
+  },
+  {
+   "t": 1798221963305,
+   "kind": "found",
+   "label": "came across a piece of rough grey bark lying on the ground",
+   "text": "As thick as a toe, with deep ridges on one side, and dark and smooth on the other."
+  },
+  {
+   "t": 1798221963305,
+   "kind": "found",
+   "label": "saw some tall toothed plants growing by the old log",
+   "text": "They stand close together, higher than he is. Fine hairs all over them catch the light. Broad flat leaves of another kind grow low round the edge."
+  },
+  {
+   "t": 1798221963305,
+   "kind": "weathered",
+   "label": "went back to soft grey shelves of mushroom, left by the old log: it is fresh",
+   "text": null
+  },
+  {
+   "t": 1798221995843.4783,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798222036300,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems on the floor at the back of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798222036300,
+   "kind": "make",
+   "label": "tried I mean to tuck the brown fur into the grass loop at the back of the burrow floor, to see whether the fur keeps my belly warmer than the bare loop does",
+   "text": "He tucks the brown fur into the round loop of dry grass stems and settles it where the loop sits against the back wall. The fur lies soft and fine inside the loop, and he lowers his belly onto the pair, where it is a little warmer than the bare stems would have been. He leaves both there."
+  },
+  {
+   "t": 1798222355843.4783,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798222355843.4783,
+   "kind": "work",
+   "place": null,
+   "label": "keeping his feet warm under him, listening to the dark",
+   "text": null
+  },
+  {
+   "t": 1798222535566,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798222595843.4783,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798222595843.4783,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798222847267,
+   "kind": "weather",
+   "label": "it started to rain",
+   "text": null
+  },
+  {
+   "t": 1798222835843.4783,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798222835843.4783,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798222835843.4783,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798223075843.4783,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
    "text": null
   }
  ]

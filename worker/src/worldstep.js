@@ -16,7 +16,7 @@ import { fireStep, stormStep } from './fire.js';
 import { warmthStep } from './warmth.js';
 import { clayStep } from './claywear.js';
 import { rememberKnot } from './carry.js';
-import { rememberMat } from './bedding.js';
+import { rememberMat, rememberFur } from './bedding.js';
 import { carried, dryPad, noGlass } from './knots.js';
 import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
@@ -65,6 +65,7 @@ import { farStep } from './farfrog.js';
 import { companyStep } from './company.js';
 import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
+import { nestStep } from './quilloldnest.js';
 import { step as mudStep } from './mud.js';
 import { step as thatchStep } from './thatch.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
@@ -105,6 +106,7 @@ export const SYSTEMS = [
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
   ['quill', (sim, m, now, o) => deedStep(sim, setRight(unstick(mendWhispers(m, now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
+  ['old nest', (sim, m, now) => ({ sim, m: nestStep(m, now) })],
   ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],
   ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],
@@ -148,6 +150,6 @@ export const SYSTEMS = [
   ['nerves', (sim, m, now, o) => nervesStep(sim, m, now, o.rnd)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
   // time and weather work on what he carries and what he has left lying about
-  ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return noGlass(dryPad(carried(rememberKnot(weatherAll(rememberMat(m, now), m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p)))))); }],
+  ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return noGlass(dryPad(carried(rememberKnot(weatherAll(rememberFur(rememberMat(m, now), now), m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p)))))); }],
 ];
 export function worldStep(sim, m, now, o = {}) { let s = { sim, m }; const opt = { rnd: Math.random, ...o }; for (const [name, fn] of SYSTEMS) s = run(s, name, now, (a, b) => fn(a, b, now, opt)); return s; }
