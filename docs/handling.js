@@ -24,7 +24,7 @@ export function makeHandling(THREE, scene, build) {
       if (key !== cur) { if (g) scene.remove(g); g = null; cur = key; since = t; if (h) { g = build(h.item || { id: h.id, name: '' }); g.visible = false; scene.add(g); } }
       const s = handlingAt(h, p, doneId === key); if (s.done) doneId = key; if (!g) return s;
       g.visible = s.show || !!s.ground;
-      if (g.visible) {
+      g.userData.inHands = !s.ground && s.k > 0.5; if (g.visible) {
         to.set(h.x, floor(h) - (s.sink || 0) * 0.12, h.z); at.set(frog.x + Math.sin(heading) * 0.86, frog.y + 0.52 + Math.sin(t * 5) * 0.012 * (p.mode === 'walk' ? 3 : 1), frog.z + Math.cos(heading) * 0.86);
         const k = s.ground ? 0 : s.k; g.position.lerpVectors(to, at, k); g.position.y += Math.sin(k * Math.PI) * 0.12;
         const out = h.act === 'pick' ? 1 : ease((t - since) / 1.1); g.scale.setScalar(Math.max(0.01, out)); g.rotation.y = heading + (h.act === 'plant' ? 0 : 0.3); g.rotation.z = (s.sink || 0) * 1.25 * (h.act === 'plant' ? 1 : 0);

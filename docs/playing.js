@@ -19,7 +19,7 @@ export function makePlaying(THREE, scene, ownModel) {
   const drop = () => { cord.visible = false; if (shown) scene.remove(shown); shown = null; sig = ''; };
   function hold(play) {
     const s = play.sound, k = `${play.item.id}|${JSON.stringify(s)}`; if (k === sig) return; drop(); sig = k; if (s.kind === 'self') return;
-    shown = (['drum', 'shell', 'struck'].includes(s.kind) && ownModel && ownModel(play.item)) || (s.kind === 'pot' && hisPot(play.item, s)) || buildInstrument(THREE, s); shown.userData.own = !shown.userData.kind; { const b = new THREE.Box3().setFromObject(shown), h = b.max.y - b.min.y; tall = h / (s.size || 1); shown.userData.low = b.min.y; } scene.add(shown);
+    shown = (['drum', 'shell', 'struck'].includes(s.kind) && ownModel && ownModel(play.item)) || (s.kind === 'pot' && hisPot(play.item, s)) || buildInstrument(THREE, s); shown.userData.own = !shown.userData.kind; { const b = new THREE.Box3().setFromObject(shown), h = b.max.y - b.min.y; tall = h / (s.size || 1); shown.userData.low = b.min.y; } shown.userData.inHands = true; scene.add(shown);
   }
   return {
     get item() { return state && state.item ? state.item.id : null; },

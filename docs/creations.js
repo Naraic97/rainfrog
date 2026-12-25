@@ -391,7 +391,8 @@ export function makeCreations(scene) {
     for (const o0 of Array.isArray(list) ? list : []) {
       // two things left on the very same spot lie next to each other, not inside each other
       const inRing = !!(o0 && o0.laid && !canLay(o0) && list.some((q) => q && q !== o0 && q.home && /\b(loop|ring|nest)\b/i.test(q.name || '') && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.05)); // unless he tucked it into the other
-      const k = o0 && !liftOf(o0) && !inRing ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in if (o0) spots.push(o0);
+      const k = o0 && !liftOf(o0) && !inRing ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in
+      if (o0) spots.push(o0);
       if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
       ids.add(o.id);
       const had = small.get(o.id);
@@ -420,7 +421,7 @@ export function makeCreations(scene) {
   const heldOut = () => !!held && held.g.visible;
   function placeHeld(p, still, room, inHands) {
     if (!held) return;
-    held.g.visible = still;
+    held.g.visible = still; held.g.userData.inHands = !!(still && inHands);
     if (!still) { heldAt = null; return; }
     if (inHands) { heldAt = null; held.g.position.set(inHands.x, inHands.y, inHands.z); held.g.rotation.order = 'YXZ'; held.g.rotation.set(isNamed(held.name) ? 0.62 : 0.2, inHands.yaw, 0); held.g.scale.setScalar(isNamed(held.name) ? 1.3 : 1); return; } // fresh from working at it: he still has it in front of him
     if (!heldAt || Math.hypot(heldAt.px - p.x, heldAt.pz - p.z) > 0.35) heldAt = { px: p.x, pz: p.z, ...(room ? room() : { x: p.x + 1.1, z: p.z + 0.8 }) }; // where there is room for it, and it stays put

@@ -1,7 +1,7 @@
 // His pictures. A picture is only data: a list of marks (lines, filled shapes, dots) and the colours he had to hand. This file draws them,
 // rough and grainy like charcoal, clay and juice on earth or stone. Used by the island, his home and the Art tab.
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Math.max(-5, Math.min(105, Number(v))) : d);
-export const SURFACES = { earth: ['#8a6b4f', '#7a5d43'], stone: ['#a3a197', '#8f8d83'], clay: ['#b98262', '#a87253'], dryclay: ['#cfae92', '#c09d80'], bark: ['#8b6b4c', '#75583d'], hide: ['#d6bd95', '#c7ab80'], wood: ['#b08a5a', '#9c774a'], leaf: ['#7f9a56', '#6c8746'], ground: ['#8b7a56', '#7b6b4a'] };
+export const SURFACES = { earth: ['#8a6b4f', '#7a5d43'], stone: ['#a3a197', '#8f8d83'], clay: ['#b98262', '#a87253'], dryclay: ['#cfae92', '#c09d80'], bark: ['#8b6b4c', '#75583d'], hide: ['#d6bd95', '#c7ab80'], paper: ['#e9dfb4', '#d8cb96'], wood: ['#b08a5a', '#9c774a'], leaf: ['#7f9a56', '#6c8746'], ground: ['#8b7a56', '#7b6b4a'] };
 // what may be drawn: anything else in the data is dropped
 export function cleanMarks(list, maxMarks = 90, colours = 1) {
   const out = []; let pts = 0;
@@ -64,7 +64,7 @@ export function artTexture(THREE, art, bare, w = 384, h = 288) { const c = docum
 // a thing with a picture on it: a slab of whatever it is, leaning back a little so it can be seen
 export function pictureSlab(THREE, art, w = 0.72) {
   const g = new THREE.Group(), h = w * 0.75, base = SURFACES[art.surface] || SURFACES.stone, side = new THREE.MeshStandardMaterial({ color: base[1], roughness: 0.95 }), face = new THREE.MeshStandardMaterial({ map: artTexture(THREE, art, false), roughness: 0.95 });
-  const thin = art.surface === 'hide' || art.surface === 'leaf' ? 0.015 : art.surface === 'bark' ? 0.035 : 0.075;
+  const thin = art.surface === 'hide' || art.surface === 'leaf' || art.surface === 'paper' ? 0.015 : art.surface === 'bark' ? 0.035 : 0.075;
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, thin), [side, side, side, side, face, side]); const lean = 0.62; m.position.y = (h / 2) * Math.cos(lean) + 0.02; m.rotation.x = -lean; g.add(m);
   return g;
 }

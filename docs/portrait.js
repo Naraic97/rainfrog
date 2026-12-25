@@ -6,7 +6,20 @@ import { heronBody } from './heron.js?v=20261221zzzzzzzzzzf';
 // Quill gets a body of his own for his picture, so that it is never caught in the middle of a blink or a sleep
 const sitting = { quillAt: () => ({ id: 'p', x: 0, z: 0, mode: 'sit', label: '', visiting: false, asleep: false }), route: (a, b) => [b] };
 export function quillBody() { const q = makeQuill(THREE, new THREE.Group(), sitting), g = new THREE.Group(), at = q.group; at.removeFromParent(); g.add(at); let was = 0; const set = (t) => { q.update(0, t, Math.min(0.1, Math.max(0.001, t - was)), {}); was = t; at.position.set(0, 0, 0); at.rotation.set(0, 0, 0); }; set(1); return { g, tick: set }; }
-let R = null, stage = null, cam = null, who = null, body = null, live = false, last = 0, turn = 0;
+// a copy that goes on being like the one it was made from: what it holds, how it sits and moves. True while it can be kept so; false when the other is built differently by now
+const parts = (g) => { const l = []; g.traverse((o) => l.push(o)); return l; };
+export function mirrorOf(src, holds = () => []) {
+  const g = src.clone(), copies = new Map(), inv = new THREE.Matrix4(); let to = parts(g);
+  const same = (from, list, root) => { let i = 0, ok = true; from.traverse((a) => { const b = list[i++]; if (!b || a.type !== b.type || a.children.length + (a === src ? copies.size : 0) !== b.children.length) { ok = false; return; } if (a !== root) { b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); b.visible = a.visible; if (!a.matrixAutoUpdate) { b.matrixAutoUpdate = false; b.matrix.copy(a.matrix); } } if (a.material) b.material = a.material; if (a.geometry) b.geometry = a.geometry; }); return ok && i === list.length; };
+  return { g, follow() {
+    const now = holds().filter((h) => h && h.visible); // what is in his hands is not a part of him on the island, so it is copied beside him, just as it is held
+    for (const [h, c] of copies) if (!now.includes(h)) { g.remove(c.g); copies.delete(h); }
+    if (!same(src, to, src)) return false; inv.copy(src.matrixWorld).invert();
+    for (const h of now) { let c = copies.get(h); if (c && !same(h, c.list, h)) { g.remove(c.g); copies.delete(h); c = null; } if (!c) { const k = h.clone(); c = { g: k, list: parts(k) }; k.matrixAutoUpdate = false; copies.set(h, c); g.add(k); } c.g.visible = true; h.updateWorldMatrix(true, false); c.g.matrix.multiplyMatrices(inv, h.matrixWorld); }
+    return true;
+  } };
+}
+let R = null, stage = null, cam = null, who = null, body = null, live = false, last = 0, turn = 0, again = null;
 const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:170px;border-radius:10px;touch-action:pan-y;margin:0 0 8px';
 function begin() {
   R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); stage = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, 1.7, 0.05, 30);
@@ -18,8 +31,9 @@ function begin() {
 export function portrait(id, get) {
   try {
     if (!R) begin(); if (who !== id || !body) {
-      if (body) stage.remove(body.g); body = null; if (id === 'quill') body = quillBody(); else if (id === 'visitor:heron') body = heronBody(); else if (BODY[id]) body = BODY[id](); else { const g = get && get(id); if (!g) return null; const c = g.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; body = { g: c, tick(t) { c.position.y = Math.abs(Math.sin(t * 1.6)) * 0.012; } }; }
-      who = id; turn = 0.45; stage.add(body.g); const box = new THREE.Box3(); body.g.updateMatrixWorld(true); body.g.traverse((o) => { if (o.isMesh && o.visible && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (!o.isInstancedMesh) box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+      if (body) stage.remove(body.g); body = null; if (id === 'quill') body = quillBody(); else if (id === 'visitor:heron') body = heronBody(); else if (BODY[id]) body = BODY[id](); else { const g = get && get(id); if (!g) return null; const M = id === 'frog' ? mirrorOf(g, () => (window.rfHolds ? window.rfHolds() : [])) : null, c = M ? M.g : g.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; if (M) M.follow();
+        body = { g: c, tick(t) { if (M && !M.follow()) { again = get; return; } c.position.y = Math.abs(Math.sin(t * 1.6)) * 0.012; } }; }
+      if (who !== id) turn = 0.45; who = id; stage.add(body.g); const box = new THREE.Box3(); body.g.updateMatrixWorld(true); body.g.traverse((o) => { if (o.isMesh && o.visible && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (!o.isInstancedMesh) box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
       const h = Math.max(0.2, box.max.y), w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, h * 1.1), d = w * 2.75; cam.position.set(0, h * 0.62 + w * 0.42, d); cam.lookAt(0, h * 0.43, 0); stage.getObjectByName('floor').scale.setScalar(w * 0.62);
     }
     if (!live) { live = true; requestAnimationFrame(draw); } return canvas;
@@ -28,5 +42,5 @@ export function portrait(id, get) {
 function draw(ms) {
   if (!canvas.isConnected) { live = false; return; } requestAnimationFrame(draw); if (ms - last < 32) return; const dt = Math.min(0.1, (ms - last) / 1000); last = ms; turn += dt * 0.32;
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const p = R.getPixelRatio(); if (canvas.width !== Math.floor(w * p) || canvas.height !== Math.floor(h * p)) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-  body.g.rotation.y = turn; body.tick(ms / 1000, { go: 0, shy: 0, rest: false, sing: false }); R.render(stage, cam);
+  body.g.rotation.y = turn; body.tick(ms / 1000, { go: 0, shy: 0, rest: false, sing: false }); if (again) { const g = again; again = null; stage.remove(body.g); body = null; portrait(who, g); if (!body) return; body.g.rotation.y = turn; } R.render(stage, cam);
 }

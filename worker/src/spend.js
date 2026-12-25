@@ -6,7 +6,7 @@ import { BASE_MATERIALS } from '../../docs/shapes.js';
 const STUFF = {
   leather: [/\bleather\b/i, /\bleather\b/i], rawhide: [/\braw ?hides?\b|\bhides?\b|\bpelts?\b/i, /\braw ?hides?\b|\b(?:a|the|my|dried|wet|stretched|pale|stiff) (?:hide|skin|pelt)s?\b|\bskin head\b/i],
   cord: [/\b(string|rope|cord|twine|thread)\b/i, /\b(string|rope|cord|twine|thread)\b/i], bark: [/\bbark\b/i, /\bbark\b/i], bone: [/\b(bones?|antlers?)\b/i, /\b(bones?|antlers?)\b/i], feather: [/\bfeathers?\b/i, /\bfeathers?\b/i],
-  cloth: [/\b(cloth|linen|canvas|fabric)\b/i, /\b(cloth|linen|canvas|fabric)\b/i], paper: [/\b(papyrus|paper|reed sheet)\b/i, /\b(papyrus|paper|reed sheet)\b/i], resin: [/\b(resin|pitch|wax|tar)\b/i, /\b(resin|pitch|wax|tar)\b/i], charcoal: [/\b(charcoal|soot)\b/i, /\b(charcoal|soot)\b/i],
+  cloth: [/\b(cloth|linen|canvas|fabric)\b/i, /\b(cloth|linen|canvas|fabric)\b/i], paper: [/\b(papyrus|paper|reed sheet)\b/i, /\b(papyrus|paper|reed sheet|sheet of reed)\b/i], resin: [/\b(resin|pitch|wax|tar)\b/i, /\b(resin|pitch|wax|tar)\b/i], charcoal: [/\b(charcoal|soot)\b/i, /\b(charcoal|soot)\b/i],
   ochre: [/\b(ochre|red powder)\b/i, /\b(ochre|red powder)\b/i], lime: [/\b(quicklime|white crumbling lumps|lime plaster)\b/i, /\blime\b/i], glass: [/\bglass\b/i, /\bglass\b/i], metal: [/\b(dark metal|metal|iron|copper|bronze|brass|nails?|wire)\b/i, /\b(metal|iron|copper|bronze|brass|nails?|wire)\b/i], planks: [/\b(planks?|boards?|split (?:logs?|wood|timber))\b/i, /\b(planks?|boards?)\b/i],
 };
 // a finished thing is not a heap of stuff, whatever it is made of, and neither is a tool

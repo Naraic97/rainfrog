@@ -102,11 +102,11 @@ function plantInfo(id, L) {
     const on = S.down ? [] : (G.boughs || {})[t.kind] || [], knows = w.props.filter((p) => p.at).length, now = [w.about];
     if (S.down) now.push(S.logs > 0 ? 'It has been cut down, and lies where it fell.' : S.grown > 0.03 ? 'It was cut down, and is growing again.' : 'It has been cut down. Only the stump is left.'); else if (S.cut > 0.02) now.push('It has been cut into, but still stands.');
     if (S.struck) now.push('Lightning has struck it.'); if (!S.down && (S.bare || S.low)) now.push('Some of its bark has been pulled off.'); if (on.length) now.push(`On it just now: ${on.join(', ')}.`);
-    return { ...none, title: w.name, now, good: w.props.filter((p) => p.good).map((p) => p.text), bad: w.props.filter((p) => !p.good).map((p) => p.text), his: knows ? `He has found out ${knows} of these ${w.props.length} things about it so far.` : 'He has not found out anything about it yet.' };
+    return { ...none, title: w.name, now, good: [...w.props.filter((p) => p.good).map((p) => p.text), ...((G.gives || {})[t.kind] || [])], bad: w.props.filter((p) => !p.good).map((p) => p.text), his: knows ? `He has found out ${knows} of ${w.props.length} things about its wood so far.` : 'He has not found out anything about it yet.' };
   }
   const p = (G.kinds || {})[id]; if (!p) return none; const left = id === 'nettle' && Number.isFinite(L.nettles) ? [L.nettles, NETTLES.length] : id === 'reeds' && Number.isFinite(L.reeds) ? [L.reeds, REEDS.length] : null, now = [p.about];
   if (left) now.push(left[0] >= left[1] ? `All ${left[1]}${id === 'reeds' ? ' by the pond' : ''} are standing.` : `${left[0]} of ${left[1]}${id === 'reeds' ? ' by the pond' : ''} are standing. The rest have been picked, and will grow back.`);
-  const re = new RegExp(`\\b(?:${p.words})\\b`, 'i'), rows = (L.events || []).filter((e) => re.test(String(e.label || ''))).map((e) => [e.t, e.label]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+  const re = new RegExp(`\\b(?:${p.words})\\b`, 'i'), rows = (L.events || []).filter((e) => e.kind !== 'wildfrog' && re.test(String(e.label || ''))).map((e) => [e.t, e.label]).sort((a, b) => b[0] - a[0]).slice(0, 5);
   return { ...none, title: p.name, now, rows, good: p.good, bad: p.bad, his: p.his, grown: GROWN[id] ? id : null };
 }
 const growing = (kind) => { const g = new THREE.Group(), parts = plantParts(kind, 0), mat = plantMaterial(); for (const geo of [parts.green, parts.bloom]) g.add(new THREE.Mesh(geo, mat)); return g; };

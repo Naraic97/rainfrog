@@ -52,7 +52,7 @@ export const GREEN_FROM = Date.UTC(2027, 0, 7), GREEN_RE = /\b(plants?|seeds?|se
 export const MAX_A_DAY = 2, SPACE_H = 4;
 const LIFE_SEEN = 34 * H; // they stand until he has found them, and only then begin to go
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const nearestPlace = (x, z) => Object.keys(life.PLACES).filter((id) => !['cafe', 'nook'].includes(id)).sort((a, b) => near(life.PLACES[a], { x, z }) - near(life.PLACES[b], { x, z }))[0];
+const nearestPlace = (x, z) => Object.keys(life.PLACES).filter((id) => !['cafe', 'nook'].includes(id) && !life.PLACES[id].thing).sort((a, b) => near(life.PLACES[a], { x, z }) - near(life.PLACES[b], { x, z }))[0];
 // where the top of the tide leaves things: along the line of weed, clear of the water and of the rocks
 export function tideLine(id, rnd) {
   const p = life.PLACES[id], mid = Math.atan2(p.z, p.x);
@@ -108,7 +108,7 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
 // bugs that have turned up somewhere: he sees them if he comes by, and stops for a few mouthfuls if he has room for them and nothing else in hand
 export function bugStep(sim, m, now, keep = 400) {
   const b = life.bugsOut(sim, now), p = life.pose(sim, now); if (!b || m.bugsSeen === b.id || p.sleeping || life.atSail(sim) || life.ashore(p) || life.inHome(p) || near(b, p) > (b.kind === 'swarm' ? 8 : 3.6)) return { sim, m };
-  const where = life.PLACES[b.place].name, eats = (sim.needs || {}).belly < 82 && !m.pendingTry && !m.bookRun && !(sim.queue || []).some((q) => ['work', 'snack', 'sail'].includes(q.a));
+  const P = life.PLACES[b.place], where = P.thing && !life.knows(sim, b.place) ? 'the trees' : P.name, eats = (sim.needs || {}).belly < 82 && !m.pendingTry && !m.bookRun && !(sim.queue || []).some((q) => ['work', 'snack', 'sail'].includes(q.a));
   return { sim: eats ? { ...sim, queue: [{ a: 'snack', bugs: b.kind, place: b.place, x: r2(b.x), z: r2(b.z) }, ...(sim.queue || [])].slice(0, 6) } : sim, m: { ...m, bugsSeen: b.id, events: [...(m.events || []), { t: now, kind: 'found', label: `came across ${life.BUGS[b.kind].here.replace(/, which.*$/, '')} by ${where}`, text: null }].slice(-keep) } };
 }
 export function foundLines(m) {

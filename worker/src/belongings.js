@@ -9,9 +9,9 @@ export const readMoves = (section, kind) => String(section || '').split('\n').ma
 }).filter((x) => x.ids.length || x.all);
 // the ids he means. "Everything but p2" is all he carries, without that one
 export const moveIds = (moves, pack, max) => [...new Set((moves || []).flatMap((x) => (x.all && pack ? pack.map((p) => p.id).filter((id) => !x.all.includes(id)) : x.ids)))].slice(0, max);
-const line = (a) => a.map((i) => `[${i.id}] ${i.name}${i.holds ? ` (${i.holds.length ? `in it: ${i.holds.map((x) => x.name).join(', ')}` : 'empty'}${i.lid ? `; covered with ${i.lid.name}` : ''})` : ''}`).join('; ');
+const line = (a) => a.map((i) => `[${i.id}] ${i.name}${i.dear ? ` (it matters to you${i.dear.why ? `: ${i.dear.why}` : ''}${i.dear.on ? '; you want it with you' : ''})` : ''}${i.holds ? ` (${i.holds.length ? `in it: ${i.holds.map((x) => x.name).join(', ')}` : 'empty'}${i.lid ? `; covered with ${i.lid.name}` : ''})` : ''}`).join('; ');
 export function whereAll(m, max) {
   const pack = m.pack || [], shed = ((m.workshop || {}).items || []).filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button), out = (m.out || []).filter((i) => !i.wild && Number.isFinite(i.x)), by = {};
   for (const i of out) { const k = atOf(i) || 'out on the island'; (by[k] = by[k] || []).push(i); }
-  return `Where your things are this minute. This is always right, whatever you thought, planned or wrote down earlier:\n- in your pack (${pack.length} of ${max}): ${line(pack) || 'nothing'}\n- in the workshop: ${line(shed.slice(-24)) || 'nothing'}${Object.entries(by).map(([k, v]) => `\n- ${k}: ${line(v)}`).join('')}`;
+  return `Where your things are this minute. This is always right, whatever you thought, planned or wrote down earlier:\n- in your pack (${pack.length} of ${max}): ${line(pack) || 'nothing'}\n- in the workshop: ${line(shed.slice(-42)) || 'nothing'}${Object.entries(by).map(([k, v]) => `\n- ${k}: ${line(v)}`).join('')}`;
 }
