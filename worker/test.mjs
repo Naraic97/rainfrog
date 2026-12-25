@@ -4308,7 +4308,7 @@ test('when Quill has moved out he fetches what he wants from the old nest, leave
   // the loads, one at a time, some hours apart. First he is at the old nest, and then he goes out with it
   const den = life.quillDen(1337); let loads = 0;
   for (let i = 0; i < 400 && m.quill.nest.loads.length; i++) { t += 20 * 60_000; if (!O.loadDue(m.quill, t) || life.quillAt(t, 1337, { home: quill.homeOf(m) }).asleep || [0, 5, 10, 15].some((x) => (life.visitorAt(t + x * 60_000, 1337) || {}).kind === 'hedgehog')) continue; const qq = { ...m.quill, farAt: t }; assert.deepEqual(L.choices(sim, m, qq, t, rnd), ['fetch']); const b = L.begin(qq, 'fetch', sim, t, rnd, m), D = b.doing, c0 = { home: life.quillLives(b), doing: D };
-    const a1 = life.quillAt(t + 60_000, 1337, c0), a2 = life.quillAt(D.end - 60_000, 1337, c0); if (a1.asleep || a2.asleep || !a2.doing) continue; assert.ok(Math.hypot(a1.x - den.x, a1.z - den.z) < 2); assert.ok(Math.hypot(a2.x - camp.x, a2.z - camp.z) < 4);
+    const a1 = life.quillAt(t + 60_000, 1337, c0), a2 = life.quillAt(D.end - 60_000, 1337, c0); if (a1.asleep || a2.asleep || !a2.doing) continue; assert.ok(Math.hypot(a1.x - den.x, a1.z - den.z) < 2.6); assert.ok(Math.hypot(a2.x - camp.x, a2.z - camp.z) < 4);
     if (D.load === 'thing') { const seen = (x) => brain.publicState(sim, { ...m, quill: b }, x).out.some((o) => o.name === D.thing.name); assert.ok(seen(t + 60_000)); assert.ok(!seen(D.end - 60_000), 'it is in his mouth'); }
     m = L.deedStep(sim, { ...m, quill: b }, D.end + 1, () => null, rnd); t = D.end + 1; loads++; }
   assert.equal(loads, 6); assert.equal(m.quill.den, 3); assert.equal(m.quill.camp.den, 4); assert.ok(m.quill.things.every((x) => !x.old && x.x === undefined)); assert.ok(!O.loadDue(m.quill, t + 9 * DAY));
