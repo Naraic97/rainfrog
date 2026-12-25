@@ -10,7 +10,8 @@ import { under } from './thatch.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
 export const MAX_OUT = 12;
-export const leftOut = (out) => (out || []).filter((x) => x.place !== 'burrow' && x.place !== 'nook'); // what lies about: not what is in his home or on the bookcase
+// what he himself has left lying about. What only lies there where he came across it is not his, and takes up none of his room
+export const leftOut = (out) => (out || []).filter((x) => !['burrow', 'nook'].includes(x.place) && !x.wild);
 const HOUR = 3600_000;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -214,12 +215,15 @@ export function traitsNow(item) {
   const c = conditionOf(item);
   return cleanTraits([...c.add, ...traitsOf(item).filter((t) => !c.drop.includes(t))]);
 }
+// "green" said of something that grew means it is fresh, and stops being so as it dries. Said of a book, a stone or a ball it is only its colour, and stays
+const GREW = new Set(['wood', 'grass', 'bark', 'shavings', 'withy', 'gourd', 'flower', 'seed', 'food', 'fibre', 'moss', 'cord']);
+export const justColour = (name) => !GREW.has(kindOf(name).id);
 // a name that says "wet" or "dried" is only right while it is so
 export function nameNow(name, key) {
-  const n = String(name || '');
+  const n = String(name || ''); if (/\bbook called\b/i.test(n)) return n; // a title is not a word about the weather
   const wrong = ['dry', 'threads', 'firm'].includes(key) ? /\b(soft,? wet|wet|soaked|sodden|damp|fresh|green|soft)\s+(?=\w)|\s*\(fresh\)/gi : ['soaked', 'wet', 'slumped', 'soft', 'swollen'].includes(key) ? /\b(dried|dry|cured|stiff)\s+(?=\w)/gi : null;
   if (!wrong || !wrong.test(n)) return n;
-  return n.replace(wrong, '').replace(/\s+/g, ' ').trim() || n;
+  return n.replace(wrong, (x) => (/^green/i.test(x) && justColour(n) ? x : '')).replace(/\s+/g, ' ').trim() || n;
 }
 // changes worth noticing (plain damp and drying surfaces are not)
 const WORTH = new Set(['rooted', 'slumped', 'dry', 'soaked', 'loosened', 'threads', 'rotten', 'sprouted', 'rusted', 'frozen', 'swollen', 'firm', 'soft', 'wet']);

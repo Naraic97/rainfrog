@@ -1,3 +1,4 @@
+import { isHis } from './projects.js';
 // Things he said that he would try with his hands, and never got round to. They are put back to him in his own words, and nothing is added to them:
 // he used to lose hold of one as soon as three other thoughts had come after it.
 const H = 3600_000, KEEP = 40 * H, SOON = 50 * 60_000;
@@ -12,7 +13,7 @@ export function unfinished(m, now) {
   for (const t of [...(m.thoughts || [])].reverse()) {
     if (!t || now - t.at > KEEP) break; if (now - t.at < SOON) continue;
     for (const s0 of String(t.text || '').match(/[^.!?]+[.!?]*/g) || []) {
-      const s = s0.trim(), hit = MEANT.exec(s); if (!hit || ELSE.test(s) || s.length < 24 || s.length > 240) continue; const w = stems(s.slice(hit.index)); if (w.size < 3) continue;
+      const s = s0.trim(), hit = MEANT.exec(s); if (!hit || ELSE.test(s) || s.length < 24 || s.length > 240) continue; const w = stems(s.slice(hit.index)); if (w.size < 3 || isHis(m, s)) continue;
       if (did.some((d) => d.at >= t.at - 5000 && share(w, d.w) >= Math.min(3, Math.ceil(w.size * 0.4))) || out.some((o) => share(w, o.w) >= Math.min(3, Math.ceil(w.size * 0.4)))) continue;
       out.push({ at: t.at, text: s.replace(/[.!?]+$/, ''), w });
     }

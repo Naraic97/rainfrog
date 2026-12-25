@@ -270,6 +270,7 @@ export async function fetchDrift(interests = [], n = 0) {
 
 // ---------- prompt assembly ----------
 
+const clipTo = (t, n) => mind.clip(String(t || ''), n);
 const OLD_NOTES_H = 12; // after this long he is told that his notes are old, and that he may rewrite them. Never what is wrong with them
 function buildUserMessage(ctx, budget) {
   const { state, notes, feedback, offerings, drift, journal, files, now } = ctx;
@@ -287,6 +288,7 @@ function buildUserMessage(ctx, budget) {
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.recap) parts.push(ctx.recap);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
+  if (ctx.takenOn) parts.push(`## What you have taken on, in your own words\n${ctx.takenOn}\nIt is yours to go on with, change, set aside or let go of. It is only here so that you do not lose the thread of it.`);
   if (ctx.heardCount) parts.push(`## Hearing a real rain frog is settled\nYou have heard ${ctx.heardCount} real recording${ctx.heardCount === 1 ? '' : 's'} at the listening booth. Wanting to hear a rain frog call, or to find out whether your croak sounds like a real one, cannot be taken any further: you cannot play your own croak beside them. These wants are closed. If you still have something to say about the difference, say it once in your journal, then let it go and look at something new.`);
   if (ctx.packText) parts.push(`## What you are carrying right now\n${ctx.packText}${ctx.shelfText ? `\nIn your workshop: ${ctx.shelfText}` : ''}\nYou are always told this as it is right now, so there is no need to write it in your notes: things move, and a list is wrong by the next time you read it.`);
   if (ctx.outText) parts.push(`## What you left out on the island, and how it was when you last looked\n${ctx.outText}`);
@@ -519,6 +521,8 @@ async function main() {
     shelfText: ((live && live.workshop && live.workshop.items) || []).filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button).map((i) => String(i.name).slice(0, 60)).join('; '),
     outText: live && Array.isArray(live.out) && live.out.length ? live.out.map((p) => `- ${String(p.name).slice(0, 60)}, ${p.place}: ${p.seen || 'not looked at since'}`).join('\n') : '',
     heardSpots: mind.heardSpots(live && live.radio),
+    // only what he said and did himself
+    takenOn: ((live && live.projects) || []).filter((p) => p.is === 'open').map((p) => { const last = (p.steps || []).at(-1); return `- ${clipTo(p.name, 160)}${p.why ? ` (${clipTo(p.why, 160)})` : ''}. ${last ? `The last you did for it: ${clipTo(last.did, 140)}.${last.came ? ` ${clipTo(last.came, 200)}` : ''}` : 'You have not begun on it.'}${(p.lacks || []).length ? ` You said you were missing: ${p.lacks.join('; ')}.` : ''}`; }).join('\n'),
     lessonsText: live && Array.isArray(live.lessons) && live.lessons.length ? [...live.lessons.filter((l) => l.by === 'hands').slice(-9), ...live.lessons.filter((l) => l.by !== 'hands').slice(-5)].sort((a, b) => a.at - b.at).map((l) => `- ${l.by === 'hands' ? 'By hand' : l.by === 'friend' ? 'From a friend' : l.by === 'radio' ? 'On the radio' : 'From a page'}: ${l.text}`).join('\n') : '',
     heardText: live && live.heard && live.heard.length ? live.heard.slice(-6).map((h) => `- ${h.what}${h.desc ? `: ${String(h.desc).slice(0, 300)}` : ' (you could not put it into words)'}`).join('\n') : '',
     feedback: read(path.join(MEM, 'feedback.md')),

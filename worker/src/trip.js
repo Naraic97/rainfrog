@@ -7,7 +7,11 @@ import { isMagic } from './happenings.js';
 export { isMagic };
 const MIN = 60_000, H = 3600_000, clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).replace(/\s+\S*$/, '')}` : t; };
 export const TRIP_MS = 5 * H, FRESH_MS = 9 * 24 * H;
-export const EATS = /\b(eat|eats|eating|ate|taste|tasting|nibbl\w*|chew\w*|swallow\w*|bite|biting|lick\w*|mouth|belly|food|snack)\b/i;
+const EATING = /\b(eat|eats|eating|ate|taste|tasting|nibbl\w*|chew\w*|swallow\w*|bite|biting|lick\w*|mouth|belly|food|snack)\b/i;
+// "look at it and not taste it" is not eating it. What he says he will leave alone is taken out before anything is read as a meal
+const NOT_EATEN = /\b(?:not|never|without|don't|won't|rather than|instead of|nor|no)\s+(?:(?:to|going|be|even|want|ever|yet|actually|will|do|I|me)\s+){0,3}(?:eat|eating|taste|tasting|nibbl\w*|chew\w*|swallow\w*|bite|biting|lick\w*|drink\w*|sip\w*|gulp\w*)\b(?:\s+(?:or|nor|and)\s+(?:eat|eating|taste|tasting|nibbl\w*|chew\w*|swallow\w*|bite|biting|lick\w*|drink\w*|sip\w*|gulp\w*)\b)*/gi;
+export const unlessNot = (t) => String(t || '').replace(NOT_EATEN, ' ');
+export const EATS = { test: (t) => EATING.test(unlessNot(t)) };
 export const SOWS = /\b(plant|bury|sow|grow|spread|rub|press|push|tuck|crumbl\w*|scatter)\b/i;
 const PHASES = [
   { from: 0, id: 'before', slow: 1, good: ['feeling just the same as before', 'Your belly is a little uneasy. Nothing else seems any different.', ''], bad: null },

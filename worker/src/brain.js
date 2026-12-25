@@ -34,7 +34,7 @@ import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
 import * as sticks from './sticks.js';
-import { settledLines, whyNotAsk } from './settled.js';
+import { settledLines, whyNotAsk, lastThoughts } from './settled.js';
 import { growth } from '../../docs/growth.js';
 import * as crops from './crops.js';
 import * as brew from './brew.js';
@@ -55,6 +55,7 @@ import { roundLines } from './clayround.js';
 import * as tunes from './tunes.js';
 import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
+import * as projects from './projects.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
@@ -76,7 +77,7 @@ import { OWN_REV } from './spend.js';
 import * as tar from './tar.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
-import { wanted, shelve, shelfLines } from './bookshelf.js';
+import { wanted, shelve, shelfLines, atHand } from './bookshelf.js';
 import { campLines } from './quillcamp.js';
 import * as crossing from './crossing.js';
 import * as minerals from './minerals.js';
@@ -584,6 +585,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...((m.pack || []).length || (m.out || []).some((o) => o.place === 'burrow') ? [`=== PUT DOWN ===  (optional: set something from your pack down and leave it, or several things in one go.${(m.out || []).some((o) => o.place === 'burrow') ? ' What is in your burrow already can be moved to another part of it in the same way: say whereabouts in it.' : ''} In the workshop it is kept on the shelf, under cover. Anywhere else it lies there in whatever the weather and that place do to it, until you come back for it. One line for each place: the id, or several | the place | why)`, 'p1, p4, p6 | a place | a few words'] : []),
     ...((m.pack || []).length < MAX_PACK_G ? ['=== GATHER ===  (optional: pick up something that lies or grows on the island, wherever you have noticed it. It goes in your pack. You can do this about every half hour. One line: place | what)', 'place | what you pick up'] : []),
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
+    ...projects.SECTION(m),
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
     ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? ['Some things your hands do not know enough for yet. Hands learn by doing what you care about.'] : [])] : []),
@@ -678,8 +680,9 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now);
   for (const l of settledLines(sim, m, now)) parts.push(l);
+  for (const l of projects.projectLines(sim, m, now)) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
-  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
+  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   parts.push(whereAll(m, MAX_PACK_G));
   return { system, user: parts.join('\n\n') };
 }
@@ -721,10 +724,10 @@ export function readReply(text, maxSteps = 5) {
   const idOf = (x) => { const mm = String(x || '').match(/\b([posw]\d+)\b/i); return mm ? mm[1].toLowerCase() : null; };
   const puts = readMoves(section('PUT DOWN'), 'put'), putDown = ((puts.find((x) => x.ids.length) || {}).ids || [])[0] || null, putWhere = (puts[0] || {}).where || '', putWhy = (puts[0] || {}).why || '';
   const picks = readMoves(section('PICK UP'), 'pick'), pickUp = ((picks.find((x) => x.ids.length) || {}).ids || [])[0] || null;
-  const taste = parseTaste(section('TASTE'));
+  const taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, project, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1160,10 +1163,10 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   if (isRead) {
     // in the reading nook he reads a book: the one he was in the middle of, or a new one from what he is curious about
     // He has a few on the go, as readers do: after two sittings running with one he is as likely to take down another as to go on with it
-    const open = Object.values(m.reading || {}).filter((b) => b && !b.done && b.title).sort((a, b) => (b.at || 0) - (a.at || 0)), sat = (m.browsed || []).filter((b) => /^\s*library\s*:/i.test(b.topic || '')).slice(-2), tired = open[0] && sat.length === 2 && sat.every((b) => String(b.title || '').startsWith(open[0].title)) && life.rnd(sim.seed || 1, act.start, 733) < 0.7;
+    const got = (b) => (b && atHand(m, b.id) ? b : null), open = Object.entries(m.reading || {}).filter(([id, b]) => b && !b.done && b.title && atHand(m, id)).map(([, b]) => b).sort((a, b) => (b.at || 0) - (a.at || 0)), sat = (m.browsed || []).filter((b) => /^\s*library\s*:/i.test(b.topic || '')).slice(-2), tired = open[0] && sat.length === 2 && sat.every((b) => String(b.title || '').startsWith(open[0].title)) && life.rnd(sim.seed || 1, act.start, 733) < 0.7;
     const had = Object.values(m.reading || {}).map((b) => b.title), other = tired ? open[1] || [...spines(now), ...spines(now + 12 * 3600_000), ...spines(now + 24 * 3600_000)].find((b) => !had.includes(b.title)) : null, midway = other || open[0];
     const named = turn ? `library: ${turn.title}` : fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
-    const said = named ? null : wanted(m, now), mine = named ? null : said || present.unread(m); // what he said he wanted to read, and if he did not say, a book of his own that he has not opened yet
+    const said = named ? null : wanted(m, now), mine = named ? null : got(said) || got(present.unread(m)); // what he said he wanted to read, and if he did not say, a book of his own that he has not opened yet
     topic = named || (mine ? `library: ${mine.title}` : midway ? `library: ${midway.title}` : `library: ${fresh && bookFor(mind.parseSource(fresh).q) ? mind.parseSource(fresh).q : bookFor(fromInterest || '') ? fromInterest : spines(now)[0].title}`);
   } else if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`; // wanting to hear something sends it to the listening booth
   // a source it has not grown into yet falls back to the encyclopedia
@@ -1865,7 +1868,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (where && where.id !== 'workshop') {
       const spot = where.id === 'burrow' ? (wants ? bedding.spotIn(wants, it, out, creations) : freeHomeSpot(out, creations)) : null;
       if (where.id === 'burrow' && !spot) problems.push(`PUT DOWN: there is no room left ${wants === 'ledge' ? 'on the ledge' : wants ? 'on the floor' : ''} in your burrow. Take something out first.`.replace('left  in', 'left in'));
-      else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push('PUT DOWN: you have left a good many things about already. Pick something up first.');
+      else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push(`PUT DOWN: ${it.name} is still in your pack. You have ${weathering.leftOut(out).length} things of your own lying about out there already, and that is as many as you can keep track of. The workshop shelf and your burrow are counted apart from those.`);
       else {
         const c = weathering.conditionOf(it);
         pack = pack.filter((p) => p.id !== it.id); if (shift) out = out.filter((o) => o !== shift);
@@ -2020,6 +2023,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     }
   }
   if (r.troubled) m = { ...m, troubled: { ...r.troubled, at: now } };
+  // what he has taken on, set aside or let go of, in his own words
+  { const k = projects.apply(projects.heard(projects.shown(sim, m, now), r.thought, now), r.project, now); m = k.m; if (k.label) add(k.label, 'project'); if (k.problem) problems.push(k.problem); }
   // what he made of what he just read: kept with the lookup and shown in the log
   let browsedNow = m.browsed, browsingNow = m.browsing;
   if (r.took && m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 && r.took.length > 12 && !/^what i took from it$/i.test(r.took)) {
@@ -2030,7 +2035,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP|PROJECT)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // he means to change the station: his hand goes to the dial. If he is sitting at the radio he does it there and then, and does not wait for this sitting to be over
@@ -2093,7 +2098,7 @@ export function publicState(sim, m, now) {
     name: m.name || null,
     weather: m.weather || null,
     creations: (m.creations || []).slice(-30).map((c) => thatch.view(mudwork.view(drums.view(c)))),
-    interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)),
+    interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), projects: projects.projectsPublic(m, now),
     skills: skillsOf(sim, m),
     dream: m.dream && m.dream.text ? m.dream : null,
     dreams: (m.dreams || []).slice(-10),

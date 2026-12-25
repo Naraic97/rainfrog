@@ -4796,6 +4796,53 @@ test('when he would like company he remembers the ones he knows, and is not told
   const Fr = await import('./src/friends.js'); let T = T0; for (; life.visitorAt(T, 1337); T += 60_000); const sim = (social) => ({ ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }), m = (bond) => ({ ...brain.emptyMind(), folk: { toad: { visits: 4, bond, moments: [], last: T - 20 * 3600_000 } } });
   const l = Fr.missedLines(sim(20), m(30), T); assert.equal(l.length, 1); assert.match(l[0], /toad with the yellow stripe/); assert.doesNotMatch(l[0], /\b(should|could|try|bond|\d+)\b/); assert.deepEqual(Fr.missedLines(sim(70), m(30), T), []); assert.deepEqual(Fr.missedLines(sim(20), m(10), T), []);
 });
+// ---- what he takes on
+const projKit = async () => {
+  const P = await import('./src/projects.js'), T = T0, H = 3600_000, sim = { ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social: 70, curiosity: 70, comfort: 70 } };
+  const say = (m, line, now = T) => P.apply(m, P.readProject(line), now), spear = 'keep | a long straight stick with a sharp flint flake lashed to its end | to keep the grey bird off';
+  const tried = (m, at, intent, what, o = {}) => P.projectStep(sim, { ...m, tries: [...(m.tries || []), { t: at, intent, names: [], ids: [], what, made: [], ...o }] }, at + 1000);
+  return { P, T, H, MIN: 60_000, sim, say, spear, tried, base: { ...brain.emptyMind(), warm: 70, water: 70 } };
+};
+test('a project starts only from his own words, two at the most, and he can change it, set it aside, finish it or let it go', async () => {
+  const { P, T, H, say, spear, base } = await projKit(); let m = base;
+  for (const x of ['', 'nothing', 'one line, or nothing', 'keep | what it is, in your own words | why you want it', 'a spear would be nice']) assert.equal(P.openOnes(say(m, x).m).length, 0, x);
+  let r = say(m, spear); m = r.m; assert.equal(P.openOnes(m)[0].name, 'a long straight stick with a sharp flint flake lashed to its end'); assert.match(r.label, /took something on/);
+  assert.equal(P.openOnes(say(m, spear, T + 9 * H).m).length, 1, 'said twice it is still one'); assert.match(say(m, 'keep | a reed mat for the floor | warm', T + 60_000).problem, /only just/);
+  m = say(m, 'keep | a reed mat for the floor | warm', T + 3 * H).m; assert.equal(P.openOnes(m).length, 2); assert.match(say(m, 'keep | a clay whistle | to call', T + 9 * H).problem, /two things already/);
+  m = say(m, 'k2 aside | my hands are cold', T + 10 * H).m; assert.deepEqual(m.projects.list.map((p) => p.is), ['open', 'aside']); m = say(m, 'back | the reed mat', T + 11 * H).m; assert.equal(P.openOnes(m).length, 2);
+  m = say(m, 'k1 | change | a stick that reaches further than my arms', T + 11 * H).m; assert.equal(m.projects.list[1 - m.projects.list.findIndex((p) => p.id === 'k2')].name, 'a stick that reaches further than my arms');
+  m = say(m, 'k1 finished | it reaches', T + 12 * H).m; m = say(m, 'let go | I do not want it now', T + 12 * H).m; assert.deepEqual(m.projects.list.map((p) => p.is).sort(), ['done', 'gone']); assert.match(say(m, 'aside | x', T + 13 * H).problem, /not holding on/);
+});
+test('it holds what he did for it and what he said, and never tells him what is missing', async () => {
+  const { P, T, H, MIN, sim, say, spear, tried, base } = await projKit(); let m = say(base, spear).m;
+  m = tried(m, T + 10 * MIN, 'to lash the flint flake to the end of the stick with cord', 'The cord slides and the flake drops off.', { names: ['a sharp flint flake', 'a straight stick', 'a length of twisted cord'] }); m = tried(m, T + 20 * MIN, 'to tap the crude clay pot and listen', 'A dull knock.');
+  assert.equal(m.projects.list[0].steps.length, 1, 'the pot has nothing to do with it'); m = { ...m, pack: [{ id: 'p1', name: 'a length of twisted cord', at: T }, { id: 'p2', name: 'a tuft of brown fur', at: T }] };
+  const l = P.projectLines(sim, m, T + 40 * MIN).join('\n'); assert.match(l, /in your own words: \[k1\] "a long straight stick/); assert.match(l, /The cord slides/); assert.match(l, /\[p1\] a length of twisted cord/); assert.doesNotMatch(l, /fur|missing|resin|notch|should|next step/i);
+  m = P.heard(m, 'I need a roof before anything. For the flint on the stick I still need a stickier glue, before I go on.', T + 41 * MIN); assert.deepEqual(m.projects.list[0].lacks.map((x) => x.text), ['a stickier glue']);
+  m = P.projectStep(sim, { ...P.shown(sim, m, T + 41 * MIN), pack: [...m.pack, { id: 'p3', name: 'a lump of stickier glue', at: T + 3 * H }] }, T + 3 * H + 1000); assert.match(P.projectLines(sim, m, T + 3 * H + MIN).join(''), /You had said you were missing a stickier glue\. You have a lump/);
+});
+test('a project he leaves be comes back less and less, and never when he is hungry, cold or afraid', async () => {
+  const { P, T, H, MIN, sim, say, spear, base } = await projKit(); let m = say(base, spear).m, at = []; for (let t = T; t < T + 60 * H; t += 12 * MIN) { if (P.projectLines(sim, m, t).length) at.push((t - T) / H); m = P.shown(sim, m, t); }
+  assert.ok(at.length >= 3 && at.length <= 8, `${at}`); assert.ok(at.at(-1) - at.at(-2) > at[1] - at[0], 'the gaps grow'); assert.ok(at[0] >= 2);
+  const due = say(base, spear).m, t = T + 5 * H; assert.equal(P.projectLines(sim, due, t).length, 1); assert.match(P.projectLines(sim, due, t)[0], /or do something else entirely/);
+  assert.equal(P.projectLines({ ...sim, needs: { ...sim.needs, belly: 20 } }, due, t).length, 0); assert.equal(P.projectLines(sim, { ...due, warm: 30 }, t).length, 0); assert.equal(P.projectLines({ ...sim, needs: { ...sim.needs, rest: 10 } }, due, t).length, 0);
+  const gone = P.projectStep(sim, due, T + 80 * H); assert.equal(gone.projects.list[0].is, 'aside'); assert.equal(P.openOnes(gone).length, 0, 'left for days, it slips to the back of his mind');
+});
+test('when he is keen it stays with him, and the same thing over and over is not keenness', async () => {
+  const { P, T, MIN, sim, say, spear, tried, base } = await projKit(); let k = say(base, spear).m;
+  k = tried(k, T + 9 * MIN, 'to split the end of the stick with a flake', 'It splits a little way down.'); k = tried(k, T + 18 * MIN, 'to push the flint flake into the slot', 'It sits there but wobbles.'); k = tried(k, T + 27 * MIN, 'to bind the flint with wet hide on the stick', 'The hide grips as it dries.', { made: ['a tipped stick'] });
+  const p = k.projects.list[0]; assert.ok(P.keen(p, T + 28 * MIN)); for (let i = 29; i < 45; i += 5) { assert.equal(P.projectLines(sim, k, T + i * MIN).length, 1); k = P.shown(sim, k, T + i * MIN); } assert.doesNotMatch(P.projectLines(sim, k, T + 46 * MIN)[0], /something else entirely|same each time/);
+  let s = say(base, spear).m; for (let i = 1; i <= 4; i++) s = tried(s, T + i * 9 * MIN, 'to press the flint flake on the end of the stick', 'It falls off the stick at once and lies in the grass.');
+  assert.ok(!P.keen(s.projects.list[0], T + 40 * MIN)); assert.match(P.projectLines(sim, s, T + 50 * MIN)[0], /done that 4 times now, and it came out the same each time/); assert.equal(P.projectsPublic(s, T + 50 * MIN)[0].same, 4);
+  const pot = { ...base, tries: [1, 2, 3].map((i) => ({ t: T + i * 9 * MIN, intent: 'tap the crude clay pot once with the smooth flat stone and listen', what: 'It gives a dull, short knock with no ring, and a few grains break off the rim.', names: [], made: [] })) };
+  assert.match(P.projectLines(sim, pot, T + 30 * MIN)[0], /3 times now/, 'and he is told so of anything else as well'); assert.equal(P.projectLines(sim, pot, T + 5 * 60 * MIN).length, 0);
+});
+test('his reply takes a project on, the page is told, and what he let go of is not put to him again', async () => {
+  const { P, T, MIN, sim, say, base } = await projKit(); net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nI want to weave a thick reed mat out of the pond rushes to sit on.\n=== PLAN ===\ngo pond\n=== PROJECT ===\nkeep | weave a reed mat to sit on | the ground is cold\n=== END ===') }) });
+  const r = await brain.think(sim, { ...base }, T, 3, {}, env()); assert.equal(P.openOnes(r.m).length, 1); assert.ok(r.m.events.some((e) => e.kind === 'project')); const pub = brain.publicState(r.sim, r.m, T).projects; assert.equal(pub[0].name, 'weave a reed mat to sit on'); assert.equal(pub[0].is, 'open');
+  const { unfinished } = await import('./src/unfinished.js'), later = T + 80 * MIN; assert.equal(unfinished({ ...r.m, projects: undefined }, later).length, 1); assert.equal(unfinished(r.m, later).length, 0); assert.equal(unfinished(say(r.m, 'let go | no', later).m, later).length, 0);
+  const pr = brain.buildPrompt(sim, base, T, 3, {}); assert.match(pr.system, /=== PROJECT ===  \(optional\. What you think slips away/); assert.doesNotMatch(pr.system, /let go \| why/); assert.doesNotMatch(pr.user, /took on/);
+});
 test('bedding warms him only where he sleeps, he is told truly where it is, and he can lay it there himself', async () => {
   const Bd = await import('./src/bedding.js'), W = await import('./src/warmth.js'), BL = await import('./src/belongings.js'), H = life.HOME, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'clear', tempC: 3, windKmh: 12 } };
   const mat = { id: 'p24', name: 'a flat mat of crisp oak leaves pressed', at: T0, uses: 0, place: 'burrow', at2: 'in the burrow', leftAt: T0, ...life.homeSpot(1) }, drum = { id: 'p2', name: 'a small hand drum', at: T0, uses: 0, place: 'burrow', at2: 'in the burrow', leftAt: T0, ...life.homeSpot(2) }, m = { ...brain.emptyMind(T0), started: T0 - 1e6, warm: 60, out: [mat, drum] };
@@ -4820,6 +4867,53 @@ test('what came of a try is kept to its end, and the ones that were cut off are 
   const cut = { at: 9, by: 'hands', times: 15, text: `${intent}: He lifts the smooth flat stone and brings it down once, firmly, on the dry clay beside the ragged…` }, page = { at: 9, by: 'page', times: 1, text: 'Charcoal: it is what is left.' }, m = { ...brain.emptyMind(), lessons: [cut, page], tries: [{ t: 9, intent, what, names: [], made: [] }] };
   const o = brain.wholeLessons(m); assert.match(o.lessons[0].text, /no ring/); assert.equal(o.lessons[0].times, 15); assert.equal(o.lessons[1], page); assert.equal(brain.wholeLessons(o), o);
 });
+
+test('what he says he will not eat is not eaten', async () => {
+  const { EATS } = await import('./src/trip.js');
+  for (const t of ['tip one of the mushrooms over to see its gills, and not taste it', 'look at it without eating any', 'hold it up, I will not eat or taste it', 'smell it, never to eat it']) assert.equal(EATS.test(t), false, t);
+  for (const t of ['taste a small piece', 'eat it, it is not big so I eat it whole', 'not only look at it but eat it']) assert.equal(EATS.test(t), true, t);
+});
+
+test('what only lies about on the island takes up none of his own room', async () => {
+  const { leftOut } = await import('./src/weathering.js');
+  assert.deepEqual(leftOut([{ id: 'a', place: 'hill' }, { id: 'b', place: 'hill', wild: true }, { id: 'c', place: 'burrow' }]).map((x) => x.id), ['a']);
+});
+
+test('he finds out that a thing is gone by going to look, and is told so after', async () => {
+  const { asLook, lookStep, goneStep, lookLines } = await import('./src/look.js'), life = await import('../docs/life.js'), T = Date.UTC(2026, 11, 25, 12), P = life.PLACES.hill;
+  const thing = { id: 'w9', name: 'three stout violet mushrooms', wild: true, place: 'hill', at2: 'by the hill', x: P.x + 1, z: P.z + 1 }, sim = life.newLife ? life.newLife(T) : null;
+  let m = goneStep(null, { out: [thing], pack: [], events: [] }, T); assert.equal(goneStep(null, m, T + 1), m);
+  const gone = goneStep(null, { ...m, out: [] }, T + 60_000); assert.equal(gone.missing.length, 1); assert.deepEqual(lookLines(gone, T + 60_000), []); // he does not know yet
+  const act = { segs: [{ use: 'work', hold: 'look:w9', start: T + 120_000 }] }, after = lookStep({ act }, gone, T + 160_000);
+  assert.match(after.events.at(-1).label, /went to look at the three stout violet mushrooms, and there was nothing there any more/); assert.match(lookLines(after, T + 200_000)[0], /you went to look, and there was nothing there any more/);
+  const held = goneStep(null, { ...m, out: [], pack: [{ id: 'p1', name: thing.name }] }, T + 60_000); assert.equal(held.missing.length, 0);
+  const ate = goneStep(null, { ...m, out: [], ateFungi: [{ name: thing.name, at: T }] }, T + 60_000); assert.match(lookLines(ate, T + 60_000)[0], /you ate what there was/);
+});
+
+test('his last thoughts come back to him without the same sentence three times over', async () => {
+  const { lastThoughts } = await import('./src/settled.js'), T = Date.now(), again = 'The three violet mushrooms by the hill are what I most want to see from every side.';
+  const own = ['The berries were sour and cold.', 'Thunder rolled over the marsh path.', 'Quill hummed beside the radio.', 'My flint flake chipped along one edge.', 'Something splashed twice in the reeds.'];
+  const L = lastThoughts({ thoughts: own.map((t, i) => ({ at: T + i, text: `${t} ${again}` })) }, T); assert.equal(L.length, 3);
+  assert.equal(L.filter((x) => x.text.includes(again)).length, 1); assert.match(L[2].text, /said much the same in 5 of your last 5 thoughts/); assert.equal(L[0].text, own[2]);
+  assert.equal(lastThoughts({ thoughts: [{ at: T, text: 'I am here.' }] }, T)[0].text, 'I am here.');
+});
+
+test('a look answers what he went to see, and counts for what he has taken on', async () => {
+  const { lookStep, lookLines } = await import('./src/look.js'), P = await import('./src/projects.js'), life = await import('../docs/life.js'), H = life.PLACES.hill, T = Date.UTC(2026, 11, 25, 12);
+  const name = 'three stout violet mushrooms', said = 'I will look at the violet mushrooms from the grass side.', sim = { needs: { belly: 80, rest: 80, company: 80, fun: 80, comfort: 80 }, seed: 1, pos: { x: H.x, z: H.z } };
+  let m = { out: [{ id: 'w9', name, wild: true, fungus: 'lilac', place: 'hill', at2: 'by the hill', x: H.x + 1, z: H.z + 1 }], pack: [], events: [], thoughts: [{ at: T, text: `It rains. ${said}` }], projects: { n: 1, list: [{ id: 'k1', name: 'to look closely at the three violet mushrooms from the grass side', is: 'open', at: T, seen: T, touched: T, steps: [], lacks: [] }] } };
+  for (let n = 1; n <= 3; n++) { const t = T + n * 600_000; m = lookStep({ act: { segs: [{ use: 'work', hold: 'look:w9', start: t - 60_000 }] } }, m, t); m = P.projectStep(sim, m, t + 1000); }
+  assert.ok(lookLines(m, T + 1_900_000)[0].includes(`you had said: "${said}" You went, and you saw every side`)); assert.equal(m.projects.list[0].steps.length, 3); assert.equal(P.sameAgain(m.projects.list[0].steps, T + 1_900_000), 3);
+  assert.match(P.projectLines(sim, m, T + 1_900_000 + 3_600_000).join(' '), /it came out the same each time/);
+});
+
+test('the same undertaking said in other words is not a second one', async () => {
+  const P = await import('./src/projects.js'), H = 3600_000, T = Date.UTC(2026, 11, 25, 12);
+  const a = { do: 'keep', text: 'a small reed-and-stick shelter for Quill, to stand on the island in the wet', why: 'Quill wants to stay and has nowhere to shelter, and I want to see whether my hands can make a home for a friend.' }, b = { do: 'keep', text: 'a dry shelter for Quill that stands in the wind, built from the three-stick stand and reeds', why: 'Quill wants to stay, and I want to see whether my hands can make a home for a friend.' };
+  let m = P.apply({}, a, T).m; m = P.apply(m, b, T + 9 * H).m; assert.equal(P.openOnes(m).length, 1);
+  m = P.apply(m, { do: 'keep', text: 'a flute out of a hollow reed for Quill', why: 'to hear what it does' }, T + 9 * H).m; assert.equal(P.openOnes(m).length, 2);
+});
+
 {
   const PR = await import('./src/present.js'), SH = await import('./src/shelf.js'), WK = await import('./src/workshop.js'), DR = await import('../docs/drawn.js');
   const MIN = 60_000, XMAS = Date.UTC(2026, 11, 25, 12), at = (x, z, now) => ({ ...life.initialState(now, 1337), t: now, pos: { x, z }, act: { kind: 'wait', segs: [{ k: 'do', use: 'wait', start: now - MIN, end: now + 30 * MIN, at: { x, z }, planned: 31 * MIN, doing: 'sitting' }], start: now - MIN, end: now + 30 * MIN } });
@@ -4840,6 +4934,13 @@ test('what came of a try is kept to its end, and the ones that were cut off are 
     const lift = await go(m0, ['p1'], 'to lift it up', { used_up: ['p1'] }); assert.deepEqual(names(lift.pack), [PR.PARCEL.name]); const wait = await go(m0, ['p1'], 'to feel it all over without opening it'); assert.equal(wait.pack.length, 1);
     for (const how of ['to pull the green ribbon', 'I want to see what is inside it', 'to unwrap the paper']) { const o = await go(m0, ['p1'], how); assert.deepEqual(names(o.pack), names(PR.inside())); assert.ok(o.pack.every((i) => i.src.by === 'you' && !i.made)); }
     const crowd = Array.from({ length: 7 }, (_, i) => ({ id: `p${i + 10}`, name: `thing ${i}`, note: '', at: 1, uses: 0 })), c = await go(mind0({ pack: [...crowd, parcel()] }), ['p1'], 'to open it'); assert.deepEqual(names([...c.pack, ...c.out]).slice(7), names(PR.inside()), 'what he cannot carry lies beside him'); assert.equal(new Set([...c.pack, ...c.out].map((i) => i.id)).size, 11);
+  });
+  test('the ball and the books keep their names and all that is written of them as they dry or get wet', async () => {
+    const R = await import('./src/ropes.js'), W = await import('./src/weathering.js'), things = PR.inside().filter(PR.keepsake); assert.equal(things.length, 3);
+    for (const wet of [1, 8, 30, 60, 95]) for (const i of things) { const now = { ...i, wet }; assert.equal(W.nameNow(i.name, W.conditionOf(now).key), i.name, `${i.name} at ${wet}`); if (wet < 50) assert.equal(R.noteNow(now), i.note); }
+    let m = { ...mind0(), presentAt: XMAS, weatheredAt: XMAS, weather: { kind: 'clear', tempC: 6 }, pack: things.map((i, k) => ({ id: `p${k}`, ...i, wet: 40, at: XMAS })) }; for (let h = 1; h < 60; h++) m = W.weatherAll(m, m.weather, XMAS + h * 3600_000, null); assert.deepEqual(m.pack.map((i) => i.name), things.map((i) => i.name));
+    // what grew is still only green while it is fresh
+    assert.equal(W.nameNow('a green willow twig', 'dry'), 'a willow twig'); assert.equal(W.nameNow('some green grass', 'dry'), 'some grass'); assert.equal(W.nameNow('a green stone', 'dry'), 'a green stone');
   });
   test('the specks fly up when the ball is shaken, and it cannot be broken or lost', async () => {
     const m0 = mind0({ pack: [ball()] }), s = await go(m0, ['p2'], 'to turn it upside down'); assert.equal(s.pack[0].shaken, XMAS); assert.match(last(s), /flew up/); assert.ok(brain.publicState(at(1, 2, XMAS), s, XMAS).pack[0].shaken);
@@ -4879,11 +4980,22 @@ test('what came of a try is kept to its end, and the ones that were cut off are 
   });
   const page = (id, title, next, o = {}) => ({ title: `${title}, by X`, extract: `piece up to ${next}`, results: [], source: 'library', book: { id: String(id), title, next, done: false, far: 5, ...o } });
   test('a book of his own stays on the bookcase after he has read it, and is there to be read again', async () => {
-    const BS = await import('./src/bookshelf.js'), PR = await import('./src/present.js'), W = await import('./src/weathering.js'), [a, b] = await books(), m0 = { ...brain.emptyMind(BOOKDAY), pack: [a], packNext: 9, workshop: { ...(await import('./src/shelf.js')).emptyWorkshop(BOOKDAY), items: [{ ...b, id: 'o4', where: 'shelf', looked: 2, ignored: 0 }] } };
+    const BS = await import('./src/bookshelf.js'), PR = await import('./src/present.js'), W = await import('./src/weathering.js'), [a, b] = await books(), m0 = { ...brain.emptyMind(BOOKDAY), pack: [a], packNext: 9, workshop: { ...(await import('./src/shelf.js')).emptyWorkshop(BOOKDAY), items: [{ ...b, id: 'o4', where: 'carried', looked: 2, ignored: 0 }] } };
     let m = await brain.browseStep(nookAct(BOOKDAY), m0, BOOKDAY + 1000, async () => page(44215, 'The Book of Camp-Lore and Woodcraft', 6000)); assert.equal(m.pack.length, 0); assert.equal(m.out.length, 1); assert.ok(BS.onCase(m.out[0]) && life.inCafe(m.out[0])); assert.ok(m.events.some((e) => /^stood a book called The Book of Camp-Lore and Woodcraft on the bookcase/.test(e.label)));
     m = await brain.browseStep(nookAct(BOOKDAY + 1e6), m, BOOKDAY + 1e6 + 1000, async () => page(28255, 'Shelters, Shacks and Shanties', 6000)); assert.equal(m.workshop.items.filter(PR.bookIn).length, 0); assert.equal(m.out.length, 2); assert.equal(new Set(m.out.map((o) => `${o.x},${o.z}`)).size, 2); assert.equal(new Set(m.out.map((o) => o.id)).size, 2); assert.equal(W.leftOut(m.out).length, 0); assert.equal(PR.booksOf(m).length, 2);
     const n = await brain.browseStep(nookAct(BOOKDAY + 2e6), m, BOOKDAY + 2e6 + 1000, async () => page(28255, 'Shelters, Shacks and Shanties', 12000)); assert.deepEqual(n.out, m.out); assert.match(BS.shelfLines(n, [])[0], /on the bookcase/); assert.match(brain.publicState(nookAct(BOOKDAY + 2e6), n, BOOKDAY + 2e6).out[0].place, /bookcase in the reading nook/);
     const other = { ...n, pack: [{ id: 'p30', name: 'a book called Walden', note: '', at: BOOKDAY, uses: 0 }] }; assert.equal(PR.unread(other).title, 'Walden', 'any book on the list that he is given is his to read');
+  });
+  test('a book that is in the workshop is fetched from there before he reads it, and is never read from across the island', async () => {
+    const BS = await import('./src/bookshelf.js'), SH = await import('./src/shelf.js'), [a, b] = await books(), kept = [a, b].map((i, k) => ({ ...i, id: `o${k + 1}`, where: 'shelf', looked: 1, ignored: 0 })), m0 = { ...brain.emptyMind(BOOKDAY), workshop: { ...SH.emptyWorkshop(BOOKDAY), items: kept, nextId: 9 }, reading: { 28255: { title: 'Shelters, Shacks and Shanties', next: 11799, done: false, far: 4, at: BOOKDAY - 1e6 }, 44215: { title: 'The Book of Camp-Lore and Woodcraft', next: 6000, done: false, far: 2, at: BOOKDAY - 2e6 } }, thoughts: [said('I will read more of Shelters, Shacks and Shanties.')] };
+    let asked = null; await brain.browseStep(nookAct(BOOKDAY), m0, BOOKDAY + 1000, async (t) => { asked = t; return { title: 'x', extract: 'y', results: [] }; }); assert.doesNotMatch(asked, /Shelters|Camp-Lore/);
+    for (const sitting of [true, false]) {
+      let sim = { ...nookAct(BOOKDAY), pos: { ...life.CAFE.nook }, t: BOOKDAY, ...(sitting ? {} : { act: null, queue: [{ a: 'use', place: 'nook' }] }) }, m = m0, near = null, read = null;
+      for (let t = BOOKDAY + 1000; t < BOOKDAY + 25 * 60_000 && !read; t += 30_000) { ({ sim, m } = BS.bookStep(sim, m, t)); sim = life.advance(sim, t).state; ({ sim, m } = BS.bookStep(sim, m, t)); if (near === null && m.workshop.items.some((i) => i.where === 'carried')) { const p = life.pose(sim, t), W = life.PLACES.workshop; near = Math.hypot(p.x - W.x, p.z - W.z); } m = await brain.browseStep(sim, m, t, async (q) => { read = q; return page(28255, 'Shelters, Shacks and Shanties', 17000); }); }
+      assert.ok(near !== null && near < 4, `${near}`); assert.equal(read, 'library: Shelters, Shacks and Shanties'); assert.ok(BS.onCase(m.out[0])); assert.equal(m.workshop.items.length, 1); assert.ok(m.events.some((e) => /^went and got a book called Shelters/.test(e.label)));
+    }
+    const other = { ...m0, thoughts: [said('I will read Walden.')] }, s = nookAct(BOOKDAY); assert.equal(BS.bookStep(s, other, BOOKDAY + 1000).sim, s); assert.match(BS.shelfLines(m0, [])[0], /in the workshop/);
+    const desk = BS.bookStep({ ...nookAct(BOOKDAY), act: null, queue: [{ a: 'use', place: 'cafe' }] }, { ...m0, pendingLookup: { topic: 'library: Shelters, Shacks and Shanties: a bark roof', at: BOOKDAY } }, BOOKDAY + 1000); assert.deepEqual(desk.sim.queue.map((x) => x.place || x.a), ['work', 'nook']);
   });
   test('if the book has hold of him he turns the page and stays, what he kept is there next time, and he gets up when he has had enough', async () => {
     const BS = await import('./src/bookshelf.js'), say = (on) => async () => ({ text: `SO FAR: A small elephant asks everybody questions, and a crocodile pulls his nose long.\nKEEP: a nose can be pulled long | none\nWONDER: what the trunk is for\nON: ${on}` }), env = { ANTHROPIC_API_KEY: 'x' }; let next = 50655;

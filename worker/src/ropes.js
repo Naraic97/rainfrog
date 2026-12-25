@@ -1,7 +1,7 @@
 // What a tied, knotted or coiled thing looks like is worked out from what is so of it: how many strands, whether the knot in it holds, how dry it has got, whether it has been
 // split. So when he ties a knot there is a knot, and when it slides open it is seen to (docs/ropes.js draws it).
 import { slack, SLIPS, GIVES } from './knots.js';
-import { wetOf } from './weathering.js';
+import { justColour, wetOf } from './weathering.js';
 import { potOf } from './pots.js';
 import { isLot, countOf, tied, woodColors } from './sticks.js';
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, few: 3, some: 3, several: 4 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -20,4 +20,4 @@ export const known = (i) => ropeOf(i) || potOf(i);
 export const look = (i) => { const R = ropeOf(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : i; };
 // words written when it was fresh are left out once it no longer is, and the other way about
 const FRESH = /\b(green|bendy|supple|fresh|juicy|damp|wet|springy)\b/i, OLD = /\b(dry|dried|brittle|stiff|crisp)\b/i;
-export function noteNow(i) { const t = String(i.note || ''); if (!t || !Number.isFinite(i.wet)) return t; const bad = i.wet < 22 ? FRESH : i.wet > 55 ? OLD : null; if (!bad) return t; const keep = (t.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || []).filter((x) => !bad.test(x) || /\b(was|were|had been)\b/i.test(x)); return keep.join('').trim(); }
+export function noteNow(i) { const t = String(i.note || ''); if (!t || !Number.isFinite(i.wet)) return t; const bad = i.wet < 22 ? FRESH : i.wet > 55 ? OLD : null; if (!bad) return t; const keep = (t.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || []).filter((x) => !bad.test(justColour(i.name) ? x.replace(/\bgreen\b/gi, '') : x) || /\b(was|were|had been)\b/i.test(x)); return keep.join('').trim(); }
