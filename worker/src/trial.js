@@ -2,6 +2,7 @@
 // There is no recipe list. The island decides from what the things are like (props.js) and where he is, so a bow, a snare
 // or a better cord are not steps anyone wrote; they are only things that can happen if the materials and the idea are right.
 // This file is pure: it builds the question for the judge, reads the answer, checks it and applies it to his pack.
+import { sceneOf, thin } from './scenes.js';
 import { roomOf } from './sewing.js';
 import * as minerals from './minerals.js';
 import { already } from './remember.js';
@@ -214,8 +215,8 @@ export function applyTry(m, req, items, verdict, now) {
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);
   }
-  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name) }].slice(-KEEP_TRIES);
-  return { pack, packNext, made, tries, tryAt: now, what: verdict.what };
+  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
+  return { pack, packNext, made, tries: thin(tries), tryAt: now, what: verdict.what };
 }
 
 // the nearest named place to a spot, for the judge

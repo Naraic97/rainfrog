@@ -75,6 +75,8 @@ export function makeWorkFx(THREE, scene, say = () => {}) {
   function burst(k, at, yaw, floor) { const o = pool(k.shape), few = Math.round(k.n * (0.6 + Math.random() * 0.8)); for (let i = 0; i < few; i++) { const b = o.b[o.next], a = Math.random() * 6.283, r = Math.random(); o.next = (o.next + 1) % N;
     Object.assign(b, { on: true, down: false, t: 0, life: k.life * (0.6 + Math.random() * 0.8), x: at.x + (Math.random() - 0.5) * 0.12, y: at.y, z: at.z + (Math.random() - 0.5) * 0.12, vx: Math.cos(a) * k.out * r + Math.sin(yaw) * k.out * 0.3, vz: Math.sin(a) * k.out * r + Math.cos(yaw) * k.out * 0.3, vy: k.up * (0.5 + Math.random() * 0.8), g: k.g, size: k.size * (0.6 + Math.random() * 0.8), rx: Math.random() * 6, ry: Math.random() * 6, spin: (Math.random() - 0.5) * 14, floor, lies: k.shape === 'bit' || k.shape === 'curl' || k.shape === 'thread' }); o.live = 1; o.m.setColorAt((o.next + N - 1) % N, C.set(k.col[Math.floor(Math.random() * k.col.length)])); } if (o.m.instanceColor) o.m.instanceColor.needsUpdate = true; }
   return {
+    // one stroke that has just landed at a spot, with its own noise
+    once(w, at, yaw, floor, sound) { const k = w && KINDS[w]; if (k) { burst(k, at, yaw, floor); if (k.also) burst(KINDS[k.also], at, yaw, floor); } if (sound) say(sound); },
     // w: the kind of work, or null. frog: { x, y, z, yaw }. fire: where one burns by him, if one does
     update(t, dt, w, frog, fire) {
       const k = w && KINDS[w], step = Math.min(0.05, dt); let on = 0;

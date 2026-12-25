@@ -1,6 +1,7 @@
 // The always-on part of the frog's mind, written so it has no Cloudflare in it and can be tested anywhere.
 // index.js gives it storage and the clock; this file decides what to do.
 
+import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
 import * as life from '../../docs/life.js';
@@ -1484,7 +1485,7 @@ export function waterFor(sim, m, req, here) {
   return can.find((k) => new RegExp(`\\b${k}\\b`, 'i').test(`${t} ${(req.on || []).join(' ')}`)) || can.sort((a, b) => d(a) - d(b))[0];
 }
 // what lies in front of him while he works at it, so that he is turned to it
-const faceOfTry = (m, req0) => { const req = trial.byName(m, req0), l = trial.fromGround(m, req).map((id) => trial.lying(m, id))[0]; return l ? { face: { x: l.x, z: l.z } } : {}; };
+const faceOfTry = (m, req0, here = null) => { const req = trial.byName(m, req0), l = trial.fromGround(m, req).map((id) => trial.lying(m, id))[0]; const c = !l && here && standing(m, req); return l ? { face: { x: l.x, z: l.z } } : c ? upTo(c, here) : {}; };
 const OUTDOORS = /\b(rain|wind|sun|sunlight|outside|sky|throw|grass|soil|earth|ground|water|dig|plant|sow)\b/i;
 // what he goes to rather than takes with him: what is too big to carry about, what was never his, and what is Quill's
 const TOO_BIG = /\b(heap|big|large|huge|heavy|shelter|roof|boulder|slab|log)\b/i, staysPut = (l) => !!l.wild || /^q/.test(l.id) || TOO_BIG.test(l.name);
@@ -1718,7 +1719,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
     const aim = aimTry(sim, m1, req, now), max = 8; if (aim) return { sim: { ...sim, queue: [...aim.steps, ...(sim.queue || [])].slice(0, max) }, m: { ...m1, pendingTry: aim.pend } };
     const t = await resolveTry(sim, m1, req, now, env, null, fetchFn); if (t.problem) return { sim, m: { ...m, tryNext: rest } };
     if (t.bolt) return { sim: { ...t.bolt, needs: t.needs }, m: t.m };
-    return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(life.pose(sim, now), busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(m1, req) }, ...(sim.queue || [])].slice(0, max) }, m: t.m };
+    return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(life.pose(sim, now), busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(m1, req, life.pose(sim, now)) }, ...(sim.queue || [])].slice(0, max) }, m: t.m };
   }
   if (!p) return { sim, m };
   if (now - p.at > 40 * 60_000) return { sim, m: { ...unburden(sim, m, p.req.ids, now), pendingTry: null } };
@@ -2010,7 +2011,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       if (t.problem) problems.push(t.problem); fled = t.bolt || null;
       ({ pack, packNext, tries, tryAt, events, creations } = t.m); placeMarks = t.m.placeMarks || {};
       m = t.m; next.needs = t.needs; if (!t.problem && shelfed) shelfed = t.m.workshop;
-      if (!t.problem) next.queue = [{ ...atWork(here, busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(mt, r.try) }, ...(next.queue || [])].slice(0, maxSteps); // he is seen at it for a minute
+      if (!t.problem) next.queue = [{ ...atWork(here, busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(mt, r.try, here) }, ...(next.queue || [])].slice(0, maxSteps); // he is seen at it for a minute
     }
   }
   // a name for somewhere he found
@@ -2104,7 +2105,7 @@ export function publicState(sim, m, now) {
     materials: stockOf(m).map((x) => ({ id: x.id, label: MATERIALS[x.id].label, from: x.from })),
     music: tunes.publicMusic(sim, m, now),
     pack: (m.pack || []).slice(-roomOf(m)).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text, feel: weathering.feelOf(p) })),
-    tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), nettles: nettlesUp(m.nettleCuts, now), room: roomOf(m), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
+    tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, scenes: scenesPublic(m), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), nettles: nettlesUp(m.nettleCuts, now), room: roomOf(m), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
     out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up ? { up: p.up } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),

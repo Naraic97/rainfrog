@@ -19,6 +19,6 @@ export function workingOn(m, p, now) {
   const fire = (m.fires || []).some((f) => alight(f) && near(f, p) < 4), h = m.hands; if (h && h.act === 'make') return { at: h.at, kind: kindOfWork('shape', [h.item && h.item.name], false) };
   const names = (ids) => (ids || []).map((id) => ((m.pack || []).find((i) => i.id === id) || {}).name).filter(Boolean), q = m.pendingTry && m.pendingTry.req, last = (m.tries || []).at(-1);
   const did = last && (last.at || last.t);
-  const all = [q && { at: m.pendingTry.at, kind: kindOfWork(q.intent, names(q.ids), fire) }, last && { at: did, kind: kindOfWork(last.intent, last.names, fire), ...inHands(last) }, m.strikeAt && { at: m.strikeAt, kind: 'knap' }, m.twistAt && { at: m.twistAt, kind: 'weave' }, m.codeAt && { at: m.codeAt, kind: 'slate' }].filter((x) => x && now - x.at < 40 * 60_000);
+  const all = [q && { at: m.pendingTry.at, kind: kindOfWork(q.intent, names(q.ids), fire) }, last && { at: did, kind: kindOfWork(last.intent, last.names, fire), ...inHands(last), ...(last.sc ? { scene: did } : {}) }, m.strikeAt && { at: m.strikeAt, kind: 'knap' }, m.twistAt && { at: m.twistAt, kind: 'weave' }, m.codeAt && { at: m.codeAt, kind: 'slate' }].filter((x) => x && now - x.at < 40 * 60_000);
   return all.sort((a, b) => b.at - a.at)[0] || null;
 }

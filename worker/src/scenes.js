@@ -1,0 +1,76 @@
+// What a try looked like, for the page to play: what he had in his hands, what he did with it, how often and how hard, and what came of it.
+// All of it is read out of the try itself, after it has been settled. It changes nothing on the island and he is not told of it.
+import { look } from './ropes.js';
+import { handParts } from './handmodels.js';
+import { woodOf } from './points.js';
+const KEEP = 12, BIG = 1800;
+// the first word of doing in what he meant to do says what his hands do
+const ACTS = [
+  ['drill', /\b(drill\w*|spin\w*|spun|twirl\w*|bore|boring)\b/i],
+  ['throw', /\b(throw\w*|threw|hurl\w*|fling\w*|toss\w*)\b/i],
+  ['shoot', /\b(shoot\w*|shot|let (?:it |the arrow |an arrow )?fly)\b/i],
+  ['chop', /\b(chop\w*|fell(?:ing)?|hew\w*)\b/i],
+  ['tap', /\b(tap\w*|knock\w*|rap(?:ping|ped)?|flick\w*|drum on|play)\b/i],
+  ['hit', /\b(hit\w*|strik\w*|struck|bang\w*|whack\w*|beat\w*|hammer\w*|pound\w*|smash\w*|crack\w*|knap\w*|chip\w*|split\w*|break\w*|crush\w*|thump\w*|bash\w*)\b/i],
+  ['tie', /\b(tie|tying|bind\w*|lash\w*|knot\w*|wrap\w*|wind|weav\w*|plait\w*|braid\w*|twist\w*|sew\w*|stitch\w*|thread\w*|coil\w*)\b/i],
+  ['dip', /\b(dip\w*|soak\w*|wet|wash\w*|rins\w*|dunk\w*|float\w*|fill\w*)\b/i],
+  ['scrape', /\b(scrap\w*|shav\w*|carv\w*|whittl\w*|cut\w*|saw\w*|sharpen\w*|trim\w*|notch\w*|peel\w*|strip\w*|slic\w*|scratch\w*|score)\b/i],
+  ['rub', /\b(rub\w*|grind\w*|polish\w*|smooth\w*|smear\w*|spread\w*|paint\w*)\b/i],
+  ['bend', /\b(bend\w*|bent|flex\w*|fold\w*|curl\w*)\b/i],
+  ['pull', /\b(pull\w*|tug\w*|stretch\w*|tear\w*|part(?:ing)?|pluck\w*)\b/i],
+  ['blow', /\b(blow\w*|breathe)\b/i],
+  ['taste', /\b(tast\w*|lick\w*|nibbl\w*|bite|chew\w*|sip\w*|drink\w*|eat\w*)\b/i],
+  ['smell', /\b(smell\w*|sniff\w*)\b/i],
+  ['press', /\b(press\w*|push\w*|squeez\w*|knead\w*|pat|poke\w*|stand on|sit on)\b/i],
+  ['drop', /\b(drop\w*|let (?:it |them )?(?:go|fall))\b/i],
+  ['shake', /\b(shak\w*|rattl\w*)\b/i],
+  ['join', /\b(put|set|fit\w*|push .* into|stand|stack\w*|lean|balance|lay|place|hang)\b/i],
+  ['look', /\b(look\w*|turn\w*|hold\w*|held|feel\w*|listen\w*|weigh\w*|lift\w*|tip\w*|see)\b/i],
+];
+export function actOf(intent) {
+  if (/\bover (?:his|my|a) knee\b/i.test(intent || '')) return 'bend';
+  const s = String(intent || '').replace(/^\W*(?:to|try to|i will|and see)\s+/i, '').split(/\b(?:to see|so that|because|and see|until|in case|hoping)\b/i)[0]; let best = null;
+  for (const [k, re] of ACTS) { const m = s.match(re); if (m && (!best || m.index < best.i)) best = { k, i: m.index }; }
+  return best ? best.k : 'look';
+}
+const COUNT = [[/\bonce\b|\bone (?:hard |light |good |sharp )?(?:tap|knock|blow|hit)\b/i, 1], [/\btwice\b|\btwo times\b/i, 2], [/\b(?:three|3) times\b|\bthree\b (?:\w+ )?(?:taps|knocks|blows|hits)\b/i, 3], [/\b(?:four|five|4|5) times\b/i, 5]];
+export const timesOf = (s) => (COUNT.find(([re]) => re.test(s || '')) || [0, 0])[1];
+export const forceOf = (s) => (/\b(gently|gentle|softly|soft|lightly|light|careful\w*|slowly|a little)\b/i.test(s || '') ? 0.45 : /\b(hard|harder|whack\w*|smash\w*|bash\w*|with all|strong\w*|heav\w*)\b/i.test(s || '') ? 1.35 : 1);
+const plainly = (t) => String(t || '').replace(/\b(?:did|does|do|would|could|has|had|is|was|were)(?: not|n[’']t)\b(?:(?!\b(?:and|but|though)\b)[^.,;])*|\b(?:nothing|never|no|not a|without)\b(?:(?!\b(?:and|but|though)\b)[^.,;])*/gi, ' ');
+// how the thing itself came out of it: only what is said to have happened, and not what did not
+export function endOf(what, made = []) {
+  const s = plainly(what); if (made.length) return 'made';
+  return /\b(broke\w*|snapped|shatter\w*|went to bits|came apart|fell apart|split (?:in|right|apart)|cracked right through|in two|to pieces|tore)\b/i.test(s) ? 'broke' : /\b(crack\w*|dent\w*|chip\w*|split|notch|scratch\w*|flake\w*|marks?)\b/i.test(s) ? 'marked' : /\b(slip\w*|came (?:loose|undone)|let go|fell (?:off|over|out|down)|rolled|slid)\b/i.test(s) ? 'slipped' : 'same';
+}
+export const moodOf = (end, what) => (end === 'made' ? 'proud' : /\b(hurt|stung|burn(?:t|ed) (?:him|his)|sore|bitter|jumped back)\b/i.test(plainly(what)) ? 'ouch' : end === 'broke' || end === 'slipped' || /\b(?:would not|did not) (?:hold|work|stay|catch|light|come|go|break|cut|take)\b/i.test(what || '') ? 'down' : 'curious');
+const mine = (t) => t.replace(/\bhimself\b/gi, 'myself').replace(/\bhis\b/gi, (x) => (x[0] === 'H' ? 'My' : 'my')).replace(/\bhim\b/gi, 'me');
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), end = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`), fits = (t, n) => (t.length <= n ? t : `${t.slice(0, n).replace(/[\s,;:]+\S*$/, '')}…`);
+export const saysBefore = (intent) => { const s = mine(String(intent || '').trim().replace(/^\W*(?:to\s+)/i, '').replace(/^(?:i will|i want to|try to|trying to)\s+/i, '')); return s ? end(fits(`I will ${s.charAt(0).toLowerCase()}${s.slice(1)}`, 150)) : null; };
+// he says only what can be said in his own voice: a sentence that has him in it as "he" is left out, and not turned about
+export const saysAfter = (what) => { const l = String(what || '').split(/(?<=[.!?])\s+/).filter((x) => x.length > 6 && !/\b(he|he'd|he's|mizzle)\b/i.test(x)); return l.length ? cap(fits(mine(l.length > 1 && l[0].length < 60 ? `${l[0]} ${l[1]}` : l[0]), 170)) : null; };
+// a thing as it was at that moment, with its own drawing if that is not too much to keep
+export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = { v: 3, parts: p }; } if (JSON.stringify(o).length > BIG) delete o.model; return o; }
+// which of them is worked, and which he works it with
+export function handsOf(intent, items, on, act = '', other = false) {
+  const bow = items.find((x) => /\bbow\b/i.test(x.name || '')), rest = items.filter((x) => x !== bow);
+  if (bow && act === 'shoot') return { work: bow, tool: rest.find((x) => /\b(arrow|shaft|spear|stick|dart)\b/i.test(x.name || '')) || rest[0] || null };
+  if (act === 'throw') return { work: null, tool: items.find((x) => /\b(spear|javelin|dart|arrow)\b/i.test(x.name || '')) || items[0] || null };
+  if (act === 'drill') { const up = rest.find((x) => /\b(stick|spindle|drill|stem|shaft|rod|twig)\b/i.test(x.name || '')) || rest[0] || null; return { work: rest.find((x) => x !== up) || null, tool: up, ...(bow ? { bow } : {}) }; }
+  const last = (x) => String(x.name || '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).at(-1), tool = (String(intent || '').toLowerCase().match(/\b(?:with|using|against|on|by) (.*)$/) || [])[1] || '';
+  if (on || (other && items.length === 1 && ['hit', 'chop', 'tap', 'scrape', 'rub'].includes(act))) return { work: null, tool: items[0] || null }; // what he works at stands on the island: a tree, a rock, something he made
+  if (items.length < 2) return { work: items[0] || null, tool: null };
+  const by = items.find((x) => last(x) && (tool.split(/,|\b(?:to|and|so|then|until)\b/)[0] || '').includes(last(x))), t = by || items.find((x) => /\b(stone|rock|flake|flint|axe|knife|hammer|blade|spine|needle)\b/i.test(x.name || '')) || items[1];
+  return { work: items.find((x) => x !== t), tool: t };
+}
+const bare = (n) => String(n || '').toLowerCase().replace(/^(a|an|the)\s+/, '');
+// something he made that stands on the island, if that is what he is at
+export const standing = (m, req) => (req.on || []).map((w) => (m.creations || []).find((c) => Number.isFinite(c.x) && (c.id === String(w).toLowerCase() || (c.name && bare(c.name) === bare(w))))).find(Boolean);
+// he goes up to it, near enough to reach
+export function upTo(c, p) { const d = Math.hypot(p.x - c.x, p.z - c.z) || 1; return d > 7 ? {} : { x: Math.round((c.x + ((p.x - c.x) / d) * 1.25) * 100) / 100, z: Math.round((c.z + ((p.z - c.z) / d) * 1.25) * 100) / 100, face: { x: c.x, z: c.z } }; }
+export function sceneOf(m, req, items, verdict, made = []) {
+  const says = req.intent, on = standing(m, req), act = actOf(says), h = handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
+  return { act, n: timesOf(says), hard: forceOf(says), end: e, mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(h.work), tool: asWas(h.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
+}
+// only the last few are kept whole, so that it does not grow
+export const thin = (tries) => { let left = KEEP; const out = []; for (const t of [...tries].reverse()) { if (t && t.sc && left-- <= 0) { const { sc, ...rest } = t; out.push(rest); } else out.push(t); } return out.reverse(); };
+export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => ({ at: t.t, ...t.sc }));
