@@ -1,9 +1,10 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzzd';
-import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzzzd';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzzd';
-import { sheds, leafOn, turned, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzzd';
+import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzze';
+import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzzze';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzze';
+import { sheds, leafOn, turned, buds, catkins, leafShape, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzze';
+import { branches } from './branches.js?v=20261221zzzzzzzzzze';
 export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
@@ -82,10 +83,10 @@ function parts(t) { // everything about one tree standing at its foot, before it
   if (t.kind === 'yew') { P('trunk', 0, 0, 0, w, H, w, 0x7d4431, 0, a0); for (let k = 0; k < 3; k++) { P('limb', Math.cos(k * 2.1) * 0.07 * w, 0, Math.sin(k * 2.1) * 0.07 * w, 0.8, H * 0.9, 0.8, 0x8c4f38, 0.05, k * 2.1 + a0, 0.05); } const c = pick([0x24482f, 0x2a5235, 0x20422c]); for (let k = 0; k < 6; k++) { const a = a0 + k * 1.05, q = k < 5 ? 0.42 : 0; P('blob', Math.cos(a) * q, H * 0.95 + (k === 5 ? 0.45 : 0.08 * (k % 2)), Math.sin(a) * q, 0.78, 0.66, 0.78, c, 0, a); } for (let k = 0; k < 12; k++) { const a = r() * G, y = r() * 0.5; P('wedge', Math.cos(a) * 0.85, H * 0.8 + y, Math.sin(a) * 0.85, 0.034, 0.034, 0.034, 0xc2352d); } }
   if (t.kind === 'oak') { P('trunk', 0, 0, 0, w, H, w, 0x5b4838, 0, a0); for (let k = 0; k < 5; k++) P('limb', Math.cos(k * 1.257) * 0.12 * w, -0.03, Math.sin(k * 1.257) * 0.12 * w, 0.9, 0.24, 0.9, 0x54412f, 0, -k * 1.257, 0.75); for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.72, 0.62, 0.85, 1.0, 0x5b4838); const c = pick([0x4d7a3a, 0x567f3d, 0x466f37]); for (let k = 0; k < 7; k++) { const a = a0 + k * 1.05, q = k < 6 ? 0.62 : 0; P('blob', Math.cos(a) * q, H + (k === 6 ? 0.42 : 0.08 + 0.12 * (k % 2)), Math.sin(a) * q, 0.82, 0.68, 0.82, c, 0, a); } }
   if (t.kind === 'ash') { P('trunk', 0, 0, 0, w, H * 0.85, w, 0x9a9a8c, 0, a0); const c = pick([0x7ea253, 0x88ab5c, 0x769a50]); for (let k = 0; k < 4; k++) { const a = a0 + k * 1.57, l = 0.62 + 0.1 * (k % 2); limb(a, H * 0.62, l, 0.5, 0.75, 0x9a9a8c); const [x, y, z] = tip(a, H * 0.62, l, 0.5); P('blob', x * 1.15, y + 0.12, z * 1.15, 0.62, 0.72, 0.62, c, 0, a); } P('blob', 0, H + 0.12, 0, 0.6, 0.78, 0.6, c); }
-  if (t.kind === 'beech') { // a smooth grey pillar that flares at the foot, long limbs going up, and flat layers of leaves with some of last year's still on the low ones
+  if (t.kind === 'beech') { // a smooth grey pillar that flares at the foot, long limbs going up, and flat layers of leaves
     P('trunk', 0, 0, 0, w, H * 0.96, w * 0.96, 0xa3a7a4, 0, a0); for (let k = 0; k < 4; k++) P('limb', Math.cos(k * 1.57 + a0) * 0.1 * w, -0.02, -Math.sin(k * 1.57 + a0) * 0.1 * w, 1.15, 0.2, 1.15, 0x999d9a, 0, k * 1.57 + a0, 0.55); const c = pick([0x5f8f3e, 0x689a44, 0x588639]);
     for (let k = 0; k < 6; k++) { const a = a0 + k * 1.05, l = 0.66 + 0.1 * (k % 2), y = H * (0.6 + 0.05 * (k % 3)); limb(a, y, l, 0.72, 0.85, 0xa3a7a4); const [x, yy, z] = tip(a, y, l, 0.72); P('blob', x * 1.12, yy + 0.06, z * 1.12, 0.66, 0.4, 0.66, k % 2 ? c : 0x74a34c, 0, a); }
-    P('blob', 0, H + 0.02, 0, 0.8, 0.5, 0.8, c); P('blob', 0.08, H + 0.32, -0.05, 0.56, 0.42, 0.56, 0x74a34c, 0, a0); for (let k = 0; k < 5; k++) { const a = a0 + 0.5 + k * 1.26, [x, y, z] = tip(a, H * 0.55, 0.5, 1.0); P('blob', x, y, z, 0.2, 0.13, 0.2, 0xb9743c, 0, a); } }
+    P('blob', 0, H + 0.02, 0, 0.8, 0.5, 0.8, c); P('blob', 0.08, H + 0.32, -0.05, 0.56, 0.42, 0.56, 0x74a34c, 0, a0); }
   if (t.kind === 'lime') { // a tall round head on a fluted stem, and a ruff of thin red shoots at its foot
     P('trunk', 0, 0, 0, w, H * 0.94, w, 0x77705c, 0, a0); for (let k = 0; k < 9; k++) { const a = a0 + k * 0.7; P('limb', Math.cos(a) * 0.098 * w, 0.02, -Math.sin(a) * 0.098 * w, 0.42, H * 0.7, 0.42, k % 2 ? 0x6a634f : 0x857d67, 0, a, 0.03); }
     for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.66, 0.6, 0.6, 0.8, 0x77705c); const c = pick([0x86ad4a, 0x8fb553, 0x7ca244]); for (let k = 0; k < 6; k++) { const a = a0 + k * 1.05; P('blob', Math.cos(a) * 0.4, H * 0.86 + 0.1 * (k % 2), Math.sin(a) * 0.4, 0.62, 0.62, 0.62, k % 2 ? c : 0x99bd5e, 0, a); } P('blob', 0, H + 0.24, 0, 0.74, 0.76, 0.74, c); P('blob', 0, H * 0.98, 0, 0.86, 0.6, 0.86, c);
@@ -94,39 +95,53 @@ function parts(t) { // everything about one tree standing at its foot, before it
     const top = H * 1.05, deep = Math.min(1.5, H * 0.56), lo = top - deep, stem = top - deep * 0.42, wide = (y) => w * (1.02 - 0.37 * (y / stem)); P('trunk', 0, 0, 0, w, stem, w, 0xe9e6dc, 0, a0); P('limb', 0, stem - 0.02, 0, w * 1.78, deep * 0.44, w * 1.78, 0xdcd8cb, 0, a0);
     for (let y = 0.12, k = 0; y < stem - 0.12; y += 0.17 + 0.06 * (k % 3), k++) P('ring', 0, y, 0, wide(y), 1 + (k % 3), wide(y), 0x3a3632, 0, r() * G);
     const c = pick([0x9dc05f, 0xa9c866, 0x93b657]), n = 9; for (let k = 0; k < n; k++) { const u = k / (n - 1), a = a0 + k * 2.4, y = lo + 0.2 + u * (deep - 0.14), q = k === n - 1 ? 0 : 0.38 * Math.sin(Math.PI * (0.28 + 0.62 * u)), z = 0.36 + 0.16 * Math.sin(Math.PI * (0.25 + 0.6 * u)); if (q > 0.1) limb(a, y - 0.3, 0.42, 0.75, 0.55, 0xcfcabb); P('blob', Math.cos(a) * q, y, -Math.sin(a) * q, z, z * 1.12, z, c, 0, a); for (let j = 0; j < 2; j++) { const b = a + (j - 0.5) * 1.1; if (q > 0.1) P('strand', Math.cos(b) * (q + z * 0.4), y + 0.02, -Math.sin(b) * (q + z * 0.4), 0.7, 0.36 + 0.14 * r(), 0.7, c); } } }
-  if (t.kind === 'hazel') { const c = pick([0x86ab52, 0x7da24c, 0x90b25a]); for (let k = 0; k < 8; k++) { const a = a0 + k * 0.785, lean = 0.14 + 0.16 * (k % 3) / 2; P('limb', Math.cos(a) * 0.09, 0, -Math.sin(a) * 0.09, 0.62, H * (0.9 + 0.12 * (k % 2)), 0.62, k % 2 ? 0x8b7253 : 0x9a8060, 0, a, -lean); const [x, y, z] = tip(a, 0, H, lean); if (k % 2) P('blob', x * 1.1, y * 0.96, z * 1.1, 0.5, 0.44, 0.5, c, 0, a); } P('blob', 0, H + 0.14, 0, 0.55, 0.46, 0.55, c); for (let k = 0; k < 10; k++) { const a = r() * G; P('strand', Math.cos(a) * 0.52, H * 0.92 + r() * 0.2, Math.sin(a) * 0.52, 0.9, 0.17, 0.9, 0xd8c765); } }
+  if (t.kind === 'hazel') { const c = pick([0x86ab52, 0x7da24c, 0x90b25a]); for (let k = 0; k < 8; k++) { const a = a0 + k * 0.785, lean = 0.14 + 0.16 * (k % 3) / 2; P('limb', Math.cos(a) * 0.09, 0, -Math.sin(a) * 0.09, 0.62, H * (0.9 + 0.12 * (k % 2)), 0.62, k % 2 ? 0x8b7253 : 0x9a8060, 0, a, -lean); const [x, y, z] = tip(a, 0, H, lean); if (k % 2) P('blob', x * 1.1, y * 0.96, z * 1.1, 0.5, 0.44, 0.5, c, 0, a); } P('blob', 0, H + 0.14, 0, 0.55, 0.46, 0.55, c); }
   if (t.kind === 'willow') { P('trunk', 0, 0, 0, w, H, w, 0x7f7462, 0, a0); for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.75, 0.55, 0.8, 0.8, 0x7f7462); const c = pick([0xa9ba72, 0x9fb169, 0xb2c17c]); for (let k = 0; k < 5; k++) { const a = a0 + k * 1.57, q = k < 4 ? 0.4 : 0; P('blob', Math.cos(a) * q, H + (k === 4 ? 0.34 : 0.14), Math.sin(a) * q, 0.68, 0.46, 0.68, c, 0, a); } for (let k = 0; k < 26; k++) { const a = a0 + k * 0.2417, q = 0.5 + 0.1 * (k % 3); P('strand', Math.cos(a) * q, H + 0.06 - 0.06 * (k % 3), Math.sin(a) * q, 1, 0.75 + 0.4 * ((k * 7) % 5) / 5, 1, k % 2 ? c : 0x93a660); } }
   return out;
 }
 export function makeTrees(THREE, scene, windy = null) {
   const up = (g) => { g.translate(0, 0.5, 0); return g; };
-  const geos = { trunk: up(new THREE.CylinderGeometry(0.085, 0.135, 1, 14)), limb: up(new THREE.CylinderGeometry(0.028, 0.048, 1, 6)), blob: leafy(THREE, [[0, 0, 0, 0.6]], 84, 0.15, 3), cone: lit(THREE, new THREE.ConeGeometry(0.55, 0.95, 16, 3), 0.62, 1.12), strand: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), ring: new THREE.CylinderGeometry(0.1335, 0.1345, 0.022, 9, 1, true, 0, 2.2), stump: up(new THREE.CylinderGeometry(0.125, 0.14, 1, 11)), face: new THREE.CylinderGeometry(0.112, 0.112, 1, 11), wedge: new THREE.SphereGeometry(1, 9, 6) };
+  const geos = { trunk: up(new THREE.CylinderGeometry(0.085, 0.135, 1, 14)), limb: up(new THREE.CylinderGeometry(0.028, 0.048, 1, 6)), blob: leafy(THREE, [[0, 0, 0, 0.6]], 84, 0.15, 3), cone: lit(THREE, new THREE.ConeGeometry(0.55, 0.95, 16, 3), 0.62, 1.12), strand: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), ring: new THREE.CylinderGeometry(0.1335, 0.1345, 0.022, 9, 1, true, 0, 2.2), stump: up(new THREE.CylinderGeometry(0.125, 0.14, 1, 11)), face: new THREE.CylinderGeometry(0.112, 0.112, 1, 11), wedge: new THREE.SphereGeometry(1, 9, 6), twig: up(new THREE.CylinderGeometry(0.72, 1, 1, 5, 1, true)), bud: new THREE.OctahedronGeometry(1), leaf: leafShape(THREE) };
   for (const k of Object.keys(geos)) if (!geos[k].attributes.color) white(THREE, geos[k]);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true, side: THREE.DoubleSide }), airy = {}, look = new Map(TREES.map((t) => [t.id, parts(t)])); if (windy) for (const k of Object.keys(AIR)) airy[k] = windy(mat.clone(), AIR[k]);
   const m = new THREE.Matrix4(), tm = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), col = new THREE.Color(), col2 = new THREE.Color();
-  let near = 1, meshes = [], state = {}, sig = null, first = true, season = -1; const falling = new Map();
-  // the ones that shed: their leaves turn, thin out and are gone, and the twigs that carried them show; the thin hanging twigs of two of them stay, bare
-  const mixc = (a, b, k) => col.set(a).lerp(col2.set(b), Math.min(1, Math.max(0, k))).getHex(), TWIG = { willow: 0xb59a4a, birch: 0x5a3f3a }, KEPT = new Set([0xb9743c, 0xd8c765]), sixHours = (now) => Math.floor((now > 1e11 ? now : Date.now()) / 21600_000);
-  function crown(t, all, when, add) {
-    const on = leafOn(t.kind, when), turn = turned(t.kind, when), bark = all[0].c;
-    for (const x of all) {
-      if ((x.geo !== 'blob' && x.geo !== 'strand') || KEPT.has(x.c)) { add(t, x, 1); continue; }
-      if (x.geo === 'strand') { const f = 0.45 + 0.55 * on; add(t, { ...x, sx: x.sx * f, sz: x.sz * f, c: mixc(mixc(x.c, AUTUMN[t.kind], turn), TWIG[t.kind] || 0x6a5a48, 1 - on) }, 1); continue; }
-      if (on > 0.04) { const f = 0.45 + 0.55 * on; add(t, { ...x, sx: x.sx * f, sy: x.sy * f, sz: x.sz * f, c: mixc(x.c, AUTUMN[t.kind], turn) }, 1); }
-      if (on < 0.97) { const R = 0.6 * x.sx, n = x.sx > 0.3 ? 11 : 2; for (let j = 0; j < n; j++) add(t, { geo: 'limb', x: x.x, y: x.y - 0.27 * x.sy, z: x.z, sx: 0.32, sy: R * (1.15 + 0.35 * ((j * 7) % 3) / 3), sz: 0.32, c: j % 2 ? bark : mixc(bark, 0x2a221c, 0.3), ry: (x.ry || 0) + j * 2.4, rz: -(0.2 + 0.85 * ((j * 3) % 5) / 5) }, 1); }
-    }
+  let near = 1, meshes = [], state = {}, sig = null, first = true, season = -1; const falling = new Map(), stood = { at: -1, of: new Map() };
+  // the ones that shed: their leaves turn, come away the thick of it first and then one by one until there is none, and the bare wood under them shows (branches.js). In spring buds, then leaves
+  const mixc = (a, b, k) => col.set(a).lerp(col2.set(b), Math.min(1, Math.max(0, k))).getHex(), sixHours = (now) => Math.floor((now > 1e11 ? now : Date.now()) / 21600_000), wood = new Map();
+  const TWIG = { willow: 0xb59a4a, birch: 0x5a3f3a }, BUD = { ash: 0x2a2624, lime: 0xa23f36, beech: 0x9a6238, oak: 0x94663c, birch: 0x7a5a3c, hazel: 0x8f9a4c, willow: 0xb08a3c }, YOUNG = 0xa4c659, some = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  function crown(t, all, when, size, add) {
+    const on = leafOn(t.kind, when), turn = turned(t.kind, when), leafC = (all.find((x) => x.geo === 'blob') || {}).c, small = 1 / t.s; if (on < 0.98 && !wood.has(t.id)) wood.set(t.id, branches(t.kind, t.id, all)); const B = wood.get(t.id);
+    all.forEach((x, i) => {
+      if (x.geo === 'blob') { if (on > 0.8 + 0.17 * some(i, 3)) add(t, { ...x, c: mixc(x.c, AUTUMN[t.kind], turn) }, size); }
+      else if (x.geo === 'strand') { if (on > 0.8 + 0.17 * some(i, 5)) add(t, { ...x, c: mixc(x.c, AUTUMN[t.kind], turn) }, size); }
+      else if (i === 0 && on < 0.98) add(t, { ...x, sy: x.sy * B.stop }, size); else add(t, x, size);
+    });
+    if (on > 0.98) return;
+    const [bud, green] = buds(t.kind, when), [tail, gold] = catkins(t.kind, when);
+    for (const x of B.wood) add(t, x, size);
+    B.tips.forEach(({ p: [x, y, z], d }, i) => {
+      const R = (k) => some(i + 1, k), a = R(1) * G;
+      if (TWIG[t.kind]) { const long = t.kind === 'willow' ? 0.35 + 0.5 * R(2) : 0.12 + 0.2 * R(2); add(t, { geo: 'strand', x, y, z, sx: 0.24, sy: Math.min(long, y - 0.12), sz: 0.24, c: mixc(TWIG[t.kind], turn > 0 ? AUTUMN[t.kind] : leafC, on) }, size); }
+      if (bud && on < 0.6) { const b = (0.009 + 0.011 * bud) * small ** 0.5, c = mixc(BUD[t.kind], YOUNG, green); for (let k = 0; k < 2; k++) add(t, { geo: 'bud', x: x - d[0] * 0.07 * k, y: y - d[1] * 0.07 * k, z: z - d[2] * 0.07 * k, sx: b, sy: b * 1.9, sz: b, ry: Math.atan2(-d[2], d[0]), rz: -Math.acos(Math.max(-1, Math.min(1, d[1]))), c }, size); }
+      if (tail > 0.02 && t.kind === 'hazel' && R(4) < 0.6) for (let k = 0; k < 2; k++) add(t, { geo: 'strand', x: x + 0.02 * k, y, z: z - 0.015 * k, sx: 0.5, sy: (0.05 + 0.13 * tail) * (0.8 + 0.4 * R(5 + k)), sz: 0.5, c: mixc(0x8f7d55, 0xe0cc58, gold) }, size);
+      if (tail > 0.02 && t.kind === 'willow') for (let k = 0; k < 2; k++) add(t, { geo: 'bud', x: x + 0.012, y: y - 0.1 - 0.13 * k, z, sx: 0.017 * tail, sy: 0.03 * tail, sz: 0.017 * tail, c: mixc(0xd9dad4, 0xe6d35a, gold) }, size);
+      for (let k = 0; k < 8; k++) if (on > 0.02 + 0.85 * R(10 + k)) { const u = 0.045 * k, open = Math.min(1, 0.4 + on), l = 0.125 * small ** 0.4 * (0.75 + 0.5 * R(20 + k)) * (turn > 0 ? 1 : open); add(t, { geo: 'leaf', x: x - d[0] * u + 0.13 * (R(30 + k) - 0.5), y: y - d[1] * u - 0.02, z: z - d[2] * u + 0.13 * (R(40 + k) - 0.5), sx: l * (t.kind === 'willow' ? 0.45 : 1), sy: l, sz: l * (t.kind === 'willow' ? 1.5 : 1), rx: 0.5 + 0.9 * R(50 + k), ry: a + k * 1.7, c: mixc(mixc(leafC, YOUNG, turn > 0 ? 0 : 1 - on), AUTUMN[t.kind], turn) }, size); }
+    });
   }
   // a pine or a yew out in the open has branches down to the ground, so he keeps further off; in the wood they start over his head
   const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (!t.big && (t.kind === 'yew' || t.kind === 'pine') ? 0.35 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
   const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id, top: t.y + t.tall + 0.5 * t.s })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
   function draw(now) {
-    const lists = {}; const add = (t, part, size, tilt, dir) => { // tilt: how far over it has gone, toward dir
+    let lists = {}; const add = (t, part, size, tilt, dir) => { // tilt: how far over it has gone, toward dir
       const z = size * t.s; tm.compose(p.set(t.x, t.y - 0.02, t.z), tilt ? q.setFromAxisAngle(ax.set(Math.cos(dir), 0, -Math.sin(dir)), tilt) : q.identity(), s.set(z, z, z));
-      m.compose(p.set(part.x, part.y, part.z), q2.setFromEuler(e.set(part.rx || 0, part.ry || 0, part.rz || 0, 'YXZ')), s.set(part.sx, part.sy, part.sz)); (lists[part.geo] = lists[part.geo] || []).push([tm.clone().multiply(m), part.c]); };
+      m.compose(p.set(part.x, part.y, part.z), q2.setFromEuler(e.set(part.rx || 0, part.ry || 0, part.rz || 0, 'YXZ')), s.set(part.sx, part.sy, part.sz)); (lists[part.geo] = lists[part.geo] || []).push([tm.clone().multiply(m), part.c]); }, when = now > 1e11 ? now : Date.now(), at6 = sixHours(when);
+    if (stood.at !== at6) { stood.at = at6; stood.of.clear(); }
+    // a crown standing as it was is not worked out again: there are thousands of twigs, and a tree coming down is drawn many times over
+    const stand = (t, all) => { let had = stood.of.get(t.id); if (!had) { const was = lists; lists = {}; crown(t, all, when, 1, add); had = lists; lists = was; stood.of.set(t.id, had); } for (const [g, l] of Object.entries(had)) { const to = lists[g] = lists[g] || []; for (const x of l) to.push(x); } };
     for (const t of TREES) {
       const S = state[t.id], K = KINDS[t.kind], all = look.get(t.id);
       if (!S || !S.down) {
-        if (sheds(t.kind)) crown(t, all, now > 1e11 ? now : Date.now(), add); else for (const x of all) add(t, x, 1);
+        if (sheds(t.kind)) stand(t, all); else for (const x of all) add(t, x, 1);
         if (S && S.cut > 0.02) { const d = 0.135 * K.wide, a = S.side || 0, k = Math.min(1, S.cut); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.52, y: 0.3 / t.s + 0.1, z: Math.cos(a) * d * 0.52, sx: d * 0.6, sy: 0.03 + 0.1 * k, sz: d * 0.6, c: K.heart }, 1); }
         if (S && S.bare) { const a = (S.side || 0) + 0.9, d = 0.12 * K.wide; add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.62, y: 0.62, z: Math.cos(a) * d * 0.62, sx: d * 0.75, sy: 0.2, sz: d * 0.75, c: K.heart }, 1); }
         if (S && S.low) { const a = S.low.side || 0, d = 0.135 * K.wide, n = Math.min(3, S.low.n || 1); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.56, y: 0.13 + 0.03 * n, z: Math.cos(a) * d * 0.56, sx: d * 0.62, sy: 0.07 + 0.035 * n, sz: d * 0.62, c: K.under || 0x8a5a38 }, 1); } // the bark is off low down, and what was under it is darker and redder than the wood
@@ -136,9 +151,9 @@ export function makeTrees(THREE, scene, windy = null) {
       const h = 0.24 / t.s; if (t.kind === 'hazel') for (let k = 0; k < 7; k++) add(t, { geo: 'stump', x: Math.cos(k * 0.9) * 0.1, y: 0, z: Math.sin(k * 0.9) * 0.1, sx: 0.3, sy: h * (0.7 + 0.1 * (k % 3)), sz: 0.3, c: K.heart }, 1);
       else { add(t, { geo: 'stump', x: 0, y: 0, z: 0, sx: K.wide, sy: h, sz: K.wide, c: all[0].c }, 1); add(t, { geo: 'face', x: 0, y: h, z: 0, sx: K.wide, sy: 0.012, sz: K.wide, c: K.heart }, 1); }
       const f = falling.get(t.id), u = f ? Math.min(1, (now - f) / 1900) : 1, tilt = 1.53 * u * u, dir = S.dir || 0, left = S.logs0 ? S.logs / S.logs0 : 0;
-      if (left > 0) { const leafy = u < 1 || now - S.down < 40 * 3600_000; for (const x of all) { const wood = x.geo === 'trunk' || x.geo === 'limb' || x.geo === 'ring'; if (!wood && (!leafy || left < 1)) continue; if (x.geo === 'ring' && x.y > (K.h + t.up) * left) continue; if (x.geo === 'limb' && left < 1) continue; add(t, { ...x, x: x.x, y: x.y + 0.14, ...(x.geo === 'trunk' ? { sy: x.sy * left } : {}), ...(!wood && u >= 1 ? { sx: x.sx * 0.8, sy: x.sy * 0.8, sz: x.sz * 0.55 } : {}) }, 1, tilt, dir); } }
+      if (left > 0) { const had = S.down > 1e11 ? S.down : when, bareNow = sheds(t.kind) && leafOn(t.kind, had) < 0.6, leafy = (u < 1 || now - S.down < 40 * 3600_000) && !bareNow; if (bareNow && left >= 1) { if (!wood.has(t.id)) wood.set(t.id, branches(t.kind, t.id, all)); for (const x of wood.get(t.id).wood) add(t, { ...x, y: x.y + 0.14 }, 1, tilt, dir); } for (const x of all) { const solid = x.geo === 'trunk' || x.geo === 'limb' || x.geo === 'ring'; if (!solid && (!leafy || left < 1)) continue; if (x.geo === 'ring' && x.y > (K.h + t.up) * left) continue; if (x.geo === 'limb' && left < 1) continue; add(t, { ...x, x: x.x, y: x.y + 0.14, ...(x.geo === 'trunk' ? { sy: x.sy * left * (bareNow && left >= 1 ? wood.get(t.id).stop : 1) } : {}), ...(!solid && u >= 1 ? { sx: x.sx * 0.8, sy: x.sy * 0.8, sz: x.sz * 0.55 } : {}) }, 1, tilt, dir); } }
       // it comes again: shoots from the root, or a seedling beside it
-      if (S.grown > 0.03) { const o = { ...t, x: t.x + (S.seedling ? 0.45 : 0), z: t.z + (S.seedling ? 0.3 : 0) }; for (const x of all) add(o, x, Math.max(0.1, S.grown)); }
+      if (S.grown > 0.03) { const o = { ...t, x: t.x + (S.seedling ? 0.45 : 0), z: t.z + (S.seedling ? 0.3 : 0) }; const z = Math.max(0.1, S.grown); if (sheds(t.kind)) crown(o, all, when, z, add); else for (const x of all) add(o, x, z); }
     }
     for (const x of meshes) { scene.remove(x); x.dispose(); } meshes = [];
     for (const [geo, l] of Object.entries(lists)) { const im = new THREE.InstancedMesh(geos[geo], airy[geo] || mat, l.length); l.forEach(([mm, c], i) => { im.setMatrixAt(i, mm); im.setColorAt(i, col.set(c)); }); im.frustumCulled = false; scene.add(im); meshes.push(im); }
