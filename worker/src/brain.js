@@ -46,6 +46,7 @@ import * as joined from './joined.js';
 import * as points from './points.js';
 import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { asFeel } from './feel.js';
+import { asLook, lookLines } from './look.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import { noticeLines, upNow } from './notice.js';
 import { dialWish } from './spots.js';
@@ -621,7 +622,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(homeLine(m));
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
-  for (const l of foundLines(m)) parts.push(l);
+  for (const l of [...foundLines(m), ...lookLines(m, now)]) parts.push(l);
   for (const l of [...mudwork.mudLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of timber.treeLines(sim, m, now)) parts.push(l);
@@ -1722,7 +1723,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const next = { ...sim }, over = life.ashore(sim.pos);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
-  if (r.intents.length) { r.intents = noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = r.intents; }
+  if (r.intents.length) { r.intents = asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = r.intents; }
   if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
@@ -1737,7 +1738,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: mind.clip(x, 200).replace(/"/g, "'") })), ...(next.queue || [])];
   }
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
-  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => (/^feel:/.test(i.hold || '') ? 'touch' : i.a) + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
+  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => (i.was || (/^feel:/.test(i.hold || '') ? 'touch' : i.a)) + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
   let events = m.events;
   const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
   let name = m.name;

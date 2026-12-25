@@ -4696,4 +4696,24 @@ test('making things and playing ease his loneliness, less and less the better he
 test('when he would like company he remembers the ones he knows, and is not told what to do about it', async () => {
   const Fr = await import('./src/friends.js'); let T = T0; for (; life.visitorAt(T, 1337); T += 60_000); const sim = (social) => ({ ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }), m = (bond) => ({ ...brain.emptyMind(), folk: { toad: { visits: 4, bond, moments: [], last: T - 20 * 3600_000 } } });
   const l = Fr.missedLines(sim(20), m(30), T); assert.equal(l.length, 1); assert.match(l[0], /toad with the yellow stripe/); assert.doesNotMatch(l[0], /\b(should|could|try|bond|\d+)\b/); assert.deepEqual(Fr.missedLines(sim(70), m(30), T), []); assert.deepEqual(Fr.missedLines(sim(20), m(10), T), []);
+test('going to look at a thing that lies out is really looking at it: he sees it, and knows afterwards that he has', async () => {
+  const { asLook, lookStep, lookLines } = await import('./src/look.js'), { worldStep } = await import('./src/worldstep.js'), { KINDS } = await import('./src/fungi.js'), { lookOver } = await import('./src/watcher.js'), K = KINDS.find((k) => k.id === 'lilac'), T = Date.UTC(2026, 11, 25, 1, 21);
+  const thing = { id: 'w9', of: 'fungus-lilac', fungus: 'lilac', name: K.name, note: K.note, model: { v: 1, parts: K.model }, x: 8.58, z: 2.19, y: 0, place: 'hill', at2: 'by the hill', at: T - 6 * 3600_000, up: T - 6 * 3600_000, goneAt: T + 60 * 3600_000, wild: true };
+  const sim = { ...life.initialState(T, 1337), t: T, pos: { x: life.HOME.x, z: life.HOME.z }, needs: { belly: 74, rest: 86, social: 60, curiosity: 90, comfort: 80 } }, m = { ...brain.emptyMind(), started: 1, out: [thing] }, go = [{ a: 'go', place: 'hill' }];
+  // his own words, from that night
+  const said = 'The violet mushrooms by the hill are close enough to look at without going near the water. I will go and look at them from every side, and I will not taste one tonight.';
+  const q = asLook(sim, m, go, said); assert.equal(q[0].hold, 'look:w9'); assert.match(q[0].doing, /looking closely at the three stout violet mushrooms/); assert.ok(Math.hypot(q[0].x - thing.x, q[0].z - thing.z) < 1.3);
+  for (const t of ['I will go up the hill and see the sky.', 'The violet mushrooms can wait until I have looked at the pot.', 'I have looked at the violet mushrooms.', '']) assert.deepEqual(asLook(sim, m, go, t), go, t);
+  assert.deepEqual(asLook(sim, m, [{ a: 'go', place: 'pond' }], said), [{ a: 'go', place: 'pond' }]); assert.deepEqual(asLook(sim, { ...m, out: [] }, go, said), go);
+  // the whole way through: he thinks, walks there, looks, and the next thought knows it
+  net({ model: () => ({ status: 200, body: okBody(reply(said, 'go hill')) }) });
+  let s = await brain.think(sim, m, T, 3, {}, env()); assert.deepEqual(s.m.thoughts.at(-1).plan, ['go hill']); s = { sim: s.sim, m: s.m };
+  const walk = (from, to) => { for (let t = from; t < to; t += 20_000) s = worldStep(s.sim, s.m, t, { rnd: () => 0.99 }); }; walk(T + 20_000, T + 5 * 60_000);
+  const looks = () => s.m.events.filter((e) => /^looked closely at the three stout violet mushrooms/.test(e.label)); assert.equal(looks().length, 1); assert.match(looks()[0].text, /gills are thin and crowded/); assert.doesNotMatch(`${looks()[0].label} ${looks()[0].text}`, /\b(safe|eat|good|poison\w*|taste)\b/i);
+  const told = brain.buildPrompt(s.sim, s.m, T + 5 * 60_000, 3, {}, env()).user; assert.match(told, /You have done this:\n- \[w9\] three stout violet mushrooms, by the hill, just now\. .*gills are thin/);
+  // again, and nothing about them has changed: he is told that too, and the watcher does not call it something never done
+  const T2 = T + 6 * 60_000; s = { sim: { ...s.sim, act: null, queue: asLook(s.sim, s.m, go, said) }, m: s.m }; walk(T2, T2 + 4 * 60_000); assert.equal(looks().length, 2); assert.match(looks()[1].label, /all as it was before/); assert.match(lookLines(s.m, T2 + 4 * 60_000)[0], /2 times, and it was the same each time/);
+  assert.ok(!lookOver(s.sim, { ...s.m, thoughts: [0, 1, 2, 3, 4].map((i) => ({ at: T - 3600_000 + i * 900_000, text: said })) }, T + 10 * 60_000).some((x) => /^stuck:/.test(x.key)));
+  assert.deepEqual(lookLines({ ...s.m, out: [] }, T2), []); assert.equal(lookStep({ ...s.sim, act: null }, s.m, T2), s.m);
+  for (const k of KINDS) assert.ok(k.close && !/\b(safe|eat\w*|good|bad|poison\w*|kill\w*)\b/i.test(k.close), k.id);
 });
