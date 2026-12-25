@@ -5447,3 +5447,16 @@ test('Quill goes round walls on every walk, past Mizzle too, never doubles back 
 test('along the hedge Quill forages out of doors, not inside the cafe', () => {
   for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
 });
+
+test('how much fur there is under him counts, it is only ever as much as he found, and an owl lump gives some', async () => {
+  const F = await import('./src/fur.js'), Bd = await import('./src/bedding.js'), W = await import('./src/warmth.js'), H = life.HOME, T = Date.parse('2026-12-25T18:00:00Z'), req = (intent, ids = []) => ({ intent, ids }), real = (id, x) => ({ id, ...x, ...x.kept });
+  const lump = { id: 'w4', name: 'a grey felty lump', wet: 20 }, apart = F.work(req('pull it apart to see what is inside'), [lump], 2), f = real('a', apart.made[0]); assert.equal(apart.made.length, 2); assert.equal(F.work(req('pull it apart'), [lump], 0).made.length, 1, 'no hand free for the bones'); assert.ok(f.matted);
+  const clean = F.work(req('shake and tease the clots open'), [f]).made[0], c = real('c', clean); assert.ok(c.bulk > f.bulk && !c.matted); assert.equal(F.work(req('shake it clean'), [{ ...f, wet: 90 }]).made.length, 0); assert.equal(F.work(req('wash it'), [f], 1, true).made[0].wet, 100);
+  const tuft = { id: 'w2', name: 'a tuft of brown fur', wet: 10 }, heap = real('h', F.work(req('roll them together into one pad'), [c, { ...c, id: 'd' }, tuft]).made[0]); assert.ok(Math.abs(heap.bulk - 1.15) < 0.01, 'as much as went in'); assert.equal(F.work(req('twist it into a thread'), [f]), null); assert.equal(F.work(req('lay them on the floor where I sleep'), [c, tuft]), null, 'laying is only laying');
+  const at = { x: Bd.spotIn('bed', tuft, [], []).x, z: Bd.spotIn('bed', tuft, [], []).z, y: 0.05, place: 'burrow' }, warm = (...l) => Bd.bedWarmth({ out: l.map((i) => ({ ...i, ...at })) }), mat = { id: 'p24', name: 'a flat mat of crisp oak leaves', wet: 12 };
+  assert.ok(warm(tuft) > 0 && warm(tuft) < 0.5); assert.ok(warm(mat) > 3 * warm(tuft)); assert.ok(warm(heap) > warm(mat)); assert.equal(warm(heap, mat, { ...heap, id: 'h2' }), 4.5); assert.equal(warm({ ...tuft, wet: 90 }), 0);
+  const judged = Bd.measured([tuft], { pack: [{ id: 'p9', name: 'a thick heap of brown fur' }], out: [] }); assert.equal(judged.pack[0].bulk, 0.15, 'nobody makes a heap out of a tuft'); assert.equal(Bd.measured([tuft], { pack: [tuft, { id: 'p9', name: 'a heap of dry moss' }] }).pack[1].bulk, undefined);
+  const lines = (...l) => W.warmthLines({ ...life.initialState(T, 1337), t: T, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'snow', tempC: 1, windKmh: 5 } }, { ...brain.emptyMind(T), warm: 50, out: l.map((i) => ({ ...i, ...at })) }, T).join(' ');
+  assert.match(lines(tuft), /One small part of your belly/); assert.match(lines(mat), /some still comes up/); assert.match(lines(mat, heap), /do not feel the cold of the earth/); assert.match(lines(), /bare earth/);
+  let o = { out: [], pack: [] }; for (let i = 0; i < 9; i++) { const p = Bd.spotIn('bed', { id: `t${i}`, name: tuft.name }, o.out, []); o.out.push({ id: `t${i}`, name: tuft.name, wet: 5, ...p, place: 'burrow' }); } assert.equal(Bd.underHim(o).length, 9, 'nine small things all fit under him');
+});
