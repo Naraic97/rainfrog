@@ -90,13 +90,14 @@ function build(THREE, scene, sky) {
   // ---- the red towers: earth carried up a mouthful at a time, ribbed and knobbly, and one old one broken open ----
   const T0 = P.mounds, outA = Math.atan2(T0.z - ISLE.z, T0.x - ISLE.x), trails = [];
   {
+    // where the outside of one is, at a height and an angle
+    const skin = (seed, a, y) => { const rib = 1 + 0.2 * (1 - y) * Math.sin(a * 5 + seed + y * 2) + 0.09 * Math.sin(a * 11 + y * 13 + seed) + 0.05 * Math.sin(y * 31 + a * 3), r = 0.46 * Math.pow(Math.max(0, 1 - y), 0.62) * rib + 0.12 * Math.pow(1 - y, 6); return [Math.cos(a) * r + 0.07 * Math.sin(y * 3 + seed), Math.sin(a) * r + 0.05 * Math.sin(y * 4 + seed * 2)]; };
     // cut: how much of it is left standing (1 is all of it). Its foot is at 0 and it is one high and about one wide
     const tower = (seed, cut = 1) => {
       const g = new THREE.CylinderGeometry(1, 1, 1, 30, 26, true), p = g.attributes.position, c = new Float32Array(p.count * 3), k0 = new THREE.Color(), k1 = new THREE.Color(0x6e3a26);
       for (let i = 0; i < p.count; i++) {
         const u = p.getY(i) + 0.5, a = Math.atan2(p.getZ(i), p.getX(i)), y = u * cut * (cut < 1 ? 1 - 0.22 * u * (1 + Math.sin(a * 2 + seed)) * 0.5 - 0.05 * u * Math.sin(a * 7) : 1);
-        const rib = 1 + 0.2 * (1 - y) * Math.sin(a * 5 + seed + y * 2) + 0.09 * Math.sin(a * 11 + y * 13 + seed) + 0.05 * Math.sin(y * 31 + a * 3), r = 0.46 * Math.pow(Math.max(0, 1 - y), 0.62) * rib + 0.12 * Math.pow(1 - y, 6);
-        p.setXYZ(i, Math.cos(a) * r + 0.07 * Math.sin(y * 3 + seed), y, Math.sin(a) * r + 0.05 * Math.sin(y * 4 + seed * 2)); k0.set(0xa85c3a).lerp(k1, 0.5 + 0.5 * Math.sin(a * 11 + y * 13 + seed)).multiplyScalar(0.82 + 0.25 * y); c.set([k0.r, k0.g, k0.b], i * 3);
+        const [x, z] = skin(seed, a, y); p.setXYZ(i, x, y, z); k0.set(0xa85c3a).lerp(k1, 0.5 + 0.5 * Math.sin(a * 11 + y * 13 + seed)).multiplyScalar(0.82 + 0.25 * y); c.set([k0.r, k0.g, k0.b], i * 3);
       }
       g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
     };
@@ -104,7 +105,7 @@ function build(THREE, scene, sky) {
     // the angles are counted from the way that looks out to sea, so the side he comes from is left open
     const towers = [[0.1, 2.2, 2.7, 1.5, 1], [1.05, 2.5, 1.9, 1.25, 1], [-0.85, 2.35, 1.5, 1.05, 1], [1.95, 2.1, 0.8, 0.7, 1], [-1.75, 2.0, 1.75, 1.3, 0.5]].map(([a, r, h, w, cut], i) => {
       const q0 = pos(a, r), y = heightAt(q0.x, q0.z) - 0.06, o = new THREE.Mesh(tower(i * 1.7 + 1, cut), mudM); o.position.set(q0.x, y, q0.z); o.scale.set(w, h, w); o.rotation.y = i * 1.3; o.castShadow = true; G.add(o);
-      if (cut === 1) for (let k = 0; k < 9; k++) { const u = 0.18 + ((k * 0.37) % 0.6), b = k * 2.4, rr = 0.46 * Math.pow(1 - u, 0.62) * w * 1.02; holes.push({ x: q0.x + Math.cos(b) * rr, y: y + u * h, z: q0.z + Math.sin(b) * rr, sx: 0.028 + rand() * 0.018 }); }
+      if (cut === 1) for (let k = 0; k < 9; k++) { const u = 0.18 + ((k * 0.37) % 0.6), [sx, sz] = skin(i * 1.7 + 1, k * 2.4, u), C = Math.cos(i * 1.3), S = Math.sin(i * 1.3), d = 0.028 + rand() * 0.018, f = w - (d * 0.55) / Math.hypot(sx, sz); holes.push({ x: q0.x + (sx * C + sz * S) * f, y: y + u * h, z: q0.z + (sz * C - sx * S) * f, sx: d }); }
       else { // the rooms inside the old one, and what has come off it
         for (let k = 0; k < 14; k++) { const b = k * 2.4, rr = Math.sqrt(k / 14) * 0.3 * w; holes.push({ x: q0.x + Math.cos(b) * rr, y: y + h * cut * 0.66, z: q0.z + Math.sin(b) * rr, sx: 0.05 + rand() * 0.04, sy: 0.05 }); }
         const floor = new THREE.Mesh(new THREE.CircleGeometry(0.4 * w, 20), std(0x7a4229)); floor.rotation.x = -Math.PI / 2; floor.position.set(q0.x, y + h * cut * 0.66, q0.z); G.add(floor);
