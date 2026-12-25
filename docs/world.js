@@ -234,7 +234,7 @@ let radioNow = null; // what is on the radio he listens to, for dancing
 const frogNotes = makeNotes(THREE, scene, 4, 0.6), quillNotes = makeNotes(THREE, scene, 4, 0.6);
 // the burrow is his home (home.js); asleep, he settles down on his bed in there
 const home = makeHome(THREE, scene), bedAt = life.homeSpot('bed'), burrowC = life.HOME;
-let sleepIn = 0, benchLift = 0, liveDream = null;
+let sleepIn = 0, lieIn = 0, lieUp = 0, benchLift = 0, liveDream = null;
 const isle = makeIsle(THREE, scene, sky, { own: (o) => creations.smallThing(o), homeOnly: [wilds.sea, ...wilds.foam] }); let afloat = null; // the land over the water, and what he goes there on (isle.js)
 let huntStageSeen = null;
 let lastStatus = 0;
@@ -316,7 +316,9 @@ renderer.setAnimationLoop(() => {
   heading += diff * (1 - Math.exp(-dt * (p.chase ? 3.6 : 8))); // round as he is, he does not spin on the spot in the water
   // asleep, it slides in through the mouth of the burrow and settles down inside; awake, it comes back out
   sleepIn += ((p.sleeping && !p.away && life.inHome(p) ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
-  const into = Math.min(1, sleepIn * 1.15);
+  // when he has something laid where he sleeps he naps and settles on it too, and on top of it, not in it
+  const bedded = life.inHome(p) && !p.away ? creations.bedTop(bedAt) : 0; const lies = (p.sleeping && !p.away && life.inHome(p)) || (bedded > 0 && ['nap', 'sit'].includes(p.mode) && !p.hold); lieIn += ((lies ? 1 : 0) - lieIn) * (1 - Math.exp(-dt * 0.8)); lieUp += (bedded - lieUp) * (1 - Math.exp(-dt * 3));
+  const into = Math.min(1, lieIn * 1.15);
   const fx = p.x + (bedAt.x - p.x) * into, fz = p.z + (bedAt.z - p.z) * into;
   // on a bench it sits up on the seat
   const onBench = p.use === 'sitbench' && p.thing && (sim.things || []).some((x) => x.id === p.thing && x.kind === 'bench');
@@ -324,7 +326,7 @@ renderer.setAnimationLoop(() => {
   { const s = hearth.sea && hearth.sea.sailing, k = s && s.craft, c = p.sail === 'raft' ? [...(hearth.creations || []), ...(hearth.out || []), ...(hearth.pack || [])].find((o) => o && o.id === k) || (s ? { name: s.name } : { name: 'a raft' }) : null; afloat = isle.afloat({ x: fx, z: fz, sail: p.sail, yaw: heading }, t, c); }
   const swimHere = inWater(fx, fz) || !!(afloat && afloat.wet);
   const gh = Math.hypot(fx - burrowC.x, fz - burrowC.z), indoors = Math.max(0, Math.min(1, (burrowC.r + 0.25 - gh) / 0.4)); // up onto the floor of his home
-  const gy = afloat ? afloat.y : heightAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + 0.05 * into;
+  const gy = afloat ? afloat.y : heightAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
