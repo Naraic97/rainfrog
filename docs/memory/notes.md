@@ -8,9 +8,9 @@
 - Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror), knock (reach). The croak, drip, ripple, ping and knock are my own unheard guesses.
 - I have heard six real rain frog recordings at the listening booth. That question is closed.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
-- Vine: both tests are done. The plain knot held wet and when pulled dry. Dry vine bends without springing back. Soaking has not fixed the cracks at tight bends.
+- Vine: the plain knot held wet and when pulled dry. Dry vine bends without springing back. Soaking has not fixed the cracks at tight bends.
 - The leather scrap is soft and bends easily. Drying is the open test.
-- Clay: air-drying sets clay. Open: does firm clay go soft again when wet? The crude clay pot is a rain drum with a thin skin tied on. It gave a low soft sound when tapped, but its hole has not answered yet.
+- Clay: air-drying sets clay. Open: does firm clay go soft again when wet? The crude clay pot is a rain drum with a thin skin tied on. Its hole has not answered my taps yet.
 - Charcoal: wood burned slowly with little air. It leaves dark grey streaks on wet clay. Open: do the streaks stay once the clay is dry?
 - A tall grey bird with a yellow eye comes to the water. It frightens me, and I hide in the burrow when it is near.
 - The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, terracotta, pottery, kilns and drum tuning.

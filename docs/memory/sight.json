@@ -1,29 +1,15 @@
 {
-  "at": 1798158159046,
-  "x": 5.97,
-  "z": 4.41,
-  "yaw": -2.94,
-  "near": "the puddle",
+  "at": 1798163108994,
+  "x": 10.85,
+  "z": 1.81,
+  "yaw": 2.11,
+  "near": null,
   "inCafe": false,
   "views": {
-    "ahead": "A low building with a red and white striped awning and a sign that reads \"...ET CAFE\" sits at the far left, with small lights strung along it. In the middle, a grey stone wall stands in front of a large, rounded, mossy green mound. Purple bluebell-like flowers and white daisies fill the grass in front of me, under a dark blue night sky.",
-    "to your right": "Rounded green hills roll away to the right, with a big dark green bush on the right side. Orange poppies, white daisies, and purple flowers grow in the foreground. On the left, a brown striped shape lies on the ground beside some purple lumps, and small round trees stand on the hilltops.",
-    "behind you": "Clusters of white daisies fill the foreground, with a blue-grey pond stretching across the lower right. Behind them are a tall pointed dark green pine, pale birch trees with white trunks, and leafy round trees. Small grey rocks, pink flowers, and yellow flowers are scattered nearby under a dark blue sky.",
-    "to your left": "A pond with a rim of grey pebbles fills the bottom of the picture. Behind it are tall dark green pines, pale birch trees, and a thin, young, leafy tree standing alone in the middle. On the right, a café with a red and white awning and a sign reading \"NET CAFE\" sits beside a wooden shelter.",
-    "above": "This is a view from high above the island, with the small pond as a blue circle at the top right of the middle. A square building with a red and white striped edge sits at the upper left, and a winding blue stream runs down the left side. Dark round tree shapes are scattered across the green ground, and a sandy edge shows along the right side."
+    "ahead": "A pale-trunked tree with a round green top stands in the middle, and a dark green bush with red dots sits behind it. A large leafy tree with a dark brown trunk fills the right foreground. Grey-blue water lies along the back, with a rocky shore on the right. A brown log with a green top, small red-capped mushrooms, and white daisies are on the left, and faint rain streaks show in the pale sky.",
+    "to your right": "A rounded grassy mound rises in the middle with a small tree on its top, and grey rocks sit at its foot. A tall tree with a leafy top stands on the right, and a green bush with red and purple berries is in the front right. On the left a rocky shore meets calm grey water. The upper part of the picture is mostly pale, empty sky.",
+    "behind you": "A wide meadow stretches out with white daisies, orange poppies, and blue flowers in front. A small round pond with a rim of stones sits in the middle. Many dark green cone-shaped trees and leafy trees fill the background, and a small wooden stall with a red-and-white striped awning stands on the right. A purple blob lies on the grass at the front right, and the sky is pale and grey.",
+    "to your left": "A large rounded green mound fills the centre, with a dark green tree behind it. Stacked grey stones are on the far left, next to a small stall with a red-and-white striped awning. A narrow pond with reeds runs along the right, and a brown log with a"
   },
-  "made": [
-    {
-      "id": "cmy1feug8",
-      "kind": "own",
-      "name": "clay drum",
-      "text": "A large round terracotta pot with a gold band sits in the middle of the picture, with orange poppies and pink and yellow flowers growing around it. Behind it, a wooden shelf holds small jars and bowls, and a clay pot with a face stands nearby. A small"
-    },
-    {
-      "id": "cmy1kxdob",
-      "kind": "own",
-      "name": "clay drum",
-      "text": "A large round terracotta pot with a gold band sits in the middle of the picture, with orange poppies and pink and yellow flowers growing around it. Behind it, a wooden shelf holds small jars and bowls, and a clay pot with a face stands nearby. A small"
-    }
-  ]
+  "made": []
 }
