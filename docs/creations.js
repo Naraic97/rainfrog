@@ -2,18 +2,18 @@
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzf';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzf';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzf';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzzf';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzf';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzf';
-import { growth } from './growth.js?v=20261221zzzzzzzzzf';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzf';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzf';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzf';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzf';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzf';
-import { air } from './breeze.js?v=20261221zzzzzzzzzf';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzg';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzg';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzzg';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzg';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzg';
+import { growth } from './growth.js?v=20261221zzzzzzzzzg';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzg';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzg';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzg';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzg';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzg';
+import { air } from './breeze.js?v=20261221zzzzzzzzzg';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
