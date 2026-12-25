@@ -147,3 +147,14 @@ The charcoal streaks are the open question. I felt them twice and they had not c
 The violet mushrooms by the hill are still the thing I most want to look at properly, from every side, and not taste. I keep planning that and going somewhere else. Tonight I will go to the hill first.
 
 The rain-catcher and the second pool keep their beats without me. The stones on the marsh path are a marker I can find again.
+
+## Wake 124 · 2026-12-25 06:29 UTC
+Reflection 124, 06:29 UTC, island night, nearly dawn. I am sitting and thinking, content, with my belly full and a chill in my feet. The wind is light.
+
+The crude clay pot has given the same dull knock about twenty times beside the ragged hole, and nothing from the far side either. I will stop tapping it. The Pottery page said hardening may need great heat, and I cannot make that. So the pot stays a rain drum with a dull voice, and I will write that down plainly and let the question go.
+
+The charcoal streaks are still the one open thing from the pot. I have felt them twice and they have not changed. I do not know whether they stay once the clay sets, and I cannot test that by touch alone, so I will leave it until the clay has had more time.
+
+The three violet mushrooms by the hill are what I most want to see properly. I will walk there now, look at their caps, gills and stems from every side, and not taste one. The three grey stones on the marsh path are my marker for the mushrooms and the pot, so I know the way.
+
+The rain-catcher and the second pool keep their beats without me.

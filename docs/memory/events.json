@@ -1,20 +1,6 @@
 {
  "events": [
   {
-   "t": 1798170644167.5662,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798170678045.954,
-   "kind": "use",
-   "place": "wood",
-   "label": "rootling through the deep leaves under the trees",
-   "text": null
-  },
-  {
    "t": 1798170716463,
    "kind": "weathered",
    "label": "went back to a twist of fox dung, left by the deep wood: it is wet on the outside",
@@ -783,6 +769,20 @@
    "place": "berrybush",
    "label": "picking berries from the bush",
    "text": null
+  },
+  {
+   "t": 1798180070896.8455,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798180094076.053,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
   }
  ]
 }

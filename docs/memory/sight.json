@@ -1,29 +1,29 @@
 {
-  "at": 1798179862862,
+  "at": 1798180040908,
   "x": 9.1,
   "z": 5.2,
   "yaw": 1.05,
   "near": "the berry bush",
   "inCafe": false,
   "views": {
-    "ahead": "A big dark green bush fills most of the picture, with round red berries along its lower left and a few purple ones near the top. A small round bush sits on top of it against a dark blue sky. Grey rocks and grass are off to the left and right.",
-    "to your right": "Tall trees with round green tops stand in the background, with a few pointed dark green pines among them. Pink and red flowers grow in the grass in the middle, and a small pond with grey stones sits at the right edge. A white daisy is at the bottom right corner.",
-    "behind you": "Large red and orange poppies and white daisies fill the foreground. Further back there is a low pale building with a red roof and a striped sign, and a pond runs along the left side. A round green hill rises on the right with a grey stone stack beside it, and a purple shape sits at the far right edge.",
-    "to your left": "A smooth green hill fills the middle of the picture, with white daisies in the front left. A purple shape lies on the left slope, and a small grey stone stack sits beside it. Red berry bushes are at the right edge, and the sky is dark blue.",
-    "above": "This is a view from high above the island, looking down. A blue pond sits in the upper right, and a thin blue stream winds along the left side. A building with a red-and-white striped edge is in the upper left, and a round green mound is in the upper middle. Many small dark green dots, which look like trees and bushes, are scattered across the grass."
+    "ahead": "A large, dark green bush with pointed leaves fills most of the view and stands taller than you. Red berries hang along its lower left side, and two purple berries sit near its top. A small round green tree grows on the top of the bush, and grey rocks sit off to the left under a dark blue sky.",
+    "to your right": "A tall tree with a leafy crown stands on the left, next to several slender trees with pale trunks. Dark green pine trees stand on the hill behind them. On the right edge, a pond with grey rocks along its bank shows through the grass, and red and pink flowers grow in the grass up front.",
+    "behind you": "Behind you, a tall dark green pine stands on the left, and a long, low building with a red and white striped roof sits in the middle distance. The ground in front is covered with white daisies and orange-red poppies, with patches of purple flowers farther back. A grassy green mound rises on the right, and a stack of grey stones sits near it.",
+    "to your left": "A big grassy green mound fills the middle of the view, with a small cluster of dark trees behind it. White daisies with yellow centres stand in the foreground. A purple shape sits at the left edge beside a stack of grey stones, and a red berry bush shows at the right edge.",
+    "above": "This is a view from high above, with you as the small frog and the round blue pond at the top right. A pale blue stream winds down the left side, and a large round green mound with a swirled top sits near the centre right. A building with a red and white striped awning is at the upper left, and a small brown square shape sits lower left among many small dots of trees and bushes."
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "A round clay pot with a gold band sits on the grass in the middle of the picture. Behind it are tall pale trees with feathery tops, and dark green pine trees stand to the right. A blue sea stretches across the back under a dark sky, and a small stream runs along the lower right."
+      "text": "A reddish-brown clay bowl with a gold band near its rim sits in the front centre. Orange poppies, pink flowers, and yellow flowers grow around it, and a few grey st"
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A round clay pot with a gold band sits on the grass in the middle of the picture. Behind it are tall pale trees with feathery tops, and dark green pine trees stand to the right. A blue sea stretches across the back under a dark sky, and a small stream runs along the lower right."
+      "text": "A reddish-brown clay bowl with a gold band near its rim sits in the front centre. Orange poppies, pink flowers, and yellow flowers grow around it, and a few grey st"
     }
   ]
 }

@@ -1,31 +1,19 @@
 {
- "t": 1798179962498,
+ "t": 1798180163884,
  "pos": {
-  "name": "the burrow",
-  "x": 5.5,
-  "z": -4.5,
-  "uses": {
-   "nap": {
-    "doing": "napping in the burrow",
-    "minutes": 30,
-    "cooldown": 90,
-    "restores": {
-     "rest": 35,
-     "comfort": 10
-    }
-   }
-  }
+  "x": 10.85,
+  "z": 1.81
  },
- "yaw": 2.256525837701183,
+ "yaw": 2.6650500969909743,
  "needs": {
-  "belly": 48.93891873160253,
-  "rest": 90.75408790371863,
-  "social": 68.93543347001219,
-  "curiosity": 98.35337222222222,
-  "comfort": 100
+  "belly": 53.84226570154611,
+  "rest": 90.4699695599415,
+  "social": 68.18955939593812,
+  "curiosity": 98.78584882269965,
+  "comfort": 99.74170234849717
  },
  "cooldowns": {
-  "berrybush:pick": 1798171208330.6038,
+  "berrybush:pick": 1798184570896.8455,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798159581670.2847,
@@ -64,117 +52,48 @@
    "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
   },
   {
-   "a": "go",
-   "place": "workshop"
-  },
-  {
-   "a": "think",
-   "text": "the clay may need great heat to ring, so I will write the tap down as a dull knock and go on"
+   "a": "wait",
+   "minutes": 2
   }
  ],
  "recent": [
   "go",
-  "wander",
-  "go",
   "go",
   "use:workshop",
   "use:workshop",
   "go",
-  "use:berrybush"
+  "use:berrybush",
+  "go",
+  "think"
  ],
  "act": {
-  "kind": "use",
-  "place": "berrybush",
+  "kind": "think",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1798179699936.013,
-    "end": 1798179701186.013,
-    "from": {
-     "name": "the burrow",
-     "x": 5.5,
-     "z": -4.5,
-     "uses": {
-      "nap": {
-       "doing": "napping in the burrow",
-       "minutes": 30,
-       "cooldown": 90,
-       "restores": {
-        "rest": 35,
-        "comfort": 10
-       }
-      }
-     }
-    },
-    "to": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798179701186.013,
-    "end": 1798179702602.6797,
-    "from": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    },
-    "to": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798179702602.6797,
-    "end": 1798179708760.8445,
-    "from": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    },
-    "to": {
-     "x": 8.200000000000001,
-     "z": 2.8000000000000003
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798179708760.8445,
-    "end": 1798179710896.8455,
-    "from": {
-     "x": 8.200000000000001,
-     "z": 2.8000000000000003
-    },
-    "to": {
-     "x": 9.1,
-     "z": 5.2
-    }
-   },
-   {
     "k": "do",
-    "start": 1798179710896.8455,
-    "end": 1798180070896.8455,
+    "start": 1798180094076.053,
+    "end": 1798180454076.053,
     "at": {
-     "x": 9.1,
-     "z": 5.2
+     "x": 10.85,
+     "z": 1.81
     },
     "planned": 360000,
-    "use": "pick",
-    "place": "berrybush",
-    "doing": "picking berries from the bush",
+    "use": "think",
+    "doing": "sitting and thinking",
     "restores": {
-     "belly": 20,
-     "comfort": 6
+     "curiosity": 8
     },
-    "cooldownKey": "berrybush:pick",
-    "cooldownMs": 4500000
+    "cooldownKey": "think",
+    "cooldownMs": 1800000,
+    "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
    }
   ],
-  "start": 1798179699936.013,
-  "end": 1798180070896.8455,
+  "start": 1798180094076.053,
+  "end": 1798180454076.053,
   "intent": {
-   "a": "use",
-   "place": "berrybush"
+   "a": "think",
+   "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
   }
  },
  "seed": 1337,
@@ -231,7 +150,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798179924646,
+   "watered": 1798180109591,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -285,8 +204,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 98.8,
-    "slump": 0.145
+    "wet": 98.5,
+    "slump": 0.152
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -688,14 +607,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798179924646,
+   "watered": 1798180109591,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 63.38891523451733,
+   "grown": 63.440904028137176,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798179924646,
+   "grownAt": 1798180109591,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1537,8 +1456,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 98.8,
-    "slump": 0.145
+    "wet": 98.5,
+    "slump": 0.152
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1667,8 +1586,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 98.8,
-    "slump": 0.145
+    "wet": 98.5,
+    "slump": 0.152
    },
    "clayLook": "dry and hard",
    "claySaw": {
@@ -1843,7 +1762,7 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.994782006493472,
+ "flow": 0.9934654857483325,
  "qctx": {
   "home": null,
   "doing": {
@@ -1866,7 +1785,7 @@
   "berrybush"
  ],
  "fireAt": null,
- "chill": 42,
+ "chill": 41,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1875,7 +1794,7 @@
   "marsh",
   "wood"
  ],
- "strain": 10,
+ "strain": 11,
  "walls": [
   {
    "x": -3.18,
@@ -2103,5 +2022,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798179972966
+ "plannedAt": 1798180171241
 }
