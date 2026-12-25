@@ -82,6 +82,7 @@ export function projectStep(sim, m, now) {
     if (!isOpen(p) && p.is !== 'aside') return p; const since = p.seen || p.at, add = []; let fit = null;
     if (isOpen(p)) {
       for (const t of m.tries || []) if (t && t.t > since && forIt(p, t.intent, t.names || [])) add.push({ at: t.t, did: clip(String(t.intent || '').replace(/^to\s+/i, ''), 140), came: clip(t.what || '', 220), ...((t.made || []).length ? { made: t.made.map((x) => (typeof x === 'string' ? x : x.name)).filter(Boolean).slice(0, 4) } : {}), ...((t.names || []).length ? { with: t.names.slice(0, 5) } : {}) });
+      for (const i of m.out || []) if (i.close && i.close.at > since && forIt(p, `look closely at ${i.name}`)) add.push({ at: i.close.at, did: `look closely at ${i.name}`, came: clip(`${i.close.saw || ''} It is ${i.close.text}.`, 220) });
       for (const c of m.creations || []) if (c.madeAt > since && c.kind !== 'plant' && c.name && forIt(p, `${c.name} ${c.desc || ''} ${c.for || ''}`)) add.push({ at: c.madeAt, did: `made ${c.name}`, came: '', made: [c.name] });
     }
     // something has come into his keeping that he had said he was missing, or that he went and gathered for it

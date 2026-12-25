@@ -4897,3 +4897,12 @@ test('his last thoughts come back to him without the same sentence three times o
   assert.equal(L.filter((x) => x.text.includes(again)).length, 1); assert.match(L[2].text, /said much the same in 5 of your last 5 thoughts/); assert.equal(L[0].text, own[2]);
   assert.equal(lastThoughts({ thoughts: [{ at: T, text: 'I am here.' }] }, T)[0].text, 'I am here.');
 });
+
+test('a look answers what he went to see, and counts for what he has taken on', async () => {
+  const { lookStep, lookLines } = await import('./src/look.js'), P = await import('./src/projects.js'), life = await import('../docs/life.js'), H = life.PLACES.hill, T = Date.UTC(2026, 11, 25, 12);
+  const name = 'three stout violet mushrooms', said = 'I will look at the violet mushrooms from the grass side.', sim = { needs: { belly: 80, rest: 80, company: 80, fun: 80, comfort: 80 }, seed: 1, pos: { x: H.x, z: H.z } };
+  let m = { out: [{ id: 'w9', name, wild: true, fungus: 'lilac', place: 'hill', at2: 'by the hill', x: H.x + 1, z: H.z + 1 }], pack: [], events: [], thoughts: [{ at: T, text: `It rains. ${said}` }], projects: { n: 1, list: [{ id: 'k1', name: 'to look closely at the three violet mushrooms from the grass side', is: 'open', at: T, seen: T, touched: T, steps: [], lacks: [] }] } };
+  for (let n = 1; n <= 3; n++) { const t = T + n * 600_000; m = lookStep({ act: { segs: [{ use: 'work', hold: 'look:w9', start: t - 60_000 }] } }, m, t); m = P.projectStep(sim, m, t + 1000); }
+  assert.ok(lookLines(m, T + 1_900_000)[0].includes(`you had said: "${said}" You went, and you saw every side`)); assert.equal(m.projects.list[0].steps.length, 3); assert.equal(P.sameAgain(m.projects.list[0].steps, T + 1_900_000), 3);
+  assert.match(P.projectLines(sim, m, T + 1_900_000 + 3_600_000).join(' '), /it came out the same each time/);
+});
