@@ -5011,6 +5011,7 @@ test('the same undertaking said in other words is not a second one', async () =>
     assert.equal((m.pack || []).length, 0, 'not in his pack while he is still in the nook'); assert.deepEqual(m.bookRun.ids.length, 2); assert.deepEqual(sim.queue.map((q) => q.place || q.a), ['work', 'nook']);
     let near = null; for (let t = BOOKDAY + 1000; t < BOOKDAY + 6 * 60_000; t += 30_000) { sim = life.advance(sim, t).state; ({ sim, m } = BS.bookStep(sim, m, t)); if (near === null && m.workshop.items.every((i) => i.where === 'carried')) { const p = life.pose(sim, t), W = life.PLACES.workshop; near = Math.hypot(p.x - W.x, p.z - W.z); } }
     assert.ok(near !== null && near < 4, `${near}`); assert.equal(m.out.filter(BS.onCase).length, 2); assert.equal(m.workshop.items.length, 0);
+    assert.ok(brain.publicState(sim, m, BOOKDAY + 6 * 60_000).out.filter((o) => /book called/.test(o.name)).every((o) => o.up >= 1.5), 'the page is told that they stand up on top of the bookcase, or it draws them on the floor behind it');
   });
   test('if the book has hold of him he turns the page and stays, what he kept is there next time, and he gets up when he has had enough', async () => {
     const BS = await import('./src/bookshelf.js'), say = (on) => async () => ({ text: `SO FAR: A small elephant asks everybody questions, and a crocodile pulls his nose long.\nKEEP: a nose can be pulled long | none\nWONDER: what the trunk is for\nON: ${on}` }), env = { ANTHROPIC_API_KEY: 'x' }; let next = 50655;
@@ -5057,4 +5058,16 @@ test('a card says what a thing is before what was done to it, never stops in the
   assert.equal(R.noteNow({ name: 'a stick', note: `${'It is long and grey. '.repeat(10)}It feels goo` }).at(-1), '.');
   assert.deepEqual(W.feelOf({ name: 'crude clay pot', wet: 23 }), { dry: 'nearly dry, but not all the way through', hard: 'firm, but not hard yet' }); assert.match(W.feelOf({ name: 'dried rawhide cap', wet: 12 }).hard, /hard and stiff/); assert.match(W.feelOf({ name: 'hide skin', wet: 70 }).hard, /soft/); assert.equal(W.feelOf({ name: 'a scrap of leather', wet: 12 }).hard, 'soft and bendy');
   assert.equal(R.ropeOf({ name: 'lashed stick tangle', note: 'bound with vine' }).as, 'tangle');
+});
+
+test('his words show only near him: not from the deep wood, and not through a tree, a building or a hill', async () => {
+  const { inSight } = await import('../docs/screen.js'), { houses } = await import('../docs/solid.js'), n = life.CAFE.nook, head = { x: n.x, y: 1.8, z: n.z }, wood = life.PLACES.wood;
+  const cam = { x: n.x, y: 3, z: n.z + 8 }, tree = { x: n.x, z: n.z + 4, r: 0.3, top: 4 };
+  assert.equal(inSight({ x: wood.x, y: 2, z: wood.z - 6 }, { x: wood.x, y: 1, z: wood.z }, head), 'far');
+  assert.equal(inSight(cam, head, head), ''); assert.equal(inSight({ x: n.x, y: 20, z: n.z + 40 }, head, head), '', 'a wide view that is still on him');
+  assert.equal(inSight(cam, head, head, [tree]), 'behind');
+  assert.equal(inSight(cam, head, head, [{ ...tree, x: n.x + 2 }]), ''); assert.equal(inSight(cam, head, head, [{ ...tree, top: 1 }]), ''); assert.equal(inSight(cam, head, head, [{ ...tree, z: n.z - 3 }]), '', 'a tree at the back of him');
+  assert.equal(inSight(cam, head, head, [], [], (x, z) => (Math.abs(z - n.z - 4) < 1 ? 5 : 0)), 'behind');
+  const c = life.CAFE.w(0, -5), front = life.CAFE.w(0, 7), him = { x: c.x, y: 1.2, z: c.z };
+  assert.equal(inSight({ x: front.x, y: 1.5, z: front.z }, him, him, [], houses), 'behind'); assert.ok(houses[0].within(n) && !houses[0].within(c));
 });

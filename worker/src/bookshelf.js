@@ -4,6 +4,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { SHELF, bookOf, titled } from '../../engine/books.mjs';
 import { bookIn, unread } from './present.js';
+import { conditionOf } from './weathering.js';
 const H = 3600_000, MIN = 60_000, STRETCH = 8 * MIN;
 export const MOST = 6; // pieces at one sitting, the first one with them: about three quarters of an hour
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), low = (s) => String(s || '').toLowerCase();
@@ -75,7 +76,7 @@ export function shelve(m, id, now) {
   const stood = (m.out || []).filter(onCase), spot = Array.from({ length: 16 }, (_, n) => TOP(n)).find((p) => !stood.some((o) => o.up === p.up && Math.hypot(o.x - p.x, o.z - p.z) < 0.2)) || TOP(0), n = m.packNext || 1, fresh = !/^p\d/.test(it.id);
   const { where, looked, ignored, y, place, home, ...rest } = it, away = (l) => (l || []).filter((i) => i !== it);
   return { ...m, pack: away(m.pack), ...(m.workshop ? { workshop: { ...m.workshop, items: away(m.workshop.items) } } : {}), ...(fresh ? { packNext: n + 1 } : {}),
-    out: [...away(m.out), { ...rest, id: fresh ? `p${n}` : it.id, ...spot, place: 'nook', at2: 'on the bookcase in the reading nook', leftAt: now, seen: { key: 'made', text: 'as you left it', at: now } }],
+    out: [...away(m.out), { ...rest, id: fresh ? `p${n}` : it.id, ...spot, place: 'nook', at2: 'on the bookcase in the reading nook', leftAt: now, seen: { key: conditionOf(it).key, text: conditionOf(it).text, at: now } }],
     events: [...(m.events || []), { t: now, kind: 'make', label: `stood ${it.name} on the bookcase in the reading nook`, text: null }].slice(-400) };
 }
 

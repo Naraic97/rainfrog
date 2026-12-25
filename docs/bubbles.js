@@ -2,19 +2,27 @@
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
 import * as life from './life.js?v=20261221zzzzzzzzp';
-import { keepOnScreen } from './screen.js?v=20261221zzzzzzzzp';
+import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzp';
 import { makeReader } from './chat.js?v=20261221zzzzzzzzp';
 import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzp';
 const id = (x) => document.getElementById(x);
-export function makeBubbles(camera, clip) {
+export function makeBubbles(camera, clip, { tall = () => [], built = () => [], high = null } = {}) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
   let lastSaid = null, lastQSays = null, lastFTalk = null, lastQReply = null, qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
-  return function update({ p, t, now, fx, fz, sleepIn, beat, fbeat, fname, fpos, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
+  // his words fade out when the view has gone off to somebody else far away, or when a tree, a building or a hill is in front of him. One that only slips past does not count
+  let shut = false, sinceT = 0; const atHim = new THREE.Vector3();
+  function sight(t, look, x, y, z) {
+    const why = look ? inSight(camera.position, look, atHim.set(x, y, z), tall(), built(), high) : '', back = atHim.set(x, y, z).project(camera).z > 1, off = !!why || back;
+    if (off === shut) sinceT = t; else if (why === 'far' || back || t - sinceT > 0.4) { shut = off; sinceT = t; }
+    for (const el of [bubble, zzz, fxread, fxline]) if (el) el.style.opacity = shut ? '0' : '';
+    return !shut;
+  }
+  return function update({ look, p, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname, fpos, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
     // when the hedgehog visits they really talk: one line at a time, each over the one who says it
     let qSays = null, frogSays = null;
     if (beat) { if (beat.who === 'quill') qSays = beat.text; else frogSays = beat.text; }
     const other = !beat && fbeat && fbeat.who !== 'frog' ? fbeat.text : null; if (!beat && fbeat && fbeat.who === 'frog') frogSays = fbeat.text; // one of the others
-    let saidNow = null;
+    let saidNow = null; const seenHim = sight(t, look, fx, 1.8 + (gy || 0), fz);
     if (bubble) {
       // asleep, what it dreams floats over it in a cloud
       const dreamText = (p.sleeping || p.mode === 'nap') && liveDream && act && liveDream.actStart === act.start ? liveDream.text : null;
@@ -35,7 +43,7 @@ export function makeBubbles(camera, clip) {
       const sitting = !p.sleeping && !saidNow && (p.mode === 'think' || p.mode === 'sit' || p.mode === 'bench');
       const sheet = id('sheet'), hud = id('hud'), reading = (sheet && sheet.style.display === 'block') || (hud && hud.classList.contains('full')); // an open card, or the panel opened out, has the whole view
       if (sitting && curThought && !reading) {
-        headPos.set(fx, 2.45, fz).project(camera); const seen = headPos.z < 1 && Math.abs(headPos.x) < 0.95 && headPos.y > -0.72 && headPos.y < 1; // only while he is in the picture
+        headPos.set(fx, 2.45, fz).project(camera); const seen = seenHim && headPos.z < 1 && Math.abs(headPos.x) < 0.95 && headPos.y > -0.72 && headPos.y < 1; // only while he is in the picture
         const topics = topicsFor(curThought.text, [p.label || '', ...curInterests]);
         if (!seen) tcloud.hide(); else tcloud.show((headPos.x * 0.5 + 0.5) * window.innerWidth, (-headPos.y * 0.5 + 0.5) * window.innerHeight, topics.length ? topics : [{ icon: '💭', label: 'just thinking' }]);
       } else tcloud.hide();

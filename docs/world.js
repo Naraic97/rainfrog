@@ -149,7 +149,7 @@ let mindUrl = null;
 let lastThoughtShown = 0;
 let liveBubble = null; const talkNow = makeTalk(), folkNow = makeTalk();
 let curThought = null, curInterests = [];
-const bubbles = makeBubbles(camera, clip);
+const bubbles = makeBubbles(camera, clip, { tall: () => forest.tall.concat(forest.others), high: heightAt, built: () => solidMod.houses ? solidMod.houses.filter((h) => !h.within(shownAt || camTarget) && !h.within(camera.position)) : [] });
 let quillState = null;
 async function loadConfig() {
   try {
@@ -447,7 +447,7 @@ renderer.setAnimationLoop(() => {
   }
   renderer.render(scene, camera);
 
-  qTalking = bubbles({ p, t, now, fx, fz, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble, curThought, curInterests });
+  qTalking = bubbles({ look: camTarget, p, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble, curThought, curInterests });
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {

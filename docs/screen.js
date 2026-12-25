@@ -26,3 +26,22 @@ export function lowSide(T, want, D, up, round, high, shut, was) {
     for (const b of near) { const u = (b.x - T.x) * dx + (b.z - T.z) * dz; if (u > 0.2 && u < D + 0.5 && Math.abs((b.x - T.x) * dz - (b.z - T.z) * dx) < b.r) n += 1.6; } return n; };
   let best = 0, least = 1e9; for (let k = 0; k < 16; k++) { const o = k % 2 ? -Math.ceil(k / 2) * 0.39 : (k / 2) * 0.39, c = cost(o); if (c < least) { least = c; best = o; } } const w = cost(was); return w < least ? was : best;
 }
+// Whether the words over his head belong in the picture: only when the view is on him or near him, and nothing solid stands between. cam: the camera, look: what it looks at,
+// head: where the words hang, tall: trees { x, z, r, top }, built: buildings he is not in { x, z, a, hw, hd, top }, high(x, z): the ground
+export const EARSHOT = 10;
+export function inSight(cam, look, head, tall = [], built = [], high = null) {
+  if (Math.hypot(look.x - head.x, look.z - head.z) > EARSHOT) return 'far';
+  const dx = head.x - cam.x, dy = head.y - cam.y, dz = head.z - cam.z, L = Math.hypot(dx, dz);
+  if (L < 0.01) return '';
+  for (const t of tall) {
+    const u = ((t.x - cam.x) * dx + (t.z - cam.z) * dz) / (L * L);
+    if (u <= 0 || u * L > L - t.r - 0.2 || Math.hypot(t.x - cam.x - dx * u, t.z - cam.z - dz * u) >= t.r) continue; // one he stands right against is beside him, not in front
+    if (cam.y + dy * u < t.top) return 'behind';
+  }
+  for (let i = 1; i < 24; i++) {
+    const u = i / 24, x = cam.x + dx * u, y = cam.y + dy * u, z = cam.z + dz * u;
+    if (high && y < high(x, z)) return 'behind';
+    for (const b of built) { const cs = Math.cos(b.a), sn = Math.sin(b.a), bx = x - b.x, bz = z - b.z; if (y < b.top && Math.abs(bx * cs - bz * sn) < b.hw && Math.abs(bx * sn + bz * cs) < b.hd) return 'behind'; }
+  }
+  return '';
+}

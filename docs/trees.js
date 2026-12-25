@@ -94,7 +94,7 @@ export function makeTrees(THREE, scene, windy = null) {
   let near = 1, meshes = [], state = {}, sig = null, first = true; const falling = new Map();
   // a pine or a yew out in the open has branches down to the ground, so he keeps further off; in the wood they start over his head
   const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (!t.big && (t.kind === 'yew' || t.kind === 'pine') ? 0.35 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
-  const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
+  const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id, top: t.y + t.tall + 0.5 * t.s })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
   function draw(now) {
     const lists = {}; const add = (t, part, size, tilt, dir) => { // tilt: how far over it has gone, toward dir
       const z = size * t.s; tm.compose(p.set(t.x, t.y - 0.02, t.z), tilt ? q.setFromAxisAngle(ax.set(Math.cos(dir), 0, -Math.sin(dir)), tilt) : q.identity(), s.set(z, z, z));
