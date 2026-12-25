@@ -65,6 +65,7 @@ import { friendStep } from './friends.js';
 import { companyStep } from './company.js';
 import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
+import { nestStep } from './quilloldnest.js';
 import { step as mudStep } from './mud.js';
 import { step as thatchStep } from './thatch.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
@@ -106,6 +107,7 @@ export const SYSTEMS = [
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
   ['quill', (sim, m, now, o) => deedStep(sim, setRight(unstick(mendWhispers(m, now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
+  ['old nest', (sim, m, now) => ({ sim, m: nestStep(m, now) })],
   ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],
   ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],

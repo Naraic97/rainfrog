@@ -3,6 +3,7 @@
 // walk into it, and going out to see him there is the frog's own idea or it does not happen.
 import * as life from '../../docs/life.js';
 import { work, STUFF } from './quillhome.js';
+import { spent } from './quilloldnest.js';
 const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const FAR_PLACES = ['shore', 'wood', 'marsh', 'ridge'];
 // how he would say where it is, and what there is to build with out there
@@ -22,7 +23,7 @@ export const wanted = (q, now) => { const h = hint(q, now); return h ? (WHERE.fi
 // He has built there and slept there, and the old nest lets the cold up through the floor: he may take himself off to live out there. Nobody has to make him a home for that
 export const canMove = (q, now) => !!q.camp && !q.camp.home && (q.camp.built || []).length >= 3 && (q.camp.nights || 0) >= 2 && !(q.stay && q.stay.state === 'settled');
 export const STAYS_AFTER = 4;
-export const moveIn = (q, now) => ({ q: { ...q, camp: { ...q.camp, home: now } }, came: `Carried what he keeps out there, a mouthful at a time, and did not go back to the old nest under the hedge. He lives ${BY[q.camp.place]} now.` });
+export const moveIn = (q, now) => ({ q: { ...q, camp: { ...q.camp, home: now } }, came: `Lay down in it, turned round twice, and did not go back to the old nest under the hedge. There are one or two things there that he will want. He lives ${BY[q.camp.place]} now.` });
 export const canCamp = (q, now) => !(q.camp && q.camp.home) && minded(q, now) && now - ((q.camp || {}).workedAt || 0) > ((((q.camp || {}).built || []).length >= 4 ? 30 : 9) * H);
 // level, dry spots out there with nothing standing on them. The rocks are only laid out on the page (docs/wilds.js), so these were looked for there and written down
 const SITES = { shore: [[18.39, 6.43], [18.85, 4.83], [17.64, 3.93], [16.83, 2.54]], wood: [[-4.64, -17.33], [-5.49, -21.73]], marsh: [[7.39, 16.03], [-3.52, 19.36], [8.4, 20.4]], ridge: [[-20.24, 0.37], [-19.82, -4.8]] };
@@ -37,7 +38,7 @@ export function build(q, now, c, rnd = Math.random) {
   const C = q.camp, n = C.visits, first = !n, L = LOCAL[C.place], [use, kind, side] = L[n % L.length], mine = q.idea && STUFF.some((s) => s.id === q.idea.kind) ? q.idea : null, r = work({ ...C, idea: mine || { use, kind, side, how: '' } }, now, c, rnd), { idea, ...camp } = r.q;
   let came = r.came; const next = { ...camp, visits: n + 1, workedAt: now };
   if (!first && !next.store && next.built.length >= 3) { next.store = now; came += ' Found a hollow beside it, put some nuts by in there, and shoved a flat stone over them.'; }
-  return { q: { ...q, idea: null, camp: next }, came: first ? `Trod round and round in one spot ${BY[C.place]} until it fitted him. ${came} It will do for a night, some night.` : came };
+  return { q: spent({ ...q, idea: null, camp: next }), came: first ? `Trod round and round in one spot ${BY[C.place]} until it fitted him. ${came} It will do for a night, some night.` : came };
 }
 export const slept = (q, now, c) => { const out = { q: { ...q, camp: { ...q.camp, nights: (q.camp.nights || 0) + 1, sleptAt: now } }, came: c.wet && !q.camp.built.some((b) => b.side === 'over') ? 'It rained in on him. There is nothing over the top out there, and he lay and thought about that.' : c.frost ? 'The cold came up through the floor of it. He was up before the light, and did not mind.' : 'Nobody went by all night. It smells of the right things out there, and he heard the whole of the dark from the inside of it.' }; if (out.q.camp.nights < STAYS_AFTER || !canMove(out.q, now)) return out; const r = moveIn(out.q, now); return { q: r.q, came: `${out.came} ${r.came}` }; }; // slept there often enough, he simply stays
 const P = { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' };

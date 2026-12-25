@@ -15,16 +15,18 @@ export function makeDen(THREE, scene, heightAt) {
   // a stick from one point to another
   const span = (b, p, q, w, w2 = w) => { const d = q.clone().sub(p); b.put(p.clone().add(q).multiplyScalar(0.5), aim(d), V(w, d.length(), w2)); };
 
-  function nest(level) {
+  // wear: how far it has fallen in since he left it, 0 to nearly 1. The ring sinks, and more and more of its leaves lie blown about on the ground round it
+  function nest(level, wear = 0) {
     const r = dice(31), more = Math.min(6, level), C = 0.56 + 0.01 * more, tube = 0.17 + 0.016 * more;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(C, tube * 0.93, 8, 28), under); ring.rotation.x = -Math.PI / 2; ring.position.y = tube * 0.35; den.add(ring);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(C, 24), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.04; den.add(floor);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(C, tube * 0.93, 8, 28), under); ring.rotation.x = -Math.PI / 2; ring.scale.z = 1 - wear * 0.9; ring.position.y = tube * 0.35 * (1 - wear); if (wear < 0.7) den.add(ring); else ring.geometry.dispose();
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(C, 24), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.04 * (1 - wear * 0.5); if (wear < 0.85) den.add(floor); else floor.geometry.dispose();
     const n = 300 + Math.round(more * 40), b = batch(leaf, thin, PAL.leaves, r), up = V(0, 0, 0), along = V(0, 0, 0), side = V(0, 0, 0), mx = new THREE.Matrix4(), q = new THREE.Quaternion();
     for (let i = 0; i < n + 14; i++) {
-      const a = i * 2.39996 + (r() - 0.5) * 0.3, e = -0.35 + r() * 2.9, off = i >= n, d = off ? C + tube + 0.08 + r() * 0.4 : C + Math.cos(e) * tube;
+      if (wear && r() < wear * wear * 0.92) continue; const blown = wear && r() < wear;
+      const a = i * 2.39996 + (r() - 0.5) * 0.3, e = -0.35 + r() * 2.9, off = i >= n || blown, d = blown ? C * 0.4 + r() * (0.7 + wear * 2.4) : off ? C + tube + 0.08 + r() * 0.4 : C + Math.cos(e) * tube;
       up.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); if (off) up.set(0, 1, 0); up.x += (r() - 0.5) * 0.4; up.z += (r() - 0.5) * 0.4; up.normalize();
       along.set(-Math.sin(a) + (r() - 0.5) * 1.3, (r() - 0.5) * 0.7, Math.cos(a) + (r() - 0.5) * 1.3); side.crossVectors(up, along).normalize(); along.crossVectors(up, side).normalize();
-      q.setFromRotationMatrix(mx.makeBasis(side, along, up)); const s = 0.8 + r() * 0.5; b.put(V(Math.cos(a) * d, off ? 0.02 : tube * 0.35 + Math.sin(e) * tube + 0.012, Math.sin(a) * d), q, V(s, s, s));
+      q.setFromRotationMatrix(mx.makeBasis(side, along, up)); const s = 0.8 + r() * 0.5; b.put(V(Math.cos(a) * d, off ? 0.02 : (tube * 0.35 + Math.sin(e) * tube) * (1 - wear * 0.8) + 0.012, Math.sin(a) * d), q, V(s, s, s));
     }
     b.end();
   }
@@ -67,9 +69,9 @@ export function makeDen(THREE, scene, heightAt) {
   return {
     group: den,
     draw(Q) {
-      if (!Q || !Q.denAt) return; const built = Array.isArray(Q.built) ? Q.built : [], k = `${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}`).join()}|${Q.store || 0}`; if (k === key) return; key = k;
+      if (!Q || !Q.denAt) return; const wear = (Q.nest && Q.nest.wear) || 0, gone = !!(Q.nest && Q.nest.gone), built = (Array.isArray(Q.built) ? Q.built : []).filter((b, i, l) => !wear || wear < (b.side === 'over' ? 0.25 : 0.4 + 0.45 * ((i + 1) / l.length))), k = `${gone ? 'gone' : wear}|${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}`).join()}|${Q.store || 0}`; if (k === key) return; key = k;
       for (const m of [...den.children]) { den.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); }
-      nest(Q.den || 1); built.slice(0, 18).forEach((p, i) => { try { piece(p, i); } catch (e) { /* one thing that will not draw does not take the rest with it */ } });
+      if (gone) return; nest(Q.den || 1, wear); built.slice(0, 18).forEach((p, i) => { try { piece(p, i); } catch (e) { /* one thing that will not draw does not take the rest with it */ } });
       if (Q.store) store();
       den.position.set(Q.denAt.x, heightAt(Q.denAt.x, Q.denAt.z), Q.denAt.z); den.rotation.y = Math.atan2(-Q.denAt.x, -Q.denAt.z);
     },

@@ -4279,6 +4279,39 @@ test('Quill goes his own way: the long walk does not wait for a plan, a visit do
   const h = { ...m1, events: [], creations: [{ id: 'c9', kind: 'own', name: 'a home for Quill', x: 5, z: -6 }] }; assert.equal(quill.quillHomeStep(h, now).quill.stay.state, 'asked'); const back = quill.quillHomeStep(h, now + 8 * 24 * H).quill; assert.equal(back.stay.state, 'settled'); assert.equal(back.camp.home, null);
 });
 
+test('when Quill has moved out he fetches what he wants from the old nest, leaves the rest lying for the frog, and the nest goes by itself', async () => {
+  const L = await import('./src/quillife.js'), O = await import('./src/quilloldnest.js'), H = 3600_000, DAY = 24 * H; let k = 5; const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+  const names = ['a folded cup', "a jay's blue feather", 'a thin woven stalk-mat for the nest floor', 'a hawthorn wedge', 'a flat pad of beech leaves', 'flint-tipped stick', 'a sheet of birch bark'], T = Date.UTC(2026, 11, 28, 20);
+  const camp = { place: 'wood', x: -5.49, z: -21.73, since: 1, den: 1, visits: 4, nights: 2, sleptAt: T, known: null, built: [{ kind: 'log', use: 'a rotten log', side: 'back', n: 1, how: '', at: 1 }, { kind: 'bark', use: 'birch bark', side: 'front', n: 1, how: 'Pin the birch bark across and weigh it down with the hawthorn wedge', at: 1 }, { kind: 'moss', use: 'moss', side: 'inside', n: 1, how: '', at: 1 }] };
+  const q0 = { ...quill.emptyQuill(T), bond: 100, fat: 90, den: 6, lastTalkAt: T, stay: { state: 'asked', at: 1 }, did: [], farAt: T, built: [{ kind: 'sticks', use: 'sticks', side: 'back', n: 1, how: '', at: 1 }], plan: { text: 'I want that flint-tipped stick by the new nest', at: T }, camp, things: names.map((name, i) => ({ name, note: 'x', at: i + 1 })) };
+  const sim = { ...life.initialState(T, 1337), t: T, weather: { kind: 'overcast', tempC: 7 } }, mine = { id: 'n5', name: 'a big heap of clay', x: -8.5, z: 8, at: 1, place: 'open' }, cs = [{ id: 'c1', kind: 'own', name: 'clay face', x: -8.83, z: 4.61 }];
+  const m0 = { ...brain.emptyMind(), started: 1, events: [], creations: cs, out: [mine], lying: [], hap: { n: 40, at: T, wet: 0, blow: 0, sea: 0, frost: 0, last: {}, days: [] }, weather: { kind: 'overcast', tempC: 7, windKmh: 5 }, quill: q0 };
+  // nothing at all happens to it while he still lives there
+  assert.equal(O.nestStep(m0, T + 30 * DAY), m0); assert.ok(!O.loadDue(q0, T + DAY)); assert.deepEqual(O.nestPublic(q0), {});
+  let t = T; while (life.visitorAt(t, 1337)) t += 6e5; const rows = brain.publicState(sim, m0, t).out.filter((o) => /^q/.test(o.id)); const mv = L.begin(q0, 'move', sim, t, rnd, m0); let m = L.deedStep(sim, { ...m0, quill: mv }, mv.doing.end + 1, () => null, rnd), q = m.quill; t = mv.doing.end + 1;
+  // what the camp is built with is there already; three he comes back for, the flint one because it is on his mind; the rest lie where they lay
+  assert.ok(q.camp.home); assert.equal(q.things.length, 3); assert.ok(q.things.every((x) => x.old)); assert.ok(q.things.some((x) => x.name === 'flint-tipped stick')); assert.equal(m.lying.length, 2); assert.ok(!JSON.stringify([q.things, m.lying]).match(/birch|hawthorn/));
+  for (const l of [...m.lying, ...q.things]) { const r = rows.find((x) => x.name === l.name); assert.deepEqual([l.x, l.z], [r.x, r.z], 'nothing has jumped'); }
+  assert.equal(brain.publicState(sim, m, t).out.filter((o) => names.includes(o.name)).length, 5); assert.deepEqual(m.out, [mine]); assert.deepEqual(m.creations, cs); assert.equal(m.hap.n, 42);
+  // the loads, one at a time, some hours apart. First he is at the old nest, and then he goes out with it
+  const den = life.quillDen(1337); let loads = 0;
+  for (let i = 0; i < 400 && m.quill.nest.loads.length; i++) { t += 20 * 60_000; if (!O.loadDue(m.quill, t) || life.quillAt(t, 1337, { home: quill.homeOf(m) }).asleep || [0, 5, 10, 15].some((x) => (life.visitorAt(t + x * 60_000, 1337) || {}).kind === 'hedgehog')) continue; const qq = { ...m.quill, farAt: t }; assert.deepEqual(L.choices(sim, m, qq, t, rnd), ['fetch']); const b = L.begin(qq, 'fetch', sim, t, rnd, m), D = b.doing, c0 = { home: life.quillLives(b), doing: D };
+    const a1 = life.quillAt(t + 60_000, 1337, c0), a2 = life.quillAt(D.end - 60_000, 1337, c0); if (a1.asleep || a2.asleep || !a2.doing) continue; assert.ok(Math.hypot(a1.x - den.x, a1.z - den.z) < 2); assert.ok(Math.hypot(a2.x - camp.x, a2.z - camp.z) < 4);
+    if (D.load === 'thing') { const seen = (x) => brain.publicState(sim, { ...m, quill: b }, x).out.some((o) => o.name === D.thing.name); assert.ok(seen(t + 60_000)); assert.ok(!seen(D.end - 60_000), 'it is in his mouth'); }
+    m = L.deedStep(sim, { ...m, quill: b }, D.end + 1, () => null, rnd); t = D.end + 1; loads++; }
+  assert.equal(loads, 6); assert.equal(m.quill.den, 3); assert.equal(m.quill.camp.den, 4); assert.ok(m.quill.things.every((x) => !x.old && x.x === undefined)); assert.ok(!O.loadDue(m.quill, t + 9 * DAY));
+  for (const o of brain.publicState(sim, m, t).out.filter((x) => /^q/.test(x.id))) assert.ok(Math.hypot(o.x - camp.x, o.z - camp.z) < 3, 'they lie by the new nest');
+  // dry leaves he fetches now go into the place he lives in
+  { const n = L.begin(m.quill, 'nest', sim, t, rnd, m), r = L.deedStep(sim, { ...m, weather: { kind: 'clear' }, quill: n }, n.doing.end + 1, () => null, rnd).quill; assert.equal(r.den, m.quill.den); }
+  // it goes in a week or two, sooner in wind and wet, and what lay about is still there
+  const days = (w) => { let x = { ...m, weather: w }, d = 0; while (!x.quill.nest.gone && d < 60 * 24) { d++; x = O.nestStep(x, m.quill.nest.at + d * H); } return d / 24; }; const calm = days({ kind: 'overcast', windKmh: 5 }), wild = days({ kind: 'rain', windKmh: 26 }); assert.ok(calm > 12 && calm < 15, `${calm}`); assert.ok(wild >= 5 && wild < 8, `${wild}`);
+  const H2 = await import('./src/happenings.js'); assert.equal(H2.happenStep({ ...sim, pos: { x: 12, z: 0 } }, m, t + 40 * DAY, () => 0.99).lying.length, 2);
+  // the frog comes by, and may have them
+  const near = { ...life.initialState(t, 1337), t, pos: { x: m.lying[0].x + 1, z: m.lying[0].z }, act: null, queue: [] }, f = H2.happenStep(near, m, t, () => 0.99); if (!life.pose(near, t).sleeping) { assert.ok(f.out.length > 1); assert.match(f.events.at(-1).label, /came across/); }
+  // and when he takes a home that is made for him, that is a new nest
+  const back = quill.quillHomeStep({ ...m, events: [], creations: [{ id: 'c9', kind: 'own', name: 'a home for Quill', x: 5, z: -6 }] }, m.quill.camp.home + 8 * DAY).quill; assert.equal(back.nest, null); assert.equal(back.den, 1);
+});
+
 test('a whisper left in his own box is a whisper, and the ones that were said out loud get their chance', async () => {
   const C = await import('./src/quillcamp.js'), L = await import('./src/quillife.js'); const m0 = { ...brain.emptyMind(), started: 1, events: [] };
   const w = quill.tellQuill(m0, '@whisper camp deep forest more food less annoying sunlight', T0); assert.ok(w.whispered); assert.equal((w.m.quill.inbox || []).length, 0); assert.equal(w.m.quill.whispers.length, 1); assert.ok(quill.tellQuill(m0, '@whisper', T0).error);

@@ -1,17 +1,17 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzzq';
-import { growth } from './growth.js?v=20261221zzzzzzzzzq';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzq';
+import * as life from './life.js?v=20261221zzzzzzzzzr';
+import { growth } from './growth.js?v=20261221zzzzzzzzzr';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzr';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzq';
-import { treeById } from './trees.js?v=20261221zzzzzzzzzq';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzq';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzq';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzq';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzzq';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzq';
-import { paint } from './art.js?v=20261221zzzzzzzzzq';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzr';
+import { treeById } from './trees.js?v=20261221zzzzzzzzzr';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzr';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzr';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzr';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzzr';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzr';
+import { paint } from './art.js?v=20261221zzzzzzzzzr';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -240,8 +240,8 @@ function draw() {
     const { Q, label } = qi;
     head.append(el('h3', '', label), el('p', '', String(Q.stage).replace(/^(are|is) /, '')));
     const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill); body.append(bar, el('small', '', `friendship ${Q.bond} of 100`));
-    body.append(row('Fed', Q.fat > 70 ? 'round as a stone' : Q.fat > 40 ? 'well enough' : Q.fat > 20 ? 'could eat' : 'hungry'), row('His nest', Q.den > 4 ? 'deep and dry' : Q.den > 2 ? 'coming on' : 'a thin heap of leaves'), row('Things he keeps', String((Q.things || []).length)), row('Talks with the frog', String((Q.talks || []).length >= 5 ? 'many' : (Q.talks || []).length)));
-    if ((Q.built || []).length) { body.append(el('h4', '', 'His home, his way')); for (const b of Q.built.slice(-6)) { body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); if (b.how) body.append(el('p', 'quiet', `“${b.how}”`)); } }
+    body.append(row('Fed', Q.fat > 70 ? 'round as a stone' : Q.fat > 40 ? 'well enough' : Q.fat > 20 ? 'could eat' : 'hungry'), row('His nest', (Q.home && Q.home.own && Q.camp ? Q.camp.den : Q.den) > 4 ? 'deep and dry' : (Q.home && Q.home.own && Q.camp ? Q.camp.den : Q.den) > 2 ? 'coming on' : 'a thin heap of leaves'), row('Things he keeps', String((Q.things || []).length)), row('Talks with the frog', String((Q.talks || []).length >= 5 ? 'many' : (Q.talks || []).length)));
+    if ((Q.built || []).length && !(Q.home && Q.home.own)) { body.append(el('h4', '', 'His home, his way')); for (const b of Q.built.slice(-6)) { body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); if (b.how) body.append(el('p', 'quiet', `“${b.how}”`)); } }
     if (Q.camp) { body.append(el('h4', '', Q.camp.home ? 'Where he lives now' : 'His other place')); body.append(row('Where', { shore: 'above the stony shore', wood: 'under the big trees', marsh: 'on a dry hump in the marsh', ridge: 'below the high rocks' }[Q.camp.place] || 'far off'), row('Nights there', String(Q.camp.nights || 0)), row('Does the frog know?', Q.camp.known === 'saw' ? 'he has seen it' : Q.camp.known ? 'he has been told' : 'no')); for (const b of (Q.camp.built || []).slice(-5)) body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); }
     if (Q.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${Q.thought.text}”`)); body.append(el('small', '', `${ago(Q.thought.at)}${Q.waiting ? ` · ${Q.waiting} to answer` : ''}`)); }
     if ((Q.interests || []).length) { body.append(el('h4', '', 'Into')); for (const i of Q.interests.slice(0, 5)) { body.append(row(i.name, dots(i.strength))); if (i.why) body.append(el('p', 'quiet', i.why)); } }
