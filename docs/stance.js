@@ -1,6 +1,6 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzb';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzi';
 // Loose stones that lie on the ground (the stony shore): how high they come, so that whoever goes there stands on them and not in them. The hills themselves know nothing of it
 const CELL = 0.12, heaps = [];
 // list: { x, y, z, sx, sy, sz, ry, rx, rz, flat, r }: a flat slab (a box one across, scaled) or a round stone (a ball of radius r, scaled)
@@ -39,6 +39,13 @@ export function makeStance(THREE) {
   return {
     // turn a body to face `heading` and tip it with the ground, k of the way (1: flat to the slope, 0: bolt upright)
     lean(g, heading, slope, k) { n.set(-slope.x * k, 1, -slope.z * k).normalize(); a.setFromAxisAngle(up, heading); b.setFromUnitVectors(up, n); g.quaternion.copy(b).multiply(a); },
+    // a small body with its feet close under it: put on the ground at x, z, tipped k of the way with it, and let down so that the feet on the low side reach it.
+    // was: { x, z }, the tip it had a moment ago, which this eases, so that nobody twitches as the ground changes under them. r: how far out its feet are
+    stand(g, x, z, heading, was, dt, k, r) {
+      const s = slopeAt(x, z, Math.max(0.12, r)), e = was.set ? 1 - Math.exp(-dt * 9) : 1; was.set = true; was.x += (s.x - was.x) * e; was.z += (s.z - was.z) * e;
+      let y = 0; for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r]]) y += standAt(x + a, z + b) / 4; // the ground under his feet, and not under the middle of him: in a dip the one is higher than the other
+      this.lean(g, heading, was, k); g.position.set(x, y - (1 - k) * Math.hypot(was.x, was.z) * r * 0.6, z); return was;
+    },
     // How he stands there, once g (his body, drawn at `scale`) has been leaned with leanOf(slope): how far up he has to come so that his round body rests on the ground
     // and not in it (y: the ground under the middle of him), and for each foot how far under him it is drawn back, how far up or down it goes, and how it is turned to lie flat
     footing(g, x, y, z, slope, scale) {

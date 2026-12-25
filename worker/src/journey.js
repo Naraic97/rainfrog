@@ -61,7 +61,7 @@ const HAS = {
   pond: ['clay', 'mud', 'small silver fish', 'reeds', 'snails'], hill: ['flat stones', 'grass', 'a long view'], puddle: ['a muddy rim', 'soaking'], berrybush: ['berries'], log: ['woodlice', 'grubs', 'snails', 'stinging nettles', 'broad dock leaves'], mounds: ['termites', 'an empty mound of hard red earth', 'dry grass'], antheap: ['ants', 'dry needles and twigs', 'ants with wings after rain on a mild day'], bugpatch: ['flies', 'beetles', 'crickets when it is warm'],
 };
 // the two places nearest to which that kind of tree stands
-const MARKED = ['burrow', 'pond', 'hill', 'cafe', 'workshop', 'puddle', 'berrybush', 'bugpatch', 'log', 'wood', 'ridge', 'marsh', 'stream', 'shore', 'sands', 'antheap'], byTree = (kind) => MARKED.map((id) => [Math.min(999, ...TREES.filter((t) => t.kind === kind).map((t) => Math.hypot(t.x - life.PLACES[id].x, t.z - life.PLACES[id].z))), id]).sort((a, b) => a[0] - b[0]).slice(0, 2).map((x) => x[1]);
+const MARKED = ['burrow', 'pond', 'hill', 'cafe', 'workshop', 'puddle', 'berrybush', 'bugpatch', 'log', 'wood', 'ridge', 'marsh', 'stream', 'shore', 'sands'], byTree = (kind) => MARKED.map((id) => [Math.min(999, ...TREES.filter((t) => t.kind === kind).map((t) => Math.hypot(t.x - life.PLACES[id].x, t.z - life.PLACES[id].z))), id]).sort((a, b) => a[0] - b[0]).slice(0, 2).map((x) => x[1]);
 const where = (words) => [...new Set(words.split(' ').filter(Boolean).flatMap((x) => (x[0] === '*' ? byTree(x.slice(1)) : [x])))];
 export const ORDER = PATHS.flatMap((p) => p.of.split(' ')), needsOf = (id) => NEED[id];
 const lying = 'sticks|reeds|grass|clay|mud|stones|leaves'; // always about
@@ -123,7 +123,7 @@ export function keystone(m) {
 const WAY = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
 export function places(sim, m, now) {
   const been = new Set((sim && sim.found) || []), names = (sim && sim.names) || {}, O = m.oversea || {}, came = Object.fromEntries((m.events || []).filter((e) => e.kind === 'found' && e.place).map((e) => [e.place, e.t]));
-  const list = Object.entries(HAS).map(([id, has]) => { const p = life.PLACES[id], serves = PATHS.filter((q) => USE[q.id].some(([, , at]) => at.split(' ').includes(id))).map((q) => q.title);
+  const list = Object.entries(HAS).filter(([id]) => !life.PLACES[id].thing).map(([id, has]) => { const p = life.PLACES[id], serves = PATHS.filter((q) => USE[q.id].some(([, , at]) => at.split(' ').includes(id))).map((q) => q.title);
     return { id, name: p.name, his: names[id] || null, x: p.x, z: p.z, wild: !!p.wild, isle: !!p.isle, been: !p.wild || been.has(id), at: came[id] || null, way: p.isle ? 'over the sea' : WAY[Math.round(((Math.atan2(p.z, p.x) * 180) / Math.PI + 360) / 45) % 8], has, serves }; });
   const wild = list.filter((p) => p.wild && !p.isle), isle = list.filter((p) => p.isle), marks = O.marks || [];
   return { list, count: [wild.filter((p) => p.been).length, wild.length], isle: [isle.filter((p) => p.been).length, isle.length], sea: O.crossed ? 'He has crossed the sea.' : O.goes ? `He has set out ${O.goes === 1 ? 'once' : `${O.goes} times`} and been brought home again.` : marks.length ? `He has come across ${marks.length} thing${marks.length === 1 ? '' : 's'} that hint at it, and has not set out.` : 'He does not know that it is there, and nothing has hinted at it yet.' };

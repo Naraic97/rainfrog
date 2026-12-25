@@ -1,11 +1,11 @@
 // Who is on the island at this moment, and where: him, Quill, whoever has dropped by, and the owl if it is up in its tree. It goes by the same clock as the island itself,
 // so it says what is really there to be seen. Pressing a name takes the view to them. The frog cannot change this file.
-import { map, svg } from './journey.js?v=20261221zzzzzzzzzzb';
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzb';
-import * as life from './life.js?v=20261221zzzzzzzzzzb';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzzzb';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzb';
-const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow', 'sands', 'mounds', 'antheap'];
+import { map, svg } from './journey.js?v=20261221zzzzzzzzzzi';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzi';
+import * as life from './life.js?v=20261221zzzzzzzzzzi';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzzzi';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzi';
+const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow', 'sands'];
 const about = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'a minute' : `${m} minutes`; };
 export function whereabouts(p) {
   const near = KEEP.map((k) => life.PLACES[k]).filter((q) => q && Number.isFinite(q.x) && !!q.isle === life.ashore(p)).map((q) => [Math.hypot(q.x - p.x, q.z - p.z), q.name]).sort((a, b) => a[0] - b[0])[0]; if (!near) return 'somewhere on the island';
@@ -19,7 +19,7 @@ export function whoIsHere(live, now) {
   const v = life.visitorAt(now, seed); if (v && v.kind !== 'hedgehog') out.push({ who: `visitor:${v.kind}`, name: called(v.kind), doing: into(v.kind), where: whereabouts(v), left: v.end - now, at: v });
   const w = life.strayAt(sim, now); if (w) out.push({ who: `visitor:${w.kind}`, name: called(w.kind), doing: into(w.kind), where: whereabouts(w), left: w.end - now, at: w });
   const o = owlAt(now, seed, live.trees || {}); if (o) out.push({ who: 'visitor:owl', name: called('owl'), doing: o.perched ? `up in ${/^[aeiou]/.test(o.kind) ? 'an' : 'a'} ${o.kind} tree` : o.leaving ? 'flying off' : 'flying in', where: whereabouts(o), left: o.end - now, at: o });
-  const h = live.heron, b = h && heronAt(h, now); if (b && !b.gone) out.push({ who: 'visitor:heron', name: 'A heron', doing: h.phase === 'leaving' ? 'flying off' : b.fly ? 'flying in' : h.phase === 'stalking' ? 'stalking' : h.phase === 'eating' ? 'swallowing something' : { hop: 'flying over to other water', wade: 'wading', back: 'walking back to the water', swallow: 'swallowing something', rest: 'resting on one leg', preen: 'seeing to its feathers' }[b.do] || 'fishing', where: whereabouts(b), left: 0, at: b });
+  const h = live.heron, b = h && heronAt(h, now); if (b && !b.gone) out.push({ who: 'visitor:heron', name: 'A heron', doing: h.phase === 'leaving' ? 'flying off' : b.fly ? 'flying in' : h.phase === 'stalking' ? 'stalking' : h.phase === 'eating' ? 'swallowing something' : { sneak: 'after something in the grass', eye: 'looking at something in the grass', grab: 'after something in the grass', hold: 'with the toad in its beak', spit: 'shaking its head', wipe: 'wiping its beak on the grass', hop: 'flying over to other water', wade: 'wading', back: 'walking back to the water', swallow: 'swallowing something', rest: 'resting on one leg', preen: 'seeing to its feathers' }[b.do] || 'fishing', where: whereabouts(b), left: 0, at: b });
   return out;
 }
 // goes back to the island, with the view on whoever was pressed

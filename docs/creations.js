@@ -1,19 +1,20 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzb';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzi';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzb';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzb';
-import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzzb';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzb';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzb';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzb';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzb';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzb';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzb';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzzb';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzb';
-import { air } from './breeze.js?v=20261221zzzzzzzzzzb';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzi';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzi';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzzi';
+import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.js?v=20261221zzzzzzzzzzi';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzi';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzi';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzi';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzi';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzi';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzi';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzzi';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzi';
+import { air } from './breeze.js?v=20261221zzzzzzzzzzi';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -264,8 +265,9 @@ export function makeCreations(scene) {
       if (c.clay) weathered(g, c);
       if (Number.isFinite(c.yaw) && c.kind === 'build') g.scale.multiplyScalar(1.65); // what stands by his door is the size of his door
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
-      g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : standAt(c.x, c.z) + (Number(c.up) || 0), c.z);
-      g.rotation.y = Number.isFinite(c.yaw) ? c.yaw : c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
+      g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : standAt(c.x, c.z) + liftOf(c), c.z);
+      g.rotation.y = Number.isFinite(c.yaw) ? c.yaw : liftOf(c) ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
+      if (!room && !liftOf(c) && !g.userData.fixed && !['plant', 'flower', 'mushroom'].includes(c.kind)) (c.kind === 'own' || c.kind === 'cairn' || c.kind === 'mound' ? settle : c.kind === 'build' && isLow(THREE, g) ? follow : found)(THREE, g, c.x, c.z, g.rotation.y, c.kind === 'own' && isStiff(c.name));
       g.visible = false;
       scene.add(g);
       items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, coated: c.coated || '', g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
@@ -363,7 +365,7 @@ export function makeCreations(scene) {
     artById.clear(); for (const a of list || []) artById.set(a.id, a);
     const live = (list || []).filter((a) => a.on === 'ground' && !a.gone && Number.isFinite(a.x));
     for (const [id, x] of onGround) if (!live.some((a) => a.id === id && artSig(a) === x.s)) { scene.remove(x.g); onGround.delete(id); }
-    for (const a of live) if (!onGround.has(a.id)) { const g = pictureFlat(THREE, a, 1.9); g.rotation.set(-Math.PI / 2, 0, hash(a.id) * 0.8 - 0.4); g.position.set(a.x, heightAt(a.x, a.z) + 0.05, a.z); scene.add(g); onGround.set(a.id, { g, s: artSig(a) }); }
+    for (const a of live) if (!onGround.has(a.id)) { const g = pictureFlat(THREE, a, 1.9); g.rotation.set(-Math.PI / 2, 0, hash(a.id) * 0.8 - 0.4); g.position.set(a.x, 0, a.z); drape(THREE, g, 0.035); scene.add(g); onGround.set(a.id, { g, s: artSig(a) }); }
   }
   // raw clay that has been out in the rain: darker and shining, then sagging, then only a heap
   function weathered(g, c) {
@@ -376,7 +378,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? 1.7 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
+    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? (/\broof\b/i.test(o.name) ? 1.4 : 1.7) : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else g = lumpOf(o);
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
@@ -384,20 +386,20 @@ export function makeCreations(scene) {
     return g;
   }
   const sig = (o) => `${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.x},${o.z}`;
-  const stance = makeStance(THREE);
   function syncSmall(list) {
     const ids = new Set(), spots = [];
     for (const o0 of Array.isArray(list) ? list : []) {
       // two things left on the very same spot lie next to each other, not inside each other
       const inRing = !!(o0 && o0.laid && !canLay(o0) && list.some((q) => q && q !== o0 && q.home && /\b(loop|ring|nest)\b/i.test(q.name || '') && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.05)); // unless he tucked it into the other
-      const k = o0 && !o0.up && !inRing ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in if (o0) spots.push(o0);
+      const k = o0 && !liftOf(o0) && !inRing ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in
+      if (o0) spots.push(o0);
       if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
       ids.add(o.id);
       const had = small.get(o.id);
       if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}`) continue;
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!o.up && !Number(o.y) && !o.water && !o.art) stance.lean(g, hash(o.id) * 6.28, slopeAt(o.x, o.z, 0.2), 1); // it lies the way the ground does
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!liftOf(o) && !Number(o.y) && !o.water) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
       let laid = 0;
       if (o.laid && canLay(o)) { g = laidOut(THREE, o); g.position.set(o.x, heightAt(HOME.x, HOME.z) + HOME.lift + 0.035 + Math.max(0, Number(o.y) - 0.05), o.z); g.rotation.y = Math.atan2(HOME.x - o.x, HOME.z - o.z); laid = g.userData.top; }
       else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : /\bheap of\b.*\bfur$/i.test(o.name || '') ? 1.15 : /\bfur$/i.test(o.name || '') ? 0.7 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat
@@ -419,12 +421,12 @@ export function makeCreations(scene) {
   const heldOut = () => !!held && held.g.visible;
   function placeHeld(p, still, room, inHands) {
     if (!held) return;
-    held.g.visible = still;
+    held.g.visible = still; held.g.userData.inHands = !!(still && inHands);
     if (!still) { heldAt = null; return; }
     if (inHands) { heldAt = null; held.g.position.set(inHands.x, inHands.y, inHands.z); held.g.rotation.order = 'YXZ'; held.g.rotation.set(isNamed(held.name) ? 0.62 : 0.2, inHands.yaw, 0); held.g.scale.setScalar(isNamed(held.name) ? 1.3 : 1); return; } // fresh from working at it: he still has it in front of him
     if (!heldAt || Math.hypot(heldAt.px - p.x, heldAt.pz - p.z) > 0.35) heldAt = { px: p.x, pz: p.z, ...(room ? room() : { x: p.x + 1.1, z: p.z + 0.8 }) }; // where there is room for it, and it stays put
     held.g.scale.setScalar(1); const { x, z } = heldAt, inside = Math.hypot(x - HOME.x, z - HOME.z) < HOME.r; held.g.position.set(x, inside ? heightAt(HOME.x, HOME.z) + HOME.lift + 0.04 : heightAt(x, z), z);
-    stance.lean(held.g, 0, inside ? { x: 0, z: 0 } : slopeAt(x, z, 0.2), 1); // it sits on a slope the way the slope goes, and not with one side of it in the air
+    if (inside) held.g.rotation.set(0, 0, 0); else if (heldAt.on !== held.g) { settle(THREE, held.g, x, z, 0, isStiff(held.name)); heldAt.on = held.g; heldAt.y = held.g.position.y; heldAt.q = held.g.quaternion.clone(); } else { held.g.position.y = heldAt.y; held.g.quaternion.copy(heldAt.q); } // it sits on a slope the way the slope goes, and not with one side of it in the air
   }
   // the grown willows, so that the view can go round them as it does round any other tree
   const willows = () => [...items].filter(([, it]) => it.willow >= 14).map(([id, it]) => ({ id, x: it.g.position.x, z: it.g.position.z, r: 0.2 + 0.7 * Math.min(1, it.willow / 60) }));

@@ -2,11 +2,11 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzb';
-import { standAt } from './stance.js?v=20261221zzzzzzzzzzb';
-import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzzb';
-import { makeDen } from './den.js?v=20261221zzzzzzzzzzb';
-import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzzb';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzi';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzzi';
+import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzzi';
+import { makeDen } from './den.js?v=20261221zzzzzzzzzzi';
+import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzzi';
 
 const SPEED = 1.5, BODY = 0.34; // his pace, and how near a wall his middle can come
 
@@ -185,5 +185,11 @@ export function makeQuill(THREE, scene, life) {
     const label = moving && way ? q.label : moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
-  return { update, dens: [home.group, camp.group], group: root, yaw: () => heading };
+  // on sloping ground: he tips with it most of the way, and each foot goes up or down to where the ground is under it
+  const tip = { x: 0, z: 0 }, sole = new THREE.Vector3();
+  function stand(stance, dt) {
+    if (!root.visible || !pos) return; stance.stand(root, pos.x, pos.z, heading, tip, dt, 0.7, 0.18); root.updateMatrixWorld(true);
+    for (const f of feet) { sole.set(f.position.x, 0, f.position.z).applyMatrix4(root.matrixWorld); f.position.y += Math.max(-0.12, Math.min(0.12, (standAt(sole.x, sole.z) - sole.y) / root.scale.y)); }
+  }
+  return { update, stand, dens: [home.group, camp.group], group: root, yaw: () => heading };
 }

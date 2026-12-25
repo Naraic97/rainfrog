@@ -22,6 +22,7 @@ export function surfaceOf(it) {
   if (k === 'stone') return /\b(flat|slab|slate|tile|tablet|big|large|wide|smooth)\b/i.test(it.name) && !/\b(flake|chips?|heap)\b/i.test(it.name) ? 'stone' : null;
   if (/\b(board|plank|slab|wood)\b/i.test(it.name)) return 'wood';
   if (/\bleaf\b/i.test(it.name)) return 'leaf';
+  if (it.reedpaper) return weathering.wetOf(it) >= 45 ? null : 'paper'; // damp, it would tear
   return null;
 }
 // "the wall | p3, p5 | the rain coming in over the hill" -> { on, with, what }
@@ -44,7 +45,7 @@ export function canDraw(m, r, now) {
   const pig = tools.map((t) => [t, pigmentOf(t)]).filter(([, c]) => c), sharp = tools.find(isSharp);
   const soft = ['earth', 'ground', 'clay', 'leaf'].includes(surface);
   if (!pig.length && !sharp && !soft) return E('nothing you are using leaves a mark on it');
-  const DARK = { earth: '#4a3526', ground: '#4d4028', clay: '#6d3f28', leaf: '#3c5226', stone: '#e0ddd2', dryclay: '#8a5c40', bark: '#d9b98c', hide: '#8d6b43', wood: '#6b4a28' };
+  const DARK = { earth: '#4a3526', ground: '#4d4028', clay: '#6d3f28', leaf: '#3c5226', stone: '#e0ddd2', dryclay: '#8a5c40', bark: '#d9b98c', hide: '#8d6b43', paper: '#a08a5c', wood: '#6b4a28' };
   const scratch = !pig.length, colours = pig.length ? [...new Set(pig.map(([, c]) => c))] : [DARK[surface]];
   return { surface, item, scratch, colours, tools: pig.length ? pig.map(([t]) => t.name) : sharp ? [sharp.name] : ['his claws'], names: pig.map(([t, c]) => `${colours.indexOf(c)}: ${t.name}`) };
 }

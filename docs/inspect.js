@@ -1,16 +1,17 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzzzb';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzb';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzzb';
+import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzi';
+import * as life from './life.js?v=20261221zzzzzzzzzzi';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzi';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzzi';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzb';
-import { treeById } from './trees.js?v=20261221zzzzzzzzzzb';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzb';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzb';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzb';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzb';
-import { paint } from './art.js?v=20261221zzzzzzzzzzb';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzi';
+import { treeById } from './trees.js?v=20261221zzzzzzzzzzi';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzi';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzi';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzi';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzi';
+import { paint } from './art.js?v=20261221zzzzzzzzzzi';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -102,11 +103,11 @@ function plantInfo(id, L) {
     const on = S.down ? [] : (G.boughs || {})[t.kind] || [], knows = w.props.filter((p) => p.at).length, now = [w.about];
     if (S.down) now.push(S.logs > 0 ? 'It has been cut down, and lies where it fell.' : S.grown > 0.03 ? 'It was cut down, and is growing again.' : 'It has been cut down. Only the stump is left.'); else if (S.cut > 0.02) now.push('It has been cut into, but still stands.');
     if (S.struck) now.push('Lightning has struck it.'); if (!S.down && (S.bare || S.low)) now.push('Some of its bark has been pulled off.'); if (on.length) now.push(`On it just now: ${on.join(', ')}.`);
-    return { ...none, title: w.name, now, good: w.props.filter((p) => p.good).map((p) => p.text), bad: w.props.filter((p) => !p.good).map((p) => p.text), his: knows ? `He has found out ${knows} of these ${w.props.length} things about it so far.` : 'He has not found out anything about it yet.' };
+    return { ...none, title: w.name, now, good: [...w.props.filter((p) => p.good).map((p) => p.text), ...((G.gives || {})[t.kind] || [])], bad: w.props.filter((p) => !p.good).map((p) => p.text), his: knows ? `He has found out ${knows} of ${w.props.length} things about its wood so far.` : 'He has not found out anything about it yet.' };
   }
-  const p = (G.kinds || {})[id]; if (!p) return none; const left = id === 'nettle' && Number.isFinite(L.nettles) ? [L.nettles, NETTLES.length] : id === 'reeds' && Number.isFinite(L.reeds) ? [L.reeds, REEDS.length] : null, now = [p.about];
+  const [kind, place] = id.split('@'), p = place ? (L.scenery || {})[kind] : (G.kinds || {})[id]; if (!p) return { ...none, title: place ? 'Something' : none.title }; const left = id === 'nettle' && Number.isFinite(L.nettles) ? [L.nettles, NETTLES.length] : id === 'reeds' && Number.isFinite(L.reeds) ? [L.reeds, REEDS.length] : null, now = [p.about, p.nowIs, (p.left || {})[place]].filter(Boolean);
   if (left) now.push(left[0] >= left[1] ? `All ${left[1]}${id === 'reeds' ? ' by the pond' : ''} are standing.` : `${left[0]} of ${left[1]}${id === 'reeds' ? ' by the pond' : ''} are standing. The rest have been picked, and will grow back.`);
-  const re = new RegExp(`\\b(?:${p.words})\\b`, 'i'), rows = (L.events || []).filter((e) => re.test(String(e.label || ''))).map((e) => [e.t, e.label]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+  const re = new RegExp(`\\b(?:${p.words})\\b`, 'i'), rows = (L.events || []).filter((e) => e.kind !== 'wildfrog' && re.test(String(e.label || ''))).map((e) => [e.t, e.label]).sort((a, b) => b[0] - a[0]).slice(0, 5);
   return { ...none, title: p.name, now, rows, good: p.good, bad: p.bad, his: p.his, grown: GROWN[id] ? id : null };
 }
 const growing = (kind) => { const g = new THREE.Group(), parts = plantParts(kind, 0), mat = plantMaterial(); for (const geo of [parts.green, parts.bloom]) g.add(new THREE.Mesh(geo, mat)); return g; };
@@ -119,7 +120,7 @@ function frogInfo() {
     name: L.name || 'the frog',
     mood: needs ? life.feelingShown({ ...L.sim, t: Date.now() }) : null, nerves: L.nerves, hurts: L.hurts,
     doing: nb ? nb.textContent : '', doingMore: ns ? ns.textContent : '',
-    thought: t, needs: needs && { ...needs, ...(L.water >= 0 ? { water: L.water } : {}), ...(L.warm >= 0 ? { warmth: L.warm } : {}) },
+    thought: t, first: bodyFirst(L.sim, t), needs: needs && { ...needs, ...(L.water >= 0 ? { water: L.water } : {}), ...(L.warm >= 0 ? { warmth: L.warm } : {}) },
     onMind: [...(L.skills || []).slice(0, 4).map((k) => k.name), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
   };
 }
@@ -224,7 +225,7 @@ function draw() {
   } else if (mode === 'frog') {
     const f = frogInfo();
     head.append(el('h3', '', f.doing || f.name), el('p', '', f.mood ? `Feeling ${f.mood}` : '')); if (f.nerves && f.nerves.v >= 14 && f.nerves.why.length) body.append(el('p', 'quiet', `On his nerves: ${f.nerves.why.join('; ')}.`)); if (f.hurts && f.hurts.now.length) body.append(el('p', 'quiet', `Hurt: ${f.hurts.now.map((h) => h.text).join('; ')}.`));
-    if (f.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${f.thought.text}”`)); body.append(el('small', '', ago(f.thought.at))); }
+    if (f.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${f.thought.text}”`)); body.append(el('small', '', ago(f.thought.at))); if (f.first) body.append(el('p', 'quiet', f.first)); }
     if (f.needs) {
       body.append(el('h4', '', 'How he is')); const g = el('div', 'needs2');
       for (const n of Object.keys(f.needs)) { const r = el('div', 'nrow'); const bar = el('i'); const fill = el('b'); fill.style.width = Math.max(2, Math.min(100, f.needs[n])) + '%'; bar.append(fill); r.append(el('span', '', n), bar); g.append(r); }

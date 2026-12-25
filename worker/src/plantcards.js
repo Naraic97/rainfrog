@@ -7,24 +7,30 @@ const P = (name, about, good, bad, words) => ({ name, about, good, bad, words })
 export const PLANTS = {
   nettle: P('Nettle', 'Tall square stalks with toothed leaves, covered in fine stinging hairs.', ['The stalks hold long fibre, for a strong pale thread', 'The young tops make a warm tea that calms the nerves', 'Dried, crushed or scalded, it no longer stings'], ['Stings bare skin. A thick leaf or a mitt in between keeps it off, and so does a quick hard grip'], 'nettles?|toothed plants?'),
   dock: P('Dock', 'Big plain leaves with a pale rib, growing low round the nettles.', ['A cool leaf eases a nettle sting', 'Wrapped round the hand, it keeps stings off'], [], 'docks?|broad lea(?:f|ves)'),
-  reeds: P('Reeds and bulrushes', 'Tall hollow stems in wet ground, some with a brown head.', ['Tied in bundles, they make a roof that sheds rain', 'Fluff from the brown heads takes a spark when it is dry'], ['Thread made of them is weak', 'Green ones shrink as they dry, so they make a poor tie'], 'reeds?|bulrush(?:es)?|cattails?'),
+  reeds: P('Reeds and bulrushes', 'Tall hollow stems in wet ground, some with a brown head.', ['Tied in bundles, they make a roof that sheds rain', 'The white inside of bulrushes, in wet strips laid crosswise and pressed, dries into paper', 'Split and woven, they make mats', 'Tied in tight bundles, they float', 'A dry hollow one sounds when it is blown across the end', 'Fluff from the brown heads takes a spark when it is dry'], ['Thread made of them is weak', 'Green ones shrink as they dry, so they make a poor tie'], 'reeds?|bulrush(?:es)?|cattails?'),
   lily: P('Water lily', 'Round leaves that float on the pond, a few with a pink flower.', ['A big leaf can be folded to hold a little water'], [], 'lil(?:y|ies)|lily pads?'),
-  fern: P('Fern', 'Arching green fronds on the floor of the deep wood.', ['Can be tied in bundles for a roof, as reeds can', 'Dry fronds catch light quickly'], ['Burns away in minutes'], 'ferns?|bracken'),
-  heather: P('Heather', 'Low purple cushions that hold on among the rocks of the ridge.', ['Dry stems burn, and help a small fire along'], ['Soon burnt up'], 'heather|purple cushions?'),
-  berry: P('Berry bush', 'A round bush with red berries.', ['The berries are food', 'Their juice makes a dark red colour'], [], 'berr(?:y|ies)'),
+  fern: P('Fern', 'Arching green fronds on the floor of the deep wood.', ['Can be tied in bundles for a roof, as reeds can', 'Dry fronds catch light quickly', 'Dry and soft, so they make a warm bed'], ['Burns away in minutes'], 'ferns?|bracken'),
+  heather: P('Heather', 'Low purple cushions that hold on among the rocks of the ridge.', ['Dry stems burn, and help a small fire along', 'Springy, so it makes a warm bed'], ['Soon burnt up'], 'heather|purple cushions?'),
+  berry: P('Berry bush', 'A round bush with red berries.', ['The berries are food', 'Their juice makes a dark red colour', 'Left wet in a pot, they turn into wine'], [], 'berr(?:y|ies)'),
   buttercup: P('Buttercup', 'Shiny yellow cups on thin branching stems.', ['The petals give a yellow colour'], ['Sharp and burning if it is eaten fresh'], 'buttercups?'),
   campion: P('Pink campion', 'Pink petals, each notched like a small heart.', ['The petals give a pink colour'], [], 'campions?'),
   daisy: P('Daisy', 'Tall and white, with a yellow middle.', ['The petals and leaves are safe to eat, though there is not much in them'], [], 'dais(?:y|ies)'),
   bluebell: P('Bluebell', 'Bells hanging along one side of a bent stem.', ['The flowers give a violet blue colour'], ['Poisonous, all of it'], 'bluebells?'),
   poppy: P('Orange poppy', 'Four papery petals round a dark middle.', ['The petals give an orange red colour'], [], 'popp(?:y|ies)'),
-  cane: P('Cane', 'Tall hollow stems, closed at every joint. It grows only on the far island.', ['Splits straight down its length', 'Light, and floats high, so it makes a good raft', 'A piece with a joint at the foot holds water'], [], 'canes?|bamboo'),
-  gourd: P('Gourd', 'Fat fruits on a creeping vine. It grows only on the far island.', ['Old dry ones are hard, hollow and watertight', 'Dry ones float high in the water'], ['Green ones are still soft'], 'gourds?'),
-  screwpine: P('Orange fruit tree', 'A low tree with knobbly orange fruit that has flat pips. It grows only on the far island.', ['The fruit is sweet to eat'], [], 'orange fruits?|knobbly fruits?'),
+  cane: P('Cane', 'Tall hollow stems, closed at every joint. It grows only on the far island.', ['Splits straight down its length', 'Light, and floats high, so it makes a good raft', 'A piece with a joint at the foot holds water', 'Pieces of different lengths make pipes to blow'], [], 'canes?|bamboo'),
+  gourd: P('Gourd', 'Fat fruits on a creeping vine. It grows only on the far island.', ['Old dry ones are hard, hollow and watertight', 'Dry ones float high in the water', 'Something loose shut up inside makes a rattle'], ['Green ones are still soft'], 'gourds?'),
+  screwpine: P('Orange fruit tree', 'A low tree with knobbly orange fruit that has flat pips. It grows only on the far island.', ['The fruit is sweet to eat', 'Left wet in a pot, it turns into wine', 'The pips can be planted'], [], 'orange fruits?|knobbly fruits?'),
+};
+// what a tree gives besides its wood, which has a card of its own in woods.js
+export const TREE_GIVES = {
+  birch: ['Bark shut in a pot with fire round it gives tar'], hazel: ['The nuts are food, in autumn', 'Rods woven in and out make a frame for a mud wall'], willow: ['A fresh shoot pushed into wet ground takes root'], pine: ['Green needles in hot water make a clean, sharp tea', 'Cones and sticky wood make a torch'],
+  oak: ['Acorns are food once the bitterness has been soaked out of them'], beech: ['The nuts are food, in autumn', 'The new leaves are safe to eat, in spring'], lime: ['The flowers in hot water make a calming tea, in summer', 'The new leaves are safe to eat, in spring'],
 };
 // what he has to do with it so far. Only what has really happened to him
 const his = (id, m) => (id === 'nettle' ? (m.stungAt ? 'He has been stung by it.' : m.nettleSeen ? 'He has seen it, and has not been stung yet.' : 'He has not come across it yet.') : null);
 export const plantsPublic = (m, now) => ({
   kinds: Object.fromEntries(Object.entries(PLANTS).map(([id, p]) => { const h = his(id, m); return [id, { ...p, ...(h ? { his: h } : {}) }]; })),
+  gives: TREE_GIVES,
   // what is on each kind of tree just now
   boughs: Object.fromEntries([...new Set(TREES.map((t) => t.kind))].map((k) => [k, givesNow(k, now)]).filter(([, l]) => l.length)),
 });

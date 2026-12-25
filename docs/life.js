@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzzb';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzzi';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -116,14 +116,15 @@ export const PLACES = {
   sands: { wild: true, name: 'the pale sand', x: 18.6, z: -10.2, look: 'a wide curve of soft pale sand going down so gently that it is hard to say where the land stops and the water starts, with stiff grass on the humps behind it, a wavy line of dry weed and shells, rows of small ridges where the sand is wet, and at one end a low back of dark rock with weed on it, going down into the water', uses: {
     dig: { doing: 'digging in the wet sand for cockles', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 10, comfort: 6 } },
   } },
-  mounds: { wild: true, isle: true, name: 'the red towers', x: 75.7, z: 23.6, look: 'knobbly towers of hard red earth standing among dry yellow grass, some of them twice as tall as you, with thin covered tunnels of the same earth running away over the ground and soft pale insects going in and out, and one old tower that has broken open and has nobody in it', uses: {
+  mounds: { wild: true, isle: true, thing: true, name: 'the red towers', x: 75.7, z: 23.6, look: 'knobbly towers of hard red earth standing among dry yellow grass, some of them twice as tall as you, with thin covered tunnels of the same earth running away over the ground and soft pale insects going in and out, and one old tower that has broken open and has nobody in it', uses: {
     dig: { doing: 'licking up soft pale insects at the foot of a red tower', minutes: 8, cooldown: 60, restores: { belly: 34, curiosity: 8, comfort: 4 } },
   } },
-  antheap: { wild: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
+  antheap: { wild: true, thing: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
     feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
 };
 // what he has found by walking there, and what he calls it
+// thing: something he comes across, and not a place with a name of its own. It is on no list of places, and he is not asked what he calls it
 export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
 const PLAIN_NAME = Object.fromEntries(WILDS.map((id) => [id, PLACES[id].name]));
 export const knows = (s, id) => !!PLACES[id] && (!PLACES[id].wild || ((s && s.found) || []).includes(id));
@@ -1206,7 +1207,7 @@ function startNext(s, events) {
     const inst = instinct(s);
     if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${inst.intent.a === 'greet' ? 'whoever had come by' : PLACES[inst.intent.place].name} before carrying on` });
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
-    act = buildAct(s, intent);
+    act = buildAct(s, intent); if (inst || intent.why) act.why = inst ? inst.need : intent.why; // it was his body that sent him, and not his plan
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }

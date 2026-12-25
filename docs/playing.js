@@ -1,7 +1,7 @@
 // Him playing: the thing in his lap, at his mouth or in his hands, and his hands on it at the very moment of each sound. The same list of strokes moves his arms and is
 // heard, so what is seen and what is heard cannot come apart. The frog cannot change this file.
-import { KINDS, perform, whereIn, lengthOf, soundsIn } from './music.js?v=20261221zzzzzzzzzzb';
-import { buildInstrument } from './instrumodels.js?v=20261221zzzzzzzzzzb';
+import { KINDS, perform, whereIn, lengthOf, soundsIn } from './music.js?v=20261221zzzzzzzzzzi';
+import { buildInstrument } from './instrumodels.js?v=20261221zzzzzzzzzzi';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), AHEAD = 0.28;
 // for each way of holding a thing: where it is, in front of him, how it is tipped, and how far he is bent over it. His hands go to places on it
 const HOLD = {
@@ -19,7 +19,7 @@ export function makePlaying(THREE, scene, ownModel) {
   const drop = () => { cord.visible = false; if (shown) scene.remove(shown); shown = null; sig = ''; };
   function hold(play) {
     const s = play.sound, k = `${play.item.id}|${JSON.stringify(s)}`; if (k === sig) return; drop(); sig = k; if (s.kind === 'self') return;
-    shown = (['drum', 'shell', 'struck'].includes(s.kind) && ownModel && ownModel(play.item)) || (s.kind === 'pot' && hisPot(play.item, s)) || buildInstrument(THREE, s); shown.userData.own = !shown.userData.kind; { const b = new THREE.Box3().setFromObject(shown), h = b.max.y - b.min.y; tall = h / (s.size || 1); shown.userData.low = b.min.y; } scene.add(shown);
+    shown = (['drum', 'shell', 'struck'].includes(s.kind) && ownModel && ownModel(play.item)) || (s.kind === 'pot' && hisPot(play.item, s)) || buildInstrument(THREE, s); shown.userData.own = !shown.userData.kind; { const b = new THREE.Box3().setFromObject(shown), h = b.max.y - b.min.y; tall = h / (s.size || 1); shown.userData.low = b.min.y; } shown.userData.inHands = true; scene.add(shown);
   }
   return {
     get item() { return state && state.item ? state.item.id : null; },
