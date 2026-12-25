@@ -3,7 +3,8 @@
 const OWN = /\b(I|me|my|mine|myself)\b/;
 const flat = (s) => String(s || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
 // (a gift he has not looked into yet still carries the words of whoever gave it, and those stay as they are)
-export function noteParts(o) {
+export function noteParts(o0) {
+  const o = o0.src && o0.src.by === 'apart' ? { ...o0, note: String(o0.note || '').replace(/^It came out of [^.]*\.?\s*/i, '') } : o0.src && o0.src.by === 'quill' ? { ...o0, note: String(o0.note || '').replace(/^\s*(?:A gift from Quill|Quill left it)\.?\s*$/, '') } : o0; // the line about where it came from says that already
   if (!o.looked && o.from !== 'made' && !(o.src && o.src.by === 'made')) return { plain: String(o.note || ''), own: '' };
   const all = (String(o.note || '').match(/[^.!?]+(?:[.!?]+["”')]*|$)\s*/g) || []).map((s) => s.trim()).filter(Boolean), i = all.findIndex((s) => OWN.test(s));
   return i < 0 ? { plain: all.join(' '), own: '' } : { plain: all.slice(0, i).join(' '), own: all.slice(i).join(' ') }; // once he starts talking, the rest is him too

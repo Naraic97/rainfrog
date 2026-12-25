@@ -38,8 +38,8 @@ const APART = 'the worn-out rain frog sound button';
 export function joinStep(m, now) {
   let o = m; const pack = o.pack || [], lot = pack.find((i) => sticks.isLot(i) && (i.done || []).some((d) => /\blashed\b.*\b(x|cross\w*)\b/i.test(d.now)));
   if (lot && sticks.countOf(lot) > 2) { // two of them were lashed into a cross, and the whole bundle was marked with it
-    const tie = pack.find((i) => i !== lot && BINDER.test(i.name) && (i.done || []).some((d) => /\bcross/i.test(d.now))), mark = lot.done.find((d) => /\blashed\b/i.test(d.now)), made = { name: `two sticks lashed in a cross with ${tie ? threadOf(tie.name) : 'vine'}`, note: cap(mark.now).replace(/[.\s]*$/, '.'), at: mark.at || now, uses: 0, traits: ['stiff', 'light'], made: true }, room = pack.length < 8, less = tie && oneLess(tie);
-    const rest = pack.flatMap((i) => (i === lot ? [sticks.fewer(apart(lot), 2)].filter(Boolean) : i === tie ? [{ ...apart(tie), ...(less ? { name: less.name } : {}) }] : [i]));
+    const tie = pack.find((i) => i !== lot && BINDER.test(i.name) && (i.done || []).some((d) => /\bcross/i.test(d.now))), mark = lot.done.find((d) => /\blashed\b/i.test(d.now)), made = { name: `two sticks lashed in a cross with ${tie ? threadOf(tie.name) : 'vine'}`, note: cap(mark.now).replace(/[.\s]*$/, '.'), at: mark.at || now, uses: 0, traits: ['stiff', 'light'], made: true, ...(sticks.woodsOf(lot) ? { woods: sticks.woodsOf(lot).slice(-2) } : {}) }, room = pack.length < 8, all = sticks.woodsOf(lot), left = all && all.slice(0, -2), less = tie && oneLess(tie);
+    const rest = pack.flatMap((i) => (i === lot ? [sticks.fewer(apart(lot), 2, left ? { woods: left } : {})].filter(Boolean) : i === tie ? [{ ...apart(tie), ...(less ? { name: less.name } : {}) }] : [i]));
     o = room ? { ...o, pack: [...rest, { id: `p${o.packNext || 1}`, ...made }], packNext: (o.packNext || 1) + 1 } : { ...o, pack: rest, workshop: o.workshop ? { ...o.workshop, nextId: o.workshop.nextId + 1, items: [...o.workshop.items, { id: `o${o.workshop.nextId}`, ...made, from: 'pack', where: 'bench', looked: 0, ignored: 0 }] } : o.workshop };
   }
   o = unskin(o, now);
