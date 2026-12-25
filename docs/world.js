@@ -115,12 +115,15 @@ window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillC
 // ---------- looking around ----------
 const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 };
 let touched = false, heldUsed = 0; // when he last worked at the thing he has out
-let drag = null;
+let drag = null, held = false, seen = null; // held: somebody is steering in under the trees. seen: how the view was last drawn
+// he takes the view over from just where it is, so that it does not jump
+function takeHold() { touched = true; if (!held && seen && seen.under > 0.02) { held = true; view.pitch = seen.pitch; view.dist = seen.dist / seen.by; } }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; touched = true; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
   if (!drag) return;
+  if (e.clientX !== drag.x || e.clientY !== drag.y) takeHold();
   view.yaw -= (e.clientX - drag.x) * 0.008;
   view.pitch = clamp(view.pitch + (e.clientY - drag.y) * 0.006, 0.04, 1.25);
   drag = { x: e.clientX, y: e.clientY };
@@ -128,7 +131,7 @@ canvas.addEventListener('pointermove', (e) => {
 const release = () => { drag = null; };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('wheel', (e) => { view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 32); touched = true; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('wheel', (e) => { takeHold(); view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 32 / Math.min(1, zoom)); e.preventDefault(); }, { passive: false });
 
 function resize() {
   const w = window.innerWidth;
@@ -406,7 +409,8 @@ renderer.setAnimationLoop(() => {
   camTarget.z += (at.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
   camTarget.y += ((at.y + (peer ? 0.1 : small ? 0.4 : 1)) - camTarget.y) * (1 - Math.exp(-dt * 2.5)); zoom += ((peer ? 5.4 / Math.max(1, view.dist) : small ? 0.5 : on ? 0.75 : 1) - zoom) * (1 - Math.exp(-dt * 1.8));
   const aspect = camera.aspect;
-  const under = wilds.canopy(camTarget.x, camTarget.z), dist0 = view.dist * zoom * (aspect < 0.9 ? 1.5 : 1), dist = dist0 + (Math.min(dist0, aspect < 0.9 ? 8.5 : 6.6) - dist0) * under, pitch = peer ? 0.34 : view.pitch + (Math.min(view.pitch, 0.15) - view.pitch) * under;
+  const under = wilds.canopy(camTarget.x, camTarget.z), by = zoom * (aspect < 0.9 ? 1.5 : 1); if (under < 0.01) held = false;
+  const low = solidMod.underTrees(Math.min(view.dist * zoom, 32) * (by / zoom), view.pitch, under, aspect < 0.9 ? 8.5 : 6.6, held), dist = low.dist, pitch = peer ? 0.34 : low.pitch; seen = peer ? null : { under, by, dist, pitch };
   // unless someone is steering, the camera drifts round to the front of the frog so its face and little habits can be seen
   if (peer) view.yaw += Math.atan2(Math.sin(peer.yaw - view.yaw), Math.cos(peer.yaw - view.yaw)) * (1 - Math.exp(-dt * 2.4));
   else if (!touched && !viewAidOn) {
@@ -419,7 +423,7 @@ renderer.setAnimationLoop(() => {
   const cx = camTarget.x + dist * Math.cos(pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(pitch) * Math.cos(yaw);
   // never dip into a hill: stay above the ground at the camera's own spot
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
-  forest.keepOut(camera, camTarget, dt);
+  forest.keepOut(camera, camTarget, dt, held && camera.position.y > camTarget.y + 8.5);
   camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); pointing.lift(dt);
   if (shot) {
     // a view from his eyes, a close look at something, or the whole island from above

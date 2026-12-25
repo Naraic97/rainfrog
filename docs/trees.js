@@ -123,9 +123,9 @@ export function makeTrees(THREE, scene, windy = null) {
   return {
     solids, tall, others: [],
     // the view never sits inside a tree or right up against one: it comes in past it, along the line to him, and eases out again after
-    keepOut(camera, to, dt) {
+    keepOut(camera, to, dt, over = false) { // over: it is up above the tops of them, where there is nothing to come past
       const dx = camera.position.x - to.x, dz = camera.position.z - to.z, L = Math.hypot(dx, dz) || 1; let most = 1;
-      for (const o of tall.concat(this.others)) { const ox = o.x - to.x, oz = o.z - to.z, u = (ox * dx + oz * dz) / (L * L), off = Math.hypot(ox - dx * u, oz - dz * u), R = o.r + 0.55; if (off < R && u * L > L - 2.4 - R && u * L < L + R) most = Math.min(most, (u * L - Math.sqrt(R * R - off * off)) / L); }
+      if (!over) for (const o of tall.concat(this.others)) { const ox = o.x - to.x, oz = o.z - to.z, u = (ox * dx + oz * dz) / (L * L), off = Math.hypot(ox - dx * u, oz - dz * u), R = o.r + 0.55; if (off < R && u * L > L - 2.4 - R && u * L < L + R) most = Math.min(most, (u * L - Math.sqrt(R * R - off * off)) / L); }
       const want = Math.max(Math.min(1, 3.4 / L), most); near += (want - near) * (want < near ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 1.6)); if (near < 0.999) camera.position.lerp(to, 1 - near);
     },
     set(next, now) { const s2 = JSON.stringify(next || {}); if (s2 === sig) return; for (const [id, S] of Object.entries(next || {})) if (S.down && !first && !(state[id] && state[id].down)) falling.set(id, now); sig = s2; first = false; state = next || {}; draw(now); },

@@ -79,3 +79,5 @@ export function makeFollow(lost = 5) {
     return { x, z, behind: left, yaw: Math.atan2(x - at.x, z - at.z) };
   };
 }
+// under the trees of the wood the view comes down below the branches and in close, by itself. Whoever takes hold of it there (held) has it to themselves: nothing is kept from them
+export const underTrees = (dist, pitch, under, cap, held) => (held ? { dist, pitch } : { dist: dist + (Math.min(dist, cap) - dist) * under, pitch: pitch + (Math.min(pitch, 0.15) - pitch) * under });

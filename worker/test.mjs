@@ -4277,6 +4277,11 @@ test('the card of a clay thing says whether it is solid', async () => {
   assert.match(at(12), /^Solid: the clay is dry/); assert.match(at(38), /^Nearly solid/); assert.match(at(55), /^Not solid yet/); assert.match(at(85), /^Not solid: /); assert.match(at(12, { fired: true }), /has been fired/); assert.match(clayNow({ name: 'an unfired cup', clay: { wet: 12 } }), /not been fired/); assert.equal(clayNow({ name: 'cairn' }), '');
   const C = await import('./src/claywear.js'); for (const wet of [10, 33, 34, 50, 90]) assert.equal(C.soft({ kind: 'own', name: 'clay drum', clay: { wet } }), !/^Solid/.test(at(wet)), 'the card agrees with the rules');
 });
+test('under the trees the view is low and close by itself, and free as soon as somebody steers it', async () => {
+  const { underTrees } = await import('../docs/solid.js'), r = (o) => [o.dist, o.pitch].map((v) => Math.round(v * 100) / 100);
+  assert.deepEqual(r(underTrees(12, 0.8, 1, 6.6, false)), [6.6, 0.15]); assert.deepEqual(r(underTrees(12, 0.8, 0, 6.6, false)), [12, 0.8]);
+  for (const under of [0, 0.4, 1]) assert.deepEqual(r(underTrees(12, 0.8, under, 6.6, true)), [12, 0.8], 'the same reach there as out in the open');
+});
 test('the wood it is made of tells: in how it flies, what it stands, and how it looks', async () => {
   const P = await import('./src/points.js'), H = await import('./src/handmodels.js'), log = [{ type: 'place', name: 'the old log' }], rock = [{ type: 'scene', name: 'the big rock' }], tip = { fast: 0.65, edge: 6, small: false, tie: 'cord', at: T0 };
   const spear = (wood) => ({ id: 's', name: 'a flint-tipped spear', wood, tip }), arrow = (wood) => ({ id: 'a', name: 'a flint-tipped arrow', wood, fletch: true, tip: { ...tip, small: true, edge: 3 } }), bow = (wood) => ({ id: 'b', name: 'a small bow with a cord', wood, traits: ['springy'] });
