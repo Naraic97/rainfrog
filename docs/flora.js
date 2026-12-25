@@ -64,13 +64,15 @@ export function makeFlora(THREE, scene) {
     const key = (things || []).map((c) => `${c.x},${c.z}`).join('|') || 'none';
     if (key === kept) return;
     kept = key;
-    for (const { list, pair } of batches) list.forEach((f, i) => { const gone = underBuilding(f.x, f.z, 0.22) || (things || []).some((c) => Math.hypot(c.x - f.x, c.z - f.z) < 0.62), k = gone ? 0.0001 : f.s; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); for (const im of pair) { im.setMatrixAt(i, m); im.setColorAt(i, shade.setScalar(f.shade)); im.instanceMatrix.needsUpdate = true; } });
+    for (const { list, pair } of batches) list.forEach((f, i) => { const gone = underBuilding(f.x, f.z, 0.22) || (things || []).some((c) => Math.hypot(c.x - f.x, c.z - f.z) < 0.62), k = gone ? 0.0001 : f.s; f.gone = gone; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); for (const im of pair) { im.setMatrixAt(i, m); im.setColorAt(i, shade.setScalar(f.shade)); im.instanceMatrix.needsUpdate = true; } });
   }
   clear([]);
 
   return {
     update(cam, at, dt) { wind.value += dt || 0; },
     clear, cut,
+    // where they stand just now, for pointing at them
+    spots: () => [...batches.flatMap(({ list }) => list.filter((f) => !f.gone).map((f) => ({ id: `plant:${FLOWERS[f.col]}`, x: f.x, y: f.y, z: f.z, h: 0.42 * f.s, r: 0.13 }))), ...clump.flatMap(({ kind, list }) => list.map((f) => ({ id: `plant:${kind}`, x: f.x, y: f.y, z: f.z, h: (kind === 'nettle' ? (f.i >= stand ? 0.12 : 0.95) : 0.4) * f.s, r: kind === 'nettle' ? 0.17 : 0.24 })))],
     solids: [...rocks.filter((r) => !r.off).map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],
   };
 }
