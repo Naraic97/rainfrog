@@ -56,12 +56,13 @@ export function parsePlan(text, maxSteps) {
   for (const raw of String(text || '').split('\n')) {
     const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
     if (!line) continue;
-    const m = line.match(/^(use|go|touch|play|wander|explore|think|say|wait|greet)\b\s*(.*)$/i);
+    const m = line.match(/^(use|go|stay|touch|play|wander|explore|think|say|wait|greet)\b\s*(.*)$/i);
     if (!m) { problems.push(`plan line not understood: "${line.slice(0, 60)}"`); continue; }
     const verb = m[1].toLowerCase();
     const rest = m[2].trim();
     if (intents.length >= maxSteps) { problems.push(`plan: only ${maxSteps} steps are kept, the rest were dropped`); break; }
-    if (verb === 'use' || verb === 'go') {
+    if (verb === 'stay') { const t = clean(rest.replace(/^(?:in|home|at home)\b[\s:,]*/i, '').replace(/^["“]|["”]$/g, ''), 160); intents.push({ a: 'stay', what: life.stayKind(t), ...(t ? { said: t } : {}) }); }
+    else if (verb === 'use' || verb === 'go') {
       const id = rest.toLowerCase().replace(/^(the|to)\s+/, '').replace(/[^a-z]/g, '');
       if (!life.PLACES[id]) { problems.push(`plan: "${line.slice(0, 40)}" is not a place (places: ${Object.keys(life.PLACES).filter((x) => !life.PLACES[x].wild).join(', ')}, and anywhere else you have found)`); continue; }
       intents.push({ a: verb, place: id });
@@ -650,8 +651,8 @@ export function describeBody(sim, events, n, nowMs) {
     const closed = u.requires && !sim.abilities.includes(u.requires);
     const wait = Math.max(0, Math.ceil(((sim.cooldowns[`${id}:${uid}`] || 0) - nowMs) / 60000));
     // only what really runs out is ever said to have: food that has been eaten, sleep he does not need, a box nobody has put anything in
-    const spent = id === 'nook' && sim.bookRest > nowMs ? ' [your eyes are tired of small print, and will be for a while yet]' : !wait ? '' : uid === 'nap' ? ' [you have slept, and are not sleepy]' : uid === 'mail' ? ' [you looked not long ago and nothing has come since]' : life.runsOut(uid) ? ' [you have eaten what there was, and more has not come yet]' : '';
-    return `- ${id} (${pl.name}): ${u.doing}${closed ? ' [not open yet]' : spent}`;
+    const spent = id === 'nook' && sim.bookRest > nowMs ? ' [your eyes are tired of small print, and will be for a while yet]' : !wait ? '' : uid === 'nap' ? '' : uid === 'mail' ? ' [you looked not long ago and nothing has come since]' : life.runsOut(uid) ? ' [you have eaten what there was, and more has not come yet]' : '';
+    return `- ${id} (${pl.name}): ${id === 'burrow' ? 'your home, to be in out of the weather, and to lie down in when you are tired' : u.doing}${closed ? ' [not open yet]' : spent}`;
   });
   // the last dozen things, plus any step that was refused (so it always learns why)
   const keep = new Set([...events.filter((e) => e.kind !== 'refused').slice(-12), ...events.filter((e) => e.kind === 'refused').slice(-6)]);

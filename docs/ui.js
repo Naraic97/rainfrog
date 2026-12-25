@@ -360,6 +360,7 @@ for (const n of ['belly', 'rest', 'social', 'curiosity', 'comfort', 'warmth', 'w
 // what is on its mind right now: its latest thought, and what it means to do next
 function stepWords(i) {
   if (!i) return '';
+  if (i.a === 'stay') return i.said ? `stay in at home: ${i.said}` : 'stay in at home';
   if (i.a === 'use') return `use ${i.place}`;
   if (i.a === 'go') return `go to ${i.place}`;
   if (i.a === 'work') return i.doing || 'do something with his hands';

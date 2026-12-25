@@ -52,7 +52,7 @@ export function journeyNow(L, s, ago) {
   const me = $('jme'); if (me) { me.setAttribute('transform', `translate(${s.x} ${s.z})`); me.style.display = away ? 'none' : ''; }
   put('jmind', th ? `“${th.text}” (${ago(th.at)})` : 'Nothing just now.');
   put('jlast', J.last ? `${cap(J.last.tried)}, ${ago(J.last.at)}. ${J.last.came}` : 'Nothing with his hands lately.');
-  put('jnext', !q ? 'Nothing planned.' : q.a === 'use' || q.a === 'go' ? `Going to ${(PLACES[q.place] || { name: q.place || 'somewhere' }).name}.` : q.a === 'work' ? `${cap(q.doing || 'something with his hands')}.` : { think: 'Sitting and thinking.', say: 'Saying something.', wait: 'Resting a while.', greet: 'Saying hello.', amble: 'Ambling about.' }[q.a] || `${cap(q.a)}.`);
+  put('jnext', !q ? 'Nothing planned.' : q.a === 'use' || q.a === 'go' ? `Going to ${(PLACES[q.place] || { name: q.place || 'somewhere' }).name}.` : q.a === 'work' ? `${cap(q.doing || 'something with his hands')}.` : { stay: 'Staying in at home.', think: 'Sitting and thinking.', say: 'Saying something.', wait: 'Resting a while.', greet: 'Saying hello.', amble: 'Ambling about.' }[q.a] || `${cap(q.a)}.`);
 }
 // which of his interests and skills belong to which path: the first one that fits has them, and the rest are about company
 export function share(P, all) { const out = Object.fromEntries(P.map((p) => [p.id, []])), rest = []; for (const x of all) { const p = P.find((q) => word(q.like).test(x.name) && !(q.not && word(q.not).test(x.name))); (p ? out[p.id] : rest).push(x); } return [out, rest]; }
