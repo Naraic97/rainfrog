@@ -1,5 +1,5 @@
 {
- "t": 1798223471861,
+ "t": 1798230580478,
  "pos": {
   "name": "the burrow",
   "x": 5.5,
@@ -18,11 +18,11 @@
  },
  "yaw": 2.256525837701183,
  "needs": {
-  "belly": 71.65111042471729,
-  "rest": 91.64794491686106,
-  "social": 68.224227400603,
-  "curiosity": 91.48934030897354,
-  "comfort": 63.939861253823715
+  "belly": 48.00459996608196,
+  "rest": 79.0259646294778,
+  "social": 90.65123471397104,
+  "curiosity": 100,
+  "comfort": 86.35656211945927
  },
  "cooldowns": {
   "berrybush:pick": 1798215168418.2542,
@@ -30,16 +30,16 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798186644493.942,
   "wander": 1798214763975.4873,
-  "think": 1798223192011.5288,
-  "workshop:workbench": 1798213580073.367,
-  "bugpatch:feed": 1798217060884.4375,
-  "cafe:browse": 1798219409034.4026,
+  "think": 1798232155014.013,
+  "workshop:workbench": 1798229866428.5198,
+  "bugpatch:feed": 1798229086652.1038,
+  "cafe:browse": 1798226381211.31,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798178261395.8298,
-  "burrow:nap": 1798224195642,
+  "burrow:nap": 1798227954208.3215,
   "shrine:offerings": 1798210591399.1316,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798192891454.0747,
@@ -53,38 +53,46 @@
   "mailbox:mail": 1798169921015.222,
   "wood:rootle": 1798174486450.518,
   "greet:v332995": 1798185177589.6562,
-  "nook:readbook": 1798221632011.5288,
+  "nook:readbook": 1798229007457.5586,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556
  },
  "queue": [
   {
    "a": "use",
+   "place": "burrow"
+  },
+  {
+   "a": "wait",
+   "minutes": 2
+  },
+  {
+   "a": "use",
    "place": "bugpatch"
   },
   {
    "a": "use",
-   "place": "burrow"
+   "place": "nook"
   }
  ],
  "recent": [
-  "use:burrow",
-  "go",
   "use:nook",
+  "go",
+  "go",
+  "use:workshop",
+  "use:workshop",
+  "go",
   "think",
-  "go",
-  "use:shore",
-  "go",
-  "use:bugpatch"
+  "use:nook"
  ],
  "act": {
   "kind": "use",
-  "place": "bugpatch",
+  "place": "nook",
   "segs": [
    {
     "k": "walk",
-    "start": 1798223075843.4783,
-    "end": 1798223077093.4783,
+    "start": 1798230355014.013,
+    "end": 1798230356264.013,
     "from": {
      "name": "the burrow",
      "x": 5.5,
@@ -108,8 +116,8 @@
    },
    {
     "k": "walk",
-    "start": 1798223077093.4783,
-    "end": 1798223078510.145,
+    "start": 1798230356264.013,
+    "end": 1798230357680.6797,
     "from": {
      "x": 4.3390640511950185,
      "z": -3.550143314614106
@@ -121,64 +129,110 @@
    },
    {
     "k": "walk",
-    "start": 1798223078510.145,
-    "end": 1798223086652.1038,
+    "start": 1798230357680.6797,
+    "end": 1798230364162.7712,
     "from": {
      "x": 3.0233366425493724,
      "z": -2.4736390711767595
     },
     "to": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
+     "x": -4.75,
+     "z": -2.19
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798230364162.7712,
+    "end": 1798230365989.7488,
+    "from": {
+     "x": -4.75,
+     "z": -2.19
+    },
+    "to": {
+     "x": -6.74,
+     "z": -3.11
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798230365989.7488,
+    "end": 1798230367263.25,
+    "from": {
+     "x": -6.74,
+     "z": -3.11
+    },
+    "to": {
+     "x": -7.59,
+     "z": -4.38
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798230367263.25,
+    "end": 1798230368263.25,
+    "from": {
+     "x": -7.59,
+     "z": -4.38
+    },
+    "to": {
+     "name": "the reading nook",
+     "x": -7.17,
+     "z": -5.29,
      "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
+      "readbook": {
+       "doing": "reading a book in the cafe",
+       "minutes": 8,
+       "cooldown": 10,
        "restores": {
-        "belly": 45
-       }
+        "curiosity": 30,
+        "comfort": 12,
+        "social": 4
+       },
+       "requires": "library"
       }
      }
     }
    },
    {
     "k": "do",
-    "start": 1798223086652.1038,
-    "end": 1798223686652.1038,
+    "start": 1798230368263.25,
+    "end": 1798230848263.25,
     "at": {
-     "name": "the bug patch",
-     "x": -3.5,
-     "z": 4.8,
+     "name": "the reading nook",
+     "x": -7.17,
+     "z": -5.29,
      "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
+      "readbook": {
+       "doing": "reading a book in the cafe",
+       "minutes": 8,
+       "cooldown": 10,
        "restores": {
-        "belly": 45
-       }
+        "curiosity": 30,
+        "comfort": 12,
+        "social": 4
+       },
+       "requires": "library"
       }
      }
     },
-    "planned": 600000,
-    "use": "feed",
-    "place": "bugpatch",
-    "doing": "eating at the bug patch, crunching small beetles",
-    "bugs": "beetles",
+    "planned": 480000,
+    "use": "readbook",
+    "place": "nook",
+    "doing": "reading a book in the cafe",
     "restores": {
-     "belly": 45
+     "curiosity": 30,
+     "comfort": 12,
+     "social": 4
     },
-    "cooldownKey": "bugpatch:feed",
-    "cooldownMs": 5400000
+    "cooldownKey": "nook:readbook",
+    "cooldownMs": 600000
    }
   ],
-  "start": 1798223075843.4783,
-  "end": 1798223686652.1038,
+  "start": 1798230355014.013,
+  "end": 1798230848263.25,
   "intent": {
    "a": "use",
-   "place": "bugpatch"
+   "place": "nook"
   }
  },
  "seed": 1337,
@@ -192,16 +246,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798223459935,
+  "at": 1798230395961,
   "kind": "rain",
   "code": 61,
-  "tempC": 1.3,
-  "rainMm": 1.2,
+  "tempC": 2,
+  "rainMm": 0.67,
   "windKmh": 25,
-  "windFrom": 264,
+  "windFrom": 265,
   "cloud": 100,
-  "day": false,
-  "humidity": 96,
+  "day": true,
+  "humidity": 82,
   "own": true
  },
  "things": [
@@ -235,7 +289,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798223459935,
+   "watered": 1798230531259,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -289,8 +343,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 99.6,
-    "slump": 0.633
+    "wet": 98,
+    "slump": 0.716
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -664,7 +718,8 @@
       "mat": "stone"
      }
     ],
-    "stood": 1
+    "stood": 1,
+    "since": 1
    },
    "mats": [
     "stone",
@@ -692,14 +747,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798223459935,
+   "watered": 1798230531259,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 74.7244218340897,
+   "grown": 76.14066491820019,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798223459935,
+   "grownAt": 1798230531259,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1541,8 +1596,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 99.6,
-    "slump": 0.633
+    "wet": 98,
+    "slump": 0.716
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -1671,8 +1726,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 99.6,
-    "slump": 0.633
+    "wet": 98,
+    "slump": 0.716
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -2243,12 +2298,12 @@
    "name": "hide and skin softening"
   },
   {
-   "key": "soul",
-   "name": "soul"
-  },
-  {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell"
+  },
+  {
+   "key": "soul",
+   "name": "soul"
   },
   {
    "key": "hedgehogs",
@@ -2271,6 +2326,10 @@
    "name": "charcoal"
   },
   {
+   "key": "tortoise under water",
+   "name": "tortoise under water"
+  },
+  {
    "key": "knots and lashing",
    "name": "knots and lashing"
   },
@@ -2279,8 +2338,8 @@
    "name": "tall grey bird"
   },
   {
-   "key": "tortoise under water",
-   "name": "tortoise under water"
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow"
   },
   {
    "key": "glass bottles",
@@ -2321,15 +2380,14 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "campsleep",
-   "where": "camp",
-   "x": -5.49,
-   "z": -21.73,
-   "start": 1798218946713,
-   "end": 1798226206861.3384,
-   "mode": "sleep",
-   "out": true,
-   "label": "asleep at his other place, a long way from home"
+   "kind": "trip",
+   "where": "wood",
+   "x": -7.64,
+   "z": -18.78,
+   "start": 1798226950601,
+   "end": 1798237469322.1658,
+   "mode": "sniff",
+   "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
@@ -2341,7 +2399,7 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 42,
+ "chill": 55,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2350,7 +2408,7 @@
   "marsh",
   "wood"
  ],
- "strain": 29,
+ "strain": 17,
  "walls": [
   {
    "x": -3.18,
@@ -2413,19 +2471,19 @@
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798223278327,
+ "rainAt": 1798230335055,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798222968634,
+  "at": 1798230395961,
   "words": [
-   "uneasy"
+   "content"
   ]
  },
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 674.62,
+   "xp": 677.62,
    "level": 5
   },
   {
@@ -2443,13 +2501,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 460.02,
+   "xp": 463.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 447.62,
+   "xp": 450.62,
    "level": 5
   },
   {
@@ -2509,7 +2567,7 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 140.7,
+   "xp": 152.7,
    "level": 4
   },
   {
@@ -2525,15 +2583,15 @@
    "level": 4
   },
   {
-   "key": "soul",
-   "name": "soul",
-   "xp": 76.4,
+   "key": "following the split bark smell",
+   "name": "Following the split-bark smell",
+   "xp": 82.4,
    "level": 3
   },
   {
-   "key": "following the split bark smell",
-   "name": "Following the split-bark smell",
-   "xp": 74.4,
+   "key": "soul",
+   "name": "soul",
+   "xp": 76.4,
    "level": 3
   },
   {
@@ -2567,6 +2625,12 @@
    "level": 1
   },
   {
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 13,
+   "level": 1
+  },
+  {
    "key": "knots and lashing",
    "name": "knots and lashing",
    "xp": 12.4,
@@ -2579,10 +2643,10 @@
    "level": 1
   },
   {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 10,
-   "level": 1
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow",
+   "xp": 7,
+   "level": 0
   },
   {
    "key": "glass bottles",
@@ -2603,5 +2667,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798223479214
+ "plannedAt": 1798230588386
 }

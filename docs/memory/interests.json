@@ -1,73 +1,21 @@
 {
  "interests": [
   {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow",
    "strength": 3,
-   "why": "Looked at from every side. Waiting for Quill to say which are safe.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 131,
-   "mentions": 15,
+   "why": "The fur, the grass loop and the oak mat keep the chill off a little more than the bare earth did. I want to see whether they hold through a full rest.",
+   "first": 131,
+   "firstAt": "2026-12-25 18:31 UTC",
+   "last": 132,
+   "mentions": 2,
    "history": [
     [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     3
-    ],
-    [
-     125,
-     3
-    ],
-    [
-     126,
-     3
-    ],
-    [
-     127,
-     3
-    ],
-    [
-     128,
-     3
-    ],
-    [
-     129,
-     3
-    ],
-    [
-     130,
-     3
-    ],
-    [
      131,
+     2
+    ],
+    [
+     132,
      3
     ]
    ]
@@ -161,15 +109,23 @@
    ]
   },
   {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
    "strength": 2,
-   "why": "It comes to the water and watches me. I stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 131,
-   "mentions": 12,
+   "why": "Looked at from every side. Waiting for Quill to say which are safe.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 132,
+   "mentions": 16,
    "history": [
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
     [
      119,
      2
@@ -192,30 +148,38 @@
     ],
     [
      124,
-     2
+     3
+    ],
+    [
+     125,
+     3
     ],
     [
      126,
-     2
+     3
     ],
     [
      127,
-     2
+     3
     ],
     [
      128,
-     2
+     3
     ],
     [
      129,
-     2
+     3
     ],
     [
      130,
-     2
+     3
     ],
     [
      131,
+     3
+    ],
+    [
+     132,
      2
     ]
    ]
@@ -227,13 +191,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 131,
-   "mentions": 71,
+   "last": 132,
+   "mentions": 72,
    "history": [
-    [
-     87,
-     2
-    ],
     [
      88,
      2
@@ -389,6 +349,10 @@
     [
      131,
      2
+    ],
+    [
+     132,
+     2
     ]
    ]
   },
@@ -396,11 +360,11 @@
    "key": "tortoise under water",
    "name": "tortoise under water",
    "strength": 2,
-   "why": "How a shell-backed creature stays under water, and whether a frog could manage it. The Tortoise page did not say.",
+   "why": "How a shell-backed creature stays under water. The Tortoise page did not say.",
    "first": 127,
    "firstAt": "2026-12-25 12:27 UTC",
-   "last": 131,
-   "mentions": 5,
+   "last": 132,
+   "mentions": 6,
    "history": [
     [
      127,
@@ -421,19 +385,83 @@
     [
      131,
      2
+    ],
+    [
+     132,
+     2
     ]
    ]
   },
   {
-   "key": "warmth in the burrow",
-   "name": "warmth in the burrow",
+   "key": "shelters shacks and shanties",
+   "name": "Shelters, Shacks and Shanties",
    "strength": 2,
-   "why": "The cold has stayed in my belly on several nights. I am testing whether the fur and grass loop keep it off.",
-   "first": 131,
-   "firstAt": "2026-12-25 18:31 UTC",
-   "last": 131,
+   "why": "The book is about the same cold. I read it in the nook and skip words I do not know.",
+   "first": 132,
+   "firstAt": "2026-12-25 20:29 UTC",
+   "last": 132,
    "mentions": 1,
    "history": [
+    [
+     132,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 131,
+   "mentions": 12,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ],
     [
      131,
      2
@@ -4017,12 +4045,12 @@
   {
    "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
    "first": 126,
-   "last": 131
+   "last": 132
   },
   {
    "text": "to find out how a tortoise stays under water",
    "first": 126,
-   "last": 131
+   "last": 132
   }
  ],
  "pastWants": [

@@ -1,462 +1,6 @@
 {
  "events": [
   {
-   "t": 1798212847262,
-   "kind": "workshop",
-   "label": "Meant to use speaker to make a rain drum, but it came to nothing",
-   "text": null
-  },
-  {
-   "t": 1798212979437,
-   "kind": "weather",
-   "label": "the sky went white and then broke, right overhead",
-   "text": "He felt it in his belly before he heard it."
-  },
-  {
-   "t": 1798213280073.367,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798213313904.38,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798213656704,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798213673904.38,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the rain",
-   "text": null
-  },
-  {
-   "t": 1798213907157,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798214033904.38,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214057087.4868,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214089868.8396,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798214089868.8396,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798214283975.4873,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214321045.8481,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214350713.5286,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798214377338.2678,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798214377338.2678,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214407124.2456,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214430703.4092,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214448386.3257,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214474590.2708,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214507900.6453,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214540417.5457,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214558510.4563,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214574303.0771,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798214588447,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798214588447,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798214590932.4495,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798214590932.4495,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"warm again, then the clay drum and the tortoise\""
-  },
-  {
-   "t": 1798214652290,
-   "kind": "weather",
-   "label": "the sky went white and then broke, right overhead",
-   "text": "He felt it in his belly before he heard it."
-  },
-  {
-   "t": 1798214950932.4495,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798214984310.937,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798215331642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798215331642,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems in the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215397021,
-   "kind": "weather",
-   "label": "it started to rain",
-   "text": null
-  },
-  {
-   "t": 1798215397021,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed in the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215452642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798215457512,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215518433,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215573642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798215578913,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215639534,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215694642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798215699959,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215767476,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215815642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798215827996,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798215827996,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798215827996,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215888610,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798215936642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798215949501,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216010241,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216057642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798216071683,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216137844,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216177642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798216198270,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216265369,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216297642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798216325997,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216386941,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216417642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798216447502,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216508420,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216508420,
-   "kind": "wildfrog",
-   "label": "from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops",
-   "text": null
-  },
-  {
-   "t": 1798216537642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798216569457,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216630413,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216657642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798216690991,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216756973,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
    "t": 1798216777642,
    "kind": "work",
    "place": null,
@@ -759,6 +303,461 @@
    "place": "bugpatch",
    "label": "eating at the bug patch, crunching small beetles",
    "text": null
+  },
+  {
+   "t": 1798223642089,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798223686652.1038,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798223686652.1038,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798223686652.1038,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798223703087,
+   "kind": "weathered",
+   "label": "went back to a tuft of brown fur, left on the floor at the back of the burrow: it is dry and soft",
+   "text": null
+  },
+  {
+   "t": 1798223703087,
+   "kind": "weathered",
+   "label": "went back to a loop of dry grass stems, left on the floor at the back of the burrow: it is dry and crisp, and it rustles",
+   "text": null
+  },
+  {
+   "t": 1798223703087,
+   "kind": "radio",
+   "label": "left the radio playing (NTS 1) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798223703087,
+   "kind": "refused",
+   "text": "MAKE: \"(none)\" is not something you can make"
+  },
+  {
+   "t": 1798223703087,
+   "kind": "refused",
+   "text": "TAKE APART: you have nothing of that name to take apart"
+  },
+  {
+   "t": 1798223703087,
+   "kind": "refused",
+   "text": "TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name"
+  },
+  {
+   "t": 1798223787460.7292,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798223818269.3547,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798224128642.807,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"How does a tortoise stay under water? I want the Tortoise page to say more than it did.\""
+  },
+  {
+   "t": 1798224218069,
+   "kind": "radio",
+   "label": "half heard NTS 1 while he was busy",
+   "text": "Music. Slow. Low strings and bells. It feels gentle."
+  },
+  {
+   "t": 1798224232595,
+   "kind": "weather",
+   "label": "the ground was going white",
+   "text": null
+  },
+  {
+   "t": 1798224475430,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798224475430,
+   "kind": "refused",
+   "text": "TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name"
+  },
+  {
+   "t": 1798224488642.807,
+   "kind": "work",
+   "place": null,
+   "label": "looking closely at the loop of dry grass stems",
+   "text": null
+  },
+  {
+   "t": 1798224601641,
+   "kind": "touch",
+   "label": "looked closely at the loop of dry grass stems",
+   "text": "pale and stiff, the ends tucked so it sits round and doesn't unravel under a paw Made by Quill."
+  },
+  {
+   "t": 1798224591639.8184,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798224622448.4438,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798224666517,
+   "kind": "browse",
+   "label": "read about Shelters, Shacks and Shanties, by D. C. Beard at the cafe (looked up “how: how to keep warm in a shelter at night”)",
+   "text": "grow. I am careful to call your attention to this because I lately saw some men teaching Boy Scouts how to make camps and they were placing the boughs for the lads around the shelter with their branches pointing upward in such a manner that they could not shed the rain. These instructors were city men and…"
+  },
+  {
+   "t": 1798224932821.896,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798224973376,
+   "kind": "wildfrog",
+   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
+   "text": null
+  },
+  {
+   "t": 1798225035818.9075,
+   "kind": "work",
+   "place": null,
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798225216496,
+   "kind": "radio",
+   "label": "left the radio playing (NTS 1) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798225216496,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "The fur and the grass loop keep the cold off a little better than bare earth, though only a little, so I will keep lying on them while I am in the burrow."
+  },
+  {
+   "t": 1798225216496,
+   "kind": "make",
+   "label": "picked up a loop of dry grass stems on the floor at the back of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798225275818.9075,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a tuft of brown fur",
+   "text": null
+  },
+  {
+   "t": 1798225283796,
+   "kind": "make",
+   "label": "picked up a tuft of brown fur on the floor at the back of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798225283796,
+   "kind": "make",
+   "label": "tried the grass loop with the brown fur tucked in, lying at the back of the burrow to see whether the pair keeps my belly warm for longer than the oak mat alone",
+   "text": "He tucks the brown fur into the dry grass loop, where it lies soft and fine inside the stems, and sets the pair at the back of the burrow against the wall beside the oak mat. The dry stems rustle a little as he lowers his belly onto them, and the fur keeps some warmth in against the cold floor, though it is small.",
+   "ids": [
+    "p20",
+    "w2"
+   ]
+  },
+  {
+   "t": 1798225395818.9075,
+   "kind": "work",
+   "place": null,
+   "label": "working with the loop of dry grass stems and the tuft of",
+   "text": null
+  },
+  {
+   "t": 1798225409157,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798225467818.9075,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798225530477,
+   "kind": "browse",
+   "label": "read about Kurma at the cafe (looked up “tortoise stays water”)",
+   "text": "Kurma (Sanskrit: कूर्म, lit. 'Turtle' or 'Tortoise'), is the second avatar of the Hindu preserver deity, Vishnu. Originating in Vedic literature such as the Yajurveda as being synonymous with the Saptarishi called Kashyapa, Kurma is most commonly associated in post-Vedic literature such as the Puranas. He…"
+  },
+  {
+   "t": 1798225781211.31,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798225834571,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"
+  },
+  {
+   "t": 1798226023849,
+   "kind": "weather",
+   "label": "it started to snow",
+   "text": null
+  },
+  {
+   "t": 1798226081211.31,
+   "kind": "use",
+   "place": "burrow",
+   "label": "settled in the burrow, out of the wind",
+   "text": null
+  },
+  {
+   "t": 1798226454208.3215,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798226454208.3215,
+   "kind": "work",
+   "place": null,
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798226694208.3215,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798226934208.3215,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798226954208.3215,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798227015506,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (6% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: There is nothing in nature which has a wilder, more sylvan and charming perfume than the balsam, and the scout who has not slept in the woods on a balsam bed has a pleasure in store for him. Balsam The leaves of the balsam are blunt or rounded at the ends and some of them are even…"
+  },
+  {
+   "t": 1798227258493,
+   "kind": "weather",
+   "label": "it started to rain",
+   "text": null
+  },
+  {
+   "t": 1798227379437,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Snap balsam twigs off with the thumb and fingers and a twist of the wrist, like breaking pipe-stems / Lay the boughs shingle-fashion, tips pointing toward the head and butts overlapping, to make a thick soft bed / An overhanging cliff keeps off rain and is easy to guard from enemies, so it makes a good place to shelter. / Wants to know: What a \"sylvan\" perfume is, since I have not heard that word, and whether a cliff roof can be made where there is no cliff."
+  },
+  {
+   "t": 1798227445959,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (8% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: But while these cliff-dwellings had reached the dignity of castles in the Southwest, in the Eastern States--Pennsylvania, for instance--the Iroquois Indians were making primitive camps and using every available overhanging cliff for that purpose. To-day any one may use a pointed stick…"
+  },
+  {
+   "t": 1798227881988,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Lay the leafy boughs with their tips pointing down, so the rain runs off them and does not drip into the camp. / Cut a fir tree partly through so it falls, then strip the branches from its top and lay them butt-up to thatch the roof. / Peel birch bark in one whole piece by cutting a ring around the trunk at each end, slitting it between the rings, and prying it off with a blunt-edged stick. / Wants to know: What are the potsherds and bone awls the writer found under the cliffs, and what were they used for? I also wonder what Boy Scouts are, since the writer seems to think they should know how to make…"
+  },
+  {
+   "t": 1798227948125,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (10% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: Fig. 11. Fig. 12. Fig. 13. Fig. 14. [Illustration: One-night shelter. The fallen tree and the scout-master.] Using Bark To shingle with bark, cut the bark in convenient sections, commence at the bottom, place one piece of bark set on edge flat against the wall of your shelter, place a…"
+  },
+  {
+   "t": 1798228378849,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Lay bark in overlapping rows from the bottom up, each row covering the edges of the row below by a few inches, and hold it with stakes or poles / For a lean-to, rest poles on a crosspiece laid through two forked uprights, and lay browse with its tips pointing down / Tie a frame together with green rootlets or strips of inner bark, the way the book says to lash poles. / Wants to know: What is a beaver? I have not heard the word, and I want to know what kind of creature would make a mat or a hut before I can guess whether it lives near the cliffs where I shelter."
+  },
+  {
+   "t": 1798228407457.5586,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798228438719.119,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798228446443,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798228446443,
+   "kind": "make",
+   "label": "set a tuft of brown fur down on the workshop shelf, to have room for what I came for",
+   "text": null
+  },
+  {
+   "t": 1798228446443,
+   "kind": "make",
+   "label": "picked up five loose sticks from the workshop shelf, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798228446445,
+   "kind": "talk",
+   "label": "Quill made a roof of bracken fronds",
+   "text": null
+  },
+  {
+   "t": 1798228529834,
+   "kind": "found",
+   "label": "laid out the long bendy things and the odd things off his shelves, and went over them one at a time",
+   "text": "The cord is a lot of thin pale threads going round each other, and one of them alone is nothing, and he can pull on all of them together as hard as he likes. The vine is one thick piece and not many, and it is dry and stiff, and it cracks along the skin where he folds it, and at the broken end there are threads. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles. The grass snaps if it is bent sharply. The box is cold, and heavier than a stone that size, and something inside it ticks once when it is tipped. There is a small square hole in the side. The round thing with the crack in it has a thin needle inside that shivers and swings, and always comes to rest the same way round however he turns it. The round shut thing on the shelf is cold and smooth, and opens like a mussel, and is full of tiny toothed wheels that fit into each other. The buttons are all flat and round, and every one has little holes through the middle. Some are shell and cold, and some are wood and not cold. The snail shell weighs nothing, and the sea is not in it, but a sort of breath is. The acorn-cup stone has a dip in it that the tip of a toe fits. The stiff cap keeps its shape when he presses it, and booms a little. The seeds are hard and round and run away when he lets go of them."
+  },
+  {
+   "t": 1798228738719.119,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798228772550.1318,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798228772623,
+   "kind": "make",
+   "label": "tried to lash two of the loose sticks crossed at the middle with the double bark cord, to see whether the bark holds the crossing firm, the way the book says to lash poles for a lean-to.",
+   "text": "He lays the two dry sticks across each other at the middle and binds them with the double bark cord, winding the strands round the crossing several times and pulling hard. The cord bites firm around the crossing and holds, but when he ties off the tail the joined end slips and the wrap at that side sags a little. Now holding: crossed stick lashing.",
+   "ids": [
+    "p49",
+    "p59"
+   ]
+  },
+  {
+   "t": 1798229072550.1318,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798229101512,
+   "kind": "workshop",
+   "label": "Meant to use speaker to make a rain drum that sings back, set out in the open rain, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798229566428.5198,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798229601183,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798229601183,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798229635014.013,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798229995014.013,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the tail is tucked under the last turns and pulled hard, the lashing might hold.\""
+  },
+  {
+   "t": 1798230031527,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798230355014.013,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798230395961,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (12% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: Then lash a duplicate frame over the browse-padded frame and the side is complete (_B_, Fig. 22). Make the other side or sides and the roof (_C_, Fig. 22) in the same manner, after which it is a simple matter to erect your shack (Fig. 22, and _E_, Fig. 22). Fig. 22. Fig. 23. Fig. 24.…"
   }
  ]
 }

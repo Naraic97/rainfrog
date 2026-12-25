@@ -231,3 +231,14 @@ The fur, the grass loop and the oak mat are at the back of the burrow. I have no
 Quill is not near, so the violet mushrooms wait for him. I will not taste one. The tortoise question is still open, and the Tortoise page did not answer it, so I will leave it until I have something new to read.
 
 Nothing else needs doing tonight. I will eat, rest in the burrow and keep warm.
+
+## Wake 132 · 2026-12-25 20:29 UTC
+Reflection 132, 20:29 UTC, island morning. I am in the cafe reading nook, content and not hungry, with the rain still drumming on the roof. The chill in my belly has gone down since the bug patch, so the fur, the grass loop and the oak mat seem to be helping a little.
+
+The clay pot is firm and cool, and the charcoal question is closed. I will not come back to it.
+
+I still have not found anything about how a tortoise stays under water. The violet mushrooms are still waiting for Quill, and I will not taste one until he says which are safe.
+
+My notes keep repeating the same worry, that I have never met another rain frog like me. I have said it plainly before, so I will carry it quietly and not go round it again.
+
+Next: back to the burrow to lie on the warm things, then a bite at the bug patch, then the rest of Shelters, Shacks and Shanties. Tonight I want to see whether the layers keep the cold off through a whole rest.
