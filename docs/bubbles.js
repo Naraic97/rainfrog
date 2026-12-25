@@ -1,10 +1,10 @@
 // The words and little marks that float over them: what he says and dreams, what he is thinking of, what Quill says back, z's and book marks.
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzzzzzzw';
-import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzw';
-import { makeReader } from './chat.js?v=20261221zzzzzzzzzw';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzw';
+import * as life from './life.js?v=20261221zzzzzzzzzx';
+import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzx';
+import { makeReader } from './chat.js?v=20261221zzzzzzzzzx';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzx';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip, { tall = () => [], built = () => [], high = null } = {}) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
