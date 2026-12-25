@@ -7,6 +7,18 @@ const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|
 export const isSoft = (o) => SOFT.test((o && o.name) || '') && (!NOT_SOFT.test(o.name) || (FILLED.test(o.name) && !NO_BED.test(o.name)));
 // what can be laid under him, whether or not there is enough of it to keep him warm: a ring of grass lies there as well, but his belly still meets the floor in the middle of it
 const NO_BED = /\b(cord|rope|necklace|picture)\b/i, layable = (o) => SOFT.test((o && o.name) || '') && !NO_BED.test(o.name);
+// how much there is of it, by what it is called: a tuft, a handful, a mat, a heap. A mat as big as he is counts as one. What has been measured already keeps its measure
+const FUR = /\b(fur|wool|hair|fluff|down|feathers?)\b/i, SIZES = [[/\b(tuft|wisp|pinch|scrap|bit|shred|strand)s?\b/i, 0.15], [/\b(loop|ring|necklace|one|single)\b|\b(feather|leaf)$/i, 0.15], [/\b(thick|deep|armful|pile|heap|stack|big|great)\b/i, 1.7], [/\b(handful|clump|lump|bunch|few|some|small|little|thin)\b/i, 0.5], [/\b(bed|bedding|blanket)\b/i, 1.4]];
+export const isFur = (o) => FUR.test((o && o.name) || '') && isSoft(o);
+export const bulkOf = (o) => (Number.isFinite(o.bulk) ? o.bulk : (SIZES.find(([re]) => re.test(o.name || '')) || [0, 1])[1]);
+// what that keeps off him: fur holds more warmth than as much of leaves
+export const bedWarmth = (m) => Math.min(4.5, underHim(m).reduce((s, o) => s + bulkOf(o) * (isFur(o) ? 1.5 : 1) * 1.7, 0));
+// whatever new thing of fur came out of his hands, there is no more fur in it than went in
+export function measured(before, m) {
+  const had = new Set(before.map((i) => i.id)), now = new Set([...(m.pack || []), ...(m.out || [])].map((i) => i.id)), gone = before.filter((i) => isFur(i) && !now.has(i.id)); if (!gone.length) return m;
+  const sum = gone.reduce((s, i) => s + bulkOf(i), 0), fit = (i) => (had.has(i.id) || !isFur(i) || Number.isFinite(i.bulk) ? i : { ...i, bulk: Math.round(Math.min(sum, bulkOf(i)) * 100) / 100 });
+  return { ...m, pack: (m.pack || []).map(fit), ...(m.out ? { out: m.out.map(fit) } : {}) };
+}
 export const whereIn = (o) => (!o || !Number.isFinite(o.x) || near(o, life.HOME) >= life.HOME.r ? null : (o.y || 0) > 0.3 ? 'ledge' : near(o, BED) < 0.6 ? 'bed' : 'floor');
 const beneath = (m) => [...(m.out || []), ...(m.creations || [])].filter((o) => !o.gone && !o.dismantleAt && isSoft(o) && whereIn(o) === 'bed');
 export const underHim = (m) => beneath(m).filter((o) => wetOf(o) < 45);
@@ -22,7 +34,7 @@ const says = (re, t) => { const x = re.exec(t); return !!x && !NOT.test(t.slice(
 const meant = (t) => (says(SLEEP, t) ? 'bed' : says(LEDGE, t) ? 'ledge' : says(FLOOR, t) ? 'floor' : null);
 export const whereabouts = (where, why = '') => meant(String(where || '')) || meant(String(why || ''));
 // the first free bit of it: on the floor at the back things lie close together, one half over the next; soft things that go on the floor go there
-const LAID = [[0, -0.2], [0.34, -0.1], [-0.34, -0.1], [0.24, 0.2], [-0.24, 0.2]];
+const LAID = [[0, -0.2], [0.34, -0.1], [-0.34, -0.1], [0.24, 0.2], [-0.24, 0.2], [0, 0.05], [0.17, -0.32], [-0.17, -0.32], [0, 0.35]];
 export function spotIn(want, it, out, creations) {
   const all = [...(out || []), ...(creations || [])].filter((o) => o !== it && o.id !== (it || {}).id && Number.isFinite(o.x)), H = life.HOME;
   if (want !== 'ledge' && layable(it)) for (const [i, [a, b]] of LAID.entries()) { const p = { x: r2(BED.x - H.oz * a + H.ox * b), z: r2(BED.z + H.ox * a + H.oz * b), y: 0.05 + i * 0.012 }; if (!all.some((o) => near(o, p) < 0.13)) return p; }
