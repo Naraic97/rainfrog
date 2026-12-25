@@ -1,8 +1,8 @@
 // A small picture of somebody that turns slowly, for the card. It has a little stage of its own. The frog cannot change this file.
 import * as THREE from 'three';
-import { makeQuill } from './quill.js?v=20261221zzzzzzzzzk';
-import { BODY } from './folk.js?v=20261221zzzzzzzzzk';
-import { heronBody } from './heron.js?v=20261221zzzzzzzzzk';
+import { makeQuill } from './quill.js?v=20261221zzzzzzzzzl';
+import { BODY } from './folk.js?v=20261221zzzzzzzzzl';
+import { heronBody } from './heron.js?v=20261221zzzzzzzzzl';
 // Quill gets a body of his own for his picture, so that it is never caught in the middle of a blink or a sleep
 const sitting = { quillAt: () => ({ id: 'p', x: 0, z: 0, mode: 'sit', label: '', visiting: false, asleep: false }), route: (a, b) => [b] };
 export function quillBody() { const q = makeQuill(THREE, new THREE.Group(), sitting), g = new THREE.Group(), at = q.group; at.removeFromParent(); g.add(at); let was = 0; const set = (t) => { q.update(0, t, Math.min(0.1, Math.max(0.001, t - was)), {}); was = t; at.position.set(0, 0, 0); at.rotation.set(0, 0, 0); }; set(1); return { g, tick: set }; }
