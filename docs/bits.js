@@ -1,7 +1,7 @@
 // Small things that plain blocks cannot show: a cone with its scales out or folded down, winged seeds, and a sheet curled round on itself with a hollow in it.
 // How each one is just now comes from the island. Only drawing. The frog cannot change this file.
-import { cleanAsm, buildAsm } from './asm.js?v=20261221zzzzzzzzzf';
-import { cleanSewn, buildSewn } from './sewnbit.js?v=20261221zzzzzzzzzf';
+import { cleanAsm, buildAsm } from './asm.js?v=20261221zzzzzzzzzg';
+import { cleanSewn, buildSewn } from './sewnbit.js?v=20261221zzzzzzzzzg';
 const num = (v, a, b, d) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), HOLDS = ['tied', 'sewn', 'stuck', 'pinned'];
 export function cleanBit(b) {
   if (!b) return null; if (b.k === 'sewn') return cleanSewn(b); if (b.k === 'asm') return cleanAsm(b); if (b.k === 'bough') return { k: 'bough', of: ['needles', 'yew', 'limeflower', 'softleaf', 'beechnuts', 'hazelnuts', 'acorns'].includes(b.of) ? b.of : 'needles' }; if (b.k === 'felt') return { k: 'felt', form: b.form === 'sheet' ? 'sheet' : 'pad', fed: b.fed ? 1 : 0, s: num(b.s, 0, 999, 1) }; if (b.k === 'cone') return { k: 'cone', open: num(b.open, 0, 1, 1), n: num(b.n, 1, 2, 1) }; if (b.k === 'seeds') return { k: 'seeds' };
