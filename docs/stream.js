@@ -5,11 +5,12 @@ import { STREAM, streamAt, heightAt } from './terrain.js?v=20261221zzzzzzzzzzb';
 export function streamTint(c, x, z) { if (x > 5 || z < -5) return; const d = streamAt(x, z).d; if (d < 1.5) { const k = Math.min(1, (1.5 - d) / 0.9) * 0.8, s = d < 0.6; c.r += ((s ? 0.92 : 0.8) - c.r) * k; c.g += ((s ? 0.78 : 0.88) - c.g) * k; c.b += ((s ? 0.78 : 0.6) - c.b) * k; } }
 export function makeStream(THREE, scene) {
   let seed = 77; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const beds = []; let left = Infinity;
   // stones in the bed and along the edges
   { const n = 420, im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color(), cs = [0x8f8d86, 0xa39d92, 0x75767a, 0xb9ae9c, 0x86796a];
-    const bed = []; for (let i = 0; i < n; i++) { const k = rand() * (STREAM.length - 4), a = STREAM[Math.floor(k)], b = STREAM[Math.floor(k) + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (rand() - 0.5) * 1.5, x = a.x + (b.x - a.x) * (k % 1) - ((b.z - a.z) / L) * o, z = a.z + (b.z - a.z) * (k % 1) + ((b.x - a.x) / L) * o, s = 0.5 + rand() * rand() * 1.8;
+    const bed = beds; for (let i = 0; i < n; i++) { const k = rand() * (STREAM.length - 4), a = STREAM[Math.floor(k)], b = STREAM[Math.floor(k) + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (rand() - 0.5) * 1.5, x = a.x + (b.x - a.x) * (k % 1) - ((b.z - a.z) / L) * o, z = a.z + (b.z - a.z) * (k % 1) + ((b.x - a.x) / L) * o, s = 0.5 + rand() * rand() * 1.8;
       bed.push({ x, z, m: m.compose(new THREE.Vector3(x, heightAt(x, z) + 0.02, z), q.setFromEuler(e.set(rand(), rand() * 6, rand())), new THREE.Vector3(s, s * 0.6, s * (0.7 + rand() * 0.5))).clone(), c: cs[Math.floor(rand() * cs.length)] }); }
-    nearestLast('stream', bed).forEach((t, i) => { im.setMatrixAt(i, t.m); im.setColorAt(i, col.set(t.c)); }); im.computeBoundingSphere(); scene.add(thins(im, 'stream', 'stones')); }
+    const lie = nearestLast('stream', bed); beds.splice(0, beds.length, ...lie); lie.forEach((t, i) => { im.setMatrixAt(i, t.m); im.setColorAt(i, col.set(t.c)); }); im.computeBoundingSphere(); scene.add(thins(im, 'stream', 'stones', 1, (n) => { left = n; })); }
   const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#7fb4c0'; g.fillRect(0, 0, 64, 256);
   for (let i = 0; i < 90; i++) { g.strokeStyle = rand() > 0.45 ? `rgba(255,255,255,${0.1 + rand() * 0.4})` : `rgba(60,110,125,${0.1 + rand() * 0.25})`; g.lineWidth = 0.8 + rand() * 2; const x = 4 + rand() * 56, y = rand() * 256, l = 10 + rand() * 46; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (rand() - 0.5) * 12, y + l / 2, x + (rand() - 0.5) * 6, y + l); g.stroke(); }
   const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
@@ -25,6 +26,7 @@ export function makeStream(THREE, scene) {
   let water = null, sig = '', level = 0, dug = new THREE.Group(); scene.add(dug);
   return {
     get level() { return level; },
+    spots: () => beds.slice(0, left).filter((_, i) => i % 3 === 0).map((b) => ({ id: 'plant:cobbles@stream', x: b.x, y: heightAt(b.x, b.z), z: b.z, h: 0.05, r: 0.16 })), // for pointing at them
     set(flow, channels) {
       const s = `${Math.round((flow || 0) * 20)}|${JSON.stringify(channels || [])}`; if (s === sig) return; sig = s; level = flow || 0;
       if (water) { scene.remove(water); water.geometry.dispose(); water = null; }

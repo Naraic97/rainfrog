@@ -62,7 +62,11 @@ export function makeTide(THREE, scene, sky) {
     track = { T, a: make(scoop, scoopM, sc), b, top: -9 };
   }
   const none = new THREE.Matrix4().makeScale(0, 0, 0);
+  // for pointing at them: the pool, and the rock round it
+  const grows = ROCK_POOLS.map((p) => ({ id: 'plant:rockpool@sands', x: p.x, y: p.y, z: p.z, h: 0.02, r: p.r * 0.9 }));
+  for (let a = -0.8; a <= 0.81; a += 0.4) for (let o = -0.8; o <= 0.81; o += 0.4) { const q = at(a * ROCKS.along, o * ROCKS.out), y = rockAt(q.x, q.z); if (a * a + o * o < 1 && y !== null && inPool(q.x, q.z) > 1.15) grows.push({ id: 'plant:tiderock@sands', ...q, y: y - 0.05, z: q.z, h: 0.05, r: 0.28 }); }
   return {
+    spots: () => grows,
     update(t, dt, now, sim, tracks, frog) {
       const near = Math.hypot(frog.x - ROCKS.x, frog.z - ROCKS.z) < 32, sea = seaAt(now), L = near ? poolsAt(sim, now) : null;
       pools.forEach((o, i) => {
