@@ -1,6 +1,6 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzg';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzi';
 import * as THREE from 'three';
 import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzi';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzi';
