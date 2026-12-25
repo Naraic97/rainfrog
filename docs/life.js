@@ -60,7 +60,7 @@ export const PLACES = {
     forage: { doing: 'hunting tadpoles and water beetles in the shallows', minutes: 8, cooldown: 60, restores: { belly: 24, curiosity: 12, comfort: 3 } },
   } },
   log: { name: 'the old log', x: 12, z: -3, uses: {
-    grub: { doing: 'turning over the bark on the old log for grubs and snails', minutes: 5, cooldown: 50, restores: { belly: 20, curiosity: 6 } },
+    grub: { doing: 'turning over the bark on the old log for woodlice, grubs and snails', minutes: 5, cooldown: 50, restores: { belly: 20, curiosity: 6 } },
   } },
   berrybush: { name: 'the berry bush', x: 10.5, z: 6, uses: {
     pick: { doing: 'picking berries from the bush', minutes: 6, cooldown: 75, restores: { belly: 20, comfort: 6 } },
@@ -86,7 +86,7 @@ export const PLACES = {
     comb: { doing: 'turning over stones along the water', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 14 } },
   } },
   wood: { wild: true, name: 'the deep wood', x: -6, z: -20, look: 'tall trees standing close together, dim underneath, with a deep floor of old leaves', uses: {
-    rootle: { doing: 'rootling through the deep leaves under the trees', minutes: 8, cooldown: 55, restores: { belly: 18, comfort: 8 } },
+    rootle: { doing: 'rootling for beetles through the deep leaves under the trees', minutes: 8, cooldown: 55, restores: { belly: 18, comfort: 8 } },
   } },
   marsh: { wild: true, name: 'the marsh', x: 3, z: 20.4, look: 'low soft ground with dark still pools, tall reeds and humps of coarse grass', uses: {
     wade: { doing: 'wading about between the pools', minutes: 8, cooldown: 20, restores: { comfort: 26, curiosity: 10 } },
@@ -118,6 +118,9 @@ export const PLACES = {
   } },
   mounds: { wild: true, isle: true, name: 'the red towers', x: 75.7, z: 23.6, look: 'knobbly towers of hard red earth standing among dry yellow grass, some of them twice as tall as you, with thin covered tunnels of the same earth running away over the ground and soft pale insects going in and out, and one old tower that has broken open and has nobody in it', uses: {
     dig: { doing: 'licking up soft pale insects at the foot of a red tower', minutes: 8, cooldown: 60, restores: { belly: 34, curiosity: 8, comfort: 4 } },
+  } },
+  antheap: { wild: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
+    feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
 };
 // what he has found by walking there, and what he calls it
@@ -550,14 +553,32 @@ export const coldOf = (sim) => chillOf(sim)[1];
 export const coldWords = (sim) => chillOf(sim)[2];
 // what the cold takes off his spirits: nothing while he is warm, a little at first, and nearly everything in the end
 export const coldLoss = (c) => (Number.isFinite(c) && c < 46 ? 0.12 + ((46 - c) / 46) * 1.45 : 0);
+const EASY = 70;
 export function moodOf(needs, strain = 0, chill) {
   const w = { belly: 0.5, social: 0.4, rest: 0.3, curiosity: 0.25, comfort: 0.25 };
   let m = 0.6;
-  for (const n of NEEDS) if (needs[n] < 50) m -= ((50 - needs[n]) / 50) * w[n];
+  for (const n of NEEDS) if (needs[n] < EASY) m -= ((EASY - needs[n]) / EASY) * w[n]; // half empty already tells on him a little: cheerful is for when he is well off
   return Math.max(-1, Math.min(1, m - Math.max(0, (strain || 0) - 12) * 0.0105 - coldLoss(chill)));
 }
 // how he is, in a word: what weighs on him comes first when it is a lot, and nobody is cheerful who is shaking with cold
 export const feeling = (sim) => { const v = (sim && sim.strain) || 0, c = coldOf(sim), cw = coldWords(sim); if (v >= 72) return 'frightened'; const w = v >= 50 ? 'on edge' : v >= 30 ? 'uneasy' : moodLabel(moodOf(sim.needs, v, sim.chill)); return !c ? w : c < 1 ? `${w} and ${cw}` : c >= 2 && c < 3 ? `very cold, shaking and ${w}` : v >= 30 || c >= 3 ? `${cw}, and ${w}` : cw; };
+// What he says himself that he feels, at the end of a thought (worker/src/brain.js, FEELING). His body and his nerves cannot tell that he is lonely, or proud of something: only he can.
+// Each word says how good or bad it is to feel so, from -1 to 1.
+export const FEELINGS = { delighted: 0.9, happy: 0.7, proud: 0.7, excited: 0.7, cheerful: 0.6, fond: 0.5, grateful: 0.5, content: 0.4, hopeful: 0.4, curious: 0.4, relieved: 0.4, calm: 0.35, puzzled: 0.05, restless: -0.05, tired: -0.1, bored: -0.15, wistful: -0.15, hungry: -0.2, cold: -0.2, wary: -0.2, uneasy: -0.25, sore: -0.3, grumpy: -0.3, disappointed: -0.35, worried: -0.35, frustrated: -0.4, lonely: -0.4, sad: -0.5, frightened: -0.7, miserable: -0.9 };
+export const FELT_FOR = 45 * MIN; // a thought comes about every quarter of an hour. Long after the last one, his body and nerves speak for him again
+// the feelings named in what he wrote, two at most, or null
+export const readFelt = (text) => { const out = [...new Set(String(text || '').toLowerCase().replace(/\b(?:not|never|no longer|isn't|less)\s+(?:very |so |really |at all )?[a-z]+/g, ' ').match(/[a-z]+/g) || [])].filter((w) => Object.hasOwn(FEELINGS, w)).slice(0, 2); return out.length ? out : null; };
+export const feltNow = (sim) => { const f = sim && sim.felt; return f && Array.isArray(f.words) && f.words.length && sim.t - f.at < FELT_FOR ? f.words.filter((w) => Object.hasOwn(FEELINGS, w)) : []; };
+// How he is, for anybody looking at him: his own words while they are fresh, and what his body and nerves say beside them when that is a lot. He himself is only ever told `feeling`, so that his own word is not handed back to him as a fact.
+export function feelingShown(sim) {
+  const own = feltNow(sim); if (!own.length) return feeling(sim);
+  const v = (sim && sim.strain) || 0, c = coldOf(sim), cw = coldWords(sim); if (v >= 72) return 'frightened';
+  const words = own.filter((w) => !(c && w === 'cold')), good = words.length > 0 && words.every((w) => FEELINGS[w] > 0), nerves = v >= 50 ? 'on edge' : v >= 30 && good ? 'uneasy' : '';
+  const said = words.join(' and '), all = nerves && !words.includes(nerves) ? (said ? `${said}, but ${nerves}` : nerves) : said;
+  return !c ? all : !all ? cw : `${cw}, and ${all}`;
+}
+// and how happy that is, -1 to 1: half what he says, half what his body and nerves say
+export const moodShown = (sim) => { const own = feltNow(sim), b = moodOf(sim.needs, sim.strain, sim.chill); return own.length ? (b + own.reduce((a, w) => a + FEELINGS[w], 0) / own.length) / 2 : b; };
 export function moodLabel(m) {
   if (m > 0.7) return 'delighted';
   if (m > 0.5) return 'cheerful';
@@ -928,7 +949,7 @@ function buildAct(s, intent, cap = Infinity) {
     const u = useOf(intent.place, useId);
     place = intent.place;
     addWalk(standAt(place));
-    const bugs = useId === 'feed' ? bugsAt(s, cursor) : null;
+    const heap = place === 'antheap', bugs = useId === 'feed' ? (heap ? 'ants' : bugsAt(s, cursor)) : null;
     // in the shallows he eats what he catches, and no more than that
     const pond = useId === 'forage' ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
     let gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
@@ -937,7 +958,7 @@ function buildAct(s, intent, cap = Infinity) {
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
     // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
     if (useId === 'nap' && place === 'burrow' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
-    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(0.85, 0.99) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
@@ -1241,8 +1262,9 @@ function stroll(seg, now, seed) {
 }
 
 // ---------- the bugs ----------
-// The patch has the same three as ever: flies, ants and small beetles, and only the beetles when it is wet, cold or dark. Anything else turns up now and then
-// somewhere else, for an hour or so, one sort at a time, each in its own weather and hour. On a mild day when the rain has just stopped it is ants with wings.
+// Each sort lives where it would: flies, small beetles and in warm weather crickets in the long grass of the patch (only the beetles when it is wet, cold or dark), ants at
+// their heap, woodlice and grubs under the bark of the old log, beetles in the leaves of the deep wood. A few more turn up now and then somewhere else, for an hour or so,
+// one sort at a time, each in its own weather and hour. On a mild day when the rain has just stopped it is ants with wings.
 export const BUGS = {
   flies: { eat: 'snapping at flies', here: 'flies', air: true }, ants: { eat: 'licking up a line of ants', here: 'a line of ants' }, beetles: { eat: 'crunching small beetles', here: 'small beetles' },
   crickets: { eat: 'going after small crickets', here: 'small crickets, which stop singing when you move' }, moths: { eat: 'catching moths', here: 'pale moths', air: true }, grubs: { eat: 'digging out fat white grubs', here: 'fat white grubs, just under the ground' },
@@ -1250,20 +1272,20 @@ export const BUGS = {
   swarm: { eat: 'eating ants with wings', here: 'small things with wings, hundreds of them, going up out of the ground all at once', air: true },
 };
 export const SWARM_MS = 70 * MIN, BUG_TURN = 2 * HOUR, BUG_OUT = 4 * HOUR;
-const bugAir = (s, t) => { const w = (s && s.weather) || {}; return { c: Number.isFinite(w.tempC) ? w.tempC : 12, wet: ['drizzle', 'rain', 'storm'].includes(w.kind), snow: w.kind === 'snow', fog: w.kind === 'fog', light: daylight(t), dry: s && s.rainAt ? t - s.rainAt : Infinity }; };
+const bugAir = (s, t) => { const w = (s && s.weather) || {}; return { c: Number.isFinite(w.tempC) ? w.tempC : 12, wet: ['drizzle', 'rain', 'storm'].includes(w.kind), snow: w.kind === 'snow', light: daylight(t), dry: s && s.rainAt ? t - s.rainAt : Infinity }; };
 export function bugsAt(s, t) {
   const o = bugAir(s, t); if (o.wet || o.snow || o.c < 3 || o.light < 0.35) return 'beetles';
-  return ['ants', 'flies', 'beetles'][Math.floor(rnd((s && s.seed) || 1337, Math.floor(t / BUG_TURN) * BUG_TURN, 611) * 3) % 3];
+  const l = o.c >= 11 ? ['flies', 'crickets', 'beetles', 'flies'] : ['flies', 'beetles']; return l[Math.floor(rnd((s && s.seed) || 1337, Math.floor(t / BUG_TURN) * BUG_TURN, 611) * l.length) % l.length];
 }
 let bugSpot = {}; // finding open ground takes a while, and this is asked for in every picture
 const TURNS_UP = [
-  ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['log', 'wood', 'hill'], (o) => o.c < 9], ['woodlice', ['log', 'wood', 'shrine'], (o) => o.wet || o.fog || o.c < 11],
-  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush', 'log'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'log', 'wood'], (o) => o.c < 7],
+  ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['hill', 'shrine'], (o) => o.c < 9],
+  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'shrine'], (o) => o.c < 7],
 ];
 // what has turned up somewhere just now, and where: { id, kind, place, x, z }, or null, which it is most of the time
 export function bugsOut(s, t) {
   const o = bugAir(s, t), seed = (s && s.seed) || 1337, at = (kind, homes, key) => { const place = homes[Math.floor(rnd(seed, key, 616) * homes.length) % homes.length], p = PLACES[place], a = rnd(seed, key, 617) * 6.283; const id = `${kind}${key}`, mark = `${id}|${seed}|${MADE.length}`; if (bugSpot.mark !== mark) bugSpot = { mark, ...openSpot({ x: p.x + Math.cos(a) * 2.2, z: p.z + Math.sin(a) * 2.2 }) }; return { id, kind, place, x: bugSpot.x, z: bugSpot.z }; };
-  if (!o.wet && !o.snow && o.c >= 8 && o.light > 0.3 && o.dry > 4 * MIN && o.dry < SWARM_MS) return at('swarm', ['bugpatch', 'hill', 'log', 'berrybush', 'mailbox'], s.rainAt);
+  if (!o.wet && !o.snow && o.c >= 8 && o.light > 0.3 && o.dry > 4 * MIN && o.dry < SWARM_MS) return at('swarm', ['antheap', 'bugpatch', 'hill'], s.rainAt);
   const k = Math.floor(t / BUG_OUT) * BUG_OUT, from = k + rnd(seed, k, 613) * 2 * HOUR; if (t < from || t > from + (45 + 60 * rnd(seed, k, 614)) * MIN) return null;
   const [kind, homes, when] = TURNS_UP[Math.floor(rnd(seed, k, 615) * TURNS_UP.length) % TURNS_UP.length]; return when(o) ? at(kind, homes, k) : null;
 }
@@ -1281,7 +1303,7 @@ export function poolsAt(s, t) {
   return { n, in: out, until: Math.round(low + (Math.acos(Math.max(-1, Math.min(1, POOLS_BARE / -(0.8 + 0.2 * Math.cos((low / SPRING_MS) * 6.28319))))) / 6.28319) * TIDE_MS) };
 }
 // one that goes on the ground: slowly, and never far
-export function crawlAt(i, ts, p = PLACES.bugpatch) { const a = ts * (0.045 + 0.008 * i) + i * 1.05, r = 0.75 + 0.35 * Math.sin(ts * 0.05 + i * 2.1) + 0.1 * i; return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; }
+export function crawlAt(i, ts, p = PLACES.bugpatch) { const a = ts * (0.045 + 0.008 * i) + i * 1.05, r = (0.75 + 0.35 * Math.sin(ts * 0.05 + i * 2.1) + 0.1 * i) * (p.k || 1); return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; }
 
 // ---------- flies at the bug patch ----------
 // Real flies buzz about above the patch. To eat it has to hunt one: stalk, snap its tongue, and sometimes miss.

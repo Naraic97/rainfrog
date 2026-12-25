@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, mergeInterests, weatherInfo, feeling, coldWords } from './life.js?v=20261221zzzzzzzzzf';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzf';
 import { makeSound } from './sound.js?v=20261221zzzzzzzzzf';
 import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzf';
 import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzzf';
@@ -159,14 +159,16 @@ function renderMind() {
   view.replaceChildren();
   if (!lastStatus) { view.append(el('p', 'quiet', 'Waiting for the island to answer.')); return; }
   const needs = { ...lastStatus.needs, ...(live && live.water >= 0 ? { water: live.water } : {}), ...(live && live.warm >= 0 ? { warm: live.warm } : {}) };
-  const mood = moodOf(needs, live && live.nerves ? live.nerves.v : 0, needs.warm);
+  const self = { ...((live && live.sim) || {}), t: Date.now(), needs, strain: live && live.nerves ? live.nerves.v : 0, chill: needs.warm }, mood = moodShown(self), own = feltNow(self);
   const low = Object.keys(needs).filter((n) => needs[n] < 40).length;
   const N = (live && live.nerves) || { v: 0, word: 'calm', why: [] }, stress = N.v;
   const happy = Math.round(((mood + 1) / 2) * 100);
 
   const feel = el('div', 'entry');
   feel.append(el('h2', '', 'HOW HE FEELS'));
-  feel.append(el('p', '', `${feeling({ needs, chill: needs.warm })}, and ${N.word}`));
+  feel.append(el('p', '', cap1(feelingShown(self))));
+  if (own.length) feel.append(el('p', 'quiet', `In his own words, ${ago(self.felt.at)}: ${own.join(' and ')}. His nerves: ${N.word}.`));
+  else feel.append(el('p', 'quiet', `Going by his body and his nerves.`));
   const row1 = el('div', 'mrow'); row1.append(el('span', '', 'happiness'), meter(happy, happy > 55 ? '#6aa88a' : happy > 35 ? '#d6a74f' : '#c9684f'), el('b', '', `${happy}`));
   const row2 = el('div', 'mrow'); row2.append(el('span', '', 'stress'), meter(stress, stress < 30 ? '#6aa88a' : stress < 55 ? '#d6a74f' : '#c9684f'), el('b', '', `${stress}`));
   feel.append(row1, row2, el('p', 'quiet', low ? `${low} of his needs ${low > 1 ? 'are' : 'is'} running low.` : 'Nothing is running low right now.'), ...(N.why.length ? [el('p', 'quiet', `On his nerves: ${N.why.join('; ')}.`)] : []), ...(live && live.hurts && live.hurts.now.length ? [el('p', 'quiet', `Hurt: ${live.hurts.now.map((h) => h.text).join('; ')}.`)] : []));

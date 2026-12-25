@@ -16,7 +16,7 @@ export function pathDistance(x, z) {
   return best;
 }
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
-const spots = Object.values(PLACES).filter((p) => p !== PLACES.cafe && p !== PLACES.nook).concat([{ x: CAFE.c.x, z: CAFE.c.z }, { x: CAFE.c.x, z: CAFE.c.z }]);
+const spots = Object.values(PLACES).filter((p) => p !== PLACES.cafe && p !== PLACES.nook && p !== PLACES.antheap).concat([{ x: CAFE.c.x, z: CAFE.c.z }, { x: CAFE.c.x, z: CAFE.c.z }]);
 export const free = (x, z, pad = 2.6) => Math.hypot(x, z) < 15.2 && Math.hypot(x, z) > 2.6 && !nearWater(x, z, 1.6) && pathDistance(x, z) > 0.9 && spots.every((p) => Math.hypot(p.x - x, p.z - z) > pad) && Math.hypot(x - CAFE.c.x, z - CAFE.c.z) >= 5.2;
 export const dice = (seed) => { const f = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; f.seed = () => seed; return f; };
 

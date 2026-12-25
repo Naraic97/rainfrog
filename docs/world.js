@@ -310,7 +310,7 @@ renderer.setAnimationLoop(() => {
   // the tongue flicks, then maybe a gulp: the page plays the sounds for those
   { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
   // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
-  if (p.hunt && p.use === 'feed' && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = (life.BUGS[p.bugs] || { air: true }).air ? life.flyAt(p.hunt.fly, now / 1000, p.roam) : life.crawlAt(p.hunt.fly, (now - p.hunt.u * life.HUNT_MS) / 1000, p.roam); /* where a crawling one was when he saw it */ p.yaw = Math.atan2(fl.x - p.x, fl.z - p.z); }
+  if (p.hunt && p.use === 'feed' && (p.hunt.stage === 'stalk' || p.hunt.stage === 'snap')) { const fl = (life.BUGS[p.bugs] || { air: true }).air ? life.flyAt(p.hunt.fly, now / 1000, p.roam) : life.crawlAt(p.hunt.fly, (now - p.hunt.u * life.HUNT_MS) / 1000, p.roam); /* where a crawling one was when he saw it */ p.yaw = p.roam && Number.isFinite(p.roam.face) ? p.roam.face + (p.hunt.fly % 2 ? 0.8 : -0.8) : Math.atan2(fl.x - p.x, fl.z - p.z); /* at the ant heap he eats at the foot of it, to one side or the other */ }
   // when the two of them talk it goes back and forth, and each of them listens with his whole body. He turns to whoever he is saying hello to
   const tk = quillState && quillState.talk, beat = tk && now >= tk.start && life.quillAt(now, sim.seed, { home: quillState.home, doing: quillState.doing }).id === tk.visit ? talkNow(tk, now) : null;
   const ft = hearth.folkTalk, fg = ft && (ft.kind === 'owl' ? visitors.owl : visitors.stray && visitors.stray.kind === ft.kind ? visitors.stray.group : visitors.kind === ft.kind ? visitors.group : null), fbeat = fg && now >= ft.start && now - ft.start < 240000 ? folkNow(ft, now) : null; // one of the others is talking with him
@@ -350,7 +350,7 @@ renderer.setAnimationLoop(() => {
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
   // with the radio left on he still hears it near the workshop, and sways a little (not while he is walking, swimming, or asleep)
   const earshot = !!(radioKeep && radioKeep.until > nowMs() && radioNow && p.use !== 'listen' && !['sleep', 'walk', 'swim', 'soak', 'catch'].includes(p.mode) && Math.hypot(p.x - life.PLACES.radio.x, p.z - life.PLACES.radio.z) < 9);
-  let dance = (p.use === 'listen' || earshot) && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.feeling(sim), skills: sim.skills || [], t }) : null;
+  let dance = (p.use === 'listen' || earshot) && radioNow ? danceFor({ genre: radioNow.topic || (radioNow.station && radioNow.station.genre) || radioNow.band, title: radioNow.nowPlaying || radioNow.title, station: radioNow.station && radioNow.station.name, mood: life.feelingShown(sim), skills: sim.skills || [], t }) : null;
   if (dance && earshot) dance = { ...dance, amount: dance.amount * 0.4 };
   // he is making something: kneading clay, setting stones or lashing sticks, at the spot where it is about to appear
   let craftKind = null;
@@ -473,7 +473,7 @@ renderer.setAnimationLoop(() => {
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
-      label: p.label, x: p.x, z: p.z, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: life.feeling(sim), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+      label: p.label, x: p.x, z: p.z, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: life.feelingShown(sim), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
     } }));
   }
 });

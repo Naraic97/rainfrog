@@ -26,7 +26,7 @@ const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (
 export const KNOLL = out(PLACES.hill, 3.7);
 const FLAT = [
   { x: 0, z: 0, r: 3.2 },
-  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream' && id !== 'sands' && !PLACES[id].isle).map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
+  ...Object.entries(PLACES).filter(([id]) => id !== 'pond' && id !== 'shallows' && id !== 'ridge' && id !== 'stream' && id !== 'sands' && id !== 'antheap' && !PLACES[id].isle).map(([, p]) => ({ x: p.x, z: p.z, r: 3.2 })),
   { x: CAFE.c.x, z: CAFE.c.z, r: 5.6 },
   { ...out(PLACES.burrow, 2.7), r: 3.4 },
   { ...out(PLACES.hill, 3.7), r: 4.2 },

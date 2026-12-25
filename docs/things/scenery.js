@@ -9,7 +9,7 @@ export default function (ctx) {
   const { THREE, scene } = ctx;
   let seed = 7;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const spots = Object.values(PLACES);
+  const spots = Object.values(PLACES).filter((p) => p !== PLACES.antheap);
   const clear = (x, z) => Math.hypot(x, z) > 2.2 && !nearWater(x, z, 0.4) && spots.every((p) => Math.hypot(p.x - x, p.z - z) > 3.2) && Math.hypot(x - CAFE.c.x, z - CAFE.c.z) > 6.2 && Math.hypot(x - CAFE.doorOut.x, z - CAFE.doorOut.z) > 3.2; // nothing grows in the cafe's yard or across its doorstep
 
   const tuft = blades(THREE, 0.34, 5, 0.022, 0.08); tuft.translate(0, -0.19, 0);
