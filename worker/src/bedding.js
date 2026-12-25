@@ -3,8 +3,8 @@
 import * as life from '../../docs/life.js';
 import { wetOf } from './weathering.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (x) => Math.round(x * 100) / 100, BED = life.homeSpot('bed');
-const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|nest|bracken|ferns?|bed|bedding|blanket|mat|hide|pelt|heather)\b/i, NOT_SOFT = /\b(loop|ring|cord|rope|necklace|picture)\b/i;
-export const isSoft = (o) => SOFT.test((o && o.name) || '') && !NOT_SOFT.test(o.name);
+const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|nest|bracken|ferns?|bed|bedding|blanket|mat|hide|pelt|heather)\b/i, FILLED = /\b(fur|wool|fluff|down|moss)\b/i, NOT_SOFT = /\b(loop|ring|cord|rope|necklace|picture)\b/i;
+export const isSoft = (o) => SOFT.test((o && o.name) || '') && (!NOT_SOFT.test(o.name) || (FILLED.test(o.name) && !NO_BED.test(o.name)));
 // what can be laid under him, whether or not there is enough of it to keep him warm: a ring of grass lies there as well, but his belly still meets the floor in the middle of it
 const NO_BED = /\b(cord|rope|necklace|picture)\b/i, layable = (o) => SOFT.test((o && o.name) || '') && !NO_BED.test(o.name);
 export const whereIn = (o) => (!o || !Number.isFinite(o.x) || near(o, life.HOME) >= life.HOME.r ? null : (o.y || 0) > 0.3 ? 'ledge' : near(o, BED) < 0.6 ? 'bed' : 'floor');
@@ -30,16 +30,18 @@ export function spotIn(want, it, out, creations) {
   return null;
 }
 // laying something down in his home as part of something he tries: it is where he laid it afterwards, and not back on the ledge or in his pack
-const LAY = /\b(?:lay|laying|put|putting|spread|spreading|place|placing|set|setting|move|moving|drag|dragging|pull|pulling|slide|sliding|bring|bringing|carry|carrying|pile|piling|heap|heaping|line|lining|cover|covering|make|making)\b/i;
+const LAY = /\b(?:lay|laying|put|putting|spread|spreading|place|placing|set|setting|move|moving|drag|dragging|pull|pulling|slide|sliding|bring|bringing|carry|carrying|pile|piling|heap|heaping|line|lining|tuck|tucking|stuff|stuffing|pad|padding|weave|weaving|cover|covering|make|making)\b/i;
 // to lie down on a thing he has to have it under him, whether or not he says that he lays it there first
 const LIE = /\b(?:lie|lying|sleep|sleeping|nap|napping|curl up|curling up|rest|resting|settle|settling|sit|sitting) (?:down )?(?:on|in|upon)\b/i;
 export const layingIn = (req) => { const t = String((req && req.intent) || ''); if (!LAY.test(t)) return says(LIE, t) && !says(LEDGE, t) ? 'bed' : null; const w = meant(t) || (says(LIE, t) ? 'bed' : null); return w === 'ledge' && says(FLOOR, t) && !/\b(?:on|onto|to|up on) (?:the |my )?(?:earth )?ledge\b/i.test(t) ? 'floor' : w; };
 // is it his own floor he is talking of, though he is somewhere else just now
 export const homeWork = (req) => { const w = layingIn(req), t = `${(req && req.intent) || ''} ${((req && req.on) || []).join(' ')}`; return !!w && (/\b(burrow|home)\b/i.test(t) || w === 'bed'); };
-export function layTried(m, req, here, now) {
+// what he made of them in the doing (fur tucked into a loop of grass) is laid there in their place
+export function layTried(m, req, here, now, had = null) {
   const want = life.inHome(here) ? layingIn(req) : null; if (!want) return m;
   let o = m;
-  for (const id of req.ids || []) {
+  const made = had ? (m.pack || []).filter((i) => !had.includes(i.id) && isSoft(i)).map((i) => i.id) : [];
+  for (const id of [...(req.ids || []), ...made]) {
     const it = (o.pack || []).find((i) => i.id === id) || (o.out || []).find((i) => i.id === id && i.place === 'burrow'); if (!it || !(layable(it) || (req.ids.length === 1 && want !== 'bed')) || whereIn(it) === (want === 'ledge' ? 'ledge' : layable(it) ? 'bed' : 'floor')) continue; // a tool he used for it is not laid down with it
     const p = spotIn(want, it, o.out, o.creations); if (!p) continue;
     const { up, ...rest } = it, laid = { ...rest, ...p, place: 'burrow', leftAt: now, seen: it.seen || { key: 'made', text: 'as you left it', at: now } }; laid.at2 = atOf(laid);

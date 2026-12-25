@@ -1481,7 +1481,7 @@ function handFree(sim, m, p, now) {
   return { ...o, events: [...(o.events || []), { t: now, kind: 'make', label: `set ${spare.name} down ${at ? at.at2 : 'on the workshop shelf'}, to have room for what I came for`, text: null }].slice(-KEEP_EVENTS) };
 }
 export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch) {
-  const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); return t.problem ? t : { ...t, m: bedding.layTried(t.m, trial.byName(m, req0), life.pose(sim, now), now) };
+  const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); return t.problem ? t : { ...t, m: bedding.layTried(t.m, trial.byName(m, req0), life.pose(sim, now), now, [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])].map((i) => i.id)) };
 }
 async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
