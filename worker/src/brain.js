@@ -571,7 +571,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   const hasYoutube = !!env.YOUTUBE_API_KEY;
   const system = [
     'You are a small rain frog living alone on a round island. You live in real time: your body follows the clock and you decide what to do next.',
-    mind.OWN_KIND,
+    mind.ownKind((m.far || {}).met),
     mind.NAIVE,
     mind.FREE,
     'This is a short, live moment, not a full wake. Decide your next few steps and say what you are thinking.',
@@ -2108,7 +2108,7 @@ export function publicState(sim, m, now) {
   return {
     now,
     sim,
-    events: m.events.slice(-250), sea: crossing.seaPublic(m), shore: shorePublic(m, now),
+    events: m.events.slice(-250), sea: crossing.seaPublic(m), far: { heard: (m.far || {}).heard || 0, calledAt: (m.far || {}).calledAt || null, met: (m.far || {}).met || null }, shore: shorePublic(m, now),
     thoughts: m.thoughts.slice(-80),
     diary: (m.diary || []).slice(-12),
     granted: m.granted || [], parcel: m.presentAt || null,

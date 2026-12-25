@@ -2,7 +2,7 @@
 // Nothing here is by chance: each feeling has something on the island behind it. This only draws. The frog cannot change this file.
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const FAMILIAR = 25, EASY = 50; // as in worker/src/friends.js
-const LOVES_RAIN = new Set(['toad', 'snail']), SMALL_FRY = new Set(['mouse', 'toad', 'snail', 'robin', 'beetle', 'crab']), FLIES = new Set(['robin', 'moth']);
+const LOVES_RAIN = new Set(['toad', 'snail', 'stranger']), SMALL_FRY = new Set(['mouse', 'toad', 'snail', 'robin', 'beetle', 'crab']), FLIES = new Set(['robin', 'moth']);
 export const flies = (kind) => FLIES.has(kind);
 export const NONE = { still: 0, jolt: 0, hunch: 0, glad: 0, wary: 0, ease: 0 };
 // o: { bond, frogD, frogMoving, heronD, clap: ms since the last thunder, wet, tempC }. gives each feeling from 0 to 1

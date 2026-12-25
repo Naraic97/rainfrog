@@ -229,7 +229,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
+const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
 
 function renderLife() {
   view.replaceChildren();
@@ -465,7 +465,7 @@ let cafeTyper = 0;
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
-  buttonSounds(live);
+  buttonSounds(live); farSounds(live);
   // a name it chose live shows straight away
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
@@ -507,6 +507,9 @@ function buttonSounds(d) {
     if (sound.enabled) sound.play('wild');
   } catch {}
 }
+// the call that comes over the sea on a rare still night: the same recording as his own voice, a very long way off
+let farSeen = null;
+function farSounds(d) { const at = (d.far && d.far.calledAt) || 0; if (farSeen !== null && at > farSeen && Date.now() - at < 10 * 60_000 && sound.enabled) sound.play('farcall'); farSeen = at; }
 let lastMode = null, lastRain = 0;
 wireMusic(sound);
 window.addEventListener('frog-say', () => sound.trigger('say'));

@@ -471,7 +471,7 @@ function interestsText(data, n, live = null, nowMs = Date.now()) {
 
 async function main() {
   fs.mkdirSync(MEM, { recursive: true });
-  const system = read(path.join(HERE, 'prompt.md'));
+  let system = read(path.join(HERE, 'prompt.md'));
   const state = readState();
   const now = new Date();
   const nowMs = now.getTime();
@@ -481,7 +481,7 @@ async function main() {
   const newlyUnlocked = mind.ABILITIES.filter((a) => a.wake === n);
 
   // the body: bring the island's rules forward from the last wake to now
-  const live = await fetchMind();
+  const live = await fetchMind(); if (live && live.far && live.far.met) system = system.replace('You are a rain frog of your own kind, and nobody has met another one like you:', 'You are a rain frog, and you have met one other that is made as you are, on the other side of the water:');
   const snap = (live && live.sim) || readJson(path.join(MEM, 'world-state.json'), null) || life.initialState(nowMs, 1337, mind.abilitiesFor(n - 1));
   const adv = life.advance(snap, nowMs);
   if (live) adv.events = [...(live.events || []), ...adv.events];
