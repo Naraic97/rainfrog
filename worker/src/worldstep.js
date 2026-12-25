@@ -37,6 +37,7 @@ import { screenStep, wallsOf, wishStep } from './shelter.js';
 import { thingsOf } from './brain.js';
 import { joinStep } from './joined.js';
 import { joinsStep } from './pieces.js';
+import { mixStep } from './madeof.js';
 import { tellApart } from './sticks.js';
 import { hearStep } from './hearing.js';
 import { projectStep } from './projects.js';
@@ -114,7 +115,7 @@ export const SYSTEMS = [
   ['rain in pots', (sim, m) => rainIn(m)],
   ['fish', (sim, m, now, o) => fishStep(sim, m, now, o.rnd)],
   ['whence', (sim, m) => whenceStep(m)],
-  ['kinds of stick', (sim, m) => tellApart(m)],
+  ['kinds of stick', (sim, m) => tellApart(m)], ['made of', (sim, m) => mixStep(m)],
   ['joined things', (sim, m, now) => joinStep(m, now)], ['joins', (sim, m, now) => joinsStep(m, now)],
   ['doorway', (sim, m) => { const n = screenStep(m), w = wallsOf(n); return { sim: w.length || sim.walls ? { ...sim, walls: w } : sim, m: n }; }],
   ['met wishes', (sim, m) => wishStep(m, thingsOf(m).map((i) => i.name))],
