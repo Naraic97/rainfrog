@@ -48,6 +48,8 @@ import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
+import { friendStep } from './friends.js';
+import { companyStep } from './company.js';
 import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
 import { step as mudStep } from './mud.js';
@@ -107,7 +109,9 @@ export const SYSTEMS = [
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['larder', (sim, m, now, o) => larderStep(sim, m, now, o.rnd)],
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
+  ['friends', (sim, m, now, o) => friendStep(sim, m, now, o.rnd)],
   ['stray', (sim, m, now, o) => strayStep(sim, m, now, o.rnd)],
+  ['company', (sim, m, now) => companyStep(sim, m, now)],
   ['hearing', (sim, m, now) => hearStep(sim, m, now)],
   ['let go', (sim, m) => letGo(sim, letGoNone(m))],
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],

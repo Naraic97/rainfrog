@@ -58,6 +58,8 @@ import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
 import { folkLines, owlLines, folkPublic } from './folk.js';
+import { missedLines } from './friends.js';
+import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
 import { readMoves, moveIds, whereAll } from './belongings.js';
@@ -651,7 +653,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${drums.lookOf(c)}${shelter.progress(c)}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (when you last saw it: ${c.sawLook || plantLook(c, now)})` : ''}`).join('; '));
   if (m.sawPlant && now - m.sawPlant.at < 60 * 60_000) parts.push(`You passed ${m.sawPlant.name} a little while ago and it is not as it was. It was ${m.sawPlant.was}. Now it is ${m.sawPlant.is}.`);
   for (const l of wishLines(m, now)) parts.push(l);
-  for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...owlLines(sim, m, now), ...heron.heronLines(sim, m, now)]) parts.push(l);
+  for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...missedLines(sim, m, now), ...companyLines(m, now), ...owlLines(sim, m, now), ...heron.heronLines(sim, m, now)]) parts.push(l);
   for (const l of shelf.promptLines(m, now)) parts.push(l);
   if (labOpened(m)) parts.push(labLines(m));
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row

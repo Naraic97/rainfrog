@@ -4664,3 +4664,36 @@ test('everything left for him is kept for good, with objects, messages and pictu
 test('the whole list of what was left can be asked for from outside', async () => {
   const { frog } = makeFrog(), r = await frog.fetch(new Request('https://x/gifts')), j = await r.json(); assert.equal(r.status, 200); assert.ok(j.gifts.length >= 94);
 });
+
+test('a creature that knows him comes by of its own accord, oftener as it knows him better, and never in the middle of another visit', async () => {
+  const Fr = await import('./src/friends.js'), S = await import('./src/stray.js'), H = 3600_000; let T = T0; for (; life.daylight(T) < 0.6 || [...Array(20)].some((_, i) => life.visitorAt(T + i * 4 * 60_000, 1337)); T += 60_000);
+  const mouse = (bond, o = {}) => ({ visits: 3, bond, quill: 0, moments: [], acts: 0, last: T - 50 * H, first: 1, ...o }), at = (t, o = {}) => ({ ...life.initialState(t, 1337), pos: { x: 1, z: 1 }, ...o }), mind = (folk) => ({ ...brain.emptyMind(), started: 1, folk });
+  const go = (folk, o, t = T, m = {}) => Fr.friendStep(at(t, o), { ...mind(folk), ...m }, t, () => 0.01);
+  const r = go({ mouse: mouse(20) }), v = r.sim.stray; assert.equal(v.kind, 'mouse'); assert.ok(Math.hypot(v.x - 1, v.z - 1) < 7 && life.openGround(v.x, v.z)); assert.equal(r.sim.bonds.mouse, 20); assert.equal(life.callerAt(r.sim, T + 60_000).id, v.id); assert.doesNotMatch(r.m.events.at(-1).label, /undefined|bond/);
+  assert.equal(go({ mouse: mouse(5) }).sim.stray, undefined, 'a stranger does not'); assert.equal(go({}).sim.stray, undefined, 'nor one he has never met'); assert.equal(go({ mouse: mouse(20, { last: T - 5 * H }) }).sim.stray, undefined, 'not so soon'); assert.equal(go({ mouse: mouse(20) }, {}, T, { friends: { last: T - H } }).sim.stray, undefined, 'and he has time to himself');
+  assert.equal(go({ mouse: mouse(20) }, {}, T, { weather: { kind: 'rain' } }).sim.stray, undefined, 'the mouse does not care for rain'); assert.equal(go({ toad: mouse(20) }).sim.stray, undefined, 'nor the toad for a dry noon'); assert.equal(go({ toad: mouse(20) }, {}, T, { weather: { kind: 'rain' } }).sim.stray.kind, 'toad');
+  let Q = T0; for (; !life.visitorAt(Q, 1337); Q += 60_000); for (const back of [2, 10, 25]) assert.equal(go({ mouse: mouse(60, { last: Q - 90 * H }) }, {}, Q - back * 60_000, { weather: { kind: 'clear' } }).sim.stray, undefined, 'somebody else is on the way');
+  assert.ok(Fr.gapOf(80) < Fr.gapOf(60) && Fr.gapOf(60) < Fr.gapOf(30) && Fr.gapOf(30) < Fr.gapOf(10) && Fr.gapOf(2) === Infinity);
+  // one that is used to him goes along with him, and one that is not stays where it is
+  const far = (bond) => { const s = go({ mouse: mouse(bond) }), away = { ...s.sim, act: null, pos: { x: v.x > 0 ? v.x - 8 : v.x + 8, z: v.z } }; return [s.sim.stray, Fr.friendStep(away, s.m, T + 60_000, () => 0.3).sim.stray, away.pos]; };
+  { const [a, b, p] = far(40); assert.ok(Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z)); assert.equal(a.id, b.id); } { const [a, b] = far(20); assert.deepEqual([a.x, a.z], [b.x, b.z]); }
+  assert.equal(S.strayStep(r.sim, r.m, v.end + 1000).sim.stray, null, 'and it goes home');
+});
+test('a creature he knows well is as good company as Quill, and a lonely frog goes to whoever is there', () => {
+  let T = T0; for (; !(life.visitorAt(T, 1337) && !['hedgehog', 'beetle'].includes(life.visitorAt(T, 1337).kind) && life.visitorAt(T, 1337).end - T > 30 * 60_000); T += 60_000); const v = life.visitorAt(T, 1337);
+  const s = (bonds, social = 60, queue = [{ a: 'greet' }]) => life.advance({ ...life.initialState(T, 1337), bonds, needs: { belly: 90, rest: 90, social, curiosity: 90, comfort: 90 }, queue }, T + 1000), seg = (r) => r.state.act.segs.find((g) => g.use === 'greet');
+  assert.equal(seg(s({})).restores.social, 25); assert.ok(seg(s({ [v.kind]: 80 })).restores.social > 34.9); assert.ok(seg(s({ [v.kind]: 100 })).restores.social <= 35); assert.equal(seg(s(undefined)).restores.social, 25);
+  const low = s({}, 10, [{ a: 'go', place: 'hill' }]); assert.ok(seg(low), 'before he goes on with his plan'); assert.match(low.events.find((e) => e.kind === 'instinct').text, /whoever had come by/);
+});
+test('making things and playing ease his loneliness, less and less the better he is, and never all the way', async () => {
+  const C = await import('./src/company.js'), MIN = 60_000, run = (social, ev, folk = {}) => { const sim = { ...life.initialState(T0, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }; return C.companyStep(sim, { ...brain.emptyMind(), folk, solo: { seen: T0 - 60 * MIN, madeAt: 0 }, events: ev.map(([ago, kind, label]) => ({ t: T0 - ago * MIN, kind, label })) }, T0); };
+  const make = [30, 'make', 'tried to tie two sticks together'], tune = [20, 'music', 'played “slow night drum” on the small hand drum'], up = (s, ev, f) => run(s, ev, f).sim.needs.social - s;
+  assert.ok(up(20, [make]) > 9); assert.ok(up(20, [tune]) > 9); assert.ok(up(50, [make]) < up(30, [make])); assert.equal(up(70, [make, tune]), 0, 'when he is well it does nothing'); assert.ok(20 + up(20, Array.from({ length: 50 }, (_, i) => [59 - i, 'music', 'played “x” on the drum'])) <= C.SOLO);
+  assert.equal(up(20, [[30, 'make', 'tried to eat the berries']]), 0); assert.equal(up(20, [[30, 'make', 'picked up a smooth flat stone from the shelf']]), 0); assert.ok(Math.abs(up(20, [make, [25, 'make', 'tried it again']]) - up(20, [make])) < 1e-9, 'not over and over'); assert.equal(up(20, [[0, 'music', 'played “x”']]), 0, 'this moment is left for the next look');
+  const r = run(20, [make]); assert.equal(C.companyStep(r.sim, r.m, T0 + MIN).sim.needs.social, r.sim.needs.social, 'and each is only counted once'); assert.match(C.companyLines(r.m, T0 + MIN)[0], /quiet/); assert.deepEqual(C.companyLines(r.m, T0 + 60 * MIN), []);
+  const by = (bond, seen) => up(20, [], { toad: { bond, moments: [{ at: T0 - 5 * MIN, text: 'sat', seen }] } }); assert.ok(by(40, true) > 4); assert.equal(by(10, true), 0); assert.equal(by(40, false), 0);
+});
+test('when he would like company he remembers the ones he knows, and is not told what to do about it', async () => {
+  const Fr = await import('./src/friends.js'); let T = T0; for (; life.visitorAt(T, 1337); T += 60_000); const sim = (social) => ({ ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }), m = (bond) => ({ ...brain.emptyMind(), folk: { toad: { visits: 4, bond, moments: [], last: T - 20 * 3600_000 } } });
+  const l = Fr.missedLines(sim(20), m(30), T); assert.equal(l.length, 1); assert.match(l[0], /toad with the yellow stripe/); assert.doesNotMatch(l[0], /\b(should|could|try|bond|\d+)\b/); assert.deepEqual(Fr.missedLines(sim(70), m(30), T), []); assert.deepEqual(Fr.missedLines(sim(20), m(10), T), []);
+});

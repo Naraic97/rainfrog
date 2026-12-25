@@ -522,6 +522,9 @@ export const strayAt = (s, t) => (s && s.stray && t >= s.stray.start && t < s.st
 // Quill is at something of his own, awake and near enough to go up to: that is not a visit, and he does not stay for a talk, but a hello is a hello
 export const HAIL_NEAR = 9, HAIL_AGAIN = 90 * MIN;
 export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null; const q = quillAt(t, s.seed || 1337, s.qctx); return q.visiting || q.asleep || ['camp', 'swim'].includes(q.doing) || dist(q, s.pos) > HAIL_NEAR ? null : q; }
+// how much good it does him to go over to one of the others: any of them is company, and one that he knows well is as good as Quill
+export const bondWith = (s, kind) => Math.max(0, Math.min(100, Number(((s && s.bonds) || {})[kind]) || 0));
+export const companyOf = (s, kind) => 25 + Math.min(10, bondWith(s, kind) / 7.8);
 export const atSail = (s) => !!(s && s.act && s.act.kind === 'sail'); // out on the water
 export const callerAt = (s, t) => (ashore(s && s.pos) || atSail(s) ? null : strayAt(s, t) || visitorAt(t, s.seed || 1337)); // whoever comes by comes to the home island
 
@@ -936,7 +939,7 @@ function buildAct(s, intent, cap = Infinity) {
     else {
     const friend = v.kind === 'hedgehog', gap = friend ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
     addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
-    addDo({ ms: (v.kind === 'beetle' ? 1.5 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : v.kind === 'beetle' ? 'having a good look at a beetle' : `with a ${v.kind} that has come by`, restores: { social: friend ? 35 : 25, curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
+    addDo({ ms: (v.kind === 'beetle' ? 1.5 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : v.kind === 'beetle' ? 'having a good look at a beetle' : `with a ${v.kind} that has come by`, restores: { social: friend ? 35 : companyOf(s, v.kind), curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
     }
   } else if (intent.a === 'go') {
     place = intent.place;
@@ -1054,7 +1057,7 @@ function autopilot(s) {
   // a visitor is worth going to see, most of all when it is lonely
   const vis = callerAt(s, t);
   if (vis && !refusal(s, { a: 'greet', idle: true })) {
-    const value = 8 + (vis.kind === 'hedgehog' ? 14 : 0) + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
+    const value = 8 + (vis.kind === 'hedgehog' ? 14 : bondWith(s, vis.kind) * 0.14) + 25 * Math.max(0, (75 - s.needs.social) / 75) - dist(s.pos, vis) * 0.15;
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'greet' } };
   }
   // things it has made are worth a visit too
@@ -1098,6 +1101,9 @@ function instinct(s) {
   for (const [need, limit] of Object.entries(INSTINCT)) {
     if (s.needs[need] >= limit) continue;
     let best = null;
+    // somebody is here: that is where a lonely animal goes, before any letter box
+    if (need === 'social') { const v = callerAt(s, s.t); if (v && v.kind !== 'beetle' && !refusal(s, { a: 'greet', idle: true })) best = { score: companyOf(s, v.kind), intent: { a: 'greet' } }; }
+    if (!best)
     for (const [pid, p] of Object.entries(PLACES)) {
       const intent = { a: 'use', place: pid };
       if (refusal(s, intent)) continue;
@@ -1128,7 +1134,7 @@ function startNext(s, events) {
   if (sleepy(s)) act = sleepAct(s);
   else {
     const inst = instinct(s);
-    if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${PLACES[inst.intent.place].name} before carrying on` });
+    if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${inst.intent.a === 'greet' ? 'whoever had come by' : PLACES[inst.intent.place].name} before carrying on` });
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
     act = buildAct(s, intent);
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;

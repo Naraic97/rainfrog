@@ -102,6 +102,7 @@ export function makeVisitors(scene, life) {
     let cur = bodies.get(o) || null; try {
       if (!v || !BODY[v.kind]) { if (cur) { scene.remove(cur.b.g); cur = null; } o.group = null; o.kind = null; return v; } // the hedgehog is Quill, who is drawn by himself (quill.js)
       if (!cur || cur.id !== v.id) { if (cur) scene.remove(cur.b.g); const b = BODY[v.kind](), at = clearSpot({ x: v.x, z: v.z }); b.g.scale.setScalar(1.35); const h = hit.clone(); h.visible = false; h.position.y = 0.3; b.g.add(h); scene.add(b.g); cur = { id: v.id, b, at, x: at.x, z: at.z, yaw: 0, go: 0, shy: 0 }; }
+      if (cur.vx !== v.x || cur.vz !== v.z) { cur.vx = v.x; cur.vz = v.z; cur.at = clearSpot({ x: v.x, z: v.z }); } // one that knows him may move along with him (worker/src/friends.js)
       // it goes from one spot to the next, and waits a while at each. Where to comes from the clock, so everybody sees the same
       const [reach, sp] = GAIT[v.kind], leg = Math.floor(now / 14000), r = (k) => life.rnd(seed, leg * 60000, 900 + k), a = r(1) * 6.283, d = Math.sqrt(r(2)) * reach, met = frog && Math.hypot(frog.x - cur.x, frog.z - cur.z) < 1.9, tx = cur.at.x + Math.cos(a) * d, tz = cur.at.z + Math.sin(a) * d, dx = tx - cur.x, dz = tz - cur.z, far = Math.hypot(dx, dz), go = far > 0.05 && !(met && v.kind !== 'moth');
       if (far > 6) { cur.x = tx; cur.z = tz; } else if (go) { const s = Math.min(far, sp * 2.4 * dt * (v.kind === 'mouse' ? 2 : 1)); cur.x += (dx / far) * s; cur.z += (dz / far) * s; }
