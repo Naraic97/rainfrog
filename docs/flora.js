@@ -1,13 +1,13 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzz';
-import { NETTLES, DOCKS } from './nettles.js?v=20261221zzzzzzzzz';
-import { boulder } from './handmade.js?v=20261221zzzzzzzzz';
-import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zzzzzzzzz';
-import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzzzzz';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzz';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzza';
+import { NETTLES, DOCKS } from './nettles.js?v=20261221zzzzzzzzza';
+import { boulder } from './handmade.js?v=20261221zzzzzzzzza';
+import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zzzzzzzzza';
+import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzzzzza';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzza';
 
-import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzzzzz';
+import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzzzzza';
 export { pathDistance };
 
 export function makeFlora(THREE, scene) {
