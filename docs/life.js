@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzj';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzk';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -507,7 +507,8 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   const ang0 = rnd(seed, 9002, 85) * Math.PI * 2;
   const a = ang0 + (Math.floor(t / (20 * MIN)) * 0.9) + Math.sin(leg * 0.7) * 0.5 + rnd(seed, leg * 60000, 82) * 0.5;
   const r = H ? 1.6 + rnd(seed, leg * 60000, 83) * 2.4 : 10 + rnd(seed, leg * 60000, 83) * 3.2;
-  const [x, z] = H ? [H.x + Math.cos(a) * r, H.z + Math.sin(a) * r] : outsidePond(Math.cos(a) * r, Math.sin(a) * r);
+  const spot = (b) => (H ? [H.x + Math.cos(b) * r, H.z + Math.sin(b) * r] : outsidePond(Math.cos(b) * r, Math.sin(b) * r)), bare = ([x, z]) => { const c = CAFE.local({ x, z }), q = clearSpot({ x, z }); return !(Math.abs(c.x) < CAFE.hw + 0.7 && Math.abs(c.z) < CAFE.hd + 0.7) && !inHome({ x, z }) && Math.hypot(q.x - x, q.z - z) < 0.05; };
+  let [x, z] = spot(a); for (let k = 1; k <= 16 && !bare([x, z]); k++) [x, z] = spot(a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.12); // the hedge runs behind the cafe and the shed: he does not forage inside them
   const k = Math.floor(rnd(seed, leg * 60000, 84) * 6);
   const M = ['forage', 'forage', 'sniff', 'forage', 'forage', 'sit'][k], Lb = (H ? ['foraging near his home', 'turning over leaves by his home', 'sniffing about', 'having a sit by his door', 'tidying round his home', 'sniffing at the roots'] : ['foraging under the hedge', 'turning over leaves', 'sniffing about', 'having a sit', 'snuffling along the hedge', 'sniffing at the roots'])[k];
   return { id: `q${leg}`, x, z, mode: M, label: Lb, visiting: false, asleep: false };
@@ -850,8 +851,8 @@ function allPass(list, a, b) {
   for (let i = 0; i < list.length; i++) { const c = list[i], ox = c.x - a.x, oz = c.z - a.z; let u = (ox * dx + oz * dz) / L; u = u < 0 ? 0 : u > 1 ? 1 : u; const x = dx * u - ox, z = dz * u - oz, r = c.r - 0.01; if (x * x + z * z < r * r) return false; }
   return true;
 }
-function amongThings(a, b) {
-  const made = MADE.filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...GROWN], clear = (p, q) => allPass(all, p, q);
+function amongThings(a, b, also = []) {
+  const made = [...MADE, ...also].filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...GROWN], clear = (p, q) => allPass(all, p, q);
   if (clear(a, b) && openWay(a, b)) return [b];
   const g = ground().slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
   for (const w of WALLS) { const n = Math.ceil((w.h + 1) / CELL), m = cellAt(w); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i < 0 || i >= g.length) continue; const q = alongWall(w, spotOf(i)); if (Math.abs(q.u) < w.h + 0.5 && Math.abs(q.v) < 0.3) g[i] = SHUT; } }
@@ -884,12 +885,13 @@ export function openSpot(p) {
   const good = (q) => GROWN.every((c) => dist(c, q) >= c.r) && MADE.every((c) => dist(c, q) >= c.r) && dist(clearSpot(q), q) < 0.02 && dist(clampIsland(q), q) < 0.02; if (ashore(p) || good(p)) return p;
   for (let r = 0.3; r < 5; r += 0.3) for (let k = 0; k < 16; k++) { const q = { x: p.x + Math.cos(k * 0.3927) * r, z: p.z + Math.sin(k * 0.3927) * r }; if (good(q)) return q; } return p;
 }
-export function route(from, to) {
+// `also`: more round things to keep clear of, such as somebody who stands in the way
+export function route(from, to, also = []) {
   const l = plainRoute(from, to), inside = (p) => inHome(p) || inCafe(p, 0), out = []; let at = from;
   for (let i = 0; i < l.length; i++) {
     if (ashore(at) || inside(at) || inside(l[i])) { out.push(...(MADE.length && !inside(at) && !inside(l[i]) ? amongMade(at, l[i]) : [l[i]])); at = l[i]; continue; }
     while (i + 1 < l.length && !inside(l[i + 1])) i++; // out of doors it is all one walk, from door to door
-    out.push(...amongThings(at, l[i])); at = l[i];
+    out.push(...amongThings(at, l[i], also)); at = l[i];
   }
   return out;
 }
