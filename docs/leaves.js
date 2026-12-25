@@ -2,6 +2,7 @@
 // them, and slowly goes dark and to nothing. When each kind turns, sheds and comes into leaf again is written here once, for the page and for the island's own
 // count (worker/src/leaves.js), so what is drawn is what is there. The frog cannot change this file.
 import { heightAt, inWater, underBuilding } from './terrain.js?v=20261221zzzzzzzzzzh';
+import { lieOn } from './resting.js?v=20261221zzzzzzzzzzh';
 const DAY = 86400_000, clamp = (v) => Math.min(1, Math.max(0, v)), ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // day of the year on which: the buds open, the leaves are all out, they begin to turn, the first ones drop, the last ones are down
 export const SHEDS = {
@@ -48,7 +49,7 @@ export function makeLitter(THREE, scene, trees) {
     let n = 0; const wet = L.wet || [0, 0];
     for (const t of shed) { const p = (L.piles || {})[t.id]; if (!p) continue; const [amount, rot] = p, bed = beds.get(t.id), many = Math.min(bed.length, Math.round(PER * Math.min(1, amount * 1.15) * (1 - 0.4 * rot))), w = (wet[t.big ? 1 : 0] || 0) / 100, size = BIG * (SMALL[t.kind] || 1);
       for (let i = 0; i < many; i++) { const b = bed[i], deep = 0.15 * Math.min(1, amount) * (1 - b.u * b.u);
-        P.set(b.x, b.y + 0.014 + deep * b.v, b.z); E.set(b.tx * (1 - 0.6 * w), b.a, b.tz * (1 - 0.6 * w), 'YXZ'); S.set(size * b.s * (t.kind === 'willow' ? 0.45 : 1), size * b.s * (1 - 0.5 * w), size * b.s * (t.kind === 'willow' ? 1.5 : 1)); lie.setMatrixAt(n, M.compose(P, Q.setFromEuler(E), S));
+        P.set(b.x, b.y + 0.014 + deep * b.v, b.z); E.set(b.tx * (1 - 0.6 * w), b.a, b.tz * (1 - 0.6 * w), 'YXZ'); S.set(size * b.s * (t.kind === 'willow' ? 0.45 : 1), size * b.s * (1 - 0.5 * w), size * b.s * (t.kind === 'willow' ? 1.5 : 1)); lie.setMatrixAt(n, lieOn(M.compose(P, Q.setFromEuler(E), S), 0.12));
         c.set(FALLEN[t.kind]).lerp(c2.set(0x8a5a30), Math.min(1, rot * 2.2) * 0.8).lerp(c2.set(MOULD), clamp((rot - 0.3 + b.v * 0.3) * 1.5)).multiplyScalar((1 - 0.22 * w) * (0.72 + 0.36 * b.s)); lie.setColorAt(n, c); n += 1; }
     }
     lie.count = n; lie.instanceMatrix.needsUpdate = true; if (lie.instanceColor) lie.instanceColor.needsUpdate = true;

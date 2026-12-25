@@ -4,6 +4,7 @@ import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzh';
 import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzzzzzzzzh';
 import { addSolids } from '../solid.js?v=20261221zzzzzzzzzzh';
 import { windy } from '../breeze.js?v=20261221zzzzzzzzzzh';
+import { lieOn } from '../resting.js?v=20261221zzzzzzzzzzh';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -24,7 +25,7 @@ export default function (ctx) {
     e.set((rand() - 0.5) * 0.3, rand() * 6, (rand() - 0.5) * 0.3);
     q.setFromEuler(e);
     m.compose(pos.set(x, heightAt(x, z) + 0.18 * s, z), q, sc.setScalar(underBuilding(x, z, 0.1) ? 0.0001 : s));
-    grass.setMatrixAt(n++, m);
+    grass.setMatrixAt(n++, lieOn(m, 0.16 * s));
   }
   scene.add(grass);
 
@@ -45,7 +46,7 @@ export default function (ctx) {
     addSolids([{ x, z, r: 0.12 * s, wide: false }]); // only the stems at the heart of it are in his way
   }
   const heaps = shapes.map((g, k) => { const list = bushes.filter((_, i) => i % 2 === k), im = new THREE.InstancedMesh(g, leafM, list.length); list.forEach((b, i) => { b.im = im; b.i = i; im.setColorAt(i, greens[(i * 3 + k) % 4]); }); im.frustumCulled = false; scene.add(im); return im; });
-  const lay = (b, t) => { const k = b.shake; e.set(Math.sin(t * 21 + b.x) * 0.045 * k + b.pz * 0.1 * k, b.turn + Math.sin(t * 17) * 0.03 * k, Math.cos(t * 19 + b.z) * 0.045 * k - b.px * 0.1 * k); q.setFromEuler(e); m.compose(pos.set(b.x + b.px * 0.09 * k, b.y, b.z + b.pz * 0.09 * k), q, sc.set(b.s * 1.22, b.s * (1 - 0.05 * k + Math.sin(t * 24) * 0.02 * k), b.s * 1.22)); b.im.setMatrixAt(b.i, m); b.im.instanceMatrix.needsUpdate = true; };
+  const lay = (b, t) => { const k = b.shake; e.set(Math.sin(t * 21 + b.x) * 0.045 * k + b.pz * 0.1 * k, b.turn + Math.sin(t * 17) * 0.03 * k, Math.cos(t * 19 + b.z) * 0.045 * k - b.px * 0.1 * k); q.setFromEuler(e); m.compose(pos.set(b.x + b.px * 0.09 * k, b.y, b.z + b.pz * 0.09 * k), q, sc.set(b.s * 1.22, b.s * (1 - 0.05 * k + Math.sin(t * 24) * 0.02 * k), b.s * 1.22)); b.im.setMatrixAt(b.i, lieOn(m, b.r, 0.55)); b.im.instanceMatrix.needsUpdate = true; };
   for (const b of bushes) lay(b, 0);
   const looseG = new THREE.CircleGeometry(0.045, 5); looseG.scale(0.62, 1, 1);
   const loose = Array.from({ length: 14 }, (_, i) => { const l = new THREE.Mesh(looseG, new THREE.MeshStandardMaterial({ color: greens[i % 4], side: THREE.DoubleSide, roughness: 1 })); l.visible = false; scene.add(l); return { l, t0: -9, x: 0, y: 0, z: 0, a: 0 }; });

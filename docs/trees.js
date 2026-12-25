@@ -131,8 +131,13 @@ export function makeTrees(THREE, scene, windy = null) {
   // a pine or a yew out in the open has branches down to the ground, so he keeps further off; in the wood they start over his head
   const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (!t.big && (t.kind === 'yew' || t.kind === 'pine') ? 0.35 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
   const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id, top: t.y + t.tall + 0.5 * t.s })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
+  // on a bank the foot of the trunk goes down to the ground on the low side: how far, in the tree's own measure
+  const deep = new Map(TREES.map((t) => { const r = 0.15 * t.s * KINDS[t.kind].wide; let d = 0; for (let i = 0; i < 8; i++) d = Math.max(d, t.y - heightAt(t.x + Math.cos(i * 0.785) * r, t.z + Math.sin(i * 0.785) * r)); return [t.id, d / t.s]; }));
+  const rooted = (t, x) => { if (!(x.geo === 'trunk' || x.geo === 'stump' || x.geo === 'limb') || x.y > 0.05) return x; const d = deep.get(t.id) || 0; if (Math.abs(x.rz || 0) > 0.35) return { ...x, y: x.y + (heightAt(t.x + x.x * t.s, t.z + x.z * t.s) - t.y) / t.s }; return d > 0.01 ? { ...x, y: x.y - d, sy: x.sy + d } : x; };
+  // a felled one lies along the ground where it fell, up the bank or down it
+  const fallen = (t, dir) => { const L = t.tall * 0.75; return 1.53 - Math.atan((heightAt(t.x + Math.sin(dir) * L, t.z + Math.cos(dir) * L) - t.y) / L); };
   function draw(now) {
-    let lists = {}; const add = (t, part, size, tilt, dir) => { // tilt: how far over it has gone, toward dir
+    let lists = {}; const add = (t, part0, size, tilt, dir) => { const part = tilt ? part0 : rooted(t, part0); // tilt: how far over it has gone, toward dir
       const z = size * t.s; tm.compose(p.set(t.x, t.y - 0.02, t.z), tilt ? q.setFromAxisAngle(ax.set(Math.cos(dir), 0, -Math.sin(dir)), tilt) : q.identity(), s.set(z, z, z));
       m.compose(p.set(part.x, part.y, part.z), q2.setFromEuler(e.set(part.rx || 0, part.ry || 0, part.rz || 0, 'YXZ')), s.set(part.sx, part.sy, part.sz)); (lists[part.geo] = lists[part.geo] || []).push([tm.clone().multiply(m), part.c]); }, when = now > 1e11 ? now : Date.now(), at6 = sixHours(when);
     if (stood.at !== at6) { stood.at = at6; stood.of.clear(); }
@@ -150,7 +155,7 @@ export function makeTrees(THREE, scene, windy = null) {
       // what is left standing, and what lies on the ground
       const h = 0.24 / t.s; if (t.kind === 'hazel') for (let k = 0; k < 7; k++) add(t, { geo: 'stump', x: Math.cos(k * 0.9) * 0.1, y: 0, z: Math.sin(k * 0.9) * 0.1, sx: 0.3, sy: h * (0.7 + 0.1 * (k % 3)), sz: 0.3, c: K.heart }, 1);
       else { add(t, { geo: 'stump', x: 0, y: 0, z: 0, sx: K.wide, sy: h, sz: K.wide, c: all[0].c }, 1); add(t, { geo: 'face', x: 0, y: h, z: 0, sx: K.wide, sy: 0.012, sz: K.wide, c: K.heart }, 1); }
-      const f = falling.get(t.id), u = f ? Math.min(1, (now - f) / 1900) : 1, tilt = 1.53 * u * u, dir = S.dir || 0, left = S.logs0 ? S.logs / S.logs0 : 0;
+      const f = falling.get(t.id), u = f ? Math.min(1, (now - f) / 1900) : 1, dir = S.dir || 0, tilt = fallen(t, dir) * u * u, left = S.logs0 ? S.logs / S.logs0 : 0;
       if (left > 0) { const had = S.down > 1e11 ? S.down : when, bareNow = sheds(t.kind) && leafOn(t.kind, had) < 0.6, leafy = (u < 1 || now - S.down < 40 * 3600_000) && !bareNow; if (bareNow && left >= 1) { if (!wood.has(t.id)) wood.set(t.id, branches(t.kind, t.id, all)); for (const x of wood.get(t.id).wood) add(t, { ...x, y: x.y + 0.14 }, 1, tilt, dir); } for (const x of all) { const solid = x.geo === 'trunk' || x.geo === 'limb' || x.geo === 'ring'; if (!solid && (!leafy || left < 1)) continue; if (x.geo === 'ring' && x.y > (K.h + t.up) * left) continue; if (x.geo === 'limb' && left < 1) continue; add(t, { ...x, x: x.x, y: x.y + 0.14, ...(x.geo === 'trunk' ? { sy: x.sy * left * (bareNow && left >= 1 ? wood.get(t.id).stop : 1) } : {}), ...(!solid && u >= 1 ? { sx: x.sx * 0.8, sy: x.sy * 0.8, sz: x.sz * 0.55 } : {}) }, 1, tilt, dir); } }
       // it comes again: shoots from the root, or a seedling beside it
       if (S.grown > 0.03) { const o = { ...t, x: t.x + (S.seedling ? 0.45 : 0), z: t.z + (S.seedling ? 0.3 : 0) }; const z = Math.max(0.1, S.grown); if (sheds(t.kind)) crown(o, all, when, z, add); else for (const x of all) add(o, x, z); }

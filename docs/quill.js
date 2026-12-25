@@ -185,5 +185,11 @@ export function makeQuill(THREE, scene, life) {
     const label = moving && way ? q.label : moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
-  return { update, dens: [home.group, camp.group], group: root, yaw: () => heading };
+  // on sloping ground: he tips with it most of the way, and each foot goes up or down to where the ground is under it
+  const tip = { x: 0, z: 0 }, sole = new THREE.Vector3();
+  function stand(stance, dt) {
+    if (!root.visible || !pos) return; stance.stand(root, pos.x, pos.z, heading, tip, dt, 0.7, 0.18); root.updateMatrixWorld(true);
+    for (const f of feet) { sole.set(f.position.x, 0, f.position.z).applyMatrix4(root.matrixWorld); f.position.y += Math.max(-0.12, Math.min(0.12, (standAt(sole.x, sole.z) - sole.y) / root.scale.y)); }
+  }
+  return { update, stand, dens: [home.group, camp.group], group: root, yaw: () => heading };
 }

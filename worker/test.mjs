@@ -4731,6 +4731,11 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   });
 }
 
+test('nothing hangs in the air or sinks into the slopes, anywhere on the island', async () => {
+  const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url'), r = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/ground.mjs', import.meta.url))], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /everything rests on the ground/);
+});
+
 test('he finds his way between the trees, boulders and bushes, and nowhere on the island is shut in by them', async () => {
   const { STANDING } = await import('../docs/standing.js'), { execFileSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
   assert.match(execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/standing.mjs', import.meta.url)), '--check'], { encoding: 'utf8' }), /is right/); // the list the rules go by is what the page draws
@@ -5960,6 +5965,7 @@ test('nothing in his home goes into the ledge, the wall or what is next to it', 
   const THREE = await import('../docs/vendor/three.min.js'), { settleIn } = await import('../docs/home.js'), { heightAt } = await import('../docs/terrain.js'), H = life.HOME, base = heightAt(H.x, H.z) + H.lift, B = await import('./src/bedding.js');
   const bed = life.homeSpot('bed'); assert.ok(Math.hypot(bed.x - H.x, bed.z - H.z) + 1.3 < H.r - 0.8, 'asleep he is clear of the ledge');
   for (const d of [0.33, 0.65]) assert.equal(B.whereIn({ x: H.x + H.ox * d, z: H.z + H.oz * d, y: 0.05 }), 'bed'); // also what was laid when he slept further back
+  { const { worldStep } = await import('./src/worldstep.js'), mat = { id: 'p24', name: 'a mat of oak leaves', note: '', laid: 1, x: 6.01, z: -4.91, y: 0.05, place: 'burrow' }, o = worldStep(life.initialState(T0, 1337), { ...brain.emptyMind(T0), out: [mat] }, T0, { rnd: () => 0.99 }).m.out[0]; assert.equal(o.x, bed.x); assert.equal(o.z, bed.z); }
   const thing = (i, w, h, d) => { const p = life.homeSpot(i), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.y = h / 2; g.add(m); g.position.set(p.x, base + p.y, p.z); g.rotation.y = Math.atan2(H.x - p.x, H.z - p.z); return g; };
   const all = [thing(0, 1.1, 0.2, 0.3), thing(1, 1.1, 0.2, 0.3), thing(2, 0.5, 0.7, 0.7), thing(4, 0.4, 0.4, 0.4), thing(7, 0.6, 0.3, 0.6)]; settleIn(THREE, all); const was = all.map((g) => g.position.clone()); settleIn(THREE, all); all.forEach((g, i) => assert.ok(g.position.distanceTo(was[i]) < 0.02, 'and there it stays'));
   const far = (g) => { g.updateMatrixWorld(true); const P = g.children[0].geometry.attributes.position, v = new THREE.Vector3(), a = []; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(g.children[0].matrixWorld); a.push(Math.hypot(v.x - H.x, v.z - H.z)); } return Math.max(...a); };
