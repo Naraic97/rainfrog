@@ -97,5 +97,5 @@ export function makeHome(THREE, scene) {
   }
   // his pictures on the wall, where they are, and whether the roof is off so that anything in here can be seen
   const pictures = () => (see > 0.5 ? [] : [...walls].map(([id, w]) => { const v = w.m.getWorldPosition(new THREE.Vector3()); return { id: `art:${id}`, x: v.x, y: v.y, z: v.z, r: 0.42 }; }));
-  return { pictures, get open() { return see < 0.5; }, update, setArt, lookIn: (x, z) => (walls.size && Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35 ? Math.atan2(-HOME.ox, -HOME.oz) + 0.5 : null) };
+  return { outside: roof, pictures, get open() { return see < 0.5; }, update, setArt, lookIn: (x, z) => (walls.size && Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35 ? Math.atan2(-HOME.ox, -HOME.oz) + 0.5 : null) };
 }

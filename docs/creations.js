@@ -436,7 +436,9 @@ export function makeCreations(scene) {
   const lying = () => [...[...small].filter(([, s]) => s.g.visible).map(([id, s]) => ({ id: `item:${id}`, x: s.g.position.x, y: s.g.position.y + 0.12, z: s.g.position.z })), ...(held && held.g.visible ? [{ id: `item:${held.id}`, x: held.g.position.x, y: held.g.position.y + 0.12, z: held.g.position.z }] : []), ...[...onGround].map(([id, a]) => ({ id: `art:${id}`, x: a.g.position.x, y: a.g.position.y, z: a.g.position.z, r: 0.8 }))];
   // how high what lies on the floor within reach of a spot comes, so that he can lie on it: 0 if the floor is bare there
   const bedTop = (at) => { let top = 0; for (const [, s] of small) { if (!s.laid || !s.g.visible || Math.hypot(s.g.position.x - at.x, s.g.position.z - at.z) > 0.6) continue; top = Math.max(top, s.laid); } return top; };
-  return { bedTop, lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };
+  // everything of his that stands or lies out of doors, for the snow to lie on
+  const standing = () => [...[...items.values()].map((i) => i.g), ...[...small.values()].map((s) => s.g)].filter((g) => g && g.visible && Math.hypot(g.position.x - HOME.x, g.position.z - HOME.z) > HOME.r);
+  return { standing, bedTop, lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };
 }
 
 // ---------- visitors ----------

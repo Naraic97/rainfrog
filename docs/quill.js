@@ -170,5 +170,5 @@ export function makeQuill(THREE, scene, life) {
     const label = moving && way ? q.label : moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
-  return { update, group: root, yaw: () => heading };
+  return { update, dens: [home.group, camp.group], group: root, yaw: () => heading };
 }

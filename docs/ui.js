@@ -1,6 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzi';
+import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzi';
 import { makeSound } from './sound.js?v=20261221zzzzzzzzzi';
 import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzi';
 import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzzi';
@@ -524,7 +524,7 @@ window.addEventListener('frog-status', (e) => {
   if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
   if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
   wireMusic.live = live;
-  if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
+  if (live && live.weather && weatherInfo(live.weather).wet && !snowing(live.weather) && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 8000 && !inUse(view)) { renderMind.at = Date.now(); show(current); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Journey') journeyNow(live, s, ago);
   showCafe(s.mode === 'type' || !!s.atScreen, s.mode === 'readbook' && !s.sleeping);

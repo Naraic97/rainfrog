@@ -441,6 +441,7 @@ export function weatherInfo(w) {
   const t = Number.isFinite(w.tempC) ? w.tempC : 10;
   return { kind, tempC: t, wet: kind === 'drizzle' || kind === 'rain' || kind === 'storm', cold: t < 3 || kind === 'snow', hot: t > 24, word: WEATHER_WORDS[kind] };
 }
+export const snowing = (w) => !!w && (w.kind === 'snow' || (w.kind === 'storm' && Number(w.tempC) <= 1)); // a storm in the cold brings snow and not rain
 export function weatherSentence(w) {
   const i = weatherInfo(w);
   return i ? `${i.word}, ${Math.round(i.tempC)}°C${windWord(w) ? `, ${windWord(w)}` : ''}` : null;
