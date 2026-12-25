@@ -4906,3 +4906,10 @@ test('a look answers what he went to see, and counts for what he has taken on', 
   assert.ok(lookLines(m, T + 1_900_000)[0].includes(`you had said: "${said}" You went, and you saw every side`)); assert.equal(m.projects.list[0].steps.length, 3); assert.equal(P.sameAgain(m.projects.list[0].steps, T + 1_900_000), 3);
   assert.match(P.projectLines(sim, m, T + 1_900_000 + 3_600_000).join(' '), /it came out the same each time/);
 });
+
+test('the same undertaking said in other words is not a second one', async () => {
+  const P = await import('./src/projects.js'), H = 3600_000, T = Date.UTC(2026, 11, 25, 12);
+  const a = { do: 'keep', text: 'a small reed-and-stick shelter for Quill, to stand on the island in the wet', why: 'Quill wants to stay and has nowhere to shelter, and I want to see whether my hands can make a home for a friend.' }, b = { do: 'keep', text: 'a dry shelter for Quill that stands in the wind, built from the three-stick stand and reeds', why: 'Quill wants to stay, and I want to see whether my hands can make a home for a friend.' };
+  let m = P.apply({}, a, T).m; m = P.apply(m, b, T + 9 * H).m; assert.equal(P.openOnes(m).length, 1);
+  m = P.apply(m, { do: 'keep', text: 'a flute out of a hollow reed for Quill', why: 'to hear what it does' }, T + 9 * H).m; assert.equal(P.openOnes(m).length, 2);
+});

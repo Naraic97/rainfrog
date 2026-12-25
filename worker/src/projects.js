@@ -17,6 +17,9 @@ const like = (a, b, by = 0.6) => { const A = words(a), B = words(b); return !!A.
 const bare = (n) => String(n || '').toLowerCase().replace(/^(?:the|a|an|some|my|his)\s+/, '').trim();
 const about = (p, text) => { const W = words(text), core = words(p.name), n = share(core, W); return !!core.size && (n >= Math.min(2, core.size) || (n >= 1 && share(words(`${p.name} ${p.why || ''} ${(p.lacks || []).map((l) => l.text).join(' ')}`), W) >= 3)); };
 
+// the same undertaking in other words: most of the name again, or a good part of it for the same reason
+const sameOne = (p, r) => { const n = share(words(p.name), words(r.text)); return like(p.name, r.text, 0.75) || (n >= 3 && like(p.name, r.text, 0.5)) || (n >= 2 && !!p.why && !!r.why && share(words(p.why), words(r.why)) >= 3 && like(p.why, r.why, 0.6)); };
+
 const box = (m) => m.projects || { n: 0, list: [] };
 const isOpen = (p) => p.is === 'open';
 export const openOnes = (m) => box(m).list.filter(isOpen);
@@ -43,8 +46,8 @@ export function apply(m, r, now) {
   if (!r) return { m }; const L = box(m).list, open = L.filter(isOpen), no = (problem) => ({ m, problem: `PROJECT: ${problem}` }), core = words(r.text);
   if (r.do === 'keep') {
     if (!core.size) return no('say in a few words what it is that you want to hold on to');
-    const had = L.find((p) => ['open', 'aside'].includes(p.is) && like(p.name, r.text, 0.75));
-    if (had && isOpen(had)) return { m }; // it is his already, and saying it again changes nothing
+    const had = L.find((p) => ['open', 'aside'].includes(p.is) && sameOne(p, r));
+    if (had && isOpen(had)) return { m }; // it is his already, and saying it again changes nothing. If he would now say it otherwise, there is "change"
     if (open.length >= MAX_OPEN) return no('you are holding on to two things already. Finish one, set it aside or let it go first');
     if (had) return { m: put(m, L.map((p) => (p === had ? wake(p, now) : p))), label: `went back to something he had set aside: ${had.name}` };
     if (now - (box(m).tookAt || 0) < TAKE_EVERY) return no('you have only just taken something on. See how that sits with you first');
