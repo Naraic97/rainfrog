@@ -41,6 +41,7 @@ import { mixStep } from './madeof.js';
 import { tellApart } from './sticks.js';
 import { hearStep } from './hearing.js';
 import { projectStep } from './projects.js';
+import { bookTryStep } from './frombook.js';
 import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
 import { setRight } from './bark.js';
@@ -139,6 +140,7 @@ export const SYSTEMS = [
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['story', (sim, m, now) => storyStep(sim, m, now)],
   ['projects', (sim, m, now) => projectStep(sim, m, now)],
+  ['out of a book', (sim, m, now) => ({ sim, m: bookTryStep(sim, m, now) })],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['larder', (sim, m, now, o) => larderStep(sim, m, now, o.rnd)],
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
