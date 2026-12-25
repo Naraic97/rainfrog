@@ -12,6 +12,7 @@ import { isShell } from './drumhead.js';
 import { madeFrom } from './spend.js';
 import { OWN_REV } from './spend.js';
 import { drawBare } from './thatch.js';
+import { keepsake } from './present.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
@@ -334,6 +335,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   let act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
   const it = there.find((i) => i.id === line('ITEM').replace(/[^a-z0-9]/gi, '').toLowerCase());
   if (it && it.button) act = act.startsWith('workshop') || act.startsWith('keep') ? 'carry' : 'leave'; // the button is only ever picked up (it lives in his pocket); never planted, packed or used up here
+  if (it && keepsake(it) && !act.startsWith('workshop') && !act.startsWith('keep')) act = 'leave';
   const nm = line('NEW').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
   const thought = line('THOUGHT').slice(0, 2000), result = line('RESULT').slice(0, 2000);
   if (!it) return retry;
@@ -353,7 +355,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
     creations = [...creations, { ...spot.creation, from: it.id, ...(planting ? plantedAs(it) : {}) }];
     if (planting || /seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) gone(); else { if (toPack()) gone(); }
     sentence = `${planting ? 'planted' : 'used'} ${it.name}${nm ? ` to make ${nm}` : ''}`;
-  } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5 && !it.button) gone(); sentence = `left ${it.name} on the shrine for now`; }
+  } else { items = items.map((i) => (i.id === it.id ? { ...i, ignored: (i.ignored || 0) + 1 } : i)); if ((it.ignored || 0) + 1 >= 5 && !it.button && !keepsake(it)) gone(); sentence = `left ${it.name} on the shrine for now`; }
   const label = sentence.charAt(0).toUpperCase() + sentence.slice(1) + (result ? `. ${result}` : '');
   return addEvent({ ...m, creations, pack, packNext, wishes, workshop: { ...w, items, history: [...w.history, { at: now, action: act, item: it.name, text: sentence }].slice(-25) }, shrineNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label, text: thought || null });
 }

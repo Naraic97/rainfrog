@@ -27,7 +27,7 @@ export function fuelOf(i) { // hours it gives when it is dry
   if (/\b(cones?|bark|resin|pitch)\b/i.test(i.name)) return 0.5; if (/\b(reeds?|vines?|stalks?|heather|bracken|ferns?)\b/i.test(i.name)) return 0.25; if (/\b(grass|straw|hay|leaf|leaves|moss|fluff|down|nest|feathers?|seeds?|paper|petals?|flowers?)\b/i.test(i.name)) return 0.12;
   return 0;
 }
-const NEVER = /\b(drum|music box|button|compass|leather|hide|skin|book|radio|mirror)\b/i;
+const NEVER = /\b(drum|music box|parcel|clear ball|button|compass|leather|hide|skin|book|radio|mirror)\b/i;
 // how readily it takes a spark, 0 to 1. Damp ends it
 export function tinderOf(i) {
   if (wetOf(i) > 26 && !(i.wood === 'birch' && /\bbark\b/i.test(i.name))) return 0;

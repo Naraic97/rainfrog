@@ -40,6 +40,7 @@ import { makeTrees } from './trees.js?v=20261221zzzzzzzzi';
 import { makeFlora } from './flora.js?v=20261221zzzzzzzzi';
 import { makeFlies } from './flies.js?v=20261221zzzzzzzzi';
 import { isNamed } from './handmade.js?v=20261221zzzzzzzzi';
+import { shaken } from './drawn.js?v=20261221zzzzzzzzi';
 import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzi';
 import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzi';
 import { faceOf } from './face.js?v=20261221zzzzzzzzi';
@@ -170,6 +171,7 @@ async function loadSnapshot() {
           creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs());
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
+          shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));
           creations.syncSmall(d.out);
           { const h = (d.pack || []).filter((x) => (x.model || x.art || isNamed(x.name)) && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 5 * 60000).sort((a, b) => Math.max(b.lastUsedAt || 0, b.made ? b.at || 0 : 0) - Math.max(a.lastUsedAt || 0, a.made ? a.at || 0 : 0))[0]; creations.setHeld(h || null); heldUsed = h ? Math.max(h.lastUsedAt || 0, h.made ? h.at || 0 : 0) : 0; }
           liveCreations = d.creations || [];

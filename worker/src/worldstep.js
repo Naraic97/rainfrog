@@ -55,6 +55,8 @@ import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
 import { step as mudStep } from './mud.js';
 import { step as thatchStep } from './thatch.js';
+import { presentStep } from './present.js';
+import { offerItem } from './workshop.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -72,6 +74,7 @@ export const SYSTEMS = [
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
   ['hands', (sim, m, now) => handsStep(sim, m, now)],
+  ['present', (sim, m, now) => presentStep(sim, m, now, offerItem)],
   ['trees', (sim, m, now) => growStep(m, now)],
   ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
   ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
