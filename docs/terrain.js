@@ -139,5 +139,5 @@ export const MARSH_POOLS = [[-2.6, -1.2, 1.25], [2.4, -1.7, 0.95], [-1.5, 2.1, 1
 export const inWater = (x, z) => Math.hypot(x - POND.x, z - POND.z) < POND.r - 0.35 && heightAt(x, z) < WATER_Y + 0.05;
 export const nearWater = (x, z, m = 1.2) => Math.hypot(x - POND.x, z - POND.z) < POND.r + m;
 // over there: the hole that somebody has dug under the canes, and where there is room to stand
-export const FAR_HOLE = { x: 82.7, z: 11.6 };
+export const FAR_HOLE = { x: 80, z: 14 };
 export const openIsle = (x, z) => { const h = heightAt(x, z), clear = (p, r) => Math.hypot(x - p.x, z - p.z) > r; return !clear(ISLE, 11.5) && h > 0 && h < 1 && HOT_POOLS.every((p) => clear(p, p.r + 0.7)) && clear(COLD_POOL, COLD_POOL.r + 0.7) && clear(FAR_HOLE, 1) && clear(PLACES.hollow, 3.4) && clear(PLACES.mounds, 3); };

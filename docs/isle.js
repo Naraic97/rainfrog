@@ -42,7 +42,7 @@ function build(THREE, scene, sky) {
   scene.add(G);
   const batch = (geo, mat, list) => { if (!list.length) return null; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((t, i) => { m.compose(v.set(t.x, t.y, t.z), q.setFromEuler(e.set(t.rx || 0, t.ry || 0, t.rz || 0, 'YXZ')), s.set(t.sx, t.sy ?? t.sx, t.sz ?? t.sx)); im.setMatrixAt(i, m); if (t.c !== undefined) im.setColorAt(i, col.set(t.c)); }); im.computeBoundingSphere(); G.add(im); return im; };
   const ring = (n, p, r0, r1, f) => { const out = []; for (let i = 0; i < n; i++) { const a = rand() * 6.283, r = Math.sqrt(r0 * r0 + rand() * (r1 * r1 - r0 * r0)), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, t = HOT_POOLS.some((w) => near(x, z, w) < w.r + 0.4) ? null : f(x, z, heightAt(x, z), r); if (t) out.push(...[].concat(t)); } return out; };
-  const clear = (x, z, pad = 1.5) => Object.values(P).every((p) => !p.isle || near(x, z, p) > pad) && HOT_POOLS.every((h) => near(x, z, h) > h.r + 0.45) && near(x, z, COLD_POOL) > COLD_POOL.r + 0.4 && near(x, z, HOLLOW) > 2.9;
+  const clear = (x, z, pad = 1.5) => near(x, z, FAR_HOLE) > 1.6 && Object.values(P).every((p) => !p.isle || near(x, z, p) > pad) && HOT_POOLS.every((h) => near(x, z, h) > h.r + 0.45) && near(x, z, COLD_POOL) > COLD_POOL.r + 0.4 && near(x, z, HOLLOW) > 2.9;
   G.add(groundOf(THREE));
   // ---- the sea on this side ----
   const sea = new THREE.Mesh(waterDisc(THREE, ISLE.x, ISLE.z, SEA_Y, 9, 90, (x, z) => heightAt(x, z) - 0.9 * ease(15.5, 23, Math.hypot(x - ISLE.x, z - ISLE.z)), 200, 90), waterMaterial(THREE, { sky, shallow: 0x7fc6c0, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.75, tide: true })); G.userData.sea = sea; sea.position.set(ISLE.x, SEA_Y, ISLE.z); G.add(sea);

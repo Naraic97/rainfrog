@@ -42,7 +42,7 @@ export function farStep(sim, m, now, rnd = Math.random) {
     const at = byHim(p, rnd); return at ? { sim: { ...sim, stray: { ...S, ...at } }, m } : { sim, m }; // once it is used to him it keeps by him
   }
   if (!here) return life.atSail(sim) ? { sim, m } : { sim, m: callStep(sim, m, p, now, rnd) };
-  const by = d2(p, FAR_HOLE) < 4.5; if (by && !F.hole && !p.sleeping) return { sim, m: { ...say(m, now, 'found', 'found a round hole in the soft earth under the tall canes', 'It was just as wide as he is. The earth had been thrown out behind, a little at a time, the way it goes when he digs with his back feet. He put his nose in, and the air that came up was warm.'), far: { ...F, hole: now }, nextThinkAt: soon(m, now) } };
+  const by = d2(p, FAR_HOLE) < 4.5; if (by && !F.hole && !p.sleeping) return { sim, m: { ...say(m, now, 'found', 'found a round hole in the soft earth at the foot of the tall canes', 'It was just as wide as he is. The earth had been thrown out behind, a little at a time, the way it goes when he digs with his back feet. He put his nose in, and the air that came up was warm.'), far: { ...F, hole: now }, nextThinkAt: soon(m, now) } };
   const L = (m.oversea || {}).landed || now, w = sim.weather || {}; if (S || p.sleeping || p.mode === 'walk' || w.kind === 'storm' || now - L < 25 * MIN) return { sim, m };
   const dim = life.daylight(now) < 0.5 || ['rain', 'drizzle'].includes(w.kind), first = !F.met, gap = bond >= 50 ? 2 * H : bond >= FAMILIAR ? 3 * H : 4 * H; if (!first && now - (F.last || 0) < gap) return { sim, m };
   if (rnd() >= (dim || by ? 0.08 : 0.012)) return { sim, m }; const at = byHim(p, rnd); if (!at) return { sim, m };
