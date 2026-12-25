@@ -3,6 +3,7 @@
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzk';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzk';
 import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzk';
 import { makeDen } from './den.js?v=20261221zzzzzzzzzk';
 import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzk';
@@ -141,7 +142,7 @@ export function makeQuill(THREE, scene, life) {
     curl += ((asleep ? 1 : 0) - curl) * Math.min(1, dt * 2);
     if (moving) phase += dt * 9;
 
-    const gy = heightAt(pos.x, pos.z);
+    const gy = standAt(pos.x, pos.z);
     if (firstAt === null) firstAt = t; root.visible = known || !o.unsure || t - firstAt > 6; // not seen till it is known where he is, or no word comes at all
     root.position.set(pos.x, gy, pos.z);
     root.rotation.set(0, heading, 0);

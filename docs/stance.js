@@ -1,6 +1,33 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzk';
+// Loose stones that lie on the ground (the stony shore): how high they come, so that whoever goes there stands on them and not in them. The hills themselves know nothing of it
+const CELL = 0.12, heaps = [];
+// list: { x, y, z, sx, sy, sz, ry, rx, rz, flat, r }: a flat slab (a box one across, scaled) or a round stone (a ball of radius r, scaled)
+export function layStones(at, wide, list) {
+  const n = Math.ceil((2 * wide) / CELL) + 1, x0 = at.x - wide, z0 = at.z - wide; let h = new Float32Array(n * n);
+  for (const s of list) {
+    const R = s.r || 0.5, far = Math.max(s.sx, s.sz) * R * (s.flat ? 1.42 : 1), c = Math.cos(s.ry || 0), q = Math.sin(s.ry || 0);
+    for (let j = Math.max(0, Math.ceil((s.z - far - z0) / CELL)); j < n && z0 + j * CELL <= s.z + far; j++) for (let i = Math.max(0, Math.ceil((s.x - far - x0) / CELL)); i < n && x0 + i * CELL <= s.x + far; i++) {
+      const dx = x0 + i * CELL - s.x, dz = z0 + j * CELL - s.z, u = (dx * c - dz * q) / (s.sx * R), v = (dx * q + dz * c) / (s.sz * R), d = u * u + v * v;
+      if (s.flat ? Math.max(Math.abs(u), Math.abs(v)) > 1 : d > 1) continue;
+      const top = s.flat ? s.y + s.sy * 0.46 + u * s.sx * R * Math.tan(s.rz || 0) - v * s.sz * R * Math.tan(s.rx || 0) : s.y + s.sy * R * Math.sqrt(1 - d);
+      h[j * n + i] = Math.max(h[j * n + i], top - heightAt(x0 + i * CELL, z0 + j * CELL));
+    }
+  }
+  // the small gaps are bridged by whoever stands on them, so it is smoothed a little
+  for (let k = 0; k < 2; k++) { const o = new Float32Array(n * n); for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { let a = 0; for (let b = -1; b < 2; b++) for (let e = -1; e < 2; e++) a += h[(j + b) * n + i + e] * (b ? 1 : 2) * (e ? 1 : 2); o[j * n + i] = a / 16; } h = o; }
+  heaps.push({ x0, z0, n, h });
+}
+export function stonesAt(x, z) {
+  for (const { x0, z0, n, h } of heaps) {
+    const u = (x - x0) / CELL, v = (z - z0) / CELL, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) continue;
+    const a = u - i, b = v - j, k = j * n + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + n] * (1 - a) + h[k + n + 1] * a) * b;
+  }
+  return 0;
+}
+// what is under a foot there: the ground, or the stones that lie on it
+export const standAt = (x, z) => heightAt(x, z) + stonesAt(x, z);
 export const slopeAt = (x, z, s = 0.45) => ({ x: (heightAt(x + s, z) - heightAt(x - s, z)) / (2 * s), z: (heightAt(x, z + s) - heightAt(x, z - s)) / (2 * s) });
 // how far he leans: with a gentle slope most of the way, but on a steep one he keeps himself up and does not go over on his face. The slope his body is tipped to
 export const leanOf = (slope, k = 0.6, most = 0.55) => { const s = Math.hypot(slope.x, slope.z), q = s > 1e-4 ? (most * Math.tanh((k * s) / most)) / s : k; return { x: slope.x * q, z: slope.z * q }; };
@@ -16,11 +43,11 @@ export function makeStance(THREE) {
     // and not in it (y: the ground under the middle of him), and for each foot how far under him it is drawn back, how far up or down it goes, and how it is turned to lie flat
     footing(g, x, y, z, slope, scale) {
       let lift = 0;
-      for (const [bx, by, bz] of UNDER) { p.set(bx, by, bz).multiplyScalar(scale).applyQuaternion(g.quaternion); lift = Math.max(lift, heightAt(x + p.x, z + p.z) - y - p.y - 0.06); }
+      for (const [bx, by, bz] of UNDER) { p.set(bx, by, bz).multiplyScalar(scale).applyQuaternion(g.quaternion); lift = Math.max(lift, standAt(x + p.x, z + p.z) - y - p.y - 0.06); }
       const s = Math.hypot(slope.x, slope.z), back = 0.3 * Math.min(1, Math.max(0, (s - 0.4) / 1.1)); // the steeper it is, the closer under him he keeps them, or they would hang in the air
       n.set(0, 1, 0).applyQuaternion(g.quaternion); const per = scale * (n.y - slope.x * n.x - slope.z * n.z); // how much nearer the ground a foot comes for each bit it goes down
       b.copy(g.quaternion).invert(); n.set(-slope.x, 1, -slope.z).applyQuaternion(b); const pitch = Math.atan2(n.z, n.y), roll = -Math.atan2(n.x, n.y);
-      return { lift, feet: [-1, 1].map((q) => { p.set(q * FOOT.side, 0, FOOT.fwd - back).multiplyScalar(scale).applyQuaternion(g.quaternion); return { up: Math.max(-0.5, Math.min(0.5, (heightAt(x + p.x, z + p.z) - y - lift - p.y) / per)), back, pitch, roll }; }) };
+      return { lift, feet: [-1, 1].map((q) => { p.set(q * FOOT.side, 0, FOOT.fwd - back).multiplyScalar(scale).applyQuaternion(g.quaternion); return { up: Math.max(-0.5, Math.min(0.5, (standAt(x + p.x, z + p.z) - y - lift - p.y) / per)), back, pitch, roll }; }) };
     },
   };
 }
@@ -33,6 +60,6 @@ export function makeGroundShadow(THREE, r, opacity = 0.16) {
   // floor: a level floor to lie on instead (indoors, or up on a bench)
   // slope: how the ground tips there, so that on a steep bank it stays as round as he is and is not drawn out long down the hill
   m.lay = (x, z, floor = null, slope = { x: 0, z: 0 }) => { m.position.set(x, 0, z); const p = geo.attributes.position, s = Math.hypot(slope.x, slope.z), ux = s ? slope.x / s : 0, uz = s ? slope.z / s : 0, q = 1 / Math.sqrt(1 + s * s) - 1;
-    for (let i = 0; i < p.count; i++) { const along = (pos[i * 3] * ux + pos[i * 3 + 2] * uz) * q, dx = pos[i * 3] + along * ux, dz = pos[i * 3 + 2] + along * uz; p.setXYZ(i, dx, (floor === null ? heightAt(x + dx, z + dz) : floor) + 0.022, dz); } p.needsUpdate = true; };
+    for (let i = 0; i < p.count; i++) { const along = (pos[i * 3] * ux + pos[i * 3 + 2] * uz) * q, dx = pos[i * 3] + along * ux, dz = pos[i * 3 + 2] + along * uz; p.setXYZ(i, dx, (floor === null ? standAt(x + dx, z + dz) : floor) + 0.022, dz); } p.needsUpdate = true; };
   return m;
 }
