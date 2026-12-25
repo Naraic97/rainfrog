@@ -99,7 +99,7 @@ function frogInfo() {
   const t = (L.thoughts || []).at(-1);
   return {
     name: L.name || 'the frog',
-    mood: needs ? life.feeling(L.sim) : null, nerves: L.nerves, hurts: L.hurts,
+    mood: needs ? life.feelingShown({ ...L.sim, t: Date.now() }) : null, nerves: L.nerves, hurts: L.hurts,
     doing: nb ? nb.textContent : '', doingMore: ns ? ns.textContent : '',
     thought: t, needs: needs && { ...needs, ...(L.water >= 0 ? { water: L.water } : {}), ...(L.warm >= 0 ? { warmth: L.warm } : {}) },
     onMind: [...(L.skills || []).slice(0, 4).map((k) => k.name), ...(L.interests || []).slice(0, 3).map((x) => x.name)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5),
