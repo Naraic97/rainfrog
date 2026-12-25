@@ -3799,7 +3799,7 @@ test('the two of them go round each other and not into each other', async () => 
 
 test('Quill does what he has been meaning to do, has ideas of his own, and has a nose round what the frog has made', async () => {
   const Y = await import('./src/quillife.js'), Qh = await import('./src/quillhome.js'), T = T0, sim = { ...life.initialState(T), weather: { kind: 'overcast', tempC: 7 } }, plan = 'Walk the near bank to the reeds, check which have fallen, and bring back one stem for my sleeping bowl.';
-  const m = { ...brain.emptyMind(T), creations: [{ id: 'd1', kind: 'own', name: 'clay drum', x: -7.76, z: 3.92, clay: { wet: 79, slump: 0.1 } }], quill: { name: 'Quill', bond: 50, interests: [], thoughts: [], talks: [], did: [], fat: 60, den: 3, plan: { text: plan, at: T } } };
+  const m = { ...brain.emptyMind(T), creations: [{ id: 'd1', kind: 'own', name: 'clay drum', x: -7.76, z: 3.92, clay: { wet: 79, slump: 0.1 } }], quill: { name: 'Quill', bond: 50, interests: [], thoughts: [], talks: [], did: [], fat: 60, den: 3, farAt: T - 3600_000, plan: { text: plan, at: T } } };
   const could = Y.choices(sim, m, m.quill, T, () => 0.5); assert.equal(could[0], 'errand'); assert.ok(could.includes('own')); assert.equal(Y.spotOf(plan), 'pond');
   let q = Y.begin(m.quill, 'errand', sim, T, () => 0.5, m); assert.equal(q.doing.where, 'pond'); let r = Y.deedStep(sim, { ...m, quill: q }, q.doing.end + 1, () => null, () => 0.5).quill;
   assert.ok(r.built && r.built.some((b) => b.kind === 'reeds' && b.side === 'inside'), JSON.stringify(r.built)); assert.match(r.did.at(-1).came, /reeds.*Brought long stalks/s); assert.ok(!r.plan || r.plan.done); assert.ok(!Y.choices(sim, { ...m, quill: r }, r, T + 9e6, () => 0.5).includes('errand'), 'done is done'); assert.match(r.did.at(-1).what, /Walk the near bank/);
@@ -4177,6 +4177,39 @@ test('Quill takes to a place far off, builds it, sleeps out there, and the frog 
   // or the frog walks into it, and Quill is in
   t = free(t + 10 * H); m = { ...m, quill: L.begin(m.quill, 'camp', sim, t, rnd, m) }; const s2 = { ...sim, t, pos: { x: c.x + 2, z: c.z }, found: ['marsh'] }, r = C.campStep(s2, m, t + 60_000); assert.equal(r.m.quill.camp.known.how, 'saw'); assert.match(r.m.events.map((x) => x.text).join(' '), /not a tooth mark/); assert.match(r.m.events.at(-1).label, /found Quill at his other place/); assert.equal(C.campStep(r.sim, r.m, t + 120_000).m.events.length, r.m.events.length, 'once');
   net({ model: () => ({ status: 200, body: okBody('QUILL: Oh. It is you.\nFROG: You have a whole other bed.\nQUILL: Somebody has to.\nTOPIC: the other place') }) }); const o = await quill.quillTalk({ ...r.sim, act: null }, r.m, t + 120_000, env()); assert.equal(o.quill.talks.length, 1); assert.equal(o.quill.talks[0].visit, life.quillAt(t + 130_000, 1337, { doing: o.quill.doing }).id, 'the page can show it'); assert.equal(quill.quillPublic(o, t).quill.camp.known, 'saw');
+});
+
+test('Quill goes his own way: the long walk does not wait for a plan, a visit does not fetch him back, and in the end he moves out', async () => {
+  const C = await import('./src/quillcamp.js'), L = await import('./src/quillife.js'), H = 3600_000, MIN = 60_000; let k = 11; const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+  const V = []; for (let t = Date.UTC(2026, 11, 26); t < Date.UTC(2027, 0, 20); t += 5 * MIN) { const v = life.visitorAt(t, 1337); if (v && v.kind === 'hedgehog' && (V.at(-1) || {}).id !== v.id) V.push(v); }
+  let dark = V[3].end + H; while (life.daylight(dark) > 0.3 || life.visitorAt(dark, 1337)) dark += 5 * MIN;
+  const sim = { ...life.initialState(dark, 1337), t: dark, pos: { x: 0, z: 4 }, act: null, queue: [], weather: { tempC: 7 } }, q0 = { ...quill.emptyQuill(dark), bond: 100, fat: 80, lastTalkAt: dark, stay: { state: 'asked', at: 1 }, did: [], plan: { text: 'pack the nest floor with dry leaves', at: dark } }, m0 = { ...brain.emptyMind(), started: 1, events: [], quill: q0 };
+  // his legs settle it, whatever he has planned; once he has been, the plan has its turn
+  assert.deepEqual(L.choices(sim, m0, q0, dark, rnd), ['trip']); assert.equal(L.choices(sim, m0, { ...q0, farAt: dark - H }, dark, () => 0.5)[0], 'errand'); assert.ok(!L.longWalk(sim, m0, { ...q0, fat: 20 }, dark), 'not when he is thin');
+  // a visit that falls inside the walk does not happen, for anybody
+  const v = V[6], set = v.start - 20 * MIN, gone = L.begin({ ...q0, lastTalkAt: set - H }, 'trip', sim, set, rnd, m0), D = gone.doing, mid = v.start + 6 * MIN; assert.ok(D.end >= v.end); assert.ok(Math.hypot(D.x, D.z) > 14);
+  const at = life.quillAt(mid, 1337, { doing: D }); assert.ok(!at.visiting && Math.hypot(at.x - D.x, at.z - D.z) < 2); assert.equal(life.callerAt({ ...sim, qctx: { doing: D } }, mid), null); assert.equal(life.callerAt({ ...sim, qctx: { doing: null } }, mid).kind, 'hedgehog'); assert.ok((life.visitorAt(D.end, 1337) || {}).kind !== 'hedgehog', 'and he does not turn up in the middle of it');
+  // but he is not lost: when they have not talked for most of a day, he turns back for it
+  const early = v.start - 50 * MIN; if (!life.visitorAt(early, 1337)) assert.equal(L.begin({ ...q0, lastTalkAt: early - 30 * H }, 'trip', sim, early, rnd, m0).doing.end, v.start);
+  // two nights out in a place he has built up, and he may leave the old nest for good
+  const camp = { place: 'wood', x: -4.64, z: -17.33, since: 1, den: 2, visits: 4, nights: 2, sleptAt: dark, known: null, built: ['back', 'left', 'inside'].map((side) => ({ kind: 'sticks', use: 'sticks', side, n: 1, how: '', at: 1 })) };
+  assert.ok(!C.canMove({ ...q0, camp: { ...camp, nights: 1 } }, dark)); const qc = { ...q0, camp, farAt: dark - H }; assert.equal(L.choices(sim, m0, qc, dark, rnd)[0], 'move');
+  const mv = L.begin(qc, 'move', sim, dark, rnd, m0), m1 = L.deedStep(sim, { ...m0, quill: mv }, mv.doing.end + 1, () => null, rnd), q1 = m1.quill, now = mv.doing.end + 2; assert.ok(q1.camp.home); const den = life.quillDen(1337, quill.homeOf(m1)); assert.ok(Math.hypot(den.x - camp.x, den.z - camp.z) < 0.1);
+  let s = Date.UTC(2027, 0, 5, 3); while (life.visitorAt(s, 1337)) s += 10 * MIN; assert.ok(Math.abs(life.quillAt(s, 1337, { home: quill.homeOf(m1) }).x - camp.x) < 1, 'that is where he sleeps'); assert.equal(life.quillAt(V[8].start + MIN, 1337, { home: quill.homeOf(m1) }).visiting, true, 'and he still comes by');
+  assert.ok(!L.choices(sim, m1, q1, now, rnd).some((x) => ['camp', 'campsleep', 'move'].includes(x))); assert.match(C.ownLine(q1), /You live under the big trees now/);
+  assert.match(C.talkLines(q1, sim)[0], /has moved house/); const told = C.heardOf(q1, 'OTHERPLACE: yes', now); assert.ok(told.camp.known.moved); assert.match(C.campLines(sim, { ...m1, quill: told }, now)[0], /lives there now, by his own choice/); assert.equal(quill.quillPublic(m1, now).quill.home.own, true);
+  // slept out there often enough, he simply stays
+  assert.ok(C.slept({ ...qc, camp: { ...camp, nights: 3 } }, now, {}).q.camp.home);
+  // a home made for him is not forced on him the same week, and is his to take later
+  const h = { ...m1, events: [], creations: [{ id: 'c9', kind: 'own', name: 'a home for Quill', x: 5, z: -6 }] }; assert.equal(quill.quillHomeStep(h, now).quill.stay.state, 'asked'); const back = quill.quillHomeStep(h, now + 8 * 24 * H).quill; assert.equal(back.stay.state, 'settled'); assert.equal(back.camp.home, null);
+});
+
+test('a whisper left in his own box is a whisper, and the ones that were said out loud get their chance', async () => {
+  const C = await import('./src/quillcamp.js'), L = await import('./src/quillife.js'); const m0 = { ...brain.emptyMind(), started: 1, events: [] };
+  const w = quill.tellQuill(m0, '@whisper camp deep forest more food less annoying sunlight', T0); assert.ok(w.whispered); assert.equal((w.m.quill.inbox || []).length, 0); assert.equal(w.m.quill.whispers.length, 1); assert.ok(quill.tellQuill(m0, '@whisper', T0).error);
+  assert.equal(C.wanted(w.m.quill, T0), 'wood'); assert.ok(C.minded(w.m.quill, T0)); assert.equal(C.wanted({ whispers: [{ at: T0, text: 'be kind to the frog' }] }, T0), null);
+  const old = { ...m0, quill: { ...quill.emptyQuill(T0), replies: [{ at: T0 - 5e6, to: 'good evening', text: 'Is it.' }, { at: T0 - 4e6, to: '@whisper the high ridge would be a good place for a camp', text: 'It can keep its view.' }] } }, r = quill.mendWhispers(old, T0); assert.equal(r.quill.replies.length, 1); assert.equal(r.quill.whispers[0].text, 'the high ridge would be a good place for a camp'); assert.equal(r.quill.whispers[0].at, T0); assert.equal(quill.mendWhispers(r, T0 + 1), r, 'once');
+  let t = T0; while (life.daylight(t) > 0.3) t += 600_000; const q = { ...r.quill, fat: 60, did: [] }; assert.deepEqual(L.choices(life.initialState(t, 1337), r, q, t, () => 0.5).slice(0, 2), ['camp', 'trip']);
 });
 
 test('a flint on the end of a stick is one thing, bites better in the water, and wears; arrows want feathers', async () => {

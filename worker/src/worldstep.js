@@ -20,7 +20,7 @@ import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
-import { giveFrom, homeOf, routeNotes, wholeName } from './quill.js';
+import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.js';
 import { happenStep, cropAt, restingPlace } from './happenings.js';
 import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
@@ -79,7 +79,7 @@ export const SYSTEMS = [
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
   ['butterflies', (sim, m, now, o) => broodStep(sim, m, now, o.rnd)],
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
-  ['quill', (sim, m, now, o) => deedStep(sim, unstick(m, now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
+  ['quill', (sim, m, now, o) => deedStep(sim, unstick(mendWhispers(m, now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
   ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],

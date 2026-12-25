@@ -651,7 +651,7 @@ export function describeBody(sim, events, n, nowMs) {
     `${feels(sim.needs)} You feel ${mood}.`,
     `A day on your island is six real hours long, so four island days and four nights pass in each real day; the sky follows that. When you are tired ${life.ashore(sim.pos) ? 'you sleep where you are, or in the hollow in the rock if you have found one' : 'you go home and sleep in the burrow'}, mostly at night. That happens by itself.`,
     'If you get very hungry, tired or lonely, your body goes and sees to it by itself before carrying on with your plan. When nothing is planned it potters about, strolls and visits places.',
-    !life.ashore(sim.pos) && life.visitorAt(nowMs, sim.seed) ? `A ${life.visitorAt(nowMs, sim.seed).kind} is visiting the island right now. It will not stay all day.` : null,
+    life.callerAt({ ...sim, stray: null }, nowMs) ? `A ${life.callerAt({ ...sim, stray: null }, nowMs).kind} is visiting the island right now. It will not stay all day.` : null,
     'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
     (sim.things || []).length ? null : 'You have not made anything for the island yet. Things you make stay and make it yours. If something you keep coming back to suggests one, make one small thing this wake: write a little module in docs/things/ (and list it in docs/things.json), or a sound in docs/sounds.json if your skills allow it. Small and finished is better than big.',
     life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
