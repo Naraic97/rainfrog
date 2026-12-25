@@ -855,7 +855,7 @@ test('when they meet they talk for real, the bond grows, interests move on, and 
   const sim = { ...life.initialState(t, 1337, []), act: { start: t, segs: [{ k: 'do', start: t, end: t + 7 * 60000, use: 'greet', visitor: v.id }] } };
   const talk = 'QUILL: I found a nest of old buttons in the ditch.\nFROG: Buttons! I have a jar of them on my bench.\nQUILL: Then I will bring you the shiny one.\nFROG: Thank you, Quill.\nQUILL: Do not get soppy.\nTOPIC: buttons and nests\nGIFT: a shiny blue button | It has a tiny scratch in the shape of a leaf.';
   const calls = net({ model: () => ({ status: 200, body: okBody(talk) }) });
-  let m = { ...brain.emptyMind(), started: t - 1000, quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 30, interests: [{ name: 'buttons', strength: 2, why: 'x', at: 1 }] }, interests: [{ name: 'buttons', strength: 3 }] };
+  let m = { ...brain.emptyMind(), started: t - 1000, quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 30, finds: [{ name: 'a shiny blue button', note: 'It is blue.', at: 1 }], interests: [{ name: 'buttons', strength: 2, why: 'x', at: 1 }] }, interests: [{ name: 'buttons', strength: 3 }] };
   const a = await quill.quillTalk(sim, m, t + 1000, env());
   assert.equal(a.quill.talks.length, 1);
   assert.equal(a.quill.talks[0].lines.length, 5);
@@ -2489,7 +2489,8 @@ test('quill looks back over his days: a journal, a plan, and sometimes he makes 
   const out = await quill.quillReflect(sim, base, NOON, env());
   assert.equal(out.quill.journal.length, 1);
   assert.equal(out.quill.plan.text, 'gather moss near the hedge');
-  assert.ok(out.workshop.items.some((i) => i.name === 'a moss bundle' && i.from === 'quill'));
+  assert.ok(!((out.workshop || {}).items || []).some((i) => i.name === 'a moss bundle'), 'thinking of it does not make it');
+  assert.equal(out.quill.making.name, 'a moss bundle'); assert.equal(out.quill.making.give, true); assert.deepEqual(out.quill.making.parts.map((p) => [p.kind, p.have]), [['moss', false]]);
   assert.equal(quill.quillPublic(out, NOON).quill.plan, 'gather moss near the hedge');
   assert.equal((await quill.quillReflect(sim, out, NOON + 60_000, env())).quill.journal.length, 1);
 });
@@ -3043,11 +3044,22 @@ test('in the cafe he never stands in the furniture or the walls', async () => {
     assert.ok(cold.m.warm < 25 && home.m.warm > cold.m.warm + 15 && bed.m.warm > home.m.warm + 8 && fire.m.warm > 60, JSON.stringify([cold.m.warm, home.m.warm, bed.m.warm, fire.m.warm])); assert.ok(cold.s.needs.comfort >= 23.9 && cold.s.needs.rest >= 23.9); assert.ok(cold.m.events.some((e) => e.label === 'began to shiver'));
     assert.ok(settle(at(1, 2, { tempC: 9 })).m.warm > 45); assert.ok(!/fire|leaves|bed|door way/i.test(W.warmthLines(cold.s, cold.m, T0 + 5 * HR).join(' ')));
   });
-  test('raw clay outside goes soft, sags and falls in over days of rain, keeps under a roof, and can be made again', () => {
-    const face = { id: 'cface', kind: 'own', name: 'clay face', mats: ['clay'], x: 3, z: 3, at: T0 - HR, madeAt: T0 - HR }, slab = { ...face, id: 'cslab', up: 0.78 }, fired = { ...face, id: 'cf', name: 'fired clay face', fired: true }; let m = { events: [], creations: [face, slab, fired], weather: { kind: 'rain', tempC: 7, rainMm: 1, windKmh: 10 } }; const s = at(3.5, 3), looks = [];
-    m = C.clayStep(s, m, T0); assert.match(C.lookOf(m.creations[0]), /dry and hard/); for (let i = 1; i < 24 * 6; i++) { m = C.clayStep({ ...s, act: null }, m, T0 + i * HR); const l = C.lookOf(m.creations[0]); if (looks.at(-1) !== l) looks.push(l); }
-    assert.ok(looks.length >= 4 && /fallen in/.test(looks.at(-1)), looks.join(' | ')); assert.ok(!(m.creations[1].clay.slump > 0)); assert.equal(m.creations[2].clay, undefined); assert.equal(m.creations.length, 3);
-    const r = C.tend(m.creations[0], { intent: 'to build it up again' }, []); assert.equal(r.patch.clay.slump, 0); assert.ok(C.tend(face.clay ? face : { ...face, clay: { wet: 60, slump: 1 } }, { intent: 'to cover it from the rain' }, [{ id: 'p1', name: 'a sheet of birch bark' }]).patch.cover);
+  test('raw clay outside goes soft, sags and is plain clay again within a day or so of rain, keeps under a roof, and he learns of it when he comes by', () => {
+    const face = { id: 'cface', kind: 'own', name: 'clay face', mats: ['clay'], x: 3, z: 3, at: T0 - HR, madeAt: T0 - HR }, slab = { ...face, id: 'cslab', up: 0.78 }, fired = { ...face, id: 'cf', name: 'fired clay face', fired: true }, hat = { ...face, id: 'ch', cover: { name: 'a sheet of birch bark' } }, m0 = { events: [], packNext: 5, creations: [face, slab, fired, hat], weather: { kind: 'rain', tempC: 7, rainMm: 1, windKmh: 10 } };
+    const s = at(3.5, 3), looks = []; let m = C.clayStep(s, m0, T0), h = 0; assert.match(C.lookOf(m.creations[0]), /dry and hard/);
+    while (m.creations.some((c) => c.id === 'cface') && ++h < 200) { m = C.clayStep({ ...s, act: null }, m, T0 + h * HR); const c = m.creations.find((x) => x.id === 'cface'), l = c && C.lookOf(c); if (l && looks.at(-1) !== l) looks.push(l); }
+    assert.ok(h >= 18 && h <= 48, `gone after ${h} hours`); assert.ok(looks.length >= 4 && /shapeless/.test(looks.at(-1)), looks.join(' | ')); assert.deepEqual(m.creations.map((c) => c.id), ['cslab', 'cf', 'ch']); assert.ok(!(m.creations[0].clay.slump > 0)); assert.equal(m.creations[1].clay, undefined); assert.ok(!(m.creations[2].clay.slump > 0));
+    assert.equal(m.out.length, 1); assert.equal(m.out[0].name, 'a low heap of soft clay'); assert.deepEqual([m.out[0].x, m.out[0].z, m.packNext], [3, 3, 6]); assert.ok(!m.out[0].unseen && /clay face has gone back to plain clay/.test(m.events.at(-1).label));
+    // one shower is not enough, and it stays as far gone as it was
+    let d = C.clayStep(s, m0, T0); for (let i = 1; i <= 8; i++) d = C.clayStep(s, d, T0 + i * HR); d = { ...d, weather: { kind: 'clear', tempC: 14, windKmh: 15, humidity: 50, day: true } }; for (let i = 9; i < 200; i++) d = C.clayStep(s, d, T0 + i * HR); assert.ok(d.creations.some((c) => c.id === 'cface'));
+  });
+  test('a drum that was soaked before the change is clay at once, its reeds lie in it, and nobody tells him before he has seen it', async () => {
+    const Sh = await import('./src/shelf.js'), drum = { id: 'd1', kind: 'own', name: 'clay drum', mats: ['clay', 'reeds', 'sticks'], model: { parts: [{ mat: 'clay' }, { mat: 'reeds' }] }, x: -4.11, z: 2.61, at: T0 - HR, clay: { wet: 97, slump: 0.758 }, clayLook: 'soft all over, its edges gone round and beginning to lean' }, light = { ...drum, id: 'd2', x: 9, clay: { wet: 60, slump: 0.2 } };
+    let m = C.clayStep(at(15, 15), { events: [], out: [], pack: [], packNext: 60, clayAt: T0 - 60_000, creations: [drum, light], weather: { kind: 'rain', tempC: 2, rainMm: 0.6 } }, T0);
+    assert.deepEqual(m.creations.map((c) => c.id), ['d2']); assert.ok(m.creations[0].clay.slump < 1); assert.deepEqual(m.out.map((o) => o.name), ['a low heap of soft clay', 'a bundle of reeds']); assert.equal(new Set(m.out.map((o) => o.id)).size, 2); assert.equal(m.events.length, 0);
+    const said = (x) => JSON.stringify(Sh.promptLines(x, T0)); assert.match(said(m), /clay drum, standing where you made it/); assert.ok(!/low heap|bundle of reeds/.test(said(m)));
+    m = C.clayStep(at(-4, 3.5), m, T0 + 60_000); assert.equal(m.events.length, 1); assert.match(m.events[0].text, /beginning to lean\. Now it is a low heap of soft clay.*with a bundle of reeds lying in it/); assert.ok(m.out.every((o) => !o.unseen)); assert.match(C.clayLines(m, T0 + 60_000)[0], /You passed clay drum/);
+    const again = C.clayStep(at(-4, 3.5), m, T0 + 120_000); assert.equal(again.events.length, 1); assert.equal(again.creations[0].clay.slump, m.creations[0].clay.slump, 'counted again only once');
   });
   test('a storm frightens him, and now and then lights a tree that he could take fire from', () => {
     let q = 5; const rnd = () => ((q = (q * 16807) % 2147483647) / 2147483647); let sim = at(1, 2, { kind: 'storm' }), m = { events: [], weather: { kind: 'storm' }, trees: {} }; for (let i = 0; i < 60 * 10 && !m.bolt; i++) ({ sim, m } = F.stormStep({ ...sim, queue: [] }, m, T0 + i * 60000, TR.TREES, rnd)); assert.ok(m.thunder); assert.ok(m.bolt); const f = m.fires[0]; assert.ok(f.tree && F.alight(f));
@@ -4384,6 +4396,7 @@ test('the card of a clay thing says whether it is solid', async () => {
   const { clayNow } = await import('../docs/itemwords.js'), at = (wet, o = {}) => clayNow({ name: 'clay drum', clay: { wet, slump: 0 }, ...o });
   assert.match(at(12), /^Solid: the clay is dry/); assert.match(at(38), /^Nearly solid/); assert.match(at(55), /^Not solid yet/); assert.match(at(85), /^Not solid: /); assert.match(at(12, { fired: true }), /has been fired/); assert.match(clayNow({ name: 'an unfired cup', clay: { wet: 12 } }), /not been fired/); assert.equal(clayNow({ name: 'cairn' }), '');
   const C = await import('./src/claywear.js'); for (const wet of [10, 33, 34, 50, 90]) assert.equal(C.soft({ kind: 'own', name: 'clay drum', clay: { wet } }), !/^Solid/.test(at(wet)), 'the card agrees with the rules');
+  assert.match(clayNow({ name: 'clay face', clay: { wet: 97, slump: 2 } }), /losing its shape.*go back to plain clay/); assert.match(clayNow({ name: 'clay face', clay: { wet: 50, slump: 0.5 } }), /sagged a little.*a lot of rain would soften it/);
 });
 test('under the trees the view is low and close by itself, and free as soon as somebody steers it', async () => {
   const { underTrees } = await import('../docs/solid.js'), r = (o) => [o.dist, o.pitch].map((v) => Math.round(v * 100) / 100);
@@ -5188,8 +5201,8 @@ test('the same undertaking said in other words is not a second one', async () =>
     assert.equal(sim.act.end, BOOKDAY + BS.MOST * 8 * 60_000); assert.deepEqual(sim.queue.map((q) => q.place), ['cafe', 'burrow']); assert.ok(thoughtAt.length, 'a fresh thought, with two things still planned');
     assert.match(BS.shelfLines(m, []).join('\n'), /just closing "Just So Stories", after about 50 minutes/);
     const end = sim.act.end, after = { ...m, thoughts: [...m.thoughts, said('What now?', end)] }; assert.equal(brain.shouldThink(sim, after, end, cfg), false, 'once, and not again and again'); assert.equal(brain.shouldThink(sim, { ...m, lastError: { at: end, errors: [] } }, end + 1000, cfg), false);
-    const up = { ...sim, act: null, queue: [{ a: 'use', place: 'nook' }, { a: 'go', place: 'burrow' }] }; assert.equal(BS.bookStep(up, after, end + 60_000).sim.queue[0].place, 'burrow', 'not straight back'); assert.equal(BS.bookStep(up, after, end + 30 * 60_000).sim.queue[0].place, 'nook', 'later on he may');
-    const some = { ...m, sat: { end: BOOKDAY, n: 2 }, browsing: null }; assert.equal((await brain.browseStep(nookAct(BOOKDAY + 60_000), some, BOOKDAY + 61_000, read)).browsing.pieces, 3); assert.equal((await brain.browseStep(nookAct(BOOKDAY + 3e6), some, BOOKDAY + 3e6 + 1000, read)).browsing.pieces, undefined);
+    const up = { ...sim, act: null, queue: [{ a: 'use', place: 'nook' }, { a: 'go', place: 'burrow' }] }; assert.equal(BS.bookStep(up, after, end + 60_000).sim.queue[0].place, 'burrow', 'not straight back'); assert.equal(BS.bookStep(up, after, end + 50 * 60_000).sim.queue[0].place, 'burrow', 'nor within the hour'); assert.equal(BS.bookStep(up, after, end + 61 * 60_000).sim.queue[0].place, 'nook', 'later on he may');
+    const some = { ...m, sat: { end: BOOKDAY, n: 2 }, browsing: null }; assert.equal((await brain.browseStep(nookAct(BOOKDAY + 60_000), some, BOOKDAY + 61_000, read)).browsing.pieces, 3); assert.equal((await brain.browseStep(nookAct(BOOKDAY + 3e6), some, BOOKDAY + 3e6 + 1000, read)).browsing.pieces, 3, 'short ones close together count as one'); assert.equal((await brain.browseStep(nookAct(BOOKDAY + 4e6), some, BOOKDAY + 4e6 + 1000, read)).browsing.pieces, undefined);
     { let told = ''; const cold = async (warm) => { const st = nookAct(BOOKDAY), x = await brain.browseStep(st, { ...m, sat: null, bookShut: null, browsing: null, warm }, BOOKDAY + 1000, read); told = ''; return BS.readEnd(st, x, BOOKDAY + 7 * 60_000, env, async (sys, user) => { told = user; return { text: 'SO FAR: A small elephant asks questions.\nON: yes' }; }, brain.addLesson); };
       const warm = await cold(70); assert.ok(warm.sim.act.end > nookAct(BOOKDAY).act.end && !warm.m.bookShut); assert.doesNotMatch(told, /chill|shivering/);
       const chilly = await cold(43); assert.equal(chilly.sim.act.end, nookAct(BOOKDAY).act.end, 'chilled, he does not turn the page'); assert.ok(BS.justShut(chilly.m), 'and he thinks what to do about it'); assert.match(told, /There is a chill on you/);
@@ -5199,6 +5212,31 @@ test('the same undertaking said in other words is not a second one', async () =>
       const cool = (tempC, mins) => { let x = { ...m, warm: 68, warmAt: t, fledAt: 9e15 }, z = { ...st, weather: { kind: 'cloudy', tempC, windKmh: 0 } }; for (let i = 1; i <= mins; i++) x = W.warmthStep(z, { ...x, warmAt: t }, t + 60_000).m; return x.warm; };
       assert.ok(cool(1, 30) < life.SHIVERS, `at one degree he shivers within half an hour: ${cool(1, 30)}`); assert.ok(cool(9, 60) > 50, `a mild evening is as it was: ${cool(9, 60)}`); }
     let s = nookAct(BOOKDAY), short = await brain.browseStep(s, { ...m, sat: null, bookShut: null, browsing: null }, BOOKDAY + 1000, read); short = (await BS.readEnd(s, short, BOOKDAY + 7 * 60_000, env, async () => ({ text: 'SO FAR: A small elephant asks questions.\nON: no' }), brain.addLesson)).m; assert.ok(!short.bookShut, 'a short read ends without a thought of its own');
+  });
+  test('after a proper sitting the nook is left alone for an hour, a little less in foul weather, and the cafe screen is not a way round it', async () => {
+    const BS = await import('./src/bookshelf.js'), end = BOOKDAY, MIN = 60_000, m0 = { ...brain.emptyMind(BOOKDAY), reading: { 2781: JUST }, sat: { end, n: 3 }, weather: { kind: 'overcast', tempC: 9, windKmh: 5 } }, up = { ...nookAct(BOOKDAY), act: null, queue: [{ a: 'use', place: 'workshop' }, { a: 'use', place: 'nook' }] };
+    const at = (mins, o = {}) => BS.bookStep(up, { ...m0, ...o }, end + mins * MIN), no = (r, mins) => life.refusal({ ...r.sim, t: end + mins * MIN }, { a: 'use', place: 'nook' });
+    assert.match(no(at(30), 30), /not long put the book down/); assert.match(life.refusal({ ...at(30).sim, t: end + 30 * MIN }, { a: 'go', place: 'nook' }), /not long/); assert.match(no(at(55), 55), /not long/); assert.equal(no(at(61), 61), null);
+    const foul = { weather: { kind: 'drizzle', tempC: 2, windKmh: 22 } }; assert.match(no(at(40, foul), 40), /not long/); assert.equal(no(at(46, foul), 46), null); assert.match(no(at(50, { weather: { kind: 'rain', tempC: 11, windKmh: 5 } }), 50), /not long/, 'mild rain suits a rain frog');
+    assert.equal(no(at(5, { sat: { end, n: 2 } }), 5), null, 'a short sit may be gone on with');
+    const ask = { topic: 'library: Just So Stories: the crocodile', at: end, more: ['frogs'] }, held = at(30, { pendingLookup: ask }); assert.equal(held.m.pendingLookup.topic, 'frogs'); assert.equal(held.m.bookAsk.topic, ask.topic);
+    const cafe = BS.bookStep({ ...up, queue: [{ a: 'use', place: 'cafe' }] }, { ...m0, pendingLookup: { topic: ask.topic, at: end } }, end + 30 * MIN); assert.deepEqual(cafe.sim.queue.map((q) => q.place), ['cafe']); assert.equal(cafe.m.pendingLookup, null);
+    assert.equal(BS.bookStep(cafe.sim, cafe.m, end + 61 * MIN).m.pendingLookup.topic, ask.topic);
+    assert.match(BS.shelfLines(m0, [], end + 30 * MIN).join(' '), /eyes are tired of small print/); assert.doesNotMatch(BS.shelfLines(m0, [], end + 61 * MIN).join(' '), /small print/);
+  });
+  test('what he would like to try out of a book is asked of him, stays on his mind until he has had a proper go, and he may leave it', async () => {
+    const BS = await import('./src/bookshelf.js'), F = await import('./src/frombook.js'), MIN = 60_000, env = { ANTHROPIC_API_KEY: 'x' }, sim = nookAct(BOOKDAY), WANT = 'lash two poles where they cross, with strips of bark'; let sys = '';
+    const read = async () => page(2781, 'Just So Stories', 60000), m1 = await brain.browseStep(sim, { ...brain.emptyMind(BOOKDAY), reading: { 2781: JUST } }, BOOKDAY + 1000, read), end = async (m, t) => (await BS.readEnd(sim, m, BOOKDAY + 7 * MIN, env, async (s) => { sys = s; return { text: `SO FAR: They build a hut.\nKEEP: none\nWONDER: none\nTRY: ${t}\nON: no` }; }, brain.addLesson)).m;
+    assert.ok(!(await end(m1, 'none')).fromBook); const m = await end(m1, WANT), t0 = m.fromBook.at; assert.match(sys, /^TRY: /m); assert.equal(m.fromBook.text, WANT); assert.match(m.events.at(-1).text, /Wants to try: lash two poles/);
+    const again = await end({ ...m, browsing: m1.browsing }, 'dig a deep hole for the posts'); assert.doesNotMatch(sys, /^TRY: /m); assert.equal(again.fromBook.text, WANT, 'one at a time');
+    const now = t0 + 10 * MIN, say = (x, t = now) => F.bookTryLines({ ...sim, needs: { belly: 60, rest: 60 } }, x, t).join('\n'); assert.match(say(m), /lash two poles[^]*not had a go at it yet[^]*or leave it/); assert.equal(say({ ...m, warm: 30 }), ''); assert.ok(say({ ...m, warm: 42 }));
+    const go = (min, intent, made = []) => ({ t: t0 + min * MIN, intent, names: [], what: 'The tail slipped.', made }), step = (x) => F.bookTryStep(sim, { ...m, ...x }, t0 + 60 * MIN);
+    assert.equal(step({ tries: [go(1, 'taste the water in the puddle')] }).fromBook.goes.length, 0);
+    const one = step({ tries: [go(1, 'lash two loose sticks crossed at the middle with the bark cord')] }); assert.equal(one.fromBook.goes.length, 1); assert.match(say(one), /What you have tried:\n- lash two loose sticks[^]*tail slipped/); assert.equal(F.bookTryStep(sim, one, t0 + 61 * MIN), one, 'a go is counted once');
+    const three = step({ tries: [go(1, 'lash two sticks crossed with bark cord'), go(9, 'lash them crossed with grass'), go(20, 'lash the crossing with vine and bark')] }); assert.equal(three.fromBook, null); assert.match(three.events.at(-1).label, /proper go/);
+    assert.equal(step({ tries: [go(1, 'lash two sticks crossed with bark cord', ['a lashed cross'])] }).fromBook, null);
+    assert.equal(step({ thoughts: [said('I will leave the poles and the bark lashing be.', now)] }).fromBook, null); assert.ok(step({ thoughts: [said('I will go and eat.', now)] }).fromBook); assert.equal(F.bookTryStep(sim, m, t0 + 25 * 60 * MIN).fromBook, null);
+    const shown = F.bookTryShown({ ...sim, needs: {} }, m, t0 + 4 * 60 * MIN); assert.equal(say(shown, t0 + 5 * 60 * MIN), ''); assert.ok(say(shown, t0 + 6.1 * 60 * MIN));
   });
   test('a book opens at the part about one thing without losing his place, a finished one begins again, and going on with one is never refused', async () => {
     const M = await import('../engine/mind.mjs'), S = await import('./src/settled.js'), old = globalThis.fetch, fill = (w) => `The boys talked of ${w} all the way home, and it was late. `.repeat(70), text = `*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\n${fill('birds')}\n\n${'Lay the bark on the roof with the rough side out, and let each piece of bark lie over the one below. '.repeat(30)}\n\n${fill('rivers')}\n*** END OF THE PROJECT GUTENBERG EBOOK X ***`; globalThis.fetch = async () => new Response(text);
@@ -5714,6 +5752,38 @@ test('a thing somebody leaves says on its card how it feels, and a long name end
 test('what is said of a thing beyond its plain name is seen on it: then its own drawing goes before the usual one', async () => {
   const { tellsMore, asMade } = await import('./src/telling.js'), S = await import('../docs/shapes.js'); assert.ok(tellsMore('stone rim', 'a pale scrape and a chipped notch where the flint struck it')); assert.ok(!tellsMore('a ring of dry grass', 'Twisted round and round.')); assert.ok(!tellsMore('a feather fan', 'Seven grey feathers.')); assert.ok(!tellsMore('a rubber duck', 'with a crack'));
   const parts = [{ shape: 'box', size: [0.3, 0.1, 0.2], pos: [0, 0.05, 0], mat: 'stone', color: '#888880' }], c = asMade({ kind: 'own', name: 'stone rim', desc: 'a notch in it', model: { v: 3, parts } }); assert.equal(c.model.since, 1); assert.equal(S.cleanModel(c.model).since, 1); assert.equal(asMade({ kind: 'own', name: 'stone rim', desc: 'flat', model: { v: 3, parts } }).model.since, undefined);
+});
+
+test('what Quill makes has to be fetched first, and comes off or not by what it is and what he has to do it with', async () => {
+  const L = await import('./src/quillife.js'), K = await import('./src/quillmake.js'), W = await import('./src/quillhome.js'), S = await import('./src/stock.js');
+  const T = T0, sim = life.initialState(T, 1337), base = { ...quill.emptyQuill(T), things: [{ name: 'a hawthorn wedge', note: 'a worn twig', at: 1, from: 'made', made: true }], did: [], fat: 60, farAt: T };
+  const idea = (name, of, how, note = '') => K.plan(base, { name, of, how, note }, T);
+  // what he says he will do decides it
+  assert.deepEqual([idea('a flat pad of moss', 'moss', 'press it down').way, idea('a pad', 'leaves', 'pile them', 'bound with grass').way, idea('a leaf cup', 'an oak leaf', 'fold it').way, idea('a peg', 'a stick', 'gnaw the end').way, idea('a flint-tipped stick', 'a stick, a flint, grass', 'push it on').way, idea('a ring', 'bramble', 'weave it round').way], ['press', 'tie', 'fold', 'gnaw', 'chip', 'tie']);
+  assert.equal(idea('a roof of bracken fronds', 'bracken', 'lay it'), null, 'a roof is built where it stands'); assert.equal(idea('a small idea', 'moonlight', 'think'), null); assert.ok(idea('a pad for the nest floor', 'moss', 'press it'));
+  assert.deepEqual(idea('a pinned pad', 'moss, the hawthorn wedge', 'press it').parts.map((p) => [p.kind || p.thing, p.have]), [['a hawthorn wedge', true], ['moss', false]]);
+  // tying never holds, whatever luck he has; pressing mostly does
+  for (const r of [0, 0.3, 0.99]) { const q = { ...base, making: { ...idea('a ring', 'bramble', 'weave it'), parts: [{ kind: 'sticks', word: 'bramble', have: true }] } }, a = K.attempt(q, T, () => r); assert.ok(!a.made && a.q.things.length === 1 && a.q.flops.length === 1 && !a.q.making); }
+  // one whole go of it: thought of, fetched, made, and the moss is gone from the wood
+  let m = { ...brain.emptyMind(), events: [], quill: { ...base, making: idea('a flat pad of moss', 'moss', 'press it down') } }; const had = S.leftOf(m, 'wood', 'moss').left;
+  assert.ok(L.choices(sim, m, m.quill, T, () => 0.5).includes('gather')); assert.ok(!L.choices(sim, m, m.quill, T, () => 0.5).includes('make'), 'he has nothing to make it of');
+  const go = (kind, r) => { const q = L.begin(m.quill, kind, sim, m.quill.did.length ? m.quill.did.at(-1).at + 1 : T, () => 0.5, m); m = L.deedStep(sim, { ...m, quill: q }, q.doing.end + 1, () => null, () => r); return q.doing; };
+  const d = go('gather', 0.1); assert.equal(d.where, 'wood'); assert.match(d.label, /moss/); assert.equal(S.leftOf(m, 'wood', 'moss').left, had - 1); assert.equal(m.stock['wood/moss'].saw, 1, 'the frog has not seen that'); assert.ok(L.choices(sim, m, m.quill, T, () => 0.5).includes('make'));
+  go('make', 0.1); assert.ok(m.quill.things.some((t) => t.name === 'a flat pad of moss' && t.of[0] === 'moss')); assert.ok(m.events.some((e) => e.label === 'Quill made a flat pad of moss')); assert.equal(m.quill.making, null);
+  // picked over, he goes without, and after a while lets it go
+  m = { ...m, stock: { 'wood/moss': { left: 3, at: T, saw: 1 } }, quill: { ...base, making: idea('a flat pad of moss', 'moss', 'press it down') } }; for (let i = 0; i < 3; i++) go('gather', 0.1); assert.equal(m.quill.making, null); assert.equal(m.stock['wood/moss'].left, 3); assert.match(m.quill.did.at(-1).came, /let the whole idea go/);
+  // his home is built of what is really there too, and what was to be tied only leans
+  const w = W.work({ built: [], idea: { use: 'sticks', kind: 'sticks', side: 'back', how: 'lashed with grass' } }, T, { fetch: () => true }, () => 0.5); assert.equal(w.q.built[0].how, ''); assert.match(w.came, /came undone/); assert.equal(W.work({ built: [], idea: { use: 'sticks', kind: 'sticks', side: 'back', how: '' } }, T, { fetch: () => false }, () => 0.5).q.built.length, 0);
+  // what he had from before stays his, and is not handed to the frog; and nobody comes upon a basket in the grass
+  const roof = { name: 'a roof of bracken fronds', note: 'bound together with a bramble thread', from: 'made', made: true }; assert.equal(K.canGive(roof), false); assert.equal(K.giftOf({ things: [roof] }), null); assert.ok(K.canGive({ name: 'a blue feather', from: 'found' }));
+  assert.ok(K.handmade('a little woven basket') && K.handmade('a bone needle', 'carved smooth')); assert.ok(!K.handmade('an acorn cup', 'smooth and brown') && !K.handmade('a stone with a hole', 'you can look through it') && !K.handmade('a smooth polished pebble'));
+  assert.ok(K.meansToTie('I will bind the sticks at the top with grass') && !K.meansToTie('carry the thin woven stalk-mat up to the nest'));
+});
+test('he only gives the frog what he really has', async () => {
+  let t = T0; while ((life.visitorAt(t, 1337) || {}).kind !== 'hedgehog') t += 5 * 60000; t += 3 * 60000; const v = life.visitorAt(t, 1337), sim = { ...life.initialState(t, 1337, []), act: { start: t, segs: [{ k: 'do', start: t, end: t + 7 * 60000, use: 'greet', visitor: v.id }] } };
+  net({ model: () => ({ status: 200, body: okBody('QUILL: Here.\nFROG: Oh!\nQUILL: Do not fuss.\nTOPIC: rope\nGIFT: a coil of strong rope | It is long.') }) });
+  const m = { ...brain.emptyMind(), quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 60, talks: [], things: [{ name: 'a blue feather', note: 'striped', from: 'found' }] } }, a = await quill.quillTalk(sim, m, t + 1000, env());
+  assert.equal(a.quill.talks.length, 1); assert.ok(!((a.workshop || {}).items || []).some((i) => /rope/.test(i.name))); assert.equal(a.quill.things.length, 1);
 });
 
 test('a find lies on open ground: not in a ring he has made, not on another find, not in a tree', async () => {

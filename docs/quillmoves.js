@@ -1,7 +1,7 @@
 // What Quill's body does with what he is about: dragging leaves home, digging, pulling at bark, eating what he has found, and how he feels while he is at it.
 // What he is really doing comes from the island (worker/src/quillife.js). This only draws it. The frog cannot change this file.
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (u) => { const k = clamp(u); return k * k * (3 - 2 * k); }, hump = (u) => Math.sin(clamp(u) * Math.PI);
-const JOB = { hunt: 'eat', nest: 'haul', move: 'haul', dig: 'dig', search: 'root', home: 'build', camp: 'build', froth: 'froth', sort: 'sort', bring: 'bring', swim: 'paddle', watch: 'watch', count: 'count', nosey: 'nosey', follow: 'trail', trip: 'trail' };
+const JOB = { hunt: 'eat', nest: 'haul', move: 'haul', dig: 'dig', search: 'root', gather: 'root', make: 'build', home: 'build', camp: 'build', froth: 'froth', sort: 'sort', bring: 'bring', swim: 'paddle', watch: 'watch', count: 'count', nosey: 'nosey', follow: 'trail', trip: 'trail' };
 const PULLS = /\b(?:pull|peel|strip|lift|tug|prise|scratch|tear|push|nose|root)\w*\b[^.]*\bbark\b/i;
 export function jobOf(D, now) {
   if (!D || !(now >= D.start && now < D.end) || D.mode === 'sleep') return null; const s = String(D.text || '');

@@ -64,6 +64,7 @@ import * as tunes from './tunes.js';
 import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
 import * as projects from './projects.js';
+import { bookTryLines, bookTryShown } from './frombook.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
@@ -668,7 +669,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of boughs.boughLines(m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
-  if (sim.abilities.includes('library')) for (const l of shelfLines(m, spines(now))) parts.push(l);
+  if (sim.abilities.includes('library')) for (const l of shelfLines(m, spines(now), now)) parts.push(l);
   for (const l of programmeLines(m, now)) parts.push(l);
   for (const l of bitLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
@@ -711,7 +712,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now);
   for (const l of settledLines(sim, m, now)) parts.push(l);
-  for (const l of projects.projectLines(sim, m, now)) parts.push(l);
+  for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now)]) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   parts.push(whereAll(m, roomOf(m)));
@@ -2100,7 +2101,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.felt) next.felt = { at: now, words: r.felt };
   if (r.troubled) m = { ...m, troubled: { ...r.troubled, at: now } };
   // what he has taken on, set aside or let go of, in his own words
-  { const k = projects.apply(projects.heard(projects.shown(sim, m, now), r.thought, now), r.project, now); m = k.m; if (k.label) add(k.label, 'project'); if (k.problem) problems.push(k.problem); }
+  { const k = projects.apply(projects.heard(projects.shown(sim, bookTryShown(sim, m, now), now), r.thought, now), r.project, now); m = k.m; if (k.label) add(k.label, 'project'); if (k.problem) problems.push(k.problem); }
   // what he made of what he just read: kept with the lookup and shown in the log
   let browsedNow = m.browsed, browsingNow = m.browsing;
   if (r.took && m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 && r.took.length > 12 && !/^what i took from it$/i.test(r.took)) {
