@@ -23,3 +23,10 @@ export function clayNow(c) {
   if ((y.slump || 0) >= 3) return 'It has slumped into a heap.'; const w = y.wet, more = `${(y.slump || 0) > 0.4 ? ' It has sagged a little.' : ''}${y.cracked ? ' There are cracks in it.' : ''}`;
   return `${w > 70 ? 'Not solid: the clay is wet and soft.' : w > 42 ? 'Not solid yet: the clay is damp and still gives when it is pressed.' : w >= 34 ? 'Nearly solid: firm on the outside, but not dry all the way through.' : 'Solid: the clay is dry and hard.'}${more} It has not been fired, so a lot of rain would soften it.`;
 }
+// Whether something he did belongs on the card of a place: it happened there. What carries its place goes by that, and the rest only by the place being named outright.
+// What he said, learned or got better at, and the words he looked up, name all sorts of places and happened at none of them
+const NAMED = { cafe: /\bcafe\b/i, workshop: /\bworkshop\b|\b(?:on|at|by) (?:the|his) (?:work)?bench\b/i, radio: /\bradio\b/i, shrine: /\bshrine\b|\boffer(?:ing)? table\b/i, mailbox: /\bmailbox\b/i, pond: /\bpond\b/i, puddle: /\bpuddle\b/i, bugpatch: /\bbug patch\b/i, burrow: /\bburrow\b/i, hill: /\b(?:the|up the|on the) hill\b/i, mirror: /\bmirror\b/i, log: /\bold log\b/i, berrybush: /\bberry bush\b/i };
+export function happenedAt(id, e) {
+  if (!e || !e.label || !NAMED[id] || ['skill', 'learned', 'say'].includes(e.kind)) return false; if (e.kind === 'browse') return id === 'cafe'; if (e.place && e.kind !== 'weathered') return e.place === id || (e.place === 'nook' && id === 'cafe'); if (['sleep', 'dream'].includes(e.kind) && !Object.values(NAMED).some((rx) => rx.test(e.label))) return id === 'burrow';
+  return NAMED[id].test(String(e.label).replace(/\([^)]*\)|“[^”]*”/g, ''));
+}
