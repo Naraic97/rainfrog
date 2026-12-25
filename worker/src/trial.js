@@ -31,7 +31,7 @@ export const ISLAND_LIFE = {
   ridge: 'bare layered rock, dark grey slate that splits into flat thin sheets, a band of soft white chalk, a band of rusty red earth, flint lumps in the chalk, a thin vein of glassy white quartz with a few bright specks in it, small heavy bright-yellow cubes in the slate that crush to black dust, smell of bad eggs, and throw hot sparks off flint, lichen, heather, two bent pines, strong wind',
   pond: 'small silver fish and tadpoles in the water, water beetles, pond snails, reeds at the edge, soft clay and mud at the margin',
   puddle: 'a shallow rain puddle with tiny water insects and a muddy rim',
-  bugpatch: 'small live things among the stems by the hour and the weather: ants, flies, small beetles and crickets when it is dry and mild, moths and beetles after dark, woodlice, worms and grubs when it is wet or cold',
+  bugpatch: 'flies, ants and small beetles among the stems',
   hill: 'small birds that come and go, grass, flat stones, loose pebbles, the wind',
   burrow: 'his own home: an earth floor and earth walls that can be dug, pressed and marked, an earth ledge, a few worms in the soil',
   workshop: 'a bench, a pile of stones, clay, sticks, nothing alive to catch',

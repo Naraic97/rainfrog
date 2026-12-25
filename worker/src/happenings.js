@@ -97,6 +97,12 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   }
   return { ...m, hap: n, lying, ...(out !== m.out && (m.out || out.length) ? { out } : {}), events, ...extra };
 }
+// bugs that have turned up somewhere: he sees them if he comes by, and stops for a few mouthfuls if he has room for them and nothing else in hand
+export function bugStep(sim, m, now, keep = 400) {
+  const b = life.bugsOut(sim, now), p = life.pose(sim, now); if (!b || m.bugsSeen === b.id || p.sleeping || life.atSail(sim) || life.ashore(p) || life.inHome(p) || near(b, p) > (b.kind === 'swarm' ? 8 : 3.6)) return { sim, m };
+  const where = life.PLACES[b.place].name, eats = (sim.needs || {}).belly < 82 && !m.pendingTry && !m.bookRun && !(sim.queue || []).some((q) => ['work', 'snack', 'sail'].includes(q.a));
+  return { sim: eats ? { ...sim, queue: [{ a: 'snack', bugs: b.kind, place: b.place, x: r2(b.x), z: r2(b.z) }, ...(sim.queue || [])].slice(0, 6) } : sim, m: { ...m, bugsSeen: b.id, events: [...(m.events || []), { t: now, kind: 'found', label: `came across ${life.BUGS[b.kind].here.replace(/, which.*$/, '')} by ${where}`, text: null }].slice(-keep) } };
+}
 export function foundLines(m) {
   const c = m.cameAcross; if (!c || c.thought) return [];
   const it = (m.out || []).find((o) => o.id === c.id); if (!it) return [];

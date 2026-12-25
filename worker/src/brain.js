@@ -110,6 +110,7 @@ export function tasteMap(m) { const out = {}; for (const [id, t] of Object.entri
 export function noteMeals(m, evs) {
   const meals = [...(m.meals || [])];
   for (const e of evs || []) if (e.place && life.PLACES[e.place] && life.isFood(e.place) && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.place, ...(e.place === 'bugpatch' && /, (.+)$/.test(e.label || '') ? { what: /, (.+)$/.exec(e.label)[1] } : {}) });
+  for (const e of evs || []) if (e.kind === 'snack' && e.label && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.label });
   return meals.slice(-14);
 }
 export function parseTaste(text) {
@@ -1675,7 +1676,7 @@ export function wildLines(sim, m, now) {
     if (by('shore')) out.push('Under the loose stones there is a low ledge of hard pale-grey rock, and when you look closely it is full of the shapes of shells, all turned to stone.');
     if (by('sands')) out.push('Dry, the sand here runs away between your fingers and will not stay in a heap. Lower down where it is wet it keeps the shape of your foot. Held up close it is not one thing at all: it is thousands of tiny grains, most of them as clear as water.'); }
   if (away && (sim.found || []).includes('mounds') && Math.hypot(p.x - life.PLACES.mounds.x, p.z - life.PLACES.mounds.z) < 5) out.push('Close to, warm damp air comes out of the small holes in the towers, though the wind is cool. Where one of the covered tunnels has a gap in it, small pale things are already closing it up with wet earth from their mouths. The broken tower is as hard as stone outside, and inside it is all little smooth rooms.');
-  if (!away && !p.sleeping && !life.inHome(p)) { const b = life.bugsAt(sim, now), d = Math.hypot(p.x - life.PLACES.bugpatch.x, p.z - life.PLACES.bugpatch.z); if (b === 'swarm' && d < 16) out.push('The rain has stopped, and over the bug patch the air is full of small things with wings, hundreds of them, going up out of the ground all at once.'); else if (d < 5) out.push(`At the bug patch just now there ${{ flies: 'are flies over the grass', ants: 'is a line of ants going up and down the stems', beetles: 'are small beetles about', crickets: 'are small crickets in the grass, which stop when you move', moths: 'are moths about the grass heads', grubs: 'are fat white grubs in among the roots', woodlice: 'are woodlice under everything', worms: 'are small worms coming up out of the wet', specks: 'are tiny grey things that jump, and not much else' }[b] || 'are flies'}.`); }
+  if (!away && !p.sleeping && !life.inHome(p)) { const b = life.bugsOut(sim, now), d = b && Math.hypot(p.x - b.x, p.z - b.z); if (b && d < (b.kind === 'swarm' ? 14 : 5)) out.push(`By ${life.PLACES[b.place].name} just now there are ${life.BUGS[b.kind].here}. They were not there before, and they will not be there for long.`); }
   if (away) return out;
   // from the rim of what he knows, or from up high, he can see that the ground goes on
   const all = ['hill', 'ridge'].some((id) => Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 3), near = life.octant(p.x, p.z);

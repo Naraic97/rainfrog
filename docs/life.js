@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzx';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzz';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -617,7 +617,7 @@ export function refusal(s, intent) {
     if (!u || !knows(s, intent.place)) return `there is no place called ${intent.place}`;
     if (!canReach(s, intent.place)) return OVER;
     if (u.requires && !s.abilities.includes(u.requires)) return `${PLACES[intent.place].name} is not open to you yet`;
-    if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t && RUNS_OUT[useId] && !(useId === 'feed' && moreBugs(s, t))) return RUNS_OUT[useId](PLACES[intent.place].name);
+    if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t && RUNS_OUT[useId]) return RUNS_OUT[useId](PLACES[intent.place].name);
     if (coldOf(s) >= 1 && ['soak', 'swim'].includes(useId) && !HOT.has(intent.place)) return 'the water is too cold for you, shivering as you are';
     if (s.needs.belly >= FULL && (u.restores.belly || 0) >= 18) return 'you are not hungry'; // nobody sits down to eat on a full belly
   } else if (intent.a === 'go') {
@@ -961,6 +961,10 @@ function buildAct(s, intent, cap = Infinity) {
     // up to something that stands somewhere, to work at it with his hands
     addWalk(clampIsland({ x: Number(intent.x) || 0, z: Number(intent.z) || 0 }));
     addDo({ ms: Math.min(12, Math.max(0.3, intent.minutes || 6)) * MIN, extra: { use: 'work', ...(intent.face ? { face: { x: Number(intent.face.x) || 0, z: Number(intent.face.z) || 0 } } : {}), ...(intent.hold ? { hold: String(intent.hold), act: intent.act || null } : {}), doing: String(intent.doing || 'working at something').slice(0, 60) } });
+  } else if (intent.a === 'snack') {
+    // a few mouthfuls of what he has come across
+    const b = BUGS[intent.bugs] ? intent.bugs : 'beetles', q = { x: Number(intent.x) || 0, z: Number(intent.z) || 0 }; addWalk(clampIsland(q));
+    addDo({ ms: 3 * MIN, extra: { use: 'feed', doing: `${BUGS[b].eat} by ${PLACES[intent.place] ? PLACES[intent.place].name : 'the path'}`, bugs: b, roam: q, restores: { belly: b === 'swarm' ? 26 : 14, curiosity: 6, comfort: 2 } } });
   } else if (intent.a === 'play') {
     // making music, where he is or beside the thing if it stands somewhere. What he plays goes along with the step, so that whoever looks on sees and hears the same
     if (Number.isFinite(intent.x)) addWalk(clampIsland({ x: intent.x, z: intent.z })); const P = intent.play || {};
@@ -1046,7 +1050,7 @@ function appetite(s, pid) {
   const fill = PLACES[pid].uses[firstUse(pid)].restores.belly || 0;
   if (s.needs.belly < 10) return fill;
   const had = (s.ate || []).filter((x) => x === pid).length, last = (s.ate || []).at(-1) === pid ? 4 : 0;
-  return 10 + fill * 0.3 - had * 4 - last + (s.taste ? s.taste[pid] || 0 : 0) + (pid === 'bugpatch' && bugsAt(s, s.t) === 'swarm' ? 16 : 0) + rnd(s.seed, s.t, 300 + Object.keys(PLACES).indexOf(pid)) * 5;
+  return 10 + fill * 0.3 - had * 4 - last + (s.taste ? s.taste[pid] || 0 : 0) + rnd(s.seed, s.t, 300 + Object.keys(PLACES).indexOf(pid)) * 5;
 }
 
 function autopilot(s) {
@@ -1153,7 +1157,6 @@ function startNext(s, events) {
     if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }
   if (act.kind === 'use' && act.place && isFood(act.place)) s.ate = [...(s.ate || []), act.place].slice(-6);
-  { const f = act.segs.find((g) => g.bugs); if (f) s.lastBugs = f.bugs; }
   s.act = act;
   const doSeg = act.segs.find((g) => g.k === 'do');
   events.push({
@@ -1237,34 +1240,42 @@ function stroll(seg, now, seed) {
   return { x, z, speed, yaw: thing ? Math.atan2(thing.x - x, thing.z - z) + Math.sin(tau * 0.5) * 0.25 : Math.atan2(dx, dz) };
 }
 
-// ---------- what there is at the bug patch ----------
-// What a small frog finds in long grass goes by the hour and the weather: ants and beetles when it is dry, moths after dark, woodlice and worms in the wet,
-// and hardly anything but grubs and specks when it is cold. On a mild day, when the rain has just stopped, the ants grow wings and all go up together.
+// ---------- the bugs ----------
+// The patch has the same three as ever: flies, ants and small beetles, and only the beetles when it is wet, cold or dark. Anything else turns up now and then
+// somewhere else, for an hour or so, one sort at a time, each in its own weather and hour. On a mild day when the rain has just stopped it is ants with wings.
 export const BUGS = {
-  flies: { eat: 'snapping at flies', air: true }, ants: { eat: 'licking up a line of ants' }, beetles: { eat: 'crunching small beetles' }, crickets: { eat: 'after small crickets' },
-  moths: { eat: 'catching moths out of the dark', air: true }, grubs: { eat: 'digging fat white grubs out of the roots' }, woodlice: { eat: 'turning up woodlice' }, worms: { eat: 'pulling small worms out of the wet ground' },
-  specks: { eat: 'dabbing up tiny grey things that jump' }, swarm: { eat: 'among hundreds of ants with wings', air: true },
+  flies: { eat: 'snapping at flies', here: 'flies', air: true }, ants: { eat: 'licking up a line of ants', here: 'a line of ants' }, beetles: { eat: 'crunching small beetles', here: 'small beetles' },
+  crickets: { eat: 'going after small crickets', here: 'small crickets, which stop singing when you move' }, moths: { eat: 'catching moths', here: 'pale moths', air: true }, grubs: { eat: 'digging out fat white grubs', here: 'fat white grubs, just under the ground' },
+  woodlice: { eat: 'turning up woodlice', here: 'woodlice, a whole crowd of them' }, worms: { eat: 'pulling up small worms', here: 'small worms, coming up out of the wet' }, specks: { eat: 'dabbing up tiny grey things that jump', here: 'tiny grey things that jump' },
+  swarm: { eat: 'eating ants with wings', here: 'small things with wings, hundreds of them, going up out of the ground all at once', air: true },
 };
-export const SWARM_MS = 70 * MIN, BUG_TURN = 2 * HOUR;
+export const SWARM_MS = 70 * MIN, BUG_TURN = 2 * HOUR, BUG_OUT = 4 * HOUR;
+const bugAir = (s, t) => { const w = (s && s.weather) || {}; return { c: Number.isFinite(w.tempC) ? w.tempC : 12, wet: ['drizzle', 'rain', 'storm'].includes(w.kind), snow: w.kind === 'snow', fog: w.kind === 'fog', light: daylight(t), dry: s && s.rainAt ? t - s.rainAt : Infinity }; };
 export function bugsAt(s, t) {
-  const w = (s && s.weather) || {}, c = Number.isFinite(w.tempC) ? w.tempC : 12, wet = ['drizzle', 'rain', 'storm'].includes(w.kind), light = daylight(t), dry = s && s.rainAt ? t - s.rainAt : Infinity;
-  if (!wet && w.kind !== 'snow' && c >= 8 && light > 0.3 && dry > 4 * MIN && dry < SWARM_MS) return 'swarm';
-  const l = w.kind === 'snow' || c < 2 ? ['grubs', 'specks'] : wet ? ['worms', 'woodlice', 'worms', 'grubs'] : w.kind === 'fog' ? ['woodlice', 'ants', 'specks'] : light < 0.35 ? ['moths', 'beetles', 'moths', 'grubs']
-    : c < 6 ? ['beetles', 'woodlice', 'grubs', 'specks'] : c < 11 ? ['ants', 'beetles', 'flies', 'ants', 'grubs'] : ['ants', 'flies', 'crickets', 'beetles', 'ants'];
-  return l[Math.floor(rnd((s && s.seed) || 1337, Math.floor(t / BUG_TURN) * BUG_TURN, 611) * l.length) % l.length];
+  const o = bugAir(s, t); if (o.wet || o.snow || o.c < 3 || o.light < 0.35) return 'beetles';
+  return ['ants', 'flies', 'beetles'][Math.floor(rnd((s && s.seed) || 1337, Math.floor(t / BUG_TURN) * BUG_TURN, 611) * 3) % 3];
 }
-// he has eaten what was there, but something else has come since: at once for a swarm, or else when half of the wait is over
-export function moreBugs(s, t) { const k = bugsAt(s, t); return !!s.lastBugs && k !== s.lastBugs && (k === 'swarm' || (s.cooldowns['bugpatch:feed'] || 0) - t < 45 * MIN); }
+let bugSpot = {}; // finding open ground takes a while, and this is asked for in every picture
+const TURNS_UP = [
+  ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['log', 'wood', 'hill'], (o) => o.c < 9], ['woodlice', ['log', 'wood', 'shrine'], (o) => o.wet || o.fog || o.c < 11],
+  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush', 'log'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'log', 'wood'], (o) => o.c < 7],
+];
+// what has turned up somewhere just now, and where: { id, kind, place, x, z }, or null, which it is most of the time
+export function bugsOut(s, t) {
+  const o = bugAir(s, t), seed = (s && s.seed) || 1337, at = (kind, homes, key) => { const place = homes[Math.floor(rnd(seed, key, 616) * homes.length) % homes.length], p = PLACES[place], a = rnd(seed, key, 617) * 6.283; const id = `${kind}${key}`, mark = `${id}|${seed}|${MADE.length}`; if (bugSpot.mark !== mark) bugSpot = { mark, ...openSpot({ x: p.x + Math.cos(a) * 2.2, z: p.z + Math.sin(a) * 2.2 }) }; return { id, kind, place, x: bugSpot.x, z: bugSpot.z }; };
+  if (!o.wet && !o.snow && o.c >= 8 && o.light > 0.3 && o.dry > 4 * MIN && o.dry < SWARM_MS) return at('swarm', ['bugpatch', 'hill', 'log', 'berrybush', 'mailbox'], s.rainAt);
+  const k = Math.floor(t / BUG_OUT) * BUG_OUT, from = k + rnd(seed, k, 613) * 2 * HOUR; if (t < from || t > from + (45 + 60 * rnd(seed, k, 614)) * MIN) return null;
+  const [kind, homes, when] = TURNS_UP[Math.floor(rnd(seed, k, 615) * TURNS_UP.length) % TURNS_UP.length]; return when(o) ? at(kind, homes, k) : null;
+}
 // one that goes on the ground: slowly, and never far
-export function crawlAt(i, ts) { const p = PLACES.bugpatch, a = ts * (0.045 + 0.008 * i) + i * 1.05, r = 0.75 + 0.35 * Math.sin(ts * 0.05 + i * 2.1) + 0.1 * i; return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; }
+export function crawlAt(i, ts, p = PLACES.bugpatch) { const a = ts * (0.045 + 0.008 * i) + i * 1.05, r = 0.75 + 0.35 * Math.sin(ts * 0.05 + i * 2.1) + 0.1 * i; return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; }
 
 // ---------- flies at the bug patch ----------
 // Real flies buzz about above the patch. To eat it has to hunt one: stalk, snap its tongue, and sometimes miss.
 export const FLIES = 6;
 export const HUNT_MS = 14000;
 export const STRIKE = { d: 0.8, y: 0.62 }; // where a fly it is about to catch hangs, in front of its mouth
-export function flyAt(i, ts) {
-  const p = PLACES.bugpatch;
+export function flyAt(i, ts, p = PLACES.bugpatch) {
   const a = ts * (0.35 + 0.05 * i) + i * 1.9;
   const r = 0.9 + 0.5 * Math.sin(ts * 0.31 + i * 2.3) + 0.12 * i;
   return { x: p.x + Math.cos(a) * r, y: 0.8 + 0.4 * Math.sin(ts * 0.8 + i * 1.7) + 0.2 * Math.sin(ts * 2.1 + i), z: p.z + Math.sin(a * 1.15) * r };
@@ -1366,7 +1377,7 @@ export function pose(state, now) {
   const a = state.act;
   const energy = Math.min(1, Math.max(0, state.needs.rest / 100));
   const mood = moodOf(state.needs, state.strain, state.chill);
-  const base = { energy, mood, fidget: null, speed: 0, bugs: bugsAt(state, now) };
+  const base = { energy, mood, fidget: null, speed: 0, patch: bugsAt(state, now), bugsOut: bugsOut(state, now) };
   if (!a) return { ...base, x: state.pos.x, z: state.pos.z, yaw: state.yaw || 0, mode: 'sit', label: 'resting', text: null, sleeping: false };
   const seg = a.segs.find((g) => now >= g.start && now < g.end) || a.segs[a.segs.length - 1];
   if (seg.k === 'walk') {
@@ -1392,7 +1403,7 @@ export function pose(state, now) {
     thing: seg.thing || null, ...(seg.play ? { play: { ...seg.play, start: seg.start } } : {}),
     pattern: seg.pattern || null, ...(seg.hail ? { hail: true } : {}),
   };
-  if (seg.use === 'feed') { out.hunt = huntAt(seg, now, state.seed); if (seg.bugs) out.bugs = seg.bugs; }
+  if (seg.use === 'feed') { out.hunt = huntAt(seg, now, state.seed); if (seg.bugs) out.bugs = seg.bugs; if (seg.roam) out.roam = seg.roam; }
   if (out.sleeping) {
     // what it does as the sleep goes on: drifts off, sleeps deeply, dreams (twitching), then stirs
     const f = (now - seg.start) / Math.max(1, seg.end - seg.start);

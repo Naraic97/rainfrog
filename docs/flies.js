@@ -1,8 +1,8 @@
-// The small live things at the bug patch: flies and moths over it, ants, beetles, woodlice and the rest down among the stems, and now and then a great swarm. They are only
-// drawn here; what there is, which one he hunts and whether the snap lands comes from life.js (bugsAt, huntAt). When he hunts, the one he is after drifts in, or climbs a
+// The small live things: what is at the bug patch, and what has turned up somewhere else for a while. They are only
+// drawn here; what there is and where, which one he hunts and whether the snap lands comes from life.js (bugsAt, bugsOut, huntAt). When he hunts, the one he is after drifts in, or climbs a
 // stem, to where his tongue will reach, and is gone if it is caught.
-import { FLIES, BUGS, PLACES, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzx';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzx';
+import { FLIES, BUGS, PLACES, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzz';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzz';
 
 const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 const CROWD = 60;
@@ -28,6 +28,8 @@ export function makeFlies(THREE, scene) {
     if (kind === 'crickets') for (const s of [-1, 1]) { const leg = new THREE.Mesh(ball, M.crickets); leg.scale.set(0.28, 0.3, 1.9); leg.position.set(s * 0.045, 0.07, -0.05); leg.rotation.x = 0.7; f.g.add(leg); }
     f.wings = BUGS[kind].air ? [-1, 1].map((s) => { const w = new THREE.Mesh(wingG, kind === 'moths' ? mothM : wingM), k = kind === 'moths' ? 1.5 : 1; w.scale.set(k, k, k); w.position.set(s * 0.03 * k, 0.03, 0); w.rotation.x = Math.PI / 2; f.g.add(w); return { w, s }; }) : [];
   }
+  // six of one sort, about one spot
+  function some() {
   const flies = [];
   for (let i = 0; i < FLIES; i++) { const g = new THREE.Group(); scene.add(g); const f = { g, wings: [], vis: 1 }; dress(f, 'flies'); flies.push(f); }
   // the stem that one of the crawling ones is after when his tongue gets to it
@@ -37,23 +39,22 @@ export function makeFlies(THREE, scene) {
   const strike = new THREE.Vector3();
   const ahead = new THREE.Vector3();
   let held = null;
-  return {
-    // now in ms, t in seconds of animation, p the frog's pose, frog the model
-    update(now, t, p, frog) {
-      const ts = now / 1000, kind = BUGS[p.bugs] ? p.bugs : 'flies', air = !!BUGS[kind].air;
-      const hunt = p.use === 'feed' ? p.hunt : null;
+  // kind and c: which sort and where, or null when there is nothing. hunt: how his hunt stands, if it is these he is after
+  return (now, t, frog, kind, c, hunt) => {
+      if (!kind) { stem.visible = crowd.visible = false; for (const f of flies) { f.g.visible = false; f.vis = 0; } return; }
+      const ts = now / 1000, air = !!BUGS[kind].air, rise = Math.max(0, heightAt(c.x, c.z)); // on a slope they fly higher
       if (hunt && (air || hunt.stage === 'stalk' || held !== hunt.k)) { // a stem stays where it grows while he lunges at it, and stands a little way off from his chin
         frog.strikePoint(strike); held = hunt.k;
         if (!air) { const b = frog.group.position, dx = strike.x - b.x, dz = strike.z - b.z, d = Math.hypot(dx, dz) || 1; strike.x += (dx / d) * 0.32; strike.z += (dz / d) * 0.32; strike.y -= 0.2; }
       }
       stem.visible = !!hunt && !air && hunt.stage !== 'rest'; if (stem.visible) { const y = heightAt(strike.x, strike.z); stem.position.set(strike.x, y, strike.z); stem.scale.y = Math.max(0.1, strike.y - y + 0.12); }
       crowd.visible = kind === 'swarm';
-      if (crowd.visible) { const c = PLACES.bugpatch, y0 = heightAt(c.x, c.z); for (let i = 0; i < CROWD; i++) { const u = (ts * (0.05 + (i % 7) * 0.006) + i * 0.618) % 1, a = i * 2.4 + ts * 0.4 * (i % 2 ? 1 : -1), r = 0.25 + (i % 9) * 0.13 + u * 1.3; mat.makeTranslation(c.x + Math.cos(a) * r, y0 + 0.05 + u * 4.2 + Math.sin(ts * 5 + i) * 0.05, c.z + Math.sin(a) * r); crowd.setMatrixAt(i, mat); } crowd.instanceMatrix.needsUpdate = true; }
+      if (crowd.visible) { const y0 = heightAt(c.x, c.z); for (let i = 0; i < CROWD; i++) { const u = (ts * (0.05 + (i % 7) * 0.006) + i * 0.618) % 1, a = i * 2.4 + ts * 0.4 * (i % 2 ? 1 : -1), r = 0.25 + (i % 9) * 0.13 + u * 1.3; mat.makeTranslation(c.x + Math.cos(a) * r, y0 + 0.05 + u * 4.2 + Math.sin(ts * 5 + i) * 0.05, c.z + Math.sin(a) * r); crowd.setMatrixAt(i, mat); } crowd.instanceMatrix.needsUpdate = true; }
       for (let i = 0; i < FLIES; i++) {
         const f = flies[i], mine = !!hunt && hunt.fly === i;
         if (f.kind !== kind) dress(f, kind);
         let x, y, z, want = 1, climbing = false;
-        if (air) { ({ x, y, z } = flyAt(i, ts)); } else { ({ x, z } = crawlAt(i, ts)); y = footing(x, z); if (kind === 'crickets' || kind === 'specks') y += Math.max(0, Math.sin(ts * 1.3 + i * 2.2) - 0.86) * (kind === 'specks' ? 1.4 : 2.6); }
+        if (air) { ({ x, y, z } = flyAt(i, ts, c)); y += rise; } else { ({ x, z } = crawlAt(i, ts, c)); y = footing(x, z); if (kind === 'crickets' || kind === 'specks') y += Math.max(0, Math.sin(ts * 1.3 + i * 2.2) - 0.86) * (kind === 'specks' ? 1.4 : 2.6); }
         if (mine && air) {
           const u = hunt.u;
           if (hunt.stage === 'stalk') {
@@ -73,7 +74,7 @@ export function makeFlies(THREE, scene) {
         f.g.visible = f.vis > 0.05;
         f.g.scale.setScalar(Math.max(0.01, f.vis) * (BIG[kind] || 1));
         f.g.position.set(x, y, z);
-        if (!(mine && hunt.stage !== 'rest') || (!air && !climbing)) { const nb = air ? flyAt(i, ts + 0.05) : crawlAt(i, ts + 0.5); ahead.set(nb.x, air ? nb.y : y, nb.z); f.g.lookAt(ahead); }
+        if (!(mine && hunt.stage !== 'rest') || (!air && !climbing)) { const nb = air ? flyAt(i, ts + 0.05, c) : crawlAt(i, ts + 0.5, c); ahead.set(nb.x, air ? nb.y + rise : y, nb.z); f.g.lookAt(ahead); }
         else if (!air) f.g.rotation.set(-Math.PI / 2, 0, 0); // head up the stem
         if (kind === 'worms') f.parts.forEach((o, k) => { o.position.x = Math.sin(k * 0.8 - t * 2.2 + i) * 0.022; });
         const flap = Math.sin(t * (kind === 'moths' ? 24 : 70) + i * 2) * 0.9;
@@ -81,6 +82,15 @@ export function makeFlies(THREE, scene) {
         // a little buzzing wobble
         if (air) f.g.position.y += Math.sin(t * 23 + i) * 0.012;
       }
+  };
+  }
+  const patch = some(), roam = some();
+  return {
+    // now in ms, t in seconds of animation, p the frog's pose, frog the model
+    update(now, t, p, frog) {
+      const hunt = p.use === 'feed' ? p.hunt : null, ok = (k) => (BUGS[k] ? k : 'flies'), b = p.roam ? { kind: ok(p.bugs), x: p.roam.x, z: p.roam.z } : p.bugsOut;
+      patch(now, t, frog, ok(hunt && !p.roam ? p.bugs : p.patch), PLACES.bugpatch, p.roam ? null : hunt);
+      roam(now, t, frog, b ? ok(b.kind) : null, b, p.roam ? hunt : null);
     },
   };
 }
