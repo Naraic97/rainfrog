@@ -1,9 +1,10 @@
 // Things drawn from what they are called: the thing itself and nothing beside it, no ground under it, no scene round it. Whatever anybody has designed for one of these, this is
 // how it looks. Only drawing, the same every time for the same thing. The frog cannot change this file.
+import { foundKind, drawFound } from './found.js?v=20261221zzzzzzzzzv';
 const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
 // when the ball with the island in it was last shaken, so that what is loose inside it is in the air (the page says when)
 export const shaken = { at: 0 };
-export const kindOf = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const is = (re) => re.test(n);
+export const kindOf = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const is = (re) => re.test(n); const f = foundKind(n); if (f) return 'found:' + f;
   if (is(/\bbright red parcel\b/)) return 'parcel';
   if (is(/\bclear ball with a tiny island\b/)) return 'snowball';
   if (is(/^(an? )?(long )?green ribbon$/)) return 'ribbon';
@@ -78,7 +79,7 @@ export const kindOf = (n0) => { const n = String(n0 || '').toLowerCase().trim();
   return null; };
 const CLAY = { wet: '#7d5b47', damp: '#94705a', dry: '#b8977b', baked: '#a65f42' }; // as in pots.js
 export function drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model = null) {
-  const kind = kindOf(name); if (!kind) return null; const g = new THREE.Group();
+  const kind = kindOf(name); if (!kind) return null; if (kind.startsWith('found:')) return drawFound(THREE, kind.slice(6), name, { lump, shadeIt, smooth, branch }); const g = new THREE.Group();
   const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o }), add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
   const stone = (hx, hy, hz, x, y, z, s, color = '#8b8a84', o = {}) => add(shadeIt(THREE, lump(THREE, hx, hy, hz, { amp: 0.05, s, w: 30, h: 18, ...o }), s, 0.07, 0.16), M(color, { roughness: 0.93, vertexColors: true }), x, y, z);
   const cyl = (r, h, n = 36) => new THREE.CylinderGeometry(r, r, h, n), lathe = (pts, n = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n), brass = () => M('#b48c3c', { metalness: 0.75, roughness: 0.36 }), dark = () => M('#2b2a28', { roughness: 0.6 });
@@ -121,7 +122,7 @@ export function drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model 
     const e = at(0.975), hole = add(new THREE.CircleGeometry(e.w * 0.99, 26), M('#241f1b', { side: THREE.DoubleSide }), e.x, e.y, e.z); hole.rotation.y = -e.a; hole.scale.y = 0.92; g.rotation.set(0.5, 0.6, 0); const w = new THREE.Group(); w.add(g); return w;
   }
   if (kind === 'slab') { stone(0.13, 0.15, 0.17, -0.27, 0.14, 0.02, 3, '#8a857c', { k: 2.6 }); stone(0.12, 0.14, 0.15, 0.27, 0.13, -0.02, 8, '#7f7c76', { k: 2.6 }); const s = stone(0.52, 0.055, 0.33, 0, 0.31, 0, 5, '#7d8284', { e: 2.7, k: 3.2, amp: 0.07 }); s.rotation.z = -0.035; return g; }
-  if (kind === 'flatstone') { stone(0.5, 0.09, 0.38, 0, 0.09, 0, /smooth/i.test(name) ? 4 : 11, /smooth/i.test(name) ? '#8f938f' : '#77797b', { e: 2.3, k: 2.5, amp: /smooth/i.test(name) ? 0.025 : 0.07 }); return g; }
+  if (kind === 'flatstone') { if (model && model.chip) return drawFound(THREE, 'chipped', name, { lump, shadeIt, smooth, branch }); stone(0.5, 0.09, 0.38, 0, 0.09, 0, /smooth/i.test(name) ? 4 : 11, /smooth/i.test(name) ? '#8f938f' : '#77797b', { e: 2.3, k: 2.5, amp: /smooth/i.test(name) ? 0.025 : 0.07 }); return g; }
   if (kind === 'roundstone') { stone(0.42, 0.3, 0.38, 0, 0.3, 0, 6, '#8d8a83', { amp: 0.035 }); return g; }
   if (kind === 'cupstone') { const p = [[0.001, 0], [0.16, 0.005], [0.3, 0.07], [0.41, 0.2], [0.45, 0.34], [0.43, 0.38], [0.38, 0.37], [0.33, 0.25], [0.22, 0.16], [0.001, 0.13]], geo = lathe(p), q = geo.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), a = Math.atan2(z, x), k = 1 + 0.035 * Math.sin(a * 2 + 1) + 0.02 * Math.sin(a * 5); q.setXYZ(i, x * k, q.getY(i) * (1 + 0.05 * Math.sin(a * 3)), z * k); } add(shadeIt(THREE, smooth(geo), 3, 0.07, 0.2), M('#85847f', { roughness: 0.93, vertexColors: true, side: THREE.DoubleSide })); return g; }
   if (kind === 'seeds') { // a little heap of them: egg-shaped, no two quite alike

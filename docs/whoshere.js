@@ -1,10 +1,10 @@
 // Who is on the island at this moment, and where: him, Quill, whoever has dropped by, and the owl if it is up in its tree. It goes by the same clock as the island itself,
 // so it says what is really there to be seen. Pressing a name takes the view to them. The frog cannot change this file.
-import { map, svg } from './journey.js?v=20261221zzzzzzzzzt';
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzzt';
-import * as life from './life.js?v=20261221zzzzzzzzzt';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzzt';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzt';
+import { map, svg } from './journey.js?v=20261221zzzzzzzzzv';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzzv';
+import * as life from './life.js?v=20261221zzzzzzzzzv';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzzv';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzv';
 const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow', 'sands', 'mounds', 'antheap'];
 const about = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'a minute' : `${m} minutes`; };
 export function whereabouts(p) {
@@ -24,7 +24,7 @@ export function whoIsHere(live, now) {
 }
 // goes back to the island, with the view on whoever was pressed
 const go = (who) => { const open = document.getElementById('open'), panel = document.getElementById('journal'); if (panel && panel.classList.contains('open') && open) open.click(); window.dispatchEvent(new CustomEvent('rf-follow', { detail: who })); };
-const COLOUR = { frog: '#b98a55', quill: '#6b4a33', owl: '#f0ead8', robin: '#c2502e', mouse: '#8d857a', moth: '#cbb98f', toad: '#6f6a35', snail: '#c79a62', beetle: '#1d1d22', crab: '#5f7a4a', turtle: '#3c4a55', terrapin: '#4c4a2c', heron: '#8fa3b0', hedgehog: '#6b4a33' };
+const COLOUR = { frog: '#b98a55', quill: '#6b4a33', owl: '#f0ead8', robin: '#c2502e', mouse: '#8d857a', moth: '#cbb98f', toad: '#6f6a35', snail: '#c79a62', beetle: '#1d1d22', crab: '#5f7a4a', turtle: '#3c4a55', terrapin: '#4c4a2c', stranger: '#5a4a52', heron: '#8fa3b0', hedgehog: '#6b4a33' };
 // everybody drawn on the map where they really are, with a name beside each that keeps clear of the others
 function people(s, here) {
   for (const g of [...s.querySelectorAll('.who')]) g.remove(); const taken = [...s.querySelectorAll('text')].map((t) => [Number(t.getAttribute('x')), Number(t.getAttribute('y')), t.textContent.length * 0.9]);

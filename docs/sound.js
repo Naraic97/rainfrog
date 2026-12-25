@@ -246,6 +246,9 @@ export function makeSound() {
     },
     play(name, force = false) {
       if ((!enabled && !force) || !ac || playing >= 6) return false;
+      if (name === 'farcall') { // his own kind of call, a very long way off: low, and with the top taken off it by the distance
+        if (!clipBuf.raincall) return false; const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = clipBuf.raincall; f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = 0.55; src.connect(f); f.connect(g); g.connect(master); src.start(ac.currentTime + 0.02); return true;
+      }
       const r = recipes.sounds[name];
       if (!r) return false;
       if (clipBuf[name] && (name === 'wild' || (name === 'raincall' && tuned))) { // the real recording

@@ -1,11 +1,12 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad, an owl, very seldom a crab, and more seldom still a terrapin or a great sea turtle. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzt';
-import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzt';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzzt';
-import { clearSpot, openGround } from './life.js?v=20261221zzzzzzzzzt';
-import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzt';
+import { heightAt, openIsle } from './terrain.js?v=20261221zzzzzzzzzv';
+import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzv';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzzv';
+import { clearSpot, openGround as openHome, ashore } from './life.js?v=20261221zzzzzzzzzv';
+import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzv';
+const openGround = (x, z) => (ashore({ x, z }) ? openIsle(x, z) : openHome(x, z));
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
 const tube = (pts, r, m, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 40, r, 10); if (taper) { const p = g.attributes.position, q = V(), n = 41; for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 11) / (n - 1), a = c.getPointAt(u); q.fromBufferAttribute(p, i).sub(a).multiplyScalar(1 - u * taper).add(a); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); } return new THREE.Mesh(g, m); };
@@ -84,6 +85,24 @@ export const BODY = {
       H.rotation.y = mix(Math.sin(t * 0.3) * 0.12 * (1 - F.still), Math.max(-0.7, Math.min(0.7, k.look || 0)), k.lookK || 0); H.rotation.x = -0.22 * F.glad + 0.12 * F.still; const shut = Math.max(0.6 * F.ease, F.jolt, 0.75 * F.glad * (Math.sin(t * 0.5) > -0.2 ? 1 : 0.2), 0.4 * F.hunch); eyesTo(eyes, blink(t, 0.7) * (1 - 0.8 * shut)); eyes.forEach((e) => { e.position.y = 0.082 - 0.022 * shut; }); // a toad shuts its eyes by drawing them down into its head
     } };
   },
+  // another rain frog: as round and short in the leg as he is, and as down in the mouth, but dark, with a pale mark over the brow
+  stranger() {
+    const g = new THREE.Group(), B = new THREE.Group(); g.add(B); const sk = std(0x5b4a4e, 0.65), dk = std(0x3d3136, 0.7), side = std(0x857078, 0.75), pale = std(0xe6dccb, 0.85), brow = std(0xe9d9a8, 0.8), ey = std(0x15100e, 0.15), lip = std(0x2a1d20, 0.6), R = 0.47, on = (x, y, k = 1) => V(x, R + y, Math.sqrt(Math.max(0, 1 - (x / (R * 1.07)) ** 2 - (y / (R * 0.94)) ** 2)) * R * k);
+    B.add(ball(R, sk, 0, R, 0, [1.07, 0.94, 1], 1.025), ball(R * 0.93, pale, 0, R - 0.085, 0.052, [0.98, 0.8, 0.97], 0), ball(R * 0.9, side, 0, R - 0.03, -0.01, [1.135, 0.72, 1.0], 0));
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, e = 0.42 + ((i * 0.618) % 1) * 1.0, x = Math.cos(a) * Math.cos(e), z = Math.sin(a) * Math.cos(e); if (z > 0.35 && e < 1.05) continue; const b = ball(0.03 + ((i * 7) % 5) * 0.009, dk, x * R * 1.058, R + Math.sin(e) * R * 0.93, z * R * 0.988, [1, 0.16, 1], 0); b.quaternion.setFromUnitVectors(V(0, 1, 0), V(x / 1.07, Math.sin(e) / 0.94, z).normalize()); B.add(b); } // darker spots over the back
+    const eyes = []; for (const s of [1, -1]) { const e = new THREE.Group(), q = on(s * 0.18, 0.18); e.position.set(q.x * 0.95, q.y - 0.01, q.z * 0.885); e.add(ball(0.092, std(0xf4efe6, 0.3), 0, 0, -0.018), ball(0.07, ey, 0, 0, 0.03, [1, 1, 1], 0), ball(0.017, std(0xffffff, 0.2), 0.024, 0.028, 0.092, [1, 1, 0.6], 0)); B.add(e); eyes.push(e); B.add(ball(0.008, lip, s * 0.034, R + 0.055, on(0.034, 0.055).z, [1, 1, 0.5], 0)); }
+    B.add(tube([on(-0.21, 0.3, 0.99), on(-0.1, 0.34, 0.985), on(0, 0.32, 0.985), on(0.1, 0.34, 0.985), on(0.21, 0.3, 0.99)], 0.026, brow)); // the mark it is known by
+    B.add(tube([on(-0.17, -0.07, 1.012), on(-0.09, -0.02, 1.012), on(0, -0.005, 1.012), on(0.09, -0.02, 1.012), on(0.17, -0.07, 1.012)], 0.0095, lip)); const th = ball(0.13, pale, 0, R - 0.13, R * 0.8, [1.25, 0.7, 0.72], 0); B.add(th);
+    const arms = [1, -1].map((s) => { const a = new THREE.Group(); a.position.set(s * R * 0.93, R * 0.95, 0.15); const u = ball(0.115, sk, s * 0.015, -0.14, 0, [0.58, 1.45, 0.7]); u.rotation.z = s * 0.2; a.add(u, ball(0.062, side, s * 0.035, -0.31, 0.05, [1, 0.7, 1.15], 0)); for (const k of [-1, 0, 1]) a.add(ball(0.026, side, s * 0.035 + k * 0.04, -0.318, 0.108 + (k ? 0 : 0.012), [0.85, 0.75, 1.5], 0)); B.add(a); return a; });
+    const feet = [1, -1].map((s) => { const f = new THREE.Group(); f.position.set(s * 0.25, 0.04, 0.2); f.add(ball(0.1, side, 0, 0, 0.02, [1, 0.45, 1.35])); for (const k of [-1, 0, 1]) f.add(ball(0.035, side, k * 0.062, -0.005, 0.145, [0.9, 0.7, 1.4], 0)); g.add(f); return f; });
+    return { g, tick(t, k) {
+      const F = k.f || NONE, step = Math.sin(t * 6), big = F.wary * (1 - F.jolt), low = Math.max(F.hunch * 0.6, F.jolt); // it walks, one foot and then the other. Rain frogs do not hop. Not sure of somebody, it blows itself up
+      feet.forEach((f, i) => { const u = (i ? -1 : 1) * step * k.go; f.position.y = 0.04 + Math.max(0, u) * 0.06; f.position.z = 0.2 + u * 0.06; }); B.rotation.z = step * 0.07 * k.go; B.position.y = 0.02 + Math.abs(step) * 0.015 * k.go - 0.03 * low; const breath = Math.sin(t * 1.7) * 0.012;
+      B.scale.set(1 + 0.11 * big + 0.03 * low, (1 + breath) * (1 + 0.1 * big - 0.08 * low), 1 + 0.09 * big); B.rotation.y = Math.max(-0.5, Math.min(0.5, k.look || 0)) * (k.lookK || 0) * (1 - k.go); B.rotation.x = -0.1 * F.glad - (k.sing ? 0.08 : 0);
+      const beat = k.sing && t % 4 < 1.5 ? Math.max(0, Math.sin(((t % 4) / 0.5) * Math.PI * 2)) : 0; th.scale.set(1.25 + beat * 0.45, 0.7 + beat * 0.6, 0.72 + beat * 0.7); arms.forEach((a, i) => { a.rotation.x = (i ? 1 : -1) * step * 0.3 * k.go; a.rotation.z = (i ? -1 : 1) * 0.18 * big; });
+      eyesTo(eyes, blink(t, 0.6) * (1 - 0.7 * Math.max(F.ease * 0.6, F.glad * 0.8, F.jolt)));
+    } };
+  },
   // a mitten crab: a broad back with a frown in it, a brush of dark fur round each claw, and one claw bigger than the other
   crab() {
     const g = new THREE.Group(), B = new THREE.Group(); B.position.y = 0.17; g.add(B); const sh = std(0x7c7a4c, 0.6), dk = std(0x55532f, 0.7), pale = std(0xd8cda4, 0.7), fur = std(0x4a3523, 1), tip = std(0xf0e7cf, 0.5), blk = std(0x14100c, 0.2), up = (x, z) => 0.0988 * Math.sqrt(Math.max(0, 1 - (x / 0.2128) ** 2 - (z / 0.1862) ** 2));
@@ -134,7 +153,7 @@ export const BODY = {
   },
 };
 // how far each goes from where it settled, and how it goes about it
-const GAIT = { snail: [0.7, 0.012], moth: [1.2, 0.5], robin: [1.5, 0.23], beetle: [1.0, 0.11], mouse: [1.4, 0.2], toad: [0.6, 0.05], crab: [0.5, 0.09], turtle: [0.35, 0.03], terrapin: [0.25, 0.04] };
+const GAIT = { snail: [0.7, 0.012], moth: [1.2, 0.5], robin: [1.5, 0.23], beetle: [1.0, 0.11], mouse: [1.4, 0.2], toad: [0.6, 0.05], crab: [0.5, 0.09], turtle: [0.35, 0.03], stranger: [0.8, 0.09], terrapin: [0.25, 0.04] };
 export function makeVisitors(scene, life) {
   const stance = makeStance(THREE);
   let owl = null, turn = 0; const out = { owl: null, group: null, kind: null, x: 0, z: 0, yaw: 0 };
@@ -152,13 +171,13 @@ export function makeVisitors(scene, life) {
       const [reach, sp] = GAIT[v.kind], leg = Math.floor(now / 14000), r = (k) => life.rnd(seed, leg * 60000, 900 + k), a = r(1) * 6.283, d = Math.sqrt(r(2)) * reach, P = passage(v, now), dist = (p) => (p ? Math.hypot(p.x - cur.x, p.z - cur.z) : Infinity), frogD = dist(frog), met = frogD < 1.9, bond = (e.bonds || {})[v.kind] || 0;
       const F = feelOf(v.kind, { bond, frogD, frogMoving: !!(frog && frog.moving), heronD: dist(e.heron), clap: e.thunderAt ? now - e.thunderAt : -1, wet: e.wet, tempC: e.tempC }); ease(cur, F, dt); const eyeOn = watching({ x: cur.x, z: cur.z, frog, quill: e.quill, heron: e.heron, leaving: P.leaving }, t); sight(cur, eyeOn, t, dt);
       let tx = cur.at.x + Math.cos(a) * d, tz = cur.at.z + Math.sin(a) * d; const aside = (n) => { const u = n / (frogD || 1), x = frog.x + (cur.x - frog.x) * u, z = frog.z + (cur.z - frog.z) * u; if (openGround(x, z)) { tx = x; tz = z; return true; } return false; }, frozen = F.still > 0.4 || F.jolt > 0;
-      const big = v.kind === 'turtle' || v.kind === 'terrapin', back = !frozen && !big && frog && frogD < 1.7 && F.wary > 0.3 && aside(2.1), beside = !frozen && !back && !P.off && frog && !frog.moving && bond >= 50 && frogD < 3.2 && frogD > 1.45 && v.kind !== 'moth' && !big && aside(1.4); // it makes room for somebody it does not know, and comes and sits by a friend
+      const big = v.kind === 'turtle' || v.kind === 'terrapin', back = !frozen && !big && frog && ((frogD < 1.7 && F.wary > 0.3 && aside(2.1)) || (v.isle && frogD < 1.6 && aside(1.85))), beside = !frozen && !back && !P.off && frog && !frog.moving && bond >= 50 && frogD < 3.2 && frogD > 1.45 && v.kind !== 'moth' && !big && aside(v.isle ? 1.68 : 1.4); // it makes room for somebody it does not know, and comes and sits by a friend
       if (P.off > 0) { const w = v.from ?? (v.start % 628) / 100, away = P.off * (v.far ?? Math.min(3.2, sp * (v.kind === 'mouse' ? 38 : 19))), x = cur.at.x + Math.cos(w) * away, z = cur.at.z + Math.sin(w) * away; if (flies(v.kind) || Number.isFinite(v.from) || openGround(x, z)) { tx = x; tz = z; } if (!P.going && !cur.come) { cur.x = tx; cur.z = tz; } } cur.come = true;
       const dx = tx - cur.x, dz = tz - cur.z, far = Math.hypot(dx, dz), go = far > 0.05 && !frozen && (back || beside || P.off > 0 || !(met && v.kind !== 'moth')) && !P.leaving && !(v.kind === 'moth' && F.hunch > 0.5 && !P.off);
       if (far > 6) { cur.x = tx; cur.z = tz; } else if (go) { const s = Math.min(far, sp * 2.4 * dt * (v.kind === 'mouse' || v.kind === 'turtle' ? 2 : 1) * (P.off > 0 && flies(v.kind) ? 2 : 1)); cur.x += (dx / far) * s; cur.z += (dz / far) * s; }
       const toFrog = frog && Math.atan2(frog.x - cur.x, frog.z - cur.z), want = (back || (P.leaving && frogD < 6) || (met && !P.off)) && frog ? toFrog : go ? Math.atan2(dx, dz) + (v.kind === 'crab' ? Math.PI / 2 : 0) : cur.yaw; if (!frozen) cur.yaw += Math.atan2(Math.sin(want - cur.yaw), Math.cos(want - cur.yaw)) * Math.min(1, dt * (v.kind === 'snail' ? 0.8 : v.kind === 'turtle' ? 0.5 : 5)); cur.go += ((go ? 1 : 0) - cur.go) * Math.min(1, dt * 6); cur.shy += ((met && frog.moving && bond < 50 ? 0.8 : 0) - cur.shy) * Math.min(1, dt * 1.5);
       const y = standAt(cur.x, cur.z); cur.b.g.position.set(cur.x, y, cur.z); stance.lean(cur.b.g, cur.yaw, v.kind === 'moth' ? { x: 0, z: 0 } : slopeAt(cur.x, cur.z, 0.2), 0.9); cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * P.size));
-      cur.b.tick(t, { go: cur.go, shy: cur.shy, f: cur.f, look: cur.look, lookK: cur.lookK, off: flies(v.kind) ? P.off : 0, rest: v.kind === 'moth' && !P.off && (F.hunch > 0.5 || r(3) < 0.3) && cur.go < 0.2, sing: !frozen && F.hunch < 0.5 && ((v.kind === 'robin' && r(4) < 0.35) || (v.kind === 'toad' && r(4) < 0.25)) });
+      cur.b.tick(t, { go: cur.go, shy: cur.shy, f: cur.f, look: cur.look, lookK: cur.lookK, off: flies(v.kind) ? P.off : 0, rest: v.kind === 'moth' && !P.off && (F.hunch > 0.5 || r(3) < 0.3) && cur.go < 0.2, sing: !frozen && F.hunch < 0.5 && ((v.kind === 'robin' && r(4) < 0.35) || (['toad', 'stranger'].includes(v.kind) && r(4) < 0.25)) });
       o.group = cur.b.g; o.kind = v.kind; o.x = cur.x; o.z = cur.z; o.yaw = cur.yaw; o.moving = go; o.flying = P.off > 0 && flies(v.kind); return v;
     } finally { bodies.set(o, cur); }
   }

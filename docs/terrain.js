@@ -1,6 +1,6 @@
 // The shape of the island's ground. Pure maths, shared by the page, the Worker and the frog's own scenery,
 // so everything that sits on the ground agrees about how high the ground is.
-import { PLACES, CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzt';
+import { PLACES, CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzv';
 
 export const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -138,3 +138,6 @@ export const seaAt = (t) => SEA_Y - 0.04 + 0.2 * tideAt(t); // how high the sea 
 export const MARSH_POOLS = [[-2.6, -1.2, 1.25], [2.4, -1.7, 0.95], [-1.5, 2.1, 1.05], [2.9, 1.5, 1.35], [-4.6, 0.9, 0.8], [0.4, -3.6, 0.8]].map(([x, z, r]) => ({ x: PLACES.marsh.x + x, z: PLACES.marsh.z + z, r }));
 export const inWater = (x, z) => Math.hypot(x - POND.x, z - POND.z) < POND.r - 0.35 && heightAt(x, z) < WATER_Y + 0.05;
 export const nearWater = (x, z, m = 1.2) => Math.hypot(x - POND.x, z - POND.z) < POND.r + m;
+// over there: the hole that somebody has dug under the canes, and where there is room to stand
+export const FAR_HOLE = { x: 80, z: 14 };
+export const openIsle = (x, z) => { const h = heightAt(x, z), clear = (p, r) => Math.hypot(x - p.x, z - p.z) > r; return !clear(ISLE, 11.5) && h > 0 && h < 1 && HOT_POOLS.every((p) => clear(p, p.r + 0.7)) && clear(COLD_POOL, COLD_POOL.r + 0.7) && clear(FAR_HOLE, 1) && clear(PLACES.hollow, 3.4) && clear(PLACES.mounds, 3); };

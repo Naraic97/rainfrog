@@ -1,12 +1,12 @@
 // The land over the water, and what he goes there on. From home there is nothing to be seen of it, but for a low grey line on a few very clear days. The rest is only
 // built when somebody comes near it. Fixed scenery from fixed numbers, drawn in batches. The frog cannot change this file.
-import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzt';
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzt';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzt';
-import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzt';
-import { addSolids } from './solid.js?v=20261221zzzzzzzzzt';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzt';
-import { heightAt, SEA_Y, seaAt, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzzt';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzv';
+import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzv';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzv';
+import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzv';
+import { addSolids } from './solid.js?v=20261221zzzzzzzzzv';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzv';
+import { heightAt, SEA_Y, seaAt, CONE, HOT_POOLS, COLD_POOL, FAR_HOLE } from './terrain.js?v=20261221zzzzzzzzzv';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const dice = (s) => { let a = s; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // the cave opens toward the middle of the land and the pools
@@ -43,7 +43,7 @@ function build(THREE, scene, sky) {
   scene.add(G);
   const batch = (geo, mat, list) => { if (!list.length) return null; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((t, i) => { m.compose(v.set(t.x, t.y, t.z), q.setFromEuler(e.set(t.rx || 0, t.ry || 0, t.rz || 0, 'YXZ')), s.set(t.sx, t.sy ?? t.sx, t.sz ?? t.sx)); im.setMatrixAt(i, m); if (t.c !== undefined) im.setColorAt(i, col.set(t.c)); }); im.computeBoundingSphere(); G.add(im); return im; };
   const ring = (n, p, r0, r1, f) => { const out = []; for (let i = 0; i < n; i++) { const a = rand() * 6.283, r = Math.sqrt(r0 * r0 + rand() * (r1 * r1 - r0 * r0)), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, t = HOT_POOLS.some((w) => near(x, z, w) < w.r + 0.4) ? null : f(x, z, heightAt(x, z), r); if (t) out.push(...[].concat(t)); } return out; };
-  const clear = (x, z, pad = 1.5) => Object.values(P).every((p) => !p.isle || near(x, z, p) > pad) && HOT_POOLS.every((h) => near(x, z, h) > h.r + 0.45) && near(x, z, COLD_POOL) > COLD_POOL.r + 0.4 && near(x, z, HOLLOW) > 2.9;
+  const clear = (x, z, pad = 1.5) => near(x, z, FAR_HOLE) > 1.6 && Object.values(P).every((p) => !p.isle || near(x, z, p) > pad) && HOT_POOLS.every((h) => near(x, z, h) > h.r + 0.45) && near(x, z, COLD_POOL) > COLD_POOL.r + 0.4 && near(x, z, HOLLOW) > 2.9;
   G.add(groundOf(THREE));
   // ---- the sea on this side ----
   const sea = new THREE.Mesh(waterDisc(THREE, ISLE.x, ISLE.z, SEA_Y, 9, 90, (x, z) => heightAt(x, z) - 0.9 * ease(15.5, 23, Math.hypot(x - ISLE.x, z - ISLE.z)), 200, 90), waterMaterial(THREE, { sky, shallow: 0x7fc6c0, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.75, tide: true })); G.userData.sea = sea; sea.position.set(ISLE.x, SEA_Y, ISLE.z); G.add(sea);
@@ -140,6 +140,11 @@ function build(THREE, scene, sky) {
     const mk = new THREE.BoxGeometry(0.022, 0.15, 0.02), chalk = std(0xd8d3c4), rows = [15, 15, 12]; rows.forEach((n, r) => { for (let i = 0; i < n; i++) { const a = Math.PI - 0.62 + i * 0.052 + Math.floor(i / 5) * 0.07, y = 1.12 - r * 0.24, R = Math.sqrt(Math.max(0.1, HOLLOW.r ** 2 - (y / 1.06) ** 2)) * 0.955, k = new THREE.Mesh(mk, chalk); k.position.set(Math.cos(a) * R, y + 0.1, Math.sin(a) * R); k.rotation.set(0, -a, (i % 3 - 1) * 0.08); k.rotation.order = 'YXZ'; marks.push(k); cave.add(k); } }); }
   // a thin white fur of needles, low down on the driest part of the wall, clear of the marks
   { const tuft = new THREE.ConeGeometry(0.011, 0.11, 4), white = std(0xf1f0ea, { roughness: 0.5 }), n = 420, fur = new THREE.InstancedMesh(tuft, white, n), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { const c = i % 6, u = Math.sqrt(rand()) * (0.16 + (c % 3) * 0.06), v = rand() * 6.283, a = Math.PI + 0.5 + c * 0.14 + Math.cos(v) * u, y = 0.42 + (c % 2) * 0.16 + Math.sin(v) * u * 0.9, R = Math.sqrt(Math.max(0.1, HOLLOW.r ** 2 - (y / 1.06) ** 2)) * 0.965; o.position.set(Math.cos(a) * R, y, Math.sin(a) * R); o.rotation.set(rand() * 0.8 - 0.4, -a, 1.5708 + rand() * 0.7 - 0.35, 'YXZ'); o.scale.setScalar(0.6 + rand() * 0.8); o.updateMatrix(); fur.setMatrixAt(i, o.matrix); } marks.push(fur); cave.add(fur); }
+  // ---- a round hole in the soft earth under the canes, with the earth thrown out behind it. Somebody lives in it (worker/src/farfrog.js) ----
+  { const y = (x, z) => heightAt(FAR_HOLE.x + x, FAR_HOLE.z + z), H0 = new THREE.Group(), soil = std(0x5a4433), dry = std(0x725a42), clod = new THREE.IcosahedronGeometry(1, 1); H0.position.set(FAR_HOLE.x, 0, FAR_HOLE.z); G.add(H0);
+    const pit = new THREE.Mesh(new THREE.CircleGeometry(0.5, 30), new THREE.MeshBasicMaterial({ color: 0x120c09 })); pit.rotation.x = -Math.PI / 2 + 0.3; pit.position.set(0, y(0, 0) + 0.2, 0); H0.add(pit);
+    for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283, back = Math.max(0, -Math.sin(a)), b = new THREE.Mesh(clod, i % 3 ? soil : dry), r = 0.53 + 0.04 * Math.sin(i * 5); b.position.set(Math.cos(a) * r, y(Math.cos(a) * r, Math.sin(a) * r) + 0.03 + back * 0.24, Math.sin(a) * r); b.scale.set(0.12 + 0.03 * Math.sin(i * 3.1), 0.09 + back * 0.11, 0.12); b.rotation.set(i, i * 2.1, 0); H0.add(b); }
+    for (let i = 0; i < 60; i++) { const a = -Math.PI / 2 + (rand() - 0.5) * 1.5, r = 0.7 + rand() * rand() * 1.3, x = Math.cos(a) * r, z = Math.sin(a) * r, b = new THREE.Mesh(clod, i % 2 ? soil : dry), s = 0.03 + rand() * 0.06 * (2.2 - r); b.position.set(x, y(x, z) + 0.01, z); b.scale.set(s, s * 0.7, s); H0.add(b); } }
   // ---- a small dark lizard. It keeps still until it does not ----
   const liz = new THREE.Group(); { const M = std(0x2f3a3c, { roughness: 0.5 }), T = std(0x2f7f97, { roughness: 0.4 }), b = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.2, 4, 10), M); b.rotation.x = Math.PI / 2; b.scale.z = 0.8; b.position.y = 0.07; const h = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), M); h.scale.set(0.85, 0.7, 1.35); h.position.set(0, 0.095, 0.2); const tail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.065, -0.12), new THREE.Vector3(0.03, 0.045, -0.28), new THREE.Vector3(-0.03, 0.03, -0.44), new THREE.Vector3(0.05, 0.02, -0.58)]), 14, 0.022, 6), T); liz.add(b, h, tail); for (const [x, z] of [[1, 0.1], [-1, 0.1], [1, -0.09], [-1, -0.09]]) { const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.09, 3, 5), M); l.rotation.z = x * 1.15; l.position.set(x * 0.085, 0.04, z); liz.add(l); } for (const x of [1, -1]) { const y = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 5), std(0xf0c33c, { roughness: 0.2 })); y.position.set(x * 0.043, 0.115, 0.225); liz.add(y); } liz.scale.setScalar(1.35); G.add(liz); }
   const spots = [[-1.8, -4.4], [-10, 0.4], [-1.5, 5.6], [8.1, 1.7], [3.2, 7.4], [-6.6, 5.2]].map(([x, z]) => ({ x: ISLE.x + x, z: ISLE.z + z })); const L = { i: 0, from: spots[0], u: 1, t0: 0 };

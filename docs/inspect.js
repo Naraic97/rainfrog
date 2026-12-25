@@ -1,17 +1,17 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzzt';
-import { growth } from './growth.js?v=20261221zzzzzzzzzt';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzt';
+import * as life from './life.js?v=20261221zzzzzzzzzv';
+import { growth } from './growth.js?v=20261221zzzzzzzzzv';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzv';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzt';
-import { treeById } from './trees.js?v=20261221zzzzzzzzzt';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzt';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzt';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzt';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzzt';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzt';
-import { paint } from './art.js?v=20261221zzzzzzzzzt';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzv';
+import { treeById } from './trees.js?v=20261221zzzzzzzzzv';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzv';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzv';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzv';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzzv';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzv';
+import { paint } from './art.js?v=20261221zzzzzzzzzv';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -52,7 +52,7 @@ const woodRows = (o, L) => { const x = (L.woods || []).find((q) => q.id === o.wo
 function itemInfo(id, L) {
   const rows = [], now = [], lies = (L.out || []).find((x) => x.id === id), mine = lies ? null : (L.pack || []).find((x) => x.id === id), kept = lies || mine ? null : ((L.workshop && L.workshop.items) || []).find((x) => x.id === id), o = lies || mine || kept; if (!o) return { title: 'Something small', now: ['It has gone from here.'], rows, single: true };
   const told = !!(o.src && o.src.by && o.src.by !== 'unknown'); const plain = noteParts(o).plain; if (plain) now.push(cap(plain)); if (o.now && !(o.feel && (o.now === o.feel.dry || o.now === `${o.feel.dry} and light`))) now.push(`Right now it is ${o.now}.`); now.push(o.madeOf && o.madeOf.how ? o.madeOf.how : told ? cap(`${fromWhom(o.src, L)}.`) : ''); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
-  if (lies) now.push(o.why ? `Why it is here: ${o.why}` : o.home ? `It is ${o.place || 'in the burrow'}. He has not said why he keeps it here.` : o.place ? `It is lying ${o.place}.` : ''); else if (kept) now.push({ bench: 'It is on his workbench.', shelf: 'It is on a shelf in the workshop.', offered: 'It is waiting at the shrine. He has not made up his mind about it.' }[kept.where] || ''); else now.push('He is carrying it with him.');
+  if (lies) now.push(o.why ? `Why it is here: ${o.why}` : o.home ? `It is ${o.place || 'in the burrow'}. He has not said why he keeps it here.` : o.place ? `It is lying ${o.place}.` : /^q\d+-/.test(id) ? '' : 'It is lying on the ground. He has not picked it up yet.'); else if (kept) now.push({ bench: 'It is on his workbench.', shelf: 'It is on a shelf in the workshop.', offered: 'It is waiting at the shrine. He has not made up his mind about it.' }[kept.where] || ''); else now.push('He is carrying it with him.');
   if (o.full) now.push('There is something in it.'); if (o.leftAt) rows.push([o.leftAt, `${/^where\b/.test(o.place || '') ? 'laid' : 'put'} it ${o.place || (o.home ? 'in the burrow' : 'down here')}`]); const key = String(o.name || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').slice(0, 16);
   // what he tried with it comes with what came of it, whatever he called it at the time. Reaching for it is left out, since he is said to have picked it up
   for (const e of (L.events || [])) { const l = String(e.label || ''), tried = /^tried /.test(l) && ((e.ids || []).includes(id) || (e.t === o.lastUsedAt && !e.ids)); if (tried || (key.length > 3 && l.toLowerCase().includes(key) && !/^picking up /.test(l))) rows.push([e.t, `${l.replace(/^tried I (?:mean|want) to /, 'tried to ').replace(/\byou put\b/g, 'he put').replace(/\b(?:your|my)\b/g, 'his').replace(/\bme\b/g, 'him')}${tried && e.text ? `. ${e.text}` : ''}`]); } rows.sort((a, b) => b[0] - a[0]); const saw = noticed(o, rows.slice(0, 7).map((x) => x[1])); if (saw) now.push(`What he noticed: “${saw}”`); if (o.chose) now.push(`Why he picked what he did: “${o.chose}”`); for (const j of o.joins || []) now.push(`${cap(j.name)}: ${j.text}${j.now && j.now !== 'firm' ? `. It is ${j.now} now` : ''}.`); return { title: cap(o.feel && /damp|soaked/.test(o.feel.dry) ? String(o.name).replace(/\bcrisp /i, '') : o.name), model: (o.model && o.model.parts) || isNamed(o.name) ? { key: id, name: o.name, model: o.model } : null, back: kept && kept.where !== 'offered' ? ['place:workshop', 'everything in the workshop'] : null, now: now.filter(Boolean), facts: [['Made of', o.madeOf && o.madeOf.what], ['How dry', o.feel && o.feel.dry], ['Hard or soft', o.feel && o.feel.hard], ...(o.feel ? woodRows(o, L) : [])].filter(([, v]) => v), rows: rows.slice(0, 7), single: true };
@@ -216,10 +216,11 @@ function draw() {
     else if (mode === 'place:burrow') body.append(el('p', 'quiet', 'Nothing is in here yet but him.'));
     if (t.back) chips(body, [[t.back[0], `‹ ${t.back[1]}`]]);
     const who1 = (live && live.name) || 'Mizzle', who2 = (live && live.quill && live.quill.name) || 'Quill';
-    for (const [name, list, none] of [[who1, t.rows, t.single ? 'Nothing more has been written down about it.' : 'Nothing much has happened here lately.'], ...(t.single ? [] : [[who2, t.quill || [], 'Has not been here lately.']])]) {
+    for (const [name, list, none] of [[who1, t.rows, 'Nothing much has happened here lately.'], ...(t.single ? [] : [[who2, t.quill || [], 'Has not been here lately.']])]) {
+      if (t.single && !list.length) continue; // nothing to tell is not worth a line
       body.append(el('h4', '', name));
       if (name === who1 && t.his) body.append(el('p', '', t.his)); else if (!list.length) body.append(el('p', 'quiet', none));
-      for (const [at, text] of list) { const r = el('div', 'arow'); r.append(el('span', 'when', ago(at)), el('span', 'what', clip(text, 420))); body.append(r); }
+      for (const [at, text] of list) { const r = el('div', 'arow'); r.append(el('span', 'when', ago(at)), el('span', 'what', clip(String(text || '').replace(/ set out on the island to \./g, '.'), 420))); body.append(r); }
     }
   } else if (mode === 'frog') {
     const f = frogInfo();

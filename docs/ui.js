@@ -1,25 +1,25 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzt';
-import { makeSound } from './sound.js?v=20261221zzzzzzzzzt';
-import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzt';
-import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzzt';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzzt';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzzt';
-import { dialText } from './dial.js?v=20261221zzzzzzzzzt';
-import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzzt';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzzt';
-import { renderArt } from './art.js?v=20261221zzzzzzzzzt';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzzt';
-import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzzt';
-import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzzt';
-import { mentions } from './named.js?v=20261221zzzzzzzzzt';
-import { renderSkills } from './skills.js?v=20261221zzzzzzzzzt';
-import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzzt';
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzzt';
-import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzzt';
-import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzzt';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzt';
+import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzv';
+import { makeSound } from './sound.js?v=20261221zzzzzzzzzv';
+import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzv';
+import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzzv';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzzv';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzzv';
+import { dialText } from './dial.js?v=20261221zzzzzzzzzv';
+import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzzv';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzzv';
+import { renderArt } from './art.js?v=20261221zzzzzzzzzv';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzzv';
+import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzzv';
+import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzzv';
+import { mentions } from './named.js?v=20261221zzzzzzzzzv';
+import { renderSkills } from './skills.js?v=20261221zzzzzzzzzv';
+import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzzv';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzzv';
+import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzzv';
+import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzzv';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzv';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -229,7 +229,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
+const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
 
 function renderLife() {
   view.replaceChildren();
@@ -250,7 +250,7 @@ function renderLife() {
       const row = el('div', 'logrow ' + e.kind), body = el('div', 'what'), said = el('span', e.kind === 'thought' || e.kind === 'say' ? 'q' : '', e.text); row.append(el('span', 'when', at(e.t)));
       body.append(said); { const m = longText(el, said, `log|${e.t}|${e.kind}`); if (m) body.append(m); } if (e.more) body.append(el('small', 'quiet', e.more));
       nth += 1; const things = thingsIn(`${e.text} ${e.more || ''}`, /^(make|workshop|touch|work|weathered)$/.test(e.kind)).filter((t) => !(nth - shown.get(t.who) < 8)); for (const t of things) shown.set(t.who, nth); if (things.length) body.append(saidThings(live || {}, el, things, toThing));
-      { const sc = ((live && live.scenes) || []).find((x) => Math.abs(x.at - e.t) < 1500); if (sc && /^tried\b/i.test(e.text)) { const b = el('button', 'more', 'Watch it'); b.type = 'button'; b.dataset.key = `watch|${e.t}`; b.addEventListener('click', async () => { b.disabled = true; try { const { watch } = await import('./watch.js?v=20261221zzzzzzzzzt'); if (!watch(sc, at(e.t))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); body.append(b); } }
+      { const sc = ((live && live.scenes) || []).find((x) => Math.abs(x.at - e.t) < 1500); if (sc && /^tried\b/i.test(e.text)) { const b = el('button', 'more', 'Watch it'); b.type = 'button'; b.dataset.key = `watch|${e.t}`; b.addEventListener('click', async () => { b.disabled = true; try { const { watch } = await import('./watch.js?v=20261221zzzzzzzzzv'); if (!watch(sc, at(e.t))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); body.append(b); } }
       row.append(el('span', 'badge', KIND_LABEL[e.kind] ? KIND_LABEL[e.kind].charAt(0).toUpperCase() + KIND_LABEL[e.kind].slice(1) : ''), body); return row;
     }), n === 0, `${kept.length} thing${kept.length === 1 ? '' : 's'}`));
   });
@@ -465,7 +465,7 @@ let cafeTyper = 0;
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
-  buttonSounds(live);
+  buttonSounds(live); farSounds(live);
   // a name it chose live shows straight away
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
@@ -507,6 +507,9 @@ function buttonSounds(d) {
     if (sound.enabled) sound.play('wild');
   } catch {}
 }
+// the call that comes over the sea on a rare still night: the same recording as his own voice, a very long way off
+let farSeen = null;
+function farSounds(d) { const at = (d.far && d.far.calledAt) || 0; if (farSeen !== null && at > farSeen && Date.now() - at < 10 * 60_000 && sound.enabled) sound.play('farcall'); farSeen = at; }
 let lastMode = null, lastRain = 0;
 wireMusic(sound);
 window.addEventListener('frog-say', () => sound.trigger('say'));
