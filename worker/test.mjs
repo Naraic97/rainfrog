@@ -5452,6 +5452,18 @@ test('at home he stays on his bed whatever he is at, and leaves it only to go so
   for (const mode of ['sit', 'nap', 'tinker', 'talk', 'think', 'look', 'dig']) assert.equal(at(mode), true, mode);
   assert.equal(at('walk'), false); assert.equal(at('place', { hold: 'h1' }), false); assert.equal(at('tinker', { x: H.x - H.ox * 1.5, z: H.z - H.oz * 1.5 }), false); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sit' }, bed, H, false), false, 'with nothing laid there he sits where he is'); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sleep', sleeping: true }, bed, H, false), true);
 });
+test('what grows has a card for the people who watch, and he is told nothing of it', async () => {
+  const { PLANTS, plantsPublic } = await import('./src/plantcards.js'), { plantAt, treeSpots } = await import('../docs/plantspots.js'), { TREES } = await import('../docs/trees.js'), THREE = await import('../docs/vendor/three.min.js'), fs = await import('node:fs');
+  for (const [id, p] of Object.entries(PLANTS)) { assert.ok(p.name && p.about && p.good.length, id); new RegExp(p.words, 'i'); }
+  const m = { ...brain.emptyMind(T0), started: T0 }, P = plantsPublic(m, Date.UTC(2026, 9, 10)), W = plantsPublic(m, Date.UTC(2026, 5, 20)); assert.ok(P.boughs.oak.includes('acorns')); assert.ok(!W.boughs.oak); assert.ok(W.boughs.lime.includes('pale yellow flowers'));
+  assert.match(plantsPublic({ ...m, stungAt: T0 }, T0).kinds.nettle.his, /stung/); assert.ok(brain.publicState({ ...life.initialState(T0, 1337), t: T0, act: null, queue: [] }, m, T0).plants.kinds.nettle);
+  // docs/ is what he can read, and none of it stands there
+  const docs = fs.readdirSync(new URL('../docs/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')).join('\n'); for (const p of Object.values(PLANTS)) for (const x of [...p.good, ...p.bad]) assert.ok(!docs.includes(x), x);
+  // pointed at from close by, a tree is found; a small plant in front of it is found first; a felled one is only its stump
+  const t = TREES.find((x) => x.kind === 'birch'), V = new THREE.Vector3(), U = new THREE.Vector3(), ray = (h) => new THREE.Ray(new THREE.Vector3(t.x + 2, t.y + h, t.z), new THREE.Vector3(-1, 0, 0));
+  const mine = (s) => treeSpots(s).filter((x) => x.id === `plant:tree:${t.id}`); assert.equal(plantAt(ray(0.9), mine({}), V, U).who, `plant:tree:${t.id}`); assert.equal(plantAt(ray(0.9), mine({ [t.id]: { down: 1 } }), V, U), null);
+  assert.equal(plantAt(ray(0.9), [...mine({}), { id: 'plant:nettle', x: t.x + 0.8, y: t.y + 0.4, z: t.z, h: 0.9, r: 0.17 }], V, U).who, 'plant:nettle');
+});
 
 test('what lies and grows on the island runs out where he takes it, and comes back only by what would bring it', async () => {
   const S = await import('./src/stock.js'), H = 3600_000, m0 = brain.emptyMind(T0), calm = { kind: 'clear', windKmh: 8, tempC: 10 }, rough = { kind: 'storm', windKmh: 45, tempC: 10 };
