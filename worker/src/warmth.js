@@ -7,7 +7,7 @@ import { isSick } from './fungi.js';
 import { forHome, upSoFar } from './shelter.js';
 import { leeOf, tight, ovenWarm } from './mud.js';
 import { keptOff } from './thatch.js';
-import { underHim } from './bedding.js';
+import { underHim, wetUnder } from './bedding.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
 export function feel(sim, m, now) {
@@ -49,7 +49,7 @@ export function warmthLines(sim, m, now) {
   if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
   if (v < 46 && !x.home && !(x.why.fire > 5)) out.push('It is not going off by itself, out here. The colder you are, the lower you feel and the worse your hands work.'); else if (x.why.fire > 5) out.push(`You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.`);
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');
-  if (x.home && x.t < 12) out.push(x.why.bed ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');
+  if (x.home && x.t < 12) out.push(x.why.bed ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');
   if (x.home && x.f < 5.5) out.push(`It is cold in your home.${x.why.door ? '' : ' You can feel the air moving in at the open door.'}`);
   if (m.night && m.night.bad && now - m.night.at < 3 * H) out.push('You slept badly last night because of the cold.');
   return out;
