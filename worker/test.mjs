@@ -4279,6 +4279,39 @@ test('Quill goes his own way: the long walk does not wait for a plan, a visit do
   const h = { ...m1, events: [], creations: [{ id: 'c9', kind: 'own', name: 'a home for Quill', x: 5, z: -6 }] }; assert.equal(quill.quillHomeStep(h, now).quill.stay.state, 'asked'); const back = quill.quillHomeStep(h, now + 8 * 24 * H).quill; assert.equal(back.stay.state, 'settled'); assert.equal(back.camp.home, null);
 });
 
+test('when Quill has moved out he fetches what he wants from the old nest, leaves the rest lying for the frog, and the nest goes by itself', async () => {
+  const L = await import('./src/quillife.js'), O = await import('./src/quilloldnest.js'), H = 3600_000, DAY = 24 * H; let k = 5; const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+  const names = ['a folded cup', "a jay's blue feather", 'a thin woven stalk-mat for the nest floor', 'a hawthorn wedge', 'a flat pad of beech leaves', 'flint-tipped stick', 'a sheet of birch bark'], T = Date.UTC(2026, 11, 28, 20);
+  const camp = { place: 'wood', x: -5.49, z: -21.73, since: 1, den: 1, visits: 4, nights: 2, sleptAt: T, known: null, built: [{ kind: 'log', use: 'a rotten log', side: 'back', n: 1, how: '', at: 1 }, { kind: 'bark', use: 'birch bark', side: 'front', n: 1, how: 'Pin the birch bark across and weigh it down with the hawthorn wedge', at: 1 }, { kind: 'moss', use: 'moss', side: 'inside', n: 1, how: '', at: 1 }] };
+  const q0 = { ...quill.emptyQuill(T), bond: 100, fat: 90, den: 6, lastTalkAt: T, stay: { state: 'asked', at: 1 }, did: [], farAt: T, built: [{ kind: 'sticks', use: 'sticks', side: 'back', n: 1, how: '', at: 1 }], plan: { text: 'I want that flint-tipped stick by the new nest', at: T }, camp, things: names.map((name, i) => ({ name, note: 'x', at: i + 1 })) };
+  const sim = { ...life.initialState(T, 1337), t: T, weather: { kind: 'overcast', tempC: 7 } }, mine = { id: 'n5', name: 'a big heap of clay', x: -8.5, z: 8, at: 1, place: 'open' }, cs = [{ id: 'c1', kind: 'own', name: 'clay face', x: -8.83, z: 4.61 }];
+  const m0 = { ...brain.emptyMind(), started: 1, events: [], creations: cs, out: [mine], lying: [], hap: { n: 40, at: T, wet: 0, blow: 0, sea: 0, frost: 0, last: {}, days: [] }, weather: { kind: 'overcast', tempC: 7, windKmh: 5 }, quill: q0 };
+  // nothing at all happens to it while he still lives there
+  assert.equal(O.nestStep(m0, T + 30 * DAY), m0); assert.ok(!O.loadDue(q0, T + DAY)); assert.deepEqual(O.nestPublic(q0), {});
+  let t = T; while (life.visitorAt(t, 1337)) t += 6e5; const rows = brain.publicState(sim, m0, t).out.filter((o) => /^q/.test(o.id)); const mv = L.begin(q0, 'move', sim, t, rnd, m0); let m = L.deedStep(sim, { ...m0, quill: mv }, mv.doing.end + 1, () => null, rnd), q = m.quill; t = mv.doing.end + 1;
+  // what the camp is built with is there already; three he comes back for, the flint one because it is on his mind; the rest lie where they lay
+  assert.ok(q.camp.home); assert.equal(q.things.length, 3); assert.ok(q.things.every((x) => x.old)); assert.ok(q.things.some((x) => x.name === 'flint-tipped stick')); assert.equal(m.lying.length, 2); assert.ok(!JSON.stringify([q.things, m.lying]).match(/birch|hawthorn/));
+  for (const l of [...m.lying, ...q.things]) { const r = rows.find((x) => x.name === l.name); assert.deepEqual([l.x, l.z], [r.x, r.z], 'nothing has jumped'); }
+  assert.equal(brain.publicState(sim, m, t).out.filter((o) => names.includes(o.name)).length, 5); assert.deepEqual(m.out, [mine]); assert.deepEqual(m.creations, cs); assert.equal(m.hap.n, 42);
+  // the loads, one at a time, some hours apart. First he is at the old nest, and then he goes out with it
+  const den = life.quillDen(1337); let loads = 0;
+  for (let i = 0; i < 400 && m.quill.nest.loads.length; i++) { t += 20 * 60_000; if (!O.loadDue(m.quill, t) || life.quillAt(t, 1337, { home: quill.homeOf(m) }).asleep || [0, 5, 10, 15].some((x) => (life.visitorAt(t + x * 60_000, 1337) || {}).kind === 'hedgehog')) continue; const qq = { ...m.quill, farAt: t }; assert.deepEqual(L.choices(sim, m, qq, t, rnd), ['fetch']); const b = L.begin(qq, 'fetch', sim, t, rnd, m), D = b.doing, c0 = { home: life.quillLives(b), doing: D };
+    const a1 = life.quillAt(t + 60_000, 1337, c0), a2 = life.quillAt(D.end - 60_000, 1337, c0); if (a1.asleep || a2.asleep || !a2.doing) continue; assert.ok(Math.hypot(a1.x - den.x, a1.z - den.z) < 2); assert.ok(Math.hypot(a2.x - camp.x, a2.z - camp.z) < 4);
+    if (D.load === 'thing') { const seen = (x) => brain.publicState(sim, { ...m, quill: b }, x).out.some((o) => o.name === D.thing.name); assert.ok(seen(t + 60_000)); assert.ok(!seen(D.end - 60_000), 'it is in his mouth'); }
+    m = L.deedStep(sim, { ...m, quill: b }, D.end + 1, () => null, rnd); t = D.end + 1; loads++; }
+  assert.equal(loads, 6); assert.equal(m.quill.den, 3); assert.equal(m.quill.camp.den, 4); assert.ok(m.quill.things.every((x) => !x.old && x.x === undefined)); assert.ok(!O.loadDue(m.quill, t + 9 * DAY));
+  for (const o of brain.publicState(sim, m, t).out.filter((x) => /^q/.test(x.id))) assert.ok(Math.hypot(o.x - camp.x, o.z - camp.z) < 3, 'they lie by the new nest');
+  // dry leaves he fetches now go into the place he lives in
+  { const n = L.begin(m.quill, 'nest', sim, t, rnd, m), r = L.deedStep(sim, { ...m, weather: { kind: 'clear' }, quill: n }, n.doing.end + 1, () => null, rnd).quill; assert.equal(r.den, m.quill.den); }
+  // it goes in a week or two, sooner in wind and wet, and what lay about is still there
+  const days = (w) => { let x = { ...m, weather: w }, d = 0; while (!x.quill.nest.gone && d < 60 * 24) { d++; x = O.nestStep(x, m.quill.nest.at + d * H); } return d / 24; }; const calm = days({ kind: 'overcast', windKmh: 5 }), wild = days({ kind: 'rain', windKmh: 26 }); assert.ok(calm > 12 && calm < 15, `${calm}`); assert.ok(wild >= 5 && wild < 8, `${wild}`);
+  const H2 = await import('./src/happenings.js'); assert.equal(H2.happenStep({ ...sim, pos: { x: 12, z: 0 } }, m, t + 40 * DAY, () => 0.99).lying.length, 2);
+  // the frog comes by, and may have them
+  const near = { ...life.initialState(t, 1337), t, pos: { x: m.lying[0].x + 1, z: m.lying[0].z }, act: null, queue: [] }, f = H2.happenStep(near, m, t, () => 0.99); if (!life.pose(near, t).sleeping) { assert.ok(f.out.length > 1); assert.match(f.events.at(-1).label, /came across/); }
+  // and when he takes a home that is made for him, that is a new nest
+  const back = quill.quillHomeStep({ ...m, events: [], creations: [{ id: 'c9', kind: 'own', name: 'a home for Quill', x: 5, z: -6 }] }, m.quill.camp.home + 8 * DAY).quill; assert.equal(back.nest, null); assert.equal(back.den, 1);
+});
+
 test('a whisper left in his own box is a whisper, and the ones that were said out loud get their chance', async () => {
   const C = await import('./src/quillcamp.js'), L = await import('./src/quillife.js'); const m0 = { ...brain.emptyMind(), started: 1, events: [] };
   const w = quill.tellQuill(m0, '@whisper camp deep forest more food less annoying sunlight', T0); assert.ok(w.whispered); assert.equal((w.m.quill.inbox || []).length, 0); assert.equal(w.m.quill.whispers.length, 1); assert.ok(quill.tellQuill(m0, '@whisper', T0).error);
@@ -5430,6 +5463,30 @@ test('lying down on the mat and the loop with a full pack puts them under him, d
   const L = 1798216887434, bad = { ...brain.emptyMind(T0), out: [{ ...lies('p24', 'a flat mat of crisp oak leaves pressed', 1), wet: 88, leftAt: L }], pack: [{ id: 'p20', name: 'a loop of dry grass stems', wet: 88, lastUsedAt: L }] }, ok = Bd.rememberMat(bad, L + 9e5); assert.deepEqual(ok.out.map(Bd.whereIn), ['bed', 'bed']); assert.equal(ok.pack.length, 0); assert.ok(ok.out.every((i) => i.wet === 14)); assert.equal(Bd.rememberMat(ok, L + 1e6), ok);
 });
 
+test('snow settles, deepens, melts, and keeps the marks of whoever walked in it', async () => {
+  const S = await import('./src/snow.js'), { climate } = await import('./src/climate.js'), H = 3600_000, w = (kind, tempC, rainMm = 0) => ({ kind, tempC, rainMm, windKmh: 5, own: true }), none = { deep: 0, fallen: 0, wet: 0 };
+  const run = (s, wx, h) => { for (let i = 0; i < h * 60; i++) s = S.lay(s, wx, 1 / 60); return s; };
+  // it builds up, and stops at a depth he can still live in
+  const one = run(none, w('snow', -1, 1), 1), six = run(none, w('snow', -1, 1.6), 6), long = run(none, w('snow', -2, 3), 72);
+  assert.ok(one.deep > S.SHOWS && one.deep < S.LIES); assert.ok(six.deep > S.DEEP); assert.equal(long.deep, S.MOST);
+  // it lies in the cold, goes slowly in the warm, and sooner in warm rain
+  assert.ok(run(six, w('clear', -1), 12).deep > six.deep * 0.85); const mild = run(six, w('clear', 4), 6), rain = run(six, w('rain', 4, 2), 6); assert.ok(mild.deep < six.deep * 0.6 && mild.deep > 0); assert.ok(rain.deep < mild.deep); assert.equal(run(six, w('clear', 5), 72).deep, 0);
+  assert.equal(run(none, w('rain', 5, 2), 3).deep, 0); assert.ok(run(none, w('storm', -1, 4), 2).deep > S.LIES, 'a storm in the cold brings snow'); assert.ok(six.wet < 0.1 && mild.wet > 0.9);
+  // the first look works out what has already come down, and the clock never runs it twice
+  const T = Date.parse('2026-12-28T15:00:00Z'), sim = { ...life.initialState(T, 1337), pos: { x: 0, z: 2 }, act: null, queue: [] }, m0 = { ...brain.emptyMind(T), started: 1, weather: climate(T) }, m = S.snowStep(sim, m0, T); assert.ok(m.snow.deep > S.LIES); assert.equal(S.snowStep(sim, m, T), m);
+  // he is told what he sees, and never what it is for; under a roof or in his burrow, nothing
+  const cold = { ...m, weather: w('clear', -2), snow: { ...m.snow, deep: 0.2, wet: 0 } }, said = S.snowLines(sim, cold, T).join(' '); assert.match(said, /deeper than your feet/); assert.match(said, /dry and light/); assert.doesNotMatch(said, /\b(snowball|igloo|sledge|melt it|drink)\b/i);
+  assert.equal(S.snowLines({ ...sim, pos: { x: life.HOME.x, z: life.HOME.z } }, cold, T).length, 0); assert.equal(S.snowLines(sim, { ...cold, snow: { ...cold.snow, deep: 0 } }, T).length, 0); assert.match(S.snowLines(sim, { ...cold, snow: { ...cold.snow, wet: 1 } }, T).join(' '), /stays pressed/);
+  // walking leaves marks, new snow fills them, and when it is gone so are they
+  let s = { ...sim, queue: [{ a: 'go', place: 'hill' }, { a: 'go', place: 'puddle' }] }, k = cold; for (let i = 0; i < 6; i++) { const t = T + i * 60_000; k = S.marksStep(s, k, t); s = life.advance(s, t).state; k = S.marksStep(s, k, t); }
+  assert.ok(k.marks.m.length > 8, `${k.marks.m.length} marks`); for (let i = 1; i < k.marks.m.length; i++) { const [a, b] = [k.marks.m[i - 1], k.marks.m[i]]; assert.ok(b[3] >= a[3]); assert.ok(b[4] || Math.hypot(a[0] - b[0], a[1] - b[1]) < 6); }
+  const at = T + 6 * 60_000, filled = S.marksStep({ ...s, act: null }, { ...k, snow: { ...k.snow, fallen: k.snow.fallen + S.FILLS } }, at); assert.equal(filled.marks.m.length, 0); assert.equal(S.marksStep(s, { ...k, snow: { ...k.snow, deep: 0 } }, at).marks.m.length, 0);
+  // each change is news once, and not again while it wavers round the edge
+  let e = { ...m0, snow: { ...none, at: T, seen: 0 } }; for (const [i, d] of [0.02, 0.06, 0.039, 0.041, 0.13, 0.11, 0.125].entries()) e = S.snowStep(sim, { ...e, weather: w('clear', 0.5), snow: { ...e.snow, deep: d } }, T + (i + 1) * 60_000); assert.equal(e.events.filter((x) => /white/.test(x.label)).length, 3);
+  // no snow on the far island
+  assert.equal(S.snowLines({ ...sim, pos: { x: life.PLACES.springs.x, z: life.PLACES.springs.z } }, cold, T).length, 0);
+});
+
 test('Quill goes round walls on every walk, past Mizzle too, never doubles back to where he set out, and is simply there when word of him comes', async () => {
   const THREE = await import('../docs/vendor/three.min.js'), { makeQuill } = await import('../docs/quill.js'), C = life.CAFE, H = life.HOME; life.setWalls([]);
   const wall = (a, b) => { const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.05)); for (let k = 0; k <= n; k++) { const p = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, l = C.local(p), ax = Math.abs(l.x), az = Math.abs(l.z), dx = p.x - H.x, dz = p.z - H.z, r = Math.hypot(dx, dz); if (ax < C.hw + 0.05 && az < C.hd + 0.05 && (ax > C.hw - 0.05 || az > C.hd - 0.05) && !(l.z > 0 && ax < C.door)) return 'the cafe'; if (life.inShed(p, 0.6)) return 'the shed'; if (Math.abs(r - H.r) < 0.06 && (dx * -H.ox + dz * -H.oz) / r < 0.85) return 'the burrow'; } return null; };
@@ -5496,4 +5553,40 @@ test('every found thing is drawn as its words say, and its card says what it is 
   for (const n of ['a black spongy lump, very heavy', 'a smooth green stone that lets the light through', 'a round white ball growing in the grass', 'some light white crumbling lumps', 'three small hard seeds']) assert.equal(what(n), undefined, `${n}: nothing is given away or guessed`);
   assert.equal(what('crude clay pot', { made: true }), 'Clay'); assert.equal(W.conditionOf({ name: 'a twist of fox dung', wet: 90 }).text, 'soaked through'); assert.equal(W.conditionOf({ name: 'a brass music box', wet: 90 }).text, 'wet on the outside'); assert.equal(W.feelOf({ name: 'a brass music box', wet: 90 }).dry, 'wet on the outside');
   assert.match(R.noteNow({ name: 'stone cup', note: 'Made by Quill.' }), /hollow in the middle/); assert.match(R.noteNow({ name: 'a stone', note: 'Made by Quill.' }), /Made by Quill/);
+});
+
+test('what lies and grows on the island runs out where he takes it, and comes back only by what would bring it', async () => {
+  const S = await import('./src/stock.js'), H = 3600_000, m0 = brain.emptyMind(T0), calm = { kind: 'clear', windKmh: 8, tempC: 10 }, rough = { kind: 'storm', windKmh: 45, tempC: 10 };
+  assert.equal(S.kindOf('a knobbly flint'), 'flint'); assert.equal(S.kindOf('a smooth grey stone'), 'stones'); assert.equal(S.kindOf('some driftwood'), 'driftwood'); assert.equal(S.kindOf('two pine cones'), 'cones'); assert.equal(S.kindOf('a light ball'), null);
+  assert.equal(S.amountIn('a flat stone'), 1); assert.equal(S.amountIn('some moss'), 3); assert.equal(S.amountIn('moss'), 1); assert.equal(S.amountIn('grey pebbles'), 3);
+  // he takes until there is nothing, and never more than there is
+  let m = m0, n = 0, got = 0; for (; n < 100; n++) { const t = S.take(m, 'shore', 'stones', 3, T0); if (!t.got) break; got += t.got; m = t.m; } assert.equal(got, 60); assert.ok(S.bare(m, 'shore', 'stones')); assert.ok(!S.bare(m, 'stream', 'stones'), 'only there');
+  assert.match(S.stockLines(m, 'shore').join(' '), /no loose stones here now/); assert.deepEqual(S.stockLines(m0, 'shore'), []); assert.match(S.forJudge(m, 'shore'), /none of it/i); assert.equal(S.stockPublic(m).shore.stones.share, 0);
+  // a calm week brings no stones; many hours of storm do; flint in the chalk never comes back
+  while (!S.bare(m, 'ridge', 'flint')) m = S.take(m, 'ridge', 'flint', 3, T0).m;
+  const pass = (o, w, hours, at = null) => { let x = { ...o, weather: w, stockAt: o.stockAt || T0 }; const t0 = x.stockAt; for (let h = 1; h <= hours; h++) x = S.stockStep(x, at, t0 + h * H); return x; };
+  const quiet = pass(m, calm, 168); assert.ok(S.bare(quiet, 'shore', 'stones')); const blown = pass(quiet, rough, 10); assert.ok(S.leftOf(blown, 'shore', 'stones').share > 0.3 && S.leftOf(blown, 'shore', 'stones').share < 0.5, 'one storm is not enough');
+  const lots = pass(quiet, rough, 30, 'shore'); assert.equal(S.leftOf(lots, 'shore', 'stones').share, 1); assert.ok(S.bare(lots, 'ridge', 'flint')); assert.ok(lots.events.some((e) => /more loose stones at/.test(e.label)));
+  // a try: what is picked up is counted, what is not there is not had, and what he makes out of his own things is left alone
+  const v = { what: 'He picked one up.', items: [{ name: 'a round pebble', traits: [] }], usedUp: [], changes: [] }, a = S.settleTry(m0, v, [], 'shore', null, T0, 'pick up a pebble'); assert.equal(S.leftOf(a.m, 'shore', 'stones').left, 59); assert.equal(a.v, v);
+  const b = S.settleTry(m, v, [], 'shore', null, T0, 'pick up a pebble'); assert.equal(b.v.items.length, 0); assert.match(b.v.what, /none left/); const c = S.settleTry(m, { ...v, items: [{ name: 'a broken stone', traits: [] }] }, [{ id: 'p1', name: 'a flint' }], 'shore', null, T0, 'knock it on the ground'); assert.equal(c.v.items.length, 1);
+  // a tree has its own
+  const t = S.settleTry(m0, { ...v, items: [{ name: 'some smooth acorns', traits: [] }] }, [], 'wood', { id: 't5' }, T0, 'pick acorns'); assert.ok(S.bare(t.m, 't5', 'nuts')); assert.ok(!S.bare(t.m, 't6', 'nuts')); assert.equal(S.stockPublic(t.m).t5, undefined);
+  // making out of what lies there takes it, and fails when there is none
+  assert.equal(S.takeFor(m, 'shore', { kind: 'cairn' }, T0).short, 'loose stones'); assert.equal(S.leftOf(S.takeFor(m, 'shore', { kind: 'cairn' }, T0, ['shore', 'hill']).m, 'hill', 'stones').left, 13); assert.equal(S.kindOf('three woodlice'), null);
+  const away = pass(quiet, rough, 60); assert.equal(S.leftOf(away, 'shore', 'stones').share, 1); const back = pass({ ...away, events: [] }, calm, 1, 'shore'); assert.ok(back.events.some((e) => /more loose stones at/.test(e.label))); assert.equal((back.stock || {})['shore/stones'], undefined);
+  assert.equal(S.leftOf(S.takeFor(m0, 'hill', { kind: 'cairn' }, T0).m, 'hill', 'stones').left, 13);
+});
+
+test('meals off the berry bush are counted, and there is none to be had off a bare one', async () => {
+  const S = await import('./src/stock.js'), K = 'berrybush:pick'; let sim = { cooldowns: {} }, m = brain.emptyMind(T0); ({ sim, m } = S.mealStep(sim, m, T0));
+  for (let i = 1; i <= 40; i++) { sim = { cooldowns: { [K]: T0 + i * 1e6 } }; ({ sim, m } = S.mealStep(sim, m, T0 + i * 1e6 - 1000)); }
+  assert.ok(S.bare(m, 'berrybush', 'berries')); const later = T0 + 9e8, r = S.mealStep(sim, m, later); assert.ok(r.sim.cooldowns[K] > later); const again = S.mealStep(r.sim, r.m, later + 1000); assert.deepEqual(again.m, r.m);
+});
+
+test('he goes to gather and finds the place bare, and his pack is as it was', async () => {
+  const S = await import('./src/stock.js'), say = (g) => `=== THOUGHT ===\nI want one.\n=== PLAN ===\nwait 3\n=== GATHER ===\n${g}\n=== END ===`, go = async (m, g) => { net({ model: () => ({ status: 200, body: okBody(say(g)) }) }); return brain.think(life.initialState(T0), m, T0 + 1000, 90, {}, env()); };
+  const m0 = { ...brain.emptyMind(T0), pack: [] }, one = await go(m0, 'hill | a flat stone'); assert.equal(one.m.pack.length, 1); assert.equal(S.leftOf(one.m, 'hill', 'stones').left, 15);
+  let m = m0; while (!S.bare(m, 'hill', 'stones')) m = S.take(m, 'hill', 'stones', 3, T0).m; const none = await go(m, 'hill | a flat stone'); assert.equal(none.m.pack.length, 0); assert.ok(none.m.events.some((e) => /came away with nothing/.test(e.label))); assert.equal(none.sim.queue.some((q) => q.place === 'hill'), true);
+  const reeds = { ...m0, reedCuts: Array.from({ length: 6 }, (_, i) => T0 - i) }, r = await go(reeds, 'pond | some reeds'); assert.equal(r.m.pack.length, 0);
 });

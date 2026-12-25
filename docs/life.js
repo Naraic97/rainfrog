@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzq';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzt';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -441,6 +441,7 @@ export function weatherInfo(w) {
   const t = Number.isFinite(w.tempC) ? w.tempC : 10;
   return { kind, tempC: t, wet: kind === 'drizzle' || kind === 'rain' || kind === 'storm', cold: t < 3 || kind === 'snow', hot: t > 24, word: WEATHER_WORDS[kind] };
 }
+export const snowing = (w) => !!w && (w.kind === 'snow' || (w.kind === 'storm' && Number(w.tempC) <= 1)); // a storm in the cold brings snow and not rain
 export function weatherSentence(w) {
   const i = weatherInfo(w);
   return i ? `${i.word}, ${Math.round(i.tempC)}°C${windWord(w) ? `, ${windWord(w)}` : ''}` : null;
@@ -479,6 +480,8 @@ export const onBank = (q) => { const dx = q.x - 9.2, dz = q.z + 8.6, d = Math.hy
 export const quillLives = (q) => (q && q.stay && q.stay.state === 'settled' ? q.stay.home : q && q.camp && q.camp.home ? { x: r2(q.camp.x - 0.9), z: r2(q.camp.z - 0.6), name: 'a place of his own, far off', own: true } : null);
 const r2 = (v) => Math.round(v * 100) / 100;
 // a long way from home on business of his own: he does not turn round for a visit, and nobody has him to say hello to
+// fetching something from his old nest: first he is there, getting it out, and then he is on his way home with it
+export const fetchBack = (D, t) => t >= D.start + (D.end - D.start) * 0.45;
 export const FAR_DEEDS = ['trip', 'camp', 'campsleep', 'move'];
 export const quillAway = (D, t) => !!(D && FAR_DEEDS.includes(D.kind) && t >= D.start && t < D.end);
 export function quillAt(t, seed = 1337, ctx = {}) { return onBank(quillSpot(t, seed, ctx)); }
@@ -496,7 +499,8 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   { const D = ctx.doing; if (D && D.kind === 'trip' && quillAway(D, t)) { const leg = Math.floor((t - D.start) / 90_000), a = rnd(seed, leg * 60000, 88) * 6.283, d = leg % 3 ? rnd(seed, leg * 60000, 89) * 1.4 : 0; return { id: `d${D.start}`, x: D.x + Math.cos(a) * d, z: D.z + Math.sin(a) * d, mode: D.mode, label: D.label, visiting: false, asleep: false, doing: 'trip' }; } }
   if (hour >= 1 && hour < 5 && !quillAway(ctx.doing, t)) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
   // something he has chosen to do (worker/src/quillife.js)
-  const D = ctx.doing; if (D && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: D.mode === 'sleep' ? 'sleep' : D.mode, label: D.label, visiting: false, asleep: D.mode === 'sleep', doing: D.kind };
+  const D = ctx.doing; if (D && D.kind === 'fetch' && D.from && t >= D.start && t < D.end && !fetchBack(D, t)) return { id: `d${D.start}`, x: D.from.x, z: D.from.z, mode: 'forage', label: 'getting something out of his old nest', visiting: false, asleep: false, doing: D.kind };
+  if (D && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: D.mode === 'sleep' ? 'sleep' : D.mode, label: D.label, visiting: false, asleep: D.mode === 'sleep', doing: D.kind };
   // when Mizzle is listening to the radio, Quill usually wanders over and listens with him
   if (ctx.frogListens && rnd(seed, Math.floor(t / (6 * MIN)) * 60000, 87) < 0.7) {
     const R = PLACES.radio, d = Math.hypot(R.x, R.z) || 1, off = 1.5;

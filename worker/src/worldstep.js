@@ -26,7 +26,6 @@ import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.j
 import { happenStep, bugStep, cropAt, restingPlace } from './happenings.js';
 import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
-import { placeNear } from './trial.js';
 import { react } from './reacts.js';
 import { run } from './steady.js';
 import { turnStep } from './mechanics.js';
@@ -59,13 +58,17 @@ import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
 import { shoreStep, turtleStep } from './tides.js';
+import { stockStep, mealStep } from './stock.js';
+import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
 import { friendStep } from './friends.js';
 import { companyStep } from './company.js';
 import { step as larderStep } from './larder.js';
 import { campStep } from './quillcamp.js';
+import { nestStep } from './quilloldnest.js';
 import { step as mudStep } from './mud.js';
 import { step as thatchStep } from './thatch.js';
+import { snowStep, marksStep } from './snow.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -80,10 +83,13 @@ export const SYSTEMS = [
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(m))))) })],
+  ['snow', (sim, m, now) => snowStep(sim, m, now)], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
+  ['new marks', (sim, m, now) => marksStep(sim, m, now)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
+  ['what there is to gather', (sim, m, now) => { const p = life.pose(sim, now), r = mealStep(sim, m, now); return { sim: r.sim, m: stockStep(r.m, p.sleeping || life.atSail(sim) ? null : placeNear(life.PLACES, p.x, p.z), now) }; }],
   ['bugs', (sim, m, now) => bugStep(sim, m, now)],
   ['hands', (sim, m, now) => handsStep(sim, m, now)],
   ['trees', (sim, m, now) => growStep(m, now)],
@@ -104,6 +110,7 @@ export const SYSTEMS = [
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
   ['quill', (sim, m, now, o) => deedStep(sim, setRight(unstick(mendWhispers(m, now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
+  ['old nest', (sim, m, now) => ({ sim, m: nestStep(m, now) })],
   ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],
   ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],
