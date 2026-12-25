@@ -1,7 +1,7 @@
 // The island's flowers and small plants. Each kind is grown here from stems, leaves and petals into one light piece of geometry, so a meadow
 // of them costs a phone very little. To add a new plant, write one more entry in KINDS: `g` is its greenery, `b` is its flowers.
 import * as THREE from 'three';
-import { airUniform as U } from './breeze.js?v=20261221zzzzzzzzzb';
+import { airUniform as U } from './breeze.js?v=20261221zzzzzzzzzf';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);

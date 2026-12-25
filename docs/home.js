@@ -1,8 +1,8 @@
 // The burrow, his home: a turf mound with an arched mouth, hollow inside. From outside it is a hill with a door. When he goes in, the top
 // melts away so his room can be seen: a packed earth floor and an earth ledge round the back wall, dug out of the mound itself. Nothing else is put in here: whatever stands in it, he brought or made.
-import { pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzb';
-import { HOME } from './life.js?v=20261221zzzzzzzzzb';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzb';
+import { pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzf';
+import { HOME } from './life.js?v=20261221zzzzzzzzzf';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzf';
 
 // where on the wall there is room for a picture: the angle round from the back, and how high. The first ones are where they always were, then on round toward the door, then a row above
 export const WALL_AT = [[0, 1.1], [0.45, 1.1], [-0.45, 1.1], [0.9, 1.1], [-0.9, 1.1], [1.35, 1.1], [-1.35, 1.1], [1.8, 1.1], [-1.8, 1.1], [0.3, 1.78], [-0.3, 1.78], [0.9, 1.78], [-0.9, 1.78], [1.5, 1.78], [-1.5, 1.78], [2.25, 1.1], [-2.25, 1.1]];
