@@ -1,18 +1,18 @@
 {
  "from": 1798183966260,
- "to": 1798536766260,
- "islandDays": 16.3,
- "minutes": 124,
- "steps": 5880,
+ "to": 1798572766260,
+ "islandDays": 18,
+ "minutes": 137,
+ "steps": 6480,
  "stop": null,
  "spent": {
-  "usd": 1.8049339999999987,
+  "usd": 1.9917134999999984,
   "calls": {
-   "other": 948,
-   "thought": 488
+   "other": 1044,
+   "thought": 537
   },
-  "inTok": 11730060,
-  "outTok": 1263856,
+  "inTok": 12925710,
+  "outTok": 1398285,
   "failed": 0,
   "longIn": 0
  },
@@ -23,28 +23,11 @@
    "why": "Quill wants to stay and has nowhere to shelter, and I want to see whether my hands can make a home for a friend.",
    "is": "open",
    "at": 1798217386260,
-   "seen": 1798534846260,
-   "touched": 1798534906260,
-   "shownAt": 1798527826260,
+   "seen": 1798568806260,
+   "touched": 1798568866260,
+   "shownAt": 1798569466260,
    "shown": 0,
    "steps": [
-    {
-     "at": 1798395346260,
-     "did": "wrap the hide skin round the reed frame on the stand, to see whether it stays put as it dries",
-     "came": "He lifts the dry hide cap off its stone and tries to bend it round the reed bundle, but the rawhide is stiff and flat and will not curve round the stems. It only lies across the top like a lid.",
-     "with": [
-      "hide skin",
-      "reed frame on stand"
-     ]
-    },
-    {
-     "at": 1798397026260,
-     "did": "soak the hide skin in the puddle so it goes limp, then wrap it round the reed frame on the stand while it is still damp",
-     "came": "He lowers the rawhide cap into the brown puddle and holds it under with his fingers. The rim darkens and drinks up the water and goes limp, but the middle stays stiff and will not curve when he tries to bend it toward…",
-     "with": [
-      "hide skin"
-     ]
-    },
     {
      "at": 1798399786260,
      "did": "if it has tightened, leave it on the stand for Quill's shelter and go to the burrow",
@@ -267,10 +250,28 @@
       "A small piece of charcoal",
       "a strip of bark with scratches on it"
      ]
+    },
+    {
+     "at": 1798562806260,
+     "did": "lay the grass bundle over the stick frame in the dry by the workshop, to see whether the rain runs off it for Quill's shelter",
+     "came": "Quill lays the grass bundle over the top of the leaning stick frame in the dry by the workshop. The bundle drapes over the frame's top bars, but its middle sags into a trough and the wind lifts one outer end, so the…",
+     "with": [
+      "stick frame",
+      "grass bundle bound with strip"
+     ]
+    },
+    {
+     "at": 1798568806260,
+     "did": "pull the damp rawhide cap down over the rim of the reed-tapped rain drum, to see whether it fits now that it is wet through",
+     "came": "Quill works the damp cap down over the drum rim again, pressing the soft edge with both front feet and pulling the wet rawhide around the rim.",
+     "with": [
+      "dried rawhide cap",
+      "reed-tapped rain drum"
+     ]
     }
    ],
    "lacks": [],
-   "count": 44
+   "count": 46
   },
   {
    "id": "k2",
@@ -278,28 +279,11 @@
    "why": "Quill wants to stay, and I want to see whether my hands can make a home for a friend.",
    "is": "open",
    "at": 1798260226260,
-   "seen": 1798527106260,
-   "touched": 1798527166260,
-   "shownAt": 1798527826260,
+   "seen": 1798562806260,
+   "touched": 1798562866260,
+   "shownAt": 1798571626260,
    "shown": 1,
    "steps": [
-    {
-     "at": 1798395346260,
-     "did": "wrap the hide skin round the reed frame on the stand, to see whether it stays put as it dries",
-     "came": "He lifts the dry hide cap off its stone and tries to bend it round the reed bundle, but the rawhide is stiff and flat and will not curve round the stems. It only lies across the top like a lid.",
-     "with": [
-      "hide skin",
-      "reed frame on stand"
-     ]
-    },
-    {
-     "at": 1798397026260,
-     "did": "soak the hide skin in the puddle so it goes limp, then wrap it round the reed frame on the stand while it is still damp",
-     "came": "He lowers the rawhide cap into the brown puddle and holds it under with his fingers. The rim darkens and drinks up the water and goes limp, but the middle stays stiff and will not curve when he tries to bend it toward…",
-     "with": [
-      "hide skin"
-     ]
-    },
     {
      "at": 1798399786260,
      "did": "if it has tightened, leave it on the stand for Quill's shelter and go to the burrow",
@@ -525,28 +509,46 @@
       "a loop of dry grass stems",
       "a thin curled strip"
      ]
+    },
+    {
+     "at": 1798551526260,
+     "did": "I will lay the bramble thatch over the grass bundle on the bench and pour a little water on it, to see whether the wet runs off the thorns…",
+     "came": "There is no bench here, so Quill lays the bramble thatch over the grass bundle on the earth ledge instead. He cups a little water from the puddle and pours it over the thorns.",
+     "with": [
+      "bramble thatch",
+      "grass bundle bound with strip"
+     ]
+    },
+    {
+     "at": 1798562806260,
+     "did": "lay the grass bundle over the stick frame in the dry by the workshop, to see whether the rain runs off it for Quill's shelter",
+     "came": "Quill lays the grass bundle over the top of the leaning stick frame in the dry by the workshop. The bundle drapes over the frame's top bars, but its middle sags into a trough and the wind lifts one outer end, so the…",
+     "with": [
+      "stick frame",
+      "grass bundle bound with strip"
+     ]
     }
    ],
    "lacks": [],
-   "count": 36
+   "count": 38,
+   "fit": {
+    "at": 1798558906260,
+    "text": "Something you read since has to do with it: Aesop's Fables, by Aesop: Slow and steady wins the race, and a cold body warms better in a dry, sheltered place than by trying harder out in the weather."
+   }
   }
  ],
  "faults": {},
  "health": {
   "day": "2026-12-29",
   "counts": {
-   "mind": 96,
-   "quill": 50,
-   "folk": 6
+   "mind": 171,
+   "quill": 125,
+   "folk": 10
   },
   "errors": {
    "art": {
     "at": 1798417906260,
     "msg": "claude-sonnet-5-6: HTTP 529"
-   },
-   "folk": {
-    "at": 1798535986260,
-    "msg": "claude-haiku-5-5: empty answer"
    }
   },
   "models": {
