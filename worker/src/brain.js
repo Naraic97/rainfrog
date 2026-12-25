@@ -581,6 +581,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'what is on your mind. Usually two to five sentences. Go longer only when you really have something to work through, and then put a blank line between one thought and the next. Do not go over everything you hold again each time: say what is new, or what you are deciding now. Never cut a thought off halfway',
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     ...((m.meals || []).length >= 3 && now - (m.tasteAt || 0) > 3 * 3600_000 ? [`=== TASTE ===  (optional: what you make of the food you have been eating, one line each: <the place, one of ${[...FOOD_IDS, ...life.WILDS.filter((x) => life.isFood(x) && life.knows(sim, x))].map(foodOf).join(', ')}> | <how it sits with you, in a few plain words> | like, so-so or tired of. Say only what you really feel, or leave it out)`, 'bug patch | a bit dull now | tired of'] : []),
+    `=== FEELING ===  (how you feel now that you have thought that, in one or two words. Choose what is truly so for you, good or bad, out of: ${Object.keys(life.FEELINGS).join(', ')})`, 'one or two of those words',
     '=== TROUBLED ===  (optional, and only when it is so: something that is really troubling you, in a few plain words of your own. If something was, and has let go of you, write: it has passed)', 'what it is',
     '=== PLAN ===',
     'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | greet (go over to whoever is visiting) | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes, 3 at the most> (only when there is something you are waiting for, and you say what it is in your thought). Let the steps be what you really mean to do, in the order you would do them: what your body needs and what you have on your mind both count',
@@ -726,6 +727,7 @@ export function readReply(text, maxSteps = 5) {
   const press = /^\s*(yes|press)/i.test(section('PRESS').split('\n')[0]);
   const strike = /^\s*(yes|strike)/i.test(section('STRIKE').split('\n')[0]);
   const tr0 = section('TROUBLED').split('\n')[0].replace(/\s+/g, ' ').trim().slice(0, 140), troubled = !tr0 || /^(what it is|none|nothing|no|n\/a)\b[ .]*$/i.test(tr0) ? null : /\b(it )?has passed\b/i.test(tr0) ? { over: true } : { text: `what you said yourself was troubling you: ${tr0.replace(/[.\s]+$/, '')}` };
+  const felt = life.readFelt(section('FEELING').split('\n')[0]);
   const took = section('TOOK').replace(/\s+/g, ' ').trim().slice(0, 420);
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const tryReqs = trial.parseTries(section('TRY')), tryReq = tryReqs[0] || null;
@@ -742,7 +744,7 @@ export function readReply(text, maxSteps = 5) {
   const taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, project, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, project, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -2062,6 +2064,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), 'own', 'code program slate script'), USE_XP * (res.error ? 1 : 2));
     }
   }
+  if (r.felt) next.felt = { at: now, words: r.felt };
   if (r.troubled) m = { ...m, troubled: { ...r.troubled, at: now } };
   // what he has taken on, set aside or let go of, in his own words
   { const k = projects.apply(projects.heard(projects.shown(sim, m, now), r.thought, now), r.project, now); m = k.m; if (k.label) add(k.label, 'project'); if (k.problem) problems.push(k.problem); }

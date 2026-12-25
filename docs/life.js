@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzze';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzf';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -553,14 +553,32 @@ export const coldOf = (sim) => chillOf(sim)[1];
 export const coldWords = (sim) => chillOf(sim)[2];
 // what the cold takes off his spirits: nothing while he is warm, a little at first, and nearly everything in the end
 export const coldLoss = (c) => (Number.isFinite(c) && c < 46 ? 0.12 + ((46 - c) / 46) * 1.45 : 0);
+const EASY = 70;
 export function moodOf(needs, strain = 0, chill) {
   const w = { belly: 0.5, social: 0.4, rest: 0.3, curiosity: 0.25, comfort: 0.25 };
   let m = 0.6;
-  for (const n of NEEDS) if (needs[n] < 50) m -= ((50 - needs[n]) / 50) * w[n];
+  for (const n of NEEDS) if (needs[n] < EASY) m -= ((EASY - needs[n]) / EASY) * w[n]; // half empty already tells on him a little: cheerful is for when he is well off
   return Math.max(-1, Math.min(1, m - Math.max(0, (strain || 0) - 12) * 0.0105 - coldLoss(chill)));
 }
 // how he is, in a word: what weighs on him comes first when it is a lot, and nobody is cheerful who is shaking with cold
 export const feeling = (sim) => { const v = (sim && sim.strain) || 0, c = coldOf(sim), cw = coldWords(sim); if (v >= 72) return 'frightened'; const w = v >= 50 ? 'on edge' : v >= 30 ? 'uneasy' : moodLabel(moodOf(sim.needs, v, sim.chill)); return !c ? w : c < 1 ? `${w} and ${cw}` : c >= 2 && c < 3 ? `very cold, shaking and ${w}` : v >= 30 || c >= 3 ? `${cw}, and ${w}` : cw; };
+// What he says himself that he feels, at the end of a thought (worker/src/brain.js, FEELING). His body and his nerves cannot tell that he is lonely, or proud of something: only he can.
+// Each word says how good or bad it is to feel so, from -1 to 1.
+export const FEELINGS = { delighted: 0.9, happy: 0.7, proud: 0.7, excited: 0.7, cheerful: 0.6, fond: 0.5, grateful: 0.5, content: 0.4, hopeful: 0.4, curious: 0.4, relieved: 0.4, calm: 0.35, puzzled: 0.05, restless: -0.05, tired: -0.1, bored: -0.15, wistful: -0.15, hungry: -0.2, cold: -0.2, wary: -0.2, uneasy: -0.25, sore: -0.3, grumpy: -0.3, disappointed: -0.35, worried: -0.35, frustrated: -0.4, lonely: -0.4, sad: -0.5, frightened: -0.7, miserable: -0.9 };
+export const FELT_FOR = 45 * MIN; // a thought comes about every quarter of an hour. Long after the last one, his body and nerves speak for him again
+// the feelings named in what he wrote, two at most, or null
+export const readFelt = (text) => { const out = [...new Set(String(text || '').toLowerCase().replace(/\b(?:not|never|no longer|isn't|less)\s+(?:very |so |really |at all )?[a-z]+/g, ' ').match(/[a-z]+/g) || [])].filter((w) => Object.hasOwn(FEELINGS, w)).slice(0, 2); return out.length ? out : null; };
+export const feltNow = (sim) => { const f = sim && sim.felt; return f && Array.isArray(f.words) && f.words.length && sim.t - f.at < FELT_FOR ? f.words.filter((w) => Object.hasOwn(FEELINGS, w)) : []; };
+// How he is, for anybody looking at him: his own words while they are fresh, and what his body and nerves say beside them when that is a lot. He himself is only ever told `feeling`, so that his own word is not handed back to him as a fact.
+export function feelingShown(sim) {
+  const own = feltNow(sim); if (!own.length) return feeling(sim);
+  const v = (sim && sim.strain) || 0, c = coldOf(sim), cw = coldWords(sim); if (v >= 72) return 'frightened';
+  const words = own.filter((w) => !(c && w === 'cold')), good = words.length > 0 && words.every((w) => FEELINGS[w] > 0), nerves = v >= 50 ? 'on edge' : v >= 30 && good ? 'uneasy' : '';
+  const said = words.join(' and '), all = nerves && !words.includes(nerves) ? (said ? `${said}, but ${nerves}` : nerves) : said;
+  return !c ? all : !all ? cw : `${cw}, and ${all}`;
+}
+// and how happy that is, -1 to 1: half what he says, half what his body and nerves say
+export const moodShown = (sim) => { const own = feltNow(sim), b = moodOf(sim.needs, sim.strain, sim.chill); return own.length ? (b + own.reduce((a, w) => a + FEELINGS[w], 0) / own.length) / 2 : b; };
 export function moodLabel(m) {
   if (m > 0.7) return 'delighted';
   if (m > 0.5) return 'cheerful';
