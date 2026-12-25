@@ -9,6 +9,7 @@ import { EATS } from './trip.js';
 import * as minerals from './minerals.js';
 import { keptOff } from './thatch.js';
 import { ovenNear, mouthOf, ovenHot, isBricks, OVEN } from './mud.js';
+import { headOf, BURNS, isFat } from './pines.js';
 import { flareOf, flareSays, inPot, rakedOut, isPitchy, isOil } from './tar.js';
 const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), txt = (i) => `${i.name || ''} ${i.note || ''}`;
 export const EMBERS_H = 1.6, NEAR = 3.6;
@@ -20,7 +21,7 @@ const WOOD = { oak: 1.9, ash: 1.5, yew: 1.6, hazel: 1, birch: 0.9, pine: 1, will
 export const isWood = (i) => /\b(sticks?|twigs?|branch\w*|logs?|wood|deadwood|driftwood|rods?|poles?|kindling|planks?|shaft|stump|roots?)\b/i.test(i.name || '') && !/\b(cup|bowl|drum|button|stone|shavings?|curls|strings of wood|bow|dust)\b/i.test(i.name || '');
 const isFelt = (i) => i.fungus === 'hoof' || /\b(hoof|felt|touchwood|amadou)\b/i.test(txt(i));
 export function fuelOf(i) { // hours it gives when it is dry
-  if (isOil(i)) return 0.1; if (i.tar) return 0.8; if (/\bcharcoal\b/i.test(i.name)) return 2; if (isFelt(i)) return 1.5; if (/\b(peat)\b/i.test(i.name)) return 3;
+  if (isOil(i)) return 0.1; if (isFat(i)) return 1.4; if (i.tar) return 0.8; if (/\bcharcoal\b/i.test(i.name)) return 2; if (isFelt(i)) return 1.5; if (/\b(peat)\b/i.test(i.name)) return 3;
   if (/\b(shavings?|curls|strings of wood|saw ?dust|wood dust)\b/i.test(i.name)) return 0.12; if (/\b(split sticks|small (?:dry )?sticks|kindling|twigs|splinters)\b/i.test(i.name)) return 0.6 * (WOOD[i.wood] || 1);
   if (i.n && isWood(i)) return Math.max(0.5, i.n * 0.35) * (WOOD[i.wood] || 1);
   if (isWood(i)) return (/\b(length|log|logs|stump|deadwood|big|thick|heavy)\b/i.test(i.name) ? 2.4 : /\b(driftwood|branch\w*|bundle)\b/i.test(i.name) ? 1.5 : 1) * (WOOD[i.wood] || 1);
@@ -30,6 +31,7 @@ export function fuelOf(i) { // hours it gives when it is dry
 const NEVER = /\b(drum|music box|parcel|clear ball|button|compass|leather|hide|skin|book|radio|mirror)\b/i;
 // how readily it takes a spark, 0 to 1. Damp ends it
 export function tinderOf(i) {
+  if (isFat(i)) return 0.7; // it is the resin in it that catches, wet or dry
   if (wetOf(i) > 26 && !(i.wood === 'birch' && /\bbark\b/i.test(i.name))) return 0;
   if (isFelt(i)) return /\b(felt|soft|beaten|scraped|fluffed|shavings?|amadou)\b/i.test(i.name) ? 1 : 0.3; if (/\bcharred|char ?cloth|tinder\b/i.test(txt(i))) return 0.9;
   if (/\bbark\b/i.test(i.name)) return i.wood === 'birch' ? 0.75 : 0.35; if (/\b(fluff|down|thistle|nest|lichen)\b/i.test(i.name)) return 0.65; if (/\b(grass|straw|hay|moss|leaves|fibres?|threads?|shavings?|curls|dust|powder)\b/i.test(i.name)) return /\bshavings?|curls\b/i.test(i.name) && ['pine', 'birch'].includes(i.wood) ? 0.62 : 0.5; return 0;
@@ -105,7 +107,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   if (items.some((i) => EATS.test(req.intent))) return null;
   // carrying some of it off
   const stick = items.find((i) => isFelt(i) || isWood(i)); const taking = TAKE.test(req.intent) && !/\b(put|add|feed|throw|keep it going|bigger)\b/i.test(req.intent);
-  if (stick && taking && wetOf(stick) < 45) { const felt = isFelt(stick), pitched = !!stick.tarred || items.some((i) => i !== stick && (i.tar || /\b(resin|pitch)\b/i.test(i.name))), until = now + (felt ? 7 * H : pitched ? 2.5 * H : 14 * MIN); return R({ edit: { [stick.id]: { ember: until, ...(pitched ? { tarred: undefined } : {}) } }, used: pitched && !stick.tarred ? [items.find((i) => i !== stick && (i.tar || /\b(resin|pitch)\b/i.test(i.name))).id] : [], fact: pitched && !felt ? 'The black end took with a hiss and burned with a thick yellow flame and a great deal of smoke. He walked a few steps with it, and it did not go out.' : felt ? 'He held it to the glow. It did not flame. A red edge crept into the brown and stayed there, smoking a thin thread, quite steady, and he can hold the other end.' : 'The end took, flamed, and settled to a red glow with smoke coming off it. It is eating its way toward his hand.' }); }
+  if (stick && taking && wetOf(stick) < 45) { const felt = isFelt(stick), head = felt ? null : headOf(stick, items.filter((i) => i !== stick)), pitched = !!head, until = now + (felt ? 7 * H : pitched ? BURNS[head] * H : 14 * MIN); return R({ edit: { [stick.id]: { ember: until, ...(pitched ? { tarred: undefined, dressed: undefined, flame: head } : {}) } }, used: head === 'tar' && !stick.tarred ? [items.find((i) => i !== stick && (i.tar || /\b(resin|pitch)\b/i.test(i.name))).id] : [], fact: head === 'bark' ? 'The white bark took before it had even touched. It curled, spat, and burned with a bright yellow flame. When he walked, the flame lay back along the stick and stood up again.' : head === 'fat' ? 'The dark splinters took at once, and their own sap ran and burned as it ran. It is a steady yellow flame with a black thread of smoke at the top. He walked about with it, and it did not go out.' : pitched && !felt ? 'The black end took with a hiss and burned with a thick yellow flame and a great deal of smoke. He walked a few steps with it, and it did not go out.' : felt ? 'He held it to the glow. It did not flame. A red edge crept into the brown and stayed there, smoking a thin thread, quite steady, and he can hold the other end.' : 'The end took, flamed, and settled to a red glow with smoke coming off it. It is eating its way toward his hand.' }); }
   // feeding it
   const good = items.filter((i) => fuelOf(i) && !NEVER.test(i.name));
   if (good.length && (FEED.test(req.intent) || HOT.test(req.intent)) && !src.tree) {

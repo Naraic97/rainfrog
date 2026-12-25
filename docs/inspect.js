@@ -185,7 +185,7 @@ function draw() {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
     if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
-    if (t.model) { const c = portrait(`it:${t.model.key}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
+    if (t.model) { const c = portrait(`it:${t.model.key}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
     for (const [k, v] of t.facts || []) body.append(row(k, cap(v)));
     for (const n of t.now) body.append(el('p', 'big', n));
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }

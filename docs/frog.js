@@ -534,7 +534,7 @@ export function makeFrog() {
     arm[0].rx += -0.25 * cur.slump;
     arm[1].rx += -0.25 * cur.slump;
     // playing something: his arms go where the music has them, with his foot, his breath and a sway of his whole body in it
-    const M = motion.play; if (M) { const k = M.k; for (const i of [0, 1]) { arm[i].rx *= 1 - k; arm[i].rz *= 1 - k; } rollBody += M.sway * k; pitchBody += (M.bend + M.nod) * k; puff = Math.max(puff, M.puff * k); squash += 0.03 * M.foot * k; mouth = mouth * (1 - k) + (M.mouth || 0) * k; }
+    const M = motion.play; if (M) { const k = M.k; for (const i of [0, 1]) if (!M.hands || M.hands[i]) { arm[i].rx *= 1 - k; arm[i].rz *= 1 - k; } rollBody += M.sway * k; pitchBody += (M.bend + M.nod) * k; puff = Math.max(puff, M.puff * k); squash += 0.03 * M.foot * k; mouth = mouth * (1 - k) + (M.mouth || 0) * k; }
     // how he takes it: proud he stands tall and gives a small bounce, let down he sinks, curious he puts his head on one side, and over fiddly work the tip of his tongue shows
     for (const n in mood) mood[n] += ((motion.feel === n ? 1 : 0) - mood[n]) * (1 - Math.exp(-dt * 4)); gazeK += ((motion.gaze ? 1 : 0) - gazeK) * (1 - Math.exp(-dt * 6)); if (motion.gaze) { gaze.x = motion.gaze.x; gaze.y = motion.gaze.y; }
     turnK += (((motion.gaze && motion.gaze.turn) || 0) - turnK) * (1 - Math.exp(-dt * 1.8)); yawBody += turnK * 0.55; rollBody -= turnK * 0.05; // his eyes are there already, and the rest of him comes round after them
@@ -590,7 +590,7 @@ export function makeFrog() {
     sac.scale.set(Math.max(0.001, puffAmt) * 1.2, Math.max(0.001, puffAmt), Math.max(0.001, puffAmt) * 0.55);
 
     // hands that are playing go to the very spot, wherever his body has swayed to: the arm turns from the shoulder and reaches as far as it has to
-    if (M && M.hands && M.k > 0.01) { body.updateMatrix(); mInv.copy(body.matrix).invert(); for (const i of [0, 1]) { const q = arms[i].pivot; reachTo.set(...M.hands[i]).applyMatrix4(mInv).sub(q.position); const far = reachTo.length(); restDir.set(arms[i].side * 0.06, -0.72, 0.1).normalize(); qReach.setFromUnitVectors(restDir, reachTo.divideScalar(far || 1)); q.quaternion.slerp(qReach, M.k); q.scale.y += (clamp(far / 0.74, 0.75, 1.75) - q.scale.y) * M.k; } }
+    if (M && M.hands && M.k > 0.01) { body.updateMatrix(); mInv.copy(body.matrix).invert(); for (const i of [0, 1]) if (M.hands[i]) { const q = arms[i].pivot; reachTo.set(...M.hands[i]).applyMatrix4(mInv).sub(q.position); const far = reachTo.length(); restDir.set(arms[i].side * 0.06, -0.72, 0.1).normalize(); qReach.setFromUnitVectors(restDir, reachTo.divideScalar(far || 1)); q.quaternion.slerp(qReach, M.k); q.scale.y += (clamp(far / 0.74, 0.75, 1.75) - q.scale.y) * M.k; } }
     // feet step while walking
     for (const ft of feet) {
       const kick = Math.sin(stroke + 0.4) * cur.swim;
