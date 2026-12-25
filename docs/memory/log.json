@@ -4230,5 +4230,41 @@
    "knots and lashing"
   ],
   "unlocked": []
+ },
+ {
+  "n": 119,
+  "at": "2026-12-25T00:24:14.696Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Child labour in the British Industrial Revolution",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 119, 00:24 UTC, island night. I am wandering about, uneasy and a little hungry. The tall grey bird was by the water a while ago, and I have not seen it since I came out of the burrow. My throat has settled.\n\nI still want to look at the three violet mushrooms by the hill from close up, on every side, before I think about tasting one. Tonight I will only look. I do not know yet which of them are safe, and Quill named them, so I will ask him when he is near.\n\nThe charcoal streaks on the crude clay pot are still the open question: do they stay once the clay is dry? I felt the pot's walls once before, but the streaks had not set. The tap on the pot is also still unanswered. Both need daylight at the workshop.\n\nI am not going to repeat the rain-catcher and the second pool tonight. They keep their beats without me.",
+  "plan": [
+   "go hill",
+   "think: Look at the violet mushrooms' caps, gills and stems from every side. Do not taste.",
+   "use bugpatch"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "violet mushrooms",
+   "charcoal",
+   "clay setting",
+   "drum tuning",
+   "knots and lashing",
+   "drum skins",
+   "hide and skin softening",
+   "hedgehogs",
+   "radio bells",
+   "tall grey bird"
+  ],
+  "unlocked": []
  }
 ]

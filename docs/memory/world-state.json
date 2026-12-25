@@ -1,36 +1,24 @@
 {
- "t": 1798151027766,
+ "t": 1798158254813,
  "pos": {
-  "name": "the offering shrine",
-  "x": -4.5,
-  "z": -9.6,
-  "uses": {
-   "offerings": {
-    "doing": "looking over what was left at the shrine",
-    "minutes": 4,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 14,
-     "comfort": 4
-    }
-   }
-  }
+  "x": 10.85,
+  "z": 1.81
  },
- "yaw": -1.5707963267948954,
+ "yaw": 1.5554129250143014,
  "needs": {
-  "belly": 69.7332382948131,
-  "rest": 71.14541085753905,
-  "social": 55.72303230703811,
+  "belly": 48.58297718370196,
+  "rest": 93.17615579849829,
+  "social": 38.95619156629735,
   "curiosity": 100,
-  "comfort": 91.55011842549602
+  "comfort": 87.61641526513485
  },
  "cooldowns": {
   "berrybush:pick": 1798147042231.7134,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798143756449.7927,
+  "shallows:forage": 1798159581670.2847,
   "wander": 1798151220670.6223,
-  "think": 1798151050671.236,
+  "think": 1798159354124.8174,
   "workshop:workbench": 1798141877141.6833,
   "bugpatch:feed": 1798151536903.974,
   "cafe:browse": 1798144351002.4766,
@@ -39,7 +27,7 @@
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798138543334.6785,
-  "burrow:nap": 1798138233390.211,
+  "burrow:nap": 1798159499666.013,
   "shrine:offerings": 1798151321549.0396,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798147878442.0608,
@@ -54,80 +42,146 @@
   },
   {
    "a": "think",
-   "text": "the violet mushrooms first, looking only, all round the caps, gills and stems"
+   "text": "Look at the violet mushrooms' caps, gills and stems from every side. Do not taste."
   },
   {
-   "a": "go",
-   "place": "workshop"
-  },
-  {
-   "a": "touch",
-   "thing": "clay drum"
-  },
-  {
-   "a": "say",
-   "text": "the clay pot has set, and I will tap it again"
+   "a": "use",
+   "place": "bugpatch"
   }
  ],
  "recent": [
+  "go",
+  "use:shallows",
+  "go",
   "think",
-  "use:workshop",
-  "go",
-  "use:workshop",
   "go",
   "go",
-  "wander",
-  "go"
+  "go",
+  "wander"
  ],
  "act": {
-  "kind": "amble",
+  "kind": "wander",
   "place": null,
   "segs": [
    {
     "k": "walk",
-    "start": 1798151021549.0396,
-    "end": 1798151024166.8457,
+    "start": 1798158096955.3462,
+    "end": 1798158099389.2515,
     "from": {
-     "name": "the offering shrine",
-     "x": -4.5,
-     "z": -9.6,
-     "uses": {
-      "offerings": {
-       "doing": "looking over what was left at the shrine",
-       "minutes": 4,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 14,
-        "comfort": 4
-       }
-      }
-     }
+     "x": 10.85,
+     "z": 1.81
     },
     "to": {
-     "x": -2.0186947017609653,
-     "z": -11.526476808862279
+     "x": 8.47522006742999,
+     "z": 3.510243727528519
     }
    },
    {
     "k": "do",
-    "start": 1798151024166.8457,
-    "end": 1798151057963.9065,
+    "start": 1798158099389.2515,
+    "end": 1798158144389.2515,
     "at": {
-     "x": -2.0186947017609653,
-     "z": -11.526476808862279
+     "x": 8.47522006742999,
+     "z": 3.510243727528519
     },
-    "planned": 33797.060748096555,
-    "use": "amble",
-    "doing": "ambling about",
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
     "restores": {
-     "curiosity": 1
+     "curiosity": 1.5
     }
+   },
+   {
+    "k": "walk",
+    "start": 1798158144389.2515,
+    "end": 1798158147213.4507,
+    "from": {
+     "x": 8.47522006742999,
+     "z": 3.510243727528519
+    },
+    "to": {
+     "x": 5.278983225089867,
+     "z": 4.637033805857585
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798158147213.4507,
+    "end": 1798158192213.4507,
+    "at": {
+     "x": 5.278983225089867,
+     "z": 4.637033805857585
+    },
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
+    "restores": {
+     "curiosity": 1.5
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798158192213.4507,
+    "end": 1798158195914.6719,
+    "from": {
+     "x": 5.278983225089867,
+     "z": 4.637033805857585
+    },
+    "to": {
+     "x": 1.7436237549205078,
+     "z": 7.325499718377351
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798158195914.6719,
+    "end": 1798158240914.6719,
+    "at": {
+     "x": 1.7436237549205078,
+     "z": 7.325499718377351
+    },
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
+    "restores": {
+     "curiosity": 1.5
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798158240914.6719,
+    "end": 1798158242759.194,
+    "from": {
+     "x": 1.7436237549205078,
+     "z": 7.325499718377351
+    },
+    "to": {
+     "x": -0.4561128333987261,
+     "z": 7.079700687559975
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798158242759.194,
+    "end": 1798158287759.194,
+    "at": {
+     "x": -0.4561128333987261,
+     "z": 7.079700687559975
+    },
+    "planned": 45000,
+    "use": "wander",
+    "doing": "wandering about",
+    "restores": {
+     "curiosity": 1.5
+    },
+    "cooldownKey": "wander",
+    "cooldownMs": 480000
    }
   ],
-  "start": 1798151021549.0396,
-  "end": 1798151057963.9065,
+  "start": 1798158096955.3462,
+  "end": 1798158287759.194,
   "intent": {
-   "a": "amble"
+   "a": "wander"
   }
  },
  "seed": 1337,
@@ -141,16 +195,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798150599446,
+  "at": 1798158084640,
   "kind": "partly",
   "code": 2,
-  "tempC": 5.5,
+  "tempC": 2.8,
   "rainMm": 0,
-  "windKmh": 17,
-  "windFrom": 306,
-  "cloud": 59,
-  "day": true,
-  "humidity": 70,
+  "windKmh": 21,
+  "windFrom": 276,
+  "cloud": 50,
+  "day": false,
+  "humidity": 83,
   "own": true
  },
  "things": [
@@ -184,7 +238,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798150972321,
+   "watered": 1798158217297,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -238,7 +292,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 37.1,
+    "wet": 35.8,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -641,14 +695,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798150972321,
+   "watered": 1798158217297,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 55.307694486740466,
+   "grown": 57.3103305527276,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798150972321,
+   "grownAt": 1798158217297,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1490,7 +1544,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 34.8,
+    "wet": 33.5,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1620,7 +1674,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 34.8,
+    "wet": 33.5,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1791,31 +1845,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.7488780709570182,
+ "flow": 0.7161276787455904,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "own",
-   "where": "wood",
-   "x": -5.83,
-   "z": -17.89,
-   "start": 1798150599446,
-   "end": 1798151253284.68,
+   "kind": "hunt",
+   "where": "log",
+   "x": 12.75,
+   "z": -0.79,
+   "start": 1798157650879,
+   "end": 1798158294038.9624,
    "mode": "forage",
-   "label": "busy with an idea of his own",
-   "text": "I am going to drag dry leaves from under the hedge bottom back to my nest and lay them thick across the floor."
+   "label": "hunting beetles and slugs"
   }
  },
  "ate": [
-  "berrybush",
   "log",
   "shallows",
   "shallows",
   "berrybush",
-  "bugpatch"
+  "bugpatch",
+  "shallows"
  ],
  "fireAt": null,
- "chill": 50,
+ "chill": 70,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1823,7 +1876,7 @@
   "shore",
   "marsh"
  ],
- "strain": 5,
+ "strain": 39,
  "walls": [
   {
    "x": -3.18,
@@ -2039,5 +2092,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798151041479
+ "plannedAt": 1798158264107
 }

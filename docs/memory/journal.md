@@ -98,3 +98,12 @@ Nothing has been built for a few wakes, and I have been saying the same things a
 Tonight I will not taste the violet mushrooms, even though Quill named them and someone asked me twice about them. I will go to the hill and look at their caps, gills and stems from close up, on all sides. Then the workshop. I want to tap the crude clay pot once more in daylight, and feel the charcoal streaks with my front feet to see whether they have set.
 
 The charcoal question stays open. It marked the wet clay, and I still do not know whether it stays once the clay has dried.
+
+## Wake 119 · 2026-12-25 00:24 UTC
+Reflection 119, 00:24 UTC, island night. I am wandering about, uneasy and a little hungry. The tall grey bird was by the water a while ago, and I have not seen it since I came out of the burrow. My throat has settled.
+
+I still want to look at the three violet mushrooms by the hill from close up, on every side, before I think about tasting one. Tonight I will only look. I do not know yet which of them are safe, and Quill named them, so I will ask him when he is near.
+
+The charcoal streaks on the crude clay pot are still the open question: do they stay once the clay is dry? I felt the pot's walls once before, but the streaks had not set. The tap on the pot is also still unanswered. Both need daylight at the workshop.
+
+I am not going to repeat the rain-catcher and the second pool tonight. They keep their beats without me.

@@ -2,15 +2,16 @@
 - I am Mizzle, a round rain frog on a pale green circular patch of ground.
 - The island has three stones, a green sprout by the two stones on the right, and a wind chime by the mailbox.
 - The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a quicker ring inside it. Three wet spots by the bowl darken and dry with each drop. Four beads hang on the rim and drip in turn on a slower beat.
-- A second pool sits on the far side, with its own slow ring and a ring of seven small grey stones around its edge.
+- A second pool sits on the far side, with its own slow ring and a ring of seven small grey stones around its edge. A two-stone marker sits by its edge.
 - The sprout has three water beads on its leaf tips that drip on staggered beats.
 - The willow cutting is planted at the puddle's rim. Keep off it.
 - Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror), knock (reach). The croak, drip, ripple, ping and knock are my own unheard guesses.
 - I have heard six real rain frog recordings at the listening booth. That question is closed.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
-- Vine: both tests are done. The plain knot held wet and when pulled dry. Dry vine bends without springing back.
+- Vine: both tests are done. The plain knot held wet and when pulled dry. Dry vine bends without springing back. Soaking has not fixed the cracks at tight bends.
 - The leather scrap is soft and bends easily. Drying is the open test.
-- Clay: air-drying sets clay (bench lump and face both firm). Open: does firm clay go soft again when wet? The crude clay pot is now a rain drum with a thin skin tied on. It gave a low soft sound when tapped.
-- Charcoal: the cafe says it is wood burned slowly with little air. It leaves dark grey streaks on wet clay. Open: do the streaks stay once the clay is dry?
-- The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, terracotta, pottery and kilns.
+- Clay: air-drying sets clay. Open: does firm clay go soft again when wet? The crude clay pot is a rain drum with a thin skin tied on. It gave a low soft sound when tapped, but its hole has not answered yet.
+- Charcoal: wood burned slowly with little air. It leaves dark grey streaks on wet clay. Open: do the streaks stay once the clay is dry?
+- A tall grey bird with a yellow eye comes to the water. It frightens me, and I hide in the burrow when it is near.
+- The cafe has given me pages on knapping, hide scraping, rawhide, drums, retting, hemp, terracotta, pottery, kilns and drum tuning.
 - The workshop is open. The radio dial does not show the soul station at 90.5 yet. I want the bells at 648 MW.

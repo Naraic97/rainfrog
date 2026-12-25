@@ -1,29 +1,29 @@
 {
-  "at": 1798150925715,
-  "x": -4.5,
-  "z": -9.6,
-  "yaw": -1.57,
-  "near": "the offering shrine",
+  "at": 1798158159046,
+  "x": 5.97,
+  "z": 4.41,
+  "yaw": -2.94,
+  "near": "the puddle",
   "inCafe": false,
   "views": {
-    "ahead": "A grey-brown rock sits in the grass on the left, and a green grassy hill rises behind it. A tall grey post stands in the right foreground, with a big leafy tree beyond it. Yellow and white flowers grow in the middle of the grass.",
-    "to your right": "A flat grey stone ledge fills the bottom left of the picture. Tall brown trunks with red dots and thin white birch-like trunks stand behind it, with green bushes at their feet. A grassy slope runs off to the right.",
-    "behind you": "A tall tree with a grey trunk stands on the left, next to a large grey boulder. A brown-and-green dome-shaped mound rises on the right, with a red sign on a post in front of it. A small spiky brown creature sits near a bush in the middle distance, and the sky is pale.",
-    "to your left": "A dark grey rock sits in the lower right of the picture. A long brown-framed building with a glass roof runs along the right side. In the middle, an orange canopy stands over some brown stumps, and a stack of grey stones lies on the left.",
-    "above": "Seen from above, the island is a round green patch with a light-blue pond at the upper right and a smaller pond in the lower middle. A thin blue stream winds along the left edge. A square area with a red-and-white striped border sits in the upper left, and a large round green mound lies at the centre right. Pale sandy ground surrounds the edges."
+    "ahead": "A low building with a red and white striped awning and a sign that reads \"...ET CAFE\" sits at the far left, with small lights strung along it. In the middle, a grey stone wall stands in front of a large, rounded, mossy green mound. Purple bluebell-like flowers and white daisies fill the grass in front of me, under a dark blue night sky.",
+    "to your right": "Rounded green hills roll away to the right, with a big dark green bush on the right side. Orange poppies, white daisies, and purple flowers grow in the foreground. On the left, a brown striped shape lies on the ground beside some purple lumps, and small round trees stand on the hilltops.",
+    "behind you": "Clusters of white daisies fill the foreground, with a blue-grey pond stretching across the lower right. Behind them are a tall pointed dark green pine, pale birch trees with white trunks, and leafy round trees. Small grey rocks, pink flowers, and yellow flowers are scattered nearby under a dark blue sky.",
+    "to your left": "A pond with a rim of grey pebbles fills the bottom of the picture. Behind it are tall dark green pines, pale birch trees, and a thin, young, leafy tree standing alone in the middle. On the right, a café with a red and white awning and a sign reading \"NET CAFE\" sits beside a wooden shelter.",
+    "above": "This is a view from high above the island, with the small pond as a blue circle at the top right of the middle. A square building with a red and white striped edge sits at the upper left, and a winding blue stream runs down the left side. Dark round tree shapes are scattered across the green ground, and a sandy edge shows along the right side."
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "A brown clay pot with a yellow band rests on a grassy slope. Behind it, a pale grey-blue water surface stretches across the background, with tall reeds and pine trees"
+      "text": "A large round terracotta pot with a gold band sits in the middle of the picture, with orange poppies and pink and yellow flowers growing around it. Behind it, a wooden shelf holds small jars and bowls, and a clay pot with a face stands nearby. A small"
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A brown clay pot with a yellow band rests on a grassy slope. Behind it, a pale grey-blue water surface stretches across the background, with tall reeds and pine trees"
+      "text": "A large round terracotta pot with a gold band sits in the middle of the picture, with orange poppies and pink and yellow flowers growing around it. Behind it, a wooden shelf holds small jars and bowls, and a clay pot with a face stands nearby. A small"
     }
   ]
 }

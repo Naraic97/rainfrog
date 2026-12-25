@@ -7,8 +7,8 @@
    "why": "It marks wet clay. Whether the streaks stay once it is dry is still the question.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 118,
-   "mentions": 6,
+   "last": 119,
+   "mentions": 7,
    "history": [
     [
      113,
@@ -32,6 +32,10 @@
     ],
     [
      118,
+     3
+    ],
+    [
+     119,
      3
     ]
    ]
@@ -131,8 +135,8 @@
    "why": "Whether the soft leather stays bendy once it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 118,
-   "mentions": 28,
+   "last": 119,
+   "mentions": 29,
    "history": [
     [
      92,
@@ -245,6 +249,10 @@
     [
      118,
      2
+    ],
+    [
+     119,
+     2
     ]
    ]
   },
@@ -252,11 +260,11 @@
    "key": "clay setting",
    "name": "clay setting",
    "strength": 2,
-   "why": "Whether the pot has set enough to ring in daylight.",
+   "why": "Whether the crude clay pot has set enough to ring in daylight.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 118,
-   "mentions": 16,
+   "last": 119,
+   "mentions": 17,
    "history": [
     [
      103,
@@ -321,6 +329,10 @@
     [
      118,
      2
+    ],
+    [
+     119,
+     2
     ]
    ]
   },
@@ -331,8 +343,8 @@
    "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure it yet.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 118,
-   "mentions": 15,
+   "last": 119,
+   "mentions": 16,
    "history": [
     [
      101,
@@ -393,6 +405,10 @@
     [
      118,
      2
+    ],
+    [
+     119,
+     2
     ]
    ]
   },
@@ -400,11 +416,11 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "Three fresh ones by the hill, named by Quill. I will look first and not taste.",
+   "why": "Three fresh ones by the hill, named by Quill. I will look from every side and not taste.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 118,
-   "mentions": 2,
+   "last": 119,
+   "mentions": 3,
    "history": [
     [
      117,
@@ -412,6 +428,10 @@
     ],
     [
      118,
+     2
+    ],
+    [
+     119,
      2
     ]
    ]
@@ -423,8 +443,8 @@
    "why": "The plain knot held. The crossed lashing has split, and I want to see whether a tighter wind holds.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 118,
-   "mentions": 14,
+   "last": 119,
+   "mentions": 15,
    "history": [
     [
      101,
@@ -481,6 +501,10 @@
     [
      118,
      2
+    ],
+    [
+     119,
+     2
     ]
    ]
   },
@@ -491,8 +515,8 @@
    "why": "The rain drum gives a low, soft sound when tapped. I want to know whether the open hole rings higher.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 117,
-   "mentions": 38,
+   "last": 119,
+   "mentions": 39,
    "history": [
     [
      37,
@@ -645,6 +669,10 @@
     [
      117,
      2
+    ],
+    [
+     119,
+     2
     ]
    ]
   },
@@ -655,13 +683,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings, when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 116,
-   "mentions": 61,
+   "last": 119,
+   "mentions": 62,
    "history": [
-    [
-     75,
-     2
-    ],
     [
      77,
      2
@@ -817,6 +841,10 @@
     [
      116,
      2
+    ],
+    [
+     119,
+     2
     ]
    ]
   },
@@ -827,8 +855,8 @@
    "why": "The bells came after the same kind of talk. I want to know whether they always do.",
    "first": 109,
    "firstAt": "2026-12-24 06:19 UTC",
-   "last": 116,
-   "mentions": 8,
+   "last": 119,
+   "mentions": 9,
    "history": [
     [
      109,
@@ -860,6 +888,26 @@
     ],
     [
      116,
+     2
+    ],
+    [
+     119,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I want to know whether it is a danger to me, and how to stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 119,
+   "mentions": 1,
+   "history": [
+    [
+     119,
      2
     ]
    ]
@@ -3693,12 +3741,17 @@
   {
    "text": "to look closely at the three violet mushrooms by the hill, from near, before I think about tasting one",
    "first": 117,
-   "last": 118
+   "last": 119
   },
   {
    "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
    "first": 112,
-   "last": 118
+   "last": 119
+  },
+  {
+   "text": "to feel whether the charcoal streaks on the crude clay pot have set, with my front feet, in the light",
+   "first": 119,
+   "last": 119
   }
  ],
  "pastWants": [

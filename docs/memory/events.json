@@ -1,330 +1,6 @@
 {
  "events": [
   {
-   "t": 1798142142598.6294,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798142179052.5059,
-   "kind": "refused",
-   "text": "nobody is visiting right now, and Quill is not close by"
-  },
-  {
-   "t": 1798142179052.5059,
-   "kind": "refused",
-   "text": "you are only just back from a wander"
-  },
-  {
-   "t": 1798142179052.5059,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798142238719,
-   "kind": "weathered",
-   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798142542231.7134,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798142734022.1726,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798142761969.7544,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I will look at their caps, gills and stems closely, and not taste them until I know they are safe for a frog my size.\""
-  },
-  {
-   "t": 1798143121969.7544,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798143152834.1543,
-   "kind": "touch",
-   "place": null,
-   "label": "adding a stone to the cairn (look-out cairn)",
-   "text": null
-  },
-  {
-   "t": 1798143348015.2517,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798143374967.668,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798143424917,
-   "kind": "browse",
-   "label": "read about Christmas at the cafe (looked up “wikipedia: Christmas”)",
-   "text": "Etymology The English word Christmas is a shortened form of 'Christ's Mass'. The word is recorded as Crīstesmæsse in 1038 and Cristes-messe in 1131. Crīst (genitive Crīstes) is from the Koine Greek Χριστός (Khrīstos, 'Christ'), a translation of the Hebrew מָשִׁיחַ (Māšîaḥ, 'Messiah'), meaning 'anointed'; and mæsse…"
-  },
-  {
-   "t": 1798143734136,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1798143692698.8726,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798143736595.4268,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798143801160,
-   "kind": "browse",
-   "label": "read about Drum tuning at the cafe (looked up “drum tuning”)",
-   "text": "Drum tuning is the process of adjusting the frequency or pitch of a drum. Although most drums are unpitched instruments, they still have a fundamental pitch and overtones. Drums require tuning for a variety of reasons: to sound good together as a kit, to sound pleasing as an individual drum, to achieve the desired…"
-  },
-  {
-   "t": 1798144051002.4766,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798144088584.1775,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798144125464.7046,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798144145464.7046,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798144230454,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798144217464.7046,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798144337464.7046,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798144374332.767,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798144390143.6533,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798144450143.6533,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798144646444.3938,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798144668076,
-   "kind": "found",
-   "label": "came across a dry grey felty lump lying by the berry bush",
-   "text": "It was lying under a tree. Pulled apart it is fur, and packed in the fur, all in order, are tiny clean white bones and one very small skull."
-  },
-  {
-   "t": 1798144668076,
-   "kind": "weathered",
-   "label": "went back to a dry grey felty lump, left by the berry bush: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798144673076.8396,
-   "kind": "explore",
-   "place": null,
-   "label": "having a slow look round, a long way from home",
-   "text": null
-  },
-  {
-   "t": 1798144954862.4094,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798144997429.521,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798145034310.048,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145070423.53,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145092311.1055,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145122237.2234,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145149479.7207,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145173331.1396,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145203871.683,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145219698,
-   "kind": "found",
-   "label": "came to a place he had never been before",
-   "text": "a high back of bare rock, banded grey, white and rusty red, with wind-bent trees"
-  },
-  {
-   "t": 1798145236831.859,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145254971.0752,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145291081.459,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798145491203.629,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145518683.7979,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145549344.3582,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798145579748.893,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch",
-   "text": null
-  },
-  {
    "t": 1798146136903.974,
    "kind": "go",
    "place": "workshop",
@@ -803,6 +479,328 @@
    "t": 1798150789856,
    "kind": "workshop",
    "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1798151021549.0396,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798151057963.9065,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798151095478.384,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798151131981.3572,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798151164739,
+   "kind": "workshop",
+   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798151478204,
+   "kind": "heron",
+   "label": "saw a grey bird on long thin legs, far taller than he is, standing quite still",
+   "text": null
+  },
+  {
+   "t": 1798151478204,
+   "kind": "make",
+   "label": "set crude clay pot down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798151478204,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798151545835,
+   "kind": "heron",
+   "label": "the tall grey bird turned its head and began to walk, one slow foot at a time, towards him",
+   "text": null
+  },
+  {
+   "t": 1798151545835,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798151579666.013,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"stay low and quiet until the grey bird goes past\""
+  },
+  {
+   "t": 1798151672625,
+   "kind": "feeling",
+   "label": "got badly on edge",
+   "text": "It was the tall grey bird, coming towards he."
+  },
+  {
+   "t": 1798151939666.013,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798152059666.013,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798152059666.013,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798152299666.013,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798152669544,
+   "kind": "talk",
+   "label": "Quill made a flat pad of beech leaves",
+   "text": null
+  },
+  {
+   "t": 1798154099666.013,
+   "kind": "play",
+   "place": null,
+   "label": "playing “slow night drum” on the small hand drum",
+   "text": null
+  },
+  {
+   "t": 1798154165645,
+   "kind": "music",
+   "label": "played “slow night drum” on the small hand drum",
+   "text": "It held together for a while and then slipped, and you found it again."
+  },
+  {
+   "t": 1798154157602.013,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798154165645,
+   "kind": "weathered",
+   "label": "went back to three stout violet mushrooms, left by the hill: it is wrinkling as it dries",
+   "text": null
+  },
+  {
+   "t": 1798154189019.0713,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798154289883.4712,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798154413202,
+   "kind": "wildfrog",
+   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
+   "text": null
+  },
+  {
+   "t": 1798154529883.4712,
+   "kind": "work",
+   "place": null,
+   "label": "keeping his feet warm under him, listening to the dark",
+   "text": null
+  },
+  {
+   "t": 1798154769883.4712,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798155009883.4712,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798155249883.4712,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798155489883.4712,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798155699952,
+   "kind": "feeling",
+   "label": "went very still for a while, and looked at nothing",
+   "text": null
+  },
+  {
+   "t": 1798155952919,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 8 of 20",
+   "text": null
+  },
+  {
+   "t": 1798155981670.2847,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798156083497.523,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798156323497.523,
+   "kind": "work",
+   "place": null,
+   "label": "keeping his feet warm under him, listening to the dark",
+   "text": null
+  },
+  {
+   "t": 1798156563497.523,
+   "kind": "work",
+   "place": null,
+   "label": "keeping his feet warm under him, listening to the dark",
+   "text": null
+  },
+  {
+   "t": 1798156803497.523,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798157043497.523,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798157163497.523,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798157194124.8174,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Look at the caps, gills and stems of the violet mushrooms all the way round, and don't taste yet.\""
+  },
+  {
+   "t": 1798157554124.8174,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798157654989.2173,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798157774989.2173,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798157776917,
+   "kind": "wildfrog",
+   "label": "from the black water, a soft rattling croak, again and again, never quite the same twice",
+   "text": null
+  },
+  {
+   "t": 1798157805616.5117,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798157842497.0388,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798157946328.0518,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798158066328.0518,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798158096955.3462,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
    "text": null
   }
  ]
