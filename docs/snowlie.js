@@ -1,8 +1,8 @@
 // Snow that has settled: white on whatever faces up out of doors, ground that rises as it gets deeper, and the marks of whoever has walked there.
 // How deep it lies and where they walked come from the always-on part (worker/src/snow.js). This is only the drawing. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt, bareHeight, inWater, streamAt, POND, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzc';
-import { PLACES, HOME, CAFE, SHED, inHome, inShed, inCafe } from './life.js?v=20261221zzzzzzzzzzc';
+import { heightAt, bareHeight, inWater, streamAt, POND, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzd';
+import { PLACES, HOME, CAFE, SHED, inHome, inShed, inCafe } from './life.js?v=20261221zzzzzzzzzzd';
 const FILLS = 0.07, clamp = (v) => Math.min(1, Math.max(0, v)), ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const RISE = 0.75; // how much of the depth is drawn as height: he sinks in up to his feet, and not out of sight
 // x: how much of a level place is covered, y: how high the ground has come up, z: how wet it is
