@@ -1295,11 +1295,12 @@ export const TIDE_MS = ISLAND_DAY * 0.5175, SPRING_MS = ISLAND_DAY * 14.77, POOL
 export const tideAt = (t) => (0.8 + 0.2 * Math.cos((t / SPRING_MS) * 6.28319)) * Math.cos((t / TIDE_MS) * 6.28319); // 1 at the very top of it, -1 right out
 export const tideNo = (t) => Math.floor(t / TIDE_MS); // from one high water to the next, with the low in the middle
 export const goingOut = (t) => t / TIDE_MS - tideNo(t) < 0.5;
-// what each low water has left in the hollows of the rocks at the end of the pale sand. Never quite the same twice, and some of it hardly ever. by: which part of the day it is about in
+// what each low water has left in the hollow of the rock at the end of the pale sand. Never quite the same twice, and some of it hardly ever. by: which part of the day it is about in
+const POOLS = 1; // as many as ROCK_POOLS in terrain.js
 export const POOL_KINDS = { crab: { w: 5 }, shrimps: { w: 5 }, anemone: { w: 5 }, winkles: { w: 5 }, limpets: { w: 4 }, blenny: { w: 4 }, hermit: { w: 4 }, star: { w: 3 }, urchin: { w: 2 }, brittle: { w: 2, by: 'night' }, slug: { w: 1.2 }, pipefish: { w: 1 }, octopus: { w: 0.5, by: 'night' } };
 export function poolsAt(s, t) {
   if (tideAt(t) > POOLS_BARE) return null; const seed = (s && s.seed) || 1337, n = tideNo(t), low = (n + 0.5) * TIDE_MS, dark = daylight(low) < 0.35, left = Object.entries(POOL_KINDS).map(([k, o]) => [k, o.by === 'night' ? (dark ? o.w * 2 : o.w * 0.3) : o.w]), out = [];
-  for (let i = 0; i < 3; i++) { let r = rnd(seed, n * 60_000, 641 + i) * left.reduce((a, x) => a + x[1], 0); const at = Math.max(0, left.findIndex((x) => (r -= x[1]) <= 0)); out.push(left[at][0]); left.splice(at, 1); }
+  for (let i = 0; i < POOLS; i++) { let r = rnd(seed, n * 60_000, 641 + i) * left.reduce((a, x) => a + x[1], 0); const at = Math.max(0, left.findIndex((x) => (r -= x[1]) <= 0)); out.push(left[at][0]); left.splice(at, 1); }
   return { n, in: out, until: Math.round(low + (Math.acos(Math.max(-1, Math.min(1, POOLS_BARE / -(0.8 + 0.2 * Math.cos((low / SPRING_MS) * 6.28319))))) / 6.28319) * TIDE_MS) };
 }
 // one that goes on the ground: slowly, and never far

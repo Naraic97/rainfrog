@@ -50,11 +50,11 @@ export const bareHeight = (x, z) => (x > 45 ? isleHeight(x, z) : withSand(x, z, 
 export const heightAt = (x, z) => { const h = bareHeight(x, z); if (x < 18 || x > 25 || z > -3 || z < -11) return h; const r = rockAt(x, z); return r === null ? h : inHollow(x, z) ? r : Math.max(h, r); };
 const inHollow = (x, z, m = 1.12) => ROCK_POOLS.some((p) => Math.hypot(x - p.x, z - p.z) < p.r * m);
 export const underRock = (x, z) => { const h = bareHeight(x, z); return inHollow(x, z, 1.5) ? Math.min(h, -0.78) : h; }; // the sand as it is drawn: it has to lie deeper than the bottom of the hollows
-// the back of dark rock at the end of the beach that faces the stony shore. It is under the sea when the tide is in, and there are three hollows in it that keep their water when it goes out
-const RA = Math.atan2(PLACES.sands.z, PLACES.sands.x) + 0.18, RR = 22.75;
-export const ROCKS = { x: Math.cos(RA) * RR, z: Math.sin(RA) * RR, ux: Math.cos(RA), uz: Math.sin(RA), out: 1.25, along: 2.3, top: -0.28 };
+// the back of dark rock at the end of the beach that faces the stony shore. It is under the sea when the tide is in, and there are a hollow in it that keeps its water when it goes out
+const RA = Math.atan2(PLACES.sands.z, PLACES.sands.x) + 0.18, RR = 23.05;
+export const ROCKS = { x: Math.cos(RA) * RR, z: Math.sin(RA) * RR, ux: Math.cos(RA), uz: Math.sin(RA), out: 0.95, along: 1.25, top: -0.31 };
 const rockPt = (a, o) => ({ x: ROCKS.x - ROCKS.uz * a + ROCKS.ux * o, z: ROCKS.z + ROCKS.ux * a + ROCKS.uz * o }); // a: along the shore, o: out to sea
-export const ROCK_POOLS = [[-1.05, 0.15, 0.56], [0.25, -0.2, 0.5], [1.3, 0.2, 0.46]].map(([a, o, r]) => ({ ...rockPt(a, o), r, y: -0.37 }));
+export const ROCK_POOLS = [[0, 0, 0.5]].map(([a, o, r]) => ({ ...rockPt(a, o), r, y: -0.4 }));
 export function rockAt(x, z) {
   const dx = x - ROCKS.x, dz = z - ROCKS.z, a = -dx * ROCKS.uz + dz * ROCKS.ux, o = dx * ROCKS.ux + dz * ROCKS.uz, d = Math.hypot(a / ROCKS.along, o / ROCKS.out) + 0.09 * Math.sin(a * 3.1 + o * 1.3) + 0.05 * Math.sin(a * 7.3 - o * 5.1); if (d > 1.12) return null;
   let h = ROCKS.top + 0.035 * Math.sin(a * 4.3 + 1) * Math.cos(o * 5.2) + 0.018 * Math.sin(a * 11 + o * 9) - 0.42 * smooth(0.72, 1.12, d);

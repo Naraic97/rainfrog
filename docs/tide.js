@@ -1,5 +1,5 @@
-// The dark rock at the end of the pale sand, the pools that the sea leaves in it, whoever is in them this time, and the track of something heavy that has been up the beach.
-// Only drawing: how high the sea stands, when the pools are bare and what is in them come from life.js (tideAt, poolsAt). The frog cannot change this file.
+// The dark rock at the end of the pale sand, the pool that the sea leaves in it, whoever is in it this time, and the track of something heavy that has been up the beach.
+// Only drawing: how high the sea stands, when the pool is bare and what is in it come from life.js (tideAt, poolsAt). The frog cannot change this file.
 import { PLACES, poolsAt, rnd } from './life.js?v=20261221zzzzzzzzzf';
 import { heightAt, bareHeight, rockAt, seaAt, ROCKS, ROCK_POOLS } from './terrain.js?v=20261221zzzzzzzzzf';
 import { withDepth, waterMaterial } from './water.js?v=20261221zzzzzzzzzf';
@@ -21,11 +21,11 @@ export function makeTide(THREE, scene, sky) {
   const rockG = new THREE.BufferGeometry(); rockG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rockG.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); rockG.setIndex(idx); rockG.computeVertexNormals(); scene.add(new THREE.Mesh(rockG, std(0xffffff, 0.72, { vertexColors: true, side: THREE.DoubleSide })));
   const spots = (n, ok) => { const out = []; for (let i = 0; i < n * 30 && out.length < n; i++) { const a = (rand() - 0.5) * 2 * ROCKS.along, o = (rand() - 0.5) * 2 * ROCKS.out, q = at(a, o), y = rockAt(q.x, q.z); if (y !== null && y > bareHeight(q.x, q.z) + 0.02 && ok(q, y, a, o)) out.push({ ...q, y }); } return out; };
   // limpets, barnacles in patches, and weed that hangs from the edges
-  batch(new THREE.ConeGeometry(0.036, 0.03, 9), std(0xffffff, 0.9), spots(46, (q) => inPool(q.x, q.z) > 1.05).map((q) => ({ ...q, y: q.y + 0.013, sx: 0.7 + rand() * 0.8, ry: rand() * 6, c: pick([0xb9ab8c, 0x9d9379, 0xcabd9f]) })));
-  batch(new THREE.CylinderGeometry(0.006, 0.013, 0.013, 6), std(0xffffff, 1), spots(420, (q, y, a, o) => y > -0.4 && inPool(q.x, q.z) > 1.05 && Math.sin(a * 3.3 + 1) * Math.sin(o * 4.1 + a) > 0.25).map((q) => ({ ...q, y: q.y + 0.005, sx: 0.8 + rand() * 0.9, c: pick([0xd9d5c8, 0xc6c2b4, 0xe6e2d7]) })));
+  batch(new THREE.ConeGeometry(0.036, 0.03, 9), std(0xffffff, 0.9), spots(20, (q) => inPool(q.x, q.z) > 1.05).map((q) => ({ ...q, y: q.y + 0.013, sx: 0.7 + rand() * 0.8, ry: rand() * 6, c: pick([0xb9ab8c, 0x9d9379, 0xcabd9f]) })));
+  batch(new THREE.CylinderGeometry(0.006, 0.013, 0.013, 6), std(0xffffff, 1), spots(170, (q, y, a, o) => y > -0.4 && inPool(q.x, q.z) > 1.05 && Math.sin(a * 3.3 + 1) * Math.sin(o * 4.1 + a) > 0.25).map((q) => ({ ...q, y: q.y + 0.005, sx: 0.8 + rand() * 0.9, c: pick([0xd9d5c8, 0xc6c2b4, 0xe6e2d7]) })));
   const frond = new THREE.PlaneGeometry(0.05, 0.26, 1, 5); { const p = frond.attributes.position; for (let i = 0; i < p.count; i++) { const v = (p.getY(i) + 0.13) / 0.26; p.setXYZ(i, p.getX(i) * (1 - v * v * 0.75), 0.05 * Math.sin(v * 2.6) , v * 0.26); } frond.computeVertexNormals(); }
-  const tufts = spots(64, (q, y, a, o) => inPool(q.x, q.z) > 1.02 && Math.hypot(a / ROCKS.along, o / ROCKS.out) > 0.5 && Math.hypot(a / ROCKS.along, o / ROCKS.out) < 0.93); batch(frond, std(0xffffff, 0.45, { side: THREE.DoubleSide }), tufts.flatMap((q) => { const base = Math.atan2(q.x - ROCKS.x, q.z - ROCKS.z), c = pick([0x5d5a24, 0x6e6428, 0x4a4d22, 0x7a6b2e]); return Array.from({ length: 7 }, () => ({ ...q, y: q.y + 0.005, sx: 0.8 + rand() * 0.7, ry: base + (rand() - 0.5) * 2.2, rx: 0.1 + rand() * 0.35, c })); }));
-  // ---- the water in the hollows ----
+  const tufts = spots(30, (q, y, a, o) => inPool(q.x, q.z) > 1.02 && Math.hypot(a / ROCKS.along, o / ROCKS.out) > 0.5 && Math.hypot(a / ROCKS.along, o / ROCKS.out) < 0.93); batch(frond, std(0xffffff, 0.45, { side: THREE.DoubleSide }), tufts.flatMap((q) => { const base = Math.atan2(q.x - ROCKS.x, q.z - ROCKS.z), c = pick([0x5d5a24, 0x6e6428, 0x4a4d22, 0x7a6b2e]); return Array.from({ length: 7 }, () => ({ ...q, y: q.y + 0.005, sx: 0.8 + rand() * 0.7, ry: base + (rand() - 0.5) * 2.2, rx: 0.1 + rand() * 0.35, c })); }));
+  // ---- the water in the hollow ----
   const poolM = waterMaterial(THREE, { sky, shallow: 0x8fc4b6, deep: 0x2f6f70, clear: 0.42, wave: 0.035, foam: 0, thick: 0.55 });
   const pools = ROCK_POOLS.map((p) => { const r = new THREE.RingGeometry(0.001, p.r * 1.22, 40, 9); r.rotateX(-Math.PI / 2); const w = new THREE.Mesh(withDepth(THREE, r, p.x, p.z, p.y, heightAt), poolM); w.position.set(p.x, p.y, p.z); w.renderOrder = 2; scene.add(w); const G = new THREE.Group(); G.position.set(p.x, p.y - 0.17, p.z); scene.add(G); return { p, w, G, kind: null, tick: null }; });
   // ---- who is in them ----
@@ -66,7 +66,7 @@ export function makeTide(THREE, scene, sky) {
     update(t, dt, now, sim, tracks, frog) {
       const near = Math.hypot(frog.x - ROCKS.x, frog.z - ROCKS.z) < 32, sea = seaAt(now), L = near ? poolsAt(sim, now) : null;
       pools.forEach((o, i) => {
-        o.w.visible = near && sea < o.p.y - 0.004; const kind = L ? L.in[i] : null, key = kind && `${L.n}${kind}`;
+        o.w.visible = near; o.w.position.y = Math.max(o.p.y, Math.min(sea + 0.004, o.p.y + 0.09)); const kind = L ? L.in[i] : null, key = kind && `${L.n}${kind}`;
         if (o.key !== key) { o.G.clear(); o.key = key; o.tick = null; if (kind && CREATURE[kind]) { const c = CREATURE[kind](); c.g.scale.setScalar(1.35); o.G.rotation.y = rnd((sim && sim.seed) || 1337, L.n * 60000, 660 + i) * 6.283; o.G.add(c.g); o.tick = c.tick; } }
         if (o.tick) o.tick(t);
       });
