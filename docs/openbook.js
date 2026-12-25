@@ -1,7 +1,7 @@
 // The book he holds up open in front of him, its covers to whoever looks on and the title on the front one. Inside are two pages of what he is really reading, a leaf that he turns when he comes to the foot of the right-hand one, and the pages he has
 // read lying on his left, so the pile there grows as he gets further in. Drawing only. The frog cannot change this file.
 import * as THREE from 'three';
-import { pagesOf } from './readfx.js?v=20261221zzzzzzzzzj';
+import { pagesOf } from './readfx.js?v=20261221zzzzzzzzzk';
 const W = 0.6, H = 0.84, PILE = 0.13, TURN = 1300, OPEN = 0.42; // one page across and down, how thick all of it is, how long a leaf takes to go over (ms), and how far each side stands in from flat
 const COVER = [[/camp-lore/i, 0x3f5a35], [/shelters, shacks/i, 0x6b4a2e], [/just so/i, 0x7a2f36]], OTHERS = [0x7a2f36, 0x2f4a6b, 0x4f3a63, 0x2f5f56, 0x7a5a2a];
 export const coverOf = (title) => { const s = String(title || ''), own = COVER.find(([re]) => re.test(s)); return own ? own[1] : OTHERS[[...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % OTHERS.length]; };
