@@ -4327,6 +4327,10 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     assert.equal(how([raft, paddle], { ...calm, windKmh: 40 }), 'swamped'); assert.equal(how([raft, paddle]), 'over'); assert.equal(how([raft, paddle], calm, mind0(), 0.9), 'turned');
     assert.equal(how([raft, paddle], calm, mind0({ oversea: { goes: 5, marks: [{ how: 'smudge' }] } }), 0.8), 'over', 'he gets better at it');
     assert.match(go([raft, paddle], 'to sail over the sea', at(S.x, S.z), { weather: { ...calm, kind: 'storm' } }).fact, /threw it back/);
+    // and which wood it is: light ones ride high, oak lies awash, beech drinks, and bark keeps the sea out only when its seams are shut
+    const of = (woods, o = {}) => ({ ...raft, name: 'a raft', note: 'Four logs side by side, lashed with cord.', woods, ...o }), says = (i) => go([i], 'to see if it floats in the sea').fact, w2 = calm, luck = 0.24;
+    assert.match(says(of(['pine'])), /sat high/); assert.match(says(of(['oak'])), /so low/); assert.match(says(of(['beech'])), /drinks/); assert.equal(how([of(['pine']), { ...paddle, note: '' }], w2, mind0(), luck), 'over'); assert.equal(how([of(['oak']), { ...paddle, note: '' }], w2, mind0(), luck), 'turned');
+    const bark = { id: 'p1', name: 'a bark canoe', note: 'White bark sewn over a frame of green rods, tied with cord.' }; assert.equal(how([bark, paddle]), 'filled'); assert.equal(how([{ ...bark, note: `${bark.note} The seams are black with tar.` }, paddle], w2, mind0(), 0.4), 'over');
     assert.equal(go([paddle], 'to carve a spoon'), null); assert.equal(go([{ id: 'p1', name: 'a stick' }], 'to float an idea past myself'), null);
   });
   const play = (sim, m, hours, rnd = () => 0.01, every = 60_000) => { const seen = []; for (let t = sim.t + every; t < sim.t + hours * H; t += every) { m = { ...m, weather: calm }; ({ sim, m } = W.worldStep({ ...sim, t: sim.t }, m, t, { rnd })); seen.push({ t, p: L.pose(sim, t), act: sim.act && sim.act.kind }); if (t - NOON > hours * H) break; } return { sim, m, seen }; };

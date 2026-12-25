@@ -1796,7 +1796,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       if (placed.spent) m = placed.spent(m);
       const skin = drums.start(m, placed.creation), text = `${r.make.name || ''} ${r.make.desc || ''}`, bareDrum = drums.isDrum(placed.creation) && !skin.skin;
       const sp = ['own', 'build'].includes(r.make.kind) ? spend(m, [...mentioned(text).filter((k) => !bareDrum || !['rawhide', 'leather', 'cord'].includes(k)), ...(skin.skin ? ['rawhide'] : [])]) : { m, used: [], gone: [] }; m = sp.m;
-      creations = [...creations, { ...placed.creation, ...skin, ...(sp.used.length ? { used: sp.used } : {}) }];
+      creations = [...creations, { ...placed.creation, ...skin, ...(sp.used.length ? { used: sp.used } : {}), ...((sp.woods || []).length ? { woods: sp.woods } : {}) }];
       if (sp.gone.length) add(`${sp.gone.join(' and ')} went into it, and there is no more`, 'make');
       lastMakeAt = now;
       if (['own', 'build'].includes(r.make.kind) && placed.creation.name) madeNow = placed.creation.name;
@@ -1830,7 +1830,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         if (placed.error) { problems.push(placed.error.replace(/^MAKE/, 'USE')); if (placed.needs) toolWish = placed.needs; }
         else {
           const stuff = seedy ? [] : stuffOf(it); // the thing in his hand is what it is made of
-          creations = [...creations, { ...placed.creation, from: it.id, ...(stuff.length ? { used: stuff } : {}), ...(seedy ? plantedAs(it) : {}), ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
+          creations = [...creations, { ...placed.creation, from: it.id, ...(stuff.length ? { used: stuff } : {}), ...(!seedy && (it.woods || it.wood) ? { woods: it.woods || [it.wood] } : {}), ...(seedy ? plantedAs(it) : {}), ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
           // working a material is practice at whatever it is about (clay, wood, seeds...), the same as making something
           m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), seedy ? 'plant' : 'own', `${it.name} ${name} ${r.use.purpose || ''}`), seedy ? MAKE_XP.plant : USE_XP);
           if (seedy || /seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id);
