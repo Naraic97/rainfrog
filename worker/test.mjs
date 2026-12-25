@@ -5316,6 +5316,15 @@ test('a try is kept as a scene: what his hands did, how often and how hard, with
   const near = S.upTo(drum, { x: 6, z: 8 }); assert.ok(Math.abs(Math.hypot(near.x - 3, near.z - 4) - 1.25) < 0.02, 'he goes up to what he works at');
 });
 
+test('what he throws or shoots leaves his hand where the hand is, comes down on its point and stays there', async () => {
+  const D = await import('../docs/scene.js'), at = (sc, s) => { const C = D.clock(sc, s); return { C, P: D.stand(sc, C, s) }; };
+  for (const sc of [{ act: 'throw', n: 1, hard: 1, work: null, tool: { name: 'a spear with a flint tip' } }, { act: 'shoot', n: 1, hard: 1, work: { name: 'a hazel bow' }, tool: { name: 'an arrow' } }]) {
+    let was = null, flew = 0; for (let s = 3; s < D.lengthOf(sc); s += 1 / 30) { const { C, P } = at(sc, s), T = P.T; if (T.fly) { flew += 1; if (was && was.C.part === 'do') assert.ok(Math.hypot(T.x - was.T.x, T.y - was.T.y, T.z - was.T.z) < 0.75, `${sc.act} jumps at ${s}`); } if (sc.act === 'throw' && C.part === 'do' && !T.fly && C.h > 0.2) { assert.ok(Math.hypot(P.R[0] - T.x, P.R[1] - T.y, P.R[2] - T.z) < 0.2, 'his hand is on it'); assert.ok(T.x > 0.99, 'and it goes beside him'); } was = { C, T: { ...T } }; }
+    const end = at(sc, D.lengthOf(sc) - 0.1).P.T; assert.ok(flew > 20); assert.ok(end.fly === 1 && end.y < 0.6 && end.z > 6 && end.rz < -0.2);
+  }
+  const stone = at({ act: 'throw', n: 1, hard: 1, work: null, tool: { name: 'a smooth flat stone' } }, 9).P.T; assert.equal(stone.rz, 0); assert.ok(stone.y <= 0.11);
+  const near = at({ act: 'throw', n: 1, hard: 1, work: null, on: { name: 'a clay drum' }, tool: { name: 'a spear' } }, 9).P.T; assert.ok(near.z < 2.6);
+});
 test('Quill is seen at what he is really doing, and his spines say how he feels', async () => {
   const Q = await import('../docs/quillmoves.js'), { DEEDS } = await import('./src/quillife.js'), now = 5e6, D = (kind, text) => ({ kind, text, start: now - 10, end: now + 60_000, mode: 'forage' });
   for (const k of Object.keys(DEEDS)) { const j = Q.jobOf(D(k), now); if (j) for (let t = 0; t < 30; t += 0.13) { const p = Q.pose(j, t); for (const v of [p.pitch, p.roll, p.up, p.hx, p.hy, p.open, ...p.arms]) assert.ok(Number.isFinite(v) && Math.abs(v) < 4, `${k} ${j}`); } }
