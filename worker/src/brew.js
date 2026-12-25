@@ -1,5 +1,6 @@
 // What happens to sweet wet things that are left alone. There is yeast on the skin of every berry, and in every handful of flour. It eats the sweetness and gives back bubbles, and
 // something else. Left open too long, other small lives turn that sour. All of it takes its real time, faster in the warm and hardly at all in the cold. Nobody tells him any of it.
+import { unlessNot } from './trip.js';
 import * as life from '../../docs/life.js';
 import { kindOf, wetOf } from './weathering.js';
 import { nearWater } from '../../docs/terrain.js';
@@ -18,7 +19,7 @@ export function work(m, sim, req, items, p, now) {
   const said = String(req.intent || ''), full = items.find((i) => i.brew); const R = (o) => ({ used: [], edit: {}, made: [], ...o });
   if (full) {
     const b = full.brew;
-    if (DRINK.test(said)) {
+    if (DRINK.test(unlessNot(said))) {
       const left = (b.left ?? 3) - 1, all = /\b(all|whole|every drop|empty)\b/i.test(said), n = all ? b.left ?? 3 : 1, empty = all || left <= 0;
       const taste = b.mould ? 'It tasted of old cupboards, and he spat most of it out.' : b.sour > 2.2 ? 'It was so sour that his whole face folded up. It was not bad, only not something to drink.' : b.alc < 0.25 ? 'Sweet, thick and full of bits.' : b.sugar > b.start * 0.3 ? 'It prickled all over his tongue. Sweet, and then sharp, and then a small warm feeling going down.' : `Not sweet any more. ${b.hops ? 'Bitter first, and then' : 'Sour first, and then'} a warmth that went down his throat and stayed in his belly.`;
       return R({ edit: { [full.id]: empty ? { name: b.pot, note: 'Empty, and stained inside. It still smells of what was in it.', brew: undefined, wet: 40 } : { brew: { ...b, left } } }, dose: b.mould || b.sour > 2.2 ? 0 : r2(b.alc * n), belly: 3 * n, fact: `He drank ${all ? 'all of it' : 'some of it'}. ${taste}` });

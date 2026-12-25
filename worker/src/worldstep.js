@@ -4,7 +4,7 @@ import { roundStep } from './clayround.js';
 import { musicStep } from './tunes.js';
 import { meantStep, unread, dryTests } from './meant.js';
 import { feelStep } from './feel.js';
-import { lookStep } from './look.js';
+import { lookStep, goneStep } from './look.js';
 import { backfill, readList } from './remember.js';
 import { noticeStep } from './notice.js';
 import * as life from '../../docs/life.js';
@@ -64,7 +64,7 @@ export const SYSTEMS = [
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
-  ['look', (sim, m, now) => lookStep(sim, m, now)],
+  ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],

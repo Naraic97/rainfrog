@@ -11,6 +11,18 @@ export function whyNotAsk(m, topic, now) {
   const n = askedBefore(m, topic, now); return n >= 2 ? `you have asked for that ${n} times today and the answer was the same each time` : null;
 }
 const COMMON = new Set('about after again also away back been before belly being came cafe chill cold come comfort could does done down drizzle eased fine first from full going good have hear here into just keep know last left like little long look made make many more most much need nothing once only over puddle radio rather really rest right same shall should some still such take than that them then there these they thing things think this those time today tonight until used very wait want well were what when where which while will with without work workshop would yesterday your'.split(' '));
+// His last thoughts, given back to him. Whatever he said again in a newer one is left out of the older, and he is told how often he has said it: read out three times over, a sentence only got itself written a fourth time
+const sentences = (t) => String(t || '').match(/[^.!?]+(?:[.!?]+["']?|$)/g) || [], gist = (s) => new Set(norm(s).split(' ').filter((w) => w.length > 3 && !COMMON.has(w)));
+const alike = (a, b) => { const n = Math.min(a.size, b.size); return n >= 3 && [...a].filter((w) => b.has(w)).length / n >= 0.6; };
+export function lastThoughts(m, now, show = 3, back = 8) {
+  const T = (m.thoughts || []).slice(-back).map((t) => ({ t, parts: sentences(t.text).map((s) => ({ s: s.trim(), g: gist(s) })).filter((p) => p.s) })), own = [...keenWords(m, now)].filter((k) => k.length > 2), out = [], said = [];
+  for (const x of T.slice(-show).reverse()) {
+    const keep = x.parts.filter((p) => !said.some((q) => alike(p.g, q.g))); said.push(...keep);
+    const text = keep.map((p) => { const n = own.some((k) => [...p.g].some((w) => w.startsWith(k))) ? 0 : T.filter((y) => y.parts.some((q) => alike(p.g, q.g))).length; return n >= 4 ? `${p.s} (You have said much the same in ${n} of your last ${T.length} thoughts.)` : p.s; }).join(' ');
+    out.unshift({ t: x.t, text });
+  }
+  return out;
+}
 export function settledLines(sim, m, now) {
   const out = [], T = (m.thoughts || []).slice(-5), said = T.map((t) => t.text || '');
   for (const [id, re, name] of KNOWN) { const at = (m.heardHere || {})[id]; if (at && now - at < 30 * H && said.some((t) => re.test(t))) out.push(`You HAVE heard ${name}. Not a recording of it: the real thing, with your own ears, ${now - at < H ? 'a little while ago' : 'earlier'}. That question is answered.`); }

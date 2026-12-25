@@ -34,7 +34,7 @@ import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
 import * as sticks from './sticks.js';
-import { settledLines, whyNotAsk } from './settled.js';
+import { settledLines, whyNotAsk, lastThoughts } from './settled.js';
 import { growth } from '../../docs/growth.js';
 import * as crops from './crops.js';
 import * as brew from './brew.js';
@@ -680,7 +680,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of settledLines(sim, m, now)) parts.push(l);
   for (const l of projects.projectLines(sim, m, now)) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
-  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
+  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   parts.push(whereAll(m, MAX_PACK_G));
   return { system, user: parts.join('\n\n') };
 }
@@ -1584,7 +1584,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (salted.pool) o = { ...o, pool: salted.pool }; if (salted.wets) o = { ...o, water: Math.min(100, (Number.isFinite(o.water) ? o.water : fresh.START) + salted.wets), dryNow: null };
     if (salted.shots) o = { ...o, shots: salted.shots }; if (salted.sail) o = { ...o, setOut: salted.sail }; if (salted.haul) o = { ...o, haul: { ...salted.haul, at: now, req } };
     if (salted.belly) { needs.belly = Math.min(100, needs.belly + salted.belly); }
-    if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && (o.out || []).filter((x) => x.place !== 'burrow').length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
+    if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && weathering.leftOut(o.out).length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
     if (salted.tint) o = { ...o, fires: o.fires.map((f) => (f.id === salted.tint ? { ...f, tint: now + 12 * 60_000 } : f)) };
     if (salted.comfort) needs.comfort = Math.max(0, Math.min(100, needs.comfort + salted.comfort));
   }
@@ -1862,7 +1862,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (where && where.id !== 'workshop') {
       const spot = where.id === 'burrow' ? (wants ? bedding.spotIn(wants, it, out, creations) : freeHomeSpot(out, creations)) : null;
       if (where.id === 'burrow' && !spot) problems.push(`PUT DOWN: there is no room left ${wants === 'ledge' ? 'on the ledge' : wants ? 'on the floor' : ''} in your burrow. Take something out first.`.replace('left  in', 'left in'));
-      else if (!spot && out.filter((o) => o.place !== 'burrow').length >= weathering.MAX_OUT) problems.push('PUT DOWN: you have left a good many things about already. Pick something up first.');
+      else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push(`PUT DOWN: ${it.name} is still in your pack. You have ${weathering.leftOut(out).length} things of your own lying about out there already, and that is as many as you can keep track of. The workshop shelf and your burrow are counted apart from those.`);
       else {
         const c = weathering.conditionOf(it);
         pack = pack.filter((p) => p.id !== it.id); if (shift) out = out.filter((o) => o !== shift);
