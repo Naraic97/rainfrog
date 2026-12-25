@@ -17,7 +17,7 @@ const seedOf = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.ch
 export function laidOut(THREE, o) {
   const leaves = LEAF.test(o.name || ''), whole = WHOLE.test(o.name || ''), rx = whole ? 0.98 : 0.72, rz = whole ? 0.86 : 0.62, wet = ['fresh', 'wet', 'soaked', 'wilted'].includes(o.state);
   let s = seedOf(o.id + o.name); const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const n = Math.round((leaves ? 190 : 260) * (whole ? 1 : 0.55)), g = new THREE.Group(), geo = leaves ? leafGeometry(THREE, /\boak\b/i.test(o.name || '')) : stemGeometry(THREE);
+  const n = Math.round((leaves ? 190 : 260) * (whole ? 1 : 0.55)), g = new THREE.Group(), geo = leaves ? leafGeometry(THREE, /\b(oak|lobed)\b/i.test(o.name || '')) : stemGeometry(THREE);
   const me = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: wet ? 0.45 : 0.9, side: THREE.DoubleSide }), n), q = new THREE.Quaternion(), e = new THREE.Euler(), m = new THREE.Matrix4(), c = new THREE.Color(), up = new THREE.Vector3(), sz = new THREE.Vector3(), cols = leaves ? DRY : STRAW;
   for (let i = 0; i < n; i++) {
     const k = rnd(), r = Math.sqrt((i + 0.5) / n), a = i * 2.39996 + rnd() * 0.5, edge = r > 0.8 ? 1 : 0, L = leaves ? 0.3 + rnd() * 0.13 : 0.5 + rnd() * 0.3;

@@ -41,7 +41,8 @@ import { ACT, sceneNow, stand, landed, soundOf, makeProps, motionOf, faceFor } f
 import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzzm';
 import { makeHandling } from './handling.js?v=20261221zzzzzzzzzm';
 import { makePlaying } from './playing.js?v=20261221zzzzzzzzzm';
-import { makeTrees } from './trees.js?v=20261221zzzzzzzzzm';
+import { makeTrees, TREES } from './trees.js?v=20261221zzzzzzzzzm';
+import { makeLitter } from './leaves.js?v=20261221zzzzzzzzzm';
 import { makeFlora } from './flora.js?v=20261221zzzzzzzzzm';
 import { makeFlies } from './flies.js?v=20261221zzzzzzzzzm';
 import { isNamed } from './handmade.js?v=20261221zzzzzzzzzm';
@@ -88,7 +89,7 @@ const aside = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, tri
 const pondFx = makePond(THREE, scene, sky), fishes = makeFish(THREE, scene);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
-const forest = makeTrees(THREE, scene, windy), drift = makeDrift(scene); addSolids(flora.solids); addSolids(wilds.solids); addSolids(forest.solids);
+const forest = makeTrees(THREE, scene, windy), litter = makeLitter(THREE, scene, TREES), drift = makeDrift(scene); addSolids(flora.solids); addSolids(wilds.solids); addSolids(forest.solids);
 
 const stance = makeStance(THREE), shadow = makeGroundShadow(THREE, 1.35 * 0.7), tipped = { x: 0, z: 0 };
 scene.add(shadow);
@@ -177,7 +178,7 @@ async function loadSnapshot() {
       if (d) {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
-          creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs());
+          creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs()); litter.sync(d.litter);
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
           shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));
@@ -459,7 +460,7 @@ renderer.setAnimationLoop(() => {
     const css = tripK < 0.02 ? '' : `saturate(${(1 + 0.55 * tripK).toFixed(2)}) hue-rotate(${Math.round(Math.sin(t * 0.35) * 16 * tripK)}deg)`; if (css !== tripCss) { tripCss = css; canvas.style.filter = css; }
   }
   isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: viewWeather || sim.weather, day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
-  flora.update(camera.position, frog.group.position, dt); wilds.update(t, now); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs());
+  flora.update(camera.position, frog.group.position, dt); wilds.update(t, now); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
   { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = viewWeather || sim.weather || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { b: air.s, r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it
     const holding = frog.handMirror.visible, stand = creations.mirrorTaken(holding);

@@ -48,6 +48,7 @@ import { setRight } from './bark.js';
 import * as woods from './woods.js';
 import { nettleStep } from './nettles.js';
 import { coneStep } from './pines.js';
+import { leafStep } from './leaves.js';
 import { thirstStep, rainIn } from './fresh.js';
 import { fishStep } from './fish.js';
 import { nervesStep } from './nerves.js';
@@ -91,6 +92,7 @@ export const SYSTEMS = [
   ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
   ['what his wood has done', (sim, m, now) => ({ sim, m: woods.seeStep(sim, m, now) })],
   ['pine cones', (sim, m, now) => coneStep(m, now)],
+  ['dead leaves', (sim, m, now) => leafStep(sim, m, now)],
   ['toothed plants', (sim, m, now, o) => nettleStep(sim, m, now, o.rnd)],
   ['clay', (sim, m, now) => clayStep(sim, m, now)],
   ['mud', (sim, m, now) => mudStep(sim, m, now)],

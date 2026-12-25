@@ -6,6 +6,7 @@ import { work, readIdea, STUFF, isHunt } from './quillhome.js';
 import { nosedBark, loosened } from './bark.js';
 import { wentFar, canCamp, canSleepOut, canMove, moveIn, wanted, found, build, slept } from './quillcamp.js';
 import * as life from '../../docs/life.js';
+import { quillTakes } from './leaves.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
 // where his rounds take him. He knows all of it: he was walking it before there was a frog here
@@ -116,8 +117,11 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = m.quill; if (!q || !q.doing) return m;
   // called away, or gone to bed: he drops it, and nothing comes of it
   if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: life.quillLives(q), doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null, lastThinkAt: 0, thinkTryAt: 0, ...(q.doing.kind === 'own' && q.doing.text && !(q.plan && !q.plan.done) ? { plan: { text: q.doing.text, at: now } } : {}) } }; } // and goes back to it afterwards
-  const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where }; let came = d.came(c, rnd), out = m;
-  q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
+  const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where }; let out = m;
+  // the leaves he drags home come from under a tree, and are gone from there. Where none lie, or only wet ones, his nest is no better for the walk
+  const lf = o.kind === 'nest' && m.litter ? quillTakes(m, o, now) : null; if (lf && !lf.none) { out = lf.m; if (!lf.dry) c.wet = true; }
+  let came = lf && lf.none ? 'Went all round under the trees there. What leaves there were have gone to black crumbs, and there was not a mouthful worth carrying.' : d.came(c, rnd);
+  q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den && !(lf && lf.none) ? d.den(c) : 0)) };
   if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
   if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; if (r.bark) { const b = loosened(out, o, now, rnd); out = b.m; came = b.came; } if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
   if (d.nose) came = nosed(m, o, rnd);
