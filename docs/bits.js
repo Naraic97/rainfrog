@@ -4,7 +4,7 @@ import { cleanAsm, buildAsm } from './asm.js?v=20261221zzzzzzzzzzb';
 import { cleanSewn, buildSewn } from './sewnbit.js?v=20261221zzzzzzzzzzb';
 const num = (v, a, b, d) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), HOLDS = ['tied', 'sewn', 'stuck', 'pinned'];
 export function cleanBit(b) {
-  if (!b) return null; if (b.k === 'sewn') return cleanSewn(b); if (b.k === 'asm') return cleanAsm(b); if (b.k === 'bough') return { k: 'bough', of: ['needles', 'yew', 'limeflower', 'softleaf', 'beechnuts', 'hazelnuts', 'acorns'].includes(b.of) ? b.of : 'needles' }; if (b.k === 'felt') return { k: 'felt', form: b.form === 'sheet' ? 'sheet' : 'pad', fed: b.fed ? 1 : 0, s: num(b.s, 0, 999, 1) }; if (b.k === 'cone') return { k: 'cone', open: num(b.open, 0, 1, 1), n: num(b.n, 1, 2, 1) }; if (b.k === 'seeds') return { k: 'seeds' };
+  if (!b) return null; if (b.k === 'sewn') return cleanSewn(b); if (b.k === 'asm') return cleanAsm(b); if (b.k === 'bough') return { k: 'bough', of: ['needles', 'yew', 'limeflower', 'softleaf', 'beechnuts', 'hazelnuts', 'acorns'].includes(b.of) ? b.of : 'needles' }; if (b.k === 'felt') return { k: 'felt', form: b.form === 'sheet' ? 'sheet' : 'pad', fed: b.fed ? 1 : 0, s: num(b.s, 0, 999, 1) }; if (b.k === 'reedsheet') return { k: 'reedsheet', rough: b.rough ? 1 : 0 }; if (b.k === 'cone') return { k: 'cone', open: num(b.open, 0, 1, 1), n: num(b.n, 1, 2, 1) }; if (b.k === 'seeds') return { k: 'seeds' };
   return b.k === 'round' ? { k: 'round', w: num(b.w, 0.15, 0.8, 0.4), h: num(b.h, 0.08, 0.8, 0.3), held: HOLDS.includes(b.held) ? b.held : 'tied', ...(b.tar ? { tar: 1 } : {}) } : null;
 }
 export function buildBit(THREE, b) {
@@ -21,6 +21,11 @@ export function buildBit(THREE, b) {
       if (b.of === 'acorns') { const N = new THREE.Group(); N.rotation.z = 1.35; N.position.y = 0.062; G.add(N); add(new THREE.SphereGeometry(0.06, 16, 12), std(0x9a6a35, { roughness: 0.45 }), [0, 0, 0], [0, 0, 0], [1, 1.45, 1], N); add(new THREE.ConeGeometry(0.01, 0.025, 6), std(0x5d3f20), [0, -0.093, 0], [Math.PI, 0, 0], [1, 1, 1], N); if (i % 2 === 0) { add(new THREE.SphereGeometry(0.068, 16, 8, 0, 6.283, 0, 1.45), std(0x7d6a49), [0, 0.022, 0], [0, 0, 0], [1, 1.05, 1], N); add(new THREE.CylinderGeometry(0.007, 0.009, 0.05, 5), std(0x6b5638), [0, 0.112, 0], [0, 0, 0.2], [1, 1, 1], N); } else add(new THREE.CircleGeometry(0.03, 14), std(0xd1b180), [0, 0.0865, 0], [-Math.PI / 2, 0, 0], [1, 1, 1], N); }
       else if (b.of === 'hazelnuts') { add(new THREE.SphereGeometry(0.075, 16, 12), std(0xa8703a, { roughness: 0.5 }), [0, 0.075, 0], [0.7, 0, 0.4], [1, 1.12, 0.95], G); if (i % 2) for (let j = 0; j < 8; j++) add(new THREE.ConeGeometry(0.02, 0.1, 4), std(0x8da552), [Math.cos(j * 0.785) * 0.06, 0.05, Math.sin(j * 0.785) * 0.06], [Math.sin(j * 0.785) * 0.4, 0, -Math.cos(j * 0.785) * 0.4], [1, 1, 0.4], G); }
       else { const n = add(new THREE.ConeGeometry(0.05, 0.13, 3), std(0x8a5126, { roughness: 0.4, flatShading: true }), [0, 0.03, 0], [Math.PI / 2, 0.52, 0], [1, 1, 1], G); add(new THREE.ConeGeometry(0.05, 0.05, 3), std(0xa5794c, { flatShading: true }), [0, 0.03, -0.09], [-Math.PI / 2, 0.52, 0], [1, 1, 1], G); if (!n) return; } });
+    return g;
+  }
+  if (b.k === 'reedsheet') { // pale strips laid one way with more across them, pressed into one thin sheet with uneven ends
+    const r = (i) => { const v = Math.sin(i * 41.3 + 2.7) * 7841.3; return v - Math.floor(v); }, tones = [0xe9dfb4, 0xe0d4a2, 0xefe6c2, 0xd8cb96], n = 9, w = 0.078;
+    for (const over of [0, 1]) for (let i = 0; i < n; i++) { const at = (i - (n - 1) / 2) * (w + 0.002), l = 0.72 + (b.rough ? 0.12 : 0.03) * (r(i + over * 20) - 0.5) * 2, slip = (r(i + 7 + over * 20) - 0.5) * (b.rough ? 0.08 : 0.02), turn = b.rough ? (r(i + 40 + over * 9) - 0.5) * 0.06 : 0, y = 0.014 + over * 0.011; add(new THREE.BoxGeometry(over ? w : l, 0.01, over ? l : w), std(tones[Math.floor(r(i * 3 + over) * 4)]), over ? [at, y, slip] : [slip, y, at], [0, turn, 0]); }
     return g;
   }
   if (b.k === 'felt') { // a soft brown lump cut from inside something, or the same beaten out thin with ragged edges

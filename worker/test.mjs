@@ -4823,8 +4823,8 @@ test('sound and music has steps of its own, each shown by something he has reall
   assert.ok(!has({ id: 'p9', name: 'a bone flute with three holes', note: 'He blows across the end.', src: { by: 'you' } }).has('blown'), 'a thing he was given is not his making');
   assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('tune')); assert.ok(!done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('heart')); assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 6 }] } }).has('heart'));
   assert.ok(done({ ...base, mudBeds: [{ x: 1, z: 1, until: T1 }] }).has('blackmud')); assert.ok(has({ id: 'p9', name: 'a reed basket', tarred: 1 }).has('tarred'));
-  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 7]); assert.deepEqual(W.isle, [0, 6]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
-  for (const id of life.WILDS) assert.ok(W.list.some((p) => p.id === id && p.has.length), id);
+  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 6]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
+  for (const id of life.WILDS.filter((k) => !life.PLACES[k].thing)) assert.ok(W.list.some((p) => p.id === id && p.has.length), id);
   const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });
 
@@ -5840,4 +5840,19 @@ test('what he has no use for leaves his pack: what matters to him goes to the bu
 test('the name of a thing starts small, as it is written in the middle of sentences', async () => {
   const { worldStep } = await import('./src/worldstep.js'); assert.equal(brain.lowerFirst('A small piece of charcoal'), 'a small piece of charcoal'); assert.equal(brain.lowerFirst('Cannabis Seeds'), 'Cannabis Seeds'); assert.equal(brain.lowerFirst('Animal bone'), 'Animal bone');
   const o = worldStep(life.initialState(T0, 1337), { ...brain.emptyMind(T0), pack: [{ id: 'p1', name: 'A small piece of charcoal', note: '', at: T0 }] }, T0, { rnd: () => 0.99 }); assert.equal(o.m.pack[0].name, 'a small piece of charcoal');
+});
+
+test('wet reeds laid crosswise and pressed make a sheet that dries pale and takes a drawing, and his card says so to whoever watches', async () => {
+  const W = await import('./src/weathering.js'), A = await import('./src/art.js'), C = await import('./src/crafts.js'), S = await import('../docs/shapes.js'), { PLANTS, TREE_GIVES } = await import('./src/plantcards.js'), off = async () => { throw new Error('off'); };
+  const at = { ...life.initialState(T0, 7), pos: { x: 1, z: 2 }, act: null, weather: { kind: 'clear', tempC: 9, windKmh: 6 } }, go = (wet, intent, more = []) => brain.resolveTry(at, { ...brain.emptyMind(T0), pack: [{ id: 'p1', name: 'a bundle of reeds', note: '', at: T0, wet }, ...more], packNext: 5, creations: [], lessons: [] }, { ids: ['p1', ...more.map((i) => i.id)], intent }, T0, {}, null, off);
+  const how = 'peel the reeds into strips, lay them crosswise and press them flat with the stone', stone = { id: 'p2', name: 'a smooth flat stone', note: '', at: T0 }, r = await go(70, how, [stone]); assert.ok(!r.problem, r.problem); const p = r.m.pack.find((i) => i.reedpaper); assert.ok(p, JSON.stringify(r.m.pack)); assert.ok(!r.m.pack.some((i) => i.id === 'p1')); assert.ok(C.craftsWhy(r.m).papyrus);
+  assert.ok(S.cleanModel(p.model).bit); assert.match(W.conditionOf(p).text, /all one piece/); assert.equal(A.surfaceOf(p), null); let m = { ...r.m, weatheredAt: T0 }; for (let i = 1; i <= 90; i++) m = W.weatherAll(m, { kind: 'clear', tempC: 12, rainMm: 0, windKmh: 10, humidity: 50, cloud: 0, day: true }, T0 + i * 600_000, 'hill'); const d = m.pack.find((i) => i.reedpaper); assert.equal(W.conditionOf(d).text, 'dry'); assert.equal(A.surfaceOf(d), 'paper');
+  const dry = await go(5, how, [stone]); assert.ok(!dry.m.pack.some((i) => i.reedpaper)); assert.match(dry.m.tries.at(-1).what, /slid apart/);
+  assert.ok(PLANTS.reeds.good.some((x) => /paper/.test(x))); const { TREES } = await import('../docs/trees.js'); for (const k of Object.keys(TREE_GIVES)) assert.ok(TREES.some((t) => t.kind === k), k);
+});
+
+test('the ant heap is something he comes across, and not a named place', async () => {
+  const J = await import('./src/journey.js'), fresh = life.initialState(T0, 7), A = life.PLACES.antheap, m0 = brain.emptyMind(T0); assert.ok(!J.places(fresh, m0, T0).list.some((p) => ['antheap', 'mounds'].includes(p.id)));
+  const { sim, m } = brain.wildStep({ ...fresh, pos: { x: A.x, z: A.z }, act: null }, m0, T0); assert.ok(life.knows(sim, 'antheap')); assert.equal(brain.unnamed(sim), null); assert.match(m.events.at(-1).label, /something he had never seen/);
+  const told = brain.wildLines(sim, m, T0).join('\n'); assert.match(told, /You have just come across something[^.]*thousands of them/); assert.match(told, /remember where: antheap/); assert.ok(!told.includes('the ant heap')); assert.equal(life.refusal({ ...sim, needs: { ...sim.needs, belly: 30 } }, { a: 'use', place: 'antheap' }), null);
 });

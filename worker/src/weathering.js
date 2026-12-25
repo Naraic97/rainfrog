@@ -66,7 +66,7 @@ export function airAt(w, place) {
 // rot: damp warm hours before it goes bad. The first match on the name wins.
 const K = (id, re, o) => ({ id, re, start: 15, rain: 12, soak: 6, dry: 12, ...o });
 export const KINDS = [
-  K('paper', /\bbook called\b/i, { start: 8, rain: 2, soak: 0.3, dry: 5, rot: 400 }),
+  K('paper', /\bbook called\b/i, { start: 8, rain: 2, soak: 0.3, dry: 5, rot: 400 }), K('paper', /\bsheets? of (?:\w+ )?(?:reeds?|rush|pith)\b|\bpapyrus\b/i, { start: 45, rain: 2, soak: 0.3, dry: 5, rot: 300 }),
   K('wood', /\b(spears?|harpoons?|arrows?(?!\s*heads?\b)|\w+-tipped|tipped with|feathered stick)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }), // the stick is what gets wet, whatever is on the end of it
   K('salt', /\bcave (?:crust|fur)\b|\bsaltpet(?:re|er)\b/i, { start: 4, rain: 1.2, soak: 0.05, dry: 4 }), K('stone', /\byellow (?:crusts?|crystals?)\b|\bsulphur\b/i, { start: 4, rain: 1, soak: 0.3, dry: 1.5 }),
   K('salt', /\b(sea crystals?|sea ?salt|salt)\b(?!.*\bwater\b)/i, { start: 5, rain: 1.2, soak: 0.05, dry: 4 }), // it goes to nothing in the wet
@@ -241,7 +241,7 @@ function stateOf(item) {
     case 'shavings': return damp ? c('wet', 'wet, flat and stuck together', ['wet', 'soft'], ['dry', 'burns', 'light']) : dry ? c('dry', 'dry and crisp, and it stirs at a breath', ['dry', 'light', 'burns'], ['wet', 'soft']) : c('plain', 'a little damp, and limp', ['light'], ['dry', 'burns', 'wet']);
     case 'feather': return damp ? c('wet', 'wet and clumped together', ['wet'], ['dry', 'light']) : c('dry', 'dry and soft', ['dry', 'soft', 'light'], ['wet']);
     case 'coal': return damp ? c('wet', 'wet and black, coming off on everything', ['wet'], ['dry', 'burns']) : c('dry', 'dry and light', ['dry', 'light'], ['wet']);
-    case 'paper': return damp ? c('wet', 'wet, and coming apart', ['wet', 'soft'], ['dry', 'stiff']) : c('dry', (item.peak || 0) >= 60 ? 'dry again, but wrinkled' : 'dry', ['dry'], ['wet']);
+    case 'paper': return damp && item.reedpaper && (item.peak || 0) <= 55 ? c('damp', 'damp and limp, and all one piece', ['wet', 'soft'], ['dry', 'stiff']) : damp ? c('wet', 'wet, and coming apart', ['wet', 'soft'], ['dry', 'stiff']) : c('dry', (item.peak || 0) >= 60 ? 'dry again, but wrinkled' : 'dry', ['dry'], ['wet']);
     case 'iron': return c(has('rusted') ? 'rusted' : damp ? 'wet' : 'dry', has('rusted') ? 'spotted with rough red-brown crumbs' : damp ? 'wet' : 'dry', has('rusted') ? ['rough'] : damp ? ['wet'] : [], damp ? ['dry'] : ['wet']);
     default: return damp ? c('wet', w >= 75 && SOAKS.test(item.name || '') ? 'soaked through' : 'wet on the outside', ['wet'], ['dry']) : c('dry', 'dry', [], ['wet']);
   }
