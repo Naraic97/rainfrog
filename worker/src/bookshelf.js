@@ -20,6 +20,8 @@ const NOT_NOW = /\b(can wait|will wait|will keep|leave .{0,40}\b(?:for now|alone
 const PLAIN = new Set('Quill Mizzle Christmas Radio The This That These Those There They Then After Before When While What Where Which And But His Her Its Not Now For From With One Two All Some Once Also Still Maybe Perhaps Even Just Today Tonight Tomorrow'.split(' '));
 // names inside a sentence (the Crocodile, the Elephant): not its first word, which has a capital anyway
 const namesIn = (s) => [...new Set([...s.matchAll(/[A-Z][a-z]{3,}/g)].filter((x) => x.index > 0 && !PLAIN.has(x[0])).map((x) => x[0]))];
+const ON = /\b(?:read(?:ing)? on|(?:go|going|carry|carrying) on (?:with|reading)|keep reading|read (?:some )?more of (?:it|the book)|(?:from )?where I (?:stopped|left off|got to))\b/i, wordsIn = (t) => new Set(low(t).match(/[a-z]{3,}/g)?.filter((w) => !COMMON.has(w)) || []);
+const COMMON = new Set('the and for with from that this then than them they there have has had was were will would could into out not but what when where which who how its his her him you your are all any some more most very just only also about after before over under one two see says said say book read reading cafe stopped going want find'.split(' '));
 const KEYS = (b) => low(b.title).replace(/^the (?:tale|book|story) of |^(?:the|an?) /, '').split(/[^a-z-]+/).filter((w) => w.length > 5 && !/^(?:natural|history|children|stories|animal)$/.test(w));
 function scoreOf(b, s, told, held) {
   const t = low(s); if (t.includes(low(b.title).replace(/^(?:the|an?) /, ''))) return 10;
@@ -42,9 +44,19 @@ export function wanted(m, now) {
       for (const part of s.split(/\b(?:and then|then|after that)\b/i)) { const best = all.map((b) => [scoreOf(b, part, told[b.id], ids.has(String(b.id))), (R[b.id] || {}).at || 0, b]).filter(([n]) => n >= 3).sort((x, y) => y[0] - x[0] || y[1] - x[1])[0]; if (best && !hits.includes(best[2])) hits.push(best[2]); }
     }
     if (hits.length) return hits.find((b) => !(((R[b.id] || {}).at || 0) > th.at)) || hits.at(-1);
+    // "I will read on from where I stopped", and no title: it is the book that what he says comes out of, and if that is not plain, the one he last had open
+    if (String(th.text || '').split(/(?<=[.!?])\s+/).some((s) => ON.test(s) && !NOT_NOW.test(s))) { const mine = [...wordsIn(th.text)], had = all.filter((b) => R[b.id] && !R[b.id].done && R[b.id].at <= th.at).map((b) => { const t = wordsIn(told[b.id]); return [mine.filter((w) => t.has(w)).length, R[b.id].at, b]; }).sort((x, y) => (Math.abs(x[0] - y[0]) >= 2 ? y[0] - x[0] : y[1] - x[1])); if (had[0]) return had[0][2]; }
   }
   return null;
 }
+
+// He is sitting with one book, and has had a thought since he sat down that names another: the next page he turns is in that one
+export function changedTo(m, act, now) {
+  const b = m.browsing; if (!b || !b.book || !act) return null; const T = (m.thoughts || []).filter((t) => t.at > act.start); if (!T.length) return null;
+  const w = wanted({ ...m, thoughts: T }, now); return w && String(w.id) !== String(b.book.id) && !(((m.reading || {})[w.id] || {}).at > T.at(-1).at) ? w : null;
+}
+// the one he means to open next, by his own latest words, for whoever looks on: null when he has said nothing of it, or has opened it since
+export function nextBook(m, now) { const w = wanted(m, now), at = w && ((m.reading || {})[w.id] || {}).at, last = ((m.thoughts || []).at(-1) || {}).at || 0; return w && !(at > last) ? String(w.id) : null; }
 
 // ---- a book is where it is ----
 // One of his own can only be read where he has it: with him, or on the bookcase. If it lies somewhere else he goes and gets it before he sits down
@@ -111,8 +123,8 @@ export async function readEnd(sim, m, now, env, ask, addLesson) {
     `The book: ${b.title}${b.book.far ? ` (you are ${b.book.far}% of the way through)` : ''}. This is piece ${n} of this sitting.\n${old.soFar ? `What you had of it before this:\n${old.soFar}\n` : ''}${kept.length ? `What you kept from it:\n${kept.slice(-6).map((x) => `- ${x}`).join('\n')}\n` : ''}${old.feel ? `How you felt about it last time: ${old.feel}\n` : ''}\nWhat you have just read:\n${b.extract}${here && bodyNow(sim, m) ? `\n\nHow you are, as you look up: ${bodyNow(sim, m)}` : ''}`, env);
   const line = (k) => { const x = String((res && res.text) || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; }, soFar = mind.clip(line('SO FAR'), 700);
   if (!soFar) { const tries = (b.tries || 0) + 1; return { sim, m: { ...m, browsing: { ...b, tries, tryAt: now + 2 * MIN, ...(tries >= 3 ? { noted: now } : {}) } } }; }
-  const add = line('KEEP').split('|').map((x) => mind.clip(x.trim(), 200)).filter((x) => x.length > 8 && !mind.isEmptyAnswer(x)).slice(0, 3), w = mind.clip(line('WONDER'), 200), wonder = w && !mind.isEmptyAnswer(w) ? w : null, f = mind.clip(line('FEEL'), 240), feel = f && !mind.isEmptyAnswer(f) ? f : old.feel || null, eager = /^yes/i.test(line('ON')) && !b.book.done;
-  const stays = eager && here && !b.book.peek && n < MOST && atHand(m, b.book.id) && easy(sim, m), took = [...add, wonder ? `Wants to know: ${wonder}` : ''].filter(Boolean).join(' / ');
+  const add = line('KEEP').split('|').map((x) => mind.clip(x.trim(), 200)).filter((x) => x.length > 8 && !mind.isEmptyAnswer(x)).slice(0, 3), w = mind.clip(line('WONDER'), 200), wonder = w && !mind.isEmptyAnswer(w) ? w : null, f = mind.clip(line('FEEL'), 240), feel = f && !mind.isEmptyAnswer(f) ? f : old.feel || null, swap = here ? changedTo(m, s.act, now) : null, eager = /^yes/i.test(line('ON')) && !b.book.done;
+  const stays = (eager || !!(swap && atHand(m, swap.id))) && here && !b.book.peek && n < MOST && atHand(m, b.book.id) && easy(sim, m), took = [...add, wonder ? `Wants to know: ${wonder}` : ''].filter(Boolean).join(' / ');
   if (here && !b.book.peek) m = frombook.take(m, b.book.title, line('TRY'), now);
   const wants = m.fromBook && m.fromBook.at === now ? m.fromBook.text : null;
   const next = { ...m, reading: { ...m.reading, [b.book.id]: { ...old, soFar: b.book.peek ? old.soFar || null : soFar, kept: [...kept, ...add].slice(-14), wonder: wonder || old.wonder || null, feel, eager } }, lessons: add.reduce((L, x) => addLesson(L, { at: now, by: 'page', text: `${b.book.title}: ${x}` }), m.lessons),

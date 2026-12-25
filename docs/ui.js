@@ -19,6 +19,7 @@ import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from
 import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzg';
 import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzzzg';
 import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzzzg';
+import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzg';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzzg';
 
 
@@ -192,7 +193,7 @@ function renderMind() {
   const now = el('div', 'entry');
   now.append(el('h2', '', 'RIGHT NOW'), el('p', '', lastStatus.label));
   const t = (L.thoughts || []).at(-1);
-  if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`));
+  if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`)); { const b = bodyFirst(L.sim, t); if (b) now.append(el('p', 'quiet', b)); }
   if (lastStatus && lastStatus.sleeping && L.dream && L.dream.text) now.append(el('p', 'q', `Dreaming: “${L.dream.text}”`));
   if (q.length) now.append(el('p', '', 'Plan: ' + q.slice(0, 5).map(stepWords).filter(Boolean).join(', then ')));
   else now.append(el('p', 'quiet', 'Nothing planned. He is following his instincts and needs.'));
@@ -281,7 +282,7 @@ const cap1 = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.
 const paged = (name, band, parts) => [name, () => page(view, el, name, band, parts)];
 const TABS = [
   ['Journey', () => renderJourney(view, live, data, lastStatus, el, ago, () => button.click())],
-  paged('Mind', () => { const t = ((live && live.thoughts) || []).at(-1); return [lastStatus ? `${cap1(lastStatus.label)}, feeling ${lastStatus.mood}` : 'His mind', t ? `“${clip(t.text, 220)}” (${ago(t.at)})` : '']; }, [
+  paged('Mind', () => { const t = ((live && live.thoughts) || []).at(-1); return [lastStatus ? `${cap1(lastStatus.label)}, feeling ${lastStatus.mood}` : 'His mind', t ? `“${clip(t.text, 220)}” (${ago(t.at)})${bodyFirst(live && live.sim, t) ? `. ${bodyFirst(live.sim, t)}` : ''}` : '']; }, [
     ['How he is', renderMind, /^(HOW HE FEELS|WHAT HE NEEDS MOST|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|WHAT HE THINKS OF HIS FOOD|DREAMS)$/], ['Skills', skillsPart, null, 'full'], ['Interests', renderInterests, null, 'full'], ['His things', () => renderThings(view, live || {}, el, () => show(current)), null, 'full'], ['Materials', renderMind, /^(WHAT HE HAS DONE AT THE BENCH|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading', renderMind, /^(READING|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
   paged('Quill', () => { const Q = live && live.quill; return Q ? [`${Q.name} is ${Q.activity || 'somewhere in the hedgerow'}`, `He and ${(live && live.name) || 'the frog'} ${Q.stage}. A hedgehog with a life of his own.`] : ['Quill', '']; }, [
     ['Lately', quillTab, /^(WHAT HE HAS BEEN UP TO|WHAT QUILL MEANS TO DO|WHAT HE HAS BEEN THINKING|QUILL'S JOURNAL)$/], ['The two of them', quillTab, /^(FRIENDSHIP|WHAT THEY HAVE SAID TO EACH OTHER)$/], ['What he likes', quillTab, /^(WHAT HE IS INTO|WHAT HE HAS WATCHED|WHAT QUILL KEEPS|WHAT QUILL READ)$/], ['Talk to him', quillTab, /^(TALK TO|LEAVE SOMETHING FOR)/]]),
@@ -398,6 +399,7 @@ function showMind() {
     const next = q.slice(0, 3).map(stepWords).filter(Boolean);
     const did = (live.events || []).filter((e) => e.kind === 'make' && e.label && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label);
     if (did.length) mindEl.append(el('small', '', `then he ${did.slice(0, 2).join(', and ')}`)); // what came of the thought, so it does not read as if it were still to do
+    { const b = bodyFirst(live.sim, t); if (b) mindEl.append(el('small', '', b)); }
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next.length ? ' · next: ' + next.join(', then ') : ''}`));
   } else mindEl.append(el('small', '', 'no thoughts yet, he is just getting on with things'));
   renderQuillCard(document.getElementById('qcard'), live, el, ago, () => { if (!panel.classList.contains('open')) button.click(); show(TABS.findIndex((x) => x[0] === 'Quill')); });
