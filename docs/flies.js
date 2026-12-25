@@ -72,7 +72,7 @@ export function makeFlies(THREE, scene) {
         }
         f.vis += (want - f.vis) * (want ? 0.08 : 0.6);
         f.g.visible = f.vis > 0.05;
-        f.g.scale.setScalar(Math.max(0.01, f.vis) * (BIG[kind] || 1));
+        f.g.scale.setScalar(Math.max(0.01, f.vis) * (BIG[kind] || 1) * (c.small || 1)); // at the ant heap they are nearer the size of the others there
         f.g.position.set(x, y, z);
         if (!(mine && hunt.stage !== 'rest') || (!air && !climbing)) { const nb = air ? flyAt(i, ts + 0.05, c) : crawlAt(i, ts + 0.5, c); ahead.set(nb.x, air ? nb.y + rise : y, nb.z); f.g.lookAt(ahead); }
         else if (!air) f.g.rotation.set(-Math.PI / 2, 0, 0); // head up the stem
@@ -90,7 +90,7 @@ export function makeFlies(THREE, scene) {
   return {
     // now in ms, t in seconds of animation, p the frog's pose, frog the model
     update(now, t, p, frog) {
-      const hunt = p.use === 'feed' ? p.hunt : null, ok = (k) => (BUGS[k] ? k : 'flies'), b = p.roam ? { kind: ok(p.bugs), x: p.roam.x, z: p.roam.z } : p.bugsOut;
+      const hunt = p.use === 'feed' ? p.hunt : null, ok = (k) => (BUGS[k] ? k : 'flies'), b = p.roam ? { kind: ok(p.bugs), x: p.roam.x, z: p.roam.z, small: Number.isFinite(p.roam.face) ? 0.42 : 1 } : p.bugsOut;
       patch(now, t, frog, ok(hunt && !p.roam ? p.bugs : p.patch), PLACES.bugpatch, p.roam ? null : hunt);
       roam(now, t, frog, b ? ok(b.kind) : null, b, p.roam ? hunt : null);
       const by = (q) => Math.hypot(p.x - q.x, p.z - q.z) < 16; // these are too small to be seen from any further
