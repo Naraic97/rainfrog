@@ -22,6 +22,7 @@ import * as fire from './fire.js';
 import { warmthLines } from './warmth.js';
 import * as injuries from './injuries.js';
 import * as heron from './heron.js';
+import * as toad from './toadskin.js';
 import { bodyLines } from './body.js';
 import { nerveLines, nervesPublic, handsShake } from './nerves.js';
 import * as clay from './claywear.js';
@@ -159,7 +160,7 @@ export function tick(sim, m, now, wake) {
   const care = tendPlants(sim, m, now);
   const things = care.creations.map((c) => ({ ...drums.view(c), state: plantState(c, now) }));
   const interests = skillsOf(sim, m).map((k) => ({ key: k.key, name: k.name }));
-  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: Math.min(brew.slowOf(m, now), high.slowOf(m, now), trip.slowOf(m, now), injuries.slowOf(m)), taste: tasteMap(m) };
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: Math.min(brew.slowOf(m, now), high.slowOf(m, now), trip.slowOf(m, now), toad.slowOf(m, now), injuries.slowOf(m)), taste: tasteMap(m) };
   const r = life.advance(body, now);
   let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
   let mHigh = m;
@@ -688,7 +689,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${drums.lookOf(c)}${shelter.progress(c)}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (when you last saw it: ${c.sawLook || plantLook(c, now)})` : ''}`).join('; '));
   if (m.sawPlant && now - m.sawPlant.at < 60 * 60_000) parts.push(`You passed ${m.sawPlant.name} a little while ago and it is not as it was. It was ${m.sawPlant.was}. Now it is ${m.sawPlant.is}.`);
   for (const l of wishLines(m, now)) parts.push(l);
-  for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...missedLines(sim, m, now), ...companyLines(m, now), ...owlLines(sim, m, now), ...heron.heronLines(sim, m, now)]) parts.push(l);
+  for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...missedLines(sim, m, now), ...companyLines(m, now), ...owlLines(sim, m, now), ...heron.heronLines(sim, m, now), ...toad.toadLines(sim, m, now)]) parts.push(l);
   for (const l of shelf.promptLines(m, now)) parts.push(l);
   if (labOpened(m)) parts.push(labLines(m));
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
@@ -1526,6 +1527,7 @@ function whereTo(sim, m, req0, now) {
   if (nettles.picking(req, req.ids.map((id) => (m.pack || []).find((i) => i.id === id)).filter(Boolean)) && !nettles.atPatch(here, 0.8) && !life.ashore(here)) { const at = nettles.standBy(here); return go({ spot: 'the tall toothed plants', x: at.x, z: at.z, place: 'log' }, [{ a: 'work', x: at.x, z: at.z, face: at.face, minutes: 4, doing: 'bent over the tall toothed plants' }]); }
   if (leaves.wants(req, req.ids.map((id) => (m.pack || []).find((i) => i.id === id) || trial.lying(m, id) || trial.onShelf(m, id)).filter(Boolean), now) && !life.ashore(here)) { const at = leaves.standBy(m, here); if (at) return go({ spot: 'the dead leaves under a tree', x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face: at.face, minutes: 4, doing: 'bent over the dead leaves under a tree' }]); }
   { const at = heron.aim(m, req, here, now); if (at) return go({ spot: 'the tall grey bird', x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face: at.face, minutes: 1, doing: 'going at the tall grey bird' }]); }
+  { const at = toad.aim(sim, m, req, here, now, req.ids.map((id) => (m.pack || []).find((i) => i.id === id)).filter(Boolean)); if (at) return go({ spot: 'the toad', x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face: at.face, minutes: 2, doing: 'crouched down by the toad' }]); }
   const lies = trial.fromGround(m, req).map((id) => trial.lying(m, id)).find((l) => staysPut(l) || !shelved); if (lies && !far) { const at = life.reachFor(lies, here), face = { x: lies.x, z: lies.z }; if (Math.hypot(here.x - at.x, here.z - at.z) > 1.2) return go({ spot: `where ${lies.name} lies`, x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face, minutes: 4, doing: busyWith([lies.name]) }]); }
   const t = far ? null : timber.treeFor(req, m, here); if (t) { const at = timber.standBy(t, here); return go({ tree: t.id, x: at.x, z: at.z, place: nearestPlaceId(t.x, t.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'working at a tree' }]); }
   if (bedding.homeWork(req) && !life.inHome(here) && !life.ashore(here) && (!far || far.id === 'burrow')) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'wait', minutes: 3 }]);
@@ -1575,10 +1577,10 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
   // the tall grey bird, and his own hurts: what comes of these is worked out by what is so, and nobody is asked
   const wantsPlants = nettles.picking(req, can.items) && nettles.atPatch(here);
-  { const b = heron.act(sim, m, req, can.items, now), n = b || wantsPlants ? null : injuries.tend(m, req, can.items, here);
+  { const b = heron.act(sim, m, req, can.items, now) || toad.act(sim, m, req, can.items, now), n = b || wantsPlants ? null : injuries.tend(m, req, can.items, here);
     if (b || n) {
       const o1 = b ? b.m : { ...m, hurts: injuries.settleWraps(n.hurts, now) }, r = b || n, t = trial.applyTry(o1, req, can.items, { what: r.fact, usedUp: r.used, worn: r.worn || [], items: [], changes: [] }, now), what = t.what;
-      const o = { ...o1, pack: t.pack.map((i) => (r.edit && r.edit[i.id] ? { ...i, ...r.edit[i.id] } : i)), packNext: t.packNext, tries: t.tries, tryAt: heron.alarmed(o1, now) ? 0 : now, events: [...o1.events, { t: now, kind: b ? 'heron' : 'make', label: mind.clip(`tried ${/^to\b/i.test(req.intent) ? req.intent : `to ${req.intent}`}`, 220), text: what }].slice(-KEEP_EVENTS), lessons: addLesson(o1.lessons, { at: now, by: 'hands', text: foundOut(req.intent, what) }) };
+      const o = { ...o1, pack: t.pack.map((i) => (r.edit && r.edit[i.id] ? { ...i, ...r.edit[i.id] } : i)), packNext: t.packNext, tries: t.tries, tryAt: heron.alarmed(o1, now) ? 0 : now, events: [...o1.events, { t: now, kind: b && heron.about(m, req, now) ? 'heron' : 'make', label: mind.clip(`tried ${/^to\b/i.test(req.intent) ? req.intent : `to ${req.intent}`}`, 220), text: what }].slice(-KEEP_EVENTS), lessons: addLesson(o1.lessons, { at: now, by: 'hands', text: foundOut(req.intent, what) }) };
       const needs = { ...sim.needs }; if (n && n.comfort) needs.comfort = Math.max(0, Math.min(100, needs.comfort + n.comfort)); return { m: o, needs, ...(b && b.struck ? { bolt: b.sim } : {}) };
     } }
   const ctx = {
@@ -2147,7 +2149,7 @@ export function publicState(sim, m, now) {
     health: { ...(m.health || {}), triesToday: (m.tries || []).filter((t) => t && t.t && new Date(t.t).toISOString().slice(0, 10) === dayNow()).length, triesKept: (m.tries || []).length },
     tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
-    trip: m.trip && trip.phaseOf(m.trip, now) ? { phase: trip.phaseOf(m.trip, now).id, good: !!m.trip.good } : null,
+    trip: m.trip && trip.phaseOf(m.trip, now) ? { phase: trip.phaseOf(m.trip, now).id, good: !!m.trip.good } : toad.tripLike(m, now), toad: toad.toadPublic(m, now),
     tech: { ...techOf(m), groups: craftsPublic(m) }, woods: woods.woodsPublic(m), plants: plantsPublic(m, now),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: stockOf(m).map((x) => ({ id: x.id, label: MATERIALS[x.id].label, from: x.from })),
