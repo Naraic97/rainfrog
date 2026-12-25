@@ -1,15 +1,29 @@
 {
-  "at": 1798163108994,
-  "x": 10.85,
-  "z": 1.81,
-  "yaw": 2.11,
-  "near": null,
+  "at": 1798165392083,
+  "x": -9.34,
+  "z": 2.58,
+  "yaw": 1.3,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A pale-trunked tree with a round green top stands in the middle, and a dark green bush with red dots sits behind it. A large leafy tree with a dark brown trunk fills the right foreground. Grey-blue water lies along the back, with a rocky shore on the right. A brown log with a green top, small red-capped mushrooms, and white daisies are on the left, and faint rain streaks show in the pale sky.",
-    "to your right": "A rounded grassy mound rises in the middle with a small tree on its top, and grey rocks sit at its foot. A tall tree with a leafy top stands on the right, and a green bush with red and purple berries is in the front right. On the left a rocky shore meets calm grey water. The upper part of the picture is mostly pale, empty sky.",
-    "behind you": "A wide meadow stretches out with white daisies, orange poppies, and blue flowers in front. A small round pond with a rim of stones sits in the middle. Many dark green cone-shaped trees and leafy trees fill the background, and a small wooden stall with a red-and-white striped awning stands on the right. A purple blob lies on the grass at the front right, and the sky is pale and grey.",
-    "to your left": "A large rounded green mound fills the centre, with a dark green tree behind it. Stacked grey stones are on the far left, next to a small stall with a red-and-white striped awning. A narrow pond with reeds runs along the right, and a brown log with a"
+    "ahead": "A brown dome hut sits to the left under a blue canopy, and a brown bowl of flowers stands in the middle of the grass. Pine trees and round green trees fill the background, with a pale tall post on the right. Thin rain streaks fall through the grey-white sky.",
+    "to your right": "A wooden shelf with a glass jar and a dark cloth-covered item stands on the right. In the foreground on the left, a large brown lumpy shape sits near a small brown box. Behind them are a log, a grey rock, a tall thin pole, and a pine tree on a green hill, with rain falling.",
+    "behind you": "A wooden shelf holding a glass jar, bowls, and small items stands at the left, and a heap of round brown lumps sits on the floor. Through the open side, a tall dark pine and a round green tree are visible, with a pale sun low in the sky. Small purple flat shapes lie in the grass.",
+    "to your left": "A low tan wall with a dark wooden frame and a glass top stands in the middle of the view. On the right, a blue canopy shelters two brown stump seats and a small table. A tree with a thin trunk stands on the left, and a pale sun or moon shows above, with rain falling.",
+    "above": "Seen from above, a square building with a red and white striped edge sits on the upper left, with a winding blue stream running down the left side. A round blue pond with lily pads lies at the top right, and a smaller blue pond sits in the lower middle. A large round green bush stands near the top middle, and a pale sandy strip runs along the right edge."
   },
-  "made": []
+  "made": [
+    {
+      "id": "cmy1feug8",
+      "kind": "own",
+      "name": "clay drum",
+      "text": "A brown clay pot with a yellow band hangs in the air above a grassy slope. Behind it, a pale grey sea stretches across the horiz"
+    },
+    {
+      "id": "cmy1kxdob",
+      "kind": "own",
+      "name": "clay drum",
+      "text": "A brown clay pot with a yellow band hangs in the air above a grassy slope. Behind it, a pale grey sea stretches across the horiz"
+    }
+  ]
 }

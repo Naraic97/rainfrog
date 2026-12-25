@@ -1,1 +1,38 @@
-[]
+[
+ {
+  "t": 1798163647065,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798164133581,
+  "kind": "make",
+  "label": "tried tap the crude clay pot once, firmly, with the smooth flat stone, and listen at the ragged hole for a…",
+  "text": "He lifts the smooth flat stone and taps the firm, dry clay once more beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains break from the rim where the stone lands. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings. The clay is still unfired."
+ },
+ {
+  "t": 1798164391149,
+  "kind": "weathered",
+  "label": "saw that clay face has changed",
+  "text": "It was dry and hard. Now it is dark with damp, and it gives under a finger."
+ },
+ {
+  "t": 1798164391149,
+  "kind": "workshop",
+  "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
+  "text": null
+ },
+ {
+  "t": 1798164880254,
+  "kind": "weathered",
+  "label": "saw that clay drum has changed",
+  "text": "It was dry and hard. Now it is dark with damp, and it gives under a finger."
+ },
+ {
+  "t": 1798165195948,
+  "kind": "make",
+  "label": "tried I mean to tap the crude clay pot beside the ragged hole with the smooth flat stone, in the grey light…",
+  "text": "He lifts the smooth flat stone and taps the firm, dry clay once more beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains break from the chipped rim where the stone lands. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings."
+ }
+]
