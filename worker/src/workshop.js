@@ -31,6 +31,7 @@ export { frequenciesIn };
 import { tidyDesign } from './designcheck.js';
 import { known, look, noteNow } from './ropes.js';
 import { draw as drawIt, howMade, stuffIn } from './designer.js';
+import { drawnBefore } from './tokens.js';
 import { tellsMore, usual } from './telling.js';
 import { kindOf as drawnKind } from '../../docs/drawn.js';
 import { emptyWorkshop, addOffer, atWord, whole, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
@@ -73,7 +74,7 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
   }
   const item = w.items.find((i) => !settled(i) && !known(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
   if (!item) return m;
-  const model = await drawIt(`${DESIGN_SYSTEM}\n${givenRules()}`, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}${since(item)}`, item.name, null, env, fetchFn);
+  const model = (!stale(item) && drawnBefore(m, item, MODEL_VERSION)) || await drawIt(`${DESIGN_SYSTEM}\n${givenRules()}`, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}${since(item)}`, item.name, null, env, fetchFn);
   const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model: asItIs(i, model), ...drawnNow(i) } : { staleTries: (i.staleTries || 0) + 1 }), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
@@ -109,6 +110,7 @@ export async function handThingStep(m, now, env, fetchFn = fetch) {
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
   const hand = stale(it) ? null : handParts(it.name, it.note, woodOf(it), it);
   if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model, handDrawn: true }), handDesignAt: now }; }
+  const again = !stale(it) && drawnBefore(m, it, MODEL_VERSION); if (again) return { ...put({ model: again }), handDesignAt: now };
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
   if (used >= 12) return m;
@@ -126,7 +128,7 @@ export async function buildStep(m, now, env, fetchFn = fetch) {
   const brief = (p) => `${p.shape} size ${p.size.map((v) => +v.toFixed(2)).join(',')} pos ${p.pos.map((v) => +v.toFixed(2)).join(',')}${p.rot.some((r) => r) ? ` rot ${p.rot.map((v) => +v.toFixed(2)).join(',')}` : ''} ${p.color}${p.glow ? ' glow' : ''}`;
   const user = `Structure: ${c.name || 'a small shelter'}.\nThis is stage ${stage} of ${BUILD_STAGES}.\nParts already built (${have.length}):\n${have.length ? have.map(brief).join('\n') : '(nothing yet)'}`;
   const allowed = madeFrom(c, materialsOf(m));
-  const res = await ask(BUILD_SYSTEM + '\n' + materialRules(allowed) + drawBare(c), user, env, fetchFn, { design: true });
+  const res = await ask(BUILD_SYSTEM + '\n' + materialRules(allowed) + drawBare(c), user, env, fetchFn, { design: true, job: 'building' });
   const add = res.text ? buildingPartsFromText(res.text, MAX_BUILD_PARTS - have.length, allowed) : null;
   const wait = Number(env.BUILD_EVERY_MIN) > 0 ? Number(env.BUILD_EVERY_MIN) * 60_000 : 3 * 3600_000;
   if (!add || !add.length) {
@@ -186,7 +188,7 @@ export async function followEnd(sim, m, now, env, fetchFn = fetch) {
   const minutes = Math.max(1, Math.round((f.last - f.start) / 60_000) + 1), stays = f.stays || 0;
   const res = await ask(['You are a small rain frog who has been sitting by the radio in your workshop, listening. You look back over what you followed.', mind.NAIVE,
     'Reply in exactly this form:', 'WHOLE: <two to four plain sentences: what it was about from beginning to end, or how the music went, as you understood it>', 'MINE: <one or two sentences, first person: what you make of it, what puzzled you, or what it gives you an idea for>', 'KEEP: <up to four separate things out of it that are worth remembering, with | between them: something you did not know, a word and what it seems to mean, how something is done, what somebody did and what came of it, a sound you would know again. Particular things, not that it was nice. Or none>', 'WONDER: <one thing it makes you want to find out, or try, in your own words, or none>', 'STAY: <yes if you want to keep listening to the rest now, or no>'].join('\n'),
-  `You listened to ${f.station} for about ${minutes} minutes. What you heard, in order:\n${f.notes.map((n) => `- ${n.text}`).join('\n')}`, env, fetchFn);
+  `You listened to ${f.station} for about ${minutes} minutes. What you heard, in order:\n${f.notes.map((n) => `- ${n.text}`).join('\n')}`, env, fetchFn, { job: 'radio end' });
   const line = (k) => { const x = String((res && res.text) || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; };
   const whole = mind.clip(line('WHOLE'), 700), mine = mind.clip(line('MINE'), 400);
   if (!whole) return { sim, m: { ...m, radio: { ...m.radio, follow: { ...f, tryAt: now + 4 * 60_000 } } } };
@@ -266,7 +268,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     skyNow(sim.weather || m.weather),
     'What do you do?',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn);
+  const res = await ask(system, user, env, fetchFn, { job: 'bench', effort: 'low' });
   const tries = (mine ? mine.tries || 0 : 0) + 1;
   const retry = { ...m, workshop: w, workshopNow: { actStart: at.act.start, tries, tryAt: now + 5 * 60_000 } };
   if (!res.text) return retry;
@@ -333,7 +335,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   ].join('\n');
   const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} (${life.skillWord(k.level)})`);
   const user = [m.name ? `Your name is ${m.name}.` : '', sk.length ? `What you are interested in: ${sk.join(', ')}.` : '', `Left at the shrine:\n${there.map((i) => `[${i.id}] ${i.name}${i.note ? ` (${i.note})` : ''}`).join('\n')}`, 'What do you do?'].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn);
+  const res = await ask(system, user, env, fetchFn, { job: 'shrine', effort: 'low' });
   const tries = (mine ? mine.tries || 0 : 0) + 1;
   const retry = { ...m, shrineNow: { actStart: at.act.start, tries, tryAt: now + 5 * 60_000 } };
   if (!res.text) return retry;
@@ -420,7 +422,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   const day = Math.floor(now / 86400000);
   if (level0 >= 7 && hasModel(env) && (!radio.programme || radio.programme.day !== day) && now >= (radio.programmeTryAt || 0) && (radio.log || []).length >= 3) {
     const recent = radio.log.slice(-8).map((e) => `${BANDS[e.band].name}: ${e.title || e.topic}`).join('; ');
-    const res = await ask('You are a small rain frog who runs a little radio show for visitors. Write the show: a short title on the first line, then two or three sentences of what you will play or say, in your own plain words. No quotes.', `Things you have listened to lately: ${recent}.${m.name ? ` Your name is ${m.name}.` : ''}`, env, fetchFn);
+    const res = await ask('You are a small rain frog who runs a little radio show for visitors. Write the show: a short title on the first line, then two or three sentences of what you will play or say, in your own plain words. No quotes.', `Things you have listened to lately: ${recent}.${m.name ? ` Your name is ${m.name}.` : ''}`, env, fetchFn, { job: 'radio show', effort: 'low' });
     const lines = String(res.text || '').split('\n').map((s) => s.trim()).filter(Boolean);
     if (lines.length) {
       radio = { ...radio, programme: { day, at: now, title: lines[0].replace(/^[#*"' ]+|[#*"' ]+$/g, '').slice(0, 80), text: lines.slice(1).join(' ').slice(0, 400) } };
@@ -510,7 +512,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
   else if (hasModel(env)) {
     const system = `You are a small rain frog listening to a real radio in your workshop. It picks up real stations from around the world, and you can hear what is playing. Say what you make of what you hear, in one or two plain sentences, first person. Do not invent facts beyond what the broadcast says. Then on a new line write NOTABLE: yes if you would want to remember it, or NOTABLE: no.\n${mind.NAIVE}`;
     const user = `You are tuned to ${st.station ? st.station.name : BANDS[band].name} (${st.station ? 'a real station' : BANDS[band].blurb}) at ${dialText(st.wave || 'FM', st.freq)}.\n${st.title}\n${st.extract || '(just static and a little hum)'}${heardNow ? `\nWhat comes out of it as you listen: ${heardNow}` : ''}${secret ? '\n(Nobody tells you what it means. Work it out if you can.)' : ''}`;
-    const res = await ask(system, user, env, fetchFn);
+    const res = await ask(system, user, env, fetchFn, { job: 'radio', effort: 'low' });
     if (res.text) {
       thought = res.text.replace(/\n?\s*NOTABLE:.*$/is, '').replace(/\s+/g, ' ').trim().slice(0, 2000) || null;
       notable = /NOTABLE:\s*yes/i.test(res.text);

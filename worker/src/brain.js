@@ -1,6 +1,7 @@
 // The always-on part of the frog's mind, written so it has no Cloudflare in it and can be tested anywhere.
 // index.js gives it storage and the clock; this file decides what to do.
 
+import { noteTokens, effortFor } from './tokens.js';
 import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
@@ -776,22 +777,23 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: 3000, system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: 3000, ...effortFor(opts.effort, model), system, messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();
   if (!r.ok) return { error: `${model}: HTTP ${r.status}`, fatal: r.status === 401 || r.status === 403 };
-  const text = (JSON.parse(body).content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+  const j = JSON.parse(body); noteTokens(HEALTH, opts.job || opts.feature || 'mind', model, j.usage, j.stop_reason);
+  const text = (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
   return text.trim() ? { text, model } : { error: `${model}: empty answer` };
 }
 
 // How the model calls are going, kept as the Worker runs and saved with his mind each step, so a quiet failure shows up on the Mind tab
 // instead of days later. Each kind of call also has a daily ceiling so a bug cannot run up the bill.
-export const HEALTH = { day: '', counts: {}, errors: {}, models: {} };
+export const HEALTH = { day: '', counts: {}, errors: {}, models: {}, tokens: {} };
 const CAPS = { mind: 1500, quill: 200, plain: 80, folk: 40 };
 const dayNow = () => new Date().toISOString().slice(0, 10);
-export function loadHealth(h) { const d = dayNow(); HEALTH.day = d; HEALTH.counts = h && h.day === d ? { ...(h.counts || {}) } : {}; HEALTH.errors = { ...((h && h.errors) || {}) }; HEALTH.models = { ...((h && h.models) || {}) }; }
-export const healthSnapshot = () => ({ day: HEALTH.day || dayNow(), counts: { ...HEALTH.counts }, errors: { ...HEALTH.errors }, models: { ...HEALTH.models } });
+export function loadHealth(h) { const d = dayNow(); HEALTH.day = d; HEALTH.counts = h && h.day === d ? { ...(h.counts || {}) } : {}; HEALTH.errors = { ...((h && h.errors) || {}) }; HEALTH.models = { ...((h && h.models) || {}) }; HEALTH.tokens = { ...((h && h.tokens) || {}) }; }
+export const healthSnapshot = () => ({ day: HEALTH.day || dayNow(), counts: { ...HEALTH.counts }, errors: { ...HEALTH.errors }, models: { ...HEALTH.models }, tokens: { ...HEALTH.tokens } });
 function noteCall(f, r) {
   if (HEALTH.day !== dayNow()) { HEALTH.day = dayNow(); HEALTH.counts = {}; }
   if (r.text) { HEALTH.models[f] = r.model; if (r.errors && r.errors.length) HEALTH.errors[f] = { at: Date.now(), msg: `answered by ${r.model} after: ${r.errors[0]}`.slice(0, 160) }; else delete HEALTH.errors[f]; }
@@ -958,7 +960,7 @@ export function diaryPrompt(m, day) {
 export async function writeDiary(m, due, now, env, fetchFn = fetch) {
   if (due.init !== undefined) return { ...m, diaryDone: due.init };
   const { system, user } = diaryPrompt(m, due.day);
-  const res = await ask(system, user, env, fetchFn);
+  const res = await ask(system, user, env, fetchFn, { job: 'diary' });
   if (!res.text) return { ...m, diaryTryAt: now + 15 * 60_000 };
   const text = res.text.replace(/\s+/g, ' ').trim().slice(0, 900);
   const diary = [...(m.diary || []), { day: due.day, at: now, text, model: res.model }].slice(-40);
@@ -998,7 +1000,7 @@ export async function dreamStep(sim, m, now, env, fetchFn = fetch) {
     `Your belly is ${sim.needs.belly > 60 ? 'full' : sim.needs.belly > 30 ? 'a bit empty' : 'very empty'}. ${sim.weather ? 'The weather: ' + (life.weatherSentence(sim.weather) || 'quiet') + '.' : ''}`,
     nap ? 'This is only a nap, and what comes is only a scrap of a dream: one or two sentences, and it stops in the middle. Now dream.' : 'Now dream.',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn);
+  const res = await ask(system, user, env, fetchFn, { job: 'dream' });
   const text = res.text ? res.text.replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 2000) : null;
   if (!text) return { ...m, dream: { actStart: act.start, at: now, text: null, tries: (mine ? mine.tries || 0 : 0) + 1, tryAt: now + 10 * 60_000 } };
   const events2 = [...m.events, { t: now, kind: 'dream', label: 'dreamed', text }].slice(-KEEP_EVENTS);
@@ -1068,7 +1070,7 @@ export async function seeBytes(b64, mime, kind, env = {}, fetchFn = fetch, conte
         body: JSON.stringify({ model: env.CLAUDE_FAST_MODEL || 'claude-haiku-5-5', max_tokens: 500, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: prompt }] }] }),
         signal: AbortSignal.timeout(45_000),
       });
-      if (r.ok) { const j = await r.json(); const out = clean((j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('')); if (out) return out; }
+      if (r.ok) { const j = await r.json(); noteTokens(HEALTH, 'seeing', env.CLAUDE_FAST_MODEL || 'claude-haiku-5-5', j.usage, j.stop_reason); const out = clean((j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('')); if (out) return out; }
     } catch (e) { /* try the other one */ }
   }
   if (env.GEMINI_API_KEY) {
@@ -1610,7 +1612,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
-  try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8 }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(points.join(x, can.items, { ...req, now }), can.items, lot, req); } } catch { /* the island is quiet this time */ }
+  try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8, job: 'trying' }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(points.join(x, can.items, { ...req, now }), can.items, lot, req); } } catch { /* the island is quiet this time */ }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || (burnt.made || []).length)) v.what = burnt.fact; }
@@ -1798,7 +1800,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const day = dayOf(now);
   const cfg = { every: Number(env.THINK_EVERY_MIN) || 12 };
   const { system, user } = buildPrompt(sim, m, now, wake, memory, env);
-  const res = await ask(system, user, env, fetchFn);
+  const res = await ask(system, user, env, fetchFn, { job: 'thought' });
   const used = (m.day === day ? m.thinksToday : 0) + 1;
   if (!res.text) {
     // a busy or limited model: step back for a while instead of hammering it

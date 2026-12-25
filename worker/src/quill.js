@@ -182,7 +182,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     (q.things || []).length ? `Things you keep: ${q.things.slice(-5).map((t) => t.name).join(', ')}.` : '',
     'What is on your mind?',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn, { feature: 'quill' });
+  const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill thought' });
   if (!res.text) return { ...m, quill: { ...q, thinkTryAt: now + 20 * 60_000 } };
   const thought = clean(section(res.text, 'THOUGHT') || res.text, 2000);
   // saying nearly the same thing again is not a thought: it is let go, and next time he starts from what he has been doing
@@ -280,7 +280,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     `How the frog is just now: ${life.feelingShown(sim)}${life.coldOf(sim) ? '' : ', and warm enough, so he does not say that he is cold'}. Quill has his spines and his fat, and the cold matters to him only for what it does to slugs and beetles.`,
     'Write the conversation.',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn, { feature: 'quill' });
+  const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill talk' });
   const t = res.text ? parseTalk(res.text) : null;
   if (!t || t.lines.length < 2) return { ...m, quill: { ...q, talkTryAt: now + 3 * 60_000 } };
   // what they talked about moves on whatever each of them is into
@@ -401,7 +401,7 @@ export async function quillReply(sim, m, now, env, fetchFn = fetch) {
     q.talks.length ? `You and the frog last talked about ${q.talks.at(-1).topic}.` : '',
     `They said: ${msg.text}`,
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn, { feature: 'quill' });
+  const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill answer' });
   if (!res.text) return { ...m, quill: { ...q, replyTryAt: now + 2 * 60_000 } };
   const text = clean(res.text, 2000);
   const reply = { at: now, to: msg.text, text };
@@ -469,7 +469,7 @@ export async function quillDecide(sim, m, now, env, fetchFn = fetch) {
     (m.wishes || []).filter((w) => (w.status || 'open') === 'open').length ? `Things the frog has wished for: ${m.wishes.filter((w) => (w.status || 'open') === 'open').slice(-3).map((w) => w.name).join('; ')}.` : '',
     q.read && q.read.length ? `You read lately about: ${q.read.at(-1).title}.` : '',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn, { feature: 'quill' });
+  const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill gift', effort: 'low' });
   const d = res.text ? parseDecision(res.text) : null;
   if (!d || !d.action) return { ...m, quill: { ...q, decideTryAt: now + 5 * 60_000 } };
   let out = { ...m, quill: { ...q, shelf: q.shelf.slice(1), decideTryAt: 0 } };
@@ -552,7 +552,7 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
     `Your bond with the frog: ${stageOf(q.bond)}.`,
     (q.thoughts || []).length ? `Your latest thoughts: ${q.thoughts.slice(-3).map((x) => x.text).join(' / ')}` : '',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn, { feature: 'quill' });
+  const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill journal' });
   if (!res.text) return { ...m, quill: { ...q, reflectAt: now - REFLECT_EVERY_MS + 15 * 60_000 } };
   const r = parseReflection(res.text);
   if (!r.journal && !r.plan) return { ...m, quill: { ...q, reflectAt: now - REFLECT_EVERY_MS + 15 * 60_000 } };
