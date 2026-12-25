@@ -69,7 +69,7 @@ export function stand(sc, C, t) {
       default: W.y = 0.82; W.ry = Math.sin(h * Math.PI * 2) * 1.1; W.rx = 0.2 + 0.4 * Math.sin(h * Math.PI * 2 + 1); sway = Math.sin(h * Math.PI * 2) * 0.05; bend = 0.1;
     }
   }
-  if ((C.part === 'see' || C.part === 'after') && (sc.act === 'throw' || sc.act === 'shoot')) { flight(sc, 1, sc.tool || ground ? T : W); hr = C.part === 'after' && sc.act === 'shoot' ? null : [0.8, 0.6, 1.0]; if (sc.act === 'throw') hl = [-0.75, 0.6, 1.0]; if (C.part === 'see') look = { x: 0.1, y: 0 }; }
+  if ((C.part === 'see' || C.part === 'after' || C.part === 'pause') && (sc.act === 'throw' || sc.act === 'shoot')) { flight(sc, 1, sc.tool || ground ? T : W); hr = C.part === 'after' && sc.act === 'shoot' ? null : [0.8, 0.6, 1.0]; if (sc.act === 'throw') hl = [-0.75, 0.6, 1.0]; if (C.part === 'see') look = { x: 0.1, y: 0 }; }
   return done({});
   function done(o) { const free = ground || !sc.work; // the thing stands by itself: his left hand steadies it, or hangs
   return { W, T, B: null, L: hl || [W.x - (free ? 0.2 : 0.3), W.y + (free ? 0.1 : -0.04), W.z - (free ? 0.3 : 0.1)], R: hr || (sc.tool && !T.fly ? [T.x + 0.06, T.y - 0.05, T.z - 0.12] : [W.x + 0.34, W.y - 0.04, W.z - 0.1]), bend, nod, sway: sway + lean, puff, mouth, jolt, apart, look, feel: C.part === 'after' ? sc.mood : C.part === 'see' ? 'curious' : 'busy', ...o }; }
