@@ -37,17 +37,29 @@ export const layingIn = (req) => { const t = String((req && req.intent) || ''); 
 // is it his own floor he is talking of, though he is somewhere else just now
 export const homeWork = (req) => { const w = layingIn(req), t = `${(req && req.intent) || ''} ${((req && req.on) || []).join(' ')}`; return !!w && (/\b(burrow|home)\b/i.test(t) || w === 'bed'); };
 // what he made of them in the doing (fur tucked into a loop of grass) is laid there in their place
-export function layTried(m, req, here, now, had = null) {
-  const want = life.inHome(here) ? layingIn(req) : null; if (!want) return m;
-  let o = m;
+// Whatever word he had for it, if he was told that he left them there, that is where they are
+const LEFT = /\b(?:leaves?|left|lays?|laid|settles?|settled|sets?|spreads?|rests?|places?|placed)\b[^.]{0,60}\b(?:there|in place|down|floor|under him|beneath him|where he (?:lies|sleeps))\b/i;
+const INTO = /\b(?:tuck|stuff|pad|line|lin|fill|push|press|pack|weav|put|lay)\w*\b.*\b(?:in|into|inside|with)\b/i, RING = /\b(loop|ring|nest)\b/i;
+export function layTried(m, req, here, now, had = null, what = '') {
+  const t = String((req && req.intent) || ''), told = says(LEFT, String(what || '')) ? meant(t) || meant(what) : null, want = life.inHome(here) ? layingIn(req) || told : null; if (!want) return m;
+  let o = m; const why = ((/(?:,\s*|\s)((?:to see|so that|so it|so they|because|to keep)\b.+)$/i.exec(t) || [])[1] || '').replace(/[.\s]+$/, '').slice(0, 160); // what he said it was for
   const made = had ? (m.pack || []).filter((i) => !had.includes(i.id) && isSoft(i)).map((i) => i.id) : [];
   for (const id of [...(req.ids || []), ...made]) {
     const it = (o.pack || []).find((i) => i.id === id) || (o.out || []).find((i) => i.id === id && i.place === 'burrow'); if (!it || !(layable(it) || (req.ids.length === 1 && want !== 'bed')) || whereIn(it) === (want === 'ledge' ? 'ledge' : layable(it) ? 'bed' : 'floor')) continue; // a tool he used for it is not laid down with it
     const p = spotIn(want, it, o.out, o.creations); if (!p) continue;
-    const { up, ...rest } = it, laid = { ...rest, ...p, place: 'burrow', leftAt: now, seen: it.seen || { key: 'made', text: 'as you left it', at: now } }; laid.at2 = atOf(laid);
+    const { up, ...rest } = it, laid = { ...rest, ...p, ...(why ? { why } : {}), place: 'burrow', leftAt: now, seen: it.seen || { key: 'made', text: 'as you left it', at: now } }; laid.at2 = atOf(laid);
     o = { ...o, pack: (o.pack || []).filter((i) => i.id !== id), out: [...(o.out || []).filter((i) => i.id !== id), laid] };
   }
+  // what he tucks into a ring of something lies in the middle of it, and not beside it
+  const at = (id) => (o.out || []).find((i) => i.id === id && whereIn(i) === 'bed'), ring = INTO.test(t) ? (req.ids || []).map(at).find((i) => i && RING.test(i.name)) : null;
+  if (ring) o = { ...o, out: o.out.map((i) => (i !== ring && req.ids.includes(i.id) && isSoft(i) && at(i.id) ? { ...i, x: ring.x, z: ring.z, y: r2(ring.y + 0.02) } : i)) };
   return o;
+}
+// one time: on 25 December he tucked the brown fur into the loop of grass, was told that he had left both there, and had them back in his pack
+const TUCK_AT = 1798222036300;
+export function rememberFur(m, now) {
+  if (m.furKept) return m; const ids = ['w2', 'p20'], o = { ...m, furKept: true };
+  return ids.every((id) => (m.pack || []).some((i) => i.id === id && i.lastUsedAt === TUCK_AT)) ? layTried(o, { ids, intent: 'tuck the brown fur into the grass loop at the back of the burrow floor, to see whether the fur keeps my belly warmer than the bare loop does' }, life.HOME, now) : o;
 }
 // one time: on 25 December he lay down on the oak mat and the loop of grass at the back of the burrow, and the game put the mat back on the ledge and the loop in his
 // pack. Before that they had been lying in the burrow as if they were out in the rain, and were soaked. They go where he laid them, as dry as they were
