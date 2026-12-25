@@ -1,29 +1,16 @@
 {
-  "at": 1798208789177,
-  "x": -7.17,
-  "z": -5.29,
-  "yaw": 2.71,
-  "near": "the reading nook",
-  "inCafe": true,
+  "at": 1798216025808,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 1.57,
+  "near": "the burrow",
+  "inCafe": false,
   "views": {
-    "ahead": "A tall wall of bookshelves stands straight ahead, packed with books in many colours: green, red, blue, purple, and cream. The books on the top shelf are close, and the lower shelf sits in a brown wooden frame. A red rug edges in at the bottom of the picture.",
-    "to your right": "A thin dark pole holds a yellow lamp shade on the left, next to a shelf of colourful books. A blue cylinder stool sits on the brown floor in the middle. Through the open wall, a grassy outdoor area shows pine trees, small flowers, and a blue-roofed stall under grey rainy sky with strings of little coloured lights.",
-    "behind you": "A round green bush grows in a terracotta pot near the back wall. On the right, a small desk holds a computer monitor, and a blue stool sits beside it. Beyond the low beige walls, pine trees and a pale grey sky with faint rain streaks fill the view.",
-    "to your left": "A small round table with a dark wooden stem holds one white cup. A shelf of coloured books stands on the right edge. Through the glass, you can see a dark pine tree, a round bushy tree, a grey rock, and a plain grey sky.",
-    "above": "This is a view from high above. A round blue pond sits at the top right, and a small square building with a red and white striped edge is at the upper left. A thin blue stream winds down the left side, a smaller pond sits near the lower middle, and a round green mound rests near the top centre. Many small trees are scattered across green ground, with sandy beach at the far right edge."
+    "ahead": "The wall ahead is dark brown, with thin drawn sketches of a bowl and a glass on it. A dark grey cylinder hangs in the air in the middle of the picture, with small pale pebbles floating around it. The bottom of the picture is filled with jagged brown and yellow pieces, and a thin pale line hangs down from the top.",
+    "to your right": "A large brown wall rises on the left, with a tan ledge in front of it that has three small grey pebbles on it. Through an opening on the right you can see green grass, a tall pine tree, round green trees, and pale sky. A small round wooden frame stands on the grass, with pink flowers and green grass tufts beside it. A jagged brown and yellow pile fills the bottom edge.",
+    "behind you": "Through the opening on the left you see green grass, pale sky, several pine and round trees, and a small wooden hut with a blue-topped umbrella beside it. A round wooden sign stands on a post, and a grey stone sits on the grass. On the right, a brown wall and a tan ledge fill the frame.",
+    "to your left": "A clear glass ball sits on a brown base, and inside it is a small green tree on a blue-white patch. To its right lies a flat cream-coloured object with a reddish ring at one end. The wall behind is brown with faint drawn lines, and a jagged brown shape sits in the bottom right corner.",
+    "above": "This is a view from high above the island, and no small frog is clearly visible in it. A square building with a red-and-white striped awning sits on the left, and a rounded green mound sits near the centre-right. There are two"
   },
-  "made": [
-    {
-      "id": "cmy1kxdob",
-      "kind": "own",
-      "name": "clay drum",
-      "text": "A reddish-brown clay bowl with a yellow band sits on a grassy slope. Behind it, pale grey water stretches to the horizon, with thin trees with yellow-green leaves and dark pine trees around. A small blue stream runs along the lower right, with grey stones beside it."
-    },
-    {
-      "id": "cmy2qagtn",
-      "kind": "own",
-      "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on green grass in the middle. Behind it, a dark grey rock sits next to a leafy green bush with small blue flowers, and yellow flowers stand up on thin stems. On the right, a pile of orange-brown leaves sits near a bush, and white tree trunks with dark bands stand at the top left."
-    }
-  ]
+  "made": []
 }
