@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzm';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzn';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -1079,8 +1079,16 @@ function appetite(s, pid) {
   return 10 + fill * 0.3 - had * 4 - last + (s.taste ? s.taste[pid] || 0 : 0) + rnd(s.seed, s.t, 300 + Object.keys(PLACES).indexOf(pid)) * 5;
 }
 
+// a chill on him and a cold day out: with nothing of his own in mind he stays in where it is warmer, or goes there, until it has gone off. Hunger comes first
+const CHILLED = 46, WARMED = 52;
+function warmFirst(s) {
+  const c = Number.isFinite(s.chill) ? s.chill : 70, home = inHome(s.pos);
+  if (c >= (home ? WARMED : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5)) return null;
+  return { a: 'work', x: HOME.x, z: HOME.z, minutes: home ? 4 : 1.5, idle: true, doing: home ? 'lying still at the back of the burrow, to get warm' : 'back in the burrow, out of the cold' };
+}
+
 function autopilot(s) {
-  const t = s.t, dark = daylight(t) < 0.25;
+  const t = s.t, dark = daylight(t) < 0.25, inFirst = warmFirst(s); if (inFirst) return inFirst;
   let best = null;
   for (const [pid, p] of Object.entries(PLACES)) {
     for (const uid of Object.keys(p.uses)) {

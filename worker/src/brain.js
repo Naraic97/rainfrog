@@ -1482,7 +1482,7 @@ function handFree(sim, m, p, now) {
   return { ...o, events: [...(o.events || []), { t: now, kind: 'make', label: `set ${spare.name} down ${at ? at.at2 : 'on the workshop shelf'}, to have room for what I came for`, text: null }].slice(-KEEP_EVENTS) };
 }
 export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch) {
-  const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); return t.problem ? t : { ...t, m: bedding.layTried(t.m, trial.byName(m, req0), life.pose(sim, now), now) };
+  const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); return t.problem ? t : { ...t, m: bedding.layTried(t.m, trial.byName(m, req0), life.pose(sim, now), now, [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])].map((i) => i.id), ((t.m.tries || []).at(-1) || {}).what) };
 }
 async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
@@ -1640,9 +1640,9 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands'].includes(placeId) && !burnt && !brewed && !salted && weathering.DIPS.test(`${req.intent} ${v.what}`) && !/\bdr(?:y|ied|ies|ying)\b/i.test(req.intent.replace(/\b(?:if|when|while|as|whether|once|after|until)\b.*$/i, ''))) { const ids = new Set(can.items.map((i) => i.id)); o = { ...o, pack: o.pack.map((i) => (ids.has(i.id) ? weathering.dipped(i) : i)) }; }
   if (!salted) o = { ...o, pack: knots.note(o.pack, [...can.items.map((i) => i.id), ...t.made.map((x) => x.id)], req, v.what, weathering, now) };
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && fire.nearest(o, here, 5, true)) o = high.begin(o, now);
-  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^(?:i(?:'ll| will| want to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
+  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^(?:i(?:'ll| will| want to| mean to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
-  o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: foundOut(req.intent, v.what) }) };
+  o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail, ids: can.items.map((i) => i.id) }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: foundOut(req.intent, v.what) }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
   if (ateIt) { const e = fungi.eat(needs, o, food, now); needs = e.needs; o = e.m; }
   if (!axe && !burnt && !brewed && !cropped && !moved && !(salted && salted.leave)) { const held = can.items.filter((i) => o.pack.some((p) => p.id === i.id)), ids = [...new Set([...(v.left || []), ...(t.made.length || v.joined ? [] : meantToLeave(req.intent, held))])]; if (ids.length) o = setDown(o, ids, here, placeId, `${req.intent} ${v.what}`, now); }
