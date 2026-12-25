@@ -2989,3 +2989,433 @@
 {"t":1798493086260,"kind":"browse","label":"read some more of The Fairy-Land of Science (23% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)","text":"Picking up where it left off: Only you must remember to fix it in the solution afterwards, otherwise the chemical rays will go on working after you have taken the lace away, and all the paper will become brown and your picture will disappear. And now, tell me, may we not honestly say, that the invisible waves which…"}
 {"t":1798493537934.4707,"kind":"say","place":null,"label":"saying something","text":"Warmer now. The wind can keep out there."}
 {"t":1798493543934.4707,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798493573234.2446,"kind":"go","place":"hill","label":"having a look around at the hill","text":null}
+{"t":1798493612498.9792,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798493815104.2366,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798493836169.376,"kind":"think","place":null,"label":"sitting and thinking","text":"\"My toes are coming back. When I am warm I can look at the book again.\""}
+{"t":1798494046260,"kind":"wildfrog","label":"in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet","text":null}
+{"t":1798494106260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798494196169.376,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798494236357.8374,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798494257563.5552,"kind":"go","place":"puddle","label":"having a look around at the puddle","text":null}
+{"t":1798494346260,"kind":"weather","label":"a storm set in","text":null}
+{"t":1798494296101.6716,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798494318843.9272,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798494346260,"kind":"weather","label":"heard thunder roll across the island","text":null}
+{"t":1798494346260,"kind":"make","label":"tried to see whether the sharp flint edge cuts the soaked hide screen clean enough to make a thin lashing…","text":"He draws the sharp flint flake slowly along the loose wet hide wrap at the joint of the screen. The soft soaked hide parts cleanly under the edge, and he cuts a thin, limp strip from the end of the wrap, which stretches and slips in his fingers. The flake's edge takes a few small chips as it goes through the hide, and it is duller than before. Now holding: thin hide lashing strip."}
+{"t":1798494346260,"kind":"learned","label":"took from “The Fairy-Land of Science, by Arabella B. Buckley”","text":"Nothing new from the cafe this time. The page about air is still on my mind: the glass jar and the burning phosphorus, and the thought of a being who could see the air as I see water."}
+{"t":1798494346260,"kind":"skill","label":"got better at hide and skin softening (level 5)","text":null}
+{"t":1798494350683.4949,"kind":"work","place":null,"label":"working with the sharp flake of flint and the hide-bound","text":null}
+{"t":1798494423683.4949,"kind":"use","place":"cafe","label":"at the cafe, looking things up","text":null}
+{"t":1798494466260,"kind":"browse","label":"read about Drum tuning at the cafe (looked up “drum tuning”)","text":"Tom toms Tuning toms is the act of ensuring that: The tensions on the individual batter and resonant heads on each drum are consistent and deliver a clear tone; The tensions on the heads deliver the desired fundamental pitch when struck; The relationships between the batter head and resonant head provide a sound…"}
+{"t":1798494734613.7144,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798494774152.427,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798494987380.9727,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798495016260.3296,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798495054771.9187,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798495066260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798495087393.5156,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798495118721.7837,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798495478721.7837,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798495498721.7837,"kind":"use","place":"cafe","label":"at the cafe, looking things up","text":null}
+{"t":1798495546260,"kind":"browse","label":"listened to a Plaintive Rain Frog at the cafe (looked up “sounds: rain frog call”)","text":"A real recording of a Plaintive Rain Frog, made far away in the wild, shared by Nick Helme (CC BY-NC). You listened, but you cannot put into words what it was like."}
+{"t":1798495606260,"kind":"skill","label":"got better at drum sounds (level 5)","text":null}
+{"t":1798495606260,"kind":"skill","label":"got better at sounds (level 4)","text":null}
+{"t":1798495726260,"kind":"weathered","label":"noticed that A small piece of charcoal in my pack is now dry and light","text":null}
+{"t":1798495812114.1863,"kind":"use","place":"nook","label":"reading a book in the cafe","text":null}
+{"t":1798495846260,"kind":"browse","label":"read some more of The Fairy-Land of Science (25% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)","text":"Picking up where it left off: Why is this? Consider for a moment what we have done. First, the jar was full of air, that is, of mixed oxygen and nitrogen; then the phosphorus used up the oxygen making white fumes; afterwards, the water sucked up these fumes; and so, in the jar now nitrogen is the only gas left, and…"}
+{"t":1798496295091.3125,"kind":"use","place":"nook","label":"reading a book in the cafe","text":null}
+{"t":1798496326260,"kind":"browse","label":"read some more of Aesop's Fables (37% through) in the cafe reading nook (looked up “library: Aesop's Fables”)","text":"Picking up where it left off: \"There!\" said the Man triumphantly, \"look at that! Doesn't that prove to you that we are stronger than you?\" \"Not so fast, my friend,\" said the Lion: \"that is only your view of the case. If we Lions could make statues, you may be sure that in most of them you would see the Man…"}
+{"t":1798496775091.3125,"kind":"use","place":"burrow","label":"napping in the burrow","text":null}
+{"t":1798497106260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798497226260,"kind":"weather","label":"the sky went white and then broke, right overhead","text":"He felt it in his belly before he heard it."}
+{"t":1798498126260,"kind":"weathered","label":"noticed that a strip of bark with scratches on it in my pack is now frozen stiff, with ice in it","text":null}
+{"t":1798498126260,"kind":"weathered","label":"noticed that thin hide lashing strip in my pack is now frozen stiff, with ice in it","text":null}
+{"t":1798498486260,"kind":"feeling","label":"went very still for a while, and looked at nothing","text":null}
+{"t":1798498587918.718,"kind":"use","place":"berrybush","label":"picking berries from the bush","text":null}
+{"t":1798498726260,"kind":"weathered","label":"noticed that a strip of bark with scratches on it in my pack is now frozen stiff, with ice in it","text":null}
+{"t":1798498846260,"kind":"feeling","label":"got badly on edge","text":"Quill goes off into the dark and comes back, and nothing says he has to."}
+{"t":1798498958879.5505,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798499059763.949,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798499086260,"kind":"weather","label":"the sky went white and then broke, right overhead","text":"He felt it in his belly before he heard it."}
+{"t":1798499299763.949,"kind":"use","place":"pond","label":"swimming in the pond","text":null}
+{"t":1798499326260,"kind":"weathered","label":"noticed that A small piece of charcoal in my pack is now frozen stiff, with ice in it","text":null}
+{"t":1798499386260,"kind":"weather","label":"the sky came down and hit a tree","text":"One white line, and a crack that made him flat on the ground. Now there is a red light inside the trunk, and smoke, and a smell he does not know."}
+{"t":1798499913546.1365,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798500017368.7488,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798500257368.7488,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798500406260,"kind":"weather","label":"heard thunder roll across the island","text":null}
+{"t":1798500497368.7488,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798500737368.7488,"kind":"use","place":"pond","label":"swimming in the pond","text":null}
+{"t":1798501126260,"kind":"weathered","label":"noticed that dry vine length in my pack is now frozen stiff, with ice in it","text":null}
+{"t":1798501351150.9363,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798501454973.5486,"kind":"play","place":null,"label":"trying the crude clay pot","text":null}
+{"t":1798501546260,"kind":"music","label":"tapped about on the crude clay pot to hear what it does","text":"There were a good many different sounds in it."}
+{"t":1798501533728.5486,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798501726260,"kind":"weathered","label":"noticed that A small piece of charcoal in my pack is now wet and black, coming off on everything","text":null}
+{"t":1798501726260,"kind":"weathered","label":"noticed that thin hide lashing strip in my pack is now soaked: limp, slippery and stretchy","text":null}
+{"t":1798501773728.5486,"kind":"work","place":null,"label":"going over his things by feel","text":null}
+{"t":1798502013728.5486,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798502146260,"kind":"wildfrog","label":"out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end","text":null}
+{"t":1798502253728.5486,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798502493728.5486,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798502527606.9365,"kind":"work","place":null,"label":"having a feel of the lashed stick tangle","text":null}
+{"t":1798502626260,"kind":"touch","label":"had a feel of the lashed stick tangle: it is dry and light, and it snaps clean","text":null}
+{"t":1798502599606.9365,"kind":"think","place":null,"label":"sitting and thinking","text":"\"If the tangle and the reed bundle stand together, the wind may not reach a small body behind them.\""}
+{"t":1798502926260,"kind":"weathered","label":"noticed that thin hide lashing strip in my pack is now soaked: limp, slippery and stretchy","text":null}
+{"t":1798502959606.9365,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798503152678.5002,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798503166260,"kind":"make","label":"tried see whether the dry lashed stick tangle and the cord-bound reed bundle will stand together on the…","text":"He stands the lashed stick frame upright on the workshop floor and leans the cord-bound reed bundle against it, on the side facing the wind. For a moment the two hold, but the light dry reeds catch the gusts like a sail, and the bundle slides off the frame and onto the floor. The frame tips after it, and the cracked vine at the bend creaks but still holds."}
+{"t":1798503226260,"kind":"weathered","label":"noticed that crude clay pot in my pack is now soft and cool, and it takes any mark","text":null}
+{"t":1798503238260,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798503258260,"kind":"work","place":null,"label":"having a feel of the lashed stick tangle","text":null}
+{"t":1798503346260,"kind":"touch","label":"had a feel of the lashed stick tangle: it is dry and light, and it snaps clean","text":null}
+{"t":1798503330260,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798503346260,"kind":"radio","label":"left the radio playing (BBC Radio 4) and went on with other things","text":null}
+{"t":1798503346260,"kind":"make","label":"named the place he found: the long grey stone bank","text":null}
+{"t":1798503433884.904,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798503467763.292,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798503571594.305,"kind":"use","place":"log","label":"turning over the bark on the old log for grubs and snails","text":null}
+{"t":1798503883175.1267,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798503886260,"kind":"radio","label":"turned the radio off","text":null}
+{"t":1798503984741.4932,"kind":"refused","text":"you have only just had a nap and are not sleepy"}
+{"t":1798503984741.4932,"kind":"go","place":"shore","label":"having a look around at the long grey stone bank","text":null}
+{"t":1798504039844.8145,"kind":"refused","text":"nobody is visiting right now, and Quill is not close by"}
+{"t":1798504039844.8145,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798504165746.037,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798504186260,"kind":"make","label":"took lashed stick tangle back from the workshop into my pack","text":null}
+{"t":1798504186260,"kind":"refused","text":"PICK UP: your pack is full. Set something down first."}
+{"t":1798504246260,"kind":"wildfrog","label":"from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops","text":null}
+{"t":1798504405746.037,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798504426260,"kind":"folk","label":"saw the owl on its branch, looking at him","text":null}
+{"t":1798504426260,"kind":"feeling","label":"saw something in a tree looking at him, and went home low and quickly","text":"It did not make a sound. That was the worst of it."}
+{"t":1798504426260,"kind":"talk","label":"talked with the owl with the pale face about Quill, sleep and running","text":"You are awake. I have been looking at you from the branch."}
+{"t":1798504498260,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798504532138.948,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798504712138.948,"kind":"go","place":"shore","label":"having a look around at the long grey stone bank","text":null}
+{"t":1798504726260,"kind":"make","label":"tried to bind the dry vine length round the cracked bend of the lashed stick tangle, to stop the vine from…","text":"He winds the green, bendy vine round the cracked bend of the stick frame, pulling each turn tight with his shaking hands, and ties the ends off in a crude, lumpy lashing. The vine grips the split wood and the bend stops moving under his fingers, though the knot is loose at one end and the wind keeps working at it. Now holding: vine-bound stick frame."}
+{"t":1798504726260,"kind":"skill","label":"got better at Quill (level 1)","text":null}
+{"t":1798504767242.2693,"kind":"work","place":null,"label":"working with the dry vine length and the lashed stick tangle","text":null}
+{"t":1798504860494.5996,"kind":"go","place":"shore","label":"having a look around at the long grey stone bank","text":null}
+{"t":1798504901637.0403,"kind":"refused","text":"there is nothing called \"shore\" to touch (things you can touch: calls chime, look-out cairn, a patch of unknown small plants, maybe g, stone rim, willow cutting, a small low stone wall, a rain drum, a small rain drum frame of crossed)"}
+{"t":1798504901637.0403,"kind":"explore","place":null,"label":"stopping to look at the ground ahead","text":null}
+{"t":1798504906260,"kind":"found","label":"came across a big curled sea shell lying by the long grey stone bank","text":"Heavy and pink inside. When it is held close there is a sound in it, like the water but further off."}
+{"t":1798504906260,"kind":"weathered","label":"went back to a big curled sea shell of water, left by the long grey stone bank: it is there is only a mouthful left in the bottom","text":null}
+{"t":1798505026260,"kind":"found","label":"watched a soft furry flying thing with brown wings, and a little tail on each side go by","text":null}
+{"t":1798505282800.5059,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798505386260,"kind":"weather","label":"the sky went white and then broke, right overhead","text":"He felt it in his belly before he heard it."}
+{"t":1798505398177.2224,"kind":"think","place":null,"label":"sitting and thinking","text":"\"If the windbreak stands, Quill has somewhere out of the wind.\""}
+{"t":1798505758177.2224,"kind":"go","place":"shore","label":"having a look around at the long grey stone bank","text":null}
+{"t":1798505806260,"kind":"weather","label":"heard thunder roll across the island","text":null}
+{"t":1798505806260,"kind":"feeling","label":"looked up, and there was nothing in the tree any more","text":null}
+{"t":1798505813280.5437,"kind":"refused","text":"nobody is visiting right now, and Quill is not close by"}
+{"t":1798505813280.5437,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798505939181.7664,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798505973060.1543,"kind":"go","place":"shore","label":"having a look around at the long grey stone bank","text":null}
+{"t":1798506036147.6294,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798506162048.852,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798506166260,"kind":"make","label":"took two sticks lashed in a cross with vine and cord-bound reed bundle back from the workshop into my pack","text":null}
+{"t":1798506346260,"kind":"wildfrog","label":"from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops","text":null}
+{"t":1798506402048.852,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798506435927.24,"kind":"go","place":"shore","label":"having a look around at the long grey stone bank","text":null}
+{"t":1798506499014.715,"kind":"refused","text":"nobody is visiting right now, and Quill is not close by"}
+{"t":1798506499014.715,"kind":"use","place":"shallows","label":"hunting tadpoles and water beetles in the shallows","text":null}
+{"t":1798507006260,"kind":"make","label":"chased tadpoles and beetles round the shallows and caught 6 of 20","text":null}
+{"t":1798507019491.149,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798507051318.3872,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798507085196.7751,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798507282067.7117,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798507311832.976,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798507551832.976,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798507585711.364,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798507666260,"kind":"weather","label":"the sky went white and then broke, right overhead","text":"He felt it in his belly before he heard it."}
+{"t":1798507689542.377,"kind":"work","place":null,"label":"going over his things by feel","text":null}
+{"t":1798507846260,"kind":"wildfrog","label":"in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself","text":null}
+{"t":1798507929542.377,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798507963420.765,"kind":"think","place":null,"label":"sitting and thinking","text":"\"The storm is still loud at the burrow mouth. Once the wind drops, I will carry the cross and reed bundle where Quill can use them.\""}
+{"t":1798507966260,"kind":"weather","label":"heard thunder roll across the island","text":null}
+{"t":1798508323420.765,"kind":"say","place":null,"label":"saying something","text":"Quill?"}
+{"t":1798508329420.765,"kind":"use","place":"wood","label":"rootling through the deep leaves under the trees","text":null}
+{"t":1798508837825.3289,"kind":"refused","text":"you ate at the deep wood not long ago, and there is little left there until more comes"}
+{"t":1798508837825.3289,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798508926260,"kind":"workshop","label":"Looked closely at mended rain drum skin: I climb onto the bench and press both front feet flat on the mended skin, then slide them slowly along the rim. The damp hide has gone stiff where the notch was closed, and I can feel the faint seam under my toes.","text":"I like how the torn place has grown quiet and firm again, but I still feel where it was."}
+{"t":1798509166260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798509226260,"kind":"weathered","label":"noticed that cord-bound reed bundle in my pack is now wet and swollen, and its knots grip hard","text":null}
+{"t":1798509346795.9126,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798509380626.9255,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798509406260,"kind":"make","label":"tried what I hope: to bind the cord-bound reed bundle to the two-stick cross with the wet hide lashing, so…","text":"He looks for the two-stick cross to bind the reeds to, but nothing like it lies at the burrow, so there is nothing to lash them onto. He wraps the wet hide strip round the middle of the cord-bound reed bundle and pulls it snug with his cold fingers, then ties the ends off. The reeds gather tighter, but the bundle still leans and will not stand up on its own. Now holding: cord-bound reed bundle tied with a strip."}
+{"t":1798509406260,"kind":"skill","label":"got better at knots and lashing (level 2)","text":null}
+{"t":1798509740626.9255,"kind":"work","place":null,"label":"working with the thin hide lashing strip and the cord-bound","text":null}
+{"t":1798509766260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798509812626.9255,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798509846505.3135,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798509886260,"kind":"workshop","label":"Meant to use reed drumstick for the rain drum to make a slow tapping rhythm on the rain drum, but it came to nothing","text":null}
+{"t":1798510326505.3135,"kind":"go","place":"bugpatch","label":"having a look around at the bug patch","text":null}
+{"t":1798510351674.6677,"kind":"say","place":null,"label":"saying something","text":"Quill, if you are out there, the windbreak is nearly ready."}
+{"t":1798510357674.6677,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798510550385.2668,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798510584326.437,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798510606260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798510606260,"kind":"make","label":"tried wind the soaked hide-bound stick screen round the two-stick cross, to see whether the wet hide holds…","text":"He winds the soaked hide screen round the two-stick cross and pulls the limp, stretchy hide snug at the joint. The wet hide clings and bunches over the sticks, and the screen grips the cross, but the green sticks bend under its weight and the whole thing sags to one side. It holds together as a crude, lumpy bundle, though it will not stand up on its own. Now holding: hide-wrapped stick stand."}
+{"t":1798510666260,"kind":"skill","label":"got better at Quill (level 2)","text":null}
+{"t":1798510678260,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798510698260,"kind":"use","place":"log","label":"turning over the bark on the old log for grubs and snails","text":null}
+{"t":1798511017078.4302,"kind":"think","place":null,"label":"sitting and thinking","text":"\"If Quill comes back to the windbreak, it has to stand up by itself.\""}
+{"t":1798511086260,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798511125198.1094,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798511146260,"kind":"weather","label":"the sky went white and then broke, right overhead","text":"He felt it in his belly before he heard it."}
+{"t":1798511146260,"kind":"make","label":"tried the dry grass loop wound round the soaked stick stand at its joint, to see whether it keeps the wet…","text":"He winds the dry grass pieces round the soaked stick stand at its joint, but they are short and brittle, and they snap at the bends as he pulls them tight. The few bits that stay in place are pressed under the slack wet hide, which slides over them whenever he touches it, so the wrap does not hold the hide to the sticks."}
+{"t":1798511218260,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798511252091.013,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798511446260,"kind":"wildfrog","label":"out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end","text":null}
+{"t":1798511612091.013,"kind":"refused","text":"you ate at the old log not long ago, and there is little left there until more comes"}
+{"t":1798511612091.013,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798511626260,"kind":"workshop","label":"Put a stone shaped like a heart on a shelf to keep","text":"I like having a stone that can be a heart or a potato, depending on how I hold it, so I want it close by."}
+{"t":1798512105969.401,"kind":"use","place":"berrybush","label":"picking berries from the bush","text":null}
+{"t":1798512166260,"kind":"weathered","label":"went back to a grey felty lump, left by the berry bush: it is wet on the outside","text":null}
+{"t":1798512406260,"kind":"weather","label":"heard thunder roll across the island","text":null}
+{"t":1798512481519.1125,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798512517083.0847,"kind":"think","place":null,"label":"sitting and thinking","text":"\"When my hands are warm, I will try the soaked stick stand again, and wait for Quill.\""}
+{"t":1798512526260,"kind":"refused","text":"TRY: You have done that: you put hide-wrapped stick stand there a short while ago, and that is where it is. It is soaked: limp, slippery and stretchy. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798512877083.0847,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798512886260,"kind":"workshop","label":"Put mended rain drum skin together with reed drumstick for the rain drum and made reed-tapped rain drum","text":"The drum feels more like one thing now, and the storm sounds seem to fit inside it."}
+{"t":1798513357083.0847,"kind":"refused","text":"you have only just been sitting and thinking"}
+{"t":1798513357083.0847,"kind":"work","place":null,"label":"having a feel of the stick frame","text":null}
+{"t":1798513366260,"kind":"weather","label":"heard thunder roll across the island","text":null}
+{"t":1798513426260,"kind":"touch","label":"had a feel of the stick frame: it is heavy and damp all through, and it bends before it breaks","text":null}
+{"t":1798513429083.0847,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798513462914.0977,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798513546260,"kind":"wildfrog","label":"out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end","text":null}
+{"t":1798513786260,"kind":"weather","label":"the sky went white and then broke, right overhead","text":"He felt it in his belly before he heard it."}
+{"t":1798513822914.0977,"kind":"refused","text":"you are not hungry"}
+{"t":1798513822914.0977,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798513846260,"kind":"workshop","label":"Looked closely at reed-tapped rain drum: I carry the reed-tapped rain drum to the open window where the storm is loud. I lay my front feet on the mended skin and tap it with the reed end while the rain hits the outside wall. The seam rings a little longer when the rain drums with it, and the two sounds run together for a moment.","text":"I like how the storm and my drum sound like they are talking to each other."}
+{"t":1798514206260,"kind":"refused","text":"TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name"}
+{"t":1798514316792.4856,"kind":"greet","place":null,"label":"with a robin that has come by","text":null}
+{"t":1798514506260,"kind":"talk","label":"talked with the robin with one white feather about Same song, high and low","text":"You're the wet lump under the hazel. Why are you shaking so much?"}
+{"t":1798514571476.0896,"kind":"say","place":null,"label":"saying something","text":"Come on, Quill, the storm is loud out here."}
+{"t":1798514577476.0896,"kind":"go","place":"bugpatch","label":"having a look around at the bug patch","text":null}
+{"t":1798514609743.3704,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798514634912.7246,"kind":"use","place":"bugpatch","label":"eating at the bug patch","text":null}
+{"t":1798514982764.0789,"kind":"use","place":"burrow","label":"napping in the burrow","text":null}
+{"t":1798515046260,"kind":"wildfrog","label":"from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone","text":null}
+{"t":1798515406260,"kind":"dream","label":"dreamed","text":"Quill is off in the dark again, and the reeds keep croaking low and wet, three times, like a stick dragged over stone. I try to call him, but my throat is stiff and only a cold drip comes out. Then the robin is sitting on the workshop clay pot, one white feather shining, singing high and low at once, and the stones under my feet start to drum along with it."}
+{"t":1798515586260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798515886260,"kind":"feeling","label":"came down from it, and breathed out","text":"His own walls helped."}
+{"t":1798516793572.7043,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798516827451.0923,"kind":"work","place":null,"label":"laying his things out side by side","text":null}
+{"t":1798516966260,"kind":"found","label":"laid out the long bendy things, and went over them one at a time","text":"The hide is slippery and soft, and stretches. The grass snaps if it is bent sharply."}
+{"t":1798517127451.0923,"kind":"refused","text":"nobody is visiting right now, and Quill is not close by"}
+{"t":1798517127451.0923,"kind":"use","place":"cafe","label":"at the cafe, looking things up","text":null}
+{"t":1798517146260,"kind":"browse","label":"read about Brussels sprout at the cafe (looked up “stones and sprouts”)","text":"The Brussels sprout is a member of the Gemmifera cultivar group of cabbages (Brassica oleracea), grown for its edible buds. Etymology Though native to the Mediterranean region with other cabbage species, Brussels sprouts may have first appeared in northern Europe during the 5th century; they were later cultivated…"}
+{"t":1798517438895.3484,"kind":"use","place":"nook","label":"reading a book in the cafe","text":null}
+{"t":1798517446260,"kind":"browse","label":"read some more of Aesop's Fables (39% through) in the cafe reading nook (looked up “library: Aesop's Fables”)","text":"Picking up where it left off: THE FOX AND THE LION A Fox who had never seen a Lion one day met one, and was so terrified at the sight of him that he was ready to die with fear. After a time he met him again, and was still rather frightened, but not nearly so much as he had been when he met him first. But when he…"}
+{"t":1798517921872.4746,"kind":"think","place":null,"label":"sitting and thinking","text":"\"The stork will tell me something about the king, and I want to hear it before I decide.\""}
+{"t":1798518281872.4746,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798518346260,"kind":"weather","label":"it started to snow","text":null}
+{"t":1798518313134.035,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798518333134.035,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798518406260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798518411650.8596,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798518434727.3594,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798518477834.4478,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798518513065.9858,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798518544537.0017,"kind":"play","place":null,"label":"trying the crude clay pot","text":null}
+{"t":1798518646260,"kind":"music","label":"tapped about on the crude clay pot to hear what it does","text":"There were a good many different sounds in it."}
+{"t":1798518623292.0017,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798518646260,"kind":"make","label":"set hide-wrapped stick stand down on the workshop shelf to keep it safe and make room in my pack","text":null}
+{"t":1798518766260,"kind":"found","label":"came across three small hard seeds lying by the mailbox","text":"Dark red and hard, with a bit of dried berry still on them. A bird has been at them."}
+{"t":1798518766260,"kind":"weathered","label":"went back to three small hard seeds, left by the mailbox: it is dry and hard","text":null}
+{"t":1798518817357.946,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798518886260,"kind":"workshop","label":"Put a smooth flat stone on a shelf to keep","text":"I like having a stone of my own up where I can see it."}
+{"t":1798519126260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798519314515.528,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798519366260,"kind":"refused","text":"MAKE: \"(none)\" is not something you can make"}
+{"t":1798519366260,"kind":"refused","text":"TAKE APART: you have nothing of that name to take apart"}
+{"t":1798519426260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798519398845.8682,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798519426260,"kind":"make","label":"tried the streaks on the crude clay pot, to see whether they have set","text":"He turns the crude clay pot over in his cold hands and looks closely at the charcoal streaks on its side. They are still smeared and grey, and the surface still gives under his thumb and takes a print, so it has not set at all."}
+{"t":1798519498260,"kind":"work","place":null,"label":"working at something indoors, out of the cold","text":null}
+{"t":1798519726262,"kind":"talk","label":"Quill made bark-and-moss plug","text":null}
+{"t":1798519786260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798519799260,"kind":"greet","place":null,"label":"chatting with the hedgehog","text":null}
+{"t":1798519846260,"kind":"talk","label":"talked with Quill about Frost, owl and nest draughts","text":"Frost coming. Smell of iron under the bank tonight."}
+{"t":1798520047613.9976,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798520083497.8582,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798520086260,"kind":"make","label":"set crude clay pot down on the workshop shelf to keep it safe and make room in my pack","text":null}
+{"t":1798520187328.871,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798520206260,"kind":"workshop","label":"Looked closely at reed-tapped rain drum: I lay the reed-tapped rain drum on the bench and press it down with both front feet. Outside the snow falls without a sound, so there is no rain to match. I tap the mended skin with the reed end, and the seam rings softly and hums a little longer than the drum did before.","text":"The quiet room makes the small hum feel like it belongs only to me, and I wonder what the rain will sound like when it comes."}
+{"t":1798520681207.259,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Warm now. Next time I can go to the hill and look at the violet mushrooms from the grass side.\""}
+{"t":1798520686260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798521041207.259,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798521075038.272,"kind":"refused","text":"you have only just been sitting and thinking"}
+{"t":1798521075038.272,"kind":"work","place":null,"label":"keeping his feet warm under him, listening to the dark","text":null}
+{"t":1798521106260,"kind":"make","label":"took a small pad of woven grass stems and beech litter back from the workshop into my pack","text":null}
+{"t":1798521315038.272,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798521348916.66,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798521382747.6729,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798521406260,"kind":"radio","label":"left the radio playing (BBC Radio 4) and went on with other things","text":null}
+{"t":1798521406260,"kind":"make","label":"left a small pad of woven grass stems and beech litter on the floor at the back of the burrow","text":null}
+{"t":1798521586260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798521622747.6729,"kind":"work","place":null,"label":"setting something down","text":null}
+{"t":1798521646747.6729,"kind":"refused","text":"you have only just had a nap and are not sleepy"}
+{"t":1798521646747.6729,"kind":"work","place":null,"label":"putting his home straight","text":null}
+{"t":1798521706260,"kind":"radio","label":"turned the radio off","text":null}
+{"t":1798521706260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there half a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798521706260,"kind":"refused","text":"PROJECT: you are holding on to two things already. Finish one, set it aside or let it go first"}
+{"t":1798521886747.6729,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798521920626.0608,"kind":"work","place":null,"label":"having a feel of the hide wrapped stick stand","text":null}
+{"t":1798522006260,"kind":"touch","label":"had a feel of the hide wrapped stick stand: it is soaked: limp, slippery and stretchy","text":null}
+{"t":1798521992626.0608,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798522006260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there half a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798522112626.0608,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798522126260,"kind":"workshop","label":"Put reed-tapped rain drum on a shelf to keep","text":"It feels right to keep it somewhere safe until real rain comes so I can hear how it sounds."}
+{"t":1798522186260,"kind":"skill","label":"got better at rain frog call (level 4)","text":null}
+{"t":1798522592626.0608,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798522606260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there half a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798522696457.0737,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798522730335.4617,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798522846260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798522802335.4617,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798522846260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798523282335.4617,"kind":"work","place":null,"label":"having a feel of the hide wrapped stick stand","text":null}
+{"t":1798523326260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there half a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798523386260,"kind":"touch","label":"had a feel of the hide wrapped stick stand: it is soaked: limp, slippery and stretchy","text":null}
+{"t":1798523354335.4617,"kind":"work","place":null,"label":"having a feel of the hide wrapped stick stand","text":null}
+{"t":1798523446260,"kind":"touch","label":"had a feel of the hide wrapped stick stand: it is soaked: limp, slippery and stretchy","text":null}
+{"t":1798523426335.4617,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798523446260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798523506260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798523498335.4617,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798523532166.4746,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798523552166.4746,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798523866260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798523912166.4746,"kind":"think","place":null,"label":"sitting and thinking","text":"\"The wrap either holds or it does not, and I will know by morning.\""}
+{"t":1798524046260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there half a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798524272166.4746,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798524306044.8625,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798524406260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798524378044.8625,"kind":"work","place":null,"label":"having a feel of the hide wrapped stick stand","text":null}
+{"t":1798524466260,"kind":"touch","label":"had a feel of the hide wrapped stick stand: it is soaked: limp, slippery and stretchy","text":null}
+{"t":1798524450044.8625,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798524466260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there half a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798524570044.8625,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798524586260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798525050044.8625,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798525126260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798525122044.8625,"kind":"use","place":"berrybush","label":"picking berries from the bush","text":null}
+{"t":1798525186260,"kind":"found","label":"found a very small smooth crawling thing, buff","text":"It was eating a leaf from the edge in, and there was not much leaf left."}
+{"t":1798525186260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there half a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798525497594.5742,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798525533158.5464,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798525546260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there about a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798525636989.5593,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798525670867.9473,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798525774698.9602,"kind":"greet","place":null,"label":"having a good look at a beetle","text":null}
+{"t":1798525872256.282,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798525906260,"kind":"radio","label":"left the radio playing (BBC Radio 4) and went on with other things","text":null}
+{"t":1798525969813.6038,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798526026260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798526463691.9917,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798526506260,"kind":"radio","label":"turned the radio off","text":null}
+{"t":1798526506260,"kind":"refused","text":"TRY: You have done that: you put a loop of dry grass stems there about a day ago, and that is where it is. It is dry and crisp, and it rustles. It goes on by itself, and there is nothing more to do to it for now."}
+{"t":1798526567523.0046,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798526601401.3926,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Warm first, then the strip and the loop.\""}
+{"t":1798526961401.3926,"kind":"work","place":null,"label":"back in the burrow for the night","text":null}
+{"t":1798527065232.4055,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798527099110.7935,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798527106260,"kind":"make","label":"tried wind the thin curled strip round the dry grass loop, to see whether it holds the stems together so they…","text":"He winds the thin curled strip round the dry grass stems, and as it tightens it curls round them and grips. Where the stems bend under his pulling, several snap short, but the rest gather into a loose, crude bundle that stays together while he holds it. Now holding: grass bundle bound with strip."}
+{"t":1798527178260,"kind":"sleep","place":"burrow","label":"asleep in the burrow","text":null}
+{"t":1798527286260,"kind":"dream","label":"dreamed","text":"I am sitting on a stone that is also a drum, and every drop of rain that lands on it makes a different note. The notes are slow and then quick, like feet on wet hide. My feet are cold, but the cold is soft, like snow that has forgotten to be cold. The grass loop is in my hands, and it keeps getting longer as I hold it. The thin curled strip wraps around it by itself, and the stems don't snap. They bend and stay bent, and they hum a little when I touch them. Then the violet mushrooms are up on the hill, glowing in the dark where I cannot quite see them. I know they are there because I can hear them, a tiny rattle like seeds in a dry gourd. I walk toward them, but the hill keeps moving back, and the snow falls upward, and somewhere a sprout is pushing through the bench in the workshop, green and sure of itself. My belly is empty and rumbles like far thunder. I eat a drop of rain off the stone. It tastes of stone, and of the bench, and of a note I have not heard before. The drum keeps sounding. I let it carry me down, soft and slow, back into the burrow."}
+{"t":1798527792091.013,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798527825969.401,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798527826260,"kind":"make","label":"tried see whether the charcoal streaks on the pot have set, by pressing them with my front feet and seeing…","text":"He sets the crude clay pot on the bench and presses the charcoal streaks with his front feet. The soft clay takes his print cleanly, and the grey streaks smear wider under his pads, so they have not set."}
+{"t":1798527826260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798528305969.401,"kind":"work","place":null,"label":"working with the crude clay pot","text":null}
+{"t":1798528377969.401,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798528486260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798528449969.401,"kind":"work","place":null,"label":"looking closely at the three stout violet mushrooms","text":null}
+{"t":1798528546260,"kind":"touch","label":"looked closely at the three stout violet mushrooms from every side, and it was all as it was before","text":"Thick and heavy, violet all over when young and going brown on top. They smell sweet, almost like flowers. The gills are thin and crowded, and violet like the stem. The stem is thick, streaked with paler threads and fatter at the foot. All three are made the same way."}
+{"t":1798528554471.8923,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798528588977.8953,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798528666260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798528660977.8953,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798528846260,"kind":"found","label":"came across a bunch of winged seeds lying under a tree near the puddle","text":"Flat brown seeds, each with one thin wing. They turn as they fall."}
+{"t":1798528846260,"kind":"weathered","label":"went back to a bunch of winged seeds, left under a tree near the puddle: it is dry and hard","text":null}
+{"t":1798528855198.3486,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798528888527.611,"kind":"use","place":"bugpatch","label":"eating at the bug patch","text":null}
+{"t":1798529086260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798529493696.9653,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798529524505.5908,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798529866260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798529884505.5908,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798529926260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798530378383.9788,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Warm paws first, then the bark and flint.\""}
+{"t":1798530738383.9788,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798530766260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798530766260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798531218383.9788,"kind":"go","place":"bugpatch","label":"having a look around at the bug patch","text":null}
+{"t":1798531243553.333,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798531445263.0554,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798531465263.0554,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798531498902.5369,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798531518535.7617,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798531547547.7463,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798531570684.2039,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798531596489.2405,"kind":"go","place":"pond","label":"having a look around at the pond","text":null}
+{"t":1798531625700.188,"kind":"go","place":"bugpatch","label":"having a look around at the bug patch","text":null}
+{"t":1798531657120.6523,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798531693120.7017,"kind":"go","place":"bugpatch","label":"having a look around at the bug patch","text":null}
+{"t":1798531717414.2866,"kind":"use","place":"shrine","label":"looking over what was left at the shrine","text":null}
+{"t":1798531786260,"kind":"workshop","label":"looked over the shrine, and nothing new had been left","text":null}
+{"t":1798531970335.651,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798532168234.7656,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798532198387.536,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798532221180.2478,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798532252345.7253,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798532277192.9343,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798532298640.8093,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798532325126.926,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798532363662.2878,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798532390415.6106,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798532446260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798532870415.6106,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798532904246.6235,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798533264246.6235,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798533286260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798533758125.0115,"kind":"go","place":"burrow","label":"having a look around at the burrow","text":null}
+{"t":1798533791956.0244,"kind":"think","place":null,"label":"sitting and thinking","text":"\"Warm up in the leaves, then see how my hands feel.\""}
+{"t":1798534126260,"kind":"feeling","label":"stopped shivering","text":null}
+{"t":1798534151956.0244,"kind":"use","place":"log","label":"turning over the bark on the old log for grubs and snails","text":null}
+{"t":1798534463536.8462,"kind":"use","place":"burrow","label":"settled in the burrow, out of the wind","text":null}
+{"t":1798534835103.2126,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798534846260,"kind":"make","label":"tried rub the wet charcoal along the scratched bark, to see whether the black sticks in the cuts and shows…","text":"He rubs the wet charcoal along the bark, and the black crumbles and smears across the green skin. It settles into the cuts, so the pale scratches now show up dark against the bark, though the smooth parts between them are only dirty. The charcoal breaks down under his fingers into a shorter, blunter stub."}
+{"t":1798534846260,"kind":"skill","label":"got better at Following the split-bark smell (level 3)","text":null}
+{"t":1798534857456.1436,"kind":"work","place":null,"label":"working with the small piece of charcoal and the strip of","text":null}
+{"t":1798534929456.1436,"kind":"go","place":"workshop","label":"having a look around at the workshop","text":null}
+{"t":1798534966540.3904,"kind":"work","place":null,"label":"having a feel of the crude clay pot","text":null}
+{"t":1798535086260,"kind":"touch","label":"had a feel of the crude clay pot: it is soft and cool, and it takes any mark","text":null}
+{"t":1798535038540.3904,"kind":"use","place":"workshop","label":"working at the workbench","text":null}
+{"t":1798535086260,"kind":"workshop","label":"tidied the bench, with nothing new to work on","text":null}
+{"t":1798535518540.3904,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798535534188.4563,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798535552362.4705,"kind":"wander","place":null,"label":"wandering about","text":null}
+{"t":1798535747045.3562,"kind":"refused","text":"you have only just had a nap and are not sleepy"}
+{"t":1798535747045.3562,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798535807045.3562,"kind":"greet","place":null,"label":"with a robin that has come by","text":null}
+{"t":1798535986260,"kind":"feeling","label":"began to shiver","text":"It is in his feet and working upward."}
+{"t":1798536061048.93,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798536083536.3503,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798536106866.7148,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798536129827.1262,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798536163655.9067,"kind":"go","place":"marsh","label":"having a look around at the marsh","text":null}
+{"t":1798536224500.7063,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798536256849.977,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798536295393.7446,"kind":"refused","text":"you have only just had a nap and are not sleepy"}
+{"t":1798536295393.7446,"kind":"amble","place":null,"label":"ambling about","text":null}
+{"t":1798536329814.7913,"kind":"go","place":"stream","label":"having a look around at leave out","text":null}
+{"t":1798536374826.951,"kind":"go","place":"puddle","label":"having a look around at the puddle","text":null}
+{"t":1798536406260,"kind":"feeling","label":"got out of the water","text":"It had gone from cool to cold, and his skin was tight with it."}
+{"t":1798536406260,"kind":"weathered","label":"went back to a bunch of winged seeds, left under a tree near the puddle: it is swollen with water, and soft","text":null}
+{"t":1798536437370.5596,"kind":"wait","place":null,"label":"sitting quietly","text":null}
+{"t":1798536646260,"kind":"folk","label":"the robin with one white feather dropped something small and hard and did not come back for it","text":null}
