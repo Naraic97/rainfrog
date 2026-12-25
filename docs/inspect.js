@@ -1,17 +1,17 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzzs';
-import { growth } from './growth.js?v=20261221zzzzzzzzzs';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzs';
+import * as life from './life.js?v=20261221zzzzzzzzzt';
+import { growth } from './growth.js?v=20261221zzzzzzzzzt';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzt';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzs';
-import { treeById } from './trees.js?v=20261221zzzzzzzzzs';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzs';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzs';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzs';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzzs';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzs';
-import { paint } from './art.js?v=20261221zzzzzzzzzs';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzt';
+import { treeById } from './trees.js?v=20261221zzzzzzzzzt';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzt';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzt';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzt';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzzt';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzt';
+import { paint } from './art.js?v=20261221zzzzzzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -84,6 +84,7 @@ export function targetInfo(who) {
   }
   const id = who.slice(6);
   for (const e of (L.events || [])) if (happenedAt(id, e)) rows.push([e.t, e.label]);
+  { const word = (s) => (s <= 0.02 ? 'none left' : s < 0.25 ? 'hardly any left' : s < 0.6 ? 'about half left' : 'most still here'); for (const x of Object.values((L.stock || {})[id] || {})) if (x.share < 0.98) now.push(`He has been taking ${x.say} from here: ${word(x.share)}${x.back ? '' : ', and no more will come'}.`); }
   if (id === 'cafe') { for (const b of (L.browsed || []).slice(-5)) rows.push([b.at, `looked up ${b.topic}${b.title ? `: ${b.title}` : ''}`]); for (const h of (L.heard || []).slice(-3)) rows.push([h.at, `${h.kind === 'video' ? 'watched' : 'listened to'} ${h.what}`]); if ((L.quill && L.quill.watched || []).length) { const w = L.quill.watched.at(-1); rows.push([w.at, `Quill watched ${w.title}`]); } }
   if (id === 'workshop') { for (const h of ((L.workshop && L.workshop.history) || []).slice(-5)) rows.push([h.at, h.text]); }
   if (id === 'radio') { const R = L.radio || {}; if (R.house && R.house.station) now.push(`tuned to ${R.house.station.name}${R.house.nowPlaying ? `, playing ${R.house.nowPlaying}` : ''}`); for (const e of (R.recent || []).slice(-5)) rows.push([e.at, `${e.station}${e.title && e.title !== e.station ? `: ${e.title}` : ''}`]); }

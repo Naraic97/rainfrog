@@ -5536,6 +5536,42 @@ test('what grows has a card for the people who watch, and he is told nothing of 
   assert.equal(plantAt(ray(0.9), [...mine({}), { id: 'plant:nettle', x: t.x + 0.8, y: t.y + 0.4, z: t.z, h: 0.9, r: 0.17 }], V, U).who, 'plant:nettle');
 });
 
+test('what lies and grows on the island runs out where he takes it, and comes back only by what would bring it', async () => {
+  const S = await import('./src/stock.js'), H = 3600_000, m0 = brain.emptyMind(T0), calm = { kind: 'clear', windKmh: 8, tempC: 10 }, rough = { kind: 'storm', windKmh: 45, tempC: 10 };
+  assert.equal(S.kindOf('a knobbly flint'), 'flint'); assert.equal(S.kindOf('a smooth grey stone'), 'stones'); assert.equal(S.kindOf('some driftwood'), 'driftwood'); assert.equal(S.kindOf('two pine cones'), 'cones'); assert.equal(S.kindOf('a light ball'), null);
+  assert.equal(S.amountIn('a flat stone'), 1); assert.equal(S.amountIn('some moss'), 3); assert.equal(S.amountIn('moss'), 1); assert.equal(S.amountIn('grey pebbles'), 3);
+  // he takes until there is nothing, and never more than there is
+  let m = m0, n = 0, got = 0; for (; n < 100; n++) { const t = S.take(m, 'shore', 'stones', 3, T0); if (!t.got) break; got += t.got; m = t.m; } assert.equal(got, 60); assert.ok(S.bare(m, 'shore', 'stones')); assert.ok(!S.bare(m, 'stream', 'stones'), 'only there');
+  assert.match(S.stockLines(m, 'shore').join(' '), /no loose stones here now/); assert.deepEqual(S.stockLines(m0, 'shore'), []); assert.match(S.forJudge(m, 'shore'), /none of it/i); assert.equal(S.stockPublic(m).shore.stones.share, 0);
+  // a calm week brings no stones; many hours of storm do; flint in the chalk never comes back
+  while (!S.bare(m, 'ridge', 'flint')) m = S.take(m, 'ridge', 'flint', 3, T0).m;
+  const pass = (o, w, hours, at = null) => { let x = { ...o, weather: w, stockAt: o.stockAt || T0 }; const t0 = x.stockAt; for (let h = 1; h <= hours; h++) x = S.stockStep(x, at, t0 + h * H); return x; };
+  const quiet = pass(m, calm, 168); assert.ok(S.bare(quiet, 'shore', 'stones')); const blown = pass(quiet, rough, 10); assert.ok(S.leftOf(blown, 'shore', 'stones').share > 0.3 && S.leftOf(blown, 'shore', 'stones').share < 0.5, 'one storm is not enough');
+  const lots = pass(quiet, rough, 30, 'shore'); assert.equal(S.leftOf(lots, 'shore', 'stones').share, 1); assert.ok(S.bare(lots, 'ridge', 'flint')); assert.ok(lots.events.some((e) => /more loose stones at/.test(e.label)));
+  // a try: what is picked up is counted, what is not there is not had, and what he makes out of his own things is left alone
+  const v = { what: 'He picked one up.', items: [{ name: 'a round pebble', traits: [] }], usedUp: [], changes: [] }, a = S.settleTry(m0, v, [], 'shore', null, T0, 'pick up a pebble'); assert.equal(S.leftOf(a.m, 'shore', 'stones').left, 59); assert.equal(a.v, v);
+  const b = S.settleTry(m, v, [], 'shore', null, T0, 'pick up a pebble'); assert.equal(b.v.items.length, 0); assert.match(b.v.what, /none left/); const c = S.settleTry(m, { ...v, items: [{ name: 'a broken stone', traits: [] }] }, [{ id: 'p1', name: 'a flint' }], 'shore', null, T0, 'knock it on the ground'); assert.equal(c.v.items.length, 1);
+  // a tree has its own
+  const t = S.settleTry(m0, { ...v, items: [{ name: 'some smooth acorns', traits: [] }] }, [], 'wood', { id: 't5' }, T0, 'pick acorns'); assert.ok(S.bare(t.m, 't5', 'nuts')); assert.ok(!S.bare(t.m, 't6', 'nuts')); assert.equal(S.stockPublic(t.m).t5, undefined);
+  // making out of what lies there takes it, and fails when there is none
+  assert.equal(S.takeFor(m, 'shore', { kind: 'cairn' }, T0).short, 'loose stones'); assert.equal(S.leftOf(S.takeFor(m, 'shore', { kind: 'cairn' }, T0, ['shore', 'hill']).m, 'hill', 'stones').left, 13); assert.equal(S.kindOf('three woodlice'), null);
+  const away = pass(quiet, rough, 60); assert.equal(S.leftOf(away, 'shore', 'stones').share, 1); const back = pass({ ...away, events: [] }, calm, 1, 'shore'); assert.ok(back.events.some((e) => /more loose stones at/.test(e.label))); assert.equal((back.stock || {})['shore/stones'], undefined);
+  assert.equal(S.leftOf(S.takeFor(m0, 'hill', { kind: 'cairn' }, T0).m, 'hill', 'stones').left, 13);
+});
+
+test('meals off the berry bush are counted, and there is none to be had off a bare one', async () => {
+  const S = await import('./src/stock.js'), K = 'berrybush:pick'; let sim = { cooldowns: {} }, m = brain.emptyMind(T0); ({ sim, m } = S.mealStep(sim, m, T0));
+  for (let i = 1; i <= 40; i++) { sim = { cooldowns: { [K]: T0 + i * 1e6 } }; ({ sim, m } = S.mealStep(sim, m, T0 + i * 1e6 - 1000)); }
+  assert.ok(S.bare(m, 'berrybush', 'berries')); const later = T0 + 9e8, r = S.mealStep(sim, m, later); assert.ok(r.sim.cooldowns[K] > later); const again = S.mealStep(r.sim, r.m, later + 1000); assert.deepEqual(again.m, r.m);
+});
+
+test('he goes to gather and finds the place bare, and his pack is as it was', async () => {
+  const S = await import('./src/stock.js'), say = (g) => `=== THOUGHT ===\nI want one.\n=== PLAN ===\nwait 3\n=== GATHER ===\n${g}\n=== END ===`, go = async (m, g) => { net({ model: () => ({ status: 200, body: okBody(say(g)) }) }); return brain.think(life.initialState(T0), m, T0 + 1000, 90, {}, env()); };
+  const m0 = { ...brain.emptyMind(T0), pack: [] }, one = await go(m0, 'hill | a flat stone'); assert.equal(one.m.pack.length, 1); assert.equal(S.leftOf(one.m, 'hill', 'stones').left, 15);
+  let m = m0; while (!S.bare(m, 'hill', 'stones')) m = S.take(m, 'hill', 'stones', 3, T0).m; const none = await go(m, 'hill | a flat stone'); assert.equal(none.m.pack.length, 0); assert.ok(none.m.events.some((e) => /came away with nothing/.test(e.label))); assert.equal(none.sim.queue.some((q) => q.place === 'hill'), true);
+  const reeds = { ...m0, reedCuts: Array.from({ length: 6 }, (_, i) => T0 - i) }, r = await go(reeds, 'pond | some reeds'); assert.equal(r.m.pack.length, 0);
+});
+
 test('leaves come down in autumn, lie under the tree they fell from, rot at the pace of their kind, and what is taken is gone', async () => {
   const L = await import('./src/leaves.js'), Sh = await import('../docs/leaves.js'), { TREES } = await import('../docs/trees.js'), Q = await import('./src/quillife.js');
   const at = (mo, d) => Date.UTC(2026, mo - 1, d, 12), kindOf = (id) => TREES.find((t) => t.id === id).kind, mean = (l, k, i) => { const v = Object.entries(l.piles).filter(([id]) => kindOf(id) === k).map((x) => x[1][i]); return v.reduce((a, b) => a + b, 0) / (v.length || 1); };
