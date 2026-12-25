@@ -260,7 +260,7 @@ export class Frog {
     const r = tellQuill(m, body.text, Date.now());
     if (r.error) return json({ error: r.error }, 400);
     await s.put('mind', r.m);
-    return json({ ok: true });
+    return json({ ok: true, ...(r.whispered ? { whispered: true } : {}) });
   }
 
   // leaving something for Quill himself (same passphrase as notes)

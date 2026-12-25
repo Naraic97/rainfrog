@@ -80,8 +80,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zzzzzzzzf';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzf';
+import * as life from './life.js?v=20261221zzzzzzzzg';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzg';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
@@ -100,8 +100,9 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
 
   const fr = box('FRIENDSHIP');
   const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill);
-  if (Q.stay === 'asked') fr.append(el('p', '', `${Q.name} has said he would like to stay on the island, and has nowhere to live yet.`));
-  if (Q.home) fr.append(el('p', '', `${Q.name} lives on the island now, in ${Q.home.name || 'a home made for him'}.`));
+  if (Q.stay === 'asked' && !Q.home) fr.append(el('p', '', `${Q.name} has said he would like to stay on the island, and has nowhere to live yet.`));
+  if (Q.home && Q.home.own) fr.append(el('p', '', `${Q.name} has moved out to a place of his own, a long way off. He still comes by.`));
+  else if (Q.home) fr.append(el('p', '', `${Q.name} lives on the island now, in ${Q.home.name || 'a home made for him'}.`));
   fr.append(el('p', '', `They ${Q.stage}.`), bar, el('p', 'quiet', `${Q.bond} of 100. It grows when they talk and fades if they do not meet for a long time.${Q.gifts ? ` He has brought ${Q.gifts} gift${Q.gifts > 1 ? 's' : ''}.` : ''}`));
 
   const it = box('WHAT HE IS INTO');
@@ -140,7 +141,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
       try {
         const r = await fetch(ctx.mindUrl + '/tell-quill', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: said.value, key: key.value }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok) { if (ctx.setKey) ctx.setKey(key.value); said.value = ''; note.textContent = 'He heard you. He will answer in a minute or so.'; for (const d of [4000, 20000, 45000, 90000]) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), d); } else note.textContent = j.error || 'That did not work.';
+        if (r.ok) { if (ctx.setKey) ctx.setKey(key.value); said.value = ''; note.textContent = j.whispered ? 'Whispered to Quill. Nobody else heard.' : 'He heard you. He will answer in a minute or so.'; for (const d of [4000, 20000, 45000, 90000]) setTimeout(() => window.dispatchEvent(new Event('frog-refresh')), d); } else note.textContent = j.error || 'That did not work.';
       } catch (e) { note.textContent = 'Could not reach him just now.'; }
       go.disabled = false;
     });

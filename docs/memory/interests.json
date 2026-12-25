@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "It marks wet clay. Whether the streaks stay once it is dry is still the question.",
+   "why": "It marked the wet clay. Whether the streaks stay once the clay is dry is still the question.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 120,
-   "mentions": 8,
+   "last": 121,
+   "mentions": 9,
    "history": [
     [
      113,
@@ -40,6 +40,10 @@
     ],
     [
      120,
+     3
+    ],
+    [
+     121,
      3
     ]
    ]
@@ -129,6 +133,322 @@
     [
      39,
      3
+    ]
+   ]
+  },
+  {
+   "key": "clay setting",
+   "name": "clay setting",
+   "strength": 2,
+   "why": "Whether the crude clay pot has set enough to answer a tap in daylight.",
+   "first": 103,
+   "firstAt": "2026-12-23 20:17 UTC",
+   "last": 121,
+   "mentions": 19,
+   "history": [
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     3
+    ],
+    [
+     106,
+     3
+    ],
+    [
+     107,
+     3
+    ],
+    [
+     108,
+     3
+    ],
+    [
+     109,
+     1
+    ],
+    [
+     111,
+     1
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Three fresh ones by the hill, named by Quill. I will look from every side and not taste.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 121,
+   "mentions": 5,
+   "history": [
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I want to know how to stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 121,
+   "mentions": 3,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 2,
+   "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 121,
+   "mentions": 63,
+   "history": [
+    [
+     78,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     81,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     92,
+     2
+    ],
+    [
+     93,
+     2
+    ],
+    [
+     94,
+     2
+    ],
+    [
+     95,
+     2
+    ],
+    [
+     96,
+     2
+    ],
+    [
+     97,
+     2
+    ],
+    [
+     98,
+     2
+    ],
+    [
+     99,
+     2
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     101,
+     2
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     110,
+     2
+    ],
+    [
+     111,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     3
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     121,
+     2
     ]
    ]
   },
@@ -254,138 +574,6 @@
      118,
      2
     ],
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "clay setting",
-   "name": "clay setting",
-   "strength": 2,
-   "why": "Whether the crude clay pot has set enough to answer a tap in daylight.",
-   "first": 103,
-   "firstAt": "2026-12-23 20:17 UTC",
-   "last": 120,
-   "mentions": 18,
-   "history": [
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
-     3
-    ],
-    [
-     109,
-     1
-    ],
-    [
-     111,
-     1
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "Three fresh ones by the hill, named by Quill. I will look from every side and not taste.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 120,
-   "mentions": 4,
-   "history": [
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "strength": 2,
-   "why": "It comes to the water and watches me. I want to know how to stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 120,
-   "mentions": 2,
-   "history": [
     [
      119,
      2
@@ -704,178 +892,6 @@
     ],
     [
      117,
-     2
-    ],
-    [
-     119,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 2,
-   "why": "Quill lives near. I want to ask him about the tall ones' coverings, when he is close.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 119,
-   "mentions": 62,
-   "history": [
-    [
-     77,
-     2
-    ],
-    [
-     78,
-     2
-    ],
-    [
-     80,
-     2
-    ],
-    [
-     81,
-     2
-    ],
-    [
-     82,
-     2
-    ],
-    [
-     83,
-     2
-    ],
-    [
-     84,
-     2
-    ],
-    [
-     85,
-     2
-    ],
-    [
-     86,
-     2
-    ],
-    [
-     87,
-     2
-    ],
-    [
-     88,
-     2
-    ],
-    [
-     89,
-     2
-    ],
-    [
-     90,
-     2
-    ],
-    [
-     91,
-     2
-    ],
-    [
-     92,
-     2
-    ],
-    [
-     93,
-     2
-    ],
-    [
-     94,
-     2
-    ],
-    [
-     95,
-     2
-    ],
-    [
-     96,
-     2
-    ],
-    [
-     97,
-     2
-    ],
-    [
-     98,
-     2
-    ],
-    [
-     99,
-     2
-    ],
-    [
-     100,
-     2
-    ],
-    [
-     101,
-     2
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     110,
-     2
-    ],
-    [
-     111,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     3
-    ],
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
      2
     ],
     [
@@ -3759,14 +3775,14 @@
  ],
  "wants": [
   {
-   "text": "to look closely at the three violet mushrooms by the hill, from near",
-   "first": 117,
-   "last": 120
-  },
-  {
    "text": "to feel whether the charcoal streaks on the crude clay pot have set, and tap the pot in the light",
    "first": 119,
-   "last": 120
+   "last": 121
+  },
+  {
+   "text": "to look closely at the three violet mushrooms by the hill, from near",
+   "first": 117,
+   "last": 121
   }
  ],
  "pastWants": [

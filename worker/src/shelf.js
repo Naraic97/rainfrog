@@ -14,7 +14,7 @@ export function quillPrompt(m) {
   const bits = [`Your friend ${q.name}, a hedgehog with a mind of its own who lives in the hedgerow and visits every few hours. You ${stageOf(q.bond)}.`];
   if (q.interests.length) bits.push(`${q.name} is into: ${q.interests.slice(0, 4).map((i) => i.name).join(', ')}.`);
   if (q.talks.length) bits.push(`You last talked about ${q.talks.at(-1).topic}.`);
-  if (q.stay && q.stay.state === 'asked') bits.push(`${q.name} told you he would like to stay on the island, but he has nowhere to live here. Whether he gets a home, and what it is like, is yours to decide.`);
+  if (q.stay && q.stay.state === 'asked' && !(q.camp && q.camp.home)) bits.push(`${q.name} told you he would like to stay on the island, but he has nowhere to live here. Whether he gets a home, and what it is like, is yours to decide.`);
   if (q.stay && q.stay.state === 'settled') bits.push(`${q.name} lives on the island now, in ${q.stay.home.name || 'the home you made him'}, because you made him a home.`);
   if ((q.finds || []).length) bits.push(`${q.name} lately found: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.`);
   return [bits.join(' ')];

@@ -116,3 +116,12 @@ I have said I would look at the three violet mushrooms by the hill from every si
 After that is the workshop, in the grey light. I want to feel the charcoal streaks on the crude clay pot with my front feet, to see whether they have set. Then I will tap the pot once beside the ragged hole and listen. The tap has not answered in any wake so far, so I will write down whatever it gives me, even if it is only the same dull thud.
 
 The tall grey bird is not in sight. If it comes to the water, I will stay out of its way.
+
+## Wake 121 · 2026-12-25 02:24 UTC
+Reflection 121, 02:24 UTC, island dawn. I am sitting and thinking, chilled through, shivering in the feet and up the legs. The drizzle is still falling and the wind is cold. My hands are too slow to feel anything well, so the workshop and the clay pot will have to wait until I am warm.
+
+The burrow is dry, with the oak leaf mat and the grass loop. I will rest there and warm up before I go back to the workshop.
+
+When I am warm, I will feel the charcoal streaks on the crude clay pot with my front feet to see whether they have set, and then tap the pot once beside the ragged hole with the smooth flat stone. I will write down whatever it gives me, even if it is only the same dull thud. The violet mushrooms by the hill still come after that. I will look at them from every side and not taste one.
+
+The rain-catcher and the second pool keep their beats without me, so I am leaving them alone tonight.

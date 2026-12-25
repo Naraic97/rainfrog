@@ -3,7 +3,7 @@
 import { dropAt } from './happenings.js';
 import { COUNTED, countUp, toCount, settleCount } from './counts.js';
 import { work, readIdea, STUFF } from './quillhome.js';
-import { wentFar, canCamp, canSleepOut, found, build, slept } from './quillcamp.js';
+import { wentFar, canCamp, canSleepOut, canMove, moveIn, wanted, found, build, slept } from './quillcamp.js';
 import * as life from '../../docs/life.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
@@ -52,10 +52,11 @@ export const DEEDS = {
   search: { say: 'nosing about for something worth having', mode: 'forage', min: 12, at: ['shore', 'wood', 'hill', 'marsh', 'log'], what: 'look for something worth keeping', find: true,
     came: (c, r) => 'Nothing worth carrying.' },
   warm: { say: 'sitting by the frog\'s fire, not too near', mode: 'sit', min: 12, at: ['fire'], what: 'go and sit by that hot bright thing of the frog\'s', when: (c) => !!c.fire, came: (c, r) => pick(['Warm on one side only. Turned round. Warm on the other. It ate a stick and spat.', 'A spark landed on his spines and thought about it. He moved back a step, and then half of it forward again.', 'It smells like the end of the world and it is the most comfortable he has been since summer.'], r) },
-  trip: { say: 'off on a long way round, further than usual', mode: 'sniff', min: 55, at: ['shore', 'wood', 'marsh', 'ridge'], what: 'go a long way off, further than you usually do, and be gone a good while to see what is there',
+  trip: { say: 'off on a long way round, further than usual', mode: 'sniff', min: 140, at: ['shore', 'wood', 'marsh', 'ridge'], what: 'go a long way off, further than you usually do, and be gone a good while to see what is there',
     came: (c, r) => pick(FAR[c.where] || FAR.wood, r) },
   camp: { say: 'busy at his other place, a long way from home', mode: 'forage', min: 40, at: ['camp'], what: 'go out to your other place', camp: true, when: (c) => c.camp, came: () => '' },
   campsleep: { say: 'asleep at his other place, a long way from home', mode: 'sleep', min: 110, at: ['camp'], what: 'sleep at your other place', out: true, when: (c) => c.sleepOut, came: () => '' },
+  move: { say: 'moving house, one mouthful at a time', mode: 'forage', min: 70, at: ['camp'], what: 'go and live at your other place', when: (c) => c.move, came: () => '' },
   doze: { say: 'dozing in his den with one ear up', mode: 'sleep', min: 25, at: ['den'], what: 'go back to your nest and doze', when: (c) => c.day,
     came: (c, r) => pick(['Slept badly. Somebody was singing, and it was a wren, and it was about nothing.', 'Slept well until the light found the gap.'], r) },
   sort: { say: 'putting his things in order', mode: 'sit', min: 7, at: ['den'], what: 'go home and put the things you keep in order', when: (c) => c.things > 1,
@@ -72,14 +73,18 @@ const FAR = {
 };
 // what may turn up when he really looks, by where he is looking
 const TROVE = { shore: [['a stone with a hole right through it', 'You can look through it, or put a paw in.'], ['a curl of dry black weed', 'It rattles. There are hard little cases on the ends.'], ['a bit of something clear and green', 'Smooth all over, like ice that has forgotten how to melt.']], wood: [['an owl\'s leavings, dry', 'A grey felty lump with tiny bones packed in it, all in order.'], ['a jay\'s blue feather', 'Striped blue and black, very small, much brighter than it needs to be.'], ['a hollow nut with a neat round hole', 'Somebody with good teeth has been in it.'], ['a sheet of birch bark', 'White, thin and papery. It curls up again when you let it go.']], hill: [['a chewed bit of antler', 'Hard as stone, with a point left on it.'], ['a stone shaped like a heart', 'Or like a potato. It depends which way it is held.']], marsh: [['a clump of white marsh fluff', 'So light it goes off if you breathe.'], ['a black stick from under the mud', 'It has been down there so long it has gone hard as horn.']], log: [['a beetle\'s wing case', 'Green and gold and purple when it is tipped.'], ['a rubbery ear of fungus', 'Cold and soft, and shaped exactly like an ear.']] };
-const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, fire: sim.fireAt && !['rain', 'storm'].includes(w.kind), things: (q.things || []).length, plan: q.plan && !q.plan.done, made: made(m).length, camp: canCamp(q, now), sleepOut: canSleepOut(q, now), sinceGift: (now - (q.gaveAt || 0)) / H }; };
+const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, fire: sim.fireAt && !['rain', 'storm'].includes(w.kind), things: (q.things || []).length, plan: q.plan && !q.plan.done, made: made(m).length, camp: canCamp(q, now), sleepOut: canSleepOut(q, now), move: canMove(q, now), sinceGift: (now - (q.gaveAt || 0)) / H }; };
+// Every night of his life a hedgehog walks a long way. When he has not been far for a while his legs settle it, whatever is on his mind: he only picks which way.
+const FAR_GAP = 10 * H;
+export const lastFar = (q) => Math.max(q.farAt || 0, ...(q.did || []).filter((d) => life.FAR_DEEDS.includes(d.kind)).map((d) => d.at));
+export const longWalk = (sim, m, q, now) => (q.fat ?? 45) >= 30 && life.daylight(now) <= 0.6 && now - lastFar(q) > FAR_GAP;
 // what he could do just now: a handful, never what he has just been doing
 export function choices(sim, m, q, now, rnd = Math.random) {
   const c = cond(sim, m, q, now), last = (q.did || []).slice(-3).map((d) => d.kind);
   const want = toCount(q), stale = !want || now - ((((q.tally || {})[want]) || {}).at || 0) < 24 * H, counted = (q.did || []).some((d) => d.kind === 'count' && now - d.at < 12 * H); // once in a while, or to settle something he cannot leave alone
   const all = Object.keys(DEEDS).filter((k) => !last.includes(k) && !(k === 'count' && counted && stale) && (!DEEDS[k].when || DEEDS[k].when(c)));
-  const away = (q.did || []).some((d) => d.kind === 'trip' && now - d.at < 14 * H) || last.includes('trip');
-  if (!away && !c.plan && !c.day && (q.fat ?? 45) >= 30) { const his = all.filter((k) => ['camp', 'campsleep'].includes(k)); return ['trip', ...his, ...all.filter((k) => k !== 'trip' && !his.includes(k)).sort(() => rnd() - 0.5).slice(0, 4 - his.length)]; } // he has not been anywhere far lately
+  if (longWalk(sim, m, q, now)) { const his = ['move', 'campsleep', 'camp'].filter((k) => DEEDS[k].when(c)); return wanted(q, now) ? [...his, 'trip'] : ['trip', ...his]; } // a plan can wait; it is still there when he gets back
+  if (c.move && !last.includes('move')) return ['move', ...all.filter((k) => k !== 'move').sort(() => rnd() - 0.5).slice(0, 4)];
   if ((q.fat ?? 45) >= 30 && !c.plan) { // his other place, when it has been on his mind; and to sleep there, when the night is coming on
     const h = new Date(now).getUTCHours(), first = [c.sleepOut && !last.includes('campsleep') && (h >= 21 || h < 1 || c.day) ? 'campsleep' : null, c.camp && !last.includes('camp') ? 'camp' : null].filter(Boolean);
     if (first.length) return [...first, ...all.filter((k) => !['camp', 'campsleep'].includes(k)).sort(() => rnd() - 0.5).slice(0, 4)];
@@ -88,12 +93,19 @@ export function choices(sim, m, q, now, rnd = Math.random) {
   return (c.day ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.day ? -1 : k === 'errand' ? -2 : k === 'own' ? 0.02 : k === 'home' ? rnd() * 0.5 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
 }
 export function begin(q, kind, sim, now, rnd = Math.random, m = null) {
-  const d = DEEDS[kind]; if (!d) return q; if (d.camp || d.out) q = found(q, now, rnd); const den = life.quillDen(sim.seed || 1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null);
-  const been = (q.did || []).slice(-3).map((x) => x.where), opts = d.at.filter((a) => !been.includes(a)), count = kind === 'count' ? toCount(q) : null, where0 = count ? COUNTED[count].where : pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
+  const d = DEEDS[kind]; if (!d) return q; if (d.camp || d.out) q = found(q, now, rnd); const den = life.quillDen(sim.seed || 1337, life.quillLives(q));
+  const been = (q.did || []).slice(-3).map((x) => x.where), told = kind === 'trip' && wanted(q, now), opts = told ? [told] : d.at.filter((a) => !been.includes(a)), count = kind === 'count' ? toCount(q) : null, where0 = count ? COUNTED[count].where : pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
   const text = d.plan ? (q.plan || {}).text : d.own ? q.own : null, mine = d.nose && m ? pick(made(m), rnd) : null, F = where0 === 'fire' && (sim.fireAt || null), where = text ? spotOf(text) : mine ? near(mine) : where0;
-  let p = F ? F : mine ? mine : where === 'camp' ? q.camp : where === 'den' ? den : where === 'hedge' ? { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 } : life.PLACES[where]; const r = where === 'den' ? 0.5 : where === 'camp' ? (d.out ? 0 : 1.5) : 1.2 + rnd() * 1.2;
+  let p = F ? F : mine ? mine : where === 'camp' ? q.camp : where === 'den' ? den : where === 'hedge' ? (q.camp && q.camp.home && !(q.stay && q.stay.state === 'settled') ? { x: den.x + Math.cos(a) * 2.5, z: den.z + Math.sin(a) * 2.5 } : { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 }) : life.PLACES[where]; const r = where === 'den' ? 0.5 : where === 'camp' ? (d.out ? 0 : 1.5) : 1.2 + rnd() * 1.2;
   p = life.clearSpot({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
-  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: d.out ? untilLight(now, now + d.min * MIN * (0.8 + rnd() * 0.5)) : now + d.min * MIN * (0.8 + rnd() * 0.5), mode: d.mode, ...(d.out ? { out: true } : {}), label: count ? `counting the ${count}` : d.say, ...(count ? { count } : {}), ...(text ? { text } : {}), ...(mine ? { on: mine.id, name: mine.name } : {}) }, ...(d.own ? { own: null } : {}) };
+  const until = d.out ? untilLight(now, now + d.min * MIN * (0.8 + rnd() * 0.5)) : now + d.min * MIN * (0.8 + rnd() * 0.5);
+  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: life.FAR_DEEDS.includes(kind) ? roundVisits(q, now, until, sim.seed || 1337, d.out) : until, mode: d.mode, ...(d.out ? { out: true } : {}), label: count ? `counting the ${count}` : d.say, ...(count ? { count } : {}), ...(text ? { text } : {}), ...(mine ? { on: mine.id, name: mine.name } : {}) }, ...(d.own ? { own: null } : {}) };
+}
+// A far errand and a visit do not mix: he misses the visit and comes home after it. But if the two of them have not talked for most of a day, he turns back in time for it
+const MISS_YOU = 18 * H;
+export function roundVisits(q, now, end, seed, out = false) {
+  for (let t = now; t <= end; t = t < end ? Math.min(end, t + 5 * MIN) : Infinity) { const v = life.visitorAt(t, seed); if (!v || v.kind !== 'hedgehog') continue; if (!out && v.start - now > 30 * MIN && v.start - (q.lastTalkAt || 0) > MISS_YOU) return v.start; if (v.end > end) return v.end; }
+  return end;
 }
 // begun late in the evening, a night out goes on until the morning
 const untilLight = (now, end) => { const h = new Date(now).getUTCHours(), day = new Date(now); day.setUTCHours(5, 0, 0, 0); const five = day.getTime() + (h >= 5 ? 24 * H : 0); return h >= 21 || h < 5 ? Math.max(end, five) : end; };
@@ -102,16 +114,18 @@ const near = (p) => Object.keys(ROUNDS).filter((k) => life.PLACES[k]).sort((a, b
 export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = m.quill; if (!q || !q.doing) return m;
   // called away, or gone to bed: he drops it, and nothing comes of it
-  if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: q.stay && q.stay.state === 'settled' ? q.stay.home : null, doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null, lastThinkAt: 0, thinkTryAt: 0, ...(q.doing.kind === 'own' && q.doing.text && !(q.plan && !q.plan.done) ? { plan: { text: q.doing.text, at: now } } : {}) } }; } // and goes back to it afterwards
+  if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: life.quillLives(q), doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null, lastThinkAt: 0, thinkTryAt: 0, ...(q.doing.kind === 'own' && q.doing.text && !(q.plan && !q.plan.done) ? { plan: { text: q.doing.text, at: now } } : {}) } }; } // and goes back to it afterwards
   const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where }; let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
   if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
   if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
   if (d.nose) came = nosed(m, o, rnd);
+  if (life.FAR_DEEDS.includes(o.kind)) q = { ...q, farAt: now };
   if (o.kind === 'trip') q = wentFar(q, o.where);
+  if (o.kind === 'move' && q.camp) { const r = moveIn(q, now); came = r.came; q = r.q; }
   if (d.camp && q.camp) { const r = build(q, now, c, rnd); came = r.came; q = r.q; }
   if (d.out && q.camp) { const r = slept(q, now, c); came = r.came; q = r.q; }
-  if (d.home) { const r = work(q, now, c, rnd); came = r.came; q = r.q; }
+  if (d.home) { const r = (q.camp && q.camp.home && life.quillLives(q).own ? build : work)(q, now, c, rnd); came = r.came; q = r.q; }
   if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd, o.count); came = n.came; q = settleCount({ ...q, tally: n.tally }, n.k); }
   if (d.find) {
     // whatever is really lying about near there is what he finds; otherwise now and then there is something

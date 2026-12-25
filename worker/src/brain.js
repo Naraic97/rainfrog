@@ -2037,7 +2037,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
 
 // what the page and the wake can read
 // the things Quill keeps lie in a row by his nest
-const quillKeeps = (m) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null), a = Math.atan2(-d.x, -d.z); return q.things.slice(-7).map((t, i) => ({ id: `q${i}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, x: Math.round((d.x + Math.sin(a + 0.75 + i * 0.3) * 1.55) * 100) / 100, z: Math.round((d.z + Math.cos(a + 0.75 + i * 0.3) * 1.55) * 100) / 100 })); };
+const quillKeeps = (m) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), a = Math.atan2(-d.x, -d.z); return q.things.slice(-7).map((t, i) => ({ id: `q${i}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, x: Math.round((d.x + Math.sin(a + 0.75 + i * 0.3) * 1.55) * 100) / 100, z: Math.round((d.z + Math.cos(a + 0.75 + i * 0.3) * 1.55) * 100) / 100 })); };
 export function publicState(sim, m, now) {
   return {
     now,

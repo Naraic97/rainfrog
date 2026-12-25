@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzf';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzg';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -469,10 +469,16 @@ function visitAt(v, t, seed, ctx) {
 }
 // a hedgehog stands on the bank, not on the water, whatever he has gone to the pond for (unless it was to swim)
 export const onBank = (q) => { const dx = q.x - 9.2, dz = q.z + 8.6, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(9.2, 8.6), ux = d > 0.8 ? dx / d : -9.2 / h, uz = d > 0.8 ? dz / d : 8.6 / h, p = { x: 9.2 + ux * 4.8, z: -8.6 + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2, k = far ? { x: 9.2 - (9.2 / h) * 4.8, z: -8.6 + (8.6 / h) * 4.8 } : p; return { ...q, ...k }; };
+// where he lives: the home that was made for him, or else the far place he has moved out to (worker/src/quillcamp.js). null is the old nest under the hedge
+export const quillLives = (q) => (q && q.stay && q.stay.state === 'settled' ? q.stay.home : q && q.camp && q.camp.home ? { x: r2(q.camp.x - 0.9), z: r2(q.camp.z - 0.6), name: 'a place of his own, far off', own: true } : null);
+const r2 = (v) => Math.round(v * 100) / 100;
+// a long way from home on business of his own: he does not turn round for a visit, and nobody has him to say hello to
+export const FAR_DEEDS = ['trip', 'camp', 'campsleep', 'move'];
+export const quillAway = (D, t) => !!(D && FAR_DEEDS.includes(D.kind) && t >= D.start && t < D.end);
 export function quillAt(t, seed = 1337, ctx = {}) { return onBank(quillSpot(t, seed, ctx)); }
 function quillSpot(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
-  if (v && v.kind === 'hedgehog') return visitAt(v, t, seed, ctx);
+  if (v && v.kind === 'hedgehog' && !quillAway(ctx.doing, t)) return visitAt(v, t, seed, ctx);
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
   // once he lives on the island his den is the home that was made for him, and he potters about close to it
   const H = ctx.home && Number.isFinite(ctx.home.x) && Number.isFinite(ctx.home.z) ? ctx.home : null;
@@ -480,7 +486,9 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   const hour = new Date(t).getUTCHours();
   // now and then he sleeps out, at his other place (worker/src/quillcamp.js)
   { const D = ctx.doing; if (D && D.out && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: 'sleep', label: D.label, visiting: false, asleep: true, doing: D.kind }; }
-  if (hour >= 1 && hour < 5) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
+  // on a long walk he keeps going through the small hours, and noses about from one spot to the next
+  { const D = ctx.doing; if (D && D.kind === 'trip' && quillAway(D, t)) { const leg = Math.floor((t - D.start) / 90_000), a = rnd(seed, leg * 60000, 88) * 6.283, d = leg % 3 ? rnd(seed, leg * 60000, 89) * 1.4 : 0; return { id: `d${D.start}`, x: D.x + Math.cos(a) * d, z: D.z + Math.sin(a) * d, mode: D.mode, label: D.label, visiting: false, asleep: false, doing: 'trip' }; } }
+  if (hour >= 1 && hour < 5 && !quillAway(ctx.doing, t)) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
   // something he has chosen to do (worker/src/quillife.js)
   const D = ctx.doing; if (D && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: D.mode === 'sleep' ? 'sleep' : D.mode, label: D.label, visiting: false, asleep: D.mode === 'sleep', doing: D.kind };
   // when Mizzle is listening to the radio, Quill usually wanders over and listens with him
@@ -526,7 +534,7 @@ export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s
 export const bondWith = (s, kind) => Math.max(0, Math.min(100, Number(((s && s.bonds) || {})[kind]) || 0));
 export const companyOf = (s, kind) => 25 + Math.min(10, bondWith(s, kind) / 7.8);
 export const atSail = (s) => !!(s && s.act && s.act.kind === 'sail'); // out on the water
-export const callerAt = (s, t) => (ashore(s && s.pos) || atSail(s) ? null : strayAt(s, t) || visitorAt(t, s.seed || 1337)); // whoever comes by comes to the home island
+export const callerAt = (s, t) => { if (ashore(s && s.pos) || atSail(s)) return null; const v = strayAt(s, t) || visitorAt(t, s.seed || 1337); return v && v.kind === 'hedgehog' && quillAway((s.qctx || {}).doing, t) ? null : v; }; // whoever comes by comes to the home island
 
 // ---------- feelings ----------
 
