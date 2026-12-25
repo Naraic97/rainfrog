@@ -1,19 +1,19 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzx';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzy';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzx';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzx';
-import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzx';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzx';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzx';
-import { growth } from './growth.js?v=20261221zzzzzzzzzx';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzx';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzx';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzx';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzx';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzx';
-import { air } from './breeze.js?v=20261221zzzzzzzzzx';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzy';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzy';
+import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzy';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzy';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzy';
+import { growth } from './growth.js?v=20261221zzzzzzzzzy';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzy';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzy';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzy';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzy';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzy';
+import { air } from './breeze.js?v=20261221zzzzzzzzzy';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
