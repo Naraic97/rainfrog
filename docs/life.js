@@ -642,6 +642,7 @@ export const FULL = 75;
 export function refusal(s, intent) {
   const t = s.t;
   if (intent.a === 'amble') return null;
+  if (s.bookRest > t && ['use', 'go'].includes(intent.a) && intent.place === 'nook') return 'you have not long put the book down, and your eyes are tired of small print';
   if (intent.a === 'use') {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
