@@ -1,3 +1,4 @@
+import { onBed } from './bedding.js?v=20261221zzzzzzzzzl';
 import * as THREE from 'three';
 import { makeFrog } from './frog.js?v=20261221zzzzzzzzzl';
 import * as life from './life.js?v=20261221zzzzzzzzzl';
@@ -321,14 +322,16 @@ renderer.setAnimationLoop(() => {
     { const B = beat || fbeat; if (B) { const mine = B.who === 'frog', ask = B.tone === 'ask'; p.mode = mine ? (ask ? 'asks' : 'talk') : ask ? 'wonder' : 'hear'; p.fidget = null; if (B.tone === 'glad' && B.ms < 90) hopUntil = t + (mine ? 0.7 : 0.35); } }
   }
   if (p.sleeping && !p.away) p.yaw = Math.atan2(-burrowC.ox, -burrowC.oz) + 0.5;
+  // at home with something laid where he sleeps he settles on it, and on top of it, not in it. He walks over to it, and sits with his back to the wall
+  const bedded = life.inHome(p) && !p.away ? creations.bedTop(bedAt) : 0, lies = life.inHome(p) && !p.away && onBed(p, bedAt, burrowC, bedded > 0);
+  if (lies && !p.sleeping) { if (lieIn < 0.7) { p.mode = 'walk'; p.speed = 0.7; p.fidget = null; p.yaw = Math.atan2(bedAt.x - p.x, bedAt.z - p.z); } else if (!viewAidOn && p.use !== 'greet') p.yaw = Math.atan2(-burrowC.ox, -burrowC.oz) + 0.3; }
   // face the way it is going, turning the short way round
   let diff = p.yaw - heading;
   diff = Math.atan2(Math.sin(diff), Math.cos(diff));
   heading += diff * (1 - Math.exp(-dt * (p.chase ? 3.6 : 8))); // round as he is, he does not spin on the spot in the water
   // asleep, it slides in through the mouth of the burrow and settles down inside; awake, it comes back out
   sleepIn += ((p.sleeping && !p.away && life.inHome(p) ? 1 : 0) - sleepIn) * (1 - Math.exp(-dt * 0.8));
-  // when he has something laid where he sleeps he naps and settles on it too, and on top of it, not in it
-  const bedded = life.inHome(p) && !p.away ? creations.bedTop(bedAt) : 0; const lies = (p.sleeping && !p.away && life.inHome(p)) || (bedded > 0 && ['nap', 'sit'].includes(p.mode) && !p.hold); lieIn += ((lies ? 1 : 0) - lieIn) * (1 - Math.exp(-dt * 0.8)); lieUp += (bedded - lieUp) * (1 - Math.exp(-dt * 3));
+  lieIn += ((lies ? 1 : 0) - lieIn) * (1 - Math.exp(-dt * 0.8)); lieUp += (bedded - lieUp) * (1 - Math.exp(-dt * 3));
   const into = Math.min(1, lieIn * 1.15);
   const fx = p.x + (bedAt.x - p.x) * into, fz = p.z + (bedAt.z - p.z) * into;
   // on a bench it sits up on the seat

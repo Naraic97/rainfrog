@@ -21,7 +21,7 @@ export function makeFireFx(THREE, scene) {
     const light = new THREE.PointLight(0xff9a45, 0, 9, 1.5); light.position.y = 0.7; g.add(light);
     return { g, flames, puffs, sparks, coals, logs, stones, ash, light, big: 0, id: null };
   }
-  const pool = [one(), one(), one()], breath = [...Array(5)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: 0xf4f8fa, transparent: true, opacity: 0, depthWrite: false })); scene.add(s); return s; });
+  const pool = [one(), one(), one()], breath = [...Array(3)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: 0xf4f8fa, transparent: true, opacity: 0, depthWrite: false })); scene.add(s); return s; });
   // the white breath off a pot that is close to the fire
   const steams = [...Array(12)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, color: 0xf2f6f8, transparent: true, opacity: 0, depthWrite: false })); s.visible = false; scene.add(s); return s; });
   const boltM = new THREE.MeshBasicMaterial({ color: 0xf4f6ff, transparent: true, opacity: 0 }), bolt = new THREE.Group(); scene.add(bolt); let boltAt = 0, flash = 0, seen = null, nextFar = 0;
@@ -45,7 +45,8 @@ export function makeFireFx(THREE, scene) {
         o.light.intensity = f.state === 'flames' ? (4.2 + 1.1 * Math.sin(t * 11 + i) * Math.sin(t * 7.3)) * B * (1.25 - 0.6 * (d.day || 0)) : f.state === 'embers' ? 0.9 : 0; o.light.distance = f.state === 'flames' ? 10 : 4;
       });
       // his breath, when it is cold enough to see
-      breath.forEach((s, k) => { const u = (t * 0.33 + k * 0.045) % 1, on = d.breathe && u < 0.42; s.visible = !!on; if (!on) return; const v = u / 0.42; s.position.set(d.frog.x + Math.sin(d.frog.yaw) * (0.72 + v * 0.55), d.frog.y + 0.62 + v * 0.22 + k * 0.02, d.frog.z + Math.cos(d.frog.yaw) * (0.72 + v * 0.55)); s.scale.setScalar(0.1 + v * 0.34); s.material.opacity = 0.2 * Math.sin(v * Math.PI); });
+// three small puffs one after another, that leave his mouth, slow down, swell and go up.
+      breath.forEach((s, k) => { const u = (t * 0.3 + k * 0.075) % 1, on = d.breathe && u < 0.5; s.visible = !!on; if (!on) return; const v = u / 0.5, go = (1 - (1 - v) ** 2) * 0.62, out = 0.86 + go, side = (k - 1) * 0.1 * v; s.position.set(d.frog.x + Math.sin(d.frog.yaw) * out + Math.cos(d.frog.yaw) * side, d.frog.y + 0.42 + v * v * 0.42 + k * 0.03, d.frog.z + Math.cos(d.frog.yaw) * out - Math.sin(d.frog.yaw) * side); s.scale.setScalar(0.12 + v * 0.26); s.material.opacity = 0.5 * Math.sin(Math.min(1, v * 1.15) * Math.PI) ** 0.8; });
       // the sky
       let clap = 0; if (d.storm && t > nextFar) { if (nextFar) { flash = Math.max(flash, 0.45); clap = 0.4; } nextFar = t + 28 + Math.random() * 60; }
       const th = d.thunder; if (th && th.at !== seen) { if (seen !== null && now - th.at < 90_000) { flash = 0.5 + th.loud * 0.5; clap = 0.4 + th.loud * 0.6; } seen = th.at; } else if (!th && seen === null) seen = 0;
