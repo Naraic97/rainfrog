@@ -1,23 +1,23 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, mergeInterests, weatherInfo, feeling, coldWords } from './life.js?v=20261221zzzzzzzzf';
-import { makeSound } from './sound.js?v=20261221zzzzzzzzf';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzzzzf';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzf';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzf';
-import { dialText } from './dial.js?v=20261221zzzzzzzzf';
-import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzf';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzf';
-import { renderArt } from './art.js?v=20261221zzzzzzzzf';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzf';
-import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzf';
-import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzf';
-import { mentions } from './named.js?v=20261221zzzzzzzzf';
-import { renderSkills } from './skills.js?v=20261221zzzzzzzzf';
-import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzf';
-import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzf';
-import { page, inUse, dayCard, longText, turnTo } from './pages.js?v=20261221zzzzzzzzf';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzf';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, mergeInterests, weatherInfo, feeling, coldWords } from './life.js?v=20261221zzzzzzzzg';
+import { makeSound } from './sound.js?v=20261221zzzzzzzzg';
+import { updateReadFx } from './readfx.js?v=20261221zzzzzzzzg';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzg';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzg';
+import { dialText } from './dial.js?v=20261221zzzzzzzzg';
+import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzg';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzg';
+import { renderArt } from './art.js?v=20261221zzzzzzzzg';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzg';
+import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzg';
+import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzg';
+import { mentions } from './named.js?v=20261221zzzzzzzzg';
+import { renderSkills } from './skills.js?v=20261221zzzzzzzzg';
+import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzg';
+import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzg';
+import { page, inUse, dayCard, longText, turnTo } from './pages.js?v=20261221zzzzzzzzg';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzg';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
