@@ -68,6 +68,7 @@ import { campStep } from './quillcamp.js';
 import { nestStep } from './quilloldnest.js';
 import { step as mudStep } from './mud.js';
 import { step as thatchStep } from './thatch.js';
+import { snowStep, marksStep } from './snow.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -82,7 +83,9 @@ export const SYSTEMS = [
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(m))))) })],
+  ['snow', (sim, m, now) => snowStep(sim, m, now)], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
+  ['new marks', (sim, m, now) => marksStep(sim, m, now)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],

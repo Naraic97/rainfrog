@@ -1,25 +1,25 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzr';
-import { makeSound } from './sound.js?v=20261221zzzzzzzzzr';
-import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzr';
-import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzzr';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzzr';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzzr';
-import { dialText } from './dial.js?v=20261221zzzzzzzzzr';
-import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzzr';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzzr';
-import { renderArt } from './art.js?v=20261221zzzzzzzzzr';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzzr';
-import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzzr';
-import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzzr';
-import { mentions } from './named.js?v=20261221zzzzzzzzzr';
-import { renderSkills } from './skills.js?v=20261221zzzzzzzzzr';
-import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzzr';
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzzr';
-import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzzr';
-import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzzr';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzr';
+import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzs';
+import { makeSound } from './sound.js?v=20261221zzzzzzzzzs';
+import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzs';
+import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzzs';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzzs';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzzs';
+import { dialText } from './dial.js?v=20261221zzzzzzzzzs';
+import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzzs';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzzs';
+import { renderArt } from './art.js?v=20261221zzzzzzzzzs';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzzs';
+import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzzs';
+import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzzs';
+import { mentions } from './named.js?v=20261221zzzzzzzzzs';
+import { renderSkills } from './skills.js?v=20261221zzzzzzzzzs';
+import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzzs';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzzs';
+import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzzs';
+import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzzs';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzs';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -250,7 +250,7 @@ function renderLife() {
       const row = el('div', 'logrow ' + e.kind), body = el('div', 'what'), said = el('span', e.kind === 'thought' || e.kind === 'say' ? 'q' : '', e.text); row.append(el('span', 'when', at(e.t)));
       body.append(said); { const m = longText(el, said, `log|${e.t}|${e.kind}`); if (m) body.append(m); } if (e.more) body.append(el('small', 'quiet', e.more));
       nth += 1; const things = thingsIn(`${e.text} ${e.more || ''}`, /^(make|workshop|touch|work|weathered)$/.test(e.kind)).filter((t) => !(nth - shown.get(t.who) < 8)); for (const t of things) shown.set(t.who, nth); if (things.length) body.append(saidThings(live || {}, el, things, toThing));
-      { const sc = ((live && live.scenes) || []).find((x) => Math.abs(x.at - e.t) < 1500); if (sc && /^tried\b/i.test(e.text)) { const b = el('button', 'more', 'Watch it'); b.type = 'button'; b.dataset.key = `watch|${e.t}`; b.addEventListener('click', async () => { b.disabled = true; try { const { watch } = await import('./watch.js?v=20261221zzzzzzzzzr'); if (!watch(sc, at(e.t))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); body.append(b); } }
+      { const sc = ((live && live.scenes) || []).find((x) => Math.abs(x.at - e.t) < 1500); if (sc && /^tried\b/i.test(e.text)) { const b = el('button', 'more', 'Watch it'); b.type = 'button'; b.dataset.key = `watch|${e.t}`; b.addEventListener('click', async () => { b.disabled = true; try { const { watch } = await import('./watch.js?v=20261221zzzzzzzzzs'); if (!watch(sc, at(e.t))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); body.append(b); } }
       row.append(el('span', 'badge', KIND_LABEL[e.kind] ? KIND_LABEL[e.kind].charAt(0).toUpperCase() + KIND_LABEL[e.kind].slice(1) : ''), body); return row;
     }), n === 0, `${kept.length} thing${kept.length === 1 ? '' : 's'}`));
   });
@@ -527,7 +527,7 @@ window.addEventListener('frog-status', (e) => {
   if (s.mode !== lastMode) { lastMode = s.mode; sound.trigger(s.mode); }
   if (s.mode === 'type') sound.trigger('type'); // keeps clattering while it types
   wireMusic.live = live;
-  if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
+  if (live && live.weather && weatherInfo(live.weather).wet && !snowing(live.weather) && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 8000 && !inUse(view)) { renderMind.at = Date.now(); show(current); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Journey') journeyNow(live, s, ago);
   showCafe(s.mode === 'type' || !!s.atScreen, s.mode === 'readbook' && !s.sleeping);
