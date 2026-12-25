@@ -1,13 +1,13 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzzb';
-import { growth } from './growth.js?v=20261221zzzzzzzzzb';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzb';
+import * as life from './life.js?v=20261221zzzzzzzzzc';
+import { growth } from './growth.js?v=20261221zzzzzzzzzc';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzc';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzb';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzzb';
-import { noteParts, howSaid, noticed, clayNow } from './itemwords.js?v=20261221zzzzzzzzzb';
-import { paint } from './art.js?v=20261221zzzzzzzzzb';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzc';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzzc';
+import { noteParts, howSaid, noticed, clayNow } from './itemwords.js?v=20261221zzzzzzzzzc';
+import { paint } from './art.js?v=20261221zzzzzzzzzc';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -49,13 +49,13 @@ function quillRows(id, Q, L, thing) {
 const fromWhom = (src, L) => { const S = src || {}, q = (L.quill && L.quill.name) || 'Quill'; return { quill: `${q} gave it to him`, you: 'you gave it to him', found: 'he found it', made: `he made it${S.how ? ` ${howSaid(S.how)}` : ''}`, start: 'it was here from the beginning', apart: `it came out of ${S.how || 'something he took apart'}` }[S.by] || 'nobody wrote down where it came from'; };
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 // what it is made of, if it is of one wood: the name for it, and its strongest and weakest sides. He knows only what he has found out
-const woodRows = (o, L) => { const x = (L.woods || []).find((q) => q.id === o.wood); if (!x) return []; const of = (good) => x.props.filter((p) => p.good === good).slice(0, 2).map((p) => p.text.charAt(0).toLowerCase() + p.text.slice(1)).join('; '); return [['Wood', x.name], ['Good', of(true)], ['Not so good', of(false)]]; };
+const woodRows = (o, L) => { const x = (L.woods || []).find((q) => q.id === o.wood); if (!x || new Set((o.model && o.model.rope && o.model.rope.kinds) || []).size > 1) return []; const of = (good) => x.props.filter((p) => p.good === good).slice(0, 2).map((p) => p.text.charAt(0).toLowerCase() + p.text.slice(1)).join('; '); return [['Wood', x.name], ['Good', of(true)], ['Not so good', of(false)]]; };
 function itemInfo(id, L) {
   const rows = [], now = [], lies = (L.out || []).find((x) => x.id === id), mine = lies ? null : (L.pack || []).find((x) => x.id === id), kept = lies || mine ? null : ((L.workshop && L.workshop.items) || []).find((x) => x.id === id), o = lies || mine || kept; if (!o) return { title: 'Something small', now: ['It has gone from here.'], rows, single: true };
-  const told = !!(o.src && o.src.by && o.src.by !== 'unknown'); const plain = noteParts(o).plain; if (plain) now.push(cap(plain)); if (o.now && !(o.feel && o.now === o.feel.dry)) now.push(`Right now it is ${o.now}.`); now.push(told ? cap(`${fromWhom(o.src, L)}.`) : ''); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
+  const told = !!(o.src && o.src.by && o.src.by !== 'unknown'); const plain = noteParts(o).plain; if (plain) now.push(cap(plain)); if (o.now && !(o.feel && (o.now === o.feel.dry || o.now === `${o.feel.dry} and light`))) now.push(`Right now it is ${o.now}.`); now.push(o.madeOf && o.madeOf.how ? o.madeOf.how : told ? cap(`${fromWhom(o.src, L)}.`) : ''); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
   if (lies) now.push(o.why ? `Why it is here: ${o.why}` : o.home ? `It is ${o.place || 'in the burrow'}. He has not said why he keeps it here.` : o.place ? `It is lying ${o.place}.` : ''); else if (kept) now.push({ bench: 'It is on his workbench.', shelf: 'It is on a shelf in the workshop.', offered: 'It is waiting at the shrine. He has not made up his mind about it.' }[kept.where] || ''); else now.push('He is carrying it with him.');
   if (o.full) now.push('There is something in it.'); if (o.leftAt) rows.push([o.leftAt, `${/^where\b/.test(o.place || '') ? 'laid' : 'put'} it ${o.place || (o.home ? 'in the burrow' : 'down here')}`]); const key = String(o.name || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').slice(0, 16);
-  if (key.length > 3) for (const e of (L.events || [])) if (String(e.label || '').toLowerCase().includes(key)) rows.push([e.t, e.label]); rows.sort((a, b) => b[0] - a[0]); const saw = noticed(o, rows.slice(0, 7).map((x) => x[1])); if (saw) now.push(`What he noticed: “${saw}”`); if (o.chose) now.push(`Why he picked what he did: “${o.chose}”`); for (const j of o.joins || []) now.push(`${cap(j.name)}: ${j.text}${j.now && j.now !== 'firm' ? `. It is ${j.now} now` : ''}.`); return { title: cap(o.name), model: (o.model && o.model.parts) || isNamed(o.name) ? { key: id, name: o.name, model: o.model } : null, back: kept && kept.where !== 'offered' ? ['place:workshop', 'everything in the workshop'] : null, now: now.filter(Boolean), facts: o.feel ? [['How dry', o.feel.dry], ['Hard or soft', o.feel.hard], ...woodRows(o, L)].filter(([, v]) => v) : [], rows: rows.slice(0, 7), single: true };
+  if (key.length > 3) for (const e of (L.events || [])) if (String(e.label || '').toLowerCase().includes(key)) rows.push([e.t, e.label]); rows.sort((a, b) => b[0] - a[0]); const saw = noticed(o, rows.slice(0, 7).map((x) => x[1])); if (saw) now.push(`What he noticed: “${saw}”`); if (o.chose) now.push(`Why he picked what he did: “${o.chose}”`); for (const j of o.joins || []) now.push(`${cap(j.name)}: ${j.text}${j.now && j.now !== 'firm' ? `. It is ${j.now} now` : ''}.`); return { title: cap(o.name), model: (o.model && o.model.parts) || isNamed(o.name) ? { key: id, name: o.name, model: o.model } : null, back: kept && kept.where !== 'offered' ? ['place:workshop', 'everything in the workshop'] : null, now: now.filter(Boolean), facts: [['Made of', o.madeOf && o.madeOf.what], ['How dry', o.feel && o.feel.dry], ['Hard or soft', o.feel && o.feel.hard], ...(o.feel ? woodRows(o, L) : [])].filter(([, v]) => v), rows: rows.slice(0, 7), single: true };
 }
 function artInfo(id, L) {
   const a = (L.art || []).find((x) => x.id === id); if (!a) return { title: 'A picture', now: ['It has faded away.'], rows: [], single: true };
