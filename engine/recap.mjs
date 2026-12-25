@@ -10,7 +10,7 @@ const ROUTINE = new Set(['use', 'go', 'wait', 'wander', 'amble', 'explore', 'ref
 const WEIGHT = [
   [/^went back (?:to|for)\b|^noticed that .* in my pack\b|^(?:set|left|took|picked up) .*\b(?:down|shelf|pack|burrow|to work with it)\b|^looked (?:over|up)\b|^Looked closely\b|^tidied\b|^someone left\b|^chased\b|clay on the (?:heap|workshop floor)|^felt like himself|^stopped shivering|^was not thirsty|^came down from it|^went very still|^began to feel dry/i, 0],
   [/^heard thunder\b|^saw the flames go down\b|^found the last of the fire\b/i, 4],
-  [/for the first time|never been before|never seen before|hit a tree|\bmoved into\b|home is gone|at his other place|would like to stay|\bgot him\b|which has died|\b(?:on|into) the sea\b|\bover the water\b|other side of the water/i, 10],
+  [/for the first time|never been before|never seen before|hit a tree|\bmoved into\b|home is gone|at his other place|would like to stay|\bgot him\b|which has died|\b(?:on|into) the sea\b|\bover the water\b|other side of the water|made as he is|\blittle group of three/i, 10],
   [/^tried\b[\s\S]*\bNow holding:/i, 7],
   [/^tried\b/i, 6],
   [/^(?:struck my flint|added to|made|built|finished|planted|raked|pushed|Used .* to make)\b/i, 8],

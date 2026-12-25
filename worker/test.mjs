@@ -3132,7 +3132,7 @@ test('what he has found out is kept by craft, and stays when the thing is gone',
 test('the ones who come by are the same ones each time, remember, and only do what could really happen', async () => {
   const F = await import('./src/folk.js'); let T = 1_800_000_000_000, v; for (; !(v = life.visitorAt(T, 1337)) || v.kind === 'hedgehog'; T += 60_000); const at = life.clearSpot({ x: v.x, z: v.z }), sim = { ...life.initialState(T, 1337), pos: { x: at.x + 1, z: at.z }, act: null };
   let m = { ...brain.emptyMind(T), folk: {}, hap: { n: 1 }, lying: [], out: [] }; for (let t = v.start; t < v.end; t += 60_000) m = F.folkStep(sim, m, t, () => 0.01); const r = m.folk[v.kind]; assert.equal(r.visits, 1); assert.ok(r.moments.length >= 1 && r.moments.length <= 4); assert.ok(m.events.some((e) => e.kind === 'folk'));
-  assert.match(F.folkLines(sim, m, v.end - 60_000)[0], /is about/); assert.doesNotMatch(F.folkLines(sim, m, v.end - 60_000)[0], /bond|undefined|NaN/); const pub = F.folkPublic(sim, m, v.end - 1000); assert.equal(pub.length, 10); assert.ok(pub.find((x) => x.kind === v.kind).here);
+  assert.match(F.folkLines(sim, m, v.end - 60_000)[0], /is about/); assert.doesNotMatch(F.folkLines(sim, m, v.end - 60_000)[0], /bond|undefined|NaN/); const pub = F.folkPublic(sim, m, v.end - 1000); assert.equal(pub.length, 11); assert.ok(pub.find((x) => x.kind === v.kind).here);
   m = F.hearsay(sim, { ...m, thoughts: [{ at: T, text: `It is wet. The ${v.kind} came again and I was glad.` }] }, T); assert.match(m.folk[v.kind].said.text, /came again/); const kinds = new Set(); for (let t = T; t < T + 12 * 86400_000; t += 1800_000) { const x = life.visitorAt(t, 1337); if (x) kinds.add(x.kind); } assert.ok(kinds.size >= 5); assert.ok([...kinds].every((k) => life.VISITORS.includes(k)));
 });
 test('sweet wet things work by themselves: too cold nothing, warm it bubbles, open it sours, and raw clay will not hold it', async () => {
@@ -4090,7 +4090,7 @@ test('who is here now is said as it is, with the owl in its tree, and he finds o
 
 test('the others who come by have minds of their own: they talk when he goes over, remember it, move on, and never tell him what to do', async () => {
   const M = await import('./src/minds.js'), F = await import('./src/folk.js'), mind = await import('../engine/mind.mjs');
-  assert.deepEqual(mind.parsePlan('greet\nwander', 5), { intents: [{ a: 'greet' }, { a: 'wander' }], problems: [] }); assert.ok(!M.hasMind('beetle')); assert.deepEqual(Object.keys(M.MINDS).sort(), ['crab', 'moth', 'mouse', 'owl', 'robin', 'snail', 'terrapin', 'toad', 'turtle']);
+  assert.deepEqual(mind.parsePlan('greet\nwander', 5), { intents: [{ a: 'greet' }, { a: 'wander' }], problems: [] }); assert.ok(!M.hasMind('beetle')); assert.deepEqual(Object.keys(M.MINDS).sort(), ['crab', 'moth', 'mouse', 'owl', 'robin', 'snail', 'stranger', 'terrapin', 'toad', 'turtle']);
   const BOSS = /\b(you (should|could|must)|try to|make a|how to)\b/i; for (const [k, D] of Object.entries(M.MINDS)) { assert.ok(D.seen.length >= 7 && D.seen.every((x) => !BOSS.test(x)), k); assert.ok(D.left.name && D.left.note); assert.ok(!/food|eat/i.test(D.love[0])); }
   let T = T0, v; for (; !(v = life.visitorAt(T, 1337)) || !M.hasMind(v.kind); T += 60_000); const K = v.kind.toUpperCase(), at = life.clearSpot({ x: v.x, z: v.z }); T = v.start + 5 * 60_000;
   const sim = { ...life.initialState(T, 1337), t: T, pos: at, queue: [], act: { kind: 'greet', start: T - 60_000, end: T + 180_000, intent: { a: 'greet' }, segs: [{ k: 'do', use: 'greet', visitor: v.id, start: T - 60_000, end: T + 180_000, at, doing: 'x' }] } };
@@ -5505,6 +5505,41 @@ test('along the hedge Quill forages out of doors, not inside the cafe', () => {
   for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
 });
 
+// ---------- somebody made as he is ----------
+{
+  const L = life, H = 3600_000, MIN = 60_000, Z = await import('./src/farfrog.js'), N = await import('./src/nerves.js'), F = await import('./src/folk.js'), M = await import('./src/minds.js'), X = await import('./src/crossing.js'), Terrain = await import('../docs/terrain.js'), mind = await import('../engine/mind.mjs'), W = await import('./src/worldstep.js');
+  let NIGHT = T0; while (L.daylight(NIGHT) > 0.05) NIGHT += 5 * MIN; const quiet = { kind: 'clear', tempC: 6, windKmh: 5, own: true, at: NIGHT + 900 * H }, S = L.PLACES.shore;
+  const at = (x, z, t = NIGHT, o = {}) => ({ ...L.initialState(t, 1337), t, pos: { x, z }, weather: quiet, found: ['shore'], act: null, queue: [], needs: { belly: 80, rest: 80, social: 70, curiosity: 80, comfort: 80 }, ...o }), m0 = (o = {}) => ({ ...brain.emptyMind(NIGHT), started: 1, voice: 'rainfrog', weather: quiet, ...o });
+  const only = { v: 40, at: NIGHT, jolts: [{ id: 'big:only', kind: 'big', w: 27, at: NIGHT, what: 'you have never met another one like you' }], known: {}, seen: { dead: [], sunk: [] }, bigAt: NIGHT };
+  test('on a rare still night he hears a call like his own from over the sea, and is not told what made it', () => {
+    const r = Z.farStep(at(S.x, S.z), m0({ nerves: only }), NIGHT, () => 0), e = r.m.events.at(-1); assert.equal(e.kind, 'farcall'); assert.match(e.label, /a short bright chirp, in a little group of three/); assert.match(e.text, /same sound that comes out of him when he calls/);
+    const told = JSON.stringify([e, r.m.oversea, r.m.nerves.jolts, X.seaLines(r.sim, r.m, NIGHT), N.nerveLines({ ...r.m, nerves: { ...r.m.nerves, why: [] } }, NIGHT)]); assert.ok(!/\bfrog|island|another one like|lives|\bland\b/i.test(told), told); assert.match(told, /like his own call/);
+    assert.ok(r.m.nerves.jolts[0].w < 15); assert.match(r.m.nerves.jolts[0].what, /calls the way you call/);
+    assert.equal(Z.farStep(r.sim, r.m, NIGHT + 24 * H, () => 0).m, r.m, 'not again for days');
+    for (const w of [{ ...quiet, windKmh: 25 }, { ...quiet, kind: 'rain' }, { ...quiet, kind: 'storm' }, { ...quiet, kind: 'snow' }]) assert.equal(Z.farStep(at(S.x, S.z, NIGHT, { weather: w }), m0(), NIGHT, () => 0).m.far, undefined, w.kind);
+    let day = NIGHT; while (L.daylight(day) < 0.9) day += 5 * MIN; assert.equal(Z.farStep(at(S.x, S.z, day), m0(), day, () => 0).m.far, undefined);
+    let k = 0, m = m0(), n = 0; for (let t = NIGHT; t < NIGHT + 60 * 24 * H; t += 2 * MIN) { const x = Z.farStep(at(2, 2, t), m, t, () => L.rnd(7, ++k * 60_000, 3)); if ((x.m.far || {}).calledAt === t) n += 1; m = { ...x.m, events: [] }; } assert.ok(n > 8 && n <= 24, `${n} in 60 still days`);
+  });
+  const isle = (() => { for (let x = 74; x < 92; x += 0.5) for (let z = 10; z < 24; z += 0.5) if (Terrain.openIsle(x, z) && Z.byHim({ x, z }, () => 0.05)) return { x, z }; })();
+  const meet = (o = {}) => Z.farStep(at(isle.x, isle.z, NIGHT, { found: ['shore', 'blackshore'] }), m0({ nerves: only, oversea: { landed: NIGHT - 3 * H, crossed: NIGHT - 3 * H }, ...o }), NIGHT, () => 0.05);
+  test('over there he comes face to face with it, and the old worry lets go of him', () => {
+    const r = meet(), s = r.sim.stray; assert.equal(s.kind, 'stranger'); assert.ok(Terrain.openIsle(s.x, s.z)); assert.match(r.m.events.at(-1).label, /made as he is/); assert.deepEqual(r.m.nerves.jolts, []);
+    assert.equal(L.callerAt(r.sim, NIGHT + MIN).kind, 'stranger'); assert.equal(L.refusal(r.sim, { a: 'greet' }), null); assert.match(F.folkLines(r.sim, r.m, NIGHT + MIN)[0], /round one with the pale brow is about.*put greet in your plan/);
+    let nn = { ...r.m, nerves: { ...only, jolts: [], bigAt: 1, v: 5 } }; const saw = new Set(); for (let i = 0; i < 300; i++) { const y = N.nervesStep(at(2, 2, NIGHT, { act: null }), { ...nn, nerves: { ...nn.nerves, at: NIGHT - H, bigs: [] } }, NIGHT, () => L.rnd(i, i * 60_000, 9) * 0.99); for (const j of y.m.nerves.jolts) saw.add(j.id); } assert.ok(!saw.has('big:only'), [...saw].join()); assert.ok(saw.has('big:other'), [...saw].join());
+    assert.match(brain.buildPrompt(at(2, 2), r.m, NIGHT, 3, {}, {}).system, /you have met one other that is made as you are/); assert.match(brain.buildPrompt(at(2, 2), m0(), NIGHT, 3, {}, {}).system, /nobody has ever met another one like you/); assert.ok(mind.ONE_OTHER !== mind.OWN_KIND);
+  });
+  test('it stays on its own land, and is never met on this side', () => {
+    const r = meet(), home = { ...r.sim, pos: { x: 2, z: 2 } }; assert.notEqual((L.callerAt(home, NIGHT + MIN) || {}).kind, "stranger"); assert.equal(Z.farStep(home, r.m, NIGHT + MIN, () => 0.9).sim.stray, null);
+    assert.equal(L.callerAt({ ...r.sim, stray: { ...r.sim.stray, isle: undefined } }, NIGHT + MIN), null);
+    assert.equal(meet({ oversea: { landed: NIGHT - 5 * MIN } }).sim.stray, undefined, 'not the moment he lands');
+    for (const [k, a] of Object.entries({ stranger: 1 })) { assert.ok(M.hasMind(k)); assert.ok(a); }
+    let sim = r.sim, m = r.m, met = 0; for (let t = NIGHT; t < NIGHT + 30 * H; t += MIN) { m = { ...m, weather: quiet }; ({ sim, m } = W.worldStep(sim, m, t, { rnd: Math.random })); if (sim.stray && sim.stray.isle) met += 1; } assert.deepEqual(m.faults || {}, {}); assert.ok(met > 60, `${met}`); assert.ok(m.folk.stranger.visits >= 2); assert.ok(m.folk.stranger.bond > 0);
+  });
+  test('they can talk, and neither has the answer', async () => {
+    const r = meet(), v = r.sim.stray; let sys = ''; net({ model: (u, o) => { sys = JSON.stringify(o && o.body || u); return { status: 200, body: okBody('STRANGER: You called.\nMIZZLE: I called.\nSTRANGER: So it is not the rock.\nFROG: No.\nSTRANGER: The rock never says anything new.\nFROG: What are we?\nSTRANGER: I do not know. Two.\nFROG: Two.\nTOPIC: the rock\nGIST: it says the rock never says anything of its own\nSINCE: I will listen for the gap.\nINTERESTS\ngaps | 3 | they are the part that is not the rock') }; } });
+    const sim = { ...r.sim, act: { kind: 'greet', start: NIGHT, end: NIGHT + 5 * MIN, segs: [{ k: 'do', use: 'greet', visitor: v.id, at: { x: v.x + 1.9, z: v.z }, doing: 'x', start: NIGHT, end: NIGHT + 5 * MIN }] } }, o = await M.folkTalk(sim, { ...r.m, name: 'Mizzle', folk: { stranger: { visits: 1, bond: 0, moments: [] } }, hap: { n: 1 }, lying: [] }, NIGHT + MIN, env()); assert.equal(o.m.folkTalk.kind, 'stranger'); assert.equal(o.m.folkTalk.lines.filter((l) => l.who === 'frog').length, 4); assert.match(o.m.lying.at(-1).name, /gourd/); assert.ok(L.ashore(o.m.lying.at(-1)));
+  });
+}
 test('how much fur there is under him counts, it is only ever as much as he found, and an owl lump gives some', async () => {
   const F = await import('./src/fur.js'), Bd = await import('./src/bedding.js'), W = await import('./src/warmth.js'), H = life.HOME, T = Date.parse('2026-12-25T18:00:00Z'), req = (intent, ids = []) => ({ intent, ids }), real = (id, x) => ({ id, ...x, ...x.kept });
   const lump = { id: 'w4', name: 'a grey felty lump', wet: 20 }, apart = F.work(req('pull it apart to see what is inside'), [lump], 2), f = real('a', apart.made[0]); assert.equal(apart.made.length, 2); assert.equal(F.work(req('pull it apart'), [lump], 0).made.length, 1, 'no hand free for the bones'); assert.ok(f.matted);

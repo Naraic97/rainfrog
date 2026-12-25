@@ -24,7 +24,8 @@ const called = (x) => { const n = String((x && x.name) || 'one of his things'); 
 // large true things about being him, for a quiet night. Only facts he could have noticed for himself, each with a test for whether it is so
 const BIG = [
   ['first', (s, m, now) => { const d = Math.floor((now - (m.started || now)) / life.DAY * 4); return m.started && d >= 6 ? 'you cannot remember anything from before the first morning here, and you do not know if there was anything' : null; }],
-  ['only', () => 'you have never met another one like you'],
+  ['only', (s, m) => (!(m.far || {}).met ? ((m.far || {}).heard ? 'something out past the sea calls the way you call, and you have never seen what it is' : 'you have never met another one like you') : null)],
+  ['other', (s, m) => ((m.far || {}).met && !life.ashore(s.pos) ? 'there is one made as you are on the other side of the water, and it is doing something at this moment, and you cannot see what' : null)],
   ['giver', (s, m) => ((m.events || []).some((e) => /^someone left /.test(e.label || '')) ? 'things are left for you at the shrine, and you have never once seen who leaves them, or been told why' : null)],
   ['gone', (s, m) => { const c = dead(m)[0]; return c ? `${called(c)} was alive and now it is not, and you do not know where that goes` : null; }],
   ['water', (s) => ((s.found || []).length >= 3 ? 'every way you have ever walked, it ends in water' : null)],
@@ -38,7 +39,7 @@ const ofHim = (t) => String(t || '').replace(/\b(for|at|to|with|by|of|troubling|
 const feltAs = (v) => (v >= 72 ? 'frightened' : v >= 50 ? 'badly on edge' : v >= 30 ? 'uneasy' : v >= 14 ? 'a little bothered' : 'calm');
 export function nervesStep(sim, m, now, rnd = Math.random) {
   const N0 = m.nerves && Number.isFinite(m.nerves.v) ? m.nerves : fresh(now), dt = Math.max(0, Math.min(1, (now - (N0.at || now)) / H)), p = life.pose(sim, now), n = sim.needs || {}, w = sim.weather || {};
-  const home = life.inHome(p), under = home || life.inCafe(p, 0) || life.inShed(p), dark = life.daylight(now) < 0.3, q = m.quill ? life.quillAt(now, sim.seed || 1337, sim.qctx || {}) : null, withQ = !!q && !q.asleep && near(q, p) < 4.5, fire = (m.fires || []).some((f) => alight(f) && near(f, p) < 4);
+  const home = life.inHome(p), under = home || life.inCafe(p, 0) || life.inShed(p), dark = life.daylight(now) < 0.3, q = m.quill ? life.quillAt(now, sim.seed || 1337, sim.qctx || {}) : null, withQ = !!q && !q.asleep && near(q, p) < 4.5 || !!(sim.stray && sim.stray.isle && now < sim.stray.end && near(sim.stray, p) < 4.5), fire = (m.fires || []).some((f) => alight(f) && near(f, p) < 4);
   let jolts = (N0.jolts || []).filter((j) => !(j.kind === 'cross' && WAITS.test(j.what || ''))), known = { ...(N0.known || {}) }, events = m.events || [], sim2 = sim; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-KEEP); };
   // what he has got used to shakes him less, and he forgets that he was used to it
   const used = (id) => { const k = known[id]; return k ? Math.max(0, k.n - (now - k.at) / (14 * H)) : 0; }, add = (id, kind, amount, what) => { const u = used(id); known[id] = { n: u + 1, at: now }; const x = amount * 0.62 ** Math.min(4, u); jolts = [...jolts.filter((j) => j.id !== id || j.what !== what), { id, kind, w: r2(x), at: now, what }].slice(-10); return x; };
