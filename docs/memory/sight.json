@@ -1,16 +1,16 @@
 {
-  "at": 1798216025808,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 1.57,
-  "near": "the burrow",
+  "at": 1798223356350,
+  "x": -3.5,
+  "z": 4.8,
+  "yaw": -0.73,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "The wall ahead is dark brown, with thin drawn sketches of a bowl and a glass on it. A dark grey cylinder hangs in the air in the middle of the picture, with small pale pebbles floating around it. The bottom of the picture is filled with jagged brown and yellow pieces, and a thin pale line hangs down from the top.",
-    "to your right": "A large brown wall rises on the left, with a tan ledge in front of it that has three small grey pebbles on it. Through an opening on the right you can see green grass, a tall pine tree, round green trees, and pale sky. A small round wooden frame stands on the grass, with pink flowers and green grass tufts beside it. A jagged brown and yellow pile fills the bottom edge.",
-    "behind you": "Through the opening on the left you see green grass, pale sky, several pine and round trees, and a small wooden hut with a blue-topped umbrella beside it. A round wooden sign stands on a post, and a grey stone sits on the grass. On the right, a brown wall and a tan ledge fill the frame.",
-    "to your left": "A clear glass ball sits on a brown base, and inside it is a small green tree on a blue-white patch. To its right lies a flat cream-coloured object with a reddish ring at one end. The wall behind is brown with faint drawn lines, and a jagged brown shape sits in the bottom right corner.",
-    "above": "This is a view from high above the island, and no small frog is clearly visible in it. A square building with a red-and-white striped awning sits on the left, and a rounded green mound sits near the centre-right. There are two"
+    "ahead": "Dark blue sky with rain streaks, and the ground is mostly green grass. Round green trees and tall dark pines stand on a far hill, with white birch-like trunks among them. A grey boulder sits on the left, a small flat grey stone lies in the middle, and a brown box with a round orange top and a thin pole stands on the right.",
+    "to your right": "Rain falls against a dark blue sky, with dark pines and a mountain shape far off. On the right is a small building with glowing string lights and a sign reading \"NET CAFE\", under a blue umbrella. A large brown oval basin sits in the middle right, and a shallow pond with grass in it is in the lower left, next to white daisies and pink flowers.",
+    "behind you": "A round brown ring stands on a thin post in the middle of the picture, with grass and a brown patch of ground beneath it. Behind it are a green mound, grey stones, and a few dark pines under a dark sky. Yellow flowers grow on the right, and a yellow-orange umbrella shape is at the left edge.",
+    "to your left": "Two tall dark green pine trees with brown trunks rise on the left and centre, and the left one is very close. Yellow flowers are scattered across the grass in front, with pink flowers further back. A white birch trunk stands among round green trees, and a large grey boulder sits at the right edge.",
+    "above": "This is a view from high above, showing mostly green ground with scattered dark and light round trees. A round blue pond sits at the upper right, and a small blue puddle is in the lower middle. A square brown-walled building with a red and white striped edge is at the upper left, and a winding blue stream runs along the far left. A large round green mound is in the cent"
   },
   "made": []
 }
