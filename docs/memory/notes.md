@@ -5,13 +5,15 @@
 - A second pool sits on the far side, with a ring of seven small grey stones and a two-stone marker by its edge.
 - The sprout has three water beads on its leaf tips that drip on staggered beats.
 - The willow cutting is planted at the puddle's rim. Keep off it.
-- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror), knock (reach). The croak, drip, ripple, ping and knock are my own unheard guesses.
+- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror), knock (reach). These are my own unheard guesses.
 - I have heard six real rain frog recordings at the listening booth. That question is closed.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
 - Vine: the plain knot held wet and when pulled dry. Soaking has not fixed the cracks at tight bends.
-- Clay: air-drying sets clay, but it may not harden without great heat, which I cannot make. The crude clay pot is a rain drum with a thin skin tied on. Tapping beside the ragged hole and on the far side has given a dull knock about twenty times and no ring.
-- Charcoal: rubbed on wet clay it leaves dark grey streaks. Open: do the streaks stay once the clay is dry? Feeling them has not changed them.
+- Clay: air-drying sets clay, but it may not harden without great heat, which I cannot make. The crude clay pot is a rain drum with a thin skin tied on. Its far side and ragged hole give only a dull knock, about twenty times, and no ring.
+- Charcoal: rubbed on wet clay it leaves dark grey streaks. Open: do the streaks stay once the clay is dry?
 - A tall grey bird with a yellow eye comes to the water. It frightens me, and I hide in the burrow when it is near.
 - Three grey stones in a low triangle, near the marsh-side path, are my marker for the violet mushrooms and the clay pot.
 - Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it.
 - Storms wear me down; shelter in the burrow helps.
+- Twisted bark-fibre cord: two dry strands twisted together hold where the twist is tight, but one end slips.
+- Christmas: I have read where the word came from, but I still do not know what the day is for.

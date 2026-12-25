@@ -1,33 +1,33 @@
 {
- "t": 1798180163884,
+ "t": 1798187238431,
  "pos": {
-  "x": 10.85,
-  "z": 1.81
+  "x": 7.73,
+  "z": 2.21
  },
- "yaw": 2.6650500969909743,
+ "yaw": 1.5668437782081466,
  "needs": {
-  "belly": 53.84226570154611,
-  "rest": 90.4699695599415,
-  "social": 68.18955939593812,
-  "curiosity": 98.78584882269965,
-  "comfort": 99.74170234849717
+  "belly": 96.22477978244359,
+  "rest": 80.25457109891745,
+  "social": 53.51881975280786,
+  "curiosity": 96.22477978244359,
+  "comfort": 98.11238989122177
  },
  "cooldowns": {
-  "berrybush:pick": 1798184570896.8455,
+  "berrybush:pick": 1798190306016.704,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798159581670.2847,
-  "wander": 1798178954932.0352,
-  "think": 1798179362142,
-  "workshop:workbench": 1798179966105,
-  "bugpatch:feed": 1798164392321.1729,
+  "shallows:forage": 1798186644493.942,
+  "wander": 1798186474495.1904,
+  "think": 1798185309217.6936,
+  "workshop:workbench": 1798186858891.3608,
+  "bugpatch:feed": 1798192533201.715,
   "cafe:browse": 1798144351002.4766,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798178261395.8298,
-  "burrow:nap": 1798179528305.9094,
+  "burrow:nap": 1798183733218.2036,
   "shrine:offerings": 1798172356266.5115,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798161117257.2322,
@@ -45,55 +45,110 @@
  "queue": [
   {
    "a": "go",
+   "place": "workshop"
+  },
+  {
+   "a": "touch",
+   "thing": "own clay drum"
+  },
+  {
+   "a": "go",
    "place": "hill"
   },
   {
    "a": "think",
-   "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
-  },
-  {
-   "a": "wait",
-   "minutes": 2
+   "text": "the three violet mushrooms, from the grass side"
   }
  ],
  "recent": [
-  "go",
-  "go",
   "use:workshop",
-  "use:workshop",
+  "go",
   "go",
   "use:berrybush",
-  "go",
-  "think"
+  "wander",
+  "use:workshop",
+  "use:bugpatch",
+  "use:workshop"
  ],
  "act": {
-  "kind": "think",
-  "place": null,
+  "kind": "use",
+  "place": "workshop",
   "segs": [
    {
+    "k": "walk",
+    "start": 1798187232876.8967,
+    "end": 1798187243164.4634,
+    "from": {
+     "x": 7.73,
+     "z": 2.21
+    },
+    "to": {
+     "x": -4.6000000000000005,
+     "z": 1.6
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798187243164.4634,
+    "end": 1798187247168.8013,
+    "from": {
+     "x": -4.6000000000000005,
+     "z": 1.6
+    },
+    "to": {
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
+    }
+   },
+   {
     "k": "do",
-    "start": 1798180094076.053,
-    "end": 1798180454076.053,
+    "start": 1798187247168.8013,
+    "end": 1798187727168.8013,
     "at": {
-     "x": 10.85,
-     "z": 1.81
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
+    "planned": 480000,
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "curiosity": 8
+     "curiosity": 22,
+     "comfort": 4
     },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798180094076.053,
-  "end": 1798180454076.053,
+  "start": 1798187232876.8967,
+  "end": 1798187727168.8013,
   "intent": {
-   "a": "think",
-   "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
+   "a": "use",
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -107,16 +162,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798179796012,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 3.4,
+  "at": 1798186737985,
+  "kind": "partly",
+  "code": 2,
+  "tempC": 5.8,
   "rainMm": 0,
   "windKmh": 20,
-  "windFrom": 257,
-  "cloud": 72,
-  "day": false,
-  "humidity": 87,
+  "windFrom": 254,
+  "cloud": 51,
+  "day": true,
+  "humidity": 72,
   "own": true
  },
  "things": [
@@ -150,7 +205,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798180109591,
+   "watered": 1798187174149,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -204,8 +259,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 98.5,
-    "slump": 0.152
+    "wet": 91.6,
+    "slump": 0.229
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -607,14 +662,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798180109591,
+   "watered": 1798187174149,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 63.440904028137176,
+   "grown": 65.4210424727504,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798180109591,
+   "grownAt": 1798187174149,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1456,8 +1511,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 98.5,
-    "slump": 0.152
+    "wet": 91.6,
+    "slump": 0.229
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1586,8 +1641,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 98.5,
-    "slump": 0.152
+    "wet": 91.6,
+    "slump": 0.229
    },
    "clayLook": "dry and hard",
    "claySaw": {
@@ -1648,12 +1703,12 @@
    "name": "drum sounds"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
-  },
-  {
    "key": "clay setting",
    "name": "clay setting"
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "stone walls",
@@ -1680,12 +1735,12 @@
    "name": "calls"
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening"
-  },
-  {
    "key": "plant fibres",
    "name": "plant fibres"
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening"
   },
   {
    "key": "drum tuning",
@@ -1762,7 +1817,7 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.9934654857483325,
+ "flow": 0.95,
  "qctx": {
   "home": null,
   "doing": {
@@ -1777,15 +1832,15 @@
   }
  },
  "ate": [
-  "shallows",
-  "bugpatch",
-  "berrybush",
   "wood",
   "log",
-  "berrybush"
+  "berrybush",
+  "shallows",
+  "berrybush",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 41,
+ "chill": 52,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1794,7 +1849,7 @@
   "marsh",
   "wood"
  ],
- "strain": 11,
+ "strain": 5,
  "walls": [
   {
    "x": -3.18,
@@ -1846,11 +1901,20 @@
   "mouse": 20,
   "toad": 17
  },
+ "stray": {
+  "id": "fr29969768",
+  "kind": "mouse",
+  "friend": true,
+  "x": -12.43,
+  "z": 0.75,
+  "start": 1798186112480,
+  "end": 1798188511960.489
+ },
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 652.02,
+   "xp": 660.02,
    "level": 5
   },
   {
@@ -1884,21 +1948,21 @@
    "level": 5
   },
   {
+   "key": "clay setting",
+   "name": "clay setting",
+   "xp": 344.6,
+   "level": 5
+  },
+  {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
    "xp": 340.6,
    "level": 5
   },
   {
-   "key": "clay setting",
-   "name": "clay setting",
-   "xp": 336.6,
-   "level": 5
-  },
-  {
    "key": "stone walls",
    "name": "stone walls",
-   "xp": 301,
+   "xp": 309,
    "level": 5
   },
   {
@@ -1922,7 +1986,7 @@
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 193.2,
+   "xp": 217.2,
    "level": 5
   },
   {
@@ -1932,15 +1996,15 @@
    "level": 4
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
-   "xp": 115.6,
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 130.9,
    "level": 4
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 114.9,
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "xp": 115.6,
    "level": 4
   },
   {
@@ -1958,7 +2022,7 @@
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 58.4,
+   "xp": 74.4,
    "level": 3
   },
   {
@@ -2022,5 +2086,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798180171241
+ "plannedAt": 1798187253947
 }
