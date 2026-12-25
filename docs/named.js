@@ -1,5 +1,5 @@
 // Everything he has or has made, where each is, and which of it a line of writing speaks of. The frog cannot change this file.
-import * as life from './life.js?v=20261221zzzzzzzzt';
+import * as life from './life.js?v=20261221zzzzzzzzu';
 export const bare = (n) => String(n || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').trim();
 const at = (id) => { const p = life.PLACES[id]; return { x: p.x, z: p.z }; };
 // everything there is, each with where it is in words and on the map

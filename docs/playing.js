@@ -1,7 +1,7 @@
 // Him playing: the thing in his lap, at his mouth or in his hands, and his hands on it at the very moment of each sound. The same list of strokes moves his arms and is
 // heard, so what is seen and what is heard cannot come apart. The frog cannot change this file.
-import { KINDS, perform, whereIn, lengthOf, soundsIn } from './music.js?v=20261221zzzzzzzzt';
-import { buildInstrument } from './instrumodels.js?v=20261221zzzzzzzzt';
+import { KINDS, perform, whereIn, lengthOf, soundsIn } from './music.js?v=20261221zzzzzzzzu';
+import { buildInstrument } from './instrumodels.js?v=20261221zzzzzzzzu';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), AHEAD = 0.28;
 // for each way of holding a thing: where it is, in front of him, how it is tipped, and how far he is bent over it. His hands go to places on it
 const HOLD = {

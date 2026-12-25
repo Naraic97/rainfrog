@@ -1,8 +1,8 @@
 // Water that moves: the puddle itself (it grows a little in the rain), raindrop ripples on the pond and the puddle, splashes when the frog
 // goes into the water or sits in the puddle, and a drip trail while it swims. Only drawing, no data. The frog cannot change this file.
-import { waterMaterial, ringMaterial } from './water.js?v=20261221zzzzzzzzt';
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzzzt';
-import { PLACES } from './life.js?v=20261221zzzzzzzzt';
+import { waterMaterial, ringMaterial } from './water.js?v=20261221zzzzzzzzu';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzzzu';
+import { PLACES } from './life.js?v=20261221zzzzzzzzu';
 
 export function makeWaterFx(THREE, scene, sky) {
   const g = new THREE.Group();
