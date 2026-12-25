@@ -5856,3 +5856,11 @@ test('the ant heap is something he comes across, and not a named place', async (
   const { sim, m } = brain.wildStep({ ...fresh, pos: { x: A.x, z: A.z }, act: null }, m0, T0); assert.ok(life.knows(sim, 'antheap')); assert.equal(brain.unnamed(sim), null); assert.match(m.events.at(-1).label, /something he had never seen/);
   const told = brain.wildLines(sim, m, T0).join('\n'); assert.match(told, /You have just come across something[^.]*thousands of them/); assert.match(told, /remember where: antheap/); assert.ok(!told.includes('the ant heap')); assert.equal(life.refusal({ ...sim, needs: { ...sim.needs, belly: 30 } }, { a: 'use', place: 'antheap' }), null);
 });
+
+test('his plans are in plain words, and no rain is drawn under a roof', async () => {
+  const { planWords, planLine } = await import('../docs/planwords.js'), { sheltered } = await import('../docs/caferoof.js');
+  assert.equal(planWords({ a: 'use', place: 'nook' }), 'read in the nook'); assert.equal(planWords('use nook'), 'read in the nook'); assert.equal(planWords('go cafe'), 'go to the internet cafe'); assert.equal(planWords({ a: 'explore', dir: 'southwest' }), 'explore to the south-west');
+  for (const id of Object.keys(life.PLACES)) for (const s of [{ a: 'use', place: id }, `use ${id}`, `go ${id}`]) assert.ok(!/^use\b|@|undefined/.test(planWords(s)), id);
+  assert.ok(!planWords({ a: 'touch', thing: 'sorting stone', hold: 'feel:x' }).includes('touch')); assert.equal(planLine(['use nook', 'use nook', 'think']), 'read in the nook, then think'); assert.equal(planLine([]), '');
+  const n = life.CAFE.nook; assert.ok(sheltered(n.x, 1, n.z)); assert.ok(!sheltered(n.x, 2.9, n.z)); const o = life.CAFE.doorOut; assert.ok(!sheltered(o.x, 1, o.z)); assert.ok(sheltered(life.HOME.x, 1, life.HOME.z));
+});
