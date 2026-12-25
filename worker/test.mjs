@@ -2774,6 +2774,20 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
       L.applyNames({}); assert.notEqual(L.PLACES[id].name, 'the long quiet');
     }
   });
+  test('the beach: he finds it himself, it goes down gently into the sea, and nothing stands in it', async () => {
+    const G = await import('../docs/terrain.js'), T = await import('../docs/trees.js'), S = L.PLACES.sands, { atSea } = await import('./src/salt.js'), { mudAt } = await import('./src/mud.js'), u = Math.hypot(S.x, S.z), on = (r) => G.heightAt(S.x / u * r, S.z / u * r);
+    let t = now, sim = { ...L.initialState(t, 7), queue: M.parsePlan('explore northeast', 5).intents }, m = { events: [] }; for (let i = 0; i < 25 && !L.knows(sim, 'sands'); i++) { t += 60000; sim = L.advance(sim, t).state; ({ sim, m } = W.wildStep(sim, m, t)); }
+    assert.ok(L.knows(sim, 'sands')); assert.match(W.wildLines(sim, m, t).join(' '), /soft pale sand/); assert.equal(L.refusal({ ...sim, cooldowns: {}, needs: { ...sim.needs, belly: 40, curiosity: 40 } }, { a: 'use', place: 'sands' }), null);
+    for (let r = 18.6; r < 24.6; r += 0.2) assert.ok(on(r) >= on(r + 0.2) - 0.001 && on(r) - on(r + 0.2) < 0.09, `it goes down gently at ${r.toFixed(1)}`); assert.ok(on(21) > G.SEA_Y && on(24.4) < G.SEA_Y);
+    assert.ok(T.TREES.every((x) => Math.hypot(x.x - S.x, x.z - S.z) > 4.5)); assert.ok(atSea(S)); assert.equal(mudAt({}, 'sands'), 0); assert.ok(W.wildThing('sands', 'a handful of sand') && !W.wildThing('sands', 'a flint'));
+    assert.doesNotMatch(W.wildLines({ ...sim, pos: { x: S.x, z: S.z }, act: null }, {}, t).join(' '), /\b(glass|melt|quartz|cockles? are)\b/i, 'nobody tells him what it is good for');
+  });
+  test('left to himself on a good day he sometimes walks right out, a new way each time, and never at night or when he needs something', () => {
+    const noon = Date.parse('2026-06-20T08:10:00Z'), full = { belly: 74, rest: 90, social: 90, curiosity: 90, comfort: 90 }, run = (T, needs, days) => { const dirs = []; for (let seed = 1; seed <= days; seed++) { let s = { ...L.initialState(T, seed), needs: { ...needs }, weather: { kind: 'clear', tempC: 16, windKmh: 5 } }; for (let k = 0; k < 90; k++) { s = L.advance({ ...s, needs: { ...needs } }, T + k * 60_000).state; const g = ((s.act && s.act.segs) || []).find((x) => String(x.cooldownKey || '').startsWith('stray:')); if (g) { dirs.push(g.cooldownKey); break; } } } return dirs; };
+    const out = run(noon, full, 24); assert.ok(out.length >= 8, `he went ${out.length} times in 24`); assert.ok(new Set(out).size > 2, 'not always the same way');
+    assert.equal(run(noon, { ...full, belly: 40 }, 6).length, 0); assert.equal(run(Date.parse('2026-06-20T11:20:00Z'), full, 6).length, 0);
+    const near = W.wildLines({ ...L.initialState(noon, 7), pos: { x: 10.5, z: 4 } }, {}, noon).join(' '), knew = W.wildLines({ ...L.initialState(noon, 7), pos: { x: 10.5, z: 4 }, found: ['shore'] }, {}, noon).join(' '); assert.match(near, /comes again/); assert.doesNotMatch(near, /\b(sea|shore|beach|stones?)\b/); assert.doesNotMatch(knew, /comes again/);
+  });
   test('names are plain words; things from further out are only out there', () => {
     assert.equal(W.readName('The <b>Grumbling</b> Stones!'), 'The bGrumblingb Stones'); assert.equal(W.readName('none'), null);
     assert.ok(W.wildThing('ridge', 'a lump of chalk') && !W.wildThing('hill', 'a lump of chalk'));
@@ -4225,6 +4239,11 @@ test('resin flares; a fired pot of pitchy wood sweats tar, resin gives oil; tar 
   const flake = it('p9', 'a sharp flint flake', { traits: ['sharp'] }), j = (g) => P.join({ what: 'He set the flake in the split and bound it, and it held.', usedUp: ['p9', ...(g ? ['p6'] : [])], worn: [], changes: [], items: [] }, [st, flake, it('p10', 'a cord'), ...(g ? [tar] : [])], { intent: 'to tie the flake in the split end of the stick' }); assert.ok(j(true).points.tip.fast > j(false).points.tip.fast);
 });
 
+test('the card of a clay thing says whether it is solid', async () => {
+  const { clayNow } = await import('../docs/itemwords.js'), at = (wet, o = {}) => clayNow({ name: 'clay drum', clay: { wet, slump: 0 }, ...o });
+  assert.match(at(12), /^Solid: the clay is dry/); assert.match(at(38), /^Nearly solid/); assert.match(at(55), /^Not solid yet/); assert.match(at(85), /^Not solid: /); assert.match(at(12, { fired: true }), /has been fired/); assert.match(clayNow({ name: 'an unfired cup', clay: { wet: 12 } }), /not been fired/); assert.equal(clayNow({ name: 'cairn' }), '');
+  const C = await import('./src/claywear.js'); for (const wet of [10, 33, 34, 50, 90]) assert.equal(C.soft({ kind: 'own', name: 'clay drum', clay: { wet } }), !/^Solid/.test(at(wet)), 'the card agrees with the rules');
+});
 test('the wood it is made of tells: in how it flies, what it stands, and how it looks', async () => {
   const P = await import('./src/points.js'), H = await import('./src/handmodels.js'), log = [{ type: 'place', name: 'the old log' }], rock = [{ type: 'scene', name: 'the big rock' }], tip = { fast: 0.65, edge: 6, small: false, tie: 'cord', at: T0 };
   const spear = (wood) => ({ id: 's', name: 'a flint-tipped spear', wood, tip }), arrow = (wood) => ({ id: 'a', name: 'a flint-tipped arrow', wood, fletch: true, tip: { ...tip, small: true, edge: 3 } }), bow = (wood) => ({ id: 'b', name: 'a small bow with a cord', wood, traits: ['springy'] });
@@ -4363,10 +4382,38 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   test('driven off it stays away longer than if he had only gone home, and it is not killed', () => {
     const r = He.act(sat(5, -8.2), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01); assert.ok(r.won); assert.equal(r.m.heron.phase, 'leaving'); assert.ok(r.m.heronKnown.nextAt - DAY0 > 190 * HR); assert.ok(r.m.lying.some((l) => l.name === 'a long grey feather'));
   });
+  // a whole visit, a minute at a time, with him sitting at one spot; `each` is shown where the bird is every ten seconds
+  const visit = async (seed, at, each, flow = 0.7) => {
+    const { heronAt } = await import('../docs/heron-move.js'); let s = seed, m = mind0({ heronLook: DAY0 - HR, stream: { on: flow > 0, level: flow }, pool: { fish: 7, shrimps: 9, crayfish: 2 } }), first = true; const rnd = () => { if (first) { first = false; return 0; } s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 55; i++) { const now = DAY0 + i * MIN; ({ m } = He.heronStep(sat(at.x, at.z, now), m, now, rnd)); if (m.heron && m.heron.alarm) m = He.answered(m); if (!m.heron) break; const pub = JSON.parse(JSON.stringify(He.heronPublic(m))); for (let q = 0; q < 60; q += 10) { const p = heronAt(pub, now + q * 1000); if (p && !p.gone) each(p, m, now + q * 1000); } }
+    return m;
+  };
+  test('the heron lives at the water, does what herons do, and never stands in anything', async () => {
+    const W = await import('./src/heronwater.js'), did = new Set(), waters = new Set(); let on = 0, off = 0, pool = 7;
+    for (let v = 1; v <= 24; v++) { const m = await visit(v * 977, life.PLACES.burrow, (p, m) => { did.add(p.do); if (p.fly) return; const w = W.waterOf(p, m); waters.add(w.w.id); if (w.d < 0.6) on++; else off++; assert.ok(W.passable(p), `in something at ${p.x},${p.z}`); }); pool = Math.min(pool, m.pool.fish); assert.ok(!(m.hurts || []).length); }
+    for (const k of ['arrive', 'watch', 'wade', 'peck', 'swallow', 'rest', 'preen', 'hop']) assert.ok(did.has(k), k); assert.equal(off, 0); assert.ok(on > 1000); assert.ok(waters.has('pond') && waters.has('stream')); assert.ok(pool >= 5, `${pool}`);
+  });
+  test('it does not fish a dry stream, and the page is told far enough ahead', async () => {
+    const W = await import('./src/heronwater.js'); for (let v = 1; v <= 8; v++) await visit(v * 331, life.PLACES.workshop, (p, m, now) => { if (!p.fly) assert.ok(!['stream', 'bend'].includes(W.waterOf(p, m).w.id)); if (m.heron.phase === 'fishing' && now % MIN === 0) assert.ok(m.heron.segs.at(-1).end > now + 90_000); }, 0);
+  });
+  test('it comes up the island after him too, round everything, and goes back to the water', async () => {
+    const W = await import('./src/heronwater.js'); let struck = 0, inland = 0, back = 0;
+    for (const at of [life.PLACES.shallows, life.standAt('hill'), life.PLACES.puddle, life.PLACES.log, life.PLACES.radio, life.PLACES.workshop]) for (let v = 1; v <= 12; v++) { let was = false; const m = await visit(v * 613, at, (p, m) => { if (p.fly) return; assert.ok(W.passable(p), `in something at ${p.x},${p.z}`); const off = W.gapTo(p, m) > 1.5; if (off) inland++; if (was && !off) back++; was = off; }); struck += (m.heronKnown.hits || 0) + ((m.heron && m.heron.strikes) || 0); }
+    assert.ok(struck > 0); assert.ok(inland > 0, 'never inland'); assert.ok(back > 0, 'never back');
+  });
   test('strength comes slowly from use, goes again without it, and is shown nowhere', () => {
     let m = mind0(), t = DAY0; const swim = (now) => ({ ...sat(), act: { ...sat().act, segs: [{ k: 'do', use: 'swim', start: now - HR, end: now + HR, at: { x: 9, z: -8 }, planned: 2 * HR, doing: 'swimming' }] } });
     m = Bo.bodyStep(swim(t), m, t).m; for (let i = 0; i < 60; i++) { t += 10 * MIN; m = Bo.bodyStep(swim(t), m, t).m; } const day = m.body.legs; assert.ok(day > 0.1 && day < 0.2, `${day}`); for (let i = 0; i < 900; i++) { t += 10 * MIN; m = Bo.bodyStep(swim(t), m, t).m; } assert.ok(m.body.legs > 0.6);
     const top = m.body.legs; for (let i = 0; i < 60 * 24; i++) { t += HR; m = Bo.bodyStep({ ...sat(), act: null }, m, t).m; } assert.ok(m.body.legs < top - 0.3); assert.ok(!('body' in brain.publicState(sat(), m, DAY0)));
+  });
+  test('the bird has a card on the page, which keeps what passed between them, and none of it is put in front of him', () => {
+    let m = mind0({ heron: bird({ seen: 0 }), heronKnown: undefined }), s = sat(); assert.equal(He.heronCard(mind0({ heronKnown: undefined }), DAY0).visits, 0);
+    m = { ...m, heronKnown: { visits: 1, last: DAY0 } }; ({ sim: s, m } = He.heronStep(s, m, DAY0, () => 0)); const c = He.heronCard(m, DAY0); assert.equal(c.here, true); assert.equal(c.saw, true); assert.equal(c.visits, 1); assert.equal(c.moments.length, 1); assert.match(c.moments[0].text, /^He saw a grey bird/);
+    // a visit from before the card was kept still shows, and what is kept outlasts the list of events
+    assert.equal(He.heronCard({ ...m, heronKnown: { visits: 1 } }, DAY0).moments.length, 1); assert.equal(He.heronCard({ ...m, events: [] }, DAY0).moments.length, 1);
+    const r = He.act(sat(5, -8.2), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01), after = He.heronCard(r.m, DAY0 + MIN); assert.equal(after.here, false); assert.equal(after.won, 1); assert.ok(after.moments.some((x) => x.text === 'It was driven off'));
+    assert.equal(brain.publicState(s, m, DAY0).heronCard.kind, 'heron');
+    const told = JSON.stringify(brain.buildPrompt(s, m, DAY0, {}, {}, {})); assert.match(told, /tall grey bird/); assert.doesNotMatch(told, /\bheron\b|tall grey fisher|eat a frog/i);
   });
   test('a whole go through his mind: he sees it, says he goes for it, and that is what happens', async () => {
     net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nIt is so big. I am going to stand.\n=== TRY ===\np1, the bird | to jab at the bird with the point\n=== PLAN ===\nwait 1\n=== END ===') }) });
@@ -4581,7 +4628,7 @@ test('sound and music has steps of its own, each shown by something he has reall
   assert.ok(!has({ id: 'p9', name: 'a bone flute with three holes', note: 'He blows across the end.', src: { by: 'you' } }).has('blown'), 'a thing he was given is not his making');
   assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('tune')); assert.ok(!done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('heart')); assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 6 }] } }).has('heart'));
   assert.ok(done({ ...base, mudBeds: [{ x: 1, z: 1, until: T1 }] }).has('blackmud')); assert.ok(has({ id: 'p9', name: 'a reed basket', tarred: 1 }).has('tarred'));
-  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 5]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
+  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 6]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
   for (const id of life.WILDS) assert.ok(W.list.some((p) => p.id === id && p.has.length), id);
   const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });
@@ -4660,4 +4707,59 @@ test('everything left for him is kept for good, with objects, messages and pictu
 });
 test('the whole list of what was left can be asked for from outside', async () => {
   const { frog } = makeFrog(), r = await frog.fetch(new Request('https://x/gifts')), j = await r.json(); assert.equal(r.status, 200); assert.ok(j.gifts.length >= 94);
+});
+
+test('going to look at a thing that lies out is really looking at it: he sees it, and knows afterwards that he has', async () => {
+  const { asLook, lookStep, lookLines } = await import('./src/look.js'), { worldStep } = await import('./src/worldstep.js'), { KINDS } = await import('./src/fungi.js'), { lookOver } = await import('./src/watcher.js'), K = KINDS.find((k) => k.id === 'lilac'), T = Date.UTC(2026, 11, 25, 1, 21);
+  const thing = { id: 'w9', of: 'fungus-lilac', fungus: 'lilac', name: K.name, note: K.note, model: { v: 1, parts: K.model }, x: 8.58, z: 2.19, y: 0, place: 'hill', at2: 'by the hill', at: T - 6 * 3600_000, up: T - 6 * 3600_000, goneAt: T + 60 * 3600_000, wild: true };
+  const sim = { ...life.initialState(T, 1337), t: T, pos: { x: life.HOME.x, z: life.HOME.z }, needs: { belly: 74, rest: 86, social: 60, curiosity: 90, comfort: 80 } }, m = { ...brain.emptyMind(), started: 1, out: [thing] }, go = [{ a: 'go', place: 'hill' }];
+  // his own words, from that night
+  const said = 'The violet mushrooms by the hill are close enough to look at without going near the water. I will go and look at them from every side, and I will not taste one tonight.';
+  const q = asLook(sim, m, go, said); assert.equal(q[0].hold, 'look:w9'); assert.match(q[0].doing, /looking closely at the three stout violet mushrooms/); assert.ok(Math.hypot(q[0].x - thing.x, q[0].z - thing.z) < 1.3);
+  for (const t of ['I will go up the hill and see the sky.', 'The violet mushrooms can wait until I have looked at the pot.', 'I have looked at the violet mushrooms.', '']) assert.deepEqual(asLook(sim, m, go, t), go, t);
+  assert.deepEqual(asLook(sim, m, [{ a: 'go', place: 'pond' }], said), [{ a: 'go', place: 'pond' }]); assert.deepEqual(asLook(sim, { ...m, out: [] }, go, said), go);
+  // the whole way through: he thinks, walks there, looks, and the next thought knows it
+  net({ model: () => ({ status: 200, body: okBody(reply(said, 'go hill')) }) });
+  let s = await brain.think(sim, m, T, 3, {}, env()); assert.deepEqual(s.m.thoughts.at(-1).plan, ['go hill']); s = { sim: s.sim, m: s.m };
+  const walk = (from, to) => { for (let t = from; t < to; t += 20_000) s = worldStep(s.sim, s.m, t, { rnd: () => 0.99 }); }; walk(T + 20_000, T + 5 * 60_000);
+  const looks = () => s.m.events.filter((e) => /^looked closely at the three stout violet mushrooms/.test(e.label)); assert.equal(looks().length, 1); assert.match(looks()[0].text, /gills are thin and crowded/); assert.doesNotMatch(`${looks()[0].label} ${looks()[0].text}`, /\b(safe|eat|good|poison\w*|taste)\b/i);
+  const told = brain.buildPrompt(s.sim, s.m, T + 5 * 60_000, 3, {}, env()).user; assert.match(told, /You have done this:\n- \[w9\] three stout violet mushrooms, by the hill, just now\. .*gills are thin/);
+  // again, and nothing about them has changed: he is told that too, and the watcher does not call it something never done
+  const T2 = T + 6 * 60_000; s = { sim: { ...s.sim, act: null, queue: asLook(s.sim, s.m, go, said) }, m: s.m }; walk(T2, T2 + 4 * 60_000); assert.equal(looks().length, 2); assert.match(looks()[1].label, /all as it was before/); assert.match(lookLines(s.m, T2 + 4 * 60_000)[0], /2 times, and it was the same each time/);
+  assert.ok(!lookOver(s.sim, { ...s.m, thoughts: [0, 1, 2, 3, 4].map((i) => ({ at: T - 3600_000 + i * 900_000, text: said })) }, T + 10 * 60_000).some((x) => /^stuck:/.test(x.key)));
+  assert.deepEqual(lookLines({ ...s.m, out: [] }, T2), []); assert.equal(lookStep({ ...s.sim, act: null }, s.m, T2), s.m);
+  for (const k of KINDS) assert.ok(k.close && !/\b(safe|eat\w*|good|bad|poison\w*|kill\w*)\b/i.test(k.close), k.id);
+});
+
+test('a creature that knows him comes by of its own accord, oftener as it knows him better, and never in the middle of another visit', async () => {
+  const Fr = await import('./src/friends.js'), S = await import('./src/stray.js'), H = 3600_000; let T = T0; for (; life.daylight(T) < 0.6 || [...Array(20)].some((_, i) => life.visitorAt(T + i * 4 * 60_000, 1337)); T += 60_000);
+  const mouse = (bond, o = {}) => ({ visits: 3, bond, quill: 0, moments: [], acts: 0, last: T - 50 * H, first: 1, ...o }), at = (t, o = {}) => ({ ...life.initialState(t, 1337), pos: { x: 1, z: 1 }, ...o }), mind = (folk) => ({ ...brain.emptyMind(), started: 1, folk });
+  const go = (folk, o, t = T, m = {}) => Fr.friendStep(at(t, o), { ...mind(folk), ...m }, t, () => 0.01);
+  const r = go({ mouse: mouse(20) }), v = r.sim.stray; assert.equal(v.kind, 'mouse'); assert.ok(Math.hypot(v.x - 1, v.z - 1) < 7 && life.openGround(v.x, v.z)); assert.equal(r.sim.bonds.mouse, 20); assert.equal(life.callerAt(r.sim, T + 60_000).id, v.id); assert.doesNotMatch(r.m.events.at(-1).label, /undefined|bond/);
+  assert.equal(go({ mouse: mouse(5) }).sim.stray, undefined, 'a stranger does not'); assert.equal(go({}).sim.stray, undefined, 'nor one he has never met'); assert.equal(go({ mouse: mouse(20, { last: T - 5 * H }) }).sim.stray, undefined, 'not so soon'); assert.equal(go({ mouse: mouse(20) }, {}, T, { friends: { last: T - H } }).sim.stray, undefined, 'and he has time to himself');
+  assert.equal(go({ mouse: mouse(20) }, {}, T, { weather: { kind: 'rain' } }).sim.stray, undefined, 'the mouse does not care for rain'); assert.equal(go({ toad: mouse(20) }).sim.stray, undefined, 'nor the toad for a dry noon'); assert.equal(go({ toad: mouse(20) }, {}, T, { weather: { kind: 'rain' } }).sim.stray.kind, 'toad');
+  let Q = T0; for (; !life.visitorAt(Q, 1337); Q += 60_000); for (const back of [2, 10, 25]) assert.equal(go({ mouse: mouse(60, { last: Q - 90 * H }) }, {}, Q - back * 60_000, { weather: { kind: 'clear' } }).sim.stray, undefined, 'somebody else is on the way');
+  assert.ok(Fr.gapOf(80) < Fr.gapOf(60) && Fr.gapOf(60) < Fr.gapOf(30) && Fr.gapOf(30) < Fr.gapOf(10) && Fr.gapOf(2) === Infinity);
+  // one that is used to him goes along with him, and one that is not stays where it is
+  const far = (bond) => { const s = go({ mouse: mouse(bond) }), away = { ...s.sim, act: null, pos: { x: v.x > 0 ? v.x - 8 : v.x + 8, z: v.z } }; return [s.sim.stray, Fr.friendStep(away, s.m, T + 60_000, () => 0.3).sim.stray, away.pos]; };
+  { const [a, b, p] = far(40); assert.ok(Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z)); assert.equal(a.id, b.id); } { const [a, b] = far(20); assert.deepEqual([a.x, a.z], [b.x, b.z]); }
+  assert.equal(S.strayStep(r.sim, r.m, v.end + 1000).sim.stray, null, 'and it goes home');
+});
+test('a creature he knows well is as good company as Quill, and a lonely frog goes to whoever is there', () => {
+  let T = T0; for (; !(life.visitorAt(T, 1337) && !['hedgehog', 'beetle'].includes(life.visitorAt(T, 1337).kind) && life.visitorAt(T, 1337).end - T > 30 * 60_000); T += 60_000); const v = life.visitorAt(T, 1337);
+  const s = (bonds, social = 60, queue = [{ a: 'greet' }]) => life.advance({ ...life.initialState(T, 1337), bonds, needs: { belly: 90, rest: 90, social, curiosity: 90, comfort: 90 }, queue }, T + 1000), seg = (r) => r.state.act.segs.find((g) => g.use === 'greet');
+  assert.equal(seg(s({})).restores.social, 25); assert.ok(seg(s({ [v.kind]: 80 })).restores.social > 34.9); assert.ok(seg(s({ [v.kind]: 100 })).restores.social <= 35); assert.equal(seg(s(undefined)).restores.social, 25);
+  const low = s({}, 10, [{ a: 'go', place: 'hill' }]); assert.ok(seg(low), 'before he goes on with his plan'); assert.match(low.events.find((e) => e.kind === 'instinct').text, /whoever had come by/);
+});
+test('making things and playing ease his loneliness, less and less the better he is, and never all the way', async () => {
+  const C = await import('./src/company.js'), MIN = 60_000, run = (social, ev, folk = {}) => { const sim = { ...life.initialState(T0, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }; return C.companyStep(sim, { ...brain.emptyMind(), folk, solo: { seen: T0 - 60 * MIN, madeAt: 0 }, events: ev.map(([ago, kind, label]) => ({ t: T0 - ago * MIN, kind, label })) }, T0); };
+  const make = [30, 'make', 'tried to tie two sticks together'], tune = [20, 'music', 'played “slow night drum” on the small hand drum'], up = (s, ev, f) => run(s, ev, f).sim.needs.social - s;
+  assert.ok(up(20, [make]) > 9); assert.ok(up(20, [tune]) > 9); assert.ok(up(50, [make]) < up(30, [make])); assert.equal(up(70, [make, tune]), 0, 'when he is well it does nothing'); assert.ok(20 + up(20, Array.from({ length: 50 }, (_, i) => [59 - i, 'music', 'played “x” on the drum'])) <= C.SOLO);
+  assert.equal(up(20, [[30, 'make', 'tried to eat the berries']]), 0); assert.equal(up(20, [[30, 'make', 'picked up a smooth flat stone from the shelf']]), 0); assert.ok(Math.abs(up(20, [make, [25, 'make', 'tried it again']]) - up(20, [make])) < 1e-9, 'not over and over'); assert.equal(up(20, [[0, 'music', 'played “x”']]), 0, 'this moment is left for the next look');
+  const r = run(20, [make]); assert.equal(C.companyStep(r.sim, r.m, T0 + MIN).sim.needs.social, r.sim.needs.social, 'and each is only counted once'); assert.match(C.companyLines(r.m, T0 + MIN)[0], /quiet/); assert.deepEqual(C.companyLines(r.m, T0 + 60 * MIN), []);
+  const by = (bond, seen) => up(20, [], { toad: { bond, moments: [{ at: T0 - 5 * MIN, text: 'sat', seen }] } }); assert.ok(by(40, true) > 4); assert.equal(by(10, true), 0); assert.equal(by(40, false), 0);
+});
+test('when he would like company he remembers the ones he knows, and is not told what to do about it', async () => {
+  const Fr = await import('./src/friends.js'); let T = T0; for (; life.visitorAt(T, 1337); T += 60_000); const sim = (social) => ({ ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }), m = (bond) => ({ ...brain.emptyMind(), folk: { toad: { visits: 4, bond, moments: [], last: T - 20 * 3600_000 } } });
+  const l = Fr.missedLines(sim(20), m(30), T); assert.equal(l.length, 1); assert.match(l[0], /toad with the yellow stripe/); assert.doesNotMatch(l[0], /\b(should|could|try|bond|\d+)\b/); assert.deepEqual(Fr.missedLines(sim(70), m(30), T), []); assert.deepEqual(Fr.missedLines(sim(20), m(10), T), []);
 });

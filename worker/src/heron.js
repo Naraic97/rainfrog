@@ -1,19 +1,22 @@
-// The heron. It comes in the daytime to fish, stands as still as a post, and eats frogs when it can get them. It is one particular bird, and it learns: how easy he was last time, and what it cost.
+// The heron. It comes in the daytime to fish the pond, the stream and the marsh (heronwater.js), stands as still as a post, and eats frogs when it can get them. It is one particular bird, and it learns: how easy he was last time, and what it cost.
 // Nothing here says what he ought to do about it. He sees it, or he does not, and whatever he does then is his own: go, keep still, make a noise, give it something, or go for it. What comes of that
 // depends on what is in his hand, how near it is, how whole he is and how strong he has got. It cannot kill him and he cannot kill it. (How it looks is in docs/heron.js.)
 import * as life from '../../docs/life.js';
 import { heronAt } from '../../docs/heron-move.js';
+import { daily, alight as comeDown, awayFrom, wayTo, openBetween } from './heronwater.js';
 import { alight } from './fire.js';
 import { hurt, load, handHurt, legHurt } from './injuries.js';
 import { bodyOf, harden } from './body.js';
 import { isArrow, isBow, isSpear, tipOf, bite, knock } from './points.js';
 
 const MIN = 60_000, H = 3600_000, KEEP = 400, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a = 0.04, b = 0.88) => Math.max(a, Math.min(b, v));
-export const REACH = 2, SEES = 9, FLY = 14_000;
+export const REACH = 2, SEES = 9, FAR = 13, FLY = 14_000, SOON = 30_000;
 const NAME = 'the tall grey bird';
-const say = (m, now, label, text = null) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'heron', label, text }].slice(-KEEP) });
 const known = (m) => ({ visits: 0, fights: 0, won: 0, hits: 0, fed: 0, fear: 0, nextAt: 0, ...(m.heronKnown || {}) });
 const know = (m, patch) => ({ ...m, heronKnown: { ...known(m), ...patch } });
+// what has passed between them is kept with the bird as well, for the page: it comes so seldom that the list of events has moved on by the next time
+const jot = (m, now, text) => know(m, { moments: [...(known(m).moments || []), { at: now, text }].slice(-8) });
+const say = (m, now, label, text = null) => jot({ ...m, events: [...(m.events || []), { t: now, kind: 'heron', label, text }].slice(-KEEP) }, now, label);
 export const here = (m, now) => (m.heron && m.heron.phase !== 'leaving' && now < m.heron.until + 10 * MIN ? m.heron : null);
 const covered = (p) => p.sleeping || life.inHome(p) || life.inCafe(p, 0) || life.inShed(p);
 // he has seen it and has not yet had the chance to think what to do
@@ -22,10 +25,11 @@ export const answered = (m) => (m.heron && m.heron.alarm ? { ...m, heron: { ...m
 // his hands are free for it at once, whatever he was in the middle of
 const alarm = (m, now) => { const a = m.heron.alarm; if (a && a.n >= 4) return m; return { ...m, tryAt: 0, pendingTry: null, tryNext: [], heron: { ...m.heron, alarm: { at: now, thought: false, n: ((a && a.n) || 0) + 1 } } }; };
 
-// where it fishes from. He does not have to have found a place for it to be there
-const BANKS = [{ x: 4.6, z: -9.6 }, { x: 8.6, z: -3.9 }, { x: 13.2, z: -6.6 }, { x: 5.4, z: 7.6 }, { x: -12.4, z: 4.4 }];
-const go = (h, to, now, ms) => { const at = heronAt(h, now); return { ...h, from: { x: r2(at.x), z: r2(at.z) }, to: { x: r2(to.x), z: r2(to.z) }, start: now, end: now + ms, x: r2(to.x), z: r2(to.z) }; };
-const leave = (m, now, hours) => know({ ...m, heron: { ...go(m.heron, m.heron, now, 1), phase: 'leaving', leaveAt: now, until: now } }, { nextAt: now + hours * H, last: now });
+// it is where its plan has got to, and from here on it does this: a list of things with a start and an end (docs/heron-move.js reads it)
+const r3 = (p) => ({ x: r2(p.x), z: r2(p.z) }), whereIs = (h, now) => { const at = heronAt(h, now); return at ? r3(at) : { x: h.x, z: h.z }; };
+const go = (h, path, now, ms, doing) => { const at = whereIs(h, now); return { ...h, ...at, segs: [{ do: doing, start: now, end: now + ms, path: [at, ...path.map(r3)] }] }; };
+// soon: it goes in half a minute and not this moment, so that whoever is looking sees it go
+const leave = (m, now, hours, soon = 0) => { const at = whereIs(m.heron, now), { segs, ...h } = m.heron; return know({ ...m, heron: { ...h, ...at, from: at, to: at, start: now, end: now + 1, away: awayFrom(at), phase: 'leaving', leaveAt: now + soon, until: now } }, { nextAt: now + hours * H, last: now }); };
 
 // once he has been here a while and has things of his own, and not before
 export const ready = (m, now) => !!m.started && now - m.started > 4 * 24 * H && (m.creations || []).length >= 4;
@@ -42,18 +46,26 @@ function strike(sim, m, now, rnd, p, unseen) {
 // the body does this by itself, once it has really been hurt
 const bolt = (sim, now) => { const p = life.pose(sim, now); return { ...sim, act: null, pos: { x: p.x, z: p.z }, queue: [{ a: 'go', place: 'burrow' }, { a: 'wait', minutes: 5 }] }; };
 
+// what it does with itself goes on being decided a little ahead of time, so that the page always knows what comes next
 export function heronStep(sim, m, now, rnd = Math.random) {
+  const r = decide(sim, m, now, rnd), h = r.m.heron; if (!h || h.phase !== 'fishing') return r;
+  const d = daily(h, r.m, now, rnd); let o = { ...r.m, heron: d.h, ...(d.pool ? { pool: d.pool } : {}) }; const p = life.pose(r.sim, now);
+  if (d.got && h.seen && !h.told && !covered(p) && d2(p, d.h) < SEES + 2) o = say({ ...o, heron: { ...d.h, told: true } }, now, `saw ${NAME} take something out of the water`, 'It had been so still. Then its neck went out and back, quicker than he could follow, and there was something shining in its beak, and then there was not.');
+  return { sim: r.sim, m: o };
+}
+function decide(sim, m, now, rnd) {
   const K = known(m), w = m.weather || {}, dt = Math.max(0, Math.min(1, (now - (m.heronLook || now)) / H)); let o = { ...m, heronLook: now }, h = m.heron || null;
   if (h && h.phase === 'leaving') return now - h.leaveAt > 2 * MIN ? { sim, m: { ...o, heron: null } } : { sim, m: o };
   const day = life.daylight(now) > 0.4, foul = w.kind === 'storm' || (Number(w.windKmh) || 0) > 50;
   if (!h) {
     if (!day || foul || now < K.nextAt || !ready(m, now) || rnd() >= dt * 0.45) return { sim, m: o };
-    const s = BANKS[Math.floor(rnd() * BANKS.length)], a = Math.atan2(s.x, s.z);
-    h = { id: `h${K.visits + 1}`, phase: 'fishing', from: { x: r2(s.x + Math.sin(a) * 24), z: r2(s.z + Math.cos(a) * 24) }, to: { ...s }, x: s.x, z: s.z, start: now, end: now + FLY, came: now, until: now + (24 + rnd() * 24) * MIN };
+    const c = comeDown(m, rnd), at = now + SOON; if (!c) return { sim, m: o };
+    h = { id: `h${K.visits + 1}`, phase: 'fishing', water: c.water, x: c.to.x, z: c.to.z, came: at, segs: [{ do: 'arrive', start: at, end: at + FLY, path: [c.from, c.to] }], until: at + (24 + rnd() * 24) * MIN };
     return { sim, m: know({ ...o, heron: h }, { visits: K.visits + 1, last: now, fear: r2(K.fear * 0.85) }) };
   }
-  if (now >= h.until || !day || foul) return { sim, m: leave(o, now, h.hit ? 60 + rnd() * 40 : 96 + rnd() * 90) };
-  if (now < h.end) return { sim, m: o };
+  if (now >= h.until || !day || foul) return { sim, m: leave(o, now, h.hit ? 60 + rnd() * 40 : 96 + rnd() * 90, SOON) };
+  const spot = heronAt(h, now); if (!spot || spot.fly || (h.phase === 'stalking' && spot.walk)) return { sim, m: o };
+  h = { ...h, x: r2(spot.x), z: r2(spot.z) }; o = { ...o, heron: h };
   const p = life.pose(sim, now), hid = covered(p), at = { x: h.x, z: h.z }, d = hid ? 99 : d2(p, at);
   if (h.phase === 'eating') return { sim, m: o };
   // ---- does he notice it? The more he has seen of it the sooner, and hardly at all with his head down over some work
@@ -67,19 +79,20 @@ export function heronStep(sim, m, now, rnd = Math.random) {
   const still = p.speed < 0.05 && !busy && p.mode !== 'walk', quill = m.quill && life.quillAt(now, sim.seed || 1337, sim.qctx || {}), guarded = (quill && !quill.asleep && d2(quill, p) < 3) || (m.fires || []).some((f) => alight(f) && d2(f, p) < 3.2);
   // he called out at it, or just called out: it looks up, and now and then thinks better of it
   if (p.text && h.heard !== p.text && p.use === 'say' && d < 7) { h = { ...h, heard: p.text }; o = { ...o, heron: h }; if (rnd() < 0.12 + 0.3 * K.fear) return { sim, m: leave(say(o, now, `${NAME} heard him, and lifted off`), now, 120) }; }
-  if (d < REACH + 0.3 && !guarded && (h.strikes || 0) < 2 && !h.hit) {
+  if (d < REACH + 0.3 && !guarded && openBetween(at, p) && (h.strikes || 0) < 2 && !h.hit) {
     if (h.lost && now < h.lost) return { sim, m: o };
     // if he has only this moment seen it there is time for one thought first
     if (alarmed(o, now)) return { sim, m: o };
     const r = strike(sim, o, now, rnd, p, !h.seen); return r.hit ? { sim: r.sim, m: { ...r.m, heron: { ...r.m.heron, seen: now } } } : { sim: r.sim, m: alarm({ ...r.m, heron: { ...r.m.heron, seen: now } }, now) };
   }
-  const wants = !guarded && !h.hit && (h.strikes || 0) < 2 && !(h.lost && now < h.lost), range = K.visits <= 1 ? 4 : SEES - 4 * K.fear;
+  const wants = !guarded && !h.hit && (h.strikes || 0) < 2 && !(h.lost && now < h.lost), range = K.visits <= 1 ? 4 : FAR - 6 * K.fear; // it stands high, and sees what hops about on open ground from a good way off
   if (wants && d < range && rnd() < (still ? 0.3 : 0.85)) {
-    const step = Math.min(1.7, d - REACH * 0.75), to = { x: at.x + ((p.x - at.x) / d) * step, z: at.z + ((p.z - at.z) / d) * step }, first = h.phase !== 'stalking'; h = { ...go(h, to, now, 22_000), phase: 'stalking' }; o = { ...o, heron: h };
+    const way = wayTo(at, p, Math.min(d > 5 ? 2.6 : 1.7, d - REACH * 0.75)), first = h.phase !== 'stalking'; if (!way) return { sim, m: { ...o, heron: { ...h, phase: 'fishing', lost: now + 4 * MIN } } }; // no way through to him: it gives him up and goes back to the water
+    h = { ...go(h, way, now, 22_000, 'stalk'), phase: 'stalking' }; o = { ...o, heron: h };
     if (h.seen && first) { o = say(o, now, `${NAME} turned its head and began to walk, one slow foot at a time, towards him`); o = alarm(o, now); }
     return { sim, m: o };
   }
-  return { sim, m: o };
+  return { sim, m: h.phase === 'stalking' && (!wants || d >= range) ? { ...o, heron: { ...h, phase: 'fishing' } } : o };
 }
 
 // ---- what he does about it ----
@@ -107,10 +120,10 @@ export function aim(m, req, from, now) {
 export function act(sim, m, req, items, now, rnd = Math.random) {
   const how = about(m, req, now); if (!how || how === 'other') return null; const p = life.pose(sim, now), h = m.heron, K = known(m), d = d2(p, h), b = bodyOf(m), shaken = m.nerves && m.nerves.v >= 72 ? 0.12 : 0;
   const done = (fact, o, more = {}) => ({ fact, sim, used: [], worn: [], ...more, m: o });
-  if (d > 11 || (how === 'fight' && d > 5)) return done('It was too far off. By the time he had got any nearer it had moved again.', m);
+  if (heronAt(h, now)?.fly || d > 11 || (how === 'fight' && d > 5)) return done('It was too far off. By the time he had got any nearer it had moved again.', m);
   if (how === 'feed') {
     const f = items.find((i) => FISH.test(i.name || '')); if (!f) return done('He had nothing it would want. It looked at his hands, one eye and then the other, and then at him.', m);
-    return done(`He let ${f.name} go in front of it and got back. It looked at him, and at that. Then it was gone, down the long neck, and the bird stood there and had no more interest in him.`, know({ ...m, heron: { ...h, phase: 'eating', until: Math.min(h.until, now + 7 * MIN) } }, { fed: K.fed + 1 }), { used: [f.id] });
+    return done(`He let ${f.name} go in front of it and got back. It looked at him, and at that. Then it was gone, down the long neck, and the bird stood there and had no more interest in him.`, know(jot({ ...m, heron: { ...h, ...whereIs(h, now), segs: [{ do: 'swallow', start: now, end: now + 7000, at: whereIs(h, now) }], phase: 'eating', until: Math.min(h.until, now + 7 * MIN) } }, now, `${NAME} ate what he let go of`), { fed: K.fed + 1 }), { used: [f.id] });
   }
   if (how === 'hide') { const lost = rnd() < clamp(0.6 + (d > 4 ? 0.2 : 0) - 0.2 * Math.min(1, K.hits * 0.3)); return done(lost ? 'He went down flat and did not so much as blink. The bird stood with its head on one side for a long time. Then it looked at the water again.' : 'He went down flat and kept still. The yellow eye did not move off him.', lost ? { ...m, heron: { ...h, phase: 'fishing', lost: now + 9 * MIN } } : m); }
   if (how === 'noise') {
@@ -134,16 +147,25 @@ export function act(sim, m, req, items, now, rnd = Math.random) {
 }
 // it goes, and it remembers. Sometimes a feather is left lying
 function drivenOff(m, now, rnd, fear) {
-  const K = known(m), h = m.heron; let o = leave(m, now, 200 + rnd() * 160); o = know(o, { won: K.won + 1, fear: Math.min(0.9, K.fear + fear) });
+  const K = known(m), h = m.heron; let o = leave(jot(m, now, `${NAME} was driven off`), now, 200 + rnd() * 160); o = know(o, { won: K.won + 1, fear: Math.min(0.9, K.fear + fear) });
   if (rnd() < 0.55 && o.hap && (o.lying || []).length < 9) o = { ...o, hap: { ...o.hap, n: o.hap.n + 1 }, lying: [...(o.lying || []), { id: `w${o.hap.n}`, of: 'heron-feather', name: 'a long grey feather', note: 'As long as his arm and stiff down the middle. It came off the tall grey bird.', at: now, uses: 0, goneAt: now + 200 * H, x: r2(h.x + 0.3), z: r2(h.z + 0.2), place: Object.keys(life.PLACES).filter((id) => !life.PLACES[id].wild && !['cafe', 'nook'].includes(id)).sort((a, b) => d2(life.PLACES[a], h) - d2(life.PLACES[b], h))[0], model: { v: 1, parts: [{ shape: 'cylinder', size: [0.028, 0.86, 0.028], pos: [0, 0.03, 0], rot: [0, 0, 1.5708], color: '#e4e0d4' }, { shape: 'box', size: [0.62, 0.012, 0.11], pos: [0.1, 0.03, 0.05], rot: [0, 0.05, 0], color: '#6f7a88' }, { shape: 'box', size: [0.6, 0.012, 0.08], pos: [0.11, 0.032, -0.05], rot: [0, -0.05, 0], color: '#8a94a1' }] } }] };
   return o;
 }
 // ---- what he sees ----
+const DOING = {
+  watch: 'It is standing in the water with its neck stretched out over it, looking down, and nothing about it moves', wade: 'It is wading, one slow step and then another, looking down into the water', back: 'It is walking back to the water',
+  peck: 'Its beak has just gone into the water', swallow: 'It has its beak in the air and something is going down its long neck', rest: 'It is standing on one leg in the water with its neck drawn in', preen: 'It is drawing its feathers through its beak, one after another',
+};
 export function heronLines(sim, m, now) {
   const h = here(m, now), K = known(m), p = life.pose(sim, now), was = K.hits ? 'It has had hold of you before, and you know what that is.' : K.won ? 'You have seen it go, when it had had enough of you.' : K.fed ? 'It has taken food you let go of.' : '';
   if (!h || !h.seen || p.sleeping) return []; if (covered(p)) return now - h.seen < 30 * MIN ? ['The tall grey bird was out there when you came in. You cannot see from here whether it has gone.'] : [];
-  const at = heronAt(h, now), d = d2(p, at), doing = h.phase === 'eating' ? 'It has something in its beak and is not looking at you' : h.phase === 'stalking' ? 'It is walking towards you, slowly, lifting each foot right out of the grass, with its neck folded back and one yellow eye on you' : 'It is standing with its neck drawn in, looking down into the water';
+  const at = heronAt(h, now) || h, d = d2(p, at), doing = h.phase === 'eating' ? 'It has something in its beak and is not looking at you' : h.phase === 'stalking' ? 'It is walking towards you, slowly, lifting each foot right up before it puts it down, with its neck folded back and one yellow eye on you' : at.fly ? 'It is in the air, with its legs trailing out behind it' : DOING[at.do] || DOING.watch;
   return [`A tall grey bird is ${d < 2.6 ? 'so close that you have to look straight up at it' : d < 5 ? 'a few hops away from you' : 'over there, in plain sight'}. It is far bigger than you, and its beak is as long as you are. ${doing}.${was ? ` ${was}` : ''}${alarmed(m, now) ? ' Whatever you do now, you do at once.' : ''}`];
 }
 export const frightOf = (sim, m, now) => { const h = here(m, now), p = life.pose(sim, now); if (!h || !h.seen || covered(p)) return null; const d = d2(p, h); return d > 12 ? null : { id: h.id, w: h.phase === 'stalking' ? 44 : 22, what: h.phase === 'stalking' ? 'the tall grey bird, coming towards you' : 'the tall grey bird by the water', stalking: h.phase === 'stalking' }; };
-export const heronPublic = (m) => (m.heron ? { id: m.heron.id, phase: m.heron.phase, from: m.heron.from, to: m.heron.to, start: m.heron.start, end: m.heron.end, came: m.heron.came, until: m.heron.until, leaveAt: m.heron.leaveAt || null, stab: m.heron.stab || null } : null);
+export const heronPublic = (m) => (m.heron ? { id: m.heron.id, phase: m.heron.phase, from: m.heron.from, to: m.heron.to, start: m.heron.start, end: m.heron.end, x: m.heron.x, z: m.heron.z, segs: m.heron.segs || null, away: m.heron.away ?? null, came: m.heron.came, until: m.heron.until, leaveAt: m.heron.leaveAt || null, stab: m.heron.stab || null } : null);
+// its card among the creatures on the page. Only the page is given this: none of it is ever put in front of him, and the name least of all
+export function heronCard(m, now) {
+  const K = known(m), old = (m.events || []).filter((e) => e.kind === 'heron').map((e) => ({ at: e.t, text: e.label })), kept = K.moments || [], all = [...old.filter((e) => !kept.some((k) => k.at === e.at)), ...kept].sort((a, b) => b.at - a.at).slice(0, 6);
+  return { kind: 'heron', name: 'heron', about: 'A tall grey fisher on long thin legs. It stands as still as a post in the shallows, and it would eat a frog if it could get one.', visits: K.visits, last: K.last || null, here: !!here(m, now), saw: !!K.saw, hits: K.hits, won: K.won, fed: K.fed, moments: all.map((e) => ({ at: e.at, text: e.text.startsWith(NAME) ? `It${e.text.slice(NAME.length)}` : `He ${e.text}` })) };
+}

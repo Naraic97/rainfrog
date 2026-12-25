@@ -24,7 +24,7 @@ export const SPOTS = {
   workshop: { rain: 0, wind: 0.5, sun: 0 },
   cafe: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, nook: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 },
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
-  stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
+  stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, sands: { rain: 1, wind: 1.6, sun: 1.3 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
   blackshore: { rain: 1, wind: 1.5, sun: 1.2 }, grove: { rain: 0.5, wind: 0.4, sun: 0.4, damp: true }, springs: { rain: 1, wind: 0.6, sun: 0.9, temp: 26, rh: 0.97 }, vents: { rain: 0.7, wind: 1.6, sun: 1, temp: 38, rh: 0.35 }, hollow: { rain: 0, wind: 0.15, sun: 0, temp: 17, rh: 0.6 },
   fire: { rain: 0.4, wind: 1.5, sun: 0, temp: 45, rh: 0.15 },
   lidded: { rain: 0, wind: 0, sun: 0, rh: 0.6 }, sweat: { rain: 0, wind: 0, sun: 0, rh: 0.985 }, // in a covered pot: dry things stay dry, and damp ones stew in their own damp

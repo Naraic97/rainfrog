@@ -1,29 +1,15 @@
 {
-  "at": 1798136459702,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
+  "at": 1798163108994,
+  "x": 10.85,
+  "z": 1.81,
+  "yaw": 2.11,
+  "near": null,
   "inCafe": false,
   "views": {
-    "ahead": "A dark, mostly empty scene with a flat brown ground in front. A long brown object with a pale top sits on the far left, and a few small green tufts of grass are on the horizon. The sky is very dark and takes up most of the picture.",
-    "to your right": "Dark sky fills the top of the picture. A small black, rounded shape sits on a raised tan bank to the right, and the ground curves away below it.",
-    "behind you": "You are looking back through a dark brown arch of rock toward an open grassy hillside. Trees, small huts, flowers, and rain streaks stand against a blue-dark sky, and the near ground is a plain brown slope.",
-    "to your left": "A brown rock wall fills the background, with a low tan ledge in the middle. A thin, pale stick stands upright on the right edge of the ledge, and the ground is brown in front.",
-    "above": "This is a view from high above the whole island. A blue round pond sits at the upper right, and a square building with a red-and-white striped edge is on the left. A large round green mound is near the top middle, a winding blue stream runs down the left edge, and many dark green and light green trees are scattered across the grass."
+    "ahead": "A pale-trunked tree with a round green top stands in the middle, and a dark green bush with red dots sits behind it. A large leafy tree with a dark brown trunk fills the right foreground. Grey-blue water lies along the back, with a rocky shore on the right. A brown log with a green top, small red-capped mushrooms, and white daisies are on the left, and faint rain streaks show in the pale sky.",
+    "to your right": "A rounded grassy mound rises in the middle with a small tree on its top, and grey rocks sit at its foot. A tall tree with a leafy top stands on the right, and a green bush with red and purple berries is in the front right. On the left a rocky shore meets calm grey water. The upper part of the picture is mostly pale, empty sky.",
+    "behind you": "A wide meadow stretches out with white daisies, orange poppies, and blue flowers in front. A small round pond with a rim of stones sits in the middle. Many dark green cone-shaped trees and leafy trees fill the background, and a small wooden stall with a red-and-white striped awning stands on the right. A purple blob lies on the grass at the front right, and the sky is pale and grey.",
+    "to your left": "A large rounded green mound fills the centre, with a dark green tree behind it. Stacked grey stones are on the far left, next to a small stall with a red-and-white striped awning. A narrow pond with reeds runs along the right, and a brown log with a"
   },
-  "made": [
-    {
-      "id": "cmy1feug8",
-      "kind": "own",
-      "name": "clay drum",
-      "text": "A reddish-brown clay pot with a yellow band stands on a grassy slope. Behind it are tall thin grasses, round-topped trees, and dark pine trees, with a calm blue water surface in the distance. A small stream with grey stones runs along the lower right, and the sky is dim blue."
-    },
-    {
-      "id": "cmy1kxdob",
-      "kind": "own",
-      "name": "clay drum",
-      "text": "A reddish-brown clay pot with a yellow band stands on a grassy slope. Behind it are tall thin grasses, round-topped trees, and dark pine trees, with a calm blue water surface in the distance. A small stream with grey stones runs along the lower right, and the sky is dim blue."
-    }
-  ]
+  "made": []
 }

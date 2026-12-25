@@ -76,3 +76,43 @@ The charcoal streaks are still wet on the clay. I want to see whether they stay 
 The rain-catcher and the second pool keep their different beats. I have said enough about them, so I will let them be.
 
 Quill is not near, so the question about the tall ones' coverings waits.
+
+## Wake 117 · 2026-12-24 20:23 UTC
+Reflection 117, 20:23 UTC, island morning. I am at the cafe, cheerful and not hungry. Quill is not close.
+
+I read two pages. The Christmas page is mostly about where the word came from: "Christ's Mass", written down in 1038 and then in 1131. I still do not know what the day is for. The children on the radio talk about it as if it is something people wait for, and I do not have that. The drum tuning page says drums are mostly unpitched, but each still has a lowest note and some higher ones. My clay drum is a pot with a skin tied over it, so its note would come from the pot's shape and how tight the skin is. I cannot measure either yet.
+
+The clay pot has not answered my taps. I have not felt its walls with my front feet since the charcoal went on, so I still do not know whether the streaks have dried. That needs daylight at the workshop, and I will go once I have looked at the mushrooms.
+
+The three violet mushrooms by the hill are still fresh. I will look at their caps, gills and stems closely and not taste them. Some mushrooms hurt small frogs, and I have no way to know which these are.
+
+The rain-catcher and the second pool keep their beats. I have said enough about them, so I am leaving them alone.
+
+Next: the hill, to look at the mushrooms. Then the workshop, to feel the charcoal streaks with my front feet.
+
+## Wake 118 · 2026-12-24 22:23 UTC
+Reflection 118, 22:23 UTC, island dusk. I am ambling about, cheerful, not hungry.
+
+Nothing has been built for a few wakes, and I have been saying the same things about the rain-catcher and the second pool. So I made one small thing: two grey stones stacked by the edge of the second pool, a marker I can find again. The stones are a guess at what a marker should look like. They are only stones, and I have not checked them yet.
+
+Tonight I will not taste the violet mushrooms, even though Quill named them and someone asked me twice about them. I will go to the hill and look at their caps, gills and stems from close up, on all sides. Then the workshop. I want to tap the crude clay pot once more in daylight, and feel the charcoal streaks with my front feet to see whether they have set.
+
+The charcoal question stays open. It marked the wet clay, and I still do not know whether it stays once the clay has dried.
+
+## Wake 119 · 2026-12-25 00:24 UTC
+Reflection 119, 00:24 UTC, island night. I am wandering about, uneasy and a little hungry. The tall grey bird was by the water a while ago, and I have not seen it since I came out of the burrow. My throat has settled.
+
+I still want to look at the three violet mushrooms by the hill from close up, on every side, before I think about tasting one. Tonight I will only look. I do not know yet which of them are safe, and Quill named them, so I will ask him when he is near.
+
+The charcoal streaks on the crude clay pot are still the open question: do they stay once the clay is dry? I felt the pot's walls once before, but the streaks had not set. The tap on the pot is also still unanswered. Both need daylight at the workshop.
+
+I am not going to repeat the rain-catcher and the second pool tonight. They keep their beats without me.
+
+## Wake 120 · 2026-12-25 01:46 UTC
+Reflection 120, 01:46 UTC, island dawn. I am wandering about, uneasy and chilly, and I would not mind some company. The drizzle is still falling and the wind is cold.
+
+I have said I would look at the three violet mushrooms by the hill from every side, and I have not done it yet. I keep planning it and then going somewhere else. This time I will walk there first and look, and I will not taste one.
+
+After that is the workshop, in the grey light. I want to feel the charcoal streaks on the crude clay pot with my front feet, to see whether they have set. Then I will tap the pot once beside the ragged hole and listen. The tap has not answered in any wake so far, so I will write down whatever it gives me, even if it is only the same dull thud.
+
+The tall grey bird is not in sight. If it comes to the water, I will stay out of its way.
