@@ -1,9 +1,9 @@
 // What he means to do next, in plain words: "read in the nook" and not "use nook". The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzj';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzk';
 
 // what he goes to each place for. A place that is not here is only gone to
 const FOR = {
-  burrow: 'nap in the burrow', bugpatch: 'eat at the bug patch', puddle: 'sit in the puddle', hill: 'look out from the hill', cafe: 'look something up at the cafe', nook: 'read in the nook',
+  burrow: 'go home to the burrow', bugpatch: 'eat at the bug patch', puddle: 'sit in the puddle', hill: 'look out from the hill', cafe: 'look something up at the cafe', nook: 'read in the nook',
   mirror: 'look in the hand mirror', shallows: 'hunt for food in the pond shallows', log: 'look for grubs at the old log', berrybush: 'pick berries from the bush', pond: 'swim in the pond', workshop: 'work at the workbench',
   radio: 'listen to the radio', shrine: 'look over what was left at the shrine', mailbox: 'check the mailbox',
   shore: 'turn over stones at @', wood: 'look for beetles in @', marsh: 'wade about in @', stream: 'sit with his feet in @', ridge: 'look out from @', blackshore: 'look over what the tide left at @', grove: 'eat fruit at @',
@@ -16,8 +16,9 @@ const PLAIN = { think: 'think', say: 'say something', wait: 'rest a while', gree
 // a step as the island keeps it ({ a: 'use', place: 'nook' }) or as it is written down after a thought ('use nook')
 export function planWords(step) {
   if (!step) return '';
-  if (typeof step === 'string') { const m = step.trim().match(/^(\S+)\s*(.*)$/); if (!m) return ''; const [, a, rest] = m; return a === 'use' || a === 'go' ? planWords({ a, place: rest }) : a in PLAIN ? planWords({ a, thing: a === 'touch' || a === 'play' ? rest : '', dir: a === 'explore' ? rest : '' }) : step.trim(); }
+  if (typeof step === 'string') { const m = step.trim().match(/^(\S+)\s*(.*)$/); if (!m) return ''; const [, a, rest] = m; return a === 'use' || a === 'go' ? planWords({ a, place: rest }) : a === 'stay' ? planWords({ a, said: rest.replace(/^in\b[:\s]*/, '') }) : a in PLAIN ? planWords({ a, thing: a === 'touch' || a === 'play' ? rest : '', dir: a === 'explore' ? rest : '' }) : step.trim(); }
   const { a, place } = step;
+  if (a === 'stay') { const t = String(step.said || '').trim().replace(/\bmyself\b/gi, 'himself').replace(/\bmy\b/gi, 'his').replace(/\bme\b/gi, 'him').replace(/\bI\b/g, 'he').replace(/[.\s]+$/, ''); return `stay in at home${t ? `: ${t}` : ''}`; }
   if (a === 'use') return FOR[place] ? FOR[place].replace('@', nameOf(place)) : `go to ${nameOf(place)}`;
   if (a === 'go') return `go to ${nameOf(place)}`;
   if (a === 'work') return step.doing || 'do something with his hands';

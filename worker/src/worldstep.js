@@ -10,6 +10,7 @@ import { noticeStep } from './notice.js';
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
 import { tidyStep } from './tidy.js';
+import { quietStep } from './quiet.js';
 import { freeHomeSpot, lowerFirst, tick, pondStep, wildStep, gearOf, wholeLessons } from './brain.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
@@ -166,6 +167,7 @@ export const SYSTEMS = [
   ['strength', (sim, m, now) => bodyStep(sim, m, now)],
   ['nerves', (sim, m, now, o) => nervesStep(sim, m, now, o.rnd)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
+  ['at home', (sim, m, now) => quietStep(sim, m, now)],
   ['his pack', (sim, m, now) => tidyStep(sim, m, now, freeHomeSpot)],
   ['clear ground', (sim, m, now) => clearStep(sim, m, now)],
   // time and weather work on what he carries and what he has left lying about

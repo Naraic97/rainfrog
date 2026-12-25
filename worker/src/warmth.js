@@ -8,6 +8,7 @@ import { forHome, upSoFar } from './shelter.js';
 import { leeOf, tight, ovenWarm } from './mud.js';
 import { keptOff } from './thatch.js';
 import { bedWarmth, wetUnder } from './bedding.js';
+import * as quiet from './quiet.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
 export function feel(sim, m, now) {
@@ -47,7 +48,7 @@ export function warmthStep(sim, m, now, keep = 400) {
   // how a night was, on waking
   // his sleeps are short and there are several in a day, so it is the bed that counts: how cold it is where he lies
   let night = m.night || null; if (x.sleeping) night = { at: now, f: Math.min(night && now - night.at < 20 * 60_000 && !night.told ? night.f : 99, x.f), said: night && night.said }; else if (night && !night.told && now - night.at < 20 * 60_000) { const bad = night.f < 4.6; if (bad && now - (night.said || 0) > 10 * H) { say('slept badly for the cold', 'He kept waking and turning round, and there was no warm side.'); night = { ...night, said: now }; } night = { ...night, told: true, bad }; }
-  return { sim: { ...sim2, needs, chill: Math.round(v) }, m: { ...m, warm: Math.round(v * 100) / 100, warmAt: now, coldNow: cold, events, night } };
+  return { sim: { ...sim2, needs, chill: Math.round(v) }, m: { ...(x.sleeping ? m : quiet.feltPlace(m, p, x, now)), warm: Math.round(v * 100) / 100, warmAt: now, coldNow: cold, events, night } };
 }
 export function warmthLines(sim, m, now) {
   const v = m.warm, x = feel(sim, m, now), out = []; if (!Number.isFinite(v) || x.sleeping) return out;
