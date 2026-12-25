@@ -23,6 +23,8 @@ import { handle } from './hands.js';
 import * as fire from './fire.js';
 import { warmthLines } from './warmth.js';
 import * as quiet from './quiet.js';
+import * as hollowing from './hollowing.js';
+import { EDGE } from './kindle.js';
 import * as injuries from './injuries.js';
 import * as heron from './heron.js';
 import * as toad from './toadskin.js';
@@ -1510,7 +1512,7 @@ export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch
 }
 async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
-  const req = trial.byName(m, req0), ground = trial.fromGround(m, req), lent = [...trial.fromShelf(m, req), ...ground]; if (!lent.length && (m.pack || []).length < roomOf(m) - 2) return resolveOne(sim, m, req, now, env, memory, fetchFn);
+  const req = { ...trial.byName(m, req0), edged: (m.pack || []).some(EDGE) }, ground = trial.fromGround(m, req), lent = [...trial.fromShelf(m, req), ...ground]; if (!lent.length && (m.pack || []).length < roomOf(m) - 2) return resolveOne(sim, m, req, now, env, memory, fetchFn);
   const taken = lent.map((id) => trial.onShelf(m, id) || trial.lying(m, id)), using = (m.pack || []).filter((p) => req.ids.includes(p.id)), aside = (m.pack || []).filter((p) => !req.ids.includes(p.id)), had = new Set([...lent, ...using.map((p) => p.id)]);
   const t = await resolveOne(sim, { ...m, pack: [...using, ...taken.map(({ where, from, looked, ignored, place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...i }) => i)], out: (m.out || []).filter((i) => !ground.includes(i.id)), ...(m.workshop ? { workshop: { ...m.workshop, items: m.workshop.items.filter((i) => !lent.includes(i.id)) } } : {}) }, req, now, env, memory, fetchFn);
   if (t.problem) return { ...t, m };
@@ -1593,9 +1595,9 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
   // the tall grey bird, and his own hurts: what comes of these is worked out by what is so, and nobody is asked
   const wantsPlants = nettles.picking(req, can.items) && nettles.atPatch(here);
-  { const b = heron.act(sim, m, req, can.items, now) || toad.act(sim, m, req, can.items, now), n = b || wantsPlants ? null : injuries.tend(m, req, can.items, here);
+  { const b = heron.act(sim, m, req, can.items, now) || toad.act(sim, m, req, can.items, now), stop = b ? null : hollowing.refused(req, can.items), n = b || wantsPlants ? null : stop || injuries.tend(m, req, can.items, here);
     if (b || n) {
-      const o1 = b ? b.m : { ...m, hurts: injuries.settleWraps(n.hurts, now) }, r = b || n, t = trial.applyTry(o1, req, can.items, { what: r.fact, usedUp: r.used, worn: r.worn || [], items: [], changes: [] }, now), what = t.what;
+      const o1 = b ? b.m : stop ? m : { ...m, hurts: injuries.settleWraps(n.hurts, now) }, r = b || n, t = trial.applyTry(o1, req, can.items, { what: r.fact, usedUp: r.used, worn: r.worn || [], items: [], changes: [] }, now), what = t.what;
       const o = { ...o1, pack: t.pack.map((i) => (r.edit && r.edit[i.id] ? { ...i, ...r.edit[i.id] } : i)), packNext: t.packNext, tries: t.tries, tryAt: heron.alarmed(o1, now) ? 0 : now, events: [...o1.events, { t: now, kind: b && heron.about(m, req, now) ? 'heron' : 'make', label: mind.clip(`tried ${/^to\b/i.test(req.intent) ? req.intent : `to ${req.intent}`}`, 220), text: what }].slice(-KEEP_EVENTS), lessons: addLesson(o1.lessons, { at: now, by: 'hands', text: foundOut(req.intent, what) }) };
       const needs = { ...sim.needs }; if (n && n.comfort) needs.comfort = Math.max(0, Math.min(100, needs.comfort + n.comfort)); return { m: o, needs, ...(b && b.struck ? { bolt: b.sim } : {}) };
     } }
