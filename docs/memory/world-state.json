@@ -1,47 +1,34 @@
 {
- "t": 1798208927560,
+ "t": 1798216165559,
  "pos": {
-  "name": "the internet cafe",
-  "x": -9.1,
-  "z": -2.55,
-  "uses": {
-   "browse": {
-    "doing": "at the cafe, looking things up",
-    "minutes": 5,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 35,
-     "social": 10
-    },
-    "requires": "cafe"
-   }
-  }
+  "x": 5.5,
+  "z": -4.5
  },
- "yaw": -2.0019350675136787,
+ "yaw": -1.2793395323170298,
  "needs": {
-  "belly": 43.597216284982,
-  "rest": 82.4791363781434,
-  "social": 97.42634601851847,
-  "curiosity": 100,
-  "comfort": 87.86175666666666
+  "belly": 67.54984442746807,
+  "rest": 69.740850123567,
+  "social": 77.15574737232345,
+  "curiosity": 93.25207471923824,
+  "comfort": 53.723445830369826
  },
  "cooldowns": {
-  "berrybush:pick": 1798210204137.0552,
+  "berrybush:pick": 1798215168418.2542,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798186644493.942,
-  "wander": 1798195063295.3115,
-  "think": 1798198345271.634,
-  "workshop:workbench": 1798197437972.3203,
-  "bugpatch:feed": 1798205421922.7168,
-  "cafe:browse": 1798206708413.8562,
+  "wander": 1798214763975.4873,
+  "think": 1798216750932.4495,
+  "workshop:workbench": 1798213580073.367,
+  "bugpatch:feed": 1798217060884.4375,
+  "cafe:browse": 1798210297610.7905,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798178261395.8298,
-  "burrow:nap": 1798183733218.2036,
-  "shrine:offerings": 1798196485271.634,
+  "burrow:nap": 1798215533904.38,
+  "shrine:offerings": 1798210591399.1316,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798192891454.0747,
   "stray:southeast": 1798663344862.4094,
@@ -54,130 +41,65 @@
   "mailbox:mail": 1798169921015.222,
   "wood:rootle": 1798174486450.518,
   "greet:v332995": 1798185177589.6562,
-  "nook:readbook": 1798205623429.9377,
+  "nook:readbook": 1798209891390.9824,
   "stray:southwest": 1798710586454.0747
  },
  "queue": [
   {
-   "a": "use",
-   "place": "nook"
-  },
-  {
    "a": "go",
-   "place": "workshop"
+   "place": "burrow"
   },
   {
-   "a": "touch",
-   "thing": "clay drum"
+   "a": "use",
+   "place": "burrow"
+  },
+  {
+   "a": "think"
   }
  ],
  "recent": [
   "go",
-  "use:nook",
-  "use:nook",
-  "use:cafe",
-  "use:berrybush",
+  "use:workshop",
   "go",
-  "use:cafe",
-  "use:nook"
+  "use:burrow",
+  "wander",
+  "go",
+  "think",
+  "go"
  ],
  "act": {
-  "kind": "use",
-  "place": "nook",
+  "kind": "work",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1798206408413.8562,
-    "end": 1798206410390.9824,
-    "from": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
-     "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
-      }
-     }
-    },
-    "to": {
-     "x": -7.59,
-     "z": -4.38
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798206410390.9824,
-    "end": 1798206411390.9824,
-    "from": {
-     "x": -7.59,
-     "z": -4.38
-    },
-    "to": {
-     "name": "the reading nook",
-     "x": -7.17,
-     "z": -5.29,
-     "uses": {
-      "readbook": {
-       "doing": "reading a book in the cafe",
-       "minutes": 8,
-       "cooldown": 10,
-       "restores": {
-        "curiosity": 30,
-        "comfort": 12,
-        "social": 4
-       },
-       "requires": "library"
-      }
-     }
-    }
-   },
-   {
     "k": "do",
-    "start": 1798206411390.9824,
-    "end": 1798209291390.9824,
+    "start": 1798216057642,
+    "end": 1798216177642,
     "at": {
-     "name": "the reading nook",
-     "x": -7.17,
-     "z": -5.29,
-     "uses": {
-      "readbook": {
-       "doing": "reading a book in the cafe",
-       "minutes": 8,
-       "cooldown": 10,
-       "restores": {
-        "curiosity": 30,
-        "comfort": 12,
-        "social": 4
-       },
-       "requires": "library"
-      }
-     }
+     "x": 5.5,
+     "z": -4.5
     },
-    "planned": 2880000,
-    "use": "readbook",
-    "place": "nook",
-    "doing": "reading a book in the cafe",
-    "restores": {
-     "curiosity": 30,
-     "comfort": 12,
-     "social": 4
+    "planned": 120000,
+    "use": "work",
+    "face": {
+     "x": 6.3,
+     "z": -4.59
     },
-    "cooldownKey": "nook:readbook",
-    "cooldownMs": 600000
+    "doing": "picking up a loop of dry grass stems"
    }
   ],
-  "start": 1798206408413.8562,
-  "end": 1798209291390.9824,
+  "start": 1798216057642,
+  "end": 1798216177642,
   "intent": {
-   "a": "use",
-   "place": "nook"
+   "a": "work",
+   "x": 5.5,
+   "z": -4.5,
+   "face": {
+    "x": 6.3,
+    "z": -4.59
+   },
+   "minutes": 2,
+   "doing": "picking up a loop of dry grass stems"
   }
  },
  "seed": 1337,
@@ -191,16 +113,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798208587040,
-  "kind": "storm",
-  "code": 95,
-  "tempC": 3.8,
-  "rainMm": 4.87,
-  "windKmh": 30,
-  "windFrom": 245,
+  "at": 1798216010241,
+  "kind": "rain",
+  "code": 61,
+  "tempC": 2.6,
+  "rainMm": 2.53,
+  "windKmh": 23,
+  "windFrom": 254,
   "cloud": 100,
   "day": true,
-  "humidity": 94,
+  "humidity": 89,
   "own": true
  },
  "things": [
@@ -234,7 +156,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798208901711,
+   "watered": 1798216137844,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -288,12 +210,12 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 99.2,
-    "slump": 0.474
+    "wet": 99.5,
+    "slump": 0.549
    },
-   "clayLook": "dark and slick on the outside, and a finger would sink into it",
+   "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
-    "slump": 0
+    "slump": 0.493
    },
    "changed": [
     {
@@ -691,14 +613,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798208901711,
+   "watered": 1798216137844,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 71.45216862335889,
+   "grown": 73.48718801237587,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798208901711,
+   "grownAt": 1798216137844,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1540,12 +1462,12 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 99.2,
-    "slump": 0.474
+    "wet": 99.5,
+    "slump": 0.549
    },
-   "clayLook": "dark and slick on the outside, and a finger would sink into it",
+   "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
-    "slump": 0.014
+    "slump": 0.493
    },
    "bare": true,
    "desc": "a hollow shell, open at the top"
@@ -1670,12 +1592,12 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 99.2,
-    "slump": 0.474
+    "wet": 99.5,
+    "slump": 0.549
    },
-   "clayLook": "dry and hard",
+   "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
-    "slump": 0
+    "slump": 0.493
    },
    "bare": true,
    "desc": "a hollow shell, open at the top"
@@ -1911,6 +1833,240 @@
    "designOk": true,
    "designRev": 6,
    "designTries": 0
+  },
+  {
+   "id": "cmy33uhvr",
+   "kind": "own",
+   "name": "little ring",
+   "x": -2.24,
+   "z": -8.97,
+   "at": 1798210086722,
+   "madeAt": 1798210069767,
+   "watered": 1798210069767,
+   "near": "the offering shrine",
+   "from": "o76",
+   "nameFix": 1,
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "torus",
+      "size": [
+       0.9,
+       0.6,
+       0.9
+      ],
+      "pos": [
+       0,
+       0.104,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#bd9e55",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.84,
+       0.3,
+       0.84
+      ],
+      "pos": [
+       0.006,
+       0.169,
+       -0.004
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#d3b05f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.14,
+       0.09,
+       0.14
+      ],
+      "pos": [
+       0.39,
+       0.119,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#cfad5d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.14,
+       0.075,
+       0.14
+      ],
+      "pos": [
+       -0.39,
+       0.119,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       3.142
+      ],
+      "color": "#cbaa5b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.15,
+       0.12,
+       0.15
+      ],
+      "pos": [
+       0.02,
+       0.119,
+       -0.39
+      ],
+      "rot": [
+       1.571,
+       0,
+       3.142
+      ],
+      "color": "#c7a659",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.145,
+       0.07,
+       0.145
+      ],
+      "pos": [
+       0.19,
+       0.119,
+       0.34
+      ],
+      "rot": [
+       1.571,
+       0,
+       1.063
+      ],
+      "color": "#c3a357",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.145,
+       0.07,
+       0.145
+      ],
+      "pos": [
+       -0.19,
+       0.119,
+       0.34
+      ],
+      "rot": [
+       1.571,
+       0,
+       2.079
+      ],
+      "color": "#bfa056",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "frustum",
+      "size": [
+       0.18,
+       0.12,
+       0.24
+      ],
+      "pos": [
+       0,
+       0.189,
+       0.39
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c0784e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.17,
+       0.15,
+       0.16
+      ],
+      "pos": [
+       0.005,
+       0.259,
+       0.39
+      ],
+      "rot": [
+       0,
+       0.4,
+       0.1
+      ],
+      "color": "#95958b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     }
+    ],
+    "stood": 1
+   },
+   "mats": [
+    "reeds",
+    "clay",
+    "stone"
+   ],
+   "designOk": true,
+   "designRev": 6,
+   "designTries": 0
   }
  ],
  "xp": {
@@ -1964,12 +2120,12 @@
    "name": "drum sounds"
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide"
-  },
-  {
    "key": "clay setting",
    "name": "clay setting"
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide"
   },
   {
    "key": "stone walls",
@@ -2044,6 +2200,10 @@
    "name": "tall grey bird"
   },
   {
+   "key": "tortoise under water",
+   "name": "tortoise under water"
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles"
   },
@@ -2054,10 +2214,6 @@
   {
    "key": "violet mushrooms",
    "name": "violet mushrooms"
-  },
-  {
-   "key": "tortoise under water",
-   "name": "tortoise under water"
   }
  ],
  "tended": {
@@ -2086,27 +2242,26 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "errand",
-   "where": "wood",
-   "x": -6.67,
-   "z": -22.24,
-   "start": 1798208769848,
-   "end": 1798209705230.352,
+   "kind": "camp",
+   "where": "camp",
+   "x": -5.93,
+   "z": -20.3,
+   "start": 1798214712810,
+   "end": 1798218091024.5537,
    "mode": "forage",
-   "label": "seeing to something he has been meaning to do",
-   "text": "I will climb the bank to the ridge under the biggest trees and test the ground under them for a dry hollow to camp in."
+   "label": "busy at his other place, a long way from home"
   }
  },
  "ate": [
   "berrybush",
-  "shallows",
+  "bugpatch",
+  "bugpatch",
   "berrybush",
-  "bugpatch",
-  "bugpatch",
-  "berrybush"
+  "berrybush",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 49,
+ "chill": 62,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2148,6 +2303,11 @@
    "r": 0.93
   },
   {
+   "x": -2.24,
+   "z": -8.97,
+   "r": 0.93
+  },
+  {
    "x": 4.5,
    "z": -11,
    "r": 1.42,
@@ -2173,6 +2333,8 @@
   "toad": 17
  },
  "stray": null,
+ "rainAt": 1798215949501,
+ "lastBugs": "worms",
  "skills": [
   {
    "key": "rain frogs",
@@ -2211,15 +2373,15 @@
    "level": 5
   },
   {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
+   "key": "clay setting",
+   "name": "clay setting",
    "xp": 348.6,
    "level": 5
   },
   {
-   "key": "clay setting",
-   "name": "clay setting",
-   "xp": 344.6,
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
+   "xp": 348.6,
    "level": 5
   },
   {
@@ -2315,7 +2477,7 @@
   {
    "key": "charcoal",
    "name": "charcoal",
-   "xp": 16,
+   "xp": 20,
    "level": 1
   },
   {
@@ -2328,6 +2490,12 @@
    "key": "tall grey bird",
    "name": "tall grey bird",
    "xp": 11,
+   "level": 1
+  },
+  {
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 10,
    "level": 1
   },
   {
@@ -2347,13 +2515,7 @@
    "name": "violet mushrooms",
    "xp": 3,
    "level": 0
-  },
-  {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 3,
-   "level": 0
   }
  ],
- "plannedAt": 1798208935380
+ "plannedAt": 1798216180237
 }

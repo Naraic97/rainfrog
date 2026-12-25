@@ -1,9 +1,9 @@
 // The heron, as it looks: long legs, a grey back, a neck that folds and shoots out. Where it is comes from heron-move.js and what it does from worker/src/heron.js. Only drawing here.
 // The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt, POND, WATER_Y } from './terrain.js?v=20261221zzzzzzzzy';
-import { ringMaterial } from './water.js?v=20261221zzzzzzzzy';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzy';
+import { heightAt, POND, WATER_Y } from './terrain.js?v=20261221zzzzzzzzz';
+import { ringMaterial } from './water.js?v=20261221zzzzzzzzz';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzz';
 const std = (c, r = 0.9) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
 const rod = (r0, r1, len, m) => { const g = new THREE.CylinderGeometry(r0, r1, len, 8); g.translate(0, -len / 2, 0); return new THREE.Mesh(g, m); };
@@ -45,12 +45,13 @@ export function heronBody() {
   }
   tick(0); return { g, tick };
 }
-export function makeHeron(scene) {
+export function makeHeron(scene) { // e: { wet, thunderAt }: in the rain it stands drawn in, and at a clap of thunder it is all neck
+
   let b = null, yaw = 0, seenStab = 0, stabT = -9, at = null, step = 0, splashed = 0; const out = { group: null, at: null };
   // rings on the pond round its legs, and where its beak has gone in
   const rings = Array.from({ length: 5 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.84, 1, 40, 3), ringMaterial(THREE, 0.84, POND)); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return { m, t0: -9, big: 1 }; }); let ringN = 0, ringAt = 0;
   const ring = (x, z, t, big) => { if (Math.hypot(x - POND.x, z - POND.z) > POND.r - 0.2) return; const r = rings[ringN++ % rings.length]; r.m.position.set(x, WATER_Y + 0.01, z); r.t0 = t; r.big = big; };
-  return Object.assign(out, { update(h, now, t, dt, frog) {
+  return Object.assign(out, { update(h, now, t, dt, frog, e = {}) {
     for (const r of rings) { const u = (t - r.t0) / 1.8; r.m.visible = u >= 0 && u < 1; if (r.m.visible) { r.m.scale.setScalar(0.12 + u * r.big); r.m.material.opacity = (1 - u) * 0.45; } }
     const p = heronAt(h, now); if (!p || p.gone) { if (b) b.g.visible = false; out.group = null; out.at = null; at = null; return null; }
     if (!b) { b = heronBody(); b.g.scale.setScalar(1.55); const hit = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), new THREE.MeshBasicMaterial()); hit.visible = false; hit.position.y = 1.4; b.g.add(hit); scene.add(b.g); yaw = p.yaw ?? 0; }
@@ -59,6 +60,6 @@ export function makeHeron(scene) {
     let walk = p.walk, late = null; const gap = at ? Math.hypot(p.x - at.x, p.z - at.z) : 0; if (!at || p.fly || at.fly || gap > 4) at = { x: p.x, z: p.z }; else { const k = Math.min(1, (0.7 * dt) / (gap || 1)); if (k < 1 && gap > 0.02) { walk = 1; late = Math.atan2(p.x - at.x, p.z - at.z); } step += gap * k; at.x += (p.x - at.x) * k; at.z += (p.z - at.z) * k; } at.fly = p.fly;
     const near = frog && (h.phase === 'stalking' || (h.phase !== 'eating' && Math.hypot(frog.x - at.x, frog.z - at.z) < 3)), to = near && !walk ? Math.atan2(frog.x - at.x, frog.z - at.z) : late ?? p.yaw ?? Math.atan2(POND.x - at.x, POND.z - at.z); yaw += Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw)) * Math.min(1, dt * (p.fly ? 4 : 1.4));
     const dip = p.do === 'peck' && p.since > 350 && p.since < 850; if (dip && t - splashed > 3) { splashed = t; ring(at.x + Math.sin(yaw) * 1.7, at.z + Math.cos(yaw) * 1.7, t, 1.1); } if (walk && t > ringAt) { ringAt = t + 1.3; ring(at.x, at.z, t, 0.7); }
-    b.g.visible = true; b.g.position.set(at.x, heightAt(at.x, at.z) + p.up, at.z); b.g.rotation.y = yaw; b.tick(t, { fly: p.fly, walk, near, do: p.do, step, dip, got: (p.do === 'peck' && p.got && p.since > 700) || (p.do === 'swallow' && h.phase !== 'eating' && p.since < 2600), stab: t - stabT < 0.5 ? 1 : 0 }); out.group = b.g; out.at = p; return p;
+    b.g.visible = true; b.g.position.set(at.x, heightAt(at.x, at.z) + p.up, at.z); b.g.rotation.y = yaw; const startled = e.thunderAt && now - e.thunderAt >= 0 && now - e.thunderAt < 4000; b.tick(t, { fly: p.fly, walk, near: near || startled, do: e.wet && p.do !== 'peck' && p.do !== 'swallow' && !walk ? 'rest' : p.do, step, dip, got: (p.do === 'peck' && p.got && p.since > 700) || (p.do === 'swallow' && h.phase !== 'eating' && p.since < 2600), stab: t - stabT < 0.5 ? 1 : 0 }); out.group = b.g; out.at = p; return p;
   } });
 }

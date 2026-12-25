@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzy';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzz';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -119,7 +119,7 @@ export const PLACES = {
   mounds: { wild: true, isle: true, name: 'the red towers', x: 75.7, z: 23.6, look: 'knobbly towers of hard red earth standing among dry yellow grass, some of them twice as tall as you, with thin covered tunnels of the same earth running away over the ground and soft pale insects going in and out, and one old tower that has broken open and has nobody in it', uses: {
     dig: { doing: 'licking up soft pale insects at the foot of a red tower', minutes: 8, cooldown: 60, restores: { belly: 34, curiosity: 8, comfort: 4 } },
   } },
-  antheap: { wild: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a round heap of dry needles, twigs and crumbs of earth, higher than you, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
+  antheap: { wild: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
     feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
 };
@@ -940,7 +940,7 @@ function buildAct(s, intent, cap = Infinity) {
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
     // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
     if (useId === 'nap' && place === 'burrow' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
-    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(1.2, 1.4) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(0.85, 0.99) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;

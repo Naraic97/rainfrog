@@ -4488,7 +4488,7 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     const T = await import('../docs/trees.js'), A = life.PLACES.antheap; assert.ok(T.TREES.every((x) => Math.hypot(x.x - A.x, x.z - A.z) > 2.6)); let t = Date.parse('2026-12-24T09:00:00Z'), sim = { ...life.initialState(t, 7), queue: [{ a: 'explore', dir: 'southeast' }] }, m = { events: [] };
     for (let i = 0; i < 25 && !life.knows(sim, 'antheap'); i++) { t += 60000; sim = life.advance(sim, t).state; ({ sim, m } = brain.wildStep(sim, m, t)); } assert.ok(life.knows(sim, 'antheap'));
     const s = { ...life.initialState(t, 7), found: ['antheap'], pos: { x: 10, z: 10 }, needs: { belly: 40, rest: 80, comfort: 80, curiosity: 80, social: 80 }, queue: [{ a: 'use', place: 'antheap' }] }, r = life.advance(s, t + 1000), seg = r.state.act.segs.at(-1); assert.equal(seg.bugs, 'ants'); assert.equal(seg.doing, 'licking up ants at the ant heap');
-    const p = life.pose(life.advance(r.state, seg.start + 1000).state, seg.start + 5000); assert.ok(p.hunt && Math.hypot(p.roam.x - p.x, p.roam.z - p.z) < 0.5); assert.equal(p.bugs, 'ants'); assert.ok(Math.hypot(p.x - A.x - 1.2, p.z - A.z - 1.4) > 1.3, 'he stands beside the heap and not in it');
+    const p = life.pose(life.advance(r.state, seg.start + 1000).state, seg.start + 5000); assert.ok(p.hunt && Math.hypot(p.roam.x - p.x, p.roam.z - p.z) < 0.5); assert.equal(p.bugs, 'ants'); assert.ok(Math.hypot(p.x - A.x - 0.85, p.z - A.z - 0.99) > 1.15, 'he stands beside the heap and not in it');
   });
   test('mud lies where water lies, more after rain, and in a dry spell the puddle bakes hard', () => {
     const g = (ground, on = false) => ({ stream: { ground, on } }); assert.ok(M.mudAt(g(0.4), 'marsh') > M.mudAt(g(0.4), 'pond')); assert.ok(M.mudAt(g(0.9), 'pond') > M.mudAt(g(0.05), 'pond')); assert.equal(M.mudAt(g(0.4), 'hill'), 0); assert.ok(M.mudAt(g(0.9), 'hill') > 0.42); assert.equal(M.mudAt(g(1), 'burrow'), 0);
@@ -5224,4 +5224,15 @@ test('Quill is seen at what he is really doing, and his spines say how he feels'
   for (const k of Object.keys(DEEDS)) { const j = Q.jobOf(D(k), now); if (j) for (let t = 0; t < 30; t += 0.13) { const p = Q.pose(j, t); for (const v of [p.pitch, p.roll, p.up, p.hx, p.hy, p.open, ...p.arms]) assert.ok(Number.isFinite(v) && Math.abs(v) < 4, `${k} ${j}`); } }
   assert.equal(Q.jobOf(D('own', 'pull the loose bark off for a beetle'), now), 'bark'); assert.equal(Q.jobOf(D('own', 'drag dry leaves home for the bed'), now), 'haul'); assert.equal(Q.jobOf(D('nest'), now + 70_000), null, 'when it is over it is over'); assert.equal(Q.jobOf({ ...D('doze'), mode: 'sleep' }, now), null);
   assert.ok(Q.feelOf({ thunderAt: now - 1000 }, now).spines > 0.9); assert.ok(Q.feelOf({ heronD: 3 }, now).spines > 0.5); assert.ok(Q.feelOf({ withFrog: true, bond: 90 }, now).spines < -0.5); assert.ok(Q.feelOf({ tempC: -3 }, now).shiver > 0.3); const calm = Q.feelOf({ tempC: 12 }, now); assert.ok(Math.abs(calm.spines) < 0.01 && calm.shiver === 0, 'nothing has happened, so nothing shows');
+});
+
+test('a visitor shows a feeling only when there is something behind it', async () => {
+  const V = await import('../docs/visitfeel.js'), none = (f) => Object.values(f).every((x) => x === 0), calm = { bond: 40, frogD: 9, heronD: undefined, clap: -1, wet: false, tempC: 14 };
+  for (const k of ['mouse', 'toad', 'robin', 'snail', 'moth', 'beetle', 'crab', 'owl']) assert.ok(none(V.feelOf(k, calm)), `${k}: nothing has happened, so nothing shows`);
+  assert.ok(V.feelOf('mouse', { ...calm, heronD: 5 }).still === 1 && V.feelOf('owl', { ...calm, heronD: 5 }).still === 0); assert.ok(V.feelOf('robin', { ...calm, clap: 200 }).jolt === 1 && V.feelOf('robin', { ...calm, clap: 12_000 }).hunch === 0);
+  assert.ok(V.feelOf('toad', { ...calm, wet: true }).glad === 1 && V.feelOf('mouse', { ...calm, wet: true }).hunch > 0.5, 'a toad likes the rain and a mouse does not');
+  assert.ok(V.feelOf('mouse', { ...calm, bond: 2, frogD: 1.5, frogMoving: true }).wary > 0.8 && V.feelOf('mouse', { ...calm, bond: 60, frogD: 1.5 }).ease > 0.8, 'it goes by how well it knows him');
+  const v = { start: 0, end: 600_000 }; assert.ok(V.passage(v, 300_000).off === 0 && V.passage(v, 1000).off > 0.8 && V.passage(v, 589_000).leaving && V.passage(v, 599_000).off > 0.8);
+  assert.equal(V.drawnTo({ x: 0, z: 0, use: 'work', clap: 1000 }, 1), null, 'he keeps his eyes on what he is doing'); assert.ok(V.drawnTo({ x: 0, z: 0, use: 'think', clap: 1000 }, 1).up > 0); assert.equal(V.drawnTo({ x: 0, z: 0, use: 'think', clap: -1 }, 1), null);
+  const g = V.gazeAt({ x: 5, z: 0, up: 0 }, 0, 0, 0); assert.ok(g.x > 0.5 && g.turn > 0.8); assert.equal(V.gazeAt({ x: 0, z: -5, up: 0 }, 0, 0, 0), null, 'what is right behind him he does not see');
 });

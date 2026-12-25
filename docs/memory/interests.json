@@ -4,11 +4,11 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 3,
-   "why": "Three fresh ones by the hill, seen from every side. I will not taste one until Quill says which are safe.",
+   "why": "Looked at from every side. Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 129,
-   "mentions": 13,
+   "last": 130,
+   "mentions": 14,
    "history": [
     [
      117,
@@ -60,6 +60,10 @@
     ],
     [
      129,
+     3
+    ],
+    [
+     130,
      3
     ]
    ]
@@ -153,94 +157,14 @@
    ]
   },
   {
-   "key": "charcoal",
-   "name": "charcoal",
-   "strength": 2,
-   "why": "The streaks marked the wet clay. I want to feel whether they have set now that the clay is firm.",
-   "first": 113,
-   "firstAt": "2026-12-24 14:03 UTC",
-   "last": 129,
-   "mentions": 17,
-   "history": [
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     3
-    ],
-    [
-     116,
-     3
-    ],
-    [
-     117,
-     3
-    ],
-    [
-     118,
-     3
-    ],
-    [
-     119,
-     3
-    ],
-    [
-     120,
-     3
-    ],
-    [
-     121,
-     3
-    ],
-    [
-     122,
-     3
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     125,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ]
-   ]
-  },
-  {
    "key": "tall grey bird",
    "name": "tall grey bird",
    "strength": 2,
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 129,
-   "mentions": 10,
+   "last": 130,
+   "mentions": 11,
    "history": [
     [
      119,
@@ -280,6 +204,10 @@
     ],
     [
      129,
+     2
+    ],
+    [
+     130,
      2
     ]
    ]
@@ -291,13 +219,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 129,
-   "mentions": 69,
+   "last": 130,
+   "mentions": 70,
    "history": [
-    [
-     85,
-     2
-    ],
     [
      86,
      2
@@ -453,6 +377,10 @@
     [
      129,
      2
+    ],
+    [
+     130,
+     2
     ]
    ]
   },
@@ -460,16 +388,12 @@
    "key": "drum skins",
    "name": "drum skins",
    "strength": 2,
-   "why": "The rain drum gives a low, soft sound when tapped, with a dull knock from the far side and the ragged hole.",
+   "why": "The rain drum gives a low, soft sound when tapped, with a dull knock from the far side.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 129,
-   "mentions": 44,
+   "last": 130,
+   "mentions": 45,
    "history": [
-    [
-     47,
-     2
-    ],
     [
      71,
      2
@@ -625,6 +549,10 @@
     [
      129,
      2
+    ],
+    [
+     130,
+     2
     ]
    ]
   },
@@ -635,8 +563,8 @@
    "why": "How a shell-backed creature stays under water, and whether a frog could manage it. The Tortoise page did not say.",
    "first": 127,
    "firstAt": "2026-12-25 12:27 UTC",
-   "last": 129,
-   "mentions": 3,
+   "last": 130,
+   "mentions": 4,
    "history": [
     [
      127,
@@ -649,6 +577,10 @@
     [
      129,
      2
+    ],
+    [
+     130,
+     2
     ]
    ]
   },
@@ -659,8 +591,8 @@
    "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure either yet.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 129,
-   "mentions": 19,
+   "last": 130,
+   "mentions": 20,
    "history": [
     [
      101,
@@ -732,6 +664,90 @@
     ],
     [
      126,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "charcoal",
+   "name": "charcoal",
+   "strength": 2,
+   "why": "The streaks marked the wet clay. I want to feel whether they have set now that the clay is firm.",
+   "first": 113,
+   "firstAt": "2026-12-24 14:03 UTC",
+   "last": 129,
+   "mentions": 17,
+   "history": [
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     115,
+     3
+    ],
+    [
+     116,
+     3
+    ],
+    [
+     117,
+     3
+    ],
+    [
+     118,
+     3
+    ],
+    [
+     119,
+     3
+    ],
+    [
+     120,
+     3
+    ],
+    [
+     121,
+     3
+    ],
+    [
+     122,
+     3
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     125,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
      2
     ],
     [
@@ -2699,8 +2715,8 @@
    "why": "The Kipling story says a creature can hide by matching light and shadow. I could look for this on the stream stones.",
    "first": 126,
    "firstAt": "2026-12-25 10:26 UTC",
-   "last": 129,
-   "mentions": 2,
+   "last": 130,
+   "mentions": 3,
    "history": [
     [
      126,
@@ -2708,6 +2724,10 @@
     ],
     [
      129,
+     1
+    ],
+    [
+     130,
      1
     ]
    ]
@@ -3963,27 +3983,17 @@
  ],
  "wants": [
   {
-   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
-   "first": 119,
-   "last": 129
-  },
-  {
    "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
    "first": 126,
-   "last": 129
+   "last": 130
   },
   {
    "text": "to find out how a tortoise stays under water",
    "first": 126,
-   "last": 129
+   "last": 130
   }
  ],
  "pastWants": [
-  {
-   "text": "to know what rawhide can become, from something I have looked up or made",
-   "first": 42,
-   "last": 42
-  },
   {
    "text": "to know how rawhide is made ready into a skin, from something I have looked up or seen",
    "first": 43,
@@ -4078,6 +4088,11 @@
    "text": "to look closely at the three violet mushrooms by the hill, from the grass side",
    "first": 117,
    "last": 125
+  },
+  {
+   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
+   "first": 119,
+   "last": 129
   }
  ]
 }

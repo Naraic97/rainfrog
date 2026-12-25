@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzzy';
-import { openOf } from './readfx.js?v=20261221zzzzzzzzy';
-import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzy';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzy';
+import { makeFace } from './face.js?v=20261221zzzzzzzzz';
+import { openOf } from './readfx.js?v=20261221zzzzzzzzz';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzz';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzz';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -234,7 +234,7 @@ export function makeFrog() {
   }
 
   let nextBlink = 2.5;
-  let blinkUntil = 0, shutK = 0, gazeK = 0; const gaze = { x: 0, y: 0 }, mood = { proud: 0, down: 0, curious: 0, ouch: 0, busy: 0, fond: 0 };
+  let blinkUntil = 0, shutK = 0, gazeK = 0; const gaze = { x: 0, y: 0 }, mood = { proud: 0, down: 0, curious: 0, ouch: 0, busy: 0, fond: 0, yuck: 0 }; let turnK = 0, startK = 0;
   let phase = 0;
   let hopCur = 0;
   let sitTime = 0, danceCur = 0, danceBeat = 0;
@@ -537,6 +537,9 @@ export function makeFrog() {
     const M = motion.play; if (M) { const k = M.k; for (const i of [0, 1]) { arm[i].rx *= 1 - k; arm[i].rz *= 1 - k; } rollBody += M.sway * k; pitchBody += (M.bend + M.nod) * k; puff = Math.max(puff, M.puff * k); squash += 0.03 * M.foot * k; mouth = mouth * (1 - k) + (M.mouth || 0) * k; }
     // how he takes it: proud he stands tall and gives a small bounce, let down he sinks, curious he puts his head on one side, and over fiddly work the tip of his tongue shows
     for (const n in mood) mood[n] += ((motion.feel === n ? 1 : 0) - mood[n]) * (1 - Math.exp(-dt * 4)); gazeK += ((motion.gaze ? 1 : 0) - gazeK) * (1 - Math.exp(-dt * 6)); if (motion.gaze) { gaze.x = motion.gaze.x; gaze.y = motion.gaze.y; }
+    turnK += (((motion.gaze && motion.gaze.turn) || 0) - turnK) * (1 - Math.exp(-dt * 1.8)); yawBody += turnK * 0.55; rollBody -= turnK * 0.05; // his eyes are there already, and the rest of him comes round after them
+    startK += ((motion.start ? 1 : 0) - startK) * (1 - Math.exp(-dt * (motion.start ? 26 : 5))); if (startK > 0.01) { lift += 0.13 * startK; squash -= 0.06 * startK; pitchBody -= 0.12 * startK; for (const i of [0, 1]) { arm[i].rz -= 0.75 * startK; arm[i].rx -= 0.5 * startK; } } // a clap of thunder
+    if (mood.yuck > 0.01) { tongueExt = Math.max(tongueExt, 0.34 * mood.yuck); mouth = Math.max(mouth, 0.4 * mood.yuck); pitchBody += 0.05 * mood.yuck; yawBody += Math.sin(t * 9) * 0.09 * mood.yuck; droopEyes = Math.max(droopEyes, 0.8 * mood.yuck); }
     if (mood.proud > 0.01) { squash -= (0.055 + 0.025 * Math.sin(t * 5)) * mood.proud; pitchBody -= 0.07 * mood.proud; rollBody += Math.sin(t * 2.5) * 0.035 * mood.proud; mouth = Math.max(mouth, 0.22 * mood.proud); }
     if (motion.shake > 0) { const k = Math.sin(Math.min(1, motion.shake) * Math.PI); rollBody += Math.sin(t * 34) * 0.1 * k; yawBody += Math.sin(t * 34 + 1) * 0.09 * k; squash += 0.04 * k; arm[0].rz -= 0.35 * k; arm[1].rz -= 0.35 * k; droopEyes = Math.max(droopEyes, 0.9 * k); } // out of the water: he shakes himself, eyes shut
     rollBody += 0.05 * mood.fond * Math.sin(t * 0.8); squash += 0.075 * mood.down; pitchBody += 0.07 * mood.down; rollBody += 0.1 * mood.curious * Math.sin(t * 0.9 + 1); tongueExt = Math.max(tongueExt, 0.13 * mood.busy);

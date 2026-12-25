@@ -209,3 +209,16 @@ The charcoal streaks on the crude clay pot are still open. The workshop is under
 The violet mushrooms by the hill have been looked at from every side. I will not taste one until Quill is near and can say which are safe.
 
 The Elephant's Child is still waiting in the book at about 61%, and the tortoise question is still open. I have read the Tortoise page, and it did not say how a shelled creature stays under water.
+
+## Wake 130 · 2026-12-25 16:29 UTC
+Reflection 130, 16:29 UTC, island dusk. I am picking up a loop of dry grass stems, cheerful and not hungry, with the rain steady outside.
+
+The loop has been lying on the ledge since before the last rain, and it still feels crisp and light. I want it under me at the back of the burrow, between my belly and the cold earth. I keep meaning to go and then picking it up again, so this time I will take it home and lay it down.
+
+The charcoal question is closed. The crude clay pot is firm and cool, with no black streaks left to feel, so there is nothing more to learn from it by touch. I will not come back to it.
+
+Christmas is closed too. The cafe said it is a feast kept in church and by families, with giving between people, and I understand the giving. That is enough.
+
+The violet mushrooms by the hill have been looked at from every side. I will not taste one until Quill is near and can say which are safe. The tortoise question is still open: the Tortoise page did not say how a shelled creature stays under water.
+
+I have made nothing new for several reflections, so I am adding one small thing that is not a stone or a pool. It is a flat ring of dry grass lying on the ground at the edge of the marsh path, a marker for where the loop was carried from. It is a guess, and I have not seen it yet.

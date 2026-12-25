@@ -2,10 +2,10 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzy';
-import { roomBy, goRound } from './solid.js?v=20261221zzzzzzzzy';
-import { makeDen } from './den.js?v=20261221zzzzzzzzy';
-import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzy';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzz';
+import { roomBy, goRound } from './solid.js?v=20261221zzzzzzzzz';
+import { makeDen } from './den.js?v=20261221zzzzzzzzz';
+import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzz';
 
 const SPEED = 1.5;
 
@@ -93,7 +93,7 @@ export function makeQuill(THREE, scene, life) {
   scene.add(root);
 
   const asleepNow = (q) => !!q.asleep, GAP = 2.1; let beside = null, besideKey = '', round = 0;
-  let spine = 0, spineAt = 9, calm = 0, alarm = 0, shiverK = 0, wasAsleep = null, wokeAt = -99, lastHit = '', open = 0, lidK = 0; const cur = { pitch: 0, roll: 0, up: 0, hx: 0, hy: 0, a0: 0, a1: 0 };
+  let spine = 0, spineAt = 9, calm = 0, alarm = 0, shiverK = 0, wasAsleep = null, wokeAt = -99, lastHit = '', open = 0, lidK = 0; const cur = { pitch: 0, roll: 0, up: 0, hx: 0, hy: 0, a0: 0, a1: 0 }; let partT = -99, glance = 0, glanceTo = 0, yawnT = -99, yawned = false; const smooth = (u) => { const k = Math.min(1, Math.max(0, u)); return k * k * (3 - 2 * k); };
   let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '';
   const home = makeDen(THREE, scene, heightAt), camp = makeDen(THREE, scene, heightAt), drawDen = (Q) => { home.draw(Q); if (Q && Q.camp) camp.draw({ ...Q.camp, denAt: { x: Q.camp.x, z: Q.camp.z } }); }; // his home, from what he has brought to it (den.js)
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
@@ -138,7 +138,8 @@ export function makeQuill(THREE, scene, life) {
     g.rotation.x = curl * 0.35 + (q.mode === 'forage' && !moving ? 0.28 + Math.sin(t * 1.5) * 0.06 : 0) + (q.mode === 'sniff' && !moving ? Math.sin(t * 3) * 0.05 : 0);
     // what he is busy with, and getting up
     const busy = job && (!moving || job === 'haul' || job === 'bring') && !withFrog ? pose(job, t) : null, up2 = wake >= 0 && wake < 1 && !moving ? waking(wake) : null, B0 = busy || up2 || {}, A = B0.arms || [0, 0], k7 = ez(9);
-    cur.pitch += ((B0.pitch || 0) - cur.pitch) * k7; cur.roll += ((B0.roll || 0) - cur.roll) * k7; cur.up += ((B0.up || 0) - cur.up) * k7; cur.hx += ((B0.hx || 0) - cur.hx) * k7; cur.hy += ((B0.hy || 0) - cur.hy) * k7; cur.a0 += (A[0] - cur.a0) * ez(16); cur.a1 += (A[1] - cur.a1) * ez(16); open += ((B0.open || 0) - open) * ez(16);
+    cur.pitch += ((B0.pitch || 0) - cur.pitch) * k7; cur.roll += ((B0.roll || 0) - cur.roll) * k7; cur.up += ((B0.up || 0) - cur.up) * k7; cur.hx += ((B0.hx || 0) - cur.hx) * k7; cur.hy += ((B0.hy || 0) - cur.hy) * k7; cur.a0 += (A[0] - cur.a0) * ez(16); cur.a1 += (A[1] - cur.a1) * ez(16); if (withFrog && o.frogYawns && !yawned && t - yawnT > 40) yawnT = t; yawned = !!o.frogYawns; const caught = Math.sin(Math.PI * Math.min(1, Math.max(0, (t - yawnT - 2.6) / 2.4))); // a yawn goes from the one to the other
+    open += (Math.max(B0.open || 0, caught) - open) * ez(16);
     if (busy) g.rotation.x = cur.pitch; else g.rotation.x += cur.pitch; g.rotation.z += cur.roll + (shiverK > 0.05 ? Math.sin(t * 51) * 0.018 * shiverK * (0.5 + 0.5 * Math.max(0, Math.sin(t * 0.8))) : 0); g.position.y += cur.up - alarm * 0.05;
     const has = !busy ? null : job === 'haul' ? (way && way.full ? 'leaves' : null) : busy.prop; for (const n in held) held[n].visible = held[n] === thing ? has === 'thing' : n === has;
     { const th = has === 'thing' && o.den && (o.den.things || [])[0], key = th ? th.name : ''; if (key && key !== thingKey && o.build) { if (thing) bite.remove(thing); thing = null; try { thing = o.build(th); const b = new THREE.Box3().setFromObject(thing).getSize(new THREE.Vector3()), m = Math.max(b.x, b.y, b.z); if (m > 0.42) thing.scale.multiplyScalar(0.42 / m); bite.add(thing); } catch { thing = null; } thingKey = key; } if (thing) thing.visible = !!key; }
@@ -154,6 +155,8 @@ export function makeQuill(THREE, scene, life) {
     head.rotation.x = (talking ? Math.sin(t * 9) * 0.09 : 0) + (q.mode === 'sit' && !moving ? Math.sin(t * 0.7) * 0.05 : 0) + curl * 0.35 + (B && !mine ? Math.max(0, Math.sin(since * 5.2)) * 0.15 * (B.tone === 'ask' ? 0.3 : 1) : 0);
     head.rotation.y = B && B.tone === 'no' && mine ? Math.sin(since * 9) * 0.3 * Math.max(0, 1 - since * 0.8) : withFrog ? Math.sin(t * 0.6) * (B ? 0.05 : 0.22) : Math.sin(t * 0.5) * 0.2 * (1 - curl);
     head.rotation.x += cur.hx; head.rotation.y += cur.hy; if (alarm > 0.3) head.rotation.y *= 1 - alarm * 0.7;
+    if (withFrog) partT = t; const parting = moving && !asleep && o.frog ? smooth((t - partT - 1.2) / 0.5) * (1 - smooth((t - partT - 3.4) / 0.7)) : 0, seen = parting > 0 ? o.frog : !B && !asleep && !moving && !busy && o.guest && Math.hypot(o.guest.x - pos.x, o.guest.z - pos.z) < 5 && (o.guest.moving || Math.floor(t / 5) % 3 === 0) ? o.guest : null; // a look back over his shoulder as he goes, and a look at whoever else is about
+    if (seen) { const a = Math.atan2(seen.x - pos.x, seen.z - pos.z) - heading; glanceTo = Math.max(-1.25, Math.min(1.25, Math.atan2(Math.sin(a), Math.cos(a)))); } glance += ((seen ? 1 : 0) - glance) * ez(5); head.rotation.y = head.rotation.y * (1 - glance) + glanceTo * glance;
     const sniffs = Math.max(q.mode === 'sniff' ? 0.6 : 0, (busy && busy.sniff) || 0); nose.position.y = -0.01 + Math.sin(t * (sniffs > 0.2 ? 14 : 5)) * (0.008 + 0.005 * sniffs); nose.position.x = sniffs > 0.2 ? Math.sin(t * 9) * 0.005 * sniffs : 0;
     // eyes close when asleep, and blink now and then
     lidK += ((Math.sin(t * 0.9) > 0.988 || curl > 0.72 ? 1 : 0) - lidK) * ez(24); const heavy = up2 ? up2.soft * 0.6 : 0;
