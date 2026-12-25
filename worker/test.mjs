@@ -5144,6 +5144,14 @@ test('the same undertaking said in other words is not a second one', async () =>
     const end = sim.act.end, after = { ...m, thoughts: [...m.thoughts, said('What now?', end)] }; assert.equal(brain.shouldThink(sim, after, end, cfg), false, 'once, and not again and again'); assert.equal(brain.shouldThink(sim, { ...m, lastError: { at: end, errors: [] } }, end + 1000, cfg), false);
     const up = { ...sim, act: null, queue: [{ a: 'use', place: 'nook' }, { a: 'go', place: 'burrow' }] }; assert.equal(BS.bookStep(up, after, end + 60_000).sim.queue[0].place, 'burrow', 'not straight back'); assert.equal(BS.bookStep(up, after, end + 30 * 60_000).sim.queue[0].place, 'nook', 'later on he may');
     const some = { ...m, sat: { end: BOOKDAY, n: 2 }, browsing: null }; assert.equal((await brain.browseStep(nookAct(BOOKDAY + 60_000), some, BOOKDAY + 61_000, read)).browsing.pieces, 3); assert.equal((await brain.browseStep(nookAct(BOOKDAY + 3e6), some, BOOKDAY + 3e6 + 1000, read)).browsing.pieces, undefined);
+    { let told = ''; const cold = async (warm) => { const st = nookAct(BOOKDAY), x = await brain.browseStep(st, { ...m, sat: null, bookShut: null, browsing: null, warm }, BOOKDAY + 1000, read); told = ''; return BS.readEnd(st, x, BOOKDAY + 7 * 60_000, env, async (sys, user) => { told = user; return { text: 'SO FAR: A small elephant asks questions.\nON: yes' }; }, brain.addLesson); };
+      const warm = await cold(70); assert.ok(warm.sim.act.end > nookAct(BOOKDAY).act.end && !warm.m.bookShut); assert.doesNotMatch(told, /chill|shivering/);
+      const chilly = await cold(43); assert.equal(chilly.sim.act.end, nookAct(BOOKDAY).act.end, 'chilled, he does not turn the page'); assert.ok(BS.justShut(chilly.m), 'and he thinks what to do about it'); assert.match(told, /There is a chill on you/);
+      const W = await import('./src/warmth.js'), st = { ...nookAct(BOOKDAY), weather: { kind: 'snow', tempC: 1, windKmh: 20 } }, t = BOOKDAY + 3 * 60_000, r = W.warmthStep(st, { ...m, warm: 35, warmAt: t - 60_000, fledAt: 0 }, t); assert.equal(r.sim.act, null, 'shivering, he gets up in the middle of a page'); assert.equal(r.sim.queue[0].place, 'burrow');
+      assert.ok(W.warmthStep(st, { ...m, warm: 43, warmAt: t - 60_000, fledAt: 0 }, t).sim.act);
+      const mull = { ...st, queue: [{ a: 'go', place: 'burrow' }], act: { ...st.act, segs: st.act.segs.map((g) => (g.use === 'readbook' ? { ...g, use: 'think' } : g)) } }, up = W.warmthStep(mull, { ...m, warm: 35, warmAt: t - 60_000, fledAt: 0 }, t); assert.equal(up.sim.act, null, 'nor does he sit on thinking when he already means to go home'); assert.equal(up.sim.queue.length, 1);
+      const cool = (tempC, mins) => { let x = { ...m, warm: 68, warmAt: t, fledAt: 9e15 }, z = { ...st, weather: { kind: 'cloudy', tempC, windKmh: 0 } }; for (let i = 1; i <= mins; i++) x = W.warmthStep(z, { ...x, warmAt: t }, t + 60_000).m; return x.warm; };
+      assert.ok(cool(1, 30) < life.SHIVERS, `at one degree he shivers within half an hour: ${cool(1, 30)}`); assert.ok(cool(9, 60) > 50, `a mild evening is as it was: ${cool(9, 60)}`); }
     let s = nookAct(BOOKDAY), short = await brain.browseStep(s, { ...m, sat: null, bookShut: null, browsing: null }, BOOKDAY + 1000, read); short = (await BS.readEnd(s, short, BOOKDAY + 7 * 60_000, env, async () => ({ text: 'SO FAR: A small elephant asks questions.\nON: no' }), brain.addLesson)).m; assert.ok(!short.bookShut, 'a short read ends without a thought of its own');
   });
   test('a book opens at the part about one thing without losing his place, a finished one begins again, and going on with one is never refused', async () => {
@@ -5407,4 +5415,22 @@ test('lying down on the mat and the loop with a full pack puts them under him, d
   const wet = { ...m, out: [{ ...at('p24'), wet: 88 }] }; assert.match(W.warmthLines({ ...sim, pos: { x: H.x, z: H.z } }, wet, T0).join(' '), /where you sleep is wet/); assert.equal(WE.feelOf({ name: 'a flat mat of crisp oak leaves pressed', wet: 88 }).dry, 'soaked'); assert.match(WE.feelOf({ name: 'some green grass', wet: 88 }).dry, /^fresh/);
   // the one that went wrong on 25 December is put where he laid it, once
   const L = 1798216887434, bad = { ...brain.emptyMind(T0), out: [{ ...lies('p24', 'a flat mat of crisp oak leaves pressed', 1), wet: 88, leftAt: L }], pack: [{ id: 'p20', name: 'a loop of dry grass stems', wet: 88, lastUsedAt: L }] }, ok = Bd.rememberMat(bad, L + 9e5); assert.deepEqual(ok.out.map(Bd.whereIn), ['bed', 'bed']); assert.equal(ok.pack.length, 0); assert.ok(ok.out.every((i) => i.wet === 14)); assert.equal(Bd.rememberMat(ok, L + 1e6), ok);
+});
+
+test('Quill goes round walls on every walk, past Mizzle too, never doubles back to where he set out, and is simply there when word of him comes', async () => {
+  const THREE = await import('../docs/vendor/three.min.js'), { makeQuill } = await import('../docs/quill.js'), C = life.CAFE, H = life.HOME; life.setWalls([]);
+  const wall = (a, b) => { const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.05)); for (let k = 0; k <= n; k++) { const p = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, l = C.local(p), ax = Math.abs(l.x), az = Math.abs(l.z), dx = p.x - H.x, dz = p.z - H.z, r = Math.hypot(dx, dz); if (ax < C.hw + 0.05 && az < C.hd + 0.05 && (ax > C.hw - 0.05 || az > C.hd - 0.05) && !(l.z > 0 && ax < C.door)) return 'the cafe'; if (life.inShed(p, 0.6)) return 'the shed'; if (Math.abs(r - H.r) < 0.06 && (dx * -H.ox + dz * -H.oz) / r < 0.85) return 'the burrow'; } return null; };
+  const camp = { x: -5.49, z: -21.73 }, at = [[-7, 9.4], [8.3, 5.9], [4.9, 9.3], [-11.5, 0.5], [-9.3, 9], [-4.4, 12.1]].map(([x, z]) => life.clearSpot({ x, z })), deed = (p) => ({ kind: 'look', x: p.x, z: p.z, start: T0 - 1, end: T0 + 3.6e6, mode: 'sit', label: 'x', text: '' });
+  for (const frog of [C.nook, C.pc, life.standAt('workshop'), life.standAt('radio')]) for (const [A, B] of [...at.map((p) => [p, camp]), ...at.map((p) => [camp, p]), ...at.map((p, i) => [p, at[(i + 2) % at.length]])]) {
+    const Q = makeQuill(THREE, new THREE.Scene(), life); let now = T0, t = 0, was = null, walked = 0; const g = Q.group.position, go = (p, den) => { Q.update(now, t, 0.05, { seed: 1337, home: null, doing: deed(p), den, frog: { x: frog.x, z: frog.z } }); now += 50; t += 0.05; };
+    go(A, {}); was = { x: g.x, z: g.z };
+    for (let n = 0; n < 1600; n++) { go(B, {}); const s = Math.hypot(g.x - was.x, g.z - was.z), w = wall(was, g); assert.equal(w, null, `through ${w}`); assert.ok(s < 0.6, `he jumps ${s}`); walked += s; was = { x: g.x, z: g.z }; if (Math.hypot(g.x - B.x, g.z - B.z) < 0.9) break; }
+    assert.ok(Math.hypot(g.x - B.x, g.z - B.z) < 0.9, 'he gets there'); assert.ok(walked < 110, `not round and round: ${walked}`);
+  }
+  const Q = makeQuill(THREE, new THREE.Scene(), life), g = Q.group.position; Q.update(T0, 0, 0.05, { seed: 1337, unsure: true, frog: C.nook }); assert.equal(Q.group.visible, false);
+  for (let n = 1; n < 400; n++) { Q.update(T0 + n * 50, n * 0.05, 0.05, { seed: 1337, doing: deed(camp), den: {}, frog: C.nook }); assert.ok(Math.hypot(g.x - camp.x, g.z - camp.z) < 1.2, 'where he was, and he stays there'); } assert.equal(Q.group.visible, true);
+});
+
+test('along the hedge Quill forages out of doors, not inside the cafe', () => {
+  for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
 });

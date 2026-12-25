@@ -1,6 +1,6 @@
 // Tadpoles and water beetles in the shallows. A few always potter about; when he hunts, the ones he has stirred up bolt (life.js, critterAt).
-import { PLACES, critterAt } from './life.js?v=20261221zzzzzzzzzk';
-import { POND, WATER_Y } from './terrain.js?v=20261221zzzzzzzzzk';
+import { PLACES, critterAt } from './life.js?v=20261221zzzzzzzzzl';
+import { POND, WATER_Y } from './terrain.js?v=20261221zzzzzzzzzl';
 
 export function makeCritters(THREE, scene) {
   const skin = new THREE.MeshStandardMaterial({ color: 0x2f3834, roughness: 1, transparent: true, opacity: 0.72 }), shell = new THREE.MeshStandardMaterial({ color: 0x1d2b22, roughness: 0.2, metalness: 0.35 }), pale = new THREE.MeshStandardMaterial({ color: 0xa9b8ac, transparent: true, opacity: 0.6 });
