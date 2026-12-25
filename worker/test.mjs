@@ -5751,3 +5751,23 @@ test('book words come in whole phrases, and only while the book is open in front
   const b = { at: 1000, title: 'Shelters, Shacks and Shanties, by D. C. Beard', extract: text, book: { far: 20 } }; assert.deepEqual(R.phraseNow(b, 1500), { text: 'Shelters, Shacks and Shanties', title: true }); assert.equal(R.phraseNow(b, 1000 + 3700).text, P[0].text);
   assert.ok(R.readingNow({ mode: 'readbook' })); for (const s of [{ mode: 'walk', label: 'walking to the reading nook' }, { mode: 'sit', label: 'sitting in the nook, thinking over what he read' }, null]) assert.ok(!R.readingNow(s)); assert.equal(R.whole('if it is extended to the side-plate', 28), 'if it is extended to the…');
 });
+
+test('what he has no use for leaves his pack: what matters to him goes to the burrow, the rest to the workshop, and he knows where', async () => {
+  const T = await import('./src/tidy.js'), { whereAll } = await import('./src/belongings.js'), old = T0 - 9 * 3600_000, it = (id, name, o = {}) => ({ id, name, note: '', at: old, uses: 0, ...o });
+  const r = brain.readReply('=== THOUGHT ===\nMine.\n=== MATTERS TO ME ===\np1 | burrow | it is from the day I met the owl\np2 | with me | I like the weight of it\n=== PLAN ===\nwait 5\n=== END ===');
+  assert.deepEqual(r.dear.map((d) => [d.id, d.on, d.off]), [['p1', false, false], ['p2', true, false]]); assert.deepEqual(T.readDear('none'), []); assert.deepEqual(T.readDear('p3 | it was a present').map((d) => d.why), ['it was a present']); assert.ok(T.readDear('p1 | no')[0].off);
+  const pack = [it('p1', 'a long grey feather'), it('p2', 'a smooth flat stone'), it('p3', 'a windbreak hoop of bramble'), it('p4', 'some reeds'), it('p5', 'a lump of clay'), it('p6', 'a small piece of charcoal', { lastUsedAt: T0 - 60_000 }), it('p7', 'one loose spine'), it('p8', 'a scrap of hide')];
+  const m0 = { ...brain.emptyMind(T0), pack, packNext: 9, warm: 80, thoughts: [{ at: T0 - 60_000, text: 'I will mend it with the hide.' }] }, at = (p) => ({ ...life.initialState(T0, 1337), pos: { x: p.x, z: p.z }, act: null, queue: [], needs: { belly: 80, rest: 80, social: 80, curiosity: 80, comfort: 80 } }), step = (p, m, t = T0) => { const o = T.tidyStep(at(p), m, t, brain.freeHomeSpot); return o.sim ? o : { sim: at(p), m: o }; };
+  assert.equal(step(life.PLACES.workshop, m0).m, m0, 'nothing goes before he has had a thought about it');
+  const m = T.feelFor(m0, r.dear), shed = step(life.PLACES.workshop, m).m; assert.deepEqual(shed.pack.map((i) => i.id), ['p1', 'p2', 'p6', 'p8']); assert.deepEqual(shed.workshop.items.filter((i) => i.where === 'shelf').map((i) => i.name), ['a windbreak hoop of bramble', 'some reeds', 'a lump of clay', 'one loose spine']);
+  const home = step(life.PLACES.burrow, shed); assert.deepEqual(home.m.pack.map((i) => i.id), ['p2', 'p6', 'p8']); const f = home.m.out.find((i) => i.id === 'p1'); assert.equal(f.place, 'burrow'); assert.equal(f.why, 'it is from the day I met the owl'); assert.equal(home.m.hands.act, 'put'); assert.match(whereAll(home.m, 8), /burrow: \[p1\] a long grey feather \(it matters to you: it is from the day I met the owl\)/);
+  // out and about with a full pack and nothing on, he makes a trip of it, and not again and again
+  const trip = step({ x: 1, z: 2 }, m); assert.equal(trip.sim.queue[0].doing, T.STEP); assert.equal(step({ x: 1, z: 2 }, trip.m).sim.queue.length, 0); assert.equal(step({ x: 1, z: 2 }, { ...m, warm: 40 }).sim.queue.length, 0); assert.equal(step({ x: 1, z: 2 }, { ...m, pendingTry: { req: { ids: ['p3'] } } }).sim.queue.length, 0);
+  // what he has just fetched is not put straight back
+  const got = step(life.PLACES.workshop, { ...m, pack: m.pack.map((i) => ({ ...i, tookAt: T0 - 60_000 })) }).m; assert.equal(got.pack.length, 8);
+});
+
+test('the name of a thing starts small, as it is written in the middle of sentences', async () => {
+  const { worldStep } = await import('./src/worldstep.js'); assert.equal(brain.lowerFirst('A small piece of charcoal'), 'a small piece of charcoal'); assert.equal(brain.lowerFirst('Cannabis Seeds'), 'Cannabis Seeds'); assert.equal(brain.lowerFirst('Animal bone'), 'Animal bone');
+  const o = worldStep(life.initialState(T0, 1337), { ...brain.emptyMind(T0), pack: [{ id: 'p1', name: 'A small piece of charcoal', note: '', at: T0 }] }, T0, { rnd: () => 0.99 }); assert.equal(o.m.pack[0].name, 'a small piece of charcoal');
+});

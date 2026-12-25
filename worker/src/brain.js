@@ -75,6 +75,7 @@ import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
 import { readMoves, moveIds, whereAll } from './belongings.js';
+import { askDear, readDear, feelFor } from './tidy.js';
 import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
 import * as high from './high.js';
@@ -334,7 +335,9 @@ const sigWords = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z
 // how much of the smaller of two phrases the other one already says (0 to 1)
 const overlapOf = (a, b) => { const A = sigWords(a), B = sigWords(b); if (!A.length || !B.length) return 0; const s = new Set(B); return A.filter((w) => s.has(w)).length / Math.min(A.length, B.length); };
 export { overlapOf };
-const cleanName = (x) => { const t = String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim(); return t.length <= 40 ? t : t.slice(0, 41).replace(/\s+\S*$/, '').slice(0, 40).replace(/(?:[\s,\-]+|\s(?:maybe|perhaps|with|and|of|in|on|by|the|a|an|to|for))+$/i, ''); }; // never cut in the middle of a word
+// "A small piece of charcoal" is written in the middle of sentences: it starts small, as every other thing does
+export const lowerFirst = (n) => String(n || '').replace(/^(?:A|An|The|Some|One|Two|Three|My|His)(?= )/, (w) => w.toLowerCase());
+const cleanName = (x) => { const t = lowerFirst(String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim()); return t.length <= 40 ? t : t.slice(0, 41).replace(/\s+\S*$/, '').slice(0, 40).replace(/(?:[\s,\-]+|\s(?:maybe|perhaps|with|and|of|in|on|by|the|a|an|to|for))+$/i, ''); }; // never cut in the middle of a word
 
 export function parseMake(text) {
   const line = String(text || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).find(Boolean);
@@ -608,6 +611,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...((m.creations || []).some((c) => canTakeApart(c) && ((m.pack || []).length < roomOf(m) || clay.soft(c))) ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter((c) => canTakeApart(c) && ((m.pack || []).length < roomOf(m) || clay.soft(c))).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
     ...((m.pack || []).length < roomOf(m) && (shelf.keptList(m.workshop).length || (m.out || []).length || carry.liftable(sim, m, now).length) ? [`=== PICK UP ===  (optional: take something back into your pack, from your workshop or from where you left it. As many things at once as you like.${carry.liftable(sim, m, now).length ? ` Things you made that stand near you and are small enough to lift: ${carry.liftable(sim, m, now).map((c) => `[${c.id}] ${c.name}`).join(', ')}.` : ''} One line: the id, or several | why)`, 'o4, o7 | a few words'] : []),
     ...((m.pack || []).length || (m.out || []).some((o) => o.place === 'burrow') ? [`=== PUT DOWN ===  (optional: set something from your pack down and leave it, or several things in one go.${(m.out || []).some((o) => o.place === 'burrow') ? ' What is in your burrow already can be moved to another part of it in the same way: say whereabouts in it.' : ''} In the workshop it is kept on the shelf, under cover. Anywhere else it lies there in whatever the weather and that place do to it, until you come back for it. One line for each place: the id, or several | the place | why)`, 'p1, p4, p6 | a place | a few words'] : []),
+    ...askDear(m),
     ...((m.pack || []).length < roomOf(m) ? ['=== GATHER ===  (optional: pick up something that lies or grows on the island, wherever you have noticed it. It goes in your pack. You can do this about every half hour. One line: place | what)', 'place | what you pick up'] : []),
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     ...projects.SECTION(m),
@@ -752,10 +756,10 @@ export function readReply(text, maxSteps = 5) {
   const idOf = (x) => { const mm = String(x || '').match(/\b([posw]\d+)\b/i); return mm ? mm[1].toLowerCase() : null; };
   const puts = readMoves(section('PUT DOWN'), 'put'), putDown = ((puts.find((x) => x.ids.length) || {}).ids || [])[0] || null, putWhere = (puts[0] || {}).where || '', putWhy = (puts[0] || {}).why || '';
   const picks = readMoves(section('PICK UP'), 'pick'), pickUp = ((picks.find((x) => x.ids.length) || {}).ids || [])[0] || null;
-  const taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT'));
+  const dear = readDear(section('MATTERS TO ME')), taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, project, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, project, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, dear, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1552,7 +1556,7 @@ export function aimTry(sim, m, req0, now) {
 function takeUp(m, p, now) {
   const l = trial.lying(m, p.fetch), s = l ? null : trial.onShelf(m, p.fetch); if ((!l && !s) || (l || s).gone) return null;
   const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, by, home, why, where, from, looked, ignored, ...rest } = l || s, id = l ? l.id : `p${m.packNext || 1}`;
-  return { ...m, pack: [...(m.pack || []), { ...rest, id, ...(s ? { at: now, uses: 0 } : {}) }], ...(l ? { out: m.out.filter((i) => i.id !== l.id) } : { packNext: (m.packNext || 1) + 1, workshop: { ...m.workshop, items: m.workshop.items.filter((i) => i.id !== s.id) } }),
+  return { ...m, pack: [...(m.pack || []), { ...rest, id, tookAt: now, ...(s ? { at: now, uses: 0 } : {}) }], ...(l ? { out: m.out.filter((i) => i.id !== l.id) } : { packNext: (m.packNext || 1) + 1, workshop: { ...m.workshop, items: m.workshop.items.filter((i) => i.id !== s.id) } }),
     pendingTry: { ...p, req: { ...p.req, ids: p.req.ids.map((k) => (k === p.fetch ? id : k)) } }, events: [...(m.events || []), { t: now, kind: 'make', label: `picked up ${rest.name} ${l ? at2 || 'where it lay' : 'from the workshop shelf'}, to work with it`, text: null }].slice(-KEEP_EVENTS) };
 }
 // with more on him than he can carry, what he has just been using is put down where he is
@@ -1792,6 +1796,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   const r = readReply(res.text, maxSteps);
   const next = { ...sim }, over = life.ashore(sim.pos);
+  m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
   if (r.intents.length) { r.intents = asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = r.intents; }
@@ -1956,7 +1961,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     } else if (lying) {
       const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...rest } = lying;
       const c = weathering.conditionOf(rest);
-      pack = [...pack, { ...rest, key: c.key }]; out = out.filter((i) => i.id !== lying.id);
+      pack = [...pack, { ...rest, key: c.key, tookAt: now }]; out = out.filter((i) => i.id !== lying.id);
       if (!moved++) inHands('pick', lying, lying, lying.id);
       add(`went back for ${rest.name}, left ${at2} ${weathering.agoIsland(now - leftAt)} ago: it is ${c.text}`, 'make');
     } else if (present.bookIn(it) && !life.inShed(life.pose(sim, now))) booksToGet.push(present.bookIn(it).id); // it is with him once he has been there for it

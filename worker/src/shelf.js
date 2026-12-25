@@ -21,7 +21,7 @@ export function quillPrompt(m) {
   if ((q.finds || []).length) bits.push(`${q.name} lately found: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.`);
   return [bits.join(' ')];
 }
-export const MAX_BENCH = 6, MAX_SHELF = 30, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
+export const MAX_BENCH = 6, MAX_SHELF = 36, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
 export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline', 'use'];
 
 const START = [
@@ -206,7 +206,7 @@ export function promptLines(m, now) {
     const bits = [];
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
-    const kept = keptList(w).slice(-24);
+    const kept = keptList(w).slice(-(MAX_SHELF + MAX_BENCH));
     if (kept.length) bits.push(`there, with the id of each: ${kept.map((i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }).join('; ')}`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
     if (b.offered.length) out.push(`Waiting at the offering shrine, and not in your pack yet (use shrine), ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
