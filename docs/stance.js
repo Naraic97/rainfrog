@@ -1,6 +1,6 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzs';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzt';
 // Loose stones that lie on the ground (the stony shore): how high they come, so that whoever goes there stands on them and not in them. The hills themselves know nothing of it
 const CELL = 0.12, heaps = [];
 // list: { x, y, z, sx, sy, sz, ry, rx, rz, flat, r }: a flat slab (a box one across, scaled) or a round stone (a ball of radius r, scaled)
@@ -17,7 +17,7 @@ export function layStones(at, wide, list) {
   }
   // the small gaps are bridged by whoever stands on them, so it is smoothed a little
   for (let k = 0; k < 2; k++) { const o = new Float32Array(n * n); for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { let a = 0; for (let b = -1; b < 2; b++) for (let e = -1; e < 2; e++) a += h[(j + b) * n + i + e] * (b ? 1 : 2) * (e ? 1 : 2); o[j * n + i] = a / 16; } h = o; }
-  heaps.push({ x0, z0, n, h });
+  const old = heaps.findIndex((o) => o.x0 === x0 && o.z0 === z0), heap = { x0, z0, n, h }; if (old < 0) heaps.push(heap); else heaps[old] = heap; // laid again when some of them have been taken
 }
 export function stonesAt(x, z) {
   for (const { x0, z0, n, h } of heaps) {
