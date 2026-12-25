@@ -1,14 +1,14 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzi';
-import { NETTLES, DOCKS } from './nettles.js?v=20261221zzzzzzzzzzi';
-import { boulder } from './handmade.js?v=20261221zzzzzzzzzzi';
-import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zzzzzzzzzzi';
-import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzzzzzzi';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzzi';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzj';
+import { NETTLES, DOCKS } from './nettles.js?v=20261221zzzzzzzzzzj';
+import { boulder } from './handmade.js?v=20261221zzzzzzzzzzj';
+import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zzzzzzzzzzj';
+import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzzzzzzj';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzzj';
 
-import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzzzzzzi';
-import { lieOn } from './resting.js?v=20261221zzzzzzzzzzi';
+import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzzzzzzj';
+import { lieOn } from './resting.js?v=20261221zzzzzzzzzzj';
 export { pathDistance };
 
 export function makeFlora(THREE, scene) {
