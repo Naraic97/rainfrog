@@ -1258,7 +1258,7 @@ export function bugsAt(s, t) {
 let bugSpot = {}; // finding open ground takes a while, and this is asked for in every picture
 const TURNS_UP = [
   ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['log', 'wood', 'hill'], (o) => o.c < 9], ['woodlice', ['log', 'wood', 'shrine'], (o) => o.wet || o.fog || o.c < 11],
-  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush', 'marsh'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'marsh', 'wood'], (o) => o.c < 7],
+  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush', 'log'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'log', 'wood'], (o) => o.c < 7],
 ];
 // what has turned up somewhere just now, and where: { id, kind, place, x, z }, or null, which it is most of the time
 export function bugsOut(s, t) {
