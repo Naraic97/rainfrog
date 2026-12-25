@@ -5150,12 +5150,17 @@ test('a book he has put down is not on the cafe screen, and a page from the scre
   assert.equal(screenOf(book), null); assert.equal(screenOf(page), page); assert.equal(screenOf(null), null);
   assert.equal(openOf({ browsing: book, reading }), book); const o = openOf({ browsing: page, reading }); assert.equal(o.title, 'Just So Stories'); assert.equal(o.book.far, 61); assert.equal(o.extract, ''); assert.equal(openOf({}).title, 'a book');
 });
+test('the nettles stand well away from his burrow, on dry ground he can reach', async () => {
+  const { PATCH } = await import('../docs/nettles.js'), { heightAt, nearWater } = await import('../docs/terrain.js'), { STANDING } = await import('../docs/standing.js'), far = (a) => Math.hypot(a.x - PATCH.x, a.z - PATCH.z), N = await import('./src/nettles.js');
+  assert.ok(far(life.PLACES.burrow) > 7.5); assert.ok(far(life.PLACES.log) < 3.4); assert.ok(heightAt(PATCH.x, PATCH.z) > 0 && !nearWater(PATCH.x, PATCH.z, PATCH.r)); assert.ok(STANDING.every(([x, z, r]) => far({ x, z }) > r + PATCH.r));
+  assert.ok(N.atPatch(N.standBy(life.PLACES.burrow), 0.8));
+});
 test('nettles sting bare skin, and a cover, an edge at the foot or a hard grip gets them', async () => {
   const N = await import('./src/nettles.js'), I = await import('./src/injuries.js'), D = await import('../docs/nettles.js'), m = { ...brain.emptyMind(T0), started: T0 }, leaf = { id: 'p2', name: 'a scrap of leather' }, flake = { id: 'p3', name: 'a sharp flint flake' };
   const bare = N.pick(m, 'nettles', [], T0, () => 0.5); assert.equal(bare.item, undefined); assert.equal(I.hurtsOf(bare.m)[0].kind, 'sting'); assert.match(I.hurtLines(bare.m)[0], /white lumps that burn and itch/); assert.match(I.hurtsPublic(bare.m).now[0].text, /a sting on his (left|right) hand/);
   assert.equal(N.pick(m, 'pull the nettles with the leather round my hand', [leaf], T0).item.nettle, 1); assert.equal(I.hurtsOf(N.pick(m, 'pull the nettles with the leather round my hand', [leaf], T0).m).length, 0);
   assert.ok(N.pick(m, 'cut the nettles at the foot', [flake], T0, () => 0.1).item); assert.ok(N.pick(m, 'grip the nettles hard at the root', [], T0, () => 0.1).item); assert.equal(N.pick(m, 'grip the nettles hard at the root', [], T0, () => 0.9).item, undefined);
-  const cut = N.pick(m, 'pull the nettles with the leather round my hand', [leaf], T0).m; assert.equal(D.nettlesUp(cut.nettleCuts, T0), 19); assert.equal(D.nettlesUp(cut.nettleCuts, T0 + 61 * 3600_000), 24);
+  const cut = N.pick(m, 'pull the nettles with the leather round my hand', [leaf], T0).m; assert.equal(D.nettlesUp(cut.nettleCuts, T0), 11); assert.equal(D.nettlesUp(cut.nettleCuts, T0 + 61 * 3600_000), 14);
   // it goes off by itself in a few hours, and a dock leaf helps more than water does
   let s = { ...life.initialState(T0, 1337), act: null, queue: [] }, h = bare.m; for (let i = 1; i <= 6 * 12; i++) h = I.hurtStep(s, h, T0 + i * 300_000, () => 0.99).m; assert.equal(I.hurtsOf(h).length, 0);
   const rub = I.tend(bare.m, { intent: 'to rub the dock leaf on the sting' }, [{ id: 'p9', name: 'a broad dock leaf' }], { x: 0, z: 0 }), moss = I.tend(bare.m, { intent: 'to press the moss on the sting' }, [{ id: 'p9', name: 'some moss' }], { x: 0, z: 0 }); assert.ok(rub.hurts[0].deep < moss.hurts[0].deep); assert.deepEqual(rub.used, ['p9']);

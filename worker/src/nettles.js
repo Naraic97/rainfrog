@@ -33,7 +33,7 @@ export function nettleStep(sim, m, now, rnd = Math.random) {
 // what he can see from where he stands
 export function nettleLines(sim, m, now) {
   const p = life.pose(sim, now), out = []; if (p.sleeping) return out;
-  if (m.nettleSeen && atPatch(p, 3)) out.push(`Close by, beside the old log, tall green plants with toothed leaves stand in a clump${nettlesUp(m.nettleCuts, now) < 10 ? ', thinner than it was' : ''}. Fine hairs stand all over them.${m.stungAt ? ' Those are the ones that burned your skin.' : ''} Low round the edge grow broad flat leaves of some other plant.`);
+  if (m.nettleSeen && atPatch(p, 3)) out.push(`Close by, beside the old log, tall green plants with toothed leaves stand in a clump${nettlesUp(m.nettleCuts, now) < 8 ? ', thinner than it was' : ''}. Fine hairs stand all over them.${m.stungAt ? ' Those are the ones that burned your skin.' : ''} Low round the edge grow broad flat leaves of some other plant.`);
   return out;
 }
 
