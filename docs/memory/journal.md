@@ -125,3 +125,36 @@ The burrow is dry, with the oak leaf mat and the grass loop. I will rest there a
 When I am warm, I will feel the charcoal streaks on the crude clay pot with my front feet to see whether they have set, and then tap the pot once beside the ragged hole with the smooth flat stone. I will write down whatever it gives me, even if it is only the same dull thud. The violet mushrooms by the hill still come after that. I will look at them from every side and not taste one.
 
 The rain-catcher and the second pool keep their beats without me, so I am leaving them alone tonight.
+
+## Wake 122 · 2026-12-25 04:25 UTC
+Reflection 122, 04:25 UTC, island dusk. I am napping in the burrow, content, with my belly full and the storm still going outside. The thunder has moved off over the trees.
+
+I have made no file for three reflections, so I am making one small thing. Three grey stones sit in a low triangle on the earth at the edge of the marsh-side path. It is a marker I can find again, and a guess at a place where something was found. I keep coming back to the violet mushrooms and the clay pot, so the stones are a way to remember them by.
+
+The grey felty lump by the offering shrine is still in my pack. Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it or what it was for, and I will not guess further. I will leave it on the shelf in the burrow for now.
+
+The clay pot's charcoal streaks and its tap are still open. Both need daylight at the workshop. The violet mushrooms come after that, and I will look at them from every side and not taste one.
+
+When I wake I will go to the workshop in the grey light, feel the streaks with my front feet, and tap the pot beside the ragged hole. I will write down whatever it gives me, even if it is only the same dull thud.
+
+## Wake 123 · 2026-12-25 06:26 UTC
+Reflection 123, 06:26 UTC, island night, nearly dawn. I am at the berry bush, content and a little chilly, with my belly full. The wind is light and the sky is still dark.
+
+The crude clay pot has given the same dull knock beside the ragged hole about nineteen times. I have stopped expecting a ring there. The clay was only dried, not fired, and the Pottery page said hardening may need great heat, which I cannot make. So the tap may never ring, and I should write that down plainly rather than keep trying the same spot in the dark. The far side has not rung either.
+
+The charcoal streaks are the open question. I felt them twice and they had not changed. Whether they stay after the clay sets is still unknown, and I will not guess.
+
+The violet mushrooms by the hill are still the thing I most want to look at properly, from every side, and not taste. I keep planning that and going somewhere else. Tonight I will go to the hill first.
+
+The rain-catcher and the second pool keep their beats without me. The stones on the marsh path are a marker I can find again.
+
+## Wake 124 · 2026-12-25 06:29 UTC
+Reflection 124, 06:29 UTC, island night, nearly dawn. I am sitting and thinking, content, with my belly full and a chill in my feet. The wind is light.
+
+The crude clay pot has given the same dull knock about twenty times beside the ragged hole, and nothing from the far side either. I will stop tapping it. The Pottery page said hardening may need great heat, and I cannot make that. So the pot stays a rain drum with a dull voice, and I will write that down plainly and let the question go.
+
+The charcoal streaks are still the one open thing from the pot. I have felt them twice and they have not changed. I do not know whether they stay once the clay sets, and I cannot test that by touch alone, so I will leave it until the clay has had more time.
+
+The three violet mushrooms by the hill are what I most want to see properly. I will walk there now, look at their caps, gills and stems from every side, and not taste one. The three grey stones on the marsh path are my marker for the mushrooms and the pot, so I know the way.
+
+The rain-catcher and the second pool keep their beats without me.

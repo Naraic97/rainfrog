@@ -2660,7 +2660,7 @@ test('his home: what he puts down or makes there gets its own spot, and it is to
   assert.equal(brain.leaveSpot('the burrow', []).id, 'burrow'); assert.equal(brain.leaveSpot('my burrow', []).id, 'burrow');
   let out = []; for (let i = 0; i < life.HOME_SPOTS; i++) { const p = brain.freeHomeSpot(out, []); out = [...out, { name: 'x', place: 'burrow', ...p }]; }
   assert.equal(brain.freeHomeSpot(out, []), null, 'a full home is full');
-  assert.match(brain.homeLine({ out: [{ name: 'clay bowl', place: 'burrow' }], creations: [] }), /In it now: clay bowl/);
+  assert.match(brain.homeLine({ out: [{ name: 'clay bowl', place: 'burrow', ...life.homeSpot(0) }], creations: [] }), /On the ledge: clay bowl/);
   assert.equal(brain.readReply(text('p2 | the burrow | it looks right there')).putWhere, 'the burrow');
   const made = brain.placeCreation(life.initialState(T0), brain.emptyMind(), { kind: 'bench', where: 'burrow', name: 'a seat' }, T0, null, { force: true });
   assert.match(brain.placeCreation(life.initialState(T0), brain.emptyMind(), { kind: 'lantern', where: 'hill', name: 'a glow' }, T0, null, { force: true }).error, /nothing that gives light/);
@@ -3039,7 +3039,7 @@ test('in the cafe he never stands in the furniture or the walls', async () => {
   });
   test('frost and wind chill him, home and bedding and fire help, and it never takes him below a floor', () => {
     const settle = (sim, m = {}, h = 5) => { let s = sim, x = { events: [], ...m }; for (let i = 1; i < h * 60; i++) { s = { ...s, act: null, queue: [] }; ({ sim: s, m: x } = W.warmthStep(s, x, T0 + i * 60000)); } return { s, m: x }; };
-    const cold = settle(at(1, 2, { tempC: -2, windKmh: 25 })), home = settle(at(L.HOME.x, L.HOME.z, { tempC: -2 })), bed = settle(at(L.HOME.x, L.HOME.z, { tempC: -2 }), { out: [{ name: 'dry leaves', x: L.HOME.x, z: L.HOME.z, wet: 10 }, { name: 'a heap of moss', x: L.HOME.x + 1, z: L.HOME.z, wet: 10 }] }), fire = settle(at(1, 2, { tempC: -2, windKmh: 25 }), { fires: [{ id: 'f1', x: 1.6, z: 1, state: 'flames', fuel: 5 }] });
+    const cold = settle(at(1, 2, { tempC: -2, windKmh: 25 })), home = settle(at(L.HOME.x, L.HOME.z, { tempC: -2 })), bed = settle(at(L.HOME.x, L.HOME.z, { tempC: -2 }), { out: [{ name: 'dry leaves', ...L.homeSpot('bed'), wet: 10 }, { name: 'a heap of moss', ...L.homeSpot('bed'), wet: 10 }] }), fire = settle(at(1, 2, { tempC: -2, windKmh: 25 }), { fires: [{ id: 'f1', x: 1.6, z: 1, state: 'flames', fuel: 5 }] });
     assert.ok(cold.m.warm < 25 && home.m.warm > cold.m.warm + 15 && bed.m.warm > home.m.warm + 8 && fire.m.warm > 60, JSON.stringify([cold.m.warm, home.m.warm, bed.m.warm, fire.m.warm])); assert.ok(cold.s.needs.comfort >= 23.9 && cold.s.needs.rest >= 23.9); assert.ok(cold.m.events.some((e) => e.label === 'began to shiver'));
     assert.ok(settle(at(1, 2, { tempC: 9 })).m.warm > 45); assert.ok(!/fire|leaves|bed|door way/i.test(W.warmthLines(cold.s, cold.m, T0 + 5 * HR).join(' ')));
   });
@@ -3684,7 +3684,7 @@ test('Quill keeps to the bank of the pond unless he went to swim, and is said to
 });
 test('what he wears, lies on and sits by keeps him warm, and he can feel that it does', async () => {
   const W = await import('./src/warmth.js'), H = life.HOME, sim = (p) => ({ ...life.initialState(T0, 1337), t: T0, act: null, pos: p, weather: { kind: 'clear', tempC: 4, windKmh: 12 } }), out = { x: 0, z: 3 }, m = brain.emptyMind(T0), f = (s, mm) => W.feel(s, { ...m, ...mm }, T0).f, it = (name, o = {}) => ({ id: name, name, at: T0, ...o });
-  assert.ok(f(sim(out), { pack: [it('a leather cloak')] }) > f(sim(out), {}) + 2); assert.ok(f(sim(out), { pack: [it('a fur hood')] }) > f(sim(out), {})); const home = sim({ x: H.x, z: H.z }), mat = (n) => ({ out: [it(n, { x: H.x, z: H.z, home: true })] });
+  assert.ok(f(sim(out), { pack: [it('a leather cloak')] }) > f(sim(out), {}) + 2); assert.ok(f(sim(out), { pack: [it('a fur hood')] }) > f(sim(out), {})); const home = sim({ x: H.x, z: H.z }), mat = (n) => ({ out: [it(n, { ...life.homeSpot('bed'), home: true })] });
   assert.ok(f(home, mat('a flat mat of crisp oak leaves pressed')) > f(home, {}) + 1); assert.ok(Math.abs(f(home, mat('a loop of dry grass stems')) - f(home, {})) < 0.01, 'a loop of grass is not a bed');
   assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /do not feel the cold of the earth/);
 });
@@ -4842,4 +4842,19 @@ test('his reply takes a project on, the page is told, and what he let go of is n
   const r = await brain.think(sim, { ...base }, T, 3, {}, env()); assert.equal(P.openOnes(r.m).length, 1); assert.ok(r.m.events.some((e) => e.kind === 'project')); const pub = brain.publicState(r.sim, r.m, T).projects; assert.equal(pub[0].name, 'weave a reed mat to sit on'); assert.equal(pub[0].is, 'open');
   const { unfinished } = await import('./src/unfinished.js'), later = T + 80 * MIN; assert.equal(unfinished({ ...r.m, projects: undefined }, later).length, 1); assert.equal(unfinished(r.m, later).length, 0); assert.equal(unfinished(say(r.m, 'let go | no', later).m, later).length, 0);
   const pr = brain.buildPrompt(sim, base, T, 3, {}); assert.match(pr.system, /=== PROJECT ===  \(optional, and mostly left out/); assert.doesNotMatch(pr.system, /let go \| why/); assert.doesNotMatch(pr.user, /took on/);
+});
+test('bedding warms him only where he sleeps, he is told truly where it is, and he can lay it there himself', async () => {
+  const Bd = await import('./src/bedding.js'), W = await import('./src/warmth.js'), BL = await import('./src/belongings.js'), H = life.HOME, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'clear', tempC: 3, windKmh: 12 } };
+  const mat = { id: 'p24', name: 'a flat mat of crisp oak leaves pressed', at: T0, uses: 0, place: 'burrow', at2: 'in the burrow', leftAt: T0, ...life.homeSpot(1) }, drum = { id: 'p2', name: 'a small hand drum', at: T0, uses: 0, place: 'burrow', at2: 'in the burrow', leftAt: T0, ...life.homeSpot(2) }, m = { ...brain.emptyMind(T0), started: T0 - 1e6, warm: 60, out: [mat, drum] };
+  // up on the ledge it does nothing, and neither the game nor his own list says that it is on the floor
+  assert.equal(W.feel(sim, m, T0).why.bed, 0); assert.match(W.warmthLines(sim, m, T0).join(' '), /bare earth/); assert.doesNotMatch(W.warmthLines(sim, m, T0).join(' '), /mat|leaves|ledge|should|could/i);
+  assert.match(brain.homeLine(m), /On the ledge: a flat mat/); assert.doesNotMatch(brain.homeLine(m), /On the floor[^.]*mat/); assert.match(BL.whereAll(m, 8), /on the ledge in the burrow: \[p24\]/);
+  const reply = (where, why) => `=== THOUGHT ===\nMine.\n=== PLAN ===\nwait 5\n=== PUT DOWN ===\np24 | ${where} | ${why}\n=== END ===`, go = async (where, why, mm = m) => { net({ model: () => ({ status: 200, body: okBody(reply(where, why)) }) }); return (await brain.think(sim, mm, T0 + 1000, 3, {}, env())).m; };
+  for (const [w, y] of [['the burrow floor', 'to keep the cold out'], ['the burrow, where I sleep', 'softer'], ['the burrow', 'to lie on']]) { const o = await go(w, y), it = o.out.find((i) => i.id === 'p24'); assert.equal(Bd.whereIn(it), 'bed', w); assert.equal(o.out.length, 2); assert.ok(W.feel(sim, o, T0).why.bed > 1.5); assert.match(brain.homeLine(o), /where you sleep: a flat mat/); }
+  assert.equal(Bd.whereIn((await go('the burrow, up on the ledge', 'out of the way')).out.find((i) => i.id === 'p24')), 'ledge'); assert.equal(Bd.whereIn((await go('the hill', 'to sit on')).out.find((i) => i.id === 'p24')), 'ledge', 'it is not in his pack, so it goes nowhere else');
+  // or as something he tries; what is not soft is left where it was, and saying not to moves nothing
+  const lay = (intent, at = H) => Bd.whereIn(Bd.layTried(m, { ids: ['p24', 'p2'], intent }, { x: at.x, z: at.z }, T0).out.find((i) => i.id === 'p24'));
+  assert.equal(lay('lay the leaf mat on the floor where I sleep'), 'bed'); assert.equal(lay('move the mat from the ledge to the floor'), 'bed'); assert.equal(lay('press the mat with my hand'), 'ledge'); assert.equal(lay('put the mat down, but not on the floor'), 'ledge'); assert.equal(lay('lay the mat on the floor', { x: 0, z: 3 }), 'ledge', 'not from across the island');
+  assert.equal(Bd.whereIn(Bd.layTried(m, { ids: ['p2'], intent: 'put the drum on the floor' }, H, T0).out.find((i) => i.id === 'p2')), 'ledge');
+  const wet = { ...m, out: [{ ...mat, ...life.homeSpot('bed'), wet: 80 }] }; assert.equal(W.feel(sim, wet, T0).why.bed, 0, 'wet leaves are no bed');
 });

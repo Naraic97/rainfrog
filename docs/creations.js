@@ -1,18 +1,18 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzh';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzh';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzh';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzh';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzh';
-import { growth } from './growth.js?v=20261221zzzzzzzzh';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzh';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzh';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzh';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzh';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzh';
-import { air } from './breeze.js?v=20261221zzzzzzzzh';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzi';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzi';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzi';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzi';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzi';
+import { growth } from './growth.js?v=20261221zzzzzzzzi';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzi';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzi';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzi';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzi';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzi';
+import { air } from './breeze.js?v=20261221zzzzzzzzi';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -382,7 +382,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.up || 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot) ? JSON.stringify(o.model.rope || o.model.pot) : ''}|${o.x},${o.z}`;
+  const sig = (o) => `${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot) ? JSON.stringify(o.model.rope || o.model.pot) : ''}|${o.x},${o.z}`;
   const stance = makeStance(THREE);
   function syncSmall(list) {
     const ids = new Set(), spots = [];
@@ -396,7 +396,9 @@ export function makeCreations(scene) {
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
       g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!o.up && !Number(o.y) && !o.water && !o.art) stance.lean(g, hash(o.id) * 6.28, slopeAt(o.x, o.z, 0.2), 1); // it lies the way the ground does
-      scene.add(g); small.set(o.id, { g, sig: sig(o) });
+      let laid = 0;
+      if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat
+      scene.add(g); small.set(o.id, { g, sig: sig(o), laid });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
   }
@@ -430,7 +432,9 @@ export function makeCreations(scene) {
   }
   // everything small that can be seen just now, and where, so that it can be pointed at
   const lying = () => [...[...small].filter(([, s]) => s.g.visible).map(([id, s]) => ({ id: `item:${id}`, x: s.g.position.x, y: s.g.position.y + 0.12, z: s.g.position.z })), ...(held && held.g.visible ? [{ id: `item:${held.id}`, x: held.g.position.x, y: held.g.position.y + 0.12, z: held.g.position.z }] : []), ...[...onGround].map(([id, a]) => ({ id: `art:${id}`, x: a.g.position.x, y: a.g.position.y, z: a.g.position.z, r: 0.8 }))];
-  return { lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };
+  // how high what lies on the floor within reach of a spot comes, so that he can lie on it: 0 if the floor is bare there
+  const bedTop = (at) => { let top = 0; for (const [, s] of small) { if (!s.laid || !s.g.visible || Math.hypot(s.g.position.x - at.x, s.g.position.z - at.z) > 0.6) continue; top = Math.max(top, s.laid); } return top; };
+  return { bedTop, lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };
 }
 
 // ---------- visitors ----------
