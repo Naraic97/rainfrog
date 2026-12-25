@@ -1,8 +1,8 @@
 // The small live things: what is at the bug patch, and what has turned up somewhere else for a while. They are only
 // drawn here; what there is and where, which one he hunts and whether the snap lands comes from life.js (bugsAt, bugsOut, huntAt). When he hunts, the one he is after drifts in, or climbs a
 // stem, to where his tongue will reach, and is gone if it is caught.
-import { FLIES, BUGS, PLACES, standAt, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzzm';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzm';
+import { FLIES, BUGS, PLACES, standAt, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzzn';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzn';
 
 const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 const CROWD = 60;
