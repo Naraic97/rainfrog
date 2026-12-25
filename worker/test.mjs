@@ -855,7 +855,7 @@ test('when they meet they talk for real, the bond grows, interests move on, and 
   const sim = { ...life.initialState(t, 1337, []), act: { start: t, segs: [{ k: 'do', start: t, end: t + 7 * 60000, use: 'greet', visitor: v.id }] } };
   const talk = 'QUILL: I found a nest of old buttons in the ditch.\nFROG: Buttons! I have a jar of them on my bench.\nQUILL: Then I will bring you the shiny one.\nFROG: Thank you, Quill.\nQUILL: Do not get soppy.\nTOPIC: buttons and nests\nGIFT: a shiny blue button | It has a tiny scratch in the shape of a leaf.';
   const calls = net({ model: () => ({ status: 200, body: okBody(talk) }) });
-  let m = { ...brain.emptyMind(), started: t - 1000, quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 30, interests: [{ name: 'buttons', strength: 2, why: 'x', at: 1 }] }, interests: [{ name: 'buttons', strength: 3 }] };
+  let m = { ...brain.emptyMind(), started: t - 1000, quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 30, finds: [{ name: 'a shiny blue button', note: 'It is blue.', at: 1 }], interests: [{ name: 'buttons', strength: 2, why: 'x', at: 1 }] }, interests: [{ name: 'buttons', strength: 3 }] };
   const a = await quill.quillTalk(sim, m, t + 1000, env());
   assert.equal(a.quill.talks.length, 1);
   assert.equal(a.quill.talks[0].lines.length, 5);
@@ -2489,7 +2489,8 @@ test('quill looks back over his days: a journal, a plan, and sometimes he makes 
   const out = await quill.quillReflect(sim, base, NOON, env());
   assert.equal(out.quill.journal.length, 1);
   assert.equal(out.quill.plan.text, 'gather moss near the hedge');
-  assert.ok(out.workshop.items.some((i) => i.name === 'a moss bundle' && i.from === 'quill'));
+  assert.ok(!((out.workshop || {}).items || []).some((i) => i.name === 'a moss bundle'), 'thinking of it does not make it');
+  assert.equal(out.quill.making.name, 'a moss bundle'); assert.equal(out.quill.making.give, true); assert.deepEqual(out.quill.making.parts.map((p) => [p.kind, p.have]), [['moss', false]]);
   assert.equal(quill.quillPublic(out, NOON).quill.plan, 'gather moss near the hedge');
   assert.equal((await quill.quillReflect(sim, out, NOON + 60_000, env())).quill.journal.length, 1);
 });
@@ -5702,4 +5703,36 @@ test('a thing somebody leaves says on its card how it feels, and a long name end
 test('what is said of a thing beyond its plain name is seen on it: then its own drawing goes before the usual one', async () => {
   const { tellsMore, asMade } = await import('./src/telling.js'), S = await import('../docs/shapes.js'); assert.ok(tellsMore('stone rim', 'a pale scrape and a chipped notch where the flint struck it')); assert.ok(!tellsMore('a ring of dry grass', 'Twisted round and round.')); assert.ok(!tellsMore('a feather fan', 'Seven grey feathers.')); assert.ok(!tellsMore('a rubber duck', 'with a crack'));
   const parts = [{ shape: 'box', size: [0.3, 0.1, 0.2], pos: [0, 0.05, 0], mat: 'stone', color: '#888880' }], c = asMade({ kind: 'own', name: 'stone rim', desc: 'a notch in it', model: { v: 3, parts } }); assert.equal(c.model.since, 1); assert.equal(S.cleanModel(c.model).since, 1); assert.equal(asMade({ kind: 'own', name: 'stone rim', desc: 'flat', model: { v: 3, parts } }).model.since, undefined);
+});
+
+test('what Quill makes has to be fetched first, and comes off or not by what it is and what he has to do it with', async () => {
+  const L = await import('./src/quillife.js'), K = await import('./src/quillmake.js'), W = await import('./src/quillhome.js'), S = await import('./src/stock.js');
+  const T = T0, sim = life.initialState(T, 1337), base = { ...quill.emptyQuill(T), things: [{ name: 'a hawthorn wedge', note: 'a worn twig', at: 1, from: 'made', made: true }], did: [], fat: 60, farAt: T };
+  const idea = (name, of, how, note = '') => K.plan(base, { name, of, how, note }, T);
+  // what he says he will do decides it
+  assert.deepEqual([idea('a flat pad of moss', 'moss', 'press it down').way, idea('a pad', 'leaves', 'pile them', 'bound with grass').way, idea('a leaf cup', 'an oak leaf', 'fold it').way, idea('a peg', 'a stick', 'gnaw the end').way, idea('a flint-tipped stick', 'a stick, a flint, grass', 'push it on').way, idea('a ring', 'bramble', 'weave it round').way], ['press', 'tie', 'fold', 'gnaw', 'chip', 'tie']);
+  assert.equal(idea('a roof of bracken fronds', 'bracken', 'lay it'), null, 'a roof is built where it stands'); assert.equal(idea('a small idea', 'moonlight', 'think'), null); assert.ok(idea('a pad for the nest floor', 'moss', 'press it'));
+  assert.deepEqual(idea('a pinned pad', 'moss, the hawthorn wedge', 'press it').parts.map((p) => [p.kind || p.thing, p.have]), [['a hawthorn wedge', true], ['moss', false]]);
+  // tying never holds, whatever luck he has; pressing mostly does
+  for (const r of [0, 0.3, 0.99]) { const q = { ...base, making: { ...idea('a ring', 'bramble', 'weave it'), parts: [{ kind: 'sticks', word: 'bramble', have: true }] } }, a = K.attempt(q, T, () => r); assert.ok(!a.made && a.q.things.length === 1 && a.q.flops.length === 1 && !a.q.making); }
+  // one whole go of it: thought of, fetched, made, and the moss is gone from the wood
+  let m = { ...brain.emptyMind(), events: [], quill: { ...base, making: idea('a flat pad of moss', 'moss', 'press it down') } }; const had = S.leftOf(m, 'wood', 'moss').left;
+  assert.ok(L.choices(sim, m, m.quill, T, () => 0.5).includes('gather')); assert.ok(!L.choices(sim, m, m.quill, T, () => 0.5).includes('make'), 'he has nothing to make it of');
+  const go = (kind, r) => { const q = L.begin(m.quill, kind, sim, m.quill.did.length ? m.quill.did.at(-1).at + 1 : T, () => 0.5, m); m = L.deedStep(sim, { ...m, quill: q }, q.doing.end + 1, () => null, () => r); return q.doing; };
+  const d = go('gather', 0.1); assert.equal(d.where, 'wood'); assert.match(d.label, /moss/); assert.equal(S.leftOf(m, 'wood', 'moss').left, had - 1); assert.equal(m.stock['wood/moss'].saw, 1, 'the frog has not seen that'); assert.ok(L.choices(sim, m, m.quill, T, () => 0.5).includes('make'));
+  go('make', 0.1); assert.ok(m.quill.things.some((t) => t.name === 'a flat pad of moss' && t.of[0] === 'moss')); assert.ok(m.events.some((e) => e.label === 'Quill made a flat pad of moss')); assert.equal(m.quill.making, null);
+  // picked over, he goes without, and after a while lets it go
+  m = { ...m, stock: { 'wood/moss': { left: 3, at: T, saw: 1 } }, quill: { ...base, making: idea('a flat pad of moss', 'moss', 'press it down') } }; for (let i = 0; i < 3; i++) go('gather', 0.1); assert.equal(m.quill.making, null); assert.equal(m.stock['wood/moss'].left, 3); assert.match(m.quill.did.at(-1).came, /let the whole idea go/);
+  // his home is built of what is really there too, and what was to be tied only leans
+  const w = W.work({ built: [], idea: { use: 'sticks', kind: 'sticks', side: 'back', how: 'lashed with grass' } }, T, { fetch: () => true }, () => 0.5); assert.equal(w.q.built[0].how, ''); assert.match(w.came, /came undone/); assert.equal(W.work({ built: [], idea: { use: 'sticks', kind: 'sticks', side: 'back', how: '' } }, T, { fetch: () => false }, () => 0.5).q.built.length, 0);
+  // what he had from before stays his, and is not handed to the frog; and nobody comes upon a basket in the grass
+  const roof = { name: 'a roof of bracken fronds', note: 'bound together with a bramble thread', from: 'made', made: true }; assert.equal(K.canGive(roof), false); assert.equal(K.giftOf({ things: [roof] }), null); assert.ok(K.canGive({ name: 'a blue feather', from: 'found' }));
+  assert.ok(K.handmade('a little woven basket') && K.handmade('a bone needle', 'carved smooth')); assert.ok(!K.handmade('an acorn cup', 'smooth and brown') && !K.handmade('a stone with a hole', 'you can look through it') && !K.handmade('a smooth polished pebble'));
+  assert.ok(K.meansToTie('I will bind the sticks at the top with grass') && !K.meansToTie('carry the thin woven stalk-mat up to the nest'));
+});
+test('he only gives the frog what he really has', async () => {
+  let t = T0; while ((life.visitorAt(t, 1337) || {}).kind !== 'hedgehog') t += 5 * 60000; t += 3 * 60000; const v = life.visitorAt(t, 1337), sim = { ...life.initialState(t, 1337, []), act: { start: t, segs: [{ k: 'do', start: t, end: t + 7 * 60000, use: 'greet', visitor: v.id }] } };
+  net({ model: () => ({ status: 200, body: okBody('QUILL: Here.\nFROG: Oh!\nQUILL: Do not fuss.\nTOPIC: rope\nGIFT: a coil of strong rope | It is long.') }) });
+  const m = { ...brain.emptyMind(), quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 60, talks: [], things: [{ name: 'a blue feather', note: 'striped', from: 'found' }] } }, a = await quill.quillTalk(sim, m, t + 1000, env());
+  assert.equal(a.quill.talks.length, 1); assert.ok(!((a.workshop || {}).items || []).some((i) => /rope/.test(i.name))); assert.equal(a.quill.things.length, 1);
 });

@@ -12,6 +12,10 @@ export const STUFF = [
   { id: 'earth', re: /\b(earth|mud|soil|clay|dirt|turf|sand)\b/i, say: 'earth, kicked up backwards', holds: 1 },
   { id: 'leaves', re: /\b(leaf|leaves)\b/i, say: 'leaves', holds: 0 },
 ];
+// tying, weaving and sewing want fingers, and he has none: doing it, and how a thing is when somebody has done it
+export const TYING = /\b(?:(?:re)?t(?:ie|ies|ying)|bind(?:s|ing)?|lash(?:es|ing)?|weav(?:e|es|ing)|knot(?:s|ting)?|braid(?:s|ing)?|plait(?:s|ing)?|twin(?:e|es|ing)|sew(?:s|ing)?|stitch(?:es|ing)?|thread(?:s|ing)?|string(?:s|ing)?|loop(?:s|ing)?|knit(?:s|ting)?|fasten(?:s|ing)?)\b/i;
+export const TIED = /\b(?:tied|bound|lashed|woven|wove|knotted|braided|plaited|twined|sewn|stitched|threaded|strung|looped|knitted|fastened|cords?|twine|ropes?|strings?|baskets?|necklace|net|held (?:shut|together|on|fast|tight) (?:with|by))\b/i;
+export const needsHands = (text) => TYING.test(text || '') || TIED.test(text || '');
 const SIDES = [['over', /\b(over|roof|top|above|on it|across|cover)/i], ['inside', /\b(inside|in it|within|floor|bed|bottom|lining|middle|under)/i], ['front', /\b(front|door|doorway|entrance|way in|mouth|outside)/i], ['back', /\b(back|behind|rear)/i], ['left', /\bleft/i], ['right', /\bright/i]];
 const clean = (s, n) => String(s || '').replace(/[<>|`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 // cut at a whole word, and never in the middle of one
@@ -49,6 +53,7 @@ export function work(q, now, c = {}, rnd = Math.random) {
   if (!idea) return done('Stood and looked at it from three sides and went off without touching anything.');
   const st = STUFF.find((s) => s.id === idea.kind);
   if (!st) return done(`Went to look for ${idea.use} and there was none that he could shift.`);
+  if (c.fetch && !(st.id === 'earth' && c.frost) && !c.fetch(st.id, idea.use)) return done(`Went all over for ${idea.use} and there was none worth the carrying.`);
   const side = idea.side || ['back', 'left', 'right'][Math.floor(rnd() * 3)];
   if (st.id === 'leaves') return done(c.wet ? 'The leaves were sodden and slid about, and it is no thicker.' : 'Packed them in, and it is thicker than it was.', c.wet ? {} : { den: Math.min(6, (q.den || 1) + 1) });
   if (side === 'over') {
@@ -61,8 +66,9 @@ export function work(q, now, c = {}, rnd = Math.random) {
   const same = built.find((b) => b.kind === st.id && b.side === side);
   if (same && same.n >= 4) return done('There was no room for any more there. It rolled off and he left it.');
   if (!same && built.length >= MOST) return done('He walked all round it and there was nowhere left to put anything.');
-  if (same) { same.n += 1; same.at = now; if (idea.how) same.how = idea.how; } else built.push({ kind: st.id, use: idea.use, side, n: 1, how: idea.how, at: now });
+  const loose = needsHands(idea.how), how = loose ? '' : idea.how; // it is laid there and leans there; what was to be tied has come undone
+  if (same) { same.n += 1; same.at = now; if (how) same.how = how; } else built.push({ kind: st.id, use: idea.use, side, n: 1, how, at: now });
   const place = { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left side', right: 'on the right side' }[side];
-  return done(`Brought ${st.say} and worked it in ${place}. It stayed.`, { built });
+  return done(`Brought ${st.say} and worked it in ${place}. ${loose ? 'What he had meant to tie came undone, so it only leans there. It stayed.' : 'It stayed.'}`, { built });
 }
 export const homeLine = (q) => { const P = { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }; const b = q.built || []; return `Your home: ${(q.den || 1) > 4 ? 'a deep nest of dry leaves' : (q.den || 1) > 2 ? 'a good nest of dry leaves' : 'a thin nest of dry leaves'}${b.length ? `, with ${b.map((x) => `${x.use} ${P[x.side]}${x.n > 2 ? ' (plenty)' : ''}`).join(', ')}` : ', and nothing else'}.`; };
