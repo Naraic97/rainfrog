@@ -4,11 +4,11 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 3,
-   "why": "Three fresh ones by the hill, named by Quill. I want to see them from the grass side, and I have not tasted one.",
+   "why": "Three fresh ones by the hill. I have looked at them from the grass side now, and I still will not taste one until Quill says which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 125,
-   "mentions": 9,
+   "last": 126,
+   "mentions": 10,
    "history": [
     [
      117,
@@ -44,6 +44,10 @@
     ],
     [
      125,
+     3
+    ],
+    [
+     126,
      3
     ]
    ]
@@ -143,8 +147,8 @@
    "why": "The streaks marked the wet clay. I want to know whether they stay once the clay has set.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 125,
-   "mentions": 13,
+   "last": 126,
+   "mentions": 14,
    "history": [
     [
      113,
@@ -196,6 +200,322 @@
     ],
     [
      125,
+     2
+    ],
+    [
+     126,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 126,
+   "mentions": 7,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 2,
+   "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 126,
+   "mentions": 66,
+   "history": [
+    [
+     82,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     92,
+     2
+    ],
+    [
+     93,
+     2
+    ],
+    [
+     94,
+     2
+    ],
+    [
+     95,
+     2
+    ],
+    [
+     96,
+     2
+    ],
+    [
+     97,
+     2
+    ],
+    [
+     98,
+     2
+    ],
+    [
+     99,
+     2
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     101,
+     2
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     110,
+     2
+    ],
+    [
+     111,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     3
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure either yet.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 126,
+   "mentions": 18,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     126,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "christmas",
+   "name": "Christmas",
+   "strength": 2,
+   "why": "I know where the word came from, but not what the day is for. The radio children speak of it as already known.",
+   "first": 126,
+   "firstAt": "2026-12-25 10:26 UTC",
+   "last": 126,
+   "mentions": 1,
+   "history": [
+    [
+     126,
      2
     ]
    ]
@@ -368,294 +688,6 @@
     ],
     [
      125,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "strength": 2,
-   "why": "It comes to the water and watches me. I stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 124,
-   "mentions": 6,
-   "history": [
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 2,
-   "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 124,
-   "mentions": 65,
-   "history": [
-    [
-     81,
-     2
-    ],
-    [
-     82,
-     2
-    ],
-    [
-     83,
-     2
-    ],
-    [
-     84,
-     2
-    ],
-    [
-     85,
-     2
-    ],
-    [
-     86,
-     2
-    ],
-    [
-     87,
-     2
-    ],
-    [
-     88,
-     2
-    ],
-    [
-     89,
-     2
-    ],
-    [
-     90,
-     2
-    ],
-    [
-     91,
-     2
-    ],
-    [
-     92,
-     2
-    ],
-    [
-     93,
-     2
-    ],
-    [
-     94,
-     2
-    ],
-    [
-     95,
-     2
-    ],
-    [
-     96,
-     2
-    ],
-    [
-     97,
-     2
-    ],
-    [
-     98,
-     2
-    ],
-    [
-     99,
-     2
-    ],
-    [
-     100,
-     2
-    ],
-    [
-     101,
-     2
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     110,
-     2
-    ],
-    [
-     111,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     3
-    ],
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 122,
-   "mentions": 17,
-   "history": [
-    [
-     101,
-     3
-    ],
-    [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     122,
      2
     ]
    ]
@@ -2613,6 +2645,22 @@
    ]
   },
   {
+   "key": "matching light and shadow",
+   "name": "matching light and shadow",
+   "strength": 1,
+   "why": "The Kipling story says a creature can hide by matching light and shadow. I could look for this on the stream stones.",
+   "first": 126,
+   "firstAt": "2026-12-25 10:26 UTC",
+   "last": 126,
+   "mentions": 1,
+   "history": [
+    [
+     126,
+     1
+    ]
+   ]
+  },
+  {
    "key": "clay setting",
    "name": "clay setting",
    "strength": 1,
@@ -3839,14 +3887,19 @@
  ],
  "wants": [
   {
-   "text": "to look closely at the three violet mushrooms by the hill, from the grass side",
-   "first": 117,
-   "last": 125
+   "text": "to know what Christmas is for, from the cafe's pages",
+   "first": 126,
+   "last": 126
   },
   {
    "text": "to feel whether the charcoal streaks on the crude clay pot have set",
    "first": 119,
-   "last": 125
+   "last": 126
+  },
+  {
+   "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
+   "first": 126,
+   "last": 126
   }
  ],
  "pastWants": [
@@ -3944,6 +3997,11 @@
    "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
    "first": 112,
    "last": 119
+  },
+  {
+   "text": "to look closely at the three violet mushrooms by the hill, from the grass side",
+   "first": 117,
+   "last": 125
   }
  ]
 }

@@ -1,333 +1,6 @@
 {
  "events": [
   {
-   "t": 1798175747363.3677,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798175853344,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798175819363.3677,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798175913862,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798175891363.3677,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798175995194.3806,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798176029072.7686,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798176040884,
-   "kind": "make",
-   "label": "tried to tap the crude clay pot beside the ragged hole with the smooth flat stone, once, to hear whether the…",
-   "text": "He lifts the smooth flat stone and brings it down once on the firm, cool clay beside the ragged hole. It gives the same dull knock with no ring, and a few more grains crumble from the rim. He leans in at the hole and hears only the same flat hollowness inside, nothing that sings."
-  },
-  {
-   "t": 1798176040884,
-   "kind": "work",
-   "place": null,
-   "label": "working with the smooth flat stone and the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798176112884,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798176132884,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798176224443,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798176204884,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798176308715.013,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798176342593.401,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798176415579,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798176414593.401,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798176415579,
-   "kind": "workshop",
-   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
-   "text": null
-  },
-  {
-   "t": 1798176894593.401,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798176998424.4138,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798177032302.8018,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798177038142,
-   "kind": "make",
-   "label": "tried tap the crude clay pot beside the ragged hole with the smooth flat stone, to hear whether the clay has…",
-   "text": "He lifts the smooth flat stone and brings it down on the firm, cool clay beside the ragged hole, as he has done before. It gives the same dull knock with no ring, and a few more grains crumble from the rim. He leans in at the hole and hears only the same flat hollowness inside, nothing that sings."
-  },
-  {
-   "t": 1798177038142,
-   "kind": "work",
-   "place": null,
-   "label": "working with the smooth flat stone and the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798177110142,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798177130142,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798177222730,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798177202142,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The streaks are either set or still wet. Feeling tells me which.\""
-  },
-  {
-   "t": 1798177288886,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
-   "t": 1798177562142,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798177592346,
-   "kind": "workshop",
-   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
-   "text": null
-  },
-  {
-   "t": 1798177657127,
-   "kind": "work",
-   "place": null,
-   "label": "picking up crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798177657127,
-   "kind": "make",
-   "label": "picked up crude clay pot from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798177777127,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798177788844,
-   "kind": "make",
-   "label": "tried feel the charcoal streaks on the crude clay pot with my front feet, to see whether they have set firm…",
-   "text": "He lowers his front feet onto the crude clay pot and runs them slowly over its side and rim. The clay is firm and cool under his touch, with no dark streaks or grit of charcoal on it anywhere, only the chipped edge beside the ragged hole. It is still dull and unfired, the same as before."
-  },
-  {
-   "t": 1798177810958.013,
-   "kind": "work",
-   "place": null,
-   "label": "working with the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798177885624.6797,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798178188291.3464,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798178274169.7344,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep?"
-  },
-  {
-   "t": 1798178280169.7344,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798178474932.0352,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798178508083.681,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798178537350,
-   "kind": "make",
-   "label": "tried tap the crude clay pot beside the ragged hole with the smooth flat stone, and listen for a ring rather…",
-   "text": "He raises the smooth flat stone and brings it down once more on the firm, cool clay beside the ragged hole. It gives the same short, dull knock, and a few more grains break from the chipped rim. He leans in at the hole and hears only the same flat hollowness inside, with no note."
-  },
-  {
-   "t": 1798178808083.681,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798178841962.0688,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798178910200,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798178915958.4023,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798178977631,
-   "kind": "workshop",
-   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
-   "text": null
-  },
-  {
-   "t": 1798179042105,
-   "kind": "make",
-   "label": "tried tap the far side of the crude clay pot with the smooth flat stone, away from the chipped rim, and…",
-   "text": "He moves round to the far side of the crude clay pot, away from the chipped rim, and brings the smooth flat stone down once. It gives a dull, short knock with no ring, and only a faint pale scuff shows where the stone struck, with no grit coming away. The clay is still unfired and does not sing."
-  },
-  {
-   "t": 1798179042105,
-   "kind": "work",
-   "place": null,
-   "label": "working with the smooth flat stone and the crude clay pot",
-   "text": null
-  },
-  {
    "t": 1798179174335,
    "kind": "weather",
    "label": "it turned grey and overcast",
@@ -796,6 +469,322 @@
    "kind": "work",
    "place": null,
    "label": "looking closely at the three stout violet mushrooms",
+   "text": null
+  },
+  {
+   "t": 1798187234700,
+   "kind": "touch",
+   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
+   "text": null
+  },
+  {
+   "t": 1798187232876.8967,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798187300267,
+   "kind": "workshop",
+   "label": "Used flat stone to make a flat tapping stone. I push my belly against the flat stone and drag it out to the damp moss by the puddle, then wedge it flat with a pebble at each side. I tap its top with one front foot and it gives a dry tock, and I listen for the drops that will land on it when the rain comes.",
+   "text": "I feel pleased that the stone will have a voice of its own when the rain starts."
+  },
+  {
+   "t": 1798187727168.8013,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798187747168.8013,
+   "kind": "refused",
+   "text": "there is nothing called \"own clay drum\" to touch (things you can touch: calls chime, look-out cairn, a patch of unknown small plants, maybe g, clay face, stone rim, willow cutting, clay drum, clay drum)"
+  },
+  {
+   "t": 1798187747168.8013,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798187784036.8638,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the three violet mushrooms, from the grass side"
+  },
+  {
+   "t": 1798187930056,
+   "kind": "make",
+   "label": "set crude clay pot down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798187930056,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798187996625,
+   "kind": "folk",
+   "label": "the mouse with the nicked ear ran up a grass stem, which bent slowly over and set it down again",
+   "text": null
+  },
+  {
+   "t": 1798187996625,
+   "kind": "workshop",
+   "label": "Meant to use speaker to make a rain drum, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798188426936.527,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798188426936.527,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798188489896,
+   "kind": "browse",
+   "label": "read some more of The Fairy-Land of Science (7% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
+   "text": "Picking up where it left off: Can you picture tiny sunbeam-waves of light and heat travelling from the sun to the earth? Do you care to know how another strange fairy, 'Electricity,' flings the lightning across the sky and causes the rumbling thunder? Would you like to learn how the sun makes pictures of the world…"
+  },
+  {
+   "t": 1798188918237.6177,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798188926053,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (18% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: This daylight hunting is a perfect scandal.’ So they waited till dark, and then the Leopard heard something breathing sniffily in the starlight that fell all stripy through the branches, and he jumped at the noise, and it smelt like Zebra, and it felt like Zebra, and when he knocked it…"
+  },
+  {
+   "t": 1798189230715,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798189398237.6177,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798189418585,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "A creature can hide by matching the light and shadow where it stands, and the story makes me wonder whether my own skin does that for me. I am not sure yet, but it is a thing I could look for on the stream stones."
+  },
+  {
+   "t": 1798189418585,
+   "kind": "browse",
+   "label": "read about Christmas at the cafe (looked up “christmas”)",
+   "text": "Nativity The gospels of Luke and Matthew describe Jesus as being born in Bethlehem of Judea to the Virgin Mary. In the Gospel of Luke, Joseph and Mary travel from Nazareth to Bethlehem in order to be counted for a census, and Jesus is born there and placed in a manger. Angels proclaim him a savior for all people,…"
+  },
+  {
+   "t": 1798189702014.619,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798189727212,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (21% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: But they will never do it again, Best Beloved. They are quite contented as they are. I AM the Most Wise Baviaan, saying in most wise tones, ‘Let us melt into the landscape--just us two by our lones.’ People have come--in a carriage--calling. But Mummy is there.... Yes, I can go if you…"
+  },
+  {
+   "t": 1798190184991.745,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Zebra and Giraffe hid in the shadows, and the Leopard could not see them. Where do I hide best?\""
+  },
+  {
+   "t": 1798190544991.745,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798190593494,
+   "kind": "browse",
+   "label": "read about Christmas at the cafe (looked up “wikipedia: Christmas”)",
+   "text": "History === Early and medieval era === In the 2nd century the \"earliest church records\" indicate that \"Christians were remembering and celebrating the birth of the Lord\", an \"observance [that] sprang up organically from the authentic devotion of ordinary believers\"; although \"they did not agree upon a set date\".…"
+  },
+  {
+   "t": 1798190848768.7463,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798190902433,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (25% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: ocodile in these promiscuous parts?’ Then the Crocodile winked the other eye, and lifted half his tail out of the mud; and the Elephant’s Child stepped back most politely, because he did not wish to be spanked again. ‘Come hither, Little One,’ said the Crocodile. ‘Why do you ask such…"
+  },
+  {
+   "t": 1798191331745.8726,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798191363825.6665,
+   "kind": "refused",
+   "text": "you have done use:nook too often just now"
+  },
+  {
+   "t": 1798191363825.6665,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798191401276,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"
+  },
+  {
+   "t": 1798191649843,
+   "kind": "weathered",
+   "label": "noticed that a hard grey hoof off a dead tree in my pack is now dry and light",
+   "text": null
+  },
+  {
+   "t": 1798191665825.6665,
+   "kind": "go",
+   "place": "mirror",
+   "label": "having a look around at the hand mirror",
+   "text": null
+  },
+  {
+   "t": 1798191694197.2083,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798191711096.6426,
+   "kind": "play",
+   "place": null,
+   "label": "trying the clay drum",
+   "text": null
+  },
+  {
+   "t": 1798191838370,
+   "kind": "music",
+   "label": "tapped about on the clay drum to hear what it does",
+   "text": "It was too soft to ring. Your hands got in each other's way, and it never came out twice alike."
+  },
+  {
+   "t": 1798191812669.6426,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798191831002.082,
+   "kind": "explore",
+   "place": null,
+   "label": "stopping to look at the ground ahead",
+   "text": null
+  },
+  {
+   "t": 1798192196454.0747,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798192274708,
+   "kind": "browse",
+   "label": "read about Christmas at the cafe (looked up “wikipedia: Christmas”)",
+   "text": "History (carried on) In Italy, former Saturnalian traditions were attached to Advent. Around the 12th century, these traditions transferred again to the Twelve Days of Christmas (December 25 – January 5); a time that appears in the liturgical calendars as Christmastide or Twelve Holy Days. In 567 the Council of…"
+  },
+  {
+   "t": 1798192552492.365,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798192586073,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (28% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: ‘You couldn’t have done that with a mere-smear nose. Now how do you feel about being spanked again?’ ‘’Scuse me,’ said the Elephant’s Child, ‘but I should not like it at all.’ ‘How would you like to spank somebody?’ said the Bi-Coloured-Python-Rock-Snake. ‘I should like it very much…"
+  },
+  {
+   "t": 1798192647069,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The Elephant's Child got his trunk by asking the Crocodile questions, and then he used it for everything: fruit, grass, flies, and even spanking his families. It is funny, but I can see that a new thing can change how you handle the whole world."
+  },
+  {
+   "t": 1798193035469.4912,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798193082640,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (32% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: Off went the proud Kangaroo on his four little legs like a bunny. This, O Beloved of mine, ends the first part of the tale! He ran through the desert; he ran through the mountains; he ran through the salt-pans; he ran through the reed-beds; he ran through the blue gums; he ran through…"
+  },
+  {
+   "t": 1798193515469.4912,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"What will the Elephant's Child do with his trunk now that he has it?\""
+  },
+  {
+   "t": 1798193875469.4912,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798193886919,
+   "kind": "browse",
+   "label": "read some more of The Fairy-Land of Science (9% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
+   "text": "Picking up where it left off: Then you must understand what is meant by chemical attraction; and though I can explain this roughly here, you will have to make many interesting experiments before you will really learn to know this wonderful fairy power. If I dissolve sugar in water, though it disappears it still…"
+  },
+  {
+   "t": 1798194355469.4912,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
    "text": null
   }
  ]
