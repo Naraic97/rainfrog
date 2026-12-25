@@ -28,7 +28,7 @@ export const SPOTS = {
   cafe: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, nook: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 },
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
   stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, sands: { rain: 1, wind: 1.6, sun: 1.3 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 },
-  blackshore: { rain: 1, wind: 1.5, sun: 1.2 }, grove: { rain: 0.5, wind: 0.4, sun: 0.4, damp: true }, springs: { rain: 1, wind: 0.6, sun: 0.9, temp: 26, rh: 0.97 }, vents: { rain: 0.7, wind: 1.6, sun: 1, temp: 38, rh: 0.35 }, hollow: { rain: 0, wind: 0.15, sun: 0, temp: 17, rh: 0.6 },
+  blackshore: { rain: 1, wind: 1.5, sun: 1.2 }, grove: { rain: 0.5, wind: 0.4, sun: 0.4, damp: true }, springs: { rain: 1, wind: 0.6, sun: 0.9, temp: 26, rh: 0.97 }, vents: { rain: 0.7, wind: 1.6, sun: 1, temp: 38, rh: 0.35 }, hollow: { rain: 0, wind: 0.15, sun: 0, temp: 17, rh: 0.6 }, mounds: { rain: 1, wind: 1, sun: 1.2 },
   fire: { rain: 0.4, wind: 1.5, sun: 0, temp: 45, rh: 0.15 },
   lidded: { rain: 0, wind: 0, sun: 0, rh: 0.6 }, sweat: { rain: 0, wind: 0, sun: 0, rh: 0.985 }, // in a covered pot: dry things stay dry, and damp ones stew in their own damp
   pack: { rain: 0.04, wind: 0.4, sun: 0, body: 0.4 }, // on his back, closed: hard rain gets in a little, drizzle does not
@@ -117,7 +117,7 @@ export const wetOf = (item) => (Number.isFinite(item.wet) ? item.wet : startWet(
 export function weather1(item, air, hours) {
   if (item.tarred && (air.water || air.rain)) air = { ...air, water: false, ice: false, rain: 0, drying: air.drying || 0 }; // it runs off
   if (item.brew || item.sea) return item; // what is in a pot keeps its own time (brew.js, salt.js)
-  const k = kindOf(item.name), h = clamp(hours, 0, 12) * ISLAND_HOURS;
+  const k = item.tower ? { ...kindOf(item.name), rain: 16, soak: 9 } : kindOf(item.name), h = clamp(hours, 0, 12) * ISLAND_HOURS;
   let wet = wetOf(item); const grown = k.id === 'wood' ? dampOf(item) : null;
   const was = wet, n = { ...item }, set = new Set(item.marks || []);
   const thin = k.id === 'clay' && THIN.test(item.name || '');

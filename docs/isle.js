@@ -3,6 +3,7 @@
 import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzv';
 import { windy } from './breeze.js?v=20261221zzzzzzzzv';
 import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzv';
+import { addSolids } from './solid.js?v=20261221zzzzzzzzv';
 import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzv';
 import { heightAt, SEA_Y, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzv';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -86,6 +87,44 @@ function build(THREE, scene, sky) {
     const fr = [], kn = []; for (let i = 0; i < 17; i++) { const [cx, cy, cz, k] = crown[i % 5], a = i * 2.4, F = { x: x + cx + Math.cos(a) * 0.52 * k, y: y + cy - 0.28 * k - (i % 3) * 0.05, z: z + cz + Math.sin(a) * 0.52 * k }; if (i > 13) { F.x = x + Math.cos(a) * 0.9; F.z = z + Math.sin(a) * 0.9; F.y = heightAt(F.x, F.z) + 0.1; } fr.push({ ...F, sx: 1, sy: 1.15, sz: 1 }); for (let j = 0; j < 14; j++) { const b = j * 2.4, u = Math.acos(1 - (2 * (j + 0.5)) / 14); kn.push({ x: F.x + Math.cos(b) * Math.sin(u) * 0.115, y: F.y + Math.cos(u) * 0.13, z: F.z + Math.sin(b) * Math.sin(u) * 0.115, sx: 1 }); } } batch(new THREE.SphereGeometry(0.115, 12, 9), std(0xe8892b, { roughness: 0.6 }), fr); batch(new THREE.SphereGeometry(0.024, 6, 5), std(0xf4a944, { roughness: 0.6 }), kn); }
   // low red and green things that hold on between the stones
   { const blade = new THREE.ConeGeometry(0.035, 0.3, 4); blade.translate(0, 0.15, 0); batch(blade, std(0xffffff), ring(130, ISLE, 2, 12.5, (x, z, h) => (h < 0.02 || h > 1.1 || !clear(x, z, 1.4) || near(x, z, CONE) < 4.6 ? null : Array.from({ length: 9 }, (_, k) => ({ x, y: h, z, sx: 1, sy: 0.6 + rand() * 0.7, ry: k * 0.7, rx: 0.35 + (k % 3) * 0.33, c: pick([0x7d8f45, 0x9a5a3c, 0x8f4a3a, 0x6c8546]) }))))); }
+  // ---- the red towers: earth carried up a mouthful at a time, ribbed and knobbly, and one old one broken open ----
+  const T0 = P.mounds, outA = Math.atan2(T0.z - ISLE.z, T0.x - ISLE.x), trails = [];
+  {
+    // cut: how much of it is left standing (1 is all of it). Its foot is at 0 and it is one high and about one wide
+    const tower = (seed, cut = 1) => {
+      const g = new THREE.CylinderGeometry(1, 1, 1, 30, 26, true), p = g.attributes.position, c = new Float32Array(p.count * 3), k0 = new THREE.Color(), k1 = new THREE.Color(0x6e3a26);
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getY(i) + 0.5, a = Math.atan2(p.getZ(i), p.getX(i)), y = u * cut * (cut < 1 ? 1 - 0.22 * u * (1 + Math.sin(a * 2 + seed)) * 0.5 - 0.05 * u * Math.sin(a * 7) : 1);
+        const rib = 1 + 0.2 * (1 - y) * Math.sin(a * 5 + seed + y * 2) + 0.09 * Math.sin(a * 11 + y * 13 + seed) + 0.05 * Math.sin(y * 31 + a * 3), r = 0.46 * Math.pow(Math.max(0, 1 - y), 0.62) * rib + 0.12 * Math.pow(1 - y, 6);
+        p.setXYZ(i, Math.cos(a) * r + 0.07 * Math.sin(y * 3 + seed), y, Math.sin(a) * r + 0.05 * Math.sin(y * 4 + seed * 2)); k0.set(0xa85c3a).lerp(k1, 0.5 + 0.5 * Math.sin(a * 11 + y * 13 + seed)).multiplyScalar(0.82 + 0.25 * y); c.set([k0.r, k0.g, k0.b], i * 3);
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
+    };
+    const mudM = std(0xffffff, { vertexColors: true, side: THREE.DoubleSide }), holes = [], crumbs = [], pos = (a, r) => ({ x: T0.x + Math.cos(outA + a) * r, z: T0.z + Math.sin(outA + a) * r });
+    // the angles are counted from the way that looks out to sea, so the side he comes from is left open
+    const towers = [[0.1, 2.2, 2.7, 1.5, 1], [1.05, 2.5, 1.9, 1.25, 1], [-0.85, 2.35, 1.5, 1.05, 1], [1.95, 2.1, 0.8, 0.7, 1], [-1.75, 2.0, 1.75, 1.3, 0.5]].map(([a, r, h, w, cut], i) => {
+      const q0 = pos(a, r), y = heightAt(q0.x, q0.z) - 0.06, o = new THREE.Mesh(tower(i * 1.7 + 1, cut), mudM); o.position.set(q0.x, y, q0.z); o.scale.set(w, h, w); o.rotation.y = i * 1.3; o.castShadow = true; G.add(o);
+      if (cut === 1) for (let k = 0; k < 9; k++) { const u = 0.18 + ((k * 0.37) % 0.6), b = k * 2.4, rr = 0.46 * Math.pow(1 - u, 0.62) * w * 1.02; holes.push({ x: q0.x + Math.cos(b) * rr, y: y + u * h, z: q0.z + Math.sin(b) * rr, sx: 0.028 + rand() * 0.018 }); }
+      else { // the rooms inside the old one, and what has come off it
+        for (let k = 0; k < 14; k++) { const b = k * 2.4, rr = Math.sqrt(k / 14) * 0.3 * w; holes.push({ x: q0.x + Math.cos(b) * rr, y: y + h * cut * 0.66, z: q0.z + Math.sin(b) * rr, sx: 0.05 + rand() * 0.04, sy: 0.05 }); }
+        const floor = new THREE.Mesh(new THREE.CircleGeometry(0.4 * w, 20), std(0x7a4229)); floor.rotation.x = -Math.PI / 2; floor.position.set(q0.x, y + h * cut * 0.66, q0.z); G.add(floor);
+        for (let k = 0; k < 34; k++) { const b = rand() * 6.283, rr = 0.55 + rand() * 0.75, x = q0.x + Math.cos(b) * rr, z = q0.z + Math.sin(b) * rr; crumbs.push({ x, y: heightAt(x, z) + 0.02, z, sx: 0.25 + rand() * 0.7, sy: 0.25 + rand() * 0.4, sz: 0.3 + rand() * 0.6, rx: rand() * 3, ry: rand() * 6, c: pick([0xa85c3a, 0x8f4c30, 0xb56a45]) }); }
+      }
+      return { ...q0, w, h, cut };
+    });
+    batch(new THREE.SphereGeometry(1, 8, 6), std(0x24110b), holes); batch(new THREE.IcosahedronGeometry(0.13, 0), std(0xffffff, { flatShading: true }), crumbs);
+    // the covered tunnels, over the ground from each tower that is lived in
+    for (const [i, w] of towers.entries()) if (w.cut === 1) for (let k = 0; k < 2; k++) {
+      const a = Math.atan2(T0.z - w.z, T0.x - w.x) + (k ? 0.75 : -0.7) + i * 0.1, pts = Array.from({ length: 7 }, (_, j) => { const r = 0.42 * w.w + j * 0.27, b = a + Math.sin(j * 1.1 + i) * 0.16, x = w.x + Math.cos(b) * r, z = w.z + Math.sin(b) * r; return new THREE.Vector3(x, heightAt(x, z) + 0.012, z); });
+      const line = new THREE.CatmullRomCurve3(pts); G.add(new THREE.Mesh(new THREE.TubeGeometry(line, 26, 0.034, 6), std(0x96502f))); trails.push(line);
+    }
+    // dry yellow grass
+    const straw = new THREE.ConeGeometry(0.018, 0.52, 4); straw.translate(0, 0.26, 0); batch(straw, windy(std(0xffffff), { hang: 0.2 }), ring(60, T0, 1.5, 4.3, (x, z, h) => (h < 0.03 || towers.some((w) => near(x, z, w) < 0.62 * w.w) ? null : Array.from({ length: 8 }, (_, k) => ({ x: x + (rand() - 0.5) * 0.14, y: h, z: z + (rand() - 0.5) * 0.14, sx: 1, sy: 0.6 + rand() * 0.8, ry: k * 0.8, rx: 0.1 + rand() * 0.35, c: pick([0xc9b368, 0xb79c52, 0xd8c581, 0xa99a58]) })))));
+    addSolids(towers.map((w) => ({ x: w.x, z: w.z, r: 0.42 * w.w })));
+  }
+  // the pale ones, going up and down beside their tunnels
+  const PALE = 44, pale = new THREE.InstancedMesh(new THREE.SphereGeometry(0.02, 6, 5), std(0xf0e3c4, { roughness: 0.5 }), PALE), walk = new THREE.Vector3(), face = new THREE.Vector3(); pale.frustumCulled = false; G.add(pale);
+  const palesGo = (t) => { for (let i = 0; i < PALE; i++) { const c = trails[i % trails.length], back = i % 3 === 0, u0 = (t * (0.018 + (i % 5) * 0.003) + i * 0.618) % 1, u = back ? 1 - u0 : u0; c.getPointAt(u, walk); c.getTangentAt(u, face); const s0 = back ? -0.06 : 0.06, x = walk.x - face.z * s0, z = walk.z + face.x * s0; m.compose(v.set(x, heightAt(x, z) + 0.018, z), q.setFromEuler(e.set(0, Math.atan2(face.x, face.z), 0, 'YXZ')), s.set(0.75, 0.7, 1.7)); pale.setMatrixAt(i, m); } pale.instanceMatrix.needsUpdate = true; };
   // ---- the hollow: smooth black rock, open on one side ----
   const cave = new THREE.Group(); cave.position.set(HOLLOW.x, heightAt(HOLLOW.x, HOLLOW.z) - 0.12, HOLLOW.z); cave.rotation.y = -HOLLOW.open; G.add(cave); // along its own x is out of the mouth
   const shell = (R, wide) => { const g0 = new THREE.SphereGeometry(R, 44, 18, Math.PI + wide / 2, Math.PI * 2 - wide, 0, Math.PI / 2 + 0.06), p = g0.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.05 * Math.sin(x * 3.1 + y * 2) * Math.cos(z * 2.7) + 0.03 * Math.sin(y * 7 + x * 2); p.setXYZ(i, x * k, y * k * 1.06, z * k); } g0.computeVertexNormals(); return g0; };
@@ -104,6 +143,7 @@ function build(THREE, scene, sky) {
   const steam = steamOf(THREE, G, [...HOT_POOLS.map((h) => ({ x: h.x, y: 0.05, z: h.z, r: h.r, n: 5, v: 0.13, h: 2.1, s: 1.1 + h.r * 0.6, o: 0.55 })), { x: CONE.x, y: heightAt(CONE.x, CONE.z) + 0.2, z: CONE.z, r: 0.7, n: 9, v: 0.08, h: 5.6, s: 2.1, o: 0.6 }, ...[[-1.6, 1.5], [0.4, -2.3], [2.2, 0.7]].map(([x, z]) => ({ x: CONE.x + x, y: heightAt(CONE.x + x, CONE.z + z), z: CONE.z + z, r: 0.12, n: 4, v: 0.3, h: 1.5, s: 0.5, o: 0.42 }))]);
   return { G, update(t, frog, cam, day, wind) {
     steam(t, day, wind);
+    if (near(cam.x, cam.z, T0) < 14) palesGo(t);
     // with him inside, the near wall is left out so that he can be seen
     const inside = near(frog.x, frog.z, HOLLOW) < 2.5 || near(cam.x, cam.z, HOLLOW) < 3.2, front = Math.cos(Math.atan2(cam.z - HOLLOW.z, cam.x - HOLLOW.x) - HOLLOW.open) > 0.6; over.visible = !(inside && !front); [...lips, ...marks].forEach((l) => { l.visible = over.visible; });
     const at = spots[L.i]; if (L.u >= 1 && (near(frog.x, frog.z, at) < 2.6 || t - L.t0 > 45)) { L.from = at; L.i = (L.i + 1 + Math.floor(rand() * (spots.length - 1))) % spots.length; L.u = 0; L.t0 = t; }

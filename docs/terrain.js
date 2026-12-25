@@ -62,7 +62,7 @@ export const COLD_POOL = { x: PLACES.grove.x - 1.7, z: PLACES.grove.z - 1.5, r: 
 export function isleHeight(x, z) {
   const dx = x - ISLE.x, dz = z - ISLE.z, a = Math.atan2(dz, dx), r = Math.hypot(dx, dz) - 0.7 * Math.sin(a * 3 + 1) - 0.4 * Math.sin(a * 5 + 2.2);
   let h = 0.16 + 0.11 * Math.sin(x * 0.7 + 0.6) * Math.cos(z * 0.6) + 0.05 * Math.sin(x * 1.7 - z * 1.1);
-  for (const p of [PLACES.hollow, PLACES.springs, PLACES.grove]) h = h * smooth(1.6, 4, Math.hypot(x - p.x, z - p.z)) + 0.14 * (1 - smooth(1.6, 4, Math.hypot(x - p.x, z - p.z)));
+  for (const p of [PLACES.hollow, PLACES.springs, PLACES.grove, PLACES.mounds]) h = h * smooth(1.6, 4, Math.hypot(x - p.x, z - p.z)) + 0.14 * (1 - smooth(1.6, 4, Math.hypot(x - p.x, z - p.z)));
   const c = Math.hypot(x - CONE.x, z - CONE.z), up = 1 - smooth(CONE.rim, CONE.r, c); h += CONE.h * up - 1.25 * (1 - smooth(0.3, CONE.rim - 0.35, c));
   for (const p of HOT_POOLS) h -= 0.42 * (1 - smooth(p.r * 0.35, p.r + 0.15, Math.hypot(x - p.x, z - p.z)));
   h -= 0.4 * (1 - smooth(COLD_POOL.r * 0.3, COLD_POOL.r + 0.12, Math.hypot(x - COLD_POOL.x, z - COLD_POOL.z)));
