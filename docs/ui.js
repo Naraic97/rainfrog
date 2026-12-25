@@ -1,5 +1,6 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
+import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzi';
 import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzzi';
 import { makeSound } from './sound.js?v=20261221zzzzzzzzzzi';
 import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzzi';
@@ -153,7 +154,8 @@ function renderInterests() { view.replaceChildren(); renderInterestsTab(view, da
 // ---------- the Mind tab: how it feels, what it needs most, what it is up to ----------
 let lastStatus = null;
 const FIXES = { belly: 'the bug patch', rest: 'the burrow, or a nap', social: 'the mailbox, the hand mirror, or a visitor', curiosity: 'the cafe or the hill', comfort: 'the puddle', water: 'the puddle or the stream', warm: 'the burrow, or a fire' };
-const NEED_WORDS = { belly: 'hunger', rest: 'tiredness', social: 'loneliness', curiosity: 'boredom', comfort: 'comfort', water: 'thirst', warm: 'warmth' };
+const NEED_WORDS = { belly: 'belly', rest: 'rest', social: 'social', curiosity: 'curiosity', comfort: 'comfort', water: 'water', warm: 'warmth' }; // a full bar is a good thing, so each is named for what he has and not for what he lacks
+const LOW_WORDS = { belly: 'food in his belly', social: 'company' };
 const meter = (pct, color) => { const o = el('div', 'meter'); const f = el('i'); f.style.width = Math.max(2, Math.min(100, pct)) + '%'; f.style.background = color; o.append(f); return o; };
 const hoursWords = (h) => (h < 1 ? 'under an hour' : h < 10 ? `about ${Math.round(h)} h` : `${Math.round(h)} h`);
 function renderMind() {
@@ -184,7 +186,7 @@ function renderMind() {
     const r = el('div', 'mrow');
     r.append(el('span', '', `${i + 1}. ${NEED_WORDS[n]}`), meter(v, v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f'), el('b', '', `${Math.round(v)}`));
     pri.append(r);
-    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : `${v < 40 ? 'His first priority' : 'Next to run low'}: ${NEED_WORDS[n]}, empty in ${hoursWords(hrs)} if ignored. He would head for ${FIXES[n]}.`));
+    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : `${v < 40 ? 'His first priority' : 'Next to run low'}: ${LOW_WORDS[n] || NEED_WORDS[n]}, all used up in ${hoursWords(hrs)} if ignored. He would head for ${FIXES[n]}.`));
   });
   view.append(pri);
 
@@ -193,7 +195,7 @@ function renderMind() {
   const now = el('div', 'entry');
   now.append(el('h2', '', 'RIGHT NOW'), el('p', '', lastStatus.label));
   const t = (L.thoughts || []).at(-1);
-  if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`));
+  if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`)); { const b = bodyFirst(L.sim, t); if (b) now.append(el('p', 'quiet', b)); }
   if (lastStatus && lastStatus.sleeping && L.dream && L.dream.text) now.append(el('p', 'q', `Dreaming: “${L.dream.text}”`));
   if (q.length) now.append(el('p', '', 'Plan: ' + planLine(q.slice(0, 5))));
   else now.append(el('p', 'quiet', 'Nothing planned. He is following his instincts and needs.'));
@@ -282,7 +284,7 @@ const cap1 = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.
 const paged = (name, band, parts) => [name, () => page(view, el, name, band, parts)];
 const TABS = [
   ['Journey', () => renderJourney(view, live, data, lastStatus, el, ago, () => button.click())],
-  paged('Mind', () => { const t = ((live && live.thoughts) || []).at(-1); return [lastStatus ? `${cap1(lastStatus.label)}, feeling ${lastStatus.mood}` : 'His mind', t ? `“${clip(t.text, 220)}” (${ago(t.at)})` : '']; }, [
+  paged('Mind', () => { const t = ((live && live.thoughts) || []).at(-1); return [lastStatus ? `${cap1(lastStatus.label)}, feeling ${lastStatus.mood}` : 'His mind', t ? `“${clip(t.text, 220)}” (${ago(t.at)})${bodyFirst(live && live.sim, t) ? `. ${bodyFirst(live.sim, t)}` : ''}` : '']; }, [
     ['How he is', renderMind, /^(HOW HE FEELS|WHAT HE NEEDS MOST|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|WHAT HE THINKS OF HIS FOOD|DREAMS)$/], ['Skills', skillsPart, null, 'full'], ['Interests', renderInterests, null, 'full'], ['His things', () => renderThings(view, live || {}, el, () => show(current)), null, 'full'], ['Materials', renderMind, /^(WHAT HE HAS DONE AT THE BENCH|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading', renderMind, /^(READING|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
   paged('Quill', () => { const Q = live && live.quill; return Q ? [`${Q.name} is ${Q.activity || 'somewhere in the hedgerow'}`, `He and ${(live && live.name) || 'the frog'} ${Q.stage}. A hedgehog with a life of his own.`] : ['Quill', '']; }, [
     ['Lately', quillTab, /^(WHAT HE HAS BEEN UP TO|WHAT QUILL MEANS TO DO|WHAT HE HAS BEEN THINKING|QUILL'S JOURNAL)$/], ['The two of them', quillTab, /^(FRIENDSHIP|WHAT THEY HAVE SAID TO EACH OTHER)$/], ['What he likes', quillTab, /^(WHAT HE IS INTO|WHAT HE HAS WATCHED|WHAT QUILL KEEPS|WHAT QUILL READ)$/], ['Talk to him', quillTab, /^(TALK TO|LEAVE SOMETHING FOR)/]]),
@@ -387,6 +389,7 @@ function showMind() {
     const next = planLine(q.slice(0, 3));
     const did = (live.events || []).filter((e) => e.kind === 'make' && e.label && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label);
     if (did.length) mindEl.append(el('small', '', `then he ${did.slice(0, 2).join(', and ')}`)); // what came of the thought, so it does not read as if it were still to do
+    { const b = bodyFirst(live.sim, t); if (b) mindEl.append(el('small', '', b)); }
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next ? ' · next: ' + next : ''}`));
   } else mindEl.append(el('small', '', 'no thoughts yet, he is just getting on with things'));
   renderQuillCard(document.getElementById('qcard'), live, el, ago, () => { if (!panel.classList.contains('open')) button.click(); show(TABS.findIndex((x) => x[0] === 'Quill')); });

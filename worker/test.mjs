@@ -5972,3 +5972,53 @@ test('nothing in his home goes into the ledge, the wall or what is next to it', 
   all.slice(0, 4).forEach((g) => { assert.ok(far(g) < H.r - 0.2, `${far(g)}`); assert.ok(g.position.distanceTo(new THREE.Vector3(H.x, g.position.y, H.z)) > 1.5); }); assert.ok(far(all[4]) < H.r - 0.8);
   assert.ok(all[0].position.distanceTo(all[1].position) > 1.05);
 });
+
+const DAYTIME = Array.from({ length: 48 }, (_, i) => T0 + i * 900_000).find((t) => life.daylight(t) > 0.8 && life.daylight(t + 3600_000) > 0.8);
+test('he does what he has just thought: a new plan turns him from where he was going, and he knows where that was', async () => {
+  const T0 = DAYTIME;
+  const F = await import('./src/following.js'), N = life.PLACES.nook; let sim = { ...life.initialState(T0), pos: { x: N.x, z: N.z }, abilities: ['cafe', 'library', 'longer_plans'], queue: [{ a: 'use', place: 'burrow' }, { a: 'go', place: 'pond' }], needs: { belly: 70, rest: 69, social: 80, curiosity: 80, comfort: 80 } };
+  sim = life.advance(sim, T0 + 5000).state; assert.equal(life.pose(sim, T0 + 5000).mode, 'walk'); const now = T0 + 5000, m = { ...brain.emptyMind(T0), warm: 44 };
+  const said = brain.buildPrompt(sim, m, now, 9, {}, env()).user; assert.match(said, /on the way to something, and not there yet: napping in the burrow/); assert.equal(F.doingLines({ ...sim, act: { ...sim.act, kind: 'sleep' } }, now).length, 1); assert.match(said, /What you had meant to do after that: going to the pond/i);
+  const plan = async (steps, s = sim, mm = m, at = now) => { net({ model: () => ({ status: 200, body: okBody(reply('I will do that.', steps)) }) }); return brain.think(s, mm, at, 9, {}, env()); };
+  const turned = await plan('go hill\nuse burrow'); assert.equal(turned.sim.act, null, 'he does not first go and nap'); const after = life.advance(turned.sim, now + 2000).state; assert.equal(after.act.place, 'hill'); assert.ok(Math.hypot(turned.sim.pos.x - life.pose(sim, now).x, turned.sim.pos.z - life.pose(sim, now).z) < 0.01, 'from where he stands');
+  const kept = await plan('use burrow\ngo hill'); assert.equal(kept.sim.act.place, 'burrow'); assert.deepEqual(kept.sim.queue.map((q) => q.place), ['hill'], 'and not a second nap after the first');
+  const none = await plan(''); assert.equal(none.sim.act.place, 'burrow'); assert.equal(none.sim.queue.length, 1);
+  // what his body or his hands are at is not dropped for a thought
+  for (const act of [{ ...sim.act, why: 'belly' }, { ...sim.act, kind: 'work' }, { ...sim.act, segs: sim.act.segs.map((s) => ({ ...s, hold: 'h1' })) }]) { const s = { ...sim, act }; assert.equal(F.follow(s, { ...s, queue: [{ a: 'go', place: 'hill' }] }, now).act, act); }
+  // dozing he makes no plans, but a note brings him round, and then he gets up for what he decides
+  const dozes = life.advance(sim, T0 + 5 * 60_000).state, at = T0 + 5 * 60_000, cfg = { maxPerDay: 99 }, idle = { ...m, nextThinkAt: 0, day: '', thoughts: [] }; assert.equal(life.pose(dozes, at).use, 'nap'); assert.equal(brain.shouldThink({ ...dozes, queue: [] }, idle, at, cfg), false);
+  assert.equal(brain.shouldThink({ ...dozes, queue: [] }, { ...idle, gifts: [{ id: 'g', at, text: 'hello', seenAt: null }] }, at, cfg), true); assert.equal((await plan('go hill', dozes, idle, at)).sim.act, null);
+  assert.equal((await plan('go hill')).m.thoughts.at(-1).where, F.whereAt(sim, now) || undefined);
+});
+
+test('when his body goes first the page says why, and he is told so', async () => {
+  const { bodyFirst } = await import('../docs/bodyfirst.js'), F = await import('./src/following.js'); const s0 = { ...life.initialState(T0), queue: [{ a: 'go', place: 'hill' }], needs: { belly: 12, rest: 80, social: 80, curiosity: 80, comfort: 80 } }, s = life.advance(s0, T0 + 1000).state;
+  assert.equal(s.act.why, 'belly'); assert.match(bodyFirst(s, { at: T0 - 1000 }), /too hungry to wait/); assert.equal(bodyFirst(s, { at: T0 + 500 }), '', 'a thought he had since then knows of it'); assert.match(F.doingLines(s, T0 + 1000).join(' '), /too hungry to put it off/);
+  const own = life.advance({ ...s0, needs: { ...s0.needs, belly: 80 } }, T0 + 1000).state; assert.equal(own.act.why, undefined); assert.equal(bodyFirst(own, { at: T0 - 1000 }), '');
+  const cold = life.advance({ ...s0, needs: { ...s0.needs, belly: 80 }, queue: [{ a: 'go', place: 'burrow', why: 'cold' }] }, T0 + 1000).state; assert.match(bodyFirst(cold, { at: T0 - 1000 }), /cold enough to shiver/);
+});
+
+test('the book he names is the book he gets, even when he is sitting with another, and the page says which is next', async () => {
+  const BS = await import('./src/bookshelf.js'), MIN = 60_000, S = { title: 'Shelters, Shacks and Shanties', next: 9, far: 22, done: false, at: T0 - 60 * MIN, eager: false, soFar: 'It tells how a sod house is built, with growing grass on the roof.' }, C = { title: 'The Book of Camp-Lore and Woodcraft', next: 5, far: 4, done: false, at: T0 - 90 * MIN, eager: true, soFar: 'Fires and packs.' };
+  const { GIFT_BOOKS } = await import('../engine/books.mjs'), id = (t) => String(GIFT_BOOKS.find((b) => b.title === t).id), si = id(S.title), ci = id(C.title), base = { ...brain.emptyMind(T0), out: [S, C].map((b, i) => ({ id: `p${i + 1}`, name: `a book called ${b.title}`, place: 'nook', x: life.PLACES.nook.x, z: life.PLACES.nook.z })), reading: { [si]: S, [ci]: { ...C, at: T0 - 30 * MIN } } }, th = (text, at) => ({ at, text, plan: [] });
+  assert.equal(BS.wanted({ ...base, thoughts: [th('My mind keeps going back to the sod house with grass on its roof. I will go to the cafe and read on from where I stopped.', T0 - 9 * MIN)] }, T0).title, S.title, 'no title, but plain enough');
+  assert.equal(BS.wanted({ ...base, thoughts: [th('I will read on from where I stopped.', T0 - 9 * MIN)] }, T0).title, C.title, 'nothing to go by: the last one he had open');
+  assert.equal(BS.wanted({ ...base, thoughts: [th('I will go and look at the pond.', T0 - 9 * MIN)] }, T0), null);
+  // he sits with one, and thinks of the other
+  const N = life.PLACES.nook, act = { kind: 'use', place: 'nook', start: T0, end: T0 + 8 * MIN, segs: [{ k: 'do', start: T0, end: T0 + 8 * MIN, at: { x: N.x, z: N.z }, planned: 8 * MIN, use: 'readbook', doing: 'reading a book in the cafe' }], intent: { a: 'use', place: 'nook' } }, sim = { ...life.initialState(T0), pos: { x: N.x, z: N.z }, abilities: ['cafe', 'library'], act, t: T0 };
+  const asked = [], open = async (topic) => { asked.push(topic); const shelters = /Shelters/.test(topic); return { source: 'library', title: topic, extract: 'A long page of words about it.', book: { id: shelters ? si : ci, title: shelters ? S.title : C.title, next: 99, far: 23, done: false } }; };
+  let m = await brain.browseStep(sim, { ...base, warm: 70 }, T0 + 1000, open); m = { ...m, browsing: { ...m.browsing, book: { id: ci, title: C.title, next: 6 }, title: C.title }, reading: { ...base.reading, [ci]: { ...C, at: T0 + 1000 } }, thoughts: [th('I will take Shelters, Shacks and Shanties down and read on from where I stopped.', T0 + 5 * MIN)] };
+  assert.equal(BS.changedTo(m, act, T0 + 6 * MIN).title, S.title); assert.equal(BS.nextBook(m, T0 + 6 * MIN), si);
+  const e = await BS.readEnd(sim, m, T0 + 7 * MIN, env(), async () => ({ text: 'SO FAR: Fires.\nKEEP: none\nWONDER: none\nFEEL: fine\nON: no' }), brain.addLesson); assert.ok(e.m.browsing.turn, 'done with that one, he stays for the one he named');
+  asked.length = 0; const m2 = await brain.browseStep(e.sim, e.m, T0 + 7 * MIN + 30_000, open); assert.match(asked[0], /Shelters/); assert.equal(BS.nextBook(m2, T0 + 8 * MIN), null, 'it is open now'); assert.equal(BS.changedTo(m2, act, T0 + 9 * MIN), null);
+  assert.equal(brain.publicState(sim, m, T0 + 6 * MIN).reading.filter((b) => b.upNext).map((b) => b.title).join(), S.title);
+  assert.match(brain.buildPrompt({ ...sim, bookRest: T0 + 30 * MIN }, m, T0 + MIN, 9, {}, env()).user, /- nook \([^)]*\)[^\n]*tired of small print/);
+});
+
+test('a thought keeps where it was had and the note it answered, so the cafe roof does not turn into the burrow roof', async () => {
+  const F = await import('./src/following.js'), MIN = 60_000, note = { id: 'n', at: T0 - 30 * MIN, text: 'Are you ever going to make a roof for the cafe? The rain is coming in', seenAt: T0 - 28 * MIN };
+  const t1 = { at: note.seenAt, text: 'There is a roof over me. I will look for the gap.', where: 'in the cafe' }, later = [1, 2, 3].map((i) => ({ at: T0 - i * MIN, text: `I will look along the roof edges for where the rain gets in, ${i}.` })).reverse(), m = { ...brain.emptyMind(T0), gifts: [note], thoughts: [t1] };
+  assert.match(brain.buildPrompt(life.initialState(T0), m, T0, 9, {}, env()).user, /- \(in the cafe, after a note that said “Are you ever going to make a roof for the cafe\?[^”]*”\) There is a roof over me/);
+  assert.deepEqual(F.noteAgain(m, T0), [], 'it is there already'); assert.match(F.noteAgain({ ...m, thoughts: [t1, ...later] }, T0)[0], /Its own words were: “Are you ever going to make a roof for the cafe/);
+  assert.deepEqual(F.noteAgain({ ...m, thoughts: [t1, ...later.map((t) => ({ ...t, text: 'The pond is quiet.' }))] }, T0), []);
+});

@@ -63,6 +63,7 @@ import { sceneryPublic } from './scenerycards.js';
 import { noticeLines, upNow } from './notice.js';
 import { dialWish } from './spots.js';
 import { roundLines } from './clayround.js';
+import { doingLines, follow, noteAgain, thoughtHead, whereAt } from './following.js';
 import * as tunes from './tunes.js';
 import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
@@ -102,7 +103,7 @@ import { roomOf } from './sewing.js';
 import { nettlesUp } from '../../docs/nettles.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
-import { wanted, shelve, shelfLines, atHand, bookTrip, justShut, satBefore } from './bookshelf.js';
+import { wanted, shelve, shelfLines, atHand, bookTrip, justShut, satBefore, changedTo, nextBook } from './bookshelf.js';
 import { campLines } from './quillcamp.js';
 import * as crossing from './crossing.js';
 import * as minerals from './minerals.js';
@@ -533,7 +534,7 @@ export function shouldThink(sim, m, now, cfg) {
   const day = dayOf(now);
   const used = m.day === day ? m.thinksToday : 0;
   if (used >= cfg.maxPerDay) return false;
-  if (life.pose(sim, now).sleeping) return false;
+  { const p = life.pose(sim, now); if (p.sleeping) return false; if ((p.use === 'nap' || (sim.act && sim.act.kind === 'sleep')) && !unseen(m).length && !heron.alarmed(m, now)) return false; } // dozing, or on his way to bed, he makes no plans
   // a note left for it is worth reacting to soon, even in the middle of a plan
   if (unseen(m).length && now >= (m.nextGiftThinkAt || 0)) return true;
   if (justShut(m, now)) return true; // he looks up from a long read, and thinks what he will do now
@@ -627,6 +628,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== END ===',
   ].join('\n');
   const parts = [mind.describeBody(sim, m.events, wake, now)];
+  parts.push(...doingLines(sim, now));
   parts.push(skillLine);
   if (memory.interests && (memory.interests.interests || []).length) {
     const last = Math.max(...memory.interests.interests.map((i) => i.last || 0));
@@ -717,7 +719,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of settledLines(sim, m, now)) parts.push(l);
   for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now)]) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
-  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
+  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${thoughtHead(m, t)}${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
+  if (!fog) parts.push(...noteAgain(m, now));
   parts.push(whereAll(m, roomOf(m)));
   return { system, user: parts.join('\n\n') };
 }
@@ -1201,7 +1204,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     // He has a few on the go, as readers do: after two sittings running with one he is as likely to take down another as to go on with it
     const got = (b) => (b && atHand(m, b.id) ? b : null), open = Object.entries(m.reading || {}).filter(([id, b]) => b && !b.done && b.title && atHand(m, id)).map(([, b]) => b).sort((a, b) => (b.at || 0) - (a.at || 0)), sat = (m.browsed || []).filter((b) => /^\s*library\s*:/i.test(b.topic || '')).slice(-2), tired = open[0] && sat.length === 2 && sat.every((b) => String(b.title || '').startsWith(open[0].title)) && life.rnd(sim.seed || 1, act.start, 733) < 0.7;
     const had = Object.values(m.reading || {}).map((b) => b.title), other = tired ? open[1] || [...spines(now), ...spines(now + 12 * 3600_000), ...spines(now + 24 * 3600_000)].find((b) => !had.includes(b.title)) : null, midway = other || open[0];
-    const named = turn ? `library: ${turn.title}` : fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
+    const other2 = turn ? got(changedTo(m, act, now)) : null, named = turn ? `library: ${(other2 || turn).title}` : fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
     const said = named ? null : wanted(m, now), mine = named ? null : got(said) || got(present.unread(m)); // what he said he wanted to read, and if he did not say, a book of his own that he has not opened yet
     topic = named || (mine ? `library: ${mine.title}` : midway ? `library: ${midway.title}` : `library: ${fresh && bookFor(mind.parseSource(fresh).q) ? mind.parseSource(fresh).q : bookFor(fromInterest || '') ? fromInterest : spines(now)[0].title}`);
   } else if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`; // wanting to hear something sends it to the listening booth
@@ -1820,7 +1823,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: mind.clip(x, 200).replace(/"/g, "'") })), ...(next.queue || [])];
   }
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
-  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => (i.was || (/^feel:/.test(i.hold || '') ? 'touch' : i.a)) + (i.place ? ' ' + i.place : '')), model: res.model }].slice(-KEEP_THOUGHTS);
+  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => (i.was || (/^feel:/.test(i.hold || '') ? 'touch' : i.a)) + (i.place ? ' ' + i.place : '')), model: res.model, ...(whereAt(sim, now) ? { where: whereAt(sim, now) } : {}) }].slice(-KEEP_THOUGHTS);
   let events = m.events;
   const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
   let name = m.name;
@@ -2136,7 +2139,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // the bird: he drops whatever he was at and does what he has just decided. If it got hold of him, his legs have decided already
   const free = (x) => { const p = life.pose(sim, now); return { ...x, act: null, pos: { x: p.x, z: p.z } }; };
   if (alarmedNow && m.heron && m.heron.alarm && m.heron.alarm.n === alarmN) m = heron.answered(m); // unless something new has just happened, which wants a thought of its own
-  return { sim: fled ? { ...fled, needs: next.needs } : alarmedNow && (r.intents.length || r.try) ? free(next) : upAndAt ? upNow(next, now, ['workbench']) : next, m: { ...m, ...(dial ? { dial } : {}), ...btn, hands, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, ...(r.tries && r.tries.length ? { tryNext: r.tries.slice(1), tryNextAt: now } : {}), out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
+  return { sim: fled ? { ...fled, needs: next.needs } : alarmedNow && (r.intents.length || r.try) ? free(next) : upAndAt ? upNow(r.intents.length ? follow(sim, next, now) : next, now, ['workbench']) : r.intents.length ? follow(sim, next, now) : next, m: { ...m, ...(dial ? { dial } : {}), ...btn, hands, ...(shelfed ? { workshop: shelfed } : {}), ...tasteNow, newPlace: m.newPlace ? { ...m.newPlace, thought: true } : null, cameAcross: m.cameAcross ? { ...m.cameAcross, thought: true } : null, ...(r.tries && r.tries.length ? { tryNext: r.tries.slice(1), tryNextAt: now } : {}), out, pendingDraw, pendingTry, placeMarks, pack, packNext, gatherAt, strikeAt, twistAt, tryAt, tries, lab: labNow, codeAt, browsed: browsedNow, browsing: browsingNow, lastProblems: shownProblems, lastProblemsAt: shownProblems.length ? now : m.lastProblemsAt || 0, wishes, lastWishAt: wm.lastWishAt, pendingLookup, events, name, interests, creations, lastMakeAt, gifts, day, thinksToday: used, thoughts, lastError: null, lastModel: res.model, nextThinkAt: now + cfg.every * 60_000, nextGiftThinkAt: now + 2 * 60_000 }, interests: r.interests, problems };
 }
 
 // what the page and the wake can read
@@ -2152,7 +2155,7 @@ export function publicState(sim, m, now) {
     granted: m.granted || [], parcel: m.presentAt || null,
     browsing: m.browsing ? { ...m.browsing, before: undefined } : null,
     browsed: (m.browsed || []).slice(-10), read: (m.read || []).map((r) => ({ title: r.title, at: r.at, times: r.times })),
-    reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
+    reading: Object.entries(m.reading || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 6).map(([id, b]) => { const up = nextBook(m, now); return id === up ? { ...b, upNext: true } : up && b.eager ? { ...b, later: true } : b; }),
     heard: (m.heard || []).slice(-6),
     wishes: realWishes(m.wishes).slice(-8),
     health: { ...(m.health || {}), triesToday: (m.tries || []).filter((t) => t && t.t && new Date(t.t).toISOString().slice(0, 10) === dayNow()).length, triesKept: (m.tries || []).length },

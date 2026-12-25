@@ -1207,7 +1207,7 @@ function startNext(s, events) {
     const inst = instinct(s);
     if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${inst.intent.a === 'greet' ? 'whoever had come by' : PLACES[inst.intent.place].name} before carrying on` });
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
-    act = buildAct(s, intent);
+    act = buildAct(s, intent); if (inst || intent.why) act.why = inst ? inst.need : intent.why; // it was his body that sent him, and not his plan
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }

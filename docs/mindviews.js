@@ -5,7 +5,7 @@ const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) retu
 // one book: how far he is, how he feels about it and what stood out last, and the rest of what he keeps of it opened with a press
 export function bookNotes(bk, el, ago, more) {
   const box = el('div', 'entry'), kept = (bk.kept || []).slice().reverse(), rest = el('div'), said = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  box.append(el('p', '', bk.title), el('p', 'quiet', `${bk.done ? 'Finished' : bk.far ? `${bk.far}% through` : 'Partway through'}, ${ago(bk.at)}${bk.done || !bk.soFar ? '' : bk.eager ? '. He wants to read on' : '. Enough of it for now'}`));
+  box.append(el('p', '', bk.title), el('p', 'quiet', `${bk.done ? 'Finished' : bk.far ? `${bk.far}% through` : 'Partway through'}, ${ago(bk.at)}${bk.upNext ? `. The one he wants to ${bk.done ? 'read again' : 'go on with'} next` : bk.done || !bk.soFar ? '' : bk.eager ? bk.later ? '. He means to read on, but has another in mind first' : '. He wants to read on' : '. Enough of it for now'}`));
   if (bk.feel) box.append(el('p', 'q', `“${bk.feel}”`));
   if (!bk.soFar && !kept.length) { box.append(el('p', 'quiet', 'He has not noted anything from it yet.')); return box; }
   if (kept.length) { box.append(el('p', 'k', 'What stood out:')); for (const x of kept.slice(0, 2)) box.append(el('p', '', said(x))); }
