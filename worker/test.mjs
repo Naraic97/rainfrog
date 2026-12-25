@@ -5463,6 +5463,30 @@ test('lying down on the mat and the loop with a full pack puts them under him, d
   const L = 1798216887434, bad = { ...brain.emptyMind(T0), out: [{ ...lies('p24', 'a flat mat of crisp oak leaves pressed', 1), wet: 88, leftAt: L }], pack: [{ id: 'p20', name: 'a loop of dry grass stems', wet: 88, lastUsedAt: L }] }, ok = Bd.rememberMat(bad, L + 9e5); assert.deepEqual(ok.out.map(Bd.whereIn), ['bed', 'bed']); assert.equal(ok.pack.length, 0); assert.ok(ok.out.every((i) => i.wet === 14)); assert.equal(Bd.rememberMat(ok, L + 1e6), ok);
 });
 
+test('snow settles, deepens, melts, and keeps the marks of whoever walked in it', async () => {
+  const S = await import('./src/snow.js'), { climate } = await import('./src/climate.js'), H = 3600_000, w = (kind, tempC, rainMm = 0) => ({ kind, tempC, rainMm, windKmh: 5, own: true }), none = { deep: 0, fallen: 0, wet: 0 };
+  const run = (s, wx, h) => { for (let i = 0; i < h * 60; i++) s = S.lay(s, wx, 1 / 60); return s; };
+  // it builds up, and stops at a depth he can still live in
+  const one = run(none, w('snow', -1, 1), 1), six = run(none, w('snow', -1, 1.6), 6), long = run(none, w('snow', -2, 3), 72);
+  assert.ok(one.deep > S.SHOWS && one.deep < S.LIES); assert.ok(six.deep > S.DEEP); assert.equal(long.deep, S.MOST);
+  // it lies in the cold, goes slowly in the warm, and sooner in warm rain
+  assert.ok(run(six, w('clear', -1), 12).deep > six.deep * 0.85); const mild = run(six, w('clear', 4), 6), rain = run(six, w('rain', 4, 2), 6); assert.ok(mild.deep < six.deep * 0.6 && mild.deep > 0); assert.ok(rain.deep < mild.deep); assert.equal(run(six, w('clear', 5), 72).deep, 0);
+  assert.equal(run(none, w('rain', 5, 2), 3).deep, 0); assert.ok(run(none, w('storm', -1, 4), 2).deep > S.LIES, 'a storm in the cold brings snow'); assert.ok(six.wet < 0.1 && mild.wet > 0.9);
+  // the first look works out what has already come down, and the clock never runs it twice
+  const T = Date.parse('2026-12-28T15:00:00Z'), sim = { ...life.initialState(T, 1337), pos: { x: 0, z: 2 }, act: null, queue: [] }, m0 = { ...brain.emptyMind(T), started: 1, weather: climate(T) }, m = S.snowStep(sim, m0, T); assert.ok(m.snow.deep > S.LIES); assert.equal(S.snowStep(sim, m, T), m);
+  // he is told what he sees, and never what it is for; under a roof or in his burrow, nothing
+  const cold = { ...m, weather: w('clear', -2), snow: { ...m.snow, deep: 0.2, wet: 0 } }, said = S.snowLines(sim, cold, T).join(' '); assert.match(said, /deeper than your feet/); assert.match(said, /dry and light/); assert.doesNotMatch(said, /\b(snowball|igloo|sledge|melt it|drink)\b/i);
+  assert.equal(S.snowLines({ ...sim, pos: { x: life.HOME.x, z: life.HOME.z } }, cold, T).length, 0); assert.equal(S.snowLines(sim, { ...cold, snow: { ...cold.snow, deep: 0 } }, T).length, 0); assert.match(S.snowLines(sim, { ...cold, snow: { ...cold.snow, wet: 1 } }, T).join(' '), /stays pressed/);
+  // walking leaves marks, new snow fills them, and when it is gone so are they
+  let s = { ...sim, queue: [{ a: 'go', place: 'hill' }, { a: 'go', place: 'puddle' }] }, k = cold; for (let i = 0; i < 6; i++) { const t = T + i * 60_000; k = S.marksStep(s, k, t); s = life.advance(s, t).state; k = S.marksStep(s, k, t); }
+  assert.ok(k.marks.m.length > 8, `${k.marks.m.length} marks`); for (let i = 1; i < k.marks.m.length; i++) { const [a, b] = [k.marks.m[i - 1], k.marks.m[i]]; assert.ok(b[3] >= a[3]); assert.ok(b[4] || Math.hypot(a[0] - b[0], a[1] - b[1]) < 6); }
+  const at = T + 6 * 60_000, filled = S.marksStep({ ...s, act: null }, { ...k, snow: { ...k.snow, fallen: k.snow.fallen + S.FILLS } }, at); assert.equal(filled.marks.m.length, 0); assert.equal(S.marksStep(s, { ...k, snow: { ...k.snow, deep: 0 } }, at).marks.m.length, 0);
+  // each change is news once, and not again while it wavers round the edge
+  let e = { ...m0, snow: { ...none, at: T, seen: 0 } }; for (const [i, d] of [0.02, 0.06, 0.039, 0.041, 0.13, 0.11, 0.125].entries()) e = S.snowStep(sim, { ...e, weather: w('clear', 0.5), snow: { ...e.snow, deep: d } }, T + (i + 1) * 60_000); assert.equal(e.events.filter((x) => /white/.test(x.label)).length, 3);
+  // no snow on the far island
+  assert.equal(S.snowLines({ ...sim, pos: { x: life.PLACES.springs.x, z: life.PLACES.springs.z } }, cold, T).length, 0);
+});
+
 test('Quill goes round walls on every walk, past Mizzle too, never doubles back to where he set out, and is simply there when word of him comes', async () => {
   const THREE = await import('../docs/vendor/three.min.js'), { makeQuill } = await import('../docs/quill.js'), C = life.CAFE, H = life.HOME; life.setWalls([]);
   const wall = (a, b) => { const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.05)); for (let k = 0; k <= n; k++) { const p = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, l = C.local(p), ax = Math.abs(l.x), az = Math.abs(l.z), dx = p.x - H.x, dz = p.z - H.z, r = Math.hypot(dx, dz); if (ax < C.hw + 0.05 && az < C.hd + 0.05 && (ax > C.hw - 0.05 || az > C.hd - 0.05) && !(l.z > 0 && ax < C.door)) return 'the cafe'; if (life.inShed(p, 0.6)) return 'the shed'; if (Math.abs(r - H.r) < 0.06 && (dx * -H.ox + dz * -H.oz) / r < 0.85) return 'the burrow'; } return null; };
