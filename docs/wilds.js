@@ -129,7 +129,7 @@ export function makeWilds(THREE, scene, sky) {
   const blob = foliage(THREE, 0.62, 4);
   // ---- the floor of the wood: ferns, dead leaves, a fallen trunk, bracket fungus ----
   const leafG = new THREE.CircleGeometry(0.09, 5); leafG.rotateX(-Math.PI / 2);
-  batch(leafG, std(0xffffff, { side: THREE.DoubleSide }), nearestLast('wood', ring(420, P.wood, 0.3, 6.6, (x, z, y) => ({ x, y: y + 0.03 + rand() * 0.03, z, sx: 0.7 + rand() * 1.1, rx: (rand() - 0.5) * 0.7, ry: rand() * 6, c: pick([0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f]) }))));
+  batch(leafG, std(0xffffff, { side: THREE.DoubleSide }), nearestLast('wood', ring(420, P.wood, 0.3, 6.6, (x, z, y) => ({ x, y: y + 0.03 + rand() * 0.03, z, sx: 0.4 + rand() * 0.6, sz: 0.55, rx: (rand() - 0.5) * 0.7, ry: rand() * 6, c: pick([0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f]) }))));
   const frond = new THREE.ConeGeometry(0.09, 0.75, 4); frond.scale(1, 1, 0.25); frond.translate(0, 0.37, 0);
   const ferns = mark('fern', 0.4, 0.38, nearestLast('wood', ring(34, P.wood, 1.4, 6.6, (x, z, y) => Array.from({ length: 7 }, (_, k) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.5, yx: true, rx: 0.95, ry: (k / 7) * 6.283 + rand() * 0.4, rz: 0 }))), 7)); thins(batch(frond, windy(std(0x5c8a4a), { hang: 0.16 }), ferns), 'wood', 'ferns', 7, standing('fern', ferns));
   {

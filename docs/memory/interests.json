@@ -4,11 +4,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "The fur, the grass loop and the oak mat keep the chill off a little more than the bare earth did. I want to see whether they hold through a full rest.",
+   "why": "The fur, the grass loop and the oak mat keep the chill off a little. I want to see whether they hold through a full rest.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 132,
-   "mentions": 2,
+   "last": 133,
+   "mentions": 3,
    "history": [
     [
      131,
@@ -16,6 +16,10 @@
     ],
     [
      132,
+     3
+    ],
+    [
+     133,
      3
     ]
    ]
@@ -115,8 +119,8 @@
    "why": "Looked at from every side. Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 132,
-   "mentions": 16,
+   "last": 133,
+   "mentions": 17,
    "history": [
     [
      117,
@@ -180,6 +184,110 @@
     ],
     [
      132,
+     2
+    ],
+    [
+     133,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "shelters shacks and shanties",
+   "name": "Shelters, Shacks and Shanties",
+   "strength": 2,
+   "why": "The book is about the same cold. I read it in the nook and skip words I do not know.",
+   "first": 132,
+   "firstAt": "2026-12-25 20:29 UTC",
+   "last": 133,
+   "mentions": 2,
+   "history": [
+    [
+     132,
+     2
+    ],
+    [
+     133,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 133,
+   "mentions": 13,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ],
+    [
+     131,
+     2
+    ],
+    [
+     133,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "sod houses",
+   "name": "sod houses",
+   "strength": 2,
+   "why": "A house of living grass on the ground. I want to know how the turf is held at the eaves.",
+   "first": 133,
+   "firstAt": "2026-12-25 22:30 UTC",
+   "last": 133,
+   "mentions": 1,
+   "history": [
+    [
+     133,
      2
     ]
    ]
@@ -388,82 +496,6 @@
     ],
     [
      132,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "shelters shacks and shanties",
-   "name": "Shelters, Shacks and Shanties",
-   "strength": 2,
-   "why": "The book is about the same cold. I read it in the nook and skip words I do not know.",
-   "first": 132,
-   "firstAt": "2026-12-25 20:29 UTC",
-   "last": 132,
-   "mentions": 1,
-   "history": [
-    [
-     132,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "strength": 2,
-   "why": "It comes to the water and watches me. I stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 131,
-   "mentions": 12,
-   "history": [
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ],
-    [
-     130,
-     2
-    ],
-    [
-     131,
      2
     ]
    ]
@@ -4043,22 +4075,17 @@
  ],
  "wants": [
   {
-   "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
-   "first": 126,
-   "last": 132
+   "text": "to find where the rain gets in at the burrow roof edges",
+   "first": 133,
+   "last": 133
   },
   {
    "text": "to find out how a tortoise stays under water",
    "first": 126,
-   "last": 132
+   "last": 133
   }
  ],
  "pastWants": [
-  {
-   "text": "to know how rawhide is made ready into a skin, from something I have looked up or seen",
-   "first": 43,
-   "last": 43
-  },
   {
    "text": "to know how flint is struck into a sharp edge, from something I have seen or been told by a visitor",
    "first": 52,
@@ -4153,6 +4180,11 @@
    "text": "to feel whether the charcoal streaks on the crude clay pot have set",
    "first": 119,
    "last": 129
+  },
+  {
+   "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
+   "first": 126,
+   "last": 132
   }
  ]
 }
