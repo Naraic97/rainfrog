@@ -55,6 +55,7 @@ import { asFeel } from './feel.js';
 import { asLook, lookLines } from './look.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import * as woods from './woods.js';
+import { plantsPublic } from './plantcards.js';
 import { noticeLines, upNow } from './notice.js';
 import { dialWish } from './spots.js';
 import { roundLines } from './clayround.js';
@@ -2123,7 +2124,7 @@ export function publicState(sim, m, now) {
     tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
     trip: m.trip && trip.phaseOf(m.trip, now) ? { phase: trip.phaseOf(m.trip, now).id, good: !!m.trip.good } : null,
-    tech: { ...techOf(m), groups: craftsPublic(m) }, woods: woods.woodsPublic(m),
+    tech: { ...techOf(m), groups: craftsPublic(m) }, woods: woods.woodsPublic(m), plants: plantsPublic(m, now),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: stockOf(m).map((x) => ({ id: x.id, label: MATERIALS[x.id].label, from: x.from })),
     music: tunes.publicMusic(sim, m, now),

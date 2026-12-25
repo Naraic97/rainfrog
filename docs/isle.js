@@ -1,11 +1,11 @@
 // The land over the water, and what he goes there on. From home there is nothing to be seen of it, but for a low grey line on a few very clear days. The rest is only
 // built when somebody comes near it. Fixed scenery from fixed numbers, drawn in batches. The frog cannot change this file.
-import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzo';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzo';
-import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzo';
-import { addSolids } from './solid.js?v=20261221zzzzzzzzzo';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzo';
-import { heightAt, SEA_Y, seaAt, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzzo';
+import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzp';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzp';
+import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzp';
+import { addSolids } from './solid.js?v=20261221zzzzzzzzzp';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzp';
+import { heightAt, SEA_Y, seaAt, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzzp';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const dice = (s) => { let a = s; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // the cave opens toward the middle of the land and the pools
@@ -142,7 +142,8 @@ function build(THREE, scene, sky) {
   const liz = new THREE.Group(); { const M = std(0x2f3a3c, { roughness: 0.5 }), T = std(0x2f7f97, { roughness: 0.4 }), b = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.2, 4, 10), M); b.rotation.x = Math.PI / 2; b.scale.z = 0.8; b.position.y = 0.07; const h = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), M); h.scale.set(0.85, 0.7, 1.35); h.position.set(0, 0.095, 0.2); const tail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.065, -0.12), new THREE.Vector3(0.03, 0.045, -0.28), new THREE.Vector3(-0.03, 0.03, -0.44), new THREE.Vector3(0.05, 0.02, -0.58)]), 14, 0.022, 6), T); liz.add(b, h, tail); for (const [x, z] of [[1, 0.1], [-1, 0.1], [1, -0.09], [-1, -0.09]]) { const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.09, 3, 5), M); l.rotation.z = x * 1.15; l.position.set(x * 0.085, 0.04, z); liz.add(l); } for (const x of [1, -1]) { const y = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 5), std(0xf0c33c, { roughness: 0.2 })); y.position.set(x * 0.043, 0.115, 0.225); liz.add(y); } liz.scale.setScalar(1.35); G.add(liz); }
   const spots = [[-1.8, -4.4], [-10, 0.4], [-1.5, 5.6], [8.1, 1.7], [3.2, 7.4], [-6.6, 5.2]].map(([x, z]) => ({ x: ISLE.x + x, z: ISLE.z + z })); const L = { i: 0, from: spots[0], u: 1, t0: 0 };
   const steam = steamOf(THREE, G, [...HOT_POOLS.map((h) => ({ x: h.x, y: 0.05, z: h.z, r: h.r, n: 5, v: 0.13, h: 2.1, s: 1.1 + h.r * 0.6, o: 0.55 })), { x: CONE.x, y: heightAt(CONE.x, CONE.z) + 0.2, z: CONE.z, r: 0.7, n: 9, v: 0.08, h: 5.6, s: 2.1, o: 0.6 }, ...[[-1.6, 1.5], [0.4, -2.3], [2.2, 0.7]].map(([x, z]) => ({ x: CONE.x + x, y: heightAt(CONE.x + x, CONE.z + z), z: CONE.z + z, r: 0.12, n: 4, v: 0.3, h: 1.5, s: 0.5, o: 0.42 }))]);
-  return { G, update(t, frog, cam, day, wind) {
+  const grows = [...canes.map((k) => ({ id: 'plant:cane', x: k.x, y: k.y, z: k.z, h: k.sy, r: 0.12 })), ...gs.map((k) => ({ id: 'plant:gourd', x: k.x, y: k.y, z: k.z, h: 0.4, r: 0.26 })), { id: 'plant:screwpine', x: C.x + 2.5, y: heightAt(C.x + 2.5, C.z + 0.5), z: C.z + 0.5, h: 1.2, r: 0.2 }, { id: 'plant:screwpine', x: C.x + 2.5, y: heightAt(C.x + 2.5, C.z + 0.5) + 1.6, z: C.z + 0.5, h: 0.3, r: 1.0 }]; // for pointing at them
+  return { G, grows, update(t, frog, cam, day, wind) {
     steam(t, day, wind);
     if (near(cam.x, cam.z, T0) < 14) palesGo(t);
     // with him inside, the near wall is left out so that he can be seen
@@ -170,6 +171,7 @@ export function makeIsle(THREE, scene, sky, { own, homeOnly = [] } = {}) {
   // the low grey line. Only on the days for it, and never more than a little darker than the sky behind it
   const line = (() => { const n = 40, pos = [], idx = [], W = 13; for (let i = 0; i <= n; i++) { const u = i / n, h = (0.42 * Math.sin(Math.PI * u) ** 0.6 + 0.95 * Math.exp(-(((u - 0.62) / 0.11) ** 2)) + 0.05 * Math.sin(u * 23)) * Math.min(1, u * 14, (1 - u) * 14); pos.push(0, -0.3, (u - 0.5) * W, 0, h, (u - 0.5) * W); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const l = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x9aa6ad, transparent: true, opacity: 0, fog: false, depthWrite: false, side: THREE.DoubleSide })); l.position.set(70, 0.2, 15.2); l.rotation.y = -0.21; l.visible = false; scene.add(l); return l; })(); let shown = 0;
   return {
+    spots: () => (land && land.G.visible ? land.grows : []),
     // how high the water stands under him when he is on it, and how it tips him; null on dry land
     afloat(p, t, craft, now) {
       const SEA = seaAt(now);
