@@ -5491,7 +5491,7 @@ test('snow settles, deepens, melts, and keeps the marks of whoever walked in it'
 test('Quill goes round walls on every walk, past Mizzle too, never doubles back to where he set out, and is simply there when word of him comes', async () => {
   const THREE = await import('../docs/vendor/three.min.js'), { makeQuill } = await import('../docs/quill.js'), C = life.CAFE, H = life.HOME; life.setWalls([]);
   const wall = (a, b) => { const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.05)); for (let k = 0; k <= n; k++) { const p = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, l = C.local(p), ax = Math.abs(l.x), az = Math.abs(l.z), dx = p.x - H.x, dz = p.z - H.z, r = Math.hypot(dx, dz); if (ax < C.hw + 0.05 && az < C.hd + 0.05 && (ax > C.hw - 0.05 || az > C.hd - 0.05) && !(l.z > 0 && ax < C.door)) return 'the cafe'; if (life.inShed(p, 0.6)) return 'the shed'; if (Math.abs(r - H.r) < 0.06 && (dx * -H.ox + dz * -H.oz) / r < 0.85) return 'the burrow'; } return null; };
-  const camp = { x: -5.49, z: -21.73 }, at = [[-7, 9.4], [8.3, 5.9], [4.9, 9.3], [-11.5, 0.5], [-9.3, 9], [-4.4, 12.1]].map(([x, z]) => life.clearSpot({ x, z })), deed = (p) => ({ kind: 'look', x: p.x, z: p.z, start: T0 - 1, end: T0 + 3.6e6, mode: 'sit', label: 'x', text: '' });
+  const camp = { x: -5.49, z: -21.73 }, at = [[-7, 9.4], [8.3, 5.9], [4.9, 9.3], [-11.5, 0.5], [-9.3, 9], [-4.4, 12.1]].map(([x, z]) => life.slimSpot(life.clearSpot({ x, z }))), deed = (p) => ({ kind: 'look', x: p.x, z: p.z, start: T0 - 1, end: T0 + 3.6e6, mode: 'sit', label: 'x', text: '' });
   for (const frog of [C.nook, C.pc, life.standAt('workshop'), life.standAt('radio')]) for (const [A, B] of [...at.map((p) => [p, camp]), ...at.map((p) => [camp, p]), ...at.map((p, i) => [p, at[(i + 2) % at.length]])]) {
     const Q = makeQuill(THREE, new THREE.Scene(), life); let now = T0, t = 0, was = null, walked = 0; const g = Q.group.position, go = (p, den) => { Q.update(now, t, 0.05, { seed: 1337, home: null, doing: deed(p), den, frog: { x: frog.x, z: frog.z } }); now += 50; t += 0.05; };
     go(A, {}); was = { x: g.x, z: g.z };
@@ -5500,6 +5500,18 @@ test('Quill goes round walls on every walk, past Mizzle too, never doubles back 
   }
   const Q = makeQuill(THREE, new THREE.Scene(), life), g = Q.group.position; Q.update(T0, 0, 0.05, { seed: 1337, unsure: true, frog: C.nook }); assert.equal(Q.group.visible, false);
   for (let n = 1; n < 400; n++) { Q.update(T0 + n * 50, n * 0.05, 0.05, { seed: 1337, doing: deed(camp), den: {}, frog: C.nook }); assert.ok(Math.hypot(g.x - camp.x, g.z - camp.z) < 1.2, 'where he was, and he stays there'); } assert.equal(Q.group.visible, true);
+});
+
+test('Quill gets about in the deep wood: he is never sent into a tree, and gets to wherever he is going', async () => {
+  const THREE = await import('../docs/vendor/three.min.js'), { makeQuill } = await import('../docs/quill.js'), { addSolids, pushOut } = await import('../docs/solid.js'), { STANDING } = await import('../docs/standing.js'); life.setWalls([]);
+  addSolids(STANDING.map(([x, z, , r]) => ({ x, z, r })));
+  for (const [x, z] of [[-7.64, -18.78], [-7.4, -17.2], [-4.4, -22.1], [-2.6, -16.8], [-20.3, -4.8]]) {
+    const D = { kind: 'trip', x, z, start: T0, end: T0 + 9e6, mode: 'sniff', label: 'x' }, Q = makeQuill(THREE, new THREE.Scene(), life), g = Q.group.position;
+    for (let n = 0; n < 9000; n++) {
+      const now = T0 + n * 50, r = Q.update(now, n * 0.05, 0.05, { seed: 1337, doing: D, den: {} }); if (n % 1800 !== 1799) continue; // the end of each minute and a half, just before he picks the next spot
+      const to = life.quillAt(now, 1337, { doing: D }), s = pushOut(to.x, to.z, 0.34); assert.ok(Math.hypot(s.x - to.x, s.z - to.z) < 0.01, 'a spot with room for him'); assert.ok(!r.moving && Math.hypot(g.x - to.x, g.z - to.z) < 0.1, `${x},${z}: he is there`);
+    }
+  }
 });
 
 test('along the hedge Quill forages out of doors, not inside the cafe', () => {
