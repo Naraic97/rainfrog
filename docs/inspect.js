@@ -1,13 +1,13 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzzi';
-import { growth } from './growth.js?v=20261221zzzzzzzzzi';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzi';
+import * as life from './life.js?v=20261221zzzzzzzzzj';
+import { growth } from './growth.js?v=20261221zzzzzzzzzj';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzj';
 import * as THREE from 'three';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzi';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzzi';
-import { noteParts, howSaid, noticed, clayNow } from './itemwords.js?v=20261221zzzzzzzzzi';
-import { paint } from './art.js?v=20261221zzzzzzzzzi';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzj';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzzj';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzj';
+import { paint } from './art.js?v=20261221zzzzzzzzzj';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -16,11 +16,6 @@ const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 
 window.addEventListener('frog-mind', (e) => { live = e.detail; if (pinned) draw(); });
 
 // ----- places and things: what has been going on there lately -----
-const PLACE_WORDS = {
-  cafe: /cafe|looked up|looking things up|screen|booth|book|poem|library|youtube|wikipedia|read/i, workshop: /workshop|bench|tinker|took .* apart|repair/i,
-  radio: /\bradio\b|\btuned to\b|listening to (?!the drips)/i, shrine: /shrine|left .* for you|offering/i, mailbox: /mail|note|gift/i, pond: /pond|swim|swam/i, puddle: /puddle|soak/i,
-  bugpatch: /bug patch|fly|flies|catch|ate|eating/i, burrow: /burrow|nap|sleep|asleep|dream/i, hill: /hill|look(ing)? out|lookout/i, mirror: /mirror|gaz/i,
-};
 const PLACE_NAMES = { cafe: 'The internet cafe', workshop: 'The workshop', radio: 'The radio', shrine: 'The offering shrine', mailbox: 'The mailbox', pond: 'The pond', puddle: 'The puddle', bugpatch: 'The bug patch', burrow: 'The burrow', hill: 'The hill', mirror: 'The hand mirror' };
 // where Quill has been: his wandering is a pure function of the time, so the last few hours can be replayed
 const NEAR = { cafe: [0, 4.4], shallows: [0, 3], log: [0, 2.8], berrybush: [0, 2.8], nook: [0, 2.4], workshop: [2.1, 3.5], radio: [0.9, 2.8], shrine: [0.9, 2.8], mailbox: [0.9, 2.5], burrow: [0, 2.8], puddle: [0, 2.8], pond: [0, 5], hill: [0, 3.2], bugpatch: [0, 2.8], mirror: [0, 2.2] };
@@ -81,8 +76,8 @@ export function targetInfo(who) {
     for (const e of (L.events || [])) if (c.name && String(e.label || '').toLowerCase().includes(String(c.name).toLowerCase().slice(0, 14))) rows.push([e.t, e.label]);
     return { title: c.name || `A ${c.kind}`, model: c.kind === 'own' && c.model && c.model.parts ? { key: c.id, name: c.name, model: c.model } : null, now, rows, quill: quillRows(null, L.quill || {}, L, c) };
   }
-  const id = who.slice(6), rx = PLACE_WORDS[id];
-  if (rx) for (const e of (L.events || [])) if (rx.test(String(e.label || ''))) rows.push([e.t, e.label]);
+  const id = who.slice(6);
+  for (const e of (L.events || [])) if (happenedAt(id, e)) rows.push([e.t, e.label]);
   if (id === 'cafe') { for (const b of (L.browsed || []).slice(-5)) rows.push([b.at, `looked up ${b.topic}${b.title ? `: ${b.title}` : ''}`]); for (const h of (L.heard || []).slice(-3)) rows.push([h.at, `${h.kind === 'video' ? 'watched' : 'listened to'} ${h.what}`]); if ((L.quill && L.quill.watched || []).length) { const w = L.quill.watched.at(-1); rows.push([w.at, `Quill watched ${w.title}`]); } }
   if (id === 'workshop') { for (const h of ((L.workshop && L.workshop.history) || []).slice(-5)) rows.push([h.at, h.text]); }
   if (id === 'radio') { const R = L.radio || {}; if (R.house && R.house.station) now.push(`tuned to ${R.house.station.name}${R.house.nowPlaying ? `, playing ${R.house.nowPlaying}` : ''}`); for (const e of (R.recent || []).slice(-5)) rows.push([e.at, `${e.station}${e.title && e.title !== e.station ? `: ${e.title}` : ''}`]); }

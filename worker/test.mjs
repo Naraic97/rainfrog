@@ -4156,6 +4156,14 @@ test('the turtle and the terrapin hardly ever come, mostly there is only a track
   const seen = D.shoreStep(at(T, P.sands), { ...m0, hap: { n: 1 }, lying: [], out: [], events: [], shore: { tracks: { at: T - 1e6, until: T + 1e8, a: -0.1 } } }, T, () => 0.99); assert.match(seen.m.events.at(-1).label, /nobody at the end of it/); assert.doesNotMatch(D.shoreLines(at(T, P.sands), seen.m, T).join(' '), /turtle/);
 });
 
+test('the card of a place says only what happened there, and Quill goes where he said he would', async () => {
+  const { happenedAt } = await import('../docs/itemwords.js'), { spotOf } = await import('./src/quillife.js'), E = (kind, label, place) => ({ t: 1, kind, label, ...(place ? { place } : {}) });
+  for (const e of [E('skill', 'got better at tortoise under water (level 1)'), E('browse', 'read about Turtle excluder device at the cafe (looked up “wikipedia: Sea turtle breathing underwater”)'), E('learned', 'took from “The Bug Patch”'), E('use', 'soaking in the puddle', 'puddle'), E('weathered', 'went back to a lump, left by the radio: it is wet')]) assert.ok(!happenedAt('bugpatch', e), e.label);
+  for (const e of [E('use', 'eating at the bug patch, pulling small worms out of the wet ground', 'bugpatch'), E('weathered', 'went back to a grey felty lump, left by the bug patch: it is dry')]) assert.ok(happenedAt('bugpatch', e), e.label);
+  assert.ok(happenedAt('cafe', E('use', 'reading a book in the cafe', 'nook'))); assert.ok(happenedAt('cafe', E('browse', 'read about tides'))); assert.ok(!happenedAt('burrow', E('browse', 'read about the burrow of a badger'))); assert.ok(happenedAt('burrow', E('dream', 'dreamed')));
+  assert.equal(spotOf('I will go up the long way to the ridge trees tonight, snuffling through the leaf litter for beetles as I go'), 'ridge'); assert.equal(spotOf('hunt slugs'), 'bugpatch'); assert.equal(spotOf('nose under the trees for beetles'), 'wood');
+});
+
 test('a whisper reaches only Quill, a long trip comes round, and a burnt tree leaves something to find', async () => {
   const Q = await import('./src/quill.js'), L = await import('./src/quillife.js'), H = await import('./src/heat.js');
   const m0 = { ...brain.emptyMind(), started: 1, gifts: [], events: [] }, w = Q.whisper(m0, '@whisper the high rocks would be a fine place to sleep', T0); assert.equal(w.m.quill.whispers.length, 1); assert.deepEqual(w.m.gifts, []); assert.deepEqual(w.m.events, []);
