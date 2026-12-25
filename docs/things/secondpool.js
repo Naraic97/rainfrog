@@ -1,4 +1,4 @@
-import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzj';
+import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzl';
 
 export default function (ctx) {
   const { THREE, scene, onFrame } = ctx;

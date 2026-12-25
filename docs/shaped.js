@@ -1,7 +1,7 @@
 // Anything whose name says plainly what shape it is and what it is made of ("a ring of dry grass", "three clay beads") is drawn from those two, so that every ring is a ring, all that is
 // made of grass looks like the same grass, and the same name always gives the same thing. A name with one word in it that is not known here is left to be designed.
 // `guessOf` is for when there is no other drawing at all: it always finds something that will do. Only drawing. The frog cannot change this file.
-import { kit, roundBox } from './found.js?v=20261221zzzzzzzzzzj';
+import { kit, roundBox } from './found.js?v=20261221zzzzzzzzzzl';
 const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
 // ---------- stuff: how it comes (long thin strands, flat sheets, soft tufts, or solid) and its colours ----------
 const S = (id, words, as, colors, o = {}) => ({ id, re: new RegExp(`^(?:${words})$`), as, colors, ...o });

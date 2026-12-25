@@ -21,6 +21,7 @@ import * as timber from './timber.js';
 import { handle } from './hands.js';
 import * as fire from './fire.js';
 import { warmthLines } from './warmth.js';
+import * as quiet from './quiet.js';
 import * as injuries from './injuries.js';
 import * as heron from './heron.js';
 import * as toad from './toadskin.js';
@@ -602,7 +603,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     `=== FEELING ===  (how you feel now that you have thought that, in one or two words. Choose what is truly so for you, good or bad, out of: ${Object.keys(life.FEELINGS).join(', ')})`, 'one or two of those words',
     '=== TROUBLED ===  (optional, and only when it is so: something that is really troubling you, in a few plain words of your own. If something was, and has let go of you, write: it has passed)', 'what it is',
     '=== PLAN ===',
-    'up to 5 steps, one per line, each one of: use <place> | go <place> | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | greet (go over to whoever is visiting) | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes, 3 at the most> (only when there is something you are waiting for, and you say what it is in your thought). Let the steps be what you really mean to do, in the order you would do them: what your body needs and what you have on your mind both count',
+    'up to 5 steps, one per line, each one of: use <place> | go <place> | stay in "<what you do in your burrow while you are there>" (go home and be there, for a sit or for something quiet) | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | greet (go over to whoever is visiting) | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes, 3 at the most> (only when there is something you are waiting for, and you say what it is in your thought). Let the steps be what you really mean to do, in the order you would do them: what your body needs and what you have on your mind both count',
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
     ...(m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 ? ['=== TOOK ===  (optional, after what you just read at the cafe: one or two plain sentences on what you took from it and how it sits with you)', 'what I took from it'] : []),
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
@@ -669,7 +670,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of [...mudwork.mudLines(sim, m, now), ...nettles.nettleLines(sim, m, now), ...leaves.leafLines(sim, m, now), ...thatch.thatchLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of [...timber.treeLines(sim, m, now), ...woods.knownLines(sim, m, now, timber.around(m, life.pose(sim, now)))]) parts.push(l);
-  for (const l of [...injuries.hurtLines(m), ...bodyLines(m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
+  for (const l of [...injuries.hurtLines(m), ...bodyLines(m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...quiet.homeLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of boughs.boughLines(m, now)) parts.push(l);
@@ -1542,13 +1543,16 @@ function whereTo(sim, m, req0, now) {
   const t = far ? null : timber.treeFor(req, m, here); if (t) { const at = timber.standBy(t, here); return go({ tree: t.id, x: at.x, z: at.z, place: nearestPlaceId(t.x, t.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'working at a tree' }]); }
   if (bedding.homeWork(req) && !life.inHome(here) && !life.ashore(here) && (!far || far.id === 'burrow')) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'wait', minutes: 3 }]);
   if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) { const place = far.type === 'place' ? far.id : nearestPlaceId(far.x, far.z); return go({ place }, [{ a: 'go', place }, { a: 'wait', minutes: 3 }]); }
+  // small, dry work he can do anywhere: he takes it in out of the cold, or home because he said so, and what it needs comes with him (aimTry). What flies, drips or fills a room he does not do where he sleeps
+  const B = life.PLACES.burrow, small = !quiet.messy(req, m) && !OUTDOORS.test(req.intent || '') && !life.ashore(here), atB = Math.hypot(here.x - B.x, here.z - B.z) <= 3;
+  if (small && atB && (req.home || m.warm < 52)) return null;
+  if (small && !far && (req.home || (m.warm < 46 && !fire.nearest(m, here, 5, true))) && !waterFor(sim, m, req, here)) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'work', x: B.x, z: B.z, minutes: 5, doing: 'working at something indoors, out of the cold' }]);
+  if (!small && atB && !far && life.inHome(here) && quiet.messy(req, m) && !waterFor(sim, m, req, here)) return go({ place: 'workshop' }, [{ a: 'go', place: 'workshop' }, { a: 'wait', minutes: 3 }]);
   if (away) return go({ place: 'workshop' }, [{ a: 'go', place: 'workshop' }, { a: 'wait', minutes: 3 }]);
   // going on the water, or seeing whether a thing floats, is done where there is water to do it in
   { const w = crossing.whereWet(sim, m, req, req.ids.map((id) => (m.pack || []).find((i) => i.id === id) || trial.lying(m, id) || trial.onShelf(m, id)).filter(Boolean), trial.targetsOf(req, m.creations || [], life.knownPlaces(sim)), here); if (w) return go({ place: w }, [{ a: 'go', place: w }, { a: 'wait', minutes: 3 }]); }
   // wetting a thing wants water, and he goes to where there is some: the water he names, or else the nearest he knows
   { const w = waterFor(sim, m, req, here); if (w) return go({ place: w }, [{ a: 'go', place: w }, { a: 'wait', minutes: 3 }]); }
-  // work he can do anywhere, and he is cold: he takes it in out of the wind and does it there
-  const B = life.PLACES.burrow; if (m.warm < 46 && Math.hypot(here.x - B.x, here.z - B.z) > 3 && !fire.nearest(m, here, 5, true) && !OUTDOORS.test(req.intent || '')) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'work', x: B.x, z: B.z, minutes: 5, doing: 'working at something indoors, out of the cold' }]);
   return null;
 }
 // Nothing is used from across the island. Whatever a go needs that is not with him, and is not where the work will be, he fetches first, one thing at a
@@ -1804,6 +1808,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   const r = readReply(res.text, maxSteps);
+  Object.assign(r, quiet.handwork(r, m));
   const next = { ...sim }, over = life.ashore(sim.pos);
   m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
@@ -1823,7 +1828,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     next.queue = [...lines.slice(0, 3).map((x) => ({ a: 'say', text: mind.clip(x, 200).replace(/"/g, "'") })), ...(next.queue || [])];
   }
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
-  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => (i.was || (/^feel:/.test(i.hold || '') ? 'touch' : i.a)) + (i.place ? ' ' + i.place : '')), model: res.model, ...(whereAt(sim, now) ? { where: whereAt(sim, now) } : {}) }].slice(-KEEP_THOUGHTS);
+  const thoughts = [...m.thoughts, { at: now, text: r.thought || '(quiet)', plan: r.intents.map((i) => (i.was || (/^feel:/.test(i.hold || '') ? 'touch' : i.a === 'stay' ? `stay in${i.said ? `: ${i.said}` : ''}` : i.a)) + (i.place ? ' ' + i.place : '')), model: res.model, ...(whereAt(sim, now) ? { where: whereAt(sim, now) } : {}) }].slice(-KEEP_THOUGHTS);
   let events = m.events;
   const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
   let name = m.name;
@@ -2036,6 +2041,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const here = life.pose(next, now), ws = life.PLACES.workshop;
     const can = knap.canStrike({ ...m, pack }, Math.hypot(here.x - ws.x, here.z - ws.z) <= knap.HAMMER_NEAR, now);
     if (can.error) problems.push(can.error);
+    else if (life.inHome(here)) problems.push('STRIKE: you had the stone up, and thought of the splinters all over the floor where you sleep. There is room for that outside, and at the workshop');
     else {
       const out = knap.strike({ ...m, pack, packNext }, now, Math.random(), can.flint);
       next.queue = [atWork(here, 'striking stone on stone'), ...(next.queue || [])].slice(0, maxSteps);
@@ -2063,8 +2069,9 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.try) {
     const m0 = { ...m, pack, creations, out, ...(shelfed ? { workshop: shelfed } : {}) }, off = crossing.overThere(next, m0, trial.byName(m0, r.try), now), can = off ? { error: off } : trial.canTry(m0, trial.byName(m0, r.try), now);
     const w0 = shelfed || btn.workshop || m.workshop, mt = { ...m, pack, creations, ...(w0 ? { workshop: w0 } : {}) };
-    const here = life.pose(next, now), aim = can.error ? null : aimTry(next, mt, r.try, now);
+    const here = life.pose(next, now), aim = can.error ? null : aimTry(next, mt, r.try, now), lack = aim && quiet.notHere(next, mt, aim, now);
     if (can.error) problems.push(can.error);
+    else if (lack) { problems.push(lack.problem); m = { ...m, lacked: lack.lacked }; }
     else if (aim) {
       pendingTry = aim.pend; next.queue = [...aim.steps, ...(next.queue || [])].slice(0, maxSteps);
     } else {

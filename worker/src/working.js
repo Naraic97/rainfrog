@@ -16,6 +16,8 @@ export function inHands(t) {
   return L.length ? { ids: (used ? [...L.filter((x) => x !== used), used] : L).map((x) => x.id).filter((x, i, a) => i === 0 || i === a.length - 1) } : {};
 }
 export function workingOn(m, p, now) {
+  // sitting at home with his pack in front of him: one thing after another, each in his hands for a minute
+  if (p.stay === 'pack' && (m.pack || []).length) return { at: now, kind: 'sort', ids: [m.pack[Math.floor(now / 60_000) % m.pack.length].id] };
   const fire = (m.fires || []).some((f) => alight(f) && near(f, p) < 4), h = m.hands; if (h && h.act === 'make') return { at: h.at, kind: kindOfWork('shape', [h.item && h.item.name], false) };
   const names = (ids) => (ids || []).map((id) => ((m.pack || []).find((i) => i.id === id) || {}).name).filter(Boolean), q = m.pendingTry && m.pendingTry.req, last = (m.tries || []).at(-1);
   const did = last && (last.at || last.t);

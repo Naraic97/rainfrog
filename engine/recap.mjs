@@ -5,7 +5,7 @@ import { clip } from './mind.mjs';
 
 const MOST = 8, LEAST = 4, KEPT = 200;
 // what fills every day. It is in his record, but it is not what a day is remembered for
-const ROUTINE = new Set(['use', 'go', 'wait', 'wander', 'amble', 'explore', 'refused', 'instinct', 'work', 'say', 'think', 'sleep', 'dream', 'skill', 'radio', 'music', 'browse', 'video', 'greet', 'touch', 'talk', 'wildfrog', 'weather', 'folk', 'button', 'wish', 'gift', 'sip', 'meal']);
+const ROUTINE = new Set(['use', 'go', 'stay', 'wait', 'wander', 'amble', 'explore', 'refused', 'instinct', 'work', 'say', 'think', 'sleep', 'dream', 'skill', 'radio', 'music', 'browse', 'video', 'greet', 'touch', 'talk', 'wildfrog', 'weather', 'folk', 'button', 'wish', 'gift', 'sip', 'meal']);
 // how much each kind of thing stays with him. The first that fits is the one that counts, and under LEAST it is left out
 const WEIGHT = [
   [/^went back (?:to|for)\b|^noticed that .* in my pack\b|^(?:set|left|took|picked up) .*\b(?:down|shelf|pack|burrow|to work with it)\b|^looked (?:over|up)\b|^Looked closely\b|^tidied\b|^someone left\b|^chased\b|clay on the (?:heap|workshop floor)|^felt like himself|^stopped shivering|^was not thirsty|^came down from it|^went very still|^began to feel dry/i, 0],
