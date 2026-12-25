@@ -1,16 +1,16 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import * as life from './life.js?v=20261221zzzzzzzzzzg';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzg';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzzg';
+import * as life from './life.js?v=20261221zzzzzzzzzzh';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzh';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzzh';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzg';
-import { treeById } from './trees.js?v=20261221zzzzzzzzzzg';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzg';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzg';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzg';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzg';
-import { paint } from './art.js?v=20261221zzzzzzzzzzg';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzh';
+import { treeById } from './trees.js?v=20261221zzzzzzzzzzh';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzh';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzh';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzh';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzh';
+import { paint } from './art.js?v=20261221zzzzzzzzzzh';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
