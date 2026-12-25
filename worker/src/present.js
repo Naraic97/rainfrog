@@ -1,9 +1,8 @@
-// The Christmas present: one parcel, left at the shrine once, at Christmas. It is only a red parcel until he gets it open, and nobody tells him what is in it or how to
+// The Christmas present: one parcel, given once. It is only a red parcel until he gets it open, and nobody tells him what is in it or how to
 // get at it. Inside is a clear ball with a tiny island shut up in it, and white specks that fly up when it is shaken, and two old books about making things with one's hands, which
 // he reads as he reads any book: in the nook at the cafe, a piece at a time. The ribbon is his as well.
-import * as life from '../../docs/life.js';
 import { GIFT_BOOKS } from '../../engine/books.mjs';
-const H = 3600_000, FROM = Date.UTC(2026, 11, 25), UNTIL = Date.UTC(2027, 0, 6);
+const H = 3600_000;
 export const PARCEL = { name: 'a bright red parcel', note: 'As big as he is, nearly square, and light in one corner and heavy in the middle. It is wrapped all over in stiff red paper, and a green ribbon goes round it both ways and is tied on top in a bow.' };
 export const bookIn = (i) => (/\bbook called\b/i.test((i && i.name) || '') && GIFT_BOOKS.find((b) => i.name.includes(b.title))) || null;
 export const isParcel = (i) => /\bbright red parcel\b/i.test((i && i.name) || ''), isBall = (i) => /\bclear ball\b/i.test((i && i.name) || '');
@@ -11,14 +10,14 @@ export const isParcel = (i) => /\bbright red parcel\b/i.test((i && i.name) || ''
 export const inside = () => [
   { name: 'a clear ball with a tiny island in it', note: 'Cold, heavy and perfectly smooth, on a round wooden foot. Shut up inside it is a green island no wider than his hand, with one dark pointed tree on it and something small and round sitting underneath. White specks lie over all of it.', traits: ['hard', 'smooth', 'heavy'] },
   { name: 'a long green ribbon', note: 'Soft, flat and shiny, and as long as he is three times over. It keeps the bends where the bow was.', traits: ['long', 'soft', 'flat', 'light'] },
-  ...GIFT_BOOKS.map((b, k) => ({ name: `a book called ${b.title}`, note: k ? 'Thin and brown. On the front of it is a little house made of poles.' : 'Thick and green, and heavy to hold open. On the front of it is a fire with sticks laid round it.', traits: ['stiff', 'dry', 'burns'] })),
+  ...GIFT_BOOKS.map((b, k) => ({ name: `a book called ${b.title}`, note: `${b.kind[0].toUpperCase()}${b.kind.slice(1)}. ${k ? 'Thin and brown. On the front of it is a little house made of poles.' : 'Thick and green, and heavy to hold open. On the front of it is a fire with sticks laid round it.'}`, traits: ['stiff', 'dry', 'burns'] })),
 ];
 const give = (at) => ({ made: undefined, uses: 0, from: 'visitor', src: { by: 'you', at } });
-// left on the offer table, once and never again. If there is no room there just now, it waits until there is
-export function presentStep(sim, m, now, offer) {
-  if (m.presentAt || now < FROM || now >= UNTIL) return m;
-  const p = life.pose(sim, now), S = life.PLACES.shrine; if (Math.hypot(p.x - S.x, p.z - S.z) < 5) return m; // nothing comes out of the air while he stands there
-  const r = offer(m, PARCEL.name, PARCEL.note, now); return r.error ? m : { ...r.m, presentAt: now };
+// The person who leaves him things leaves it for him, when they choose, and there is only the one. It goes on the offer table, and he goes to see what is there
+export function givePresent(sim, m, now, offer) {
+  if (m.presentAt) return { error: 'He has already been given the parcel.' };
+  const r = offer(m, PARCEL.name, PARCEL.note, now); if (r.error) return r;
+  return { sim: { ...sim, queue: [{ a: 'use', place: 'shrine' }, ...(sim.queue || [])].slice(0, 8) }, m: { ...r.m, presentAt: now } };
 }
 const OPEN = /\b(open\w*|unwrap\w*|untie\w*|undo\w*|unpick\w*|unfold\w*|loosen\w*|pull\w*|tug\w*|tear\w*|rip\w*|cut\w*|slit\w*|peel\w*|bite\w*|take (?:it |the \w+ )?(?:off|apart)|get (?:in|into|inside)|(?:look|see|find out|know)\b.{0,24}\b(?:inside|in it|within|under the paper))\b/i;
 const SHAKE = /\b(shak\w*|rattl\w*|tip\w*|tilt\w*|turn\w*|roll\w*|spin\w*|swirl\w*|upside|flip\w*|jiggl\w*|swing\w*|wobbl\w*)\b/i, HARD = /\b(break\w*|smash\w*|crack\w*|hit\w*|strik\w*|knock\w*|open\w*|split\w*|cut\w*|get (?:in|into|inside)|take (?:it )?apart|drop\w*|throw\w*)\b/i;
@@ -48,4 +47,4 @@ export const keepsake = (i) => isParcel(i) || isBall(i) || !!bookIn(i);
 // the ones he has with him or has kept, and the first of them he has not opened yet
 export const booksOf = (m) => GIFT_BOOKS.filter((b) => [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].some((i) => (bookIn(i) || {}).id === b.id));
 export const unread = (m) => booksOf(m).find((b) => !(m.reading || {})[b.id]) || null;
-export const bookLines = (m) => { const l = booksOf(m); return l.length ? [`You have ${l.length > 1 ? 'two books' : 'a book'} of your own, which came in the red parcel: ${l.map((b) => { const r = (m.reading || {})[b.id]; return `"${b.title}" (${!r ? 'not opened yet' : r.done ? 'read to the end' : 'not finished'})`; }).join(' and ')}. You read ${l.length > 1 ? 'them' : 'it'} where you read any book, in the nook.`] : []; };
+export const bookLines = (m) => { const l = booksOf(m); return l.length ? [`You have ${l.length > 1 ? 'two books' : 'a book'} of your own, which came in the red parcel: ${l.map((b) => { const r = (m.reading || {})[b.id]; return `"${b.title}", ${b.kind} (${!r ? 'not opened yet' : r.done ? 'read to the end' : 'not finished'})`; }).join(' and ')}. You read ${l.length > 1 ? 'them' : 'it'} where you read any book, in the nook.`] : []; };

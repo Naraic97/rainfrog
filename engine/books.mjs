@@ -20,8 +20,8 @@ export const SHELF = [
 ];
 // two that are his own: they came in the Christmas parcel, so they are never on the shelf, and he asks for them by name
 export const GIFT_BOOKS = [
-  { id: 44215, title: 'The Book of Camp-Lore and Woodcraft', by: 'Dan Beard' },
-  { id: 28255, title: 'Shelters, Shacks and Shanties', by: 'D. C. Beard' },
+  { id: 44215, title: 'The Book of Camp-Lore and Woodcraft', by: 'Dan Beard', kind: 'a how-to book about living outdoors: making fire, cooking, axes and tools' },
+  { id: 28255, title: 'Shelters, Shacks and Shanties', by: 'D. C. Beard', kind: 'a how-to book about building shelters out of poles, bark and brush' },
 ];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
 // the book he asked for by name, or else the one nearest to what he asked about; `rest` are ones to leave for now (finished)

@@ -2061,7 +2061,7 @@ export function publicState(sim, m, now) {
     events: m.events.slice(-250), sea: crossing.seaPublic(m),
     thoughts: m.thoughts.slice(-80),
     diary: (m.diary || []).slice(-12),
-    granted: m.granted || [],
+    granted: m.granted || [], parcel: m.presentAt || null,
     browsing: m.browsing ? { ...m.browsing, before: undefined } : null,
     browsed: (m.browsed || []).slice(-10), read: (m.read || []).map((r) => ({ title: r.title, at: r.at, times: r.times })),
     reading: Object.values(m.reading || {}).sort((a, b) => b.at - a.at).slice(0, 6),
