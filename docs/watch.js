@@ -1,11 +1,11 @@
 // Looking at something he tried again: a small window with him, the very things he had, and what he did with them, played from beginning to end. It is a picture of what
 // has been, on a stage of its own, and it changes nothing on the island. The frog cannot change this file.
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzzzzzzzza';
-import { NONE } from './face.js?v=20261221zzzzzzzzza';
-import { bodyOf } from './creations.js?v=20261221zzzzzzzzza';
-import { makeWorkFx, KINDS } from './workfx.js?v=20261221zzzzzzzzza';
-import { ACT, clock, stand, landed, soundOf, makeProps, motionOf, lengthOf, faceFor } from './scene.js?v=20261221zzzzzzzzza';
+import { makeFrog } from './frog.js?v=20261221zzzzzzzzzb';
+import { NONE } from './face.js?v=20261221zzzzzzzzzb';
+import { bodyOf } from './creations.js?v=20261221zzzzzzzzzb';
+import { makeWorkFx, KINDS } from './workfx.js?v=20261221zzzzzzzzzb';
+import { ACT, clock, stand, landed, soundOf, makeProps, motionOf, lengthOf, faceFor } from './scene.js?v=20261221zzzzzzzzzb';
 let R = null, S = null; const canvas = document.createElement('canvas');
 export const drawn = (o) => { const f = window.rfThing; if (!o.model && o.kind) { const b = bodyOf({ ...o, madeAt: 1 }); if (b) return b; } return f(o); };
 function begin() {
