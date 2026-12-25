@@ -3,8 +3,8 @@
 import * as life from '../../docs/life.js';
 import { wetOf } from './weathering.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (x) => Math.round(x * 100) / 100, BED = life.homeSpot('bed');
-const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|nest|bracken|ferns?|bed|bedding|blanket|mat|hide|pelt|heather)\b/i, NOT_SOFT = /\b(loop|ring|cord|rope|necklace|picture)\b/i;
-export const isSoft = (o) => SOFT.test((o && o.name) || '') && !NOT_SOFT.test(o.name);
+const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|nest|bracken|ferns?|bed|bedding|blanket|mat|hide|pelt|heather)\b/i, FILLED = /\b(fur|wool|fluff|down|moss)\b/i, NOT_SOFT = /\b(loop|ring|cord|rope|necklace|picture)\b/i;
+export const isSoft = (o) => SOFT.test((o && o.name) || '') && (!NOT_SOFT.test(o.name) || (FILLED.test(o.name) && !NO_BED.test(o.name)));
 // what can be laid under him, whether or not there is enough of it to keep him warm: a ring of grass lies there as well, but his belly still meets the floor in the middle of it
 const NO_BED = /\b(cord|rope|necklace|picture)\b/i, layable = (o) => SOFT.test((o && o.name) || '') && !NO_BED.test(o.name);
 export const whereIn = (o) => (!o || !Number.isFinite(o.x) || near(o, life.HOME) >= life.HOME.r ? null : (o.y || 0) > 0.3 ? 'ledge' : near(o, BED) < 0.6 ? 'bed' : 'floor');
@@ -30,22 +30,36 @@ export function spotIn(want, it, out, creations) {
   return null;
 }
 // laying something down in his home as part of something he tries: it is where he laid it afterwards, and not back on the ledge or in his pack
-const LAY = /\b(?:lay|laying|put|putting|spread|spreading|place|placing|set|setting|move|moving|drag|dragging|pull|pulling|slide|sliding|bring|bringing|carry|carrying|pile|piling|heap|heaping|line|lining|cover|covering|make|making)\b/i;
+const LAY = /\b(?:lay|laying|put|putting|spread|spreading|place|placing|set|setting|move|moving|drag|dragging|pull|pulling|slide|sliding|bring|bringing|carry|carrying|pile|piling|heap|heaping|line|lining|tuck|tucking|stuff|stuffing|pad|padding|weave|weaving|cover|covering|make|making)\b/i;
 // to lie down on a thing he has to have it under him, whether or not he says that he lays it there first
 const LIE = /\b(?:lie|lying|sleep|sleeping|nap|napping|curl up|curling up|rest|resting|settle|settling|sit|sitting) (?:down )?(?:on|in|upon)\b/i;
 export const layingIn = (req) => { const t = String((req && req.intent) || ''); if (!LAY.test(t)) return says(LIE, t) && !says(LEDGE, t) ? 'bed' : null; const w = meant(t) || (says(LIE, t) ? 'bed' : null); return w === 'ledge' && says(FLOOR, t) && !/\b(?:on|onto|to|up on) (?:the |my )?(?:earth )?ledge\b/i.test(t) ? 'floor' : w; };
 // is it his own floor he is talking of, though he is somewhere else just now
 export const homeWork = (req) => { const w = layingIn(req), t = `${(req && req.intent) || ''} ${((req && req.on) || []).join(' ')}`; return !!w && (/\b(burrow|home)\b/i.test(t) || w === 'bed'); };
-export function layTried(m, req, here, now) {
-  const want = life.inHome(here) ? layingIn(req) : null; if (!want) return m;
-  let o = m;
-  for (const id of req.ids || []) {
+// what he made of them in the doing (fur tucked into a loop of grass) is laid there in their place
+// Whatever word he had for it, if he was told that he left them there, that is where they are
+const LEFT = /\b(?:leaves?|left|lays?|laid|settles?|settled|sets?|spreads?|rests?|places?|placed)\b[^.]{0,60}\b(?:there|in place|down|floor|under him|beneath him|where he (?:lies|sleeps))\b/i;
+const INTO = /\b(?:tuck|stuff|pad|line|lin|fill|push|press|pack|weav|put|lay)\w*\b.*\b(?:in|into|inside|with)\b/i, RING = /\b(loop|ring|nest)\b/i;
+export function layTried(m, req, here, now, had = null, what = '') {
+  const t = String((req && req.intent) || ''), told = says(LEFT, String(what || '')) ? meant(t) || meant(what) : null, want = life.inHome(here) ? layingIn(req) || told : null; if (!want) return m;
+  let o = m; const why = ((/(?:,\s*|\s)((?:to see|so that|so it|so they|because|to keep)\b.+)$/i.exec(t) || [])[1] || '').replace(/[.\s]+$/, '').slice(0, 160); // what he said it was for
+  const made = had ? (m.pack || []).filter((i) => !had.includes(i.id) && isSoft(i)).map((i) => i.id) : [];
+  for (const id of [...(req.ids || []), ...made]) {
     const it = (o.pack || []).find((i) => i.id === id) || (o.out || []).find((i) => i.id === id && i.place === 'burrow'); if (!it || !(layable(it) || (req.ids.length === 1 && want !== 'bed')) || whereIn(it) === (want === 'ledge' ? 'ledge' : layable(it) ? 'bed' : 'floor')) continue; // a tool he used for it is not laid down with it
     const p = spotIn(want, it, o.out, o.creations); if (!p) continue;
-    const { up, ...rest } = it, laid = { ...rest, ...p, place: 'burrow', leftAt: now, seen: it.seen || { key: 'made', text: 'as you left it', at: now } }; laid.at2 = atOf(laid);
+    const { up, ...rest } = it, laid = { ...rest, ...p, ...(why ? { why } : {}), place: 'burrow', leftAt: now, seen: it.seen || { key: 'made', text: 'as you left it', at: now } }; laid.at2 = atOf(laid);
     o = { ...o, pack: (o.pack || []).filter((i) => i.id !== id), out: [...(o.out || []).filter((i) => i.id !== id), laid] };
   }
+  // what he tucks into a ring of something lies in the middle of it, and not beside it
+  const at = (id) => (o.out || []).find((i) => i.id === id && whereIn(i) === 'bed'), ring = INTO.test(t) ? (req.ids || []).map(at).find((i) => i && RING.test(i.name)) : null;
+  if (ring) o = { ...o, out: o.out.map((i) => (i !== ring && req.ids.includes(i.id) && isSoft(i) && at(i.id) ? { ...i, x: ring.x, z: ring.z, y: r2(ring.y + 0.02) } : i)) };
   return o;
+}
+// one time: on 25 December he tucked the brown fur into the loop of grass, was told that he had left both there, and had them back in his pack
+const TUCK_AT = 1798222036300;
+export function rememberFur(m, now) {
+  if (m.furKept) return m; const ids = ['w2', 'p20'], o = { ...m, furKept: true };
+  return ids.every((id) => (m.pack || []).some((i) => i.id === id && i.lastUsedAt === TUCK_AT)) ? layTried(o, { ids, intent: 'tuck the brown fur into the grass loop at the back of the burrow floor, to see whether the fur keeps my belly warmer than the bare loop does' }, life.HOME, now) : o;
 }
 // one time: on 25 December he lay down on the oak mat and the loop of grass at the back of the burrow, and the game put the mat back on the ledge and the loop in his
 // pack. Before that they had been lying in the burrow as if they were out in the rain, and were soaked. They go where he laid them, as dry as they were
