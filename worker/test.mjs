@@ -3712,7 +3712,7 @@ test('what he wears, lies on and sits by keeps him warm, and he can feel that it
   const W = await import('./src/warmth.js'), H = life.HOME, sim = (p) => ({ ...life.initialState(T0, 1337), t: T0, act: null, pos: p, weather: { kind: 'clear', tempC: 4, windKmh: 12 } }), out = { x: 0, z: 3 }, m = brain.emptyMind(T0), f = (s, mm) => W.feel(s, { ...m, ...mm }, T0).f, it = (name, o = {}) => ({ id: name, name, at: T0, ...o });
   assert.ok(f(sim(out), { pack: [it('a leather cloak')] }) > f(sim(out), {}) + 2); assert.ok(f(sim(out), { pack: [it('a fur hood')] }) > f(sim(out), {})); const home = sim({ x: H.x, z: H.z }), mat = (n) => ({ out: [it(n, { ...life.homeSpot('bed'), home: true })] });
   assert.ok(f(home, mat('a flat mat of crisp oak leaves pressed')) > f(home, {}) + 1); assert.ok(Math.abs(f(home, mat('a loop of dry grass stems')) - f(home, {})) < 0.01, 'a loop of grass is not a bed');
-  assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /do not feel the cold of the earth/);
+  assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /takes the worst of the cold off you/);
 });
 
 test('about every other nap has the scrap of a dream in it, and he does not go on yawning through it', async () => {
@@ -5459,4 +5459,10 @@ test('how much fur there is under him counts, it is only ever as much as he foun
   const lines = (...l) => W.warmthLines({ ...life.initialState(T, 1337), t: T, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'snow', tempC: 1, windKmh: 5 } }, { ...brain.emptyMind(T), warm: 50, out: l.map((i) => ({ ...i, ...at })) }, T).join(' ');
   assert.match(lines(tuft), /One small part of your belly/); assert.match(lines(mat), /some still comes up/); assert.match(lines(mat, heap), /do not feel the cold of the earth/); assert.match(lines(), /bare earth/);
   let o = { out: [], pack: [] }; for (let i = 0; i < 9; i++) { const p = Bd.spotIn('bed', { id: `t${i}`, name: tuft.name }, o.out, []); o.out.push({ id: `t${i}`, name: tuft.name, wet: 5, ...p, place: 'burrow' }); } assert.equal(Bd.underHim(o).length, 9, 'nine small things all fit under him');
+});
+
+test('at home he stays on his bed whatever he is at, and leaves it only to go somewhere or fetch something', async () => {
+  const { onBed } = await import('../docs/bedding.js'), H = life.HOME, bed = life.homeSpot('bed'), at = (mode, o = {}) => onBed({ x: H.x, z: H.z, mode, ...o }, bed, H, true);
+  for (const mode of ['sit', 'nap', 'tinker', 'talk', 'think', 'look', 'dig']) assert.equal(at(mode), true, mode);
+  assert.equal(at('walk'), false); assert.equal(at('place', { hold: 'h1' }), false); assert.equal(at('tinker', { x: H.x - H.ox * 1.5, z: H.z - H.oz * 1.5 }), false); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sit' }, bed, H, false), false, 'with nothing laid there he sits where he is'); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sleep', sleeping: true }, bed, H, false), true);
 });
