@@ -1,0 +1,33 @@
+{
+ "from": 1798183966260,
+ "to": 1798227166260,
+ "islandDays": 2,
+ "minutes": 14,
+ "steps": 720,
+ "stop": null,
+ "spent": {
+  "usd": 0.19318090000000002,
+  "calls": {
+   "thought": 55,
+   "other": 113
+  },
+  "inTok": 1220464,
+  "outTok": 142269,
+  "failed": 0,
+  "longIn": 0
+ },
+ "projects": [],
+ "faults": {},
+ "health": {
+  "day": "2026-12-25",
+  "counts": {
+   "mind": 88,
+   "quill": 101
+  },
+  "errors": {},
+  "models": {
+   "mind": "claude-haiku-5-5",
+   "quill": "claude-haiku-5-5"
+  }
+ }
+}
