@@ -1816,7 +1816,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.make && r.make.error) problems.push(r.make.error);
   else if (r.make) {
     const placed = placeCreation(next, m, r.make, now, memory);
-    const site = placed.creation && stock.takeFor(m, trial.placeNear(life.PLACES, placed.creation.x, placed.creation.z), placed.spent ? {} : r.make, now);
+    const site = placed.creation && stock.takeFor(m, trial.placeNear(life.PLACES, placed.creation.x, placed.creation.z), placed.spent ? {} : r.make, now, Object.entries(life.knownPlaces(next)).filter(([, p]) => Number.isFinite(p.x)).sort((a, b) => Math.hypot(a[1].x - placed.creation.x, a[1].z - placed.creation.z) - Math.hypot(b[1].x - placed.creation.x, b[1].z - placed.creation.z)).map(([id]) => id));
     if (placed.error) { problems.push(placed.error); if (placed.needs) toolWish = placed.needs; }
     else if (site.short) problems.push(`MAKE: you looked about there for ${site.short} to make it of, and you have already taken all there was`);
     else {

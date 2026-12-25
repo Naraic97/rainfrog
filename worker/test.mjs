@@ -5453,7 +5453,9 @@ test('what lies and grows on the island runs out where he takes it, and comes ba
   // a tree has its own
   const t = S.settleTry(m0, { ...v, items: [{ name: 'some smooth acorns', traits: [] }] }, [], 'wood', { id: 't5' }, T0, 'pick acorns'); assert.ok(S.bare(t.m, 't5', 'nuts')); assert.ok(!S.bare(t.m, 't6', 'nuts')); assert.equal(S.stockPublic(t.m).t5, undefined);
   // making out of what lies there takes it, and fails when there is none
-  assert.equal(S.takeFor(m, 'shore', { kind: 'cairn' }, T0).short, 'loose stones'); assert.equal(S.leftOf(S.takeFor(m0, 'hill', { kind: 'cairn' }, T0).m, 'hill', 'stones').left, 13);
+  assert.equal(S.takeFor(m, 'shore', { kind: 'cairn' }, T0).short, 'loose stones'); assert.equal(S.leftOf(S.takeFor(m, 'shore', { kind: 'cairn' }, T0, ['shore', 'hill']).m, 'hill', 'stones').left, 13); assert.equal(S.kindOf('three woodlice'), null);
+  const away = pass(quiet, rough, 60); assert.equal(S.leftOf(away, 'shore', 'stones').share, 1); const back = pass({ ...away, events: [] }, calm, 1, 'shore'); assert.ok(back.events.some((e) => /more loose stones at/.test(e.label))); assert.equal((back.stock || {})['shore/stones'], undefined);
+  assert.equal(S.leftOf(S.takeFor(m0, 'hill', { kind: 'cairn' }, T0).m, 'hill', 'stones').left, 13);
 });
 
 test('meals off the berry bush are counted, and there is none to be had off a bare one', async () => {

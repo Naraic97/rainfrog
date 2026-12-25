@@ -26,7 +26,7 @@ const KINDS = [
   { id: 'ochre', say: 'coloured earth', re: /\b(ochre|(?:red|yellow|orange) (?:earth|powder|clay))\b/i, n: 24 },
   { id: 'chalk', say: 'chalk', re: /\bchalk\b/i, n: 4, at: { ridge: 40 } },
   { id: 'slate', say: 'slate', re: /\bslates?\b/i, n: 2, at: { ridge: 45 } },
-  { id: 'clay', say: 'clay', re: /\bclay\b/i, n: 5, at: { pond: 24, shallows: 24, marsh: 36, stream: [16, 'flood'], springs: 40, workshop: 12 } },
+  { id: 'clay', say: 'clay', re: /\bclay\b/i, n: 5, at: { pond: 24, shallows: 24, marsh: 36, stream: [16, 'flood'], springs: 40, workshop: 12, open: 12 } },
   { id: 'mud', say: 'mud', re: /\bmud\b/i, n: 6, back: 'rain', at: { marsh: 60, pond: 30, shallows: 30, puddle: 10, stream: 14, springs: [60, 'slow'] } },
   { id: 'charcoal', say: 'charcoal', re: /\bcharcoal\b/i, n: 5 },
   { id: 'needles', say: 'needles', re: /\bneedles?\b/i, n: 20, back: 'grow' },
@@ -36,7 +36,7 @@ const KINDS = [
   { id: 'resin', say: 'resin', re: /\b(resin|sap|pitch)\b/i, n: 4, back: 'slow', at: { wood: 10 } },
   { id: 'nuts', say: 'nuts or seeds', re: /\b(acorns?|\w*nuts?|seeds?|pips?|grains?)\b/i, n: 6, back: 'grow', at: { wood: 16 } },
   { id: 'berries', say: 'berries', re: /\b(berr\w+|fruits?)\b/i, n: 4, back: 'grow', at: { berrybush: 40, grove: 40 } },
-  { id: 'flowers', say: 'flowers', re: /\b(flowers?|blossoms?|petals?|dandelions?|heather)\b/i, n: 12, back: 'grow' },
+  { id: 'flowers', say: 'flowers', re: /\b(flowers?|blossoms?|petals?|dandelions?|heather)\b/i, n: 12, back: 'grow', at: { open: 40 } },
   { id: 'feathers', say: 'feathers', re: /\bfeathers?\b/i, n: 2, back: 'slow' },
   { id: 'bones', say: 'bones', re: /\b(bones?|owl pellets?)\b/i, n: 2, back: 'slow' },
   { id: 'worms', say: 'worms or grubs', re: /\b(worms?|grubs?|ants?)\b/i, n: 10, back: 'rain' },
@@ -46,12 +46,12 @@ const KINDS = [
   { id: 'thorns', say: 'thorns', re: /\bthorns?\b/i, n: 10, back: 'grow' },
   { id: 'cress', say: 'cress', re: /\b(water)?cress\b/i, n: 8, back: 'grow' },
   { id: 'vines', say: 'vines', re: /\bvines?\b/i, n: 6, back: 'slow', at: { grove: 20 } },
-  { id: 'sticks', say: 'loose sticks', re: /\b(sticks?|twigs?|pegs?|branch\w*|(?:dead|fire)?wood\w*|beaters?|mallets?|willow|withy|withies)\b/i, n: 12, back: 'wind', at: { wood: 60, log: 16, hill: 5, workshop: 20 } },
-  { id: 'grass', say: 'long grass', re: /\b(grass\w*|marram|straw|fib(?:re|er)s?|flax|fluff|down)\b/i, n: 40, back: 'grow' },
-  { id: 'leaves', say: 'leaves', re: /\b(leaf|leaves|cradles?)\b/i, n: 24, back: 'wind', at: { wood: 60 } },
+  { id: 'sticks', say: 'loose sticks', re: /\b(sticks?|twigs?|pegs?|branch\w*|(?:dead|fire)?wood|beaters?|mallets?|willow|withy|withies)\b/i, n: 12, back: 'wind', at: { wood: 60, log: 16, hill: 5, workshop: 20, open: 40 } },
+  { id: 'grass', say: 'long grass', re: /\b(grass\w*|marram|straw|fib(?:re|er)s?|flax|fluff|down)\b/i, n: 40, back: 'grow', at: { open: 120 } },
+  { id: 'leaves', say: 'leaves', re: /\b(leaf|leaves|cradles?)\b/i, n: 24, back: 'wind', at: { wood: 60, open: 60 } },
   { id: 'peat', say: 'peat', re: /\b(peat|humus)\b/i, n: 60 },
   { id: 'ground', say: 'loose earth', re: /\b(sand|earth|soil|dirt|crumbs?|towers?|dust)\b/i, n: 80, at: { sands: [400, 'sea'], shore: [80, 'sea'], blackshore: [200, 'sea'], mounds: 24 } },
-  { id: 'stones', say: 'loose stones', re: /\b(stones?|pebbles?|rocks?|cobbles?|gravel|boulders?|slabs?|limestone)\b/i, n: 8, at: { shore: [60, 'sea'], stream: [40, 'flood'], ridge: 40, hill: 16, blackshore: [30, 'sea'], springs: 14, vents: 20, hollow: 12, workshop: 20 } },
+  { id: 'stones', say: 'loose stones', re: /\b(stones?|pebbles?|rocks?|cobbles?|gravel|boulders?|slabs?|limestone)\b/i, n: 8, at: { shore: [60, 'sea'], stream: [40, 'flood'], ridge: 40, hill: 16, blackshore: [30, 'sea'], springs: 14, vents: 20, hollow: 12, workshop: 20, open: 40 } },
 ];
 const byId = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 // a tree has its own, so that picking one bare leaves the next as it was
@@ -97,10 +97,11 @@ export function settleTry(m, v, held, at, tree, now, said = '') {
 
 // ---- what he makes out of what lies about ----
 const NEEDED = { cairn: ['stones'], bench: ['sticks'], hut: ['sticks'], build: ['sticks'], mound: ['ground'], sign: ['sticks'] }, LOOSE = ['stones', 'sticks', 'clay', 'leaves', 'slate', 'driftwood', 'reeds', 'grass'];
-export function takeFor(m, at, spec, now) {
+// near: other places he can get to from there, the nearest first. When there is none left where he builds, he fetches it from the next
+export function takeFor(m, at, spec, now, near = []) {
   if (!['own', ...Object.keys(NEEDED)].includes(spec.kind)) return { m };
   const words = `${spec.name || ''} , ${spec.desc || ''}`.split(/[\s,.;]+/), said = [...new Set(words.map(kindOf).filter((k) => LOOSE.includes(k)))], held = new Set([...(m.pack || []), ...(((m.workshop || {}).items) || [])].map((i) => kindOf(i.name))), want = (said.length ? said : NEEDED[spec.kind] || []).filter((k) => !held.has(k) && !(k === 'reeds' && ['pond', 'shallows'].includes(at))); let o = m;
-  for (const id of want) { const t = take(o, at || 'open', id, 3, now); if (!t.got) return { short: storeOf(at || 'open', id).say }; o = t.m; } return { m: o };
+  for (const id of want) { const from = [at || 'open', ...near].find((p) => !bare(o, p, id)), t = from ? take(o, from, id, 3, now) : { got: 0 }; if (!t.got) return { short: storeOf(at || 'open', id).say }; o = t.m; } return { m: o };
 }
 
 // ---- how it comes back ----
@@ -114,7 +115,7 @@ export function stockStep(m, at, now, keep = 400) {
   for (const [k, e] of Object.entries(m.stock)) {
     const [p, id] = k.split('/'), S = storeOf(p, id); if (!S) continue; const left = S.back ? Math.min(S.n, e.left + (S.n / FULL_AFTER[S.back]) * R[S.back] * h) : e.left, share = left / S.n, x = { ...e, left: Math.round(left * 1000) / 1000 };
     if (p === at && share - (e.saw ?? 1) > 0.35) { x.saw = share; events = [...(events || []), { t: now, kind: 'found', label: `saw that there ${plural(S.say) ? 'were' : 'was'} more ${S.say} at ${(life.PLACES[p] || {}).name || 'the place'} than when he left`, text: 'He had left the place nearly bare.' }].slice(-keep); }
-    if (left < S.n) stock[k] = x;
+    if (left < S.n || (p !== at && !isTree(p) && (x.saw ?? 1) < 0.65)) stock[k] = x; // a place that has filled while he was away is kept in mind until he has seen it
   }
   return { ...m, stock, stockAt: now, ...(events ? { events } : {}) };
 }
