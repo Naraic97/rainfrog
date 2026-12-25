@@ -1098,7 +1098,7 @@ const STAYS = [
 ];
 // which of them he means, in his own words. Anything else is simply sitting
 export const stayKind = (text) => (STAYS.find(([, re]) => re.test(String(text || ''))) || ['sit'])[0];
-const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 1.2, z: HOME.z - HOME.oz * 1.2 });
+const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
 export function stayPlan(s, what, idle = false) {
   const I = s.indoors || {}, w = weatherInfo(s.weather) || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
   if (what === 'pack' && !(I.pack || []).length) what = 'sit';
