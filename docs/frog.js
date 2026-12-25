@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makeFace } from './face.js?v=20261221zzzzzzzzr';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzr';
 import { makeHurts } from './hurts.js?v=20261221zzzzzzzzr';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
@@ -184,34 +185,11 @@ export function makeFrog() {
   const mHand = new THREE.Vector3(), mUp = new THREE.Vector3(), mTo = new THREE.Vector3(), mX = new THREE.Vector3(), mM = new THREE.Matrix4();
   handMirror.scale.setScalar(1.7);
 
-  // a book it holds open in front of its chest when it is reading one, with the title on the cover
-  const bookCanvas = document.createElement('canvas'); bookCanvas.width = 128; bookCanvas.height = 176;
-  const bookTex = new THREE.CanvasTexture(bookCanvas); bookTex.colorSpace = THREE.SRGBColorSpace;
-  const bookCover = (title) => {
-    const c = bookCanvas.getContext('2d');
-    c.fillStyle = '#7a2f36'; c.fillRect(0, 0, 128, 176);
-    c.strokeStyle = '#d9b45a'; c.lineWidth = 3; c.strokeRect(8, 8, 112, 160);
-    c.fillStyle = '#f3e3b0'; c.font = 'bold 15px serif'; c.textAlign = 'center';
-    const words = String(title || 'a book').split(/\s+/); let line = '', y = 64; const lines = [];
-    for (const w of words) { if (c.measureText(`${line} ${w}`).width > 98 && line) { lines.push(line); line = w; } else line = line ? `${line} ${w}` : w; }
-    lines.push(line);
-    for (const l of lines.slice(0, 5)) { c.fillText(l.slice(0, 18), 64, y); y += 20; }
-    bookTex.needsUpdate = true;
-  };
-  bookCover('');
-  const book = new THREE.Group();
-  {
-    const cover = std({ color: 0x7a2f36 }), pages = std({ color: 0xf1e7cf });
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.84, 0.05), cover); back.position.z = 0.05; book.add(back);
-    const block = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.78, 0.07), pages); book.add(block);
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.82), new THREE.MeshBasicMaterial({ map: bookTex })); front.position.z = 0.0755; book.add(front);
-  }
-  book.visible = false;
-  body.add(book);
-  book.position.set(0, 0.98, 1.1);
-  book.scale.setScalar(1.3);
-  book.rotation.set(-0.35, 0, 0);
-  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const b = e.detail && e.detail.browsing; if (b && b.book && b.book.title) bookCover(b.book.title); else if (b && b.title) bookCover(b.title); });
+  // the book he reads lies open on his lap
+  const openBook = makeOpenBook(), book = openBook.group;
+  book.visible = false; body.add(book);
+  book.position.set(0, 0.5, 1.45);
+  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const b = e.detail && e.detail.browsing; if (b && b.title) openBook.open(b); });
 
   // chunky thighs at the sides, so it looks like it has back legs when it sits
   for (const side of [-1, 1]) {
@@ -486,11 +464,13 @@ export function makeFrog() {
     // reading a sign: standing tall, arms folded in, the head slides along the lines
     arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += 0.25 * cur.read;
     yawBody += Math.sin(t * 0.9) * 0.3 * cur.read; pitchBody += -0.05 * cur.read;
-    // reading a book: it holds it open in front of its chest, head bowed over the pages, and turns the odd page
-    arm[0].rx += -1.15 * cur.book; arm[1].rx += -1.15 * cur.book; arm[0].rz += 0.55 * cur.book; arm[1].rz += 0.55 * cur.book;
-    pitchBody += 0.12 * cur.book; yawBody += Math.sin(t * 0.7) * 0.08 * cur.book;
+    // reading a book: it lies open on his lap with a hand at each side, his head is bowed over it, and he turns the leaf when he comes to the end of the page
     book.visible = cur.book > 0.25;
-    book.rotation.x = -0.35 + Math.max(0, Math.sin(t * 0.45)) * 0.05 * cur.book;
+    const over = book.visible ? openBook.update(Date.now()) : null, reach = over === null ? 0 : Math.sin(Math.PI * Math.min(1, over * 1.15));
+    arm[0].rx += -0.95 * cur.book; arm[1].rx += -0.95 * cur.book; arm[0].rz += 0.55 * cur.book; arm[1].rz += 0.55 * cur.book;
+    arm[0].rx -= 0.35 * reach * cur.book; arm[0].rz += 0.45 * reach * cur.book; // his right hand takes the leaf over
+    pitchBody += 0.12 * cur.book; yawBody += Math.sin(t * 0.7) * 0.04 * cur.book;
+    book.rotation.x = 0.16;
     // sitting on a bench: hands on its edge, the feet swinging
     arm[0].rz -= 0.35 * cur.bench; arm[1].rz -= 0.35 * cur.bench; arm[0].rx += -0.25 * cur.bench; arm[1].rx += -0.25 * cur.bench;
     // hunting a fly: low and still while it stalks, then a lunge with the tongue, then a gulp or a sulk
@@ -633,6 +613,7 @@ export function makeFrog() {
     }
     tx = tx * (1 - cur.scan) + Math.sin(t * 0.8) * 0.4 * cur.scan;
     ty = ty * (1 - cur.up) + 0.35 * cur.up;
+    { const r = (t / 3.6) % 1; tx = tx * (1 - cur.book) + (0.2 - 0.4 * r) * cur.book; ty = ty * (1 - cur.book) - 0.5 * cur.book; } // along a line of the page, and back to the start of the next
     if (kind === 'look') { tx += Math.sin(f.u * Math.PI * 2 + 0.6) * 0.5 * e; }
     if (kind === 'sniff') ty -= 0.25 * e;
     if (hu > 0.01) { tx += (Math.sin(t * 3.1) * 0.35 + Math.sin(t * 7.7) * 0.15) * hu; ty += Math.sin(t * 2.3) * 0.15 * hu; }

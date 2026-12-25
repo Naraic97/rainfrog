@@ -15,15 +15,22 @@ function tick() {
   el.classList.toggle('typing', shown !== target || !page);
 }
 // over a book: its name and how far in he is, and then what is on the page in front of him, a few words at a time (the books are old ones, long out of copyright)
+const LINE = 3600, PAGE = 14; // how long he is over a line (ms), and how many lines go on a page
 let bookKey = '', bookBits = [];
-function bookLine(b) {
+function bookLine(b, now = Date.now()) {
   if (bookKey !== b.at) {
     bookKey = b.at; const name = String(b.title || b.topic || '').replace(/, by .*$/, '').slice(0, 34), far = b.book && b.book.far ? `, ${b.book.far}% in` : '';
     const words = b.book ? String(b.extract || '').replace(/^(Picking up where it left off|From the start):\s*/i, '').replace(/\s+/g, ' ').split(' ') : [], bits = []; let line = '';
     for (const w of words) { if ((line + ' ' + w).length > 38) { bits.push(line); line = w; } else line = line ? `${line} ${w}` : w; if (bits.length > 130) break; } if (line) bits.push(line);
     bookBits = [name + far, ...bits];
   }
-  const i = Math.floor((Date.now() - b.at) / 3600); return i < 1 || bookBits.length < 2 ? bookBits[0] : i % 14 === 0 ? bookBits[0] : bookBits[1 + ((i - 1) % (bookBits.length - 1))];
+  const i = Math.floor((now - b.at) / LINE); return i < 1 || bookBits.length < 2 ? bookBits[0] : i % 14 === 0 ? bookBits[0] : bookBits[1 + ((i - 1) % (bookBits.length - 1))];
+}
+// the same words as they stand on the pages of the book itself: which two pages lie open now, and how far through the book he is
+export function pagesOf(b, now = Date.now()) {
+  bookLine(b, now); const lines = bookBits.slice(1), pages = Math.max(1, Math.ceil(lines.length / PAGE)), i = Math.floor((now - b.at) / LINE), at = lines.length ? Math.floor((Math.max(0, i - 1) % lines.length) / PAGE) : 0, spread = Math.floor(at / 2);
+  const name = String(b.title || b.topic || '').replace(/, by .*$/, ''), page = (n) => ({ head: n % 2 ? '' : name, lines: n < pages ? lines.slice(n * PAGE, (n + 1) * PAGE) : [] });
+  return { spread, left: page(spread * 2), right: page(spread * 2 + 1), far: (b.book && b.book.far) || 0 };
 }
 export function updateReadFx(live, s) {
   if (!el) return;

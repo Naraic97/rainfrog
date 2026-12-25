@@ -5076,3 +5076,10 @@ test('his words show only near him: not from the deep wood, and not through a tr
   const c = life.CAFE.w(0, -5), front = life.CAFE.w(0, 7), him = { x: c.x, y: 1.2, z: c.z };
   assert.equal(inSight({ x: front.x, y: 1.5, z: front.z }, him, him, [], houses), 'behind'); assert.ok(houses[0].within(n) && !houses[0].within(c));
 });
+test('the book on his lap shows the page he is on, a leaf goes over at the foot of the right-hand page, and the pile on his left grows', async () => {
+  const { pagesOf } = await import('../docs/readfx.js'), words = Array.from({ length: 900 }, (_, i) => `word${i}`).join(' '), b = { at: 1000, title: 'Just So Stories, by Rudyard Kipling', extract: `Picking up where it left off: ${words}`, book: { title: 'Just So Stories', far: 43 } }, at = (n) => pagesOf(b, 1000 + n * 3600 + 10);
+  assert.equal(at(0).spread, 0); assert.match(at(0).left.lines[0], /^word0 /); assert.equal(at(0).left.head, 'Just So Stories'); assert.equal(at(0).far, 43);
+  assert.equal(at(28).spread, 0); assert.equal(at(29).spread, 1); assert.notDeepEqual(at(29).left.lines, at(28).right.lines); assert.ok(at(29).left.lines.length > 0);
+  const all = []; for (let n = 1; n < 120; n += 28) { const s = at(n); all.push(...s.left.lines, ...s.right.lines); } assert.ok(all.join(' ').startsWith('word0 word1 word2')); assert.equal(new Set(all).size, all.length, 'no line is on two pages');
+  assert.deepEqual(pagesOf({ at: 5, title: 'x' }, 10).left.lines, []);
+});
