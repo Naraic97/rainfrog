@@ -24,9 +24,13 @@ export const dice = (seed) => { const f = () => { seed = (seed * 16807) % 214748
 export const KINDS = {
   pine: { wide: 1, h: 1.5, heart: 0xdcb981 }, yew: { wide: 1.55, h: 1.0, heart: 0xc9743f }, oak: { wide: 2.0, h: 1.45, heart: 0xb98d5c },
   ash: { wide: 1.15, h: 1.9, heart: 0xe6d3ac }, birch: { wide: 0.85, h: 2.0, heart: 0xead9b8 }, hazel: { wide: 0.42, h: 1.3, heart: 0xe2cda4 }, willow: { wide: 1.35, h: 1.25, heart: 0xe0cfb0 },
+  beech: { wide: 1.7, h: 2.0, heart: 0xdcb594 }, lime: { wide: 1.5, h: 1.7, heart: 0xf0e4c8 },
 };
 const waterside = (t) => near(t.x, t.z, PLACES.marsh) < 9 || near(t.x, t.z, PLACES.pond) < 7.5 || (t.x < 5 && t.z > -5 && STREAM.some((p) => near(t.x, t.z, p) < 3));
+// a few that are neither oak nor birch nor ash after all: beeches, mostly in the deep wood, and limes
+const BEECH = new Set([53, 57, 61, 80, 43, 90, 106]), LIME = new Set([59, 72, 27, 12, 109, 101]);
 function kindFor(t, i) {
+  if (BEECH.has(i)) return 'beech'; if (LIME.has(i)) return 'lime';
   const h = (Math.imul(i + 7, 2654435761) >>> 0) / 4294967296, high = near(t.x, t.z, PLACES.ridge) < 8;
   if (t.pine) return high || h > 0.24 ? 'pine' : 'yew';
   if (waterside(t)) return h < 0.6 ? 'willow' : h < 0.8 ? 'hazel' : 'birch';
@@ -77,6 +81,14 @@ function parts(t) { // everything about one tree standing at its foot, before it
   if (t.kind === 'yew') { P('trunk', 0, 0, 0, w, H, w, 0x7d4431, 0, a0); for (let k = 0; k < 3; k++) { P('limb', Math.cos(k * 2.1) * 0.07 * w, 0, Math.sin(k * 2.1) * 0.07 * w, 0.8, H * 0.9, 0.8, 0x8c4f38, 0.05, k * 2.1 + a0, 0.05); } const c = pick([0x24482f, 0x2a5235, 0x20422c]); for (let k = 0; k < 6; k++) { const a = a0 + k * 1.05, q = k < 5 ? 0.42 : 0; P('blob', Math.cos(a) * q, H * 0.95 + (k === 5 ? 0.45 : 0.08 * (k % 2)), Math.sin(a) * q, 0.78, 0.66, 0.78, c, 0, a); } for (let k = 0; k < 12; k++) { const a = r() * G, y = r() * 0.5; P('wedge', Math.cos(a) * 0.85, H * 0.8 + y, Math.sin(a) * 0.85, 0.034, 0.034, 0.034, 0xc2352d); } }
   if (t.kind === 'oak') { P('trunk', 0, 0, 0, w, H, w, 0x5b4838, 0, a0); for (let k = 0; k < 5; k++) P('limb', Math.cos(k * 1.257) * 0.12 * w, -0.03, Math.sin(k * 1.257) * 0.12 * w, 0.9, 0.24, 0.9, 0x54412f, 0, -k * 1.257, 0.75); for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.72, 0.62, 0.85, 1.0, 0x5b4838); const c = pick([0x4d7a3a, 0x567f3d, 0x466f37]); for (let k = 0; k < 7; k++) { const a = a0 + k * 1.05, q = k < 6 ? 0.62 : 0; P('blob', Math.cos(a) * q, H + (k === 6 ? 0.42 : 0.08 + 0.12 * (k % 2)), Math.sin(a) * q, 0.82, 0.68, 0.82, c, 0, a); } }
   if (t.kind === 'ash') { P('trunk', 0, 0, 0, w, H * 0.85, w, 0x9a9a8c, 0, a0); const c = pick([0x7ea253, 0x88ab5c, 0x769a50]); for (let k = 0; k < 4; k++) { const a = a0 + k * 1.57, l = 0.62 + 0.1 * (k % 2); limb(a, H * 0.62, l, 0.5, 0.75, 0x9a9a8c); const [x, y, z] = tip(a, H * 0.62, l, 0.5); P('blob', x * 1.15, y + 0.12, z * 1.15, 0.62, 0.72, 0.62, c, 0, a); } P('blob', 0, H + 0.12, 0, 0.6, 0.78, 0.6, c); }
+  if (t.kind === 'beech') { // a smooth grey pillar that flares at the foot, long limbs going up, and flat layers of leaves with some of last year's still on the low ones
+    P('trunk', 0, 0, 0, w, H * 0.96, w * 0.96, 0xa3a7a4, 0, a0); for (let k = 0; k < 4; k++) P('limb', Math.cos(k * 1.57 + a0) * 0.1 * w, -0.02, -Math.sin(k * 1.57 + a0) * 0.1 * w, 1.15, 0.2, 1.15, 0x999d9a, 0, k * 1.57 + a0, 0.55); const c = pick([0x5f8f3e, 0x689a44, 0x588639]);
+    for (let k = 0; k < 6; k++) { const a = a0 + k * 1.05, l = 0.66 + 0.1 * (k % 2), y = H * (0.6 + 0.05 * (k % 3)); limb(a, y, l, 0.72, 0.85, 0xa3a7a4); const [x, yy, z] = tip(a, y, l, 0.72); P('blob', x * 1.12, yy + 0.06, z * 1.12, 0.66, 0.4, 0.66, k % 2 ? c : 0x74a34c, 0, a); }
+    P('blob', 0, H + 0.02, 0, 0.8, 0.5, 0.8, c); P('blob', 0.08, H + 0.32, -0.05, 0.56, 0.42, 0.56, 0x74a34c, 0, a0); for (let k = 0; k < 5; k++) { const a = a0 + 0.5 + k * 1.26, [x, y, z] = tip(a, H * 0.55, 0.5, 1.0); P('blob', x, y, z, 0.2, 0.13, 0.2, 0xb9743c, 0, a); } }
+  if (t.kind === 'lime') { // a tall round head on a fluted stem, and a ruff of thin red shoots at its foot
+    P('trunk', 0, 0, 0, w, H * 0.94, w, 0x77705c, 0, a0); for (let k = 0; k < 9; k++) { const a = a0 + k * 0.7; P('limb', Math.cos(a) * 0.098 * w, 0.02, -Math.sin(a) * 0.098 * w, 0.42, H * 0.7, 0.42, k % 2 ? 0x6a634f : 0x857d67, 0, a, 0.03); }
+    for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.66, 0.6, 0.6, 0.8, 0x77705c); const c = pick([0x86ad4a, 0x8fb553, 0x7ca244]); for (let k = 0; k < 6; k++) { const a = a0 + k * 1.05; P('blob', Math.cos(a) * 0.4, H * 0.86 + 0.1 * (k % 2), Math.sin(a) * 0.4, 0.62, 0.62, 0.62, k % 2 ? c : 0x99bd5e, 0, a); } P('blob', 0, H + 0.24, 0, 0.74, 0.76, 0.74, c); P('blob', 0, H * 0.98, 0, 0.86, 0.6, 0.86, c);
+    for (let k = 0; k < 13; k++) { const a = r() * G, q = 0.13 * w + r() * 0.06; P('limb', Math.cos(a) * q, 0, -Math.sin(a) * q, 0.26, 0.3 + r() * 0.26, 0.26, 0x9a4a3a, 0, a, -0.12 - r() * 0.3); if (k % 3 === 0) P('blob', Math.cos(a) * (q + 0.1), 0.38, -Math.sin(a) * (q + 0.1), 0.13, 0.13, 0.13, c, 0, a); } }
   if (t.kind === 'birch') { // a white stem that thins away to nothing inside its own leaves, fine branches going up, and thin twigs hanging from the ends of them
     const top = H * 1.05, deep = Math.min(1.5, H * 0.56), lo = top - deep, stem = top - deep * 0.42, wide = (y) => w * (1.02 - 0.37 * (y / stem)); P('trunk', 0, 0, 0, w, stem, w, 0xe9e6dc, 0, a0); P('limb', 0, stem - 0.02, 0, w * 1.78, deep * 0.44, w * 1.78, 0xdcd8cb, 0, a0);
     for (let y = 0.12, k = 0; y < stem - 0.12; y += 0.17 + 0.06 * (k % 3), k++) P('ring', 0, y, 0, wide(y), 1 + (k % 3), wide(y), 0x3a3632, 0, r() * G);
@@ -105,6 +117,7 @@ export function makeTrees(THREE, scene, windy = null) {
         for (const x of all) add(t, x, 1);
         if (S && S.cut > 0.02) { const d = 0.135 * K.wide, a = S.side || 0, k = Math.min(1, S.cut); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.52, y: 0.3 / t.s + 0.1, z: Math.cos(a) * d * 0.52, sx: d * 0.6, sy: 0.03 + 0.1 * k, sz: d * 0.6, c: K.heart }, 1); }
         if (S && S.bare) { const a = (S.side || 0) + 0.9, d = 0.12 * K.wide; add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.62, y: 0.62, z: Math.cos(a) * d * 0.62, sx: d * 0.75, sy: 0.2, sz: d * 0.75, c: K.heart }, 1); }
+        if (S && S.low) { const a = S.low.side || 0, d = 0.135 * K.wide, n = Math.min(3, S.low.n || 1); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.56, y: 0.13 + 0.03 * n, z: Math.cos(a) * d * 0.56, sx: d * 0.62, sy: 0.07 + 0.035 * n, sz: d * 0.62, c: K.under || 0x8a5a38 }, 1); } // the bark is off low down, and what was under it is darker and redder than the wood
         continue;
       }
       // what is left standing, and what lies on the ground

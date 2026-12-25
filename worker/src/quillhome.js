@@ -14,6 +14,23 @@ export const STUFF = [
 ];
 const SIDES = [['over', /\b(over|roof|top|above|on it|across|cover)/i], ['inside', /\b(inside|in it|within|floor|bed|bottom|lining|middle|under)/i], ['front', /\b(front|door|doorway|entrance|way in|mouth|outside)/i], ['back', /\b(back|behind|rear)/i], ['left', /\bleft/i], ['right', /\bright/i]];
 const clean = (s, n) => String(s || '').replace(/[<>|`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+// cut at a whole word, and never in the middle of one
+const whole = (s, n) => (s.length <= n ? s : s.slice(0, n + 1).replace(/[\s,;:.-]+\S*$/, ''));
+// what it is called: the stuff itself, and not the whole of what he said he would do with it
+const DOING = /^(?:(?:i(?:'ll| will| want to| mean to)?|then|and|to|go|down|up)\s+)*(?:bring|fetch|carry|drag|take|get|pick|gather|collect|pull|line|pad|patch|mend|build|make|put|pile|push|lay|roll|stuff|pack|find)\b/i;
+export function nameOf(use) {
+  const t = String(use || '').replace(/[.\s]+$/, ''); if (!DOING.test(t)) return whole(t, 60); const s = STUFF.map((x) => x.re.exec(t)).filter(Boolean).sort((a, b) => a.index - b.index)[0]; if (!s) return whole(t, 60);
+  const words = t.slice(0, s.index).split(/\s+/).filter(Boolean), like = []; while (words.length && like.length < 2 && !/^(?:the|a|an|my|some|of|and|with|in|up|back|for|its?|them|those|these|that)$/i.test(words.at(-1)) && !DOING.test(words.at(-1))) like.unshift(words.pop());
+  return [...like, t.slice(s.index).match(/^[\w-]+/)[0]].join(' ').toLowerCase();
+}
+// looking for something to eat is not building, whatever he has to shift to get at it
+const HUNTING = /\b(?:beetles?|slugs?|worms?|grubs?|snails?|something to eat)\b|\bbeetl$/i, HOMEWARDS = /\b(?:bring|fetch|carry|drag|home|nest|den|bed)\b/i;
+export const isHunt = (t) => HUNTING.test(t || '') && !HOMEWARDS.test(t || '');
+// what was written down before that was known: a hunt that was put into his walls, and names that were whole sentences or were cut short
+export function tidy(q) {
+  const bad = (l) => (l || []).some((b) => isHunt(b.use) || nameOf(b.use) !== b.use), set = (l) => l.filter((b) => !isHunt(b.use)).map((b) => ({ ...b, use: nameOf(b.use) })); if (!q || !(bad(q.built) || bad((q.camp || {}).built))) return q;
+  return { ...q, ...(q.built ? { built: set(q.built) } : {}), ...(q.camp && q.camp.built ? { camp: { ...q.camp, built: set(q.camp.built) } } : {}) };
+}
 // what he wrote: what he will use | where | how he wants it
 export function readIdea(text) {
   const line = String(text || '').split('\n').map((l) => l.trim()).find((l) => l && !/^=/.test(l)); if (!line) return null;
@@ -21,7 +38,8 @@ export function readIdea(text) {
   const s = SIDES.find(([, re]) => re.test(where || '')) || SIDES.find(([, re]) => re.test(use));
   // the first thing he names is what he goes for
   const hit = STUFF.map((x) => [use.search(x.re), x]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0])[0];
-  return { use: clean(use, 60), kind: hit ? hit[1].id : null, side: s ? s[0] : null, how: clean(how, 160) };
+  if (isHunt(use)) return null;
+  return { use: nameOf(use), kind: hit ? hit[1].id : null, side: s ? s[0] : null, how: clean(how, 160) };
 }
 const standing = (built) => built.filter((b) => !['over', 'inside'].includes(b.side)).reduce((a, b) => a + (STUFF.find((s) => s.id === b.kind) || { holds: 0 }).holds * b.n, 0);
 export const MOST = 18;

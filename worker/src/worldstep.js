@@ -41,6 +41,8 @@ import { hearStep } from './hearing.js';
 import { projectStep } from './projects.js';
 import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
+import { setRight } from './bark.js';
+import * as woods from './woods.js';
 import { nettleStep } from './nettles.js';
 import { thirstStep, rainIn } from './fresh.js';
 import { fishStep } from './fish.js';
@@ -80,6 +82,7 @@ export const SYSTEMS = [
   ['trees', (sim, m, now) => growStep(m, now)],
   ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
   ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
+  ['what his wood has done', (sim, m, now) => ({ sim, m: woods.seeStep(sim, m, now) })],
   ['toothed plants', (sim, m, now, o) => nettleStep(sim, m, now, o.rnd)],
   ['clay', (sim, m, now) => clayStep(sim, m, now)],
   ['mud', (sim, m, now) => mudStep(sim, m, now)],
@@ -91,7 +94,7 @@ export const SYSTEMS = [
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
   ['butterflies', (sim, m, now, o) => broodStep(sim, m, now, o.rnd)],
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
-  ['quill', (sim, m, now, o) => deedStep(sim, unstick(mendWhispers(m, now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
+  ['quill', (sim, m, now, o) => deedStep(sim, setRight(unstick(mendWhispers(m, now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
   ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],

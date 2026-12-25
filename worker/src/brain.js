@@ -49,6 +49,7 @@ import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { asFeel } from './feel.js';
 import { asLook, lookLines } from './look.js';
 import { comesBack, readLines, asideLines } from './remember.js';
+import * as woods from './woods.js';
 import { noticeLines, upNow } from './notice.js';
 import { dialWish } from './spots.js';
 import { roundLines } from './clayround.js';
@@ -638,7 +639,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of [...foundLines(m), ...lookLines(m, now)]) parts.push(l);
   for (const l of [...mudwork.mudLines(sim, m, now), ...nettles.nettleLines(sim, m, now), ...thatch.thatchLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
-  for (const l of timber.treeLines(sim, m, now)) parts.push(l);
+  for (const l of [...timber.treeLines(sim, m, now), ...woods.knownLines(sim, m, now, timber.around(m, life.pose(sim, now)))]) parts.push(l);
   for (const l of [...injuries.hurtLines(m), ...bodyLines(m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...fire.fireLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
@@ -1630,6 +1631,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (left > 0 && !o.pack.some((i) => i.id === odd.id)) o.pack = [...o.pack, { ...odd, left }].slice(0, 9);
     o = trip.eat({ ...sim, needs }, o, now, all).m;
   } else if (odd && trip.SOWS.test(req.intent)) o = trip.sow(sim, o, now);
+  o = woods.fromTry(o, req, can.items, tree, { what: v.what, chopped: !!axe && !!axe.tool, burnt: !!burnt && can.items.some((i) => i.wood) && /\b(burn\w*|fire|flames?|lit|caught|embers?)\b/i.test(v.what), barkBurnt: !!burnt && can.items.some((i) => i.wood === 'birch' && /bark/i.test(i.name)), ill: (o.sick || {}).at === now }, now);
   o = injuries.slipOf(o, req, can.items, now, Math.random, !!handsShake(m)) || o;
   const names = [...can.items.map((i) => i.name), ...targets.map((x) => x.name)].join(' ');
   o = practiseOn(o, makeLearners(skillsOf(sim, o, memory), 'own', `${req.intent} ${names}`), USE_XP * (t.made.length || (v.changes || []).length ? 2 : 1));
@@ -2094,14 +2096,14 @@ export function publicState(sim, m, now) {
     tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
     trip: m.trip && trip.phaseOf(m.trip, now) ? { phase: trip.phaseOf(m.trip, now).id, good: !!m.trip.good } : null,
-    tech: { ...techOf(m), groups: craftsPublic(m) },
+    tech: { ...techOf(m), groups: craftsPublic(m) }, woods: woods.woodsPublic(m),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: stockOf(m).map((x) => ({ id: x.id, label: MATERIALS[x.id].label, from: x.from })),
     music: tunes.publicMusic(sim, m, now),
     pack: (m.pack || []).slice(-roomOf(m)).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text, feel: weathering.feelOf(p) })),
     tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), nettles: nettlesUp(m.nettleCuts, now), room: roomOf(m), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up ? { up: p.up } : {}), model: look(p).model || null, ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), seen: p.seen ? p.seen.text : null })),
+    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up ? { up: p.up } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),

@@ -2,7 +2,8 @@
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
 import { dropAt } from './happenings.js';
 import { COUNTED, countUp, toCount, settleCount } from './counts.js';
-import { work, readIdea, STUFF } from './quillhome.js';
+import { work, readIdea, STUFF, isHunt } from './quillhome.js';
+import { nosedBark, loosened } from './bark.js';
 import { wentFar, canCamp, canSleepOut, canMove, moveIn, wanted, found, build, slept } from './quillcamp.js';
 import * as life from '../../docs/life.js';
 const MIN = 60_000, H = 3600_000;
@@ -15,9 +16,9 @@ export const spotOf = (t) => (SPOTS.find(([, re]) => re.test(t || '')) || ['hedg
 const FETCH = /\b(bring|fetch|carry|drag|take|get|pick|gather|collect|pull|line|pad|patch|mend|build|make|put|pile)\b/i, HOMEWARD = /\b(home|nest|bed|bowl|den|hollow|back|lining|doorway|entrance|roof|wall)\b/i;
 // what comes of an errand of his own: what he means to drag home is dragged home, what he means to count is counted, and for the rest he has been there and seen to it
 function errand(m, q, o, now, c, rnd) {
-  const text = o.text || '', want = Object.keys(COUNTED).find((k) => new RegExp(`\\b${k.replace(/s$/, '')}s?\\b`, 'i').test(text)), fetches = FETCH.test(text) && HOMEWARD.test(text) && STUFF.some((s) => s.re.test(text));
+  const text = o.text || '', want = Object.keys(COUNTED).find((k) => new RegExp(`\\b${k.replace(/s$/, '')}s?\\b`, 'i').test(text)), fetches = !isHunt(text) && FETCH.test(text) && HOMEWARD.test(text) && STUFF.some((s) => s.re.test(text));
   const counted = want && (/\b(count|check|how many|still|missing|gone|fallen)\b/i.test(text)) ? countUp(m, q, COUNTED[want].where, now, rnd, want) : null; let out = { ...q }, came = '';
-  if (counted) { out = settleCount({ ...out, tally: counted.tally }, counted.k); came = counted.came; }
+  if (nosedBark(text)) return { q: out, came: '', bark: true }; if (counted) { out = settleCount({ ...out, tally: counted.tally }, counted.k); came = counted.came; }
   if (fetches) { const cut = text.search(FETCH), idea = readIdea(`${text.slice(Math.max(0, cut)).replace(/\|/g, ' ')} | ${/\b(bowl|bed|lining|line|pad)\b/i.test(text) ? 'inside' : (/\b(?:over (?:my|the) (?:nest|bed|den|home|roof)|on the roof|at the (?:front|back|door|side)|(?:in|by) the doorway|round the (?:door|back))\b[^.]*/i.exec(text) || ['inside'])[0]} | ${text}`), r = work({ ...out, idea }, now, c, rnd); out = r.q; came = `${came} ${r.came}`.trim(); }
   return { q: out, came: came || pick(['Went and saw to it, properly this time, and came away with wet feet and his mind at rest about it.', 'It took longer than he had thought, and it was worth going.', 'Did it. It was not quite how he had pictured it, and he stood there a while on account of that.'], rnd) };
 }
@@ -118,7 +119,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where }; let came = d.came(c, rnd), out = m;
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), den: Math.min(6, (q.den || 1) + (d.den ? d.den(c) : 0)) };
   if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
-  if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
+  if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; if (r.bark) { const b = loosened(out, o, now, rnd); out = b.m; came = b.came; } if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
   if (d.nose) came = nosed(m, o, rnd);
   if (life.FAR_DEEDS.includes(o.kind)) q = { ...q, farAt: now };
   if (o.kind === 'trip') q = wentFar(q, o.where);

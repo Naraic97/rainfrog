@@ -2,12 +2,14 @@
 // It is only ever what a body can tell by handling a thing. What any of it is good for is not said here, or hinted at: that is his to wonder about.
 // He does it when he has come by something of a kind that he has not laid beside the others yet, and never by the clock.
 import * as life from '../../docs/life.js';
+import { fromHands } from './woods.js';
 import { isLot, woodsOf, countOf, tied, tieOf } from './sticks.js';
 const H = 3600_000, KEEP = 400, cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const WOOD = {
   hazel: 'the straight brown one, with pale specks, gives a good way when he leans on it and comes back straight', oak: 'the dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it',
   willow: 'the pale one weighs next to nothing, and his claw goes into it and leaves a dent', birch: 'the white one sheds thin curls that are dry and a bit greasy between the toes, and it creaks when it is leaned on',
-  pine: 'the reddish one is tacky, and the smell of it stays on his hands', ash: 'the grey one with the black buds is hard to bend, and jumps back when he lets it go', yew: 'the red-brown one is heavy and very smooth inside, and bends slowly', holly: 'the pale hard one is heavy for how thin it is',
+  pine: 'the reddish one is tacky, and the smell of it stays on his hands', ash: 'the grey one with the black buds is hard to bend, and jumps back when he lets it go', yew: 'the red-brown one is heavy and very smooth inside, and bends slowly', beech: 'the smooth grey one is heavy, and there is not a rough place on it anywhere', lime: 'the one with fat red buds is light and pale inside, and his claw goes into it whichever way he pushes',
+  holly: 'the pale hard one is heavy for how thin it is',
 };
 const all = (m) => { const at = (l, where) => (l || []).filter((i) => i && i.name).map((i) => ({ i, where })), P = life.PLACES.workshop; return [...at(m.pack, 'pack'), ...at((m.workshop || {}).items, 'shelf'), ...at((m.out || []).filter((o) => !o.wild && Math.hypot((o.x ?? 99) - P.x, (o.z ?? 99) - P.z) < 5), 'near')]; };
 function sticks(L) {
@@ -63,7 +65,7 @@ export function noticeStep(sim, m, now) {
     if (seg && now >= seg.start + 90_000) {
       const g = laidOut(m).filter((x) => !N.keys.includes(x.key)); if (!g.length) return { sim, m: { ...m, noticed: { ...N, hold: null } } };
       const les = g.map((x) => ({ at: now, by: 'hands', times: 1, text: `laid ${x.what} side by side: ${x.text}` })), old = (l) => g.some((x) => String(l.text).startsWith(`laid ${x.what} side by side:`));
-      return { sim, m: { ...m, nextThinkAt: Math.min(m.nextThinkAt || now, now), noticed: { keys: [...N.keys, ...g.map((x) => x.key)].slice(-40), at: now, hold: null, last: g.map(({ what, text }) => ({ what, text })) }, lessons: [...(m.lessons || []).filter((l) => !old(l)), ...les].slice(-200), events: [...(m.events || []), { t: now, kind: 'found', label: `laid out ${listOf(g.map((x) => x.what))}, and went over them one at a time`, text: g.map((x) => x.text).join(' ') }].slice(-KEEP) } };
+      return { sim, m: { ...fromHands(m, [...new Set(all(m).flatMap(({ i }) => [i.wood, ...(isLot(i) ? woodsOf(i) || [] : [])]).filter(Boolean))], now), nextThinkAt: Math.min(m.nextThinkAt || now, now), noticed: { keys: [...N.keys, ...g.map((x) => x.key)].slice(-40), at: now, hold: null, last: g.map(({ what, text }) => ({ what, text })) }, lessons: [...(m.lessons || []).filter((l) => !old(l)), ...les].slice(-200), events: [...(m.events || []), { t: now, kind: 'found', label: `laid out ${listOf(g.map((x) => x.what))}, and went over them one at a time`, text: g.map((x) => x.text).join(' ') }].slice(-KEEP) } };
     }
     return seg || queued || now - N.since < 40 * 60_000 ? { sim, m } : { sim, m: { ...m, noticed: { ...N, hold: null, at: now - 11 * H } } };
   }

@@ -4,9 +4,9 @@ import { oneLess } from './joined.js';
 import { traitsOf } from './props.js';
 import { kindOf, wetOf } from './weathering.js';
 // what each kind of wood is like as a shaft or a bow. weight and spring as they feel in the hand, straight: how true it runs, tough: how much knocking it takes
-const GRAIN = { hazel: [1, 0.7, 1, 0.8], birch: [1, 0.5, 0.8, 0.5], oak: [1.5, 0.25, 0.55, 1], pine: [0.9, 0.35, 0.9, 0.45], willow: [0.55, 0.45, 0.7, 0.3], ash: [1.15, 0.9, 1, 1], yew: [1.25, 1, 0.75, 1], holly: [1.2, 0.4, 0.75, 0.9] };
+const GRAIN = { hazel: [1, 0.7, 1, 0.8], birch: [1.05, 0.55, 0.8, 0.6], beech: [1.3, 0.5, 0.85, 0.85], lime: [0.65, 0.35, 0.9, 0.3], oak: [1.5, 0.25, 0.55, 1], pine: [0.9, 0.35, 0.9, 0.45], willow: [0.55, 0.45, 0.7, 0.3], ash: [1.15, 0.9, 1, 1], yew: [1.25, 1, 0.75, 1], holly: [1.2, 0.4, 0.75, 0.9] };
 // a stick nobody noted the tree of still shows it, if what is written of it does
-const LOOKS = [['birch', /\b(white|peeling)\b.*\bbark\b/i], ['oak', /\bknobbly\b/i], ['pine', /\bsmells of sap\b|\bscaly\b/i], ['willow', /\b(willow|very light|weighs almost nothing)\b/i], ['ash', /\bblack buds\b/i], ['yew', /\bred-brown\b|\borange-red\b/i], ['hazel', /\b(pale specks|straight smooth)\b/i]];
+const LOOKS = [['birch', /\b(white|peeling)\b.*\bbark\b/i], ['oak', /\bknobbly\b/i], ['pine', /\bsmells of sap\b|\bscaly\b/i], ['willow', /\b(willow|very light|weighs almost nothing)\b/i], ['ash', /\bblack buds\b/i], ['beech', /\blong thin (?:pointed )?buds\b/i], ['lime', /\bfat red buds\b/i], ['yew', /\bred-brown\b|\borange-red\b/i], ['hazel', /\b(pale specks|straight smooth)\b/i]];
 export const woodOf = (i) => (!i ? null : GRAIN[i.wood] ? i.wood : (LOOKS.find(([, re]) => re.test(`${i.name || ''} ${i.note || ''}`)) || [null])[0]);
 export function grain(i) { const [weight, spring, straight, tough] = GRAIN[woodOf(i)] || [1, 0.6, 0.85, 0.7], sodden = wetOf(i) > 60; return { weight: weight * (sodden ? 1.25 : 1), spring: spring * (sodden ? 0.6 : 1), straight: straight * (sodden ? 0.85 : 1), tough }; } // soaked through, any of them is heavy and slack
 const DAY = 86_400_000, r2 = (v) => Math.round(v * 100) / 100, bare = (n) => String(n || '').replace(/^(an?|the|some|my|his)\s+/i, '').trim(), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

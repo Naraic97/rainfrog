@@ -30,7 +30,7 @@ function bookLine(b, now = Date.now()) {
 export function pagesOf(b, now = Date.now()) {
   bookLine(b, now); const lines = bookBits.slice(1), pages = Math.max(1, Math.ceil(lines.length / PAGE)), i = Math.floor((now - b.at) / LINE), at = lines.length ? Math.floor((Math.max(0, i - 1) % lines.length) / PAGE) : 0, spread = Math.floor(at / 2);
   const name = String(b.title || b.topic || '').replace(/, by .*$/, ''), page = (n) => ({ head: n % 2 ? '' : name, lines: n < pages ? lines.slice(n * PAGE, (n + 1) * PAGE) : [] });
-  return { spread, left: page(spread * 2), right: page(spread * 2 + 1), far: (b.book && b.book.far) || 0 };
+  return { spread, page: at, line: lines.length ? (Math.max(0, i - 1) % lines.length) % PAGE : 0, left: page(spread * 2), right: page(spread * 2 + 1), far: (b.book && b.book.far) || 0 };
 }
 // What he looked at last is either a page on the cafe screen or a piece of a book, and each is only shown where it was: a book he has put down is not on the screen, nor a page in his hands
 export const screenOf = (b) => (b && b.at && !b.reading ? b : null);

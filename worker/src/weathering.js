@@ -7,6 +7,7 @@ import { seen as knotSeen } from './knots.js';
 import { holdsText } from './larder.js';
 import { tarText } from './tar.js';
 import { under } from './thatch.js';
+import { dampOf, HARDNESS } from './woods.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
 export const MAX_OUT = 12;
@@ -117,14 +118,14 @@ export function weather1(item, air, hours) {
   if (item.tarred && (air.water || air.rain)) air = { ...air, water: false, ice: false, rain: 0, drying: air.drying || 0 }; // it runs off
   if (item.brew || item.sea) return item; // what is in a pot keeps its own time (brew.js, salt.js)
   const k = kindOf(item.name), h = clamp(hours, 0, 12) * ISLAND_HOURS;
-  let wet = wetOf(item);
+  let wet = wetOf(item); const grown = k.id === 'wood' ? dampOf(item) : null;
   const was = wet, n = { ...item }, set = new Set(item.marks || []);
   const thin = k.id === 'clay' && THIN.test(item.name || '');
   const dryH = k.dry * (thin ? 0.6 : 1);
-  if (air.water) wet = 100 - (100 - wet) * Math.exp(-h / (k.soak * (air.ice ? 12 : 1)));
+  if (air.water) wet = 100 - (100 - wet) * Math.exp(-h / (k.soak / (grown ? grown.drinks : 1) * (air.ice ? 12 : 1)));
   else {
     // rain wets and air dries, both at once, and a thing settles where the two meet. A little rain is not a soaking, and a fire can win against it
-    const wets = air.rain / k.rain, dries = Math.max(air.drying / dryH, wet < air.rest ? 1 / 60 : 0), all = wets + dries, ends = all > 0 ? (100 * wets + air.rest * dries) / all : wet;
+    const wets = (air.rain / k.rain) * (grown ? grown.drinks : 1), dries = Math.max(air.drying / dryH, wet < air.rest ? 1 / 60 : 0), all = wets + dries, ends = all > 0 ? (100 * wets + air.rest * dries) / all : wet;
     wet = ends + (wet - ends) * Math.exp(-h * all);
   }
   wet = clamp(wet, 0, 100);
@@ -152,7 +153,10 @@ export function weather1(item, air, hours) {
   }
   // nothing small can live where the salt has drawn the wet out, until water has washed it off again
   if (item.salted && (air.water || (air.rain > 0.5 && wet > 88))) n.salted = Math.max(0, Math.round((item.salted - h * 0.04) * 1000) / 1000); const keeps = 1 + 13 * (n.salted || 0) + 6 * (n.smoked || 0);
-  if (k.rot && (n.dampH || 0) >= k.rot * keeps && !(k.id === 'seed' && set.has('sprouted') && !air.water)) set.add('rotten');
+  if (grown) { // each wood bears the damp, and drying out again, in its own way
+    if (mid > 45) n.rotH = (item.rotH || 0) + h * warm; if (!item.cured && was >= 22 && wet < 22 && (n.peak || 0) >= 60 && grown.moves > 0.8) set.add('warped');
+    if (!item.cured && was > 28 && wet < was - 1 && air.drying * grown.moves > 1 && (n.peak || 0) >= 60) set.add('split'); if (n.rotH >= grown.rot * keeps) set.add('rotten');
+  } else if (k.rot && (n.dampH || 0) >= k.rot * keeps && !(k.id === 'seed' && set.has('sprouted') && !air.water)) set.add('rotten');
   n.wet = Math.round(wet * 100) / 100; // small steps add up
   n.cold = air.temp <= -1 && wet > 45;
   n.marks = [...set];
@@ -174,7 +178,8 @@ export function feelOf(item) {
       : k === 'drum' ? (w >= 50 ? 'a hard body, with a slack skin' : w >= 24 ? 'a hard body, with the skin a little loose' : 'a hard body, with a tight skin') : k === 'wood' ? (damp ? 'hard, but it bends a little' : 'hard and stiff') : k === 'withy' ? (dry ? 'stiff' : 'bendy') : k === 'bark' ? (dry ? 'stiff' : 'bendy')
         : k === 'fibre' ? (has('loosened') ? 'soft' : damp ? 'bendy' : dry ? 'stiff' : 'soft and limp') : k === 'cord' ? 'soft enough to bend and tie' : k === 'grass' ? (dry ? 'stiff, and it snaps' : damp ? 'bendy' : 'soft and limp') : k === 'moss' ? (dry ? 'crisp' : 'soft') : k === 'feather' ? 'soft, with a stiff shaft' : k === 'flower' ? (dry ? 'crumbly' : 'soft')
           : k === 'seed' ? (has('sprouted') || damp ? 'soft' : 'hard') : k === 'food' ? (dry ? 'tough' : 'soft') : k === 'coal' ? 'hard, but it crumbles' : k === 'shavings' ? 'thin, and it bends' : k === 'salt' ? 'hard, but it crumbles' : k === 'paper' ? (damp ? 'soft' : /\bbook\b/i.test(n) ? 'a stiff cover, and soft pages' : 'thin, and it bends') : /\blabel\b/i.test(n) ? 'thin, and it bends' : ALWAYS_HARD.test(n) ? 'hard' : null;
-  return { ...of, ...(hard ? { hard } : {}) };
+  const grown = k === 'wood' && !item.cold && !has('rotten') && !/\bbark\b/i.test(n) && HARDNESS[item.wood], ways = [has('warped') && 'crooked', has('split') && 'cracked'].filter(Boolean).join(' and '); // which wood it is tells more than that it is wood
+  return { ...of, ...(hard ? { hard: `${grown ? `${grown}${damp ? ', and damp enough to bend a little' : ''}` : hard}${ways ? `, and it has ${ways === 'cracked' ? 'cracked' : `gone ${ways}`} in drying` : ''}` } : {}) };
 }
 export function conditionOf(item) { const c = stateOf(item), k = `${(item.smoked || 0) > 0.5 && c.key !== 'rotten' ? ', dark on the outside and smelling of smoke' : ''}${tarText(item)}${knotSeen(item) || ''}${item.holds ? holdsText(item) : ''}`; return k ? { ...c, text: c.text + k } : c; }
 function stateOf(item) {
@@ -209,7 +214,8 @@ function stateOf(item) {
     case 'food': return dry ? c('dry', 'dried up: small, wrinkled and tough', ['dry', 'tough', 'small'], ['soft', 'wet']) : damp ? c('fresh', 'fresh', ['soft', 'wet'], ['dry', 'hard']) : c('wilted', 'wrinkling as it dries', ['soft'], ['dry', 'wet', 'hard']);
     case 'moss': return dry ? c('dry', 'dry, pale and crisp', ['dry', 'light', 'burns', 'soaks'], ['wet']) : damp ? c('wet', 'plump and full of water', ['wet', 'soft', 'soaks'], ['dry', 'burns']) : c('plain', 'springy and barely damp', ['soft', 'soaks'], ['wet', 'dry']);
     case 'grass': return dry ? c('dry', 'dry and crisp, and it rustles', ['dry', 'light', 'brittle', 'burns'], ['wet', 'soft', 'springy']) : damp ? c('fresh', sodden ? 'wet and limp' : 'fresh and bendy', ['soft', 'light', ...(sodden ? ['wet'] : [])], ['dry', 'burns', 'brittle']) : c('wilted', 'wilted and limp', ['soft', 'light'], ['dry', 'burns', 'wet']);
-    case 'wood': return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', /\b(hoof|felt|touchwood|cones?)\b/i.test(item.name) ? 'dry and light' : 'dry and light, and it snaps clean', ['dry', 'stiff', 'burns'], ['wet', 'springy']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']);
+    case 'wood': { const bad = has('split') ? `, with ${has('warped') ? 'a twist in it and ' : ''}a crack running down it that was not there before` : has('warped') ? ', and gone crooked' : ''; if (bad) { const s = damp ? c('wet', `heavy and damp all through${bad}`, ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : c('moved', `${dry ? 'dry' : 'not quite dry'}${bad}`, dry ? ['dry', 'stiff', 'burns'] : ['stiff'], dry ? ['wet', 'springy'] : ['wet', 'dry']); return s; }
+      return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', /\b(hoof|felt|touchwood|cones?)\b/i.test(item.name) ? 'dry and light' : 'dry and light, and it snaps clean', ['dry', 'stiff', 'burns'], ['wet', 'springy']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']); }
     case 'shavings': return damp ? c('wet', 'wet, flat and stuck together', ['wet', 'soft'], ['dry', 'burns', 'light']) : dry ? c('dry', 'dry and crisp, and it stirs at a breath', ['dry', 'light', 'burns'], ['wet', 'soft']) : c('plain', 'a little damp, and limp', ['light'], ['dry', 'burns', 'wet']);
     case 'feather': return damp ? c('wet', 'wet and clumped together', ['wet'], ['dry', 'light']) : c('dry', 'dry and soft', ['dry', 'soft', 'light'], ['wet']);
     case 'coal': return damp ? c('wet', 'wet and black, coming off on everything', ['wet'], ['dry', 'burns']) : c('dry', 'dry and light', ['dry', 'light'], ['wet']);

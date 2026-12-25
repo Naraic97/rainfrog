@@ -2,6 +2,7 @@
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
 import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, mergeInterests, weatherInfo, feeling, coldWords } from './life.js?v=20261221zzzzzzzzu';
 import { makeSound } from './sound.js?v=20261221zzzzzzzzu';
+import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzu';
 import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzu';
 import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzu';
 import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzu';
@@ -15,6 +16,7 @@ import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221z
 import { mentions } from './named.js?v=20261221zzzzzzzzu';
 import { renderSkills } from './skills.js?v=20261221zzzzzzzzu';
 import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzu';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzu';
 import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzu';
 import { page, inUse, dayCard, longText, turnTo } from './pages.js?v=20261221zzzzzzzzu';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzu';
@@ -287,7 +289,7 @@ const TABS = [
   paged('Gifts', () => { const all = giftList(live), first = all.length ? Math.min(...all.map((g) => g.at)) : 0; return ['Left for him', first ? `${countOf(all)} since ${new Date(first).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.` : '']; }, [['Everything', giftPart('all'), null, true], ['Objects', giftPart('thing'), null, true], ['Messages', giftPart('said'), null, true], ['Wishes', wishPart, null, true]]),
 ];
 function quillTab() { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }
-useTags(thingTag); let current = 0, radioUI = null;
+useTags(thingTag, thumb); let current = 0, radioUI = null;
 const GIFTS_TAB = TABS.findIndex((x) => x[0] === 'Gifts');
 function show(i) {
   stopTune(); if (radioUI) radioUI.dock(null); current = i; document.documentElement.classList.toggle('ongifts', i === GIFTS_TAB);
@@ -402,7 +404,9 @@ function showMind() {
 
 
 // the cafe screen: when it sits at the computer, show what it searched for and what it is reading
-function showCafe(atScreen) {
+function showCafe(atScreen, reading = false) {
+  if (reading) { cafeEl.classList.add('on'); showBook(cafeEl, live); return; } // with a book he sits in the nook, and it is the pages that are shown
+  if (shutBook(cafeEl)) cafeKey = '';
   const b0 = screenOf(live && live.browsing);
   // sitting at the computer always shows the screen: the last page he looked at, or a waiting page if he has not looked anything up yet
   cafeEl.classList.toggle('on', !!atScreen);
@@ -520,7 +524,7 @@ window.addEventListener('frog-status', (e) => {
   if (live && live.weather && weatherInfo(live.weather).wet && Date.now() - lastRain > 14000) { lastRain = Date.now(); sound.trigger('rain'); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Mind' && Date.now() - (renderMind.at || 0) > 8000 && !inUse(view)) { renderMind.at = Date.now(); show(current); }
   if (panel.classList.contains('open') && TABS[current][0] === 'Journey') journeyNow(live, s, ago);
-  showCafe(s.mode === 'type' || !!s.atScreen);
+  showCafe(s.mode === 'type' || !!s.atScreen, s.mode === 'readbook' && !s.sleeping);
   showRadio();
   showNow(s);
   if (live) showMind(); // keeps the "thought 3 min ago" fresh

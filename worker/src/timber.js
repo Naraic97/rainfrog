@@ -1,26 +1,31 @@
-// Wood. Seven kinds of tree, each with its own hardness, and what cutting really takes. How far a cut gets is worked out here from the wood, the thickness and
+// Wood. Nine kinds of tree, each with its own hardness, and what cutting really takes. How far a cut gets is worked out here from the wood, the thickness and
 // what is in his hands; the judge only puts it into words. He is told how a tree looks and how it feels to cut, never its name or what it is good for.
 import * as life from '../../docs/life.js';
 import { TREES, treeById } from '../../docs/trees.js';
 import { traitsOf } from './props.js';
+import { barkOff } from './bark.js';
 const H = 3600_000, D = 24 * H;
 export const WOODS = {
   birch: { hard: 1, look: 'a slim tree with white bark that peels in papery curls', piece: 'pale even wood with a scrap of white bark on it', bites: 'The chips came away pale and clean.',
-    fact: 'Light, even, fairly soft wood that carves easily and rots fast on wet ground. The white bark peels in wide, thin, bendy, waterproof sheets, which fold without cracking when warm, and it takes flame even when damp because of the oil in it.' },
+    fact: 'Even, medium hard wood that carves easily while it is fresh and is firm once it is dry. It rots fast on wet ground, and a log of it goes to mush inside its bark. The white bark peels in wide, thin, bendy, waterproof sheets, which fold without cracking when warm, and it takes flame even when damp because of the oil in it.' },
   hazel: { hard: 0.6, look: 'a clump of thin straight stems coming up from one root, with smooth brown bark', piece: 'straight and brown, no thicker than a finger, and very bendy', bites: 'The stems parted without much fuss.',
     fact: 'Straight rods that bend and even twist without breaking while green, split cleanly down the middle, and stay springy. Green rods hold a shape they are woven into as they dry.' },
   willow: { hard: 0.7, look: 'a grey-barked tree with long thin hanging branches', piece: 'very light, soft, whitish wood', bites: 'It was soft and stringy, and tore as much as it cut.',
     fact: 'Very light and soft. The thin shoots are the bendiest there are and can be woven like string. Dry, the wood powders easily when it is rubbed, and that powder is fine and dark and gets hot fast. The bark comes off in long tough strips and is bitter.' },
   pine: { hard: 0.9, look: 'a straight tree with needles and flaky orange bark, sticky where it is cracked', piece: 'yellowish wood, sticky at the ends, that smells sharp and clean', bites: 'It cut easily between the knots and not at all at them, and his hands came away sticky.',
-    fact: 'Light, straight, splits easily, full of sticky resin. Knots and old stumps soaked with resin burn hot and long with black smoke. Resin is hard and brittle when cold, runs when warm, and sticks to anything; alone it cracks, and with ash or crushed charcoal mixed in while warm it does not.' },
+    fact: 'Light, straight, splits easily, full of sticky resin. It snaps at the knots. The pale outer wood rots in the wet, and the dark heart full of resin does not. Knots and old stumps soaked with resin burn hot and long with black smoke. Resin is hard and brittle when cold, runs when warm, and sticks to anything; alone it cracks, and with ash or crushed charcoal mixed in while warm it does not.' },
   ash: { hard: 1.7, look: 'a tall tree with smooth grey bark and stout black buds', piece: 'long-grained pale wood, heavy, that springs back when it is bent', bites: 'It was tough. The edge went in and the wood pushed it out again.',
     fact: 'Tough and springy: it takes a blow without cracking and gives without breaking, splits straight along the grain, and burns well even when freshly cut.' },
   yew: { hard: 2.2, look: 'a dark low tree with flaky red bark and flat soft needles', piece: 'dense wood, orange-red inside with a pale skin', bites: 'It was slow, close wood, red as a cut underneath, and gave up very little.',
     fact: 'Dense, fine and very strong. The red heart resists being squeezed and the pale outside resists being stretched, so a long piece with both bends far and springs back hard. It lasts for years in wet ground. Every part of it is poisonous to eat.' },
   oak: { hard: 2.8, look: 'a broad heavy tree with thick grey bark in deep ridges', piece: 'very heavy brown wood with a coarse grain', bites: 'It was like hitting stone. The shock went up both arms.',
-    fact: 'Very hard and heavy, blunts edges, hardly rots, and burns slowly for hours once it catches. It splits along the grain if something is driven in, much more easily than it is cut across. The bark is bitter and draws the mouth tight; soaked in water it turns the water dark brown, and raw skin left in that for many days goes brown, tough and does not rot.' },
+    fact: 'Very hard, strong and heavy, blunts edges, hardly rots, cracks if it is dried fast, and burns slowly for hours once it catches. It splits along the grain if something is driven in, much more easily than it is cut across. The bark is bitter and draws the mouth tight; soaked in water it turns the water dark brown, and raw skin left in that for many days goes brown, tough and does not rot.' },
+  beech: { hard: 2.3, look: 'a tall tree with smooth bark, grey as a wet stone, and long thin pointed buds', piece: 'heavy, close, pinkish wood with tiny brown flecks, very smooth where it was cut', bites: 'It was hard all through, and the same whichever way he cut. The cut face was as smooth as a pebble.',
+    fact: 'Hard, heavy, strong and very smooth, with no splinters. It drinks up water quickly, swells, and then warps and cracks as it dries, so anything that is wetted and dried goes crooked and leaks. Out of doors it rots faster than almost any other. It burns hot and steadily. The bark is thin and hard and does not peel: it comes off only in small stiff bits.' },
+  lime: { hard: 0.6, look: 'a round-topped tree with grey bark in fine lines, fat red buds, and a thicket of thin shoots round its foot', piece: 'very pale, light, even wood', bites: 'It cut like firm mud, any way he turned the edge.',
+    fact: 'Soft, light and even: it carves in any direction without splitting and hardly warps as it dries. It dents under a claw, wears away fast, rots in the wet and makes a poor fire. Under the bark there is a thick layer of long fibres. Fresh, it peels in stiff wide strips; only after weeks under water does it come apart into thin soft ribbons that make very good string.' },
 };
-const COMES_AGAIN = new Set(['hazel', 'willow', 'ash', 'oak', 'birch', 'yew']); // from the old root. A pine does not: only a seedling
+const COMES_AGAIN = new Set(['hazel', 'willow', 'ash', 'oak', 'birch', 'yew', 'beech', 'lime']); // from the old root. A pine does not: only a seedling
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), clean = (n) => Math.round(n * 1000) / 1000;
 const stateOf = (m, t) => (m.trees || {})[t.id] || null;
 const young = (S) => !!(S && S.down && S.grown > 0.03 && !(S.logs > 0));
@@ -31,15 +36,15 @@ export function lookOf(m, t) {
   const S = stateOf(m, t), base = WOODS[t.kind].look; if (!S) return `${base}, ${girth(t)}`;
   if (S.struck && !S.down) return `${base}, ${girth(t)}, split down one side by the sky and burned black inside`;
   if (S.down) return S.logs > 0 ? `${base}, lying where it fell${S.logs < S.logs0 ? ', with some of it gone' : ''}` : `the cut ${t.kind === 'hazel' ? 'stems' : 'stump'} of ${base}${S.grown > 0.03 ? S.seedling ? ', and a tiny new one beside it' : ', with new shoots coming from it' : ''}`;
-  const c = S.cut || 0; return `${base}, ${girth(t)}${c > 0.75 ? ', cut nearly through and leaning' : c > 0.4 ? ', cut about half through' : c > 0.12 ? ', with a notch you cut in it' : c > 0 ? ', with some marks of yours in its bark' : ''}${S.bare ? ', some of its bark gone' : ''}`;
+  const c = S.cut || 0; return `${base}, ${girth(t)}${c > 0.75 ? ', cut nearly through and leaning' : c > 0.4 ? ', cut about half through' : c > 0.12 ? ', with a notch you cut in it' : c > 0 ? ', with some marks of yours in its bark' : ''}${S.bare ? ', some of its bark gone' : ''}${barkOff(S)}`;
 }
 export function around(m, p, within = 5, n = 4) { const seen = new Set(); return TREES.map((t) => [near(t, p), t]).filter(([d]) => d < within).sort((a, b) => ((stateOf(m, b[1]) ? 1 : 0) - (stateOf(m, a[1]) ? 1 : 0)) || a[0] - b[0]).map((x) => x[1]).filter((t) => stateOf(m, t) || !seen.has(t.kind) && seen.add(t.kind)).slice(0, n); }
 export function treeLines(sim, m, now) {
   const p = life.pose(sim, now); if (p.sleeping || life.inHome(p) || life.inCafe(p, 0)) return []; const l = around(m, p); if (!l.length) return [];
   return [`Trees within a few steps of you: ${l.map((t) => `[${t.id}] ${lookOf(m, t)}`).join('; ')}.`];
 }
-const WORDS = [['birch', /\b(birch|white|papery|pale|slim)\b/i], ['hazel', /\b(hazel|clump|rods?|stems)\b/i], ['willow', /\b(willow|hanging|drooping|weeping)\b/i], ['pine', /\b(pine|needles?|sticky|orange|resin|fir)\b/i], ['ash', /\b(ash tree|black buds?|smooth grey)\b/i], ['yew', /\b(yew|red bark|dark low)\b/i], ['oak', /\b(oak|ridged|broad)\b/i]];
-const TREEISH = /\b(trees?|trunks?|saplings?|bark|branch\w*|boughs?|birch|hazel|willow|pine|ash tree|yew|oak|logs?|stump|resin)\b/i;
+const WORDS = [['birch', /\b(birch|white|papery|pale|slim)\b/i], ['hazel', /\b(hazel|clump|rods?|stems)\b/i], ['willow', /\b(willow|hanging|drooping|weeping)\b/i], ['pine', /\b(pine|needles?|sticky|orange|resin|fir)\b/i], ['ash', /\b(ash tree|black buds?|smooth grey)\b/i], ['beech', /\b(beech|smooth bark|wet stone|pointed buds?)\b/i], ['lime', /\b(lime|linden|red buds?|round-topped)\b/i], ['yew', /\b(yew|red bark|dark low)\b/i], ['oak', /\b(oak|ridged|broad)\b/i]];
+const TREEISH = /\b(trees?|trunks?|saplings?|bark|branch\w*|boughs?|birch|hazel|willow|pine|ash tree|yew|oak|beech|lime tree|linden|logs?|stump|resin)\b/i;
 // which tree he means, if any: by its mark, else by how he describes it, else the nearest
 export function treeFor(req, m, p) {
   const said = (req.on || []).join(' , '), id = (said.match(/\bt\d{1,3}\b/i) || req.intent.match(/\bt\d{1,3}\b/i) || [])[0], t = id && treeById(id.toLowerCase()); if (t) return near(t, p) < 26 ? t : null;
