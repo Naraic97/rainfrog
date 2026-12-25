@@ -12,8 +12,10 @@ uniform vec4 uSnow;
 float snHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float snNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(snHash(i), snHash(i + vec2(1.0, 0.0)), f.x), mix(snHash(i + vec2(0.0, 1.0)), snHash(i + vec2(1.0, 1.0)), f.x), f.y); }
 vec3 snWhite(vec3 at, float wet) { float g = snNoise(at.xz * 2.3) * 0.5 + snNoise(at.xz * 9.0) * 0.5; return mix(vec3(0.86, 0.9, 0.95), vec3(0.95, 0.965, 0.98), g) * mix(1.0, 0.9, wet); }
-// under the two roofs that he can walk about beneath, everything is left as it is
+// under a roof, and in his home, everything is left as it is
 float snOpen(vec3 p) {
+  if (p.x > 45.0) return 0.0; // over the water it is always too warm
+  vec3 h = (p - vec3(${f(HOME.x)}, ${f(heightAt(HOME.x, HOME.z) + HOME.lift)}, ${f(HOME.z)})) / vec3(${f(HOME.r)}, 2.55, ${f(HOME.r)}); if (h.y > -0.05 && dot(h, h) < 0.68) return 0.0; // in his home, under the earth
   if (p.y > 1.8) return 1.0; vec2 a = p.xz - vec2(${f(SHED.x)}, ${f(SHED.z)}), b = p.xz - vec2(${f(CAFE.c.x)}, ${f(CAFE.c.z)});
   a = abs(vec2(dot(a, vec2(${f(SHED.oz)}, ${f(-SHED.ox)})), dot(a, vec2(${f(SHED.ox)}, ${f(SHED.oz)})))) - vec2(1.42, 1.12); b = abs(vec2(dot(b, vec2(${f(Math.cos(CAFE.a))}, ${f(-Math.sin(CAFE.a))})), dot(b, vec2(${f(Math.sin(CAFE.a))}, ${f(Math.cos(CAFE.a))})))) - vec2(${f(CAFE.hw)}, ${f(CAFE.hd)});
   return step(0.0, max(a.x, a.y)) * step(0.0, max(b.x, b.y));
