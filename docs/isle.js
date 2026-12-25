@@ -1,10 +1,10 @@
 // The land over the water, and what he goes there on. From home there is nothing to be seen of it, but for a low grey line on a few very clear days. The rest is only
 // built when somebody comes near it. Fixed scenery from fixed numbers, drawn in batches. The frog cannot change this file.
-import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzm';
-import { windy } from './breeze.js?v=20261221zzzzzzzzm';
-import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzm';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzm';
-import { heightAt, SEA_Y, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzm';
+import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzn';
+import { windy } from './breeze.js?v=20261221zzzzzzzzn';
+import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzn';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzn';
+import { heightAt, SEA_Y, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzn';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const dice = (s) => { let a = s; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // the cave opens toward the middle of the land and the pools
