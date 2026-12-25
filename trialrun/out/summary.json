@@ -4,7 +4,7 @@
  "islandDays": 20,
  "minutes": 151,
  "steps": 7200,
- "stop": null,
+ "stop": "done",
  "spent": {
   "usd": 2.202703799999997,
   "calls": {
