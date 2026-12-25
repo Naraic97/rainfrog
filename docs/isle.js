@@ -7,6 +7,7 @@ import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzzb';
 import { addSolids } from './solid.js?v=20261221zzzzzzzzzzb';
 import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzzb';
 import { heightAt, SEA_Y, seaAt, CONE, HOT_POOLS, COLD_POOL, FAR_HOLE } from './terrain.js?v=20261221zzzzzzzzzzb';
+import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzb';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const dice = (s) => { let a = s; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // the cave opens toward the middle of the land and the pools
@@ -41,7 +42,7 @@ function steamOf(THREE, scene, from) {
 function build(THREE, scene, sky) {
   const rand = dice(7919), G = new THREE.Group(), std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 1, ...o }), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color(), pick = (l) => l[Math.floor(rand() * l.length)];
   scene.add(G);
-  const batch = (geo, mat, list) => { if (!list.length) return null; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((t, i) => { m.compose(v.set(t.x, t.y, t.z), q.setFromEuler(e.set(t.rx || 0, t.ry || 0, t.rz || 0, 'YXZ')), s.set(t.sx, t.sy ?? t.sx, t.sz ?? t.sx)); im.setMatrixAt(i, m); if (t.c !== undefined) im.setColorAt(i, col.set(t.c)); }); im.computeBoundingSphere(); G.add(im); return im; };
+  const batch = (geo, mat, list) => { if (!list.length) return null; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((t, i) => { m.compose(v.set(t.x, t.y, t.z), q.setFromEuler(e.set(t.rx || 0, t.ry || 0, t.rz || 0, 'YXZ')), s.set(t.sx, t.sy ?? t.sx, t.sz ?? t.sx)); im.setMatrixAt(i, lieOn(m, reachOf(geo, t.sx, t.sz ?? t.sx), givesWay(geo, t.sx, t.sy ?? t.sx))); if (t.c !== undefined) im.setColorAt(i, col.set(t.c)); }); im.computeBoundingSphere(); G.add(im); return im; };
   const ring = (n, p, r0, r1, f) => { const out = []; for (let i = 0; i < n; i++) { const a = rand() * 6.283, r = Math.sqrt(r0 * r0 + rand() * (r1 * r1 - r0 * r0)), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, t = HOT_POOLS.some((w) => near(x, z, w) < w.r + 0.4) ? null : f(x, z, heightAt(x, z), r); if (t) out.push(...[].concat(t)); } return out; };
   const clear = (x, z, pad = 1.5) => near(x, z, FAR_HOLE) > 1.6 && Object.values(P).every((p) => !p.isle || near(x, z, p) > pad) && HOT_POOLS.every((h) => near(x, z, h) > h.r + 0.45) && near(x, z, COLD_POOL) > COLD_POOL.r + 0.4 && near(x, z, HOLLOW) > 2.9;
   G.add(groundOf(THREE));

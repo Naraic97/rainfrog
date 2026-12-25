@@ -3,6 +3,7 @@
 import { PLACES, poolsAt, rnd } from './life.js?v=20261221zzzzzzzzzzb';
 import { heightAt, bareHeight, rockAt, seaAt, ROCKS, ROCK_POOLS } from './terrain.js?v=20261221zzzzzzzzzzb';
 import { withDepth, waterMaterial } from './water.js?v=20261221zzzzzzzzzzb';
+import { lieOn, reachOf } from './resting.js?v=20261221zzzzzzzzzzb';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function makeTide(THREE, scene, sky) {
@@ -10,7 +11,7 @@ export function makeTide(THREE, scene, sky) {
   let a0 = 7741; const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)];
   const at = (a, o) => ({ x: ROCKS.x - ROCKS.uz * a + ROCKS.ux * o, z: ROCKS.z + ROCKS.ux * a + ROCKS.uz * o }), inPool = (x, z) => Math.min(...ROCK_POOLS.map((p) => Math.hypot(x - p.x, z - p.z) / p.r));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P3 = V(0, 0, 0), S3 = V(1, 1, 1), C = new THREE.Color(), up = V(0, 1, 0), nrm = V(0, 1, 0);
-  const batch = (geo, mat, list) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((t, i) => { Q.setFromEuler(E.set(t.rx || 0, t.ry || 0, t.rz || 0, 'YXZ')); im.setMatrixAt(i, M.compose(P3.set(t.x, t.y, t.z), Q, S3.set(t.sx, t.sy ?? t.sx, t.sz ?? t.sx))); im.setColorAt(i, C.set(t.c)); }); im.computeBoundingSphere(); scene.add(im); return im; };
+  const batch = (geo, mat, list) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((t, i) => { Q.setFromEuler(E.set(t.rx || 0, t.ry || 0, t.rz || 0, 'YXZ')); im.setMatrixAt(i, lieOn(M.compose(P3.set(t.x, t.y, t.z), Q, S3.set(t.sx, t.sy ?? t.sx, t.sz ?? t.sx)), reachOf(geo, t.sx, t.sz ?? t.sx))); im.setColorAt(i, C.set(t.c)); }); im.computeBoundingSphere(); scene.add(im); return im; };
   // ---- the rock ----
   const NA = 150, NO = 84, HA = ROCKS.along * 1.2, HO = ROCKS.out * 1.2, pos = [], col = [], idx = [], dry = new THREE.Color(0x565c5c), wet = new THREE.Color(0x363d3d), green = new THREE.Color(0x4f6230), crust = new THREE.Color(0xb58a92);
   for (let j = 0; j <= NO; j++) for (let i = 0; i <= NA; i++) {

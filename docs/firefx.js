@@ -2,6 +2,7 @@
 // and the sky when there is a real storm. Only drawing. The frog cannot change this file.
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzb';
 import { treeById } from './trees.js?v=20261221zzzzzzzzzzb';
+import { shearOn } from './resting.js?v=20261221zzzzzzzzzzb';
 export function makeFireFx(THREE, scene) {
   const flameG = new THREE.ConeGeometry(0.16, 0.7, 7, 4, true); flameG.translate(0, 0.35, 0);
   const vs = 'varying float h; uniform float t; uniform float k; void main(){ h = uv.y; vec3 p = position; float s = h * h; p.x += (sin(t * 6.0 + k + h * 5.0) * 0.07 + sin(t * 11.0 + k * 2.0 + h * 9.0) * 0.03) * s * 2.0; p.z += cos(t * 7.3 + k * 1.7 + h * 6.0) * 0.06 * s * 2.0; p.y *= 0.86 + 0.2 * sin(t * 8.0 + k * 3.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }';
@@ -35,7 +36,7 @@ export function makeFireFx(THREE, scene) {
       pool.forEach((o, i) => {
         const f = list[i]; o.g.visible = !!f; if (!f) { o.light.intensity = 0; o.big = 0; o.id = null; return; }
         if (o.id !== f.id) { o.id = f.id; o.big = 0; } const tree = f.tree && treeById(f.tree), y = heightAt(f.x, f.z);
-        o.g.position.set(f.x, tree ? y + 0.12 : y, f.z); o.g.rotation.y = i * 1.3;
+        o.g.position.set(f.x, tree ? y + 0.12 : y, f.z); o.g.rotation.y = i * 1.3; if (tree) o.g.matrixAutoUpdate = true; else shearOn(o.g, 0.5); // its ring of stones and its ash go with the ground
         const want = f.state === 'flames' ? 0.55 + 0.6 * Math.min(1, f.fuel / 5) : 0; o.big += (want - o.big) * Math.min(1, dt * 1.2); const B = o.big, R = tree ? tree.thick * 0.62 : 0.17;
         o.flames.forEach((m, k) => { m.visible = B > 0.04; const a = k * 2.4, r = tree ? tree.thick * 0.5 + 0.07 : k ? R * Math.sqrt(k / 8) : 0; m.position.set(Math.cos(a) * r, tree ? rnd(k, 3) * 0.75 : 0.04, Math.sin(a) * r); const s = B * (k ? 0.62 + rnd(k, 1) * 0.5 : 1.15) * (tree ? 0.75 : 1); m.scale.set(s, s * (1 + 0.25 * Math.sin(t * 9 + k * 2)), s); m.uniforms = m.material.uniforms; m.material.uniforms.t.value = t; m.material.uniforms.y.value += ((f.tint > now ? 0.9 : 0) - m.material.uniforms.y.value) * Math.min(1, dt * 1.5); m.material.uniforms.o.value = Math.min(1, B * 1.6); m.rotation.y = k; });
         const glow = f.state === 'embers' ? 0.9 + 0.45 * Math.sin(t * 1.3 + i) : f.state === 'flames' ? 1.5 : 0; o.coals.forEach((m, k) => { m.visible = !tree; m.material.emissiveIntensity += (glow * (0.5 + 0.5 * Math.sin(t * 2.1 + k * 1.7)) - m.material.emissiveIntensity) * 0.1; m.material.color.set(f.state === 'out' ? 0x3a3835 : 0x2a211c); });
