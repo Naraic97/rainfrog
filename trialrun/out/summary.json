@@ -1,0 +1,47 @@
+{
+ "from": 1798183966260,
+ "to": 1798219966260,
+ "islandDays": 1.7,
+ "minutes": 13,
+ "steps": 600,
+ "stop": null,
+ "spent": {
+  "usd": 0.17304560000000002,
+  "calls": {
+   "other": 100,
+   "thought": 45
+  },
+  "inTok": 1083996,
+  "outTok": 129292,
+  "failed": 0,
+  "longIn": 0
+ },
+ "projects": [
+  {
+   "id": "k1",
+   "name": "to look closely at the three violet mushrooms by the hill, from the grass side, in the morning",
+   "why": "I have looked at them many times from the front, and I have not yet seen their grass side.",
+   "is": "open",
+   "at": 1798198846260,
+   "seen": 1798198846259,
+   "touched": 1798198846260,
+   "shownAt": 1798208086260,
+   "shown": 1,
+   "steps": [],
+   "lacks": []
+  }
+ ],
+ "faults": {},
+ "health": {
+  "day": "2026-12-25",
+  "counts": {
+   "mind": 84,
+   "quill": 84
+  },
+  "errors": {},
+  "models": {
+   "quill": "claude-haiku-5-5",
+   "mind": "claude-haiku-5-5"
+  }
+ }
+}
