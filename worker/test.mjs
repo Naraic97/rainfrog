@@ -4942,6 +4942,13 @@ test('the same undertaking said in other words is not a second one', async () =>
     // what grew is still only green while it is fresh
     assert.equal(W.nameNow('a green willow twig', 'dry'), 'a willow twig'); assert.equal(W.nameNow('some green grass', 'dry'), 'some grass'); assert.equal(W.nameNow('a green stone', 'dry'), 'a green stone');
   });
+  test('what came out of the parcel is listed as left for him, from when he opened it, and stays listed', async () => {
+    const gl = await import('./src/giftlog.js'), st = new FakeStorage(), opened = XMAS + 900_000, came = PR.inside().map((i, k) => ({ id: `p${k}`, ...i, at: opened, from: 'visitor', src: { by: 'you', at: opened } }));
+    const shut = { ...mind0(), presentAt: XMAS, pack: [{ id: 'p9', name: PR.PARCEL.name, src: { by: 'you', at: XMAS } }] }, of = (l) => l.filter((g) => g.from === 'parcel'); assert.equal(of(gl.giftsNow(shut)).length, 0, 'not before it is open');
+    const red = came.map((i) => (/ribbon/.test(i.name) ? { ...i, name: 'a long ribbon' } : i)), m = { ...mind0(), presentAt: XMAS, pack: red.slice(0, 1), out: red.slice(1, 2), workshop: { ...mind0().workshop, items: red.slice(2) } };
+    await gl.keepGifts(st, m); await gl.keepGifts(st, { ...m, out: [] }); const l = of(await gl.allGifts(st, mind0()));
+    assert.deepEqual(l.map((g) => g.name).sort(), red.map((i) => i.name).sort()); assert.ok(l.every((g) => g.at === opened && g.kind === 'thing' && g.note)); assert.equal(of(gl.giftsNow({ ...m, presentAt: undefined })).length, 0);
+  });
   test('the specks fly up when the ball is shaken, and it cannot be broken or lost', async () => {
     const m0 = mind0({ pack: [ball()] }), s = await go(m0, ['p2'], 'to turn it upside down'); assert.equal(s.pack[0].shaken, XMAS); assert.match(last(s), /flew up/); assert.ok(brain.publicState(at(1, 2, XMAS), s, XMAS).pack[0].shaken);
     assert.match(last(await go(m0, ['p2'], 'to look into it from close to')), /It is a frog/); const h = await go(m0, ['p2'], 'to smash it with my hands'); assert.equal(h.pack.length, 1); assert.match(last(h), /not a mark/);

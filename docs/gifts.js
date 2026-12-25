@@ -11,12 +11,12 @@ export function askGifts(url, L, done) {
 const newest = (L) => ((L && L.gifts) || []).map((g) => { if (!g.item) return { ...g, kind: g.picture ? 'picture' : 'message', to: g.toQuill ? 'quill' : undefined }; const m = /^(.+?), left (?:on the offer table|in his pack)(?:: ([\s\S]*))?$/.exec(g.text) || [0, g.text, '']; return { id: g.id, at: g.at, kind: 'thing', name: m[1], note: m[2] || '' }; });
 export const giftList = (L) => list || newest(L);
 const LONDON = { timeZone: 'Europe/London' }, dayOf = (t) => new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...LONDON }), timeOf = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...LONDON });
-export const badgeOf = (g) => (g.kind === 'thing' ? (g.by === 'quill' ? 'Object from Quill' : g.to === 'quill' ? 'Object for Quill' : 'Object') : g.kind === 'picture' ? 'Picture shown' : g.to === 'quill' ? 'Message to Quill' : 'Message');
+export const badgeOf = (g) => (g.kind === 'thing' ? (g.by === 'quill' ? 'Object from Quill' : g.to === 'quill' ? 'Object for Quill' : g.from === 'parcel' ? 'Object from the parcel' : 'Object') : g.kind === 'picture' ? 'Picture shown' : g.to === 'quill' ? 'Message to Quill' : 'Message');
 export const countOf = (l) => { const n = (k) => l.filter((g) => g.kind === k).length; return [[n('thing'), 'object'], [n('message'), 'message'], [n('picture'), 'picture']].filter((x) => x[0]).map(([k, w]) => some(k, w)).join(', '); };
 function row(L, el, g, go) {
   const r = el('div', `giftrow ${g.kind}`), top = el('p', 'gtop'), body = el('div', 'gbody'); top.append(el('b', 'gkind', badgeOf(g)), el('span', 'when', timeOf(g.at)));
   if (g.kind === 'thing') {
-    const t = byName(L, g.name); if (t) body.append(saidThings(L, el, [t], go)); else { const s = el('p', 'gname', cap(wholeName(g.name))); s.append(el('small', '', 'Used up or changed since')); body.append(s); } if (g.note) body.append(el('p', 'quiet', cap(g.note)));
+    const t = byName(L, g.name); if (t) body.append(saidThings(L, el, [t], go)); else { const s = el('p', 'gname', cap(wholeName(g.name))); s.append(el('small', '', /\bred parcel$/i.test(g.name) && giftList(L).some((x) => x.from === 'parcel') ? 'He has opened it' : 'Used up or changed since')); body.append(s); } if (g.note) body.append(el('p', 'quiet', cap(g.note)));
   } else {
     const p = /^([\s\S]*?)\s*\[a picture: ([\s\S]*)\]$/.exec(g.text || ''), words = p ? p[1] : g.text, say = (c, lead, text) => { const q = el('p', c); if (lead) q.append(el('b', '', lead), ' '); q.append(text); body.append(q); };
     if (words) say('gsaid', '', `“${words}”`); if (p) say('quiet', 'What the picture showed:', p[2]);
