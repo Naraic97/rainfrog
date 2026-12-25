@@ -94,8 +94,8 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zzzzzzzzza';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzza';
+import * as life from './life.js?v=20261221zzzzzzzzzb';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzzb';
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
   const Q = L && L.quill;
