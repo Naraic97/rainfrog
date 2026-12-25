@@ -1,9 +1,9 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzy';
-import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzzy';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzy';
-import { sheds, leafOn, turned, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzy';
+import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzz';
+import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzzz';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzz';
+import { sheds, leafOn, turned, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzz';
 export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
