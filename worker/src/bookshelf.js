@@ -1,0 +1,87 @@
+// The bookcase in the reading nook, and how he reads from it. Which book he takes down is his own choice, by what he said he wanted to read.
+// If it has hold of him he stays and reads on, a piece at a time, and what has struck him in a book is kept with it, so that the next time he knows where he was.
+import * as life from '../../docs/life.js';
+import * as mind from '../../engine/mind.mjs';
+import { SHELF, GIFT_BOOKS, bookOf } from '../../engine/books.mjs';
+import { bookIn } from './present.js';
+const H = 3600_000, MIN = 60_000, STRETCH = 8 * MIN;
+export const MOST = 6; // pieces at one sitting, the first one with them: about three quarters of an hour
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), low = (s) => String(s || '').toLowerCase();
+
+// ---- which book he means ----
+const NOT_NOW = /\b(can wait|will wait|will keep|leave .{0,40}\b(?:for now|alone)|not (?:now|today|yet)|finished with|have finished|do not want|don't want|instead of)\b/i;
+const PLAIN = new Set('Quill Mizzle Christmas Radio The This That These Those There They Then After Before When While What Where Which And But His Her Its Not Now For From With One Two All Some Once Also Still Maybe Perhaps Even Just Today Tonight Tomorrow'.split(' '));
+// names inside a sentence (the Crocodile, the Elephant): not its first word, which has a capital anyway
+const namesIn = (s) => [...new Set([...s.matchAll(/[A-Z][a-z]{3,}/g)].filter((x) => x.index > 0 && !PLAIN.has(x[0])).map((x) => x[0]))];
+const KEYS = (b) => low(b.title).replace(/^the (?:tale|book|story) of |^(?:the|an?) /, '').split(/[^a-z-]+/).filter((w) => w.length > 5 && !/^(?:natural|history|children|stories|animal)$/.test(w));
+function scoreOf(b, s, told, held) {
+  const t = low(s); if (t.includes(low(b.title).replace(/^(?:the|an?) /, ''))) return 10;
+  let n = 0; const last = String(b.by || '').split(' ').at(-1), booky = /\b(?:read\w*|books?|story|stories|page|chapter)\b/.test(t);
+  if (last.length > 4 && new RegExp(`\\b${esc(last)}\\b`).test(s)) n += held ? 6 : 4;
+  if (booky) n += 3 * KEYS(b).filter((w) => t.includes(w.replace(/s$/, ''))).length;
+  if (told) n += 3 * namesIn(s).filter((w) => new RegExp(`\\b${esc(w)}`).test(told)).length;
+  if (held && /\bbooks?\b/.test(t) && b.kind) n += 3 * [...new Set(low(b.kind).match(/[a-z]{4,}/g))].filter((w) => !/^(?:book|about|making|living|using)$/.test(w) && new RegExp(`\\b${esc(w.replace(/(?:ing|s)$/, ''))}`).test(t)).length;
+  return n;
+}
+// Out of his last few thoughts, the newest that speaks of a book. If it speaks of two, the first of them that he has not sat down with since
+export function wanted(m, now) {
+  const R = m.reading || {}, own = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].map(bookIn).filter(Boolean), ids = new Set([...Object.keys(R), ...own.map((b) => String(b.id))]);
+  const all = [...own, ...SHELF.filter((b) => !own.includes(b)), ...Object.entries(R).filter(([id]) => !bookOf(id)).map(([id, r]) => ({ id, title: r.title }))].filter((b) => b.title && (ids.has(String(b.id)) || SHELF.includes(b)));
+  const told = Object.fromEntries(all.filter((b) => R[b.id]).map((b) => [b.id, [R[b.id].soFar || '', ...(m.browsed || []).filter((x) => String(x.title || '').startsWith(b.title)).map((x) => x.extract), ...(m.lessons || []).filter((l) => String(l.text).startsWith(b.title)).map((l) => l.text)].join(' ')]));
+  for (const th of (m.thoughts || []).slice(-3).reverse()) {
+    if (now - th.at > 3 * H) break; const hits = [];
+    for (const s of String(th.text || '').split(/(?<=[.!?])\s+/)) {
+      if (NOT_NOW.test(s)) continue;
+      for (const part of s.split(/\b(?:and then|then|after that)\b/i)) { const best = all.map((b) => [scoreOf(b, part, told[b.id], ids.has(String(b.id))), (R[b.id] || {}).at || 0, b]).filter(([n]) => n >= 3).sort((x, y) => y[0] - x[0] || y[1] - x[1])[0]; if (best && !hits.includes(best[2])) hits.push(best[2]); }
+    }
+    if (hits.length) return hits.find((b) => !(((R[b.id] || {}).at || 0) > th.at)) || hits.at(-1);
+  }
+  return null;
+}
+
+// ---- his own books stand on the bookcase ----
+// He reads them in the nook, so that is where they stay when he gets up: on top of the bookcase, side by side. The first time, he puts them there himself
+const TOP = (n) => { const p = life.CAFE.w(2.68, 0.85 - (n % 4) * 0.62); return { x: p.x, z: p.z, up: Math.round((1.6 + Math.floor(n / 4) * 0.14) * 100) / 100 }; }; // four along the top, and then one upon another
+export const onCase = (i) => i.place === 'nook' && !!bookIn(i);
+export function shelve(m, id, now) {
+  const mine = (i) => String((bookIn(i) || {}).id) === String(id), it = (m.pack || []).find(mine) || (m.out || []).find((i) => mine(i) && !onCase(i)) || ((m.workshop && m.workshop.items) || []).find(mine); if (!it) return m;
+  const stood = (m.out || []).filter(onCase), spot = Array.from({ length: 16 }, (_, n) => TOP(n)).find((p) => !stood.some((o) => o.up === p.up && Math.hypot(o.x - p.x, o.z - p.z) < 0.2)) || TOP(0), n = m.packNext || 1, fresh = !/^p\d/.test(it.id);
+  const { where, looked, ignored, y, place, home, ...rest } = it, away = (l) => (l || []).filter((i) => i !== it);
+  return { ...m, pack: away(m.pack), ...(m.workshop ? { workshop: { ...m.workshop, items: away(m.workshop.items) } } : {}), ...(fresh ? { packNext: n + 1 } : {}),
+    out: [...away(m.out), { ...rest, id: fresh ? `p${n}` : it.id, ...spot, place: 'nook', at2: 'on the bookcase in the reading nook', leftAt: now, seen: { key: 'made', text: 'as you left it', at: now } }],
+    events: [...(m.events || []), { t: now, kind: 'make', label: `stood ${it.name} on the bookcase in the reading nook`, text: null }].slice(-400) };
+}
+
+// ---- reading on ----
+const seat = (sim) => { const act = sim.act, seg = act && (act.segs || []).at(-1); return seg && seg.k === 'do' && seg.use === 'readbook' ? { act, seg } : null; };
+// nothing in him says that he should be getting up
+const easy = (sim, m) => { const n = sim.needs || {}; return (n.belly ?? 60) > 34 && (n.rest ?? 60) > 26 && (n.social ?? 60) > 22 && (n.comfort ?? 60) > 28 && (m.warm ?? 60) > 40 && !life.sleepy(sim) && !(m.gifts || []).some((g) => !g.seenAt); };
+export async function readEnd(sim, m, now, env, ask, addLesson) {
+  const b = m.browsing; if (!b || !b.book || b.noted || !b.extract || now - b.at > 25 * MIN || now < (b.tryAt || 0) || !(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY)) return { sim, m };
+  const s = seat(sim), here = s && b.actStart === s.act.start; if (here && s.seg.end - now > 75_000) return { sim, m };
+  const old = (m.reading || {})[b.book.id] || { title: b.book.title }, kept = old.kept || [], n = b.pieces || 1;
+  const res = await ask(['You are a small rain frog who sits in a reading nook with an old book. You have just read a piece of it, and you look up from the page for a moment.', mind.NAIVE,
+    'Reply in exactly this form:', 'SO FAR: <two to four plain sentences: the whole of what you have read in this book up to now, as you understand it, with who is in it or what it is about, and where it has got to>', 'KEEP: <up to three separate things from this piece worth remembering, with | between them: something that happened, how something is done and with what, a word and what it seems to mean. Particular things, in your own words, not that it was nice. Or none>', 'WONDER: <one thing it makes you want to find out, or try, or none>', 'ON: <yes if you want to turn the page and read on now, or no if you have had enough of it for this time. Either is all right>'].join('\n'),
+    `The book: ${b.title}${b.book.far ? ` (you are ${b.book.far}% of the way through)` : ''}. This is piece ${n} of this sitting.\n${old.soFar ? `What you had of it before this:\n${old.soFar}\n` : ''}${kept.length ? `What you kept from it:\n${kept.slice(-6).map((x) => `- ${x}`).join('\n')}\n` : ''}\nWhat you have just read:\n${b.extract}`, env);
+  const line = (k) => { const x = String((res && res.text) || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; }, soFar = mind.clip(line('SO FAR'), 700);
+  if (!soFar) { const tries = (b.tries || 0) + 1; return { sim, m: { ...m, browsing: { ...b, tries, tryAt: now + 2 * MIN, ...(tries >= 3 ? { noted: now } : {}) } } }; }
+  const add = line('KEEP').split('|').map((x) => mind.clip(x.trim(), 200)).filter((x) => x.length > 8 && !mind.isEmptyAnswer(x)).slice(0, 3), w = mind.clip(line('WONDER'), 200), wonder = w && !mind.isEmptyAnswer(w) ? w : null, eager = /^yes/i.test(line('ON')) && !b.book.done;
+  const stays = eager && here && !b.book.peek && n < MOST && easy(sim, m), took = [...add, wonder ? `Wants to know: ${wonder}` : ''].filter(Boolean).join(' / ');
+  const next = { ...m, reading: { ...m.reading, [b.book.id]: { ...old, soFar: b.book.peek ? old.soFar || null : soFar, kept: [...kept, ...add].slice(-14), wonder: wonder || old.wonder || null, eager } }, lessons: add.reduce((L, x) => addLesson(L, { at: now, by: 'page', text: `${b.book.title}: ${x}` }), m.lessons),
+    browsing: { ...b, noted: now, tookAt: b.tookAt || now, pieces: n, ...(stays ? { turn: true } : {}) }, ...(took ? { events: [...(m.events || []), { t: now, kind: 'learned', label: `took from “${b.title}”`, text: took }].slice(-400) } : {}) };
+  if (!stays) return { sim, m: next };
+  const end = s.seg.end + STRETCH, seg = { ...s.seg, end, planned: (s.seg.planned || STRETCH) + STRETCH };
+  return { sim: { ...sim, act: { ...s.act, end, segs: [...s.act.segs.slice(0, -1), seg] } }, m: next };
+}
+
+// ---- what he knows of his books when he thinks ----
+export function shelfLines(m, spines) {
+  const R = m.reading || {}, open = Object.entries(R).filter(([, r]) => r && r.title).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)), eye = spines.filter((b) => !R[b.id]);
+  const state = (r) => (r.done ? 'read to the end' : r.far ? `${r.far}% read` : 'not finished'), out = [];
+  const own = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].map((i) => [bookIn(i), onCase(i)]).filter(([b]) => b).filter(([b], i, l) => l.findIndex(([x]) => x === b) === i);
+  if (own.length) out.push(`Books of your own: ${own.map(([b, c]) => `"${b.title}", ${b.kind || `by ${b.by}`} (${R[b.id] ? state(R[b.id]) : 'not opened yet'}${c ? ', on the bookcase' : ''})`).join('; ')}. You read them where you read any book, in the nook, and they are there whenever you want them.`);
+  out.push(`On the bookcase in the reading nook at the cafe (use nook)${eye.length ? `, at your eye level: ${eye.map((b) => `"${b.title}"`).join(', ')}` : ''}. ${open.length ? `You have opened: ${open.slice(0, 12).map(([, r]) => `"${r.title}" (${state(r)})`).join(', ')}. A book goes on from where you stopped. ` : 'You have never opened one of them. '}Which one you take down is up to you: say in your thought which you want to read, and sit in the nook. You can stay with it for as long as it holds you. To find the part of a book about one thing, without losing your place in it, LOOK UP library: its title: and the thing.`);
+  const [id, r] = open.find(([, x]) => x.soFar && !x.done) || [];
+  if (id) out.push(`"${r.title}", as far as you have read: ${r.soFar}${(r.kept || []).length ? `\nWhat you kept from it:\n${r.kept.slice(-5).map((x) => `- ${x}`).join('\n')}` : ''}${r.eager ? '\nYou wanted to read on when you put it down.' : ''}`);
+  return out;
+}

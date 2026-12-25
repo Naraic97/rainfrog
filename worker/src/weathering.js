@@ -10,6 +10,7 @@ import { under } from './thatch.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
 export const MAX_OUT = 12;
+export const leftOut = (out) => (out || []).filter((x) => x.place !== 'burrow' && x.place !== 'nook'); // what lies about: not what is in his home or on the bookcase
 const HOUR = 3600_000;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 

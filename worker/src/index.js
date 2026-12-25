@@ -3,10 +3,11 @@
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
 import { givePresent } from './present.js';
+import { readEnd } from './bookshelf.js';
 import { keepGifts, allGifts } from './giftlog.js';
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { ask, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, wildStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { ask, addLesson, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, wildStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
 import { lookBack } from './trip.js';
 import { worldStep } from './worldstep.js';
@@ -102,6 +103,7 @@ export class Frog {
     // sitting at the cafe it really looks something up, and the page shows what is on its screen
     await slot('first call', (a, b) => offerFirstCall(a, b, now));
     await slot('cafe', (a, b) => browseStep(a, b, now, undefined, env));
+    if (allowThink) await slot('reading on', (a, b) => readEnd(a, b, now, env, ask, addLesson));
     // asleep, it dreams once a sleep
     await slot('dream', (a, b) => dreamStep(a, b, now, env));
     // at the radio it really listens to something; at the bench it chooses what to do with what is there

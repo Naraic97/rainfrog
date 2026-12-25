@@ -76,6 +76,7 @@ import { OWN_REV } from './spend.js';
 import * as tar from './tar.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
+import { wanted, shelve, shelfLines } from './bookshelf.js';
 import { campLines } from './quillcamp.js';
 import * as crossing from './crossing.js';
 import * as minerals from './minerals.js';
@@ -634,8 +635,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of artwork.artLines(m)) parts.push(l);
-  if (sim.abilities.includes('library')) parts.push(`On the bookcase in the reading nook at the cafe (use nook), at your eye level: ${spines(now).map((b) => `"${b.title}"`).join(', ')}. ${Object.keys(m.reading || {}).length ? '' : 'You have never opened one of them. '}${Object.values(m.reading || {}).length ? `You have opened: ${Object.values(m.reading).slice(-8).map((b) => `"${b.title}" (${b.done ? 'read to the end' : 'not finished'})`).join(', ')}. Each time you sit down with one it goes on from where you stopped, so it is a new piece of it. ` : ''}To read one, sit in the nook, or LOOK UP library: and its title.`);
-  for (const l of present.bookLines(m)) parts.push(l);
+  if (sim.abilities.includes('library')) for (const l of shelfLines(m, spines(now))) parts.push(l);
   for (const l of programmeLines(m, now)) parts.push(l);
   for (const l of bitLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
@@ -1148,8 +1148,8 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   const isRead = !!seg && seg.use === 'readbook';
   if (!seg || now < seg.start) return m;
   // one thing at a time, but he can go through a few in one sitting if he wrote them down
-  const same = m.browsing && m.browsing.actStart === act.start, before = same ? [...(m.browsing.before || []), { title: m.browsing.title || m.browsing.topic, extract: mind.readable(m.browsing.extract, 1600), ...(m.browsing.article ? { part: m.browsing.article.part, of: m.browsing.article.of } : {}) }] : [];
-  if (same && (isRead || !m.pendingLookup || m.pendingLookup.sitting !== act.start || before.length >= 3 || now - m.browsing.at < 80_000 || now > seg.end - 10_000)) return m;
+  const same = m.browsing && m.browsing.actStart === act.start, turn = same && isRead && m.browsing.turn && m.browsing.book, before = same && !isRead ? [...(m.browsing.before || []), { title: m.browsing.title || m.browsing.topic, extract: mind.readable(m.browsing.extract, 1600), ...(m.browsing.article ? { part: m.browsing.article.part, of: m.browsing.article.of } : {}) }] : [];
+  if (same && !turn && (isRead || !m.pendingLookup || m.pendingLookup.sitting !== act.start || before.length >= 3 || now - m.browsing.at < 80_000 || now > seg.end - 10_000)) return m;
   const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
   // not always its top interest: the one it has not looked at lately comes first, so one subject cannot take every visit
   const recentLooks = (m.browsed || []).slice(-6).map((b) => `${b.topic || ''} ${b.title || ''}`);
@@ -1162,8 +1162,8 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     // He has a few on the go, as readers do: after two sittings running with one he is as likely to take down another as to go on with it
     const open = Object.values(m.reading || {}).filter((b) => b && !b.done && b.title).sort((a, b) => (b.at || 0) - (a.at || 0)), sat = (m.browsed || []).filter((b) => /^\s*library\s*:/i.test(b.topic || '')).slice(-2), tired = open[0] && sat.length === 2 && sat.every((b) => String(b.title || '').startsWith(open[0].title)) && life.rnd(sim.seed || 1, act.start, 733) < 0.7;
     const had = Object.values(m.reading || {}).map((b) => b.title), other = tired ? open[1] || [...spines(now), ...spines(now + 12 * 3600_000), ...spines(now + 24 * 3600_000)].find((b) => !had.includes(b.title)) : null, midway = other || open[0];
-    const named = fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
-    const mine = named ? null : present.unread(m); // a book of his own that he has not opened yet comes first
+    const named = turn ? `library: ${turn.title}` : fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
+    const said = named ? null : wanted(m, now), mine = named ? null : said || present.unread(m); // what he said he wanted to read, and if he did not say, a book of his own that he has not opened yet
     topic = named || (mine ? `library: ${mine.title}` : midway ? `library: ${midway.title}` : `library: ${fresh && bookFor(mind.parseSource(fresh).q) ? mind.parseSource(fresh).q : bookFor(fromInterest || '') ? fromInterest : spines(now)[0].title}`);
   } else if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`; // wanting to hear something sends it to the listening booth
   // a source it has not grown into yet falls back to the encyclopedia
@@ -1198,7 +1198,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     const seen = await seeUrl(page.thumb, 'web', env, fetchFn, page.title);
     if (seen) { page.seen = seen; m = { ...m, sawAt: now }; }
   }
-  const browsing = { ...(before.length ? { before } : {}), actStart: act.start, at: now, topic, ...(isRead ? { reading: true } : {}), ...page };
+  const browsing = { ...(turn ? { pieces: (m.browsing.pieces || 1) + 1 } : {}), ...(before.length ? { before } : {}), actStart: act.start, at: now, topic, ...(isRead ? { reading: true } : {}), ...page };
   const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, ...(page.article ? { part: page.article.part } : page.book ? { part: page.book.next } : {}), extract: mind.readable(page.extract, 2500) }].slice(-20);
   // looking something up is practice at whatever interest it is about
   const learned = skillsOf(sim, m).filter((k) => life.mentions(`${topic} ${page.title || ''}`, k.name) || (!fresh && fromInterest && life.interestKey(fromInterest) === k.key)).map((k) => k.key);
@@ -1208,11 +1208,12 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   // how far into each page he has got. At the end it goes back to the beginning, for another time
   if (page.article) { const a = page.article; m = { ...m, pages: Object.fromEntries([...Object.entries(m.pages || {}).filter(([k]) => k !== a.title), [a.title, { next: a.part >= a.of ? 0 : a.part, part: a.part, of: a.of, at: now, source: page.source === 'wikibooks' || page.source === 'craft' ? page.source : 'wikipedia' }]].slice(-20)) }; }
   let reading = m.reading || {};
-  if (page.book) reading = { ...reading, [page.book.id]: { title: page.book.title, next: page.book.next, done: page.book.done, far: page.book.far, at: now } };
-  const verb = page.audio ? 'listened to' : page.book ? (page.book.done ? 'read the last of' : 'read some more of') : 'read about';
+  if (page.book) reading = { ...reading, [page.book.id]: { ...(reading[page.book.id] || {}), title: page.book.title, next: page.book.next, done: page.book.done, far: page.book.far || (reading[page.book.id] || {}).far || null, at: now } };
+  if (page.book && isRead) m = shelve(m, page.book.id, now); // it stays on the bookcase
+  const verb = page.audio ? 'listened to' : page.book ? (page.book.peek ? 'looked something up in' : page.book.done ? 'read the last of' : 'read some more of') : 'read about';
   const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? `${page.book.title}${page.book.far ? ` (${page.book.far}% through)` : ''}` : page.title} ${isRead ? 'in the cafe reading nook' : 'at the cafe'} (looked up “${String(topic).slice(0, 60)}”)` : `searched for ${topic} at the cafe`, text: lookText(page) }].slice(-KEEP_EVENTS);
   const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').replace(/\s+/g, ' ').slice(0, 1200)}`].slice(-30);
-  return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: fresh && (m.pendingLookup.more || []).length ? { topic: m.pendingLookup.more[0], more: m.pendingLookup.more.slice(1), at: now, sitting: act.start } : null };
+  return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: turn ? m.pendingLookup || null : fresh && (m.pendingLookup.more || []).length ? { topic: m.pendingLookup.more[0], more: m.pendingLookup.more.slice(1), at: now, sitting: act.start } : null };
 }
 
 // interests it noticed live; the next wake folds them into its interests file
@@ -1586,7 +1587,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (salted.lookup) o = { ...o, pendingLookup: { topic: salted.lookup, at: now } };
     if (salted.shots) o = { ...o, shots: salted.shots }; if (salted.sail) o = { ...o, setOut: salted.sail }; if (salted.haul) o = { ...o, haul: { ...salted.haul, at: now, req } };
     if (salted.belly) { needs.belly = Math.min(100, needs.belly + salted.belly); }
-    if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && (o.out || []).filter((x) => x.place !== 'burrow').length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
+    if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && weathering.leftOut(o.out).length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
     if (salted.tint) o = { ...o, fires: o.fires.map((f) => (f.id === salted.tint ? { ...f, tint: now + 12 * 60_000 } : f)) };
     if (salted.comfort) needs.comfort = Math.max(0, Math.min(100, needs.comfort + salted.comfort));
   }
@@ -1864,7 +1865,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (where && where.id !== 'workshop') {
       const spot = where.id === 'burrow' ? (wants ? bedding.spotIn(wants, it, out, creations) : freeHomeSpot(out, creations)) : null;
       if (where.id === 'burrow' && !spot) problems.push(`PUT DOWN: there is no room left ${wants === 'ledge' ? 'on the ledge' : wants ? 'on the floor' : ''} in your burrow. Take something out first.`.replace('left  in', 'left in'));
-      else if (!spot && out.filter((o) => o.place !== 'burrow').length >= weathering.MAX_OUT) problems.push('PUT DOWN: you have left a good many things about already. Pick something up first.');
+      else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push('PUT DOWN: you have left a good many things about already. Pick something up first.');
       else {
         const c = weathering.conditionOf(it);
         pack = pack.filter((p) => p.id !== it.id); if (shift) out = out.filter((o) => o !== shift);

@@ -61,7 +61,7 @@ function artInfo(id, L) {
 }
 // what is in a place, each a button that opens it
 const atWork = (L, where) => ((L.workshop && L.workshop.items) || []).filter((i) => i.where === where).map((i) => [`item:${i.id}`, i.name]);
-const insideOf = (id, L) => (id === 'shrine' ? atWork(L, 'offered') : id !== 'burrow' ? [] : [...(L.out || []).filter((o) => o.home).map((o) => [`item:${o.id}`, o.name]), ...(L.creations || []).filter((c) => life.inHome(c)).map((c) => [`thing:${c.id}`, c.name || c.kind]), ...(L.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => [`art:${a.id}`, a.title ? `picture: ${a.title}` : 'a picture'])]);
+const insideOf = (id, L) => (id === 'nook' ? (L.out || []).filter((o) => /bookcase/.test(o.place || '')).map((o) => [`item:${o.id}`, o.name]) : id === 'shrine' ? atWork(L, 'offered') : id !== 'burrow' ? [] : [...(L.out || []).filter((o) => o.home).map((o) => [`item:${o.id}`, o.name]), ...(L.creations || []).filter((c) => life.inHome(c)).map((c) => [`thing:${c.id}`, c.name || c.kind]), ...(L.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => [`art:${a.id}`, a.title ? `picture: ${a.title}` : 'a picture'])]);
 export function targetInfo(who) {
   const L = live || {}, rows = [], now = [];
   if (who.startsWith('item:')) return itemInfo(who.slice(5), L);

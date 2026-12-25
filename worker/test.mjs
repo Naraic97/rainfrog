@@ -4850,7 +4850,8 @@ test('what came of a try is kept to its end, and the ones that were cut off are 
     const BK = await import('../engine/books.mjs'), books = PR.inside().filter(PR.bookIn).map((i, k) => ({ id: `p${k + 1}`, ...i, at: XMAS, uses: 0 })); assert.equal(books.length, 2); assert.ok(books.every((b) => b.name.length <= 60));
     const m0 = mind0({ pack: books }), r = await go(m0, ['p2'], 'to open it and read a little'); assert.equal(r.pendingLookup.topic, `library: ${BK.GIFT_BOOKS[1].title}`); assert.equal(r.pack.length, 2);
     for (const b of BK.GIFT_BOOKS) { assert.equal(BK.bookFor(b.title).id, b.id); assert.ok(!BK.SHELF.some((x) => x.id === b.id)); } assert.equal(BK.bookFor('pottery'), null);
-    assert.match(PR.bookLines(m0)[0], /not opened yet/); assert.match(PR.bookLines(m0)[0], /how-to book about building shelters/); assert.ok(books.every((b) => /^A how-to book about/.test(b.note))); assert.deepEqual(PR.bookLines(mind0()), []); assert.equal(PR.unread({ ...m0, reading: { 44215: { title: 'x', next: 5 } } }).id, 28255); assert.equal(PR.unread(mind0()), null);
+    const BS = await import('./src/bookshelf.js');
+    assert.match(BS.shelfLines(m0, [])[0], /not opened yet/); assert.match(BS.shelfLines(m0, [])[0], /how-to book about building shelters/); assert.ok(books.every((b) => /^A how-to book about/.test(b.note))); assert.doesNotMatch(BS.shelfLines(mind0(), []).join(' '), /of your own/); assert.equal(PR.unread({ ...m0, reading: { 44215: { title: 'x', next: 5 } } }).id, 28255); assert.equal(PR.unread(mind0()), null);
     let asked = null; const sit = { ...life.initialState(XMAS, 1337), abilities: ['cafe', 'library'], act: { start: XMAS - MIN, segs: [{ k: 'do', use: 'readbook', start: XMAS - MIN, end: XMAS + 8 * MIN }] } }; await brain.browseStep(sit, m0, XMAS, async (t) => { asked = t; return { title: 'x', extract: 'y', results: [] }; }); assert.equal(asked, 'library: The Book of Camp-Lore and Woodcraft');
   });
   test('at the bench the parcel comes apart into what was in it, and neither can be spoiled there', () => {
@@ -4858,5 +4859,49 @@ test('what came of a try is kept to its end, and the ones that were cut off are 
     const b = r.w.items.find(PR.isBall).id; for (const action of ['take apart', 'modify', 'repair', 'give away', 'combine']) assert.ok(SH.applyDecision(r.w, { action, item: b, with: 'n6', names: ['x'], result: '' }, XMAS).error, action);
     let v = r.w; for (let i = 0; i < 6; i++) v = SH.applyDecision(v, { action: 'ignore', item: b, names: [], result: '' }, XMAS).w; assert.ok(v.items.some(PR.isBall));
     assert.deepEqual([PR.PARCEL, ...PR.inside()].map((i) => DR.kindOf(i.name)), ['parcel', 'snowball', 'ribbon', 'book', 'book']);
+  });
+}
+
+{
+  const BOOKDAY = Date.UTC(2026, 11, 25, 11), nookAct = (start, o = {}) => ({ ...life.initialState(start, 1337), abilities: ['cafe', 'library'], needs: { belly: 80, rest: 80, comfort: 80, curiosity: 60, social: 70 }, act: { kind: 'use', place: 'nook', start, end: start + 8 * 60_000, segs: [{ k: 'do', use: 'readbook', place: 'nook', start, end: start + 8 * 60_000, planned: 8 * 60_000, at: life.CAFE.nook }], ...o } });
+  const books = async () => { const PR = await import('./src/present.js'); return PR.inside().filter(PR.bookIn).map((i, k) => ({ id: `p${k + 1}`, ...i, at: BOOKDAY, uses: 0 })); };
+  const JUST = { title: 'Just So Stories', next: 50655, done: false, far: 32, at: BOOKDAY - 9e6 }, said = (text, at = BOOKDAY - 60_000) => ({ at, text, plan: ['use nook'] });
+  const seen = { topic: 'library: Just So Stories', title: 'Just So Stories, by Rudyard Kipling', at: BOOKDAY - 9e6, extract: "Then the Elephant's Child sat back on his little haunches, and pulled, and the Crocodile pulled too." };
+  test('he takes down the book he said he wanted, and not one that was picked for him', async () => {
+    const BS = await import('./src/bookshelf.js'), base = { ...brain.emptyMind(BOOKDAY), pack: await books(), packNext: 9, reading: { 2781: JUST }, browsed: [seen] }, pick = (...T) => (BS.wanted({ ...base, thoughts: T }, BOOKDAY) || {}).title || null;
+    assert.equal(pick(said("My belly is full. After that I want to go to the cafe, finish the Elephant's Child and his trunk, and then ask about Christmas.")), 'Just So Stories');
+    assert.equal(pick(said('I will go back to the Kipling story.')), 'Just So Stories'); assert.equal(pick(said('I want to read Shelters, Shacks and Shanties now.')), 'Shelters, Shacks and Shanties');
+    assert.equal(pick(said('I would like to open my book about making fire.')), 'The Book of Camp-Lore and Woodcraft'); assert.equal(pick(said('I will read Treasure Island.')), 'Treasure Island');
+    assert.equal(pick(said('Just So Stories can wait. I will read Walden.')), 'Walden'); assert.equal(pick(said('The clay is still wet, so I will eat at the bug patch and look at the stream.')), null); assert.equal(pick(said('I will read Walden.', BOOKDAY - 9e7)), null);
+    const two = said('I will read the Kipling story, and then Walden.', BOOKDAY - 9e5); assert.equal(pick(two), 'Just So Stories'); assert.equal(BS.wanted({ ...base, thoughts: [two], reading: { 2781: { ...JUST, at: BOOKDAY - 5e5 } } }, BOOKDAY).title, 'Walden');
+    let asked = null; const fake = async (t) => { asked = t; return { title: 'x', extract: 'y', results: [] }; }; await brain.browseStep(nookAct(BOOKDAY), { ...base, thoughts: [said("I want to see what the Elephant's Child does next.")] }, BOOKDAY + 1000, fake); assert.equal(asked, 'library: Just So Stories');
+    await brain.browseStep(nookAct(BOOKDAY), base, BOOKDAY + 1000, fake); assert.equal(asked, 'library: The Book of Camp-Lore and Woodcraft', 'he did not say: the one he has not opened yet');
+  });
+  const page = (id, title, next, o = {}) => ({ title: `${title}, by X`, extract: `piece up to ${next}`, results: [], source: 'library', book: { id: String(id), title, next, done: false, far: 5, ...o } });
+  test('a book of his own stays on the bookcase after he has read it, and is there to be read again', async () => {
+    const BS = await import('./src/bookshelf.js'), PR = await import('./src/present.js'), W = await import('./src/weathering.js'), [a, b] = await books(), m0 = { ...brain.emptyMind(BOOKDAY), pack: [a], packNext: 9, workshop: { ...(await import('./src/shelf.js')).emptyWorkshop(BOOKDAY), items: [{ ...b, id: 'o4', where: 'shelf', looked: 2, ignored: 0 }] } };
+    let m = await brain.browseStep(nookAct(BOOKDAY), m0, BOOKDAY + 1000, async () => page(44215, 'The Book of Camp-Lore and Woodcraft', 6000)); assert.equal(m.pack.length, 0); assert.equal(m.out.length, 1); assert.ok(BS.onCase(m.out[0]) && life.inCafe(m.out[0])); assert.ok(m.events.some((e) => /^stood a book called The Book of Camp-Lore and Woodcraft on the bookcase/.test(e.label)));
+    m = await brain.browseStep(nookAct(BOOKDAY + 1e6), m, BOOKDAY + 1e6 + 1000, async () => page(28255, 'Shelters, Shacks and Shanties', 6000)); assert.equal(m.workshop.items.filter(PR.bookIn).length, 0); assert.equal(m.out.length, 2); assert.equal(new Set(m.out.map((o) => `${o.x},${o.z}`)).size, 2); assert.equal(new Set(m.out.map((o) => o.id)).size, 2); assert.equal(W.leftOut(m.out).length, 0); assert.equal(PR.booksOf(m).length, 2);
+    const n = await brain.browseStep(nookAct(BOOKDAY + 2e6), m, BOOKDAY + 2e6 + 1000, async () => page(28255, 'Shelters, Shacks and Shanties', 12000)); assert.deepEqual(n.out, m.out); assert.match(BS.shelfLines(n, [])[0], /on the bookcase/); assert.match(brain.publicState(nookAct(BOOKDAY + 2e6), n, BOOKDAY + 2e6).out[0].place, /bookcase in the reading nook/);
+    const other = { ...n, pack: [{ id: 'p30', name: 'a book called Walden', note: '', at: BOOKDAY, uses: 0 }] }; assert.equal(PR.unread(other).title, 'Walden', 'any book on the list that he is given is his to read');
+  });
+  test('if the book has hold of him he turns the page and stays, what he kept is there next time, and he gets up when he has had enough', async () => {
+    const BS = await import('./src/bookshelf.js'), say = (on) => async () => ({ text: `SO FAR: A small elephant asks everybody questions, and a crocodile pulls his nose long.\nKEEP: a nose can be pulled long | none\nWONDER: what the trunk is for\nON: ${on}` }), env = { ANTHROPIC_API_KEY: 'x' }; let next = 50655;
+    const read = async (q, o) => { assert.match(q, /Just So Stories/); next += 5600; return page(2781, 'Just So Stories', next); };
+    let sim = nookAct(BOOKDAY), m = { ...brain.emptyMind(BOOKDAY), reading: { 2781: JUST }, thoughts: [said('I will read Just So Stories.')] }, pieces = 0;
+    for (let t = BOOKDAY + 1000; t < sim.act.end && t < BOOKDAY + 3 * 3600_000; t += 60_000) { const was = m.browsing; m = await brain.browseStep(sim, m, t, read); if (m.browsing !== was) pieces++; ({ sim, m } = await BS.readEnd(sim, m, t, env, say('yes'), brain.addLesson)); }
+    assert.equal(pieces, BS.MOST); assert.equal(m.reading[2781].next, 50655 + 5600 * BS.MOST); assert.equal(sim.act.end, BOOKDAY + BS.MOST * 8 * 60_000); assert.match(m.reading[2781].soFar, /elephant/); assert.ok(m.lessons.some((l) => /nose can be pulled long/.test(l.text))); assert.match(BS.shelfLines(m, []).join('\n'), /as far as you have read: A small elephant[^]*You wanted to read on/);
+    const once = async (o, on = 'yes') => { let s = { ...nookAct(BOOKDAY), ...o }, x = await brain.browseStep(s, { ...m, browsing: null }, BOOKDAY + 1000, read); return BS.readEnd(s, x, BOOKDAY + 7 * 60_000, env, say(on), brain.addLesson); };
+    assert.equal((await once({}, 'no')).sim.act.end, BOOKDAY + 8 * 60_000); assert.equal((await once({ needs: { belly: 20, rest: 80, comfort: 80, social: 70 } })).sim.act.end, BOOKDAY + 8 * 60_000); assert.equal((await once({})).sim.act.end, BOOKDAY + 16 * 60_000);
+    const bad = await BS.readEnd(nookAct(BOOKDAY), { ...m, browsing: { ...page(2781, 'Just So Stories', 9), at: BOOKDAY, actStart: BOOKDAY } }, BOOKDAY + 7 * 60_000, env, async () => ({ text: null }), brain.addLesson); assert.ok(!bad.m.browsing.noted && bad.m.browsing.tryAt); assert.deepEqual(bad.m.reading, m.reading);
+  });
+  test('a book opens at the part about one thing without losing his place, a finished one begins again, and going on with one is never refused', async () => {
+    const M = await import('../engine/mind.mjs'), S = await import('./src/settled.js'), old = globalThis.fetch, fill = (w) => `The boys talked of ${w} all the way home, and it was late. `.repeat(70), text = `*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\n${fill('birds')}\n\n${'Lay the bark on the roof with the rough side out, and let each piece of bark lie over the one below. '.repeat(30)}\n\n${fill('rivers')}\n*** END OF THE PROJECT GUTENBERG EBOOK X ***`; globalThis.fetch = async () => new Response(text);
+    try {
+      const r = await M.browse('library: Shelters, Shacks and Shanties: a bark roof', { reading: { 28255: 777 }, finished: {} }); assert.match(r.extract, /^Opened at the part about a bark roof: /); assert.match(r.extract, /rough side out/); assert.equal(r.book.next, 777); assert.equal(r.book.peek, 'a bark roof');
+      const none = await M.browse('library: Shelters, Shacks and Shanties: volcanoes', { reading: {}, finished: {} }); assert.match(none.extract, /found nothing about that/); assert.ok(!none.book);
+      const again = await M.browse('library: Shelters, Shacks and Shanties', { reading: { 28255: 9000 }, finished: { 28255: true } }); assert.match(again.extract, /^From the start: /); assert.equal((await M.browse('library: Shelters, Shacks and Shanties', { reading: { 28255: 2000 }, finished: {} })).extract.startsWith('Picking up'), true);
+    } finally { globalThis.fetch = old; }
+    const b = { topic: 'library: Just So Stories', title: 'Just So Stories', at: BOOKDAY - 1000 }; assert.equal(S.whyNotAsk({ reading: { 2781: JUST }, browsed: [b, b, b] }, b.topic, BOOKDAY), null);
   });
 }

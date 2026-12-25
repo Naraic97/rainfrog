@@ -5,6 +5,7 @@ const from = (t) => (/^\s*([a-z]+)\s*:/i.exec(String(t || '')) || [])[1]?.toLowe
 export const askedBefore = (m, topic, now) => { const n = norm(topic); return n ? (m.browsed || []).filter((b) => now - b.at < 12 * H && b.title !== null && norm(b.topic) === n && from(b.topic) === from(topic)).length : 0; };
 // asking the cafe a third time in half a day, or for a sound he has already heard with his own ears
 export function whyNotAsk(m, topic, now) {
+  if (/^\s*library\s*:/i.test(topic) && Object.values(m.reading || {}).some((b) => b && b.title && norm(topic).startsWith(norm(b.title)))) return null; // a book goes on
   const own = KNOWN.find(([id, re]) => (m.heardHere || {})[id] && re.test(topic)); if (own) return `you have heard ${own[2]} yourself, out on the island, so there was nothing left to ask`;
   if (/^\s*(wikipedia\s*:\s*)?(read|go|carry) on\b/i.test(topic) || Object.entries(m.pages || {}).some(([t, p]) => p.next > 0 && norm(t) === norm(topic))) return null; // there is more of that page to read
   const n = askedBefore(m, topic, now); return n >= 2 ? `you have asked for that ${n} times today and the answer was the same each time` : null;

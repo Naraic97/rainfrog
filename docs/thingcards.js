@@ -27,7 +27,7 @@ function detail(L, el, t, shut) {
   if (t.p && Number.isFinite(t.p.x) && !life.ashore(t.p)) { const m = map(L), me = m.querySelector('#jme'); if (me) me.remove(); m.setAttribute('aria-label', `A map with the spot marked: ${t.where}`); m.append(svg('circle', { cx: t.p.x, cy: t.p.z, r: 2.2, fill: 'none', stroke: '#fff6dc', 'stroke-width': 0.5 }), svg('circle', { cx: t.p.x, cy: t.p.z, r: 1.1, fill: '#d9752e', stroke: '#fff6dc', 'stroke-width': 0.3 })); const side = el('div', 'tmap'); side.append(m, el('p', 'quiet', cap(t.where))); d.append(side); }
   return d;
 }
-const SETS = [['pack', 'With him'], ['burrow', 'In his burrow'], ['stands', 'Made and standing on the island'], ['shop', 'In the workshop'], ['shrine', 'Waiting at the shrine'], ['out', 'Lying about on the island'], ['quill', 'By Quill\'s nest']];
+const SETS = [['pack', 'With him'], ['burrow', 'In his burrow'], ['nook', 'On the bookcase at the cafe'], ['stands', 'Made and standing on the island'], ['shop', 'In the workshop'], ['shrine', 'Waiting at the shrine'], ['out', 'Lying about on the island'], ['quill', 'By Quill\'s nest']];
 export function renderThings(view, L, el, again) {
   view.replaceChildren(); const E = everything(L);
   if (!E.length) { view.append(el('p', 'quiet', 'Waiting to hear from him.')); return; }

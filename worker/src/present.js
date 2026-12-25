@@ -1,10 +1,10 @@
 // The Christmas present: one parcel, given once. It is only a red parcel until he gets it open, and nobody tells him what is in it or how to
 // get at it. Inside is a clear ball with a tiny island shut up in it, and white specks that fly up when it is shaken, and two old books about making things with one's hands, which
 // he reads as he reads any book: in the nook at the cafe, a piece at a time. The ribbon is his as well.
-import { GIFT_BOOKS } from '../../engine/books.mjs';
+import { GIFT_BOOKS, titled } from '../../engine/books.mjs';
 const H = 3600_000;
 export const PARCEL = { name: 'a bright red parcel', note: 'As big as he is, nearly square, and light in one corner and heavy in the middle. It is wrapped all over in stiff red paper, and a green ribbon goes round it both ways and is tied on top in a bow.' };
-export const bookIn = (i) => (/\bbook called\b/i.test((i && i.name) || '') && GIFT_BOOKS.find((b) => i.name.includes(b.title))) || null;
+export const bookIn = (i) => (/\bbook called\b/i.test((i && i.name) || '') && titled(i.name)) || null;
 export const isParcel = (i) => /\bbright red parcel\b/i.test((i && i.name) || ''), isBall = (i) => /\bclear ball\b/i.test((i && i.name) || '');
 // what comes out of it, the ball first
 export const inside = () => [
@@ -45,6 +45,5 @@ export const benchParts = (i) => (isParcel(i) ? inside().map((x) => ({ ...x, wet
 export const benchOk = (i, action) => !keepsake(i) || ['investigate', 'collect', 'accept', 'ignore', ...(isParcel(i) ? ['take apart'] : [])].includes(action);
 export const keepsake = (i) => isParcel(i) || isBall(i) || !!bookIn(i);
 // the ones he has with him or has kept, and the first of them he has not opened yet
-export const booksOf = (m) => GIFT_BOOKS.filter((b) => [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].some((i) => (bookIn(i) || {}).id === b.id));
+export const booksOf = (m) => { const B = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].map(bookIn).filter(Boolean); return [...GIFT_BOOKS.filter((b) => B.includes(b)), ...B.filter((b, k) => !GIFT_BOOKS.includes(b) && B.indexOf(b) === k)]; };
 export const unread = (m) => booksOf(m).find((b) => !(m.reading || {})[b.id]) || null;
-export const bookLines = (m) => { const l = booksOf(m); return l.length ? [`You have ${l.length > 1 ? 'two books' : 'a book'} of your own, which came in the red parcel: ${l.map((b) => { const r = (m.reading || {})[b.id]; return `"${b.title}", ${b.kind} (${!r ? 'not opened yet' : r.done ? 'read to the end' : 'not finished'})`; }).join(' and ')}. You read ${l.length > 1 ? 'them' : 'it'} where you read any book, in the nook.`] : []; };

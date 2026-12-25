@@ -9,3 +9,5 @@ for (const b of GIFT_BOOKS) {
   console.log('READ', b.title, '|', one.title, one.book, '|', String(one.extract).slice(0, 400)); console.log('ON', two && two.book, '|', String(two && two.extract).slice(0, 200));
   if (!one.book || one.book.id !== String(b.id) || one.extract.length < 1000 || !two.book || two.book.next <= one.book.next) { console.error('it does not read'); process.exitCode = 1; }
 }
+// and opened at the part about one thing, with his place in it kept
+for (const [q, re] of [['Shelters, Shacks and Shanties: a bark roof', /bark/i], ['The Book of Camp-Lore and Woodcraft: a fire drill', /fire/i]]) { const r = await browse(`library: ${q}`, { reading: { 28255: 6142, 44215: 6267 }, finished: {} }); console.log('PART', q, '|', r.book, '|', String(r.extract).slice(0, 500)); if (!r.book || !r.book.peek || r.book.next < 6000 || !re.test(r.extract)) { console.error('it does not open at the part'); process.exitCode = 1; } }

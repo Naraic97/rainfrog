@@ -3,7 +3,7 @@
 // No dependencies. Imported by wake.mjs.
 
 import { CRAFT_BOOKS, craftBooksFor, bodyOf, bestPart, craftUrl } from './craft.mjs';
-import { bookFor } from './books.mjs';
+import { bookFor, titled } from './books.mjs';
 import * as life from '../docs/life.js';
 import { WILD_SETS } from './wildsounds.mjs';
 import * as sight from './sight.mjs';
@@ -497,8 +497,16 @@ async function browsePage(topic, opts = {}) {
       const url = fmt['text/plain; charset=utf-8'] || fmt['text/plain; charset=us-ascii'] || fmt['text/plain'];
       if (typeof url !== 'string' || !/^https?:\/\/([a-z0-9.-]+\.)?(gutenberg\.org|gutenberg\.lib\.md\.us)\//.test(url)) { out.title = text(f.title, 100); out.extract = 'The cafe only has the cover of this one, no readable copy.'; return out; }
       const id = String(f.id);
-      const start = Math.max(0, Number((opts.reading || {})[id]) || 0);
-      const p = nextPassage(await getText(opts.gutenbergBase ? url.replace(/^https?:\/\/[^/]+/, opts.gutenbergBase) : url), start, 5600);
+      const at = Math.max(0, Number((opts.reading || {})[id]) || 0), start = (opts.finished || {})[id] ? 0 : at; // one that he has finished begins again
+      const full = await getText(opts.gutenbergBase ? url.replace(/^https?:\/\/[^/]+/, opts.gutenbergBase) : url);
+      // the title and then a thing: the book is opened at the part about that, and his place in it stays where it was
+      const thing = titled(q) ? q.slice(q.toLowerCase().indexOf(titled(q).title.toLowerCase()) + titled(q).title.length).replace(/^\s*[:,\-]\s*/, '').trim() : '', stems = queryStems(thing);
+      if (stems.length) {
+        const parts = articleParts(bodyOf(full)), hit = bestPart(parts, stems); out.title = `${text(f.title, 100)}${kept ? `, by ${kept.by}` : ''}`; out.url = `https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}`;
+        if (hit.i >= 0) { out.extract = text(`Opened at the part about ${thing}: ${parts[hit.i].text}`, 6400); out.book = { id, title: text(f.title, 100), next: at, done: !!(opts.finished || {})[id], far: null, peek: thing }; } else out.extract = `You went through it for ${thing}, and found nothing about that.`;
+        return out;
+      }
+      const p = nextPassage(full, start, 5600);
       const by = (f.authors || []).slice(0, 2).map((a) => text(a.name, 50)).join(' and ');
       out.title = text(f.title, 100) + (by ? `, by ${by}` : '');
       out.book = { id, title: text(f.title, 100), next: p.next, done: p.done, far: p.total ? Math.min(100, Math.max(1, Math.round((p.next / p.total) * 100))) : p.done ? 100 : null };

@@ -6,7 +6,7 @@ const at = (id) => { const p = life.PLACES[id]; return { x: p.x, z: p.z }; };
 export function everything(L) {
   const sim = L.sim || {}, me = sim.needs ? life.pose(sim, Date.now()) : sim.pos || null, out = [];
   for (const o of L.pack || []) out.push({ o, who: `item:${o.id}`, set: 'pack', where: 'with him', p: me });
-  for (const o of L.out || []) { const q = /^q\d+-/.test(o.id); out.push({ o, who: `item:${o.id}`, set: o.home && !q ? 'burrow' : q ? 'quill' : 'out', where: o.home && !q ? 'in his burrow' : o.place || (q ? 'by Quill\'s nest' : 'out on the island'), p: { x: o.x, z: o.z } }); }
+  for (const o of L.out || []) { const q = /^q\d+-/.test(o.id); out.push({ o, who: `item:${o.id}`, set: o.home && !q ? 'burrow' : q ? 'quill' : /bookcase/.test(o.place || '') ? 'nook' : 'out', where: o.home && !q ? 'in his burrow' : o.place || (q ? 'by Quill\'s nest' : 'out on the island'), p: { x: o.x, z: o.z } }); }
   for (const o of (L.workshop && L.workshop.items) || []) out.push({ o, who: `item:${o.id}`, set: o.where === 'offered' ? 'shrine' : o.where === 'carried' ? 'pack' : 'shop', where: { bench: 'on his workbench', shelf: 'on a workshop shelf', offered: 'waiting at the shrine', carried: 'in his pocket' }[o.where] || 'in the workshop', p: o.where === 'carried' ? me : at(o.where === 'offered' ? 'shrine' : 'workshop') });
   for (const o of L.creations || []) out.push({ o, who: `thing:${o.id}`, set: life.inHome(o) ? 'burrow' : 'stands', where: life.inHome(o) ? 'in his burrow' : o.near ? `near ${o.near}` : 'out on the island', p: { x: o.x, z: o.z } });
   return out;
