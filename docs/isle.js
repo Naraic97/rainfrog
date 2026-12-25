@@ -1,5 +1,6 @@
 // The land over the water, and what he goes there on. From home there is nothing to be seen of it, but for a low grey line on a few very clear days. The rest is only
 // built when somebody comes near it. Fixed scenery from fixed numbers, drawn in batches. The frog cannot change this file.
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzu';
 import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzu';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzu';
 import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzu';
