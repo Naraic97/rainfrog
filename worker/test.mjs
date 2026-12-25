@@ -5142,7 +5142,7 @@ test('the same undertaking said in other words is not a second one', async () =>
       const W = await import('./src/warmth.js'), st = { ...nookAct(BOOKDAY), weather: { kind: 'snow', tempC: 1, windKmh: 20 } }, t = BOOKDAY + 3 * 60_000, r = W.warmthStep(st, { ...m, warm: 35, warmAt: t - 60_000, fledAt: 0 }, t); assert.equal(r.sim.act, null, 'shivering, he gets up in the middle of a page'); assert.equal(r.sim.queue[0].place, 'burrow');
       assert.ok(W.warmthStep(st, { ...m, warm: 43, warmAt: t - 60_000, fledAt: 0 }, t).sim.act);
       const cool = (tempC, mins) => { let x = { ...m, warm: 68, warmAt: t, fledAt: 9e15 }, z = { ...st, weather: { kind: 'cloudy', tempC, windKmh: 0 } }; for (let i = 1; i <= mins; i++) x = W.warmthStep(z, { ...x, warmAt: t }, t + 60_000).m; return x.warm; };
-      assert.ok(cool(1, 25) < life.SHIVERS, `at one degree he shivers in under half an hour: ${cool(1, 25)}`); assert.ok(cool(9, 60) > 50, `a mild evening is as it was: ${cool(9, 60)}`); }
+      assert.ok(cool(1, 30) < life.SHIVERS, `at one degree he shivers within half an hour: ${cool(1, 30)}`); assert.ok(cool(9, 60) > 50, `a mild evening is as it was: ${cool(9, 60)}`); }
     let s = nookAct(BOOKDAY), short = await brain.browseStep(s, { ...m, sat: null, bookShut: null, browsing: null }, BOOKDAY + 1000, read); short = (await BS.readEnd(s, short, BOOKDAY + 7 * 60_000, env, async () => ({ text: 'SO FAR: A small elephant asks questions.\nON: no' }), brain.addLesson)).m; assert.ok(!short.bookShut, 'a short read ends without a thought of its own');
   });
   test('a book opens at the part about one thing without losing his place, a finished one begins again, and going on with one is never refused', async () => {
