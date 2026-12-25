@@ -22,7 +22,7 @@ import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.js';
-import { happenStep, cropAt, restingPlace } from './happenings.js';
+import { happenStep, bugStep, cropAt, restingPlace } from './happenings.js';
 import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
 import { placeNear } from './trial.js';
@@ -78,6 +78,7 @@ export const SYSTEMS = [
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
+  ['bugs', (sim, m, now) => bugStep(sim, m, now)],
   ['hands', (sim, m, now) => handsStep(sim, m, now)],
   ['trees', (sim, m, now) => growStep(m, now)],
   ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
