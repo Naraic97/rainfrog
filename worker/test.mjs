@@ -5608,6 +5608,16 @@ test('at home he stays on his bed whatever he is at, and leaves it only to go so
   for (const mode of ['sit', 'nap', 'tinker', 'talk', 'think', 'look', 'dig']) assert.equal(at(mode), true, mode);
   assert.equal(at('walk'), false); assert.equal(at('place', { hold: 'h1' }), false); assert.equal(at('tinker', { x: H.x - H.ox * 1.5, z: H.z - H.oz * 1.5 }), false); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sit' }, bed, H, false), false, 'with nothing laid there he sits where he is'); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sleep', sleeping: true }, bed, H, false), true);
 });
+test('what lies about has a card for the people who watch, with how much is left, and he is told nothing of it', async () => {
+  const { SCENERY, sceneryPublic } = await import('./src/scenerycards.js'), S = await import('./src/stock.js'), fs = await import('node:fs'), life = await import('../docs/life.js');
+  const dir = new URL('../docs/', import.meta.url), docs = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  for (const [id, c] of Object.entries(SCENERY)) { assert.ok(c.name && c.about && c.good.length + c.bad.length, id); for (const l of [c.about, ...c.good, ...c.bad]) assert.ok(!docs.includes(l), `${id}: ${l} is written where he can read it`); assert.doesNotThrow(() => new RegExp(c.words)); assert.ok(docs.includes(`'${id}'`) || docs.includes(`plant:${id}@`), `${id} can be pointed at`); for (const at of c.at) assert.ok(S.storeOf(at, c.of), `${id} is counted in ${at}`); }
+  const sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [] }, m = { ...brain.emptyMind(T0), started: T0 }, of = (stock) => sceneryPublic(sim, { ...m, stock }, T0);
+  assert.match(of({}).driftwood.left.sands, /^All still here/); assert.match(of({ 'sands/driftwood': { left: 0 } }).driftwood.left.sands, /^None left here\. Rough seas/); assert.match(of({ 'sands/driftwood': { left: 0 } }).driftwood.left.shore, /^All/); assert.match(of({ 'ridge/slate': { left: 5 } }).slate.left.ridge, /^Hardly any left here\. What he takes does not come back/);
+  let t = T0; while (!life.poolsAt(sim, t)) t += 300_000; assert.match(sceneryPublic(sim, m, t).rockpool.nowIs, /^The tide is out\. In it now: /); while (life.poolsAt(sim, t)) t += 300_000; assert.match(sceneryPublic(sim, m, t).rockpool.nowIs, /covers it/);
+  assert.ok(brain.publicState(sim, m, T0).scenery.seaweed);
+});
+
 test('what grows has a card for the people who watch, and he is told nothing of it', async () => {
   const { PLANTS, plantsPublic } = await import('./src/plantcards.js'), { plantAt, treeSpots } = await import('../docs/plantspots.js'), { TREES } = await import('../docs/trees.js'), THREE = await import('../docs/vendor/three.min.js'), fs = await import('node:fs');
   for (const [id, p] of Object.entries(PLANTS)) { assert.ok(p.name && p.about && p.good.length, id); new RegExp(p.words, 'i'); }
