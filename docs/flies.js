@@ -1,8 +1,8 @@
 // The small live things at the bug patch: flies and moths over it, ants, beetles, woodlice and the rest down among the stems, and now and then a great swarm. They are only
 // drawn here; what there is, which one he hunts and whether the snap lands comes from life.js (bugsAt, huntAt). When he hunts, the one he is after drifts in, or climbs a
 // stem, to where his tongue will reach, and is gone if it is caught.
-import { FLIES, BUGS, PLACES, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzv';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzv';
+import { FLIES, BUGS, PLACES, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzw';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzw';
 
 const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 const CROWD = 60;
