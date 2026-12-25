@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE, SHED, inCafe, inShed, route } from './life.js?v=20261221zzzzzzzzzi';
+import { PLACES, CAFE, SHED, inCafe, inShed, route, HOME } from './life.js?v=20261221zzzzzzzzzi';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -32,6 +32,17 @@ export const grown = () => growing;
 let madeCircles = [];
 export function setMadeSolids(list) { for (const c of madeCircles) { const i = circles.indexOf(c); if (i >= 0) circles.splice(i, 1); } madeCircles = (list || []).map((c) => ({ x: c.x, z: c.z, r: c.r })); circles.push(...madeCircles); }
 
+// is there a wall between two spots? The cafe's, the shed's or the burrow's (but not its open mouth, nor the cafe's door)
+export function walled(a, b) {
+  for (const w of boxes) {
+    const cs = Math.cos(w.a), sn = Math.sin(w.a), at = (p) => { const dx = p.x - w.x, dz = p.z - w.z; return [dx * cs - dz * sn, dx * sn + dz * cs]; }, A = at(a), B = at(b); let t0 = 0, t1 = 1;
+    for (const [s, e, h] of [[A[0], B[0], w.hw], [A[1], B[1], w.hd]]) { const d = e - s; if (Math.abs(d) < 1e-9) { if (Math.abs(s) >= h) t1 = -1; continue; } const u = (-h - s) / d, v = (h - s) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+    if (t1 > t0) return true;
+  }
+  const dx = b.x - a.x, dz = b.z - a.z, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1)); let was = null;
+  for (let i = 0; i <= n; i++) { const x = a.x + dx * i / n - HOME.x, z = a.z + dz * i / n - HOME.z, r = Math.hypot(x, z), inside = r < HOME.r; if (was !== null && inside !== was && (x * -HOME.ox + z * -HOME.oz) / (r || 1) < 0.9) return true; was = inside; }
+  return false;
+}
 // the way to step so as to go round somebody instead of into him. at, to and him are spots; side is which way round was begun, so that he does not dither
 export function goRound(at, to, him, side = 0, room = 1.75) {
   const dx = to.x - at.x, dz = to.z - at.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, rx = him.x - at.x, rz = him.z - at.z, d = Math.hypot(rx, rz), along = rx * ux + rz * uz, off = rx * uz - rz * ux;

@@ -5391,3 +5391,21 @@ test('lying down on the mat and the loop with a full pack puts them under him, d
   // the one that went wrong on 25 December is put where he laid it, once
   const L = 1798216887434, bad = { ...brain.emptyMind(T0), out: [{ ...lies('p24', 'a flat mat of crisp oak leaves pressed', 1), wet: 88, leftAt: L }], pack: [{ id: 'p20', name: 'a loop of dry grass stems', wet: 88, lastUsedAt: L }] }, ok = Bd.rememberMat(bad, L + 9e5); assert.deepEqual(ok.out.map(Bd.whereIn), ['bed', 'bed']); assert.equal(ok.pack.length, 0); assert.ok(ok.out.every((i) => i.wet === 14)); assert.equal(Bd.rememberMat(ok, L + 1e6), ok);
 });
+
+test('Quill goes round walls on every walk, past Mizzle too, never doubles back to where he set out, and is simply there when word of him comes', async () => {
+  const THREE = await import('../docs/vendor/three.min.js'), { makeQuill } = await import('../docs/quill.js'), C = life.CAFE, H = life.HOME; life.setWalls([]);
+  const wall = (a, b) => { const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.05)); for (let k = 0; k <= n; k++) { const p = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, l = C.local(p), ax = Math.abs(l.x), az = Math.abs(l.z), dx = p.x - H.x, dz = p.z - H.z, r = Math.hypot(dx, dz); if (ax < C.hw + 0.05 && az < C.hd + 0.05 && (ax > C.hw - 0.05 || az > C.hd - 0.05) && !(l.z > 0 && ax < C.door)) return 'the cafe'; if (life.inShed(p, 0.6)) return 'the shed'; if (Math.abs(r - H.r) < 0.06 && (dx * -H.ox + dz * -H.oz) / r < 0.85) return 'the burrow'; } return null; };
+  const camp = { x: -5.49, z: -21.73 }, at = [[-7, 9.4], [8.3, 5.9], [4.9, 9.3], [-11.5, 0.5], [-9.3, 9], [-4.4, 12.1]].map(([x, z]) => life.clearSpot({ x, z })), deed = (p) => ({ kind: 'look', x: p.x, z: p.z, start: T0 - 1, end: T0 + 3.6e6, mode: 'sit', label: 'x', text: '' });
+  for (const frog of [C.nook, C.pc, life.standAt('workshop'), life.standAt('radio')]) for (const [A, B] of [...at.map((p) => [p, camp]), ...at.map((p) => [camp, p]), ...at.map((p, i) => [p, at[(i + 2) % at.length]])]) {
+    const Q = makeQuill(THREE, new THREE.Scene(), life); let now = T0, t = 0, was = null, walked = 0; const g = Q.group.position, go = (p, den) => { Q.update(now, t, 0.05, { seed: 1337, home: null, doing: deed(p), den, frog: { x: frog.x, z: frog.z } }); now += 50; t += 0.05; };
+    go(A, {}); was = { x: g.x, z: g.z };
+    for (let n = 0; n < 1600; n++) { go(B, {}); const s = Math.hypot(g.x - was.x, g.z - was.z), w = wall(was, g); assert.equal(w, null, `through ${w}`); assert.ok(s < 0.6, `he jumps ${s}`); walked += s; was = { x: g.x, z: g.z }; if (Math.hypot(g.x - B.x, g.z - B.z) < 0.9) break; }
+    assert.ok(Math.hypot(g.x - B.x, g.z - B.z) < 0.9, 'he gets there'); assert.ok(walked < 110, `not round and round: ${walked}`);
+  }
+  const Q = makeQuill(THREE, new THREE.Scene(), life), g = Q.group.position; Q.update(T0, 0, 0.05, { seed: 1337, unsure: true, frog: C.nook }); assert.equal(Q.group.visible, false);
+  for (let n = 1; n < 400; n++) { Q.update(T0 + n * 50, n * 0.05, 0.05, { seed: 1337, doing: deed(camp), den: {}, frog: C.nook }); assert.ok(Math.hypot(g.x - camp.x, g.z - camp.z) < 1.2, 'where he was, and he stays there'); } assert.equal(Q.group.visible, true);
+});
+
+test('along the hedge Quill forages out of doors, not inside the cafe', () => {
+  for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
+});
