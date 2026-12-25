@@ -1,6 +1,6 @@
 // What lies about in a place gets less as it is picked up. Each batch of small things knows which place and which kind of thing it is; the island says what part of it is still
 // there (worker/src/stock.js), and only that part is drawn. The ones nearest to where one stands go first, so a bare patch opens there and widens.
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzh';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzi';
 const batches = []; let share = {};
 // the same list, nearest last. several: so many that lie one after another in the list belong together and go together
 export function nearestLast(place, list, several = 1) {
