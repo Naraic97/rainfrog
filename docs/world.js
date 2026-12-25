@@ -1,59 +1,59 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzzzzzzzzk';
-import * as life from './life.js?v=20261221zzzzzzzzzk';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzk';
-import { makeWeather } from './weather.js?v=20261221zzzzzzzzzk';
-import { makeCritters } from './critters.js?v=20261221zzzzzzzzzk';
-import { makeHome } from './home.js?v=20261221zzzzzzzzzk';
-import { makeCreations } from './creations.js?v=20261221zzzzzzzzzk';
-import { makeFish } from './fish.js?v=20261221zzzzzzzzzk';
-import { makeStance, makeGroundShadow, slopeAt, leanOf } from './stance.js?v=20261221zzzzzzzzzk';
-import { makeVisitors } from './folk.js?v=20261221zzzzzzzzzk';
-import { makeTorch, torchOf, HAND } from './torch.js?v=20261221zzzzzzzzzk';
-import { drawnTo, gazeAt } from './visitfeel.js?v=20261221zzzzzzzzzk';
-import { makeHeron } from './heron.js?v=20261221zzzzzzzzzk';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzk';
-import { makeTalk } from './chat.js?v=20261221zzzzzzzzzk';
-import { treeSpots } from './plantspots.js?v=20261221zzzzzzzzzk';
-import { makePointing } from './pointing.js?v=20261221zzzzzzzzzk';
-import './portrait.js?v=20261221zzzzzzzzzk';
-import { makeQuill } from './quill.js?v=20261221zzzzzzzzzk';
-import './voice.js?v=20261221zzzzzzzzzk';
-import './inspect.js?v=20261221zzzzzzzzzk';
-import * as solidMod from './solid.js?v=20261221zzzzzzzzzk';
+import { treeSpots } from './plantspots.js?v=20261221zzzzzzzzzm';
+import { makeFrog } from './frog.js?v=20261221zzzzzzzzzm';
+import * as life from './life.js?v=20261221zzzzzzzzzm';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzm';
+import { makeWeather } from './weather.js?v=20261221zzzzzzzzzm';
+import { makeCritters } from './critters.js?v=20261221zzzzzzzzzm';
+import { makeHome } from './home.js?v=20261221zzzzzzzzzm';
+import { makeCreations } from './creations.js?v=20261221zzzzzzzzzm';
+import { makeFish } from './fish.js?v=20261221zzzzzzzzzm';
+import { makeStance, makeGroundShadow, slopeAt, leanOf, standAt } from './stance.js?v=20261221zzzzzzzzzm';
+import { makeVisitors } from './folk.js?v=20261221zzzzzzzzzm';
+import { makeTorch, torchOf, HAND } from './torch.js?v=20261221zzzzzzzzzm';
+import { drawnTo, gazeAt } from './visitfeel.js?v=20261221zzzzzzzzzm';
+import { makeHeron } from './heron.js?v=20261221zzzzzzzzzm';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzm';
+import { makeTalk } from './chat.js?v=20261221zzzzzzzzzm';
+import { makePointing } from './pointing.js?v=20261221zzzzzzzzzm';
+import './portrait.js?v=20261221zzzzzzzzzm';
+import { makeQuill } from './quill.js?v=20261221zzzzzzzzzm';
+import './voice.js?v=20261221zzzzzzzzzm';
+import './inspect.js?v=20261221zzzzzzzzzm';
+import * as solidMod from './solid.js?v=20261221zzzzzzzzzm';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut, roomBy } = solidMod; const follow = solidMod.makeFollow();
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzzzk';
-import { makePond } from './pond.js?v=20261221zzzzzzzzzk';
-import { makeFlutter } from './flutter.js?v=20261221zzzzzzzzzk';
-import { tickWater } from './water.js?v=20261221zzzzzzzzzk';
-import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzzk';
-import { makeStream } from './stream.js?v=20261221zzzzzzzzzk';
-import { makeMirror } from './mirror.js?v=20261221zzzzzzzzzk';
-import { makeWilds } from './wilds.js?v=20261221zzzzzzzzzk';
-import { makeTide } from './tide.js?v=20261221zzzzzzzzzk';
-import { makeIsle } from './isle.js?v=20261221zzzzzzzzzk';
-import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzzk';
-import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzzk';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzzk';
-import { ACT, sceneNow, stand, landed, soundOf, makeProps, motionOf, faceFor } from './scene.js?v=20261221zzzzzzzzzk';
-import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzzk';
-import { makeHandling } from './handling.js?v=20261221zzzzzzzzzk';
-import { makePlaying } from './playing.js?v=20261221zzzzzzzzzk';
-import { makeTrees } from './trees.js?v=20261221zzzzzzzzzk';
-import { makeFlora } from './flora.js?v=20261221zzzzzzzzzk';
-import { makeFlies } from './flies.js?v=20261221zzzzzzzzzk';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzzk';
-import { shaken } from './drawn.js?v=20261221zzzzzzzzzk';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzzk';
-import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzk';
-import { faceOf } from './face.js?v=20261221zzzzzzzzzk';
-import { readState } from './leanstate.js?v=20261221zzzzzzzzzk';
-import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzk';
-import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzk';
-import './picture.js?v=20261221zzzzzzzzzk';
+import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzzzm';
+import { makePond } from './pond.js?v=20261221zzzzzzzzzm';
+import { makeFlutter } from './flutter.js?v=20261221zzzzzzzzzm';
+import { tickWater } from './water.js?v=20261221zzzzzzzzzm';
+import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzzm';
+import { makeStream } from './stream.js?v=20261221zzzzzzzzzm';
+import { makeMirror } from './mirror.js?v=20261221zzzzzzzzzm';
+import { makeWilds } from './wilds.js?v=20261221zzzzzzzzzm';
+import { makeTide } from './tide.js?v=20261221zzzzzzzzzm';
+import { makeIsle } from './isle.js?v=20261221zzzzzzzzzm';
+import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzzm';
+import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzzm';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzzm';
+import { ACT, sceneNow, stand, landed, soundOf, makeProps, motionOf, faceFor } from './scene.js?v=20261221zzzzzzzzzm';
+import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzzm';
+import { makeHandling } from './handling.js?v=20261221zzzzzzzzzm';
+import { makePlaying } from './playing.js?v=20261221zzzzzzzzzm';
+import { makeTrees } from './trees.js?v=20261221zzzzzzzzzm';
+import { makeFlora } from './flora.js?v=20261221zzzzzzzzzm';
+import { makeFlies } from './flies.js?v=20261221zzzzzzzzzm';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzzm';
+import { shaken } from './drawn.js?v=20261221zzzzzzzzzm';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzzm';
+import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzm';
+import { faceOf } from './face.js?v=20261221zzzzzzzzzm';
+import { readState } from './leanstate.js?v=20261221zzzzzzzzzm';
+import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzm';
+import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzm';
+import './picture.js?v=20261221zzzzzzzzzm';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -232,7 +232,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzzk'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzzm'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -338,7 +338,7 @@ renderer.setAnimationLoop(() => {
   { const s = hearth.sea && hearth.sea.sailing, k = s && s.craft, c = p.sail === 'raft' ? [...(hearth.creations || []), ...(hearth.out || []), ...(hearth.pack || [])].find((o) => o && o.id === k) || (s ? { name: s.name } : { name: 'a raft' }) : null; afloat = isle.afloat({ x: fx, z: fz, sail: p.sail, yaw: heading }, t, c, now); }
   const swimHere = inWater(fx, fz) || !!(afloat && afloat.wet);
   const gh = Math.hypot(fx - burrowC.x, fz - burrowC.z), indoors = Math.max(0, Math.min(1, (burrowC.r + 0.25 - gh) / 0.4)); // up onto the floor of his home
-  const gy = afloat ? afloat.y : heightAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
+  const gy = afloat ? afloat.y : standAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
@@ -379,7 +379,7 @@ renderer.setAnimationLoop(() => {
     wetWas = wetNow;
   }
   if (SN) {
-    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
+    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
     if (landed(SN.sc, sceneWas, SN.C)) workFx.once((ACT[SN.sc.act] || {}).fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, soundOf(SN.sc)); sceneWas = SN.C;
   }
   const using = !SN && p.use === 'work' && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], handIds = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading }); // the very things he is working with
@@ -389,7 +389,7 @@ renderer.setAnimationLoop(() => {
   const clapped = (hearth.thunder || {}).at ? now - hearth.thunder.at : -1, still = !sceneP && !p.sleeping && !swimHere && !hands && p.mode !== 'walk', heronHere = hearth.heron ? heronAt(hearth.heron, now) : null, about = [life.visitorAt(now, sim.seed), life.strayAt(sim, now)].map((v, i) => { const b = i ? visitors.stray : visitors; return v && b && b.kind === v.kind ? { x: b.x, z: b.z, start: v.start, end: v.end, moving: b.moving, flying: b.flying } : null; }).filter(Boolean);
   const drawn = still ? gazeAt(drawnTo({ x: fx, z: fz, now, use: p.use, clap: clapped, heron: heronHere && !heronHere.gone ? { x: heronHere.x, z: heronHere.z, up: heronHere.up } : null, quill: quillSeen, guests: about }, t), fx, fz, heading) : null;
   torchFx.update(t, dt, torch, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading, size: FROG_SCALE }, life.daylight(now), p.mode === 'walk');
-  frog.update(t, dt, camera, { play: music || (torch ? { k: 1, hands: [null, HAND], bend: 0, nod: 0, sway: 0, puff: 0, foot: 0, mouth: 0 } : null), start: still && clapped >= 0 && clapped < 600, ...(sceneP ? motionOf(sceneP) : { gaze: drawn, feel: withQuill && !p.sleeping && p.mode !== 'walk' ? 'fond' : null }), shake: t - driedAt < 1.3 ? (t - driedAt) / 1.3 : 0, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: sceneP ? faceFor(sceneP.feel, faceOf(hearth, p, now)) : faceOf(hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: SN ? 'idle' : craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  frog.update(t, dt, camera, { play: music || (torch ? { k: 1, hands: [null, HAND], bend: 0, nod: 0, sway: 0, puff: 0, foot: 0, mouth: 0 } : null), start: still && clapped >= 0 && clapped < 600, ...(sceneP ? motionOf(sceneP) : { gaze: drawn, feel: withQuill && !p.sleeping && p.mode !== 'walk' ? 'fond' : null }), shake: t - driedAt < 1.3 ? (t - driedAt) / 1.3 : 0, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: sceneP ? faceFor(sceneP.feel, faceOf(hearth, p, now)) : faceOf(hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: SN ? 'idle' : craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.use === 'comb' && p.mode === 'dig' ? 'turn' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
