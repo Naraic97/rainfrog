@@ -1,19 +1,19 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzl';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzm';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzl';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzl';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzzl';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzl';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzl';
-import { growth } from './growth.js?v=20261221zzzzzzzzzl';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzl';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzl';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzl';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzl';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzl';
-import { air } from './breeze.js?v=20261221zzzzzzzzzl';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzm';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzm';
+import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzm';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzm';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzm';
+import { growth } from './growth.js?v=20261221zzzzzzzzzm';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzm';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzm';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzm';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzm';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzm';
+import { air } from './breeze.js?v=20261221zzzzzzzzzm';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -264,7 +264,7 @@ export function makeCreations(scene) {
       if (c.clay) weathered(g, c);
       if (Number.isFinite(c.yaw) && c.kind === 'build') g.scale.multiplyScalar(1.65); // what stands by his door is the size of his door
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
-      g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : heightAt(c.x, c.z) + (Number(c.up) || 0), c.z);
+      g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : standAt(c.x, c.z) + (Number(c.up) || 0), c.z);
       g.rotation.y = Number.isFinite(c.yaw) ? c.yaw : c.up ? Math.atan2(-c.x, -c.z) : room ? Math.atan2(HOME.x - c.x, HOME.z - c.z) : hash(c.id + 'r') * Math.PI * 2; if (g.userData.fixed) g.rotation.y = 0;
       g.visible = false;
       scene.add(g);
@@ -397,7 +397,7 @@ export function makeCreations(scene) {
       if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}`) continue;
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : heightAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!o.up && !Number(o.y) && !o.water && !o.art) stance.lean(g, hash(o.id) * 6.28, slopeAt(o.x, o.z, 0.2), 1); // it lies the way the ground does
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + (Number(o.up) || 0), o.z); g.rotation.y = o.up ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!o.up && !Number(o.y) && !o.water && !o.art) stance.lean(g, hash(o.id) * 6.28, slopeAt(o.x, o.z, 0.2), 1); // it lies the way the ground does
       let laid = 0;
       if (o.laid && canLay(o)) { g = laidOut(THREE, o); g.position.set(o.x, heightAt(HOME.x, HOME.z) + HOME.lift + 0.035 + Math.max(0, Number(o.y) - 0.05), o.z); g.rotation.y = Math.atan2(HOME.x - o.x, HOME.z - o.z); laid = g.userData.top; }
       else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat
