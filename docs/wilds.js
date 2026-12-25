@@ -1,14 +1,14 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzi';
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzi';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzi';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzzi';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzi';
-import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzi';
-import { heightAt, sandy, SEA_Y, seaAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzi';
-import { layStones } from './stance.js?v=20261221zzzzzzzzzzi';
-import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzi';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzj';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzj';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzj';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzzzj';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzj';
+import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzj';
+import { heightAt, sandy, SEA_Y, seaAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzj';
+import { layStones } from './stance.js?v=20261221zzzzzzzzzzj';
+import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzj';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)

@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzzi';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzzj';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -150,7 +150,7 @@ export const HOME = (() => { const b = PLACES.burrow, r = Math.hypot(b.x, b.z); 
 export const HOME_SPOTS = 13;
 export function homeSpot(i) {
   const at = (a, r, y) => { const c = Math.cos(a), s = Math.sin(a), fx = -HOME.ox, fz = -HOME.oz; return { x: Math.round((HOME.x + (fx * c - fz * s) * r) * 100) / 100, z: Math.round((HOME.z + (fz * c + fx * s) * r) * 100) / 100, y }; };
-  if (i === 'bed') return at(Math.PI, 0.85, 0.06);
+  if (i === 'bed') return at(Math.PI, 0.33, 0.06); // far enough from the ledge that the back of him, 1.27 at the widest, does not go into it or what stands on it
   if (i < 7) return at(Math.PI + [0, 0.52, -0.52, 1.04, -1.04, 1.56, -1.56][i], 1.98, 0.47);
   return at([1.45, -1.45, 0.95, -0.95, 2.05, -2.05][(i - 7) % 6], i > 10 ? 1.4 : 1.45, 0.05);
 }
@@ -1098,7 +1098,7 @@ const STAYS = [
 ];
 // which of them he means, in his own words. Anything else is simply sitting
 export const stayKind = (text) => (STAYS.find(([, re]) => re.test(String(text || ''))) || ['sit'])[0];
-const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.1, z: HOME.z - HOME.oz * 0.1 });
+const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 1.2, z: HOME.z - HOME.oz * 1.2 });
 export function stayPlan(s, what, idle = false) {
   const I = s.indoors || {}, w = weatherInfo(s.weather) || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
   if (what === 'pack' && !(I.pack || []).length) what = 'sit';

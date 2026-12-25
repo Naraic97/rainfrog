@@ -5953,6 +5953,26 @@ test('what Quill keeps lies on level ground round his nest, not up a bank or ins
   }
 });
 
+test('his plans are in plain words, and no rain is drawn under a roof', async () => {
+  const { planWords, planLine } = await import('../docs/planwords.js'), { sheltered, roofInWay } = await import('../docs/caferoof.js');
+  assert.equal(planWords({ a: 'use', place: 'nook' }), 'read in the nook'); assert.equal(planWords('use nook'), 'read in the nook'); assert.equal(planWords('go cafe'), 'go to the internet cafe'); assert.equal(planWords({ a: 'explore', dir: 'southwest' }), 'explore to the south-west');
+  for (const id of Object.keys(life.PLACES)) for (const s of [{ a: 'use', place: id }, `use ${id}`, `go ${id}`]) assert.ok(!/^use\b|@|undefined/.test(planWords(s)), id);
+  assert.ok(!planWords({ a: 'touch', thing: 'sorting stone', hold: 'feel:x' }).includes('touch')); assert.equal(planLine(['use nook', 'use nook', 'think']), 'read in the nook, then think'); assert.equal(planLine([]), '');
+  const n = life.CAFE.nook; assert.ok(sheltered(n.x, 1, n.z)); assert.ok(!sheltered(n.x, 3.1, n.z)); const far = { x: 0, y: 1, z: 0 }; assert.ok(roofInWay({ x: 0, y: 8, z: 8 }, { ...n, y: 1 }, n)); assert.ok(!roofInWay({ x: -4, y: 6, z: -4 }, far, far)); const o = life.CAFE.doorOut; assert.ok(!sheltered(o.x, 1, o.z)); assert.ok(sheltered(life.HOME.x, 1, life.HOME.z));
+});
+
+test('nothing in his home goes into the ledge, the wall or what is next to it', async () => {
+  const THREE = await import('../docs/vendor/three.min.js'), { settleIn } = await import('../docs/home.js'), { heightAt } = await import('../docs/terrain.js'), H = life.HOME, base = heightAt(H.x, H.z) + H.lift, B = await import('./src/bedding.js');
+  const bed = life.homeSpot('bed'); assert.ok(Math.hypot(bed.x - H.x, bed.z - H.z) + 1.3 < H.r - 0.8, 'asleep he is clear of the ledge');
+  for (const d of [0.33, 0.65]) assert.equal(B.whereIn({ x: H.x + H.ox * d, z: H.z + H.oz * d, y: 0.05 }), 'bed'); // also what was laid when he slept further back
+  { const { worldStep } = await import('./src/worldstep.js'), mat = { id: 'p24', name: 'a mat of oak leaves', note: '', x: 6.01, z: -4.91, y: 0.05, place: 'burrow' }, o = worldStep(life.initialState(T0, 1337), { ...brain.emptyMind(T0), out: [mat] }, T0, { rnd: () => 0.99 }).m.out[0]; assert.equal(o.x, bed.x); assert.equal(o.z, bed.z); }
+  const thing = (i, w, h, d) => { const p = life.homeSpot(i), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.y = h / 2; g.add(m); g.position.set(p.x, base + p.y, p.z); g.rotation.y = Math.atan2(H.x - p.x, H.z - p.z); return g; };
+  const all = [thing(0, 1.1, 0.2, 0.3), thing(1, 1.1, 0.2, 0.3), thing(2, 0.5, 0.7, 0.7), thing(4, 0.4, 0.4, 0.4), thing(7, 0.6, 0.3, 0.6)]; settleIn(THREE, all); const was = all.map((g) => g.position.clone()); settleIn(THREE, all); all.forEach((g, i) => assert.ok(g.position.distanceTo(was[i]) < 0.02, 'and there it stays'));
+  const far = (g) => { g.updateMatrixWorld(true); const P = g.children[0].geometry.attributes.position, v = new THREE.Vector3(), a = []; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(g.children[0].matrixWorld); a.push(Math.hypot(v.x - H.x, v.z - H.z)); } return Math.max(...a); };
+  all.slice(0, 4).forEach((g) => { assert.ok(far(g) < H.r - 0.2, `${far(g)}`); assert.ok(g.position.distanceTo(new THREE.Vector3(H.x, g.position.y, H.z)) > 1.5); }); assert.ok(far(all[4]) < H.r - 0.8);
+  assert.ok(all[0].position.distanceTo(all[1].position) > 1.05);
+});
+
 const DAYTIME = Array.from({ length: 48 }, (_, i) => T0 + i * 900_000).find((t) => life.daylight(t) > 0.8 && life.daylight(t + 3600_000) > 0.8);
 test('he does what he has just thought: a new plan turns him from where he was going, and he knows where that was', async () => {
   const T0 = DAYTIME;
@@ -6014,6 +6034,7 @@ test('home is somewhere to be: rested, he stays in and does quiet things there, 
   // in his own words
   const step = (l) => mind.parsePlan(l, 5).intents[0]; assert.equal(step('stay in "go through my pack"').what, 'pack'); assert.equal(step('stay in, watch the rain from the door').what, 'door'); assert.equal(step('stay').what, 'sit'); assert.equal(step('stay home and think about the book').what, 'think');
   const far = life.advance(base({ pos: { x: N.x, z: N.z }, queue: [step('stay in "watch the rain"')] }), T + 60_000).state, d = life.pose(far, T + 60_000); assert.match(d.label, /mouth of the burrow, watching the rain/); assert.ok(life.inHome(d));
+  { const { planWords } = await import('../docs/planwords.js'); assert.equal(planWords('stay in: go through my pack'), 'stay in at home: go through his pack'); assert.equal(planWords({ a: 'stay' }), 'stay in at home'); assert.equal(planWords('use burrow'), 'go home to the burrow'); }
   assert.equal(W.workingOn(m0, { stay: 'pack' }, T).ids.length, 1); assert.equal(life.stayPlan(base(), 'pack').what, 'sit', 'with nothing in his pack there is nothing to go through');
   // going through it, what matters to him is put away there; damp bedding turned over is less damp, once
   const packing = (what, m) => { const s = life.advance({ ...Q.quietStep(base(), m, T).sim, queue: [{ a: 'stay', what }] }, T + 60_000).state; return Q.quietStep(s, m, T + 60_000); };

@@ -1,8 +1,9 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzzzzzzzzi';
-import { thinsEach } from '../thinned.js?v=20261221zzzzzzzzzzi';
-import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzi';
-import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzi';
+import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzzzzzzzzj';
+import { thinsEach } from '../thinned.js?v=20261221zzzzzzzzzzj';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzj';
+import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzj';
+import { makeCafeRoof } from '../caferoof.js?v=20261221zzzzzzzzzzj';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
@@ -90,22 +91,20 @@ export default function (ctx) {
     box(HW - DOOR, WALL, T, plaster, (HW + DOOR) / 2, WALL / 2, HD);          // front, right of the door
     for (const s of [-1, 1]) box(HW - DOOR + 0.15, 0.1, 0.1, darkwood, s * ((HW + DOOR) / 2 + 0.075), WALL + 0.05, HD + 0.02); // a ledge along the top of the front, either side of the doorway and never across it
     box(2 * HW + 0.3, 0.1, 0.1, darkwood, 0, WALL + 0.05, -HD - 0.02);
-    // rafters and a glassy roof, so you can see in from above
+    // posts and beams, and the shingle roof on them (caferoof.js)
     for (const [x, z] of [[-HW, -HD], [HW, -HD], [-HW, HD], [HW, HD], [-DOOR, HD], [DOOR, HD], [-HW, 0], [HW, 0]]) box(0.12, TOP - WALL, 0.12, darkwood, x, (TOP + WALL) / 2, z); // posts
     box(2 * DOOR + 0.2, 0.1, 0.12, darkwood, 0, TOP - 0.05, HD);                // beam over the door
     for (const z of [-HD, HD]) box(2 * HW + 0.2, 0.1, 0.12, darkwood, 0, TOP, z);
     for (const x of [-HW, HW]) box(0.12, 0.1, 2 * HD + 0.2, darkwood, x, TOP, 0);
-    // only a few thin rafters, so the roof does not hide him when you look down from above
-    for (let i = 0; i < 4; i++) box(0.07, 0.07, 2 * HD + 0.3, darkwood, -HW + 0.1 + i * ((2 * HW - 0.2) / 3), TOP + 0.05, 0);
+    makeCafeRoof(THREE, g, darkwood);
     const glass = new THREE.MeshStandardMaterial({ color: 0xbfe0f5, roughness: 0.2, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
-    put(new THREE.PlaneGeometry(2 * HW + 0.3, 2 * HD + 0.3), glass, 0, TOP + 0.17, 0).rotation.x = -Math.PI / 2;
     // glass above the low walls, all round (the front has the door gap)
     for (const [w, x, z, ry] of [[2 * HW, 0, -HD, 0], [2 * HD, -HW, 0, Math.PI / 2], [2 * HD, HW, 0, Math.PI / 2], [HW - DOOR, -(HW + DOOR) / 2, HD, 0], [HW - DOOR, (HW + DOOR) / 2, HD, 0]]) {
       const pane = put(new THREE.PlaneGeometry(w, TOP - WALL), glass, x, (TOP + WALL) / 2, z); pane.rotation.y = ry;
     }
     // a sloped canopy over the door, striped
     for (let i = 0; i < 8; i++) {
-      const a = put(new THREE.BoxGeometry(0.4, 0.05, 0.7), std(i % 2 ? 0xf3ead8 : 0xc4573f), -1.4 + i * 0.4 + 0.2, TOP + 0.1, HD + 0.4);
+      const a = put(new THREE.BoxGeometry(0.4, 0.05, 0.7), std(i % 2 ? 0xf3ead8 : 0xc4573f), -1.4 + i * 0.4 + 0.2, TOP + 0.02, HD + 0.44);
       a.rotation.x = 0.3;
     }
     // sign
@@ -117,14 +116,16 @@ export default function (ctx) {
       x.fillText('NET CAFE', 128, 34);
       put(new THREE.PlaneGeometry(1.5, 0.375), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }), 0, 2.55, HD + 0.1);
       put(new THREE.BoxGeometry(1.6, 0.46, 0.04), std(darkwood), 0, 2.55, HD + 0.07);
+      for (const x of [-0.6, 0.6]) box(0.06, 0.5, 0.05, darkwood, x, 2.16, HD + 0.03); // it stands on the beam over the door
     }
     // warm light inside, a cool glow at the door
     const lamp = new THREE.PointLight(0xffd9a0, 1.0, 7); lamp.position.set(0, 1.6, 0); g.add(lamp);
     const lamp2 = new THREE.PointLight(0x9fd4ff, 0.5, 4); lamp2.position.set(-1.5, 1.0, -1.2); g.add(lamp2);
-    // chimney, aerial and a dish on the back of the roof
-    box(0.3, 0.6, 0.3, 0x8a6a58, 2.2, 2.7, -1.4);
-    put(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 6), std(0x555555), -2.4, 3.05, -1.6);
-    const dish = put(new THREE.SphereGeometry(0.28, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0xdadada, 0.4), -2.0, 2.6, -1.6); dish.rotation.x = -1.2;
+    // a chimney up the back wall, and an aerial and a dish on poles from the beam behind
+    box(0.34, 3.15, 0.3, 0x8a6a58, 2.2, 1.575, -HD - 0.2); box(0.42, 0.08, 0.38, 0x6f5546, 2.2, 3.17, -HD - 0.2);
+    put(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 6), std(0x555555), -2.4, 2.7, -HD - 0.08);
+    put(new THREE.CylinderGeometry(0.02, 0.02, 0.75, 6), std(0x555555), -2.0, 2.3, -HD - 0.08);
+    const dish = put(new THREE.SphereGeometry(0.28, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0xdadada, 0.4), -2.0, 2.68, -HD - 0.04); dish.rotation.x = -1.2;
     // string lights along the front edge
     for (let i = 0; i < 13; i++) {
       const col = [0xffd36b, 0xff9a8a, 0x9fe0b0, 0x9fc4ff][i % 4];

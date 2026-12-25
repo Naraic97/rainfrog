@@ -1,6 +1,7 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzi';
+import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzj';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzj';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
@@ -52,7 +53,7 @@ export function journeyNow(L, s, ago) {
   const me = $('jme'); if (me) { me.setAttribute('transform', `translate(${s.x} ${s.z})`); me.style.display = away ? 'none' : ''; }
   put('jmind', th ? `“${th.text}” (${ago(th.at)})` : 'Nothing just now.');
   put('jlast', J.last ? `${cap(J.last.tried)}, ${ago(J.last.at)}. ${J.last.came}` : 'Nothing with his hands lately.');
-  put('jnext', !q ? 'Nothing planned.' : q.a === 'use' || q.a === 'go' ? `Going to ${(PLACES[q.place] || { name: q.place || 'somewhere' }).name}.` : q.a === 'work' ? `${cap(q.doing || 'something with his hands')}.` : { stay: 'Staying in at home.', think: 'Sitting and thinking.', say: 'Saying something.', wait: 'Resting a while.', greet: 'Saying hello.', amble: 'Ambling about.' }[q.a] || `${cap(q.a)}.`);
+  put('jnext', !q ? 'Nothing planned.' : `${cap(planWords(q))}.`);
 }
 // which of his interests and skills belong to which path: the first one that fits has them, and the rest are about company
 export function share(P, all) { const out = Object.fromEntries(P.map((p) => [p.id, []])), rest = []; for (const x of all) { const p = P.find((q) => word(q.like).test(x.name) && !(q.not && word(q.not).test(x.name))); (p ? out[p.id] : rest).push(x); } return [out, rest]; }
