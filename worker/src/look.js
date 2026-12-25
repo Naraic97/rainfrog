@@ -8,10 +8,12 @@ import { stems } from './remember.js';
 const H = 3600_000, SMALL = new Set([...stems('one two three four five few old lying found')]), LOOK = /\b(?:look(?:ing)?|see|study|examine|inspect|watch)\b/i, LATER = /\b(?:not|never) (?:going to )?(?:go|look)\b|\binstead of\b|\bhave (?:already )?(?:looked|seen)\b/i;
 const bare = (n) => String(n || '').toLowerCase().replace(/^(?:the|a|an|my|some|his)\s+/, ''), key = (n) => [...stems(bare(n))].filter((w) => !SMALL.has(w));
 const lies = (m) => (m.out || []).filter((i) => i && i.name && !i.gone && Number.isFinite(i.x));
+// the words in which he said he would look at it
+const saying = (i, thought) => { const k = key(i.name); return k.length ? (String(thought || '').match(/[^.!?]+[.!?]*/g) || []).find((s) => { if (!LOOK.test(s) || LATER.test(s)) return false; const w = stems(s); return k.filter((x) => w.has(x)).length >= Math.min(2, k.length); }) || null : null; };
 // the thing he says he will look at, if it lies by the place he is going to
 function meant(list, place, thought) {
   const P = life.PLACES[place]; if (!P) return null; const by = list.filter((i) => i.place === place || Math.hypot(i.x - P.x, i.z - P.z) < 3.5);
-  for (const s of String(thought || '').match(/[^.!?]+[.!?]*/g) || []) { if (!LOOK.test(s) || LATER.test(s)) continue; const w = stems(s), hit = by.find((i) => { const k = key(i.name); return k.length && k.filter((x) => w.has(x)).length >= Math.min(2, k.length); }); if (hit) return hit; }
+  const at = by.map((i) => ({ i, n: String(thought || '').indexOf(saying(i, thought) ?? '\u0000') })).filter((x) => x.n >= 0).sort((a, b) => a.n - b.n); if (at.length) return at[0].i;
   return null;
 }
 export function asLook(sim, m, steps, thought) {
@@ -24,8 +26,8 @@ export function lookStep(sim, m, now) {
   const g = sim.act && (sim.act.segs || []).find((s) => s.use === 'work' && /^look:/.test(s.hold || '') && now >= s.start + 30_000), k = g && `${g.hold}@${Math.round(g.start)}`; if (!g || m.lookedAt === k) return m;
   const i = lies(m).find((x) => x.id === g.hold.slice(5));
   if (!i) { const gone = (m.missing || []).find((x) => x.id === g.hold.slice(5) && !x.known); return { ...m, lookedAt: k, ...(gone ? { missing: m.missing.map((x) => (x === gone ? { ...x, known: now } : x)), events: [...(m.events || []), { t: now, kind: 'touch', label: `went to look at the ${bare(gone.name)}, and there was nothing there any more`, text: null }].slice(-400) } : {}) }; }
-  const c = weathering.conditionOf(i), was = i.close, saw = [i.note, closeUp(i)].filter(Boolean).join(' '), same = !!was && was.key === c.key && was.name === i.name, close = { key: c.key, name: i.name, text: c.text, saw, at: now, n: same ? was.n + 1 : 1 };
-  return { ...m, lookedAt: k, out: m.out.map((x) => (x.id === i.id ? { ...x, close, seen: { key: c.key, text: c.text, at: now } } : x)), events: [...(m.events || []), { t: now, kind: 'touch', label: `looked closely at the ${bare(i.name)}${same ? ', and it was all as it was before' : ''}`, text: same ? null : saw || null }].slice(-400) };
+  const said = (m.thoughts || []).slice(-2).reverse().map((t) => saying(i, t.text)).find(Boolean), c = weathering.conditionOf(i), was = i.close, saw = [i.note, closeUp(i)].filter(Boolean).join(' '), same = !!was && was.key === c.key && was.name === i.name, close = { key: c.key, name: i.name, text: c.text, saw, at: now, said: said ? said.trim().slice(0, 220) : null, n: same ? was.n + 1 : 1 };
+  return { ...m, lookedAt: k, out: m.out.map((x) => (x.id === i.id ? { ...x, close, seen: { key: c.key, text: c.text, at: now } } : x)), events: [...(m.events || []), { t: now, kind: 'touch', label: `looked closely at the ${bare(i.name)}${same ? ' from every side, and it was all as it was before' : ''}`, text: saw || null }].slice(-400) };
 }
 // What lay on the island and is there no longer. Nobody tells him: he finds it out by going there to look. Only what he ate himself he knows about at once
 export function goneStep(sim, m, now) {
@@ -38,6 +40,6 @@ export function goneStep(sim, m, now) {
 export function lookLines(m, now) {
   const L = lies(m).filter((i) => i.close && now - i.close.at < 24 * H).sort((a, b) => b.close.at - a.close.at).slice(0, 3), out = [], none = (m.missing || []).filter((i) => i.known && now - i.known < 30 * H).slice(-3);
   if (none.length) out.push(`What used to lie about on the island and is there no longer:\n${none.map((i) => `- ${i.name}, ${i.at2 || 'out on the island'}: ${i.ate ? 'you ate what there was, and there is nothing left there to look at' : 'you went to look, and there was nothing there any more'}.`).join('\n')}`);
-  if (L.length) out.push(`What you have gone up to and looked at from close to, all the way round. You have done this:\n${L.map((i) => `- [${i.id}] ${i.name}, ${i.at2 || 'out on the island'}, ${now - i.close.at < 20 * 60_000 ? 'just now' : now - i.close.at < 2 * H ? 'a little while ago' : 'earlier'}${i.close.n > 1 ? ` (${i.close.n} times, and it was the same each time)` : ''}. ${i.close.saw ? `${i.close.saw} ` : ''}It is ${i.close.text}.`).join('\n')}`);
+  if (L.length) out.push(`What you have gone up to and looked at from close to, all the way round. You have done this:\n${L.map((i) => `- [${i.id}] ${i.name}, ${i.at2 || 'out on the island'}, ${now - i.close.at < 20 * 60_000 ? 'just now' : now - i.close.at < 2 * H ? 'a little while ago' : 'earlier'}${i.close.n > 1 ? ` (${i.close.n} times, and it was the same each time)` : ''}. ${i.close.saw ? `${i.close.saw} ` : ''}It is ${i.close.text}.${i.close.said ? ` The last time, you had said: "${i.close.said}" You went, and you saw every side of it then, whichever way you came at it.` : ''}`).join('\n')}`);
   return out;
 }
