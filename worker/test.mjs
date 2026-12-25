@@ -5937,3 +5937,11 @@ test('what Quill keeps lies on level ground round his nest, not up a bank or ins
     row.forEach((p, i) => { const r = i === 6 ? 0.8 : 0.2; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) assert.ok(Math.abs(heightAt(p.x + a, p.z + b) - y) < 0.13, `${things[i].name} by ${den.x}`); assert.ok(Math.hypot(p.x - den.x, p.z - den.z) > 1.4); row.forEach((q, j) => assert.ok(i === j || Math.hypot(p.x - q.x, p.z - q.z) > 0.4)); });
   }
 });
+
+test('his plans are in plain words, and no rain is drawn under a roof', async () => {
+  const { planWords, planLine } = await import('../docs/planwords.js'), { sheltered, roofInWay } = await import('../docs/caferoof.js');
+  assert.equal(planWords({ a: 'use', place: 'nook' }), 'read in the nook'); assert.equal(planWords('use nook'), 'read in the nook'); assert.equal(planWords('go cafe'), 'go to the internet cafe'); assert.equal(planWords({ a: 'explore', dir: 'southwest' }), 'explore to the south-west');
+  for (const id of Object.keys(life.PLACES)) for (const s of [{ a: 'use', place: id }, `use ${id}`, `go ${id}`]) assert.ok(!/^use\b|@|undefined/.test(planWords(s)), id);
+  assert.ok(!planWords({ a: 'touch', thing: 'sorting stone', hold: 'feel:x' }).includes('touch')); assert.equal(planLine(['use nook', 'use nook', 'think']), 'read in the nook, then think'); assert.equal(planLine([]), '');
+  const n = life.CAFE.nook; assert.ok(sheltered(n.x, 1, n.z)); assert.ok(!sheltered(n.x, 3.1, n.z)); const far = { x: 0, y: 1, z: 0 }; assert.ok(roofInWay({ x: 0, y: 8, z: 8 }, { ...n, y: 1 }, n)); assert.ok(!roofInWay({ x: -4, y: 6, z: -4 }, far, far)); const o = life.CAFE.doorOut; assert.ok(!sheltered(o.x, 1, o.z)); assert.ok(sheltered(life.HOME.x, 1, life.HOME.z));
+});

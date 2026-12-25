@@ -4,6 +4,7 @@ import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzf';
 import * as life from './life.js?v=20261221zzzzzzzzzzf';
 import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzf';
 import { makeWeather } from './weather.js?v=20261221zzzzzzzzzzf';
+import { updateCafeRoof } from './caferoof.js?v=20261221zzzzzzzzzzf';
 import { makeCritters } from './critters.js?v=20261221zzzzzzzzzzf';
 import { makeHome } from './home.js?v=20261221zzzzzzzzzzf';
 import { makeCreations } from './creations.js?v=20261221zzzzzzzzzzf';
@@ -402,7 +403,7 @@ renderer.setAnimationLoop(() => {
   }
 
   blow(viewWeather || sim.weather, dt); drift.update(t, camTarget);
-  const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather));
+  const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather)); updateCafeRoof(t, dt, wx.rain || 0, camera.position, camTarget, p);
   fishes.update(t, hearth.swim, frog.group.position, now); tickWater(t); pondFx.update(t, frog.group.position, swimHere ? 1 : frog.swimming);
   if (waterFx) { try { const wi = life.weatherInfo(viewWeather || sim.weather); const sl = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0); waterFx.update(t, dt, { x: frog.group.position.x, z: frog.group.position.z }, swimHere ? 1 : frog.swimming, p.mode, !!(wi && wi.wet), sl); } catch (e) { waterFx = null; console.error('water effects off', e); } }
   flies.update(now, t, p, frog);
