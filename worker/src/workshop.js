@@ -1,6 +1,7 @@
 // What happens at the workshop bench and at the radio. Both only happen while the body is really there doing it,
 // so what the page shows (and what it hears) is what the frog is doing.
 import * as life from '../../docs/life.js';
+import * as weathering from './weathering.js';
 import { plantable } from './weathering.js';
 import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
@@ -59,9 +60,9 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
   const w = m.workshop || emptyWorkshop(m.started || 0);
   const triesOf = (i) => (i.modelRev === MODEL_VERSION ? i.modelTries || 0 : 0); // a new design brief gives every object a fresh few tries
   // a few things are drawn by hand (see handmodels.js): no model needed, and any earlier drawing of them is replaced once
-  const hand = w.items.find((i) => !i.hand && handParts(i.name, i.note, woodOf(i)));
+  const hand = w.items.find((i) => !i.hand && handParts(i.name, i.note, woodOf(i), i));
   if (hand) {
-    const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note, woodOf(hand)) }));
+    const model = modelFromText(JSON.stringify({ parts: handParts(hand.name, hand.note, woodOf(hand), hand) }));
     if (model) return { ...m, workshop: { ...w, items: w.items.map((i) => (i.id === hand.id ? { ...i, model, hand: true, modelRev: MODEL_VERSION } : i)) }, modelAt: now };
   }
   const item = w.items.find((i) => !drawnKind(i.name) && !known(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
@@ -95,12 +96,12 @@ export async function designOwnStep(m, now, env, fetchFn = fetch) {
 // and not only read about. One at a time, once each, and never more than a dozen a day.
 export async function handThingStep(m, now, env, fetchFn = fetch) {
   if (now < (m.handDesignAt || 0)) return m;
-  const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name, i.note, woodOf(i)), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
+  const byHand = (i) => !i.art && !i.handDrawn && handParts(i.name, i.note, woodOf(i), i), old = [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && byHand(i)); // something drawn badly before gets its proper look once
   const want = (i) => !i.art && !drawnKind(i.name) && !known(i) && !(i.model && i.model.v === MODEL_VERSION) && (i.lookTries || 0) < 2;
   const it = old || (m.out || []).find(want) || (m.pack || []).find(want) || [...(m.pack || []), ...(m.out || [])].find((i) => !i.was && stale(i));
   if (!it) return m;
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
-  const hand = stale(it) ? null : handParts(it.name, it.note, woodOf(it));
+  const hand = stale(it) ? null : handParts(it.name, it.note, woodOf(it), it);
   if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model, handDrawn: true }), handDesignAt: now }; }
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
@@ -548,7 +549,7 @@ export function workshopPublic(sim, m, now) {
   const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, heard: e.heard, solved: e.solved });
   return {
     voice: m.voice || null,
-    workshop: { items: w.items.map((i) => ({ ...look(i), note: noteNow(i) })), history: w.history.slice(-10) },
+    workshop: { items: w.items.map((i) => ({ ...look(i), note: noteNow(i), now: weathering.conditionOf(i).text, feel: weathering.feelOf(i) })), history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
       keep: r.keep && r.keep.until > now ? { until: r.keep.until } : null,

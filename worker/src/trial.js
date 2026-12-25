@@ -155,7 +155,7 @@ export function readJudge(text, ids) {
   const usedUp = pick(j.used_up), worn = pick(j.worn).filter((x) => !usedUp.includes(x));
   const items = (Array.isArray(j.new_items) ? j.new_items : []).slice(0, 2).map((x) => ({
     name: clip(x && x.name, 60).replace(/[^\p{L}\p{N} '\-]/gu, '').trim(),
-    note: clip(x && x.note, 200),
+    note: clip(x && x.note, 300),
     traits: cleanTraits(x && x.traits),
   })).filter((x) => x.name.length >= 3);
   const e = j.effect && typeof j.effect === 'object' ? j.effect : {};
@@ -207,6 +207,7 @@ export function applyTry(m, req, items, verdict, now) {
     if (pack.length >= MAX_PACK) break;
     const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
     { const w = [...new Set((items || []).map((i) => i.wood).filter(Boolean))]; if (it0.wood) item.wood = it0.wood; else if (w.length === 1 && !/\b(ash(?:es)?|charcoal|powder)\b/i.test(item.name)) item.wood = w[0]; }
+    { const lots = (items || []).filter((i) => Array.isArray(i.woods) && verdict.usedUp.includes(i.id)); if (lots.length === 1 && /\bsticks\b/i.test(item.name) && !/\b(small|short|split|handful)\b/i.test(item.name)) item.woods = lots[0].woods; } // two sticks tied together are still the two they were
     // it is as wet or dry as what went into it
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);

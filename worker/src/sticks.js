@@ -40,6 +40,7 @@ const mixNote = (woods) => { const c = {}; for (const w of woods) c[w] = (c[w] |
 export function fewer(i, k, keep = {}) {
   const all = woodsOf(i), woods = keep.woods || (all ? all.slice(0, countOf(i) - k) : null);
   const n = countOf(i) - k; if (n <= 0) return null; const bound = keep.loose ? false : tied(i), { model: _m, hand: _h, cut: _c, ...rest } = i;
+  delete rest.base; // the words from when there were more of them are not so any more
   if (n === 1) { const s = woods ? ofTree(woods[0]) : one('', 1); return { ...rest, ...(woods ? { wood: woods[0], woods: undefined } : {}), n: undefined, loose: undefined, name: s.name, note: s.note, traits: s.traits, model: s.model }; }
   return { ...rest, n, ...(woods ? { woods } : {}), ...(bound ? {} : { loose: true }), name: bound ? `${WORDS[n] || n} sticks tied in ${tieOf(i)}` : `${WORDS[n] || n} loose sticks`, note: bound ? woods ? `${mixNote(woods)} The ${tieOf(i)} sits looser on them than it did.` : `All lengths and thicknesses, and the ${tieOf(i)} sits looser on them than it did. Some are smooth, some still have rough bark.` : woods ? mixNote(woods) : 'All lengths and thicknesses. Some are straight and smooth, some still have patches of rough bark.', model: model(sticksModel(n, bound, woods)) };
 }
@@ -63,7 +64,24 @@ export function share(req, items) {
   const i = items.find(isLot); if (!i) return null; const said = String(req.intent || ''), n = countOf(i);
   const k = ALL.test(said) ? n : /\b(two|both|pair|couple|rub\w*|together)\b/i.test(said) ? 2 : /\b(one|(?:a|the|my) (?:\w+ )?(?:\w+ )?stick|an? (?:\S+ ){0,2}(?:spear|arrow)|single)\b/i.test(said) ? 1 : 3, t = Math.min(k, n);
   const woods = woodsOf(i), ch = woods && t < n ? choose(woods, t, said) : null;
-  return { id: i.id, k: t, ...(ch ? { left: ch.left } : {}), items: items.map((x) => (x.id !== i.id ? x : t === n ? { ...x, n } : { ...x, n: t, woods: undefined, ...(ch ? { wood: ch.got[0] } : {}), name: t === 1 ? (ch ? TREES[ch.got[0]][0] : 'a stick') : `${WORDS[t]} sticks`, note: ch ? mixNote(ch.got) : 'Some are straight and smooth, some still have rough bark.' })) };
+  return { id: i.id, k: t, ...(ch ? { left: ch.left } : {}), items: items.map((x) => (x.id !== i.id ? x : t === n ? { ...x, n } : { ...x, n: t, woods: ch && t > 1 ? ch.got : undefined, ...(ch ? { wood: ch.got[0] } : {}), name: t === 1 ? (ch ? TREES[ch.got[0]][0] : 'a stick') : `${WORDS[t]} sticks`, note: ch ? mixNote(ch.got) : 'Some are straight and smooth, some still have rough bark.' })) };
 }
 
+// what comes out of a thing he took apart was only `some sticks and twigs`: they grew on some tree, one or another, and from then on they are counted and told apart like any others
+const LOTS = [['hazel', 'hazel', 'hazel', 'willow', 'willow'], ['birch', 'birch', 'birch', 'birch', 'birch'], ['oak', 'oak', 'pine', 'pine', 'pine'], ['willow', 'willow', 'willow', 'willow', 'ash'], ['hazel', 'hazel', 'hazel', 'hazel', 'hazel'], ['ash', 'ash', 'ash', 'oak', 'oak']];
+const OUT_OF = /^It came out of\b[^.]*\.?$/i, REED_NOTE = 'Long, straight and hollow, and they weigh very little. There is a ring round each one every so often.';
+// two things were tied up out of the same ten sticks before it was written down which they were. Taking what is left from what there was says which
+const BEFORE = [['two sticks lashed in a cross with vine', ['willow', 'hazel'], 1798052536449], ['lashed stick tangle', ['pine', 'birch', 'hazel'], 0]];
+const told = (i) => {
+  const b = i && !i.woods && BEFORE.find(([n, , at]) => n === i.name && (at ? i.at === at : i.wood === 'pine')); if (b) return { ...i, woods: b[1] };
+  if (!i || !i.src || i.src.by !== 'apart') return i; const plain = !i.note || OUT_OF.test(i.note); // where it came from is kept in src, and has been read from the words by now
+  if (/^some sticks and twigs$/i.test(i.name || '') && !i.woods && !i.n) { const w = LOTS[(Number(String(i.id).replace(/\D/g, '')) || 0) % LOTS.length], same = new Set(w).size === 1; return { ...i, n: w.length, woods: w, loose: true, ...(plain ? { note: same ? `${WORDS[w.length][0].toUpperCase()}${WORDS[w.length].slice(1)} of them, all alike: ${LOOK[w[0]]}.` : mixNote(w), base: undefined } : {}) }; }
+  return /^a bundle of reeds$/i.test(i.name || '') && plain ? { ...i, note: REED_NOTE } : i;
+};
+export function tellApart(m) {
+  const W = m.workshop, all = [...(m.pack || []), ...(m.out || []), ...((W && W.items) || [])]; if (all.every((i) => told(i) === i)) return m;
+  return { ...m, pack: (m.pack || []).map(told), ...(m.out ? { out: m.out.map(told) } : {}), ...(W ? { workshop: { ...W, items: W.items.map(told) } } : {}) };
+}
+// which kind each of them is, where that is known
+export const kindsOf = (i, n) => { const w = woodsOf(i) || (TREES[i.wood] ? Array(n).fill(i.wood) : null); return w && w.length >= n && w.every((k) => TREES[k]) ? { kinds: w.slice(0, n) } : {}; };
 export const woodColors = (i, n) => { const w = woodsOf(i); return Array.from({ length: n }, (_, k) => (w && w[k % w.length] && TREES[w[k % w.length]] ? TREES[w[k % w.length]][2] : i.wood && TREES[i.wood] ? TREES[i.wood][2] : ['#94744c', '#7f6243', '#a08057', '#6d5440'][k % 4])); };

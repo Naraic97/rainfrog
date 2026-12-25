@@ -1,9 +1,9 @@
 // How a thing made by hand looks. The design says "a box of stone here, a cylinder of sticks there"; this gives each part the shape that stuff really has when somebody
 // with two hands has worked it: worn stones, sticks that bend and taper, thick uneven clay that is hollow if it is a pot, reeds in bundles, skins that sag.
 // Only drawing, the same every time for the same thing. The frog cannot change this file.
-import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzl';
-import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzl';
-import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzl';
+import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzm';
+import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzm';
+import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzm';
 const TAU = Math.PI * 2;
 const rnd = (s) => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const wave = (x, y, z, s) => Math.sin(x * 2.3 + s * 1.7) * Math.sin(y * 2.9 + s * 2.3) * 0.6 + Math.sin(z * 3.1 + s * 3.1 + x * 1.3) * 0.5 + Math.sin(x * 5.3 - y * 4.1 + z * 4.7 + s) * 0.22;
@@ -112,7 +112,7 @@ export function skinPiece(THREE, name) {
 export const isSkin = (name) => /\b(leather|raw ?hide|hides?|pelt)\b/i.test(name || '') && !/\b(drum|bag|pouch|strap|thong|belt|cord|strips?|lace|shoe|boot|jacket|bound|book|rack|ball)\b/i.test(name || '');
 // what is drawn from what it is called, whatever anybody has designed for it
 export const isNamed = (name) => isFlake(name) || isSkin(name) || !!kindOf(name);
-export const byName = (THREE, name) => (isFlake(name) ? flintFlakes(THREE, name) : isSkin(name) ? skinPiece(THREE, name) : drawThing(THREE, name, { lump, shadeIt, smooth, branch }));
+export const byName = (THREE, name, model) => (isFlake(name) ? flintFlakes(THREE, name) : isSkin(name) ? skinPiece(THREE, name) : drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model));
 export const blockPart = (THREE, p, i) => block(THREE, p, i, { shadeIt, smooth, vessel, flintFlakes });
 // the meshes for one part, or null when the plain shape is the right one (things that were made in a factory)
 export function handPart(THREE, p, i, { hollow = false, laid = false } = {}) {

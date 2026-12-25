@@ -5017,3 +5017,29 @@ test('the same undertaking said in other words is not a second one', async () =>
     const b = { topic: 'library: Just So Stories', title: 'Just So Stories', at: BOOKDAY - 1000 }; assert.equal(S.whyNotAsk({ reading: { 2781: JUST }, browsed: [b, b, b] }, b.topic, BOOKDAY), null);
   });
 }
+test('sticks are each their own kind for as long as they last: in the words, in the picture and in what is taken out', async () => {
+  const S = await import('./src/sticks.js'), R = await import('./src/ropes.js'), { cleanModel } = await import('../docs/shapes.js'), T = await import('./src/trial.js'), { worked } = await import('./src/carry.js');
+  const five = { id: 'o54', name: 'five loose sticks', note: 'x', base: 'Ten of them, one with peeling white bark.', done: [], n: 5, loose: true, woods: ['oak', 'willow', 'ash', 'hazel', 'oak'], wet: 13, at: 1 };
+  const drawn = (i) => cleanModel(R.look(i).model).rope; assert.equal(drawn(five).as, 'pile'); assert.deepEqual(drawn(five).kinds, five.woods); assert.equal(drawn(five).n, 5);
+  const r = S.work({ intent: 'to take the grey one out of the sticks' }, [five]), left = r.edit.o54; assert.equal(r.made[0].wood, 'ash'); assert.deepEqual(left.woods, ['oak', 'willow', 'hazel', 'oak']); assert.deepEqual(drawn(left).kinds, left.woods); assert.ok(!/grey/.test(left.note)); assert.equal(left.name, 'four loose sticks');
+  assert.ok(!/white bark|Ten/.test(worked(left, 'one is scraped', 2).note), 'the words from when there were more are gone'); assert.ok(!/white bark/.test(worked(five, 'one is scraped', 2).note));
+  // two used up together are still the two they were
+  const sh = S.share({ intent: 'to lash two sticks in a cross' }, [five]), took = sh.items[0].woods; assert.equal(took.length, 2); assert.deepEqual([...took, ...sh.left].sort(), [...five.woods].sort());
+  const t = T.applyTry({ pack: [five], packNext: 9 }, { intent: 'to lash two sticks in a cross' }, sh.items, { what: 'They hold.', usedUp: ['o54'], worn: [], items: [{ name: 'two sticks lashed in a cross with vine', note: '', traits: [] }], changes: [] }, 5); assert.deepEqual(t.made[0].woods, took); assert.deepEqual(drawn(t.made[0]).kinds, took);
+});
+
+test('sticks and reeds out of a thing he took apart have a kind and plain words, and it is settled once', async () => {
+  const S = await import('./src/sticks.js'), R = await import('./src/ropes.js'), { noteParts } = await import('../docs/itemwords.js'), src = { by: 'apart', how: 'the clay drum, when he pushed it back into clay' }, i = (id, name) => ({ id, name, note: 'It came out of clay drum.', src, wet: 13, at: 1 });
+  const m = S.tellApart({ pack: [i('p1', 'some sticks and twigs')], workshop: { items: [i('o60', 'some sticks and twigs'), i('o61', 'some sticks and twigs'), i('o63', 'a bundle of reeds')] }, out: [i('p3', 'a few stones')] }); assert.equal(S.tellApart(m), m);
+  for (const x of [m.pack[0], ...m.workshop.items.slice(0, 2)]) { assert.equal(x.woods.length, 5); assert.ok(!/came out of/.test(x.note)); assert.ok(!/\b(hazel|oak|willow|birch|pine|ash)\b/i.test(x.note), 'how they look, not what they are called'); assert.equal(R.ropeOf(x).as, 'pile'); }
+  assert.equal(R.ropeOf(m.workshop.items[2]).as, 'reeds'); assert.equal(R.ropeOf({ name: 'three tied bundles of reeds', sheaf: 3 }).n, 3); assert.equal(noteParts(m.out[0]).plain, ''); assert.equal(S.tellApart({ pack: [{ id: 'p2', name: 'some sticks and twigs', note: 'It came out of clay drum.' }] }).pack[0].woods, undefined, 'not before it is known where they came from');
+});
+
+test('a card says what a thing is before what was done to it, never stops in the middle, and says how dry and how hard it is', async () => {
+  const R = await import('./src/ropes.js'), W = await import('./src/weathering.js'), long = 'the surface carries a fine feathery pattern of thin lines pressed in from the edge of the feather, all down one side of it';
+  const lump = { name: 'a lump of clay', wet: 25, base: 'What was clay bench. It has his finger marks all over it.', done: [{ now: 'has a clean, sharp line pressed into it' }, { now: long }], note: 'Has a clean, sharp line pressed into it. What was clay benc' }, n = R.noteNow(lump);
+  assert.match(n, /^It used to be the clay bench\. It has his finger marks all over it\. It has a clean, sharp line/); assert.match(n, /side of it\.$/); assert.deepEqual(R.look(lump).model.lump, { state: 'damp', line: 1, feather: 1 });
+  assert.equal(R.noteNow({ name: 'a stick', note: `${'It is long and grey. '.repeat(10)}It feels goo` }).at(-1), '.');
+  assert.deepEqual(W.feelOf({ name: 'crude clay pot', wet: 23 }), { dry: 'nearly dry, but not all the way through', hard: 'firm, but not hard yet' }); assert.match(W.feelOf({ name: 'dried rawhide cap', wet: 12 }).hard, /hard and stiff/); assert.match(W.feelOf({ name: 'hide skin', wet: 70 }).hard, /soft/); assert.equal(W.feelOf({ name: 'a scrap of leather', wet: 12 }).hard, 'soft and bendy');
+  assert.equal(R.ropeOf({ name: 'lashed stick tangle', note: 'bound with vine' }).as, 'tangle');
+});
