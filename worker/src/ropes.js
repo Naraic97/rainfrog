@@ -29,7 +29,10 @@ export function lumpOf(i) {
   return { state: i.fired ? 'baked' : w > 52 ? 'wet' : w > 24 ? 'damp' : 'dry', ...(/\b(line|cut|groove|scratch)\b/i.test(t) ? { line: 1 } : {}), ...(/\bfeather/i.test(t) ? { feather: 1 } : {}) };
 }
 export const known = (i) => ropeOf(i) || potOf(i);
-export const look = (i) => { const R = ropeOf(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : i; };
+// one stick with no drawing of its own yet looks like a stick of the tree it came off, and not like a lump
+const ONE = /^(?:an? |the |his |one )?(?:[\w-]+ ){0,4}(?:stick|branch|rod|twig|pole|stake|log)$/i;
+const oneStick = (i) => (!i.model && !i.art && ONE.test(i.name || '') && !/\b(?:flint|stone|tipped|bow|drum|fire)\b/i.test(i.name) ? { k: 'cord', as: 'pile', n: 1, dry: Math.round(clamp(1 - (wetOf(i) - 14) / 42, 0, 1) * 100) / 100, woods: woodColors(i, 1), ...kindsOf(i, 1) } : null);
+export const look = (i) => { const R = ropeOf(i) || oneStick(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : i; };
 // words written when it was fresh are left out once it no longer is, and the other way about
 const FRESH = /\b(green|bendy|supple|fresh|juicy|damp|wet|springy)\b/i, OLD = /\b(dry|dried|brittle|stiff|crisp)\b/i;
 // The words are put in the order somebody would want them: what it is, and then what has been done to it. Nothing stops in the middle of a word, and what only a maker of pictures would say is left out
