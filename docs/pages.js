@@ -36,7 +36,7 @@ const style = document.createElement('style'); style.textContent = CSS; document
 const opened = new Set(), part = {}, count = {}; // what has been opened stays open when the page is written again
 const calm = (t) => (t.length > 3 && t === t.toUpperCase() && /[A-Z]{3}/.test(t) ? (t.charAt(0) + t.slice(1).toLowerCase()).replace(/\bquill\b/gi, 'Quill') : t);
 const LONG = 330, MANY = 8, KEEP = 6, CARDS = 12, DAY = 14;
-function more(el, key, closed, open, set) { const b = el('button', 'more'); b.type = 'button'; b.dataset.key = key; const say = () => { const on = opened.has(key); b.textContent = on ? open : closed; b.setAttribute('aria-expanded', String(on)); set(on); }; b.addEventListener('click', () => { if (opened.has(key)) opened.delete(key); else opened.add(key); say(); }); say(); return b; }
+export function more(el, key, closed, open, set) { const b = el('button', 'more'); b.type = 'button'; b.dataset.key = key; const say = () => { const on = opened.has(key); b.textContent = on ? open : closed; b.setAttribute('aria-expanded', String(on)); set(on); }; b.addEventListener('click', () => { if (opened.has(key)) opened.delete(key); else opened.add(key); say(); }); say(); return b; }
 // one card: its heading said plainly, long words cut to a few lines, and a long list to its first few
 function dress(card, el, at) {
   for (const h of card.querySelectorAll('h2')) if (!h.children.length) h.textContent = calm(h.textContent);

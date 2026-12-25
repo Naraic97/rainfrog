@@ -18,7 +18,7 @@ import { renderSkills } from './skills.js?v=20261221zzzzzzzzv';
 import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzv';
 import { thumb } from './thumbs.js?v=20261221zzzzzzzzv';
 import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzv';
-import { page, inUse, dayCard, longText, turnTo } from './pages.js?v=20261221zzzzzzzzv';
+import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzv';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzv';
 
 
@@ -198,7 +198,7 @@ function renderMind() {
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
 
-  const inText = mentions(L); addWorldSections(view, L, el, ago, { things: (h) => benchThings(L, el, h, inText, toThing), mindUrl, getKey: keyGet, setKey: keySet }); renderTastes(view, L, el);
+  const inText = mentions(L); addWorldSections(view, L, el, ago, { more, things: (h) => benchThings(L, el, h, inText, toThing), mindUrl, getKey: keyGet, setKey: keySet }); renderTastes(view, L, el);
 
 
 }

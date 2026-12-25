@@ -2,6 +2,20 @@
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
+// one book: how far he is, how he feels about it and what stood out last, and the rest of what he keeps of it opened with a press
+export function bookNotes(bk, el, ago, more) {
+  const box = el('div', 'entry'), kept = (bk.kept || []).slice().reverse(), rest = el('div'), said = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  box.append(el('p', '', bk.title), el('p', 'quiet', `${bk.done ? 'Finished' : bk.far ? `${bk.far}% through` : 'Partway through'}, ${ago(bk.at)}${bk.done || !bk.soFar ? '' : bk.eager ? '. He wants to read on' : '. Enough of it for now'}`));
+  if (bk.feel) box.append(el('p', 'q', `“${bk.feel}”`));
+  if (!bk.soFar && !kept.length) { box.append(el('p', 'quiet', 'He has not noted anything from it yet.')); return box; }
+  if (kept.length) { box.append(el('p', 'k', 'What stood out:')); for (const x of kept.slice(0, 2)) box.append(el('p', '', said(x))); }
+  if (bk.wonder) rest.append(el('p', 'k', 'What it makes him wonder:'), el('p', 'q', `“${bk.wonder}”`));
+  if (bk.soFar) rest.append(el('p', 'k', bk.done ? 'The book, as he understood it:' : 'The book so far, as he understands it:'), el('p', '', bk.soFar));
+  if (kept.length > 2) { rest.append(el('p', 'k', 'What else he kept from it:')); for (const x of kept.slice(2)) rest.append(el('p', '', said(x))); }
+  if (rest.children.length) { box.append(rest); if (more) box.append(more(el, `book|${bk.title}`, 'More of what he made of it', 'Show less', (on) => rest.classList.toggle('fold', !on))); }
+  return box;
+}
+
 export function addWorldSections(view, L, el, ago, ctx = {}) {
   // the workshop
   if (L.radio) {
@@ -65,7 +79,7 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
   if (books.length) {
     const rd = el('div', 'entry');
     rd.append(el('h2', '', 'READING'));
-    for (const bk of books.slice(0, 4)) rd.append(el('p', bk.done ? 'quiet' : '', `${bk.title}${bk.done ? ' (finished)' : ' (partway through)'}, ${ago(bk.at)}`));
+    for (const bk of books.slice(0, 6)) rd.append(bookNotes(bk, el, ago, ctx.more));
     view.append(rd);
   }
 
