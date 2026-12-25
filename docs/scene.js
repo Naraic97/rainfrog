@@ -7,6 +7,7 @@ export const ACT = {
   tie: { beat: 1.5, n: 5, snd: 'rustle', fx: 'weave' }, dip: { beat: 2.4, n: 2, snd: 'splash', fx: 'wash' }, bend: { beat: 2.2, n: 2, snd: null }, pull: { beat: 1.8, n: 3, snd: 'rustle' }, blow: { beat: 2.4, n: 2, snd: 'breath' }, taste: { beat: 2, n: 2, snd: null }, smell: { beat: 1.8, n: 2, snd: null }, press: { beat: 1.6, n: 3, snd: null },
   drop: { beat: 2.2, n: 1, snd: 'thud' }, shake: { beat: 0.45, n: 8, snd: 'rustle' }, join: { beat: 2.6, n: 2, snd: null }, look: { beat: 3.2, n: 2, snd: null }, throw: { beat: 2.6, n: 1, snd: null }, shoot: { beat: 3.4, n: 1, snd: 'rustle' },
 };
+const BOW = 1.6; // the string goes round the stick, and he has it by the end
 const TAKE = 3, SEE = 2.6, AFTER = 5.5, LIVE_AFTER = 12;
 export const goes = (sc) => Math.max(1, sc.n || (ACT[sc.act] || ACT.look).n);
 export const lengthOf = (sc) => TAKE + goes(sc) * (ACT[sc.act] || ACT.look).beat + SEE + AFTER;
@@ -39,7 +40,7 @@ export function stand(sc, C, t) {
         W.y -= sc.tool ? jolt * 0.07 : 0; W.rz = jolt * 0.16 * Math.sin(t * 70); bend = 0.16 - 0.16 * s * k + jolt * 0.08; break; }
       case 'scrape': { const g = h < 0.65 ? h / 0.65 : 1 - (h - 0.65) / 0.35; T.x = mix(0.34, -0.3, smooth(g)); T.y = W.y + 0.13 + (h > 0.65 ? 0.12 * Math.sin(((h - 0.65) / 0.35) * Math.PI) : 0); T.z = W.z + 0.02; T.rx = 0.5; T.ry = 0.2; W.rz = -0.05; bend = 0.16; sway = (g - 0.5) * 0.06; break; }
       case 'rub': T.x = W.x + 0.1 + a * 0.2; T.y = W.y + 0.13; T.z = W.z + Math.cos(h * Math.PI * 2) * 0.06; bend = 0.18; sway = a * 0.03; break;
-      case 'drill': { const spin = Math.sin(h * Math.PI * 2) * 5; W.y = 0.14; T.x = W.x + 0.05; T.y = 0.66; T.z = W.z; T.rx = 0; T.rz = Math.PI / 2; T.spin = spin; if (sc.bow) { const saw = Math.sin(h * Math.PI * 2) * 0.34; return done({ W, T, B: { x: T.x + saw, y: 0.62, z: T.z + 0.1, rx: 0, ry: 0, rz: 0 }, L: [T.x, 1.12, T.z - 0.04], R: [T.x + 0.52 + saw, 0.62, T.z + 0.02], bend: 0.26, sway: saw * 0.08 }); } const down = 0.86 - 0.3 * (((C.go + h) / 3) % 1); hl = [T.x - 0.09, down, T.z - a * 0.13]; hr = [T.x + 0.09, down, T.z + a * 0.13]; bend = 0.24; break; } // the stick stands upright between his palms, which work their way down it
+      case 'drill': { const spin = Math.sin(h * Math.PI * 2) * 5; W.y = 0.14; T.x = W.x + 0.05; T.y = 0.66; T.z = W.z; T.rx = 0; T.rz = Math.PI / 2; T.spin = spin; if (sc.bow) { const saw = Math.sin(h * Math.PI * 2) * 0.34; return done({ W, T, B: { x: T.x + saw, y: 0.62, z: T.z + 0.17, rx: 0, ry: Math.PI, rz: 0 }, L: [T.x, 1.12, T.z - 0.04], R: [T.x + BOW * 0.46 + saw, 0.62, T.z + 0.02], bend: 0.26, sway: saw * 0.08 }); } const down = 0.86 - 0.3 * (((C.go + h) / 3) % 1); hl = [T.x - 0.09, down, T.z - a * 0.13]; hr = [T.x + 0.09, down, T.z + a * 0.13]; bend = 0.24; break; } // the stick stands upright between his palms, which work their way down it
       case 'tie': { const b = h * Math.PI * 2; T.x = W.x + 0.1 + Math.cos(b) * 0.24; T.y = W.y + 0.02 + Math.sin(b) * 0.2; T.z = W.z + 0.04; T.rx = b; bend = 0.14; break; }
       case 'dip': { const d = 0.5 - 0.5 * Math.cos(h * Math.PI * 2); W.y = mix(0.72, 0.06, d); W.rx = 0.4 * d; bend = 0.1 + 0.26 * d; break; }
       case 'bend': { const d = smooth(Math.sin(h * Math.PI)); apart = d * 0.55 * F; W.y = 0.72; hl = [W.x - 0.5, W.y - 0.12 * d, W.z + 0.02 - 0.2 * d]; hr = [W.x + 0.5, W.y - 0.12 * d, W.z + 0.02 - 0.2 * d]; bend = 0.1 + 0.05 * d; break; }
@@ -51,8 +52,8 @@ export function stand(sc, C, t) {
       case 'drop': { const f = Math.max(0, h - 0.4) / 0.6; W.y = h < 0.4 ? 0.95 : Math.max(0.12, 0.95 - f * f * 4.4); hl = [W.x - 0.34, 0.95, W.z - 0.05]; hr = [W.x + 0.34, 0.95, W.z - 0.05]; bend = 0.1 * f; jolt = h > 0.67 ? Math.exp(-(h - 0.67) * 14) : 0; break; }
       case 'shake': W.x += a * 0.08; W.y = 0.92; W.rz = a * 0.2; sway = a * 0.03; look = { x: 0.2, y: -0.2 }; break;
       case 'join': { const u = smooth(Math.min(1, h * 1.5)); T.x = mix(0.66, W.x + 0.14, u); T.y = mix(0.85, W.y + 0.16, u); T.z = mix(1.2, W.z, u); T.ry = mix(0.5, 0, u); bend = 0.14; break; }
-      case 'throw': { const u = h; if (sc.tool === null) { /* the thing itself is thrown */ } const back = smooth(Math.min(1, u / 0.45)), fwd = u > 0.45 ? smooth((u - 0.45) / 0.13) : 0, X = sc.tool || ground ? T : W; X.x = 0.72; X.y = mix(0.8, 1.7, back) - 0.25 * fwd; X.z = mix(1.1, 0.25, back) + 1.3 * fwd; X.rx = 0; X.ry = Math.PI / 2; if (u > 0.56) { const f = (u - 0.56) / 0.44; X.fly = f; X.z = 1.55 + f * 7 * F; X.y = 1.45 + f * 1.1 - f * f * 2.5; hr = [0.6, 0.9, 1.35]; } bend = -0.14 * back + 0.34 * fwd; look = { x: 0.1, y: 0.1 }; break; }
-      case 'shoot': { const d = h < 0.6 ? smooth(h / 0.55) : 0; W.x = -0.25; W.y = 1.05; W.z = 1.5; W.rz = Math.PI / 2; W.ry = 0; T.x = 0.05; T.y = 1.05; T.z = 1.55 - 0.42 * d; T.ry = Math.PI / 2; T.rx = 0; hr = [0.2, 1.05, 1.22 - 0.36 * d]; hl = [-0.3, 1.05, 1.42]; if (h > 0.6) { const f = (h - 0.6) / 0.4; T.fly = f; T.z = 1.6 + f * 10; T.y = 1.05 + f * 0.7 - f * f * 1.5; } bend = -0.03; look = { x: 0.1, y: 0.05 }; break; }
+      case 'throw': { const u = h; if (sc.tool === null) { /* the thing itself is thrown */ } const back = smooth(Math.min(1, u / 0.45)), fwd = u > 0.45 ? smooth((u - 0.45) / 0.13) : 0, X = sc.tool || ground ? T : W; X.x = 0.72; X.y = mix(0.8, 1.7, back) - 0.25 * fwd; X.z = mix(1.1, 0.25, back) + 1.3 * fwd; X.rx = 0; X.ry = -Math.PI / 2; if (u > 0.56) { const f = (u - 0.56) / 0.44; X.fly = f; X.z = 1.55 + f * 7 * F; X.y = 1.45 + f * 1.1 - f * f * 2.5; hr = [0.6, 0.9, 1.35]; } bend = -0.14 * back + 0.34 * fwd; look = { x: 0.1, y: 0.1 }; break; }
+      case 'shoot': { const d = h < 0.6 ? smooth(h / 0.55) : 0; W.x = -0.25; W.y = 1.05; W.z = 1.5; W.rz = Math.PI / 2; W.ry = Math.PI; T.x = -0.18; T.y = 1.05; T.z = 1.55 - 0.42 * d; T.ry = -Math.PI / 2; T.rx = 0; hr = [-0.05, 1.05, 1.24 - 0.3 * d]; hl = [-0.3, 1.05, 1.42]; if (h > 0.6) { const f = (h - 0.6) / 0.4; T.fly = f; T.z = 1.6 + f * 10; T.y = 1.05 + f * 0.7 - f * f * 1.5; } bend = -0.03; look = { x: 0.1, y: 0.05 }; break; }
       default: W.y = 0.82; W.ry = Math.sin(h * Math.PI * 2) * 1.1; W.rx = 0.2 + 0.4 * Math.sin(h * Math.PI * 2 + 1); sway = Math.sin(h * Math.PI * 2) * 0.05; bend = 0.1;
     }
   }
@@ -70,19 +71,20 @@ export function soundOf(sc) {
 // The two things themselves, on a stage or on the island. build: draws a thing (creations.js). At the end they are what came of it: something new, two halves, or the same
 export function makeProps(THREE, scene, build) {
   let key = '', G = {}; const holder = new THREE.Group(); holder.visible = false; scene.add(holder);
-  const fit = (o, big) => { let g; try { g = build(o); } catch { g = build({ ...o, model: null, art: null }); } const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), m = Math.max(size.x, size.y, size.z), a = new THREE.Group(), b = new THREE.Group(); g.position.sub(mid); b.add(g); a.add(b); b.scale.setScalar(m > big ? big / m : 1); a.userData = { inner: b, len: Math.min(m, big), long: size.x >= size.z ? 'x' : 'z' }; return a; };
+  const fit = (o, big, full) => { let g; try { g = build(o); } catch { g = build({ ...o, model: null, art: null }); } const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), m = Math.max(size.x, size.y, size.z), a = new THREE.Group(), b = new THREE.Group(); g.position.sub(mid); b.add(g); a.add(b); b.scale.setScalar(m > big || full ? big / m : 1); a.userData = { inner: b, len: Math.min(m, big), long: size.x >= size.z ? 'x' : 'z' }; return a; };
   const clear = () => { for (const g of Object.values(G)) holder.remove(g); G = {}; };
   return {
     group: holder, get on() { return holder.visible; },
     hide() { if (!holder.visible) return; holder.visible = false; clear(); key = ''; },
     // at: { x, y, z, yaw, size } of the frog; stood: draw what stands on the ground as well (on the island it is there already)
     update(id, sc, S, C, at, stood) {
-      if (key !== id) { clear(); key = id; const add = (k, o, big) => { if (o) { G[k] = fit(o, big); holder.add(G[k]); } }; add('work', sc.work, sc.act === 'shoot' ? 1.6 : 1.05); add('tool', sc.tool, sc.act === 'throw' || sc.act === 'shoot' ? 1.5 : 1.05); add('bow', sc.bow, 1.3); if (stood) add('on', sc.on, 1.5); if (sc.got) add('got', sc.got, 1.05); if (sc.end === 'broke' && sc.work) add('half', sc.work, 1.05); }
+      if (key !== id) { clear(); key = id; const add = (k, o, big, full) => { if (o) { G[k] = fit(o, big, full); holder.add(G[k]); } }; const long = /\b(spear|javelin)\b/i.test((sc.tool || {}).name || ''), shot = sc.act === 'shoot'; add('work', sc.work, shot ? 2 : 1.05, shot); add('tool', sc.tool, long ? 2.1 : shot ? 1.25 : 1.05, long || shot); add('bow', sc.bow, BOW, true); // a bow is as long as he is wide, and a spear is longer than he is high
+        if (stood) add('on', sc.on, 1.5); if (sc.got) add('got', sc.got, 1.05); if (sc.end === 'broke' && sc.work) add('half', sc.work, 1.05); }
       holder.visible = true; holder.position.set(at.x, at.y, at.z); holder.rotation.set(0, at.yaw, 0); holder.scale.setScalar(at.size);
       const late = C.part === 'see' || C.part === 'after', put = (g, P) => { if (!g) return; g.visible = true; g.position.set(P.x, P.y, P.z); g.rotation.set(P.rx || 0, P.ry || 0, P.rz || 0, 'YXZ'); g.userData.inner.rotation.x = P.spin || 0; g.scale.set(1, P.squash || 1, 1); if (P.fly > 0.98) g.visible = false; };
       for (const g of Object.values(G)) g.visible = false;
       if (G.on) put(G.on, S.W); else if (late && G.got) put(G.got, S.W); else if (late && G.half) { put(G.work, { ...S.W, x: S.W.x - 0.26, rz: 0.35 }); put(G.half, { ...S.W, x: S.W.x + 0.26, rz: -0.35 }); for (const k of ['work', 'half']) G[k].scale.x = 0.52; } else { put(G.work, S.W); if (G.work && S.apart) G.work.scale.y = 1 + S.apart * 0.12; }
-      if (G.bow) put(G.bow, S.B || { x: 0.95, y: 0.12, z: 1.0, ry: 0.6 });
+      if (G.bow) put(G.bow, S.B || { x: 1.0, y: 0.06, z: 1.25, ry: 0.5 });
       if (!(late && sc.got && sc.act !== 'hit' && sc.act !== 'tap' && sc.act !== 'scrape' && sc.act !== 'chop') && !(late && (sc.act === 'throw' || sc.act === 'shoot'))) put(G.tool, S.T);
     },
   };
