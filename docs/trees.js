@@ -1,10 +1,12 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
 import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzzi';
-import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzzzi';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzzi';
+import { drawn } from './terrain.js?v=20261221zzzzzzzzzzi';
+import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from './life.js?v=20261221zzzzzzzzzzi';
+import { narrow, moved } from './widen.js?v=20261221zzzzzzzzzzi';
 import { sheds, leafOn, turned, buds, catkins, leafShape, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzzi';
 import { branches } from './branches.js?v=20261221zzzzzzzzzzi';
+const { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } = drawn; // the dice were thrown on the first drawing of the island, so that every tree is still the same tree. They are moved to where they stand now at the end (TREES)
 export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
@@ -17,6 +19,7 @@ export function pathDistance(x, z) {
   }
   return best;
 }
+export const pathHere = (x, z) => { const p = narrow(x, z); return pathDistance(p.x, p.z); }; // the same for a spot on the island as it is
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const spots = Object.values(PLACES).filter((p) => p !== PLACES.cafe && p !== PLACES.nook && p !== PLACES.antheap).concat([{ x: CAFE.c.x, z: CAFE.c.z }, { x: CAFE.c.x, z: CAFE.c.z }]);
 export const free = (x, z, pad = 2.6) => Math.hypot(x, z) < 15.2 && Math.hypot(x, z) > 2.6 && !nearWater(x, z, 1.6) && pathDistance(x, z) > 0.9 && spots.every((p) => Math.hypot(p.x - x, p.z - z) > pad) && Math.hypot(x - CAFE.c.x, z - CAFE.c.z) >= 5.2;
@@ -69,7 +72,7 @@ export const WILD_TREES = (() => {
 for (let i = 0; i < WILD_TREES.length; i++) wildDice(); // (one throw each that used to pick their greens)
 export const TREES = [...HOME_TREES.map((t, i) => ({ ...t, id: `t${i + 1}` })), ...WILD_TREES.map((t, i) => ({ ...t, id: `t${i + 47}` }))].filter((t) => !t.off).map((t) => {
   const kind = kindFor(t, Number(t.id.slice(1))), k = KINDS[kind], s = kind === 'hazel' ? Math.min(t.s, 1.25) : t.s, up = kind === 'hazel' ? 0 : kind === 'yew' || kind === 'willow' ? t.up * 0.6 : t.up;
-  return { ...t, kind, s, up, thick: 0.26 * s * k.wide, tall: (k.h + up) * s };
+  return { ...moved(t), kind, s, up, thick: 0.26 * s * k.wide, tall: (k.h + up) * s };
 });
 export const treeById = (id) => TREES.find((t) => t.id === id) || null;
 

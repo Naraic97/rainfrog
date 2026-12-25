@@ -1,5 +1,6 @@
 // Somebody he may run into, and may never see at all: a crab that walks up out of the sea by way of the stream, always by itself. It does not come to call. It can only be
 // come across, while he is out at the water or fishing, and nearly every time there is nobody there. Nothing says that it exists until it is standing in front of him.
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { heightAt, streamAt, WATER_Y, SEA_Y, POND } from '../../docs/terrain.js';
 import { waterAt } from './fish.js';
@@ -9,7 +10,7 @@ export const CHANCE = { shore: 0.03, stream: 0.012, marsh: 0.02, pond: 0.006 }, 
 const FISHING = /\b(fish\w*|net|spear\w*|trap|hunting|chas\w*)\b/i;
 // dry ground near him with nothing standing on it
 export function besideHim(p, rnd = Math.random) {
-  for (let i = 0; i < 60; i++) { const a = rnd() * 6.283, r = 1.9 + rnd() * (1.4 + i * 0.05), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, h = heightAt(x, z), c = life.clearSpot({ x, z }); if (Math.hypot(x, z) > 23 || h < SEA_Y + 0.08 || (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.4 && h < WATER_Y + 0.05) || streamAt(x, z).d < 0.9 || d2(c, { x, z }) > 0.05) continue; return { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }; }
+  for (let i = 0; i < 60; i++) { const a = rnd() * 6.283, r = 1.9 + rnd() * (1.4 + i * 0.05), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, h = heightAt(x, z), c = life.clearSpot({ x, z }); if (Math.hypot(x, z) > 23 * K || h < SEA_Y + 0.08 || (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.4 && h < WATER_Y + 0.05) || streamAt(x, z).d < 0.9 || d2(c, { x, z }) > 0.05) continue; return { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }; }
   return null;
 }
 export function strayStep(sim, m, now, rnd = Math.random) {

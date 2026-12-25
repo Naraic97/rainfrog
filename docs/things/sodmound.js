@@ -1,3 +1,4 @@
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzc';
 
 export default function (ctx) {
@@ -7,7 +8,7 @@ export default function (ctx) {
   const stalk = new THREE.MeshStandardMaterial({ color: 0x9ab26a, roughness: 1 });
 
   // a low sod house, a green mound with stalks bending out at the eaves
-  const x = -4.2, z = 1.2;
+  const { x, z } = wide(-4.2, 1.2);
   const h = heightAt(x, z);
 
   const mound = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), soil);

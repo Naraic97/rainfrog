@@ -1,3 +1,4 @@
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzk';
 
 export default function (ctx) {
@@ -10,7 +11,7 @@ export default function (ctx) {
   const geom = new THREE.DodecahedronGeometry(1, 1);
 
   // seven small grey stones in a loose ring round the second pool
-  const cx = -2.6, cz = -3.8, r = 0.55;
+  const { x: cx, z: cz } = wide(-2.6, -3.8), r = 0.55;
   for (let i = 0; i < 7; i++) {
     const a = i * Math.PI * 2 / 7 + 0.2;
     const x = cx + Math.cos(a) * r;

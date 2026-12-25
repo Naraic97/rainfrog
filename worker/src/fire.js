@@ -1,5 +1,6 @@
 // Fire. Nothing here is a recipe. A spark is hot or it is not, tinder is dry or it is not, wood burns for as long as it is wood. How it comes out is worked out here
 // and the judge only puts it into words. He is told what he saw, smelled and felt, never what would have worked.
+import { K } from '../../docs/widen.js';
 import { heatFor, partsOf, outcome, hammer, near as heatNear } from './heat.js';
 import * as life from '../../docs/life.js';
 import { nearWater, underBuilding } from '../../docs/terrain.js';
@@ -46,7 +47,7 @@ export const isClay = (i) => (/\bclay\b/i.test(i.name || '') || isBricks(i)) && 
 function spotFor(p, oven) { // just in front of him, on dry open ground. In his home the smoke drives him out with it, to the front of the door
   if (life.inHome(p)) return { x: r2(life.HOME.x - life.HOME.ox * 4.1), z: r2(life.HOME.z - life.HOME.oz * 4.1), out: true };
   if (oven) return mouthOf(oven); // it goes where a fire is meant to go
-  for (let k = 0; k < 12; k++) { const a = Math.atan2(-p.x, -p.z) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.55, x = r2(p.x + Math.sin(a) * 1.35), z = r2(p.z + Math.cos(a) * 1.35); if (!nearWater(x, z, 0.4) && !underBuilding(x, z, 0.5) && !life.inHome({ x, z }) && !life.inCafe({ x, z }, -0.5) && Math.hypot(x, z) < 23) return { x, z }; }
+  for (let k = 0; k < 12; k++) { const a = Math.atan2(-p.x, -p.z) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.55, x = r2(p.x + Math.sin(a) * 1.35), z = r2(p.z + Math.cos(a) * 1.35); if (!nearWater(x, z, 0.4) && !underBuilding(x, z, 0.5) && !life.inHome({ x, z }) && !life.inCafe({ x, z }, -0.5) && Math.hypot(x, z) < 23 * K) return { x, z }; }
   return null;
 }
 const taking0 = (s) => TAKE.test(s) && !/\b(put|add|feed|throw|bake|cook|roast|heat|burn|melt|set)\w*/i.test(s);

@@ -1,6 +1,7 @@
 // Quill's other place. After enough long walks he takes to one spot out there, and makes himself somewhere to lie up. He picks where; he builds it as he builds his home,
 // a visit at a time; and some nights he sleeps in it. His home stays where it is and he still lives there. Nobody tells the frog: Quill may let it slip, or the frog may
 // walk into it, and going out to see him there is the frog's own idea or it does not happen.
+import { wide } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { work, STUFF } from './quillhome.js';
 import { spent } from './quilloldnest.js';
@@ -27,7 +28,7 @@ export const moveIn = (q, now) => ({ q: { ...q, camp: { ...q.camp, home: now } }
 export const canCamp = (q, now) => !(q.camp && q.camp.home) && minded(q, now) && now - ((q.camp || {}).workedAt || 0) > ((((q.camp || {}).built || []).length >= 4 ? 30 : 9) * H);
 // level, dry spots out there with nothing standing on them. The rocks are only laid out on the page (docs/wilds.js), so these were looked for there and written down
 const SITES = { shore: [[18.39, 6.43], [18.85, 4.83], [17.64, 3.93], [16.83, 2.54]], wood: [[-4.64, -17.33], [-5.49, -21.73]], marsh: [[7.39, 16.03], [-3.52, 19.36], [8.4, 20.4]], ridge: [[-20.24, 0.37], [-19.82, -4.8]] };
-const dry = (place, rnd) => { const l = SITES[place], s = l[Math.floor(rnd() * l.length)]; return { x: s[0], z: s[1] }; };
+const dry = (place, rnd) => { const l = SITES[place], s = l[Math.floor(rnd() * l.length)]; return wide(...s); };
 // the day he settles on it
 export function found(q, now, rnd = Math.random) {
   if (q.camp) return q; const h = hint(q, now), told = h && (WHERE.find(([, re]) => re.test(h.text)) || [])[0], f = favourite(q), order = [...new Set([told, f && f[0], ...FAR_PLACES.slice().sort(() => rnd() - 0.5)].filter(Boolean))];

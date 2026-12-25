@@ -1,5 +1,6 @@
 // What the heron does when it is only being a heron. It keeps to water it can stand in: the shallows of the pond, the stream when it runs, the pools in the marsh. It stands and looks, wades a little,
 // strikes at what swims past and now and then has it, sorts its feathers, rests on one leg, and after a while flies over to the next water. It goes round everything that stands on the island and into nothing.
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { heronAt } from '../../docs/heron-move.js';
 import { POND, WATER_Y, STREAM, MARSH_POOLS, heightAt } from '../../docs/terrain.js';
@@ -15,7 +16,7 @@ export const WATERS = [
   { id: 'pond', often: 5, food: ['fish'], on: always, spots: grid(POND, POND.r, 0.3, wading) },
   { id: 'stream', often: 4, food: ['shrimps', 'crayfish'], on: runs, spots: run(41, 80) }, // the open reach of it, down through the meadow to the marsh
   { id: 'bend', often: 1, food: ['shrimps'], on: runs, spots: run(25, 29) },
-  ...MARSH_POOLS.filter((p) => p.r > 0.9 && Math.hypot(p.x, p.z) < 23).map((p, i) => ({ id: `pool${i}`, often: 1, food: [], on: always, spots: grid(p, p.r * 0.55, 0.25, always) })),
+  ...MARSH_POOLS.filter((p) => p.r > 0.9 && Math.hypot(p.x, p.z) < 23 * K).map((p, i) => ({ id: `pool${i}`, often: 1, food: [], on: always, spots: grid(p, p.r * 0.55, 0.25, always) })),
 ];
 const grown = new Map(); // what grows never moves, so each spot is looked at once
 const clearOfTrees = (p) => { const k = `${r2(p.x)},${r2(p.z)}`; if (!grown.has(k)) { if (grown.size > 4000) grown.clear(); grown.set(k, STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r)); } return grown.get(k); };

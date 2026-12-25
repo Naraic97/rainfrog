@@ -1,3 +1,4 @@
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzi';
 
 export default function (ctx) {
@@ -6,7 +7,7 @@ export default function (ctx) {
   const geom = new THREE.DodecahedronGeometry(1, 1);
 
   // a small two-stone marker by the edge of the second pool
-  const x = -3.5, z = -4.6;
+  const { x, z } = wide(-3.5, -4.6);
   const h = heightAt(x, z);
   const base = new THREE.Mesh(geom, mat);
   base.position.set(x, h + 0.08, z);

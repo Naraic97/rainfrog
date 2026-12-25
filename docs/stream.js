@@ -3,7 +3,7 @@
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzi';
 import { STREAM, streamAt, heightAt } from './terrain.js?v=20261221zzzzzzzzzzi';
 import { lieOn } from './resting.js?v=20261221zzzzzzzzzzi';
-export function streamTint(c, x, z) { if (x > 5 || z < -5) return; const d = streamAt(x, z).d; if (d < 1.5) { const k = Math.min(1, (1.5 - d) / 0.9) * 0.8, s = d < 0.6; c.r += ((s ? 0.92 : 0.8) - c.r) * k; c.g += ((s ? 0.78 : 0.88) - c.g) * k; c.b += ((s ? 0.78 : 0.6) - c.b) * k; } }
+export function streamTint(c, x, z) { if (x > 6 || z < -6) return; const d = streamAt(x, z).d; if (d < 1.5) { const k = Math.min(1, (1.5 - d) / 0.9) * 0.8, s = d < 0.6; c.r += ((s ? 0.92 : 0.8) - c.r) * k; c.g += ((s ? 0.78 : 0.88) - c.g) * k; c.b += ((s ? 0.78 : 0.6) - c.b) * k; } }
 export function makeStream(THREE, scene) {
   let seed = 77; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const beds = []; let left = Infinity;

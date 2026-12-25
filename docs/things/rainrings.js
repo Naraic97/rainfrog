@@ -1,8 +1,9 @@
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzi';
 
 export default function (ctx) {
   const { THREE, scene, onFrame } = ctx;
-  const x = -4.5, z = 4.5;
+  const { x, z } = wide(-4.5, 4.5);
 
   const mat = new THREE.MeshBasicMaterial({
     color: 0xdff3f8,

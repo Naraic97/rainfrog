@@ -1,6 +1,7 @@
 // Things that happen on the island by themselves. Every one has a cause that is really there (the wind, the rain, the frost, the sea, an animal
 // going by), happens where it could happen, and leaves something behind. Nobody tells the frog. He finds a thing only by passing close to it, and
 // what nobody finds rots, melts or blows away.
+import { wide, K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { nearWater, underBuilding, bareHeight, heightAt } from '../../docs/terrain.js';
 import { TREES as REAL } from '../../docs/trees.js';
@@ -10,7 +11,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const S = (shape, size, pos, color, rot = [0, 0, 0], seg = 8) => ({ shape, size, pos, rot: rot.map(wrap), color, metal: 0, glow: false, seg });
 const ring = (n, r, y, s, cols, tilt = 0) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283; return S('cylinder', s, [Math.cos(a) * r, y + (i % 3) * 0.015, Math.sin(a) * r], cols[i % cols.length], [1.5708, 0, a + tilt + (i % 2 ? 0.25 : -0.2)], 5); });
 // real trees, where they stand: x, z, and the place they are nearest to
-const TREES = [[-1.2, -12.6, "shrine"], [-2.9, -13.8, "shrine"], [-7.3, 9.9, "radio"], [0.4, 9.8, "puddle"], [1.6, -10.7, "mailbox"], [3, -13.6, "shallows"], [-10.1, 10.6, "radio"], [-12.2, 8.4, "radio"], [8.5, 10.6, "berrybush"], [0, 5.4, "bugpatch"], [-5, 9.9, "radio"], [0.9, -13.3, "shallows"], [-1.9, 9.8, "bugpatch"], [2.1, 11.1, "puddle"], [-5.4, 11.4, "radio"], [-13.4, -4.4, "workshop"], [5.6, 11.5, "puddle"], [-14.6, -0.5, "workshop"], [-8.4, -12, "shrine"], [2.7, 8.9, "puddle"]];
+const TREES = [[-1.2, -12.6, "shrine"], [-2.9, -13.8, "shrine"], [-7.3, 9.9, "radio"], [0.4, 9.8, "puddle"], [1.6, -10.7, "mailbox"], [3, -13.6, "shallows"], [-10.1, 10.6, "radio"], [-12.2, 8.4, "radio"], [8.5, 10.6, "berrybush"], [0, 5.4, "bugpatch"], [-5, 9.9, "radio"], [0.9, -13.3, "shallows"], [-1.9, 9.8, "bugpatch"], [2.1, 11.1, "puddle"], [-5.4, 11.4, "radio"], [-13.4, -4.4, "workshop"], [5.6, 11.5, "puddle"], [-14.6, -0.5, "workshop"], [-8.4, -12, "shrine"], [2.7, 8.9, "puddle"]].map(([x, z, by]) => { const p = wide(x, z); return [p.x, p.z, by]; });
 const shroom = (x, z, h, tilt) => [S('cylinder', [0.045, h, 0.045], [x, h / 2, z], '#e6e0cf', [tilt, 0, tilt * 0.6]), S('dome', [0.2, 0.1, 0.2], [x + tilt * 0.05, h - 0.01, z + tilt * 0.1], '#a79ac6', [tilt, 0, 0]), S('torus', [0.17, 0.09, 0.17], [x + tilt * 0.05, h - 0.005, z + tilt * 0.1], '#4a63a8', [1.5708 + tilt, 0, 0]), S('sphere', [0.045, 0.045, 0.045], [x + tilt * 0.05, h + 0.09, z + tilt * 0.1], '#d8cfe8')];
 export const MAGIC_RE = /\bblue-stained mushrooms?\b/i;
 export const isMagic = (it) => !!(it && (it.magic || MAGIC_RE.test(it.name || '')));
@@ -55,17 +56,17 @@ const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const nearestPlace = (x, z) => Object.keys(life.PLACES).filter((id) => !['cafe', 'nook'].includes(id) && !life.PLACES[id].thing).sort((a, b) => near(life.PLACES[a], { x, z }) - near(life.PLACES[b], { x, z }))[0];
 // where the top of the tide leaves things: along the line of weed, clear of the water and of the rocks
 export function tideLine(id, rnd) {
-  const p = life.PLACES[id], mid = Math.atan2(p.z, p.x);
-  for (let i = 0; i < 60; i++) { const a = mid + (rnd() - 0.5) * 0.3, r = 19.6 + rnd() * 3, x = r2(Math.cos(a) * r), z = r2(Math.sin(a) * r), h = bareHeight(x, z), high = id === 'shore' ? r > 21.2 && r < 22.2 : h > -0.29 && h < -0.14; if (high && heightAt(x, z) - h < 0.01) return { x, z, place: id }; }
+  const p = life.DRAWN[id], mid = Math.atan2(p.z, p.x); // (the sand and the stones move whole, so the line is found on the first drawing: docs/widen.js)
+  for (let i = 0; i < 60; i++) { const a = mid + (rnd() - 0.5) * 0.3, r = 19.6 + rnd() * 3, q = wide(Math.cos(a) * r, Math.sin(a) * r), x = r2(q.x), z = r2(q.z), h = bareHeight(x, z), high = id === 'shore' ? r > 21.2 && r < 22.2 : h > -0.29 && h < -0.14; if (high && heightAt(x, z) - h < 0.01) return { x, z, place: id }; }
   return null;
 }
 // where it comes to rest: under a real tree, or close by the place, on open ground
 export function restingPlace(h, rnd, quill) {
   if (h.from === 'tree') { const t = TREES[Math.floor(rnd() * TREES.length)]; for (let i = 0; i < 12; i++) { const a = rnd() * 6.283, x = r2(t[0] + Math.cos(a) * 0.95), z = r2(t[1] + Math.sin(a) * 0.95); if (!nearWater(x, z, 0.3) && !underBuilding(x, z, 0.3)) return { x, z, place: t[2], under: true }; } return null; }
-  if (h.from === 'pine') { const l = REAL.filter((t) => t.kind === 'pine' && Math.hypot(t.x, t.z) < 15), t = l[Math.floor(rnd() * l.length)]; for (let i = 0; t && i < 12; i++) { const a = rnd() * 6.283, r = 0.8 + rnd() * 0.7, x = r2(t.x + Math.cos(a) * r), z = r2(t.z + Math.sin(a) * r); if (!nearWater(x, z, 0.3) && !underBuilding(x, z, 0.3)) return { x, z, place: nearestPlace(x, z), under: true }; } return null; }
+  if (h.from === 'pine') { const l = REAL.filter((t) => t.kind === 'pine' && Math.hypot(t.x, t.z) < 15 * K), t = l[Math.floor(rnd() * l.length)]; for (let i = 0; t && i < 12; i++) { const a = rnd() * 6.283, r = 0.8 + rnd() * 0.7, x = r2(t.x + Math.cos(a) * r), z = r2(t.z + Math.sin(a) * r); if (!nearWater(x, z, 0.3) && !underBuilding(x, z, 0.3)) return { x, z, place: nearestPlace(x, z), under: true }; } return null; }
   if (h.at === 'quill') return quill ? { x: r2(quill.x + 0.4), z: r2(quill.z + 0.3), place: nearestPlace(quill.x, quill.z) } : null;
   const id = h.at[Math.floor(rnd() * h.at.length)], p = life.PLACES[id]; if (id === 'sands' || id === 'shore') return tideLine(id, rnd);
-  for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, r = 1.3 + rnd() * 1.1, x = r2(p.x + Math.cos(a) * r), z = r2(p.z + Math.sin(a) * r); if (Math.hypot(x, z) < 23 && !underBuilding(x, z, 0.4) && (id === 'pond' || id === 'shallows' || !nearWater(x, z, 0.1)) && !life.inHome({ x, z })) return { x, z, place: id }; }
+  for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, r = 1.3 + rnd() * 1.1, x = r2(p.x + Math.cos(a) * r), z = r2(p.z + Math.sin(a) * r); if (Math.hypot(x, z) < 23 * K && !underBuilding(x, z, 0.4) && (id === 'pond' || id === 'shallows' || !nearWater(x, z, 0.1)) && !life.inHome({ x, z })) return { x, z, place: id }; }
   return null;
 }
 const atWords = (l) => { if (!life.PLACES[l.place]) return l.place === 'fire' ? 'in the ash where your fire was' : 'on the ground'; const n = life.PLACES[l.place].name; return l.under ? `under a tree near ${n}` : `by ${n}`; };

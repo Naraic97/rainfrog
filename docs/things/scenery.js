@@ -1,11 +1,13 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
 import { blades, leafy } from '../handmade.js?v=20261221zzzzzzzzzzi';
-import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzi';
-import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzzzzzzzzi';
+import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from '../life.js?v=20261221zzzzzzzzzzi';
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
+import { drawn, heightAt as groundAt } from '../terrain.js?v=20261221zzzzzzzzzzi';
 import { addSolids } from '../solid.js?v=20261221zzzzzzzzzzi';
 import { windy } from '../breeze.js?v=20261221zzzzzzzzzzi';
 import { lieOn } from '../resting.js?v=20261221zzzzzzzzzzi';
 
+const { heightAt, nearWater, underBuilding } = drawn; // the dice are thrown on the first drawing of the island, and what they place is moved to where it is now
 export default function (ctx) {
   const { THREE, scene } = ctx;
   let seed = 7;
@@ -24,7 +26,7 @@ export default function (ctx) {
     const s = 0.6 + rand() * 0.7;
     e.set((rand() - 0.5) * 0.3, rand() * 6, (rand() - 0.5) * 0.3);
     q.setFromEuler(e);
-    m.compose(pos.set(x, heightAt(x, z) + 0.18 * s, z), q, sc.setScalar(underBuilding(x, z, 0.1) ? 0.0001 : s));
+    const at = wide(x, z); m.compose(pos.set(at.x, heightAt(x, z) + 0.18 * s, at.z), q, sc.setScalar(underBuilding(x, z, 0.1) ? 0.0001 : s));
     grass.setMatrixAt(n++, lieOn(m, 0.16 * s));
   }
   scene.add(grass);
@@ -42,8 +44,8 @@ export default function (ctx) {
     placed++;
     if (underBuilding(x, z, 0.7 * s)) continue; // not through somebody's wall
     if ([[2.97, -7.22], [9.23, 9.36]].some(([a, b]) => Math.hypot(x - a, z - b) < 0.05)) continue; // these filled the gaps toward the pond and the south, and sent him the long way round
-    bushes.push({ x, z, y: heightAt(x, z) - 0.05 * s, s, r: 0.78 * s, turn: rand() * 6, shake: 0, px: 0, pz: 0 });
-    addSolids([{ x, z, r: 0.12 * s, wide: false }]); // only the stems at the heart of it are in his way
+    const at = wide(x, z); bushes.push({ ...at, y: heightAt(x, z) - 0.05 * s, s, r: 0.78 * s, turn: rand() * 6, shake: 0, px: 0, pz: 0 });
+    addSolids([{ ...at, r: 0.12 * s, wide: false }]); // only the stems at the heart of it are in his way
   }
   const heaps = shapes.map((g, k) => { const list = bushes.filter((_, i) => i % 2 === k), im = new THREE.InstancedMesh(g, leafM, list.length); list.forEach((b, i) => { b.im = im; b.i = i; im.setColorAt(i, greens[(i * 3 + k) % 4]); }); im.frustumCulled = false; scene.add(im); return im; });
   const lay = (b, t) => { const k = b.shake; e.set(Math.sin(t * 21 + b.x) * 0.045 * k + b.pz * 0.1 * k, b.turn + Math.sin(t * 17) * 0.03 * k, Math.cos(t * 19 + b.z) * 0.045 * k - b.px * 0.1 * k); q.setFromEuler(e); m.compose(pos.set(b.x + b.px * 0.09 * k, b.y, b.z + b.pz * 0.09 * k), q, sc.set(b.s * 1.22, b.s * (1 - 0.05 * k + Math.sin(t * 24) * 0.02 * k), b.s * 1.22)); b.im.setMatrixAt(b.i, lieOn(m, b.r, 0.55)); b.im.instanceMatrix.needsUpdate = true; };
@@ -60,6 +62,6 @@ export default function (ctx) {
       if (push > 0.2 && b.shake < 0.25) { drop(b, t, 2 + Math.round(push * 2)); window.dispatchEvent(new CustomEvent('rf-rustle', { detail: push })); }
       const k = b.shake; b.shake += ((push > b.shake ? push : 0) - b.shake) * (1 - Math.exp(-dt * (push > b.shake ? 12 : 1.9))); if (b.shake < 0.004) b.shake = 0; if (k || b.shake) lay(b, t);
     }
-    for (const o of loose) { const u = (t - o.t0) / 2.2; o.l.visible = u > 0 && u < 1.6; if (!o.l.visible) continue; const f = Math.min(1, u), gy = heightAt(o.x, o.z) + 0.03; o.l.position.set(o.x + Math.sin(u * 7 + o.a) * 0.12 * (1 - f), Math.max(gy, o.y - (o.y - gy) * f), o.z + Math.cos(u * 6 + o.a) * 0.12 * (1 - f)); o.l.rotation.set(f >= 1 ? -1.57 : Math.sin(u * 8 + o.a), o.a + u * 2, f >= 1 ? 0 : Math.cos(u * 7)); o.l.scale.setScalar(u > 1.2 ? Math.max(0.01, 1 - (u - 1.2) * 2.5) : 1); }
+    for (const o of loose) { const u = (t - o.t0) / 2.2; o.l.visible = u > 0 && u < 1.6; if (!o.l.visible) continue; const f = Math.min(1, u), gy = groundAt(o.x, o.z) + 0.03; o.l.position.set(o.x + Math.sin(u * 7 + o.a) * 0.12 * (1 - f), Math.max(gy, o.y - (o.y - gy) * f), o.z + Math.cos(u * 6 + o.a) * 0.12 * (1 - f)); o.l.rotation.set(f >= 1 ? -1.57 : Math.sin(u * 8 + o.a), o.a + u * 2, f >= 1 ? 0 : Math.cos(u * 7)); o.l.scale.setScalar(u > 1.2 ? Math.max(0.01, 1 - (u - 1.2) * 2.5) : 1); }
   });
 }

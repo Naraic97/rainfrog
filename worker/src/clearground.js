@@ -1,5 +1,6 @@
 // What turns up by itself (a stone the rain has uncovered, a feather, what the owl leaves) lies on open ground, and never on or in something that is standing there already.
 // Everything that puts something on the ground is put right here, so that no new kind of find has to think of it. He is told nothing: he was not there to see it.
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { STANDING } from '../../docs/standing.js';
 import { heightAt, inWater, underBuilding } from '../../docs/terrain.js';
@@ -14,7 +15,7 @@ function takenBy(p, m, it, made) {
   if ((m.fires || []).some((f) => far(f, p) < 0.75)) return true;
   return [...(m.out || []), ...(m.lying || [])].some((o) => o !== it && down(o) && far(o, p) < NEXT);
 }
-const fits = (p, it) => Math.hypot(p.x, p.z) < 23.5 && !inTrunk(p) && !underBuilding(p.x, p.z, 0.2) && !life.inHome(p) && !life.inShed(p) && far(life.clearSpot(p), p) < 0.6 && inWater(p.x, p.z) === inWater(it.x, it.z) && Math.abs(heightAt(p.x, p.z) - heightAt(it.x, it.z)) < (TIDE.includes(it.place) ? 0.05 : 0.6);
+const fits = (p, it) => Math.hypot(p.x, p.z) < 23.5 * K && !inTrunk(p) && !underBuilding(p.x, p.z, 0.2) && !life.inHome(p) && !life.inShed(p) && far(life.clearSpot(p), p) < 0.6 && inWater(p.x, p.z) === inWater(it.x, it.z) && Math.abs(heightAt(p.x, p.z) - heightAt(it.x, it.z)) < (TIDE.includes(it.place) ? 0.05 : 0.6);
 // the nearest open ground to where it is, or null if there is none close by
 export function openGround(it, m, made = (m.creations || []).filter(down)) {
   for (let r = 0.3; r <= 3; r += 0.15) for (let k = 0; k < 16; k++) { const a = k * 2.4, p = { x: r2(it.x + Math.cos(a) * r), z: r2(it.z + Math.sin(a) * r) }; if (fits(p, it) && !takenBy(p, m, it, made)) return p; }

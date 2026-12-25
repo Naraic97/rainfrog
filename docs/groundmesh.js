@@ -3,12 +3,12 @@ import * as life from './life.js?v=20261221zzzzzzzzzzi';
 import { underRock as heightAt, POND } from './terrain.js?v=20261221zzzzzzzzzzi';
 import { tint as wildTint } from './wilds.js?v=20261221zzzzzzzzzzi';
 import { streamTint } from './stream.js?v=20261221zzzzzzzzzzi';
-import { pathDistance } from './flora.js?v=20261221zzzzzzzzzzi';
+import { pathHere as pathDistance } from './trees.js?v=20261221zzzzzzzzzzi';
 
 export function makeGround(THREE) {
   // the ground: a grid of points lifted by terrain.js, shaded so hills, banks and the pond read at a glance
   const R = life.ISLAND_RADIUS + 1;
-  const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 200, 200);
+  const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 240, 240);
   groundGeo.rotateX(-Math.PI / 2);
   {
     const pos = groundGeo.attributes.position;

@@ -2,6 +2,7 @@
 // or handed out for its own sake: thunder, an owl over the path, work that will not come right, something he cared for that died, a cold wet night with an empty belly.
 // Now and then, when it is dark and quiet and nothing is wrong at all, it is a large question instead. What he makes of any of it is his.
 // He is never told a number. He is told what a body feels, and what it is about. It wears him down a little and never past what a rest will mend.
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { owlAt } from '../../docs/owl.js';
 import { alight } from './fire.js';
@@ -77,7 +78,7 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
   put(lack(n.belly, 30), 'your empty belly'); put(lack(n.rest, 22), 'how tired you are'); put(lack(n.social, 26), 'how long it is since there was anybody'); put(lack(n.comfort, 20), 'your sore tight skin'); put(lack(m.water, 34), 'how dry you are'); put(lack(m.warm, 34, 44), 'the cold');
   { const t = pressOf(m, now); if (t) put(t.w, t.what); }
   if (isSick(m, now)) put(16, 'feeling ill'); if (badly(m)) put(16, 'how much it hurts'); else if (load(m) > 0.3) put(7, 'being sore'); if (m.trip && !m.trip.over && !m.trip.good && now - m.trip.at > 40 * 60_000) put(48, 'nothing being the shape it should be');
-  if (!under && !p.sleeping) { if (w.kind === 'storm') put(15, 'being out in the storm'); else if ((Number(w.windKmh) || 0) > 45) put(8, 'the wind, which hides every other sound'); if (dark && !withQ && !fire && Math.hypot(p.x - life.midOf(p).x, p.z - life.midOf(p).z) > 13) put(10, 'being so far out in the dark'); if (owl && owl.perched && near(owl, p) < 11) put(9, 'the thing in the tree'); }
+  if (!under && !p.sleeping) { if (w.kind === 'storm') put(15, 'being out in the storm'); else if ((Number(w.windKmh) || 0) > 45) put(8, 'the wind, which hides every other sound'); if (dark && !withQ && !fire && Math.hypot(p.x - life.midOf(p).x, p.z - life.midOf(p).z) > 13 * K) put(10, 'being so far out in the dark'); if (owl && owl.perched && near(owl, p) < 11) put(9, 'the thing in the tree'); }
   // several small things together are more than each of them
   const all = [...jolts, ...press].sort((a, b) => b.w - a.w), sum = all.reduce((a, j, i) => a + j.w * (i < 3 ? 1 : 0.6), 0), aim = clamp(100 * (1 - Math.exp(-sum / 62)) + 5), was = N0.v, v = r2(clamp(was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 26 : 5)))));
   const why = all.slice(0, 3).filter((j) => j.w > 3).map((j) => j.what);

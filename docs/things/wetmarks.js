@@ -1,8 +1,9 @@
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzi';
 
 export default function (ctx) {
   const { THREE, scene, onFrame } = ctx;
-  const x0 = -4.5, z0 = 4.5;
+  const { x: x0, z: z0 } = wide(-4.5, 4.5);
   const spots = [[0.45, 0.2, 0.22], [-0.35, 0.4, 0.16], [0.1, -0.5, 0.19]];
 
   const marks = spots.map(([dx, dz, r]) => {

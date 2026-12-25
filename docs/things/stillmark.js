@@ -1,3 +1,4 @@
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzi';
 
 export default function (ctx) {
@@ -6,7 +7,7 @@ export default function (ctx) {
   const geom = new THREE.DodecahedronGeometry(1, 1);
 
   // three small grey stones in a low triangle, my marker for the violet mushrooms and the clay pot
-  const cx = -6.2, cz = 2.6;
+  const { x: cx, z: cz } = wide(-6.2, 2.6);
   const pts = [[0, -0.35], [0.3, 0.2], [-0.3, 0.2]];
   pts.forEach(([dx, dz], i) => {
     const x = cx + dx, z = cz + dz;

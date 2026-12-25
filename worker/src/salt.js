@@ -1,6 +1,7 @@
 // Sea water, and what is in it. Water goes off into the air and what was dissolved in it stays behind: slowly on a dry windy day, fast over a fire, and hardly at all in
 // a wet winter, when the rain puts back more than the air takes. What is left draws the wet out of anything it lies on, and small lives cannot work without wet.
 // So a salted thing keeps; a salted plant thirsts; ice with it on goes to water. All of it is settled here, and none of it is told to him beforehand.
+import { K } from '../../docs/widen.js';
 import { steepColor, steepLook, steepName } from './boughs.js';
 import { isNitre } from './minerals.js';
 import * as life from '../../docs/life.js';
@@ -27,7 +28,7 @@ const nameOf = (s) => (s.tea && s.water > 4 ? `${bare(s.pot)} of nettle tea` : s
 export const dress = (i, s) => (s.fresh && s.water <= 4 ? { ...i, ...empty(s, 30) } : { ...i, name: `a ${nameOf(s)}`.slice(0, 60), note: look(s), sea: s, model: potModel(s.model, s), wet: s.water > 4 ? 90 : 20 });
 export const empty = (s, wet = 30) => ({ name: s.pot, note: 'Empty.', sea: undefined, model: s.model || undefined, wet, ...(s.inside ? { note: 'The water has gone. Something lies in the bottom.', holds: [s.inside.it] } : {}) });
 const inPond = (x, z) => Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.8; // the pond is deep in the middle, and it is not the sea
-export const atSea = (p) => { for (let a = 0; a < 6.28; a += 0.52) { const x = p.x + Math.cos(a) * 3.4, z = p.z + Math.sin(a) * 3.4; if (heightAt(x, z) < SEA_Y && !inPond(x, z) && Math.hypot(p.x, p.z) > 14) return true; } return d2(p, life.PLACES.shore) < 4; };
+export const atSea = (p) => { for (let a = 0; a < 6.28; a += 0.52) { const x = p.x + Math.cos(a) * 3.4, z = p.z + Math.sin(a) * 3.4; if (heightAt(x, z) < SEA_Y && !inPond(x, z) && Math.hypot(p.x, p.z) > 14 * K) return true; } return d2(p, life.PLACES.shore) < 4; };
 const crystals = (n) => ({ name: 'some white sea crystals', note: 'Small and square, every one. A single grain on the tongue is so strong that his mouth filled with water.', traits: ['hard', 'dry', 'brittle'], salt: Math.max(1, Math.round(n)), model: CRYSTALS, wet: 4 });
 // one try to do with it
 export function work(m, sim, req, items, targets, p, now) {

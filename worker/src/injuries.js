@@ -1,6 +1,7 @@
 // Real hurts, and how they mend. There is no life bar: a cut hand is clumsy, a hurt leg is slow, and each one heals by itself, sooner with rest, food and a bit of sense about it.
 // What helps is what really helps (clean water, something soft over it, a stiff thing bound to a wrenched leg, lying still). He is never told that: he only feels how it is, and sees what comes of
 // what he does. Nothing here can kill him. The worst of it is a bad few days.
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { nearWater } from '../../docs/terrain.js';
 const atWater = (q) => nearWater(q.x, q.z, 1.4) || ['puddle', 'shallows', 'stream'].some((k) => Math.hypot(q.x - life.PLACES[k].x, q.z - life.PLACES[k].z) < 4);
@@ -46,7 +47,7 @@ export function hurtStep(sim, m, now, rnd = Math.random) {
   const p = life.pose(sim, now), w = m.weather || {}, dt = Math.max(0, Math.min(1, (now - (m.hurtStepAt || now)) / H)); let o = { ...m, hurtStepAt: now }, s = sim;
   // a bad footing: ice, or a gale out on the rough ground
   if (p.mode === 'walk' && !life.inHome(p) && !life.inCafe(p, 0)) {
-    const ice = Number(w.tempC) <= -1, blown = (Number(w.windKmh) || 0) > 42 || w.kind === 'storm', far = Math.hypot(p.x, p.z) > 15;
+    const ice = Number(w.tempC) <= -1, blown = (Number(w.windKmh) || 0) > 42 || w.kind === 'storm', far = Math.hypot(p.x, p.z) > 15 * K;
     if (ice || (blown && far)) { const n = mishap(o, now, rnd, dt * (ice && far ? 0.5 : 0.25), { part: 'leg', kind: 'wrench', deep: 0.12, by: ice ? 'the ice' : 'the wind' }); if (n) o = say(n, now, 'went over and wrenched his leg', ice ? 'The ground was ice and his feet went two ways at once.' : 'The wind took him just as he stepped.'); }
   }
   const list = hurtsOf(o); if (!list.length) return { sim: s, m: o };

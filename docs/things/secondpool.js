@@ -1,8 +1,9 @@
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzi';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzi';
 
 export default function (ctx) {
   const { THREE, scene, onFrame } = ctx;
-  const x = -2.6, z = -3.8;
+  const { x, z } = wide(-2.6, -3.8);
 
   const pool = new THREE.Mesh(
     new THREE.CircleGeometry(0.42, 18),

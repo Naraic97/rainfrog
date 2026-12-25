@@ -1,6 +1,7 @@
 // The always-on part of the frog's mind, written so it has no Cloudflare in it and can be tested anywhere.
 // index.js gives it storage and the clock; this file decides what to do.
 
+import { K } from '../../docs/widen.js';
 import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
@@ -407,7 +408,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
     const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8) + (big ? 0 : (i / 40) * 5.5); // no room close by: a little further out. What he makes at the workshop goes on the grass beside it
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
-    if ((life.ashore({ x, z }) ? Math.hypot(x - life.ISLE.x, z - life.ISLE.z) > 11.5 || heightAt(x, z) < 0 || heightAt(x, z) > 1 : Math.hypot(x, z) > 21) || nearWater(x, z, 0.8)) continue;
+    if ((life.ashore({ x, z }) ? Math.hypot(x - life.ISLE.x, z - life.ISLE.z) > 11.5 || heightAt(x, z) < 0 || heightAt(x, z) > 1 : Math.hypot(x, z) > 21 * K) || nearWater(x, z, 0.8)) continue;
     if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < (big ? 3.2 : 1.4))) continue;
     if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue; // not on or inside the cafe
     if (!big && !work && inWorkshopZone(x, z)) continue;
@@ -1381,7 +1382,7 @@ export function tidyClay(sim, m, now) {
       for (let k = 0; k < 12; k++) {
         const a = ang + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
         const x = Math.round((life.PLACES.workshop.x + Math.cos(a) * r) * 100) / 100, z = Math.round((life.PLACES.workshop.z + Math.sin(a) * r) * 100) / 100;
-        if (Math.hypot(x, z) > 21 || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
+        if (Math.hypot(x, z) > 21 * K || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
         if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < 1.6)) continue;
         if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue;
         if (kept.some((o) => o.id !== c.id && Math.hypot(o.x - x, o.z - z) < 1.2)) continue;
@@ -1703,9 +1704,9 @@ export function wildStep(sim, m, now) {
   if (p.sleeping || life.atSail(sim)) return { sim, m };
   // new water behind the shed: he hears it before he sees it
   if (sim.flow > 0.02 && !life.knows(sim, 'stream') && Math.hypot(life.PLACES.stream.x - p.x, life.PLACES.stream.z - p.z) < 6.5) return { sim: { ...sim, found: [...(sim.found || []), 'stream'], queue: [{ a: 'go', place: 'stream' }, ...(sim.queue || [])].slice(0, 6) }, m: { ...m, newPlace: { id: 'stream', at: now }, events: [...m.events, { t: now, kind: 'found', label: 'heard water running where there was never any, and went to look', text: life.PLACES.stream.look }].slice(-KEEP_EVENTS) } };
-  if (r < 15) return { sim, m };
+  if (r < 15 * K) return { sim, m };
   const o = life.octant(p.x, p.z);
-  if (!away && r > 17.5 && !(m.ways || []).includes(o)) m = { ...m, ways: [...(m.ways || []), o] };
+  if (!away && r > 17.5 * K && !(m.ways || []).includes(o)) m = { ...m, ways: [...(m.ways || []), o] };
   const id = life.WILDS.find((k) => k !== 'stream' && !life.knows(sim, k) && Math.hypot(life.PLACES[k].x - p.x, life.PLACES[k].z - p.z) < 4.5);
   if (!id) return { sim, m };
   return { sim: { ...sim, found: [...(sim.found || []), id] }, m: { ...m, newPlace: { id, at: now }, events: [...m.events, { t: now, kind: 'found', label: life.PLACES[id].thing ? 'came across something he had never seen before' : 'came to a place he had never been before', text: life.PLACES[id].look }].slice(-KEEP_EVENTS) } };
@@ -1728,9 +1729,9 @@ export function wildLines(sim, m, now) {
   if (away) return out;
   // from the rim of what he knows, or from up high, he can see that the ground goes on
   const all = ['hill', 'ridge'].some((id) => Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 3), near = life.octant(p.x, p.z);
-  const ahead = Object.keys(life.COMPASS).filter((d) => !(m.ways || []).includes(d) && (all || (r > 7.5 && d === near)));
+  const ahead = Object.keys(life.COMPASS).filter((d) => !(m.ways || []).includes(d) && (all || (r > 7.5 * K && d === near)));
   // from the east side the sea can be heard before it has ever been seen
-  if (!p.sleeping && p.x > 6.5 && Math.abs(p.z) < 11 && !['shore', 'sands'].some((k) => life.knows(sim, k)) && !life.inHome(p) && !['rain', 'storm'].includes((m.weather || {}).kind)) out.push('From somewhere to the east, past the trees, there is a long hush that comes, and stops, and comes again. It is not the wind: it keeps its own time.');
+  if (!p.sleeping && p.x > 6.5 * K && Math.abs(p.z) < 11 * K && !['shore', 'sands'].some((k) => life.knows(sim, k)) && !life.inHome(p) && !['rain', 'storm'].includes((m.weather || {}).kind)) out.push('From somewhere to the east, past the trees, there is a long hush that comes, and stops, and comes again. It is not the wind: it keeps its own time.');
   if (ahead.length && !p.sleeping) out.push(`From where you are you can see that the ground goes on past the trees to the ${ahead.map((d) => d.replace(/(north|south)(east|west)/, '$1-$2')).join(', ')}, further than you have ever walked.`);
   return out;
 }

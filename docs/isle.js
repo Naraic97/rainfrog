@@ -1,5 +1,6 @@
 // The land over the water, and what he goes there on. From home there is nothing to be seen of it, but for a low grey line on a few very clear days. The rest is only
 // built when somebody comes near it. Fixed scenery from fixed numbers, drawn in batches. The frog cannot change this file.
+import { K } from './widen.js?v=20261221zzzzzzzzzzi';
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzi';
 import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzzi';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzi';
@@ -193,8 +194,8 @@ export function makeIsle(THREE, scene, sky, { own, homeOnly = [] } = {}) {
       const y = Math.max(ground + 0.02, SEA - 0.13 + bob); raft.position.set(p.x, y, p.z); raft.rotation.set(tip.z, p.yaw || 0, -tip.x, 'XYZ'); return { y: y + raft.userData.deck, tip, wet: false };
     },
     update(t, dt, { cam, frog, now, seed, weather, day, wind = 0, fog = 0 }) {
-      const over = cam.x > 45; if (!land && frog.x > 24) land = build(THREE, scene, sky);
-      if (land) { land.G.userData.sea.position.y = seaAt(now); land.G.visible = frog.x > 24; // from the home shore there is no looking for it with the camera
+      const over = cam.x > 45; if (!land && frog.x > 24 * K) land = build(THREE, scene, sky);
+      if (land) { land.G.userData.sea.position.y = seaAt(now); land.G.visible = frog.x > 24 * K; // from the home shore there is no looking for it with the camera
       if (land.G.visible) land.update(t, frog, cam, day, wind); }
       for (const o of homeOnly) if (o) o.visible = !over; if (land) for (const o of land.G.children) if (o.geometry && o.geometry.attributes && o.geometry.attributes.depth && o.position.x === ISLE.x) o.visible = over; // one sea at a time
       const want = !over && cam.x < 40 && farClear(now, seed, weather) ? 1 : 0; shown += (want - shown) * Math.min(1, dt * 0.6); line.visible = shown > 0.02; if (line.visible) { line.material.color.copy(sky).multiplyScalar(0.72); line.material.color.b *= 1.06; line.material.opacity = 0.42 * shown * day * (1 - fog); }

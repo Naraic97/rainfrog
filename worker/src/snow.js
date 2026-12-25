@@ -1,5 +1,6 @@
 // Snow that lies. It builds up while it falls in the cold, packs down, and goes again in warm air and rain. Whoever walks in it leaves marks, and new snow fills them.
 // Depth is in the island's own measure (0.1 is over his feet). Nobody tells him what any of it is: he gets only what he would see and feel.
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { underBuilding, inWater } from '../../docs/terrain.js';
 import { climate } from './climate.js';
@@ -33,7 +34,7 @@ export function snowStep(sim, m, now, keep = KEEP_EVENTS) {
 }
 // ---------- marks ----------
 // [x, z, how much had fallen when it was made, when (whole seconds), 1 if it does not go on from the one before]
-const holds = (x, z) => Math.hypot(x, z) < 22.4 && !inWater(x, z) && !underBuilding(x, z, 0.1) && !life.inHome({ x, z }) && !life.inShed({ x, z }) && !life.inCafe({ x, z }, 0);
+const holds = (x, z) => Math.hypot(x, z) < 22.4 * K && !inWater(x, z) && !underBuilding(x, z, 0.1) && !life.inHome({ x, z }) && !life.inShed({ x, z }) && !life.inCafe({ x, z }, 0);
 function walked(list, at, from, to, fallen, step, gap) {
   let last = list.at(-1), broken = !last || from - last[3] * 1000 > gap; const out = [];
   for (let t = from; t <= to; t += step) { const p = at(t); if (!p || !holds(p.x, p.z)) { broken = true; continue; }
@@ -64,6 +65,6 @@ export function snowLines(sim, m, now) {
   if (Number(w.tempC) > 1.5 && !snowing(w)) out.push('Everything drips. It is thinner than it was.');
   return out;
 }
-const toward = (l) => { const e = l.at(-1), P = Object.entries(life.PLACES).filter(([, q]) => !q.isle && Math.hypot(q.x, q.z) < 24).map(([, q]) => [near(q, { x: e[0], z: e[1] }), q]).sort((a, b) => a[0] - b[0])[0]; return P[1].name; };
+const toward = (l) => { const e = l.at(-1), P = Object.entries(life.PLACES).filter(([, q]) => !q.isle && Math.hypot(q.x, q.z) < 24 * K).map(([, q]) => [near(q, { x: e[0], z: e[1] }), q]).sort((a, b) => a[0] - b[0])[0]; return P[1].name; };
 export const snowPublic = (m) => (m.snow ? { deep: Math.round(m.snow.deep * 1e4) / 1e4, fallen: m.snow.fallen, wet: r2(m.snow.wet), at: m.snow.at } : null);
 export const marksPublic = (m) => { const M = m.marks || {}; return { m: M.m || [], q: M.q || [] }; };

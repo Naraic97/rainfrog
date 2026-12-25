@@ -1,4 +1,5 @@
 // When he fastens things together they are one thing, and the pieces that went into it are not lying about as well. What an old mark says about being on or in something else is only so while it is.
+import { K } from '../../docs/widen.js';
 import * as sticks from './sticks.js';
 import { wordOf } from './thread.js';
 import { PLACES, clearSpot, openGround, route } from '../../docs/life.js';
@@ -54,7 +55,7 @@ const tooBig = (i) => kindOf(i.name) === 'slab' || /\b(shelter|boulder|hut|log|b
 const WAYS = (() => { const P = ['burrow', 'puddle', 'workshop', 'radio', 'shrine', 'mailbox', 'log', 'berrybush', 'bugpatch', 'pond', 'hill', 'mirror'].map((k) => PLACES[k]), out = []; return () => { if (!out.length) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { let a = { x: P[i].x, z: P[i].z }; for (const q of route(a, { x: P[j].x, z: P[j].z })) { const n = Math.max(1, Math.ceil(Math.hypot(q.x - a.x, q.z - a.z) / 0.5)); for (let k = 0; k <= n; k++) out.push([a.x + (q.x - a.x) * k / n, a.z + (q.z - a.z) * k / n]); a = q; } } return out; }; })();
 export function standFor(m, near, r = 1.4) {
   const taken = [...(m.creations || []).map((c) => [c.x, c.z, c.kind === 'plant' ? 1.1 : 1.9]), ...(m.out || []).filter((o) => o.place !== 'burrow').map((o) => [o.x, o.z, kindOf(o.name) === 'slab' ? 5 : 1.2]), ...TREES.map((t) => [t.x, t.z, 1.7]), ...Object.values(PLACES).map((p) => [p.x, p.z, 2.4])]; let best = null;
-  for (let d = 2.4; d < 7; d += 0.4) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, x = near.x + Math.cos(a) * d, z = near.z + Math.sin(a) * d; if (!openGround(x, z) || Math.hypot(x, z) > 12.4) continue; const s = clearSpot({ x, z }); if (Math.hypot(s.x - x, s.z - z) > 0.02) continue; const free = Math.min(...taken.map(([a1, b1, q]) => Math.hypot(a1 - x, b1 - z) - q)), way = Math.min(...WAYS().map(([a1, b1]) => Math.hypot(a1 - x, b1 - z))) - r, score = Math.min(0, free) * 4 + Math.min(0, way) * 3 - d * 0.12; if (!best || score > best.score) best = { x, z, score }; }
+  for (let d = 2.4; d < 7; d += 0.4) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, x = near.x + Math.cos(a) * d, z = near.z + Math.sin(a) * d; if (!openGround(x, z) || Math.hypot(x, z) > 12.4 * K) continue; const s = clearSpot({ x, z }); if (Math.hypot(s.x - x, s.z - z) > 0.02) continue; const free = Math.min(...taken.map(([a1, b1, q]) => Math.hypot(a1 - x, b1 - z) - q)), way = Math.min(...WAYS().map(([a1, b1]) => Math.hypot(a1 - x, b1 - z))) - r, score = Math.min(0, free) * 4 + Math.min(0, way) * 3 - d * 0.12; if (!best || score > best.score) best = { x, z, score }; }
   return best || clearSpot({ x: near.x + 3, z: near.z });
 }
 const SPOTS = [['pond', 'by the pond, where the drips can be heard'], ['berrybush', 'by the berry bush'], ['log', 'by the old log']];

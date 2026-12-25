@@ -2,6 +2,7 @@
 // that have nothing to do with each other. How it goes depends on how he is, where he is and who is with him. Afterwards, sober, he looks back
 // and decides for himself what still makes sense, if anything. It feeds no need and lifts no bar, and again too soon it hardly works at all, so
 // there is nothing in it to come to lean on. Nobody tells either of them what they are.
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { isMagic } from './happenings.js';
 export { isMagic };
@@ -27,7 +28,7 @@ export const deep = (t, now) => { const p = phaseOf(t, now); return !!p && (p.id
 // how likely it is to turn on him: tired, hungry, cold, in the dark, away from what he knows, alone, frightened by it before
 export function badOdds(sim, m, now, all) {
   const n = sim.needs || {}, p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), last = (m.trips || []).at(-1);
-  let o = 0.1 + (n.rest < 40 ? 0.16 : 0) + (n.belly < 30 ? 0.1 : 0) + (n.comfort < 45 ? 0.16 : 0) + (life.daylight(now) < 0.3 ? 0.1 : 0) + (Math.hypot(p.x, p.z) > 15 ? 0.1 : 0) + (all ? 0.12 : 0) + (last && !last.good ? 0.08 : 0);
+  let o = 0.1 + (n.rest < 40 ? 0.16 : 0) + (n.belly < 30 ? 0.1 : 0) + (n.comfort < 45 ? 0.16 : 0) + (life.daylight(now) < 0.3 ? 0.1 : 0) + (Math.hypot(p.x, p.z) > 15 * K ? 0.1 : 0) + (all ? 0.12 : 0) + (last && !last.good ? 0.08 : 0);
   if (q && !q.asleep && Math.hypot(q.x - p.x, q.z - p.z) < 5) o -= 0.12; if (life.inHome(p)) o -= 0.06;
   return Math.max(0.04, Math.min(0.75, o));
 }

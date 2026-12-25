@@ -1,5 +1,6 @@
 // Snow that has settled: white on whatever faces up out of doors, ground that rises as it gets deeper, and the marks of whoever has walked there.
 // How deep it lies and where they walked come from the always-on part (worker/src/snow.js). This is only the drawing. The frog cannot change this file.
+import { K } from './widen.js?v=20261221zzzzzzzzzzi';
 import * as THREE from 'three';
 import { heightAt, bareHeight, inWater, streamAt, POND, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzi';
 import { PLACES, HOME, CAFE, SHED, inHome, inShed, inCafe } from './life.js?v=20261221zzzzzzzzzzi';
@@ -42,8 +43,8 @@ function snowy(mat, ground = false) {
 const each = (o, fn) => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) fn(m); for (const c of o.children) each(c, fn); };
 // how much of it a bit of ground gets: none in water, on the wet sand, in the earth of his home or under a floor
 export function takes(x, z) {
-  const r = Math.hypot(x, z), h = bareHeight(x, z); let k = ease(-0.16, 0.0, h) * (1 - ease(23, 24.2, r)); if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.1) k = 0;
-  k *= ease(HOME.r - 0.25, HOME.r + 0.05, Math.hypot(x - HOME.x, z - HOME.z)); if (x < 5 && z > -5) k *= ease(0.25, 0.6, streamAt(x, z).d);
+  const r = Math.hypot(x, z) / K, h = bareHeight(x, z); let k = ease(-0.16, 0.0, h) * (1 - ease(23, 24.2, r)); if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.1) k = 0;
+  k *= ease(HOME.r - 0.25, HOME.r + 0.05, Math.hypot(x - HOME.x, z - HOME.z)); if (x < 6 && z > -6) k *= ease(0.25, 0.6, streamAt(x, z).d);
   for (const p of MARSH_POOLS) k *= ease(p.r - 0.05, p.r + 0.25, Math.hypot(x - p.x, z - p.z));
   const l = CAFE.local({ x, z }), out = Math.max(Math.abs(l.x) - CAFE.hw, Math.abs(l.z) - CAFE.hd); k *= ease(0, 0.4, out); k *= ease(0.7, 1.5, Math.hypot(x - PLACES.puddle.x, z - PLACES.puddle.z) - 0.4);
   const a = (x - SHED.x) * SHED.oz - (z - SHED.z) * SHED.ox, b = (x - SHED.x) * SHED.ox + (z - SHED.z) * SHED.oz; return k * ease(0, 0.12, Math.max(Math.abs(a) - 1.4, Math.abs(b) - 1.1));

@@ -1,5 +1,6 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
+import { K } from './widen.js?v=20261221zzzzzzzzzzi';
 import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzi';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
@@ -34,11 +35,11 @@ const SHAPE = {
   cafe: [['path', { d: 'M-2.5-.6L0-2.4L2.5-.6Z', fill: '#b5483a' }], ['rect', { x: -2, y: -0.6, width: 4, height: 1.9, fill: '#efe6d2' }]], pond: [['ellipse', { rx: 3, ry: 2.6, fill: '#5f97a3' }]], puddle: [['ellipse', { rx: 1.6, ry: 1, fill: '#6ea3ac' }]], hill: [['path', { d: 'M-2.4 .9C-1.8-2 1.8-2 2.4 .9Z', fill: '#6f905d' }]], shrine: [['path', { d: 'M-1 .9L0-1.3L1 .9Z', fill: '#e2decf' }]], berrybush: [['circle', { r: 1.2, fill: '#4f7446' }], ['circle', { cx: -0.4, cy: -0.3, r: 0.25, fill: '#a8324a' }], ['circle', { cx: 0.4, cy: 0.3, r: 0.25, fill: '#a8324a' }]],
 };
 export function map(L, all = null) {
-  const s = svg('svg', { viewBox: '-26 -25.5 52 51', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.7 }), sim = (L && L.sim) || {}; applyNames(sim);
-  s.append(svg('ellipse', { cx: 0.3, cy: 1, rx: 24.4, ry: 24.2, fill: '#182820' }), svg('circle', { r: 24, fill: '#7f9f6d' }), svg('circle', { r: 14.4, fill: '#a3c08d' }));
+  const s = svg('svg', { viewBox: '-31 -30.5 62 61', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.95 }), sim = (L && L.sim) || {}; applyNames(sim);
+  s.append(svg('ellipse', { cx: 0.3, cy: 1.2, rx: 29.2, ry: 29, fill: '#182820' }), svg('circle', { r: 24 * K, fill: '#7f9f6d' }), svg('circle', { r: 14.4 * K, fill: '#a3c08d' }));
   const seen = [...Object.keys(SHAPE), ...(sim.found || [])].filter((id) => PLACES[id] && !PLACES[id].isle && !PLACES[id].thing), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8 }, side = { puddle: -1.4, berrybush: 1.6 }, words = [];
   for (const id of seen) { const q = PLACES[id], g = svg('g', { transform: `translate(${q.x} ${q.z})` }); for (const [t, o] of SHAPE[id] || [['circle', { r: 0.6, fill: '#e2decf' }]]) g.append(svg(t, o)); words.push(svg('text', { x: q.x + (side[id] || 0), y: q.z + (drop[id] === undefined ? 3 : drop[id]), 'text-anchor': 'middle', fill: '#16211a' }, (sim.names || {})[id] || q.name.replace(/^the (?:internet |offering |pond )?/, ''))); s.append(g); }
-  if (all) for (const p of all.filter((x) => x.wild && !x.isle && !x.been)) { s.append(svg('circle', { cx: p.x, cy: p.z, r: 1.7, fill: '#24392e', 'fill-opacity': 0.25, stroke: '#24392e', 'stroke-width': 0.3, 'stroke-dasharray': '0.8 0.6' })); words.push(svg('text', { x: Math.max(-16, Math.min(16, p.x)), y: p.z > 15 || p.x > 15 ? p.z - 2.5 : p.z + 3.4, 'text-anchor': 'middle', fill: '#16211a', 'font-style': 'italic' }, p.name.replace(/^the /, ''))); }
+  if (all) for (const p of all.filter((x) => x.wild && !x.isle && !x.been)) { s.append(svg('circle', { cx: p.x, cy: p.z, r: 1.7, fill: '#24392e', 'fill-opacity': 0.25, stroke: '#24392e', 'stroke-width': 0.3, 'stroke-dasharray': '0.8 0.6' })); words.push(svg('text', { x: Math.max(-20, Math.min(20, p.x)), y: p.z > 18 || p.x > 18 ? p.z - 2.5 : p.z + 3.4, 'text-anchor': 'middle', fill: '#16211a', 'font-style': 'italic' }, p.name.replace(/^the /, ''))); }
   if (all) { s.append(...words); return s; }
   const me = svg('g', { id: 'jme' }); for (const [t, o] of [['circle', { r: 2.4, fill: 'none', stroke: '#fff6dc', 'stroke-width': 0.32 }], ['ellipse', { rx: 1.5, ry: 1.25, fill: '#b98a55' }], ['ellipse', { cy: 0.45, rx: 1, ry: 0.7, fill: '#ead2a6' }], ['circle', { cx: -0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }], ['circle', { cx: 0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }]]) me.append(svg(t, o));
   s.append(me, ...words); return s;

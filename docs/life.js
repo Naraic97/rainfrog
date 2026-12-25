@@ -4,12 +4,13 @@
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzi';
+import { wide, K } from './widen.js?v=20261221zzzzzzzzzzi';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
 export const SPEED = 1.2; // walking speed, units per second
 let SLOW = 1; // 1 normally; less when his head is strange (set from the state at the start of advance)
-export const ISLAND_RADIUS = 24;
+export const ISLAND_RADIUS = 24 * K; // (every distance from the middle that is written `* K` was measured on the first, smaller drawing of the island: widen.js)
 // There is other land, a long way out over the water from the stony shore. It cannot be seen for what it is from here, nobody tells him it is there, and there is no walking to it.
 export const ISLE = { x: 84, z: 18, r: 14 };
 export const ashore = (p) => !!p && p.x > 45; // which side of the water somebody is on
@@ -25,13 +26,14 @@ export const NEED_HOURS = { belly: 4, rest: 16, social: 6, curiosity: 4, comfort
 // The internet cafe is a building he can walk into. It faces the middle of the island; this is its frame, so the page, the world
 // and the solid walls all agree where the door, the computer desk and the reading nook are.
 const CAFE_FRONT = { x: -5.2, z: -2.4 }; // where the cafe door used to be
-export const CAFE = (() => {
+const cafeAt = (put) => {
   const r = Math.hypot(CAFE_FRONT.x, CAFE_FRONT.z), ox = CAFE_FRONT.x / r, oz = CAFE_FRONT.z / r;
-  const c = { x: CAFE_FRONT.x + ox * 2.9, z: CAFE_FRONT.z + oz * 2.9 }, a = Math.atan2(-ox, -oz), cs = Math.cos(a), sn = Math.sin(a);
+  const c = put(CAFE_FRONT.x + ox * 2.9, CAFE_FRONT.z + oz * 2.9), a = Math.atan2(-ox, -oz), cs = Math.cos(a), sn = Math.sin(a);
   const w = (lx, lz) => ({ x: Math.round((c.x + lx * cs + lz * sn) * 100) / 100, z: Math.round((c.z - lx * sn + lz * cs) * 100) / 100 });
   const local = (p) => { const dx = p.x - c.x, dz = p.z - c.z; return { x: dx * cs - dz * sn, z: dx * sn + dz * cs }; };
   return { c, a, hw: 3.0, hd: 2.2, door: 1.15, w, local, pc: w(-1.5, -0.7), pcVia: w(-1.5, 0.4), nook: w(1.8, -0.1), nookVia: w(0.8, -0.1), doorIn: w(0, 1.2), doorOut: w(0, 3.4) };
-})();
+};
+export const CAFE = cafeAt(wide), CAFE_DRAWN = cafeAt((x, z) => ({ x, z })); // where it is, and where it was on the first drawing of the island (widen.js)
 export const inCafe = (p, pad = 0.25) => { const l = CAFE.local(p); return Math.abs(l.x) < CAFE.hw - pad && Math.abs(l.z) < CAFE.hd - pad; };
 
 export const PLACES = {
@@ -123,6 +125,9 @@ export const PLACES = {
     feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
 };
+// Those are the spots on the first drawing of the island. DRAWN keeps them, for whatever is still worked out on that drawing (the ground, and all that was placed by dice); PLACES has them where they are
+export const DRAWN = Object.fromEntries(Object.entries(PLACES).map(([id, p]) => [id, id === 'cafe' ? { ...p, ...CAFE_DRAWN.pc } : id === 'nook' ? { ...p, ...CAFE_DRAWN.nook } : { ...p }]));
+for (const [id, p] of Object.entries(PLACES)) if (id !== 'cafe' && id !== 'nook') { const q = wide(p.x, p.z); p.x = Math.round(q.x * 100) / 100; p.z = Math.round(q.z * 100) / 100; }
 // what he has found by walking there, and what he calls it
 // thing: something he comes across, and not a place with a name of its own. It is on no list of places, and he is not asked what he calls it
 export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
@@ -141,7 +146,7 @@ export function wayOut(dir, from) {
   const [dx, dz] = COMPASS[dir];
   if (ashore(from)) { const at = WILDS.map((id) => PLACES[id]).filter((p) => p.isle).find((p) => ((p.x - ISLE.x) * dx + (p.z - ISLE.z) * dz) / Math.hypot(p.x - ISLE.x, p.z - ISLE.z) > 0.92); return at ? { x: at.x, z: at.z } : { x: ISLE.x + dx * 11.5, z: ISLE.z + dz * 11.5 }; }
   const w = WILDS.filter((id) => id !== 'stream' && !PLACES[id].isle).map((id) => PLACES[id]).find((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9);
-  return w ? { x: w.x, z: w.z } : { x: dx * 21, z: dz * 21 };
+  return w ? { x: w.x, z: w.z } : { x: dx * 21 * K, z: dz * 21 * K };
 }
 
 // The burrow is his home, and it is hollow. ox, oz point away from the middle of the island, so the door is on the other side.
@@ -462,21 +467,22 @@ const VISIT_SLOT = 90 * MIN;
 export const isQuillSlot = (slot) => ((slot % 2) + 2) % 2 === 1;
 // Quill has a life of his own. Between visits he potters about the hedgerow ring, foraging, sniffing about and sitting,
 // and he sleeps in his den in the small hours. When it is a visiting time he is wherever the visit is. Everything comes from the clock.
-const outsidePond = (x, z) => (Math.hypot(x - 9.2, z + 8.6) < 4.6 ? [-x, -z] : [x, z]);
-export function quillDen(seed = 1337, home = null) { if (home && Number.isFinite(home.x) && Number.isFinite(home.z)) return { x: home.x + 0.9, z: home.z + 0.6 }; const a = rnd(seed, 9001, 81) * Math.PI * 2, [x, z] = outsidePond(Math.cos(a) * 12.2, Math.sin(a) * 12.2); return { x, z }; }
+const MERE = wide(9.2, -8.6); // the middle of the pond (terrain.js)
+const outsidePond = (x, z) => (Math.hypot(x - MERE.x, z - MERE.z) < 4.6 ? [-x, -z] : [x, z]);
+export function quillDen(seed = 1337, home = null) { if (home && Number.isFinite(home.x) && Number.isFinite(home.z)) return { x: home.x + 0.9, z: home.z + 0.6 }; const a = rnd(seed, 9001, 81) * Math.PI * 2, [x, z] = outsidePond(Math.cos(a) * 12.2 * K, Math.sin(a) * 12.2 * K); return { x, z }; }
 // a spot nobody has built on, for standing about
-export const openGround = (x, z) => { const c = CAFE.local({ x, z }); return Math.hypot(x, z) < 13.6 && Math.hypot(x - 9.2, z + 8.6) > 4 && !(Math.abs(c.x) < CAFE.hw + 0.9 && Math.abs(c.z) < CAFE.hd + 0.9) && [['workshop', 3.4], ['burrow', 2.7], ['radio', 1.9], ['shrine', 1.8], ['mailbox', 1.4], ['log', 1.5], ['berrybush', 1.7]].every(([k, r]) => Math.hypot(x - PLACES[k].x, z - PLACES[k].z) > r); };
+export const openGround = (x, z) => { const c = CAFE.local({ x, z }); return Math.hypot(x, z) < 13.6 * K && Math.hypot(x - MERE.x, z - MERE.z) > 4 && !(Math.abs(c.x) < CAFE.hw + 0.9 && Math.abs(c.z) < CAFE.hd + 0.9) && [['workshop', 3.4], ['burrow', 2.7], ['radio', 1.9], ['shrine', 1.8], ['mailbox', 1.4], ['log', 1.5], ['berrybush', 1.7]].every(([k, r]) => Math.hypot(x - PLACES[k].x, z - PLACES[k].z) > r); };
 // a visit. He comes to where he means to say hello and waits there a little; after that he potters about, has a look at things, and now and then goes over to be near the frog.
 // ctx.frog: where the frog is, if whoever asks can see him. ctx.meeting: the two of them are saying hello
 function visitAt(v, t, seed, ctx) {
   const at = { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
   if (ctx.meeting || t - v.start < 5 * MIN) return at;
-  const leg = Math.floor(t / 32000), r = (k) => rnd(seed, leg * 60000, 800 + k), F = ctx.frog, by = F && Math.hypot(F.x, F.z) < 15 && r(1) < 0.4 ? { x: Math.round(F.x / 1.5) * 1.5, z: Math.round(F.z / 1.5) * 1.5, near: true } : { x: v.x, z: v.z };
+  const leg = Math.floor(t / 32000), r = (k) => rnd(seed, leg * 60000, 800 + k), F = ctx.frog, by = F && Math.hypot(F.x, F.z) < 15 * K && r(1) < 0.4 ? { x: Math.round(F.x / 1.5) * 1.5, z: Math.round(F.z / 1.5) * 1.5, near: true } : { x: v.x, z: v.z };
   for (let k = 0; k < 8; k++) { const a = r(10 + k) * 6.283, d = by.near ? 2.2 + r(20 + k) * 0.8 : 1 + r(20 + k) * 4.2, x = by.x + Math.cos(a) * d, z = by.z + Math.sin(a) * d; if (!openGround(x, z)) continue; const m = Math.floor(r(3) * 4); return { ...at, x, z, ...(by.near ? { mode: 'sit', label: 'keeping the frog company' } : { mode: ['forage', 'sniff', 'sit', 'forage'][m], label: ['snuffling about while he visits', 'having a nose at everything', 'having a sit down', 'turning over leaves'][m] }) }; }
   return at;
 }
 // a hedgehog stands on the bank, not on the water, whatever he has gone to the pond for (unless it was to swim)
-export const onBank = (q) => { const dx = q.x - 9.2, dz = q.z + 8.6, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(9.2, 8.6), ux = d > 0.8 ? dx / d : -9.2 / h, uz = d > 0.8 ? dz / d : 8.6 / h, p = { x: 9.2 + ux * 4.8, z: -8.6 + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2, k = far ? { x: 9.2 - (9.2 / h) * 4.8, z: -8.6 + (8.6 / h) * 4.8 } : p; return { ...q, ...k }; };
+export const onBank = (q) => { const dx = q.x - MERE.x, dz = q.z - MERE.z, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(MERE.x, MERE.z), ux = d > 0.8 ? dx / d : -MERE.x / h, uz = d > 0.8 ? dz / d : -MERE.z / h, p = { x: MERE.x + ux * 4.8, z: MERE.z + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2 * K, k = far ? { x: MERE.x - (MERE.x / h) * 4.8, z: MERE.z - (MERE.z / h) * 4.8 } : p; return { ...q, ...k }; };
 // where he lives: the home that was made for him, or else the far place he has moved out to (worker/src/quillcamp.js). null is the old nest under the hedge
 export const quillLives = (q) => (q && q.stay && q.stay.state === 'settled' ? q.stay.home : q && q.camp && q.camp.home ? { x: r2(q.camp.x - 0.9), z: r2(q.camp.z - 0.6), name: 'a place of his own, far off', own: true } : null);
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -497,7 +503,7 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
   // once he lives on the island his den is the home that was made for him, and he potters about close to it
   const H = ctx.home && Number.isFinite(ctx.home.x) && Number.isFinite(ctx.home.z) ? ctx.home : null;
-  const [dx, dz] = H ? [H.x + 0.9, H.z + 0.6] : outsidePond(Math.cos(dAng) * 12.2, Math.sin(dAng) * 12.2);
+  const [dx, dz] = H ? [H.x + 0.9, H.z + 0.6] : outsidePond(Math.cos(dAng) * 12.2 * K, Math.sin(dAng) * 12.2 * K);
   const hour = new Date(t).getUTCHours();
   // now and then he sleeps out, at his other place (worker/src/quillcamp.js)
   { const D = ctx.doing; if (D && D.out && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: 'sleep', label: D.label, visiting: false, asleep: true, doing: D.kind }; }
@@ -516,7 +522,7 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   const STEP = 28000, leg = Math.floor(t / STEP);
   const ang0 = rnd(seed, 9002, 85) * Math.PI * 2;
   const a = ang0 + (Math.floor(t / (20 * MIN)) * 0.9) + Math.sin(leg * 0.7) * 0.5 + rnd(seed, leg * 60000, 82) * 0.5;
-  const r = H ? 1.6 + rnd(seed, leg * 60000, 83) * 2.4 : 10 + rnd(seed, leg * 60000, 83) * 3.2;
+  const r = H ? 1.6 + rnd(seed, leg * 60000, 83) * 2.4 : (10 + rnd(seed, leg * 60000, 83) * 3.2) * K;
   const spot = (b) => (H ? [H.x + Math.cos(b) * r, H.z + Math.sin(b) * r] : outsidePond(Math.cos(b) * r, Math.sin(b) * r)), bare = ([x, z]) => { const c = CAFE.local({ x, z }), q = clearSpot({ x, z }); return !(Math.abs(c.x) < CAFE.hw + 0.7 && Math.abs(c.z) < CAFE.hd + 0.7) && !inHome({ x, z }) && Math.hypot(q.x - x, q.z - z) < 0.05; };
   let [x, z] = spot(a); for (let k = 1; k <= 16 && !bare([x, z]); k++) [x, z] = spot(a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.12); // the hedge runs behind the cafe and the shed: he does not forage inside them
   const k = Math.floor(rnd(seed, leg * 60000, 84) * 6);
@@ -535,10 +541,10 @@ export function visitorAt(t, seed = 1337) {
   const start = slot * VISIT_SLOT + (8 + rnd(seed, die, 72) * 12) * MIN;
   const end = start + (quill ? 18 + rnd(seed, die, 73) * 12 : 40 + rnd(seed, die, 73) * 30) * MIN; // Quill has things of his own to be getting on with
   if (t < start || t >= end) return null;
-  const ang = rnd(seed, die, 74) * Math.PI * 2, rad = 3.5 + rnd(seed, die, 75) * 9;
+  const ang = rnd(seed, die, 74) * Math.PI * 2, rad = (3.5 + rnd(seed, die, 75) * 9) * K;
   let vx = Math.cos(ang) * rad, vz = Math.sin(ang) * rad;
-  if (Math.hypot(vx - 9.2, vz + 8.6) < 4.6) { vx = -vx; vz = -vz; } // not in the pond
-  if (slot >= AFRESH) for (let i = 0; i < 24; i++) { const a = rnd(seed, die, 400 + i) * Math.PI * 2, r = 4 + Math.sqrt(rnd(seed, die, 430 + i)) * 7.5, x = Math.cos(a) * r, z = Math.sin(a) * r, c = clearSpot({ x, z }); if (openGround(x, z) && Math.hypot(c.x - x, c.z - z) < 0.05) { vx = x; vz = z; break; } } // somewhere out in the open, and not in anybody's house
+  if (Math.hypot(vx - MERE.x, vz - MERE.z) < 4.6) { vx = -vx; vz = -vz; } // not in the pond
+  if (slot >= AFRESH) for (let i = 0; i < 24; i++) { const a = rnd(seed, die, 400 + i) * Math.PI * 2, r = (4 + Math.sqrt(rnd(seed, die, 430 + i)) * 7.5) * K, x = Math.cos(a) * r, z = Math.sin(a) * r, c = clearSpot({ x, z }); if (openGround(x, z) && Math.hypot(c.x - x, c.z - z) < 0.05) { vx = x; vz = z; break; } } // somewhere out in the open, and not in anybody's house
   const who = daylight(start) > 0.4 ? BY_DAY : BY_NIGHT;
   return { id: `v${slot}`, kind: quill ? 'hedgehog' : who[Math.floor(rnd(seed, die, 76) * who.length)], x: vx, z: vz, start, end };
 }
@@ -710,7 +716,7 @@ function stepNeeds(s, act, a, b) {
 
 function walkSeg(from, to, start) {
   // out past the ground he has worn flat it is rough going: thick grass, roots, stones
-  let rough = 0; for (let i = 0; i <= 8; i++) if (Math.hypot(from.x + (to.x - from.x) * i / 8, from.z + (to.z - from.z) * i / 8) > 15.5) rough += 1 / 9;
+  let rough = 0; for (let i = 0; i <= 8; i++) if (Math.hypot(from.x + (to.x - from.x) * i / 8, from.z + (to.z - from.z) * i / 8) > 15.5 * K) rough += 1 / 9;
   if (ashore(from)) rough = 0.35; // black rock and loose sand: slow, but nowhere is it far
   const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough));
   return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to } };
@@ -780,10 +786,10 @@ function roundShed(a, b) {
   return best ? [...best.mid, b] : [b];
 }
 // some places are a thing, and he stands beside it to use it: at the long side of the old log, and on the near side of the berry bush
-const BESIDE = { log: { x: 12.69, z: -1.74 }, berrybush: { x: 9.1, z: 5.2 } };
-const TOP = { hill: { x: 10.85, z: 1.81 } }; // looking out from the hill is done from the top of it
+const BESIDE = { log: wide(12.69, -1.74), berrybush: wide(9.1, 5.2) };
+const TOP = { hill: wide(10.85, 1.81) }; // looking out from the hill is done from the top of it
 export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
-const LUMPS = [{ x: 12, z: -3, r: 1.42 }, { x: 10.5, z: 6, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
+const LUMPS = [{ x: PLACES.log.x, z: PLACES.log.z, r: 1.42 }, { x: PLACES.berrybush.x, z: PLACES.berrybush.z, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
   ...[-1, 1].map((s) => ({ ...CAFE.w(s * 2.65, CAFE.hd + 1.33), r: 1.32, open: CAFE.w(s * 2.8, CAFE.hd + 3.15) }))]; // the last two are the tables and stools in front of the cafe
 // walls he has put up himself: he goes round those too
 let WALLS = [], MADE = []; // and round what he has made, unless that is what he is going to
@@ -864,7 +870,7 @@ function reach() {
 export function slimSpot(p) {
   const good = (q) => reach()[cellAt(q)] === 1 && GROWN_SLIM.every((c) => (c.x - q.x) ** 2 + (c.z - q.z) ** 2 >= c.r * c.r);
   if (ashore(p) || inHome(p) || inCafe(p, 0) || Math.hypot(p.x, p.z) > ISLAND_RADIUS || good(p) || GROWN_SLIM.every((c) => dist(c, p) >= c.r + 0.3)) return p;
-  const out = Math.max(13.9, Math.hypot(p.x, p.z) + 0.5); // and from the hedge he is not sent out to the far side of it
+  const out = Math.max(13.9 * K, Math.hypot(p.x, p.z) + 0.5); // and from the hedge he is not sent out to the far side of it
   for (let r = 0.1; r < 4; r += 0.1) for (let k = 0; k < 24; k++) { const q = { x: p.x + Math.cos(k * 0.2618) * r, z: p.z + Math.sin(k * 0.2618) * r }; if (Math.hypot(q.x, q.z) <= out && good(q)) return q; } return p;
 }
 function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && dist(spotOf(i), c) < c.r) g[i] = v; } }
@@ -967,7 +973,7 @@ function buildAct(s, intent, cap = Infinity) {
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
   // only swimming and working in the water happen out in the pond: to look round it, sit or think, he is on the bank
-  const POOL = { x: 9.2, z: -8.6 }, bank = () => { const d = dist(at, POOL); return onBank(d > 0.8 ? { x: POOL.x + (at.x - POOL.x) / d, z: POOL.z + (at.z - POOL.z) / d } : { ...POOL }); };
+  const POOL = MERE, bank = () => { const d = dist(at, POOL); return onBank(d > 0.8 ? { x: POOL.x + (at.x - POOL.x) / d, z: POOL.z + (at.z - POOL.z) / d } : { ...POOL }); };
   if (['wait', 'think'].includes(intent.a) && dist(at, POOL) < 4) addWalk(bank());
 
   if (intent.a === 'use') {
@@ -1019,7 +1025,7 @@ function buildAct(s, intent, cap = Infinity) {
   } else if (intent.a === 'explore') {
     // a long walk: out to where the ground he knows stops, a pause, then on
     const to = wayOut(intent.dir, at), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
-    if (dist(at, to) > 9 && !ashore(at)) { addWalk(openSpot({ x: to.x * 14.6 / r, z: to.z * 14.6 / r })); look(1, 'stopping to look at the ground ahead'); }
+    if (dist(at, to) > 9 * K && !ashore(at)) { addWalk(openSpot({ x: to.x * 14.6 * K / r, z: to.z * 14.6 * K / r })); look(1, 'stopping to look at the ground ahead'); }
     addWalk(openSpot(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 })));
     addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
     addDo({ ms: 15000, extra: { use: 'look', doing: 'looking back the way he came', cooldownKey: `stray:${intent.dir}`, cooldownMs: 6 * DAY } }); addDo({ ms: 10000, extra: { use: 'look', doing: 'looking back the way he came', cooldownKey: 'stray', cooldownMs: 5 * HOUR } });
@@ -1031,7 +1037,7 @@ function buildAct(s, intent, cap = Infinity) {
     // a real wander: off one way, a pause to look at something, then on another way. Not round and round the same spot
     const a = ACTIONS.wander, stops = 4, share = Object.fromEntries(Object.entries(a.restores).map(([k, v]) => [k, v / stops])); let way = rnd(s.seed, t, 7) * Math.PI * 2;
     for (let i = 0; i < stops; i++) {
-      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, c = midOf(at), edge = c.r - 10, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
+      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, c = midOf(at), edge = 14 * K, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
       if (off(to) > (c === ISLE ? 10 : edge) && off(to) > r) { way = Math.atan2(c.z - at.z, c.x - at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
       addWalk(openSpot(clampIsland(to)));
       addDo({ ms: (a.minutes * MIN) / stops, extra: { use: 'wander', doing: a.doing, restores: share, ...(i === stops - 1 ? { cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } : {}) } });
@@ -1365,7 +1371,7 @@ export function huntAt(seg, now, seed) {
 // He rummages under the weed, whatever was hiding there bolts, and he goes after one of them. Sometimes he gets it and sometimes it is
 // under the lily pads and gone. All of it follows from the clock, so everyone watching sees the same chase.
 export const CHASE_MS = 24000;
-const IN_WATER = 2.3, WATER = { x: 9.2, z: -8.6, r: 2.95 }; // the pond's middle, and how far out a tadpole will go (terrain.js)
+const IN_WATER = 2.3, WATER = { ...MERE, r: 2.95 }; // the pond's middle, and how far out a tadpole will go (terrain.js)
 const POND_MID = (() => { const p = PLACES.shallows, d = Math.hypot(WATER.x - p.x, WATER.z - p.z) || 1; return { x: p.x + ((WATER.x - p.x) / d) * 1.5, z: p.z + ((WATER.z - p.z) / d) * 1.5 }; })();
 // how likely a pounce is to land: better with practice at hunting or water, better still with something of his own to catch them in
 export function pondOdds(s) {

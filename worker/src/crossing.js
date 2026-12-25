@@ -1,13 +1,14 @@
 // The sea, what lies over it, and how anybody gets there. Nobody tells him that there is other land. What there is to go by comes about by itself: a thing on the tide line that
 // does not belong here, a low grey line on the clearest of days, a word let fall by somebody who has been further than he has. What he goes on is up to him, and so is whether it holds together.
 // The water runs from the far side toward this one. That is why things wash up here, why a poor go always brings him home again, and why he can never be stuck over there.
+import { wide } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { nearWater } from '../../docs/terrain.js';
 import { atSea } from './salt.js';
 import { wetOf } from './weathering.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the)\s+/i, ''), the = (n) => (/^(the|my|his)\b/i.test(n || '') ? n : `the ${bare(n)}`);
 // where a thing that floats is pulled up out of the reach of the water, on either side, and the bank of the pond
-export const LANDING = { home: { x: 21.4, z: 6.4 }, isle: { x: 71.4, z: 17.6 }, pond: { x: 9.6, z: -3.95 } };
+export const LANDING = { home: wide(21.4, 6.4), isle: { x: 71.4, z: 17.6 }, pond: wide(9.6, -3.95) };
 const MARKS = ['pumice', 'gourd', 'cut-cane']; // what washes up from over there (happenings.js)
 
 // ---------- what he goes on ----------
@@ -98,7 +99,7 @@ export const TOLD = {
 export function legsFor(how, s, from) {
   const on = s.swim ? 'swimming out through the waves' : `out on the water, on ${the(s.name)}`, S = life.PLACES.shore;
   if (how === 'over') return { over: true, after: 'standing on black sand, looking', legs: [{ x: 47, z: r2((from.z + 15.3) / 2), minutes: 13, doing: on }, { x: 69.6, z: 15, minutes: 13, doing: 'a long way out on the water, with something dark ahead' }, { x: life.PLACES.blackshore.x, z: life.PLACES.blackshore.z, minutes: 1, swim: s.swim, doing: 'coming in to land' }] };
-  if (how === 'home') { const swim = !s.craft && !s.name; return { over: false, after: 'getting his breath back on the grey stones', legs: [{ x: 47, z: r2((from.z + S.z) / 2), minutes: swim ? 16 : 10, swim, doing: swim ? 'going with the water, floating mostly, swimming a little' : `on the water, going home on ${the(s.name)}` }, { x: 23.4, z: 5, minutes: swim ? 16 : 10, swim, doing: swim ? 'going with the water, with grey stones ahead' : 'on the water, with grey stones ahead' }, { x: S.x, z: S.z, minutes: 1, swim, doing: 'coming in to land' }] }; }
+  if (how === 'home') { const swim = !s.craft && !s.name; return { over: false, after: 'getting his breath back on the grey stones', legs: [{ x: 47, z: r2((from.z + S.z) / 2), minutes: swim ? 16 : 10, swim, doing: swim ? 'going with the water, floating mostly, swimming a little' : `on the water, going home on ${the(s.name)}` }, { ...wide(23.4, 5), minutes: swim ? 16 : 10, swim, doing: swim ? 'going with the water, with grey stones ahead' : 'on the water, with grey stones ahead' }, { x: S.x, z: S.z, minutes: 1, swim, doing: 'coming in to land' }] }; }
   const d = FAR[how], a = Math.atan2(0.21, 0.98), wet = WET.includes(how), out = { x: r2(from.x + Math.cos(a) * d), z: r2(from.z + Math.sin(a) * d) };
   return { over: false, after: wet ? 'lying on the stones, getting his breath back' : 'sitting on the stones, looking at the water', legs: [{ ...out, minutes: Math.max(2, d * 0.55), swim: s.swim, doing: on }, { x: S.x, z: r2(S.z + 1.2), minutes: Math.max(2, d * 0.4), swim: wet, doing: wet ? 'swimming in to the shore' : 'being carried back in to the shore' }] };
 }

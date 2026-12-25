@@ -1,6 +1,7 @@
 // Somebody besides Quill. A creature that has got to know him comes by of its own accord now and then, on top of the times when chance brings it: seldom at first, and
 // oftener the better it knows him. It comes over to where he is, and once it is used to him it keeps by him. Nobody tells him that it will, and it never comes in the middle of
 // a visit from somebody else. While it is here it is sim.stray, so the page, the talk and the greeting all find it where they find the crab (stray.js).
+import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { owlAt } from '../../docs/owl.js';
 import { here as heronHere } from './heron.js';
@@ -28,7 +29,7 @@ export function friendStep(sim0, m, now, rnd = Math.random) {
     const d = d2(S, p); if (!S.friend || now >= S.end || bondOf(m, S.kind) < FAMILIAR || p.sleeping || p.mode === 'walk' || p.use === 'greet' || life.ashore(p) || d < 4.5 || d > 16) return { sim, m };
     const k = Math.min(1, 5 / d), at = nearHim(k < 1 ? { x: S.x + (p.x - S.x) * k, z: S.z + (p.z - S.z) * k } : p, rnd, k < 1 ? 0.2 : 1.6, k < 1 ? 1.5 : 3); return at && d2(at, p) < d ? { sim: { ...sim, stray: { ...S, ...at } }, m } : { sim, m };
   }
-  if (!m.started || p.sleeping || p.mode === 'walk' || life.ashore(p) || life.atSail(sim) || Math.hypot(p.x, p.z) > 15 || heronHere(m, now) || ['storm', 'snow'].includes((m.weather || {}).kind) || now - ((m.friends || {}).last || 0) < APART) return { sim, m };
+  if (!m.started || p.sleeping || p.mode === 'walk' || life.ashore(p) || life.atSail(sim) || Math.hypot(p.x, p.z) > 15 * K || heronHere(m, now) || ['storm', 'snow'].includes((m.weather || {}).kind) || now - ((m.friends || {}).last || 0) < APART) return { sim, m };
   const c = { wet: ['rain', 'drizzle'].includes((m.weather || {}).kind), light: life.daylight(now), owl: !!owlAt(now, seed, m.trees || {}) }, indoors = life.inHome(p) || life.inCafe(p, 0);
   const can = Object.keys(FRIENDS).filter((k) => { const r = (m.folk || {})[k]; return r && r.visits && now - (r.last || 0) >= gapOf(r.bond || 0) && FRIENDS[k].likes(c) && (!indoors || r.bond >= FAMILIAR); });
   if (!can.length || rnd() > 0.03) return { sim, m };

@@ -1,5 +1,6 @@
 // What Quill does with himself. He picks one thing at a time from what a hedgehog could really do just then; his body goes and does it, the
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
+import { K } from '../../docs/widen.js';
 import { dropAt } from './happenings.js';
 import { COUNTED, countUp, toCount, settleCount } from './counts.js';
 import { work, readIdea, STUFF, isHunt } from './quillhome.js';
@@ -105,7 +106,7 @@ export function begin(q, kind, sim, now, rnd = Math.random, m = null) {
   const d = DEEDS[kind]; if (!d) return q; if (d.camp || d.out) q = found(q, now, rnd); const den = life.quillDen(sim.seed || 1337, life.quillLives(q));
   const been = (q.did || []).slice(-3).map((x) => x.where), told = kind === 'trip' && wanted(q, now), opts = told ? [told] : d.at.filter((a) => !been.includes(a)), count = kind === 'count' ? toCount(q) : null, where0 = count ? COUNTED[count].where : pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
   const text = d.plan ? (q.plan || {}).text : d.own ? q.own : null, mine = d.nose && m ? pick(made(m), rnd) : null, F = where0 === 'fire' && (sim.fireAt || null), G = kind === 'gather' ? gatherAt(q) : null, where = G ? G.where : text ? spotOf(text) : mine ? near(mine) : where0;
-  let p = F ? F : mine ? mine : where === 'camp' ? q.camp : where === 'den' ? den : where === 'hedge' ? (q.camp && q.camp.home && !(q.stay && q.stay.state === 'settled') ? { x: den.x + Math.cos(a) * 2.5, z: den.z + Math.sin(a) * 2.5 } : { x: Math.cos(a) * 12.6, z: Math.sin(a) * 12.6 }) : life.PLACES[where]; const r = where === 'den' ? 0.5 : where === 'camp' ? (d.out ? 0 : 1.5) : 1.2 + rnd() * 1.2;
+  let p = F ? F : mine ? mine : where === 'camp' ? q.camp : where === 'den' ? den : where === 'hedge' ? (q.camp && q.camp.home && !(q.stay && q.stay.state === 'settled') ? { x: den.x + Math.cos(a) * 2.5, z: den.z + Math.sin(a) * 2.5 } : { x: Math.cos(a) * 12.6 * K, z: Math.sin(a) * 12.6 * K }) : life.PLACES[where]; const r = where === 'den' ? 0.5 : where === 'camp' ? (d.out ? 0 : 1.5) : 1.2 + rnd() * 1.2;
   p = life.clearSpot({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
   const until = d.out ? untilLight(now, now + d.min * MIN * (0.8 + rnd() * 0.5)) : now + d.min * MIN * (0.8 + rnd() * 0.5);
   return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: life.FAR_DEEDS.includes(kind) ? roundVisits(q, now, until, sim.seed || 1337, d.out) : until, mode: d.mode, ...(d.out ? { out: true } : {}), label: count ? `counting the ${count}` : G ? `looking for ${G.word}, for something he means to make` : kind === 'make' && q.making ? `trying to make ${q.making.name}` : d.say, ...(kind === 'fetch' ? nextLoad(q, life.quillDen(sim.seed || 1337)) : {}), ...(count ? { count } : {}), ...(text ? { text } : {}), ...(mine ? { on: mine.id, name: mine.name } : {}) }, ...(d.own ? { own: null } : {}) };
