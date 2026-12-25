@@ -1,4 +1,4 @@
-import { onBed } from './bedding.js?v=20261221zzzzzzzzzl';
+import { onBed } from './bedding.js?v=20261221zzzzzzzzzm';
 import * as THREE from 'three';
 import { makeFrog } from './frog.js?v=20261221zzzzzzzzzm';
 import * as life from './life.js?v=20261221zzzzzzzzzm';
