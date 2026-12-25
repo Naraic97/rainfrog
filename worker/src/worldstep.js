@@ -41,6 +41,7 @@ import { hearStep } from './hearing.js';
 import { projectStep } from './projects.js';
 import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
+import { nettleStep } from './nettles.js';
 import { thirstStep, rainIn } from './fresh.js';
 import { fishStep } from './fish.js';
 import { nervesStep } from './nerves.js';
@@ -79,6 +80,7 @@ export const SYSTEMS = [
   ['trees', (sim, m, now) => growStep(m, now)],
   ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
   ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
+  ['toothed plants', (sim, m, now, o) => nettleStep(sim, m, now, o.rnd)],
   ['clay', (sim, m, now) => clayStep(sim, m, now)],
   ['mud', (sim, m, now) => mudStep(sim, m, now)],
   ['thatch', (sim, m, now) => thatchStep(sim, m, now)],

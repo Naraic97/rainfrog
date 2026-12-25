@@ -6,6 +6,8 @@ const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43
 export function overhand(u, s) { const t = mix(-1.99, 1.99, u), x = t ** 3 - 3 * t, y = t ** 4 - 4 * t * t, z = t ** 5 / 5 - 2 * t; return [x * 0.3 * s, z * 0.17 * s, (y + 1.6) * 0.2 * s]; }
 // colours: green and wet, half dried, and dry
 const SKIN = { vine: ['#567a3e', '#8a8146', '#8c6c47'], cord: ['#a8905c', '#b9a26c', '#c4b081'], fibre: ['#b7a878', '#cbbd92', '#d8cba6'], thong: ['#5f3f29', '#7a5334', '#8a603d'], hide: ['#a58f6b', '#c2ad85', '#d3bf96'], grass: ['#7f8f4a', '#b3a25c', '#c4ac68'] };
+// cord and thread keep the colour of what they were made from
+const FROM = { nettle: ['#b9b98a', '#cfc9a4', '#d9d3b4'], flax: ['#c4b582', '#d2c492', '#ddcf9f'], hemp: ['#9c9465', '#b3a676', '#c2b283'], bark: ['#46301f', '#573a26', '#66462f'], vine: ['#66783f', '#7d8146', '#8d8a4c'], fur: ['#8a6f55', '#9b8066', '#ab9076'], hide: ['#a58f6b', '#c2ad85', '#d3bf96'], leather: ['#5f3f29', '#6e4a2f', '#7a5334'], reed: ['#8f9450', '#b3a45c', '#c9b26a'], grass: ['#7f8f4a', '#a09a55', '#b3a25c'] };
 // what each kind of wood is like to look at: [thickness, bark, cut end, how rough]
 const BARK = { hazel: [0.034, '#8a6a48', '#dcc394', 0.05], oak: [0.05, '#54402f', '#c9a878', 0.22], willow: [0.032, '#d3c493', '#efe3bd', 0.04], birch: [0.037, '#e4dfd2', '#dcc9a0', 0.05], pine: [0.041, '#8c5b43', '#e2bd80', 0.16], ash: [0.036, '#8f9088', '#e6d8b4', 0.05] };
 // one stick off one kind of tree, lying along x. s: which one it is, so that the same stick looks the same whatever lies beside it
@@ -20,8 +22,8 @@ function treeStick(THREE, kind, len, s, { shadeIt, branch }) {
   return { h, r };
 }
 export function buildRope(THREE, R, { lump, shadeIt, branch } = {}) {
-  const g = new THREE.Group(), K = SKIN[R.k] ? R.k : 'vine', dry = clamp(R.dry ?? 0.5, 0, 1), c0 = new THREE.Color(SKIN[K][dry < 0.5 ? 0 : 1]), c1 = new THREE.Color(SKIN[K][dry < 0.5 ? 1 : 2]), skin = c0.clone().lerp(c1, dry < 0.5 ? dry * 2 : dry * 2 - 1), V = (p) => new THREE.Vector3(...p);
-  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: K === 'vine' && dry < 0.3 ? 0.6 : 0.9, vertexColors: true, side: THREE.DoubleSide, ...o }), rad = { vine: 0.021, cord: 0.018, fibre: 0.0045, thong: 0.018, hide: 0.02, grass: 0.009 }[K];
+  const g = new THREE.Group(), K = SKIN[R.k] ? R.k : 'vine', dry = clamp(R.dry ?? 0.5, 0, 1), S3 = FROM[R.of] || SKIN[K], c0 = new THREE.Color(S3[dry < 0.5 ? 0 : 1]), c1 = new THREE.Color(S3[dry < 0.5 ? 1 : 2]), skin = c0.clone().lerp(c1, dry < 0.5 ? dry * 2 : dry * 2 - 1), V = (p) => new THREE.Vector3(...p);
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: K === 'vine' && dry < 0.3 ? 0.6 : 0.9, vertexColors: true, side: THREE.DoubleSide, ...o }), rad = { vine: 0.021, cord: 0.018, fibre: 0.0045, thong: 0.018, hide: 0.02, grass: 0.009 }[K] * (R.of === 'fur' && R.thin ? 0.75 : R.thin ? 0.5 : 1);
   // one strand along a line of points: thick or thin, a little uneven, with joints in it if it grew. Its skin wrinkles as it dries
   function strand(pts, r, { color = skin, s = 1, flat = 1, taper = 0, twist = 0, knots = K === 'vine' } = {}) {
     const curve = new THREE.CatmullRomCurve3(pts.map(V), false, 'centripetal'), len = curve.getLength(), N = Math.min(420, Math.max(16, Math.round(len / 0.014))), Q = 8, fr = curve.computeFrenetFrames(N, false), P = curve.getSpacedPoints(N), pos = [], col = [], idx = [], q = new THREE.Color(), n = new THREE.Vector3();
@@ -89,4 +91,4 @@ export function buildRope(THREE, R, { lump, shadeIt, branch } = {}) {
   }
   return g;
 }
-export const cleanRope = (R) => (!R || typeof R !== 'object' ? null : { k: SKIN[R.k] ? R.k : 'vine', n: clamp(Math.round(Number(R.n)) || 1, 1, 12), dry: clamp(Number(R.dry) || 0, 0, 1), ...(['tight', 'loose', 'open'].includes(R.knot) ? { knot: R.knot } : {}), ...(R.split ? { split: true } : {}), ...(['cross', 'bundle', 'loop', 'pile', 'reeds', 'tangle'].includes(R.as) ? { as: R.as } : {}), ...(Array.isArray(R.woods) ? { woods: R.woods.filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 12) } : {}), ...(Array.isArray(R.kinds) && R.kinds.length && R.kinds.every((k) => Object.hasOwn(BARK, k)) ? { kinds: R.kinds.slice(0, 12) } : {}) });
+export const cleanRope = (R) => (!R || typeof R !== 'object' ? null : { k: SKIN[R.k] ? R.k : 'vine', n: clamp(Math.round(Number(R.n)) || 1, 1, 12), dry: clamp(Number(R.dry) || 0, 0, 1), ...(['tight', 'loose', 'open'].includes(R.knot) ? { knot: R.knot } : {}), ...(FROM[R.of] ? { of: R.of } : {}), ...(R.thin ? { thin: true } : {}), ...(R.split ? { split: true } : {}), ...(['cross', 'bundle', 'loop', 'pile', 'reeds', 'tangle'].includes(R.as) ? { as: R.as } : {}), ...(Array.isArray(R.woods) ? { woods: R.woods.filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 12) } : {}), ...(Array.isArray(R.kinds) && R.kinds.length && R.kinds.every((k) => Object.hasOwn(BARK, k)) ? { kinds: R.kinds.slice(0, 12) } : {}) });

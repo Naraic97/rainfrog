@@ -2,6 +2,7 @@
 // There is no recipe list. The island decides from what the things are like (props.js) and where he is, so a bow, a snare
 // or a better cord are not steps anyone wrote; they are only things that can happen if the materials and the idea are right.
 // This file is pure: it builds the question for the judge, reads the answer, checks it and applies it to his pack.
+import { roomOf } from './sewing.js';
 import * as minerals from './minerals.js';
 import { already } from './remember.js';
 import { TRAITS, cleanTraits, traitsOf } from './props.js';
@@ -89,7 +90,7 @@ export function canTry(m, req, now) {
 // the question for the judge
 export function judgePrompt(m, items, intent, ctx) {
   const used = new Set(items.map((i) => i.id));
-  const space = MAX_PACK - (m.pack || []).length + items.length;
+  const space = roomOf(m) - (m.pack || []).length + items.length;
   const past = (m.tries || []).filter((t) => items.some((i) => (t.names || []).some((n) => n && String(i.name).toLowerCase().includes(String(n).toLowerCase().replace(/^an? /, '')))) || (t.intent && intent && t.intent.toLowerCase().split(/\W+/).some((w) => w.length > 4 && intent.toLowerCase().includes(w)))).slice(-5);
   const system = [
     'You are the island: its physics and its chance. A small rain frog with two hands and nothing else, living in the stone age, tries to work some things from his pack. You decide, honestly and plainly, what happens.',
@@ -204,7 +205,7 @@ export function applyTry(m, req, items, verdict, now) {
   const made = [];
   for (const it0 of verdict.items) {
     const it = softenClay(it0, items, `${req.intent} ${verdict.what}`);
-    if (pack.length >= MAX_PACK) break;
+    if (pack.length >= roomOf({ pack })) break;
     const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
     { const w = [...new Set((items || []).map((i) => i.wood).filter(Boolean))]; if (it0.wood) item.wood = it0.wood; else if (w.length === 1 && !/\b(ash(?:es)?|charcoal|powder)\b/i.test(item.name)) item.wood = w[0]; }
     { const lots = (items || []).filter((i) => Array.isArray(i.woods) && verdict.usedUp.includes(i.id)); if (lots.length === 1 && /\bsticks\b/i.test(item.name) && !/\b(small|short|split|handful)\b/i.test(item.name)) item.woods = lots[0].woods; } // two sticks tied together are still the two they were

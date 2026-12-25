@@ -67,7 +67,7 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
     const can = BIG.map(([id, f]) => [id, f(sim, m, now)]).filter(([, t]) => t), left = can.filter(([id]) => !bigs.includes(id)), from = left.length ? left : can, pick = from[Math.floor(rnd() * from.length)]; if (pick) { bigAt = now; bigs = [...bigs, pick[0]].slice(-(BIG.length - 2)); add(`big:${pick[0]}`, 'big', 27, pick[1]); say('went very still for a while, and looked at nothing', null); }
   }
   // ---- wearing off: faster asleep, soaking, in company, by a fire, at home or listening to something, and slower out alone in the dark ----
-  const ease = (p.sleeping ? 2.1 : 1) * (['soak', 'swim'].includes(p.mode) ? 2.2 : 1) * (withQ ? 1.8 : 1) * (fire ? 1.5 : 1) * (home ? 1.35 : 1) * (p.use === 'listen' ? 1.35 : 1) * (dark && !under && !withQ && !fire ? 0.7 : 1);
+  const ease = (p.sleeping ? 2.1 : 1) * (['soak', 'swim'].includes(p.mode) ? 2.2 : 1) * (withQ ? 1.8 : 1) * (fire ? 1.5 : 1) * (home ? 1.35 : 1) * (p.use === 'listen' ? 1.35 : 1) * (dark && !under && !withQ && !fire ? 0.7 : 1) * (m.calm && now < m.calm.until ? 1.6 : 1);
   jolts = jolts.map((j) => ({ ...j, w: r2(j.w * 0.5 ** ((dt / (HALF[j.kind] || 1)) * ease)) })).filter((j) => j.w > 1);
   // ---- what goes on pressing for as long as it is so ----
   const lack = (v, k, from = 40) => (Number.isFinite(v) ? Math.max(0, (from - v) / from) * k : 0), press = [];

@@ -2089,7 +2089,7 @@ test('twisting plant fibre: mostly a length of cord, sometimes it frays; cord th
   const vine = { id: 'p1', name: 'a handful of long vines', note: '', at: 1, uses: 0 };
   const a = cordage.twist({ pack: [vine], packNext: 2 }, T0, 0.1);
   assert.equal(a.outcome, 'cord');
-  assert.ok(a.pack.some((p) => /twisted cord/.test(p.name)) && !a.pack.some((p) => p.id === 'p1'));
+  assert.ok(a.pack.some((p) => /twisted vine cord/.test(p.name)) && !a.pack.some((p) => p.id === 'p1'));
   const b = cordage.twist({ pack: [vine], packNext: 2 }, T0, 0.95);
   assert.equal(b.outcome, 'frayed');
   assert.equal(b.pack.length, 0);
@@ -2103,7 +2103,7 @@ test('twisting plant fibre: mostly a length of cord, sometimes it frays; cord th
   const real = Math.random; Math.random = () => 0.1;
   try {
     const r = await brain.think(life.initialState(T0), { ...brain.emptyMind(), pack: [vine], packNext: 2 }, T0, 0, {}, env());
-    assert.ok(r.m.pack.some((p) => /twisted cord/.test(p.name)));
+    assert.ok(r.m.pack.some((p) => /twisted vine cord/.test(p.name)));
     assert.ok(brain.materialsOf(r.m).includes('cord'), 'cord is now something he can build with');
   } finally { Math.random = real; }
 });
@@ -5100,4 +5100,46 @@ test('a book he has put down is not on the cafe screen, and a page from the scre
   const { screenOf, openOf } = await import('../docs/readfx.js'), book = { at: 5, title: 'Just So Stories, by X', reading: true, book: { far: 61 }, extract: 'x' }, page = { at: 9, title: 'Tortoise', topic: 'wikipedia: Tortoise', extract: 'Tortoises are' }, reading = [{ title: 'Just So Stories', far: 61 }];
   assert.equal(screenOf(book), null); assert.equal(screenOf(page), page); assert.equal(screenOf(null), null);
   assert.equal(openOf({ browsing: book, reading }), book); const o = openOf({ browsing: page, reading }); assert.equal(o.title, 'Just So Stories'); assert.equal(o.book.far, 61); assert.equal(o.extract, ''); assert.equal(openOf({}).title, 'a book');
+});
+test('nettles sting bare skin, and a cover, an edge at the foot or a hard grip gets them', async () => {
+  const N = await import('./src/nettles.js'), I = await import('./src/injuries.js'), D = await import('../docs/nettles.js'), m = { ...brain.emptyMind(T0), started: T0 }, leaf = { id: 'p2', name: 'a scrap of leather' }, flake = { id: 'p3', name: 'a sharp flint flake' };
+  const bare = N.pick(m, 'nettles', [], T0, () => 0.5); assert.equal(bare.item, undefined); assert.equal(I.hurtsOf(bare.m)[0].kind, 'sting'); assert.match(I.hurtLines(bare.m)[0], /white lumps that burn and itch/); assert.match(I.hurtsPublic(bare.m).now[0].text, /a sting on his (left|right) hand/);
+  assert.equal(N.pick(m, 'pull the nettles with the leather round my hand', [leaf], T0).item.nettle, 1); assert.equal(I.hurtsOf(N.pick(m, 'pull the nettles with the leather round my hand', [leaf], T0).m).length, 0);
+  assert.ok(N.pick(m, 'cut the nettles at the foot', [flake], T0, () => 0.1).item); assert.ok(N.pick(m, 'grip the nettles hard at the root', [], T0, () => 0.1).item); assert.equal(N.pick(m, 'grip the nettles hard at the root', [], T0, () => 0.9).item, undefined);
+  const cut = N.pick(m, 'pull the nettles with the leather round my hand', [leaf], T0).m; assert.equal(D.nettlesUp(cut.nettleCuts, T0), 19); assert.equal(D.nettlesUp(cut.nettleCuts, T0 + 61 * 3600_000), 24);
+  // it goes off by itself in a few hours, and a dock leaf helps more than water does
+  let s = { ...life.initialState(T0, 1337), act: null, queue: [] }, h = bare.m; for (let i = 1; i <= 6 * 12; i++) h = I.hurtStep(s, h, T0 + i * 300_000, () => 0.99).m; assert.equal(I.hurtsOf(h).length, 0);
+  const rub = I.tend(bare.m, { intent: 'to rub the dock leaf on the sting' }, [{ id: 'p9', name: 'a broad dock leaf' }], { x: 0, z: 0 }), moss = I.tend(bare.m, { intent: 'to press the moss on the sting' }, [{ id: 'p9', name: 'some moss' }], { x: 0, z: 0 }); assert.ok(rub.hurts[0].deep < moss.hurts[0].deep); assert.deepEqual(rub.used, ['p9']);
+  // walking into them, once, and not again and again
+  const at = { ...s, pos: { x: D.PATCH.x, z: D.PATCH.z } }; const one = N.nettleStep(at, m, T0, () => 0); assert.equal(I.hurtsOf(one.m)[0].part, 'leg'); assert.ok(one.m.nettleSeen); assert.equal(I.hurtsOf(N.nettleStep(at, one.m, T0 + 60_000, () => 0).m).length, 1); assert.match(N.nettleLines(at, one.m, T0).join(' '), /burned your skin/);
+  assert.ok(!/thread|fibre|tea|cook|dry/i.test(N.nettleLines(at, one.m, T0).join(' ')));
+  assert.equal(N.picking({ intent: 'to pull up the nettles', on: ['nettles'] }), true); assert.equal(N.picking({ intent: 'to strip the nettles' }, [{ nettle: 1 }]), false);
+});
+test('nettle stalks give fibre and tops, and the tops in hot water settle him', async () => {
+  const N = await import('./src/nettles.js'), F = await import('./src/fresh.js'), S = await import('./src/salt.js'), m = { ...brain.emptyMind(T0), started: T0, warm: 40, nerves: { v: 60, jolts: [{ id: 'owl', kind: 'fright', w: 30, at: T0, what: 'x' }] }, fires: [{ id: 'f1', x: 0, z: 0, state: 'flames', fuel: 3 }] }, sim = { ...life.initialState(T0, 1337), needs: { rest: 50, comfort: 50 } }, p = { x: 1, z: 0 };
+  const bunch = { id: 'p1', name: 'a bunch of nettles', nettle: 1, wet: 75 }, flake = { id: 'p3', name: 'a sharp flint flake' }, go = (intent, items, o = {}, r = () => 0.9) => N.work({ ...m, ...o }, sim, { intent }, items, [], p, T0, 4, r);
+  const a = go('to scrape the stalks with the flint for their fibres', [bunch, flake]); assert.deepEqual(a.made.map((x) => x.name), ['some fine nettle fibres', 'a handful of nettle tops']); assert.deepEqual(a.used, ['p1']);
+  assert.equal(go('to crush and peel the stalks', [bunch]).made[0].name, 'some rough nettle fibres'); assert.ok(go('to pick the tops off', [bunch], {}, () => 0.1).stung.hurts.length); assert.ok(!go('to pick the tops off', [{ ...bunch, wet: 10 }], {}, () => 0.1).stung);
+  const cup = S.dress({ id: 'p5' }, { pot: 'stone cup', model: null, fresh: true, water: 100, salt: 0, at: T0 }), tops = { id: 'p4', name: 'a handful of nettle tops', tops: 1, wet: 70 };
+  assert.match(go('to make tea', [cup, tops], { fires: [] }).fact, /stayed as it was/); const t = go('to steep the leaves in the hot water', [cup, tops]), tea = t.edit.p5; assert.equal(tea.name, 'a stone cup of nettle tea'); assert.deepEqual(t.used, ['p4']); assert.ok(F.isFresh(tea));
+  const d = go('to drink the tea', [tea]), needs = { rest: 50 }, after = N.drank(m, needs, T0, d.soothe); assert.ok(d.comfort >= 15 && after.warm > 55 && after.nerves.v < 40 && needs.rest > 50 && after.calm.until > T0); assert.ok(go('to drink it all', [tea], { teaAt: T0 - 60_000 }).comfort < d.comfort / 2);
+  assert.equal(N.work(m, sim, { intent: 'to drink all of it' }, [tea], [], p, T0).edit.p5.name, 'stone cup'); assert.match(N.work(m, sim, { intent: 'to drink it' }, [tea], [], p, T0 + 3 * 3600_000).fact, /cold/);
+});
+test('thread can be made of many things, and each says what it came from', async () => {
+  const T = await import('./src/thread.js'), C = await import('./src/cordage.js'), R = await import('./src/ropes.js'), m = { pack: [], packNext: 5 }, flake = { id: 'f', name: 'a sharp flint flake' }, go = (intent, items, r = () => 0.1) => T.work(m, { intent }, items, 4, r);
+  const cord = { id: 'a', name: 'double bark cord', wet: 40 }, fine = go('to untwist the cord and split the strands thin with the flint', [cord, flake]); assert.equal(fine.made[0].name, 'some fine bark fibres'); assert.deepEqual(fine.used, ['a']);
+  const th = go('to twist them into thread', [{ id: 'b', ...fine.made[0], ...fine.made[0].kept }]); assert.equal(th.made[0].name, 'a length of fine bark thread'); assert.equal(th.made[0].kept.of, 'bark');
+  assert.equal(go('to roll the fur into a thread', [{ id: 'c', name: 'a tuft of brown fur' }]).made[0].name, 'a length of fine fur thread'); assert.equal(go('to cut a thin strip off the edge for thread', [{ id: 'd', name: 'a scrap of leather' }, flake]).made[0].name, 'a thin leather lace');
+  assert.match(go('to cut a thin strip', [{ id: 'd', name: 'dried rawhide cap', wet: 12 }, flake]).fact, /hard as a board/); assert.match(go('to split the vine into fine strands', [{ id: 'e', name: 'a long vine' }]).made[0].name, /rough vine/);
+  assert.equal(go('to tie the vine round the sticks with thread', [{ id: 'e', name: 'a long vine' }]), null); assert.equal(go('to see whether it floats', [cord]), null); assert.equal(go('to split the reed basket', [{ id: 'x', name: 'a reed basket' }, flake]), null);
+  assert.equal(C.twist({ pack: [{ id: 'v', name: 'a long vine' }] }, T0, 0.1).pack[0].name, 'a length of twisted vine cord');
+  const seen = ['bark', 'nettle', 'vine', 'fur'].map((of) => R.ropeOf({ ...T.threadOf(of), of })); assert.deepEqual(seen.map((x) => x.of), ['bark', 'nettle', 'vine', 'fur']); assert.ok(seen.every((x) => x.thin && x.k === 'cord'));
+});
+test('a spine and a thread sew soft things together, a pouch carries more, and cord will not go through', async () => {
+  const S = await import('./src/sewing.js'), spine = { id: 's', name: 'one loose hedgehog spine' }, th = { id: 't', name: 'a length of fine bark thread', of: 'bark', left: 2 }, skin = { id: 'l', name: 'a scrap of leather' }, hard = { id: 'r', name: 'dried rawhide cap', wet: 10 }, go = (intent, items, r = 0.5) => S.work({}, { intent }, items, () => r);
+  const p = go('to sew the leather into a pouch', [spine, th, skin]), it = { ...p.made[0], ...p.made[0].kept }; assert.equal(it.name, 'a small stitched leather pouch'); assert.match(it.note, /sewn with bark thread/); assert.deepEqual(p.used, ['l']); assert.deepEqual(p.edit.t, { left: 1 });
+  assert.equal(S.roomOf({ pack: [] }), 8); assert.equal(S.roomOf({ pack: [it] }), 11);
+  assert.deepEqual(go('to sew the hide', [spine, th, hard], 0.2).used, ['s']); assert.match(go('to stitch the leather', [spine, { id: 'c', name: 'double bark cord' }, skin]).fact, /far too thick/); assert.equal(go('to poke a hole in the leather', [spine, skin]).edit.l.holed, true);
+  assert.match(go('to sew the two leaves together', [spine, th, { id: 'q', name: 'a broad dock leaf' }, { id: 'w', name: 'a flat oak leaf' }], 0.8).fact, /came undone/); assert.match(go('to sew the leather and bark', [spine, th, skin, { id: 'b', name: 'a piece of bark' }]).made[0].name, /two pieces of bark sewn/);
+  assert.equal(go('to look at the spine', [spine, skin]), null); assert.equal(brain.missingFor({ pack: [spine, th, skin] }, 'a stitched leather bag'), null); assert.ok(brain.missingFor({ pack: [spine, skin] }, 'a stitched leather bag'));
 });

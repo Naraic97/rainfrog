@@ -85,6 +85,18 @@ export const KINDS = {
     ring(b, s.top, UP, 4, 0.17, 0.23, 0.6, col(0x3a1f48), col(0xc9b2e2), { cup: 0.35, blunt: 0.95 }); dome(b, s.top.clone().add(V(0, 0.01, 0)), UP, 0.035, 0.05, col(0x6f8f7c), col(0xa9c2a6));
     for (const [x, y, z] of [[-0.19, 0.62, 0.07], [0.17, 0.55, -0.12]]) { const k = stem(g, V(0, 0.18, 0), V(x, y, z), V(x * 0.3, 0.05, z * 0.3), 0.01, LEAF, 5); dome(b, k.top, UP, 0.06, 0.11, col(0x8aa694), col(0xb5cbbb)); ring(b, k.top.clone().add(V(0, 0.11, 0)), UP, 9, 0.03, 0.018, 0.05, col(0x6d7f62), col(0x8f9b78)); }
   },
+  // nettle: a square upright stalk, toothed heart-shaped leaves in pairs, each pair turned across the last, and green catkins hanging where they join
+  nettle(g, b, rnd) {
+    const S = col(0x5d7a3e), L = col(0x2f5c30), L2 = col(0x4c8040), s = stem(g, V(0, 0, 0), V(0.05 * (rnd() - 0.5), 0.92, 0.05 * (rnd() - 0.5)), V(0.02, 0, 0.01), 0.013, S, 9), up = (y) => { const k = Math.min(8.999, (y / 0.92) * 9), i = Math.floor(k); return s.pts[i].clone().lerp(s.pts[i + 1], k - i); };
+    for (let w = 0; w < 9; w++) { const y = 0.16 + w * 0.092, size = w < 2 ? 0.13 + w * 0.03 : 0.2 - (w - 2) * 0.02; for (const h of [0, Math.PI]) { const a = w * 1.571 + h + rnd() * 0.2, d = V(Math.cos(a), 0.12 + w * 0.05, Math.sin(a)).normalize(), at = up(y).addScaledVector(d, 0.03); stem(g, up(y), at, V(0, 0, 0), 0.004, S, 1); blade(g, at, d, UP, size, size * 0.62, -0.38, L, L2, 0.32, 0.12);
+        const sd = V(-d.z, 0, d.x).normalize(); for (let t = 0; t < 4; t++) for (const m of [1, -1]) { const u = 0.28 + t * 0.17, e = at.clone().addScaledVector(d, size * u).addScaledVector(UP, -0.38 * size * u * u).addScaledVector(sd, m * size * 0.3 * (1.12 - u * 0.95)); blade(g, e, d.clone().addScaledVector(sd, m * 0.8).normalize(), UP, size * 0.13, size * 0.09, -0.2, L, L2, 0.3, 0.1); }
+        if (w > 3 && w < 8) for (const m of [0.5, -0.5]) stem(b, up(y), up(y).add(V(Math.cos(a + m) * 0.055, -0.055, Math.sin(a + m) * 0.055)), V(0, 0.02, 0), 0.0045, col(0x9fae6a), 3); } }
+  },
+  // dock: big plain leaves with wavy edges and a pale rib, all from the ground, and one rusty seed stalk
+  dock(g, b, rnd) {
+    for (let i = 0; i < 8; i++) { const a = i * 2.4 + rnd() * 0.4, d = V(Math.cos(a), 0.55 + (i % 3) * 0.25, Math.sin(a)).normalize(), len = 0.3 + rnd() * 0.1; blade(g, V(Math.cos(a) * 0.02, 0.01, Math.sin(a) * 0.02), d, UP, len, 0.125, -0.5, DEEP, GREEN2, 0.5, 0.4); blade(g, V(Math.cos(a) * 0.02, 0.018, Math.sin(a) * 0.02), d, UP, len * 0.9, 0.012, -0.5, PALE, PALE, 0.5, 0.3); }
+    const s = stem(g, V(0, 0, 0), V(0.03, 0.55, 0.02), V(-0.02, 0, 0.01), 0.009, col(0x8a5a3a), 8); for (let i = 0; i < 34; i++) { const a = i * 2.4, p = s.pts[3 + (i % 6)].clone().add(V(Math.cos(a) * 0.022, (i % 5) * 0.012, Math.sin(a) * 0.022)); dome(b, p, V(Math.cos(a), 0.4, Math.sin(a)).normalize(), 0.012, 0.012, col(0x8f4a2c), col(0xb06a3e)); }
+  },
   // hemp: a straight stalk, whorls of long toothed-looking fingers, and thick green flower heads
   hemp(g, b, rnd) {
     const s = stem(g, V(0, 0, 0), V(0.01, 1, 0), V(0.01, 0, 0), 0.016, col(0x5f7f43), 8);

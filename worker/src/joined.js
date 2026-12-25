@@ -1,12 +1,13 @@
 // When he fastens things together they are one thing, and the pieces that went into it are not lying about as well. What an old mark says about being on or in something else is only so while it is.
 import * as sticks from './sticks.js';
+import { wordOf } from './thread.js';
 import { PLACES, clearSpot, openGround, route } from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
 import { kindOf } from '../../docs/drawn.js';
 const HOLD = /\b(lashed|bound|tied|wound|wrapped|pegged|wedged|threaded|fastened|fixed|knotted|stuck|glued|pushed)\b/i, FAIL = /\b(slip(?:s|ped)|fell (?:apart|off|away)|came (?:loose|undone|apart|away)|would not (?:hold|stay|tie|bend)|did not hold|snapped|sprang (?:apart|open)|let go)\b/i;
 const BINDER = /\b(vines?|cord|twine|string|strips?|strands?|thong|rope|fib(?:re|er)s?|withy|withies|tendril|lace)\b/i, ON = /\b(pushed|wound|wrapped|tied|bound|lashed|threaded|pegged|wedged|fitted|hung|sits?|crossed)\b[^.]*\b(through|round|around|into|onto|over|to|on|in an? x|at the middle|together|crossed)\b/i;
 const bare = (n) => String(n || '').replace(/^(an?|the|some)\s+/i, '').trim(), cap = (s) => s[0].toUpperCase() + s.slice(1), cut = (s, n) => (s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, ''));
-const threadOf = (n) => (/vine/i.test(n) ? 'vine' : /twine/i.test(n) ? 'twine' : /cord|rope/i.test(n) ? 'cord' : /thong|strip/i.test(n) ? 'a strip' : (BINDER.exec(n) || ['cord'])[0].toLowerCase());
+const stuffIn = (n) => (/\b(cord|rope|twine|string|thread)\b/i.test(n) && wordOf({ name: n })) || '', threadOf = (n) => (stuffIn(n) ? `${stuffIn(n)} ${/\bthread\b/i.test(n) ? 'thread' : 'cord'}` : /vine/i.test(n) ? 'vine' : /twine/i.test(n) ? 'twine' : /cord|rope/i.test(n) ? 'cord' : /thong|strip/i.test(n) ? 'a strip' : (BINDER.exec(n) || ['cord'])[0].toLowerCase());
 // a handful is fewer when one of them has been used
 export function oneLess(i) { const n = String(i.name || ''); return /\b(?:an? )?(handful|bunch|bundle|coil) of\b/i.test(n) ? { ...i, name: n.replace(/\b(?:an? )?(handful|bunch|bundle|coil) of\b/i, 'a few') } : /^(a few|some|several)\b/i.test(n) ? { ...i, name: `one ${n.replace(/^(a few|some|several)\s+/i, '').replace(/\b(vine|strip|strand|cord|fibre|fiber)s\b/i, '$1')}` } : null; }
 const nameFor = (body, tie, crossed, isLot) => { const b = bare(body.name); return isLot && crossed ? `${b} lashed in a cross with ${threadOf(tie.name)}` : /\b(pebbles|stones|heap)\b/i.test(b) ? `${cut(b, 30)} bound with ${threadOf(tie.name)}` : `${cut(b, 30)} tied with ${threadOf(tie.name)}`; };

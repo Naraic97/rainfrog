@@ -205,7 +205,7 @@ function draw() {
       for (const n of Object.keys(f.needs)) { const r = el('div', 'nrow'); const bar = el('i'); const fill = el('b'); fill.style.width = Math.max(2, Math.min(100, f.needs[n])) + '%'; bar.append(fill); r.append(el('span', '', n), bar); g.append(r); }
       body.append(g);
     }
-    { const P = (live && live.pack) || []; body.append(el('h4', '', P.length ? `Carrying (${P.length} of 8)` : 'Carrying')); if (P.length) chips(body, P.map((x) => [`item:${x.id}`, x.name])); else body.append(el('p', 'quiet', 'Nothing. His hands and his pack are empty.')); }
+    { const P = (live && live.pack) || []; body.append(el('h4', '', P.length ? `Carrying (${P.length} of ${(live && live.room) || 8})` : 'Carrying')); if (P.length) chips(body, P.map((x) => [`item:${x.id}`, x.name])); else body.append(el('p', 'quiet', 'Nothing. His hands and his pack are empty.')); }
     company(body);
     for (const [t, tab] of [['See his journey', 'Journey'], ['Everything on his mind', 'Mind']]) { const more = el('button', `more${tab === 'Journey' ? ' go' : ''}`, t); more.addEventListener('click', () => openTab(tab)); body.append(more); }
     if ($('meta') && $('meta').textContent) body.append(el('small', 'foot', $('meta').textContent));

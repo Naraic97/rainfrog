@@ -112,7 +112,7 @@ export function skinPiece(THREE, name) {
 export const isSkin = (name) => /\b(leather|raw ?hide|hides?|pelt)\b/i.test(name || '') && !/\b(drum|bag|pouch|strap|thong|belt|cord|strips?|lace|shoe|boot|jacket|bound|book|rack|ball)\b/i.test(name || '');
 // what is drawn from what it is called, whatever anybody has designed for it
 export const isNamed = (name) => isFlake(name) || isSkin(name) || !!kindOf(name);
-export const byName = (THREE, name, model) => (isFlake(name) ? flintFlakes(THREE, name) : isSkin(name) ? skinPiece(THREE, name) : drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model));
+export const byName = (THREE, name, model) => (isFlake(name) ? flintFlakes(THREE, name) : isSkin(name) && !/\bstitched\b/i.test(name) ? skinPiece(THREE, name) : drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model));
 export const blockPart = (THREE, p, i) => block(THREE, p, i, { shadeIt, smooth, vessel, flintFlakes });
 // the meshes for one part, or null when the plain shape is the right one (things that were made in a factory)
 export function handPart(THREE, p, i, { hollow = false, laid = false } = {}) {

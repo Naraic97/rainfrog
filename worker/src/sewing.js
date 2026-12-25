@@ -1,0 +1,37 @@
+// Joining soft things with a point and a thread. A spine or a thorn has no eye, so it makes the hole and the thread is pushed through after. A tough dry skin can snap it, a leaf tears
+// at the holes, and cord is too thick to go through. What he sews is of use: a pouch to carry more in, or something to put over his hands. He is told none of this.
+import { wetOf } from './weathering.js';
+import { STUFF, srcOf } from './thread.js';
+const nm = (i) => String((i && i.name) || ''), bare = (n) => String(n || '').replace(/^(a|an|some|the|one|two|his)\s+/i, '');
+export const isPoint = (i) => /\b(spines?|thorns?|quills?|awl|bodkin|needles?|bone point|bone splinter)\b/i.test(nm(i)) && !/\b(pine|compass)\b|\bfeather/i.test(nm(i));
+export const isThread = (i) => /\b(thread|sinew|yarn|laces?)\b/i.test(nm(i));
+const isCord = (i) => /\b(cord|string|twine|rope|vines?|strips?|ribbon)\b/i.test(nm(i));
+// what it is, how likely the point is to break in it, how likely the holes are to hold, and how well it wears
+const SOFT = [['leather', /\bleather\b/i, 0.05, 0.95, 1], ['rawhide', /\b(rawhide|hides?|pelts?|skins?)\b/i, 0.4, 0.95, 1], ['bark', /\bbark\b/i, 0.12, 0.75, 0.6], ['cloth', /\b(cloth|felt|linen|canvas)\b/i, 0.02, 0.95, 0.9], ['leaves', /\blea(?:f|ves)\b/i, 0, 0.5, 0.3]];
+export const softOf = (i) => { const n = nm(i); if (i.sewn || isPoint(i) || isThread(i) || isCord(i) || i.sea || i.brew || i.fibre || /\b(drums?|book|shells?)\b/i.test(n)) return null; const s = SOFT.find((x) => x[1].test(n)); return s ? { id: s[0], snaps: s[0] === 'rawhide' && wetOf(i) > 40 ? 0.1 : s[2], holds: s[3], wears: s[4] } : null; };
+const SEW = /\b(sew\w*|stitch\w*|join\w*|lac(?:e|ed|ing)|thread\w*|pull\w* (?:it|the thread|thread) through|push\w* (?:it|the thread|thread) through|fasten\w*|pouch|bag|sack|purse|pocket|mitt\w*|gloves?)\b/i, POKE = /\b(hol(?:e|es)|pierc\w*|pok\w*|prick\w*|punch\w*|push\w*|stab\w*|awl)\b/i;
+const MODEL = {
+  pouch: (c, t, k) => ({ v: 1, parts: [{ shape: 'sphere', size: [0.5, 0.4, 0.3], pos: [0, 0.2, 0], color: c, mat: k }, { shape: 'frustum', size: [0.3, 0.14, 0.42], pos: [0, 0.41, 0], color: c, mat: k }, { shape: 'torus', size: [0.33, 0.07, 0.24], pos: [0, 0.38, 0], rot: [1.5708, 0, 0], color: t }, ...[-0.16, -0.08, 0, 0.08, 0.16].map((x, i) => ({ shape: 'cylinder', size: [0.014, 0.075, 0.014], pos: [x, 0.1 + Math.abs(x) * 0.5, 0.135 - Math.abs(x) * 0.2], rot: [0, 0, i % 2 ? 0.5 : -0.5], color: t }))] }),
+  flat: (c, t, k) => ({ v: 1, parts: [{ shape: 'box', size: [0.42, 0.035, 0.5], pos: [-0.2, 0.03, 0], rot: [0, 0.03, 0.03], color: c, mat: k }, { shape: 'box', size: [0.4, 0.035, 0.46], pos: [0.19, 0.035, 0.01], rot: [0, -0.05, -0.03], color: c, mat: k }, ...[-0.2, -0.1, 0, 0.1, 0.2].map((z, i) => ({ shape: 'cylinder', size: [0.014, 0.12, 0.014], pos: [0, 0.062, z], rot: [i % 2 ? 0.4 : -0.4, 0, 1.5708], color: t }))] }),
+  mitt: (c, t, k) => ({ v: 1, parts: [{ shape: 'capsule', size: [0.3, 0.52, 0.16], pos: [0, 0.09, 0], rot: [1.5708, 0, 0], color: c, mat: k }, { shape: 'capsule', size: [0.12, 0.26, 0.12], pos: [0.19, 0.08, 0.02], rot: [1.5708, 0, 0.7], color: c, mat: k }, ...[-0.18, -0.09, 0, 0.09, 0.18].map((z, i) => ({ shape: 'cylinder', size: [0.013, 0.07, 0.013], pos: [-0.13, 0.12, z], rot: [i % 2 ? 0.4 : -0.4, 0, 1.2], color: t }))] }),
+};
+const HUE = { leather: '#8a5a34', rawhide: '#d9c79c', bark: '#7a5a40', cloth: '#cbbf9f', leaves: '#5c8a47' };
+export function work(m, req, items, rnd = Math.random) {
+  const said = String(req.intent || ''), point = items.find(isPoint); if (!point || !(SEW.test(said) || POKE.test(said))) return null;
+  const R = (o) => ({ used: [], edit: {}, made: [], ...o }), soft = items.map((i) => ({ i, s: softOf(i) })).filter((x) => x.s), thread = items.find(isThread), cord = items.find(isCord); if (!soft.length) return null;
+  const worst = soft.reduce((a, x) => (x.s.snaps > a.s.snaps ? x : a)), weak = soft.reduce((a, x) => (x.s.holds < a.s.holds ? x : a)), p = bare(nm(point)), on = bare(nm(worst.i));
+  if (rnd() < worst.s.snaps) return R({ used: [point.id], fact: `He pushed, and the ${on} gave a little, and then the ${p} bent and snapped off short in it. The stub was no use to anybody.` });
+  if (!thread) { if (cord && SEW.test(said)) return R({ fact: `The ${p} went in and out again and left a neat round hole. The ${bare(nm(cord))} was far too thick for it. He licked the end and rolled it, and still it would not go through.` });
+    return POKE.test(said) || SEW.test(said) ? R({ edit: { [worst.i.id]: { holed: true } }, fact: `The ${p} went through the ${on} and came out clean. It left a small round hole, with light in it. He made a row of them.` }) : null; }
+  const left = Number.isFinite(thread.left) ? thread.left : 1, spent = left > 1 ? { edit: { [thread.id]: { left: left - 1 } } } : { used: [thread.id] };
+  const by = STUFF[srcOf(thread)] || { word: 'plant', strong: 0.8, color: '#e3d6b1' }, line = /\blace/i.test(nm(thread)) ? `${by.word} lace` : `${by.word} thread`;
+  if (by.strong < 0.5 && rnd() < 0.45) return R({ ...spent, fact: `The stitches went in well enough. When he pulled them tight the ${line} stretched, and stretched, and parted in the middle.` });
+  if (rnd() > weak.s.holds) return R({ ...spent, fact: `Hole, thread, hole, thread. It looked well for a moment. Then he pulled it tight, and the ${line} went through the edge of the ${bare(nm(weak.i))} like a knife, and the whole row came undone.` });
+  const as = /\b(pouch|bag|sack|purse|pocket|carry)\b/i.test(said) ? 'pouch' : /\b(mitt\w*|gloves?|hand cover\w*|cover (?:for )?(?:my|his) hands?)\b/i.test(said) ? 'mitt' : 'flat', mat = weak.s.id, word = mat === 'leaves' ? 'leaf' : mat;
+  if (as === 'flat' && soft.length < 2) return R({ ...spent, edit: { ...(spent.edit || {}), [worst.i.id]: { stitched: true, holed: true } }, fact: `He pushed the ${p} through, and then the end of the thread after it, over and over. There is a row of small stitches in ${line} along the ${on} now. It holds, though there is nothing on the other side of it.` });
+  const name = as === 'pouch' ? `a small stitched ${word} pouch` : as === 'mitt' ? `a stitched ${word} mitten` : `two pieces of ${mat} sewn together`, wears = Math.min(weak.s.wears, by.strong), note = `${as === 'pouch' ? 'Folded over and stitched up both sides, and open at the top.' : as === 'mitt' ? 'It goes over his whole hand. The stitches are on the outside.' : 'The edges lie one over the other, with a row of stitches down them.'} It is sewn with ${line}. ${wears >= 0.75 ? 'He pulled at it, and it held.' : wears > 0.5 ? 'It creaks when he bends it.' : 'It will not take much.'}`;
+  return R({ ...spent, used: [...(spent.used || []), ...soft.slice(0, 3).map((x) => x.i.id)], made: [{ name, note, traits: ['soft', 'light', ...(wears >= 0.75 ? ['tough'] : [])], model: MODEL[as](HUE[mat], by.color, mat), wet: 14, kept: { sewn: { as, mat, wears, thread: srcOf(thread) } } }], fact: `He pushed the ${p} through, drew it out, and put the end of the ${line} in after it, and did that again, all along the edge. It took a long time. When he pulled it tight, the two sides came together and stayed.` });
+}
+// how many things he can have on him: eight, and a little more with a pouch
+export const HANDS = 8;
+export const roomOf = (m) => { const p = (m.pack || []).filter((i) => i.sewn && i.sewn.as === 'pouch').reduce((a, i) => Math.max(a, i.sewn.wears), 0); return HANDS + (p >= 0.75 ? 3 : p > 0 ? 2 : 0); }; // the pouch itself is one of them

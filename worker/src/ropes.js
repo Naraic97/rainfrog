@@ -3,6 +3,7 @@
 import { slack, SLIPS, GIVES } from './knots.js';
 import { justColour, wetOf } from './weathering.js';
 import { potOf } from './pots.js';
+import { srcOf } from './thread.js';
 import { isLot, countOf, tied, woodColors, kindsOf } from './sticks.js';
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, few: 3, some: 3, several: 4 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const HEAD = /\b(vines?|tendrils?|creepers?|cords?|twine|string|rope|thread|yarn|cordage|fib(?:re|er)s?|strands?|thongs?|laces?|sinews?|strips? of (?:\w+ )?(?:hide|rawhide|leather|skin))\b(?:\s*,?\s*(?:tied|knotted|twisted|split|coiled|joined|with (?:a|the) knot|in a (?:coil|hank|knot))\b.*)?$/i, NOT = /\b(drum|basket|net|mat|bag|necklace|bracelet|bow|sling|snare|trap|basketry|ladder|fringe|tangle|tuft|frayed|on a|wrapped in)\b/i;
@@ -18,7 +19,8 @@ export function ropeOf(i) {
   if (/\bloop of (?:\w+ )*grass\b/i.test(n)) return { k: 'grass', as: 'loop', dry };
   const head = n.split(/\s*,?\s*\b(?:bound|tied|wrapped|lashed|held|hung|woven|with|on|in|from|over|under|round|and)\b/i)[0]; if (!HEAD.test(head) || NOT.test(n)) return null; const k = stuff(head), // it is the thing itself that has to be the cord, and not what it is bound with
     m = /^(?:the |his |a |an )?(?:\w+ )??(one|two|three|four|five|few|some|several)\b/i.exec(n), many = m ? NUM[m[1].toLowerCase()] : /s\b/i.test(n.match(/\b(vines|cords|strips|thongs|laces|tendrils|creepers|strands)\b/i)?.[0] || '') ? 3 : 1;
-  return { k, n: k === 'vine' ? many : Math.min(many, 3), dry, ...(knot ? { knot } : {}), ...(/\b(split|peeled|frayed|pulled apart)\b/i.test(`${n} ${(i.done || []).map((d) => d.now).join(' ')}`) ? { split: true } : {}) };
+  const of = /\b(cord|twine|string|rope|thread|yarn|fib(?:re|er)s?|laces?)\b/i.test(head) ? srcOf(i) : null, thin = /\b(thread|yarn)\b/i.test(head) || i.lace;
+  return { ...(of ? { of } : {}), ...(thin ? { thin: true } : {}), k: of && /\bfib(?:re|er)s?\b/i.test(head) ? 'fibre' : of && /\b(cord|twine|string|rope|thread|yarn)\b/i.test(head) ? 'cord' : k, n: k === 'vine' ? many : Math.min(many, 3), dry, ...(knot ? { knot } : {}), ...(/\b(split|peeled|frayed|pulled apart)\b/i.test(`${n} ${(i.done || []).map((d) => d.now).join(' ')}`) ? { split: true } : {}) };
 }
 // what needs nobody to draw it, since what is so of it says it all
 const LUMP = /\b(?:lump|heap) of (?:soft |wet |dry )?clay$|^(?:some )?(?:wet |raw )?clay$/i;

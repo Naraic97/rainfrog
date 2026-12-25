@@ -1,4 +1,5 @@
 // Striking flint. The frog knocks his flint with a harder stone and the island decides what comes of it:
+import { roomOf } from './sewing.js';
 // a sharp flake (about half the time), only a useless chip, or the flint breaking up. Nothing here is told to him in advance.
 
 export const STRIKE_EVERY_MS = 60_000; // stone does not need to rest: this only stops two blows landing in the same breath
@@ -19,7 +20,7 @@ export function canStrike(m, nearStones, now) {
   if (!flint) return { error: 'STRIKE: you have no flint in your pack' };
   if (now - (m.strikeAt || 0) < STRIKE_EVERY_MS) return { error: 'STRIKE: your hands still sting from the last blows, so you did not strike. The stone is as you left it.' };
   if (!nearStones && !(m.pack || []).some(isHammer)) return { error: 'STRIKE: you have no stone to strike it with. Pick one up, or be where the stones are.' };
-  if ((m.pack || []).length >= MAX_PACK) return { error: 'STRIKE: your pack is full. Use something from it first.' };
+  if ((m.pack || []).length >= roomOf(m)) return { error: 'STRIKE: your pack is full. Use something from it first.' };
   return { flint };
 }
 

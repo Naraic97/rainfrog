@@ -1,6 +1,7 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
 import { REEDS } from './reeds.js?v=20261221zzzzzzzzt';
+import { NETTLES, DOCKS } from './nettles.js?v=20261221zzzzzzzzt';
 import { boulder } from './handmade.js?v=20261221zzzzzzzzt';
 import { heightAt, nearWater, underBuilding } from './terrain.js?v=20261221zzzzzzzzt';
 import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzzzzt';
@@ -52,6 +53,10 @@ export function makeFlora(THREE, scene) {
     const parts = plantParts(kind, v), pair = [parts.green, parts.bloom].map((geo) => { const im = new THREE.InstancedMesh(geo, plantMat, list.length); im.frustumCulled = false; scene.add(im); return im; });
     batches.push({ list, pair });
   } });
+  // the clump by the old log: it is as thick as the island says it is
+  const clump = [['nettle', NETTLES, 1.15], ['dock', DOCKS, 1]].flatMap(([kind, all, s]) => [0, 1].map((v) => { const list = all.filter((f) => f.i % 2 === v).map((f) => ({ ...f, y: heightAt(f.x, f.z), s: s * (0.82 + fr() * 0.36), a: fr() * 6.283, tilt: (fr() - 0.5) * 0.16 })), parts = plantParts(kind, v), pair = [parts.green, parts.bloom].map((geo) => { const im = new THREE.InstancedMesh(geo, plantMat, list.length); im.frustumCulled = false; scene.add(im); return im; }); return { kind, list, pair }; }));
+  let stand = -1; const cut = (n) => { if (n === stand) return; stand = n; for (const { kind, list, pair } of clump) list.forEach((f, i) => { const k = kind === 'nettle' && f.i >= n ? f.s * 0.12 : f.s; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); for (const im of pair) { im.setMatrixAt(i, m); im.instanceMatrix.needsUpdate = true; } }); };
+  cut(NETTLES.length);
   const shade = new THREE.Color();
   let kept = '';
   // nothing grows up through the things he has made: the flowers under them are left out
@@ -65,7 +70,7 @@ export function makeFlora(THREE, scene) {
 
   return {
     update(cam, at, dt) { wind.value += dt || 0; },
-    clear,
+    clear, cut,
     solids: [...rocks.filter((r) => !r.off).map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],
   };
 }

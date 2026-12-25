@@ -171,7 +171,7 @@ async function loadSnapshot() {
       if (d) {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
-          creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs());
+          creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs());
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
           shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));

@@ -23,7 +23,7 @@ export function hurt(m, { part, kind, deep, by, side }, now) {
   const list = [...hurtsOf(m), { id: `i${n}`, part, kind, side: side || (n % 2 ? 'left' : 'right'), deep: d, worst: d, at: now, by: String(by || '').slice(0, 80), dirt: OPEN[kind] ? 15 : 0 }];
   return { ...m, hurtN: n, hurtAt: now, hurts: list.slice(-MAX_HURTS) };
 }
-const nameOf = (h) => ({ cut: `the cut on his ${h.side} ${h.part}`, gash: `the gash in his ${h.part === 'leg' || h.part === 'hand' ? `${h.side} ` : ''}${h.part}`, burn: `the burn on his ${h.side} ${h.part}`, graze: `the graze on his ${h.part}`, bruise: `the bruise on his ${h.part}`, wrench: `his wrenched ${h.part}` }[h.kind] || `his sore ${h.part}`);
+const nameOf = (h) => ({ cut: `the cut on his ${h.side} ${h.part}`, gash: `the gash in his ${h.part === 'leg' || h.part === 'hand' ? `${h.side} ` : ''}${h.part}`, burn: `the burn on his ${h.side} ${h.part}`, graze: `the graze on his ${h.part}`, bruise: `the bruise on his ${h.part}`, sting: `the sting on his ${h.side} ${h.part}`, wrench: `his wrenched ${h.part}` }[h.kind] || `his sore ${h.part}`);
 const say = (m, now, label, text = null) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'hurt', label, text }].slice(-KEEP) });
 
 // small accidents that belong to what he is doing. chance is for the one go; no two close together, so that they stay worth noticing
@@ -61,7 +61,7 @@ export function hurtStep(sim, m, now, rnd = Math.random) {
       h.dirt = Math.round(clamp(d, 0, 100) * 100) / 100;
     }
     const wrap = h.wrap ? 1 + 0.5 * h.wrap.good : 1, rest = lying ? 1.9 : still ? 1.2 : h.part === 'leg' && p.mode === 'walk' ? 0.6 : 0.9;
-    h.deep = r3(h.deep - dt * 0.02 * rest * wrap * fed * warm * (1 + 0.3 * tough) * (isHot(h) ? 0.35 : 1));
+    h.deep = r3(h.deep - dt * 0.02 * rest * wrap * fed * warm * (1 + 0.3 * tough) * (isHot(h) ? 0.35 : 1) * (h.kind === 'sting' ? 3.2 : 1));
     return h;
   }).filter((h) => { if (h.deep > 0.02) return true; healed.push(h); return false; });
   // it gets hot and sore if dirt has got into it, once, and he feels that
@@ -81,7 +81,7 @@ export const gripOf = (m) => (handHurt(m) >= 0.18 ? `One of his hands is hurt${h
 
 // ---- seeing to it ----
 const HANDS = /\b(?:in|with|by|between|from|into|using) (?:both )?(?:my|his) (?:\w+ )?(?:hands?|arms?|fingers?)\b/gi;
-const SPOT = /\b(?:wound\w*|gash\w*|graze\w*|burnt? (?:hand|fingers?)|bruise\w*|sprain\w*|injur\w*|bleed\w*|sore|hurt\w*|scab|(?:my|his|the) (?:\w+ ){0,2}(?:cut|burn|hand|fingers?|arm|leg|foot|ankle|side|back|flank))\b/i;
+const SPOT = /\b(?:(?:the|my|his|this|where it|where they) st(?:ings?|ung)|(?:white )?lumps|itch\w*|wound\w*|gash\w*|graze\w*|burnt? (?:hand|fingers?)|bruise\w*|sprain\w*|injur\w*|bleed\w*|sore|hurt\w*|scab|(?:my|his|the) (?:\w+ ){0,2}(?:cut|burn|hand|fingers?|arm|leg|foot|ankle|side|back|flank))\b/i;
 const WASH = /\b(wash\w*|rins\w*|clean\w*|bath\w*|dip\w*|soak\w*|pour\w*|cool\w*)\b/i, COVER = /\b(cover\w*|wrap\w*|bind\w*|bound|ti(?:e|ed|es)|tying|press\w*|pack\w*|lay|put|hold|stuff\w*|dress\w*|bandag\w*|splint\w*|stick|smear\w*|rub\w*|spread\w*)\b/i;
 const SOFT = [[/\b(bog moss|sphagnum)\b/i, 1, 'It was cool, and it drank up the wet, and held.'], [/\bmoss\b/i, 0.85, 'It was soft and cool, and it drank up the wet.'], [/\b(felt|amadou|down|fluff|wool|fur|cotton|soft fibres?)\b/i, 0.75, 'It was soft, and the wet went into it.'], [/\b(resin|honey|wax|pitch)\b/i, 0.8, 'It stung, and stuck, and then nothing could get at it.'], [/\b(lea(?:f|ves)|petals?|cloth|rag)\b/i, 0.6, 'It lay flat and kept the air off, and that alone was better.'], [/\b(hide|rawhide|leather|skin|bark|birch)\b/i, 0.5, 'It was stiff over it, but nothing could knock it.'], [/\b(clay|mud|peat|earth)\b/i, 0.3, 'It was cool at first. Then it dried, and pulled.']];
 const BINDER = /\b(cord|string|twine|vines?|thong|strips?|sinew|strands?|bast|rope|grass|creepers?)\b/i, STIFF = /\b(sticks?|twigs?|reeds?|bark|splints?|rods?|bones?)\b/i, WATERY = /\b(water|brine)\b/i;
@@ -91,6 +91,12 @@ export function tend(m, req, items, here) {
   const part = /\b(leg|foot|ankle)\b/i.test(t) ? 'leg' : /\b(side|flank)\b/i.test(t) ? 'side' : /\bback\b/i.test(t) && !/\bback (?:to|in|into|on)\b/i.test(t) ? 'back' : /\b(hand|fingers?|arm|paw)\b/i.test(t) ? 'hand' : null;
   const list = hurtsOf(m), sorted = [...list].sort((a, b) => b.deep - a.deep), h = sorted.find((x) => x.part === part) || (part ? null : sorted[0]); if (!h) return null;
   const set = (patch) => list.map((x) => (x.id === h.id ? { ...x, ...patch } : x)), wet = items.find((i) => (i.sea && !i.sea.steam) || WATERY.test(`${i.name} ${i.note || ''}`)), soft = SOFT.map(([re, good, felt]) => ({ i: items.find((x) => re.test(x.name || '')), good, felt })).find((x) => x.i), tie = items.find((i) => BINDER.test(i.name || '') && (!soft || i !== soft.i)), stiff = items.find((i) => STIFF.test(i.name || '') && i !== tie && (!soft || i !== soft.i));
+  if (h.kind === 'sting') { // cool wet things take the fire out of it, and a leaf that grows close by is full of cool sap
+    const leaf = items.find((i) => /\b(lea(?:f|ves)|moss|petals?)\b/i.test(i.name || '') && !i.tops && !i.nettle), dock = leaf && /\b(dock|broad)\b/i.test(leaf.name), cool = WASH.test(t) && (atWater(here) || wet), mud = items.find((i) => /\b(mud|clay)\b/i.test(i.name || ''));
+    if (dock) return { hurts: set({ deep: r3(Math.max(0.015, h.deep - 0.09)) }), used: [leaf.id], comfort: 7, fact: `He rubbed the ${leaf.name.replace(/^(a|an|some)\s+/i, '')} on ${nameOf(h)} until it was a green mush. The sap was cool, and the burning went down under it.` };
+    if (cool || leaf || mud) return { hurts: set({ deep: r3(Math.max(0.02, h.deep - 0.04)) }), used: [], comfort: 4, fact: `${cool ? `He held ${nameOf(h)} in the cold water.` : `He pressed the ${(leaf || mud).name.replace(/^(a|an|some)\s+/i, '')} on ${nameOf(h)}. It was cool.`} It burned less while it was there, and began again when he stopped, though not so hard.` };
+    return null;
+  }
   if (!isOpen(h)) { // nothing to keep clean: what helps is that it is held still, or cooled
     if (WASH.test(t) && (atWater(here) || wet)) return { hurts: set({ deep: r3(Math.max(0.03, h.deep - 0.03)) }), used: [], comfort: 6, fact: `He held ${nameOf(h)} in the cold water until it went numb. It throbbed less when he took it out.` };
     if (!tie && !stiff) return null; const good = tie && stiff ? 1 : 0.45;
@@ -106,7 +112,7 @@ export const settleWraps = (list, now) => list.map((h) => (h.wrap && !h.wrap.unt
 // ---- what he is told: how it feels, never how much ----
 const feels = (h) => {
   const where = h.part === 'hand' || h.part === 'leg' ? `your ${h.side} ${h.part}` : `your ${h.part}`, d = h.deep;
-  const it = h.kind === 'wrench' ? `${where} is wrenched` : h.kind === 'bruise' ? `there is a bruise on ${where}` : `there is a ${h.kind} ${h.kind === 'gash' ? 'in' : 'on'} ${where}`;
+  const it = h.kind === 'sting' ? `${where} is covered in small white lumps that burn and itch` : h.kind === 'wrench' ? `${where} is wrenched` : h.kind === 'bruise' ? `there is a bruise on ${where}` : `there is a ${h.kind} ${h.kind === 'gash' ? 'in' : 'on'} ${where}`;
   const how = isHot(h) ? 'It is hot and tight and beats like a small heart, and it is not getting better' : d >= 0.6 ? 'It is bad. You feel it with every breath' : d >= 0.35 ? 'It hurts whenever you move it' : d >= 0.15 ? 'It is sore, and closing' : 'It is nearly gone';
   const does = h.part === 'leg' && d >= 0.15 ? ', and you go slowly on it' : h.part === 'hand' && d >= 0.18 ? ', and you cannot grip hard with it' : '';
   return `${it[0].toUpperCase()}${it.slice(1)}${h.by ? `, from ${h.by}` : ''}. ${how}${does}.${h.wrap ? ` There is ${h.wrap.name} on it.` : ''}`;
@@ -115,5 +121,5 @@ export function hurtLines(m) {
   const l = hurtsOf(m).map(feels), s = (m.scars || []).slice(-2); if (!l.length && s.length) return [`You have ${s.map((x) => `a pale line on your ${x.part} from ${x.by}`).join(', and ')}.`]; return l.length ? [l.join(' ')] : [];
 }
 const word = (h) => (isHot(h) ? 'hot and sore' : h.deep >= 0.6 ? 'bad' : h.deep >= 0.35 ? 'hurting' : h.deep >= 0.15 ? 'closing up' : 'nearly healed');
-const plainly = (h) => { const s = ['hand', 'leg'].includes(h.part) ? `${h.side} ${h.part}` : h.part, w = isOpen(h) || h.deep < 0.15 || h.deep >= 0.35 ? word(h) : 'easing'; return `${{ cut: `a cut on his ${s}`, gash: `a gash in his ${s}`, burn: `a burn on his ${s}`, graze: `a graze on his ${s}`, bruise: `a bruise on his ${s}` }[h.kind] || `a wrenched ${s}`}, ${w}${h.wrap ? `, with ${h.wrap.name} on it` : ''}`; };
+const plainly = (h) => { const s = ['hand', 'leg'].includes(h.part) ? `${h.side} ${h.part}` : h.part, w = isOpen(h) || h.deep < 0.15 || h.deep >= 0.35 ? word(h) : 'easing'; return `${{ cut: `a cut on his ${s}`, gash: `a gash in his ${s}`, burn: `a burn on his ${s}`, graze: `a graze on his ${s}`, bruise: `a bruise on his ${s}`, sting: `a sting on his ${s}` }[h.kind] || `a wrenched ${s}`}, ${w}${h.wrap ? `, with ${h.wrap.name} on it` : ''}`; };
 export const hurtsPublic = (m) => ({ now: hurtsOf(m).map((h) => ({ part: h.part, side: h.side, kind: h.kind, by: h.by, text: plainly(h), word: isOpen(h) || h.deep < 0.15 || h.deep >= 0.35 ? word(h) : 'easing', open: isOpen(h) && !h.wrap && h.deep >= 0.3, wrap: h.wrap ? h.wrap.name : null })), limp: legHurt(m) >= 0.15 ? Math.round(legHurt(m) * 100) / 100 : 0, scars: (m.scars || []).map((s) => ({ part: s.part, side: s.side, by: s.by })) });

@@ -1,4 +1,5 @@
 // Making cord by hand: plant fibres worked into a length that holds a knot. Mostly it works; sometimes the fibres just come apart.
+import { srcOf, cordOf } from './thread.js';
 export const TWIST_EVERY_MS = 15 * 60_000;
 export const CORD = { name: 'a length of twisted cord', note: 'twisted from plant fibre. It holds a knot' };
 const GOOD = /\b(hemp|vines?|fibres?|fibers?|nettles?|bast|flax|inner bark|roots?)\b/i; // long tough fibres
@@ -31,9 +32,9 @@ export function twist(m, now, roll, fibre = fibreIn(m)) {
   let sentence, outcome;
   if (roll < hold) {
     outcome = 'cord';
-    const have = pack.find((p) => p.name === CORD.name);
+    const C = cordOf(srcOf(fibre)), have = pack.find((p) => p.name === C.name);
     if (have) pack = pack.map((p) => (p === have ? { ...p, left: Math.min(6, (p.left || 1) + 1) } : p));
-    else { pack = [...pack, { id: `p${packNext}`, name: CORD.name, note: CORD.note, at: now, uses: 0, left: 1 }]; packNext += 1; }
+    else { pack = [...pack, { id: `p${packNext}`, name: C.name, note: C.note, at: now, uses: 0, left: 1, ...(srcOf(fibre) ? { of: srcOf(fibre) } : {}) }]; packNext += 1; }
     sentence = `${how}twisted ${fibre.name.replace(/^an? /, '')} into a length of cord that held a knot`;
   } else {
     outcome = 'frayed';
