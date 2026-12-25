@@ -1,10 +1,10 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad, an owl, and very seldom a crab. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzze';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzze';
-import { owlAt } from './owl.js?v=20261221zzzzzzzze';
-import { clearSpot } from './life.js?v=20261221zzzzzzzze';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzf';
+import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzf';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzf';
+import { clearSpot } from './life.js?v=20261221zzzzzzzzf';
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
 const tube = (pts, r, m, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 40, r, 10); if (taper) { const p = g.attributes.position, q = V(), n = 41; for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 11) / (n - 1), a = c.getPointAt(u); q.fromBufferAttribute(p, i).sub(a).multiplyScalar(1 - u * taper).add(a); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); } return new THREE.Mesh(g, m); };
@@ -102,6 +102,7 @@ export function makeVisitors(scene, life) {
     let cur = bodies.get(o) || null; try {
       if (!v || !BODY[v.kind]) { if (cur) { scene.remove(cur.b.g); cur = null; } o.group = null; o.kind = null; return v; } // the hedgehog is Quill, who is drawn by himself (quill.js)
       if (!cur || cur.id !== v.id) { if (cur) scene.remove(cur.b.g); const b = BODY[v.kind](), at = clearSpot({ x: v.x, z: v.z }); b.g.scale.setScalar(1.35); const h = hit.clone(); h.visible = false; h.position.y = 0.3; b.g.add(h); scene.add(b.g); cur = { id: v.id, b, at, x: at.x, z: at.z, yaw: 0, go: 0, shy: 0 }; }
+      if (cur.vx !== v.x || cur.vz !== v.z) { cur.vx = v.x; cur.vz = v.z; cur.at = clearSpot({ x: v.x, z: v.z }); } // one that knows him may move along with him (worker/src/friends.js)
       // it goes from one spot to the next, and waits a while at each. Where to comes from the clock, so everybody sees the same
       const [reach, sp] = GAIT[v.kind], leg = Math.floor(now / 14000), r = (k) => life.rnd(seed, leg * 60000, 900 + k), a = r(1) * 6.283, d = Math.sqrt(r(2)) * reach, met = frog && Math.hypot(frog.x - cur.x, frog.z - cur.z) < 1.9, tx = cur.at.x + Math.cos(a) * d, tz = cur.at.z + Math.sin(a) * d, dx = tx - cur.x, dz = tz - cur.z, far = Math.hypot(dx, dz), go = far > 0.05 && !(met && v.kind !== 'moth');
       if (far > 6) { cur.x = tx; cur.z = tz; } else if (go) { const s = Math.min(far, sp * 2.4 * dt * (v.kind === 'mouse' ? 2 : 1)); cur.x += (dx / far) * s; cur.z += (dz / far) * s; }

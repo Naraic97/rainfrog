@@ -4266,5 +4266,38 @@
    "tall grey bird"
   ],
   "unlocked": []
+ },
+ {
+  "n": 120,
+  "at": "2026-12-25T01:46:40.471Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Epic of Gilgamesh",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 120, 01:46 UTC, island dawn. I am wandering about, uneasy and chilly, and I would not mind some company. The drizzle is still falling and the wind is cold.\n\nI have said I would look at the three violet mushrooms by the hill from every side, and I have not done it yet. I keep planning it and then going somewhere else. This time I will walk there first and look, and I will not taste one.\n\nAfter that is the workshop, in the grey light. I want to feel the charcoal streaks on the crude clay pot with my front feet, to see whether they have set. Then I will tap the pot once beside the ragged hole and listen. The tap has not answered in any wake so far, so I will write down whatever it gives me, even if it is only the same dull thud.\n\nThe tall grey bird is not in sight. If it comes to the water, I will stay out of its way.",
+  "plan": [
+   "go hill",
+   "think: Looking at the three violet ones from every side. Not tasting.",
+   "go workshop",
+   "touch",
+   "say: Is the charcoal dry?"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "violet mushrooms",
+   "clay setting",
+   "hide and skin softening",
+   "tall grey bird"
+  ],
+  "unlocked": []
  }
 ]

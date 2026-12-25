@@ -4697,3 +4697,58 @@ test('everything left for him is kept for good, with objects, messages and pictu
 test('the whole list of what was left can be asked for from outside', async () => {
   const { frog } = makeFrog(), r = await frog.fetch(new Request('https://x/gifts')), j = await r.json(); assert.equal(r.status, 200); assert.ok(j.gifts.length >= 94);
 });
+
+test('going to look at a thing that lies out is really looking at it: he sees it, and knows afterwards that he has', async () => {
+  const { asLook, lookStep, lookLines } = await import('./src/look.js'), { worldStep } = await import('./src/worldstep.js'), { KINDS } = await import('./src/fungi.js'), { lookOver } = await import('./src/watcher.js'), K = KINDS.find((k) => k.id === 'lilac'), T = Date.UTC(2026, 11, 25, 1, 21);
+  const thing = { id: 'w9', of: 'fungus-lilac', fungus: 'lilac', name: K.name, note: K.note, model: { v: 1, parts: K.model }, x: 8.58, z: 2.19, y: 0, place: 'hill', at2: 'by the hill', at: T - 6 * 3600_000, up: T - 6 * 3600_000, goneAt: T + 60 * 3600_000, wild: true };
+  const sim = { ...life.initialState(T, 1337), t: T, pos: { x: life.HOME.x, z: life.HOME.z }, needs: { belly: 74, rest: 86, social: 60, curiosity: 90, comfort: 80 } }, m = { ...brain.emptyMind(), started: 1, out: [thing] }, go = [{ a: 'go', place: 'hill' }];
+  // his own words, from that night
+  const said = 'The violet mushrooms by the hill are close enough to look at without going near the water. I will go and look at them from every side, and I will not taste one tonight.';
+  const q = asLook(sim, m, go, said); assert.equal(q[0].hold, 'look:w9'); assert.match(q[0].doing, /looking closely at the three stout violet mushrooms/); assert.ok(Math.hypot(q[0].x - thing.x, q[0].z - thing.z) < 1.3);
+  for (const t of ['I will go up the hill and see the sky.', 'The violet mushrooms can wait until I have looked at the pot.', 'I have looked at the violet mushrooms.', '']) assert.deepEqual(asLook(sim, m, go, t), go, t);
+  assert.deepEqual(asLook(sim, m, [{ a: 'go', place: 'pond' }], said), [{ a: 'go', place: 'pond' }]); assert.deepEqual(asLook(sim, { ...m, out: [] }, go, said), go);
+  // the whole way through: he thinks, walks there, looks, and the next thought knows it
+  net({ model: () => ({ status: 200, body: okBody(reply(said, 'go hill')) }) });
+  let s = await brain.think(sim, m, T, 3, {}, env()); assert.deepEqual(s.m.thoughts.at(-1).plan, ['go hill']); s = { sim: s.sim, m: s.m };
+  const walk = (from, to) => { for (let t = from; t < to; t += 20_000) s = worldStep(s.sim, s.m, t, { rnd: () => 0.99 }); }; walk(T + 20_000, T + 5 * 60_000);
+  const looks = () => s.m.events.filter((e) => /^looked closely at the three stout violet mushrooms/.test(e.label)); assert.equal(looks().length, 1); assert.match(looks()[0].text, /gills are thin and crowded/); assert.doesNotMatch(`${looks()[0].label} ${looks()[0].text}`, /\b(safe|eat|good|poison\w*|taste)\b/i);
+  const told = brain.buildPrompt(s.sim, s.m, T + 5 * 60_000, 3, {}, env()).user; assert.match(told, /You have done this:\n- \[w9\] three stout violet mushrooms, by the hill, just now\. .*gills are thin/);
+  // again, and nothing about them has changed: he is told that too, and the watcher does not call it something never done
+  const T2 = T + 6 * 60_000; s = { sim: { ...s.sim, act: null, queue: asLook(s.sim, s.m, go, said) }, m: s.m }; walk(T2, T2 + 4 * 60_000); assert.equal(looks().length, 2); assert.match(looks()[1].label, /all as it was before/); assert.match(lookLines(s.m, T2 + 4 * 60_000)[0], /2 times, and it was the same each time/);
+  assert.ok(!lookOver(s.sim, { ...s.m, thoughts: [0, 1, 2, 3, 4].map((i) => ({ at: T - 3600_000 + i * 900_000, text: said })) }, T + 10 * 60_000).some((x) => /^stuck:/.test(x.key)));
+  assert.deepEqual(lookLines({ ...s.m, out: [] }, T2), []); assert.equal(lookStep({ ...s.sim, act: null }, s.m, T2), s.m);
+  for (const k of KINDS) assert.ok(k.close && !/\b(safe|eat\w*|good|bad|poison\w*|kill\w*)\b/i.test(k.close), k.id);
+});
+
+test('a creature that knows him comes by of its own accord, oftener as it knows him better, and never in the middle of another visit', async () => {
+  const Fr = await import('./src/friends.js'), S = await import('./src/stray.js'), H = 3600_000; let T = T0; for (; life.daylight(T) < 0.6 || [...Array(20)].some((_, i) => life.visitorAt(T + i * 4 * 60_000, 1337)); T += 60_000);
+  const mouse = (bond, o = {}) => ({ visits: 3, bond, quill: 0, moments: [], acts: 0, last: T - 50 * H, first: 1, ...o }), at = (t, o = {}) => ({ ...life.initialState(t, 1337), pos: { x: 1, z: 1 }, ...o }), mind = (folk) => ({ ...brain.emptyMind(), started: 1, folk });
+  const go = (folk, o, t = T, m = {}) => Fr.friendStep(at(t, o), { ...mind(folk), ...m }, t, () => 0.01);
+  const r = go({ mouse: mouse(20) }), v = r.sim.stray; assert.equal(v.kind, 'mouse'); assert.ok(Math.hypot(v.x - 1, v.z - 1) < 7 && life.openGround(v.x, v.z)); assert.equal(r.sim.bonds.mouse, 20); assert.equal(life.callerAt(r.sim, T + 60_000).id, v.id); assert.doesNotMatch(r.m.events.at(-1).label, /undefined|bond/);
+  assert.equal(go({ mouse: mouse(5) }).sim.stray, undefined, 'a stranger does not'); assert.equal(go({}).sim.stray, undefined, 'nor one he has never met'); assert.equal(go({ mouse: mouse(20, { last: T - 5 * H }) }).sim.stray, undefined, 'not so soon'); assert.equal(go({ mouse: mouse(20) }, {}, T, { friends: { last: T - H } }).sim.stray, undefined, 'and he has time to himself');
+  assert.equal(go({ mouse: mouse(20) }, {}, T, { weather: { kind: 'rain' } }).sim.stray, undefined, 'the mouse does not care for rain'); assert.equal(go({ toad: mouse(20) }).sim.stray, undefined, 'nor the toad for a dry noon'); assert.equal(go({ toad: mouse(20) }, {}, T, { weather: { kind: 'rain' } }).sim.stray.kind, 'toad');
+  let Q = T0; for (; !life.visitorAt(Q, 1337); Q += 60_000); for (const back of [2, 10, 25]) assert.equal(go({ mouse: mouse(60, { last: Q - 90 * H }) }, {}, Q - back * 60_000, { weather: { kind: 'clear' } }).sim.stray, undefined, 'somebody else is on the way');
+  assert.ok(Fr.gapOf(80) < Fr.gapOf(60) && Fr.gapOf(60) < Fr.gapOf(30) && Fr.gapOf(30) < Fr.gapOf(10) && Fr.gapOf(2) === Infinity);
+  // one that is used to him goes along with him, and one that is not stays where it is
+  const far = (bond) => { const s = go({ mouse: mouse(bond) }), away = { ...s.sim, act: null, pos: { x: v.x > 0 ? v.x - 8 : v.x + 8, z: v.z } }; return [s.sim.stray, Fr.friendStep(away, s.m, T + 60_000, () => 0.3).sim.stray, away.pos]; };
+  { const [a, b, p] = far(40); assert.ok(Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z)); assert.equal(a.id, b.id); } { const [a, b] = far(20); assert.deepEqual([a.x, a.z], [b.x, b.z]); }
+  assert.equal(S.strayStep(r.sim, r.m, v.end + 1000).sim.stray, null, 'and it goes home');
+});
+test('a creature he knows well is as good company as Quill, and a lonely frog goes to whoever is there', () => {
+  let T = T0; for (; !(life.visitorAt(T, 1337) && !['hedgehog', 'beetle'].includes(life.visitorAt(T, 1337).kind) && life.visitorAt(T, 1337).end - T > 30 * 60_000); T += 60_000); const v = life.visitorAt(T, 1337);
+  const s = (bonds, social = 60, queue = [{ a: 'greet' }]) => life.advance({ ...life.initialState(T, 1337), bonds, needs: { belly: 90, rest: 90, social, curiosity: 90, comfort: 90 }, queue }, T + 1000), seg = (r) => r.state.act.segs.find((g) => g.use === 'greet');
+  assert.equal(seg(s({})).restores.social, 25); assert.ok(seg(s({ [v.kind]: 80 })).restores.social > 34.9); assert.ok(seg(s({ [v.kind]: 100 })).restores.social <= 35); assert.equal(seg(s(undefined)).restores.social, 25);
+  const low = s({}, 10, [{ a: 'go', place: 'hill' }]); assert.ok(seg(low), 'before he goes on with his plan'); assert.match(low.events.find((e) => e.kind === 'instinct').text, /whoever had come by/);
+});
+test('making things and playing ease his loneliness, less and less the better he is, and never all the way', async () => {
+  const C = await import('./src/company.js'), MIN = 60_000, run = (social, ev, folk = {}) => { const sim = { ...life.initialState(T0, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }; return C.companyStep(sim, { ...brain.emptyMind(), folk, solo: { seen: T0 - 60 * MIN, madeAt: 0 }, events: ev.map(([ago, kind, label]) => ({ t: T0 - ago * MIN, kind, label })) }, T0); };
+  const make = [30, 'make', 'tried to tie two sticks together'], tune = [20, 'music', 'played “slow night drum” on the small hand drum'], up = (s, ev, f) => run(s, ev, f).sim.needs.social - s;
+  assert.ok(up(20, [make]) > 9); assert.ok(up(20, [tune]) > 9); assert.ok(up(50, [make]) < up(30, [make])); assert.equal(up(70, [make, tune]), 0, 'when he is well it does nothing'); assert.ok(20 + up(20, Array.from({ length: 50 }, (_, i) => [59 - i, 'music', 'played “x” on the drum'])) <= C.SOLO);
+  assert.equal(up(20, [[30, 'make', 'tried to eat the berries']]), 0); assert.equal(up(20, [[30, 'make', 'picked up a smooth flat stone from the shelf']]), 0); assert.ok(Math.abs(up(20, [make, [25, 'make', 'tried it again']]) - up(20, [make])) < 1e-9, 'not over and over'); assert.equal(up(20, [[0, 'music', 'played “x”']]), 0, 'this moment is left for the next look');
+  const r = run(20, [make]); assert.equal(C.companyStep(r.sim, r.m, T0 + MIN).sim.needs.social, r.sim.needs.social, 'and each is only counted once'); assert.match(C.companyLines(r.m, T0 + MIN)[0], /quiet/); assert.deepEqual(C.companyLines(r.m, T0 + 60 * MIN), []);
+  const by = (bond, seen) => up(20, [], { toad: { bond, moments: [{ at: T0 - 5 * MIN, text: 'sat', seen }] } }); assert.ok(by(40, true) > 4); assert.equal(by(10, true), 0); assert.equal(by(40, false), 0);
+});
+test('when he would like company he remembers the ones he knows, and is not told what to do about it', async () => {
+  const Fr = await import('./src/friends.js'); let T = T0; for (; life.visitorAt(T, 1337); T += 60_000); const sim = (social) => ({ ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }), m = (bond) => ({ ...brain.emptyMind(), folk: { toad: { visits: 4, bond, moments: [], last: T - 20 * 3600_000 } } });
+  const l = Fr.missedLines(sim(20), m(30), T); assert.equal(l.length, 1); assert.match(l[0], /toad with the yellow stripe/); assert.doesNotMatch(l[0], /\b(should|could|try|bond|\d+)\b/); assert.deepEqual(Fr.missedLines(sim(70), m(30), T), []); assert.deepEqual(Fr.missedLines(sim(20), m(10), T), []);
+});

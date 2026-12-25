@@ -13,7 +13,7 @@ export function besideHim(p, rnd = Math.random) {
   return null;
 }
 export function strayStep(sim, m, now, rnd = Math.random) {
-  if (sim.stray) { if (now >= sim.stray.end) return { sim: { ...sim, stray: null }, m }; return { sim, m: folkStep(sim, m, now, () => rnd() * 0.3, 400, sim.stray) }; } // it is not there for long, so more goes on
+  if (sim.stray) { if (now >= sim.stray.end) return { sim: { ...sim, stray: null }, m }; return { sim, m: folkStep(sim, m, now, sim.stray.odd ? () => rnd() * 0.3 : rnd, 400, sim.stray) }; } // the crab is not there for long, so more goes on
   const p = life.pose(sim, now), S = m.strays || { last: 0, was: null }; if (p.sleeping || (p.mode === 'walk' && p.use !== 'forage') || life.inHome(p)) return { sim, m };
   let w = waterAt(p, m); if (w === 'pond' && p.use !== 'forage' && !FISHING.test(p.label || '')) w = null;
   if (!w) return S.was && now - S.was.at > 25 * MIN ? { sim, m: { ...m, strays: { ...S, was: null } } } : { sim, m };

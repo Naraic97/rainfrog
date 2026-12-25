@@ -11,7 +11,7 @@ export function lookOver(sim, m, now) {
   // the same thing meant again and again, and not done
   { const said = T.flatMap((t) => parts(t.text).map((s) => ({ at: t.at, s, w: stems(s) }))); let best = null;
     for (const a of said) { if (a.w.size < 4) continue; const like = said.filter((b) => share(a.w, b.w) >= Math.max(3, Math.ceil(a.w.size * 0.4))), when = [...new Set(like.map((b) => b.at))].sort((x, y) => x - y); if (when.length < 4 || when.at(-1) - when[0] < 40 * 60_000 || now - when.at(-1) > 2 * H) continue;
-      const done = [...tries.filter((t) => at(t) > when[0]).map((t) => stems(`${t.intent} ${(t.names || []).join(' ')}`)), ...ev.filter((e) => e.t > when[0] && (HANDS(e) || ['use', 'browse', 'radio'].includes(e.kind))).map((e) => stems(e.label))].some((w) => share(a.w, w) >= Math.max(3, Math.ceil(a.w.size * 0.4)));
+      const done = [...tries.filter((t) => at(t) > when[0]).map((t) => stems(`${t.intent} ${(t.names || []).join(' ')}`)), ...ev.filter((e) => e.t > when[0] && (HANDS(e) || /^looked closely at\b/.test(e.label || '') || ['use', 'browse', 'radio'].includes(e.kind))).map((e) => stems(e.label))].some((w) => share(a.w, w) >= Math.max(3, Math.ceil(a.w.size * 0.4)));
       if (!done && (!best || when.length > best.n)) best = { n: when.length, s: a.s, span: when.at(-1) - when[0], key: [...a.w].sort().slice(0, 4).join('-') }; }
     if (best) add(`stuck:${best.key}`, `He has said much the same thing ${best.n} times over ${hrs(best.span)} and not done it: “${clip(best.s, 180)}”`); }
   // nothing done with his hands for a long while, awake and thinking all the time

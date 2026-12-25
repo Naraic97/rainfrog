@@ -107,3 +107,12 @@ I still want to look at the three violet mushrooms by the hill from close up, on
 The charcoal streaks on the crude clay pot are still the open question: do they stay once the clay is dry? I felt the pot's walls once before, but the streaks had not set. The tap on the pot is also still unanswered. Both need daylight at the workshop.
 
 I am not going to repeat the rain-catcher and the second pool tonight. They keep their beats without me.
+
+## Wake 120 · 2026-12-25 01:46 UTC
+Reflection 120, 01:46 UTC, island dawn. I am wandering about, uneasy and chilly, and I would not mind some company. The drizzle is still falling and the wind is cold.
+
+I have said I would look at the three violet mushrooms by the hill from every side, and I have not done it yet. I keep planning it and then going somewhere else. This time I will walk there first and look, and I will not taste one.
+
+After that is the workshop, in the grey light. I want to feel the charcoal streaks on the crude clay pot with my front feet, to see whether they have set. Then I will tap the pot once beside the ragged hole and listen. The tap has not answered in any wake so far, so I will write down whatever it gives me, even if it is only the same dull thud.
+
+The tall grey bird is not in sight. If it comes to the water, I will stay out of its way.

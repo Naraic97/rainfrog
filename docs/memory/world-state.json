@@ -1,39 +1,41 @@
 {
- "t": 1798158254813,
+ "t": 1798163200566,
  "pos": {
   "x": 10.85,
   "z": 1.81
  },
- "yaw": 1.5554129250143014,
+ "yaw": 2.1112158270654806,
  "needs": {
-  "belly": 48.58297718370196,
-  "rest": 93.17615579849829,
-  "social": 38.95619156629735,
-  "curiosity": 100,
-  "comfort": 87.61641526513485
+  "belly": 71.10657162814621,
+  "rest": 84.59340501127208,
+  "social": 28.638587862593642,
+  "curiosity": 98.24975706515836,
+  "comfort": 99.4263131245931
  },
  "cooldowns": {
   "berrybush:pick": 1798147042231.7134,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798159581670.2847,
-  "wander": 1798151220670.6223,
-  "think": 1798159354124.8174,
+  "wander": 1798161815249.8113,
+  "think": 1798164973974.0881,
   "workshop:workbench": 1798141877141.6833,
-  "bugpatch:feed": 1798151536903.974,
+  "bugpatch:feed": 1798164392321.1729,
   "cafe:browse": 1798144351002.4766,
   "greet:v332985": 1798130866265.7139,
-  "greet:quill": 1798133053700.662,
+  "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798138543334.6785,
   "burrow:nap": 1798159499666.013,
   "shrine:offerings": 1798151321549.0396,
   "touch:cmxudcq9e": 1798146048015.2517,
-  "explore": 1798147878442.0608,
+  "explore": 1798161117257.2322,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798165183442.0608,
-  "stray:east": 1798665573442.0608
+  "stray": 1798178422257.2322,
+  "stray:east": 1798665573442.0608,
+  "stray:north": 1798678812257.2322,
+  "puddle:soak": 1798163087511.4497
  },
  "queue": [
   {
@@ -42,21 +44,29 @@
   },
   {
    "a": "think",
-   "text": "Look at the violet mushrooms' caps, gills and stems from every side. Do not taste."
+   "text": "Looking at the three violet ones from every side. Not tasting."
   },
   {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "go",
+   "place": "workshop"
+  },
+  {
+   "a": "touch",
+   "thing": "clay drum"
+  },
+  {
+   "a": "say",
+   "text": "Is the charcoal dry?"
   }
  ],
  "recent": [
+  "wander",
   "go",
-  "use:shallows",
+  "go",
+  "go",
+  "use:puddle",
   "go",
   "think",
-  "go",
-  "go",
-  "go",
   "wander"
  ],
  "act": {
@@ -65,24 +75,24 @@
   "segs": [
    {
     "k": "walk",
-    "start": 1798158096955.3462,
-    "end": 1798158099389.2515,
+    "start": 1798163179974.0881,
+    "end": 1798163182187.2566,
     "from": {
      "x": 10.85,
      "z": 1.81
     },
     "to": {
-     "x": 8.47522006742999,
-     "z": 3.510243727528519
+     "x": 9.947352873524432,
+     "z": -0.687701458943178
     }
    },
    {
     "k": "do",
-    "start": 1798158099389.2515,
-    "end": 1798158144389.2515,
+    "start": 1798163182187.2566,
+    "end": 1798163227187.2566,
     "at": {
-     "x": 8.47522006742999,
-     "z": 3.510243727528519
+     "x": 9.947352873524432,
+     "z": -0.687701458943178
     },
     "planned": 45000,
     "use": "wander",
@@ -93,24 +103,37 @@
    },
    {
     "k": "walk",
-    "start": 1798158144389.2515,
-    "end": 1798158147213.4507,
+    "start": 1798163227187.2566,
+    "end": 1798163230037.4915,
     "from": {
-     "x": 8.47522006742999,
-     "z": 3.510243727528519
+     "x": 9.947352873524432,
+     "z": -0.687701458943178
     },
     "to": {
-     "x": 5.278983225089867,
-     "z": 4.637033805857585
+     "x": 10.8,
+     "z": -4
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798163230037.4915,
+    "end": 1798163231037.4915,
+    "from": {
+     "x": 10.8,
+     "z": -4
+    },
+    "to": {
+     "x": 11.136674595902441,
+     "z": -4.418199350486043
     }
    },
    {
     "k": "do",
-    "start": 1798158147213.4507,
-    "end": 1798158192213.4507,
+    "start": 1798163231037.4915,
+    "end": 1798163276037.4915,
     "at": {
-     "x": 5.278983225089867,
-     "z": 4.637033805857585
+     "x": 11.136674595902441,
+     "z": -4.418199350486043
     },
     "planned": 45000,
     "use": "wander",
@@ -121,24 +144,24 @@
    },
    {
     "k": "walk",
-    "start": 1798158192213.4507,
-    "end": 1798158195914.6719,
+    "start": 1798163276037.4915,
+    "end": 1798163279543.3433,
     "from": {
-     "x": 5.278983225089867,
-     "z": 4.637033805857585
+     "x": 11.136674595902441,
+     "z": -4.418199350486043
     },
     "to": {
-     "x": 1.7436237549205078,
-     "z": 7.325499718377351
+     "x": 8.48012892249917,
+     "z": -7.680376674749101
     }
    },
    {
     "k": "do",
-    "start": 1798158195914.6719,
-    "end": 1798158240914.6719,
+    "start": 1798163279543.3433,
+    "end": 1798163324543.3433,
     "at": {
-     "x": 1.7436237549205078,
-     "z": 7.325499718377351
+     "x": 8.48012892249917,
+     "z": -7.680376674749101
     },
     "planned": 45000,
     "use": "wander",
@@ -149,24 +172,24 @@
    },
    {
     "k": "walk",
-    "start": 1798158240914.6719,
-    "end": 1798158242759.194,
+    "start": 1798163324543.3433,
+    "end": 1798163326328.716,
     "from": {
-     "x": 1.7436237549205078,
-     "z": 7.325499718377351
+     "x": 8.48012892249917,
+     "z": -7.680376674749101
     },
     "to": {
-     "x": -0.4561128333987261,
-     "z": 7.079700687559975
+     "x": 9.29348483190176,
+     "z": -9.662429475849102
     }
    },
    {
     "k": "do",
-    "start": 1798158242759.194,
-    "end": 1798158287759.194,
+    "start": 1798163326328.716,
+    "end": 1798163371328.716,
     "at": {
-     "x": -0.4561128333987261,
-     "z": 7.079700687559975
+     "x": 9.29348483190176,
+     "z": -9.662429475849102
     },
     "planned": 45000,
     "use": "wander",
@@ -178,8 +201,8 @@
     "cooldownMs": 480000
    }
   ],
-  "start": 1798158096955.3462,
-  "end": 1798158287759.194,
+  "start": 1798163179974.0881,
+  "end": 1798163371328.716,
   "intent": {
    "a": "wander"
   }
@@ -195,16 +218,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798158084640,
-  "kind": "partly",
-  "code": 2,
-  "tempC": 2.8,
-  "rainMm": 0,
-  "windKmh": 21,
-  "windFrom": 276,
-  "cloud": 50,
-  "day": false,
-  "humidity": 83,
+  "at": 1798163071953,
+  "kind": "drizzle",
+  "code": 51,
+  "tempC": 4.3,
+  "rainMm": 0.21,
+  "windKmh": 38,
+  "windFrom": 265,
+  "cloud": 91,
+  "day": true,
+  "humidity": 81,
   "own": true
  },
  "things": [
@@ -238,7 +261,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798158217297,
+   "watered": 1798163132342,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -292,7 +315,7 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 35.8,
+    "wet": 36.8,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -695,14 +718,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798158217297,
+   "watered": 1798163132342,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 57.3103305527276,
+   "grown": 58.66664798792009,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798158217297,
+   "grownAt": 1798163132342,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1544,7 +1567,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 33.5,
+    "wet": 34.6,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1674,7 +1697,7 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 33.5,
+    "wet": 34.6,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -1687,7 +1710,7 @@
  ],
  "xp": {
   "coding": 0,
-  "rain frogs": 103.52,
+  "rain frogs": 105.02,
   "rain frog calls": 36,
   "youtube rain frog call recording": 34.5,
   "calls": 10,
@@ -1695,11 +1718,11 @@
   "stones and sprouts": 92.02,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 92.52,
+  "rain drums": 94.02,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 67.52,
+  "rain drops": 69.02,
   "rawhide and drum skins": 12.5,
   "drum sounds": 20,
   "drip sounds": 15,
@@ -1822,6 +1845,10 @@
   {
    "key": "violet mushrooms",
    "name": "violet mushrooms"
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird"
   }
  ],
  "tended": {
@@ -1845,38 +1872,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.7161276787455904,
+ "flow": 0.7146297757949754,
  "qctx": {
   "home": null,
-  "doing": {
-   "kind": "hunt",
-   "where": "log",
-   "x": 12.75,
-   "z": -0.79,
-   "start": 1798157650879,
-   "end": 1798158294038.9624,
-   "mode": "forage",
-   "label": "hunting beetles and slugs"
-  }
+  "doing": null
  },
  "ate": [
-  "log",
   "shallows",
   "shallows",
   "berrybush",
   "bugpatch",
-  "shallows"
+  "shallows",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 70,
+ "chill": 40,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
   "ridge",
   "shore",
-  "marsh"
+  "marsh",
+  "wood"
  ],
- "strain": 39,
+ "strain": 32,
  "walls": [
   {
    "x": -3.18,
@@ -1926,7 +1945,7 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 632.12,
+   "xp": 633.62,
    "level": 5
   },
   {
@@ -1944,13 +1963,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 444.52,
+   "xp": 446.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 422.12,
+   "xp": 423.62,
    "level": 5
   },
   {
@@ -2090,7 +2109,13 @@
    "name": "violet mushrooms",
    "xp": 0,
    "level": 0
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "xp": 0,
+   "level": 0
   }
  ],
- "plannedAt": 1798158264107
+ "plannedAt": 1798163210145
 }
