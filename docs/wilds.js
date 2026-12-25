@@ -1,11 +1,12 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzl';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzl';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzl';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzl';
-import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzl';
-import { heightAt, sandy, SEA_Y, seaAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzl';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzn';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzn';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzzn';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzn';
+import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzn';
+import { heightAt, sandy, SEA_Y, seaAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzn';
+import { layStones } from './stance.js?v=20261221zzzzzzzzzn';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -71,7 +72,9 @@ function makeShore(THREE, batch, std, leafG, stoneG, scene, sky) {
   batch(new THREE.TorusGeometry(0.05, 0.016, 5, 12), std(0xd9d4c6), layers.filter((_, i) => i % 2 === 0).map((t) => ({ x: t.x + (rand() - 0.5) * 0.3, y: t.y + t.sy * 0.5 + 0.005, z: t.z + (rand() - 0.5) * 0.3, sx: 0.7 + rand() * 0.6, rx: Math.PI / 2 })));
   // shingle: big round ones by the water, small ones higher up, all lying close
   const greys = [0x8d8c88, 0x9b9993, 0x77787a, 0xa8a39a, 0x6d6f73, 0xc4bcae, 0x5b5d61, 0x9a8778, 0xb9b4aa], peb = new THREE.IcosahedronGeometry(0.1, 1), shingle = (n, r0, r1, k0, k1) => Array.from({ length: n }, () => { const u = rand(), a = mid + (rand() + rand() - 1) * 0.27, r = r0 + u * (r1 - r0), k = (k0 + (k1 - k0) * u) * (0.6 + rand() * 0.8), q = on(r, a); return { ...q, y: q.y + 0.03 * k, sx: k * (0.9 + rand() * 0.6), sy: k * (0.5 + rand() * 0.25), sz: k, ry: rand() * 6, rx: (rand() - 0.5) * 0.4, c: pick(greys) }; });
-  batch(peb, std(0xffffff), shingle(1500, 18.9, 22.6, 0.45, 1.25)); batch(stoneG, std(0xffffff, { vertexColors: true }), shingle(95, 20.6, 23.4, 0.22, 0.5));
+  const small = shingle(1500, 18.9, 22.6, 0.45, 1.25), big = shingle(95, 20.6, 23.4, 0.22, 0.5);
+  batch(peb, std(0xffffff), small); batch(stoneG, std(0xffffff, { vertexColors: true }), big);
+  layStones(S, 7.5, [...layers.map((t) => ({ ...t, flat: true })), ...small.map((t) => ({ ...t, r: 0.1 })), ...big.map((t) => ({ ...t, r: 0.42 }))]); // so that he stands on them, and not in them up to his mouth
   // still pools between the rocks
   const pool = new THREE.CircleGeometry(1, 28); pool.rotateX(-Math.PI / 2); pool.setAttribute('depth', new THREE.BufferAttribute(new Float32Array(pool.attributes.position.count).fill(0.16), 1)); const poolM = waterMaterial(THREE, { sky, shallow: 0x7fa39a, deep: 0x476b68, clear: 0.35, wave: 0.04, foam: 0 });
   for (const [r, d, k] of [[21.95, -0.085, 0.42], [22.1, 0.075, 0.34]]) { const q = on(r, mid + d), w = new THREE.Mesh(pool, poolM); w.scale.set(k, 1, k * 0.72); w.position.set(q.x, q.y + 0.09, q.z); w.rotation.y = -mid; scene.add(w); batch(stoneG, std(0xffffff, { vertexColors: true }), Array.from({ length: 13 }, (_, i) => { const b = i / 13 * 6.283, x = q.x + Math.cos(b) * k * 1.06, z = q.z + Math.sin(b) * k * 0.95; return { x, y: heightAt(x, z) + 0.05, z, sx: 0.22 + rand() * 0.2, sy: 0.2 + rand() * 0.12, sz: 0.22 + rand() * 0.12, ry: rand() * 6, c: pick(greys) }; })); }
