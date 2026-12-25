@@ -104,15 +104,16 @@ export function makeQuill(THREE, scene, life) {
     let q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing, meeting: !!o.meet, frog: o.frog });
     // beside the frog there is a place that is free, and he goes to that one
     if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
-    const D = o.doing, job = q.doing && !q.asleep && !o.meet ? jobOf(D, now) : null, way = job && roam(job, D, now); if (way) { const c = life.clearSpot ? life.clearSpot({ x: q.x + way.x, z: q.z + way.z }) : q; q = { ...q, x: c.x, z: c.z }; }
+    const D = o.doing, job = q.doing && !q.asleep && !o.meet ? jobOf(D, now) : null, way = job && roam(job, D, now); if (way) { const c = life.slimSpot(life.clearSpot({ x: q.x + way.x, z: q.z + way.z })); q = { ...q, x: c.x, z: c.z }; }
     const away = Math.abs(now - seenAt) > 20000; seenAt = now;
     if (!known && o.den) { known = true; pos = null; } // until word comes of what he is at he is only put where he would be by the clock. When it comes he is simply there, and does not set out across the island
     if (!pos) { pos = pushOut(q.x, q.z, BODY); goalKey = ''; }
+    { const c = pushOut(q.x, q.z, BODY), n = Math.hypot(c.x - q.x, c.z - q.z); if (n > 1e-3 && n < 2) q = { ...q, x: c.x, z: c.z }; } // where he is going is somewhere he can stand: beside a thing that has been built there, not in the middle of it
     const F0 = o.frog && !walled(pos, o.frog) ? o.frog : null; // somebody on the other side of a wall is not in his way
     // he goes round buildings, like anybody
     const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey || (t - plannedAt > 0.5 && path.length && walled(pos, path[0]))) { plannedAt = t;
       if (goal !== goalKey) { stuck = 0; best = 1e9; } goalKey = goal; const r = F0 && !shove ? Math.min(1.85, Math.hypot(pos.x - F0.x, pos.z - F0.z) - 0.05, Math.hypot(q.x - F0.x, q.z - F0.z) - 0.05) : 0;
-      path = life.route(pos, { x: q.x, z: q.z }, r > 0.6 ? [{ x: F0.x, z: F0.z, r }] : []);
+      path = life.route(pos, { x: q.x, z: q.z }, r > 0.6 ? [{ x: F0.x, z: F0.z, r }] : [], true); // by his own width, which is much less than the frog's
     }
     while (path.length > 1 && Math.hypot(path[0].x - pos.x, path[0].z - pos.z) < 0.15) path.shift();
     const to = path[0] || q, far = Math.hypot(q.x - pos.x, q.z - pos.z);

@@ -484,7 +484,12 @@ const r2 = (v) => Math.round(v * 100) / 100;
 export const fetchBack = (D, t) => t >= D.start + (D.end - D.start) * 0.45;
 export const FAR_DEEDS = ['trip', 'camp', 'campsleep', 'move'];
 export const quillAway = (D, t) => !!(D && FAR_DEEDS.includes(D.kind) && t >= D.start && t < D.end);
-export function quillAt(t, seed = 1337, ctx = {}) { return onBank(quillSpot(t, seed, ctx)); }
+// and never inside a tree or a boulder: in the deep wood most of the spots he might pick would be. The last few are kept, since this is asked many times a second
+export function quillAt(t, seed = 1337, ctx = {}) {
+  const q = onBank(quillSpot(t, seed, ctx)); if (q.doing === 'swim') return q; const k = `${q.x},${q.z}`; let s = QUILL_AT.get(k);
+  if (!s) { const c = slimSpot({ x: q.x, z: q.z }); if (QUILL_AT.size > 200) QUILL_AT.clear(); QUILL_AT.set(k, s = { x: c.x, z: c.z }); } return s.x === q.x && s.z === q.z ? q : { ...q, x: s.x, z: s.z };
+}
+const QUILL_AT = new Map();
 function quillSpot(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
   if (v && v.kind === 'hedgehog' && !quillAway(ctx.doing, t)) return visitAt(v, t, seed, ctx);
@@ -839,14 +844,26 @@ function amongMade(a, b) {
 }
 // What grows and lies about the island is in his way too (standing.js): the page will not let him walk through it. He looks for the shortest way between it all
 // on a grid of the island. Leaves, the pond and the sea can be gone through at a pinch, and count as much further, so that there always is a way, also out of a thicket.
-const GROWN = STANDING.map(([x, z, r]) => ({ x, z, r })), CELL = 0.2, SPAN = 2 * Math.ceil(ISLAND_RADIUS / CELL) + 1, HALF = (SPAN - 1) / 2, SHUT = 255;
+const GROWN = STANDING.map(([x, z, r]) => ({ x, z, r })), SLIM = 0.37, GROWN_SLIM = STANDING.map(([x, z, , own]) => ({ x, z, r: own + SLIM })), CELL = 0.2, SPAN = 2 * Math.ceil(ISLAND_RADIUS / CELL) + 1, HALF = (SPAN - 1) / 2, SHUT = 255;
 const cellAt = (p) => { const f = (v) => Math.max(0, Math.min(SPAN - 1, Math.round(v / CELL) + HALF)); return f(p.z) * SPAN + f(p.x); }, spotOf = (i) => ({ x: ((i % SPAN) - HALF) * CELL, z: (Math.floor(i / SPAN) - HALF) * CELL });
-let GROUND = null; // how hard each bit of it is to cross. It never changes, so it is worked out once, the first time he needs it
+let GROUND = null, GROUND_SLIM = null, REACH = null; // how hard each bit of it is to cross. It never changes, so it is worked out once, the first time he needs it
 const shutHere = (p) => inHome(p) || Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME_WALL || crossesCafe(p, p) || inShed(p) || LUMPS.some((c) => dist(c, p) < c.r);
 function ground() {
   if (GROUND) return GROUND; GROUND = new Uint8Array(SPAN * SPAN).fill(1);
   for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); if (Math.hypot(p.x, p.z) > ISLAND_RADIUS || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6) GROUND[i] = 8; if (shutHere(p)) GROUND[i] = SHUT; }
-  for (const c of GROWN) mark(GROUND, c, 14); return GROUND;
+  GROUND_SLIM = GROUND.slice(); for (const c of GROWN) mark(GROUND, c, 14); for (const c of GROWN_SLIM) mark(GROUND_SLIM, c, SHUT); return GROUND;
+}
+// Quill is not half as wide as the frog (docs/quill.js: BODY), and goes between trunks that the frog has to go round. Where he can get to on foot: all that hangs together with the open ground by the log
+function reach() {
+  if (REACH) return REACH; ground(); REACH = new Uint8Array(SPAN * SPAN); const l = [cellAt(openSpot(BESIDE.log || PLACES.log))]; REACH[l[0]] = 1;
+  while (l.length) { const i = l.pop(); for (const d of [1, -1, SPAN, -SPAN]) { const m = i + d; if (m >= 0 && m < REACH.length && !REACH[m] && GROUND_SLIM[m] !== SHUT) { REACH[m] = 1; l.push(m); } } } return REACH;
+}
+// the nearest spot to p where he can stand, not in a trunk and not in a gap that nothing leads to
+export function slimSpot(p) {
+  const good = (q) => reach()[cellAt(q)] === 1 && GROWN_SLIM.every((c) => (c.x - q.x) ** 2 + (c.z - q.z) ** 2 >= c.r * c.r);
+  if (ashore(p) || inHome(p) || inCafe(p, 0) || Math.hypot(p.x, p.z) > ISLAND_RADIUS || good(p) || GROWN_SLIM.every((c) => dist(c, p) >= c.r + 0.3)) return p;
+  const out = Math.max(13.9, Math.hypot(p.x, p.z) + 0.5); // and from the hedge he is not sent out to the far side of it
+  for (let r = 0.1; r < 4; r += 0.1) for (let k = 0; k < 24; k++) { const q = { x: p.x + Math.cos(k * 0.2618) * r, z: p.z + Math.sin(k * 0.2618) * r }; if (Math.hypot(q.x, q.z) <= out && good(q)) return q; } return p;
 }
 function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && dist(spotOf(i), c) < c.r) g[i] = v; } }
 // does the straight way from a to b keep clear of every one of these? Asked very often, so it is plain sums (the same as in `passes`)
@@ -855,10 +872,11 @@ function allPass(list, a, b) {
   for (let i = 0; i < list.length; i++) { const c = list[i], ox = c.x - a.x, oz = c.z - a.z; let u = (ox * dx + oz * dz) / L; u = u < 0 ? 0 : u > 1 ? 1 : u; const x = dx * u - ox, z = dz * u - oz, r = c.r - 0.01; if (x * x + z * z < r * r) return false; }
   return true;
 }
-function amongThings(a, b, also = []) {
-  const made = [...MADE, ...also].filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...GROWN], clear = (p, q) => allPass(all, p, q);
+function amongThings(a, b, also = [], slim = false) {
+  const grew = slim ? GROWN_SLIM.map((c) => { const d = dist(c, a); return d < c.r ? { ...c, r: Math.max(0, d - 0.01) } : c; }) : GROWN; // he may set out from right up against a trunk
+  const made = [...MADE, ...also].filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...grew], clear = (p, q) => allPass(all, p, q);
   if (clear(a, b) && openWay(a, b)) return [b];
-  const g = ground().slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
+  const g = (ground(), slim ? GROUND_SLIM : GROUND).slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
   for (const w of WALLS) { const n = Math.ceil((w.h + 1) / CELL), m = cellAt(w); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i < 0 || i >= g.length) continue; const q = alongWall(w, spotOf(i)); if (Math.abs(q.u) < w.h + 0.5 && Math.abs(q.v) < 0.3) g[i] = SHUT; } }
   const D = new Float32Array(g.length).fill(Infinity), from = new Int32Array(g.length).fill(-1), done = new Uint8Array(g.length), ex = e % SPAN, ez = Math.floor(e / SPAN), F = [], I = []; // F and I: a heap, soonest there first
   const push = (i, f) => { let k = F.length; F.push(f); I.push(i); while (k) { const u = (k - 1) >> 1; if (F[u] <= f) break; F[k] = F[u]; I[k] = I[u]; k = u; } F[k] = f; I[k] = i; };
@@ -889,13 +907,13 @@ export function openSpot(p) {
   const good = (q) => GROWN.every((c) => dist(c, q) >= c.r) && MADE.every((c) => dist(c, q) >= c.r) && dist(clearSpot(q), q) < 0.02 && dist(clampIsland(q), q) < 0.02; if (ashore(p) || good(p)) return p;
   for (let r = 0.3; r < 5; r += 0.3) for (let k = 0; k < 16; k++) { const q = { x: p.x + Math.cos(k * 0.3927) * r, z: p.z + Math.sin(k * 0.3927) * r }; if (good(q)) return q; } return p;
 }
-// `also`: more round things to keep clear of, such as somebody who stands in the way
-export function route(from, to, also = []) {
+// `also`: more round things to keep clear of, such as somebody who stands in the way. `slim`: for a body as narrow as Quill's
+export function route(from, to, also = [], slim = false) {
   const l = plainRoute(from, to), inside = (p) => inHome(p) || inCafe(p, 0), out = []; let at = from;
   for (let i = 0; i < l.length; i++) {
     if (ashore(at) || inside(at) || inside(l[i])) { out.push(...(MADE.length && !inside(at) && !inside(l[i]) ? amongMade(at, l[i]) : [l[i]])); at = l[i]; continue; }
     while (i + 1 < l.length && !inside(l[i + 1])) i++; // out of doors it is all one walk, from door to door
-    out.push(...amongThings(at, l[i], also)); at = l[i];
+    out.push(...amongThings(at, l[i], also, slim)); at = l[i];
   }
   return out;
 }

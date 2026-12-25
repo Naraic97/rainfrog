@@ -13,7 +13,7 @@ const at = (f) => import(new URL(f, docs).href), THREE = await import('three'), 
 const { addSolids, grown, BODY } = await at('solid.js');
 addSolids((await at('wilds.js')).makeWilds(THREE, scene, {}).solids); addSolids((await at('flora.js')).makeFlora(THREE, scene).solids); addSolids((await at('trees.js')).makeTrees(THREE, scene).solids); // each keeps to its own dice, so the order does not matter
 (await at('things/scenery.js')).default({ THREE, scene, frog: new THREE.Group(), onFrame() {} });
-const list = grown().map((c) => [c.x, c.z, c.r + (c.wide ? BODY.wide : BODY.slim) + 0.03].map((v) => Math.round(v * 100) / 100)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-const text = `// Trees, boulders and bushes, as [x, z, how near his middle can come]. Written by scripts/standing.mjs: do not change it by hand.\nexport const STANDING = ${JSON.stringify(list)};\n`;
+const list = grown().map((c) => [c.x, c.z, c.r + (c.wide ? BODY.wide : BODY.slim) + 0.03, c.r].map((v) => Math.round(v * 100) / 100)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+const text = `// Trees, boulders and bushes, as [x, z, how near his middle can come, how thick it is itself]. Written by scripts/standing.mjs: do not change it by hand.\nexport const STANDING = ${JSON.stringify(list)};\n`;
 if (process.argv.includes('--check')) { const same = readFileSync(file, 'utf8') === text; console.log(same ? 'docs/standing.js is right' : 'docs/standing.js is out of date: run node scripts/standing.mjs'); process.exit(same ? 0 : 1); }
 writeFileSync(file, text); console.log(`${list.length} things standing`); process.exit(0);
