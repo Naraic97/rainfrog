@@ -165,7 +165,7 @@ function showTip(who, x, y) {
   tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x + 16)) + 'px';
   tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, y + 14)) + 'px';
 }
-let rest = 0, over = null; // a plant says what it is once the pointer has rested on it, so that crossing a wood is not a storm of cards
+let rest = 0, over = null; window.addEventListener('pointerdown', () => clearTimeout(rest), true); // a plant says what it is once the pointer has rested on it, so that crossing a wood is not a storm of cards
 window.addEventListener('rf-hover', (e) => { const d = e.detail; clearTimeout(rest); if (d && d.who && d.who.startsWith('plant:') && over !== d.who) { tip.style.display = 'none'; rest = setTimeout(() => { over = d.who; if (!pinned || d.who !== mode) showTip(d.who, d.x, d.y); }, 180); return; } over = d && d.who; if (!d || !d.who) tip.style.display = 'none'; else if (!pinned || d.who !== mode) showTip(d.who, d.x, d.y); else tip.style.display = 'none'; });
 
 // ----- the card you get when you click -----
