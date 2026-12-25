@@ -64,7 +64,7 @@ import { step as thatchStep } from './thatch.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
-  ['gear', (sim, m) => ({ sim: { ...sim, weather: airOver(sim, m.weather), gear: gearOf(m) }, m })],
+  ['gear', (sim, m) => ({ sim: { ...sim, weather: airOver(sim, m.weather), gear: gearOf(m), ...(m.stream && m.stream.rainAt ? { rainAt: m.stream.rainAt } : {}) }, m })],
   ['putting out', (sim, m, now, o) => putOut(sim, m, now, o.rnd)],
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
