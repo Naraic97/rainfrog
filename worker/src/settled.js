@@ -1,3 +1,4 @@
+import { keenWords } from './projects.js';
 // When he has had the answer, or has been round the same thing several times, he is told so, plainly. Never what to do instead: that is his.
 const H = 3600_000, norm = (t) => String(t || '').toLowerCase().replace(/^\s*[a-z]+\s*:\s*/, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const KNOWN = [['leaves', /\brain on (the )?leaves\b/i, 'rain on leaves'], ['roof', /\brain on (the|a) roof\b/i, 'rain on a roof'], ['needles', /\brain on (the )?(pine )?needles\b/i, 'rain on pine needles']];
@@ -13,7 +14,7 @@ const COMMON = new Set('about after again also away back been before belly being
 export function settledLines(sim, m, now) {
   const out = [], T = (m.thoughts || []).slice(-5), said = T.map((t) => t.text || '');
   for (const [id, re, name] of KNOWN) { const at = (m.heardHere || {})[id]; if (at && now - at < 30 * H && said.some((t) => re.test(t))) out.push(`You HAVE heard ${name}. Not a recording of it: the real thing, with your own ears, ${now - at < H ? 'a little while ago' : 'earlier'}. That question is answered.`); }
-  const words = {}; for (const t of said) for (const w of new Set(norm(t).split(' ').filter((x) => x.length > 3 && !COMMON.has(x)))) words[w] = (words[w] || 0) + 1; const round = Object.entries(words).filter(([, n]) => n >= 4).map(([w]) => w).slice(0, 5);
+  const own = [...keenWords(m, now)].filter((k) => k.length > 2), words = {}; for (const t of said) for (const w of new Set(norm(t).split(' ').filter((x) => x.length > 3 && !COMMON.has(x)))) words[w] = (words[w] || 0) + 1; const round = Object.entries(words).filter(([w, n]) => n >= 4 && !own.some((k) => w.startsWith(k))).map(([w]) => w).slice(0, 5);
   if (T.length === 5 && round.length) out.push(`The same things have been in nearly every thought you have had lately: ${round.join(', ')}. You have been over them, and nothing about them has changed since. There is no need to say them again.`);
   return out;
 }

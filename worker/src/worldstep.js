@@ -37,6 +37,7 @@ import { screenStep, wallsOf, wishStep } from './shelter.js';
 import { thingsOf } from './brain.js';
 import { joinStep } from './joined.js';
 import { hearStep } from './hearing.js';
+import { projectStep } from './projects.js';
 import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
 import { thirstStep, rainIn } from './fresh.js';
@@ -110,6 +111,7 @@ export const SYSTEMS = [
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['story', (sim, m, now) => storyStep(sim, m, now)],
+  ['projects', (sim, m, now) => projectStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['larder', (sim, m, now, o) => larderStep(sim, m, now, o.rnd)],
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],

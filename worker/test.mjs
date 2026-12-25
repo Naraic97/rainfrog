@@ -4796,3 +4796,50 @@ test('when he would like company he remembers the ones he knows, and is not told
   const Fr = await import('./src/friends.js'); let T = T0; for (; life.visitorAt(T, 1337); T += 60_000); const sim = (social) => ({ ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social, curiosity: 80, comfort: 80 } }), m = (bond) => ({ ...brain.emptyMind(), folk: { toad: { visits: 4, bond, moments: [], last: T - 20 * 3600_000 } } });
   const l = Fr.missedLines(sim(20), m(30), T); assert.equal(l.length, 1); assert.match(l[0], /toad with the yellow stripe/); assert.doesNotMatch(l[0], /\b(should|could|try|bond|\d+)\b/); assert.deepEqual(Fr.missedLines(sim(70), m(30), T), []); assert.deepEqual(Fr.missedLines(sim(20), m(10), T), []);
 });
+// ---- what he takes on
+const projKit = async () => {
+  const P = await import('./src/projects.js'), T = T0, H = 3600_000, sim = { ...life.initialState(T, 1337), needs: { belly: 80, rest: 80, social: 70, curiosity: 70, comfort: 70 } };
+  const say = (m, line, now = T) => P.apply(m, P.readProject(line), now), spear = 'keep | a long straight stick with a sharp flint flake lashed to its end | to keep the grey bird off';
+  const tried = (m, at, intent, what, o = {}) => P.projectStep(sim, { ...m, tries: [...(m.tries || []), { t: at, intent, names: [], ids: [], what, made: [], ...o }] }, at + 1000);
+  return { P, T, H, MIN: 60_000, sim, say, spear, tried, base: { ...brain.emptyMind(), warm: 70, water: 70 } };
+};
+test('a project starts only from his own words, two at the most, and he can change it, set it aside, finish it or let it go', async () => {
+  const { P, T, H, say, spear, base } = await projKit(); let m = base;
+  for (const x of ['', 'nothing', 'one line, or nothing', 'keep | what it is, in your own words | why you want it', 'a spear would be nice']) assert.equal(P.openOnes(say(m, x).m).length, 0, x);
+  let r = say(m, spear); m = r.m; assert.equal(P.openOnes(m)[0].name, 'a long straight stick with a sharp flint flake lashed to its end'); assert.match(r.label, /took something on/);
+  assert.equal(P.openOnes(say(m, spear, T + 9 * H).m).length, 1, 'said twice it is still one'); assert.match(say(m, 'keep | a reed mat for the floor | warm', T + 60_000).problem, /only just/);
+  m = say(m, 'keep | a reed mat for the floor | warm', T + 3 * H).m; assert.equal(P.openOnes(m).length, 2); assert.match(say(m, 'keep | a clay whistle | to call', T + 9 * H).problem, /two things already/);
+  m = say(m, 'k2 aside | my hands are cold', T + 10 * H).m; assert.deepEqual(m.projects.list.map((p) => p.is), ['open', 'aside']); m = say(m, 'back | the reed mat', T + 11 * H).m; assert.equal(P.openOnes(m).length, 2);
+  m = say(m, 'k1 | change | a stick that reaches further than my arms', T + 11 * H).m; assert.equal(m.projects.list[1 - m.projects.list.findIndex((p) => p.id === 'k2')].name, 'a stick that reaches further than my arms');
+  m = say(m, 'k1 finished | it reaches', T + 12 * H).m; m = say(m, 'let go | I do not want it now', T + 12 * H).m; assert.deepEqual(m.projects.list.map((p) => p.is).sort(), ['done', 'gone']); assert.match(say(m, 'aside | x', T + 13 * H).problem, /not holding on/);
+});
+test('it holds what he did for it and what he said, and never tells him what is missing', async () => {
+  const { P, T, H, MIN, sim, say, spear, tried, base } = await projKit(); let m = say(base, spear).m;
+  m = tried(m, T + 10 * MIN, 'to lash the flint flake to the end of the stick with cord', 'The cord slides and the flake drops off.', { names: ['a sharp flint flake', 'a straight stick', 'a length of twisted cord'] }); m = tried(m, T + 20 * MIN, 'to tap the crude clay pot and listen', 'A dull knock.');
+  assert.equal(m.projects.list[0].steps.length, 1, 'the pot has nothing to do with it'); m = { ...m, pack: [{ id: 'p1', name: 'a length of twisted cord', at: T }, { id: 'p2', name: 'a tuft of brown fur', at: T }] };
+  const l = P.projectLines(sim, m, T + 40 * MIN).join('\n'); assert.match(l, /in your own words: \[k1\] "a long straight stick/); assert.match(l, /The cord slides/); assert.match(l, /\[p1\] a length of twisted cord/); assert.doesNotMatch(l, /fur|missing|resin|notch|should|next step/i);
+  m = P.heard(m, 'I need a roof before anything. For the flint on the stick I still need a stickier glue, before I go on.', T + 41 * MIN); assert.deepEqual(m.projects.list[0].lacks.map((x) => x.text), ['a stickier glue']);
+  m = P.projectStep(sim, { ...P.shown(sim, m, T + 41 * MIN), pack: [...m.pack, { id: 'p3', name: 'a lump of stickier glue', at: T + 3 * H }] }, T + 3 * H + 1000); assert.match(P.projectLines(sim, m, T + 3 * H + MIN).join(''), /You had said you were missing a stickier glue\. You have a lump/);
+});
+test('a project he leaves be comes back less and less, and never when he is hungry, cold or afraid', async () => {
+  const { P, T, H, MIN, sim, say, spear, base } = await projKit(); let m = say(base, spear).m, at = []; for (let t = T; t < T + 60 * H; t += 12 * MIN) { if (P.projectLines(sim, m, t).length) at.push((t - T) / H); m = P.shown(sim, m, t); }
+  assert.ok(at.length >= 3 && at.length <= 8, `${at}`); assert.ok(at.at(-1) - at.at(-2) > at[1] - at[0], 'the gaps grow'); assert.ok(at[0] >= 2);
+  const due = say(base, spear).m, t = T + 5 * H; assert.equal(P.projectLines(sim, due, t).length, 1); assert.match(P.projectLines(sim, due, t)[0], /or do something else entirely/);
+  assert.equal(P.projectLines({ ...sim, needs: { ...sim.needs, belly: 20 } }, due, t).length, 0); assert.equal(P.projectLines(sim, { ...due, warm: 30 }, t).length, 0); assert.equal(P.projectLines({ ...sim, needs: { ...sim.needs, rest: 10 } }, due, t).length, 0);
+  const gone = P.projectStep(sim, due, T + 80 * H); assert.equal(gone.projects.list[0].is, 'aside'); assert.equal(P.openOnes(gone).length, 0, 'left for days, it slips to the back of his mind');
+});
+test('when he is keen it stays with him, and the same thing over and over is not keenness', async () => {
+  const { P, T, MIN, sim, say, spear, tried, base } = await projKit(); let k = say(base, spear).m;
+  k = tried(k, T + 9 * MIN, 'to split the end of the stick with a flake', 'It splits a little way down.'); k = tried(k, T + 18 * MIN, 'to push the flint flake into the slot', 'It sits there but wobbles.'); k = tried(k, T + 27 * MIN, 'to bind the flint with wet hide on the stick', 'The hide grips as it dries.', { made: ['a tipped stick'] });
+  const p = k.projects.list[0]; assert.ok(P.keen(p, T + 28 * MIN)); for (let i = 29; i < 45; i += 5) { assert.equal(P.projectLines(sim, k, T + i * MIN).length, 1); k = P.shown(sim, k, T + i * MIN); } assert.doesNotMatch(P.projectLines(sim, k, T + 46 * MIN)[0], /something else entirely|same each time/);
+  let s = say(base, spear).m; for (let i = 1; i <= 4; i++) s = tried(s, T + i * 9 * MIN, 'to press the flint flake on the end of the stick', 'It falls off the stick at once and lies in the grass.');
+  assert.ok(!P.keen(s.projects.list[0], T + 40 * MIN)); assert.match(P.projectLines(sim, s, T + 50 * MIN)[0], /done that 4 times now, and it came out the same each time/); assert.equal(P.projectsPublic(s, T + 50 * MIN)[0].same, 4);
+  const pot = { ...base, tries: [1, 2, 3].map((i) => ({ t: T + i * 9 * MIN, intent: 'tap the crude clay pot once with the smooth flat stone and listen', what: 'It gives a dull, short knock with no ring, and a few grains break off the rim.', names: [], made: [] })) };
+  assert.match(P.projectLines(sim, pot, T + 30 * MIN)[0], /3 times now/, 'and he is told so of anything else as well'); assert.equal(P.projectLines(sim, pot, T + 5 * 60 * MIN).length, 0);
+});
+test('his reply takes a project on, the page is told, and what he let go of is not put to him again', async () => {
+  const { P, T, MIN, sim, say, base } = await projKit(); net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nI want to weave a thick reed mat out of the pond rushes to sit on.\n=== PLAN ===\ngo pond\n=== PROJECT ===\nkeep | weave a reed mat to sit on | the ground is cold\n=== END ===') }) });
+  const r = await brain.think(sim, { ...base }, T, 3, {}, env()); assert.equal(P.openOnes(r.m).length, 1); assert.ok(r.m.events.some((e) => e.kind === 'project')); const pub = brain.publicState(r.sim, r.m, T).projects; assert.equal(pub[0].name, 'weave a reed mat to sit on'); assert.equal(pub[0].is, 'open');
+  const { unfinished } = await import('./src/unfinished.js'), later = T + 80 * MIN; assert.equal(unfinished({ ...r.m, projects: undefined }, later).length, 1); assert.equal(unfinished(r.m, later).length, 0); assert.equal(unfinished(say(r.m, 'let go | no', later).m, later).length, 0);
+  const pr = brain.buildPrompt(sim, base, T, 3, {}); assert.match(pr.system, /=== PROJECT ===  \(optional, and mostly left out/); assert.doesNotMatch(pr.system, /let go \| why/); assert.doesNotMatch(pr.user, /took on/);
+});
