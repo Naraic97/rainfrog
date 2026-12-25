@@ -4156,6 +4156,14 @@ test('the turtle and the terrapin hardly ever come, mostly there is only a track
   const seen = D.shoreStep(at(T, P.sands), { ...m0, hap: { n: 1 }, lying: [], out: [], events: [], shore: { tracks: { at: T - 1e6, until: T + 1e8, a: -0.1 } } }, T, () => 0.99); assert.match(seen.m.events.at(-1).label, /nobody at the end of it/); assert.doesNotMatch(D.shoreLines(at(T, P.sands), seen.m, T).join(' '), /turtle/);
 });
 
+test('the card of a place says only what happened there, and Quill goes where he said he would', async () => {
+  const { happenedAt } = await import('../docs/itemwords.js'), { spotOf } = await import('./src/quillife.js'), E = (kind, label, place) => ({ t: 1, kind, label, ...(place ? { place } : {}) });
+  for (const e of [E('skill', 'got better at tortoise under water (level 1)'), E('browse', 'read about Turtle excluder device at the cafe (looked up “wikipedia: Sea turtle breathing underwater”)'), E('learned', 'took from “The Bug Patch”'), E('use', 'soaking in the puddle', 'puddle'), E('weathered', 'went back to a lump, left by the radio: it is wet')]) assert.ok(!happenedAt('bugpatch', e), e.label);
+  for (const e of [E('use', 'eating at the bug patch, pulling small worms out of the wet ground', 'bugpatch'), E('weathered', 'went back to a grey felty lump, left by the bug patch: it is dry')]) assert.ok(happenedAt('bugpatch', e), e.label);
+  assert.ok(happenedAt('cafe', E('use', 'reading a book in the cafe', 'nook'))); assert.ok(happenedAt('cafe', E('browse', 'read about tides'))); assert.ok(!happenedAt('burrow', E('browse', 'read about the burrow of a badger'))); assert.ok(happenedAt('burrow', E('dream', 'dreamed')));
+  assert.equal(spotOf('I will go up the long way to the ridge trees tonight, snuffling through the leaf litter for beetles as I go'), 'ridge'); assert.equal(spotOf('hunt slugs'), 'bugpatch'); assert.equal(spotOf('nose under the trees for beetles'), 'wood');
+});
+
 test('a whisper reaches only Quill, a long trip comes round, and a burnt tree leaves something to find', async () => {
   const Q = await import('./src/quill.js'), L = await import('./src/quillife.js'), H = await import('./src/heat.js');
   const m0 = { ...brain.emptyMind(), started: 1, gifts: [], events: [] }, w = Q.whisper(m0, '@whisper the high rocks would be a fine place to sleep', T0); assert.equal(w.m.quill.whispers.length, 1); assert.deepEqual(w.m.gifts, []); assert.deepEqual(w.m.events, []);
@@ -5414,4 +5422,22 @@ test('snow settles, deepens, melts, and keeps the marks of whoever walked in it'
   let e = { ...m0, snow: { ...none, at: T, seen: 0 } }; for (const [i, d] of [0.02, 0.06, 0.039, 0.041, 0.13, 0.11, 0.125].entries()) e = S.snowStep(sim, { ...e, weather: w('clear', 0.5), snow: { ...e.snow, deep: d } }, T + (i + 1) * 60_000); assert.equal(e.events.filter((x) => /white/.test(x.label)).length, 3);
   // no snow on the far island
   assert.equal(S.snowLines({ ...sim, pos: { x: life.PLACES.springs.x, z: life.PLACES.springs.z } }, cold, T).length, 0);
+});
+
+test('Quill goes round walls on every walk, past Mizzle too, never doubles back to where he set out, and is simply there when word of him comes', async () => {
+  const THREE = await import('../docs/vendor/three.min.js'), { makeQuill } = await import('../docs/quill.js'), C = life.CAFE, H = life.HOME; life.setWalls([]);
+  const wall = (a, b) => { const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.05)); for (let k = 0; k <= n; k++) { const p = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, l = C.local(p), ax = Math.abs(l.x), az = Math.abs(l.z), dx = p.x - H.x, dz = p.z - H.z, r = Math.hypot(dx, dz); if (ax < C.hw + 0.05 && az < C.hd + 0.05 && (ax > C.hw - 0.05 || az > C.hd - 0.05) && !(l.z > 0 && ax < C.door)) return 'the cafe'; if (life.inShed(p, 0.6)) return 'the shed'; if (Math.abs(r - H.r) < 0.06 && (dx * -H.ox + dz * -H.oz) / r < 0.85) return 'the burrow'; } return null; };
+  const camp = { x: -5.49, z: -21.73 }, at = [[-7, 9.4], [8.3, 5.9], [4.9, 9.3], [-11.5, 0.5], [-9.3, 9], [-4.4, 12.1]].map(([x, z]) => life.clearSpot({ x, z })), deed = (p) => ({ kind: 'look', x: p.x, z: p.z, start: T0 - 1, end: T0 + 3.6e6, mode: 'sit', label: 'x', text: '' });
+  for (const frog of [C.nook, C.pc, life.standAt('workshop'), life.standAt('radio')]) for (const [A, B] of [...at.map((p) => [p, camp]), ...at.map((p) => [camp, p]), ...at.map((p, i) => [p, at[(i + 2) % at.length]])]) {
+    const Q = makeQuill(THREE, new THREE.Scene(), life); let now = T0, t = 0, was = null, walked = 0; const g = Q.group.position, go = (p, den) => { Q.update(now, t, 0.05, { seed: 1337, home: null, doing: deed(p), den, frog: { x: frog.x, z: frog.z } }); now += 50; t += 0.05; };
+    go(A, {}); was = { x: g.x, z: g.z };
+    for (let n = 0; n < 1600; n++) { go(B, {}); const s = Math.hypot(g.x - was.x, g.z - was.z), w = wall(was, g); assert.equal(w, null, `through ${w}`); assert.ok(s < 0.6, `he jumps ${s}`); walked += s; was = { x: g.x, z: g.z }; if (Math.hypot(g.x - B.x, g.z - B.z) < 0.9) break; }
+    assert.ok(Math.hypot(g.x - B.x, g.z - B.z) < 0.9, 'he gets there'); assert.ok(walked < 110, `not round and round: ${walked}`);
+  }
+  const Q = makeQuill(THREE, new THREE.Scene(), life), g = Q.group.position; Q.update(T0, 0, 0.05, { seed: 1337, unsure: true, frog: C.nook }); assert.equal(Q.group.visible, false);
+  for (let n = 1; n < 400; n++) { Q.update(T0 + n * 50, n * 0.05, 0.05, { seed: 1337, doing: deed(camp), den: {}, frog: C.nook }); assert.ok(Math.hypot(g.x - camp.x, g.z - camp.z) < 1.2, 'where he was, and he stays there'); } assert.equal(Q.group.visible, true);
+});
+
+test('along the hedge Quill forages out of doors, not inside the cafe', () => {
+  for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
 });

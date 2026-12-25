@@ -1,8 +1,8 @@
 // What lives in the water: how each looks (the same shapes in the water, in a trap and in his hands), and drawing them where they live. Only drawing.
 // The frog cannot change this file.
-import { POND, WATER_Y, STREAM, heightAt, seaAt } from './terrain.js?v=20261221zzzzzzzzzi';
-import { buildModel } from './shapes.js?v=20261221zzzzzzzzzi';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzi';
+import { POND, WATER_Y, STREAM, heightAt, seaAt } from './terrain.js?v=20261221zzzzzzzzzk';
+import { buildModel } from './shapes.js?v=20261221zzzzzzzzzk';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzk';
 const S = (shape, size, pos, color, rot = [0, 0, 0], extra = {}) => ({ shape, size, pos, rot, color, metal: 0, glow: false, seg: 0, ...extra });
 const F = (shape, size, pos, color, rot, extra = {}) => S(shape, size, pos, color, rot, { mat: 'flesh', ...extra });
 // each lies along x, nose at +x

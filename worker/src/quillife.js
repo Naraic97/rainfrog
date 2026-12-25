@@ -11,8 +11,8 @@ const pick = (l, r) => l[Math.floor(r() * l.length)];
 // where his rounds take him. He knows all of it: he was walking it before there was a frog here
 const ROUNDS = { hedge: null, log: 'the old log', pond: 'the edge of the pond', hill: 'the hill', bugpatch: 'the long grass', berrybush: 'the thorn bush', wood: 'the trees', marsh: 'the wet ground', shore: 'the stones by the big water', ridge: 'the high bare rocks' };
 // where the thing he has in mind is, going by his own words
-const SPOTS = [['pond', /\b(pond|near bank|far bank|reeds?|big puddle)\b/i], ['shore', /\b(shore|sea|beach|stones by the)\b/i], ['marsh', /\b(marsh|wet ground|bog)\b/i], ['hill', /\bhill\b/i], ['log', /\blogs?\b/i], ['berrybush', /\b(thorn\w*|bramble\w*|berr\w+)\b/i], ['bugpatch', /\b(long grass|grass|slugs?|beetles?)\b/i], ['wood', /\b(woods?|trees?|leaves|moss|bark|sticks?|twigs?|owl)\b/i], ['den', /\b(nest|den|bed|bowl|home|hollow)\b/i]];
-export const spotOf = (t) => (SPOTS.find(([, re]) => re.test(t || '')) || ['hedge'])[0];
+const SPOTS = [['pond', /\b(pond|near bank|far bank|reeds?|big puddle)\b/i], ['shore', /\b(shore|sea|beach|stones by the)\b/i], ['marsh', /\b(marsh|wet ground|bog)\b/i], ['ridge', /\b(ridge|high (?:bare )?rocks)\b/i], ['hill', /\bhill\b/i], ['log', /\blogs?\b/i], ['berrybush', /\b(thorn\w*|bramble\w*|berr\w+)\b/i], ['bugpatch', /\b(long )?grass\b/i], ['wood', /\b(woods?|trees?|leaves|moss|bark|sticks?|twigs?|owl)\b/i], ['den', /\b(nest|den|bed|bowl|home|hollow)\b/i], ['bugpatch', /\b(slugs?|beetles?)\b/i]]; // what he hopes to eat on the way comes last
+export const spotOf = (t) => (SPOTS.find(([, re]) => re.test(String(t || '').replace(/\b(?:from|leave) the [a-z]+/gi, ''))) || ['hedge'])[0];
 const FETCH = /\b(bring|fetch|carry|drag|take|get|pick|gather|collect|pull|line|pad|patch|mend|build|make|put|pile)\b/i, HOMEWARD = /\b(home|nest|bed|bowl|den|hollow|back|lining|doorway|entrance|roof|wall)\b/i;
 // what comes of an errand of his own: what he means to drag home is dragged home, what he means to count is counted, and for the rest he has been there and seen to it
 function errand(m, q, o, now, c, rnd) {

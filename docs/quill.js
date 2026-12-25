@@ -2,12 +2,12 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzi';
-import { roomBy, goRound } from './solid.js?v=20261221zzzzzzzzzi';
-import { makeDen } from './den.js?v=20261221zzzzzzzzzi';
-import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzi';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzk';
+import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzk';
+import { makeDen } from './den.js?v=20261221zzzzzzzzzk';
+import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzk';
 
-const SPEED = 1.5;
+const SPEED = 1.5, BODY = 0.34; // his pace, and how near a wall his middle can come
 
 export function makeQuill(THREE, scene, life) {
   const std = (color, rough = 0.85) => new THREE.MeshStandardMaterial({ color, roughness: rough });
@@ -94,7 +94,7 @@ export function makeQuill(THREE, scene, life) {
 
   const asleepNow = (q) => !!q.asleep, GAP = 2.1; let beside = null, besideKey = '', round = 0;
   let spine = 0, spineAt = 9, calm = 0, alarm = 0, shiverK = 0, wasAsleep = null, wokeAt = -99, lastHit = '', open = 0, lidK = 0; const cur = { pitch: 0, roll: 0, up: 0, hx: 0, hy: 0, a0: 0, a1: 0 }; let partT = -99, glance = 0, glanceTo = 0, yawnT = -99, yawned = false; const smooth = (u) => { const k = Math.min(1, Math.max(0, u)); return k * k * (3 - 2 * k); };
-  let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '';
+  let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '', known = false, stuck = 0, best = 1e9, shove = 0, slip = 0, turned = false, firstAt = null, seenAt = 0, plannedAt = -9;
   const home = makeDen(THREE, scene, heightAt), camp = makeDen(THREE, scene, heightAt), drawDen = (Q) => { home.draw(Q); if (Q && Q.camp) camp.draw({ ...Q.camp, denAt: { x: Q.camp.x, z: Q.camp.z } }); }; // his home, from what he has brought to it (den.js)
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
@@ -104,18 +104,31 @@ export function makeQuill(THREE, scene, life) {
     // beside the frog there is a place that is free, and he goes to that one
     if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
     const D = o.doing, job = q.doing && !q.asleep && !o.meet ? jobOf(D, now) : null, way = job && roam(job, D, now); if (way) { const c = life.clearSpot ? life.clearSpot({ x: q.x + way.x, z: q.z + way.z }) : q; q = { ...q, x: c.x, z: c.z }; }
-    if (!pos) pos = { x: q.x, z: q.z };
+    const away = Math.abs(now - seenAt) > 20000; seenAt = now;
+    if (!known && o.den) { known = true; pos = null; } // until word comes of what he is at he is only put where he would be by the clock. When it comes he is simply there, and does not set out across the island
+    if (!pos) { pos = pushOut(q.x, q.z, BODY); goalKey = ''; }
+    const F0 = o.frog && !walled(pos, o.frog) ? o.frog : null; // somebody on the other side of a wall is not in his way
     // he goes round buildings, like anybody
-    const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey) { goalKey = goal; path = life.route(pos, { x: q.x, z: q.z }); }
+    const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey || (t - plannedAt > 0.5 && path.length && walled(pos, path[0]))) { plannedAt = t;
+      if (goal !== goalKey) { stuck = 0; best = 1e9; } goalKey = goal; const r = F0 && !shove ? Math.min(1.85, Math.hypot(pos.x - F0.x, pos.z - F0.z) - 0.05, Math.hypot(q.x - F0.x, q.z - F0.z) - 0.05) : 0;
+      path = life.route(pos, { x: q.x, z: q.z }, r > 0.6 ? [{ x: F0.x, z: F0.z, r }] : []);
+    }
     while (path.length > 1 && Math.hypot(path[0].x - pos.x, path[0].z - pos.z) < 0.15) path.shift();
     const to = path[0] || q, far = Math.hypot(q.x - pos.x, q.z - pos.z);
     const dx = to.x - pos.x, dz = to.z - pos.z, dist = Math.hypot(dx, dz);
     drawDen(o.den);
-    let moving = false;
-    if (far > 30) { pos.x = q.x; pos.z = q.z; } // first sight, or he has been away a while
-    else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1)); const w = o.frog && !asleepNow(q) ? goRound(pos, to, o.frog, round) : { x: dx / dist, z: dz / dist, side: 0 }; round = w.side; pos.x += w.x * step; pos.z += w.z * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(w.x, w.z), Math.min(1, dt * 6)); }
+    let moving = false; const from = { x: pos.x, z: pos.z };
+    if (away && far > 3) { pos = pushOut(q.x, q.z, BODY); goalKey = ''; path = []; } // nobody has looked for a while: he has got there meanwhile. The way he was on is forgotten too, or he would walk back to the start of it, and so round and round
+    else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1)); const w = F0 && !shove && !asleepNow(q) ? goRound(pos, to, F0, round) : { x: dx / dist, z: dz / dist, side: 0 }; round = w.side; pos.x += w.x * step; pos.z += w.z * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(w.x, w.z), Math.min(1, dt * 6)); }
     // room for a round frog: he does not stand inside him
-    if (o.frog) { const fx = pos.x - o.frog.x, fz = pos.z - o.frog.z, fd = Math.hypot(fx, fz); if (fd < 1.7) { const k = Math.min(1, dt * 12) * (1.7 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
+    if (F0 && !shove) { const fx = pos.x - F0.x, fz = pos.z - F0.z, fd = Math.hypot(fx, fz); if (fd < 1.7) { const k = Math.min(1, dt * 12) * (1.7 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
+    // whatever moved him, nothing puts him through a wall or into a tree: he keeps to the near side of it
+    if (!(away && far > 3)) { if (walled(from, pos)) pos = { ...from }; const s = pushOut(pos.x, pos.z, BODY), nx = s.x - pos.x, nz = s.z - pos.z, n = Math.hypot(nx, nz);
+      if (n < 1e-4) slip = 0; else if (n < 0.5 && !walled(pos, s) && !shove) { // and slides along it, one way round, rather than walk on the spot against it
+        pos = { x: s.x, z: s.z }; if (moving) { const tx = -nz / n, tz = nx / n; slip = slip || (tx * dx + tz * dz >= 0 ? 1 : -1); const e = pushOut(pos.x + tx * slip * SPEED * dt * 0.8, pos.z + tz * slip * SPEED * dt * 0.8, BODY); if (Math.hypot(e.x - pos.x, e.z - pos.z) < SPEED * dt * 1.2 && !walled(pos, e)) pos = { x: e.x, z: e.z }; }
+      } }
+    // and if the two of them only get in each other's way, he brushes past
+    { let left = 0, a = pos; for (const p of path) { left += Math.hypot(p.x - a.x, p.z - a.z); a = p; } if (left < best - 0.2) { best = left; stuck = 0; } else if (moving) stuck += dt; if (stuck > 2.5) { stuck = 0; if (slip && !turned) { slip = -slip; turned = true; } else { shove = 3; best = 1e9; goalKey = ''; turned = false; } } if (!slip) turned = false; if (shove) shove = Math.max(0, shove - dt); }
     wide += ((o.trip ? 1 : 0) - wide) * Math.min(1, dt * 0.5); for (const e of eyes) e.pupil.scale.setScalar(1 + 0.48 * wide);
     const asleep = q.asleep && !moving;
     const withFrog = (q.visiting || o.meet) && !asleep && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));
@@ -129,7 +142,7 @@ export function makeQuill(THREE, scene, life) {
     if (moving) phase += dt * 9;
 
     const gy = heightAt(pos.x, pos.z);
-    root.visible = true;
+    if (firstAt === null) firstAt = t; root.visible = known || !o.unsure || t - firstAt > 6; // not seen till it is known where he is, or no word comes at all
     root.position.set(pos.x, gy, pos.z);
     root.rotation.set(0, heading, 0);
     const breathe = Math.sin(t * 2.1) * 0.015;
