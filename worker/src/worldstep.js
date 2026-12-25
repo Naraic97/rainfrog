@@ -4,12 +4,12 @@ import { roundStep } from './clayround.js';
 import { musicStep } from './tunes.js';
 import { meantStep, unread, dryTests } from './meant.js';
 import { feelStep } from './feel.js';
-import { lookStep } from './look.js';
+import { lookStep, goneStep } from './look.js';
 import { backfill, readList } from './remember.js';
 import { noticeStep } from './notice.js';
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
-import { tick, pondStep, wildStep, gearOf } from './brain.js';
+import { tick, pondStep, wildStep, gearOf, wholeLessons } from './brain.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
 import { fireStep, stormStep } from './fire.js';
@@ -64,11 +64,11 @@ export const SYSTEMS = [
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
-  ['look', (sim, m, now) => lookStep(sim, m, now)],
+  ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
-  ['memory', (sim, m) => ({ sim, m: readList(backfill(unread(dryTests(m)))) })],
+  ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(m))))) })],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],

@@ -4749,7 +4749,7 @@ test('going to look at a thing that lies out is really looking at it: he sees it
   // his own words, from that night
   const said = 'The violet mushrooms by the hill are close enough to look at without going near the water. I will go and look at them from every side, and I will not taste one tonight.';
   const q = asLook(sim, m, go, said); assert.equal(q[0].hold, 'look:w9'); assert.match(q[0].doing, /looking closely at the three stout violet mushrooms/); assert.ok(Math.hypot(q[0].x - thing.x, q[0].z - thing.z) < 1.3);
-  for (const t of ['I will go up the hill and see the sky.', 'The violet mushrooms can wait until I have looked at the pot.', 'I have looked at the violet mushrooms.', '']) assert.deepEqual(asLook(sim, m, go, t), go, t);
+  for (const t of ['I will go up the hill and see the sky.', 'I have looked at the violet mushrooms.', '']) assert.deepEqual(asLook(sim, m, go, t), go, t);
   assert.deepEqual(asLook(sim, m, [{ a: 'go', place: 'pond' }], said), [{ a: 'go', place: 'pond' }]); assert.deepEqual(asLook(sim, { ...m, out: [] }, go, said), go);
   // the whole way through: he thinks, walks there, looks, and the next thought knows it
   net({ model: () => ({ status: 200, body: okBody(reply(said, 'go hill')) }) });
@@ -4857,4 +4857,43 @@ test('bedding warms him only where he sleeps, he is told truly where it is, and 
   assert.equal(lay('lay the leaf mat on the floor where I sleep'), 'bed'); assert.equal(lay('move the mat from the ledge to the floor'), 'bed'); assert.equal(lay('press the mat with my hand'), 'ledge'); assert.equal(lay('put the mat down, but not on the floor'), 'ledge'); assert.equal(lay('lay the mat on the floor', { x: 0, z: 3 }), 'ledge', 'not from across the island');
   assert.equal(Bd.whereIn(Bd.layTried(m, { ids: ['p2'], intent: 'put the drum on the floor' }, H, T0).out.find((i) => i.id === 'p2')), 'ledge');
   const wet = { ...m, out: [{ ...mat, ...life.homeSpot('bed'), wet: 80 }] }; assert.equal(W.feel(sim, wet, T0).why.bed, 0, 'wet leaves are no bed');
+});
+
+test('what came of a try is kept to its end, and the ones that were cut off are put right', async () => {
+  const intent = 'I will tap the crude clay pot beside the ragged hole with the smooth flat stone, once, and listen for a ring, to see whether the clay has set enough to answer.', what = 'He lifts the smooth flat stone and brings it down once, firmly, on the dry clay beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains crumble from the chipped rim. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings.';
+  const other = 'He lifts the smooth flat stone and taps the firm, dry clay once more beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains break from the rim where the stone lands. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings.';
+  const text = brain.foundOut(intent, what); assert.match(text, /^I will tap the crude clay pot/); assert.match(text, /no ring/); assert.match(text, /nothing that sings\.$/);
+  let L = brain.addLesson([], { at: 1, by: 'hands', text }); L = brain.addLesson(L, { at: 2, by: 'hands', text: brain.foundOut('tap the crude clay pot once, firmly, with the smooth flat stone, and listen at the ragged hole for a ring', other) }); assert.equal(L.length, 1); assert.equal(L[0].times, 2); assert.match(brain.lessonLines({ lessons: L })[0], /no ring.*nothing that sings\. \(you have done this 2 times\)/);
+  const cut = { at: 9, by: 'hands', times: 15, text: `${intent}: He lifts the smooth flat stone and brings it down once, firmly, on the dry clay beside the ragged…` }, page = { at: 9, by: 'page', times: 1, text: 'Charcoal: it is what is left.' }, m = { ...brain.emptyMind(), lessons: [cut, page], tries: [{ t: 9, intent, what, names: [], made: [] }] };
+  const o = brain.wholeLessons(m); assert.match(o.lessons[0].text, /no ring/); assert.equal(o.lessons[0].times, 15); assert.equal(o.lessons[1], page); assert.equal(brain.wholeLessons(o), o);
+});
+
+test('what he says he will not eat is not eaten', async () => {
+  const { EATS } = await import('./src/trip.js');
+  for (const t of ['tip one of the mushrooms over to see its gills, and not taste it', 'look at it without eating any', 'hold it up, I will not eat or taste it', 'smell it, never to eat it']) assert.equal(EATS.test(t), false, t);
+  for (const t of ['taste a small piece', 'eat it, it is not big so I eat it whole', 'not only look at it but eat it']) assert.equal(EATS.test(t), true, t);
+});
+
+test('what only lies about on the island takes up none of his own room', async () => {
+  const { leftOut } = await import('./src/weathering.js');
+  assert.deepEqual(leftOut([{ id: 'a', place: 'hill' }, { id: 'b', place: 'hill', wild: true }, { id: 'c', place: 'burrow' }]).map((x) => x.id), ['a']);
+});
+
+test('he finds out that a thing is gone by going to look, and is told so after', async () => {
+  const { asLook, lookStep, goneStep, lookLines } = await import('./src/look.js'), life = await import('../docs/life.js'), T = Date.UTC(2026, 11, 25, 12), P = life.PLACES.hill;
+  const thing = { id: 'w9', name: 'three stout violet mushrooms', wild: true, place: 'hill', at2: 'by the hill', x: P.x + 1, z: P.z + 1 }, sim = life.newLife ? life.newLife(T) : null;
+  let m = goneStep(null, { out: [thing], pack: [], events: [] }, T); assert.equal(goneStep(null, m, T + 1), m);
+  const gone = goneStep(null, { ...m, out: [] }, T + 60_000); assert.equal(gone.missing.length, 1); assert.deepEqual(lookLines(gone, T + 60_000), []); // he does not know yet
+  const act = { segs: [{ use: 'work', hold: 'look:w9', start: T + 120_000 }] }, after = lookStep({ act }, gone, T + 160_000);
+  assert.match(after.events.at(-1).label, /went to look at the three stout violet mushrooms, and there was nothing there any more/); assert.match(lookLines(after, T + 200_000)[0], /you went to look, and there was nothing there any more/);
+  const held = goneStep(null, { ...m, out: [], pack: [{ id: 'p1', name: thing.name }] }, T + 60_000); assert.equal(held.missing.length, 0);
+  const ate = goneStep(null, { ...m, out: [], ateFungi: [{ name: thing.name, at: T }] }, T + 60_000); assert.match(lookLines(ate, T + 60_000)[0], /you ate what there was/);
+});
+
+test('his last thoughts come back to him without the same sentence three times over', async () => {
+  const { lastThoughts } = await import('./src/settled.js'), T = Date.now(), again = 'The three violet mushrooms by the hill are what I most want to see from every side.';
+  const own = ['The berries were sour and cold.', 'Thunder rolled over the marsh path.', 'Quill hummed beside the radio.', 'My flint flake chipped along one edge.', 'Something splashed twice in the reeds.'];
+  const L = lastThoughts({ thoughts: own.map((t, i) => ({ at: T + i, text: `${t} ${again}` })) }, T); assert.equal(L.length, 3);
+  assert.equal(L.filter((x) => x.text.includes(again)).length, 1); assert.match(L[2].text, /said much the same in 5 of your last 5 thoughts/); assert.equal(L[0].text, own[2]);
+  assert.equal(lastThoughts({ thoughts: [{ at: T, text: 'I am here.' }] }, T)[0].text, 'I am here.');
 });

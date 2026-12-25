@@ -34,7 +34,7 @@ import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
 import * as slate from './slate.js';
 import * as sticks from './sticks.js';
-import { settledLines, whyNotAsk } from './settled.js';
+import { settledLines, whyNotAsk, lastThoughts } from './settled.js';
 import { growth } from '../../docs/growth.js';
 import * as crops from './crops.js';
 import * as brew from './brew.js';
@@ -680,7 +680,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of settledLines(sim, m, now)) parts.push(l);
   for (const l of projects.projectLines(sim, m, now)) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
-  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + m.thoughts.slice(-3).map((t) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return `- ${t.text}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}`; }).join('\n'));
+  if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   parts.push(whereAll(m, MAX_PACK_G));
   return { system, user: parts.join('\n\n') };
 }
@@ -1389,10 +1389,14 @@ export function restoreClay(m, now) {
 // ---------- what his hands have learned ----------
 // What came of a try, and what he took from a page, are both kept, side by side, so that what he read and what he did can meet in his head.
 export const KEEP_LESSONS = 200;
+// What came of a try, kept to its end. What he set out to do was once written first and at length, and the finding was cut off after it: he had tapped a pot fifteen times and still did not know that it gave no ring.
+export const foundOut = (intent, what) => `${mind.clip(String(intent || '').replace(/^to\s+/i, ''), 110).replace(/[….\s]+$/, '')}: ${mind.clip(what, 400)}`;
+// one time: the ones that were cut off are put right, out of what he still remembers of the try itself
+export const wholeLessons = (m) => (m.lessonsWhole ? m : { ...m, lessonsWhole: 1, lessons: (m.lessons || []).map((l) => { const t = l.by === 'hands' && String(l.text).length > 150 && (m.tries || []).find((x) => x && x.t === l.at && x.what); return t && !String(l.text).includes(t.what) ? { ...l, text: foundOut(t.intent, t.what) } : l; }) });
 export function addLesson(list, l) {
   const old = (list || []).find((x) => x.by === l.by && overlapOf(x.text, l.text) >= 0.75);
   const rest = (list || []).filter((x) => x !== old);
-  return [...rest, { ...l, text: mind.clip(l.text, 260), times: old ? (old.times || 1) + 1 : 1 }].slice(-KEEP_LESSONS);
+  return [...rest, { ...l, text: mind.clip(l.text, l.by === 'hands' ? 520 : 260), times: old ? (old.times || 1) + 1 : 1 }].slice(-KEEP_LESSONS);
 }
 // what he owns and has never once done anything with, and what he keeps going back to. Only what is so: not what to do about it
 export function untouched(m) {
@@ -1530,7 +1534,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   { const b = heron.act(sim, m, req, can.items, now), n = b ? null : injuries.tend(m, req, can.items, here);
     if (b || n) {
       const o1 = b ? b.m : { ...m, hurts: injuries.settleWraps(n.hurts, now) }, r = b || n, t = trial.applyTry(o1, req, can.items, { what: r.fact, usedUp: r.used, worn: r.worn || [], items: [], changes: [] }, now), what = t.what;
-      const o = { ...o1, pack: t.pack.map((i) => (r.edit && r.edit[i.id] ? { ...i, ...r.edit[i.id] } : i)), packNext: t.packNext, tries: t.tries, tryAt: heron.alarmed(o1, now) ? 0 : now, events: [...o1.events, { t: now, kind: b ? 'heron' : 'make', label: mind.clip(`tried ${/^to\b/i.test(req.intent) ? req.intent : `to ${req.intent}`}`, 110), text: what }].slice(-KEEP_EVENTS), lessons: addLesson(o1.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${what}` }) };
+      const o = { ...o1, pack: t.pack.map((i) => (r.edit && r.edit[i.id] ? { ...i, ...r.edit[i.id] } : i)), packNext: t.packNext, tries: t.tries, tryAt: heron.alarmed(o1, now) ? 0 : now, events: [...o1.events, { t: now, kind: b ? 'heron' : 'make', label: mind.clip(`tried ${/^to\b/i.test(req.intent) ? req.intent : `to ${req.intent}`}`, 110), text: what }].slice(-KEEP_EVENTS), lessons: addLesson(o1.lessons, { at: now, by: 'hands', text: foundOut(req.intent, what) }) };
       const needs = { ...sim.needs }; if (n && n.comfort) needs.comfort = Math.max(0, Math.min(100, needs.comfort + n.comfort)); return { m: o, needs, ...(b && b.struck ? { bolt: b.sim } : {}) };
     } }
   const ctx = {
@@ -1580,7 +1584,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (salted.pool) o = { ...o, pool: salted.pool }; if (salted.wets) o = { ...o, water: Math.min(100, (Number.isFinite(o.water) ? o.water : fresh.START) + salted.wets), dryNow: null };
     if (salted.shots) o = { ...o, shots: salted.shots }; if (salted.sail) o = { ...o, setOut: salted.sail }; if (salted.haul) o = { ...o, haul: { ...salted.haul, at: now, req } };
     if (salted.belly) { needs.belly = Math.min(100, needs.belly + salted.belly); }
-    if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && (o.out || []).filter((x) => x.place !== 'burrow').length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
+    if (salted.leave) { const it = o.pack.find((i) => i.id === salted.leave.id); if (it && weathering.leftOut(o.out).length < weathering.MAX_OUT) { const { id, ...at } = salted.leave; o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...(o.out || []), { ...it, y: 0, ...at, leftAt: now, seen: { key: 'brine', text: it.note, at: now } }] }; } }
     if (salted.tint) o = { ...o, fires: o.fires.map((f) => (f.id === salted.tint ? { ...f, tint: now + 12 * 60_000 } : f)) };
     if (salted.comfort) needs.comfort = Math.max(0, Math.min(100, needs.comfort + salted.comfort));
   }
@@ -1600,7 +1604,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && fire.nearest(o, here, 5, true)) o = high.begin(o, now);
   const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^(?:i(?:'ll| will| want to| am going to| would like to)|let me)\s+/i, 'to ')}`, 110);
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
-  o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: `${req.intent.replace(/^to\s+/i, '')}: ${v.what}` }) };
+  o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: foundOut(req.intent, v.what) }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
   if (ateIt) { const e = fungi.eat(needs, o, food, now); needs = e.needs; o = e.m; }
   if (!axe && !burnt && !brewed && !cropped && !moved && !(salted && salted.leave)) { const held = can.items.filter((i) => o.pack.some((p) => p.id === i.id)), ids = [...new Set([...(v.left || []), ...(t.made.length || v.joined ? [] : meantToLeave(req.intent, held))])]; if (ids.length) o = setDown(o, ids, here, placeId, `${req.intent} ${v.what}`, now); }
@@ -1858,7 +1862,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (where && where.id !== 'workshop') {
       const spot = where.id === 'burrow' ? (wants ? bedding.spotIn(wants, it, out, creations) : freeHomeSpot(out, creations)) : null;
       if (where.id === 'burrow' && !spot) problems.push(`PUT DOWN: there is no room left ${wants === 'ledge' ? 'on the ledge' : wants ? 'on the floor' : ''} in your burrow. Take something out first.`.replace('left  in', 'left in'));
-      else if (!spot && out.filter((o) => o.place !== 'burrow').length >= weathering.MAX_OUT) problems.push('PUT DOWN: you have left a good many things about already. Pick something up first.');
+      else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push(`PUT DOWN: ${it.name} is still in your pack. You have ${weathering.leftOut(out).length} things of your own lying about out there already, and that is as many as you can keep track of. The workshop shelf and your burrow are counted apart from those.`);
       else {
         const c = weathering.conditionOf(it);
         pack = pack.filter((p) => p.id !== it.id); if (shift) out = out.filter((o) => o !== shift);
