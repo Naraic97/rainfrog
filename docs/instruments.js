@@ -1,6 +1,7 @@
 // What the instruments he has made sound like. The sound is worked out from what the thing is (a drum, a whistle, a rattle...),
 // what it is made of (a clay drum is deep and warm, a stone one clacks) and how big it is, so no two sound quite alike.
 // It only returns plain notes; sound.js plays them safely and quietly, and only after a visitor switches sound on. The frog cannot change this file.
+import { isFired } from './music.js?v=20261221zzzzzzzzza';
 const FAMILIES = [
   ['drum', /\b(drum|tabor|tom-?tom|bodhran|tambour\w*|darbuka|udu|ghatam|djembe|bongos?)\b/i],
   ['whistle', /\b(whistle|ocarina|flageolet)\b/i],
@@ -40,7 +41,7 @@ export function instrumentNotes(c) {
   const stuff = stuffOf(c), k = sizeK(c), h = hash(c.id || c.name), v = h % 3;
   const N = [];
   const tone = (wave, from, to, at, dur, gain, extra = {}) => N.push({ wave, from, to, at, dur, gain, ...extra });
-  if (fam === 'drum' && c.bare) {
+  if (fam === 'drum' && (c.bare || (c.kind === 'own' && stuff === 'clay' && !c.skin && !isFired(c) && /\b(udu|ghatam|pot)\b/i.test(c.name || '')))) {
     // only a hollow shell: a dull knock with a finger, twice. Short, with no one note to it, and nothing deep, or it sounds like a drum with a skin
     for (const [at, vel] of [[0, 1], [0.55, 0.7]]) {
       if (stuff !== 'clay') [[430, 0.16, 0.035], [632, 0.15, 0.03], [899, 0.11, 0.025]].forEach(([f, g, d]) => tone('sine', f * Math.sqrt(k), f * Math.sqrt(k), at, d, g * vel));
