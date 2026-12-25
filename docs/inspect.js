@@ -78,6 +78,7 @@ export function targetInfo(who) {
   }
   const id = who.slice(6);
   for (const e of (L.events || [])) if (happenedAt(id, e)) rows.push([e.t, e.label]);
+  { const word = (s) => (s <= 0.02 ? 'none left' : s < 0.25 ? 'hardly any left' : s < 0.6 ? 'about half left' : 'most still here'); for (const x of Object.values((L.stock || {})[id] || {})) if (x.share < 0.98) now.push(`He has been taking ${x.say} from here: ${word(x.share)}${x.back ? '' : ', and no more will come'}.`); }
   if (id === 'cafe') { for (const b of (L.browsed || []).slice(-5)) rows.push([b.at, `looked up ${b.topic}${b.title ? `: ${b.title}` : ''}`]); for (const h of (L.heard || []).slice(-3)) rows.push([h.at, `${h.kind === 'video' ? 'watched' : 'listened to'} ${h.what}`]); if ((L.quill && L.quill.watched || []).length) { const w = L.quill.watched.at(-1); rows.push([w.at, `Quill watched ${w.title}`]); } }
   if (id === 'workshop') { for (const h of ((L.workshop && L.workshop.history) || []).slice(-5)) rows.push([h.at, h.text]); }
   if (id === 'radio') { const R = L.radio || {}; if (R.house && R.house.station) now.push(`tuned to ${R.house.station.name}${R.house.nowPlaying ? `, playing ${R.house.nowPlaying}` : ''}`); for (const e of (R.recent || []).slice(-5)) rows.push([e.at, `${e.station}${e.title && e.title !== e.station ? `: ${e.title}` : ''}`]); }

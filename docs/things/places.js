@@ -1,5 +1,6 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
 import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzzzzzzzk';
+import { thinsEach } from '../thinned.js?v=20261221zzzzzzzzzk';
 import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzk';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzk';
 
@@ -66,8 +67,8 @@ export default function (ctx) {
     const greens = [0x47753d, 0x3b6636, 0x55864a, 0x6a9a55].map((c) => new THREE.Color(c)); let n = 0;
     for (let i = 0; i < 420; i++) { const o = skin(); if (!o) continue; const t = o.n.clone().add(new THREE.Vector3((rnd() - 0.5) * 0.9, 0.25, (rnd() - 0.5) * 0.9)).normalize(); q.setFromUnitVectors(up, t).multiply(spin.setFromAxisAngle(up, rnd() * 6)); m4.compose(o.p, q, new THREE.Vector3(1.25, 0.22, 0.75).multiplyScalar(0.8 + rnd() * 0.5)); leaves.setMatrixAt(n, m4); leaves.setColorAt(n++, greens[Math.floor(rnd() * 4)]); }
     leaves.count = n; g.add(leaves);
-    const red = std(0xb83a4a, 0.4), purple = std(0x5a3a8a, 0.4), bg = new THREE.SphereGeometry(0.05, 10, 8);
-    for (let i = 0; i < 13; i++) { const o = skin(); if (!o) continue; const mat = i % 3 ? red : purple; for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(bg, mat); b.position.copy(o.p).addScaledVector(o.n, 0.035).add(new THREE.Vector3((rnd() - 0.5) * 0.11, -k * 0.045, (rnd() - 0.5) * 0.11)); g.add(b); } }
+    const red = std(0xb83a4a, 0.4), purple = std(0x5a3a8a, 0.4), bg = new THREE.SphereGeometry(0.05, 10, 8), berries = [];
+    for (let i = 0; i < 13; i++) { const o = skin(); if (!o) continue; const mat = i % 3 ? red : purple; for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(bg, mat); b.position.copy(o.p).addScaledVector(o.n, 0.035).add(new THREE.Vector3((rnd() - 0.5) * 0.11, -k * 0.045, (rnd() - 0.5) * 0.11)); g.add(b); berries.push(b); } } thinsEach(berries, 'berrybush', 'berries');
   }
 
   // the internet cafe: a building he can walk into, with a computer desk at the back and a reading nook along the side

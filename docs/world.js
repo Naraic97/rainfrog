@@ -31,6 +31,7 @@ import { tickWater } from './water.js?v=20261221zzzzzzzzzk';
 import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzzk';
 import { makeStream } from './stream.js?v=20261221zzzzzzzzzk';
 import { makeMirror } from './mirror.js?v=20261221zzzzzzzzzk';
+import { setStock } from './thinned.js?v=20261221zzzzzzzzzk';
 import { makeWilds } from './wilds.js?v=20261221zzzzzzzzzk';
 import { makeTide } from './tide.js?v=20261221zzzzzzzzzk';
 import { makeIsle } from './isle.js?v=20261221zzzzzzzzzk';
@@ -177,7 +178,7 @@ async function loadSnapshot() {
       if (d) {
         if (d && good(d.sim)) {
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
-          creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs());
+          creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); setStock(d.stock); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs());
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
           shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));

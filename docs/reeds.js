@@ -6,3 +6,5 @@ const GROW = 60 * 3600_000, HANDFUL = 3;
 // each handful somebody picks is three fewer, until new ones have come up
 export const cutsLeft = (cuts, now) => (cuts || []).filter((t) => now - t < GROW).slice(-6);
 export const reedsUp = (cuts, now) => Math.max(4, REEDS.length - HANDFUL * cutsLeft(cuts, now).length);
+// so few that only short new ones are left to see
+export const fewReeds = (cuts, now) => reedsUp(cuts, now) <= 4;

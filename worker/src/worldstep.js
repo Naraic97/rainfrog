@@ -26,7 +26,6 @@ import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.j
 import { happenStep, bugStep, cropAt, restingPlace } from './happenings.js';
 import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
-import { placeNear } from './trial.js';
 import { react } from './reacts.js';
 import { run } from './steady.js';
 import { turnStep } from './mechanics.js';
@@ -59,6 +58,8 @@ import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
 import { shoreStep, turtleStep } from './tides.js';
+import { stockStep, mealStep } from './stock.js';
+import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
 import { friendStep } from './friends.js';
 import { companyStep } from './company.js';
@@ -84,6 +85,7 @@ export const SYSTEMS = [
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
+  ['what there is to gather', (sim, m, now) => { const p = life.pose(sim, now), r = mealStep(sim, m, now); return { sim: r.sim, m: stockStep(r.m, p.sleeping || life.atSail(sim) ? null : placeNear(life.PLACES, p.x, p.z), now) }; }],
   ['bugs', (sim, m, now) => bugStep(sim, m, now)],
   ['hands', (sim, m, now) => handsStep(sim, m, now)],
   ['trees', (sim, m, now) => growStep(m, now)],
