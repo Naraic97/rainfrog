@@ -378,7 +378,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? 1.7 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
+    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? (/\broof\b/i.test(o.name) ? 1.4 : 1.7) : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else g = lumpOf(o);
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });

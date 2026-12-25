@@ -46,7 +46,7 @@ export function underside(THREE, g) {
 // every point of a thing goes up or down by what `by` says of the spot it is over
 function bend(THREE, g, by) {
   g.updateMatrixWorld(true); const v = new THREE.Vector3();
-  g.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return; const geo = o.geometry.clone(), p = geo.attributes.position, back = o.matrixWorld.clone().invert();
+  g.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return; const from = o.userData.unbent = o.userData.unbent || o.geometry, geo = from.clone(), p = geo.attributes.position, back = o.matrixWorld.clone().invert();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); v.y += by(v.x, v.z); v.applyMatrix4(back); p.setXYZ(i, v.x, v.y, v.z); }
     geo.computeBoundingSphere(); o.geometry = geo; });
   return g;
@@ -54,6 +54,7 @@ function bend(THREE, g, by) {
 // put a solid thing down at x, z, turned to heading. stiff: it is of wood or stone and does not bend, so on the crest of a hill its ends stand clear, as they would
 export const isStiff = (name) => /\b(sticks?|twigs?|branch(es)?|logs?|poles?|spears?|arrows?|planks?|boards?|wood|driftwood|stones?|slabs?|slates?|flints?|bones?|antlers?)\b/i.test(name || '');
 export function settle(THREE, g, x, z, heading = 0, stiff = false) {
+  g.traverse((o) => { if (o.userData.unbent) o.geometry = o.userData.unbent; }); // set down before, somewhere else: it is its own shape again
   const u = underside(THREE, g), foot = u.pts.filter((q) => q[1] < u.lo + 0.03 + u.h * 0.04), r = Math.max(0.06, ...foot.map((q) => Math.hypot(q[0], q[2]))), t = cap(tipOf(x, z, r, standAt), 1.4);
   const k = 1 - 0.65 * Math.min(1, Math.max(0, (u.h / (2 * r) - 0.7) / 1.3)); // squat things lie flat to the slope; a tall one would go over, so it is stood up straighter and dug in
   const up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(-t.x * k, 1, -t.z * k).normalize(); g.quaternion.setFromUnitVectors(up, n).multiply(new THREE.Quaternion().setFromAxisAngle(up, heading)); g.position.set(x, 0, z);
