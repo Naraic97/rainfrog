@@ -1,5 +1,5 @@
 {
- "t": 1798207273732,
+ "t": 1798208927560,
  "pos": {
   "name": "the internet cafe",
   "x": -9.1,
@@ -19,11 +19,11 @@
  },
  "yaw": -2.0019350675136787,
  "needs": {
-  "belly": 52.78514961831533,
-  "rest": 84.77611971147671,
-  "social": 100,
+  "belly": 43.597216284982,
+  "rest": 82.4791363781434,
+  "social": 97.42634601851847,
   "curiosity": 100,
-  "comfort": 100
+  "comfort": 87.86175666666666
  },
  "cooldowns": {
   "berrybush:pick": 1798210204137.0552,
@@ -59,16 +59,16 @@
  },
  "queue": [
   {
+   "a": "use",
+   "place": "nook"
+  },
+  {
    "a": "go",
    "place": "workshop"
   },
   {
-   "a": "think",
-   "text": "the charcoal streaks on the crude clay pot, felt with my front feet in the workshop light"
-  },
-  {
-   "a": "use",
-   "place": "nook"
+   "a": "touch",
+   "thing": "clay drum"
   }
  ],
  "recent": [
@@ -141,7 +141,7 @@
    {
     "k": "do",
     "start": 1798206411390.9824,
-    "end": 1798207371390.9824,
+    "end": 1798209291390.9824,
     "at": {
      "name": "the reading nook",
      "x": -7.17,
@@ -160,7 +160,7 @@
       }
      }
     },
-    "planned": 960000,
+    "planned": 2880000,
     "use": "readbook",
     "place": "nook",
     "doing": "reading a book in the cafe",
@@ -174,7 +174,7 @@
    }
   ],
   "start": 1798206408413.8562,
-  "end": 1798207371390.9824,
+  "end": 1798209291390.9824,
   "intent": {
    "a": "use",
    "place": "nook"
@@ -191,16 +191,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798206701720,
-  "kind": "rain",
-  "code": 61,
-  "tempC": 4,
-  "rainMm": 3.75,
-  "windKmh": 31,
-  "windFrom": 244,
+  "at": 1798208587040,
+  "kind": "storm",
+  "code": 95,
+  "tempC": 3.8,
+  "rainMm": 4.87,
+  "windKmh": 30,
+  "windFrom": 245,
   "cloud": 100,
   "day": true,
-  "humidity": 93,
+  "humidity": 94,
   "own": true
  },
  "things": [
@@ -234,7 +234,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798207241282,
+   "watered": 1798208901711,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -288,8 +288,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 97.8,
-    "slump": 0.453
+    "wet": 99.2,
+    "slump": 0.474
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -691,14 +691,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798207241282,
+   "watered": 1798208901711,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 70.98520266101515,
+   "grown": 71.45216862335889,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798207241282,
+   "grownAt": 1798208901711,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1540,8 +1540,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 97.8,
-    "slump": 0.453
+    "wet": 99.2,
+    "slump": 0.474
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1670,8 +1670,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 97.8,
-    "slump": 0.453
+    "wet": 99.2,
+    "slump": 0.474
    },
    "clayLook": "dry and hard",
    "claySaw": {
@@ -2058,10 +2058,6 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water"
-  },
-  {
-   "key": "christmas",
-   "name": "Christmas"
   }
  ],
  "tended": {
@@ -2090,14 +2086,15 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "trip",
+   "kind": "errand",
    "where": "wood",
-   "x": -4.58,
-   "z": -20.9,
-   "start": 1798206201894,
-   "end": 1798214461333.6868,
-   "mode": "sniff",
-   "label": "off on a long way round, further than usual"
+   "x": -6.67,
+   "z": -22.24,
+   "start": 1798208769848,
+   "end": 1798209705230.352,
+   "mode": "forage",
+   "label": "seeing to something he has been meaning to do",
+   "text": "I will climb the bank to the ridge under the biggest trees and test the ground under them for a dry hollow to camp in."
   }
  },
  "ate": [
@@ -2109,7 +2106,7 @@
   "berrybush"
  ],
  "fireAt": null,
- "chill": 48,
+ "chill": 49,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2118,7 +2115,7 @@
   "marsh",
   "wood"
  ],
- "strain": 7,
+ "strain": 13,
  "walls": [
   {
    "x": -3.18,
@@ -2356,13 +2353,7 @@
    "name": "tortoise under water",
    "xp": 3,
    "level": 0
-  },
-  {
-   "key": "christmas",
-   "name": "Christmas",
-   "xp": 3,
-   "level": 0
   }
  ],
- "plannedAt": 1798207285421
+ "plannedAt": 1798208935380
 }

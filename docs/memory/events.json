@@ -1,77 +1,6 @@
 {
  "events": [
   {
-   "t": 1798190544991.745,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798190593494,
-   "kind": "browse",
-   "label": "read about Christmas at the cafe (looked up “wikipedia: Christmas”)",
-   "text": "History === Early and medieval era === In the 2nd century the \"earliest church records\" indicate that \"Christians were remembering and celebrating the birth of the Lord\", an \"observance [that] sprang up organically from the authentic devotion of ordinary believers\"; although \"they did not agree upon a set date\".…"
-  },
-  {
-   "t": 1798190848768.7463,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798190902433,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (25% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: ocodile in these promiscuous parts?’ Then the Crocodile winked the other eye, and lifted half his tail out of the mud; and the Elephant’s Child stepped back most politely, because he did not wish to be spanked again. ‘Come hither, Little One,’ said the Crocodile. ‘Why do you ask such…"
-  },
-  {
-   "t": 1798191331745.8726,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798191363825.6665,
-   "kind": "refused",
-   "text": "you have done use:nook too often just now"
-  },
-  {
-   "t": 1798191363825.6665,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798191401276,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
-   "text": "Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"
-  },
-  {
-   "t": 1798191649843,
-   "kind": "weathered",
-   "label": "noticed that a hard grey hoof off a dead tree in my pack is now dry and light",
-   "text": null
-  },
-  {
-   "t": 1798191665825.6665,
-   "kind": "go",
-   "place": "mirror",
-   "label": "having a look around at the hand mirror",
-   "text": null
-  },
-  {
-   "t": 1798191694197.2083,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
    "t": 1798191711096.6426,
    "kind": "play",
    "place": null,
@@ -765,6 +694,72 @@
    "t": 1798207180254,
    "kind": "feeling",
    "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798207306890,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "Pau Amma goes out once a day and once a night to find food, and when he goes out the water pours down into the hollow and the beaches are left bare, and when he comes back the sea rises. / The Magician made Pau Amma's shell fall off with just the little finger of his left hand, and it came off like a husk. / Pusat Tasek seems to mean the Heart of the Sea, the deep hollow that leads down to the middle of the world. / Wants to know: What a kris is, the thing the Man might cut Pau Amma with, because I have never heard of one and I want to know what it looks like."
+  },
+  {
+   "t": 1798207410661,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (75% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: What will she do for me?’ And the little girl-daughter said, ‘This is a good nut that I am eating. If you choose, I will make a Magic and I will give you this pair of scissors, very sharp and strong, so that you and your children can eat cocoa-nuts like this all day long when you come…"
+  },
+  {
+   "t": 1798207839791,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The Magician shrank Pau Amma with a Magic made with all five fingers of his right hand. / Pau Amma's babies make little Pusat Taseks under stones and weed, and they nip with their scissors when they are taken out of them. / Once a year all Pau Ammas go soft, so it is not fair to hunt their babies. / Wants to know: What is a pickle-bottle, and why would anyone carry a crab home in one?"
+  },
+  {
+   "t": 1798207905624,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (79% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: went on Past Natal to Cheribon, Then great Mr. Lloyds would come With a wire and drag them home! You’ll know what my riddle means When you’ve eaten mangosteens. Or if you can’t wait till then, ask them to let you have the outside page of the Times; turn over to page 2 where it is…"
+  },
+  {
+   "t": 1798208270369,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The Woman hung a dried wild-horse skin, tail-down, across the mouth of the Cave and told the Man to wipe his feet when he came in / she made a Magic by sitting up with the big blade-bone of a shoulder of mutton, looking at its marks while she put more wood on the fire / \"Nenni\" seems to be the Cat's way of saying no. / Wants to know: What are the marks on the blade-bone, and will the Cat ever go up to the Cave with the others?"
+  },
+  {
+   "t": 1798208341350,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (82% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: Wild Thing out of the Wild Woods what do you want?’ Wild Horse said, ‘O my Enemy and Wife of my Enemy, where is Wild Dog?’ The Woman laughed, and picked up the blade-bone and looked at it, and said, ‘Wild Thing out of the Wild Woods, you did not come here for Wild Dog, but for the sake…"
+  },
+  {
+   "t": 1798208587040,
+   "kind": "weather",
+   "label": "a storm set in",
+   "text": null
+  },
+  {
+   "t": 1798208587040,
+   "kind": "weather",
+   "label": "the sky went white and then broke, right overhead",
+   "text": "He felt it in his belly before he heard it."
+  },
+  {
+   "t": 1798208769848,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "The Woman's bargain with the Cat: one word of praise lets him in the Cave, two words let him sit by the fire, three words let him drink the warm white milk / The Bat hangs upside down in the Cave and flies out each evening to tell the Cat what is happening / The Baby likes soft things that tickle, warm things to hold when he sleeps, and being played with / Wants to know: What the Cat is going to do to the Baby, and whether the Woman will say any words of praise to him in the end."
+  },
+  {
+   "t": 1798208840077,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (86% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: So she carried him outside the Cave and gave him a handful of pebbles to play with. But still the Baby cried. Then the Cat put out his paddy paw and patted the Baby on the cheek, and it cooed; and the Cat rubbed against its fat knees and tickled it under its fat chin with his tail. And…"
+  },
+  {
+   "t": 1798208901711,
+   "kind": "weather",
+   "label": "heard thunder roll across the island",
    "text": null
   }
  ]

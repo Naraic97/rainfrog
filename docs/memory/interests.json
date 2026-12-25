@@ -7,8 +7,8 @@
    "why": "Three fresh ones by the hill, seen from every side. I will not taste one until Quill says which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 128,
-   "mentions": 12,
+   "last": 129,
+   "mentions": 13,
    "history": [
     [
      117,
@@ -56,6 +56,10 @@
     ],
     [
      128,
+     3
+    ],
+    [
+     129,
      3
     ]
    ]
@@ -155,8 +159,8 @@
    "why": "The streaks marked the wet clay. I want to feel whether they have set now that the clay is firm.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 128,
-   "mentions": 16,
+   "last": 129,
+   "mentions": 17,
    "history": [
     [
      113,
@@ -221,6 +225,10 @@
     [
      128,
      2
+    ],
+    [
+     129,
+     2
     ]
    ]
   },
@@ -231,8 +239,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 128,
-   "mentions": 9,
+   "last": 129,
+   "mentions": 10,
    "history": [
     [
      119,
@@ -269,6 +277,10 @@
     [
      128,
      2
+    ],
+    [
+     129,
+     2
     ]
    ]
   },
@@ -279,13 +291,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 128,
-   "mentions": 68,
+   "last": 129,
+   "mentions": 69,
    "history": [
-    [
-     84,
-     2
-    ],
     [
      85,
      2
@@ -441,6 +449,10 @@
     [
      128,
      2
+    ],
+    [
+     129,
+     2
     ]
    ]
   },
@@ -448,16 +460,12 @@
    "key": "drum skins",
    "name": "drum skins",
    "strength": 2,
-   "why": "The rain drum gives a low, soft sound when tapped. The far side and the ragged hole have only ever knocked dully.",
+   "why": "The rain drum gives a low, soft sound when tapped, with a dull knock from the far side and the ragged hole.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 128,
-   "mentions": 43,
+   "last": 129,
+   "mentions": 44,
    "history": [
-    [
-     46,
-     2
-    ],
     [
      47,
      2
@@ -613,6 +621,10 @@
     [
      128,
      2
+    ],
+    [
+     129,
+     2
     ]
    ]
   },
@@ -620,11 +632,11 @@
    "key": "tortoise under water",
    "name": "tortoise under water",
    "strength": 2,
-   "why": "The Kipling page and the cafe's tortoise page raise how a shell-backed creature stays under water, and whether a frog could manage it.",
+   "why": "How a shell-backed creature stays under water, and whether a frog could manage it. The Tortoise page did not say.",
    "first": 127,
    "firstAt": "2026-12-25 12:27 UTC",
-   "last": 128,
-   "mentions": 2,
+   "last": 129,
+   "mentions": 3,
    "history": [
     [
      127,
@@ -632,6 +644,10 @@
     ],
     [
      128,
+     2
+    ],
+    [
+     129,
      2
     ]
    ]
@@ -643,8 +659,8 @@
    "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure either yet.",
    "first": 101,
    "firstAt": "2026-12-23 18:18 UTC",
-   "last": 126,
-   "mentions": 18,
+   "last": 129,
+   "mentions": 19,
    "history": [
     [
      101,
@@ -716,6 +732,10 @@
     ],
     [
      126,
+     2
+    ],
+    [
+     129,
      2
     ]
    ]
@@ -2673,37 +2693,21 @@
    ]
   },
   {
-   "key": "christmas",
-   "name": "Christmas",
-   "strength": 1,
-   "why": "The cafe says it is a feast of giving. I understand the giving and will let the rest rest.",
-   "first": 126,
-   "firstAt": "2026-12-25 10:26 UTC",
-   "last": 128,
-   "mentions": 2,
-   "history": [
-    [
-     126,
-     2
-    ],
-    [
-     128,
-     1
-    ]
-   ]
-  },
-  {
    "key": "matching light and shadow",
    "name": "matching light and shadow",
    "strength": 1,
    "why": "The Kipling story says a creature can hide by matching light and shadow. I could look for this on the stream stones.",
    "first": 126,
    "firstAt": "2026-12-25 10:26 UTC",
-   "last": 126,
-   "mentions": 1,
+   "last": 129,
+   "mentions": 2,
    "history": [
     [
      126,
+     1
+    ],
+    [
+     129,
      1
     ]
    ]
@@ -2715,8 +2719,8 @@
    "why": "The pot has not rung, and it may need great heat I cannot make. Written down; I will let it rest.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 125,
-   "mentions": 22,
+   "last": 129,
+   "mentions": 23,
    "history": [
     [
      103,
@@ -2804,6 +2808,30 @@
     ],
     [
      125,
+     1
+    ],
+    [
+     129,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "christmas",
+   "name": "Christmas",
+   "strength": 1,
+   "why": "The cafe says it is a feast of giving. I understand the giving and will let the rest rest.",
+   "first": 126,
+   "firstAt": "2026-12-25 10:26 UTC",
+   "last": 128,
+   "mentions": 2,
+   "history": [
+    [
+     126,
+     2
+    ],
+    [
+     128,
      1
     ]
    ]
@@ -3937,17 +3965,17 @@
   {
    "text": "to feel whether the charcoal streaks on the crude clay pot have set",
    "first": 119,
-   "last": 128
+   "last": 129
   },
   {
    "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
    "first": 126,
-   "last": 128
+   "last": 129
   },
   {
-   "text": "to know how a tortoise stays under water, from the cafe's pages",
+   "text": "to find out how a tortoise stays under water",
    "first": 126,
-   "last": 128
+   "last": 129
   }
  ],
  "pastWants": [
