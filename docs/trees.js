@@ -113,7 +113,7 @@ export function makeTrees(THREE, scene, windy = null) {
       if ((x.geo !== 'blob' && x.geo !== 'strand') || KEPT.has(x.c)) { add(t, x, 1); continue; }
       if (x.geo === 'strand') { const f = 0.45 + 0.55 * on; add(t, { ...x, sx: x.sx * f, sz: x.sz * f, c: mixc(mixc(x.c, AUTUMN[t.kind], turn), TWIG[t.kind] || 0x6a5a48, 1 - on) }, 1); continue; }
       if (on > 0.04) { const f = 0.45 + 0.55 * on; add(t, { ...x, sx: x.sx * f, sy: x.sy * f, sz: x.sz * f, c: mixc(x.c, AUTUMN[t.kind], turn) }, 1); }
-      if (on < 0.97) { const R = 0.6 * x.sx, n = x.sx > 0.3 ? 8 : 2; for (let j = 0; j < n; j++) add(t, { geo: 'limb', x: x.x, y: x.y - 0.27 * x.sy, z: x.z, sx: 0.5, sy: R * (1.0 + 0.3 * ((j * 7) % 3) / 3), sz: 0.5, c: j % 2 ? bark : mixc(bark, 0x2a221c, 0.3), ry: (x.ry || 0) + j * 2.4, rz: -(0.2 + 0.85 * ((j * 3) % 5) / 5) }, 1); }
+      if (on < 0.97) { const R = 0.6 * x.sx, n = x.sx > 0.3 ? 11 : 2; for (let j = 0; j < n; j++) add(t, { geo: 'limb', x: x.x, y: x.y - 0.27 * x.sy, z: x.z, sx: 0.32, sy: R * (1.15 + 0.35 * ((j * 7) % 3) / 3), sz: 0.32, c: j % 2 ? bark : mixc(bark, 0x2a221c, 0.3), ry: (x.ry || 0) + j * 2.4, rz: -(0.2 + 0.85 * ((j * 3) % 5) / 5) }, 1); }
     }
   }
   // a pine or a yew out in the open has branches down to the ground, so he keeps further off; in the wood they start over his head
