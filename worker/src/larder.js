@@ -1,6 +1,7 @@
 // What comes of having more to eat than he can eat. A hot fire cooks whatever blunders into it; cooked food is soft and wet and goes bad like any other; and food that is
 // left lying is food for somebody else as well. Each thing that goes well for him brings the next trouble along with it, and what he does about that is his own affair.
 // Nothing here is told to him: he finds crumbs, or a thing gone bad, or a pot that nobody has been able to get into.
+import { unlessNot } from './trip.js';
 import * as life from '../../docs/life.js';
 import { owlAt } from '../../docs/owl.js';
 import { alight } from './fire.js';
@@ -24,10 +25,10 @@ export function work(m, sim, req, items, targets, room = 0) {
   const said = String(req.intent || ''), R = (o) => ({ used: [], edit: {}, made: [], ...o }); if ((targets || []).some((t) => t.type === 'fire') || OTHERS.test(said)) return null;
   const pot = items.find((i) => i.holds) || items.find(isPot), foods = items.filter((i) => i !== pot && isFood(i)), lid = items.find((i) => i !== pot && !foods.includes(i) && !isPot(i) && LID.test(i.name || '')) || items.find((i) => i !== pot && !foods.includes(i) && !i.holds && /\b(lid|dish|plate|saucer)\b/i.test(i.name || ''));
   // the first cooked thing he eats that is not a fish (those are in fish.js)
-  if (!pot || (!pot.holds && EAT.test(said))) { const f = foods.find((i) => i.cooked && !i.fungus); return f && EAT.test(said) ? R({ used: [f.id], ...eaten(f) }) : null; }
+  if (!pot || (!pot.holds && EAT.test(unlessNot(said)))) { const f = foods.find((i) => i.cooked && !i.fungus); return f && EAT.test(unlessNot(said)) ? R({ used: [f.id], ...eaten(f) }) : null; }
   const inIt = (pot.holds || []).filter((x) => !x.gone), P = bare(pot.name);
   if (inIt.length && !foods.length) {
-    if (EAT.test(said)) { const f = inIt.find((x) => bare(x.name).split(/\s+/).some((w) => w.length > 3 && new RegExp(`\\b${w.replace(/[^\w]/g, '')}`, 'i').test(said))) || inIt[0]; if (f.fungus) return null; const left = pot.holds.filter((x) => x !== f); return R({ edit: { [pot.id]: { holds: left.length || pot.lid ? left : undefined } }, ...eaten(f) }); }
+    if (EAT.test(unlessNot(said))) { const f = inIt.find((x) => bare(x.name).split(/\s+/).some((w) => w.length > 3 && new RegExp(`\\b${w.replace(/[^\w]/g, '')}`, 'i').test(said))) || inIt[0]; if (f.fungus) return null; const left = pot.holds.filter((x) => x !== f); return R({ edit: { [pot.id]: { holds: left.length || pot.lid ? left : undefined } }, ...eaten(f) }); }
     if (TAKE.test(said) && !(lid && COVER.test(said))) {
       const out = inIt.slice(0, Math.max(0, room)), left = inIt.slice(out.length); if (!out.length) return R({ fact: 'He had no hand free to take it with.' }); const off = pot.lid && !left.length && room > out.length;
       return R({ edit: { [pot.id]: { holds: left.length || (pot.lid && !off) ? left : undefined, ...(off ? { lid: undefined, gnawed: undefined } : {}) } }, made: [...out, ...(off ? [pot.lid] : [])].map(back), fact: `He reached in and took out ${listed(out.map((x) => x.name))}. ${out.some(bad) ? 'The smell came up with it. Some of it has gone bad.' : 'It is just as he put it in.'}` });

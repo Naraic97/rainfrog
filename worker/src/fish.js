@@ -1,5 +1,6 @@
 // What lives in the water, and catching it. How many there are goes down when they are taken and comes back slowly. How a catch goes depends on what is after them: hands, a point,
 // something woven, or something left lying there with a way in that is hard to find from the inside. He is told only what can be seen from the bank.
+import { unlessNot } from './trip.js';
 import * as life from '../../docs/life.js';
 import { nearWater, streamAt, POND } from '../../docs/terrain.js';
 import { BEASTS } from '../../docs/fish.js';
@@ -34,7 +35,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   // what a trap has in it
   if (full && OUT_OF.test(said)) { const got = full.caught; return R({ edit: { [full.id]: { caught: [], bait: null } }, made: handfuls(got), fact: `${got.length > 1 ? 'They were all in there, going round and round' : 'It was in there, going round and round'} the inside and never finding the way it had come. He tipped it, and out ${got.length > 1 ? 'they' : 'it'} came, flapping and snapping on the stones.` }); }
   const meal = items.find((i) => kindOfFood(i) || (i.cooked && /\b(fish|shrimps?|crayfish|crab)\b/i.test(i.name)));
-  if (meal && EAT.test(said) && !/\b(quill|hedgehog)\b/i.test(said)) {
+  if (meal && EAT.test(unlessNot(said)) && !/\b(quill|hedgehog)\b/i.test(said)) {
     const k = kindOfFood(meal) || 'fish', off = (meal.marks || []).includes('rotten'), shell = KINDS[k].nips; if (off) return R({ used: [meal.id], comfort: -10, belly: 2, fact: 'It had gone soft, and it was wrong the moment it was in his mouth. He got most of it out again.' });
     return R({ used: [meal.id], comfort: meal.cooked ? 6 : 1, belly: Math.min(36, Math.round(KINDS[k].belly * (meal.lots || 1) * (meal.cooked ? 1.45 : 1))), fact: meal.cooked ? (shell ? 'The shell had gone red and cracked open in his fingers, and what was inside was white, and sweet, and gone too soon.' : 'It fell apart into flakes, and he licked each of his fingers.') : shell ? 'It was mostly shell. He sucked at the cracks, and there was a little sweet meat in there, and a good deal of crunching.' : 'It went down whole, head first, and he felt it all the way.' });
   }

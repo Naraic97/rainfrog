@@ -4,7 +4,7 @@ import { roundStep } from './clayround.js';
 import { musicStep } from './tunes.js';
 import { meantStep, unread, dryTests } from './meant.js';
 import { feelStep } from './feel.js';
-import { lookStep } from './look.js';
+import { lookStep, goneStep } from './look.js';
 import { backfill, readList } from './remember.js';
 import { noticeStep } from './notice.js';
 import * as life from '../../docs/life.js';
@@ -38,6 +38,7 @@ import { thingsOf } from './brain.js';
 import { joinStep } from './joined.js';
 import { tellApart } from './sticks.js';
 import { hearStep } from './hearing.js';
+import { projectStep } from './projects.js';
 import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
 import { thirstStep, rainIn } from './fresh.js';
@@ -64,7 +65,7 @@ export const SYSTEMS = [
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
-  ['look', (sim, m, now) => lookStep(sim, m, now)],
+  ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
@@ -112,6 +113,7 @@ export const SYSTEMS = [
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['story', (sim, m, now) => storyStep(sim, m, now)],
+  ['projects', (sim, m, now) => projectStep(sim, m, now)],
   ['slate', (sim, m, now) => slateStep(sim, m, now)],
   ['larder', (sim, m, now, o) => larderStep(sim, m, now, o.rnd)],
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],

@@ -1,6 +1,6 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzk';
+import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzm';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
@@ -17,12 +17,13 @@ const CSS = `
 .jy .day { border-top: 1px solid #c9d3c5; padding: 12px 0; } .jy .day h3 { font-weight: normal; font-size: 18px; margin-bottom: 6px; } .jy .ev { display: grid; grid-template-columns: 44px 76px minmax(0, 1fr); gap: 0 10px; align-items: baseline; padding: 4px 0; } .jy .ev time { font-size: 13.5px; color: #4f5c52; } .jy .ev p { overflow-wrap: anywhere; } .jy .ev b { font-size: 14px; } .jy .failed { color: #9a3f0a; } .jy .first, .jy .made { color: #2f6146; } .jy .found { color: #27566b; }
 .jy .sub { margin: 18px 0 6px !important; } .jy .use { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 0 28px; } .jy .use li { border-top: 1px solid #dbe3d7; padding: 6px 0; font-size: 14.5px; } .jy .path .use b { font-weight: normal; font-size: 15px; line-height: 1.4; display: block; } .jy .use span { color: #4a564d; font-size: 14px; } .jy .use .got span { color: #2f6146; font-weight: bold; }
 .jy .explore { background: #d5e2dc; } .jy .ex { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 10px 28px; align-items: start; margin-top: 6px; } .jy .ex svg { width: 100%; display: block; margin-top: 14px; } .jy .spots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; } .jy .spot { background: #fbfcf8; border-radius: 10px; padding: 13px 15px; } .jy .spot h3 { font-weight: normal; font-size: 18px; } .jy .spot small { font-size: 13.5px; color: #4a564d; display: block; } .jy .spot p { margin: 6px 0; } @container (max-width: 700px) { .jy .ex { grid-template-columns: minmax(0, 1fr); } }
+.jy .work { background: #f4f1e2; } .jy .proj { border-top: 1px solid #cfc9ac; padding: 14px 0 16px; margin-top: 14px; } .jy .proj h3 { font-size: 18px; font-weight: normal; overflow-wrap: anywhere; } .jy .proj .st { font-size: 14px; } .jy .proj .steps { list-style: none; margin: 10px 0 0; padding: 0; } .jy .proj .steps li { border-left: 3px solid #b9c4a6; padding: 2px 0 10px 12px; overflow-wrap: anywhere; } .jy .proj small { display: block; font-size: 14px; color: #4a564d; } .jy .proj .old { background: none; border: 0; padding: 6px 0; min-height: 44px; font: 14.5px Georgia, serif; text-decoration: underline; color: #1f4530; cursor: pointer; } .jy .put { font-size: 14.5px; margin-top: 12px !important; overflow-wrap: anywhere; }
 .jy button:focus-visible { outline: 3px solid #d9752e; outline-offset: 2px; }
 @media (max-width: 760px) { .jy { margin: 0 -14px -24px; } .jy section { padding: 20px 16px 24px; } }
 `;
 // how a thing that is mentioned is shown, with its picture: given by the page, so that this file does not need the models
 let tag = null; export const useTags = (f) => { tag = f; };
-let styled = false, open = null, pick = 'all', land = 'new', drawn = '', host = null;
+let styled = false, open = null, pick = 'all', land = 'new', steps = '', drawn = '', host = null;
 const NS = 'http://www.w3.org/2000/svg', cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, list = (l) => (l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
 const word = (s) => new RegExp(`\\b(?:${s})\\b`, 'i');
 export function svg(tag, o, text) { const e = document.createElementNS(NS, tag); for (const k of Object.keys(o)) e.setAttribute(k, o[k]); if (text) e.textContent = text; return e; }
@@ -62,7 +63,7 @@ export function renderJourney(view, L, data, status, el, ago, close) {
   for (const i of mem.interests || []) if (!wake || !i.last || i.last >= wake - 12) add(i); for (const i of L.interests || []) if (!(mem.interests || []).some((x) => String(x.name).toLowerCase() === String(i.name).toLowerCase())) add(i);
   const P = J.paths, [into] = share(P, [...ints.values()].sort((a, b) => (b.strength || 0) - (a.strength || 0) || (b.last || 0) - (a.last || 0))), skills = L.skills || [], [good, company] = share(P, skills);
   if (open === null) open = (P.find((p) => J.key && p.steps.some((s) => s.is === 'next' && s.label === J.key.label)) || P.find((p) => p.tone === 'busy') || P[0]).id;
-  const key = cache([J.paths, J.key, J.stuck, J.story.length, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], J.places && [J.places.count, J.places.isle, J.places.sea], open, pick, land]);
+  const key = cache([L.projects || 0, steps, J.paths, J.key, J.stuck, J.story.length, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], J.places && [J.places.count, J.places.isle, J.places.sea], open, pick, land]);
   if (key === drawn && host && host.isConnected) { journeyNow(L, status, ago); return; }
   const focus = document.activeElement && document.activeElement.id, top = view.parentElement ? view.parentElement.scrollTop : 0; drawn = key;
   const again = () => renderJourney(view, L, data, status, el, ago, close), btn = (id, f) => { const b = el('button'); b.type = 'button'; b.id = id; b.addEventListener('click', f); return b; }, root = el('div', 'jy');
@@ -70,6 +71,14 @@ export function renderJourney(view, L, data, status, el, ago, close) {
   { const s = el('section', 'now'), d = el('div'), dl = el('dl'), w = el('p', 'where'), h = el('h2'), go = btn('jgo', close); w.id = 'jwhere'; h.id = 'jnow'; go.className = 'go'; go.textContent = 'Go and watch him';
     for (const [t, id] of [['His mind', 'jmind'], ['Last try', 'jlast'], ['Next', 'jnext']]) { const v = el('dd'); v.id = id; dl.append(el('dt', '', t), v); }
     d.append(w, h, dl, go); s.append(map(L), d); root.append(s); }
+  // what he has taken on himself, and each thing he has done for it. A server that does not know of it yet says nothing, and nothing is shown
+  if (Array.isArray(L.projects)) { const s = el('section', 'work'), at = L.projects.filter((p) => p.is === 'open'), rest = [['aside', 'Set aside'], ['done', 'Finished'], ['gone', 'Let go']], end = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`); s.append(el('h2', '', 'What he\'s working on'));
+    if (!at.length) s.append(el('p', '', 'Nothing just now. He takes something on only when he wants to, and in his own words.'));
+    for (const p of at) { const d = el('div', 'proj'), n = p.count || p.steps.length, all = steps === p.id, show = p.steps.slice().reverse().slice(0, all ? 12 : 3), u = el('ul', 'steps'); d.append(el('h3', '', `“${end(p.name)}”`)); if (p.why) d.append(el('p', '', `Why: “${end(p.why)}”`));
+      d.append(el('p', `st ${p.same ? 'busy' : p.keen ? 'ready' : 'wait'}`, `Taken on ${ago(p.at)}. ${!n ? 'Not begun yet.' : `${n} ${n === 1 ? 'thing' : 'things'} done for it.`}${p.same ? ` The last came out the same ${p.same} times.` : p.keen ? ' He\'s really into it.' : ''}`)); if (p.lacks.length) d.append(el('p', 'put', `He says he's missing: ${list(p.lacks)}.`));
+      for (const x of show) { const li = el('li'); li.append(el('div', '', end(cap(x.did))), el('small', '', [x.came ? end(x.came) : '', ago(x.at)].filter(Boolean).join(' '))); u.append(li); } if (show.length) d.append(u);
+      if (p.steps.length > 3) { const b = btn(`jk-${p.id}`, () => { steps = all ? '' : p.id; again(); }); b.className = 'old'; b.textContent = all ? 'Show less' : 'Show more of what he did'; d.append(b); } s.append(d); }
+    for (const [is, t] of rest) { const l = L.projects.filter((p) => p.is === is).slice(-6).reverse(); if (l.length) s.append(el('p', 'put', `${t}: ${l.map((p) => `“${p.name}”${p.end ? ` (${p.end})` : ''}`).join('; ')}.`)); } root.append(s); }
   if (J.stuck.length) { const s = el('section', 'stuck'), c = el('div', 'cols'); for (const x of J.stuck) { const d = el('div'); d.append(el('h3', '', x.title), el('p', '', x.text)); c.append(d); } s.append(el('h2', '', 'Where he is stuck'), c); root.append(s); }
   // his paths
   { const s = el('section', 'paths'), k = el('div', 'key'); s.append(el('h2', '', J.key ? `${cap(J.key.label)} would move ${J.key.helps.length} paths on` : 'His paths'), el('p', '', `${J.count[0]} of ${J.count[1]} crafts found out so far. He is not shown any of this.`));
@@ -105,6 +114,6 @@ export function renderJourney(view, L, data, status, el, ago, close) {
     let day = null, box = null; const evs = J.story.filter((e) => pick === 'all' || e.kind === pick).slice().reverse(); if (!evs.length) s.append(el('p', '', 'Nothing of that kind yet.'));
     for (const e of evs) { const t = new Date(e.at), k = t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); if (k !== day) { day = k; box = el('div', 'day'); box.append(el('h3', '', k)); s.append(box); } const r = el('div', 'ev'); r.append(el('time', '', t.toISOString().slice(11, 16)), el('b', e.kind, names[e.kind] || cap(e.kind)), el('p', '', e.text)); box.append(r); }
     root.append(s); }
-  host = root; view.replaceChildren(root); if (view.parentElement) view.parentElement.scrollTop = top; if (focus && /^j[pfgw]/.test(focus)) { const f = document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }
+  host = root; view.replaceChildren(root); if (view.parentElement) view.parentElement.scrollTop = top; if (focus && /^j[pfgwk]/.test(focus)) { const f = document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }
   journeyNow(L, status, ago);
 }
