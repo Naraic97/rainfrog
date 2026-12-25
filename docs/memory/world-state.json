@@ -1,16 +1,28 @@
 {
- "t": 1798216165559,
+ "t": 1798223471861,
  "pos": {
+  "name": "the burrow",
   "x": 5.5,
-  "z": -4.5
+  "z": -4.5,
+  "uses": {
+   "nap": {
+    "doing": "napping in the burrow",
+    "minutes": 30,
+    "cooldown": 90,
+    "restores": {
+     "rest": 35,
+     "comfort": 10
+    }
+   }
+  }
  },
- "yaw": -1.2793395323170298,
+ "yaw": 2.256525837701183,
  "needs": {
-  "belly": 67.54984442746807,
-  "rest": 69.740850123567,
-  "social": 77.15574737232345,
-  "curiosity": 93.25207471923824,
-  "comfort": 53.723445830369826
+  "belly": 71.65111042471729,
+  "rest": 91.64794491686106,
+  "social": 68.224227400603,
+  "curiosity": 91.48934030897354,
+  "comfort": 63.939861253823715
  },
  "cooldowns": {
   "berrybush:pick": 1798215168418.2542,
@@ -18,16 +30,16 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798186644493.942,
   "wander": 1798214763975.4873,
-  "think": 1798216750932.4495,
+  "think": 1798223192011.5288,
   "workshop:workbench": 1798213580073.367,
   "bugpatch:feed": 1798217060884.4375,
-  "cafe:browse": 1798210297610.7905,
+  "cafe:browse": 1798219409034.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798178261395.8298,
-  "burrow:nap": 1798215533904.38,
+  "burrow:nap": 1798224195642,
   "shrine:offerings": 1798210591399.1316,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798192891454.0747,
@@ -41,65 +53,132 @@
   "mailbox:mail": 1798169921015.222,
   "wood:rootle": 1798174486450.518,
   "greet:v332995": 1798185177589.6562,
-  "nook:readbook": 1798209891390.9824,
-  "stray:southwest": 1798710586454.0747
+  "nook:readbook": 1798221632011.5288,
+  "stray:southwest": 1798710586454.0747,
+  "shore:comb": 1798224939942.2556
  },
  "queue": [
   {
-   "a": "go",
-   "place": "burrow"
+   "a": "use",
+   "place": "bugpatch"
   },
   {
    "a": "use",
    "place": "burrow"
-  },
-  {
-   "a": "think"
   }
  ],
  "recent": [
-  "go",
-  "use:workshop",
-  "go",
   "use:burrow",
-  "wander",
   "go",
+  "use:nook",
   "think",
-  "go"
+  "go",
+  "use:shore",
+  "go",
+  "use:bugpatch"
  ],
  "act": {
-  "kind": "work",
-  "place": null,
+  "kind": "use",
+  "place": "bugpatch",
   "segs": [
    {
-    "k": "do",
-    "start": 1798216057642,
-    "end": 1798216177642,
-    "at": {
+    "k": "walk",
+    "start": 1798223075843.4783,
+    "end": 1798223077093.4783,
+    "from": {
+     "name": "the burrow",
      "x": 5.5,
-     "z": -4.5
+     "z": -4.5,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
     },
-    "planned": 120000,
-    "use": "work",
-    "face": {
-     "x": 6.3,
-     "z": -4.59
+    "to": {
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798223077093.4783,
+    "end": 1798223078510.145,
+    "from": {
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
     },
-    "doing": "picking up a loop of dry grass stems"
+    "to": {
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798223078510.145,
+    "end": 1798223086652.1038,
+    "from": {
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    },
+    "to": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798223086652.1038,
+    "end": 1798223686652.1038,
+    "at": {
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
+     "uses": {
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
+       "restores": {
+        "belly": 45
+       }
+      }
+     }
+    },
+    "planned": 600000,
+    "use": "feed",
+    "place": "bugpatch",
+    "doing": "eating at the bug patch, crunching small beetles",
+    "bugs": "beetles",
+    "restores": {
+     "belly": 45
+    },
+    "cooldownKey": "bugpatch:feed",
+    "cooldownMs": 5400000
    }
   ],
-  "start": 1798216057642,
-  "end": 1798216177642,
+  "start": 1798223075843.4783,
+  "end": 1798223686652.1038,
   "intent": {
-   "a": "work",
-   "x": 5.5,
-   "z": -4.5,
-   "face": {
-    "x": 6.3,
-    "z": -4.59
-   },
-   "minutes": 2,
-   "doing": "picking up a loop of dry grass stems"
+   "a": "use",
+   "place": "bugpatch"
   }
  },
  "seed": 1337,
@@ -113,16 +192,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798216010241,
+  "at": 1798223459935,
   "kind": "rain",
   "code": 61,
-  "tempC": 2.6,
-  "rainMm": 2.53,
-  "windKmh": 23,
-  "windFrom": 254,
+  "tempC": 1.3,
+  "rainMm": 1.2,
+  "windKmh": 25,
+  "windFrom": 264,
   "cloud": 100,
-  "day": true,
-  "humidity": 89,
+  "day": false,
+  "humidity": 96,
   "own": true
  },
  "things": [
@@ -156,7 +235,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798216137844,
+   "watered": 1798223459935,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -210,8 +289,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 99.5,
-    "slump": 0.549
+    "wet": 99.6,
+    "slump": 0.633
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -613,14 +692,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798216137844,
+   "watered": 1798223459935,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 73.48718801237587,
+   "grown": 74.7244218340897,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798216137844,
+   "grownAt": 1798223459935,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1462,8 +1541,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 99.5,
-    "slump": 0.549
+    "wet": 99.6,
+    "slump": 0.633
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -1592,8 +1671,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 99.5,
-    "slump": 0.549
+    "wet": 99.6,
+    "slump": 0.633
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -2152,12 +2231,12 @@
    "name": "calls"
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres"
-  },
-  {
    "key": "drum tuning",
    "name": "drum tuning"
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres"
   },
   {
    "key": "hide and skin softening",
@@ -2242,26 +2321,27 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "camp",
+   "kind": "campsleep",
    "where": "camp",
-   "x": -5.93,
-   "z": -20.3,
-   "start": 1798214712810,
-   "end": 1798218091024.5537,
-   "mode": "forage",
-   "label": "busy at his other place, a long way from home"
+   "x": -5.49,
+   "z": -21.73,
+   "start": 1798218946713,
+   "end": 1798226206861.3384,
+   "mode": "sleep",
+   "out": true,
+   "label": "asleep at his other place, a long way from home"
   }
  },
  "ate": [
-  "berrybush",
-  "bugpatch",
   "bugpatch",
   "berrybush",
   "berrybush",
+  "bugpatch",
+  "shore",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 62,
+ "chill": 42,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2270,7 +2350,7 @@
   "marsh",
   "wood"
  ],
- "strain": 13,
+ "strain": 29,
  "walls": [
   {
    "x": -3.18,
@@ -2333,13 +2413,19 @@
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798215949501,
+ "rainAt": 1798223278327,
  "lastBugs": "worms",
+ "felt": {
+  "at": 1798222968634,
+  "words": [
+   "uneasy"
+  ]
+ },
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 671.62,
+   "xp": 674.62,
    "level": 5
   },
   {
@@ -2357,13 +2443,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 457.02,
+   "xp": 460.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 444.62,
+   "xp": 447.62,
    "level": 5
   },
   {
@@ -2421,15 +2507,15 @@
    "level": 4
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 130.9,
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "xp": 140.7,
    "level": 4
   },
   {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "xp": 128.7,
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 130.9,
    "level": 4
   },
   {
@@ -2517,5 +2603,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798216180237
+ "plannedAt": 1798223479214
 }

@@ -3547,6 +3547,19 @@ test('how he feels: his own words after a thought, with his body and nerves besi
   assert.match(asked, /=== FEELING ===/); assert.match(asked, /You feel content\./); assert.doesNotMatch(asked, /You feel miserable/); assert.deepEqual(out.sim.felt, { at: T0, words: ['lonely'] });
   assert.equal(life.feelingShown(life.advance(out.sim, T0 + 60_000).state), 'lonely', 'it lasts'); assert.deepEqual(brain.publicState(out.sim, out.m, T0).sim.felt.words, ['lonely']);
 });
+test('chilled on a cold night with nothing in mind he stays in until he is warm, shivering he leaves off what he is passing the time with, and fur goes under him', async () => {
+  const W = await import('./src/warmth.js'), Bd = await import('./src/bedding.js'), H = life.HOME, n = { belly: 50, rest: 90, social: 75, curiosity: 90, comfort: 70 }, T = Date.parse('2026-12-25T18:00:00Z'), s = (o = {}) => ({ ...life.initialState(T, 1337), t: T, act: null, queue: [], needs: n, chill: 37, pos: { x: H.x, z: H.z }, weather: { kind: 'snow', tempC: 1, windKmh: 20 }, ...o });
+  const next = (o) => life.advance(s(o), T + 5000).state.act, idle = (a) => a && a.intent && a.intent.idle && /to get warm|out of the cold/.test(a.segs.at(-1).doing || '');
+  assert.ok(idle(next()), 'he stays in'); assert.ok(idle(next({ pos: { x: -9, z: 3 } })), 'or goes in'); assert.ok(!idle(next({ chill: 60 })), 'warm again, he does as he likes'); assert.ok(!idle(next({ needs: { ...n, belly: 20 } })), 'hunger comes first'); assert.ok(!idle(next({ weather: { kind: 'clear', tempC: 15, windKmh: 3 } })));
+  assert.ok(idle(life.advance(s({ queue: [{ a: 'think' }], cooldowns: { think: T + 9e5 } }), T + 5000).state.act), 'a think that is refused does not send him out');
+  const P = life.PLACES.shore || life.PLACES.shallows, seg = { k: 'do', use: 'comb', at: { x: P.x, z: P.z }, start: T - 60_000, end: T + 400_000, planned: 460_000, doing: 'turning over stones along the water' }, out = (o = {}) => s({ pos: { x: P.x, z: P.z }, act: { kind: 'use', place: 'shore', start: T - 60_000, end: T + 400_000, intent: { a: 'use', place: 'shore' }, segs: [seg] }, ...o }), m = { ...brain.emptyMind(T), started: T - 9e8, warm: 35, warmAt: T - 60_000 };
+  const up = W.warmthStep(out(), m, T); assert.equal(up.sim.act, null); assert.equal(up.sim.queue[0].place, 'burrow'); assert.ok(W.warmthStep(out({ needs: { ...n, belly: 15 } }), m, T).sim.act, 'starving, he looks on for food'); assert.ok(W.warmthStep(out(), { ...m, warm: 44 }, T).sim.act);
+  const fur = { id: 'w2', name: 'a tuft of brown fur', wet: 20 }, loop = { id: 'p20', name: 'a loop of dry grass stems', wet: 20 }, req = { ids: ['w2', 'p20'], intent: 'to tuck the brown fur into the grass loop at the back of the floor' }, m1 = { ...m, pack: [fur, loop], out: [] };
+  assert.equal(Bd.underHim(Bd.layTried(m1, req, H, T, ['w2', 'p20'])).length, 1, 'the fur keeps the cold off him'); { const L = Bd.layTried(m1, req, H, T, ['w2', 'p20']), [f, r] = ['w2', 'p20'].map((id) => L.out.find((i) => i.id === id)); assert.ok(f.x === r.x && f.z === r.z && f.y > r.y, 'in the middle of the loop'); }
+  const odd = { ids: ['w2', 'p20'], intent: 'to wedge the fur in the loop at the back of the burrow floor' }; assert.equal(Bd.layTried(m1, odd, H, T, null, 'He holds the two together and they slip apart.').pack.length, 2); assert.equal(Bd.layTried(m1, odd, H, T, null, 'He wedges it in. He leaves both there.').pack.length, 0, 'he is told that he left them there, so there they are');
+  { const u = 1798222036300, was = { ...m, pack: [{ ...fur, lastUsedAt: u }, { ...loop, lastUsedAt: u }], out: [] }, now = Bd.rememberFur(was, u + 9e5); assert.equal(now.pack.length, 0); assert.equal(Bd.underHim(now).length, 1); assert.equal(Bd.rememberFur(now, u + 1e6), now); assert.equal(Bd.rememberFur({ ...was, pack: [fur, loop] }, u).pack.length, 2); }
+ const one = Bd.layTried({ ...m1, pack: [{ id: 'p60', name: 'a grass loop lined with brown fur', wet: 20 }] }, req, H, T, ['w2', 'p20']); assert.equal(one.pack.length, 0); assert.equal(Bd.underHim(one)[0].id, 'p60'); assert.ok(!Bd.isSoft(loop) && !Bd.isSoft({ name: 'a cord of brown fur' }));
+});
 test('his face follows it: brows, mouth and colour; and a book is one of a few, a good stretch at a time', async () => {
   const F = await import('../docs/face.js'), p = { sleeping: false }; const ok = F.faceOf({ warm: 70, nerves: { v: 8, kind: null } }, p, T0); assert.ok(ok.sad < 0.05 && ok.worry < 0.05 && ok.cold < 0.05); const cold = F.faceOf({ warm: 14, nerves: { v: 20, kind: 'press' } }, p, T0); assert.ok(cold.cold > 0.9); assert.ok(F.faceOf({ warm: 70, nerves: { v: 60, kind: 'cross' } }, p, T0).cross > 0.9); assert.ok(F.faceOf({ warm: 70, nerves: { v: 50, kind: 'loss' } }, p, T0).sad > 0.9);
   const jump = F.faceOf({ warm: 70, thunder: { at: T0 - 5000 }, nerves: { v: 10 } }, p, T0); assert.equal(jump.fright, 1);
@@ -3699,7 +3712,7 @@ test('what he wears, lies on and sits by keeps him warm, and he can feel that it
   const W = await import('./src/warmth.js'), H = life.HOME, sim = (p) => ({ ...life.initialState(T0, 1337), t: T0, act: null, pos: p, weather: { kind: 'clear', tempC: 4, windKmh: 12 } }), out = { x: 0, z: 3 }, m = brain.emptyMind(T0), f = (s, mm) => W.feel(s, { ...m, ...mm }, T0).f, it = (name, o = {}) => ({ id: name, name, at: T0, ...o });
   assert.ok(f(sim(out), { pack: [it('a leather cloak')] }) > f(sim(out), {}) + 2); assert.ok(f(sim(out), { pack: [it('a fur hood')] }) > f(sim(out), {})); const home = sim({ x: H.x, z: H.z }), mat = (n) => ({ out: [it(n, { ...life.homeSpot('bed'), home: true })] });
   assert.ok(f(home, mat('a flat mat of crisp oak leaves pressed')) > f(home, {}) + 1); assert.ok(Math.abs(f(home, mat('a loop of dry grass stems')) - f(home, {})) < 0.01, 'a loop of grass is not a bed');
-  assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /do not feel the cold of the earth/);
+  assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /takes the worst of the cold off you/);
 });
 
 test('about every other nap has the scrap of a dream in it, and he does not go on yawning through it', async () => {
@@ -5434,6 +5447,36 @@ test('Quill goes round walls on every walk, past Mizzle too, never doubles back 
 test('along the hedge Quill forages out of doors, not inside the cafe', () => {
   for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
 });
+
+test('how much fur there is under him counts, it is only ever as much as he found, and an owl lump gives some', async () => {
+  const F = await import('./src/fur.js'), Bd = await import('./src/bedding.js'), W = await import('./src/warmth.js'), H = life.HOME, T = Date.parse('2026-12-25T18:00:00Z'), req = (intent, ids = []) => ({ intent, ids }), real = (id, x) => ({ id, ...x, ...x.kept });
+  const lump = { id: 'w4', name: 'a grey felty lump', wet: 20 }, apart = F.work(req('pull it apart to see what is inside'), [lump], 2), f = real('a', apart.made[0]); assert.equal(apart.made.length, 2); assert.equal(F.work(req('pull it apart'), [lump], 0).made.length, 1, 'no hand free for the bones'); assert.ok(f.matted);
+  const clean = F.work(req('shake and tease the clots open'), [f]).made[0], c = real('c', clean); assert.ok(c.bulk > f.bulk && !c.matted); assert.equal(F.work(req('shake it clean'), [{ ...f, wet: 90 }]).made.length, 0); assert.equal(F.work(req('wash it'), [f], 1, true).made[0].wet, 100);
+  const tuft = { id: 'w2', name: 'a tuft of brown fur', wet: 10 }, heap = real('h', F.work(req('roll them together into one pad'), [c, { ...c, id: 'd' }, tuft]).made[0]); assert.ok(Math.abs(heap.bulk - 1.15) < 0.01, 'as much as went in'); assert.equal(F.work(req('twist it into a thread'), [f]), null); assert.equal(F.work(req('lay them on the floor where I sleep'), [c, tuft]), null, 'laying is only laying');
+  const at = { x: Bd.spotIn('bed', tuft, [], []).x, z: Bd.spotIn('bed', tuft, [], []).z, y: 0.05, place: 'burrow' }, warm = (...l) => Bd.bedWarmth({ out: l.map((i) => ({ ...i, ...at })) }), mat = { id: 'p24', name: 'a flat mat of crisp oak leaves', wet: 12 };
+  assert.ok(warm(tuft) > 0 && warm(tuft) < 0.5); assert.ok(warm(mat) > 3 * warm(tuft)); assert.ok(warm(heap) > warm(mat)); assert.equal(warm(heap, mat, { ...heap, id: 'h2' }), 4.5); assert.equal(warm({ ...tuft, wet: 90 }), 0);
+  const judged = Bd.measured([tuft], { pack: [{ id: 'p9', name: 'a thick heap of brown fur' }], out: [] }); assert.equal(judged.pack[0].bulk, 0.15, 'nobody makes a heap out of a tuft'); assert.equal(Bd.measured([tuft], { pack: [tuft, { id: 'p9', name: 'a heap of dry moss' }] }).pack[1].bulk, undefined);
+  const lines = (...l) => W.warmthLines({ ...life.initialState(T, 1337), t: T, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'snow', tempC: 1, windKmh: 5 } }, { ...brain.emptyMind(T), warm: 50, out: l.map((i) => ({ ...i, ...at })) }, T).join(' ');
+  assert.match(lines(tuft), /One small part of your belly/); assert.match(lines(mat), /some still comes up/); assert.match(lines(mat, heap), /do not feel the cold of the earth/); assert.match(lines(), /bare earth/);
+  let o = { out: [], pack: [] }; for (let i = 0; i < 9; i++) { const p = Bd.spotIn('bed', { id: `t${i}`, name: tuft.name }, o.out, []); o.out.push({ id: `t${i}`, name: tuft.name, wet: 5, ...p, place: 'burrow' }); } assert.equal(Bd.underHim(o).length, 9, 'nine small things all fit under him');
+});
+
+test('at home he stays on his bed whatever he is at, and leaves it only to go somewhere or fetch something', async () => {
+  const { onBed } = await import('../docs/bedding.js'), H = life.HOME, bed = life.homeSpot('bed'), at = (mode, o = {}) => onBed({ x: H.x, z: H.z, mode, ...o }, bed, H, true);
+  for (const mode of ['sit', 'nap', 'tinker', 'talk', 'think', 'look', 'dig']) assert.equal(at(mode), true, mode);
+  assert.equal(at('walk'), false); assert.equal(at('place', { hold: 'h1' }), false); assert.equal(at('tinker', { x: H.x - H.ox * 1.5, z: H.z - H.oz * 1.5 }), false); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sit' }, bed, H, false), false, 'with nothing laid there he sits where he is'); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sleep', sleeping: true }, bed, H, false), true);
+});
+test('what grows has a card for the people who watch, and he is told nothing of it', async () => {
+  const { PLANTS, plantsPublic } = await import('./src/plantcards.js'), { plantAt, treeSpots } = await import('../docs/plantspots.js'), { TREES } = await import('../docs/trees.js'), THREE = await import('../docs/vendor/three.min.js'), fs = await import('node:fs');
+  for (const [id, p] of Object.entries(PLANTS)) { assert.ok(p.name && p.about && p.good.length, id); new RegExp(p.words, 'i'); }
+  const m = { ...brain.emptyMind(T0), started: T0 }, P = plantsPublic(m, Date.UTC(2026, 9, 10)), W = plantsPublic(m, Date.UTC(2026, 5, 20)); assert.ok(P.boughs.oak.includes('acorns')); assert.ok(!W.boughs.oak); assert.ok(W.boughs.lime.includes('pale yellow flowers'));
+  assert.match(plantsPublic({ ...m, stungAt: T0 }, T0).kinds.nettle.his, /stung/); assert.ok(brain.publicState({ ...life.initialState(T0, 1337), t: T0, act: null, queue: [] }, m, T0).plants.kinds.nettle);
+  // docs/ is what he can read, and none of it stands there
+  const docs = fs.readdirSync(new URL('../docs/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8')).join('\n'); for (const p of Object.values(PLANTS)) for (const x of [...p.good, ...p.bad]) assert.ok(!docs.includes(x), x);
+  // pointed at from close by, a tree is found; a small plant in front of it is found first; a felled one is only its stump
+  const t = TREES.find((x) => x.kind === 'birch'), V = new THREE.Vector3(), U = new THREE.Vector3(), ray = (h) => new THREE.Ray(new THREE.Vector3(t.x + 2, t.y + h, t.z), new THREE.Vector3(-1, 0, 0));
+  const mine = (s) => treeSpots(s).filter((x) => x.id === `plant:tree:${t.id}`); assert.equal(plantAt(ray(0.9), mine({}), V, U).who, `plant:tree:${t.id}`); assert.equal(plantAt(ray(0.9), mine({ [t.id]: { down: 1 } }), V, U), null);
+  assert.equal(plantAt(ray(0.9), [...mine({}), { id: 'plant:nettle', x: t.x + 0.8, y: t.y + 0.4, z: t.z, h: 0.9, r: 0.17 }], V, U).who, 'plant:nettle');
 
 test('leaves come down in autumn, lie under the tree they fell from, rot at the pace of their kind, and what is taken is gone', async () => {
   const L = await import('./src/leaves.js'), Sh = await import('../docs/leaves.js'), { TREES } = await import('../docs/trees.js'), Q = await import('./src/quillife.js');

@@ -211,7 +211,7 @@ export function applyTry(m, req, items, verdict, now) {
   if (gone.length) verdict = { ...verdict, what: `${verdict.what} ${gone.join(' ')}` };
   const made = [];
   for (const it0 of verdict.items) {
-    const it = softenClay(it0, items, `${req.intent} ${verdict.what}`);
+    const it = softenClay({ ...it0, traits: it0.traits || [] }, items, `${req.intent} ${verdict.what}`); // some of what is settled by the island itself says nothing of how it feels
     if (pack.length >= roomOf({ pack })) break;
     const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
     { const w = [...new Set((items || []).map((i) => i.wood).filter(Boolean))]; if (it0.wood) item.wood = it0.wood; else if (w.length === 1 && !/\b(ash(?:es)?|charcoal|powder)\b/i.test(item.name)) item.wood = w[0]; }
