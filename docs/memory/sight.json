@@ -1,29 +1,29 @@
 {
-  "at": 1798194329213,
+  "at": 1798201538453,
   "x": -7.17,
   "z": -5.29,
   "yaw": 2.71,
   "near": "the reading nook",
   "inCafe": true,
   "views": {
-    "ahead": "A tall bookshelf fills the view straight ahead, packed with books in red, blue, green, yellow, purple and cream. The shelf boards are dark brown, and a red rug sits at the very bottom edge. The light is soft and even.",
-    "to your right": "A blue cylinder, about as tall as a frog's head is wide, sits close in the middle of the floor. A lamp with a yellow shade stands on a thin pole beside a bookshelf on the left. Through an open wall you can see green grass, small pines, patches of flowers, and a pale, cloudy sky with a string of tiny coloured lights.",
-    "behind you": "A room with a dark desk and a computer screen on the right, and a small blue stool next to it. A round green bush grows in a clay pot in the middle. Outside there are tall pines, a thin grey pole, and a pale crescent shape in the sky.",
-    "to your left": "A small round wooden table with a white cup on it stands on the floor. Bookshelves line the right side, and a beige wall runs across the back. Through the window you can see a tall dark pine, round green bushes, a leafy tree, a grey rock, and a pale sky.",
-    "above": "Seen from high above, the island is a round green patch ringed by trees, with pale sand at the right edge and blue water beyond. A round pond with lily pads sits at the top right, and a smaller blue pool is near the bottom middle. A thin blue stream winds down the left side, and a square booth with a red and white striped roof stands at the upper left. A pale green mound rises near the top middle."
+    "ahead": "Straight ahead is a tall wooden bookshelf packed with books in two rows. The books are in many colours, like red, green, teal, and cream. A dark red patch of floor shows at the bottom edge of the picture.",
+    "to your right": "To the right, a round teal cylinder sits on a red rug in the middle of the floor. A tall lamp with a yellow shade stands beside a bookshelf on the left. Through a window behind them, the sky is dark blue with small rain streaks, and string lights hang across the top. Green trees and a few flowers are outside.",
+    "behind you": "Behind you, a big teal bowl sits on a brown, lumpy base. A small Christmas tree with a gold star and white lights stands in the bowl. The walls are cream-coloured, and the sky through the glass is dark with rain and a pale moon. Trees and a low hill sit beyond the wall.",
+    "to your left": "To the left, a small round wooden table holds one white cup. Beyond the cream wall, a window shows a tall dark pine, a round green tree, and some bushes on a grassy hill. The sky is dark blue with thin streaks of rain. A bookshelf with coloured books stands on the right edge.",
+    "above": "Seen from high above, the island is mostly green grass with patches of trees scattered across it. A small brown-roofed hut with a red-and-white striped edge sits in the upper left. The round pond is in the upper right, with pale spots on its surface, and a thin river curves along the left side. A round green mound and a small dark pond sit near the middle, and grey stones are dotted around."
   },
   "made": [
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A close-up of a round, reddish-brown clay pot with a thin gold band, hanging in the air above a grassy slope. Behind it are tall reeds, leafy trees, pine trees, and a flat, grey-blue water surface under a pale sky. A small stream with grey stones runs along the lower right."
+      "text": "A reddish-brown clay pot with a thin yellow band sits on a grassy slope. Tall birch-like trees with pale trunks stand behind it, and a dark pine is to its right. A small stream with grey stones runs along the lower right. The grey-blue sea and sky fill the top of the picture."
     },
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A close-up of grassy ground with a flat grey stone in the middle and a larger grey slab at the left. Green bushes grow nearby, with small yellow and blue flowers among them. A pale, small object sits on the grass near the bottom right, and white birch trunks stand in the background."
+      "text": "A flat, dark grey stone lies on the grass in the middle of the picture. Nearby, a rounder grey rock sits by a leafy green bush with small blue flowers. Yellow flowers stand on thin stems to the right, and a pale birch trunk rises at the top. A brown patch of fallen leaves sits at the right edge."
     }
   ]
 }
