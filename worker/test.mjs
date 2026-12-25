@@ -4731,6 +4731,11 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   });
 }
 
+test('nothing hangs in the air or sinks into the slopes, anywhere on the island', async () => {
+  const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url'), r = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/ground.mjs', import.meta.url))], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /everything rests on the ground/);
+});
+
 test('he finds his way between the trees, boulders and bushes, and nowhere on the island is shut in by them', async () => {
   const { STANDING } = await import('../docs/standing.js'), { execFileSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
   assert.match(execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/standing.mjs', import.meta.url)), '--check'], { encoding: 'utf8' }), /is right/); // the list the rules go by is what the page draws

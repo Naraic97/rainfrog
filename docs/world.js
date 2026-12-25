@@ -1,62 +1,62 @@
-import { onBed } from './bedding.js?v=20261221zzzzzzzzzzg';
+import { onBed } from './bedding.js?v=20261221zzzzzzzzzzh';
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzg';
-import * as life from './life.js?v=20261221zzzzzzzzzzg';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzg';
-import { makeWeather } from './weather.js?v=20261221zzzzzzzzzzg';
-import { makeCritters } from './critters.js?v=20261221zzzzzzzzzzg';
-import { makeHome } from './home.js?v=20261221zzzzzzzzzzg';
-import { makeCreations } from './creations.js?v=20261221zzzzzzzzzzg';
-import { makeFish } from './fish.js?v=20261221zzzzzzzzzzg';
-import { makeStance, makeGroundShadow, slopeAt, leanOf, standAt } from './stance.js?v=20261221zzzzzzzzzzg';
-import { makeVisitors } from './folk.js?v=20261221zzzzzzzzzzg';
-import { makeTorch, torchOf, HAND } from './torch.js?v=20261221zzzzzzzzzzg';
-import { drawnTo, gazeAt } from './visitfeel.js?v=20261221zzzzzzzzzzg';
-import { makeHeron } from './heron.js?v=20261221zzzzzzzzzzg';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzg';
-import { makeTalk } from './chat.js?v=20261221zzzzzzzzzzg';
-import { makePointing } from './pointing.js?v=20261221zzzzzzzzzzg';
-import './portrait.js?v=20261221zzzzzzzzzzg';
-import { makeQuill } from './quill.js?v=20261221zzzzzzzzzzg';
-import './voice.js?v=20261221zzzzzzzzzzg';
-import './inspect.js?v=20261221zzzzzzzzzzg';
-import * as solidMod from './solid.js?v=20261221zzzzzzzzzzg';
+import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzh';
+import * as life from './life.js?v=20261221zzzzzzzzzzh';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzh';
+import { makeWeather } from './weather.js?v=20261221zzzzzzzzzzh';
+import { makeCritters } from './critters.js?v=20261221zzzzzzzzzzh';
+import { makeHome } from './home.js?v=20261221zzzzzzzzzzh';
+import { makeCreations } from './creations.js?v=20261221zzzzzzzzzzh';
+import { makeFish } from './fish.js?v=20261221zzzzzzzzzzh';
+import { makeStance, makeGroundShadow, slopeAt, leanOf, standAt } from './stance.js?v=20261221zzzzzzzzzzh';
+import { makeVisitors } from './folk.js?v=20261221zzzzzzzzzzh';
+import { makeTorch, torchOf, HAND } from './torch.js?v=20261221zzzzzzzzzzh';
+import { drawnTo, gazeAt } from './visitfeel.js?v=20261221zzzzzzzzzzh';
+import { makeHeron } from './heron.js?v=20261221zzzzzzzzzzh';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzh';
+import { makeTalk } from './chat.js?v=20261221zzzzzzzzzzh';
+import { makePointing } from './pointing.js?v=20261221zzzzzzzzzzh';
+import './portrait.js?v=20261221zzzzzzzzzzh';
+import { makeQuill } from './quill.js?v=20261221zzzzzzzzzzh';
+import './voice.js?v=20261221zzzzzzzzzzh';
+import './inspect.js?v=20261221zzzzzzzzzzh';
+import * as solidMod from './solid.js?v=20261221zzzzzzzzzzh';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut, roomBy } = solidMod; const follow = solidMod.makeFollow();
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzzzzg';
-import { makePond } from './pond.js?v=20261221zzzzzzzzzzg';
-import { makeFlutter } from './flutter.js?v=20261221zzzzzzzzzzg';
-import { tickWater } from './water.js?v=20261221zzzzzzzzzzg';
-import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzzzg';
-import { makeStream } from './stream.js?v=20261221zzzzzzzzzzg';
-import { makeMirror } from './mirror.js?v=20261221zzzzzzzzzzg';
-import { setStock } from './thinned.js?v=20261221zzzzzzzzzzg';
-import { makeWilds } from './wilds.js?v=20261221zzzzzzzzzzg';
-import { makeTide } from './tide.js?v=20261221zzzzzzzzzzg';
-import { makeIsle } from './isle.js?v=20261221zzzzzzzzzzg';
-import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzzzg';
-import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzzzg';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzzzg';
-import { ACT, sceneNow, stand, landed, soundOf, makeProps, motionOf, faceFor } from './scene.js?v=20261221zzzzzzzzzzg';
-import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzzzg';
-import { makeHandling } from './handling.js?v=20261221zzzzzzzzzzg';
-import { makePlaying } from './playing.js?v=20261221zzzzzzzzzzg';
-import { makeTrees, TREES } from './trees.js?v=20261221zzzzzzzzzzg';
-import { makeLitter } from './leaves.js?v=20261221zzzzzzzzzzg';
-import { makeFlora } from './flora.js?v=20261221zzzzzzzzzzg';
-import { makeFlies } from './flies.js?v=20261221zzzzzzzzzzg';
-import { shaken } from './drawn.js?v=20261221zzzzzzzzzzg';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzzzg';
-import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzzg';
-import { faceOf } from './face.js?v=20261221zzzzzzzzzzg';
-import { readState } from './leanstate.js?v=20261221zzzzzzzzzzg';
-import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzzg';
-import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzg';
-import './picture.js?v=20261221zzzzzzzzzzg';
-import { treeSpots } from './plantspots.js?v=20261221zzzzzzzzzzg';
-import { makeSnow } from './snowlie.js?v=20261221zzzzzzzzzzg';
+import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzzzzh';
+import { makePond } from './pond.js?v=20261221zzzzzzzzzzh';
+import { makeFlutter } from './flutter.js?v=20261221zzzzzzzzzzh';
+import { tickWater } from './water.js?v=20261221zzzzzzzzzzh';
+import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzzzh';
+import { makeStream } from './stream.js?v=20261221zzzzzzzzzzh';
+import { makeMirror } from './mirror.js?v=20261221zzzzzzzzzzh';
+import { setStock } from './thinned.js?v=20261221zzzzzzzzzzh';
+import { makeWilds } from './wilds.js?v=20261221zzzzzzzzzzh';
+import { makeTide } from './tide.js?v=20261221zzzzzzzzzzh';
+import { makeIsle } from './isle.js?v=20261221zzzzzzzzzzh';
+import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzzzh';
+import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzzzh';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzzzh';
+import { ACT, sceneNow, stand, landed, soundOf, makeProps, motionOf, faceFor } from './scene.js?v=20261221zzzzzzzzzzh';
+import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzzzh';
+import { makeHandling } from './handling.js?v=20261221zzzzzzzzzzh';
+import { makePlaying } from './playing.js?v=20261221zzzzzzzzzzh';
+import { makeTrees, TREES } from './trees.js?v=20261221zzzzzzzzzzh';
+import { makeLitter } from './leaves.js?v=20261221zzzzzzzzzzh';
+import { makeFlora } from './flora.js?v=20261221zzzzzzzzzzh';
+import { makeFlies } from './flies.js?v=20261221zzzzzzzzzzh';
+import { shaken } from './drawn.js?v=20261221zzzzzzzzzzh';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzzzh';
+import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzzh';
+import { faceOf } from './face.js?v=20261221zzzzzzzzzzh';
+import { readState } from './leanstate.js?v=20261221zzzzzzzzzzh';
+import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzzh';
+import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzh';
+import './picture.js?v=20261221zzzzzzzzzzh';
+import { treeSpots } from './plantspots.js?v=20261221zzzzzzzzzzh';
+import { makeSnow } from './snowlie.js?v=20261221zzzzzzzzzzh';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -237,7 +237,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { const put = (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzzzg'))).default, n = scene.children.length; const done = put(ctx); outdoors.push(...scene.children.slice(n)); await done; } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { const put = (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzzzh'))).default, n = scene.children.length; const done = put(ctx); outdoors.push(...scene.children.slice(n)); await done; } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -424,7 +424,7 @@ renderer.setAnimationLoop(() => {
   heron.update(hearth.heron, now, t, dt, { x: fx, z: fz }, airNow); if (heron.group) airNow.beak = heron.beak;
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow); visitors.odd(life.strayAt(sim, now), now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow);
   const qs = quillChar.update(now, t, dt, { unsure: !!mindUrl && !quillState, frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, meet: p.use === 'greet' || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (viewWeather || sim.weather || {}).tempC, heron: heronHere, guest: about.length ? about[0] : null, frogYawns: !!(p.fidget && p.fidget.kind === 'yawn'), build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking }); withQuill = !!(qs && qs.with); quillSeen = qs && quillChar.group.visible && !qs.asleep ? { x: qs.x, z: qs.z, moving: qs.moving } : null;
-  { const g = quillChar.group; if (g.visible) stance.lean(g, quillChar.yaw(), slopeAt(g.position.x, g.position.z, 0.25), 0.7); } // (he keeps out of walls and trees by himself: quill.js)
+  { const g = quillChar.group; if (g.visible) quillChar.stand(stance, dt); } // (he keeps out of walls and trees by himself: quill.js)
   applyDaylight(life.daylight(now), wx);
   { const air = life.weatherInfo(viewWeather || sim.weather), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, pots: (hearth.out || []).filter((o) => o.steam), day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy - (p.mode === 'nap' ? 0.22 : 0), z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }
 

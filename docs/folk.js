@@ -1,11 +1,11 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad, an owl, very seldom a crab, and more seldom still a terrapin or a great sea turtle. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt, openIsle } from './terrain.js?v=20261221zzzzzzzzzzg';
-import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzzg';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzzzg';
-import { clearSpot, openGround as openHome, ashore } from './life.js?v=20261221zzzzzzzzzzg';
-import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzzg';
+import { heightAt, openIsle } from './terrain.js?v=20261221zzzzzzzzzzh';
+import { makeStance, standAt } from './stance.js?v=20261221zzzzzzzzzzh';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzzzh';
+import { clearSpot, openGround as openHome, ashore } from './life.js?v=20261221zzzzzzzzzzh';
+import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzzh';
 const openGround = (x, z) => (ashore({ x, z }) ? openIsle(x, z) : openHome(x, z));
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
@@ -182,7 +182,8 @@ export function makeVisitors(scene, life) {
       const y = standAt(cur.x, cur.z); cur.b.g.position.set(cur.x, y, cur.z);
       // the heron has it in its beak, crossways, and then lets it fall
       const G = v.held, inBeak = !!(G && e.beak && now >= G.from && now < G.to); if (inBeak) { cur.fell = { x: e.beak.x, y: e.beak.y, z: e.beak.z, at: G.to }; cur.b.g.position.set(e.beak.x, e.beak.y - 0.24, e.beak.z); cur.yaw = e.beak.yaw + Math.PI / 2; } else if (cur.fell && now - cur.fell.at < 700) { const u = Math.max(0, (now - cur.fell.at) / 700), h = cur.fell.y - 0.24 - y; cur.b.g.position.set(cur.fell.x + (cur.x - cur.fell.x) * u, y + h * (1 - u * u), cur.fell.z + (cur.z - cur.fell.z) * u); }
-      const W = v.kind === 'toad' && e.ooze && now >= e.ooze.at && now < e.ooze.until ? e.ooze : null; cur.white = (cur.white || 0) + ((W ? Math.max(0.35, W.k) * Math.min(1, (e.ooze.until - now) / 300000) : 0) - (cur.white || 0)) * (1 - Math.exp(-dt * 0.8)); const tight = inBeak || (G && now >= G.to && now - G.to < 90000) ? 1 : 0; cur.tight = (cur.tight || 0) + (tight - (cur.tight || 0)) * (1 - Math.exp(-dt * 4)); stance.lean(cur.b.g, cur.yaw, v.kind === 'moth' || inBeak ? { x: 0, z: 0 } : slopeAt(cur.x, cur.z, 0.2), 0.9); cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * P.size));
+      const W = v.kind === 'toad' && e.ooze && now >= e.ooze.at && now < e.ooze.until ? e.ooze : null; cur.white = (cur.white || 0) + ((W ? Math.max(0.35, W.k) * Math.min(1, (e.ooze.until - now) / 300000) : 0) - (cur.white || 0)) * (1 - Math.exp(-dt * 0.8)); const tight = inBeak || (G && now >= G.to && now - G.to < 90000) ? 1 : 0; cur.tight = (cur.tight || 0) + (tight - (cur.tight || 0)) * (1 - Math.exp(-dt * 4)); if (v.kind === 'moth' || inBeak || (cur.fell && now - cur.fell.at < 700)) stance.lean(cur.b.g, cur.yaw, { x: 0, z: 0 }, 0); else stance.stand(cur.b.g, cur.x, cur.z, cur.yaw, cur.tip = cur.tip || { x: 0, z: 0 }, dt, 0.9, v.kind === 'turtle' ? 0.6 : 0.2); // on its feet, whichever way the ground goes
+      cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * P.size));
       cur.b.tick(t, { ooze: cur.white, tight: cur.tight, go: inBeak ? 0 : cur.go, shy: cur.shy, f: cur.f, look: cur.look, lookK: cur.lookK, off: flies(v.kind) ? P.off : 0, rest: v.kind === 'moth' && !P.off && (F.hunch > 0.5 || r(3) < 0.3) && cur.go < 0.2, sing: !frozen && F.hunch < 0.5 && ((v.kind === 'robin' && r(4) < 0.35) || (['toad', 'stranger'].includes(v.kind) && r(4) < 0.25)) });
       o.group = cur.b.g; o.kind = v.kind; o.x = cur.x; o.z = cur.z; o.yaw = cur.yaw; o.moving = go; o.flying = P.off > 0 && flies(v.kind); return v;
     } finally { bodies.set(o, cur); }

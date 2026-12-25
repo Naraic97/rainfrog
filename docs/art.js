@@ -69,7 +69,7 @@ export function pictureSlab(THREE, art, w = 0.72) {
   return g;
 }
 // a picture straight on a wall or the ground
-export function pictureFlat(THREE, art, w) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.75), new THREE.MeshStandardMaterial({ map: artTexture(THREE, art, true, 512, 384), transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
+export function pictureFlat(THREE, art, w) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.75, 16, 12), new THREE.MeshStandardMaterial({ map: artTexture(THREE, art, true, 512, 384), transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); return m; }
 
 // the Art tab: everything he has made pictures of, newest first
 export function renderArt(view, L, el, ago) {
