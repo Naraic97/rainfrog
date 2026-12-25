@@ -1,7 +1,7 @@
 // The Music tab, and the wire between his hands and the speakers. What he plays on the island is heard as he plays it. The tunes he has made are kept here, each drawn
 // out sound by sound, and anybody can listen to one again whenever they like, whether he is awake or not. The frog cannot change this file.
-import { KINDS, SELF, soundOf, soundsIn, perform, lengthOf, fiddle, PACE } from './music.js?v=20261221zzzzzzzzzl';
-import { makeBand } from './synth.js?v=20261221zzzzzzzzzl';
+import { KINDS, SELF, soundOf, soundsIn, perform, lengthOf, fiddle, PACE } from './music.js?v=20261221zzzzzzzzzm';
+import { makeBand } from './synth.js?v=20261221zzzzzzzzzm';
 const TINT = ['#b5623c', '#3f7f8c', '#c79a34', '#6d8b4a', '#8a5a86', '#4f6fa3', '#a8485c'], NAMES = { drum: 'drum', shell: 'hollow shell', pot: 'clay pot drum', slit: 'log drum', rattle: 'rattle', rasp: 'rasp', clappers: 'clappers', stones: 'ringing stones', bars: 'wooden bars', chimes: 'chimes', flute: 'flute', whistle: 'whistle', panpipe: 'pan pipes', horn: 'horn', bow: 'string bow', strings: 'strings', roarer: 'bullroarer', friction: 'friction drum', self: 'his own hands, feet and voice', struck: 'something of his own' };
 let band = null, again = null; // again: a tune somebody is listening to on the page
 export function wireMusic(sound) {

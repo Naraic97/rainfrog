@@ -1,7 +1,7 @@
 // The sound of his instruments, worked out from how each one really makes it: a skin rings in several ways at once and drops in pitch as it is let go, a pot breathes
 // through its hole, a tube holds a column of air, a string is a wave going to and fro. Every sound is made once as plain numbers (so it can be checked without
 // any speakers), kept, and played from there. The frog cannot change this file.
-import { hash, isRaw } from './music.js?v=20261221zzzzzzzzzl';
+import { hash, isRaw } from './music.js?v=20261221zzzzzzzzzm';
 const TAU = Math.PI * 2, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const dice = (seed) => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
 // add one ringing tone: f may slide from f*(1+bend) down to f
