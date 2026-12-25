@@ -1,19 +1,19 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzza';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzd';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzza';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzza';
-import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzza';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzza';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzza';
-import { growth } from './growth.js?v=20261221zzzzzzzzzza';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzza';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzza';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzza';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzza';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzza';
-import { air } from './breeze.js?v=20261221zzzzzzzzzza';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzd';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzd';
+import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzzd';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzd';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzd';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzd';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzd';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzd';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzd';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzzd';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzd';
+import { air } from './breeze.js?v=20261221zzzzzzzzzzd';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -376,7 +376,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? 1.7 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
+    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? (/\broof\b/i.test(o.name) ? 1.4 : 1.7) : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else g = lumpOf(o);
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });

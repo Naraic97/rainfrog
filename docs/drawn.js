@@ -1,7 +1,7 @@
 // Things drawn from what they are called: the thing itself and nothing beside it, no ground under it, no scene round it. Whatever anybody has designed for one of these, this is
 // how it looks. Only drawing, the same every time for the same thing. The frog cannot change this file.
-import { foundKind, drawFound } from './found.js?v=20261221zzzzzzzzzza';
-import { shapeOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzza';
+import { foundKind, drawFound } from './found.js?v=20261221zzzzzzzzzzd';
+import { shapeOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzzd';
 const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
 // when the ball with the island in it was last shaken, so that what is loose inside it is in the air (the page says when)
 export const shaken = { at: 0 };

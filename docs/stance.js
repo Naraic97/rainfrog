@@ -1,6 +1,6 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzza';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzd';
 // Loose stones that lie on the ground (the stony shore): how high they come, so that whoever goes there stands on them and not in them. The hills themselves know nothing of it
 const CELL = 0.12, heaps = [];
 // list: { x, y, z, sx, sy, sz, ry, rx, rz, flat, r }: a flat slab (a box one across, scaled) or a round stone (a ball of radius r, scaled)
