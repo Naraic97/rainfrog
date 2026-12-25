@@ -5447,6 +5447,11 @@ test('Quill goes round walls on every walk, past Mizzle too, never doubles back 
 test('along the hedge Quill forages out of doors, not inside the cafe', () => {
   for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
 });
+test('at home he stays on his bed whatever he is at, and leaves it only to go somewhere or fetch something', async () => {
+  const { onBed } = await import('../docs/bedding.js'), H = life.HOME, bed = life.homeSpot('bed'), at = (mode, o = {}) => onBed({ x: H.x, z: H.z, mode, ...o }, bed, H, true);
+  for (const mode of ['sit', 'nap', 'tinker', 'talk', 'think', 'look', 'dig']) assert.equal(at(mode), true, mode);
+  assert.equal(at('walk'), false); assert.equal(at('place', { hold: 'h1' }), false); assert.equal(at('tinker', { x: H.x - H.ox * 1.5, z: H.z - H.oz * 1.5 }), false); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sit' }, bed, H, false), false, 'with nothing laid there he sits where he is'); assert.equal(onBed({ x: H.x, z: H.z, mode: 'sleep', sleeping: true }, bed, H, false), true);
+});
 test('what grows has a card for the people who watch, and he is told nothing of it', async () => {
   const { PLANTS, plantsPublic } = await import('./src/plantcards.js'), { plantAt, treeSpots } = await import('../docs/plantspots.js'), { TREES } = await import('../docs/trees.js'), THREE = await import('../docs/vendor/three.min.js'), fs = await import('node:fs');
   for (const [id, p] of Object.entries(PLANTS)) { assert.ok(p.name && p.about && p.good.length, id); new RegExp(p.words, 'i'); }
