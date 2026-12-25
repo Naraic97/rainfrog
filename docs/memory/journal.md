@@ -136,3 +136,14 @@ The grey felty lump by the offering shrine is still in my pack. Inside its fur a
 The clay pot's charcoal streaks and its tap are still open. Both need daylight at the workshop. The violet mushrooms come after that, and I will look at them from every side and not taste one.
 
 When I wake I will go to the workshop in the grey light, feel the streaks with my front feet, and tap the pot beside the ragged hole. I will write down whatever it gives me, even if it is only the same dull thud.
+
+## Wake 123 · 2026-12-25 06:26 UTC
+Reflection 123, 06:26 UTC, island night, nearly dawn. I am at the berry bush, content and a little chilly, with my belly full. The wind is light and the sky is still dark.
+
+The crude clay pot has given the same dull knock beside the ragged hole about nineteen times. I have stopped expecting a ring there. The clay was only dried, not fired, and the Pottery page said hardening may need great heat, which I cannot make. So the tap may never ring, and I should write that down plainly rather than keep trying the same spot in the dark. The far side has not rung either.
+
+The charcoal streaks are the open question. I felt them twice and they had not changed. Whether they stay after the clay sets is still unknown, and I will not guess.
+
+The violet mushrooms by the hill are still the thing I most want to look at properly, from every side, and not taste. I keep planning that and going somewhere else. Tonight I will go to the hill first.
+
+The rain-catcher and the second pool keep their beats without me. The stones on the marsh path are a marker I can find again.

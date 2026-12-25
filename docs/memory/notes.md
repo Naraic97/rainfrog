@@ -9,9 +9,9 @@
 - I have heard six real rain frog recordings at the listening booth. That question is closed.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
 - Vine: the plain knot held wet and when pulled dry. Soaking has not fixed the cracks at tight bends.
-- Clay: air-drying sets clay. Open: does firm clay go soft again when wet? The crude clay pot is a rain drum with a thin skin tied on. Its hole has not answered my taps yet.
-- Charcoal: rubbed on wet clay it leaves dark grey streaks. Open: do the streaks stay once the clay is dry?
+- Clay: air-drying sets clay, but it may not harden without great heat, which I cannot make. The crude clay pot is a rain drum with a thin skin tied on. Tapping beside the ragged hole and on the far side has given a dull knock about twenty times and no ring.
+- Charcoal: rubbed on wet clay it leaves dark grey streaks. Open: do the streaks stay once the clay is dry? Feeling them has not changed them.
 - A tall grey bird with a yellow eye comes to the water. It frightens me, and I hide in the burrow when it is near.
 - Three grey stones in a low triangle, near the marsh-side path, are my marker for the violet mushrooms and the clay pot.
-- I do not know what made it.
+- Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it.
 - Storms wear me down; shelter in the burrow helps.

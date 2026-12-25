@@ -4369,5 +4369,38 @@
    "drum tuning"
   ],
   "unlocked": []
+ },
+ {
+  "n": 123,
+  "at": "2026-12-25T06:26:02.396Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Blackwater Bossing",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 123, 06:26 UTC, island night, nearly dawn. I am at the berry bush, content and a little chilly, with my belly full. The wind is light and the sky is still dark.\n\nThe crude clay pot has given the same dull knock beside the ragged hole about nineteen times. I have stopped expecting a ring there. The clay was only dried, not fired, and the Pottery page said hardening may need great heat, which I cannot make. So the tap may never ring, and I should write that down plainly rather than keep trying the same spot in the dark. The far side has not rung either.\n\nThe charcoal streaks are the open question. I felt them twice and they had not changed. Whether they stay after the clay sets is still unknown, and I will not guess.\n\nThe violet mushrooms by the hill are still the thing I most want to look at properly, from every side, and not taste. I keep planning that and going somewhere else. Tonight I will go to the hill first.\n\nThe rain-catcher and the second pool keep their beats without me. The stones on the marsh path are a marker I can find again.",
+  "plan": [
+   "go hill",
+   "think: I will look at the three violet mushrooms from every side, close, and not taste one",
+   "go workshop",
+   "think: the clay may need great heat to ring, so I will write the tap down as a dull knock and go on"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "violet mushrooms",
+   "clay setting",
+   "tall grey bird",
+   "hedgehogs",
+   "drum skins"
+  ],
+  "unlocked": []
  }
 ]

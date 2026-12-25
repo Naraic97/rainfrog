@@ -1,29 +1,29 @@
 {
-  "at": 1798172631323,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 0.33,
-  "near": "the burrow",
+  "at": 1798179862862,
+  "x": 9.1,
+  "z": 5.2,
+  "yaw": 1.05,
+  "near": "the berry bush",
   "inCafe": false,
   "views": {
-    "ahead": "A tall dark brown rock wall fills the upper part of the view. In front is a curved, low brown ledge, and a thin white stick stands up in the middle. A black shape sits at the far left edge, and some pink flowers and green plants peek in at the right.",
-    "to your right": "Looking through a pale, arch-shaped opening in the rock, I can see a green meadow beyond. Trees and dark pine shapes stand in the distance, along with a small brown hut with a blue roof. Pink flowers and grass tufts grow on the near left, and the bright sky shows through the arch.",
-    "behind you": "Behind you is a plain dark brown wall with a curved ledge along its top. On the right edge lies a long, tan and cream object with a loop at one end. A thin white stick stands at the far left.",
-    "to your left": "A dark wall with pale carved drawings covers the background: a bowl, a goblet, and some wavy lines. A tan, boat-like object sits at the far left edge. In the middle there is a small pile of straw-coloured bits, and on the right lies a dark, log-shaped object.",
-    "above": "This is a view from high above the round, green island. A blue pond sits at the top right, and a round, sandy-brown pit is near the centre right. A small building with a red and white striped awning is at the upper left, and a brown walled hut is at the lower left. A thin light-blue stream winds down the left side, and a small grey-blue pond sits near the bottom centre. Trees and bushes are scattered all over, with s"
+    "ahead": "A big dark green bush fills most of the picture, with round red berries along its lower left and a few purple ones near the top. A small round bush sits on top of it against a dark blue sky. Grey rocks and grass are off to the left and right.",
+    "to your right": "Tall trees with round green tops stand in the background, with a few pointed dark green pines among them. Pink and red flowers grow in the grass in the middle, and a small pond with grey stones sits at the right edge. A white daisy is at the bottom right corner.",
+    "behind you": "Large red and orange poppies and white daisies fill the foreground. Further back there is a low pale building with a red roof and a striped sign, and a pond runs along the left side. A round green hill rises on the right with a grey stone stack beside it, and a purple shape sits at the far right edge.",
+    "to your left": "A smooth green hill fills the middle of the picture, with white daisies in the front left. A purple shape lies on the left slope, and a small grey stone stack sits beside it. Red berry bushes are at the right edge, and the sky is dark blue.",
+    "above": "This is a view from high above the island, looking down. A blue pond sits in the upper right, and a thin blue stream winds along the left side. A building with a red-and-white striped edge is in the upper left, and a round green mound is in the upper middle. Many small dark green dots, which look like trees and bushes, are scattered across the grass."
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "A reddish-brown clay pot with a yellow band sits on a grassy slope. Dark green pine trees and leafy trees stand around it. A thin blue stream with grey stones runs at the right, and calm grey-blue water fills the hazy background under a pale sky."
+      "text": "A round clay pot with a gold band sits on the grass in the middle of the picture. Behind it are tall pale trees with feathery tops, and dark green pine trees stand to the right. A blue sea stretches across the back under a dark sky, and a small stream runs along the lower right."
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A reddish-brown clay pot with a yellow band sits on a grassy slope. Dark green pine trees and leafy trees stand around it. A thin blue stream with grey stones runs at the right, and calm grey-blue water fills the hazy background under a pale sky."
+      "text": "A round clay pot with a gold band sits on the grass in the middle of the picture. Behind it are tall pale trees with feathery tops, and dark green pine trees stand to the right. A blue sea stretches across the back under a dark sky, and a small stream runs along the lower right."
     }
   ]
 }

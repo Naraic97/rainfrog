@@ -1,570 +1,6 @@
 {
  "events": [
   {
-   "t": 1798164862100.2585,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798164880254,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dry and hard. Now it is dark with damp, and it gives under a finger."
-  },
-  {
-   "t": 1798164901338.4521,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798164927342.79,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798165008135,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798164999342.79,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798165036210.8525,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798165077474.765,
-   "kind": "go",
-   "place": "shore",
-   "label": "having a look around at the stony shore",
-   "text": null
-  },
-  {
-   "t": 1798165108081.423,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798165148126.695,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798165195948,
-   "kind": "make",
-   "label": "tried I mean to tap the crude clay pot beside the ragged hole with the smooth flat stone, in the grey light…",
-   "text": "He lifts the smooth flat stone and taps the firm, dry clay once more beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains break from the chipped rim where the stone lands. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings."
-  },
-  {
-   "t": 1798165195948,
-   "kind": "work",
-   "place": null,
-   "label": "working with the smooth flat stone and the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798165259894,
-   "kind": "skill",
-   "label": "got better at tall grey bird (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798165267948,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798165287948,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798165377311,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798165359948,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The roof is over me. Feel the charcoal streaks, then tap the pot and listen for a ring.\""
-  },
-  {
-   "t": 1798165719948,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the rain",
-   "text": null
-  },
-  {
-   "t": 1798166093805.0793,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798166127683.4673,
-   "kind": "touch",
-   "place": null,
-   "label": "tapping on it (clay drum)",
-   "text": null
-  },
-  {
-   "t": 1798166295125,
-   "kind": "feeling",
-   "label": "came down from it, and breathed out",
-   "text": null
-  },
-  {
-   "t": 1798166310941.8086,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1798166310941.8086,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798166345151.3962,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798166356045,
-   "kind": "skill",
-   "label": "got better at drum tuning (level 4)",
-   "text": null
-  },
-  {
-   "t": 1798166356045,
-   "kind": "weathered",
-   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798166356045,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, left by the berry bush: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798166708330.6038,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798166708330.6038,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798166726671,
-   "kind": "weathered",
-   "label": "saw that clay face has changed",
-   "text": "It was dark with damp, and it gives under a finger. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798166743852.6128,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798166848093,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798166815852.6128,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798166846021.8062,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798166878969.5347,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798166878969.5347,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798166904922.405,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798166972877,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798166976922.405,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798167007179.6497,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798167027783.387,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798167224448.5857,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798167257214.9983,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798167291093.3862,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798167324924.3992,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798167343358,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798167684924.3992,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798167704924.3992,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798167713915,
-   "kind": "weathered",
-   "label": "saw that clay drum has changed",
-   "text": "It was dark with damp, and it gives under a finger. Now it is dark and slick on the outside, and a finger would sink into it."
-  },
-  {
-   "t": 1798167738802.787,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798167818468,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "It is loud and fast electronic music. It is made of many short high sounds. It feels like racing very fast."
-  },
-  {
-   "t": 1798167835080,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798167810802.787,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798167846325.3582,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798167889816.125,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798167933772.3923,
-   "kind": "use",
-   "place": "mailbox",
-   "label": "checking the mailbox",
-   "text": null
-  },
-  {
-   "t": 1798168078090,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798168121015.222,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the rain",
-   "text": null
-  },
-  {
-   "t": 1798168386503,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798168488258.0515,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798168522136.4395,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798168629275,
-   "kind": "weather",
-   "label": "a storm set in",
-   "text": null
-  },
-  {
-   "t": 1798168629275,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798168594136.4395,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798168624742.8184,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798168629275,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798168697619,
-   "kind": "make",
-   "label": "tried to tap the crude clay pot beside the ragged hole with the smooth flat stone, once, and listen for a…",
-   "text": "He lifts the smooth flat stone and brings it down once, firmly, on the dry clay beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains crumble from the chipped rim. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings."
-  },
-  {
-   "t": 1798168826141.1897,
-   "kind": "work",
-   "place": null,
-   "label": "working with the smooth flat stone and the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798168906421.635,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798168930263.3213,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798169110263.3213,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798169130263.3213,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798169246518,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798169202263.3213,
-   "kind": "touch",
-   "place": null,
-   "label": "tapping on it (clay drum)",
-   "text": null
-  },
-  {
-   "t": 1798169368362,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798169368362,
-   "kind": "refused",
-   "text": "TRY: there is nothing in your pack or your workshop, or lying about, with the id p1"
-  },
-  {
-   "t": 1798169421832,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "The music starts softly and goes slowly. It is low, made of many bells that sound like big metal tubes being hit. It sounds peaceful and sad."
-  },
-  {
-   "t": 1798169385521.6626,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798169416458.1653,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798169434681,
-   "kind": "workshop",
-   "label": "Meant to use flat stone to make a rain drum, set out on the wet ground in the storm, but it came to nothing",
-   "text": null
-  },
-  {
-   "t": 1798169498891,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798169910336.5532,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The pot's charcoal streaks can wait until my fingers can feel them.\""
-  },
-  {
-   "t": 1798170105052,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798170170662,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798170170662,
-   "kind": "feeling",
-   "label": "got badly on edge",
-   "text": "It was being out in the storm."
-  },
-  {
-   "t": 1798170270336.5532,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the rain",
-   "text": null
-  },
-  {
    "t": 1798170644167.5662,
    "kind": "go",
    "place": "workshop",
@@ -780,6 +216,572 @@
    "t": 1798172618305,
    "kind": "feeling",
    "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798172927433,
+   "kind": "feeling",
+   "label": "came down from it, and breathed out",
+   "text": "His own walls helped."
+  },
+  {
+   "t": 1798172988803,
+   "kind": "weather",
+   "label": "the sky came down and hit a tree",
+   "text": "One white line, and a crack that made him flat on the ground. Now there is a red light inside the trunk, and smoke, and a smell he does not know."
+  },
+  {
+   "t": 1798173475191,
+   "kind": "weathered",
+   "label": "noticed that a long grey feather in my pack is now dry and soft",
+   "text": null
+  },
+  {
+   "t": 1798173475191,
+   "kind": "weathered",
+   "label": "noticed that a tuft of brown fur in my pack is now dry and soft",
+   "text": null
+  },
+  {
+   "t": 1798173535627,
+   "kind": "weather",
+   "label": "it started to rain",
+   "text": null
+  },
+  {
+   "t": 1798174128305.9094,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798174144483,
+   "kind": "talk",
+   "label": "talked with Quill about Cold ridge and sharp flints",
+   "text": "Too cold. The slugs are hard."
+  },
+  {
+   "t": 1798174349544,
+   "kind": "talk",
+   "label": "Quill made flint-tipped stick",
+   "text": null
+  },
+  {
+   "t": 1798174377589.6562,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798174377589.6562,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will rest until the storm has passed, then go to the workshop in the grey light."
+  },
+  {
+   "t": 1798174719381,
+   "kind": "weathered",
+   "label": "noticed that a long grey feather in my pack is now wet and clumped together",
+   "text": null
+  },
+  {
+   "t": 1798174719381,
+   "kind": "weathered",
+   "label": "noticed that a tuft of brown fur in my pack is now wet and clumped together",
+   "text": null
+  },
+  {
+   "t": 1798174737589.6562,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798174762231.602,
+   "kind": "touch",
+   "place": null,
+   "label": "tapping on it (clay drum)",
+   "text": null
+  },
+  {
+   "t": 1798174945489.9434,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798174945489.9434,
+   "kind": "use",
+   "place": "log",
+   "label": "turning over the bark on the old log for grubs and snails",
+   "text": null
+  },
+  {
+   "t": 1798175261395.8298,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798175356968,
+   "kind": "weathered",
+   "label": "noticed that a long grey feather in my pack is now dry and soft",
+   "text": null
+  },
+  {
+   "t": 1798175356968,
+   "kind": "weathered",
+   "label": "noticed that a tuft of brown fur in my pack is now dry and soft",
+   "text": null
+  },
+  {
+   "t": 1798175362962.1963,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798175396840.5842,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798175417507,
+   "kind": "make",
+   "label": "tried to tap the crude clay pot beside the ragged hole with the smooth flat stone, once, to hear whether the…",
+   "text": "He lifts the smooth flat stone and brings it down once, firmly, on the stiff clay beside the ragged hole. It gives the same dull knock with no ring, and a few more grains crumble from the chipped rim. He leans in at the hole and hears only the same flat hollowness inside, nothing that sings."
+  },
+  {
+   "t": 1798175417507,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798175489507,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798175509507,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798175601649,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798175581507,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798175606676.3542,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1798175612676.3542,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798175713484.9797,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798175747363.3677,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798175853344,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798175819363.3677,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798175913862,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798175891363.3677,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798175995194.3806,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798176029072.7686,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798176040884,
+   "kind": "make",
+   "label": "tried to tap the crude clay pot beside the ragged hole with the smooth flat stone, once, to hear whether the…",
+   "text": "He lifts the smooth flat stone and brings it down once on the firm, cool clay beside the ragged hole. It gives the same dull knock with no ring, and a few more grains crumble from the rim. He leans in at the hole and hears only the same flat hollowness inside, nothing that sings."
+  },
+  {
+   "t": 1798176040884,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798176112884,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798176132884,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798176224443,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798176204884,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798176308715.013,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798176342593.401,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798176415579,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798176414593.401,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798176415579,
+   "kind": "workshop",
+   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798176894593.401,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798176998424.4138,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798177032302.8018,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798177038142,
+   "kind": "make",
+   "label": "tried tap the crude clay pot beside the ragged hole with the smooth flat stone, to hear whether the clay has…",
+   "text": "He lifts the smooth flat stone and brings it down on the firm, cool clay beside the ragged hole, as he has done before. It gives the same dull knock with no ring, and a few more grains crumble from the rim. He leans in at the hole and hears only the same flat hollowness inside, nothing that sings."
+  },
+  {
+   "t": 1798177038142,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798177110142,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798177130142,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798177222730,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798177202142,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The streaks are either set or still wet. Feeling tells me which.\""
+  },
+  {
+   "t": 1798177288886,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1798177562142,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798177592346,
+   "kind": "workshop",
+   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798177657127,
+   "kind": "work",
+   "place": null,
+   "label": "picking up crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798177657127,
+   "kind": "make",
+   "label": "picked up crude clay pot from the workshop shelf, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798177777127,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798177788844,
+   "kind": "make",
+   "label": "tried feel the charcoal streaks on the crude clay pot with my front feet, to see whether they have set firm…",
+   "text": "He lowers his front feet onto the crude clay pot and runs them slowly over its side and rim. The clay is firm and cool under his touch, with no dark streaks or grit of charcoal on it anywhere, only the chipped edge beside the ragged hole. It is still dull and unfired, the same as before."
+  },
+  {
+   "t": 1798177810958.013,
+   "kind": "work",
+   "place": null,
+   "label": "working with the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798177885624.6797,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798178188291.3464,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798178274169.7344,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep?"
+  },
+  {
+   "t": 1798178280169.7344,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798178474932.0352,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798178508083.681,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798178537350,
+   "kind": "make",
+   "label": "tried tap the crude clay pot beside the ragged hole with the smooth flat stone, and listen for a ring rather…",
+   "text": "He raises the smooth flat stone and brings it down once more on the firm, cool clay beside the ragged hole. It gives the same short, dull knock, and a few more grains break from the chipped rim. He leans in at the hole and hears only the same flat hollowness inside, with no note."
+  },
+  {
+   "t": 1798178808083.681,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798178841962.0688,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798178910200,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798178915958.4023,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798178977631,
+   "kind": "workshop",
+   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798179042105,
+   "kind": "make",
+   "label": "tried tap the far side of the crude clay pot with the smooth flat stone, away from the chipped rim, and…",
+   "text": "He moves round to the far side of the crude clay pot, away from the chipped rim, and brings the smooth flat stone down once. It gives a dull, short knock with no ring, and only a faint pale scuff shows where the stone struck, with no grit coming away. The clay is still unfired and does not sing."
+  },
+  {
+   "t": 1798179042105,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth flat stone and the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798179174335,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798179114105,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798179235006,
+   "kind": "touch",
+   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798179186105,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798179235006,
+   "kind": "workshop",
+   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798179666105,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798179699936.013,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
    "text": null
   }
  ]

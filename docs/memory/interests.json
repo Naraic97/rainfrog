@@ -1,58 +1,6 @@
 {
  "interests": [
   {
-   "key": "charcoal",
-   "name": "charcoal",
-   "strength": 3,
-   "why": "Rubbed on wet clay it left streaks. I want to know whether they stay once the clay is dry.",
-   "first": 113,
-   "firstAt": "2026-12-24 14:03 UTC",
-   "last": 122,
-   "mentions": 10,
-   "history": [
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     3
-    ],
-    [
-     116,
-     3
-    ],
-    [
-     117,
-     3
-    ],
-    [
-     118,
-     3
-    ],
-    [
-     119,
-     3
-    ],
-    [
-     120,
-     3
-    ],
-    [
-     121,
-     3
-    ],
-    [
-     122,
-     3
-    ]
-   ]
-  },
-  {
    "key": "strawberry rain frog calls",
    "name": "Strawberry rain frog calls",
    "strength": 3,
@@ -141,93 +89,57 @@
    ]
   },
   {
-   "key": "clay setting",
-   "name": "clay setting",
+   "key": "charcoal",
+   "name": "charcoal",
    "strength": 2,
-   "why": "Whether the crude clay pot has set enough to answer a tap in daylight.",
-   "first": 103,
-   "firstAt": "2026-12-23 20:17 UTC",
-   "last": 122,
-   "mentions": 20,
+   "why": "Rubbed on wet clay it left streaks. I want to know whether they stay once the clay is dry.",
+   "first": 113,
+   "firstAt": "2026-12-24 14:03 UTC",
+   "last": 123,
+   "mentions": 11,
    "history": [
-    [
-     103,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     3
-    ],
-    [
-     106,
-     3
-    ],
-    [
-     107,
-     3
-    ],
-    [
-     108,
-     3
-    ],
-    [
-     109,
-     1
-    ],
-    [
-     111,
-     1
-    ],
-    [
-     112,
-     2
-    ],
     [
      113,
      2
     ],
     [
      114,
-     2
+     3
     ],
     [
      115,
-     2
+     3
     ],
     [
      116,
-     2
-    ],
-    [
-     116,
-     2
+     3
     ],
     [
      117,
-     2
+     3
     ],
     [
      118,
-     2
+     3
     ],
     [
      119,
-     2
+     3
     ],
     [
      120,
-     2
+     3
     ],
     [
      121,
-     2
+     3
     ],
     [
      122,
+     3
+    ],
+    [
+     123,
      2
     ]
    ]
@@ -236,11 +148,11 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "Three fresh ones by the hill, named by Quill. I will look from every side and not taste.",
+   "why": "Three fresh ones by the hill, named by Quill. I want to look at them from every side and not taste.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 122,
-   "mentions": 6,
+   "last": 123,
+   "mentions": 7,
    "history": [
     [
      117,
@@ -264,6 +176,10 @@
     ],
     [
      122,
+     2
+    ],
+    [
+     123,
      2
     ]
    ]
@@ -275,8 +191,8 @@
    "why": "It comes to the water and watches me. I want to stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 122,
-   "mentions": 4,
+   "last": 123,
+   "mentions": 5,
    "history": [
     [
      119,
@@ -293,85 +209,9 @@
     [
      122,
      2
-    ]
-   ]
-  },
-  {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 122,
-   "mentions": 17,
-   "history": [
-    [
-     101,
-     3
     ],
     [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     122,
+     123,
      2
     ]
    ]
@@ -383,13 +223,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 121,
-   "mentions": 63,
+   "last": 123,
+   "mentions": 64,
    "history": [
-    [
-     78,
-     2
-    ],
     [
      80,
      2
@@ -544,6 +380,262 @@
     ],
     [
      121,
+     2
+    ],
+    [
+     123,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "strength": 2,
+   "why": "The rain drum gives a low, soft sound when tapped. I want to know whether the open hole rings higher.",
+   "first": 37,
+   "firstAt": "2026-12-20 09:44 UTC",
+   "last": 123,
+   "mentions": 40,
+   "history": [
+    [
+     37,
+     2
+    ],
+    [
+     41,
+     2
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     46,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     71,
+     2
+    ],
+    [
+     72,
+     2
+    ],
+    [
+     73,
+     2
+    ],
+    [
+     74,
+     2
+    ],
+    [
+     75,
+     2
+    ],
+    [
+     77,
+     2
+    ],
+    [
+     78,
+     2
+    ],
+    [
+     80,
+     2
+    ],
+    [
+     81,
+     2
+    ],
+    [
+     82,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     2
+    ],
+    [
+     85,
+     2
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     88,
+     2
+    ],
+    [
+     89,
+     2
+    ],
+    [
+     90,
+     2
+    ],
+    [
+     91,
+     2
+    ],
+    [
+     94,
+     2
+    ],
+    [
+     95,
+     2
+    ],
+    [
+     96,
+     2
+    ],
+    [
+     97,
+     2
+    ],
+    [
+     98,
+     2
+    ],
+    [
+     100,
+     2
+    ],
+    [
+     101,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     110,
+     2
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     115,
+     3
+    ],
+    [
+     116,
+     3
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     123,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 122,
+   "mentions": 17,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     122,
      2
     ]
    ]
@@ -744,174 +836,6 @@
     ],
     [
      118,
-     2
-    ],
-    [
-     119,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "drum skins",
-   "name": "drum skins",
-   "strength": 2,
-   "why": "The rain drum gives a low, soft sound when tapped. I want to know whether the open hole rings higher.",
-   "first": 37,
-   "firstAt": "2026-12-20 09:44 UTC",
-   "last": 119,
-   "mentions": 39,
-   "history": [
-    [
-     37,
-     2
-    ],
-    [
-     41,
-     2
-    ],
-    [
-     45,
-     2
-    ],
-    [
-     46,
-     2
-    ],
-    [
-     47,
-     2
-    ],
-    [
-     71,
-     2
-    ],
-    [
-     72,
-     2
-    ],
-    [
-     73,
-     2
-    ],
-    [
-     74,
-     2
-    ],
-    [
-     75,
-     2
-    ],
-    [
-     77,
-     2
-    ],
-    [
-     78,
-     2
-    ],
-    [
-     80,
-     2
-    ],
-    [
-     81,
-     2
-    ],
-    [
-     82,
-     2
-    ],
-    [
-     83,
-     2
-    ],
-    [
-     84,
-     2
-    ],
-    [
-     85,
-     2
-    ],
-    [
-     86,
-     2
-    ],
-    [
-     87,
-     2
-    ],
-    [
-     88,
-     2
-    ],
-    [
-     89,
-     2
-    ],
-    [
-     90,
-     2
-    ],
-    [
-     91,
-     2
-    ],
-    [
-     94,
-     2
-    ],
-    [
-     95,
-     2
-    ],
-    [
-     96,
-     2
-    ],
-    [
-     97,
-     2
-    ],
-    [
-     98,
-     2
-    ],
-    [
-     100,
-     2
-    ],
-    [
-     101,
-     2
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     110,
-     2
-    ],
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     3
-    ],
-    [
-     116,
-     3
-    ],
-    [
-     117,
      2
     ],
     [
@@ -2669,6 +2593,102 @@
    ]
   },
   {
+   "key": "clay setting",
+   "name": "clay setting",
+   "strength": 1,
+   "why": "The pot has not rung, and it may need great heat I cannot make. I have said this enough.",
+   "first": 103,
+   "firstAt": "2026-12-23 20:17 UTC",
+   "last": 123,
+   "mentions": 21,
+   "history": [
+    [
+     103,
+     2
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     3
+    ],
+    [
+     106,
+     3
+    ],
+    [
+     107,
+     3
+    ],
+    [
+     108,
+     3
+    ],
+    [
+     109,
+     1
+    ],
+    [
+     111,
+     1
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     1
+    ]
+   ]
+  },
+  {
    "key": "radio singing",
    "name": "radio singing",
    "strength": 1,
@@ -3795,14 +3815,14 @@
  ],
  "wants": [
   {
-   "text": "to feel whether the charcoal streaks on the crude clay pot have set, and tap the pot in the light",
-   "first": 119,
-   "last": 122
-  },
-  {
    "text": "to look closely at the three violet mushrooms by the hill, from near",
    "first": 117,
-   "last": 122
+   "last": 123
+  },
+  {
+   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
+   "first": 119,
+   "last": 123
   }
  ],
  "pastWants": [
@@ -3880,11 +3900,6 @@
    "text": "to soak the firm clay lump in the puddle water and see whether it goes soft again",
    "first": 108,
    "last": 108
-  },
-  {
-   "text": "to rub a little charcoal from my burrow on the crude clay pot's walls, to see whether it leaves a mark",
-   "first": 113,
-   "last": 113
   },
   {
    "text": "to ask Quill about the tall ones' coverings, while he is near",
