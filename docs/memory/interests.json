@@ -7,8 +7,8 @@
    "why": "It marks wet clay. Whether the streaks stay once it is dry is still the question.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 119,
-   "mentions": 7,
+   "last": 120,
+   "mentions": 8,
    "history": [
     [
      113,
@@ -36,6 +36,10 @@
     ],
     [
      119,
+     3
+    ],
+    [
+     120,
      3
     ]
    ]
@@ -135,8 +139,8 @@
    "why": "Whether the soft leather stays bendy once it dries.",
    "first": 92,
    "firstAt": "2026-12-23 01:44 UTC",
-   "last": 119,
-   "mentions": 29,
+   "last": 120,
+   "mentions": 30,
    "history": [
     [
      92,
@@ -253,6 +257,10 @@
     [
      119,
      2
+    ],
+    [
+     120,
+     2
     ]
    ]
   },
@@ -260,11 +268,11 @@
    "key": "clay setting",
    "name": "clay setting",
    "strength": 2,
-   "why": "Whether the crude clay pot has set enough to ring in daylight.",
+   "why": "Whether the crude clay pot has set enough to answer a tap in daylight.",
    "first": 103,
    "firstAt": "2026-12-23 20:17 UTC",
-   "last": 119,
-   "mentions": 17,
+   "last": 120,
+   "mentions": 18,
    "history": [
     [
      103,
@@ -333,6 +341,58 @@
     [
      119,
      2
+    ],
+    [
+     120,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Three fresh ones by the hill, named by Quill. I will look from every side and not taste.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 120,
+   "mentions": 4,
+   "history": [
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I want to know how to stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 120,
+   "mentions": 2,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
     ]
    ]
   },
@@ -398,30 +458,6 @@
      114,
      2
     ],
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "Three fresh ones by the hill, named by Quill. I will look from every side and not taste.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 119,
-   "mentions": 3,
-   "history": [
     [
      117,
      2
@@ -890,22 +926,6 @@
      116,
      2
     ],
-    [
-     119,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "strength": 2,
-   "why": "It comes to the water and watches me. I want to know whether it is a danger to me, and how to stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 119,
-   "mentions": 1,
-   "history": [
     [
      119,
      2
@@ -3739,27 +3759,17 @@
  ],
  "wants": [
   {
-   "text": "to look closely at the three violet mushrooms by the hill, from near, before I think about tasting one",
+   "text": "to look closely at the three violet mushrooms by the hill, from near",
    "first": 117,
-   "last": 119
+   "last": 120
   },
   {
-   "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
-   "first": 112,
-   "last": 119
-  },
-  {
-   "text": "to feel whether the charcoal streaks on the crude clay pot have set, with my front feet, in the light",
+   "text": "to feel whether the charcoal streaks on the crude clay pot have set, and tap the pot in the light",
    "first": 119,
-   "last": 119
+   "last": 120
   }
  ],
  "pastWants": [
-  {
-   "text": "to find out which seeds might grow into something I know",
-   "first": 23,
-   "last": 40
-  },
   {
    "text": "to know what rawhide can become, from something I have looked up or made",
    "first": 42,
@@ -3854,6 +3864,11 @@
    "text": "to look closely at the hollow end of the hedgehog spine somewhere warm",
    "first": 116,
    "last": 116
+  },
+  {
+   "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
+   "first": 112,
+   "last": 119
   }
  ]
 }

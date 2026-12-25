@@ -1,387 +1,6 @@
 {
  "events": [
   {
-   "t": 1798146136903.974,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798146162073.3284,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798146196880,
-   "kind": "make",
-   "label": "tried feel the charcoal streaks on the crude clay pot with my front feet, gently, to see whether they have…",
-   "text": "He lays his front feet gently on the crude clay pot and runs them over the wall and round the ragged hole. The clay is firm, cool and dry, and it does not give under his touch. He finds no dark streaks of charcoal anywhere on it, only the plain grey-brown clay, with the small round print beside the hole."
-  },
-  {
-   "t": 1798146196880,
-   "kind": "work",
-   "place": null,
-   "label": "working with the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798146268880,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798146305748.0625,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Look at the caps, gills and stems closely. Do not taste them.\""
-  },
-  {
-   "t": 1798146665748.0625,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I have been hearing the long hush from the east, and I would like to see the stony shore for myself."
-  },
-  {
-   "t": 1798146673748.0625,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will look at the mushrooms and feel the clay pot first, and then go east."
-  },
-  {
-   "t": 1798146679748.0625,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798146699748.0625,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1798146699748.0625,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798146736628.5896,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798146852029,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798146808628.5896,
-   "kind": "explore",
-   "place": null,
-   "label": "stopping to look at the ground ahead",
-   "text": null
-  },
-  {
-   "t": 1798146912973,
-   "kind": "found",
-   "label": "came to a place he had never been before",
-   "text": "a long bank of grey stones going down to moving water, with pale bent wood and dark wet weed along it"
-  },
-  {
-   "t": 1798147183442.0608,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798147216470.3909,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798147250324.943,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798147267605.2288,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798147344798,
-   "kind": "weathered",
-   "label": "went back to a sharp flint flake, left by the offering shrine: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798147344798,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1798147546754.2126,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798147583208.089,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798147620088.6162,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798147719266,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798147692088.6162,
-   "kind": "refused",
-   "text": "you only just came back from a long walk"
-  },
-  {
-   "t": 1798147692088.6162,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798147846424,
-   "kind": "found",
-   "label": "came to a place he had never been before",
-   "text": "low soft ground with dark still pools, tall reeds and humps of coarse grass"
-  },
-  {
-   "t": 1798148014463.2588,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798148034977.443,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798148066003.3257,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798148147245.0874,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798148167245.0874,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798148204125.6145,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798148283634,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798148276125.6145,
-   "kind": "go",
-   "place": "shore",
-   "label": "having a look around at the stony shore",
-   "text": null
-  },
-  {
-   "t": 1798148339185.1091,
-   "kind": "go",
-   "place": "shallows",
-   "label": "having a look around at the pond shallows",
-   "text": null
-  },
-  {
-   "t": 1798148399661.543,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798148436241.1272,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798148465801,
-   "kind": "weathered",
-   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798148467931.3245,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798148489318.7183,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798148520094.8535,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798148544301.847,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798148741052.387,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798148775939.9868,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798148804208.5977,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798148864208.5977,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798148890671.236,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Look at the caps, gills and stems all the way round. Do not taste.\""
-  },
-  {
-   "t": 1798149250671.236,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798149275973,
-   "kind": "workshop",
-   "label": "Looked closely at speaker: I climb up onto the speaker with my front feet and feel it hum under my toes. I press my nose to the cloth face and listen as a soft sound comes back. It seems to come out of the little holes, not from me, and when I move my nose along the cloth the sound changes a little.",
-   "text": "I feel a small thrill, because it hums like rain on a leaf, and I want to hear it again."
-  },
-  {
-   "t": 1798149340271,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1798149583025,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a smooth flat stone",
-   "text": null
-  },
-  {
-   "t": 1798149583025,
-   "kind": "make",
-   "label": "picked up a smooth flat stone from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798149652665,
-   "kind": "make",
-   "label": "picked up crude clay pot from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798149703025,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798149713563,
-   "kind": "make",
-   "label": "tried to tap the crude clay pot with the smooth flat stone, once and firmly, and listen at its ragged hole…",
-   "text": "He lifts the smooth flat stone and brings it down once, firmly, against the dry clay beside the ragged hole. It gives a dull, short knock with no ring, and a few grains break off the rim where the stone landed. He leans in at the hole and hears only a faint, flat hollowness inside the pot, nothing that sings."
-  },
-  {
    "t": 1798149736856.013,
    "kind": "work",
    "place": null,
@@ -802,6 +421,383 @@
    "place": null,
    "label": "wandering about",
    "text": null
+  },
+  {
+   "t": 1798158287759.194,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798158318581.1658,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798158349445.5657,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798158380072.86,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798158405955,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, left by the bug patch: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798158898654,
+   "kind": "radio",
+   "label": "left the radio playing (NTS 1) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798158992321.1729,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798159024642.9563,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798159125507.3562,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798159365507.3562,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798159396134.6506,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798159396134.6506,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798159496999.0505,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798159527626.345,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Look at the violet mushrooms from every side. Look only. Do not taste.\""
+  },
+  {
+   "t": 1798159887626.345,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to Quill",
+   "text": null
+  },
+  {
+   "t": 1798159960048,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798159928937.4507,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, do you know these violet mushrooms?"
+  },
+  {
+   "t": 1798159934937.4507,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798160034118.497,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798160064745.7915,
+   "kind": "explore",
+   "place": null,
+   "label": "stopping to look at the ground ahead",
+   "text": null
+  },
+  {
+   "t": 1798160206703,
+   "kind": "found",
+   "label": "came across a plain bright red mushroom lying by the deep wood",
+   "text": "Red cap with no marks on it at all, clean white stem that snaps like chalk."
+  },
+  {
+   "t": 1798160206703,
+   "kind": "found",
+   "label": "came across a twist of fox dung lying by the deep wood",
+   "text": "Dark, twisted to a point at one end, with fur and tiny bones in it. The smell of it goes right up into the head."
+  },
+  {
+   "t": 1798160206703,
+   "kind": "found",
+   "label": "found a hard little case hanging from a stem by a thread, quite still",
+   "text": null
+  },
+  {
+   "t": 1798160206703,
+   "kind": "found",
+   "label": "came to a place he had never been before",
+   "text": "tall trees standing close together, dim underneath, with a deep floor of old leaves"
+  },
+  {
+   "t": 1798160206703,
+   "kind": "weathered",
+   "label": "went back to a plain bright red mushroom, left by the deep wood: it is fresh",
+   "text": null
+  },
+  {
+   "t": 1798160206703,
+   "kind": "weathered",
+   "label": "went back to a twist of fox dung, left by the deep wood: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798160279636,
+   "kind": "found",
+   "label": "found a hairy crawling thing, ringed buff and brown",
+   "text": "It was eating a leaf from the edge in, and there was not much leaf left."
+  },
+  {
+   "t": 1798160422257.2322,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798160474774.3733,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798160474774.3733,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798160575638.7732,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798160606266.0676,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798160606266.0676,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798160707130.4675,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "A stick with a sharp flint flake lashed to the end, using my cord, could reach further than my arms."
+  },
+  {
+   "t": 1798160715130.4675,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I would keep it near the burrow mouth, because carrying a long stick everywhere would be awkward."
+  },
+  {
+   "t": 1798160722890.4675,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798160753517.762,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798160854382.1619,
+   "kind": "work",
+   "place": null,
+   "label": "keeping his feet warm under him, listening to the dark",
+   "text": null
+  },
+  {
+   "t": 1798161047555,
+   "kind": "talk",
+   "label": "Quill answered what he was told",
+   "text": "*Snorts and turns over in the dry leaf bedding.* Mm. Who's at the door? The frog said the same, so I suppose I'll go and see Mizzle once it's dark and the sweet rot smell is drifting under the wind. Don't wake me before then."
+  },
+  {
+   "t": 1798161094382.1619,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you for the note. I am safe, though I feel uneasy tonight, and your kind words help me settle a little."
+  },
+  {
+   "t": 1798161103102.1619,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798161133729.4563,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798161171813,
+   "kind": "wildfrog",
+   "label": "in the dark by the pond, a low croak, two slow notes, and then the reeds go quiet",
+   "text": null
+  },
+  {
+   "t": 1798161335249.8113,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798161366065.4226,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798161366065.4226,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, do you know these violet ones? Are any of them safe?"
+  },
+  {
+   "t": 1798161372065.4226,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798161472929.8225,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798161503557.117,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, are you near? Do you know these violet ones?"
+  },
+  {
+   "t": 1798161509557.117,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798161610421.5168,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798161854261,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1798161850421.5168,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798161881048.8113,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1798162399452,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798162787511.4497,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798162813974.0881,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Look at the three violet ones from every side. Do not taste.\""
   }
  ]
 }
