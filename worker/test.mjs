@@ -5975,7 +5975,7 @@ test('when his body goes first the page says why, and he is told so', async () =
   const { bodyFirst } = await import('../docs/bodyfirst.js'), F = await import('./src/following.js'); const s0 = { ...life.initialState(T0), queue: [{ a: 'go', place: 'hill' }], needs: { belly: 12, rest: 80, social: 80, curiosity: 80, comfort: 80 } }, s = life.advance(s0, T0 + 1000).state;
   assert.equal(s.act.why, 'belly'); assert.match(bodyFirst(s, { at: T0 - 1000 }), /too hungry to wait/); assert.equal(bodyFirst(s, { at: T0 + 500 }), '', 'a thought he had since then knows of it'); assert.match(F.doingLines(s, T0 + 1000).join(' '), /too hungry to put it off/);
   const own = life.advance({ ...s0, needs: { ...s0.needs, belly: 80 } }, T0 + 1000).state; assert.equal(own.act.why, undefined); assert.equal(bodyFirst(own, { at: T0 - 1000 }), '');
-  const cold = life.advance({ ...s0, needs: { ...s0.needs, belly: 80 }, queue: [{ a: 'go', place: 'burrow', why: 'cold' }] }, T0 + 1000).state; assert.match(bodyFirst(cold, { at: T0 - 1000 }), /shivering/);
+  const cold = life.advance({ ...s0, needs: { ...s0.needs, belly: 80 }, queue: [{ a: 'go', place: 'burrow', why: 'cold' }] }, T0 + 1000).state; assert.match(bodyFirst(cold, { at: T0 - 1000 }), /cold enough to shiver/);
 });
 
 test('the book he names is the book he gets, even when he is sitting with another, and the page says which is next', async () => {
