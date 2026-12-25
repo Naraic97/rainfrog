@@ -585,7 +585,7 @@ async function main() {
   }
 
   // files
-  let worldBytes = worldFiles().reduce((s, f) => s + f.size, 0);
+  let worldBytes = worldFiles().filter((f) => !checkPath(f.rel)).reduce((s, f) => s + f.size, 0); // only what is his to change: the drawing and the rules of the island take up none of his room
   const accepted = [];
   for (const b of fileBlocks) {
     if (accepted.length >= lim.maxFilesPerWake) { feedback.push(`${b.path}: skipped, you can write at most ${lim.maxFilesPerWake} files a wake`); continue; }

@@ -567,3 +567,9 @@ test('a search that finds nothing is retried from the encyclopedia in plainer wo
     assert.match(none.error, /Nothing came up/);
   } finally { srv.close(); }
 });
+
+test('the size of the island\'s own drawing never leaves the frog without room for his things', async () => {
+  const d = freshRepo(0); fs.writeFileSync(path.join(d, 'docs/drawn.js'), '// '.padEnd(1_600_000, 'x'));
+  await wake(d, '=== JOURNAL ===\ntrying\n=== FILE docs/things/a.js ===\nexport default function(ctx){}\n=== END ===');
+  assert.ok(fs.existsSync(path.join(d, 'docs/things/a.js')));
+});
