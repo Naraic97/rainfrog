@@ -1,34 +1,46 @@
 {
- "t": 1798194412641,
+ "t": 1798201665504,
  "pos": {
-  "x": 10.85,
-  "z": 1.81
+  "name": "the burrow",
+  "x": 5.5,
+  "z": -4.5,
+  "uses": {
+   "nap": {
+    "doing": "napping in the burrow",
+    "minutes": 30,
+    "cooldown": 90,
+    "restores": {
+     "rest": 35,
+     "comfort": 10
+    }
+   }
+  }
  },
- "yaw": 1.5590321636451379,
+ "yaw": 2.256525837701183,
  "needs": {
-  "belly": 56.36805756022122,
-  "rest": 70.00734060162931,
-  "social": 99.78825367115161,
+  "belly": 64.00770756022119,
+  "rest": 92.74827730074443,
+  "social": 100,
   "curiosity": 100,
-  "comfort": 99.84119025336372
+  "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798190306016.704,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798186644493.942,
-  "wander": 1798186474495.1904,
-  "think": 1798195675469.4912,
-  "workshop:workbench": 1798188726936.527,
-  "bugpatch:feed": 1798192533201.715,
-  "cafe:browse": 1798192852492.365,
+  "wander": 1798195063295.3115,
+  "think": 1798198345271.634,
+  "workshop:workbench": 1798197437972.3203,
+  "bugpatch:feed": 1798205421922.7168,
+  "cafe:browse": 1798200632296.169,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
   "log:grub": 1798178261395.8298,
   "burrow:nap": 1798183733218.2036,
-  "shrine:offerings": 1798172356266.5115,
+  "shrine:offerings": 1798196485271.634,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798192891454.0747,
   "stray:southeast": 1798663344862.4094,
@@ -41,173 +53,181 @@
   "mailbox:mail": 1798169921015.222,
   "wood:rootle": 1798174486450.518,
   "greet:v332995": 1798185177589.6562,
-  "nook:readbook": 1798194955469.4912,
+  "nook:readbook": 1798201415273.2952,
   "stray:southwest": 1798710586454.0747
  },
  "queue": [
   {
    "a": "use",
-   "place": "cafe"
-  },
-  {
-   "a": "think",
-   "text": "looking at the violet mushrooms from the grass side, and not tasting one"
-  },
-  {
-   "a": "go",
-   "place": "cafe"
+   "place": "nook"
   },
   {
    "a": "use",
-   "place": "nook"
+   "place": "cafe"
+  },
+  {
+   "a": "go",
+   "place": "burrow"
   }
  ],
  "recent": [
-  "explore",
+  "use:nook",
+  "use:cafe",
+  "go",
+  "use:bugpatch",
   "use:cafe",
   "use:nook",
-  "use:nook",
-  "think",
-  "use:nook",
   "go",
-  "wander"
+  "use:nook"
  ],
  "act": {
-  "kind": "wander",
-  "place": null,
+  "kind": "use",
+  "place": "nook",
   "segs": [
    {
     "k": "walk",
-    "start": 1798194392881.5862,
-    "end": 1798194394962.0747,
+    "start": 1798201170180.7007,
+    "end": 1798201171430.7007,
     "from": {
-     "x": 10.85,
-     "z": 1.81
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
     },
     "to": {
-     "x": 8.432031727356016,
-     "z": 2.431588660159073
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798194394962.0747,
-    "end": 1798194439962.0747,
-    "at": {
-     "x": 8.432031727356016,
-     "z": 2.431588660159073
-    },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
-    "restores": {
-     "curiosity": 1.5
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
     }
    },
    {
     "k": "walk",
-    "start": 1798194439962.0747,
-    "end": 1798194443205.3738,
+    "start": 1798201171430.7007,
+    "end": 1798201172847.3674,
     "from": {
-     "x": 8.432031727356016,
-     "z": 2.431588660159073
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
     },
     "to": {
-     "x": 5.436673478814396,
-     "z": 4.916578214644847
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798194443205.3738,
-    "end": 1798194488205.3738,
-    "at": {
-     "x": 5.436673478814396,
-     "z": 4.916578214644847
-    },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
-    "restores": {
-     "curiosity": 1.5
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
     }
    },
    {
     "k": "walk",
-    "start": 1798194488205.3738,
-    "end": 1798194491183.606,
+    "start": 1798201172847.3674,
+    "end": 1798201179329.459,
     "from": {
-     "x": 5.436673478814396,
-     "z": 4.916578214644847
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
     },
     "to": {
-     "x": 1.8705367532101391,
-     "z": 5.1516909161616224
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798194491183.606,
-    "end": 1798194536183.606,
-    "at": {
-     "x": 1.8705367532101391,
-     "z": 5.1516909161616224
-    },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
-    "restores": {
-     "curiosity": 1.5
+     "x": -4.75,
+     "z": -2.19
     }
    },
    {
     "k": "walk",
-    "start": 1798194536183.606,
-    "end": 1798194537295.3115,
+    "start": 1798201179329.459,
+    "end": 1798201181156.4365,
     "from": {
-     "x": 1.8705367532101391,
-     "z": 5.1516909161616224
+     "x": -4.75,
+     "z": -2.19
     },
     "to": {
-     "x": 1.4000000000000001,
-     "z": 6.4
+     "x": -6.74,
+     "z": -3.11
     }
    },
    {
     "k": "walk",
-    "start": 1798194537295.3115,
-    "end": 1798194538295.3115,
+    "start": 1798201181156.4365,
+    "end": 1798201182429.9377,
     "from": {
-     "x": 1.4000000000000001,
-     "z": 6.4
+     "x": -6.74,
+     "z": -3.11
     },
     "to": {
-     "x": 0.9187391993787166,
-     "z": 6.897119358738604
+     "x": -7.59,
+     "z": -4.38
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798201182429.9377,
+    "end": 1798201183429.9377,
+    "from": {
+     "x": -7.59,
+     "z": -4.38
+    },
+    "to": {
+     "name": "the reading nook",
+     "x": -7.17,
+     "z": -5.29,
+     "uses": {
+      "readbook": {
+       "doing": "reading a book in the cafe",
+       "minutes": 8,
+       "cooldown": 10,
+       "restores": {
+        "curiosity": 30,
+        "comfort": 12,
+        "social": 4
+       },
+       "requires": "library"
+      }
+     }
     }
    },
    {
     "k": "do",
-    "start": 1798194538295.3115,
-    "end": 1798194583295.3115,
+    "start": 1798201183429.9377,
+    "end": 1798202143429.9377,
     "at": {
-     "x": 0.9187391993787166,
-     "z": 6.897119358738604
+     "name": "the reading nook",
+     "x": -7.17,
+     "z": -5.29,
+     "uses": {
+      "readbook": {
+       "doing": "reading a book in the cafe",
+       "minutes": 8,
+       "cooldown": 10,
+       "restores": {
+        "curiosity": 30,
+        "comfort": 12,
+        "social": 4
+       },
+       "requires": "library"
+      }
+     }
     },
-    "planned": 45000,
-    "use": "wander",
-    "doing": "wandering about",
+    "planned": 960000,
+    "use": "readbook",
+    "place": "nook",
+    "doing": "reading a book in the cafe",
     "restores": {
-     "curiosity": 1.5
+     "curiosity": 30,
+     "comfort": 12,
+     "social": 4
     },
-    "cooldownKey": "wander",
-    "cooldownMs": 480000
+    "cooldownKey": "nook:readbook",
+    "cooldownMs": 600000
    }
   ],
-  "start": 1798194392881.5862,
-  "end": 1798194583295.3115,
+  "start": 1798201170180.7007,
+  "end": 1798202143429.9377,
   "intent": {
-   "a": "wander"
+   "a": "use",
+   "place": "nook"
   }
  },
  "seed": 1337,
@@ -221,16 +241,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798194195198,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 5.6,
-  "rainMm": 0,
-  "windKmh": 32,
-  "windFrom": 250,
-  "cloud": 80,
-  "day": true,
-  "humidity": 75,
+  "at": 1798201096366,
+  "kind": "drizzle",
+  "code": 51,
+  "tempC": 4.1,
+  "rainMm": 0.21,
+  "windKmh": 25,
+  "windFrom": 245,
+  "cloud": 89,
+  "day": false,
+  "humidity": 93,
   "own": true
  },
  "things": [
@@ -264,7 +284,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798194383222,
+   "watered": 1798201645742,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -318,8 +338,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 79.6,
-    "slump": 0.313
+    "wet": 77.8,
+    "slump": 0.39
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -721,14 +741,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798194383222,
+   "watered": 1798201645742,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 67.41588491995724,
+   "grown": 69.41150538447184,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798194383222,
+   "grownAt": 1798201645742,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1570,8 +1590,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 79.6,
-    "slump": 0.313
+    "wet": 77.8,
+    "slump": 0.39
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1700,8 +1720,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 79.6,
-    "slump": 0.313
+    "wet": 77.8,
+    "slump": 0.39
    },
    "clayLook": "dry and hard",
    "claySaw": {
@@ -1994,12 +2014,12 @@
    "name": "drum sounds"
   },
   {
-   "key": "clay setting",
-   "name": "clay setting"
-  },
-  {
    "key": "flint and rawhide",
    "name": "flint and rawhide"
+  },
+  {
+   "key": "clay setting",
+   "name": "clay setting"
   },
   {
    "key": "stone walls",
@@ -2030,12 +2050,12 @@
    "name": "plant fibres"
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening"
-  },
-  {
    "key": "drum tuning",
    "name": "drum tuning"
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening"
   },
   {
    "key": "soul",
@@ -2084,6 +2104,10 @@
   {
    "key": "violet mushrooms",
    "name": "violet mushrooms"
+  },
+  {
+   "key": "christmas",
+   "name": "Christmas"
   }
  ],
  "tended": {
@@ -2108,31 +2132,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.9012151440404965,
+ "flow": 0.89,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "own",
-   "where": "bugpatch",
-   "x": -5.66,
-   "z": 4.33,
-   "start": 1798193948315,
-   "end": 1798194570904.674,
-   "mode": "forage",
-   "label": "busy with an idea of his own",
-   "text": "I will leave the hedge bottom, cross the field edge and climb the bank up to the ridge under the big trees, and nose through the deep leaves there for beetles."
+   "kind": "trip",
+   "where": "wood",
+   "x": -5.57,
+   "z": -18.16,
+   "start": 1798194631223,
+   "end": 1798203132844.755,
+   "mode": "sniff",
+   "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
-  "wood",
   "log",
   "berrybush",
   "shallows",
   "berrybush",
+  "bugpatch",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 59,
+ "chill": 50,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2209,7 +2232,7 @@
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 644.62,
+   "xp": 656.62,
    "level": 5
   },
   {
@@ -2221,31 +2244,31 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 451.02,
+   "xp": 457.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 438.62,
+   "xp": 444.62,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 355.2,
+   "xp": 361.2,
+   "level": 5
+  },
+  {
+   "key": "flint and rawhide",
+   "name": "flint and rawhide",
+   "xp": 348.6,
    "level": 5
   },
   {
    "key": "clay setting",
    "name": "clay setting",
    "xp": 344.6,
-   "level": 5
-  },
-  {
-   "key": "flint and rawhide",
-   "name": "flint and rawhide",
-   "xp": 340.6,
    "level": 5
   },
   {
@@ -2257,7 +2280,7 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 296.9,
+   "xp": 305.9,
    "level": 5
   },
   {
@@ -2291,15 +2314,15 @@
    "level": 4
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
-   "xp": 115.6,
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "xp": 119.7,
    "level": 4
   },
   {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "xp": 113.7,
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "xp": 115.6,
    "level": 4
   },
   {
@@ -2373,7 +2396,13 @@
    "name": "violet mushrooms",
    "xp": 3,
    "level": 0
+  },
+  {
+   "key": "christmas",
+   "name": "Christmas",
+   "xp": 3,
+   "level": 0
   }
  ],
- "plannedAt": 1798194422192
+ "plannedAt": 1798201673859
 }

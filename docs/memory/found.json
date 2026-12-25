@@ -1,17 +1,5 @@
 [
  {
-  "wake": 6,
-  "topic": "sounds:Desert rain frog",
-  "title": "Desert rain frog",
-  "extract": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by loose sand and continuous strong winds, with approximately 60 millimetres (2.4 in) of annual precipitation and no surface water. The species is threatened with habitat loss by such factors as mining and tourism. Estimates in 2011 suggested that there are fewer than 10,000 individuals, and with its reduction of habitat it is considered to be vulnerable."
- },
- {
-  "wake": 42,
-  "topic": "rawhide",
-  "title": "Rawhide",
-  "extract": "Rawhide may refer to:Rawhide (material), a hide or animal skin that has not been tanned\nWhip made from rawhide"
- },
- {
   "wake": 42,
   "topic": "flint",
   "title": "Flint",
@@ -82,5 +70,17 @@
   "topic": "Christmas customs and traditions",
   "title": "Christmas traditions",
   "extract": "Christmas traditions include a variety of customs, religious practices, rituals, and folklore associated with the celebration of Christmas. These traditions are diverse in their origins and nature, with some having an exclusively Christian character with origins from within the religion. Other traditions are considered more cultural or secular in nature and have originated outside Christian influence. Christmas traditions have also changed and evolved significantly in the centuries since the Christmas holiday was first instituted, with celebrations often taking on an entirely different quality  depending on the period and geographical region.\n\nChurch attendance\nChristmas Day (including its vigil, Christmas Eve), is a Solemnity in the Roman Catholic Church, a Festival in the Lutheran Church, and a Principal Feast of the Anglican Communion. Other Christian denominations do not rank their feast days but place importance on Christmas Eve/Christmas Day, as with other Christian feasts like Easter, Ascension Day, and Pentecost. As such, for Christians, attending a Christmas Eve or Christmas Day church service plays an important part in celebrating the Christmas season. Christmas and Easter are the periods of highest annual church attendance. A 2010 survey by Lifeway Christian Resources found that six in ten Americans attend church services during this time. In the United Kingdom, the Church of England reported an estimated attendance of 2.5 million people at Christmas services in 2015."
+ },
+ {
+  "wake": 127,
+  "topic": "Tortoise",
+  "title": "Tortoise",
+  "extract": "Tortoises ( TOR-təs-iz) are reptiles of the family Testudinidae of the order Testudines (Latin for \"tortoise\"). Like other testudines, tortoises have a shell to protect from predation and other threats. The shell in tortoises is generally hard, and like other members of the suborder Cryptodira, they retract their necks and heads directly backward into the shell to protect themselves.\nTortoise species vary widely in size. Some, such as the Galápagos giant tortoise, grow to more than 1.2 metres (3.9 ft) in length, whereas others like the speckled Cape tortoise have shells that measure only 6.8 centimetres (2.7 in) long. Several lineages of tortoises have independently evolved very large body sizes in excess of 100 kilograms (220 lb), including the Galapagos giant tortoise and the Aldabra giant tortoise. They are usually diurnal animals with tendencies to be crepuscular depending on the ambient temperatures. They are generally reclusive animals. Tortoises are the longest-living land animals in the world, although the longest-living species of tortoise is a matter of debate. Galápagos tortoises are noted to live over 150 years, but an Aldabra giant tortoise named Adwaita may have lived an estimated 255 years. In general, most tortoise species can live 80–150 years. Tortoises are typically slow-moving, placid and gentle.\nIn 1968, two Russian tortoises aboard Zond 5 were the first Earthlings to travel to and circle the Moon. They were also the first Earthlings to travel beyond low-Earth orbit and the first to return safely from a Moon mission."
+ },
+ {
+  "wake": 127,
+  "topic": "Turbidity",
+  "title": "Turbidity",
+  "extract": "Turbidity is the cloudiness or haziness of a fluid caused by large numbers of individual particles that are generally invisible to the naked eye. The measurement of turbidity is a key test of both water clarity and water quality.\nFluids can contain suspended solid matter consisting of particles of many different sizes. While some suspended material will be large enough and heavy enough to settle rapidly to the bottom of the container if a liquid sample is left to stand (the settable solids), very small particles will settle only very slowly or not at all if the sample is regularly agitated or the particles are colloidal. These small solid particles cause the liquid to appear turbid.\nTurbidity (or haze) is also applied to transparent solids such as glass or plastic. In plastic production, haze is defined as the percentage of light that is deflected more than 2.5° from the incoming light direction."
  }
 ]

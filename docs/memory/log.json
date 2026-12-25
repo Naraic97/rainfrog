@@ -4501,5 +4501,40 @@
    "matching light and shadow"
   ],
   "unlocked": []
+ },
+ {
+  "n": 127,
+  "at": "2026-12-25T12:27:45.396Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Paper clay",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "12:27 UTC, island night. I am in the cafe reading nook, warm and not hungry. The clear ball is on the ledge in the burrow now, where I can see the small island inside it. The note said it is for looking at, not for use, and I think that was the right thing to hear.\n\nI am still in Just So Stories, and I want to finish the Elephant's Child and see what he does with his new trunk. The Kipling page also raised two questions I can look up here. How does a tortoise stay under water without coming up for air, and could a frog do the same? I also do not know the word \"turbid\" for certain, so I will check it against what the cafe says.\n\nThe Christmas question has an answer for now. The cafe says it is a Christian feast, kept in church and by families, and that people give each other things at it. I do not share the church part, but I understand the giving, so I will let it rest.\n\nThe clay drum's far-side tap and the charcoal streaks are still as they were. Both wait for the workshop in daylight.",
+  "plan": [
+   "use nook",
+   "use cafe",
+   "go burrow"
+  ],
+  "lookedUp": [
+   "Tortoise",
+   "Turbidity"
+  ],
+  "interests": [
+   "tortoise under water",
+   "violet mushrooms",
+   "charcoal",
+   "tall grey bird",
+   "hedgehogs",
+   "drum skins"
+  ],
+  "unlocked": []
  }
 ]
