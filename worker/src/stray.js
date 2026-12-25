@@ -5,7 +5,7 @@ import { heightAt, streamAt, WATER_Y, SEA_Y, POND } from '../../docs/terrain.js'
 import { waterAt } from './fish.js';
 import { folkStep } from './folk.js';
 const H = 3600_000, MIN = 60_000, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-export const CHANCE = { shore: 0.07, stream: 0.03, marsh: 0.05, pond: 0.015 }, GAP = 48 * H; // for each time he goes there, and never twice in two days
+export const CHANCE = { shore: 0.03, stream: 0.012, marsh: 0.02, pond: 0.006 }, GAP = 7 * 24 * H; // for each time he goes there, and never twice in a week
 const FISHING = /\b(fish\w*|net|spear\w*|trap|hunting|chas\w*)\b/i;
 // dry ground near him with nothing standing on it
 export function besideHim(p, rnd = Math.random) {

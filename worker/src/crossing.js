@@ -148,7 +148,7 @@ export function crossingStep(sim, m, now, rnd = Math.random) {
     return { sim, m };
   }
   // the tide line: something that is not from here
-  { const d = (m.out || []).concat(m.pack || []).find((i) => MARKS.includes(i.of) && !marks.some((x) => x.of === i.of)); if (d) return { sim, m: { ...m, oversea: { ...O, marks: [...marks, { how: 'drift', of: d.of, text: `${d.name}, washed up on the stones, and nothing like it grows or lies anywhere he has been`, at: now }].slice(-12) } } }; }
+  { const d = (m.out || []).concat(m.pack || []).find((i) => MARKS.includes(i.of) && !marks.some((x) => x.of === i.of)); if (d) return { sim, m: { ...m, oversea: { ...O, marks: [...marks, { how: 'drift', of: d.of, text: `${d.name}, washed up out of the sea, and nothing like it grows or lies anywhere he has been`, at: now }].slice(-12) } } }; }
   // the clearest days, from the shore or from up on the ridge
   if (life.farClear(now, sim.seed || 1337, sim.weather) && ['shore', 'ridge'].some((id) => life.knows(sim, id) && near(p, life.PLACES[id]) < 4.5) && now - (O.sawAt || 0) > 40 * H) {
     const again = SEEN_FAR(m), text = again ? AGAIN : FIRST, o = learn(say(mark(m, 'smudge', again ? 'the same low grey line, in the same place, with a thread of white going up from it' : 'a low grey line where the sea stops, that did not move the way cloud does', now), now, 'found', again ? 'saw the low grey line over the sea again' : 'saw something very low and very far off, out over the sea', text), now, `Looking out over the sea on a very clear day: ${text}`);
@@ -162,9 +162,10 @@ export function crossingStep(sim, m, now, rnd = Math.random) {
 const TALES = {
   robin: 'once a wind took it a long way out over the water, further than it could have got back, and it came down on something black and warm and sat there until morning',
   toad: 'after a very bad storm a whole tree came in on the tide with a small dark lizard sitting on it, not a lizard from here, and it looked at everybody and would not say',
+  turtle: 'on the way here it slept beside a hill that stands up out of the sea and smokes, with black sand round its feet, and the water there was as warm as a pond in summer',
   crab: 'if it goes along the bottom with the cold side always on the same claw, then after a very long way the water is warm and the sand under it is black, and if it comes back the cold is on the other claw',
 };
-export const tale = (k, talks, m, now, seed = 1337) => (TALES[k] && talks >= 2 && !((m.oversea || {}).told || []).includes(k) && now - ((m.oversea || {}).toldAt || 0) > 100 * H && life.rnd(seed, now, 2411) < 0.16 ? TALES[k] : null);
+export const tale = (k, talks, m, now, seed = 1337) => (k === 'turtle' && !((m.oversea || {}).told || []).includes(k) ? TALES[k] : TALES[k] && talks >= 2 && !((m.oversea || {}).told || []).includes(k) && now - ((m.oversea || {}).toldAt || 0) > 100 * H && life.rnd(seed, now, 2411) < 0.16 ? TALES[k] : null);
 export const heardTale = (m, k, who, now) => { const o = mark(m, 'told', `${who} said that ${TALES[k]}`, now); return { ...o, oversea: { ...o.oversea, told: [...((m.oversea || {}).told || []), k], toldAt: now } }; };
 
 // ---------- how it is over there ----------

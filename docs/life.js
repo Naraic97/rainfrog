@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzg';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzh';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -113,7 +113,7 @@ export const PLACES = {
   hollow: { wild: true, isle: true, name: 'the black hollow', x: 94.6, z: 22.6, look: 'a smooth dry hollow in the black rock, like the inside of an egg, with a ring of stones on the floor round old cold charcoal and rows of small marks scratched on the wall, and low down where it is driest a thin fur of fine white needles', uses: {
     nap: { doing: 'napping in the hollow in the black rock', minutes: 30, cooldown: 90, restores: { rest: 32, comfort: 8 } },
   } },
-  sands: { wild: true, name: 'the pale sand', x: 18.6, z: -10.2, look: 'a wide curve of soft pale sand going down so gently that it is hard to say where the land stops and the water starts, with stiff grass on the humps behind it, a wavy line of dry weed and shells, and rows of small ridges where the sand is wet', uses: {
+  sands: { wild: true, name: 'the pale sand', x: 18.6, z: -10.2, look: 'a wide curve of soft pale sand going down so gently that it is hard to say where the land stops and the water starts, with stiff grass on the humps behind it, a wavy line of dry weed and shells, rows of small ridges where the sand is wet, and at one end a low back of dark rock with weed on it, going down into the water', uses: {
     dig: { doing: 'digging in the wet sand for cockles', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 10, comfort: 6 } },
   } },
   mounds: { wild: true, isle: true, name: 'the red towers', x: 75.7, z: 23.6, look: 'knobbly towers of hard red earth standing among dry yellow grass, some of them twice as tall as you, with thin covered tunnels of the same earth running away over the ground and soft pale insects going in and out, and one old tower that has broken open and has nobody in it', uses: {
@@ -1288,6 +1288,20 @@ export function bugsOut(s, t) {
   if (!o.wet && !o.snow && o.c >= 8 && o.light > 0.3 && o.dry > 4 * MIN && o.dry < SWARM_MS) return at('swarm', ['antheap', 'bugpatch', 'hill'], s.rainAt);
   const k = Math.floor(t / BUG_OUT) * BUG_OUT, from = k + rnd(seed, k, 613) * 2 * HOUR; if (t < from || t > from + (45 + 60 * rnd(seed, k, 614)) * MIN) return null;
   const [kind, homes, when] = TURNS_UP[Math.floor(rnd(seed, k, 615) * TURNS_UP.length) % TURNS_UP.length]; return when(o) ? at(kind, homes, k) : null;
+}
+// ---------- the tide ----------
+// The sea goes out and comes in again twice in every island day and a little later each time, and further when the moon and the sun pull together. All of it follows from the clock.
+export const TIDE_MS = ISLAND_DAY * 0.5175, SPRING_MS = ISLAND_DAY * 14.77, POOLS_BARE = 0.15, WELL_OUT = -0.3;
+export const tideAt = (t) => (0.8 + 0.2 * Math.cos((t / SPRING_MS) * 6.28319)) * Math.cos((t / TIDE_MS) * 6.28319); // 1 at the very top of it, -1 right out
+export const tideNo = (t) => Math.floor(t / TIDE_MS); // from one high water to the next, with the low in the middle
+export const goingOut = (t) => t / TIDE_MS - tideNo(t) < 0.5;
+// what each low water has left in the hollow of the rock at the end of the pale sand. Never quite the same twice, and some of it hardly ever. by: which part of the day it is about in
+const POOLS = 1; // as many as ROCK_POOLS in terrain.js
+export const POOL_KINDS = { crab: { w: 5 }, shrimps: { w: 5 }, anemone: { w: 5 }, winkles: { w: 5 }, limpets: { w: 4 }, blenny: { w: 4 }, hermit: { w: 4 }, star: { w: 3 }, urchin: { w: 2 }, brittle: { w: 2, by: 'night' }, slug: { w: 1.2 }, pipefish: { w: 1 }, octopus: { w: 0.5, by: 'night' } };
+export function poolsAt(s, t) {
+  if (tideAt(t) > POOLS_BARE) return null; const seed = (s && s.seed) || 1337, n = tideNo(t), low = (n + 0.5) * TIDE_MS, dark = daylight(low) < 0.35, left = Object.entries(POOL_KINDS).map(([k, o]) => [k, o.by === 'night' ? (dark ? o.w * 2 : o.w * 0.3) : o.w]), out = [];
+  for (let i = 0; i < POOLS; i++) { let r = rnd(seed, n * 60_000, 641 + i) * left.reduce((a, x) => a + x[1], 0); const at = Math.max(0, left.findIndex((x) => (r -= x[1]) <= 0)); out.push(left[at][0]); left.splice(at, 1); }
+  return { n, in: out, until: Math.round(low + (Math.acos(Math.max(-1, Math.min(1, POOLS_BARE / -(0.8 + 0.2 * Math.cos((low / SPRING_MS) * 6.28319))))) / 6.28319) * TIDE_MS) };
 }
 // one that goes on the ground: slowly, and never far
 export function crawlAt(i, ts, p = PLACES.bugpatch) { const a = ts * (0.045 + 0.008 * i) + i * 1.05, r = (0.75 + 0.35 * Math.sin(ts * 0.05 + i * 2.1) + 0.1 * i) * (p.k || 1); return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; }

@@ -1,11 +1,11 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzg';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzg';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzg';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzg';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzg';
-import { heightAt, sandy, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzg';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzh';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzh';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzzh';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzh';
+import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzh';
+import { heightAt, sandy, SEA_Y, seaAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzh';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -189,8 +189,8 @@ export function makeWilds(THREE, scene, sky) {
   makeSands(THREE, batch, std, leafG, grassG);
 
   // ---- the sea ----
-  const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7 });
-  const sea = new THREE.Mesh(waterDisc(THREE, 0, 0, SEA_Y, 21, 95, heightAt, 180, 60), seaM); sea.position.y = SEA_Y; scene.add(sea);
+  const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7, tide: true }), bed = (x, z) => heightAt(x, z) - 0.9 * ease(25, 33, Math.hypot(x, z)); // it goes on getting deeper, so the far water looks deep at low tide too
+  const sea = new THREE.Mesh(waterDisc(THREE, 0, 0, SEA_Y, 19, 95, bed, 220, 90), seaM); sea.position.y = SEA_Y; scene.add(sea);
   // slow lines of foam that come in and fade at the edge
   const foam = [0, 1, 2].map((k) => {
     const n = 160, pos = [], idx = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 6.2832, w = 0.12 * Math.sin(a * 9 + k * 2) + 0.09 * Math.sin(a * 23 + k); for (const o of [0, 0.1 + 0.06 * Math.sin(a * 31 + k * 3)]) pos.push(Math.cos(a) * (1 + (w + o) / 24.6), 0, Math.sin(a) * (1 + (w + o) / 24.6)); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } }
@@ -198,5 +198,5 @@ export function makeWilds(THREE, scene, sky) {
     const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.y = SEA_Y + 0.02; scene.add(f); return f;
   });
   // how far in under the trees somebody is, 0 to 1: the view comes down below the branches there
-  return { solids, sea, foam, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t) { heap.update(t); foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
+  return { solids, sea, foam, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t, now) { heap.update(t); const y = seaAt(now), up = y - SEA_Y; setTide(up); sea.position.y = y; foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u - up * 3; f.position.y = y + 0.02; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
 }

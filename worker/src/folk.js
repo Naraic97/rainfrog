@@ -13,6 +13,8 @@ export const FOLK = {
   mouse: { name: 'the mouse with the nicked ear', re: /\bmouse|mice\b/i, about: 'Never still, and never far from something to get under. A nick out of one ear.' },
   toad: { name: 'the toad with the yellow stripe', re: /\btoads?\b/i, about: 'Old, heavy and in no hurry at all. A yellow line runs down its back.' },
   crab: { name: 'the crab with the furry claws', re: /\bcrabs?\b/i, about: 'Hardly ever seen, and always by itself. Broad and greenish, with a brush of dark fur round each claw, and one claw bigger than the other. It walks up out of the water sideways, stays a little, and goes.' },
+  turtle: { name: 'the turtle with the ridged back', re: /\bturtles?\b/i, about: 'Enormous, dark and slow, with pale spots all over and long ridges down a back like wet leather. There is a pink mark on the top of its head. It belongs to the open sea, and almost never comes out of it.' },
+  terrapin: { name: 'the terrapin with the notched shell', re: /\bterrapins?\b/i, about: 'Low and dark, flecked with yellow, with a stripy neck longer than anybody expects and a notch in the edge of its shell. It lives down in the pond mud and only comes up for a really sunny day, so it is hardly ever met.' },
   owl: { name: 'the owl with the pale face', re: /\bowls?\b/i, about: 'Comes some nights without a sound, sits in a tree, and turns its whole head to look. It hunts mice.' },
 };
 const FOOD = /\b(berr\w+|nuts?|acorns?|seeds?|grains?|bread|crumbs?|hazel)\b/i, first = (n) => String(n || '').replace(/^the /, '');
@@ -57,6 +59,19 @@ const ACTS = {
     { id: 'claw', when: (c) => c.d < 4, go: () => ({ say: 'held one big furry claw up at him, and after a while put it down again', bond: 4 }) },
     { id: 'round', when: (c) => c.d < 5, go: () => ({ say: 'went all the way round him without once turning to face where it was going', bond: 3 }) },
     { id: 'rain', when: (c) => c.wet && c.d < 7, go: () => ({ say: 'blew small bubbles in the rain and did not seem to mind who saw', bond: 3 }) },
+  ],
+  turtle: [
+    { id: 'breath', when: (c) => c.d < 7, go: () => ({ say: 'let out one long breath, as if it had been holding it since the last island', bond: 4 }) },
+    { id: 'tears', when: (c) => c.d < 4, go: () => ({ say: 'had thick clear tears running down from its eyes, and did not seem to be sad', bond: 4 }) },
+    { id: 'look', when: (c) => c.d < 4, go: () => ({ say: 'turned its whole great head to look at him, and went on looking for a long time', bond: 6 }) },
+    { id: 'fell', when: (c) => c.d < 5 && c.lying < 9, go: () => ({ say: 'shook itself, and something that had been caught behind its neck for a very long way fell off on the sand', bond: 4, lie: { of: 'pumice', name: 'a pale grey stone full of tiny holes', note: 'It weighs next to nothing, and one side of it is worn to the shape of somebody\'s neck. No stone here is like it.', model: { v: 1, parts: [{ shape: 'sphere', size: [0.3, 0.18, 0.26], pos: [0, 0.09, 0], color: '#a9a8a2' }, ...Array.from({ length: 9 }, (_, i) => ({ shape: 'sphere', size: [0.03, 0.025, 0.03], pos: [Math.cos(i * 2.4) * 0.1, 0.155 - (i % 3) * 0.015, Math.sin(i * 2.4) * 0.085], color: '#77766f' }))] } } }) },
+    { id: 'sand', when: (c) => c.d < 7, go: () => ({ say: 'threw a flipperful of sand over its own back and then lay still', bond: 2 }) },
+  ],
+  terrapin: [
+    { id: 'sun', when: (c) => c.d < 6, go: () => ({ say: 'stretched its neck and all four legs out to the sun as far as they would go, and shut its eyes', bond: 3 }) },
+    { id: 'round', when: (c) => c.d < 6, go: () => ({ say: 'shuffled round a very little, and then lay still until the shadow of a stem had come up to its foot, and shuffled round again', bond: 3 }) },
+    { id: 'warm', when: (c) => c.d < 3, go: (c) => ({ say: 'moved over. The ground where it had been lying was as warm as a hand, and he sat on it', bond: 6, m: { warm: Math.min(100, (c.m.warm ?? 70) + 8) } }) },
+    { id: 'quill', when: (c) => c.dq < 6, go: () => ({ say: 'shut every door it had when Quill came by, and Quill said it was no way to treat a neighbour', bond: 0, quill: 1 }) },
   ],
   toad: [
     { id: 'stare', when: (c) => c.d < 3, go: () => ({ say: 'sat down opposite him for a long time. Neither of them gave way', bond: 7 }) },

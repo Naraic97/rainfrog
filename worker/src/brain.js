@@ -77,6 +77,7 @@ import * as mechanics from './mechanics.js';
 import * as high from './high.js';
 import * as trip from './trip.js';
 import { foundLines } from './happenings.js';
+import { shoreLines, shorePublic, poolLife } from './tides.js';
 import * as larder from './larder.js';
 import * as mudwork from './mud.js';
 import { OWN_REV } from './spend.js';
@@ -420,7 +421,7 @@ const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond', shallows: 'the pond shallows', log: 'the old log', berrybush: 'the berry bush' };
 // what lies about in the places further out, on top of what can be picked up anywhere
-const WILD_THINGS = { sands: /\b(sand|shells?|cockles?|driftwood|seaweed|kelp|weed|(?:stiff |tough |long |dune )?grass|marram)\b/i, shore: /\b(limestone|grey rock|shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, blackshore: /\b(black (?:sand|glass|stones?)|glassy (?:\w+ )?stones?|(?:dark|black) glass\w*|obsidian|pumice|stones? (?:full of|with) holes|holey stones?|floating stones?|shells?|driftwood|seaweed|weed)\b/i, grove: /\b((?:green |tall |dry )?canes?|bamboo|gourds?|fruits?|vines?|leaves|pips?|seeds?|shoots?)\b/i, springs: /\b(mud|clay|(?:yellow|red|white|orange|bright) (?:mud|clay|earth|crust|crystals?)|ochre|stones?)\b/i, vents: /\b(green[- ](?:skinned|crusted|stones?|rocks?|skin|crust)|(?:heavy|green|bright) (?:\w+ )?stones?|yellow (?:crusts?|crystals?|powder|stones?)|sulphur|obsidian|glassy (?:\w+ )?stones?|black (?:rock|stones?|glass))\b/i, hollow: /\b(saltpet(?:re|er)|white (?:\w+ )?(?:crusts?|fur|needles?|frost|powder|crystals?)|cave (?:crust|fur)|charcoal|black (?:rock|stones?)|moss|glassy (?:\w+ )?stones?|stones?)\b/i, antheap: /\b((?:pine |dry )?needles?|twigs?|earth|crumbs?|ants?)\b/i, mounds: /\b(earth|soil|dirt|clay|mud|crumbs?|(?:dry |yellow )?grass|straw|towers?)\b/i, stream: /\b(stones?|pebbles?|gravel|clay|cress|watercress|reeds?|flints?)\b/i, ridge: /\b(slate|chalk|ochre|flints?|quartz|crystals?|cubes?|brassy|red earth|lichen|heather|slabs?)\b/i };
+const WILD_THINGS = { sands: /\b(sand|shells?|cockles?|limpets?|winkles?|barnacles?|driftwood|seaweed|kelp|weed|(?:stiff |tough |long |dune )?grass|marram)\b/i, shore: /\b(limestone|grey rock|shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, blackshore: /\b(black (?:sand|glass|stones?)|glassy (?:\w+ )?stones?|(?:dark|black) glass\w*|obsidian|pumice|stones? (?:full of|with) holes|holey stones?|floating stones?|shells?|driftwood|seaweed|weed)\b/i, grove: /\b((?:green |tall |dry )?canes?|bamboo|gourds?|fruits?|vines?|leaves|pips?|seeds?|shoots?)\b/i, springs: /\b(mud|clay|(?:yellow|red|white|orange|bright) (?:mud|clay|earth|crust|crystals?)|ochre|stones?)\b/i, vents: /\b(green[- ](?:skinned|crusted|stones?|rocks?|skin|crust)|(?:heavy|green|bright) (?:\w+ )?stones?|yellow (?:crusts?|crystals?|powder|stones?)|sulphur|obsidian|glassy (?:\w+ )?stones?|black (?:rock|stones?|glass))\b/i, hollow: /\b(saltpet(?:re|er)|white (?:\w+ )?(?:crusts?|fur|needles?|frost|powder|crystals?)|cave (?:crust|fur)|charcoal|black (?:rock|stones?)|moss|glassy (?:\w+ )?stones?|stones?)\b/i, antheap: /\b((?:pine |dry )?needles?|twigs?|earth|crumbs?|ants?)\b/i, mounds: /\b(earth|soil|dirt|clay|mud|crumbs?|(?:dry |yellow )?grass|straw|towers?)\b/i, stream: /\b(stones?|pebbles?|gravel|clay|cress|watercress|reeds?|flints?)\b/i, ridge: /\b(slate|chalk|ochre|flints?|quartz|crystals?|cubes?|brassy|red earth|lichen|heather|slabs?)\b/i };
 export const wildThing = (where, name) => !!(WILD_THINGS[where] && WILD_THINGS[where].test(String(name || '')));
 const gatherAt2 = (sim) => ({ ...(life.ashore(sim.pos) ? {} : GATHER_PLACES), ...Object.fromEntries(life.WILDS.filter((id) => life.canReach(sim, id)).map((id) => [id, life.PLACES[id].name])) });
 const GATHER_EVERY_MS = 25 * 60_000;
@@ -644,7 +645,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(homeLine(m));
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
-  for (const l of [...foundLines(m), ...lookLines(m, now)]) parts.push(l);
+  for (const l of [...foundLines(m), ...shoreLines(sim, m, now), ...lookLines(m, now)]) parts.push(l);
   for (const l of [...mudwork.mudLines(sim, m, now), ...nettles.nettleLines(sim, m, now), ...thatch.thatchLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of [...timber.treeLines(sim, m, now), ...woods.knownLines(sim, m, now, timber.around(m, life.pose(sim, now)))]) parts.push(l);
@@ -1569,7 +1570,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     } }
   const ctx = {
     placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: sim.weather ? life.weatherSentence(sim.weather) : '',
-    life: trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks', fire: !!fire.nearest(m, here, 5, true), wash: placeId === 'stream' && sim.flow > 0.02 && can.items.some((i) => HOLLOW.test(i.name)) ? washFor(sim, now) : null,
+    life: (trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks') + (placeId === 'sands' ? poolLife(sim, now) : ''), fire: !!fire.nearest(m, here, 5, true), wash: placeId === 'stream' && sim.flow > 0.02 && can.items.some((i) => HOLLOW.test(i.name)) ? washFor(sim, now) : null,
     unsteady: [handsShake(m), injuries.gripOf(m)].filter(Boolean).join(' ') || null, targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => (c.kind === 'plant' ? `${plantLook(c, now)}, in ${soilWord(soilAt(m, c.x, c.z))}` : ''), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
   // what he names in what he means to do, and which stands right there, is there to be worked on as well
@@ -2107,7 +2108,7 @@ export function publicState(sim, m, now) {
   return {
     now,
     sim,
-    events: m.events.slice(-250), sea: crossing.seaPublic(m),
+    events: m.events.slice(-250), sea: crossing.seaPublic(m), shore: shorePublic(m, now),
     thoughts: m.thoughts.slice(-80),
     diary: (m.diary || []).slice(-12),
     granted: m.granted || [], parcel: m.presentAt || null,

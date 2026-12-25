@@ -1,11 +1,11 @@
 // The land over the water, and what he goes there on. From home there is nothing to be seen of it, but for a low grey line on a few very clear days. The rest is only
 // built when somebody comes near it. Fixed scenery from fixed numbers, drawn in batches. The frog cannot change this file.
-import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzg';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzg';
-import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzg';
-import { addSolids } from './solid.js?v=20261221zzzzzzzzzg';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzg';
-import { heightAt, SEA_Y, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzzg';
+import { boulder, foliage } from './handmade.js?v=20261221zzzzzzzzzh';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzh';
+import { ISLE, PLACES, farClear } from './life.js?v=20261221zzzzzzzzzh';
+import { addSolids } from './solid.js?v=20261221zzzzzzzzzh';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzh';
+import { heightAt, SEA_Y, seaAt, CONE, HOT_POOLS, COLD_POOL } from './terrain.js?v=20261221zzzzzzzzzh';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const dice = (s) => { let a = s; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // the cave opens toward the middle of the land and the pools
@@ -45,7 +45,7 @@ function build(THREE, scene, sky) {
   const clear = (x, z, pad = 1.5) => Object.values(P).every((p) => !p.isle || near(x, z, p) > pad) && HOT_POOLS.every((h) => near(x, z, h) > h.r + 0.45) && near(x, z, COLD_POOL) > COLD_POOL.r + 0.4 && near(x, z, HOLLOW) > 2.9;
   G.add(groundOf(THREE));
   // ---- the sea on this side ----
-  const sea = new THREE.Mesh(waterDisc(THREE, ISLE.x, ISLE.z, SEA_Y, 9, 90, heightAt, 200, 90), waterMaterial(THREE, { sky, shallow: 0x7fc6c0, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.75 })); sea.position.set(ISLE.x, SEA_Y, ISLE.z); G.add(sea);
+  const sea = new THREE.Mesh(waterDisc(THREE, ISLE.x, ISLE.z, SEA_Y, 9, 90, (x, z) => heightAt(x, z) - 0.9 * ease(15.5, 23, Math.hypot(x - ISLE.x, z - ISLE.z)), 200, 90), waterMaterial(THREE, { sky, shallow: 0x7fc6c0, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.75, tide: true })); G.userData.sea = sea; sea.position.set(ISLE.x, SEA_Y, ISLE.z); G.add(sea);
   // ---- the pools ----
   const hotM = waterMaterial(THREE, { sky, shallow: 0xd98f45, deep: 0x2fa3c0, clear: 0.3, wave: 0.06, foam: 0.15 }), coldM = waterMaterial(THREE, { sky, shallow: 0x9cc9b4, deep: 0x3f7f86, clear: 0.3, wave: 0.05, foam: 0 });
   for (const [p, mat] of [...HOT_POOLS.map((h) => [h, hotM]), [COLD_POOL, coldM]]) { const w = new THREE.Mesh(waterDisc(THREE, p.x, p.z, 0.04, 0, p.r + 0.35, heightAt, 48, 9), mat); w.position.set(p.x, 0.04, p.z); G.add(w); }
@@ -171,15 +171,16 @@ export function makeIsle(THREE, scene, sky, { own, homeOnly = [] } = {}) {
   const line = (() => { const n = 40, pos = [], idx = [], W = 13; for (let i = 0; i <= n; i++) { const u = i / n, h = (0.42 * Math.sin(Math.PI * u) ** 0.6 + 0.95 * Math.exp(-(((u - 0.62) / 0.11) ** 2)) + 0.05 * Math.sin(u * 23)) * Math.min(1, u * 14, (1 - u) * 14); pos.push(0, -0.3, (u - 0.5) * W, 0, h, (u - 0.5) * W); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const l = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x9aa6ad, transparent: true, opacity: 0, fog: false, depthWrite: false, side: THREE.DoubleSide })); l.position.set(70, 0.2, 15.2); l.rotation.y = -0.21; l.visible = false; scene.add(l); return l; })(); let shown = 0;
   return {
     // how high the water stands under him when he is on it, and how it tips him; null on dry land
-    afloat(p, t, craft) {
+    afloat(p, t, craft, now) {
+      const SEA = seaAt(now);
       const on = p.sail === 'raft', key = on ? `${(craft && craft.id) || ''}${(craft && craft.name) || ''}` : ''; if (key !== raftKey) { if (raft) scene.remove(raft); raft = on ? craftOf(THREE, craft, own) : null; if (raft) scene.add(raft); raftKey = key; }
       if (!p.sail) return null; const ground = heightAt(p.x, p.z), bob = Math.sin(t * 0.9) * 0.05 + Math.sin(t * 1.7 + 1) * 0.025, tip = { x: Math.sin(t * 0.8 + 0.6) * 0.07, z: Math.sin(t * 1.1) * 0.06 };
-      if (!raft) return { y: Math.max(ground, SEA_Y - 0.02 + bob * 0.5), tip: { x: 0, z: 0 }, wet: ground < SEA_Y - 0.12 };
-      const y = Math.max(ground + 0.02, SEA_Y - 0.13 + bob); raft.position.set(p.x, y, p.z); raft.rotation.set(tip.z, p.yaw || 0, -tip.x, 'XYZ'); return { y: y + raft.userData.deck, tip, wet: false };
+      if (!raft) return { y: Math.max(ground, SEA - 0.02 + bob * 0.5), tip: { x: 0, z: 0 }, wet: ground < SEA - 0.12 };
+      const y = Math.max(ground + 0.02, SEA - 0.13 + bob); raft.position.set(p.x, y, p.z); raft.rotation.set(tip.z, p.yaw || 0, -tip.x, 'XYZ'); return { y: y + raft.userData.deck, tip, wet: false };
     },
     update(t, dt, { cam, frog, now, seed, weather, day, wind = 0, fog = 0 }) {
       const over = cam.x > 45; if (!land && frog.x > 24) land = build(THREE, scene, sky);
-      if (land) { land.G.visible = frog.x > 24; // from the home shore there is no looking for it with the camera
+      if (land) { land.G.userData.sea.position.y = seaAt(now); land.G.visible = frog.x > 24; // from the home shore there is no looking for it with the camera
       if (land.G.visible) land.update(t, frog, cam, day, wind); }
       for (const o of homeOnly) if (o) o.visible = !over; if (land) for (const o of land.G.children) if (o.geometry && o.geometry.attributes && o.geometry.attributes.depth && o.position.x === ISLE.x) o.visible = over; // one sea at a time
       const want = !over && cam.x < 40 && farClear(now, seed, weather) ? 1 : 0; shown += (want - shown) * Math.min(1, dt * 0.6); line.visible = shown > 0.02; if (line.visible) { line.material.color.copy(sky).multiplyScalar(0.72); line.material.color.b *= 1.06; line.material.opacity = 0.42 * shown * day * (1 - fog); }
