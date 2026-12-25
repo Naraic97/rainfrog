@@ -19,7 +19,7 @@ export function makeAtWork(THREE, scene, build) {
   return {
     // returns the ids of what is in his hands, so that it is not drawn on its shelf as well
     update(t, things, kind, frog) {
-      const k = things.map((o) => `${o.id}:${o.name}:${o.state || ''}:${o.model ? 1 : 0}`).join('|');
+      const k = things.map((o) => `${o.id}:${o.name}:${o.state || ''}:${o.model ? o.model.big || 1 : 0}`).join('|');
       if (k !== key) { for (const g of got) scene.remove(g); key = k; got = things.map((o) => { let g; try { g = build(o); } catch { g = build({ ...o, model: null, art: null }); } g.rotation.order = 'YXZ'; const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), big = Math.max(size.x, size.y, size.z); g.scale.multiplyScalar(big > 0.85 ? 0.85 / big : 1); g.userData.inHands = true; scene.add(g); return g; }); }
       const M = moves(kind, t), sin = Math.sin(frog.yaw), cos = Math.cos(frog.yaw);
       got.forEach((g, i) => { const m = M[i]; g.position.set(frog.x + sin * m.z + cos * m.x, frog.y + m.y, frog.z + cos * m.z - sin * m.x); g.rotation.set(m.tip, frog.yaw + (i ? 0.5 : 0), 0); });

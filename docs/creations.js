@@ -389,7 +389,7 @@ export function makeCreations(scene) {
     if (o.state === 'slumped') g.scale.y *= 0.45;
     return g;
   }
-  const sig = (o) => `${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.x},${o.z}`;
+  const sig = (o) => `${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}`;
   function syncSmall(list) {
     const ids = new Set(), spots = [];
     for (const o0 of Array.isArray(list) ? list : []) {

@@ -2159,10 +2159,10 @@ test('flint chips help him make cord: one is used up, the cord holds more often,
   const aided = cordage.twist({ pack: [vine, heap], packNext: 3 }, 5, 0.9);
   assert.equal(aided.outcome, 'cord');
   assert.match(aided.sentence, /flint chip/);
-  assert.equal(aided.pack.find((p) => /flint chips/.test(p.name)).chips, 1);
+  assert.equal(aided.pack.find((p) => /^a thin flint chip$/.test(p.name)).chips, 1);
   // the last chip is used up and the heap is gone
   const last = cordage.twist({ pack: [vine, { ...heap, chips: 1 }], packNext: 3 }, 5, 0.9);
-  assert.ok(!last.pack.some((p) => /flint chips/.test(p.name)));
+  assert.ok(!last.pack.some((p) => /flint chips?/.test(p.name)));
 });
 
 test('traits: what things are like comes from their names or from the judge, and a sharp hard thing that is not a chip is a cutter', async () => {
@@ -6021,4 +6021,25 @@ test('a thought keeps where it was had and the note it answered, so the cafe roo
   assert.match(brain.buildPrompt(life.initialState(T0), m, T0, 9, {}, env()).user, /- \(in the cafe, after a note that said “Are you ever going to make a roof for the cafe\?[^”]*”\) There is a roof over me/);
   assert.deepEqual(F.noteAgain(m, T0), [], 'it is there already'); assert.match(F.noteAgain({ ...m, thoughts: [t1, ...later] }, T0)[0], /Its own words were: “Are you ever going to make a roof for the cafe/);
   assert.deepEqual(F.noteAgain({ ...m, thoughts: [t1, ...later.map((t) => ({ ...t, text: 'The pond is quiet.' }))] }, T0), []);
+});
+
+test('flint gets smaller as it is used, and nothing struck off it is bigger than it was', async () => {
+  const F = await import('./src/flint.js'), K = await import('./src/knap.js'), T = await import('./src/trial.js'), P = await import('./src/points.js'), W = await import('./src/weathering.js'), R = await import('./src/ropes.js'), H = await import('./src/handmodels.js');
+  // a lump: every blow takes some, and each flake is smaller than the lump it came off, and than the flake before it
+  let m = { pack: [{ id: 'p1', name: 'a knobbly flint', note: '' }], packNext: 2 }, was = F.sizeOf(m.pack[0]), before = 1; assert.equal(was, 1);
+  for (let k = 1; k <= 5; k++) { const o = K.strike(m, T0 + k, 0.1), lump = o.pack.find((p) => p.id === 'p1'), f = F.sizeOf(o.got); assert.ok(f < was && f < before, `flake ${k} is ${f}`); before = f; if (k < 5) { assert.ok(F.sizeOf(lump) < was); was = F.sizeOf(lump); } else assert.ok(!lump); assert.equal(/small/.test(o.got.name), k > 3); m = { pack: o.pack.filter((p) => p.id === 'p1'), packNext: o.packNext }; }
+  // a flake: smaller with each cut, said so, drawn so, and then chips
+  const cut = (it, n) => { let q = { pack: [it], packNext: 9, tries: [] }; for (let i = 0; i < n; i++) { const x = q.pack.find((p) => p.id === it.id); q = { ...q, ...T.applyTry(q, { ids: [it.id], intent: 'cut the stick' }, [x], { what: 'It cut.', items: [], usedUp: [], worn: [] }, i) }; } return q.pack.find((p) => p.id === it.id); };
+  const flake = { id: 'p1', name: 'a sharp flint flake', note: 'struck off a piece of flint.' }, sizes = [0, 1, 2, 3, 4].map((n) => F.sizeOf(cut(flake, n))); sizes.reduce((a, b) => { assert.ok(b < a, sizes.join()); return b; });
+  assert.equal(R.look(cut(flake, 2)).model.big, sizes[2]); assert.match(W.conditionOf(cut(flake, 2)).text, /a little smaller than it was/); assert.match(W.conditionOf(cut(flake, 4)).text, /worn down to a small bit/); assert.match(cut(flake, 5).name, /chips/); assert.doesNotMatch(W.conditionOf(flake).text, /smaller/);
+  assert.match(cut({ ...flake, cut: 0.22 }, 2).name, /chips/, 'a small one is sooner gone'); assert.ok(F.sizeOf(cut(flake, 5)) < sizes[4]);
+  assert.match(cut({ ...flake, name: 'a flint knife' }, 11).name, /knife/); assert.match(cut({ ...flake, name: 'a flint knife' }, 12).name, /chips/); assert.equal(cut({ ...flake, name: 'a flint knife with a wooden handle' }, 30).name, 'a flint knife with a wooden handle');
+  // pieces knocked off in a try come out of the lump as well
+  { const l = { id: 'p1', name: 'a lump of flint', strikes: 3 }, o = T.applyTry({ pack: [l], packNext: 2 }, { ids: ['p1'], intent: 'strike it on the rock' }, [l], { what: 'A flake.', items: [{ name: 'a flint flake', note: '', traits: ['sharp'] }], usedUp: [], worn: [] }, 5); assert.equal(o.pack[0].strikes, 4); assert.ok(F.sizeOf(o.made[0]) < F.sizeOf(l)); const o2 = T.applyTry({ pack: o.pack, packNext: 3 }, { ids: ['p1'], intent: 'strike it on the rock' }, [o.pack[0]], { what: 'A flake.', items: [{ name: 'a flint flake', note: '', traits: ['sharp'] }], usedUp: [], worn: [] }, 6); assert.ok(!o2.pack.some((p) => p.id === 'p1')); assert.match(o2.what, /not enough left/); }
+  // on a stick: the flake keeps its size, chips away with knocks, and comes off no bigger and no fresher
+  const tip = F.tipFrom({ ...flake, worn: 2, cut: 0.36 }); assert.equal(tip.cut, 0.36); assert.ok(tip.edge < 6); const len = (t) => R.look({ id: 's', name: 'a flint-tipped spear', tip: t, model: { v: 3, parts: H.handParts('a flint-tipped spear') } }).model.parts.find((p) => p.shape === 'chip').size[0];
+  assert.ok(len({ edge: 6, cut: 0.5 }) > len({ edge: 3, cut: 0.5 }) && len({ edge: 3, cut: 0.5 }) > len({ edge: 0, cut: 0.5 })); let s = { id: 's', name: 'a flint-tipped spear', tip: { fast: 1, edge: 6, cut: 0.5 } }; s = { ...s, ...P.knock(s, T0, () => 0.99, true).patch }; assert.equal(s.tip.cut, 0.5); assert.equal(s.tip.edge, 5);
+  assert.ok(F.sizeOf(F.offStick({ edge: 2, cut: 0.5 })) < F.sizeOf(flake)); assert.match(F.offStick({ edge: 0, cut: 0.5 }).name, /blunt/); assert.match(W.conditionOf({ ...s, tip: { ...s.tip, edge: 1 } }).text, /the stone on it is/);
+  // what is not flint is left as it was
+  for (const name of ['a grey stone', 'a length of cord', 'a flat slate', 'a handful of bark flakes']) { const i = { id: 'x', name }; assert.equal(F.sizeOf(i), null, name); assert.doesNotMatch(W.conditionOf(i).text, /than it was/); }
 });

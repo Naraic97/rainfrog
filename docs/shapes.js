@@ -213,7 +213,10 @@ function cleanWith(json, lim, allowed) {
   if (out.length && lim.settle) out = settleParts(out);
   return out.length ? { v: MODEL_VERSION, ...(json.since ? { since: 1 } : {}), ...(json.open === true ? { open: true } : {}), ...(json.wide > 0 ? { wide: num(json.wide, 0.12, 1.4, 0.62) } : {}), parts: out } : null;
 }
-export const cleanModel = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : json && json.pot && cleanPot(json.pot) ? { v: MODEL_VERSION, pot: cleanPot(json.pot), parts: [] } : json && json.bit && cleanBit(json.bit) ? { v: MODEL_VERSION, bit: cleanBit(json.bit), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
+// a thing that is used up a little at a time says how big it still is (worker/src/flint.js): 1 is a whole one. The size it is shown at goes by that
+const bigOf = (m) => (m && Number.isFinite(m.big) ? Math.max(0.05, Math.min(1, m.big)) : null), shownAt = (m) => (bigOf(m) === null ? 1 : bigOf(m) ** 0.75);
+export const cleanModel = (json, allowed) => { const m = cleanAny(json, allowed), big = bigOf(json); return big === null ? m : { ...(m || { v: MODEL_VERSION, parts: [] }), big, ...(Number.isFinite(json.n) ? { n: json.n } : {}) }; };
+const cleanAny = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : json && json.pot && cleanPot(json.pot) ? { v: MODEL_VERSION, pot: cleanPot(json.pot), parts: [] } : json && json.bit && cleanBit(json.bit) ? { v: MODEL_VERSION, bit: cleanBit(json.bit), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
 // a little building is bigger than an object: about 2.4 across and 2.4 tall, made at real size, grown a few parts at a time
 export const MAX_BUILD_PARTS = 40;
 export const cleanBuilding = (json) => cleanWith(json, { max: MAX_BUILD_PARTS, xz: 1.6, ylo: 0, yhi: 3.2, size: 3, settle: true });
@@ -279,11 +282,12 @@ export function buildModel(THREE, model0, fit = 0.26, name = '') {
   const parts = named ? null : mendParts(model.parts, name), g = named || partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
-  const k = fit / Math.max(size.x, size.y, size.z, 0.001);
+  const k = (fit * shownAt(model0)) / Math.max(size.x, size.y, size.z, 0.001);
   g.scale.setScalar(k);
   g.position.y -= box.min.y * k;
   const wrap = new THREE.Group();
   wrap.add(g);
+  if (bigOf(model0) !== null) wrap.userData.whole = fit; // a picture of it is taken from as far off as one of a whole one, so that a small piece looks small
   return wrap;
 }
 

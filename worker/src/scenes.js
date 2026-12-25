@@ -1,6 +1,7 @@
 // What a try looked like, for the page to play: what he had in his hands, what he did with it, how often and how hard, and what came of it.
 // All of it is read out of the try itself, after it has been settled. It changes nothing on the island and he is not told of it.
 import { look } from './ropes.js';
+import { sized } from './flint.js';
 import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
 const KEEP = 12, BIG = 1800;
@@ -49,7 +50,7 @@ export const saysBefore = (intent) => { const s = mine(String(intent || '').trim
 // he says only what can be said in his own voice: a sentence that has him in it as "he" is left out, and not turned about
 export const saysAfter = (what) => { const l = String(what || '').split(/(?<=[.!?])\s+/).filter((x) => x.length > 6 && !/\b(he|he'd|he's|mizzle)\b/i.test(x)); return l.length ? cap(fits(mine(l.length > 1 && l[0].length < 60 ? `${l[0]} ${l[1]}` : l[0]), 170)) : null; };
 // a thing as it was at that moment, with its own drawing if that is not too much to keep
-export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = { v: 3, parts: p }; } if (JSON.stringify(o).length > BIG) delete o.model; return o; }
+export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = sized(i, { v: 3, parts: p }); } if (JSON.stringify(o).length > BIG) delete o.model; return o; }
 // which of them is worked, and which he works it with
 export function handsOf(intent, items, on, act = '', other = false) {
   const bow = items.find((x) => /\bbow\b/i.test(x.name || '')), rest = items.filter((x) => x !== bow);

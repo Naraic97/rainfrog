@@ -9,6 +9,7 @@ import * as minerals from './minerals.js';
 import { already } from './remember.js';
 import { TRAITS, cleanTraits, traitsOf } from './props.js';
 import * as weathering from './weathering.js';
+import * as flint from './flint.js';
 
 export const TRY_EVERY_MS = 8 * 60_000;
 export const MAX_TRY_ITEMS = 5; // a cord on a bent stick, two bits of wood and something soft is four
@@ -200,7 +201,10 @@ const LIVES = [
   { re: /\bfeathers?\b/i, n: 5, hit: false, tired: 'Its edges have come apart and will not close again.', end: 'There was nothing left but the shaft.', left: { name: 'a bare feather shaft', note: 'Stiff, light and hollow at one end.', traits: ['light', 'hollow', 'stiff', 'small'] } },
   { re: /\b(leather|hide|rawhide|skin)\b/i, n: 12, hit: false, tired: 'It is worn thin in the middle.', end: 'It tore across where it was thin.', left: { name: 'a few small bits of skin', note: 'Too small to cover anything.', traits: ['tough', 'small'] } },
 ];
-export const lifeOf = (it) => (it.tip || it.fletch || it.brew || it.fungus || it.art || KEPT.test(it.name || '') ? null : LIVES.find((l) => l.re.test(it.name || '')) || null);
+// a tool made all of flint has more in it than a flake, and a flake has as much as its size
+const stoneLife = (it) => { const L = LIVES[0], n = flint.usesOf(it); return n === L.n ? L : { ...L, n }; };
+export const lifeOf = (it) => (it.tip || it.fletch || it.art || !flint.isPiece(it) ? plainLife(it) : stoneLife(it));
+const plainLife = (it) => (it.tip || it.fletch || it.brew || it.fungus || it.art || KEPT.test(it.name || '') ? null : LIVES.find((l) => l.re.test(it.name || '')) || null);
 export function applyTry(m, req, items, verdict, now) {
   let pack = (m.pack || []).map((p) => ({ ...p }));
   let packNext = m.packNext || 1;
@@ -208,12 +212,17 @@ export function applyTry(m, req, items, verdict, now) {
   pack = pack.map((p) => (verdict.worn.includes(p.id) || (items.some((i) => i.id === p.id) && !verdict.usedUp.includes(p.id)) ? { ...p, lastUsedAt: now, ...(verdict.worn.includes(p.id) ? { worn: (p.worn || 0) + 1 } : {}) } : p));
   // nothing lasts for ever: what is struck, pulled about or cut gives out in the end, and leaves what such a thing leaves
   const gone = []; pack = pack.map((p) => { const L = !(items || []).some((i) => i.id === p.id) ? null : lifeOf(p); if (!L) return p; const struck = !verdict.worn.includes(p.id) && L.hit && HIT.test(req.intent) ? 1 : 0, worn = (p.worn || 0) + struck; if (worn >= L.n) { gone.push(L.end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...(p.wood ? { wood: p.wood } : {}), ...L.left }; } const tired = worn >= Math.ceil(L.n * 0.6) && !(p.note || '').startsWith(L.tired); return struck || tired ? { ...p, worn, ...(tired ? { note: `${L.tired} ${p.note || ''}`.trim().slice(0, 240) } : {}) } : p; });
+  // a lump he knocked pieces off is smaller by them, and once there is too little to strike it is only chips
+  const lump = pack.find((p) => (items || []).some((i) => i.id === p.id) && flint.isFlint(p)) || (items || []).find((i) => flint.isFlint(i)), off = (verdict.items || []).filter((x) => !lump ? false : flint.isFlint(x) && HIT.test(req.intent) || flint.isPiece(x) || flint.isChips(x));
+  if (off.length) pack = pack.flatMap((p) => { if (p.id !== lump.id) return [p]; const q = { ...p, strikes: (p.strikes || 0) + 1 }; if (flint.spentOf(q) < flint.STRIKES) return [q]; gone.push('There was not enough left of the flint to strike again.'); return []; });
+  pack = pack.map((p) => { if (!flint.isFlint(p) || flint.spentOf(p) < flint.STRIKES || !(items || []).some((i) => i.id === p.id)) return p; gone.push(LIVES[0].end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...LIVES[0].left }; });
+  const cutFor = (it) => (it.cut ? { cut: it.cut, ...(it.worn ? { worn: it.worn } : {}) } : !lump || !off.length ? {} : flint.isFlint(it) ? { strikes: Math.min(flint.STRIKES - 1, flint.spentOf(lump) + 2) } : flint.isPiece(it) ? { cut: flint.flakeFrom(lump) } : flint.isChips(it) ? { chips: 3 } : {});
   if (gone.length) verdict = { ...verdict, what: `${verdict.what} ${gone.join(' ')}` };
   const made = [];
   for (const it0 of verdict.items) {
     const it = softenClay({ ...it0, traits: it0.traits || [] }, items, `${req.intent} ${verdict.what}`); // some of what is settled by the island itself says nothing of how it feels
     if (pack.length >= roomOf({ pack })) break;
-    const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
+    const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true, ...cutFor({ ...it, cut: it0.cut, worn: it0.worn }) };
     { const w = [...new Set((items || []).map((i) => i.wood).filter(Boolean))]; if (it0.wood) item.wood = it0.wood; else if (w.length === 1 && !/\b(ash(?:es)?|charcoal|powder)\b/i.test(item.name)) item.wood = w[0]; }
     { const lots = (items || []).filter((i) => Array.isArray(i.woods) && verdict.usedUp.includes(i.id)); if (lots.length === 1 && /\bsticks\b/i.test(item.name) && !/\b(small|short|split|handful)\b/i.test(item.name)) item.woods = lots[0].woods; } // two sticks tied together are still the two they were
     // it is as wet or dry as what went into it

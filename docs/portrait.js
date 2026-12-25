@@ -34,7 +34,7 @@ export function portrait(id, get) {
       if (body) stage.remove(body.g); body = null; if (id === 'quill') body = quillBody(); else if (id === 'visitor:heron') body = heronBody(); else if (BODY[id]) body = BODY[id](); else { const g = get && get(id); if (!g) return null; const M = id === 'frog' ? mirrorOf(g, () => (window.rfHolds ? window.rfHolds() : [])) : null, c = M ? M.g : g.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; if (M) M.follow();
         body = { g: c, tick(t) { if (M && !M.follow()) { again = get; return; } c.position.y = Math.abs(Math.sin(t * 1.6)) * 0.012; } }; }
       if (who !== id) turn = 0.45; who = id; stage.add(body.g); const box = new THREE.Box3(); body.g.updateMatrixWorld(true); body.g.traverse((o) => { if (o.isMesh && o.visible && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (!o.isInstancedMesh) box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
-      const h = Math.max(0.2, box.max.y), w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, h * 1.1), d = w * 2.75; cam.position.set(0, h * 0.62 + w * 0.42, d); cam.lookAt(0, h * 0.43, 0); stage.getObjectByName('floor').scale.setScalar(w * 0.62);
+      const all = body.g.userData.whole || 0, h = Math.max(0.2, all * 0.5, box.max.y), w = Math.max(all, box.max.x - box.min.x, box.max.z - box.min.z, h * 1.1), d = w * 2.75; cam.position.set(0, h * 0.62 + w * 0.42, d); cam.lookAt(0, h * 0.43, 0); stage.getObjectByName('floor').scale.setScalar(w * 0.62);
     }
     if (!live) { live = true; requestAnimationFrame(draw); } return canvas;
   } catch { return null; }

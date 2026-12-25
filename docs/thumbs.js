@@ -11,9 +11,9 @@ function begin() {
   stage.add(new THREE.HemisphereLight(0xfffbee, 0x8a7a5a, 2.1)); const s = new THREE.DirectionalLight(0xfff1d6, 2.3); s.position.set(2, 4, 4); stage.add(s); const b = new THREE.DirectionalLight(0xbfd4ff, 0.8); b.position.set(-3, 2, -3); stage.add(b);
 }
 const bodyFor = (o) => (o.creature ? (o.creature === 'quill' ? quillBody() : o.creature === 'heron' ? heronBody() : BODY[o.creature]()).g : (o.model && (o.model.parts || o.model.rope || o.model.pot || o.model.bit)) && o.kind !== 'build' || o.name && !o.madeAt ? buildModel(THREE, o.model, 1, o.name || '') : o.madeAt ? bodyOf(o) : lumpOf(o));
-const keyOf = (o) => o.creature ? `c|${o.creature}` : `${o.name}|${o.kind || ''}|${o.stage || ''}|${o.model ? JSON.stringify(o.model).length : o.id}|${o.fired ? 1 : 0}`;
+const keyOf = (o) => o.creature ? `c|${o.creature}` : `${o.model && o.model.big ? `${o.model.big},${o.model.n || 0}` : ''}${o.model && (o.model.parts || []).some((p) => p.shape === 'chip') ? JSON.stringify(o.model.parts.filter((p) => p.shape === 'chip')) : ''}|${o.name}|${o.kind || ''}|${o.stage || ''}|${o.model ? JSON.stringify(o.model).length : o.id}|${o.fired ? 1 : 0}`;
 function shoot(o) {
-  if (!R) begin(); const g = bodyFor(o); if (!g) return null; g.rotation.y = 0.5; stage.add(g); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), mid = box.getCenter(new THREE.Vector3()), r = Math.max(0.05, box.getSize(new THREE.Vector3()).length() / 2), d = (r / Math.sin((13 * Math.PI) / 180)) * 1.02;
+  if (!R) begin(); const g = bodyFor(o); if (!g) return null; g.rotation.y = 0.5; stage.add(g); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), mid = box.getCenter(new THREE.Vector3()), r = Math.max(g.userData.whole ? g.userData.whole * 0.62 : 0.05, box.getSize(new THREE.Vector3()).length() / 2), d = (r / Math.sin((13 * Math.PI) / 180)) * 1.02;
   cam.position.set(mid.x, mid.y + d * 0.42, mid.z + d * 0.91); cam.lookAt(mid); R.render(stage, cam); const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(R.domElement, 0, 0); stage.remove(g); return c;
 }
 // what can be seen is drawn first, however far down the page it is

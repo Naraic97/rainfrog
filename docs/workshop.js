@@ -76,7 +76,7 @@ export function makeWorkshop(THREE, scene) {
   const sizeOf = (it) => { const n = it.name || '', long = /\b(sticks?|branch(?:es)?|rods?|poles?|canes?|reeds?|withies|vines?|stems?|spear|bow)\b/i.test(n) && !/\b(small|short|split|drum)\b/i.test(n), tiny = /\b(seeds?|pips?|beads?|berr(?:y|ies)|nuts?|feather|leaf|tooth|shell)\b/i.test(n); return it.where === 'shelf' ? (long ? 0.4 : tiny ? 0.2 : 0.29) : it.where === 'offered' ? (long ? 0.86 : tiny ? 0.24 : 0.5) : long ? 0.6 : tiny ? 0.2 : 0.36; };
   let sig = '';
   function setItems(items) {
-    const s = items.map((i) => i.id + i.where + (i.model ? (i.model.rope || i.model.pot || i.model.lump || i.model.bit ? JSON.stringify(i.model.rope || i.model.pot || i.model.lump || i.model.bit) : `m${(i.model.parts || []).length}`) : '')).join('|');
+    const s = items.map((i) => i.id + i.where + (i.model ? (i.model.rope || i.model.pot || i.model.lump || i.model.bit ? JSON.stringify(i.model.rope || i.model.pot || i.model.lump || i.model.bit) : `m${(i.model.parts || []).length},${i.model.big || ''}${i.model.n || ''}${(i.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0])}`) : '')).join('|');
     if (s === sig) return; sig = s;
     shown.clear();
     for (const g of [hut, tableG]) for (const c of [...g.children]) if (c.userData.item) g.remove(c);

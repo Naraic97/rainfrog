@@ -61,6 +61,8 @@ function artInfo(id, L) {
   const a = (L.art || []).find((x) => x.id === id); if (!a) return { title: 'A picture', now: ['It has faded away.'], rows: [], single: true };
   return { title: a.title ? `“${a.title}”` : 'A picture', art: a, now: [a.mine || a.what || '', a.with ? `Made with ${Array.isArray(a.with) ? a.with.join(' and ') : a.with}.` : '', a.fade > 0.25 ? 'It is fading.' : ''].filter(Boolean), rows: a.at || a.t ? [[a.at || a.t, `made it ${{ wall: 'on the wall of his burrow', ground: 'on the ground' }[a.on] || 'on something of his'}`]] : [], single: true };
 }
+// a piece of flint is drawn again once it has got smaller
+const sizeSig = (m) => (!m ? '' : `${m.big ? `:${m.big},${m.n || 0}` : ''}${(m.parts || []).filter((p) => p.shape === 'chip').map((p) => `:${p.size}`).join('')}`);
 // what is in a place, each a button that opens it
 const atWork = (L, where) => ((L.workshop && L.workshop.items) || []).filter((i) => i.where === where).map((i) => [`item:${i.id}`, i.name]);
 const insideOf = (id, L) => (id === 'nook' ? (L.out || []).filter((o) => /bookcase/.test(o.place || '')).map((o) => [`item:${o.id}`, o.name]) : id === 'shrine' ? atWork(L, 'offered') : id !== 'burrow' ? [] : [...(L.out || []).filter((o) => o.home).map((o) => [`item:${o.id}`, o.name]), ...(L.creations || []).filter((c) => life.inHome(c)).map((c) => [`thing:${c.id}`, c.name || c.kind]), ...(L.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => [`art:${a.id}`, a.title ? `picture: ${a.title}` : 'a picture'])]);
@@ -206,7 +208,7 @@ function draw() {
     const t = targetInfo(mode);
     body.append(el('h3', '', t.title));
     if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
-    if (t.model) { const c = portrait(`it:${t.model.key}:${((t.model.model && t.model.model.parts) || []).length}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) : ''}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
+    if (t.model) { const c = portrait(`it:${t.model.key}:${((t.model.model && t.model.model.parts) || []).length}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) : ''}${sizeSig(t.model.model)}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
     if (t.grown) { const c = portrait(`it:plant-${t.grown}`, () => growing(t.grown)); if (c) body.append(c); }
     for (const [k, v] of t.facts || []) body.append(row(k, cap(v)));
     for (const n of t.now) body.append(el('p', 'big', n));
