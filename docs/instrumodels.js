@@ -1,6 +1,6 @@
 // What his instruments look like, each built the way the real thing is: turned pots with a mouth and a hole in the side, tubes with finger holes, a skin laced down over
 // a rim. Drawn from what kind of thing it is, what it is made of and how many holes, strings or stones it has. The frog cannot change this file.
-import { hash } from './music.js?v=20261221zzzzzzzzzv';
+import { hash } from './music.js?v=20261221zzzzzzzzzw';
 const TAU = Math.PI * 2, COL = { clay: 0xa9714f, fired: 0x9a5238, wood: 0x8b6442, bone: 0xe4d8bd, stone: 0x8b8b84, shell: 0xdcc3a6, reed: 0xb9a062, metal: 0xb08a4a, skin: 0xd8c39b, cord: 0xc2ab77, dark: 0x1d1512 };
 export function buildInstrument(THREE, s) {
   const g = new THREE.Group(), seed = (s.tune || 1) + 3, rnd = (k) => (hash(`${seed}:${k}`) % 1000) / 1000, z = s.size || 1, mats = new Map();

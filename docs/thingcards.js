@@ -1,10 +1,10 @@
 // A card for each thing he has: its picture, what it is, and where it is now. Pressing one opens the rest, with the spot on the map. The frog cannot change this file.
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzzv';
-import { targetInfo } from './inspect.js?v=20261221zzzzzzzzzv';
-import { map, svg } from './journey.js?v=20261221zzzzzzzzzv';
-import { everything, wholeName, bare } from './named.js?v=20261221zzzzzzzzzv';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzzw';
+import { targetInfo } from './inspect.js?v=20261221zzzzzzzzzw';
+import { map, svg } from './journey.js?v=20261221zzzzzzzzzw';
+import { everything, wholeName, bare } from './named.js?v=20261221zzzzzzzzzw';
 export { wholeName };
-import * as life from './life.js?v=20261221zzzzzzzzzv';
+import * as life from './life.js?v=20261221zzzzzzzzzw';
 const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, FIRST = 8;
 let open = null; const all = new Set();
 // the thing somebody means by a name, if it is still there
