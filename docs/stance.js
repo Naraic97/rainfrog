@@ -1,6 +1,6 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzb';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzc';
 export const slopeAt = (x, z, s = 0.45) => ({ x: (heightAt(x + s, z) - heightAt(x - s, z)) / (2 * s), z: (heightAt(x, z + s) - heightAt(x, z - s)) / (2 * s) });
 // how far he leans: with a gentle slope most of the way, but on a steep one he keeps himself up and does not go over on his face. The slope his body is tipped to
 export const leanOf = (slope, k = 0.6, most = 0.55) => { const s = Math.hypot(slope.x, slope.z), q = s > 1e-4 ? (most * Math.tanh((k * s) / most)) / s : k; return { x: slope.x * q, z: slope.z * q }; };
