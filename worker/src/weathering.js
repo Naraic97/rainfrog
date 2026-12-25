@@ -213,12 +213,15 @@ export function traitsNow(item) {
   const c = conditionOf(item);
   return cleanTraits([...c.add, ...traitsOf(item).filter((t) => !c.drop.includes(t))]);
 }
+// "green" said of something that grew means it is fresh, and stops being so as it dries. Said of a book, a stone or a ball it is only its colour, and stays
+const GREW = new Set(['wood', 'grass', 'bark', 'shavings', 'withy', 'gourd', 'flower', 'seed', 'food', 'fibre', 'moss', 'cord']);
+export const justColour = (name) => !GREW.has(kindOf(name).id);
 // a name that says "wet" or "dried" is only right while it is so
 export function nameNow(name, key) {
-  const n = String(name || '');
+  const n = String(name || ''); if (/\bbook called\b/i.test(n)) return n; // a title is not a word about the weather
   const wrong = ['dry', 'threads', 'firm'].includes(key) ? /\b(soft,? wet|wet|soaked|sodden|damp|fresh|green|soft)\s+(?=\w)|\s*\(fresh\)/gi : ['soaked', 'wet', 'slumped', 'soft', 'swollen'].includes(key) ? /\b(dried|dry|cured|stiff)\s+(?=\w)/gi : null;
   if (!wrong || !wrong.test(n)) return n;
-  return n.replace(wrong, '').replace(/\s+/g, ' ').trim() || n;
+  return n.replace(wrong, (x) => (/^green/i.test(x) && justColour(n) ? x : '')).replace(/\s+/g, ' ').trim() || n;
 }
 // changes worth noticing (plain damp and drying surfaces are not)
 const WORTH = new Set(['rooted', 'slumped', 'dry', 'soaked', 'loosened', 'threads', 'rotten', 'sprouted', 'rusted', 'frozen', 'swollen', 'firm', 'soft', 'wet']);

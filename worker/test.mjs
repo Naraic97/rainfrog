@@ -4841,6 +4841,13 @@ test('what came of a try is kept to its end, and the ones that were cut off are 
     for (const how of ['to pull the green ribbon', 'I want to see what is inside it', 'to unwrap the paper']) { const o = await go(m0, ['p1'], how); assert.deepEqual(names(o.pack), names(PR.inside())); assert.ok(o.pack.every((i) => i.src.by === 'you' && !i.made)); }
     const crowd = Array.from({ length: 7 }, (_, i) => ({ id: `p${i + 10}`, name: `thing ${i}`, note: '', at: 1, uses: 0 })), c = await go(mind0({ pack: [...crowd, parcel()] }), ['p1'], 'to open it'); assert.deepEqual(names([...c.pack, ...c.out]).slice(7), names(PR.inside()), 'what he cannot carry lies beside him'); assert.equal(new Set([...c.pack, ...c.out].map((i) => i.id)).size, 11);
   });
+  test('the ball and the books keep their names and all that is written of them as they dry or get wet', async () => {
+    const R = await import('./src/ropes.js'), W = await import('./src/weathering.js'), things = PR.inside().filter(PR.keepsake); assert.equal(things.length, 3);
+    for (const wet of [1, 8, 30, 60, 95]) for (const i of things) { const now = { ...i, wet }; assert.equal(W.nameNow(i.name, W.conditionOf(now).key), i.name, `${i.name} at ${wet}`); if (wet < 50) assert.equal(R.noteNow(now), i.note); }
+    let m = { ...mind0(), presentAt: XMAS, weatheredAt: XMAS, weather: { kind: 'clear', tempC: 6 }, pack: things.map((i, k) => ({ id: `p${k}`, ...i, wet: 40, at: XMAS })) }; for (let h = 1; h < 60; h++) m = W.weatherAll(m, m.weather, XMAS + h * 3600_000, null); assert.deepEqual(m.pack.map((i) => i.name), things.map((i) => i.name));
+    // what grew is still only green while it is fresh
+    assert.equal(W.nameNow('a green willow twig', 'dry'), 'a willow twig'); assert.equal(W.nameNow('some green grass', 'dry'), 'some grass'); assert.equal(W.nameNow('a green stone', 'dry'), 'a green stone');
+  });
   test('the specks fly up when the ball is shaken, and it cannot be broken or lost', async () => {
     const m0 = mind0({ pack: [ball()] }), s = await go(m0, ['p2'], 'to turn it upside down'); assert.equal(s.pack[0].shaken, XMAS); assert.match(last(s), /flew up/); assert.ok(brain.publicState(at(1, 2, XMAS), s, XMAS).pack[0].shaken);
     assert.match(last(await go(m0, ['p2'], 'to look into it from close to')), /It is a frog/); const h = await go(m0, ['p2'], 'to smash it with my hands'); assert.equal(h.pack.length, 1); assert.match(last(h), /not a mark/);
