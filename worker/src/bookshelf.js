@@ -45,22 +45,24 @@ export const onCase = (i) => i.place === 'nook' && !!bookIn(i);
 const isIt = (id) => (i) => String((bookIn(i) || {}).id) === String(id), shed = (m) => (m.workshop && m.workshop.items) || [];
 const withHim = (m, id) => (m.pack || []).find(isIt(id)) || shed(m).find((i) => i.where === 'carried' && isIt(id)(i)) || null;
 export const atHand = (m, id) => !!withHim(m, id) || (m.out || []).some((i) => onCase(i) && isIt(id)(i)) || ![...shed(m), ...(m.out || [])].some(isIt(id));
+export const bookTrip = (ids, at, now) => ({ step: { a: 'work', x: at.x, z: at.z, minutes: 1.5, doing: FETCH }, run: { ids: ids.map(String), at: now } });
 const FETCH = 'getting his book to take it to the nook', nook = (s) => !!s && ['use', 'go'].includes(s.a) && s.place === 'nook';
 export function bookStep(sim, m, now) {
   const act = sim.act, seg = act && (act.segs || []).at(-1), run = m.bookRun;
   if (run && now - run.at > 30 * MIN) return { sim, m: { ...m, bookRun: null } };
   if (run && seg && seg.doing === FETCH && now >= seg.start) { // he has got to it: it is with him from now on
-    const lies = (m.out || []).find(isIt(run.id)), kept = shed(m).find(isIt(run.id)), it = lies || kept; if (!it || !m.workshop) return { sim, m: { ...m, bookRun: null } };
+    const [id, ...rest0] = run.ids || [run.id], lies = (m.out || []).find(isIt(id)), kept = shed(m).find(isIt(id)), it = lies || kept, left = rest0.length ? { ...run, ids: rest0 } : null; if (!it || !m.workshop) return left ? bookStep(sim, { ...m, bookRun: left }, now) : { sim, m: { ...m, bookRun: null } };
     const { x, z, y, up, place, home, at2, leftAt, ...rest } = it, n = m.workshop.nextId || 1, mine = { ...rest, where: 'carried', looked: it.looked || 0, ignored: 0, ...(lies ? { id: `o${n}` } : {}) };
-    return { sim, m: { ...m, bookRun: null, out: (m.out || []).filter((i) => i !== lies), workshop: { ...m.workshop, nextId: lies ? n + 1 : n, items: kept && !lies ? shed(m).map((i) => (i === kept ? mine : i)) : [...shed(m), mine] }, events: [...(m.events || []), { t: now, kind: 'make', label: `went and got ${it.name}, to take it to the nook`, text: null }].slice(-400) } };
+    const got = { ...m, bookRun: left, out: (m.out || []).filter((i) => i !== lies), workshop: { ...m.workshop, nextId: lies ? n + 1 : n, items: kept && !lies ? shed(m).map((i) => (i === kept ? mine : i)) : [...shed(m), mine] }, events: [...(m.events || []), { t: now, kind: 'make', label: `went and got ${it.name}, to take it to the nook`, text: null }].slice(-400) }; return left ? bookStep(sim, got, now) : { sim, m: got };
   }
   if (!(sim.abilities || []).includes('library') || run) return { sim, m };
+  { const at = seat(sim); if (at && now >= at.seg.start && now < at.seg.end) for (const b of [...(m.pack || []), ...shed(m).filter((i) => i.where === 'carried')].map(bookIn).filter(Boolean)) m = shelve(m, b.id, now); } // he has brought them, and stands them on the bookcase as he sits down
   const L = m.pendingLookup, asked = L && now - L.at < 3 * H && /^\s*library\s*:/i.test(L.topic || '') ? titled(L.topic) : null; let q = sim.queue || [];
   if (asked && q[0] && q[0].a === 'use' && q[0].place === 'cafe') { q = [{ a: 'use', place: 'nook' }, ...q.slice(1).filter((s) => !nook(s))]; sim = { ...sim, queue: q }; } // a book is read in the nook, and not off the screen
   const s = seat(sim), sits = s && s.act.segs[0].k !== undefined && !(m.browsing && m.browsing.actStart === s.act.start) && now < s.seg.end; if (!sits && !nook(q[0])) return { sim, m };
   const want = asked || wanted(m, now) || unread(m); if (!want || atHand(m, want.id)) return { sim, m };
   const lies = (m.out || []).find(isIt(want.id)), p = life.pose(sim, now), W = life.PLACES.workshop, at = lies ? life.reachFor(lies, p) : { x: W.x, z: W.z }; if (life.ashore(p) !== life.ashore(at)) return { sim, m };
-  const go = { a: 'work', x: at.x, z: at.z, minutes: 1.5, doing: FETCH }, m2 = { ...m, bookRun: { id: want.id, at: now } };
+  const { step: go, run: bookRun } = bookTrip([want.id], at, now), m2 = { ...m, bookRun };
   if (!sits) return { sim: { ...sim, queue: [go, ...q].slice(0, 8) }, m: m2 };
   const r = sim.recent || [], k = r.lastIndexOf('use:nook'); return { sim: { ...sim, act: null, pos: { x: p.x, z: p.z }, recent: r.filter((_, i) => i !== k), queue: [go, { a: 'use', place: 'nook' }, ...q].slice(0, 8) }, m: m2 };
 }

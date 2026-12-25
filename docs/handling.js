@@ -7,6 +7,7 @@ const ease = (v) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 -
 export function handlingAt(h, p, done) {
   const none = { carry: 0, stoop: 0, up: 0, show: false, hide: false, done: false };
   if (!h || done || p.sleeping) return none;
+  if (['readbook', 'type', 'sleep', 'nap'].includes(p.mode)) return { ...none, hide: h.act !== 'pick', ground: h.act === 'pick' }; // his hands are full, or resting: it is put away until he gets up to see to it
   const here = p.use === 'work' && p.hold === h.id, u = here ? p.u : -1, down = here ? ease((u - 0.38) / 0.2) * (1 - ease((u - 0.68) / 0.2)) : 0, high = (h.up || 0) > 1.2;
   const pose = { stoop: high ? 0 : down, up: high ? down : 0 };
   if (h.act === 'pick') { const got = ease((u - 0.58) / 0.16); return { ...none, ...pose, carry: here ? Math.max(down * 0.6, got * (1 - ease((u - 0.9) / 0.1))) : 0, show: here && u > 0.5 && u < 0.97, k: got, hide: false, ground: !here || u <= 0.5, done: here && u >= 0.97 }; }
