@@ -88,7 +88,7 @@ function boxOf(p) {
   const [x, y, z] = p.size;
   let h, c = [0, 0, 0];
   if (['box', 'sheet', 'chip', 'bent'].includes(p.shape)) h = [x / 2, y / 2, z / 2];
-  else if (p.shape === 'sphere') h = [x / 2, x / 2, x / 2];
+  else if (p.shape === 'sphere') h = p.oval ? [x / 2, y / 2, z / 2] : [x / 2, x / 2, x / 2];
   else if (p.shape === 'dome') { h = [x / 2, y / 2, x / 2]; c = [0, y / 2, 0]; }
   else if (p.shape === 'torus') { const t = Math.max(0.01, y / 5); h = [x / 2 + t, x / 2 + t, t]; }
   else { const r = Math.max(x, z) / 2; h = [r, y / 2, r]; }
@@ -190,14 +190,14 @@ function cleanWith(json, lim, allowed) {
       color: typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#8f8f86',
       metal: num(p.metal, 0, 1, 0.1),
       glow: p.glow === true, ...(p.liq ? { liq: num(p.liq, 0, 1, 0.5) } : {}),
-      seg: Math.round(num(p.seg, 3, 24, 0)) || 0,
+      seg: Math.round(num(p.seg, 3, 24, 0)) || 0, ...(p.oval === true && p.shape === 'sphere' ? { oval: true } : {}), // oval: a round that is flatter one way than another
       ...(lim.is && typeof p.is === 'string' ? { is: p.is.slice(0, 30) } : {}),
       ...(typeof p.mat === 'string' && MATERIALS[p.mat] ? { mat: p.mat } : {}),
     });
   }
   if (allowed) out = applyMaterials(out, allowed);
   if (out.length && lim.settle) out = settleParts(out);
-  return out.length ? { v: MODEL_VERSION, ...(json.open === true ? { open: true } : {}), parts: out } : null;
+  return out.length ? { v: MODEL_VERSION, ...(json.open === true ? { open: true } : {}), ...(json.wide > 0 ? { wide: num(json.wide, 0.12, 1.4, 0.62) } : {}), parts: out } : null;
 }
 export const cleanModel = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : json && json.pot && cleanPot(json.pot) ? { v: MODEL_VERSION, pot: cleanPot(json.pot), parts: [] } : json && json.bit && cleanBit(json.bit) ? { v: MODEL_VERSION, bit: cleanBit(json.bit), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
 // a little building is bigger than an object: about 2.4 across and 2.4 tall, made at real size, grown a few parts at a time
@@ -241,6 +241,7 @@ function partsGroup(THREE, model, name = '', laid = false) {
     const mat = p.glow ? new THREE.MeshBasicMaterial({ color: p.color }) : new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.75 - p.metal * 0.4, metalness: p.metal });
     const m = new THREE.Mesh(geo, mat);
     if (p.shape === 'dome') m.scale.y = y / Math.max(0.001, x / 2);
+    if (p.oval && p.shape === 'sphere') m.scale.set(1, y / x, z / x); // a flattened or drawn-out round
     m.position.set(...p.pos);
     m.rotation.set(...(p.rot || [0, 0, 0]));
     g.add(m);

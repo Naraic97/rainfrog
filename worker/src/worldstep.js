@@ -56,6 +56,7 @@ import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
+import { shoreStep, turtleStep } from './tides.js';
 import { bookStep } from './bookshelf.js';
 import { friendStep } from './friends.js';
 import { companyStep } from './company.js';
@@ -80,6 +81,7 @@ export const SYSTEMS = [
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
+  ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
   ['bugs', (sim, m, now) => bugStep(sim, m, now)],
   ['hands', (sim, m, now) => handsStep(sim, m, now)],
   ['trees', (sim, m, now) => growStep(m, now)],
@@ -130,6 +132,7 @@ export const SYSTEMS = [
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
   ['friends', (sim, m, now, o) => friendStep(sim, m, now, o.rnd)],
   ['stray', (sim, m, now, o) => strayStep(sim, m, now, o.rnd)],
+  ['turtle', (sim, m, now, o) => turtleStep(sim, m, now, o.rnd)],
   ['company', (sim, m, now) => companyStep(sim, m, now)],
   ['hearing', (sim, m, now) => hearStep(sim, m, now)],
   ['let go', (sim, m) => letGo(sim, letGoNone(m))],

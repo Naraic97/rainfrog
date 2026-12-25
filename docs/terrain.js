@@ -1,6 +1,6 @@
 // The shape of the island's ground. Pure maths, shared by the page, the Worker and the frog's own scenery,
 // so everything that sits on the ground agrees about how high the ground is.
-import { PLACES, CAFE, ISLE } from './life.js?v=20261221zzzzzzzzzb';
+import { PLACES, CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzb';
 
 export const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -46,7 +46,21 @@ function rawHeight(x, z) {
 
 // the hill he looks out from: part of the ground, so he goes over it and not through it
 const knoll = (x, z) => 1.35 * (1 - smooth(0.3, 3.2, Math.hypot(x - KNOLL.x, z - KNOLL.z)));
-export const heightAt = (x, z) => (x > 45 ? isleHeight(x, z) : withSand(x, z, plainHeight(x, z) + knoll(x, z)));
+export const bareHeight = (x, z) => (x > 45 ? isleHeight(x, z) : withSand(x, z, plainHeight(x, z) + knoll(x, z)));
+export const heightAt = (x, z) => { const h = bareHeight(x, z); if (x < 18 || x > 25 || z > -3 || z < -11) return h; const r = rockAt(x, z); return r === null ? h : inHollow(x, z) ? r : Math.max(h, r); };
+const inHollow = (x, z, m = 1.12) => ROCK_POOLS.some((p) => Math.hypot(x - p.x, z - p.z) < p.r * m);
+export const underRock = (x, z) => { const h = bareHeight(x, z); return inHollow(x, z, 1.5) ? Math.min(h, -0.78) : h; }; // the sand as it is drawn: it has to lie deeper than the bottom of the hollows
+// the back of dark rock at the end of the beach that faces the stony shore. It is under the sea when the tide is in, and there are three hollows in it that keep their water when it goes out
+const RA = Math.atan2(PLACES.sands.z, PLACES.sands.x) + 0.18, RR = 22.75;
+export const ROCKS = { x: Math.cos(RA) * RR, z: Math.sin(RA) * RR, ux: Math.cos(RA), uz: Math.sin(RA), out: 1.25, along: 2.3, top: -0.28 };
+const rockPt = (a, o) => ({ x: ROCKS.x - ROCKS.uz * a + ROCKS.ux * o, z: ROCKS.z + ROCKS.ux * a + ROCKS.uz * o }); // a: along the shore, o: out to sea
+export const ROCK_POOLS = [[-1.05, 0.15, 0.56], [0.25, -0.2, 0.5], [1.3, 0.2, 0.46]].map(([a, o, r]) => ({ ...rockPt(a, o), r, y: -0.37 }));
+export function rockAt(x, z) {
+  const dx = x - ROCKS.x, dz = z - ROCKS.z, a = -dx * ROCKS.uz + dz * ROCKS.ux, o = dx * ROCKS.ux + dz * ROCKS.uz, d = Math.hypot(a / ROCKS.along, o / ROCKS.out) + 0.09 * Math.sin(a * 3.1 + o * 1.3) + 0.05 * Math.sin(a * 7.3 - o * 5.1); if (d > 1.12) return null;
+  let h = ROCKS.top + 0.035 * Math.sin(a * 4.3 + 1) * Math.cos(o * 5.2) + 0.018 * Math.sin(a * 11 + o * 9) - 0.42 * smooth(0.72, 1.12, d);
+  for (const p of ROCK_POOLS) { const q = Math.hypot(x - p.x, z - p.z) * (1 + 0.1 * Math.sin(Math.atan2(z - p.z, x - p.x) * 3 + p.r * 40)); h = h * smooth(p.r * 0.45, p.r * 1.12, q) + (p.y - 0.17) * (1 - smooth(p.r * 0.45, p.r * 1.12, q)); }
+  return h;
+}
 // the beach: one long gentle slope of sand down into the sea, laid over the ground that was there, with low humps along the back of it
 export const SANDS = { x: PLACES.sands.x, z: PLACES.sands.z, r: 5.4 };
 export const sandy = (x, z) => 1 - smooth(SANDS.r - 1.2, SANDS.r + 1.8, Math.hypot(x - SANDS.x, z - SANDS.z) + 0.35 * Math.sin(x * 0.9 - z * 0.7));
@@ -120,6 +134,7 @@ const BUILT = [['workshop', 2.1, 1.45, 1.15], ['shrine', 0.9, 0.8, 0.55], ['radi
   .map(([id, d, w, h]) => { const P = PLACES[id], r = Math.hypot(P.x, P.z) || 1; return { ...out(P, d), ux: P.x / r, uz: P.z / r, w, h }; });
 export const underBuilding = (x, z, pad = 0) => (x < 4 && z > -3 && streamAt(x, z).d < 0.7 + pad) || BUILT.some((b) => { const dx = x - b.x, dz = z - b.z; return b.h === undefined ? Math.hypot(dx, dz) < b.w + pad : Math.abs(dx * b.uz - dz * b.ux) < b.w + pad && Math.abs(dx * b.ux + dz * b.uz) < b.h + pad; });
 export const SEA_Y = -0.42;
+export const seaAt = (t) => SEA_Y - 0.04 + 0.2 * tideAt(t); // how high the sea stands just now
 export const MARSH_POOLS = [[-2.6, -1.2, 1.25], [2.4, -1.7, 0.95], [-1.5, 2.1, 1.05], [2.9, 1.5, 1.35], [-4.6, 0.9, 0.8], [0.4, -3.6, 0.8]].map(([x, z, r]) => ({ x: PLACES.marsh.x + x, z: PLACES.marsh.z + z, r }));
 export const inWater = (x, z) => Math.hypot(x - POND.x, z - POND.z) < POND.r - 0.35 && heightAt(x, z) < WATER_Y + 0.05;
 export const nearWater = (x, z, m = 1.2) => Math.hypot(x - POND.x, z - POND.z) < POND.r + m;

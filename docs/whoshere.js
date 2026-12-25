@@ -24,7 +24,7 @@ export function whoIsHere(live, now) {
 }
 // goes back to the island, with the view on whoever was pressed
 const go = (who) => { const open = document.getElementById('open'), panel = document.getElementById('journal'); if (panel && panel.classList.contains('open') && open) open.click(); window.dispatchEvent(new CustomEvent('rf-follow', { detail: who })); };
-const COLOUR = { frog: '#b98a55', quill: '#6b4a33', owl: '#f0ead8', robin: '#c2502e', mouse: '#8d857a', moth: '#cbb98f', toad: '#6f6a35', snail: '#c79a62', beetle: '#1d1d22', crab: '#5f7a4a', heron: '#8fa3b0', hedgehog: '#6b4a33' };
+const COLOUR = { frog: '#b98a55', quill: '#6b4a33', owl: '#f0ead8', robin: '#c2502e', mouse: '#8d857a', moth: '#cbb98f', toad: '#6f6a35', snail: '#c79a62', beetle: '#1d1d22', crab: '#5f7a4a', turtle: '#3c4a55', terrapin: '#4c4a2c', heron: '#8fa3b0', hedgehog: '#6b4a33' };
 // everybody drawn on the map where they really are, with a name beside each that keeps clear of the others
 function people(s, here) {
   for (const g of [...s.querySelectorAll('.who')]) g.remove(); const taken = [...s.querySelectorAll('text')].map((t) => [Number(t.getAttribute('x')), Number(t.getAttribute('y')), t.textContent.length * 0.9]);

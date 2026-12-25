@@ -1,6 +1,6 @@
 // What lives in the water: how each looks (the same shapes in the water, in a trap and in his hands), and drawing them where they live. Only drawing.
 // The frog cannot change this file.
-import { POND, WATER_Y, STREAM, heightAt, SEA_Y } from './terrain.js?v=20261221zzzzzzzzzb';
+import { POND, WATER_Y, STREAM, heightAt, seaAt } from './terrain.js?v=20261221zzzzzzzzzb';
 import { buildModel } from './shapes.js?v=20261221zzzzzzzzzb';
 import { PLACES } from './life.js?v=20261221zzzzzzzzzb';
 const S = (shape, size, pos, color, rot = [0, 0, 0], extra = {}) => ({ shape, size, pos, rot, color, metal: 0, glow: false, seg: 0, ...extra });
@@ -22,7 +22,7 @@ export function makeFish(THREE, scene) {
   const at = (i) => { const p = STREAM[Math.min(STREAM.length - 1, Math.round(STREAM.length * i))]; return p; };
   return {
     // live: how many of each there are, and how high the stream is
-    update(t, live, frog) {
+    update(t, live, frog, now = Date.now()) {
       const L = live || {}, near = (x, z, r) => frog && Math.hypot(frog.x - x, frog.z - z) < r;
       const dt = last === null ? 0.016 : Math.max(0, Math.min(0.1, t - last)); last = t;
       // a small shoal that is always on its way somewhere: a few quick strokes, a glide, a turn. When he comes near they are off, every one its own way
@@ -40,7 +40,7 @@ export function makeFish(THREE, scene) {
       });
       const n = [(L.shrimps ?? 0) > 0, (L.shrimps ?? 0) > 3, (L.crayfish ?? 0) > 0, (L.crayfish ?? 0) > 1], flow = (L.level ?? 0) > 0.06;
       run.forEach((g, i) => { g.visible = flow && n[i]; if (!g.visible) return; const p = at([0.42, 0.55, 0.48, 0.62][i]), dart = Math.max(0, Math.sin(t * 0.37 + i * 2.1) - 0.86) * 4; g.position.set(p.x + Math.cos(i * 2.4) * 0.22 + dart * 0.12, heightAt(p.x, p.z) + 0.03, p.z + Math.sin(i * 2.4) * 0.22); g.rotation.y = i * 1.9 + Math.sin(t * 0.4 + i) * 0.3; });
-      sea.forEach((g, i) => { g.visible = (i ? L.prawns : L.crabs) !== 0; const x = PLACES.shore.x - 0.6 + i * 1.3, z = PLACES.shore.z + 1.7 - i * 0.6, w = Math.sin(t * 0.21 + i * 2) * 0.45; g.position.set(x, Math.max(SEA_Y, heightAt(x, z + w)) + 0.02, z + w); g.rotation.y = i ? 0.8 : 0; });
+      sea.forEach((g, i) => { g.visible = (i ? L.prawns : L.crabs) !== 0; const x = PLACES.shore.x - 0.6 + i * 1.3, z = PLACES.shore.z + 1.7 - i * 0.6, w = Math.sin(t * 0.21 + i * 2) * 0.45; g.position.set(x, Math.max(seaAt(now), heightAt(x, z + w)) + 0.02, z + w); g.rotation.y = i ? 0.8 : 0; });
     },
   };
 }

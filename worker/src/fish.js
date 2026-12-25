@@ -76,7 +76,7 @@ export function fishLines(sim, m, now) {
   const p = life.pose(sim, now), w = waterAt(p, m), L = m.pool || fresh(), out = []; if (p.sleeping) return out;
   if (w === 'pond' && L.fish >= 1) out.push('Down in the clear part of the pond some small silver fish are hanging, all pointing the same way. When your shadow moves, so do they.');
   if (w === 'stream') { if (L.shrimps >= 1) out.push('Small curled things flick about between the stones in the running water.'); if (L.crayfish >= 1 && Math.floor(now / 1200_000) % 2) out.push('Two long feelers are sticking out from under one of the bigger stones in the water. They are moving.'); }
-  if (w === 'shore') out.push(`In the pools between the rocks ${[L.prawns >= 1 ? 'clear little things dart backwards when you lean over' : '', L.crabs >= 1 ? 'something green goes sideways under the weed' : ''].filter(Boolean).join(', and ') || 'nothing is moving'}.`);
+  if (w === 'shore' && near(p, life.PLACES.shore) < 6) out.push(`In the pools between the rocks ${[L.prawns >= 1 ? 'clear little things dart backwards when you lean over' : '', L.crabs >= 1 ? 'something green goes sideways under the weed' : ''].filter(Boolean).join(', and ') || 'nothing is moving'}.`);
   for (const i of [...(m.out || []), ...(m.pack || [])]) if (isTrap(i) && (i.caught || []).length && (!Number.isFinite(i.x) || near(i, p) < 4)) out.push(`Something is moving about inside ${i.name} [${i.id}].`);
   return out;
 }

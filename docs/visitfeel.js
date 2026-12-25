@@ -21,9 +21,9 @@ export function watching(o, t) {
 }
 // coming and going: it walks or flies in from a little way off, and looks round before it goes. gives how far off it is (0 there, 1 away), whether it is taking its leave, and how big it is drawn
 export const ARRIVE = 9000, TURN = 5000, AWAY = 9000;
-export function passage(v, now) {
-  const inn = clamp((now - v.start) / ARRIVE), left = v.end - now, out = clamp(1 - left / AWAY);
-  return { off: Math.max(1 - inn, out), going: left < AWAY, leaving: left < AWAY + TURN && left >= AWAY - 3500, size: clamp(Math.min((now - v.start) / 1500, left / 1500)) };
+export function passage(v, now) { // slow: how many times longer it takes over it than most
+  const k = v.slow || 1, inn = clamp((now - v.start) / (ARRIVE * k)), left = v.end - now, out = clamp(1 - left / (AWAY * k));
+  return { off: Math.max(1 - inn, out), going: left < AWAY * k, leaving: left < AWAY * k + TURN && left >= AWAY * k - 3500, size: clamp(Math.min((now - v.start) / 1500, left / 1500)) };
 }
 // what draws Mizzle's own eyes while he is sitting about: the sky just after thunder, the heron, somebody small who has just come or is leaving, and Quill going by. Only when he is not busy with something
 const FREE = new Set(['idle', 'wait', 'think', 'sitbench', 'listen', 'lookout', 'gaze']);
