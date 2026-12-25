@@ -4129,7 +4129,7 @@ test('the sea goes out and comes in, leaves a pool with somebody different in it
   // what it brings: said without its name, drawn whole, and oftener after rough water
   for (const h of WASHED) { assert.doesNotMatch(`${h.name} ${h.note}`, BOSS, h.id); const c = cleanModel({ v: 1, wide: h.wide, parts: h.model }); assert.equal(c.parts.length, h.model.length, h.id); assert.equal(c.wide, h.wide); } assert.ok(new Set(WASHED.map((h) => h.name)).size === WASHED.length && WASHED.length >= 18); assert.ok(chanceOf(8) > chanceOf(0) * 4);
   const run = (sea, days) => { let k = 11, m = { hap: { n: 1, sea }, weather: { windKmh: sea ? 30 : 5 }, lying: [], out: [], events: [] }, n = 0; const got = []; const rnd = () => life.rnd(5, ++k * 60_000, 3); for (let t = low; t < low + days * 86400_000; t += 20 * 60_000) { const sim = { ...life.initialState(t, seed), pos: { x: P.hill.x, z: P.hill.z } }; m = D.shoreStep(sim, m, t, rnd).m; for (const x of m.lying) if (x.at === t) { got.push(x.of); n++; assert.ok(Math.min(Math.hypot(x.x - P.sands.x, x.z - P.sands.z), Math.hypot(x.x - P.shore.x, x.z - P.shore.z)) < 9); } m = { ...m, lying: m.lying.filter((x) => t - x.at < 8 * 3600_000) }; } return { got, n }; };
-  const calm = run(0, 30), rough = run(8, 30); assert.ok(calm.n >= 10 && calm.n <= 50, `calm ${calm.n}`); assert.ok(rough.n > calm.n * 1.8, `rough ${rough.n}`); assert.ok(new Set(rough.got).size >= 14); assert.ok(rough.got.every((x, i) => i === 0 || x !== rough.got[i - 1]), 'never the same twice running');
+  const calm = run(0, 60), rough = run(8, 60); assert.ok(calm.n >= 10 && calm.n <= 30, `calm ${calm.n}`); assert.ok(rough.n > calm.n * 2 && rough.n < 150, `rough ${rough.n} calm ${calm.n}`); assert.ok(new Set(rough.got).size >= 14); assert.ok(rough.got.every((x, i) => i === 0 || x !== rough.got[i - 1]), 'never the same twice running');
   assert.equal(pickWashed({ sea: 8, wind: 30, month: 6 }, {}, WASHED.map((h) => h.id), low, () => 0.5), null);
 });
 
@@ -4154,6 +4154,14 @@ test('the turtle and the terrapin hardly ever come, mostly there is only a track
   // over a hundred days with him asleep up the hill: a few tracks, and never a turtle
   let k = 0, m = { ...m0 }, n = 0, was = null; const rnd = () => life.rnd(9, ++k * 60_000, 4); for (let t = T; t < T + 100 * 86400_000; t += 20 * 60_000) { const o = D.turtleStep(at(t, P.hill), m, t, rnd); assert.ok(!o.sim.stray); m = o.m; const q = m.shore && m.shore.tracks; if (q && q.at !== was) { was = q.at; n++; } if (q && t > q.until) m = { ...m, shore: { ...m.shore, tracks: null } }; } assert.ok(n >= 3 && n <= 16, `tracks ${n}`);
   const seen = D.shoreStep(at(T, P.sands), { ...m0, hap: { n: 1 }, lying: [], out: [], events: [], shore: { tracks: { at: T - 1e6, until: T + 1e8, a: -0.1 } } }, T, () => 0.99); assert.match(seen.m.events.at(-1).label, /nobody at the end of it/); assert.doesNotMatch(D.shoreLines(at(T, P.sands), seen.m, T).join(' '), /turtle/);
+});
+
+test('the card of a place says only what happened there, and Quill goes where he said he would', async () => {
+  const { happenedAt } = await import('../docs/itemwords.js'), { spotOf } = await import('./src/quillife.js'), E = (kind, label, place) => ({ t: 1, kind, label, ...(place ? { place } : {}) });
+  for (const e of [E('skill', 'got better at tortoise under water (level 1)'), E('browse', 'read about Turtle excluder device at the cafe (looked up “wikipedia: Sea turtle breathing underwater”)'), E('learned', 'took from “The Bug Patch”'), E('use', 'soaking in the puddle', 'puddle'), E('weathered', 'went back to a lump, left by the radio: it is wet')]) assert.ok(!happenedAt('bugpatch', e), e.label);
+  for (const e of [E('use', 'eating at the bug patch, pulling small worms out of the wet ground', 'bugpatch'), E('weathered', 'went back to a grey felty lump, left by the bug patch: it is dry')]) assert.ok(happenedAt('bugpatch', e), e.label);
+  assert.ok(happenedAt('cafe', E('use', 'reading a book in the cafe', 'nook'))); assert.ok(happenedAt('cafe', E('browse', 'read about tides'))); assert.ok(!happenedAt('burrow', E('browse', 'read about the burrow of a badger'))); assert.ok(happenedAt('burrow', E('dream', 'dreamed')));
+  assert.equal(spotOf('I will go up the long way to the ridge trees tonight, snuffling through the leaf litter for beetles as I go'), 'ridge'); assert.equal(spotOf('hunt slugs'), 'bugpatch'); assert.equal(spotOf('nose under the trees for beetles'), 'wood');
 });
 
 test('a whisper reaches only Quill, a long trip comes round, and a burnt tree leaves something to find', async () => {
