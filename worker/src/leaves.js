@@ -3,7 +3,7 @@
 // tree, and no more comes until the next autumn. Nobody tells him what they are good for: he is told what he sees lying there, and how it is in his hands.
 import * as life from '../../docs/life.js';
 import { TREES, treeById } from '../../docs/trees.js';
-import { sheds, leafOn, dropping, spread } from '../../docs/leaves.js';
+import { sheds, leafOn, dropping, spread, buds, catkins } from '../../docs/leaves.js';
 import { climate } from './climate.js';
 import { airAt } from './weathering.js';
 const H = 3600_000, D = 24 * H, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r3 = (v) => Math.round(v * 1000) / 1000, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -90,6 +90,9 @@ export function leafLines(sim, m, now) {
   const p = life.pose(sim, now); if (!m.litter || p.sleeping || life.inHome(p) || life.inCafe(p, 0) || life.ashore(p)) return []; const out = [];
   const by = SHED.filter((t) => standing(m, t) && near(t, p) < 4.5).sort((a, b) => near(a, p) - near(b, p)), falling = by.find((t) => dropping(t.kind, now) > 0.004);
   if (falling) out.push(`Leaves are coming down from [${falling.id}], ${dropping(falling.kind, now) > 0.02 ? 'a good many at once whenever the air moves' : 'one or two at a time'}, turning over as they fall.`);
+  const bare = by.find((t) => { const [b] = buds(t.kind, now), [c] = catkins(t.kind, now); return leafOn(t.kind, now) < 0.3 && (c > 0.4 || b > 0.5); });
+  if (bare) { const [c, gold] = catkins(bare.kind, now), [, green] = buds(bare.kind, now);
+    out.push(c > 0.4 ? bare.kind === 'hazel' ? `Long soft ${gold > 0.5 ? 'yellow ' : ''}tails hang from the bare stems of [${bare.id}]${gold > 0.5 ? ', and a dust comes off them when they swing' : ''}.` : `There are small soft ${gold > 0.5 ? 'yellow' : 'silver'} knobs all along the bare twigs of [${bare.id}].` : `The tips of the bare twigs of [${bare.id}] have swollen${green > 0.4 ? ' and are splitting, with green showing in them' : ''}.`); }
   if (snowed(m)) return out;
   for (const t of pilesNear(m, p, 4.5).slice(0, 2)) { const [n, rot] = pileOf(m, t), sog = wetAt(m, t) >= 45;
     out.push(`Under [${t.id}] ${n > 0.7 ? 'dead leaves lie deep, up to your belly in the middle' : n > 0.35 ? 'dead leaves lie thick' : n > 0.14 ? 'a thin layer of dead leaves lies' : 'a few dead leaves lie'}: ${rot > 0.7 ? 'mostly gone to black crumbs, with the bare ribs of leaves in it' : rot > 0.3 ? `${sog ? 'wet, ' : ''}the top ones still whole, and under them dark, soft and falling to bits` : sog ? 'dark with wet, and pressed flat on one another' : 'whole and curled, and they rattle when anything moves in them'}.${leafOn(t.kind, now) < 0.1 && standing(m, t) ? ' The branches over them are bare.' : ''}`); }
