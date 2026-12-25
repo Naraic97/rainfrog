@@ -1,0 +1,30 @@
+name: trial-run
+# A copy of him lives 20 island days at speed. It only reads and writes this branch, and never touches the real one.
+on:
+  push:
+    branches: [long-projects-test]
+    paths: ['trialrun/go']
+permissions:
+  contents: write
+concurrency:
+  group: trial-run
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Live 20 island days
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DAYS: '5'
+          MAX_USD: '6'
+          MAX_MIN: '320'
+        run: |
+          git config user.name "rainfrog trial"
+          git config user.email "trial@users.noreply.github.com"
+          node trialrun/run.mjs
