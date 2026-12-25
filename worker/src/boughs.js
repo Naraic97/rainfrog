@@ -17,6 +17,9 @@ const GIVES = [
   { k: 'hazelnuts', tree: 'hazel', from: 820, to: 1115, ask: /\bnuts?\b/i, name: 'some round brown nuts', note: 'Smooth, with a pale round patch at the end, each in a green frill.', traits: ['small', 'hard', 'round'], got: 'He shook the stems, and some of them dropped.', food: 14, ate: 'He cracked them with a stone, one by one. They were sweet, and he licked the shells.' },
   { k: 'acorns', tree: 'oak', from: 920, to: 115, ask: /\b(acorns?|nuts?|seeds?)\b/i, name: 'some smooth acorns', note: 'Heavy for their size, and shut tight in brown skins. There were cups lying about that they had come out of.', traits: ['small', 'hard', 'round'], got: 'He turned the leaves over under the tree and found some without holes in them.' },
 ];
+// what is on a kind of tree today, for the people who watch
+const SEEN = { needles: 'green needles', limeflower: 'pale yellow flowers', softleaf: 'soft new leaves', beechnuts: 'beech nuts', hazelnuts: 'hazelnuts', acorns: 'acorns' };
+export const givesNow = (kind, now) => GIVES.filter((g) => g.tree === kind && SEEN[g.k] && (!g.from || within(now, g.from, g.to))).map((g) => SEEN[g.k]);
 export const lookOf = (k) => ({ v: 3, parts: [], bit: { k: 'bough', of: k } });
 const PICK = /\b(pick\w*|gather\w*|pull\w*|pluck\w*|take|tak\w*|collect\w*|find\w*|get|strip\w*|nip\w*|look\w* (?:for|under)|search\w*|shake|shak\w*)\b/i, STEEP = /\b(put\w*|drop\w*|steep\w*|soak\w*|boil\w*|brew\w*|stir\w*|add\w*|cook\w*|heat\w*|warm\w*|tea|mak\w*|leav\w*|lay|float\w*|infus\w*|simmer\w*|lower\w*|push\w*|sink\w*)\b/i, DRINK = /\b(drink\w*|drank|sip\w*|swallow\w*|tast\w*|gulp\w*|lap\w*|try (?:it|some)|finish\w*)\b/i, EAT = /\b(eat\w*|chew\w*|bite|nibbl\w*|tast\w*|swallow\w*)\b/i, OUT = /\b(take|tak\w*|lift\w*|pull\w*|fish\w*|get|bring|empty|tip\w*|pour\w*)\b/i, OTHERS = /\b(quill|snail|hedgehog|mouse|feed)\b/i;
 // ---------- what is in the water ----------
