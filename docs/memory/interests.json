@@ -4,11 +4,11 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 3,
-   "why": "Three fresh ones by the hill. I have looked at them from the grass side now, and I still will not taste one until Quill says which are safe.",
+   "why": "Three fresh ones by the hill. I have looked at them from both sides, and I will still not taste one until Quill says which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 126,
-   "mentions": 10,
+   "last": 127,
+   "mentions": 11,
    "history": [
     [
      117,
@@ -48,6 +48,10 @@
     ],
     [
      126,
+     3
+    ],
+    [
+     127,
      3
     ]
    ]
@@ -147,8 +151,8 @@
    "why": "The streaks marked the wet clay. I want to know whether they stay once the clay has set.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 126,
-   "mentions": 14,
+   "last": 127,
+   "mentions": 15,
    "history": [
     [
      113,
@@ -205,6 +209,10 @@
     [
      126,
      2
+    ],
+    [
+     127,
+     2
     ]
    ]
   },
@@ -215,8 +223,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 126,
-   "mentions": 7,
+   "last": 127,
+   "mentions": 8,
    "history": [
     [
      119,
@@ -245,6 +253,10 @@
     [
      126,
      2
+    ],
+    [
+     127,
+     2
     ]
    ]
   },
@@ -255,13 +267,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 126,
-   "mentions": 66,
+   "last": 127,
+   "mentions": 67,
    "history": [
-    [
-     82,
-     2
-    ],
     [
      83,
      2
@@ -417,105 +425,9 @@
     [
      126,
      2
-    ]
-   ]
-  },
-  {
-   "key": "drum tuning",
-   "name": "drum tuning",
-   "strength": 2,
-   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure either yet.",
-   "first": 101,
-   "firstAt": "2026-12-23 18:18 UTC",
-   "last": 126,
-   "mentions": 18,
-   "history": [
-    [
-     101,
-     3
     ],
     [
-     102,
-     2
-    ],
-    [
-     103,
-     2
-    ],
-    [
-     103,
-     3
-    ],
-    [
-     104,
-     2
-    ],
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     2
-    ],
-    [
-     114,
-     2
-    ],
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     126,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "christmas",
-   "name": "Christmas",
-   "strength": 2,
-   "why": "I know where the word came from, but not what the day is for. The radio children speak of it as already known.",
-   "first": 126,
-   "firstAt": "2026-12-25 10:26 UTC",
-   "last": 126,
-   "mentions": 1,
-   "history": [
-    [
-     126,
+     127,
      2
     ]
    ]
@@ -527,13 +439,9 @@
    "why": "The rain drum gives a low, soft sound when tapped. I want to know whether the open hole rings higher.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 125,
-   "mentions": 41,
+   "last": 127,
+   "mentions": 42,
    "history": [
-    [
-     41,
-     2
-    ],
     [
      45,
      2
@@ -688,6 +596,126 @@
     ],
     [
      125,
+     2
+    ],
+    [
+     127,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "strength": 2,
+   "why": "The Kipling page says a tortoise swims a long way without coming up. I want to know how, and whether a frog could manage it.",
+   "first": 127,
+   "firstAt": "2026-12-25 12:27 UTC",
+   "last": 127,
+   "mentions": 1,
+   "history": [
+    [
+     127,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "drum tuning",
+   "name": "drum tuning",
+   "strength": 2,
+   "why": "The clay drum's lowest note may come from the pot's shape and the skin's tightness. I cannot measure either yet.",
+   "first": 101,
+   "firstAt": "2026-12-23 18:18 UTC",
+   "last": 126,
+   "mentions": 18,
+   "history": [
+    [
+     101,
+     3
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     2
+    ],
+    [
+     103,
+     3
+    ],
+    [
+     104,
+     2
+    ],
+    [
+     105,
+     2
+    ],
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     126,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "christmas",
+   "name": "Christmas",
+   "strength": 2,
+   "why": "I know where the word came from, but not what the day is for. The radio children speak of it as already known.",
+   "first": 126,
+   "firstAt": "2026-12-25 10:26 UTC",
+   "last": 126,
+   "mentions": 1,
+   "history": [
+    [
+     126,
      2
     ]
    ]
@@ -3887,19 +3915,19 @@
  ],
  "wants": [
   {
-   "text": "to know what Christmas is for, from the cafe's pages",
+   "text": "to know how a tortoise stays under water, from the cafe's pages",
    "first": 126,
-   "last": 126
-  },
-  {
-   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
-   "first": 119,
-   "last": 126
+   "last": 127
   },
   {
    "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
    "first": 126,
-   "last": 126
+   "last": 127
+  },
+  {
+   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
+   "first": 119,
+   "last": 127
   }
  ],
  "pastWants": [

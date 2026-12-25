@@ -1,364 +1,6 @@
 {
  "events": [
   {
-   "t": 1798179174335,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1798179114105,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798179235006,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798179186105,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798179235006,
-   "kind": "workshop",
-   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
-   "text": null
-  },
-  {
-   "t": 1798179666105,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798179699936.013,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798180070896.8455,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798180094076.053,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
-  },
-  {
-   "t": 1798180454076.053,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798180474076.053,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1798180474076.053,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798180574940.453,
-   "kind": "work",
-   "place": null,
-   "label": "looking closely at the three stout violet mushrooms",
-   "text": null
-  },
-  {
-   "t": 1798180631855,
-   "kind": "weathered",
-   "label": "went back to three stout violet mushrooms, left by the hill: it is fresh",
-   "text": null
-  },
-  {
-   "t": 1798180692275,
-   "kind": "touch",
-   "label": "looked closely at the three stout violet mushrooms",
-   "text": "Thick and heavy, violet all over when young and going brown on top. They smell sweet, almost like flowers. The gills are thin and crowded, and violet like the stem. The stem is thick, streaked with paler threads and fatter at the foot. All three are made the same way."
-  },
-  {
-   "t": 1798180673018.382,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798180771096.3113,
-   "kind": "work",
-   "place": null,
-   "label": "going over his things by feel",
-   "text": null
-  },
-  {
-   "t": 1798181011096.3113,
-   "kind": "work",
-   "place": null,
-   "label": "keeping his feet warm under him, listening to the dark",
-   "text": null
-  },
-  {
-   "t": 1798181251096.3113,
-   "kind": "work",
-   "place": null,
-   "label": "looking closely at the three stout violet mushrooms",
-   "text": null
-  },
-  {
-   "t": 1798181313195,
-   "kind": "touch",
-   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
-   "text": null
-  },
-  {
-   "t": 1798181349174.2405,
-   "kind": "go",
-   "place": "marsh",
-   "label": "having a look around at the marsh",
-   "text": null
-  },
-  {
-   "t": 1798181402510.664,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798181532645.2036,
-   "kind": "work",
-   "place": null,
-   "label": "going over his things by feel",
-   "text": null
-  },
-  {
-   "t": 1798181677729,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1798181772645.2036,
-   "kind": "play",
-   "place": null,
-   "label": "trying the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798181867986,
-   "kind": "music",
-   "label": "tapped about on the crude clay pot to hear what it does",
-   "text": "Your hands got in each other's way, and it never came out twice alike."
-  },
-  {
-   "t": 1798181867987,
-   "kind": "found",
-   "label": "found another sound in the crude clay pot: a knock on the neck",
-   "text": null
-  },
-  {
-   "t": 1798181873218.2036,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the wind",
-   "text": null
-  },
-  {
-   "t": 1798182233218.2036,
-   "kind": "work",
-   "place": null,
-   "label": "looking closely at the three stout violet mushrooms",
-   "text": null
-  },
-  {
-   "t": 1798182302379,
-   "kind": "touch",
-   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
-   "text": null
-  },
-  {
-   "t": 1798182331296.1328,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798182353511.7654,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798182546819.1812,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "text": null
-  },
-  {
-   "t": 1798182976279,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 8 of 20",
-   "text": null
-  },
-  {
-   "t": 1798183044493.942,
-   "kind": "work",
-   "place": null,
-   "label": "looking closely at the three stout violet mushrooms",
-   "text": null
-  },
-  {
-   "t": 1798183161868,
-   "kind": "touch",
-   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
-   "text": null
-  },
-  {
-   "t": 1798183149217.6936,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Caps, gills and stems, all the way round, and no tasting.\""
-  },
-  {
-   "t": 1798183509217.6936,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798183702595.133,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798183805168.5493,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798183839046.9373,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798183846722,
-   "kind": "make",
-   "label": "tried lash the soaked vines and the cord across the eight loose sticks in a criss-cross, to see whether the…",
-   "text": "He lays the three sticks in a crossed tangle and wraps the soaked vines around the crossing, pulling each turn tight. Where the vine goes over the sharpest bend its skin splits in fine cracks, and he ties the dry cord over the vine to hold the crossing. Only three sticks were in his hands, so the tangle is three sticks, not eight. When he pulls on it the lashing holds firm and the crossing does not come apart, though Now holding: lashed stick tangle."
-  },
-  {
-   "t": 1798183846722,
-   "kind": "work",
-   "place": null,
-   "label": "working with the few long, tough vines and the length of",
-   "text": null
-  },
-  {
-   "t": 1798183918722,
-   "kind": "refused",
-   "text": "you are only just back from a wander"
-  },
-  {
-   "t": 1798183918722,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep"
-  },
-  {
-   "t": 1798183924722,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798184028553.013,
-   "kind": "work",
-   "place": null,
-   "label": "putting his home straight",
-   "text": null
-  },
-  {
-   "t": 1798184268553.013,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798184302431.401,
-   "kind": "work",
-   "place": null,
-   "label": "laying his things out side by side",
-   "text": null
-  },
-  {
-   "t": 1798184404191,
-   "kind": "found",
-   "label": "laid out the sticks and the long bendy things, and went over them one at a time",
-   "text": "No two kinds are alike. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. The pale one weighs next to nothing, and his claw goes into it and leaves a dent. The grey one with the black buds is hard to bend, and jumps back when he lets it go. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The reddish one is tacky, and the smell of it stays on his hands. Some of them are damp, and make a dull sound when they knock together. The vine is one thick piece and not many, and it is half dry, so the skin creases where he folds it, and at the broken end there are threads. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles."
-  },
-  {
-   "t": 1798184404191,
-   "kind": "make",
-   "label": "tried to tease the long fibres out of the bark-shred pad and roll them between my palms into a thin cord, to…",
-   "text": "He picks loose fibres from the fuzzy top of the bark pad and rolls them between his palms. The dry fibres are short and stiff, so they twist into a thin, uneven cord that holds together only where the twist is tight. When he pulls on it, the strands slide apart in two places, though a short length stays whole in his hands. The pad itself is now frayed and thinner, with its pressed cushion pulled open. Now holding: crude bark-fibre cord."
-  },
-  {
-   "t": 1798184602431.401,
-   "kind": "work",
-   "place": null,
-   "label": "working with the bark-shred pad",
-   "text": null
-  },
-  {
-   "t": 1798184674431.401,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798184720728,
-   "kind": "workshop",
-   "label": "Meant to use flat stone to make a rain drum on the window ledge, but it came to nothing",
-   "text": null
-  },
-  {
    "t": 1798185154431.401,
    "kind": "work",
    "place": null,
@@ -786,6 +428,357 @@
    "place": "hill",
    "label": "having a look around at the hill",
    "text": null
+  },
+  {
+   "t": 1798194392881.5862,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798194583295.3115,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798194631223,
+   "kind": "browse",
+   "label": "read about Christmas at the cafe (looked up “dictionary: Christmas”)",
+   "text": "Nothing came up for \"Christmas\", so this is the nearest thing. 17th and 18th centuries Following the Protestant Reformation, many of the new denominations, including the Anglican Church and Lutheran Church, continued to celebrate Christmas. In 1629 the Anglican poet John Milton penned On the Morning of Christ's…"
+  },
+  {
+   "t": 1798194897408.6675,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798194940850,
+   "kind": "browse",
+   "label": "read about Drum tuning at the cafe (looked up “drum tuning”)",
+   "text": "Tom toms Tuning toms is the act of ensuring that: The tensions on the individual batter and resonant heads on each drum are consistent and deliver a clear tone; The tensions on the heads deliver the desired fundamental pitch when struck; The relationships between the batter head and resonant head provide a sound…"
+  },
+  {
+   "t": 1798195197408.6675,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798195256844,
+   "kind": "browse",
+   "label": "read some more of The Fairy-Land of Science (11% through) in the cafe reading nook (looked up “library: The Fairy-Land of Science”)",
+   "text": "Picking up where it left off: It is useful to be able to classify a flower and to know that the buttercup belongs to the Family Ranunculaceae, with petals free and definite, stamens hypogynous and indefinite, pistil apocarpous. But it is far sweeter to learn about the life of the little plant, to understand why its…"
+  },
+  {
+   "t": 1798195668790,
+   "kind": "workshop",
+   "label": "someone left a bright red parcel on the offer table",
+   "text": null
+  },
+  {
+   "t": 1798195680385.7937,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798195682490,
+   "kind": "refused",
+   "text": "TRY: there is nothing in your pack or your workshop, or lying about, with the id o72"
+  },
+  {
+   "t": 1798195749994,
+   "kind": "weathered",
+   "label": "went back to a sharp flint flake, left by the offering shrine: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798195749994,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, left by the offering shrine: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798195749994,
+   "kind": "workshop",
+   "label": "Took a bright red parcel from the shrine and kept it in the pack. I nudge the red parcel with my nose and it does not move much, since it is heavy in the middle. I tap it once and it gives a soft thump, and I wiggle the green ribbon to see how it feels.",
+   "text": "I am not sure what it is for, but I am curious, so I want to carry it with me and find out."
+  },
+  {
+   "t": 1798195932551.634,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I do not know yet what is in it, but I think it is a present for me."
+  },
+  {
+   "t": 1798195938551.634,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I am going to the shrine now to look, and I will tell Quill about it if he comes by."
+  },
+  {
+   "t": 1798195945271.634,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798195995537,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1798196185271.634,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"A parcel for me, wrapped in red with a green bow. I guess it is a present, but I will look before I decide what it is.\""
+  },
+  {
+   "t": 1798196545271.634,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, I am opening it now."
+  },
+  {
+   "t": 1798196551271.634,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798196567704,
+   "kind": "make",
+   "label": "tried to cut the green ribbon with the sharp flint flake and tear the red paper, to see what is inside the…",
+   "text": "The bow held, and then one end of it slid and the whole of it came loose at once. The red paper sprang open at the corners. In the middle of it sat a clear ball, cold and heavy, with a tiny island shut up inside, and white specks were still coming down over it. Two books lay under it. Now holding: a clear ball with a tiny island in it, a long green ribbon, a book called The Book of Camp-Lore and Woodcraft, a book called Shelters, Shacks and Shanties."
+  },
+  {
+   "t": 1798196585972.3203,
+   "kind": "work",
+   "place": null,
+   "label": "working with the bright red parcel and the sharp flake of",
+   "text": null
+  },
+  {
+   "t": 1798196657972.3203,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798196723294,
+   "kind": "workshop",
+   "label": "Tried to take speaker apart, and nothing came loose",
+   "text": "I wanted to find where the sound lives, and now I can feel it humming in three separate pieces."
+  },
+  {
+   "t": 1798197137972.3203,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798197236439,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am under the wet grass and the grass is also a roof of rain, and each drop lands on it like a small hard seed being dropped one at a time onto a drum. The drops are knocking. I knock back with my throat, and the drum answers in a voice that is not quite mine. The violet mushrooms are standing in a row on the hill, three of them, and they have faces like the bottoms of old cups. I walk around them on the grass side, slowly, the way I meant to. My belly is empty and the mushrooms smell like nothing I can eat, which is good, because I promised. Then I am in a workshop where the bench is made of warm stones, and the red parcel sits on it with a green ribbon around it, and the ribbon is singing when I touch it. The flint flake in my hand is sharp and very small, and it keeps turning into a little grey stone that rolls away under the bench. I chase it and find a speaker lying on its side, open like a snail shell, and it says something about Christmas in a child's voice, but the words are wet and run into each other like rain on a window. I try to cut the ribbon. It stretches like a long green sprout and will not break. Someone far off is laughing, or it is the drum, or it is me. The Elephant's Child walks past with his new trunk held up like a question, and he is looking for the cafe, and I want to tell him the cafe is under the hill, but my mouth is full of rain."
+  },
+  {
+   "t": 1798197811803.3333,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798197853641,
+   "kind": "browse",
+   "label": "read about Drum tuning at the cafe (looked up “read on”)",
+   "text": "Single-tension Single-tension is one of several ways to apply the necessary tension to drum heads. Single-tension systems largely replaced the ancient rope-tension methods in the late 19th century and are still used today in lower-priced drums for student use. In this system, one long tension rod with a threaded…"
+  },
+  {
+   "t": 1798198125195.7358,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798198162400,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (2% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "From the start: FOREWORD TO THE SECOND EDITION BOYS, if this foreword is too \"highbrow\" for your taste, skip it, but the author don't believe you will, and even if he has used some dictionary words he feels that you will forgive him after he tells you that he did so only because of the lack of time to think up more…"
+  },
+  {
+   "t": 1798198608172.862,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798198658406,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (2% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "From the start: FOREWORD As this book is written for boys of all ages, it has been divided under two general heads, \"The Tomahawk Camps\" and \"The Axe Camps,\" that is, camps which may be built with no tool but a hatchet, and camps that will need the aid of an axe. The smallest boys can build some of the simple…"
+  },
+  {
+   "t": 1798199088172.862,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798199149091,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
+  },
+  {
+   "t": 1798199391949.8633,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798199421922.7168,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798199463213,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, left by the bug patch: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798199831691,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1798200021922.7168,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798200078055,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “read on”)",
+   "text": "Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"
+  },
+  {
+   "t": 1798200332296.169,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798200387445,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (4% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: HOW TO MAKE THE FALLEN-TREE SHELTER AND THE SCOUT-MASTER 11 IV. HOW TO MAKE THE ADIRONDACK, THE WICK-UP, THE BARK TEEPEE, THE PIONEER, AND THE SCOUT 15 V. HOW TO MAKE BEAVER-MAT HUTS, OR FAGOT SHACKS, WITHOUT INJURY TO THE TREES 18 VI. INDIAN SHACKS AND SHELTERS 22 VII. BIRCH BARK OR…"
+  },
+  {
+   "t": 1798200815273.2952,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798200848100.7007,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798200848188,
+   "kind": "make",
+   "label": "tried to shake the clear ball, then look at the tiny island inside to see whether the white specks come down…",
+   "text": "All the white specks flew up at once, until he could hardly see the island. Then they came down, slowly, turning over as they fell, on the pointed tree and on the ground and on the small round thing under it. None of it was wet, and none of it made a sound."
+  },
+  {
+   "t": 1798201096366,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "The mountain goose is a tree, not a bird, even though it has a goose's name. / Woodsmen make their beds from the feathers of the mountain goose. / Abies, sapin, balsam and cho-kho-tung all seem to be other names for the same tree. / Wants to know: What do the feathers of this tree look like, and would they make a soft bed for a frog under a damp log?"
+  },
+  {
+   "t": 1798201148100.7007,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I have not heard of Santa Claus, so I cannot say who he is yet."
+  },
+  {
+   "t": 1798201154100.7007,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The clear ball is cold, heavy and pretty, and I think it is better kept than carried about, but I have not found a use for it."
+  },
+  {
+   "t": 1798201164180.7007,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The two books are useful: I have been reading them in the nook."
+  },
+  {
+   "t": 1798201170180.7007,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798201227329,
+   "kind": "browse",
+   "label": "read some more of Just So Stories (36% through) in the cafe reading nook (looked up “library: Just So Stories”)",
+   "text": "Picking up where it left off: She said to him ever so many times, graciously waving her tail, ‘My son, when you find a Hedgehog you must drop him into the water and then he will uncoil, and when you catch a Tortoise you must scoop him out of his shell with your paw.’ And so that was all right, Best Beloved. One…"
+  },
+  {
+   "t": 1798201329320,
+   "kind": "make",
+   "label": "left a clear ball with a tiny island in it on the ledge in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798201329320,
+   "kind": "make",
+   "label": "took a book called The Book of Camp-Lore and Woodcraft and a book called Shelters, Shacks and Shanties back from the workshop into my pack",
+   "text": null
+  },
+  {
+   "t": 1798201645742,
+   "kind": "learned",
+   "label": "took from “Just So Stories, by Rudyard Kipling”",
+   "text": "A hedgehog curls into a ball when he is caught, and a tortoise pulls his head and feet into his shell / Painted Jaguar's paw stayed full of prickles and hurt more each time he sucked at them / I have not heard the word \"turbid\" before, and I guess it means muddy or dirty, like the river water when the rain has stirred it up. / Wants to know: How does a tortoise swim so far under water without coming up for air, and could a frog do the same?"
   }
  ]
 }
