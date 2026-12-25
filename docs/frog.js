@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzzo';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzo';
+import { makeFace } from './face.js?v=20261221zzzzzzzzp';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzp';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -186,7 +186,7 @@ export function makeFrog() {
 
   // a book it holds open in front of its chest when it is reading one, with the title on the cover
   const bookCanvas = document.createElement('canvas'); bookCanvas.width = 128; bookCanvas.height = 176;
-  const bookTex = new THREE.CanvasTexture(bookCanvas);
+  const bookTex = new THREE.CanvasTexture(bookCanvas); bookTex.colorSpace = THREE.SRGBColorSpace;
   const bookCover = (title) => {
     const c = bookCanvas.getContext('2d');
     c.fillStyle = '#7a2f36'; c.fillRect(0, 0, 128, 176);

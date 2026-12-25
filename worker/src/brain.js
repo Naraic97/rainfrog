@@ -77,7 +77,7 @@ import { OWN_REV } from './spend.js';
 import * as tar from './tar.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
-import { wanted, shelve, shelfLines, atHand } from './bookshelf.js';
+import { wanted, shelve, shelfLines, atHand, bookTrip } from './bookshelf.js';
 import { campLines } from './quillcamp.js';
 import * as crossing from './crossing.js';
 import * as minerals from './minerals.js';
@@ -1857,7 +1857,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   // what he sets down and what he picks up, as many as he likes in one go: down first, so that there is room for the rest
   let shelfed = null, out = m.out || [], moved = 0; const shelved = [], fetched = [], laid = {}, listed = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-  const toShed = () => { const p = life.pose(next, now), W = life.PLACES.workshop; if (Math.hypot(p.x - W.x, p.z - W.z) > 4 && !((next.queue || [])[0] || {}).hold && ((next.queue || [])[0] || {}).place !== 'workshop') next.queue = [{ a: 'go', place: 'workshop' }, ...(next.queue || [])].slice(0, maxSteps); };
+  const toShed = () => { const p = life.pose(next, now), W = life.PLACES.workshop; const q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; if (Math.hypot(p.x - W.x, p.z - W.z) > 4 && (q[n] || {}).place !== 'workshop') next.queue = [...q.slice(0, n), { a: 'go', place: 'workshop' }, ...q.slice(n)].slice(0, Math.max(maxSteps, n + 1)); }; const booksToGet = [];
   // setting something down: on the workshop shelf it keeps under cover; anywhere else it lies out in the weather until he comes back for it
   for (const mv of (r.puts || [])) for (const putId of moveIds([mv], pack, 8)) {
     const wants = bedding.whereabouts(mv.where, mv.why), shift = !over && wants && !pack.some((p) => p.id === putId) ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null, it = pack.find((p) => p.id === putId) || shift; // what is in his home already can be moved about in it
@@ -1907,13 +1907,15 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       pack = [...pack, { ...rest, key: c.key }]; out = out.filter((i) => i.id !== lying.id);
       if (!moved++) inHands('pick', lying, lying, lying.id);
       add(`went back for ${rest.name}, left ${at2} ${weathering.agoIsland(now - leftAt)} ago: it is ${c.text}`, 'make');
-    } else {
+    } else if (present.bookIn(it) && !life.inShed(life.pose(sim, now))) booksToGet.push(present.bookIn(it).id); // it is with him once he has been there for it
+    else {
       const { where, from, looked, ignored, ...rest } = it;
       pack = [...pack, { ...rest, id: `p${packNext}`, at: now, uses: 0 }]; packNext += 1;
       shelfed = { ...w1, items: w1.items.filter((i) => i.id !== it.id) };
       fetched.push(it.name);
     }
   }
+  if (booksToGet.length) { const t = bookTrip(booksToGet, life.PLACES.workshop, now), q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; next.queue = [...q.slice(0, n), t.step, ...q.slice(n)].slice(0, 8); m = { ...m, bookRun: t.run }; }
   if (fetched.length) { toShed(); add(`took ${listed(fetched)} back from the workshop into my pack`, 'make'); }
   if (r.gather) {
     const g = r.gather;

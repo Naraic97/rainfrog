@@ -2996,7 +2996,7 @@ test('Quill never gets to the blue-stained ones before he has seen them and thou
     m = HN.handsStep(sim, m, T0); assert.ok(m.hands && m.creations[0].at > T0 + 60000); // not there before he is
     let now = T0; for (; now < T0 + 5 * 60000; now += 2000) { sim = L.advance(sim, now).state; m = HN.handsStep(sim, m, now); if (!m.hands) break; }
     assert.equal(m.hands, null); assert.ok(m.creations[0].at <= now + 4000 && m.creations[0].at > T0 + 3000);
-    const work = (u) => ({ use: 'work', hold: h.hands.id, u }); assert.ok(G.handlingAt(h.hands, { use: 'x' }).show && G.handlingAt(h.hands, work(0.2)).hide); assert.ok(G.handlingAt(h.hands, work(0.52)).stoop > 0.5); assert.ok(!G.handlingAt(h.hands, work(0.8)).hide && G.handlingAt(h.hands, work(0.8)).done);
+    const work = (u) => ({ use: 'work', hold: h.hands.id, u }); { const r = G.handlingAt(h.hands, { use: 'readbook', mode: 'readbook' }); assert.ok(!r.show && !r.carry && r.hide, 'he does not hold it in front of his book'); } assert.ok(G.handlingAt(h.hands, { use: 'x' }).show && G.handlingAt(h.hands, work(0.2)).hide); assert.ok(G.handlingAt(h.hands, work(0.52)).stoop > 0.5); assert.ok(!G.handlingAt(h.hands, work(0.8)).hide && G.handlingAt(h.hands, work(0.8)).done);
     const p = HN.handle('pick', { id: 'p2', name: 'x' }, spot, { x: 0, z: 0 }, T0).hands; assert.ok(G.handlingAt(p, { use: 'x' }).ground && !G.handlingAt(p, { use: 'work', hold: p.id, u: 0.8 }).ground);
   });
   test('he sees that his willow has changed only when he passes it', () => {
@@ -5008,6 +5008,14 @@ test('the same undertaking said in other words is not a second one', async () =>
     }
     const other = { ...m0, thoughts: [said('I will read Walden.')] }, s = nookAct(BOOKDAY); assert.equal(BS.bookStep(s, other, BOOKDAY + 1000).sim, s); assert.match(BS.shelfLines(m0, [])[0], /in the workshop/);
     const desk = BS.bookStep({ ...nookAct(BOOKDAY), act: null, queue: [{ a: 'use', place: 'cafe' }] }, { ...m0, pendingLookup: { topic: 'library: Shelters, Shacks and Shanties: a bark roof', at: BOOKDAY } }, BOOKDAY + 1000); assert.deepEqual(desk.sim.queue.map((x) => x.place || x.a), ['work', 'nook']);
+  });
+  test('told to take his two books from the workshop, he goes there for both, and stands both on the bookcase when he sits down', async () => {
+    const BS = await import('./src/bookshelf.js'), SH = await import('./src/shelf.js'), kept = (await books()).map((i, k) => ({ ...i, id: `o${k + 1}`, where: 'shelf', looked: 1, ignored: 0 })), m0 = { ...brain.emptyMind(BOOKDAY), started: BOOKDAY, workshop: { ...SH.emptyWorkshop(BOOKDAY), items: kept, nextId: 9 } }, real = globalThis.fetch;
+    let sim = { ...nookAct(BOOKDAY), act: null, pos: { ...life.CAFE.nook } }, m; globalThis.fetch = async () => new Response(JSON.stringify({ content: [{ type: 'text', text: '=== THOUGHT ===\nI will bring my two books to the nook.\n=== PLAN ===\nuse nook\n=== PICK UP ===\no1, o2 | to read them in the nook\n' }] }), { status: 200 });
+    try { ({ sim, m } = await brain.think(sim, m0, BOOKDAY, { status: 'awake' }, { interests: { interests: [] }, found: {}, journal: '' }, { ANTHROPIC_API_KEY: 'x' })); } finally { globalThis.fetch = real; }
+    assert.equal((m.pack || []).length, 0, 'not in his pack while he is still in the nook'); assert.deepEqual(m.bookRun.ids.length, 2); assert.deepEqual(sim.queue.map((q) => q.place || q.a), ['work', 'nook']);
+    let near = null; for (let t = BOOKDAY + 1000; t < BOOKDAY + 6 * 60_000; t += 30_000) { sim = life.advance(sim, t).state; ({ sim, m } = BS.bookStep(sim, m, t)); if (near === null && m.workshop.items.every((i) => i.where === 'carried')) { const p = life.pose(sim, t), W = life.PLACES.workshop; near = Math.hypot(p.x - W.x, p.z - W.z); } }
+    assert.ok(near !== null && near < 4, `${near}`); assert.equal(m.out.filter(BS.onCase).length, 2); assert.equal(m.workshop.items.length, 0);
   });
   test('if the book has hold of him he turns the page and stays, what he kept is there next time, and he gets up when he has had enough', async () => {
     const BS = await import('./src/bookshelf.js'), say = (on) => async () => ({ text: `SO FAR: A small elephant asks everybody questions, and a crocodile pulls his nose long.\nKEEP: a nose can be pulled long | none\nWONDER: what the trunk is for\nON: ${on}` }), env = { ANTHROPIC_API_KEY: 'x' }; let next = 50655;
