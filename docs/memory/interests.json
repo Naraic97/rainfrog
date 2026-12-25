@@ -4,11 +4,11 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 3,
-   "why": "Three fresh ones by the hill. I have looked at them from both sides, and I will still not taste one until Quill says which are safe.",
+   "why": "Three fresh ones by the hill, seen from every side. I will not taste one until Quill says which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 127,
-   "mentions": 11,
+   "last": 128,
+   "mentions": 12,
    "history": [
     [
      117,
@@ -52,6 +52,10 @@
     ],
     [
      127,
+     3
+    ],
+    [
+     128,
      3
     ]
    ]
@@ -148,11 +152,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 2,
-   "why": "The streaks marked the wet clay. I want to know whether they stay once the clay has set.",
+   "why": "The streaks marked the wet clay. I want to feel whether they have set now that the clay is firm.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 127,
-   "mentions": 15,
+   "last": 128,
+   "mentions": 16,
    "history": [
     [
      113,
@@ -213,6 +217,10 @@
     [
      127,
      2
+    ],
+    [
+     128,
+     2
     ]
    ]
   },
@@ -223,8 +231,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 127,
-   "mentions": 8,
+   "last": 128,
+   "mentions": 9,
    "history": [
     [
      119,
@@ -257,6 +265,10 @@
     [
      127,
      2
+    ],
+    [
+     128,
+     2
     ]
    ]
   },
@@ -267,13 +279,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 127,
-   "mentions": 67,
+   "last": 128,
+   "mentions": 68,
    "history": [
-    [
-     83,
-     2
-    ],
     [
      84,
      2
@@ -429,6 +437,10 @@
     [
      127,
      2
+    ],
+    [
+     128,
+     2
     ]
    ]
   },
@@ -436,16 +448,12 @@
    "key": "drum skins",
    "name": "drum skins",
    "strength": 2,
-   "why": "The rain drum gives a low, soft sound when tapped. I want to know whether the open hole rings higher.",
+   "why": "The rain drum gives a low, soft sound when tapped. The far side and the ragged hole have only ever knocked dully.",
    "first": 37,
    "firstAt": "2026-12-20 09:44 UTC",
-   "last": 127,
-   "mentions": 42,
+   "last": 128,
+   "mentions": 43,
    "history": [
-    [
-     45,
-     2
-    ],
     [
      46,
      2
@@ -601,6 +609,10 @@
     [
      127,
      2
+    ],
+    [
+     128,
+     2
     ]
    ]
   },
@@ -608,14 +620,18 @@
    "key": "tortoise under water",
    "name": "tortoise under water",
    "strength": 2,
-   "why": "The Kipling page says a tortoise swims a long way without coming up. I want to know how, and whether a frog could manage it.",
+   "why": "The Kipling page and the cafe's tortoise page raise how a shell-backed creature stays under water, and whether a frog could manage it.",
    "first": 127,
    "firstAt": "2026-12-25 12:27 UTC",
-   "last": 127,
-   "mentions": 1,
+   "last": 128,
+   "mentions": 2,
    "history": [
     [
      127,
+     2
+    ],
+    [
+     128,
      2
     ]
    ]
@@ -698,22 +714,6 @@
      122,
      2
     ],
-    [
-     126,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "christmas",
-   "name": "Christmas",
-   "strength": 2,
-   "why": "I know where the word came from, but not what the day is for. The radio children speak of it as already known.",
-   "first": 126,
-   "firstAt": "2026-12-25 10:26 UTC",
-   "last": 126,
-   "mentions": 1,
-   "history": [
     [
      126,
      2
@@ -2673,6 +2673,26 @@
    ]
   },
   {
+   "key": "christmas",
+   "name": "Christmas",
+   "strength": 1,
+   "why": "The cafe says it is a feast of giving. I understand the giving and will let the rest rest.",
+   "first": 126,
+   "firstAt": "2026-12-25 10:26 UTC",
+   "last": 128,
+   "mentions": 2,
+   "history": [
+    [
+     126,
+     2
+    ],
+    [
+     128,
+     1
+    ]
+   ]
+  },
+  {
    "key": "matching light and shadow",
    "name": "matching light and shadow",
    "strength": 1,
@@ -3915,19 +3935,19 @@
  ],
  "wants": [
   {
-   "text": "to know how a tortoise stays under water, from the cafe's pages",
-   "first": 126,
-   "last": 127
+   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
+   "first": 119,
+   "last": 128
   },
   {
    "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
    "first": 126,
-   "last": 127
+   "last": 128
   },
   {
-   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
-   "first": 119,
-   "last": 127
+   "text": "to know how a tortoise stays under water, from the cafe's pages",
+   "first": 126,
+   "last": 128
   }
  ],
  "pastWants": [

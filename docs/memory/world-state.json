@@ -1,31 +1,32 @@
 {
- "t": 1798201665504,
+ "t": 1798207273732,
  "pos": {
-  "name": "the burrow",
-  "x": 5.5,
-  "z": -4.5,
+  "name": "the internet cafe",
+  "x": -9.1,
+  "z": -2.55,
   "uses": {
-   "nap": {
-    "doing": "napping in the burrow",
-    "minutes": 30,
-    "cooldown": 90,
+   "browse": {
+    "doing": "at the cafe, looking things up",
+    "minutes": 5,
+    "cooldown": 5,
     "restores": {
-     "rest": 35,
-     "comfort": 10
-    }
+     "curiosity": 35,
+     "social": 10
+    },
+    "requires": "cafe"
    }
   }
  },
- "yaw": 2.256525837701183,
+ "yaw": -2.0019350675136787,
  "needs": {
-  "belly": 64.00770756022119,
-  "rest": 92.74827730074443,
+  "belly": 52.78514961831533,
+  "rest": 84.77611971147671,
   "social": 100,
   "curiosity": 100,
   "comfort": 100
  },
  "cooldowns": {
-  "berrybush:pick": 1798190306016.704,
+  "berrybush:pick": 1798210204137.0552,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798186644493.942,
@@ -33,7 +34,7 @@
   "think": 1798198345271.634,
   "workshop:workbench": 1798197437972.3203,
   "bugpatch:feed": 1798205421922.7168,
-  "cafe:browse": 1798200632296.169,
+  "cafe:browse": 1798206708413.8562,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
@@ -53,31 +54,31 @@
   "mailbox:mail": 1798169921015.222,
   "wood:rootle": 1798174486450.518,
   "greet:v332995": 1798185177589.6562,
-  "nook:readbook": 1798201415273.2952,
+  "nook:readbook": 1798205623429.9377,
   "stray:southwest": 1798710586454.0747
  },
  "queue": [
   {
+   "a": "go",
+   "place": "workshop"
+  },
+  {
+   "a": "think",
+   "text": "the charcoal streaks on the crude clay pot, felt with my front feet in the workshop light"
+  },
+  {
    "a": "use",
    "place": "nook"
-  },
-  {
-   "a": "use",
-   "place": "cafe"
-  },
-  {
-   "a": "go",
-   "place": "burrow"
   }
  ],
  "recent": [
+  "go",
+  "use:nook",
   "use:nook",
   "use:cafe",
+  "use:berrybush",
   "go",
-  "use:bugpatch",
   "use:cafe",
-  "use:nook",
-  "go",
   "use:nook"
  ],
  "act": {
@@ -86,75 +87,24 @@
   "segs": [
    {
     "k": "walk",
-    "start": 1798201170180.7007,
-    "end": 1798201171430.7007,
+    "start": 1798206408413.8562,
+    "end": 1798206410390.9824,
     "from": {
-     "name": "the burrow",
-     "x": 5.5,
-     "z": -4.5,
+     "name": "the internet cafe",
+     "x": -9.1,
+     "z": -2.55,
      "uses": {
-      "nap": {
-       "doing": "napping in the burrow",
-       "minutes": 30,
-       "cooldown": 90,
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
        "restores": {
-        "rest": 35,
-        "comfort": 10
-       }
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
       }
      }
-    },
-    "to": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798201171430.7007,
-    "end": 1798201172847.3674,
-    "from": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    },
-    "to": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798201172847.3674,
-    "end": 1798201179329.459,
-    "from": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    },
-    "to": {
-     "x": -4.75,
-     "z": -2.19
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798201179329.459,
-    "end": 1798201181156.4365,
-    "from": {
-     "x": -4.75,
-     "z": -2.19
-    },
-    "to": {
-     "x": -6.74,
-     "z": -3.11
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798201181156.4365,
-    "end": 1798201182429.9377,
-    "from": {
-     "x": -6.74,
-     "z": -3.11
     },
     "to": {
      "x": -7.59,
@@ -163,8 +113,8 @@
    },
    {
     "k": "walk",
-    "start": 1798201182429.9377,
-    "end": 1798201183429.9377,
+    "start": 1798206410390.9824,
+    "end": 1798206411390.9824,
     "from": {
      "x": -7.59,
      "z": -4.38
@@ -190,8 +140,8 @@
    },
    {
     "k": "do",
-    "start": 1798201183429.9377,
-    "end": 1798202143429.9377,
+    "start": 1798206411390.9824,
+    "end": 1798207371390.9824,
     "at": {
      "name": "the reading nook",
      "x": -7.17,
@@ -223,8 +173,8 @@
     "cooldownMs": 600000
    }
   ],
-  "start": 1798201170180.7007,
-  "end": 1798202143429.9377,
+  "start": 1798206408413.8562,
+  "end": 1798207371390.9824,
   "intent": {
    "a": "use",
    "place": "nook"
@@ -241,15 +191,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798201096366,
-  "kind": "drizzle",
-  "code": 51,
-  "tempC": 4.1,
-  "rainMm": 0.21,
-  "windKmh": 25,
-  "windFrom": 245,
-  "cloud": 89,
-  "day": false,
+  "at": 1798206701720,
+  "kind": "rain",
+  "code": 61,
+  "tempC": 4,
+  "rainMm": 3.75,
+  "windKmh": 31,
+  "windFrom": 244,
+  "cloud": 100,
+  "day": true,
   "humidity": 93,
   "own": true
  },
@@ -284,7 +234,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798201645742,
+   "watered": 1798207241282,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -338,8 +288,8 @@
    "designOk": true,
    "nameFix": 1,
    "clay": {
-    "wet": 77.8,
-    "slump": 0.39
+    "wet": 97.8,
+    "slump": 0.453
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -741,14 +691,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798201645742,
+   "watered": 1798207241282,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 69.41150538447184,
+   "grown": 70.98520266101515,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798201645742,
+   "grownAt": 1798207241282,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1590,8 +1540,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 77.8,
-    "slump": 0.39
+    "wet": 97.8,
+    "slump": 0.453
    },
    "clayLook": "dark and slick on the outside, and a finger would sink into it",
    "claySaw": {
@@ -1720,8 +1670,8 @@
    "designTries": 0,
    "nameFix": 1,
    "clay": {
-    "wet": 77.8,
-    "slump": 0.39
+    "wet": 97.8,
+    "slump": 0.453
    },
    "clayLook": "dry and hard",
    "claySaw": {
@@ -1990,12 +1940,12 @@
  },
  "interests": [
   {
-   "key": "stones and sprouts",
-   "name": "stones and sprouts"
-  },
-  {
    "key": "rain frogs",
    "name": "rain frogs"
+  },
+  {
+   "key": "stones and sprouts",
+   "name": "stones and sprouts"
   },
   {
    "key": "sounds",
@@ -2106,6 +2056,10 @@
    "name": "violet mushrooms"
   },
   {
+   "key": "tortoise under water",
+   "name": "tortoise under water"
+  },
+  {
    "key": "christmas",
    "name": "Christmas"
   }
@@ -2132,30 +2086,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.89,
+ "flow": 1,
  "qctx": {
   "home": null,
   "doing": {
    "kind": "trip",
    "where": "wood",
-   "x": -5.57,
-   "z": -18.16,
-   "start": 1798194631223,
-   "end": 1798203132844.755,
+   "x": -4.58,
+   "z": -20.9,
+   "start": 1798206201894,
+   "end": 1798214461333.6868,
    "mode": "sniff",
    "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
-  "log",
   "berrybush",
   "shallows",
   "berrybush",
   "bugpatch",
-  "bugpatch"
+  "bugpatch",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 50,
+ "chill": 48,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2164,7 +2118,7 @@
   "marsh",
   "wood"
  ],
- "strain": 5,
+ "strain": 7,
  "walls": [
   {
    "x": -3.18,
@@ -2224,15 +2178,15 @@
  "stray": null,
  "skills": [
   {
-   "key": "stones and sprouts",
-   "name": "stones and sprouts",
-   "xp": 662.02,
+   "key": "rain frogs",
+   "name": "rain frogs",
+   "xp": 671.62,
    "level": 5
   },
   {
-   "key": "rain frogs",
-   "name": "rain frogs",
-   "xp": 656.62,
+   "key": "stones and sprouts",
+   "name": "stones and sprouts",
+   "xp": 662.02,
    "level": 5
   },
   {
@@ -2316,7 +2270,7 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 119.7,
+   "xp": 128.7,
    "level": 4
   },
   {
@@ -2398,11 +2352,17 @@
    "level": 0
   },
   {
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 3,
+   "level": 0
+  },
+  {
    "key": "christmas",
    "name": "Christmas",
    "xp": 3,
    "level": 0
   }
  ],
- "plannedAt": 1798201673859
+ "plannedAt": 1798207285421
 }
