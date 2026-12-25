@@ -1,9 +1,9 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzzzzzj';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzj';
-import { buildModel } from './shapes.js?v=20261221zzzzzzzzj';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzj';
+import { PLACES } from './life.js?v=20261221zzzzzzzzk';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzk';
+import { buildModel } from './shapes.js?v=20261221zzzzzzzzk';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzk';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
