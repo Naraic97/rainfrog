@@ -1,0 +1,50 @@
+// The island was first drawn smaller than it is. This is how the old drawing lies on the land as it is now: everything is K times as far from the middle as it was, but a building,
+// the pond, the log and the like, with what stands close round them, are moved whole and keep their size. The room goes in between.
+// wide() takes a spot in the old drawing to where it is now, and narrow() takes it back. Whatever was placed by dice is still thrown in the old drawing and moved afterwards,
+// so that every tree is still the same tree. Nothing here changes while the island is running. The frog cannot change this file.
+export const K = 1.2;
+// what moves whole, in the old drawing: x, z, how far round it nothing is stretched, and where the stretching is as it is everywhere else (or several such rings that move as one)
+const WHOLE = [
+  [-7.86, -3.63, 3.9, 6.2], // the cafe, with the tables in front of it
+  [7.35, -6.55, 0, 0, [[5.5, -4.5, 2.7, 4.6], [9.2, -8.6, 3.75, 5.8]]], // the burrow and the pond: they touch, so they move as one
+  [-11.32, 3.17, 2.3, 3.3], // the shed
+  [-8.01, 6.15, 1.0, 2.0], // the radio
+  [-4.88, -10.42, 1.1, 2.4], // the shrine
+  [-0.68, -7.5, 1.1, 2.4], // the mailbox
+  [-3.5, 4.8, 1.5, 2.6], // the bug patch
+  [4.2, 5.8, 1.5, 2.8], // the puddle
+  [-1.7, 2.3, 0.4, 1.0], // the hand mirror
+  [10.85, 1.81, 1.6, 3.0], // the top of the hill
+  [12, -3, 1.5, 2.6], // the old log
+  [13.7, -5.1, 1.0, 1.8], // the toothed plants by it
+  [10.5, 6, 1.5, 2.6], // the berry bush
+  [13.65, 13.99, 0.8, 2.4], // the ants' heap
+  [3, 20.4, 4.4, 6.4], // the marsh
+  [20.6, 4.4, 3.0, 6.0], // the stony shore
+  [18.6, -10.2, 4.3, 5.8], // the pale sand
+  [-19.8, -3, 3.6, 5.6], // the high ridge
+].map(([x, z, a, b, of = [[x, z, a, b]]]) => ({ x, z, of }));
+const FAR = 45; // the land over the water stays where it was
+// how much each of them holds of the ground at a spot. One that holds it altogether leaves nothing for the others, so they never add up to more than the whole
+function pull(x, z) {
+  let sx = 0, sz = 0; const near = [];
+  for (const c of WHOLE) {
+    let free = 1; for (const [cx, cz, a, b] of c.of) { const d2 = (x - cx) ** 2 + (z - cz) ** 2; if (d2 >= b * b) continue; const t = Math.min(1, Math.max(0, (b - Math.sqrt(d2)) / (b - a))); free *= 1 - t * t * (3 - 2 * t); }
+    if (free < 1) near.push([x - c.x, z - c.z, 1 - free]);
+  }
+  for (let i = 0; i < near.length; i++) { let w = near[i][2]; for (let j = 0; j < near.length; j++) if (j !== i) w *= 1 - near[j][2]; sx += w * near[i][0]; sz += w * near[i][1]; }
+  return [sx, sz];
+}
+export function wide(x, z) { if (x > FAR) return { x, z }; const [px, pz] = pull(x, z); return { x: K * x - (K - 1) * px, z: K * z - (K - 1) * pz }; }
+export function narrow(x, z) {
+  if (x > FAR) return { x, z };
+  let u = x / K, v = z / K; const h = 1e-4;
+  for (let i = 0; i < 12; i++) {
+    const p = wide(u, v), ex = p.x - x, ez = p.z - z; if (ex * ex + ez * ez < 1e-16) break;
+    const a = wide(u + h, v), b = wide(u, v + h), xx = (a.x - p.x) / h, zx = (a.z - p.z) / h, xz = (b.x - p.x) / h, zz = (b.z - p.z) / h, D = xx * zz - xz * zx;
+    u -= (zz * ex - xz * ez) / D; v -= (xx * ez - zx * ex) / D;
+  }
+  return { x: u, z: v };
+}
+// a thing that lies somewhere, moved to where that is now
+export const moved = (o) => ({ ...o, ...wide(o.x, o.z) });
