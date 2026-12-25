@@ -189,7 +189,7 @@ function cleanWith(json, lim, allowed) {
       rot: vec(p.rot, -Math.PI, Math.PI, [0, 0, 0]),
       color: typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#8f8f86',
       metal: num(p.metal, 0, 1, 0.1),
-      glow: p.glow === true,
+      glow: p.glow === true, ...(p.liq ? { liq: num(p.liq, 0, 1, 0.5) } : {}),
       seg: Math.round(num(p.seg, 3, 24, 0)) || 0,
       ...(lim.is && typeof p.is === 'string' ? { is: p.is.slice(0, 30) } : {}),
       ...(typeof p.mat === 'string' && MATERIALS[p.mat] ? { mat: p.mat } : {}),
@@ -224,6 +224,7 @@ function partsGroup(THREE, model, name = '', laid = false) {
   for (const [i, p0] of model.parts.entries()) {
     const p = { ...p0 };
     let [x, y, z] = p.size;
+    if (p.liq && body >= 0) { const B = model.parts[body], fr = B.shape === 'frustum', r1 = (fr ? B.size[2] : B.size[0]) / 2, r0 = B.size[0] / 2, solid = !['clay', 'firedclay', 'mud', 'bark', 'stone'].includes(B.mat), f = solid ? 1.012 : 0.45 + 0.42 * Math.min(1, p.liq), m = new THREE.Mesh(new THREE.CircleGeometry(solid ? r1 * 0.86 : (r0 + (r1 - r0) * f) * 0.93, 32), new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.12, transparent: true, opacity: 0.93 })); m.rotation.x = -Math.PI / 2; m.position.set(B.pos[0], B.pos[1] - B.size[1] / 2 + B.size[1] * f, B.pos[2]); g.add(m); continue; } // what is in it lies inside it, as high as there is of it
     if (body >= 0 && i !== body) { const B = model.parts[body], rim = B.shape === 'frustum' ? B.size[2] : B.size[0], over = Math.hypot(p.pos[0] - B.pos[0], p.pos[2] - B.pos[2]) < rim * 0.18, y1 = B.pos[1] + B.size[1] * (B.shape === 'dome' ? 1 : 0.5), high = Math.abs(p.pos[1] - y1) < B.size[1] * 0.35; if (over && high && p.shape !== 'torus' && y < B.size[1] * 0.3 && x > rim * 0.45 && x < rim * 1.15 && !/\b(lid|cover\w*|full|of water|of \w+)\b/i.test(name)) continue; if (over && high && p.shape === 'torus' && x > rim * 1.12) { p.size = [rim * 1.02, y, rim * 1.02]; [x, y, z] = p.size; } }
     // what is made by hand out of what the island gives is drawn the way that stuff is; the rest keeps its plain shapes. Nothing round has corners
     let hand = null; try { hand = blockPart(THREE, p, i) || handPart(THREE, p, i, { hollow: i === body, laid }); } catch { hand = null; }
