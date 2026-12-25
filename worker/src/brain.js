@@ -85,6 +85,7 @@ import * as stock from './stock.js';
 import * as larder from './larder.js';
 import * as mudwork from './mud.js';
 import { OWN_REV } from './spend.js';
+import { asMade } from './telling.js';
 import * as tar from './tar.js';
 import * as nettles from './nettles.js';
 import * as leaves from './leaves.js';
@@ -816,7 +817,7 @@ async function askInner(system, user, env, fetchFn = fetch, opts = {}) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: opts.design ? 5000 : 3000, temperature: opts.design ? 0.7 : 1 },
+          generationConfig: { maxOutputTokens: opts.design ? 5000 : 3000, temperature: opts.design ? 0.35 : 1 },
         }),
         signal: AbortSignal.timeout(90_000),
       });
@@ -2167,7 +2168,7 @@ export function publicState(sim, m, now) {
     })].sort((a, b) => a.at - b.at),
     name: m.name || null,
     weather: m.weather || null, snow: snowPublic(m), marks: marksPublic(m),
-    creations: (m.creations || []).slice(-30).map((c) => thatch.view(mudwork.view(drums.view(c)))),
+    creations: (m.creations || []).slice(-30).map((c) => asMade(thatch.view(mudwork.view(drums.view(c))))),
     interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), projects: projects.projectsPublic(m, now),
     skills: skillsOf(sim, m),
     dream: m.dream && m.dream.text ? m.dream : null,

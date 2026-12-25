@@ -796,11 +796,11 @@ test('the objects get little 3D models the model designs, made safe, one at a ti
   assert.equal(shapes.cleanModel({ parts: Array.from({ length: 50 }, () => ({ shape: 'sphere' })) }).parts.length, shapes.MAX_PARTS);
   assert.equal(shapes.modelFromText('no json here'), null);
   const calls = net({ model: () => ({ status: 200, body: okBody(good) }) });
-  const some = () => ({ items: ['a tin whistle', 'a small wooden boat', 'a wind-up mouse'].map((name, i) => ({ id: `s${i}`, name, note: '', where: 'bench', at: T0, looked: 0, ignored: 0 })), history: [], nextId: 9 });
+  const some = () => ({ items: ['a tin soldier', 'a small boat with a sail', 'a wind-up mouse'].map((name, i) => ({ id: `s${i}`, name, note: '', where: 'bench', at: T0, looked: 0, ignored: 0 })), history: [], nextId: 9 });
   let m = { ...brain.emptyMind(), started: T0 - 1000, workshop: some() };
   const a = await ws.modelStep(m, T0, env());
   assert.equal(a.workshop.items.filter((i) => i.model).length, 1, 'one object a step');
-  assert.match(calls.model[0].body.contents[0].parts[0].text, /tin whistle/);
+  assert.match(calls.model[0].body.contents[0].parts[0].text, /tin soldier/);
   assert.equal(await ws.modelStep(a, T0 + 1000, env()), a, 'a short wait between');
   const b = await ws.modelStep(a, T0 + 25_000, env());
   assert.equal(b.workshop.items.filter((i) => i.model).length, 2);
@@ -5668,4 +5668,38 @@ test('leaves come down in autumn, lie under the tree they fell from, rot at the 
   const c = Q.deedStep(qs, { ...m, litter: { ...lit, wet: [90, 90] }, quill: q }, now, () => null, () => 0.1); assert.equal(c.quill.den, 2); assert.match(c.quill.did.at(-1).came, /sodden/);
   // what the page gets, and a whole round of the island keeps it going
   assert.deepEqual(L.leafPublic(m), { wet: lit.wet, piles: lit.piles }); assert.equal(L.leafPublic(m0), null);
+});
+
+test('a plain name is drawn from its shape and its stuff, and anything at all gets some picture', async () => {
+  const { shapeOf, guessOf } = await import('../docs/shaped.js'), { kindOf: drawn } = await import('../docs/drawn.js'), H = await import('./src/handmodels.js');
+  for (const [n, form, stuff] of [['a ring of dry grass', 'ring', 'grass'], ['a sleeping bowl of dry grass bound with a bramble tendril', 'bowl', 'grass'], ['three clay beads', 'bead', 'clay'], ['a bark shield', null], ['a clay pot with a crack in it', null], ['a broken clay cup', null], ['a stone wall', null], ['a hand drum', null], ['a rubber duck', null], ['a small bark cup of water', 'bowl', 'barkstrip']]) { const s = shapeOf(n); assert.equal(s && s.form, form, n); if (form) assert.equal(s.stuff, stuff, n); }
+  assert.equal(shapeOf('a sleeping bowl of dry grass bound with a bramble tendril').tie, 'bramble'); assert.equal(shapeOf('three clay beads').count, 3); assert.equal(shapeOf('a small bark cup of water').holds, 'water');
+  // what is drawn by hand already stays as it is
+  for (const n of ['a stone cup', 'a few long, tough vines', 'a small heap of smooth pebbles', 'a bunch of nettles', 'a willow twig', 'a piece of charcoal']) assert.ok(H.handParts(n, '') && !/^shaped:/.test(drawn(n) || ''), n);
+  assert.equal(drawn('a clay pot full of berries'), null); assert.equal(drawn('a hat with a feather'), null); assert.equal(drawn('a jar of mismatched buttons'), 'buttonjar'); assert.equal(drawn('a stone with a hole in it'), 'found:holed');
+  for (const n of ['', '🍕', 'zorbnax', '???', 'a', 'the moon', 'constructor', 'toString', '__proto__', 'x'.repeat(400), 'UNA CAJA ROJA', 'a hug with of for']) assert.ok(guessOf(n).form, n);
+});
+test('every shape there is can be built out of every stuff, as real numbers, on the ground', async () => {
+  const fs = await import('node:fs'), src = fs.readFileSync(new URL('../docs/shaped.js', import.meta.url), 'utf8'); const forms = [...src.matchAll(/^\s*(?:\/\/.*)?F\('(\w+)'|\bF\('(\w+)'/gm)].map((m) => m[1] || m[2]), cases = new Set([...src.matchAll(/case '(\w+)'/g)].map((m) => m[1])); assert.ok(forms.length > 40); for (const f of forms) assert.ok(cases.has(f), f); for (const f of [...src.matchAll(/\], '(\w+)'\]|\/, '(\w+)'\]/g)].map((m) => m[1] || m[2])) assert.ok(cases.has(f), f);
+});
+test('whatever is left for him, the designer is told what it may be made of, keeps its real parts, and is asked again when it sends nothing of use', async () => {
+  const { draw, tooPlain, once } = await import('./src/designer.js'), { isStray } = await import('./src/designcheck.js'), S = await import('../docs/shapes.js');
+  for (const [p, n] of [['stem', 'a wine glass'], ['paw', 'a teddy bear'], ['leaf', 'a red apple'], ['stand', 'a table lamp'], ['water', 'a glass of water'], ['tree', 'a snow globe'], ['letters', 'a sign that says HOME']]) assert.ok(!isStray(p, n), `${p} on ${n}`);
+  for (const [p, n] of [['ground', 'a stone'], ['stem', 'three small hard seeds'], ['frog', 'a clay bowl'], ['raindrop', 'a clay cup'], ['steam', 'a cup of tea'], ['stand', 'a feather']]) assert.ok(isStray(p, n), `${p} on ${n}`);
+  assert.ok(tooPlain([{}], 'a guitar')); assert.ok(!tooPlain([{}], 'a marble')); const P = (x, is, o = {}) => ({ is, shape: 'sphere', size: [0.4, 0.4, 0.4], pos: [x, 0.2, 0], rot: [0, 0, 0], color: '#cc3333', mat: 'rubber', ...o }); assert.equal(once([P(0), P(0), P(0.3)]).length, 2);
+  const said = [], replies = ['sorry, I cannot', JSON.stringify({ parts: [P(0, 'body'), P(0.3, 'head')] })], fake = async (u, o) => { said.push(JSON.parse(o.body)); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: replies.shift() }] } }] })); };
+  const m = await draw(S.DESIGN_SYSTEM + S.givenRules(), 'Design: a rubber duck.', 'a rubber duck', null, { GEMINI_API_KEY: 'x' }, fake); assert.equal(said.length, 2); assert.equal(m.parts.length, 2); assert.equal(m.parts[0].mat, 'rubber'); assert.equal(m.parts[0].color, '#cc3333'); assert.ok(/could not be used/.test(JSON.stringify(said[1])));
+  assert.ok(S.GIVEN_MATERIALS.includes('plastic') && S.GIVEN_MATERIALS.includes('glass')); assert.ok(!S.materialRules(['sticks', 'plastic']).includes('undefined')); const r = S.givenRules(), duck = JSON.parse(r.slice(r.indexOf('{"look"'))); assert.ok(S.cleanModel(duck).parts.every((p) => p.mat));
+});
+test('a thing somebody leaves says on its card how it feels, and a long name ends at a whole word', async () => {
+  const W = await import('./src/weathering.js'), M = await import('./src/madeof.js'), S = await import('./src/shelf.js'), Q = await import('./src/workshop.js');
+  const f = (name) => W.feelOf({ id: 'o1', name, note: '', wet: W.startWet({ name }) }); for (const [n, h] of [['a teddy bear', 'soft'], ['a mobile phone', 'hard'], ['a rubber duck', 'soft, and it springs back'], ['a stone with grass tied round it', 'hard'], ["a Rubik's cube", 'hard'], ['three carrots', 'firm']]) assert.equal(f(n).hard, h, n); assert.equal(f('zorbnax').hard, undefined);
+  assert.equal(W.kindOf('a stone with grass tied round it').id, 'stone'); assert.equal(W.kindOf('an apple tree branch').id, 'wood'); assert.equal(M.stuffNow({ id: 'o1', name: 'a rubber duck', note: '' }).what, 'Rubber');
+  const long = 'a very old wooden chest with iron corners and a rather heavy lid on top'; for (const n of [S.addOffer({ items: [], nextId: 1 }, long, 'x', 1).item.name, Q.packItem({ events: [] }, long, 'x', 1).item.name]) { assert.ok(n.length <= 60 && long.startsWith(n) && long[n.length] === ' ' && !/ (a|and|with)$/.test(n), n); }
+  assert.ok(S.addOffer({ items: [], nextId: 1 }, '   ', '', 1).error); assert.equal(S.addOffer({ items: [], nextId: 1 }, '🍕', '', 1).item.name, '🍕');
+});
+
+test('what is said of a thing beyond its plain name is seen on it: then its own drawing goes before the usual one', async () => {
+  const { tellsMore, asMade } = await import('./src/telling.js'), S = await import('../docs/shapes.js'); assert.ok(tellsMore('stone rim', 'a pale scrape and a chipped notch where the flint struck it')); assert.ok(!tellsMore('a ring of dry grass', 'Twisted round and round.')); assert.ok(!tellsMore('a feather fan', 'Seven grey feathers.')); assert.ok(!tellsMore('a rubber duck', 'with a crack'));
+  const parts = [{ shape: 'box', size: [0.3, 0.1, 0.2], pos: [0, 0.05, 0], mat: 'stone', color: '#888880' }], c = asMade({ kind: 'own', name: 'stone rim', desc: 'a notch in it', model: { v: 3, parts } }); assert.equal(c.model.since, 1); assert.equal(S.cleanModel(c.model).since, 1); assert.equal(asMade({ kind: 'own', name: 'stone rim', desc: 'flat', model: { v: 3, parts } }).model.since, undefined);
 });

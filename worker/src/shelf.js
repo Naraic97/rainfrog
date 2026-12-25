@@ -63,9 +63,10 @@ export function emptyWorkshop(now) {
 }
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
+export const atWord = (s, max) => { const t = clean(s, 400); return t.length <= max ? t : t.slice(0, max + 1).replace(/\s+\S*$/, '').replace(/(\s+(with|and|of|in|on|by|the|a|an|to|for|from))+$/i, '').slice(0, max); };
 // somebody leaves an object for it. It sits on the offer table until the frog decides.
 export function addOffer(w, name, note, now) {
-  const nm = clean(name, MAX_NAME), nt = clean(note, MAX_NOTE);
+  const nm = atWord(name, MAX_NAME), nt = whole(note, MAX_NOTE); // what is too long ends at a whole word
   if (!nm) return { error: 'Say what it is.' };
   const offered = w.items.filter((i) => i.where === 'offered').length;
   if (offered >= 4) return { error: 'There are already a few things waiting for it to look at. Give it a little while.' };

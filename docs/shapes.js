@@ -1,7 +1,8 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, ropeThing, ropeOk } from './handmade.js?v=20261221zzzzzzzzzw';
+import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, drawAnyway, ropeThing, ropeOk } from './handmade.js?v=20261221zzzzzzzzzw';
+import { roundBox } from './found.js?v=20261221zzzzzzzzzw';
 import { buildPot, cleanPot } from './pots.js?v=20261221zzzzzzzzzw';
 import { buildBit, cleanBit } from './bits.js?v=20261221zzzzzzzzzw';
 export const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'torus', 'capsule', 'frustum', 'dome', 'wrap', 'sheet', 'chip', 'bent', 'bowl', 'plait'];
@@ -35,10 +36,13 @@ export const MATERIALS = {
   charcoal: { label: 'charcoal', color: '#26221f', hint: 'black marks and dark lumps' },
   ochre: { label: 'red ochre', color: '#9c4a2c', hint: 'red colour on other things' },
   lime: { label: 'lime plaster', color: '#e9e5da', hint: 'smooth white coats on walls and floors' },
+  plastic: { label: 'plastic', color: '#d9573f', hint: 'smooth and shiny, any colour' },
+  rubber: { label: 'rubber', color: '#3a3a3c', hint: 'dull and springy, any colour' },
+  food: { label: 'something to eat', color: '#c08a4a', hint: 'bread, cake, fruit, cheese, any colour' },
   light: { label: 'a lit flame', color: '#ffd98a', glow: true, hint: 'only a small flame in a lantern or lamp' },
 };
 export const BASE_MATERIALS = ['sticks', 'reeds', 'clay', 'mud', 'stone', 'leaves'];
-const FALLBACK = { planks: 'sticks', firedclay: 'clay', rawhide: 'reeds', leather: 'reeds', cord: 'reeds', metal: 'stone', glass: 'clay', light: 'clay', bark: 'reeds', bone: 'stone', feather: 'leaves', cloth: 'reeds', paper: 'reeds', resin: 'clay', charcoal: 'mud', ochre: 'clay', lime: 'clay' };
+const FALLBACK = { planks: 'sticks', firedclay: 'clay', rawhide: 'reeds', leather: 'reeds', cord: 'reeds', metal: 'stone', glass: 'clay', light: 'clay', bark: 'reeds', bone: 'stone', feather: 'leaves', cloth: 'reeds', paper: 'reeds', resin: 'clay', charcoal: 'mud', ochre: 'clay', lime: 'clay', plastic: 'clay', rubber: 'resin', food: 'clay' };
 const shade = (hex, i) => {
   const k = 1 + (((i * 37) % 13) - 6) / 100; // a little natural variety, the same every time
   return '#' + [1, 3, 5].map((a) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(a, a + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
@@ -63,6 +67,16 @@ export function applyMaterials(parts, allowed) {
     const d = MATERIALS[mat];
     return { ...p, mat, color: shade(d.color, i), metal: d.metal || 0, glow: !!d.glow };
   });
+}
+// the rules for what somebody has given him or he has come across: it can be anything at all, from anywhere, so every material is there, and each part says which it is and what colour
+export const GIVEN_MATERIALS = Object.keys(MATERIALS).filter((k) => !['ochre', 'lime', 'light', 'flesh'].includes(k));
+export function givenRules() {
+  return [
+    `Give every part a "mat" as well as its color: exactly one of ${GIVEN_MATERIALS.join(', ')}. The mat decides how its surface looks (glass can be seen through, metal shines, cloth is soft, wood has grain: use planks for smooth wood and sticks for rough), and the color is the real color of that part.`,
+    'It may be anything: something from a shop, a toy, food, a tool, a thing with a made-up name. Draw what the words most plainly mean, as people would picture it at once. If you do not know the word, draw the everyday thing it is most like. If the real one is far too big to pick up (a car, a house, a whale, the moon), draw a neat little toy of it. If it is something that cannot be seen (a song, a hug, good luck), draw a small folded card with one simple shape on its front. If there are several things in it, draw each once, close together, touching. Never draw words or letters.',
+    'All his things look as if one careful person had made the models: one clear main body, rounded and a little chunky, 5 to 16 parts, three or four colours that go together and are never glaring, every part sunk a little into the one it is fixed to. The front faces +z.',
+    'Example, a rubber duck: {"look":"a fat round body with a round head on its front half, wider than tall","parts":[{"is":"body","shape":"sphere","size":[0.72,0.44,0.52],"oval":true,"pos":[0,0.22,0],"color":"#e8c23a","mat":"rubber"},{"is":"tail","shape":"cone","size":[0.2,0.24,0.2],"pos":[-0.35,0.34,0],"rot":[0,0,0.9],"color":"#e8c23a","mat":"rubber"},{"is":"head","shape":"sphere","size":[0.36,0.36,0.36],"pos":[0.19,0.55,0],"color":"#e8c23a","mat":"rubber"},{"is":"beak","shape":"sphere","size":[0.18,0.06,0.16],"oval":true,"pos":[0.39,0.52,0],"color":"#d9772c","mat":"rubber"},{"is":"left eye","shape":"sphere","size":[0.05,0.05,0.05],"pos":[0.3,0.61,0.12],"color":"#2a2a2a","mat":"plastic"},{"is":"right eye","shape":"sphere","size":[0.05,0.05,0.05],"pos":[0.3,0.61,-0.12],"color":"#2a2a2a","mat":"plastic"}]}',
+  ].join('\n');
 }
 // the rules added to a design brief when he made the thing himself
 export function materialRules(allowed) {
@@ -197,7 +211,7 @@ function cleanWith(json, lim, allowed) {
   }
   if (allowed) out = applyMaterials(out, allowed);
   if (out.length && lim.settle) out = settleParts(out);
-  return out.length ? { v: MODEL_VERSION, ...(json.open === true ? { open: true } : {}), ...(json.wide > 0 ? { wide: num(json.wide, 0.12, 1.4, 0.62) } : {}), parts: out } : null;
+  return out.length ? { v: MODEL_VERSION, ...(json.since ? { since: 1 } : {}), ...(json.open === true ? { open: true } : {}), ...(json.wide > 0 ? { wide: num(json.wide, 0.12, 1.4, 0.62) } : {}), parts: out } : null;
 }
 export const cleanModel = (json, allowed) => json && json.rope ? { v: MODEL_VERSION, rope: ropeOk(json.rope), parts: [] } : json && json.pot && cleanPot(json.pot) ? { v: MODEL_VERSION, pot: cleanPot(json.pot), parts: [] } : json && json.bit && cleanBit(json.bit) ? { v: MODEL_VERSION, bit: cleanBit(json.bit), parts: [] } : cleanWith(json, { max: MAX_PARTS, xz: 1.5, ylo: -1.5, yhi: 1.5, size: 2, settle: true }, allowed);
 // a little building is bigger than an object: about 2.4 across and 2.4 tall, made at real size, grown a few parts at a time
@@ -218,6 +232,8 @@ export function buildingPartsFromText(text, room = MAX_BUILD_PARTS, allowed) {
   return m ? m.parts.slice(0, Math.max(0, Math.min(room, 5))) : null;
 }
 
+// something round and straight-sided, with its two rims rubbed a little round
+function turnedBar(THREE, r0, r1, h) { const e = Math.min(h * 0.2, r0 * 0.14 + 1e-4, r1 * 0.14 + 1e-4, 0.03), P = [[0, -h / 2]]; for (const [r, s] of [[r0, -1], [r1, 1]]) for (let i = 0; i <= 3; i++) { const a = (s < 0 ? i : 3 - i) / 3 * Math.PI / 2; P.push([r - e + Math.sin(a) * e, s * (h / 2 - e + Math.cos(a) * e)]); } P.push([0, h / 2]); return new THREE.LatheGeometry(P.map(([x, y]) => new THREE.Vector2(Math.max(0, x), y)), 32); }
 // a group of meshes, shrunk or grown so the whole thing is about `fit` tall, sitting on y = 0
 function partsGroup(THREE, model, name = '', laid = false) {
   const g = new THREE.Group(), body = bodyOf(model.parts, model.open ? `${name} pot` : name); // open: hollow, and open at the top
@@ -229,17 +245,17 @@ function partsGroup(THREE, model, name = '', laid = false) {
     // what is made by hand out of what the island gives is drawn the way that stuff is; the rest keeps its plain shapes. Nothing round has corners
     let hand = null; try { hand = blockPart(THREE, p, i) || handPart(THREE, p, i, { hollow: i === body, laid }); } catch { hand = null; }
     if (hand && hand.length) { const h = hand.length === 1 ? hand[0] : new THREE.Group(); if (hand.length > 1) h.add(...hand); h.position.set(...p.pos); h.rotation.set(...(p.rot || [0, 0, 0])); g.add(h); continue; }
-    const seg = p.seg >= 4 && p.seg < 9 && (p.metal || 0) < 0.4 && x > 0.12 ? 22 : p.seg || 22;
-    const geo = p.shape === 'box' ? new THREE.BoxGeometry(x, y, z)
-      : p.shape === 'sphere' ? new THREE.SphereGeometry(x / 2, 20, 14)
-      : p.shape === 'cylinder' ? new THREE.CylinderGeometry(x / 2, x / 2, y, seg)
-      : p.shape === 'cone' ? new THREE.ConeGeometry(x / 2, y, seg)
-      : p.shape === 'frustum' ? new THREE.CylinderGeometry(z / 2, x / 2, y, seg)
-      : p.shape === 'dome' ? new THREE.SphereGeometry(x / 2, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2)
-      : p.shape === 'torus' ? new THREE.TorusGeometry(x / 2, Math.max(0.01, y / 5), 10, 28)
-      : new THREE.CapsuleGeometry(x / 2, Math.max(0.01, y - x), 6, 14);
-    const mat = p.glow ? new THREE.MeshBasicMaterial({ color: p.color }) : new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.75 - p.metal * 0.4, metalness: p.metal });
-    const m = new THREE.Mesh(geo, mat);
+    const seg = p.seg >= 4 && p.seg < 9 && (p.metal || 0) < 0.4 && x > 0.12 ? 22 : p.seg || 22, see = p.mat === 'glass' && !p.glow, gloss = { glass: 0.06, plastic: 0.32, rubber: 0.6, food: 0.7, metal: 0.3 }[p.mat];
+    const geo = p.shape === 'box' ? roundBox(THREE, x, y, z)
+      : p.shape === 'sphere' ? new THREE.SphereGeometry(x / 2, 28, 20)
+      : p.shape === 'cylinder' ? (seg < 9 ? new THREE.CylinderGeometry(x / 2, x / 2, y, seg) : turnedBar(THREE, x / 2, x / 2, y))
+      : p.shape === 'cone' ? new THREE.ConeGeometry(x / 2, y, seg < 9 ? seg : 30)
+      : p.shape === 'frustum' ? (seg < 9 ? new THREE.CylinderGeometry(z / 2, x / 2, y, seg) : turnedBar(THREE, x / 2, z / 2, y))
+      : p.shape === 'dome' ? new THREE.SphereGeometry(x / 2, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2)
+      : p.shape === 'torus' ? new THREE.TorusGeometry(x / 2, Math.max(0.01, y / 5), 12, 36)
+      : new THREE.CapsuleGeometry(x / 2, Math.max(0.01, y - x), 8, 20);
+    const shine = p.mat === 'metal' ? Math.min(0.45, p.metal || 0.45) : p.metal || 0, mat = p.glow ? new THREE.MeshBasicMaterial({ color: p.color }) : new THREE.MeshStandardMaterial({ color: p.color, roughness: gloss ?? 0.75 - (p.metal || 0) * 0.4, metalness: shine, ...(see ? { transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide } : {}) });
+    const m = new THREE.Mesh(geo, mat); if (see) m.renderOrder = 2;
     if (p.shape === 'dome') m.scale.y = y / Math.max(0.001, x / 2);
     if (p.oval && p.shape === 'sphere') m.scale.set(1, y / x, z / x); // a flattened or drawn-out round
     m.position.set(...p.pos);
@@ -259,7 +275,7 @@ export function buildStructure(THREE, model, name = '') {
 const BY_NAME = [['clay', /\bclay\b/i], ['stone', /\b(stones?|pebbles?|flint|rock|slate)\b/i], ['leather', /\bleather\b/i], ['rawhide', /\b(raw)?hide\b/i], ['bark', /\bbark\b/i], ['reeds', /\b(reed|grass|straw|basket)\b/i], ['leaves', /\b(leaf|leaves|moss)\b/i], ['bone', /\bbone\b/i]];
 function withMats(model, name) { if (!name || model.parts.some((p) => p.mat)) return model; const m = BY_NAME.find(([, re]) => re.test(name)); return m ? { ...model, parts: model.parts.map((p) => ((p.metal || 0) > 0.3 || p.glow || (p.color === '#d8c9a0' && p.shape === 'torus') ? p : { ...p, mat: m[0] })) } : model; }
 export function buildModel(THREE, model0, fit = 0.26, name = '') {
-  const named = model0 && model0.rope ? ropeThing(THREE, model0.rope) : model0 && model0.pot && cleanPot(model0.pot) ? buildPot(THREE, cleanPot(model0.pot)) : model0 && model0.bit && cleanBit(model0.bit) ? buildBit(THREE, cleanBit(model0.bit)) : byName(THREE, name, model0); if (!named && !(model0 && model0.parts)) return null; const model = named ? model0 : withMats(model0, name);
+  const named = model0 && model0.rope ? ropeThing(THREE, model0.rope) : model0 && model0.pot && cleanPot(model0.pot) ? buildPot(THREE, cleanPot(model0.pot)) : model0 && model0.bit && cleanBit(model0.bit) ? buildBit(THREE, cleanBit(model0.bit)) : byName(THREE, name, model0) || (name && !(model0 && model0.parts && model0.parts.length) ? drawAnyway(THREE, name) : null); if (!named && !(model0 && model0.parts)) return null; const model = named ? model0 : withMats(model0, name);
   const parts = named ? null : mendParts(model.parts, name), g = named || partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());

@@ -30,7 +30,7 @@ const BUILD = {
     // stones he set round the edge of the puddle go round the edge of the puddle
     if (EDGE.test(c.name || '') && Math.hypot(c.x - PLACES.puddle.x, c.z - PLACES.puddle.z) < 2.6 && !(c.up || c.y)) { const P = PLACES.puddle, e = stoneEdge(THREE, P, 1.72, 1.42, Math.atan2(c.z - P.z, c.x - P.x), 3.7, heightAt); e.position.set(-c.x, -heightAt(c.x, c.z), -c.z); g.add(e); g.userData.fixed = true; g.userData.designed = !!c.model; return g; }
     const model = cleanModel(c.model);
-    if (model || isNamed(c.name)) { g.add(buildModel(THREE, model, c.oven ? 1.55 : 0.9, `${c.name || ''}`)); g.userData.designed = true; return g; }
+    if (model || c.name) { g.add(buildModel(THREE, model, c.oven ? 1.55 : 0.9, `${c.name || ''}`)); g.userData.designed = !!model || isNamed(c.name); return g; }
     g.add(mesh(boulder(THREE, 0.24), std(0x9a9a8c), 0, 0.18, 0));
     return g;
   },
@@ -376,7 +376,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model || isNamed(o.name)) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\b(shelter|roof)\b/i.test(o.name || '') ? 1.7 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
+    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\b(shelter|roof)\b/i.test(o.name || '') ? 1.7 : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else g = lumpOf(o);
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });

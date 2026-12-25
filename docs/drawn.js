@@ -1,17 +1,19 @@
 // Things drawn from what they are called: the thing itself and nothing beside it, no ground under it, no scene round it. Whatever anybody has designed for one of these, this is
 // how it looks. Only drawing, the same every time for the same thing. The frog cannot change this file.
 import { foundKind, drawFound } from './found.js?v=20261221zzzzzzzzzw';
+import { shapeOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzw';
 const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
 // when the ball with the island in it was last shaken, so that what is loose inside it is in the air (the page says when)
 export const shaken = { at: 0 };
-export const kindOf = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const is = (re) => re.test(n); const f = foundKind(n); if (f) return 'found:' + f;
+const plainShape = (n) => { const s = shapeOf(n); return s ? `shaped:${s.form}` : null; };
+const kindIn = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const is = (re) => re.test(n); const f = foundKind(n); if (f) return 'found:' + f;
   if (is(/\bbright red parcel\b/)) return 'parcel';
   if (is(/\bclear ball with a tiny island\b/)) return 'snowball';
   if (is(/^(an? )?(long )?green ribbon$/)) return 'ribbon';
   if (is(/^(an? )?book called\b/)) return 'book';
   if (is(/\bstitched \w+ (pouch|mitten)$/)) return /pouch$/.test(n) ? 'pouch' : 'mitten';
   if (is(/^(an? )?(broad|dock)( \w+)* leaf$/)) return 'dockleaf';
-  if (is(/\b(drum|bag|necklace|string of|bracelet|picture|painting|house|hut)\b/)) return null;
+  if (is(/\b(drum|bag|necklace|string of|bracelet|picture|painting|house|hut)\b/)) return plainShape(n);
   if (is(/^(an? )?flint-tipped stick$/)) return 'tipped';
   if (is(/\b(spear|arrow|tipped|feathered stick)\b/)) return null; // a stick with something on it, and not the something
   if (is(/\bsnail shell\b/)) return 'snail';
@@ -76,10 +78,13 @@ export const kindOf = (n0) => { const n = String(n0 || '').toLowerCase().trim();
   if (is(/\bpocket watch$/)) return 'watch';
   if (is(/\bmusic box\b/)) return 'musicbox';
   if (is(/\bsticks?\b.*\b(lashed|crossed|bound)\b.*\b(cross|crossed|x)\b/)) return 'cross';
-  return null; };
+  return plainShape(n); };
+// "a pot full of berries" is a pot, and "a hat with a feather" a hat: a name that only ends in something known, after what it is really about, is not that thing
+const HAS = /^(.+?)\s+(?:with|full of|holding|containing|covered in|tied (?:to|round)|stuck (?:in|on|to|into|through)|pushed (?:in|into|through)|poked (?:in|into|through)|wrapped (?:in|round)|made (?:of|from|out of))\s+(.+)$/, IN = /^((?:.*\s)?(?:pots?|bowls?|cups?|jars?|box|boxes|baskets?|bags?|buckets?|tins?|sacks?|plates?|dish|nest|bottle|crown|hat|cake|picture|drawing|statue|toy|smell|crate|tray|packet)) of (.+)$/;
+export const kindOf = (n0) => { const k = kindIn(n0); if (!k) return k; const n = String(n0).toLowerCase().trim(), m = HAS.exec(n) || IN.exec(n); return m && kindIn(m[2]) === k && kindIn(m[1]) !== k ? null : k; };
 const CLAY = { wet: '#7d5b47', damp: '#94705a', dry: '#b8977b', baked: '#a65f42' }; // as in pots.js
 export function drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model = null) {
-  const kind = kindOf(name); if (!kind) return null; if (kind.startsWith('found:')) return drawFound(THREE, kind.slice(6), name, { lump, shadeIt, smooth, branch }); const g = new THREE.Group();
+  const kind = kindOf(name); if (!kind) return null; if (kind.startsWith('found:')) return drawFound(THREE, kind.slice(6), name, { lump, shadeIt, smooth, branch }); if (kind.startsWith('shaped:')) return model && model.since ? null : drawShaped(THREE, shapeOf(name), { lump, shadeIt, smooth }, model); const g = new THREE.Group();
   const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o }), add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
   const stone = (hx, hy, hz, x, y, z, s, color = '#8b8a84', o = {}) => add(shadeIt(THREE, lump(THREE, hx, hy, hz, { amp: 0.05, s, w: 30, h: 18, ...o }), s, 0.07, 0.16), M(color, { roughness: 0.93, vertexColors: true }), x, y, z);
   const cyl = (r, h, n = 36) => new THREE.CylinderGeometry(r, r, h, n), lathe = (pts, n = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n), brass = () => M('#b48c3c', { metalness: 0.75, roughness: 0.36 }), dark = () => M('#2b2a28', { roughness: 0.6 });

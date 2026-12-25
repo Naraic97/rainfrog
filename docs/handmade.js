@@ -4,6 +4,7 @@
 import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzzw';
 import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzzw';
 import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzzw';
+import { shapeOf, guessOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzw';
 const TAU = Math.PI * 2;
 const rnd = (s) => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const wave = (x, y, z, s) => Math.sin(x * 2.3 + s * 1.7) * Math.sin(y * 2.9 + s * 2.3) * 0.6 + Math.sin(z * 3.1 + s * 3.1 + x * 1.3) * 0.5 + Math.sin(x * 5.3 - y * 4.1 + z * 4.7 + s) * 0.22;
@@ -109,10 +110,12 @@ export function skinPiece(THREE, name) {
   const top = new THREE.BufferGeometry(); top.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); top.setIndex(idx); smooth(top); shadeIt(THREE, top, 5, 0.1, 0.22);
   const under = top.clone(); under.translate(0, -0.016, 0); const col = stiff ? '#d3bf96' : '#6d4429', M = (c, side) => new THREE.MeshStandardMaterial({ color: c, roughness: stiff ? 0.62 : 0.82, vertexColors: true, side }), g = new THREE.Group(); g.add(new THREE.Mesh(top, M(col, THREE.DoubleSide)), new THREE.Mesh(under, M(stiff ? '#b9a27a' : '#b08a64', THREE.DoubleSide))); return g;
 }
-export const isSkin = (name) => /\b(leather|raw ?hide|hides?|pelt)\b/i.test(name || '') && !/\b(drum|bag|pouch|strap|thong|belt|cord|strips?|lace|shoe|boot|jacket|bound|book|rack|ball)\b/i.test(name || '');
+export const isSkin = (name) => /\b(leather|raw ?hide|hides?|pelt)\b/i.test(name || '') && !/\b(drum|bag|pouch|strap|thong|belt|cord|strips?|lace|shoe|boot|jacket|bound|book|rack|ball)\b/i.test(name || '') && !(shapeOf(name) && shapeOf(name).form !== 'hat');
 // what is drawn from what it is called, whatever anybody has designed for it
 export const isNamed = (name) => isFlake(name) || isSkin(name) || !!kindOf(name);
 export const byName = (THREE, name, model) => (isFlake(name) ? flintFlakes(THREE, name) : isSkin(name) && !/\bstitched\b/i.test(name) ? skinPiece(THREE, name) : drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model));
+// a thing nobody has drawn, or could: something that will do, from whatever its name lets on
+export const drawAnyway = (THREE, name) => drawShaped(THREE, guessOf(name), { lump, shadeIt, smooth });
 export const blockPart = (THREE, p, i) => block(THREE, p, i, { shadeIt, smooth, vessel, flintFlakes });
 // the meshes for one part, or null when the plain shape is the right one (things that were made in a factory)
 export function handPart(THREE, p, i, { hollow = false, laid = false } = {}) {

@@ -47,7 +47,6 @@ import { makeTrees, TREES } from './trees.js?v=20261221zzzzzzzzzw';
 import { makeLitter } from './leaves.js?v=20261221zzzzzzzzzw';
 import { makeFlora } from './flora.js?v=20261221zzzzzzzzzw';
 import { makeFlies } from './flies.js?v=20261221zzzzzzzzzw';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzzw';
 import { shaken } from './drawn.js?v=20261221zzzzzzzzzw';
 import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzzw';
 import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzw';
@@ -188,7 +187,7 @@ async function loadSnapshot() {
           creations.syncArt(d.art); home.setArt(d.art);
           shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));
           creations.syncSmall(d.out);
-          { const h = (d.pack || []).filter((x) => (x.model || x.art || isNamed(x.name)) && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 5 * 60000).sort((a, b) => Math.max(b.lastUsedAt || 0, b.made ? b.at || 0 : 0) - Math.max(a.lastUsedAt || 0, a.made ? a.at || 0 : 0))[0]; creations.setHeld(h || null); heldUsed = h ? Math.max(h.lastUsedAt || 0, h.made ? h.at || 0 : 0) : 0; }
+          { const h = (d.pack || []).filter((x) => (x.model || x.art || x.name) && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 5 * 60000).sort((a, b) => Math.max(b.lastUsedAt || 0, b.made ? b.at || 0 : 0) - Math.max(a.lastUsedAt || 0, a.made ? a.at || 0 : 0))[0]; creations.setHeld(h || null); heldUsed = h ? Math.max(h.lastUsedAt || 0, h.made ? h.at || 0 : 0) : 0; }
           liveCreations = d.creations || [];
           setMadeSolids(liveCreations.filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && MADE_R[c.kind] && Math.hypot(c.x - life.HOME.x, c.z - life.HOME.z) > life.HOME.r).map((c) => ({ x: c.x, z: c.z, r: MADE_R[c.kind] })));
           creations.setMirror((d.sim.abilities || []).includes('mirror'), life.PLACES.mirror.x, life.PLACES.mirror.z);

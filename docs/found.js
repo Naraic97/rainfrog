@@ -19,8 +19,17 @@ const NAMES = [
 ];
 export const foundKind = (n) => { if (/\b(drum|bag|necklace|string of|bracelet|picture|painting|spear|arrow|tipped)\b/.test(n)) return null; const k = NAMES.find(([, re]) => re.test(n)); return !k || (COOKED.test(n) && !['roast', 'burntbone'].includes(k[0])) ? null : k[0]; };
 
-export function drawFound(THREE, kind, name, { lump, shadeIt, smooth, branch }) {
-  const g = new THREE.Group(), V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c), n = String(name || '').toLowerCase();
+// a box whose edges and corners are rubbed a little round, as everything's are that is handled
+export function roundBox(THREE, x, y, z, r = Math.min(x, y, z) * 0.12) {
+  const n = 3, q = Math.min(r, Math.min(x, y, z) / 2 - 1e-4), g = new THREE.BoxGeometry(1, 1, 1, n * 2 + 1, n * 2 + 1, n * 2 + 1), p = g.attributes.position, N = g.attributes.normal, H = [x / 2, y / 2, z / 2], v = [0, 0, 0], d = [0, 0, 0];
+  // the points crowd into the corners, and the flat middle needs only one square
+  const at = (u, h) => { const k = Math.round((u + 0.5) * (n * 2 + 1)), low = k <= n, t = low ? k / n : (k - n - 1) / n; return low ? [-h + q, -1 + t] : [h - q, t]; };
+  for (let i = 0; i < p.count; i++) { const u = [p.getX(i), p.getY(i), p.getZ(i)]; for (let k = 0; k < 3; k++) { const [c, e] = at(u[k], H[k]); v[k] = c; d[k] = Math.abs(Math.abs(u[k]) - 0.5) < 1e-6 ? Math.sign(u[k]) : Math.sin(e * Math.PI / 4) * 1.4142 * 0.999; } const L = Math.hypot(...d) || 1; p.setXYZ(i, v[0] + d[0] / L * q, v[1] + d[1] / L * q, v[2] + d[2] / L * q); N.setXYZ(i, d[0] / L, d[1] / L, d[2] / L); }
+  return g;
+}
+// the tools a thing is drawn with: tubes, skins, hairs, many small ones of a kind. Shared with what is drawn from its shape and its stuff (shaped.js)
+export function kit(THREE, { lump, shadeIt, smooth }) {
+  const g = new THREE.Group(), V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c);
   const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o }), two = { side: THREE.DoubleSide }, painted = (o = {}) => M('#ffffff', { vertexColors: true, ...o });
   const clear = (color, opacity, o = {}) => new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: 0.15, clearcoat: 0.6, depthWrite: false, ...o });
   const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, to = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); to.add(m); return m; };
@@ -45,7 +54,10 @@ export function drawFound(THREE, kind, name, { lump, shadeIt, smooth, branch }) 
   // stone broken flat: whatever sticks out past a cut is taken off, and that face is a mesh of its own, dark and glassy
   const broken = (geo, cuts, coat, face, faceMat, to = g) => { const p = geo.attributes.position, cut = new Uint8Array(p.count), v = V(0, 0, 0), N = cuts.map((c) => [V(...c.n).normalize(), c.d]); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); N.forEach(([q, d], k) => { const o = v.dot(q) - d; if (o > 0) { v.addScaledVector(q, -o + 0.0011 * Math.sin(v.length() * 60 + k)); cut[i] = k + 1; } }); p.setXYZ(i, v.x, v.y, v.z); } const ix = geo.index.array, A = [], B = []; for (let i = 0; i < ix.length; i += 3) (cut[ix[i]] && cut[ix[i + 1]] && cut[ix[i + 2]] ? B : A).push(ix[i], ix[i + 1], ix[i + 2]); const part = (l, f, mat) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', geo.attributes.position.clone()); q.setIndex(l); q.computeVertexNormals(); add(paint(q, f), mat, 0, 0, 0, 0, 0, 0, to); }; part(A, coat, painted({ roughness: 0.97 })); part(B, face, faceMat); };
   const stem = (a, b, r, color, s = 1, to = g, bend = 0.03) => tube([a, [(a[0] + b[0]) / 2 + (rnd(s) - 0.5) * bend * 2, (a[1] + b[1]) / 2 + rnd(s + 1) * bend, (a[2] + b[2]) / 2 + (rnd(s + 2) - 0.5) * bend * 2], b], r, color, to);
-
+  return { g, V, C, M, two, painted, clear, add, group, paint, move, rock, tube, sheet, hairs, many, lathe, line, leafOf, toothed, lobed, broken, stem };
+}
+export function drawFound(THREE, kind, name, { lump, shadeIt, smooth, branch }) {
+  const n = String(name || '').toLowerCase(), { g, V, C, M, two, painted, clear, add, group, paint, move, rock, tube, sheet, hairs, many, lathe, line, leafOf, toothed, lobed, broken, stem } = kit(THREE, { lump, shadeIt, smooth });
   switch (kind) {
     case 'brambles': { // long bent stems going over and under each other round and round, thorns all along them, and a dry leaf or two still on
       const R = 0.38, cols = ['#7a4a3a', '#7d6b3d', '#935d46', '#66522f'], th = []; for (let k = 0; k < 5; k++) { const pts = [], ph = k * TAU / 5, long = k === 1 || k === 3 ? 1.1 : 1, at = (u) => { const a = ph * 1.7 + u * TAU * long, tail = Math.max(0, u * long - 1) * 1.7; return [Math.cos(a) * (R + 0.055 * Math.cos(a * 3 + ph) + 0.012 * Math.sin(a * 9 + k) + tail), 0.085 + 0.055 * Math.sin(a * 3 + ph) + tail * 0.4, Math.sin(a) * (R + 0.055 * Math.cos(a * 3 + ph) + 0.012 * Math.sin(a * 9 + k) + tail)]; }; for (let i = 0; i <= 44; i++) pts.push(at(i / 44)); tube(pts, (u) => 0.0175 - 0.007 * u, M(cols[k % 4], { roughness: 0.7 }), g, 7, 150); for (let i = 0; i < 30; i++) { const u = (i + rnd(i + k * 40)) / 30, p = at(u), a = rnd(i * 3 + k) * TAU, b = Math.atan2(p[2], p[0]), out = Math.cos(a), hi = Math.sin(a) * 0.9 + 0.25, d = [Math.cos(b) * out, hi, Math.sin(b) * out]; th.push({ p: [p[0] + d[0] * 0.042, Math.max(0.012, p[1] + d[1] * 0.042), p[2] + d[2] * 0.042], to: [d[0] - Math.sin(b) * 0.5, d[1], d[2] + Math.cos(b) * 0.5] }); } }
