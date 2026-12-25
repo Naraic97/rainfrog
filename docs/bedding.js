@@ -20,7 +20,7 @@ export function laidOut(THREE, o) {
   const n = Math.round((leaves ? 190 : 260) * (whole ? 1 : 0.55)), g = new THREE.Group(), geo = leaves ? leafGeometry(THREE, /\boak\b/i.test(o.name || '')) : stemGeometry(THREE);
   const me = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: wet ? 0.45 : 0.9, side: THREE.DoubleSide }), n), q = new THREE.Quaternion(), e = new THREE.Euler(), m = new THREE.Matrix4(), c = new THREE.Color(), up = new THREE.Vector3(), sz = new THREE.Vector3(), cols = leaves ? DRY : STRAW;
   for (let i = 0; i < n; i++) {
-    const k = i / n, r = Math.sqrt((i * 0.618034 + 0.07 * rnd()) % 1), a = i * 2.39996 + rnd() * 0.5, edge = r > 0.8 ? 1 : 0, L = leaves ? 0.3 + rnd() * 0.13 : 0.5 + rnd() * 0.3;
+    const k = rnd(), r = Math.sqrt((i + 0.5) / n), a = i * 2.39996 + rnd() * 0.5, edge = r > 0.8 ? 1 : 0, L = leaves ? 0.3 + rnd() * 0.13 : 0.5 + rnd() * 0.3;
     up.set(Math.cos(a) * r * (rx - 0.1), 0.012 + 0.05 * k + 0.025 * r * r, Math.sin(a) * r * (rz - 0.1));
     e.set((rnd() - 0.5) * 0.24, leaves ? Math.PI / 2 - a + (rnd() - 0.5) * (edge ? 1.6 : 6.2) : (rnd() < 0.5 ? 0 : Math.PI / 2) + (rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.3, 'YXZ'); q.setFromEuler(e);
     if (!leaves) up.multiply(sz.set(0.8, 1, 0.8)); me.setMatrixAt(i, m.compose(up, q, sz.set(leaves ? L * 1.1 : 1, leaves ? L : 1, L)));
