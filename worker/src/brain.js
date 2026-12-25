@@ -1470,6 +1470,13 @@ export const washFor = (sim, now) => { const r = life.rnd(sim.seed || 1, Math.fl
 // one try, judged and applied. Returns the mind, his needs, and a problem if nothing came of it.
 // Working with what is on the workshop shelves as well as what he carries. For the length of a go only the things he is using are in his hands; the rest
 // of his pack is set to one side, and what came off the shelf goes back there.
+// with a full pack, what he does not need for this is put down before he takes up what he came for. Left till after, it was the thing he had just fetched that went,
+// and he went to and fro between two of them until he lost heart
+function handFree(sim, m, p, now) {
+  const pack = m.pack || [], need = trial.byName(m, p.req).ids; if (pack.length < roomOf(m)) return m;
+  const spare = pack.filter((i) => !need.includes(i.id)).at(-1); if (!spare) return m; const o = unburden(sim, m, [spare.id], now, pack.length - 1), at = (o.out || []).find((i) => i.id === spare.id);
+  return { ...o, events: [...(o.events || []), { t: now, kind: 'make', label: `set ${spare.name} down ${at ? at.at2 : 'on the workshop shelf'}, to have room for what I came for`, text: null }].slice(-KEEP_EVENTS) };
+}
 export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch) {
   const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); return t.problem ? t : { ...t, m: bedding.layTried(t.m, trial.byName(m, req0), life.pose(sim, now), now) };
 }
@@ -1534,9 +1541,9 @@ function takeUp(m, p, now) {
     pendingTry: { ...p, req: { ...p.req, ids: p.req.ids.map((k) => (k === p.fetch ? id : k)) } }, events: [...(m.events || []), { t: now, kind: 'make', label: `picked up ${rest.name} ${l ? at2 || 'where it lay' : 'from the workshop shelf'}, to work with it`, text: null }].slice(-KEEP_EVENTS) };
 }
 // with more on him than he can carry, what he has just been using is put down where he is
-function unburden(sim, m, ids, now) {
+function unburden(sim, m, ids, now, max = roomOf(m)) {
   const here = life.pose(sim, now), P = life.PLACES.workshop, by = trial.placeNear(life.PLACES, here.x, here.z); let o = m;
-  while (o.pack.length > roomOf(o)) {
+  while (o.pack.length > max) {
     const it = o.pack.filter((i) => ids.includes(i.id)).at(-1) || o.pack.at(-1), w = o.workshop || shelf.emptyWorkshop(o.started || 0), home = life.inHome(here) ? freeHomeSpot(o.out, o.creations) : null; o = { ...o, pack: o.pack.filter((i) => i !== it) };
     if (Math.hypot(here.x - P.x, here.z - P.z) <= 4) o = { ...o, workshop: { ...w, nextId: w.nextId + 1, items: [...w.items, { ...it, id: `o${w.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] } };
     else o = { ...o, out: [...(o.out || []), { ...it, x: home ? home.x : Math.round((here.x + 0.8) * 100) / 100, z: home ? home.z : Math.round((here.z + 0.5) * 100) / 100, y: home ? home.y : 0, place: home ? 'burrow' : by || 'open', at2: home ? bedding.atOf({ ...home, place: 'burrow' }) : by ? `by ${life.PLACES[by].name}` : 'on the ground', leftAt: now, seen: { key: 'made', text: 'as you left it', at: now } }] };
@@ -1736,7 +1743,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   const at = life.PLACES[p.place], here = life.pose(sim, now);
   if (p.tree || p.spot ? Math.hypot(here.x - p.x, here.z - p.z) > 1.2 : !at || Math.hypot(here.x - at.x, here.z - at.z) > 4) return { sim, m };
   if (p.fetch) {
-    const m1 = takeUp(m, p, now); if (!m1) return { sim, m: { ...m, pendingTry: null } };
+    const m1 = takeUp(handFree(sim, m, p, now), p, now); if (!m1) return { sim, m: { ...m, pendingTry: null } };
     const { fetch: _f, spot: _s, x: _x, z: _z, ...q } = m1.pendingTry, aim = aimTry(sim, m1, q.req, now), rest = (sim.queue || []).filter((s) => !(s.a === 'work' && /^picking up /.test(s.doing || '')));
     if (aim) return { sim: { ...sim, queue: [...aim.steps, ...rest].slice(0, 8) }, m: { ...m1, pendingTry: aim.pend } };
     const t = await resolveTry(sim, m1, q.req, now, env, null, fetchFn), it = m1.pack.filter((i) => q.req.ids.includes(i.id)).map((i) => i.name);

@@ -5,8 +5,12 @@ import { wetOf } from './weathering.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (x) => Math.round(x * 100) / 100, BED = life.homeSpot('bed');
 const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|nest|bracken|ferns?|bed|bedding|blanket|mat|hide|pelt|heather)\b/i, NOT_SOFT = /\b(loop|ring|cord|rope|necklace|picture)\b/i;
 export const isSoft = (o) => SOFT.test((o && o.name) || '') && !NOT_SOFT.test(o.name);
+// what can be laid under him, whether or not there is enough of it to keep him warm: a ring of grass lies there as well, but his belly still meets the floor in the middle of it
+const NO_BED = /\b(cord|rope|necklace|picture)\b/i, layable = (o) => SOFT.test((o && o.name) || '') && !NO_BED.test(o.name);
 export const whereIn = (o) => (!o || !Number.isFinite(o.x) || near(o, life.HOME) >= life.HOME.r ? null : (o.y || 0) > 0.3 ? 'ledge' : near(o, BED) < 0.6 ? 'bed' : 'floor');
-export const underHim = (m) => [...(m.out || []), ...(m.creations || [])].filter((o) => !o.gone && !o.dismantleAt && isSoft(o) && whereIn(o) === 'bed' && wetOf(o) < 45);
+const beneath = (m) => [...(m.out || []), ...(m.creations || [])].filter((o) => !o.gone && !o.dismantleAt && isSoft(o) && whereIn(o) === 'bed');
+export const underHim = (m) => beneath(m).filter((o) => wetOf(o) < 45);
+export const wetUnder = (m) => beneath(m).some((o) => wetOf(o) >= 45);
 const AT = { ledge: 'on the ledge in the burrow', floor: 'on the floor of the burrow', bed: 'on the floor at the back of the burrow' };
 // where a thing lies, in words. What was put in his home before this was written down is put right here
 export const atOf = (o) => (o.place === 'burrow' && AT[whereIn(o)]) || o.at2;
@@ -21,23 +25,38 @@ export const whereabouts = (where, why = '') => meant(String(where || '')) || me
 const LAID = [[0, -0.2], [0.34, -0.1], [-0.34, -0.1], [0.24, 0.2], [-0.24, 0.2]];
 export function spotIn(want, it, out, creations) {
   const all = [...(out || []), ...(creations || [])].filter((o) => o !== it && o.id !== (it || {}).id && Number.isFinite(o.x)), H = life.HOME;
-  if (want !== 'ledge' && isSoft(it)) for (const [i, [a, b]] of LAID.entries()) { const p = { x: r2(BED.x - H.oz * a + H.ox * b), z: r2(BED.z + H.ox * a + H.oz * b), y: 0.05 + i * 0.012 }; if (!all.some((o) => near(o, p) < 0.13)) return p; }
+  if (want !== 'ledge' && layable(it)) for (const [i, [a, b]] of LAID.entries()) { const p = { x: r2(BED.x - H.oz * a + H.ox * b), z: r2(BED.z + H.ox * a + H.oz * b), y: 0.05 + i * 0.012 }; if (!all.some((o) => near(o, p) < 0.13)) return p; }
   for (let i = want === 'ledge' ? 0 : 7; i < (want === 'ledge' ? 7 : life.HOME_SPOTS); i++) { const p = life.homeSpot(i); if (!all.some((o) => near(o, p) < 0.4)) return p; }
   return null;
 }
 // laying something down in his home as part of something he tries: it is where he laid it afterwards, and not back on the ledge or in his pack
 const LAY = /\b(?:lay|laying|put|putting|spread|spreading|place|placing|set|setting|move|moving|drag|dragging|pull|pulling|slide|sliding|bring|bringing|carry|carrying|pile|piling|heap|heaping|line|lining|cover|covering|make|making)\b/i;
-export const layingIn = (req) => { const t = String((req && req.intent) || ''); if (!LAY.test(t)) return null; const w = meant(t); return w === 'ledge' && says(FLOOR, t) && !/\b(?:on|onto|to|up on) (?:the |my )?(?:earth )?ledge\b/i.test(t) ? 'floor' : w; };
+// to lie down on a thing he has to have it under him, whether or not he says that he lays it there first
+const LIE = /\b(?:lie|lying|sleep|sleeping|nap|napping|curl up|curling up|rest|resting|settle|settling|sit|sitting) (?:down )?(?:on|in|upon)\b/i;
+export const layingIn = (req) => { const t = String((req && req.intent) || ''); if (!LAY.test(t)) return says(LIE, t) && !says(LEDGE, t) ? 'bed' : null; const w = meant(t) || (says(LIE, t) ? 'bed' : null); return w === 'ledge' && says(FLOOR, t) && !/\b(?:on|onto|to|up on) (?:the |my )?(?:earth )?ledge\b/i.test(t) ? 'floor' : w; };
 // is it his own floor he is talking of, though he is somewhere else just now
 export const homeWork = (req) => { const w = layingIn(req), t = `${(req && req.intent) || ''} ${((req && req.on) || []).join(' ')}`; return !!w && (/\b(burrow|home)\b/i.test(t) || w === 'bed'); };
 export function layTried(m, req, here, now) {
   const want = life.inHome(here) ? layingIn(req) : null; if (!want) return m;
   let o = m;
   for (const id of req.ids || []) {
-    const it = (o.pack || []).find((i) => i.id === id) || (o.out || []).find((i) => i.id === id && i.place === 'burrow'); if (!it || !isSoft(it) || whereIn(it) === (want === 'ledge' ? 'ledge' : 'bed')) continue;
+    const it = (o.pack || []).find((i) => i.id === id) || (o.out || []).find((i) => i.id === id && i.place === 'burrow'); if (!it || !(layable(it) || (req.ids.length === 1 && want !== 'bed')) || whereIn(it) === (want === 'ledge' ? 'ledge' : layable(it) ? 'bed' : 'floor')) continue; // a tool he used for it is not laid down with it
     const p = spotIn(want, it, o.out, o.creations); if (!p) continue;
     const { up, ...rest } = it, laid = { ...rest, ...p, place: 'burrow', leftAt: now, seen: it.seen || { key: 'made', text: 'as you left it', at: now } }; laid.at2 = atOf(laid);
     o = { ...o, pack: (o.pack || []).filter((i) => i.id !== id), out: [...(o.out || []).filter((i) => i.id !== id), laid] };
+  }
+  return o;
+}
+// one time: on 25 December he lay down on the oak mat and the loop of grass at the back of the burrow, and the game put the mat back on the ledge and the loop in his
+// pack. Before that they had been lying in the burrow as if they were out in the rain, and were soaked. They go where he laid them, as dry as they were
+const LAY_AT = 1798216887434;
+export function rememberMat(m, now) {
+  if (m.matKept) return m; let o = { ...m, matKept: true };
+  for (const id of ['p24', 'p20']) {
+    const dry = (i) => (i.id === id && /\b(oak leaves|grass stems)\b/i.test(i.name || '') && i.wet > 20 ? { ...i, wet: 14, key: 'dry' } : i); o = { ...o, pack: (o.pack || []).map(dry), out: (o.out || []).map(dry) };
+    const it = (o.out || []).find((i) => i.id === id && i.place === 'burrow' && i.leftAt === LAY_AT) || (o.pack || []).find((i) => i.id === id && i.lastUsedAt === LAY_AT); if (!it || !layable(it) || whereIn(it) === 'bed') continue;
+    const p = spotIn('bed', it, o.out, o.creations); if (!p) continue; const { up, ...rest } = it, laid = { ...rest, ...p, place: 'burrow', leftAt: it.leftAt || LAY_AT, seen: { key: 'dry', text: 'as you left it', at: now } }; laid.at2 = atOf(laid);
+    o = { ...o, pack: o.pack.filter((i) => i.id !== id), out: [...o.out.filter((i) => i.id !== id), laid] };
   }
   return o;
 }
