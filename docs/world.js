@@ -10,6 +10,7 @@ import { makeFish } from './fish.js?v=20261221zzzzzzzzw';
 import { makeStance, makeGroundShadow, slopeAt, leanOf } from './stance.js?v=20261221zzzzzzzzw';
 import { makeVisitors } from './folk.js?v=20261221zzzzzzzzw';
 import { makeHeron } from './heron.js?v=20261221zzzzzzzzw';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzw';
 import { makeTalk } from './chat.js?v=20261221zzzzzzzzw';
 import { makePointing } from './pointing.js?v=20261221zzzzzzzzw';
 import './portrait.js?v=20261221zzzzzzzzw';
@@ -406,7 +407,7 @@ renderer.setAnimationLoop(() => {
   { const o = visitors.night(now, t, dt, sim.seed, { x: fx, z: fz }, hearth.trees); if (o && o.perched && t - hootAt > 24) { hootAt = t + Math.random() * 20; window.dispatchEvent(new CustomEvent('rf-owl', { detail: Math.max(0.12, 1 - Math.hypot(o.x - camTarget.x, o.z - camTarget.z) / 26) })); } }
   heron.update(hearth.heron, now, t, dt, { x: fx, z: fz });
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }); visitors.odd(life.strayAt(sim, now), now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' });
-  const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, meet: p.use === 'greet' || out2, beat, talking: qTalking });
+  const qs = quillChar.update(now, t, dt, { frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, meet: p.use === 'greet' || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (viewWeather || sim.weather || {}).tempC, heron: hearth.heron ? heronAt(hearth.heron, now) : null, build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking });
   { const sq = pushOut(quillChar.group.position.x, quillChar.group.position.z, 0.34); const g = quillChar.group; if (g.visible && (sq.x !== g.position.x || sq.z !== g.position.z)) { g.position.y += heightAt(sq.x, sq.z) - heightAt(g.position.x, g.position.z); g.position.x = sq.x; g.position.z = sq.z; } if (g.visible) stance.lean(g, quillChar.yaw(), slopeAt(sq.x, sq.z, 0.25), 0.7); }
   applyDaylight(life.daylight(now), wx);
   { const air = life.weatherInfo(viewWeather || sim.weather), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, pots: (hearth.out || []).filter((o) => o.steam), day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy - (p.mode === 'nap' ? 0.22 : 0), z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }

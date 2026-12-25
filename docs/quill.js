@@ -5,6 +5,7 @@
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzw';
 import { roomBy, goRound } from './solid.js?v=20261221zzzzzzzzw';
 import { makeDen } from './den.js?v=20261221zzzzzzzzw';
+import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzw';
 
 const SPEED = 1.5;
 
@@ -35,8 +36,10 @@ export function makeQuill(THREE, scene, life) {
     const list = [], d = V(), nrm = V(), dir = V();
     for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996; d.set(Math.cos(a) * q, y, Math.sin(a) * q); const e = keep(d); if (e <= 0) continue;
       nrm.set(d.x / r.x, d.y / r.y, d.z / r.z).normalize(); dir.copy(swept).addScaledVector(nrm, -swept.dot(nrm)); dir.multiplyScalar(0.85).add(nrm).normalize();
-      const j = Math.sin(i * 12.99) * 43758.5, f = j - Math.floor(j), k = Math.min(1, e / 0.3); list.push([V(at.x + d.x * r.x, at.y + d.y * r.y, at.z + d.z * r.z), new THREE.Quaternion().setFromUnitVectors(up, dir), len * (0.45 + 0.55 * k) * (0.94 + f * 0.12), 0.8 + 0.2 * k, f]); }
-    const m = new THREE.InstancedMesh(spineG, spineM, list.length), M = new THREE.Matrix4(), c = new THREE.Color(); list.forEach(([o, qn, l, w, f], i) => { m.setMatrixAt(i, M.compose(o, qn, V(w, l, w))); m.setColorAt(i, c.setScalar(0.88 + f * 0.24)); }); m.frustumCulled = false; return m;
+      const j = Math.sin(i * 12.99) * 43758.5, f = j - Math.floor(j), k = Math.min(1, e / 0.3); list.push([V(at.x + d.x * r.x, at.y + d.y * r.y, at.z + d.z * r.z), new THREE.Quaternion().setFromUnitVectors(up, dir), len * (0.45 + 0.55 * k) * (0.94 + f * 0.12), 0.8 + 0.2 * k, f, new THREE.Quaternion().setFromUnitVectors(up, nrm), new THREE.Quaternion().setFromUnitVectors(up, dir.clone().lerp(swept, 0.45).normalize())]); }
+    const m = new THREE.InstancedMesh(spineG, spineM, list.length), M = new THREE.Matrix4(), c = new THREE.Color(); list.forEach(([o, qn, l, w, f], i) => { m.setMatrixAt(i, M.compose(o, qn, V(w, l, w))); m.setColorAt(i, c.setScalar(0.88 + f * 0.24)); }); m.frustumCulled = false;
+    // they stand up when he is startled (k to 1) and lie down when he is easy (k to -1)
+    const turn = new THREE.Quaternion(); m.userData.raise = (k) => { list.forEach(([o, qn, l, w, , hi, lo], i) => { const h = Math.abs(k); turn.copy(qn).slerp(k > 0 ? hi : lo, h * (k > 0 ? 1 : 0.85)); m.setMatrixAt(i, M.compose(o, turn, V(w, l * (1 + (k > 0 ? 0.38 : -0.04) * h), w))); }); m.instanceMatrix.needsUpdate = true; }; return m;
   }
   const headBall = V(0, 0.86, 0.12), bodyAt = V(0, 0.52, -0.07), bodyR = V(0.4, 0.425, 0.385), tmp = V();
   // over the back and round the sides to a clean line; none under him, and none where his head sits
@@ -48,13 +51,16 @@ export function makeQuill(THREE, scene, life) {
   const mask = std(0xb48c62), fur = std(0xf3e3c4);
   head.add(part(sph(0.27, 26), skin, 0, 0, 0, [1.02, 0.95, 1], 1.03));
   // his hood of spines comes down to a point between the ears
-  head.add(coat(620, V(0, 0, 0), V(0.268, 0.252, 0.266), 0.145, (d) => Math.min(0.5, 0.86 * d.y - 0.62 * d.z - 0.02 + Math.max(0, 0.16 - Math.abs(d.x)) * 0.5 - (Math.abs(Math.abs(d.x) - 0.66) < 0.17 && d.y > 0.3 && d.z > 0 ? 1 : 0))));
+  const hood = coat(620, V(0, 0, 0), V(0.268, 0.252, 0.266), 0.145, (d) => Math.min(0.5, 0.86 * d.y - 0.62 * d.z - 0.02 + Math.max(0, 0.16 - Math.abs(d.x)) * 0.5 - (Math.abs(Math.abs(d.x) - 0.66) < 0.17 && d.y > 0.3 && d.z > 0 ? 1 : 0))); head.add(hood);
   // a long nose that turns up a little, pale round the mouth and darker along the top
   { const pts = [[0, 0.29], [0.036, 0.284], [0.06, 0.24], [0.09, 0.17], [0.132, 0.085], [0.178, 0]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), sn = new THREE.Mesh(new THREE.LatheGeometry(pts, 22), fur); sn.rotation.x = 1.46; sn.position.set(0, -0.055, 0.115); sn.scale.set(1, 1, 0.86); const hull = new THREE.Mesh(sn.geometry, outlineMat); hull.scale.set(1.05, 1.012, 1.05); sn.add(hull); head.add(sn); }
   for (const sx of [-1, 1]) head.add(part(sph(0.115, 18), mask, sx * 0.112, 0.055, 0.166, [0.95, 1.02, 0.62])); // the darker fur round the eyes
   const nose = part(sph(0.048, 14), dark, 0, -0.012, 0.402, [1.1, 0.9, 0.95]); nose.add(part(sph(0.012, 8), white, 0.014, 0.022, 0.036)); head.add(nose);
   // a small dry smile
   { const c = new THREE.CatmullRomCurve3([V(-0.066, -0.088, 0.278), V(-0.032, -0.112, 0.316), V(0, -0.104, 0.341), V(0.032, -0.112, 0.316), V(0.066, -0.088, 0.278)]); head.add(new THREE.Mesh(new THREE.TubeGeometry(c, 16, 0.0065, 6), dark)); }
+  // what he carries is held in front of his mouth; the mouth itself opens to eat and to yawn
+  const held = mouthfuls(THREE), bite = new THREE.Group(), gape = part(sph(0.042, 12), std(0x6b2f2a), 0, -0.105, 0.305, [1, 0.1, 0.6]); gape.visible = false; bite.position.set(0, -0.1, 0.4); for (const x of Object.values(held)) bite.add(x); head.add(bite, gape); let thingKey = '', thing = null;
+  const brows = [-1, 1].map((sx) => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.06, 3, 8), dark); b.rotation.z = Math.PI / 2; const h = new THREE.Group(); h.position.set(sx * 0.118, 0.178, 0.232); h.add(b); h.visible = false; head.add(h); return { h, sx }; });
   // eyes: big and round, with a shine, so he looks like someone
   const eyes = [];
   for (const sx of [-1, 1]) {
@@ -87,6 +93,7 @@ export function makeQuill(THREE, scene, life) {
   scene.add(root);
 
   const asleepNow = (q) => !!q.asleep, GAP = 2.1; let beside = null, besideKey = '', round = 0;
+  let spine = 0, spineAt = 9, calm = 0, alarm = 0, shiverK = 0, wasAsleep = null, wokeAt = -99, lastHit = '', open = 0, lidK = 0; const cur = { pitch: 0, roll: 0, up: 0, hx: 0, hy: 0, a0: 0, a1: 0 };
   let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, wide = 0, path = [], goalKey = '';
   const home = makeDen(THREE, scene, heightAt), camp = makeDen(THREE, scene, heightAt), drawDen = (Q) => { home.draw(Q); if (Q && Q.camp) camp.draw({ ...Q.camp, denAt: { x: Q.camp.x, z: Q.camp.z } }); }; // his home, from what he has brought to it (den.js)
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
@@ -96,6 +103,7 @@ export function makeQuill(THREE, scene, life) {
     let q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing, meeting: !!o.meet, frog: o.frog });
     // beside the frog there is a place that is free, and he goes to that one
     if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
+    const D = o.doing, job = q.doing && !q.asleep && !o.meet ? jobOf(D, now) : null, way = job && roam(job, D, now); if (way) { const c = life.clearSpot ? life.clearSpot({ x: q.x + way.x, z: q.z + way.z }) : q; q = { ...q, x: c.x, z: c.z }; }
     if (!pos) pos = { x: q.x, z: q.z };
     // he goes round buildings, like anybody
     const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey) { goalKey = goal; path = life.route(pos, { x: q.x, z: q.z }); }
@@ -113,6 +121,10 @@ export function makeQuill(THREE, scene, life) {
     const withFrog = (q.visiting || o.meet) && !asleep && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));
     if (withFrog) heading = lerpAngle(heading, Math.atan2(o.frog.x - pos.x, o.frog.z - pos.z), Math.min(1, dt * 3));
     walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 8);
+    if (wasAsleep && !asleep && !moving) wokeAt = t; wasAsleep = asleep; const wake = (t - wokeAt) / 4.2;
+    const F = feelOf({ thunderAt: o.thunderAt, heronD: o.heron ? Math.hypot(o.heron.x - pos.x, o.heron.z - pos.z) : null, tempC: o.tempC, withFrog, bond: o.den && o.den.bond, byFire: D && D.kind === 'warm' }, now), ez = (r) => 1 - Math.exp(-dt * r);
+    spine += ((asleep ? 0.1 : F.spines) - spine) * ez(F.spines > spine ? 9 : 1.6); if (Math.abs(spine - spineAt) > 0.025) { spineAt = spine; bodyCoat.userData.raise(spine); hood.userData.raise(spine); }
+    calm += (F.soft - calm) * ez(2); alarm += (F.alarm - alarm) * ez(7); shiverK += ((asleep ? 0 : F.shiver) - shiverK) * ez(2);
     curl += ((asleep ? 1 : 0) - curl) * Math.min(1, dt * 2);
     if (moving) phase += dt * 9;
 
@@ -124,6 +136,15 @@ export function makeQuill(THREE, scene, life) {
     g.position.y = Math.abs(Math.sin(phase)) * 0.05 * walkK - curl * 0.14;
     g.rotation.z = Math.sin(phase) * 0.07 * walkK;
     g.rotation.x = curl * 0.35 + (q.mode === 'forage' && !moving ? 0.28 + Math.sin(t * 1.5) * 0.06 : 0) + (q.mode === 'sniff' && !moving ? Math.sin(t * 3) * 0.05 : 0);
+    // what he is busy with, and getting up
+    const busy = job && (!moving || job === 'haul' || job === 'bring') && !withFrog ? pose(job, t) : null, up2 = wake >= 0 && wake < 1 && !moving ? waking(wake) : null, B0 = busy || up2 || {}, A = B0.arms || [0, 0], k7 = ez(9);
+    cur.pitch += ((B0.pitch || 0) - cur.pitch) * k7; cur.roll += ((B0.roll || 0) - cur.roll) * k7; cur.up += ((B0.up || 0) - cur.up) * k7; cur.hx += ((B0.hx || 0) - cur.hx) * k7; cur.hy += ((B0.hy || 0) - cur.hy) * k7; cur.a0 += (A[0] - cur.a0) * ez(16); cur.a1 += (A[1] - cur.a1) * ez(16); open += ((B0.open || 0) - open) * ez(16);
+    if (busy) g.rotation.x = cur.pitch; else g.rotation.x += cur.pitch; g.rotation.z += cur.roll + (shiverK > 0.05 ? Math.sin(t * 51) * 0.018 * shiverK * (0.5 + 0.5 * Math.max(0, Math.sin(t * 0.8))) : 0); g.position.y += cur.up - alarm * 0.05;
+    const has = !busy ? null : job === 'haul' ? (way && way.full ? 'leaves' : null) : busy.prop; for (const n in held) held[n].visible = held[n] === thing ? has === 'thing' : n === has;
+    { const th = has === 'thing' && o.den && (o.den.things || [])[0], key = th ? th.name : ''; if (key && key !== thingKey && o.build) { if (thing) bite.remove(thing); thing = null; try { thing = o.build(th); const b = new THREE.Box3().setFromObject(thing).getSize(new THREE.Vector3()), m = Math.max(b.x, b.y, b.z); if (m > 0.42) thing.scale.multiplyScalar(0.42 / m); bite.add(thing); } catch { thing = null; } thingKey = key; } if (thing) thing.visible = !!key; }
+    if (busy && busy.hit && !moving) { const h = `${busy.hit.k}${busy.hit.n}`; if (h !== lastHit) { lastHit = h; if (o.hit) o.hit(busy.hit.k, { x: pos.x + Math.sin(heading) * 0.5, y: gy + (job === 'bark' ? 0.55 : 0.12), z: pos.z + Math.cos(heading) * 0.5 }, heading, gy); } }
+    gape.visible = open > 0.06; gape.scale.y = 0.1 + open * 1.05;
+    for (const { h, sx } of brows) { h.visible = alarm > 0.08 || calm > 0.2; h.position.y = 0.178 + 0.025 * alarm - 0.004 * calm; h.rotation.z = -sx * (0.42 * alarm - 0.1 * calm); }
     g.scale.set(1 + curl * 0.04, 1 + breathe * (1 + curl) - curl * 0.1, 1 - curl * 0.1); for (const x of [...arms, ...feet]) x.visible = curl < 0.6; // curled up, there is only spines to see
     // head: nods while he talks, glances about when he is on his own
     const talking = !!o.talking, B = withFrog && o.beat ? o.beat : null, mine = B && B.who === 'quill', since = B ? B.ms / 1000 : 9, soft = Math.min(1, since * 4);
@@ -132,16 +153,18 @@ export function makeQuill(THREE, scene, life) {
     head.rotation.z += ((B && B.tone === 'ask' ? (mine ? 0.2 : -0.24) : 0) - head.rotation.z) * Math.min(1, dt * 7);
     head.rotation.x = (talking ? Math.sin(t * 9) * 0.09 : 0) + (q.mode === 'sit' && !moving ? Math.sin(t * 0.7) * 0.05 : 0) + curl * 0.35 + (B && !mine ? Math.max(0, Math.sin(since * 5.2)) * 0.15 * (B.tone === 'ask' ? 0.3 : 1) : 0);
     head.rotation.y = B && B.tone === 'no' && mine ? Math.sin(since * 9) * 0.3 * Math.max(0, 1 - since * 0.8) : withFrog ? Math.sin(t * 0.6) * (B ? 0.05 : 0.22) : Math.sin(t * 0.5) * 0.2 * (1 - curl);
-    nose.position.y = -0.01 + Math.sin(t * (q.mode === 'sniff' ? 14 : 5)) * 0.008;
+    head.rotation.x += cur.hx; head.rotation.y += cur.hy; if (alarm > 0.3) head.rotation.y *= 1 - alarm * 0.7;
+    const sniffs = Math.max(q.mode === 'sniff' ? 0.6 : 0, (busy && busy.sniff) || 0); nose.position.y = -0.01 + Math.sin(t * (sniffs > 0.2 ? 14 : 5)) * (0.008 + 0.005 * sniffs); nose.position.x = sniffs > 0.2 ? Math.sin(t * 9) * 0.005 * sniffs : 0;
     // eyes close when asleep, and blink now and then
-    const blink = (Math.sin(t * 0.9) > 0.985 ? 0.1 : 1);
-    for (const e of eyes) { const closed = curl > 0.72 || blink < 1; e.eye.visible = !closed; e.shut.visible = closed; e.eye.scale.y = Math.max(0.1, 1 - curl); e.pupil.position.x = withFrog ? 0 : Math.sin(t * 0.5) * 0.012; }
+    lidK += ((Math.sin(t * 0.9) > 0.988 || curl > 0.72 ? 1 : 0) - lidK) * ez(24); const heavy = up2 ? up2.soft * 0.6 : 0;
+    for (const e of eyes) { const closed = lidK > 0.7; e.eye.visible = !closed; e.shut.visible = closed; e.eye.scale.y = Math.max(0.1, (1 - curl) * (1 - lidK * 0.8) * (1 - Math.max(calm * 0.45, heavy)) * (1 + 0.1 * alarm)); e.pupil.position.x = withFrog ? 0 : Math.sin(t * 0.5) * 0.012; }
     arms[0].rotation.x = Math.sin(phase) * 0.7 * walkK + (talking ? Math.sin(t * 7) * 0.5 - 0.5 : 0);
     arms[1].rotation.x = -Math.sin(phase) * 0.7 * walkK + (talking ? Math.sin(t * 6 + 1) * 0.35 - 0.3 : 0);
     const glad = B && B.tone === 'glad' && !mine ? 1 : 0; arms[0].rotation.z = -0.15 - glad * 0.3; arms[1].rotation.z = 0.15 + glad * 0.3; if (glad) { arms[0].rotation.x -= 0.9 + Math.sin(t * 11) * 0.25; arms[1].rotation.x -= 0.9 + Math.sin(t * 11) * 0.25; }
+    arms[0].rotation.x += cur.a0; arms[1].rotation.x += cur.a1;
     feet[0].position.y = 0.07 + Math.max(0, Math.sin(phase)) * 0.08 * walkK;
     feet[1].position.y = 0.07 + Math.max(0, -Math.sin(phase)) * 0.08 * walkK;
-    const label = moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
+    const label = moving && way ? q.label : moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
   return { update, group: root, yaw: () => heading };

@@ -5187,3 +5187,10 @@ test('a try is kept as a scene: what his hands did, how often and how hard, with
   for (const act of Object.keys(D.ACT)) for (const tool of [stick, null]) for (const bow of [null, stick]) { const sc = { ...b, act, tool, bow }; for (let s = 0; s < D.lengthOf(sc); s += 0.11) { const P = D.stand(sc, D.clock(sc, s), s); for (const v of [...P.L, ...P.R, P.W.x, P.W.y, P.W.z, P.T.x, P.T.y, P.T.z]) assert.ok(Number.isFinite(v), act); } }
   const near = S.upTo(drum, { x: 6, z: 8 }); assert.ok(Math.abs(Math.hypot(near.x - 3, near.z - 4) - 1.25) < 0.02, 'he goes up to what he works at');
 });
+
+test('Quill is seen at what he is really doing, and his spines say how he feels', async () => {
+  const Q = await import('../docs/quillmoves.js'), { DEEDS } = await import('./src/quillife.js'), now = 5e6, D = (kind, text) => ({ kind, text, start: now - 10, end: now + 60_000, mode: 'forage' });
+  for (const k of Object.keys(DEEDS)) { const j = Q.jobOf(D(k), now); if (j) for (let t = 0; t < 30; t += 0.13) { const p = Q.pose(j, t); for (const v of [p.pitch, p.roll, p.up, p.hx, p.hy, p.open, ...p.arms]) assert.ok(Number.isFinite(v) && Math.abs(v) < 4, `${k} ${j}`); } }
+  assert.equal(Q.jobOf(D('own', 'pull the loose bark off for a beetle'), now), 'bark'); assert.equal(Q.jobOf(D('own', 'drag dry leaves home for the bed'), now), 'haul'); assert.equal(Q.jobOf(D('nest'), now + 70_000), null, 'when it is over it is over'); assert.equal(Q.jobOf({ ...D('doze'), mode: 'sleep' }, now), null);
+  assert.ok(Q.feelOf({ thunderAt: now - 1000 }, now).spines > 0.9); assert.ok(Q.feelOf({ heronD: 3 }, now).spines > 0.5); assert.ok(Q.feelOf({ withFrog: true, bond: 90 }, now).spines < -0.5); assert.ok(Q.feelOf({ tempC: -3 }, now).shiver > 0.3); const calm = Q.feelOf({ tempC: 12 }, now); assert.ok(Math.abs(calm.spines) < 0.01 && calm.shiver === 0, 'nothing has happened, so nothing shows');
+});
