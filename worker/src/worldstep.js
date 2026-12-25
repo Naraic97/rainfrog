@@ -56,6 +56,7 @@ import { fishStep } from './fish.js';
 import { nervesStep } from './nerves.js';
 import { hurtStep } from './injuries.js';
 import { bodyStep } from './body.js';
+import { toadStep } from './toadskin.js';
 import { heronStep } from './heron.js';
 import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
@@ -158,6 +159,7 @@ export const SYSTEMS = [
   ['owl', (sim, m, now, o) => owlStep(sim, m, now, o.rnd)],
   ['hearsay', (sim, m, now) => hearsay(sim, m, now)],
   ['heron', (sim, m, now, o) => heronStep(sim, m, now, o.rnd)],
+  ['the toad', (sim, m, now, o) => toadStep(sim, m, now, o.rnd)],
   ['hurts', (sim, m, now, o) => hurtStep(sim, m, now, o.rnd)],
   ['strength', (sim, m, now) => bodyStep(sim, m, now)],
   ['nerves', (sim, m, now, o) => nervesStep(sim, m, now, o.rnd)],

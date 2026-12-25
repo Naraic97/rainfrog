@@ -5753,6 +5753,69 @@ test('what is said of a thing beyond its plain name is seen on it: then its own 
   const { tellsMore, asMade } = await import('./src/telling.js'), S = await import('../docs/shapes.js'); assert.ok(tellsMore('stone rim', 'a pale scrape and a chipped notch where the flint struck it')); assert.ok(!tellsMore('a ring of dry grass', 'Twisted round and round.')); assert.ok(!tellsMore('a feather fan', 'Seven grey feathers.')); assert.ok(!tellsMore('a rubber duck', 'with a crack'));
   const parts = [{ shape: 'box', size: [0.3, 0.1, 0.2], pos: [0, 0.05, 0], mat: 'stone', color: '#888880' }], c = asMade({ kind: 'own', name: 'stone rim', desc: 'a notch in it', model: { v: 3, parts } }); assert.equal(c.model.since, 1); assert.equal(S.cleanModel(c.model).since, 1); assert.equal(asMade({ kind: 'own', name: 'stone rim', desc: 'flat', model: { v: 3, parts } }).model.since, undefined);
 });
+{
+  const Td = await import('./src/toadskin.js'), He = await import('./src/heron.js'), { heronAt } = await import('../docs/heron-move.js'), HR = 3600_000, MIN = 60_000;
+  const clear = (t) => ![...Array(24)].some((_, i) => life.visitorAt(t + i * 4 * MIN, 1337)); let NOON = Date.UTC(2026, 5, 10); while (life.daylight(NOON) < 0.9 || life.daylight(NOON + HR) < 0.5 || !clear(NOON)) NOON += 10 * MIN;
+  const sat = (now, x = 3, z = 3, o = {}) => ({ ...life.initialState(now, 1337), t: now, pos: { x, z }, act: { kind: 'wait', segs: [{ k: 'do', use: 'wait', start: now - MIN, end: now + 90 * MIN, at: { x, z }, planned: 91 * MIN, doing: 'sitting quietly' }], start: now - MIN, end: now + 90 * MIN, intent: { a: 'wait' } }, queue: [], weather: { kind: 'clear', tempC: 14, windKmh: 5 }, ...o });
+  const mind0 = (o = {}) => ({ ...brain.emptyMind(NOON), started: NOON - 20 * 24 * HR, warm: 70, water: 80, hap: { n: 5 }, lying: [], pack: [], packNext: 9, folk: { toad: { visits: 3, bond: 30, quill: 0, moments: [], acts: 0, last: NOON } }, ...o });
+  const withToad = (now = NOON, x = 3, z = 3) => sat(now, x, z, { stray: { id: 'fr1', kind: 'toad', friend: true, x: x + 1.4, z, start: now - 5 * MIN, end: now + 60 * MIN } }), white = (o = {}) => mind0({ toad: { ooze: { at: NOON - MIN, until: NOON + 30 * MIN, left: 3, told: true } }, ...o });
+  const TOLD = /\b(poison\w*|toxi\w*|venom\w*|drug\w*|psychoactive|heron|dangerous|protect\w*|keeps? (?:it|them|birds?) (?:off|away)|should|don't)\b/i, ask = (sim, m, intent, on = ['the toad'], items = []) => Td.act(sim, m, { intent, on, ids: items.map((i) => i.id) }, items, NOON, () => 0.5);
+
+  test('a toad that is touched kindly has nothing on it, and one that is laid hold of roughly has', () => {
+    const s = withToad(); let r = ask(s, mind0(), 'to stroke its back'); assert.match(r.fact, /did not mind/); assert.ok(!(r.m.toad || {}).dose); assert.ok(r.m.folk.toad.bond > 30);
+    r = ask(s, mind0(), 'to lick the toad and see what it tastes of'); assert.match(r.fact, /earth and old rain/); assert.ok(!(r.m.toad || {}).dose);
+    r = ask(s, mind0(), 'to squeeze the toad'); assert.match(r.fact, /white drops/); assert.equal(r.m.toad.dose.how, 'touch'); assert.ok(r.m.folk.toad.bond < 30); assert.ok(Td.drops(r.m, NOON));
+    // it takes days for there to be more
+    const spent = { ...r.m, toad: { ...r.m.toad, ooze: { ...r.m.toad.ooze, left: 0 }, dose: null } }; assert.equal(Td.drops(Td.frighten(spent, NOON + HR), NOON + HR), null); assert.ok(Td.drops(Td.frighten(spent, NOON + Td.REFILL + HR), NOON + Td.REFILL + HR));
+  });
+  test('what he says about the toad is taken for what he means by it', () => {
+    const s = withToad(), m = white(), leaf = { id: 'p1', name: 'a big leaf', note: '' }, how = (intent, on = ['the toad'], items = []) => (Td.about(s, m, { intent, on, ids: items.map((i) => i.id) }, NOON, items) || {}).how;
+    assert.equal(how('to lick the white stuff'), 'taste'); assert.equal(how('to touch the white drops and see what they feel like'), 'touch'); assert.equal(how('to touch the white drops and lick my finger'), 'taste'); assert.equal(how('to rub the white stuff on my back'), 'self'); assert.equal(how('to scrape some of the white stuff on to the leaf', ['the toad'], [leaf]), 'take'); assert.equal(how('to smell the white stuff'), 'smell'); assert.equal(how('to grab the toad'), 'rough');
+    for (const [i, on] of [['to give the toad a beetle to eat'], ['to see if the toad would like to taste a berry'], ['to eat the berries beside the toad', []], ['to sit by the toad and hum'], ['to look at the toad without touching it'], ['to pull up the toadstool', []], ['to scratch a picture of the toad on the slate']]) assert.equal(how(i, on), undefined, i);
+    assert.equal(Td.about(sat(NOON), m, { intent: 'to lick the toad', on: ['the toad'], ids: [] }, NOON), null, 'there is no toad here');
+    assert.ok(Td.aim({ ...s, stray: { ...s.stray, x: 8 } }, m, { intent: 'to touch the toad', on: ['the toad'], ids: [] }, { x: 3, z: 3 }, NOON).x > 5);
+  });
+  test('tasting it: numb, then sick, then an hour of everything being wrong, and then it is over and there is an odd memory', () => {
+    const r = ask(withToad(), white(), 'to lick the white stuff'); let s = sat(NOON), m = r.m; const saw = [], needs0 = { ...s.needs }; let ended = null; assert.equal(m.toad.ooze.left, 2);
+    for (let t = NOON; t < NOON + 120 * MIN; t += 2 * MIN) { ({ sim: s, m } = Td.toadStep({ ...s, stray: null }, m, t, () => 0.99)); const p = Td.phaseOf(m, t); if (p && saw.at(-1) !== p.id) saw.push(p.id); if (!p && ended === null) ended = t; if (p && p.id === 'strange') { const l = Td.toadLines(sat(t), m, t).join(' '); assert.match(l, /colours are the wrong ones/); assert.ok(l.includes(m.toad.dose.now)); assert.doesNotMatch(l, TOLD); assert.ok(Td.slowOf(m, t) < 1); assert.equal(Td.tripLike(m, t).phase, 'rising'); } }
+    assert.deepEqual(saw, ['numb', 'sick', 'strange', 'thin']); assert.ok(ended >= NOON + 90 * MIN && ended <= NOON + 100 * MIN); assert.ok(s.needs.belly < needs0.belly && s.needs.belly >= 15);
+    const after = Td.toadLines(sat(ended + HR), m, ended + HR).join(' '); assert.match(after, /What has stayed with you is that/); assert.doesNotMatch(after, TOLD); assert.equal(Td.tripLike(m, ended), null); assert.deepEqual(Td.toadLines(sat(NOON + 20 * 24 * HR), m, NOON + 20 * 24 * HR), []);
+    assert.doesNotMatch(m.events.map((e) => `${e.label} ${e.text || ''}`).join(' '), /undefined|\byou\b/);
+    const low = Td.toadStep({ ...sat(NOON), needs: { ...needs0, belly: 4, comfort: 9 } }, r.m, NOON + 8 * MIN, () => 0.9); assert.equal(low.sim.needs.belly, 4); assert.equal(low.sim.needs.comfort, 9);
+  });
+  test('he goes to the toad for it, and what comes of it is his to remember', async () => {
+    const env = { ANTHROPIC_API_KEY: 'x' }, r = await brain.resolveTry(withToad(), white(), { ids: [], on: ['the toad'], intent: 'to touch the white drops on its skin' }, NOON, env, null, async () => { throw new Error('nobody is asked'); });
+    assert.ok(!r.problem, r.problem); assert.match(r.m.tries.at(-1).what, /tingle/); assert.ok(r.m.lessons.some((l) => /tingle/.test(l.text))); assert.equal(r.m.events.at(-1).kind, 'make');
+    const far = { ...withToad(), stray: { ...withToad().stray, x: 8 } }, a = brain.aimTry(far, white(), { ids: [], on: ['the toad'], intent: 'to touch the toad' }, NOON); assert.equal(a.pend.spot, 'the toad');
+    const told = JSON.stringify(brain.buildPrompt(withToad(), white(), NOON, {}, {}, {})); assert.match(told, /thick white drops on the toad/); assert.ok(brain.publicState(withToad(), white(), NOON).toad.k === 1);
+  });
+  test('taken off on a leaf it keeps some days, and does the same to whoever gets it then', () => {
+    const leaf = { id: 'p1', name: 'a big leaf', note: 'green' }, r = ask(withToad(), white({ pack: [leaf] }), 'to scrape the white stuff on to the leaf', ['the toad'], [leaf]), it = { ...leaf, ...r.edit.p1 }; assert.ok(!r.m.toad.dose); assert.match(it.note, /off the toad.*green/);
+    const m = mind0({ pack: [it] }), e = Td.act(sat(NOON), m, { intent: 'to lick the white stuff', on: [], ids: ['p1'] }, [it], NOON, () => 0.5); assert.equal(e.m.toad.dose.how, 'taste'); assert.equal(e.edit.p1.note, 'green');
+    const old = Td.toadStep(sat(NOON), m, NOON + Td.KEEPS + HR).m.pack[0]; assert.equal(old.milk, undefined); assert.match(old.note, /crust.*green/);
+  });
+  test('the tall grey bird takes up the toad and drops it, he sees that, and it goes back to its fishing', async () => {
+    const W = await import('./src/heronwater.js'); let ran = 0, aborted = 0; for (let seed = 1; seed <= 60 && ran < 6; seed++) {
+      let k = seed * 7919; const rnd = () => { k = (k * 16807) % 2147483647; return k / 2147483647; }, w = W.WATERS[0].spots[(seed * 17) % W.WATERS[0].spots.length], at = { x: 4.4, z: -7 }, bird = { id: 'h2', phase: 'fishing', water: 'pond', x: w.x, z: w.z, came: NOON - 5 * MIN, until: NOON + 34 * MIN, seen: NOON - 4 * MIN, lost: NOON + 40 * MIN, alarm: { at: NOON - 4 * MIN, thought: true, n: 1 }, segs: [{ do: 'watch', start: NOON - MIN, end: NOON + MIN, at: { x: w.x, z: w.z }, face: 0 }] };
+      let s = sat(NOON, at.x, at.z), m = mind0({ heron: bird, heronKnown: { visits: 2 }, heronLook: NOON, creations: [] }), c = null; const did = new Set();
+      for (let t = NOON; t < NOON + 28 * MIN; t += 20_000) {
+        ({ sim: s, m } = He.heronStep(s, m, t, rnd)); ({ sim: s, m } = Td.toadStep(s, m, t, rnd)); if (!c && m.toad && m.toad.scene) { c = { ...m.toad.scene, held: s.stray.held }; assert.equal(s.stray.kind, 'toad'); assert.ok(life.openGround(s.stray.x, s.stray.z)); }
+        if (c && m.heron) for (let u = t; u < t + 20_000; u += 500) { const p = heronAt(m.heron, u); if (p) did.add(p.do); if (u >= c.held.from && u < c.drop && p) { const d = Math.hypot(p.x - c.x, p.z - c.z); assert.ok(d > 1.4 && d < 2.1, `within reach of its beak: ${d}`); assert.equal(p.do === 'grab' || p.do === 'hold', true); } }
+      }
+      if (!c) continue; ran += 1; for (const x of ['sneak', 'grab', 'hold', 'spit', 'wipe']) assert.ok(did.has(x), x);
+      const e = m.events.find((x) => /picked up the toad/.test(x.label)); assert.ok(e); assert.doesNotMatch(`${e.label} ${e.text}`, TOLD); assert.ok(m.toad.ooze.at >= c.drop && !m.toad.scene); assert.notEqual((m.heron || {}).phase, 'toad'); assert.ok(m.toad.sawIt); assert.equal(m.folk.toad.moments.at(-1).seen, true); assert.equal(Td.scene({ ...s, stray: null }, m, NOON + 28 * MIN, () => 0.01), null, 'not again for a good while');
+      // and if something sends it off first, nothing is left hanging
+      const cut = Td.toadStep({ ...s, stray: { id: c.stray, kind: 'toad', x: c.x, z: c.z, start: c.drop - 60_000, end: c.drop + HR, held: c.held } }, { ...m, heron: null, toad: { scene: { ...c } } }, c.drop - 30_000, rnd); assert.equal(cut.m.toad.scene, null); assert.equal(cut.sim.stray.held, null); aborted += 1;
+    } assert.ok(ran >= 3, `it came to that ${ran} times`); assert.equal(aborted, ran);
+  });
+  test('with the white stuff on his skin the bird lets go of him at once, and is slower to come back', () => {
+    const at = { x: 5, z: -8.6 }, bird = { id: 'h2', phase: 'fishing', from: { x: 4.6, z: -9.6 }, to: { x: 4.6, z: -9.6 }, x: 4.6, z: -9.6, came: NOON - 10 * MIN, start: NOON - 9 * MIN, end: NOON - 8 * MIN, until: NOON + 20 * MIN, seen: NOON - MIN }, m = (o) => mind0({ heron: bird, heronKnown: { visits: 2, fear: 0 }, creations: [1, 2, 3, 4].map((i) => ({ id: `c${i}`, kind: 'own', name: 'x', x: -8, z: 8, at: 1 })), ...o });
+    const bare = He.heronStep(sat(NOON, at.x, at.z), m({}), NOON, () => 0.1), with1 = He.heronStep(sat(NOON, at.x, at.z), m({ toad: { smear: { at: NOON, until: NOON + HR } } }), NOON, () => 0.1);
+    assert.equal(bare.m.hurts[0].kind, 'gash'); assert.equal(with1.m.hurts[0].kind, 'graze'); assert.ok(with1.m.hurts[0].deep < bare.m.hurts[0].deep); assert.equal(with1.m.heron.phase, 'leaving'); assert.ok(with1.m.heronKnown.fear >= 0.45 && with1.m.heronKnown.spat === 1); assert.doesNotMatch(with1.m.events.at(-1).text, TOLD);
+    const fish = { id: 'p1', name: 'a dead fish', note: '', milk: NOON }, r = He.act(sat(NOON, 5, -8), m({}), { intent: 'to throw the fish to the bird', on: [], ids: ['p1'] }, [fish], NOON, () => 0.5); assert.equal(r.m.heron.phase, 'leaving'); assert.deepEqual(r.used, ['p1']);
+    assert.equal(Td.toadStep(sat(NOON, 3, 3), { ...mind0({ toad: { smear: { at: NOON, until: NOON + HR } } }), weather: { kind: 'rain' } }, NOON, () => 0.9).m.toad.smear, null, 'rain takes it off');
+  });
+}
 
 test('what Quill makes has to be fetched first, and comes off or not by what it is and what he has to do it with', async () => {
   const L = await import('./src/quillife.js'), K = await import('./src/quillmake.js'), W = await import('./src/quillhome.js'), S = await import('./src/stock.js');
