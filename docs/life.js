@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzd';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzze';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -60,7 +60,7 @@ export const PLACES = {
     forage: { doing: 'hunting tadpoles and water beetles in the shallows', minutes: 8, cooldown: 60, restores: { belly: 24, curiosity: 12, comfort: 3 } },
   } },
   log: { name: 'the old log', x: 12, z: -3, uses: {
-    grub: { doing: 'turning over the bark on the old log for grubs and snails', minutes: 5, cooldown: 50, restores: { belly: 20, curiosity: 6 } },
+    grub: { doing: 'turning over the bark on the old log for woodlice, grubs and snails', minutes: 5, cooldown: 50, restores: { belly: 20, curiosity: 6 } },
   } },
   berrybush: { name: 'the berry bush', x: 10.5, z: 6, uses: {
     pick: { doing: 'picking berries from the bush', minutes: 6, cooldown: 75, restores: { belly: 20, comfort: 6 } },
@@ -86,7 +86,7 @@ export const PLACES = {
     comb: { doing: 'turning over stones along the water', minutes: 8, cooldown: 50, restores: { belly: 16, curiosity: 14 } },
   } },
   wood: { wild: true, name: 'the deep wood', x: -6, z: -20, look: 'tall trees standing close together, dim underneath, with a deep floor of old leaves', uses: {
-    rootle: { doing: 'rootling through the deep leaves under the trees', minutes: 8, cooldown: 55, restores: { belly: 18, comfort: 8 } },
+    rootle: { doing: 'rootling for beetles through the deep leaves under the trees', minutes: 8, cooldown: 55, restores: { belly: 18, comfort: 8 } },
   } },
   marsh: { wild: true, name: 'the marsh', x: 3, z: 20.4, look: 'low soft ground with dark still pools, tall reeds and humps of coarse grass', uses: {
     wade: { doing: 'wading about between the pools', minutes: 8, cooldown: 20, restores: { comfort: 26, curiosity: 10 } },
@@ -118,6 +118,9 @@ export const PLACES = {
   } },
   mounds: { wild: true, isle: true, name: 'the red towers', x: 75.7, z: 23.6, look: 'knobbly towers of hard red earth standing among dry yellow grass, some of them twice as tall as you, with thin covered tunnels of the same earth running away over the ground and soft pale insects going in and out, and one old tower that has broken open and has nobody in it', uses: {
     dig: { doing: 'licking up soft pale insects at the foot of a red tower', minutes: 8, cooldown: 60, restores: { belly: 34, curiosity: 8, comfort: 4 } },
+  } },
+  antheap: { wild: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
+    feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
 };
 // what he has found by walking there, and what he calls it
@@ -946,7 +949,7 @@ function buildAct(s, intent, cap = Infinity) {
     const u = useOf(intent.place, useId);
     place = intent.place;
     addWalk(standAt(place));
-    const bugs = useId === 'feed' ? bugsAt(s, cursor) : null;
+    const heap = place === 'antheap', bugs = useId === 'feed' ? (heap ? 'ants' : bugsAt(s, cursor)) : null;
     // in the shallows he eats what he catches, and no more than that
     const pond = useId === 'forage' ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
     let gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
@@ -955,7 +958,7 @@ function buildAct(s, intent, cap = Infinity) {
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
     // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
     if (useId === 'nap' && place === 'burrow' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
-    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(0.85, 0.99) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
@@ -1259,8 +1262,9 @@ function stroll(seg, now, seed) {
 }
 
 // ---------- the bugs ----------
-// The patch has the same three as ever: flies, ants and small beetles, and only the beetles when it is wet, cold or dark. Anything else turns up now and then
-// somewhere else, for an hour or so, one sort at a time, each in its own weather and hour. On a mild day when the rain has just stopped it is ants with wings.
+// Each sort lives where it would: flies, small beetles and in warm weather crickets in the long grass of the patch (only the beetles when it is wet, cold or dark), ants at
+// their heap, woodlice and grubs under the bark of the old log, beetles in the leaves of the deep wood. A few more turn up now and then somewhere else, for an hour or so,
+// one sort at a time, each in its own weather and hour. On a mild day when the rain has just stopped it is ants with wings.
 export const BUGS = {
   flies: { eat: 'snapping at flies', here: 'flies', air: true }, ants: { eat: 'licking up a line of ants', here: 'a line of ants' }, beetles: { eat: 'crunching small beetles', here: 'small beetles' },
   crickets: { eat: 'going after small crickets', here: 'small crickets, which stop singing when you move' }, moths: { eat: 'catching moths', here: 'pale moths', air: true }, grubs: { eat: 'digging out fat white grubs', here: 'fat white grubs, just under the ground' },
@@ -1268,25 +1272,25 @@ export const BUGS = {
   swarm: { eat: 'eating ants with wings', here: 'small things with wings, hundreds of them, going up out of the ground all at once', air: true },
 };
 export const SWARM_MS = 70 * MIN, BUG_TURN = 2 * HOUR, BUG_OUT = 4 * HOUR;
-const bugAir = (s, t) => { const w = (s && s.weather) || {}; return { c: Number.isFinite(w.tempC) ? w.tempC : 12, wet: ['drizzle', 'rain', 'storm'].includes(w.kind), snow: w.kind === 'snow', fog: w.kind === 'fog', light: daylight(t), dry: s && s.rainAt ? t - s.rainAt : Infinity }; };
+const bugAir = (s, t) => { const w = (s && s.weather) || {}; return { c: Number.isFinite(w.tempC) ? w.tempC : 12, wet: ['drizzle', 'rain', 'storm'].includes(w.kind), snow: w.kind === 'snow', light: daylight(t), dry: s && s.rainAt ? t - s.rainAt : Infinity }; };
 export function bugsAt(s, t) {
   const o = bugAir(s, t); if (o.wet || o.snow || o.c < 3 || o.light < 0.35) return 'beetles';
-  return ['ants', 'flies', 'beetles'][Math.floor(rnd((s && s.seed) || 1337, Math.floor(t / BUG_TURN) * BUG_TURN, 611) * 3) % 3];
+  const l = o.c >= 11 ? ['flies', 'crickets', 'beetles', 'flies'] : ['flies', 'beetles']; return l[Math.floor(rnd((s && s.seed) || 1337, Math.floor(t / BUG_TURN) * BUG_TURN, 611) * l.length) % l.length];
 }
 let bugSpot = {}; // finding open ground takes a while, and this is asked for in every picture
 const TURNS_UP = [
-  ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['log', 'wood', 'hill'], (o) => o.c < 9], ['woodlice', ['log', 'wood', 'shrine'], (o) => o.wet || o.fog || o.c < 11],
-  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush', 'log'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'log', 'wood'], (o) => o.c < 7],
+  ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['hill', 'shrine'], (o) => o.c < 9],
+  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'shrine'], (o) => o.c < 7],
 ];
 // what has turned up somewhere just now, and where: { id, kind, place, x, z }, or null, which it is most of the time
 export function bugsOut(s, t) {
   const o = bugAir(s, t), seed = (s && s.seed) || 1337, at = (kind, homes, key) => { const place = homes[Math.floor(rnd(seed, key, 616) * homes.length) % homes.length], p = PLACES[place], a = rnd(seed, key, 617) * 6.283; const id = `${kind}${key}`, mark = `${id}|${seed}|${MADE.length}`; if (bugSpot.mark !== mark) bugSpot = { mark, ...openSpot({ x: p.x + Math.cos(a) * 2.2, z: p.z + Math.sin(a) * 2.2 }) }; return { id, kind, place, x: bugSpot.x, z: bugSpot.z }; };
-  if (!o.wet && !o.snow && o.c >= 8 && o.light > 0.3 && o.dry > 4 * MIN && o.dry < SWARM_MS) return at('swarm', ['bugpatch', 'hill', 'log', 'berrybush', 'mailbox'], s.rainAt);
+  if (!o.wet && !o.snow && o.c >= 8 && o.light > 0.3 && o.dry > 4 * MIN && o.dry < SWARM_MS) return at('swarm', ['antheap', 'bugpatch', 'hill'], s.rainAt);
   const k = Math.floor(t / BUG_OUT) * BUG_OUT, from = k + rnd(seed, k, 613) * 2 * HOUR; if (t < from || t > from + (45 + 60 * rnd(seed, k, 614)) * MIN) return null;
   const [kind, homes, when] = TURNS_UP[Math.floor(rnd(seed, k, 615) * TURNS_UP.length) % TURNS_UP.length]; return when(o) ? at(kind, homes, k) : null;
 }
 // one that goes on the ground: slowly, and never far
-export function crawlAt(i, ts, p = PLACES.bugpatch) { const a = ts * (0.045 + 0.008 * i) + i * 1.05, r = 0.75 + 0.35 * Math.sin(ts * 0.05 + i * 2.1) + 0.1 * i; return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; }
+export function crawlAt(i, ts, p = PLACES.bugpatch) { const a = ts * (0.045 + 0.008 * i) + i * 1.05, r = (0.75 + 0.35 * Math.sin(ts * 0.05 + i * 2.1) + 0.1 * i) * (p.k || 1); return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; }
 
 // ---------- flies at the bug patch ----------
 // Real flies buzz about above the patch. To eat it has to hunt one: stalk, snap its tongue, and sometimes miss.

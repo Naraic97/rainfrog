@@ -1,11 +1,11 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzd';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzd';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzd';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzd';
-import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzd';
-import { heightAt, sandy, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzd';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzze';
+import { windy } from './breeze.js?v=20261221zzzzzzzzze';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzze';
+import { PLACES } from './life.js?v=20261221zzzzzzzzze';
+import { waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzze';
+import { heightAt, sandy, SEA_Y, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzze';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -30,6 +30,36 @@ function driftwood(THREE) {
   return bough;
 }
 // the stony shore: old layers of pale rock broken along their cracks, shingle that gets smaller toward the land, and what the sea has left. Dice of its own here too
+// the ants' heap: needles, twigs and earth, with the ants themselves going over it and out along their roads. It has dice of its own, so nothing else moves for it
+function makeHeap(THREE, batch, std, scene) {
+  let a0 = 4711; const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)], H = { x: P.antheap.x + 0.85, z: P.antheap.z + 0.99 }, R = 0.48, TOP = 0.47;
+  // how high the heap is at a distance from its middle, and at an angle round it
+  const up = (r, a) => { const u = Math.min(1, r / R); return TOP * (Math.pow(1 - u, 1.15) - 0.42 * Math.exp(-((u / 0.15) ** 2))) * (1 + 0.05 * Math.sin(a * 5) + 0.03 * Math.sin(a * 11 + r * 9)); }, skin = (x, z) => { const r = Math.hypot(x - H.x, z - H.z); return r < R ? heightAt(x, z) + Math.max(0, up(r, Math.atan2(z - H.z, x - H.x)) - 0.03) : heightAt(x, z); };
+  { const q = new THREE.RingGeometry(0.001, R, 40, 14); q.rotateX(-Math.PI / 2); const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, heightAt(H.x + x, H.z + z) - 0.03 + up(Math.hypot(x, z), Math.atan2(z, x))); } q.computeVertexNormals(); const m = new THREE.Mesh(q, std(0x6b4a30, { side: THREE.DoubleSide })); m.position.set(H.x, 0, H.z); m.castShadow = true; scene.add(m); }
+  const bits = [], doors = []; for (let i = 0; i < 60; i++) { const a = rand() * 6.283, r = R * 1.12 * Math.sqrt(rand()), x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r; bits.push({ x, y: skin(x, z) + 0.008, z, sx: 0.8 + rand() * 0.9, sy: 0.6 + rand() * 1.3, rx: 1.1 + rand() * 0.9, ry: rand() * 6.283, rz: (rand() - 0.5) * 0.6, c: pick([0x8a5f38, 0xa3774a, 0x6f4a2c, 0xb58a58, 0x5a3d26]) }); }
+  batch(new THREE.CylinderGeometry(0.0045, 0.0045, 0.085, 4), std(0xffffff), bits);
+  // crumbs of earth they have carried up, thickest on the slopes and spilling out round the foot
+  const crumbs = []; for (let i = 0; i < 700; i++) { const a = rand() * 6.283, r = R * (0.13 + 1.1 * Math.pow(rand(), 0.7)), x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r, k = 0.5 + rand() * rand() * 1.3; crumbs.push({ x, y: skin(x, z) + 0.003, z, sx: k, sy: k * 0.8, ry: rand() * 6.283, c: pick([0x7a5638, 0x8c6543, 0x6b4a30, 0x9a7350, 0x5e4029]) }); }
+  batch(new THREE.IcosahedronGeometry(0.012, 0), std(0xffffff), crumbs);
+  // the way in at the top, and a few smaller ones down the sides
+  doors.push({ x: H.x, y: skin(H.x, H.z) + 0.012, z: H.z, sx: 0.062, sy: 0.016 });
+  for (let i = 0; i < 5; i++) { const a = i * 2.4, r = R * (0.32 + 0.09 * i), x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r; doors.push({ x, y: skin(x, z), z, sx: 0.02 + rand() * 0.007, sy: 0.014 }); } batch(new THREE.SphereGeometry(1, 8, 6), std(0x1d120b), doors);
+  // four roads, each from near the top of the heap down and out through the grass. The first goes past where he stands to eat
+  const N = 150, ALL = 220, back = Math.atan2(P.antheap.z - H.z, P.antheap.x - H.x), roads = [back + 0.28, back + 1.9, back - 1.5, back + 3.3].map((a, k) => Array.from({ length: 41 }, (_, j) => { const r = 0.07 + j * (k ? 0.05 : 0.07), b = a + Math.sin(j * 0.21 + k) * 0.13, x = H.x + Math.cos(b) * r, z = H.z + Math.sin(b) * r; return [x, skin(x, z) + 0.014, z]; }));
+  const g = new THREE.SphereGeometry(0.0125, 6, 5), ants = new THREE.InstancedMesh(g, std(0x24130e, { roughness: 0.45 }), ALL), o = new THREE.Object3D(); ants.frustumCulled = false; scene.add(ants);
+  return { solid: { x: H.x, z: H.z, r: 0.34 }, update(t) {
+    for (let i = 0; i < N; i++) {
+      const L = roads[i % 4], home = i % 8 > 3, u0 = (t * (0.012 + (i % 5) * 0.0016) + i * 0.618) % 1, f = (home ? 1 - u0 : u0) * 39.99, j = Math.floor(f), w = f - j, A = L[j], B = L[j + 1], dx = B[0] - A[0], dz = B[2] - A[2], d = Math.hypot(dx, dz) || 1, s = (home ? -1 : 1) * 0.022 + Math.sin(i * 7.1) * 0.012;
+      o.position.set(A[0] + dx * w - (dz / d) * s, A[1] - 0.004 + (B[1] - A[1]) * w, A[2] + dz * w + (dx / d) * s); o.rotation.set(-Math.atan2(B[1] - A[1], d), Math.atan2(dx, dz), 0, 'YXZ'); o.scale.set(0.8, 0.75, 1.9); o.updateMatrix(); ants.setMatrixAt(i, o.matrix);
+    }
+    // and the rest go about all over the outside of it
+    for (let i = N; i < ALL; i++) {
+      const way = i % 2 ? 1 : -1, at = (q) => { const a = i * 2.4 + way * q * (0.05 + (i % 5) * 0.012), r = R * (0.14 + 0.8 * (((i * 0.618) % 1) * 0.85 + 0.15 * (0.5 + 0.5 * Math.sin(q * 0.23 + i)))); return [H.x + Math.cos(a) * r, H.z + Math.sin(a) * r]; }, [x, z] = at(t), [x1, z1] = at(t + 0.4), y = skin(x, z), run = Math.hypot(x1 - x, z1 - z) || 0.01;
+      o.position.set(x, y + 0.012, z); o.rotation.set(-Math.atan2(skin(x1, z1) - y, run), Math.atan2(x1 - x, z1 - z), 0, 'YXZ'); o.scale.set(0.8, 0.75, 1.9); o.updateMatrix(); ants.setMatrixAt(i, o.matrix);
+    }
+    ants.instanceMatrix.needsUpdate = true;
+  } };
+}
 function makeShore(THREE, batch, std, leafG, stoneG, scene, sky) {
   let a0 = 51797; const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)], S = P.shore, mid = Math.atan2(S.z, S.x) + 0.02, on = (r, a) => { const x = Math.cos(a) * r, z = Math.sin(a) * r; return { x, z, y: heightAt(x, z) }; }, line = (a) => 21.75 + 0.3 * Math.sin(a * 19 + 1) + 0.15 * Math.sin(a * 43);
   // a slab with broken edges and a worn, uneven top. Where two faces meet they are moved alike, so it stays whole
@@ -123,6 +153,7 @@ export function makeWilds(THREE, scene, sky) {
     batch(sheet, std(0xffffff, { flatShading: true, roughness: 0.8 }), list);
   }
   makeShore(THREE, batch, std, leafG, stoneG, scene, sky);
+  const heap = makeHeap(THREE, batch, std, scene); solids.push(heap.solid);
   // two pines the wind has bent
   for (const [dx, dz, k] of [[1.6, -2.6, 1], [-1.4, 2.5, 0.8]]) {
     const g = new THREE.Group(), x = P.ridge.x + dx, z = P.ridge.z + dz; g.position.set(x, heightAt(x, z) - 0.05, z); g.scale.setScalar(k);
@@ -167,5 +198,5 @@ export function makeWilds(THREE, scene, sky) {
     const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.y = SEA_Y + 0.02; scene.add(f); return f;
   });
   // how far in under the trees somebody is, 0 to 1: the view comes down below the branches there
-  return { solids, sea, foam, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t) { foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
+  return { solids, sea, foam, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t) { heap.update(t); foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
 }

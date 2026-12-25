@@ -1,8 +1,8 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzd';
-import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzzd';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzd';
+import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzze';
+import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzze';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzze';
 export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
@@ -16,7 +16,7 @@ export function pathDistance(x, z) {
   return best;
 }
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
-const spots = Object.values(PLACES).filter((p) => p !== PLACES.cafe && p !== PLACES.nook).concat([{ x: CAFE.c.x, z: CAFE.c.z }, { x: CAFE.c.x, z: CAFE.c.z }]);
+const spots = Object.values(PLACES).filter((p) => p !== PLACES.cafe && p !== PLACES.nook && p !== PLACES.antheap).concat([{ x: CAFE.c.x, z: CAFE.c.z }, { x: CAFE.c.x, z: CAFE.c.z }]);
 export const free = (x, z, pad = 2.6) => Math.hypot(x, z) < 15.2 && Math.hypot(x, z) > 2.6 && !nearWater(x, z, 1.6) && pathDistance(x, z) > 0.9 && spots.every((p) => Math.hypot(p.x - x, p.z - z) > pad) && Math.hypot(x - CAFE.c.x, z - CAFE.c.z) >= 5.2;
 export const dice = (seed) => { const f = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; f.seed = () => seed; return f; };
 
