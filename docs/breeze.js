@@ -2,7 +2,7 @@
 // leaves and stems lean away from it, give and come back as the gusts go over, and when it blows harder there are bits in the air. On a still day nothing stirs.
 // The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzb';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzc';
 // x, z: which way it is going. s: how hard, 0 still, 0.33 a breeze, 1 a gale. run: how far it has blown by now, so that its pace can change without a jump
 export const air = { x: 0.77, z: 0.64, s: 0, run: 0 };
 export const airUniform = { value: new THREE.Vector4(0.77, 0.64, 0, 0) };
