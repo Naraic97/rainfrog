@@ -5096,3 +5096,8 @@ test('the book in his hands shows the page he is on, a leaf goes over at the foo
   const all = []; for (let n = 1; n < 120; n += 28) { const s = at(n); all.push(...s.left.lines, ...s.right.lines); } assert.ok(all.join(' ').startsWith('word0 word1 word2')); assert.equal(new Set(all).size, all.length, 'no line is on two pages');
   assert.deepEqual(pagesOf({ at: 5, title: 'x' }, 10).left.lines, []);
 });
+test('a book he has put down is not on the cafe screen, and a page from the screen is not in his hands', async () => {
+  const { screenOf, openOf } = await import('../docs/readfx.js'), book = { at: 5, title: 'Just So Stories, by X', reading: true, book: { far: 61 }, extract: 'x' }, page = { at: 9, title: 'Tortoise', topic: 'wikipedia: Tortoise', extract: 'Tortoises are' }, reading = [{ title: 'Just So Stories', far: 61 }];
+  assert.equal(screenOf(book), null); assert.equal(screenOf(page), page); assert.equal(screenOf(null), null);
+  assert.equal(openOf({ browsing: book, reading }), book); const o = openOf({ browsing: page, reading }); assert.equal(o.title, 'Just So Stories'); assert.equal(o.book.far, 61); assert.equal(o.extract, ''); assert.equal(openOf({}).title, 'a book');
+});

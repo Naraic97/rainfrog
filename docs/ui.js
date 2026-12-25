@@ -1,23 +1,23 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
-import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, mergeInterests, weatherInfo, feeling, coldWords } from './life.js?v=20261221zzzzzzzzs';
-import { makeSound } from './sound.js?v=20261221zzzzzzzzs';
-import { updateReadFx } from './readfx.js?v=20261221zzzzzzzzs';
-import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzs';
-import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzs';
-import { dialText } from './dial.js?v=20261221zzzzzzzzs';
-import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzs';
-import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzs';
-import { renderArt } from './art.js?v=20261221zzzzzzzzs';
-import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzs';
-import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzs';
-import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzs';
-import { mentions } from './named.js?v=20261221zzzzzzzzs';
-import { renderSkills } from './skills.js?v=20261221zzzzzzzzs';
-import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzs';
-import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzs';
-import { page, inUse, dayCard, longText, turnTo } from './pages.js?v=20261221zzzzzzzzs';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzs';
+import { weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodOf, mergeInterests, weatherInfo, feeling, coldWords } from './life.js?v=20261221zzzzzzzzt';
+import { makeSound } from './sound.js?v=20261221zzzzzzzzt';
+import { updateReadFx, screenOf } from './readfx.js?v=20261221zzzzzzzzt';
+import { wireMusic, renderMusic, stopTune } from './musicui.js?v=20261221zzzzzzzzt';
+import { makeRadioUI } from './radioui.js?v=20261221zzzzzzzzt';
+import { dialText } from './dial.js?v=20261221zzzzzzzzt';
+import { renderWho, renderFolk } from './whoshere.js?v=20261221zzzzzzzzt';
+import { buildGiftBox, keyGet, keySet } from './giftbox.js?v=20261221zzzzzzzzt';
+import { renderArt } from './art.js?v=20261221zzzzzzzzt';
+import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzt';
+import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzt';
+import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzt';
+import { mentions } from './named.js?v=20261221zzzzzzzzt';
+import { renderSkills } from './skills.js?v=20261221zzzzzzzzt';
+import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzt';
+import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzt';
+import { page, inUse, dayCard, longText, turnTo } from './pages.js?v=20261221zzzzzzzzt';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzt';
 
 
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
@@ -374,7 +374,7 @@ function showNow(s) {
   if (s.sleeping) sub = L.dream && L.dream.text ? `dreaming: “${L.dream.text}”` : 'sleeping';
   else if (/radio/.test(q) && L.radio && L.radio.now) { const r = L.radio.now; sub = `${r.station ? r.station.name : 'the radio'} · ${dialText(r.wave || 'FM', r.freq)}${r.title && (!r.station || r.title !== r.station.name) ? ' · ' + r.title : ''}`; }
   else if (/workbench/.test(q)) { const h = recent(L.workshop && L.workshop.history, 25 * 60000); sub = h ? h.text : 'deciding what to do with the things on the bench'; }
-  else if (s.mode === 'type' && L.browsing && L.browsing.at && Date.now() - L.browsing.at < 15 * 60000) sub = L.browsing.title ? `reading about ${L.browsing.title}` : `searching for ${L.browsing.topic}`;
+  else if (s.mode === 'type' && screenOf(L.browsing) && Date.now() - L.browsing.at < 15 * 60000) sub = L.browsing.title ? `reading about ${L.browsing.title}` : `searching for ${L.browsing.topic}`;
   else {
     const t = (L.thoughts || []).at(-1);
     const queue = ((L.sim && L.sim.queue) || []).slice(0, 2).map(stepWords).filter(Boolean);
@@ -403,7 +403,7 @@ function showMind() {
 
 // the cafe screen: when it sits at the computer, show what it searched for and what it is reading
 function showCafe(atScreen) {
-  const b0 = live && live.browsing;
+  const b0 = screenOf(live && live.browsing);
   // sitting at the computer always shows the screen: the last page he looked at, or a waiting page if he has not looked anything up yet
   cafeEl.classList.toggle('on', !!atScreen);
   if (!atScreen) return;

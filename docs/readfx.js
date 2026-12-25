@@ -32,18 +32,21 @@ export function pagesOf(b, now = Date.now()) {
   const name = String(b.title || b.topic || '').replace(/, by .*$/, ''), page = (n) => ({ head: n % 2 ? '' : name, lines: n < pages ? lines.slice(n * PAGE, (n + 1) * PAGE) : [] });
   return { spread, left: page(spread * 2), right: page(spread * 2 + 1), far: (b.book && b.book.far) || 0 };
 }
+// What he looked at last is either a page on the cafe screen or a piece of a book, and each is only shown where it was: a book he has put down is not on the screen, nor a page in his hands
+export const screenOf = (b) => (b && b.at && !b.reading ? b : null);
+export const openOf = (L) => { const b = L && L.browsing, last = L && (L.reading || [])[0]; return b && b.reading && b.title ? b : last && last.title ? { title: last.title, at: 0, extract: '', book: { title: last.title, far: last.far || 0 } } : { title: 'a book', at: 0, extract: '' }; };
 export function updateReadFx(live, s) {
   if (!el) return;
-  const b = live && live.browsing;
+  const seen = live && live.browsing;
   const atPc = !!(s && (s.atScreen || s.mode === 'type'));
   const reading = !!(s && (s.mode === 'readbook' || /nook|reading a book/.test(String(s.label || ''))));
-  const fresh = !!(b && b.at && Date.now() - b.at < 45 * 60_000);
+  const b = reading ? (seen && seen.reading ? seen : null) : screenOf(seen), fresh = !!(b && b.at && Date.now() - b.at < 45 * 60_000);
   if (!s || s.sleeping || !(atPc || reading) || !fresh) {
     if (timer) { clearInterval(timer); timer = null; }
     target = ''; shown = ''; key = ''; page = false; el.style.display = 'none';
     return;
   }
-  const book = reading || !!b.reading;
+  const book = reading;
   const query = String(b.query || b.topic || '').slice(0, 40);
   const k = `${b.at}|${book}`;
   if (k !== key) { key = k; page = false; shown = ''; doneAt = 0; }

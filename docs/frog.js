@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzzs';
-import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzs';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzs';
+import { makeFace } from './face.js?v=20261221zzzzzzzzt';
+import { openOf } from './readfx.js?v=20261221zzzzzzzzt';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzt';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzt';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -189,7 +190,7 @@ export function makeFrog() {
   const openBook = makeOpenBook(), book = openBook.group;
   book.visible = false; body.add(book);
   book.position.set(0, 0.86, 1.5); book.scale.setScalar(1.1);
-  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const b = e.detail && e.detail.browsing; if (b && b.title) openBook.open(b); });
+  if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { if (e.detail) openBook.open(openOf(e.detail)); });
 
   // chunky thighs at the sides, so it looks like it has back legs when it sits
   for (const side of [-1, 1]) {
