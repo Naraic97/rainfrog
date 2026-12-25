@@ -5218,3 +5218,14 @@ test('Quill is seen at what he is really doing, and his spines say how he feels'
   assert.equal(Q.jobOf(D('own', 'pull the loose bark off for a beetle'), now), 'bark'); assert.equal(Q.jobOf(D('own', 'drag dry leaves home for the bed'), now), 'haul'); assert.equal(Q.jobOf(D('nest'), now + 70_000), null, 'when it is over it is over'); assert.equal(Q.jobOf({ ...D('doze'), mode: 'sleep' }, now), null);
   assert.ok(Q.feelOf({ thunderAt: now - 1000 }, now).spines > 0.9); assert.ok(Q.feelOf({ heronD: 3 }, now).spines > 0.5); assert.ok(Q.feelOf({ withFrog: true, bond: 90 }, now).spines < -0.5); assert.ok(Q.feelOf({ tempC: -3 }, now).shiver > 0.3); const calm = Q.feelOf({ tempC: 12 }, now); assert.ok(Math.abs(calm.spines) < 0.01 && calm.shiver === 0, 'nothing has happened, so nothing shows');
 });
+
+test('a visitor shows a feeling only when there is something behind it', async () => {
+  const V = await import('../docs/visitfeel.js'), none = (f) => Object.values(f).every((x) => x === 0), calm = { bond: 40, frogD: 9, heronD: undefined, clap: -1, wet: false, tempC: 14 };
+  for (const k of ['mouse', 'toad', 'robin', 'snail', 'moth', 'beetle', 'crab', 'owl']) assert.ok(none(V.feelOf(k, calm)), `${k}: nothing has happened, so nothing shows`);
+  assert.ok(V.feelOf('mouse', { ...calm, heronD: 5 }).still === 1 && V.feelOf('owl', { ...calm, heronD: 5 }).still === 0); assert.ok(V.feelOf('robin', { ...calm, clap: 200 }).jolt === 1 && V.feelOf('robin', { ...calm, clap: 12_000 }).hunch === 0);
+  assert.ok(V.feelOf('toad', { ...calm, wet: true }).glad === 1 && V.feelOf('mouse', { ...calm, wet: true }).hunch > 0.5, 'a toad likes the rain and a mouse does not');
+  assert.ok(V.feelOf('mouse', { ...calm, bond: 2, frogD: 1.5, frogMoving: true }).wary > 0.8 && V.feelOf('mouse', { ...calm, bond: 60, frogD: 1.5 }).ease > 0.8, 'it goes by how well it knows him');
+  const v = { start: 0, end: 600_000 }; assert.ok(V.passage(v, 300_000).off === 0 && V.passage(v, 1000).off > 0.8 && V.passage(v, 589_000).leaving && V.passage(v, 599_000).off > 0.8);
+  assert.equal(V.drawnTo({ x: 0, z: 0, use: 'work', clap: 1000 }, 1), null, 'he keeps his eyes on what he is doing'); assert.ok(V.drawnTo({ x: 0, z: 0, use: 'think', clap: 1000 }, 1).up > 0); assert.equal(V.drawnTo({ x: 0, z: 0, use: 'think', clap: -1 }, 1), null);
+  const g = V.gazeAt({ x: 5, z: 0, up: 0 }, 0, 0, 0); assert.ok(g.x > 0.5 && g.turn > 0.8); assert.equal(V.gazeAt({ x: 0, z: -5, up: 0 }, 0, 0, 0), null, 'what is right behind him he does not see');
+});
