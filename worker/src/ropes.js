@@ -30,7 +30,6 @@ export const known = (i) => ropeOf(i) || potOf(i);
 export const look = (i) => { const R = ropeOf(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : i; };
 // words written when it was fresh are left out once it no longer is, and the other way about
 const FRESH = /\b(green|bendy|supple|fresh|juicy|damp|wet|springy)\b/i, OLD = /\b(dry|dried|brittle|stiff|crisp)\b/i;
-<<<<<<< HEAD
 // The words are put in the order somebody would want them: what it is, and then what has been done to it. Nothing stops in the middle of a word, and what only a maker of pictures would say is left out
 const whole = (t) => (t.length < 200 || /[.!?…]["”')]*$/.test(t) ? t : /[.!?]["”']?\s/.test(t) ? t.replace(/([.!?]["”']?)\s+[^.!?]*$/, '$1') : t);
 function inOrder(i) {
@@ -39,7 +38,4 @@ function inOrder(i) {
   const all = marks.length && base ? (own ? [...marks.map(say), base] : [stop(up(base)), ...marks.map(say), worn]).join(' ') : t.replace(/^has\b/, 'It has');
   return whole(all.replace(/\s*\((?:thin |flat |short |tall )?(?:cylinder|sphere|box|cone|torus|capsule|frustum|dome|disc)[^)]*(?:\)|$)/gi, '')).replace(/^What was (?=([^.]+)\.)/, (x, n) => `It used to be ${/^(an?|the|some|his)\s/i.test(n) ? '' : 'the '}`).replace(/([a-z]) (Made by Quill|Quill left it)\./, '$1. $2.').trim();
 }
-export function noteNow(i) { let t = inOrder(i); if (/\bclay\b/i.test(i.name || '') && Number.isFinite(i.wet) && i.wet < 45) t = t.replace(/\bsoft,? (?=(?:unfired )?clay\b)/gi, '').replace(/,? still wet\b(?=[,.])/gi, ''); if (!t || !Number.isFinite(i.wet)) return t; const bad = i.wet < 22 ? FRESH : i.wet > 55 ? OLD : null; if (!bad) return t; const keep = (t.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || []).filter((x) => !bad.test(x) || /\b(was|were|had been)\b/i.test(x)); return keep.join('').trim(); }
-=======
-export function noteNow(i) { const t = String(i.note || ''); if (!t || !Number.isFinite(i.wet)) return t; const bad = i.wet < 22 ? FRESH : i.wet > 55 ? OLD : null; if (!bad) return t; const keep = (t.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || []).filter((x) => !bad.test(justColour(i.name) ? x.replace(/\bgreen\b/gi, '') : x) || /\b(was|were|had been)\b/i.test(x)); return keep.join('').trim(); }
->>>>>>> origin/main
+export function noteNow(i) { let t = inOrder(i); if (/\bclay\b/i.test(i.name || '') && Number.isFinite(i.wet) && i.wet < 45) t = t.replace(/\bsoft,? (?=(?:unfired )?clay\b)/gi, '').replace(/,? still wet\b(?=[,.])/gi, ''); if (!t || !Number.isFinite(i.wet)) return t; const bad = i.wet < 22 ? FRESH : i.wet > 55 ? OLD : null; if (!bad) return t; const keep = (t.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || []).filter((x) => !bad.test(justColour(i.name) ? x.replace(/\bgreen\b/gi, '') : x) || /\b(was|were|had been)\b/i.test(x)); return keep.join('').trim(); }
