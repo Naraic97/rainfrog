@@ -4,7 +4,7 @@
 import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
-import { rowOf } from './quilloldnest.js';
+import { layRow } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt, STREAM } from '../../docs/terrain.js';
@@ -2138,7 +2138,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
 
 // what the page and the wake can read
 // the things Quill keeps lie in a row by his nest
-const quillKeeps = (m, now) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), D = q.doing, inMouth = (t) => D && D.kind === 'fetch' && D.thing && t.old && D.thing.name === t.name && life.fetchBack(D, now); let i = 0; return q.things.slice(-7).filter((t) => !inMouth(t)).map((t, n) => ({ id: `q${n}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, ...(Number.isFinite(t.wet) ? { wet: t.wet } : {}), ...(t.cold ? { cold: true } : {}), ...(t.old ? { x: t.x, z: t.z } : rowOf(d, i++)) })); };
+const quillKeeps = (m, now) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), D = q.doing, inMouth = (t) => D && D.kind === 'fetch' && D.thing && t.old && D.thing.name === t.name && life.fetchBack(D, now); const kept = q.things.slice(-7).filter((t) => !inMouth(t)), row = layRow(d, kept.filter((t) => !t.old)); let i = 0; return kept.map((t, n) => ({ id: `q${n}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, ...(Number.isFinite(t.wet) ? { wet: t.wet } : {}), ...(t.cold ? { cold: true } : {}), ...(t.old ? { x: t.x, z: t.z } : row[i++]) })); };
 export function publicState(sim, m, now) {
   return {
     now,

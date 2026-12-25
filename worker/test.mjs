@@ -4308,7 +4308,7 @@ test('when Quill has moved out he fetches what he wants from the old nest, leave
   // the loads, one at a time, some hours apart. First he is at the old nest, and then he goes out with it
   const den = life.quillDen(1337); let loads = 0;
   for (let i = 0; i < 400 && m.quill.nest.loads.length; i++) { t += 20 * 60_000; if (!O.loadDue(m.quill, t) || life.quillAt(t, 1337, { home: quill.homeOf(m) }).asleep || [0, 5, 10, 15].some((x) => (life.visitorAt(t + x * 60_000, 1337) || {}).kind === 'hedgehog')) continue; const qq = { ...m.quill, farAt: t }; assert.deepEqual(L.choices(sim, m, qq, t, rnd), ['fetch']); const b = L.begin(qq, 'fetch', sim, t, rnd, m), D = b.doing, c0 = { home: life.quillLives(b), doing: D };
-    const a1 = life.quillAt(t + 60_000, 1337, c0), a2 = life.quillAt(D.end - 60_000, 1337, c0); if (a1.asleep || a2.asleep || !a2.doing) continue; assert.ok(Math.hypot(a1.x - den.x, a1.z - den.z) < 2); assert.ok(Math.hypot(a2.x - camp.x, a2.z - camp.z) < 4);
+    const a1 = life.quillAt(t + 60_000, 1337, c0), a2 = life.quillAt(D.end - 60_000, 1337, c0); if (a1.asleep || a2.asleep || !a2.doing) continue; assert.ok(Math.hypot(a1.x - den.x, a1.z - den.z) < 2.6); assert.ok(Math.hypot(a2.x - camp.x, a2.z - camp.z) < 4);
     if (D.load === 'thing') { const seen = (x) => brain.publicState(sim, { ...m, quill: b }, x).out.some((o) => o.name === D.thing.name); assert.ok(seen(t + 60_000)); assert.ok(!seen(D.end - 60_000), 'it is in his mouth'); }
     m = L.deedStep(sim, { ...m, quill: b }, D.end + 1, () => null, rnd); t = D.end + 1; loads++; }
   assert.equal(loads, 6); assert.equal(m.quill.den, 3); assert.equal(m.quill.camp.den, 4); assert.ok(m.quill.things.every((x) => !x.old && x.x === undefined)); assert.ok(!O.loadDue(m.quill, t + 9 * DAY));
@@ -5855,4 +5855,13 @@ test('the ant heap is something he comes across, and not a named place', async (
   const J = await import('./src/journey.js'), fresh = life.initialState(T0, 7), A = life.PLACES.antheap, m0 = brain.emptyMind(T0); assert.ok(!J.places(fresh, m0, T0).list.some((p) => ['antheap', 'mounds'].includes(p.id)));
   const { sim, m } = brain.wildStep({ ...fresh, pos: { x: A.x, z: A.z }, act: null }, m0, T0); assert.ok(life.knows(sim, 'antheap')); assert.equal(brain.unnamed(sim), null); assert.match(m.events.at(-1).label, /something he had never seen/);
   const told = brain.wildLines(sim, m, T0).join('\n'); assert.match(told, /You have just come across something[^.]*thousands of them/); assert.match(told, /remember where: antheap/); assert.ok(!told.includes('the ant heap')); assert.equal(life.refusal({ ...sim, needs: { ...sim.needs, belly: 30 } }, { a: 'use', place: 'antheap' }), null);
+});
+
+test('what Quill keeps lies on level ground round his nest, not up a bank or inside anything, and the roof has room', async () => {
+  const { layRow } = await import('./src/quilloldnest.js'), { heightAt } = await import('../docs/terrain.js'), { shapeOf } = await import('../docs/shaped.js'), things = ['a feather', 'a woven mat', 'a wedge', 'a flat pad of leaves', 'a stick', 'a sheet of bark', 'a roof of bracken fronds'].map((name) => ({ name }));
+  assert.equal(shapeOf('a roof of bracken fronds').form, 'roof'); assert.equal(shapeOf('a tent of grass').form, 'tent');
+  for (const den of [life.quillDen(1337, null), { x: 18.85, z: 4.83 }, { x: -5.49, z: -21.73 }, { x: -3.52, z: 19.36 }]) {
+    const row = layRow(den, things), y = heightAt(den.x, den.z); assert.equal(row.length, 7); assert.deepEqual(row, layRow(den, things));
+    row.forEach((p, i) => { const r = i === 6 ? 0.8 : 0.2; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) assert.ok(Math.abs(heightAt(p.x + a, p.z + b) - y) < 0.13, `${things[i].name} by ${den.x}`); assert.ok(Math.hypot(p.x - den.x, p.z - den.z) > 1.4); row.forEach((q, j) => assert.ok(i === j || Math.hypot(p.x - q.x, p.z - q.z) > 0.4)); });
+  }
 });
