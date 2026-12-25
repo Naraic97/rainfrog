@@ -73,7 +73,7 @@ export function makeFlora(THREE, scene) {
     update(cam, at, dt) { wind.value += dt || 0; },
     clear, cut,
     // where they stand just now, for pointing at them
-    spots: () => [...batches.flatMap(({ list }) => list.filter((f) => !f.gone).map((f) => ({ id: `plant:${FLOWERS[f.col]}`, x: f.x, y: f.y, z: f.z, h: 0.42 * f.s, r: 0.13 }))), ...clump.flatMap(({ kind, list }) => list.map((f) => ({ id: `plant:${kind}`, x: f.x, y: f.y, z: f.z, h: (kind === 'nettle' ? (f.i >= stand ? 0.12 : 0.95) : 0.4) * f.s, r: kind === 'nettle' ? 0.17 : 0.24 })))],
+    spots: () => [...rocks.filter((t) => !t.off).map((t) => ({ id: 'plant:boulder@open', x: t.x, y: t.y, z: t.z, h: 0.15 * t.s, r: 0.4 * t.s })), ...batches.flatMap(({ list }) => list.filter((f) => !f.gone).map((f) => ({ id: `plant:${FLOWERS[f.col]}`, x: f.x, y: f.y, z: f.z, h: 0.42 * f.s, r: 0.13 }))), ...clump.flatMap(({ kind, list }) => list.map((f) => ({ id: `plant:${kind}`, x: f.x, y: f.y, z: f.z, h: (kind === 'nettle' ? (f.i >= stand ? 0.12 : 0.95) : 0.4) * f.s, r: kind === 'nettle' ? 0.17 : 0.24 })))],
     solids: [...rocks.filter((r) => !r.off).map((r) => ({ x: r.x, z: r.z, r: 0.5 * r.s }))],
   };
 }
