@@ -940,7 +940,7 @@ function buildAct(s, intent, cap = Infinity) {
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
     // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
     if (useId === 'nap' && place === 'burrow' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
-    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { ...at } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(1.2, 1.4) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
