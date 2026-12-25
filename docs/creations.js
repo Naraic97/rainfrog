@@ -3,6 +3,7 @@
 import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzf';
 import * as THREE from 'three';
 import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzf';
+import { settleIn } from './home.js?v=20261221zzzzzzzzzzf';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzf';
 import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzzf';
 import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzf';
@@ -271,7 +272,10 @@ export function makeCreations(scene) {
       items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, coated: c.coated || '', g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
+    settle();
   }
+  // what stands in his home keeps off the walls and off what stands next to it
+  const settle = () => settleIn(THREE, [...[...items.values()].map((i) => i.g), ...[...small.values()].filter((s) => !s.laid).map((s) => s.g)]);
 
   const BUILD_MS = 14000;
   const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
@@ -303,7 +307,7 @@ export function makeCreations(scene) {
     if (it.lump) it.lump.visible = false;
     const model = it.g.userData.designed ? it.g.children.find((c) => c.children && c.children.length) : null;
     if (model && it.ps) { const parts = model.children[0] && model.children[0].children ? model.children[0].children : model.children; parts.forEach((c, i) => { c.visible = true; c.scale.copy(it.ps[i]); }); }
-    it.g.scale.setScalar(1);
+    it.g.scale.setScalar(it.g.userData.fit || 1);
   }
 
   // it pops in with a little overshoot when the frog gets there; lanterns glow once it is dark
@@ -322,8 +326,8 @@ export function makeCreations(scene) {
       it.g.visible = u > 0;
       if (u <= 0) continue;
       const k = Math.min(1, u);
-      if (it.built) it.g.scale.setScalar(1);
-      else it.g.scale.setScalar(k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 * (1 - k) + (k - 1) : 1);
+      if (it.built) it.g.scale.setScalar(it.g.userData.fit || 1);
+      else it.g.scale.setScalar((it.g.userData.fit || 1) * (k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 * (1 - k) + (k - 1) : 1));
       const glow = it.g.getObjectByName('glow');
       if (glow) glow.material.emissiveIntensity = 0.3 + (1 - daylight) * 1.6;
       if (it.willow !== undefined) {
@@ -406,6 +410,7 @@ export function makeCreations(scene) {
       scene.add(g); small.set(o.id, { g, sig: `${sig(o)}|${onHeap}|${inRing}`, laid });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
+    settle();
   }
   let held = null;
   function setHeld(o) {
@@ -438,7 +443,7 @@ export function makeCreations(scene) {
   // everything small that can be seen just now, and where, so that it can be pointed at
   const lying = () => [...[...small].filter(([, s]) => s.g.visible).map(([id, s]) => ({ id: `item:${id}`, x: s.g.position.x, y: s.g.position.y + 0.12, z: s.g.position.z })), ...(held && held.g.visible ? [{ id: `item:${held.id}`, x: held.g.position.x, y: held.g.position.y + 0.12, z: held.g.position.z }] : []), ...[...onGround].map(([id, a]) => ({ id: `art:${id}`, x: a.g.position.x, y: a.g.position.y, z: a.g.position.z, r: 0.8 }))];
   // how high what lies on the floor within reach of a spot comes, so that he can lie on it: 0 if the floor is bare there
-  const bedTop = (at) => { let top = 0; for (const [, s] of small) { if (!s.laid || !s.g.visible || Math.hypot(s.g.position.x - at.x, s.g.position.z - at.z) > 0.6) continue; top = Math.max(top, s.laid); } return top; };
+  const bedTop = (at) => { let top = 0; for (const [, s] of small) { if (!s.laid || !s.g.visible || Math.hypot(s.g.position.x - at.x, s.g.position.z - at.z) > 0.72) continue; top = Math.max(top, s.laid); } return top; };
   // everything of his that stands or lies out of doors, for the snow to lie on
   const standing = () => [...[...items.values()].map((i) => i.g), ...[...small.values()].map((s) => s.g)].filter((g) => g && g.visible && Math.hypot(g.position.x - HOME.x, g.position.z - HOME.z) > HOME.r);
   return { standing, bedTop, lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };

@@ -19,7 +19,7 @@ export function measured(before, m) {
   const sum = gone.reduce((s, i) => s + bulkOf(i), 0), fit = (i) => (had.has(i.id) || !isFur(i) || Number.isFinite(i.bulk) ? i : { ...i, bulk: Math.round(Math.min(sum, bulkOf(i)) * 100) / 100 });
   return { ...m, pack: (m.pack || []).map(fit), ...(m.out ? { out: m.out.map(fit) } : {}) };
 }
-export const whereIn = (o) => (!o || !Number.isFinite(o.x) || near(o, life.HOME) >= life.HOME.r ? null : (o.y || 0) > 0.3 ? 'ledge' : near(o, BED) < 0.6 ? 'bed' : 'floor');
+export const whereIn = (o) => (!o || !Number.isFinite(o.x) || near(o, life.HOME) >= life.HOME.r ? null : (o.y || 0) > 0.3 ? 'ledge' : near(o, BED) < 0.72 ? 'bed' : 'floor');
 const beneath = (m) => [...(m.out || []), ...(m.creations || [])].filter((o) => !o.gone && !o.dismantleAt && isSoft(o) && whereIn(o) === 'bed');
 export const underHim = (m) => beneath(m).filter((o) => wetOf(o) < 45);
 export const wetUnder = (m) => beneath(m).some((o) => wetOf(o) >= 45);
@@ -34,7 +34,7 @@ const says = (re, t) => { const x = re.exec(t); return !!x && !NOT.test(t.slice(
 const meant = (t) => (says(SLEEP, t) ? 'bed' : says(LEDGE, t) ? 'ledge' : says(FLOOR, t) ? 'floor' : null);
 export const whereabouts = (where, why = '') => meant(String(where || '')) || meant(String(why || ''));
 // the first free bit of it: on the floor at the back things lie close together, one half over the next; soft things that go on the floor go there
-const LAID = [[0, -0.2], [0.34, -0.1], [-0.34, -0.1], [0.24, 0.2], [-0.24, 0.2], [0, 0.05], [0.17, -0.32], [-0.17, -0.32], [0, 0.35]];
+const LAID = [[0, 0], [0.34, -0.1], [-0.34, -0.1], [0.24, 0.2], [-0.24, 0.2], [0, 0.16], [0.17, -0.32], [-0.17, -0.32], [0, 0.35]];
 export function spotIn(want, it, out, creations) {
   const all = [...(out || []), ...(creations || [])].filter((o) => o !== it && o.id !== (it || {}).id && Number.isFinite(o.x)), H = life.HOME;
   if (want !== 'ledge' && layable(it)) for (const [i, [a, b]] of LAID.entries()) { const p = { x: r2(BED.x - H.oz * a + H.ox * b), z: r2(BED.z + H.ox * a + H.oz * b), y: 0.05 + i * 0.012 }; if (!all.some((o) => near(o, p) < 0.13)) return p; }

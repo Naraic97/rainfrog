@@ -6,6 +6,30 @@ import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzf';
 
 // where on the wall there is room for a picture: the angle round from the back, and how high. The first ones are where they always were, then on round toward the door, then a row above
 export const WALL_AT = [[0, 1.1], [0.45, 1.1], [-0.45, 1.1], [0.9, 1.1], [-0.9, 1.1], [1.35, 1.1], [-1.35, 1.1], [1.8, 1.1], [-1.8, 1.1], [0.3, 1.78], [-0.3, 1.78], [0.9, 1.78], [-0.9, 1.78], [1.5, 1.78], [-1.5, 1.78], [2.25, 1.1], [-2.25, 1.1]];
+// how far out the wall is, this high up. Above the ledge there is room left for the pictures that hang there
+const wallAt = (y) => Math.pow(Math.cos(Math.asin(Math.min(0.99, Math.max(0, y) / 2.36))), 0.8) * (HOME.r - 0.19) - (y > 0.64 ? 0.13 : 0.03);
+const DEEP = 0.52, EDGE = HOME.r - 0.83; // how deep a thing on the ledge may be, and where the ledge begins for what stands on the floor
+// What stands on the ledge or the floor of his home is moved in until it is clear of the wall, made a little smaller if it is deeper than the ledge, and moved along if it stands in
+// what is next to it. Only on the page, and only by a hand's breadth: where he put it stays as it was
+export function settleIn(THREE, groups) {
+  const base = heightAt(HOME.x, HOME.z) + HOME.lift, v = new THREE.Vector3(), m4 = new THREE.Matrix4(), on = [], back = Math.atan2(HOME.ox, HOME.oz), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  for (const g of groups) {
+    const p = g.position; if (Math.hypot(p.x - HOME.x, p.z - HOME.z) > HOME.r - 0.2 || p.y < base - 0.1) continue;
+    if (!g.userData.put) {
+      const r = Math.hypot(p.x - HOME.x, p.z - HOME.z), a = Math.atan2(p.x - HOME.x, p.z - HOME.z), up = p.y - base > 0.3; if (r < 0.9) { g.userData.put = { free: true }; continue; }
+      const shape = () => { let over = -9, r0 = 9, r1 = 0, a0 = 0, a1 = 0; g.updateMatrixWorld(true); g.traverse((o) => { const P = o.isMesh && o.geometry.attributes.position; if (P) for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) { if (o.isInstancedMesh) o.getMatrixAt(k, m4); for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i); if (o.isInstancedMesh) v.applyMatrix4(m4); v.applyMatrix4(o.matrixWorld); const x = v.x - HOME.x, z = v.z - HOME.z, d = Math.hypot(x, z), t = turn(Math.atan2(x, z) - a); over = Math.max(over, d - (up ? wallAt(v.y - base) : EDGE)); r0 = Math.min(r0, d); r1 = Math.max(r1, d); a0 = Math.min(a0, t); a1 = Math.max(a1, t); } } }); return { over, r0, r1, a0, a1 }; };
+      let s = shape(); if (up && s.r1 - s.r0 > DEEP) { g.userData.fit = Math.max(0.6, DEEP / (s.r1 - s.r0)); g.scale.multiplyScalar(g.userData.fit); s = shape(); }
+      const to = r - Math.max(0, Math.min(0.45, s.over)); g.userData.put = { r: to, a, up, yaw: g.rotation.y, a0: s.a0 * (r / to), a1: s.a1 * (r / to) };
+    }
+    if (!g.userData.put.free) on.push({ g, ...g.userData.put, at: turn(g.userData.put.a - back) });
+  }
+  for (const up of [true, false]) {
+    const row = on.filter((o) => o.up === up).sort((a, b) => a.at - b.at);
+    for (let n = 0; n < 12; n++) for (let i = 1; i < row.length; i++) { const p = row[i - 1], q = row[i], over = p.at + p.a1 + 0.03 - (q.at + q.a0); if (over > 0) { p.at -= over / 2; q.at += over / 2; } if (up) for (const o of [p, q]) o.at = Math.max(-2.05 - o.a0, Math.min(2.05 - o.a1, o.at)); }
+    for (const o of row) { const a = o.at + back; o.g.position.x = HOME.x + Math.sin(a) * o.r; o.g.position.z = HOME.z + Math.cos(a) * o.r; o.g.rotation.y = o.yaw + turn(a - o.a); }
+  }
+}
 export function makeHome(THREE, scene) {
   const std = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
   const g = new THREE.Group(), base = heightAt(HOME.x, HOME.z) + HOME.lift;
@@ -53,14 +77,14 @@ export function makeHome(THREE, scene) {
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2 - k * 0.04, 0), stone); b.position.set(s * (Math.sin(DOOR) * R + 0.12 + k * 0.16), 0.08, Math.cos(DOOR) * R + 0.02 - k * 0.12); b.rotation.set(k, s, k * 2); g.add(b); }
 
   // inside: floor, the low foot of the wall and the ledge
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - 0.28, 48), std(0x8b7257)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.035; g.add(floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - 0.18, 48), std(0x8b7257)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.035; g.add(floor);
   const ring = (r0, r1, h, a0, a1, mat) => { // a curved step of earth from angle a0 to a1 (a = 0 is the door)
     const s = new THREE.Shape(); s.absarc(0, 0, r1, a0 + Math.PI / 2, a1 + Math.PI / 2, false); s.absarc(0, 0, r0, a1 + Math.PI / 2, a0 + Math.PI / 2, true);
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 40 }), mat); m.rotation.x = Math.PI / 2; m.position.y = h + 0.02; return m;
   };
   // the turf bulges in and out, so the foot of the wall is only there once the roof has gone: under it, it would poke through
-  const foot = ring(R - 0.42, R - 0.12, 0.62, 0.46, Math.PI * 2 - 0.46, std(0x7d664e)); g.add(foot);
-  g.add(ring(R - 0.78, R - 0.38, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
+  const foot = ring(R - 0.24, R - 0.06, 0.62, 0.46, Math.PI * 2 - 0.46, std(0x7d664e)); g.add(foot);
+  g.add(ring(R - 0.78, R - 0.24, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
   const glow = new THREE.PointLight(0xffd9a6, 0, 5.5, 1.4); glow.position.set(0, 1.9, 0.2); g.add(glow);
 
   // the inside of the dome stays when the roof goes, all of it: it is only there from the inside, so whichever way he is looked in on, the near side is open and the far wall goes right up over him
