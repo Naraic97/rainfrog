@@ -5434,3 +5434,47 @@ test('Quill goes round walls on every walk, past Mizzle too, never doubles back 
 test('along the hedge Quill forages out of doors, not inside the cafe', () => {
   for (let i = 0; i < 3000; i++) { const q = life.quillAt(T0 + i * 84000, 1337, {}); if (!q.asleep && !q.visiting) assert.ok(!life.inCafe(q, -0.4) && !life.inShed(q, 0.1), `${q.x},${q.z}`); }
 });
+
+test('leaves come down in autumn, lie under the tree they fell from, rot at the pace of their kind, and what is taken is gone', async () => {
+  const L = await import('./src/leaves.js'), Sh = await import('../docs/leaves.js'), { TREES } = await import('../docs/trees.js'), Q = await import('./src/quillife.js');
+  const at = (mo, d) => Date.UTC(2026, mo - 1, d, 12), kindOf = (id) => TREES.find((t) => t.id === id).kind, mean = (l, k, i) => { const v = Object.entries(l.piles).filter(([id]) => kindOf(id) === k).map((x) => x[1][i]); return v.reduce((a, b) => a + b, 0) / (v.length || 1); };
+  // on the tree: all of them in summer, turning and thinning in autumn, none in winter, and the ones with needles never change
+  for (const k of Object.keys(Sh.SHEDS)) { assert.equal(Sh.leafOn(k, at(7, 1)), 1, k); assert.equal(Sh.leafOn(k, at(12, 25)), 0, k); assert.equal(Sh.leafOn(k, at(2, 1)), 0, k); assert.equal(Sh.turned(k, at(7, 1)), 0); assert.ok(Sh.turned(k, at(11, 1)) > 0.5); }
+  assert.equal(Sh.leafOn('pine', at(12, 25)), 1); assert.ok(Sh.dropping('oak', at(11, 20)) > 0.01); assert.equal(Sh.dropping('oak', at(7, 1)), 0);
+  // on the ground at Christmas: something under every one that sheds, the thin kinds half gone and dark, the tough ones nearly all there and still whole
+  const m0 = brain.emptyMind(T0), now = at(12, 25), lit = L.begin(m0, now), m = { ...m0, litter: lit };
+  assert.equal(Object.keys(lit.piles).length, TREES.filter((t) => Sh.sheds(t.kind)).length); assert.ok(Object.keys(lit.piles).every((id) => Sh.sheds(kindOf(id))));
+  assert.ok(mean(lit, 'oak', 0) > 0.8 && mean(lit, 'oak', 1) < 0.2); assert.ok(mean(lit, 'ash', 0) < 0.65 && mean(lit, 'ash', 1) > 0.45); assert.ok(mean(lit, 'ash', 1) > mean(lit, 'birch', 1) && mean(lit, 'birch', 1) > mean(lit, 'beech', 1));
+  // none before the first have dropped, and by the next summer only the tough ones are left
+  assert.equal(Object.keys(L.begin(m0, at(9, 10)).piles).length, 0);
+  let later = m; for (let t = now; t < Date.UTC(2027, 6, 15); t += 5 * 3600_000) later = L.leafStep({}, { ...later, weather: null }, t);
+  assert.ok(mean(later.litter, 'oak', 0) > 0.3); assert.ok(mean(later.litter, 'ash', 0) < 0.12); assert.ok(JSON.stringify(later.litter).length < 2500);
+  // a tree he has cut down sheds no more
+  const cut = TREES.find((t) => t.kind === 'oak'), felled = L.begin({ ...m0, trees: { [cut.id]: { down: 1 } } }, now); assert.ok(!felled.piles[cut.id]);
+  // he is told what lies there, by its look only, when he stands by it
+  const oak = TREES.find((t) => t.kind === 'oak' && lit.piles[t.id][0] > 0.8), here = { x: oak.x + 0.8, z: oak.z }, sim = { ...life.initialState(now, 1337, []), pos: here, act: null };
+  const said = L.leafLines(sim, m, now).join(' '); assert.match(said, new RegExp(`Under \\[${oak.id}\\] dead leaves lie`)); assert.match(said, /branches over them are bare/); assert.doesNotMatch(said, /\b(oak|beech|birch|bedding|warm)\b/i);
+  assert.deepEqual(L.leafLines({ ...sim, pos: { x: life.HOME.x, z: life.HOME.z } }, m, now), []); assert.deepEqual(L.leafLines(sim, { ...m, snow: { deep: 0.1 } }, now), [], 'under snow there is nothing to see');
+  assert.match(L.leafLines(sim, { ...m0, litter: L.begin(m0, at(11, 20)) }, at(11, 20)).join(' '), /Leaves are coming down/);
+  // taking some: an armful in his hands, as wet as they lay, and that much less under the tree
+  const req = { intent: 'gather an armful of the dead leaves', on: ['dead leaves'], ids: [] }, got = L.work(m, sim, req, [], null, here, now, 2);
+  assert.equal(got.made[0].name, 'some dead lobed leaves'); assert.equal(got.made[0].wet, Math.round(lit.wet[oak.big ? 1 : 0])); assert.ok(got.stung.litter.piles[oak.id][0] < lit.piles[oak.id][0] - 0.1); assert.equal(got.made[0].kept.litter, 'oak');
+  const dry = L.work({ ...m, litter: { ...lit, wet: [12, 12] } }, sim, req, [], null, here, now, 2); assert.equal(dry.made[0].wet, 12); assert.match(dry.fact, /rustling/); assert.match(dry.made[0].note, /rattle/);
+  assert.match(L.work({ ...m, snow: { deep: 0.1 } }, sim, req, [], null, here, now, 2).fact, /through the snow/); assert.match(L.work(m, sim, req, [], null, here, now, 0).fact, /no hand free/);
+  // doing something with leaves he already has is not gathering, and neither are other plants, or green ones in summer
+  assert.equal(L.work(m, sim, { intent: 'lay the leaves on the floor where I sleep', on: [], ids: ['p1'] }, [{ id: 'p1', name: 'some dead lobed leaves' }], null, here, now, 2), null);
+  for (const t of ['take the mat of oak leaves to where I sleep', 'dig under the dead leaves for beetles', 'look at the dead leaves']) assert.equal(L.wants({ intent: t, on: [], ids: [] }, [], now), false, t); assert.equal(L.wants({ intent: 'bring an armful of dead leaves home', on: [], ids: [] }, [], now), true);
+  assert.equal(L.asked('dock leaves', now), false); assert.equal(L.asked('some leaves', at(7, 1)), false); assert.equal(L.asked('fallen leaves', at(7, 1)), true); assert.equal(L.asked('some leaves', now), true);
+  // from far off he walks to the nearest that has any; one that is used up gives nothing
+  const far = L.standBy(m, { x: 0, z: 0 }); assert.ok(far && Math.hypot(far.x, far.z) < 14); assert.equal(L.standBy(m, here), null);
+  let bare = m; for (let i = 0; i < 12; i++) { const r = L.work(bare, sim, req, [], oak, here, now, 2); if (!r || !r.stung) break; bare = { ...bare, litter: r.stung.litter }; } assert.ok(!bare.litter.piles[oak.id] || bare.litter.piles[oak.id][0] <= 0.06);
+  const none = { ...m, litter: { ...lit, piles: {} } }; assert.match(L.work(none, sim, req, [], null, here, now, 2).fact, /nothing to pick up/); assert.match(L.gather(none, 'hill', now).fact, /no dead leaves/);
+  assert.ok(L.gather(m, 'wood', now).item); assert.ok(L.gather(m, 'wood', now).litter);
+  // Quill's leaves come from under a tree as well. With none there his nest is no better for the walk
+  const q = { den: 2, fat: 50, did: [], doing: { kind: 'nest', where: 'wood', x: life.PLACES.wood.x, z: life.PLACES.wood.z, start: now - 9e5, end: now - 1, mode: 'forage', label: 'x' } }, qs = { ...sim, weather: { kind: 'clear', tempC: 5 } };
+  const a = Q.deedStep(qs, { ...m, litter: { ...lit, wet: [12, 12] }, quill: q }, now, () => null, () => 0.1); assert.equal(a.quill.den, 3); assert.ok(JSON.stringify(a.litter.piles) !== JSON.stringify(lit.piles));
+  const b = Q.deedStep(qs, { ...none, quill: q }, now, () => null, () => 0.1); assert.equal(b.quill.den, 2); assert.match(b.quill.did.at(-1).came, /not a mouthful/);
+  const c = Q.deedStep(qs, { ...m, litter: { ...lit, wet: [90, 90] }, quill: q }, now, () => null, () => 0.1); assert.equal(c.quill.den, 2); assert.match(c.quill.did.at(-1).came, /sodden/);
+  // what the page gets, and a whole round of the island keeps it going
+  assert.deepEqual(L.leafPublic(m), { wet: lit.wet, piles: lit.piles }); assert.equal(L.leafPublic(m0), null);
+});

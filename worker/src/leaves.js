@@ -58,12 +58,12 @@ const thin = (m, t) => ((pileOf(m, t) || [0])[0] < 0.14 ? ' There is not much le
 
 // ---------- his own doing ----------
 const LEAF = /\b(lea(?:f|ves)|leaf[- ]?litter)\b/i, DEAD = /\b(dead|dry|dried|brown|fallen|old|crisp|rott\w+|litter|mould|last year'?s|on the ground|under (?:the|a|that|this) (?:\w+ )?tree|pile|heap|drift)\b/i, OTHER = /\b(docks?|nettles?|reeds?|grass|ferns?|ivy|mint|cress|flowers?|tea|book|page)\b/i;
-const TAKE = /\b(pick\w*|gather\w*|collect\w*|scoop\w*|rak\w+|take|tak\w+|grab\w*|fetch\w*|get|bring\w*|fill\w*|dig\w*|pull\w*|heap\w*|sweep\w*|armful|handful)\b/i;
+const TAKE = /\b(?:pick|gather|collect|scoop|rake|take|grab|fetch|get|bring)\w*\b[^.;]{0,40}\blea(?:f|ves)\b|\b(?:armfuls?|handfuls?|heap|pile|load) of [^.;]{0,25}\blea(?:f|ves)\b/i;
 const bare = (now) => SHED.reduce((a, t) => a + leafOn(t.kind, now), 0) / SHED.length < 0.3;
 // does he mean the ones on the ground: he says so, or there are no others
 export const asked = (text, now) => LEAF.test(text || '') && !OTHER.test(text || '') && (DEAD.test(text || '') || bare(now));
 // he means to pick some up, and is not doing something with leaves he already has
-export const wants = (req, items, now) => { const said = `${(req.on || []).join(' ')} ${req.intent || ''}`; return asked(said, now) && TAKE.test(said) && !(items || []).some((i) => LEAF.test(i.name || '')); };
+export const wants = (req, items, now) => { const said = `${(req.on || []).join(' ')} ${req.intent || ''}`; return asked(said, now) && TAKE.test(said) && !/\b(?:mat|pad|cup|blanket|bed|nest|bundle|ball)s? of\b/i.test(said) && !(items || []).some((i) => LEAF.test(i.name || '')); };
 // where he goes for them, if he is not standing in some
 export function standBy(m, here) { if (pilesNear(m, here, 14).some((t) => near(t, here) < reach(t))) return null; const t = pilesNear(m, here, 14)[0]; if (!t) return null; const d = near(t, here) || 1, r = t.thick / 2 + 0.8; return { x: r3(t.x + ((here.x - t.x) / d) * r), z: r3(t.z + ((here.z - t.z) / d) * r), face: { x: t.x, z: t.z } }; }
 export function work(m, sim, req, items, tree, here, now, room = 1) {
@@ -82,7 +82,7 @@ export function gather(m, where, now) {
 // Quill takes his by the mouthful, from whatever lies nearest to where he went for them
 export function quillTakes(m, at, now) {
   const t = m.litter && pilesNear(m, at, 7)[0]; if (!t) return { m, none: true };
-  const [, rot] = pileOf(m, t), wet = wetAt(m, t); return { m: { ...m, litter: taken(m, t, MOUTHFUL) }, kind: t.kind, rot, dry: wet < 45 && rot < 0.7 };
+  const [, rot] = pileOf(m, t), wet = wetAt(m, t); return { m: { ...m, litter: taken(m, t, MOUTHFUL) }, kind: t.kind, rot, dry: wet < 70 && rot < 0.7 }; // damp will do for him, sodden will not
 }
 
 // ---------- what he sees ----------

@@ -25,7 +25,7 @@ export const spread = (t) => 0.75 * t.s + 0.4 + (t.big ? 0.2 : 0);
 const seedOf = (id) => Number(String(id).replace(/\D/g, '')) * 7919 + 17;
 
 // ---------- the drawing ----------
-const PER = 96, AIRBORNE = 70;
+const PER = 150, AIRBORNE = 70;
 export function makeLitter(THREE, scene, trees) {
   // one leaf: a rib along the middle, and the two sides standing up a little from it
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.5, -0.3, 0.07, 0.02, 0, 0, 0.5, 0, 0, -0.5, 0, 0, 0.5, 0.3, 0.07, 0.02], 3)); geo.computeVertexNormals();
@@ -34,15 +34,15 @@ export function makeLitter(THREE, scene, trees) {
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), c = new THREE.Color(), c2 = new THREE.Color();
   // where each leaf of each tree would lie, worked out once: the first ones are the last to go
   const beds = new Map(shed.map((t) => { let s = seedOf(t.id); const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, R = spread(t), l = [];
-    for (let i = 0; i < PER * 2 && l.length < PER; i++) { const a = r() * 6.2832, u = Math.sqrt(r()), d = t.thick * 0.5 + 0.05 + u * R, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d, k = [r(), r(), r(), r(), r()]; if (inWater(x, z) || underBuilding(x, z, 0.15) || heightAt(x, z) < -0.12) continue; l.push({ x, z, y: heightAt(x, z), u, a: k[0] * 6.2832, tx: (k[1] - 0.5) * 0.9, tz: (k[2] - 0.5) * 0.7, s: 0.75 + k[3] * 0.55, v: k[4] }); }
+    for (let i = 0; i < PER * 2 && l.length < PER; i++) { const a = r() * 6.2832, u = Math.pow(r(), 0.72), d = t.thick * 0.5 + 0.05 + u * R, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d, k = [r(), r(), r(), r(), r()]; if (inWater(x, z) || underBuilding(x, z, 0.15) || heightAt(x, z) < -0.12) continue; l.push({ x, z, y: heightAt(x, z), u, a: k[0] * 6.2832, tx: (k[1] - 0.5) * 0.9, tz: (k[2] - 0.5) * 0.7, s: 0.75 + k[3] * 0.55, v: k[4] }); }
     return [t.id, l]; }));
   let sig = '', near = [], nearAt = -9;
   function draw(L, down) {
     let n = 0; const wet = L.wet || [0, 0];
-    for (const t of shed) { const p = (L.piles || {})[t.id]; if (!p) continue; const [amount, rot] = p, bed = beds.get(t.id), many = Math.min(bed.length, Math.round(PER * Math.min(1, amount * 1.15) * (1 - 0.4 * rot))), w = (wet[t.big ? 1 : 0] || 0) / 100, size = 0.17 * (SMALL[t.kind] || 1);
-      for (let i = 0; i < many; i++) { const b = bed[i], deep = 0.11 * Math.min(1, amount) * (1 - b.u * b.u);
+    for (const t of shed) { const p = (L.piles || {})[t.id]; if (!p) continue; const [amount, rot] = p, bed = beds.get(t.id), many = Math.min(bed.length, Math.round(PER * Math.min(1, amount * 1.15) * (1 - 0.4 * rot))), w = (wet[t.big ? 1 : 0] || 0) / 100, size = 0.22 * (SMALL[t.kind] || 1);
+      for (let i = 0; i < many; i++) { const b = bed[i], deep = 0.15 * Math.min(1, amount) * (1 - b.u * b.u);
         P.set(b.x, b.y + 0.014 + deep * b.v, b.z); E.set(b.tx * (1 - 0.6 * w), b.a, b.tz * (1 - 0.6 * w), 'YXZ'); S.set(size * b.s * (t.kind === 'willow' ? 0.45 : 1), size * b.s * (1 - 0.5 * w), size * b.s * (t.kind === 'willow' ? 1.5 : 1)); lie.setMatrixAt(n, M.compose(P, Q.setFromEuler(E), S));
-        c.set(FALLEN[t.kind]).lerp(c2.set(0x8a5a30), Math.min(1, rot * 2.2) * 0.8).lerp(c2.set(MOULD), clamp((rot - 0.3 + b.v * 0.3) * 1.5)).multiplyScalar((1 - 0.3 * w) * (0.8 + 0.4 * b.s - 0.3)); lie.setColorAt(n, c); n += 1; }
+        c.set(FALLEN[t.kind]).lerp(c2.set(0x8a5a30), Math.min(1, rot * 2.2) * 0.8).lerp(c2.set(MOULD), clamp((rot - 0.3 + b.v * 0.3) * 1.5)).multiplyScalar((1 - 0.22 * w) * (0.72 + 0.36 * b.s)); lie.setColorAt(n, c); n += 1; }
     }
     lie.count = n; lie.instanceMatrix.needsUpdate = true; if (lie.instanceColor) lie.instanceColor.needsUpdate = true;
   }
