@@ -5477,6 +5477,7 @@ test('what grows has a card for the people who watch, and he is told nothing of 
   const t = TREES.find((x) => x.kind === 'birch'), V = new THREE.Vector3(), U = new THREE.Vector3(), ray = (h) => new THREE.Ray(new THREE.Vector3(t.x + 2, t.y + h, t.z), new THREE.Vector3(-1, 0, 0));
   const mine = (s) => treeSpots(s).filter((x) => x.id === `plant:tree:${t.id}`); assert.equal(plantAt(ray(0.9), mine({}), V, U).who, `plant:tree:${t.id}`); assert.equal(plantAt(ray(0.9), mine({ [t.id]: { down: 1 } }), V, U), null);
   assert.equal(plantAt(ray(0.9), [...mine({}), { id: 'plant:nettle', x: t.x + 0.8, y: t.y + 0.4, z: t.z, h: 0.9, r: 0.17 }], V, U).who, 'plant:nettle');
+});
 
 test('leaves come down in autumn, lie under the tree they fell from, rot at the pace of their kind, and what is taken is gone', async () => {
   const L = await import('./src/leaves.js'), Sh = await import('../docs/leaves.js'), { TREES } = await import('../docs/trees.js'), Q = await import('./src/quillife.js');
