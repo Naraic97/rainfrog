@@ -1,4 +1,4 @@
-// What the sea brings in. One thing at a time, on the top of a tide: now and then in quiet weather, a good deal oftener after rough water, and hardly ever the same thing twice running.
+// What the sea brings in. One thing at a time, on the top of a tide: once in a few days in quiet weather, oftener after rough water, and hardly ever the same thing twice running.
 // Each is something the sea really does leave on a beach. The words say what it is like, and never what it is called by those who know, or what it is good for.
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), T = 6.28319;
 const S = (shape, size, pos, color, rot = [0, 0, 0], seg = 10) => ({ shape, size, pos, rot: rot.map(wrap), color, metal: 0, glow: false, seg, ...(shape === 'sphere' && (size[1] !== size[0] || size[2] !== size[0]) ? { oval: true } : {}) });
@@ -42,8 +42,8 @@ export const WASHED = [
   { id: 'long-shell', wide: 0.5, traits: ['hard', 'brittle', 'sharp', 'long'], w: 4, gap: 160, life: 600, name: 'a long narrow shell with straight edges', note: 'Two halves like the two sides of a pod, shiny brown and longer than his hand. The edge is thin, and it took a neat curl off his fingernail.',
     model: [S('box', [0.5, 0.025, 0.075], [0, 0.03, 0.045], '#8a6a45', [0.5, 0.05, 0]), S('box', [0.5, 0.025, 0.075], [0, 0.03, -0.045], '#9c7c55', [-0.5, 0.05, 0]), S('box', [0.44, 0.012, 0.045], [0, 0.047, 0.03], '#e9e2d4', [0.5, 0.05, 0]), S('box', [0.44, 0.012, 0.045], [0, 0.047, -0.03], '#efe9dd', [-0.5, 0.05, 0])] },
 ];
-export const MOST_WAITING = 5; // so many may lie there before he has seen them, and then the sea takes back as much as it brings
-export const chanceOf = (sea) => (sea >= 6 ? 0.7 : sea >= 3 ? 0.55 : sea >= 1 ? 0.3 : 0.12); // for each tide
+export const MOST_WAITING = 2; // so many may lie there before he has seen them, and then the sea takes back as much as it brings
+export const chanceOf = (sea) => (sea >= 6 ? 0.25 : sea >= 3 ? 0.16 : sea >= 1 ? 0.08 : 0.04); // for each tide
 // which one, or null: what fits the weather, has not come lately and is not lying there already. What has never come yet is likelier
 export function pickWashed(c, last, here, now, rnd) {
   const can = WASHED.filter((h) => (!h.when || h.when(c)) && now - (last[h.id] || 0) >= h.gap * 3600_000 && !here.includes(h.id)).map((h) => [h, h.w * (last[h.id] ? 1 : 2)]); if (!can.length) return null;
