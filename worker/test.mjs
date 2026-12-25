@@ -5170,3 +5170,20 @@ test('Quill under the bark for a beetle: the tree has the mark of it, and his wa
   const o = B.setRight(m, T0); assert.deepEqual(o.quill.built.map((b) => b.use), ['one stem']); const [id, S] = Object.entries(o.trees)[0]; assert.equal(W.WOODS[TREES.find((t) => t.id === id).kind], W.WOODS.oak); assert.equal(S.low.by, 'quill'); assert.equal(o.lying.length, 1); assert.match(o.lying[0].name, /bark/); assert.equal(B.setRight(o, T0), o);
   let r = { m }; for (let k = 0; k < 4; k++) r = B.loosened(r.m, { x: oak.x + 1, z: oak.z, text }, T0, () => 0.9); assert.equal(r.m.trees[oak.id].low.n, 3); assert.match(r.came, /on for good/); assert.match(W.lookOf(r.m, oak), /bark off it low down/);
 });
+
+test('a try is kept as a scene: what his hands did, how often and how hard, with the very things, and words that go with it', async () => {
+  const S = await import('./src/scenes.js'), D = await import('../docs/scene.js');
+  const drum = { id: 'c1', name: 'clay drum', kind: 'own', x: 3, z: 4 }, rock = { id: 'p1', name: 'a smooth flat stone' }, stick = { id: 'p2', name: 'a straight stick', wood: 'ash' };
+  const a = S.sceneOf({ creations: [drum] }, { intent: 'tap the clay drum gently with the stone three times', on: ['clay drum'] }, [rock], { what: 'It gave a low sound. He liked it.' });
+  assert.deepEqual([a.act, a.n, a.hard, a.on.id, a.tool.id, a.work], ['tap', 3, 0.45, 'c1', 'p1', null]); assert.equal(a.after, 'It gave a low sound.'); assert.match(a.say, /^I will tap the clay drum/);
+  assert.equal(S.sceneOf({}, { intent: 'look at the stone closely' }, [rock], { what: 'It is grey.' }).act, 'look', 'if he only looked, he is not seen hitting it');
+  assert.equal(S.endOf('The drum did not crack and the stone was fine.'), 'same', 'what did not happen is not shown');
+  assert.equal(S.endOf('It snapped in two.'), 'broke'); assert.equal(S.moodOf('broke', 'It snapped in two.'), 'down');
+  const b = S.sceneOf({}, { intent: 'drill the stick on the bark with the fire bow' }, [{ id: 'k', name: 'a piece of bark' }, stick, { id: 'f', name: 'a fire bow' }], { what: 'It smoked.' }); assert.deepEqual([b.act, b.work.id, b.tool.id, b.bow.id], ['drill', 'k', 'p2', 'f']); assert.ok(b.tool.model.rope, 'a stick is drawn as a stick');
+  const many = S.thin(Array.from({ length: 30 }, (x, i) => ({ t: i, sc: { act: 'look' } }))); assert.equal(many.length, 30); assert.equal(many.filter((t) => t.sc).length, 12);
+  // three taps are three taps, and on the island he does it over again with a look in between; every step of every way of doing it gives a place for his hands
+  const hits = (sc, dur) => { let was = null, n = 0; for (let s = 0; s < (dur || D.lengthOf(sc)); s += 0.02) { const C = D.clock(sc, s, dur); if (D.landed(sc, was, C)) n += 1; was = C; } return n; };
+  assert.equal(hits(a), 3); const long = hits(a, 72); assert.ok(long > 3 && long % 3 === 0, String(long));
+  for (const act of Object.keys(D.ACT)) for (const tool of [stick, null]) for (const bow of [null, stick]) { const sc = { ...b, act, tool, bow }; for (let s = 0; s < D.lengthOf(sc); s += 0.11) { const P = D.stand(sc, D.clock(sc, s), s); for (const v of [...P.L, ...P.R, P.W.x, P.W.y, P.W.z, P.T.x, P.T.y, P.T.z]) assert.ok(Number.isFinite(v), act); } }
+  const near = S.upTo(drum, { x: 6, z: 8 }); assert.ok(Math.abs(Math.hypot(near.x - 3, near.z - 4) - 1.25) < 0.02, 'he goes up to what he works at');
+});

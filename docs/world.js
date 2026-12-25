@@ -33,6 +33,7 @@ import { makeIsle } from './isle.js?v=20261221zzzzzzzzv';
 import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzv';
 import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzv';
 import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzv';
+import { ACT, sceneNow, stand, landed, soundOf, makeProps, motionOf, faceFor } from './scene.js?v=20261221zzzzzzzzv';
 import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzv';
 import { makeHandling } from './handling.js?v=20261221zzzzzzzzv';
 import { makePlaying } from './playing.js?v=20261221zzzzzzzzv';
@@ -110,6 +111,7 @@ const hitMat = new THREE.MeshBasicMaterial();
 const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitFrog.position.y = 0.8; hitFrog.scale.set(1.0, 1.0, 1.0); hitFrog.visible = false; frog.group.add(hitFrog);
 const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
 const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, small: () => [...workshop.lying(), ...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures()], bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl], ['visitor:heron', heron.group], ...(visitors.stray ? [[`visitor:${visitors.stray.kind}`, visitors.stray.group]] : [])] });
+window.rfThing = (o) => creations.smallThing(o); const props = makeProps(THREE, scene, window.rfThing); let sceneWas = null;
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
 
 // ---------- looking around ----------
@@ -150,7 +152,7 @@ let lastAdvance = 0;
 
 let mindUrl = null;
 let lastThoughtShown = 0;
-let liveBubble = null; const talkNow = makeTalk(), folkNow = makeTalk();
+let pSaid = null, liveBubble = null; const talkNow = makeTalk(), folkNow = makeTalk();
 let curThought = null, curInterests = [];
 const bubbles = makeBubbles(camera, clip, { tall: () => forest.tall.concat(forest.others), high: heightAt, built: () => solidMod.houses ? solidMod.houses.filter((h) => !h.within(shownAt || camTarget) && !h.within(camera.position)) : [] });
 let quillState = null;
@@ -359,9 +361,10 @@ renderer.setAnimationLoop(() => {
     }
   }
   // what his hands are at, and what flies off it
-  const wk = p.use === 'work' && (!p.hold || p.act === 'make') ? (hearth.work || {}).kind || 'hands' : craftKind ? { knead: 'clay', stack: 'pound', bind: 'weave' }[craftKind] : p.use === 'workbench' ? 'hands' : null;
+  const SN = hands || swimHere ? null : sceneNow(p, sim, hearth, nowMs()), sceneP = SN && stand(SN.sc, SN.C, t); if (!SN) { props.hide(); sceneWas = null; }
+  const wk = SN ? null : p.use === 'work' && (!p.hold || p.act === 'make') ? (hearth.work || {}).kind || 'hands' : craftKind ? { knead: 'clay', stack: 'pound', bind: 'weave' }[craftKind] : p.use === 'workbench' ? 'hands' : null;
   if (wk && WORK[wk]) { craftKind = craftKind || WORK[wk].pose || null; }
-  workFx.update(t, dt, wk, { x: fx, y: gy, z: fz, yaw: heading }, (hearth.fires || []).find((f) => f.state !== 'out' && Math.hypot(f.x - fx, f.z - fz) < 3));
+  workFx.update(t, dt, SN && SN.sc.act === 'drill' && SN.C.part === 'do' ? 'rub' : wk, { x: fx, y: gy, z: fz, yaw: heading }, (hearth.fires || []).find((f) => f.state !== 'out' && Math.hypot(f.x - fx, f.z - fz) < 3));
   // what makes him hop instead of waddle: a bank to get up, the edge of some water, the step into his home, or somebody new turning up
   {
     const hx = Math.sin(heading), hz = Math.cos(heading), rise = heightAt(fx + hx * 0.7, fz + hz * 0.7) - heightAt(fx, fz), P = life.PLACES.puddle;
@@ -369,10 +372,15 @@ renderer.setAnimationLoop(() => {
     if (afloat) hopUntil = Math.min(hopUntil, t); else if (rise > 0.15 || rise < -0.24 || wetNow !== wetWas || (indoors > 0.05 && indoors < 0.95)) hopUntil = t + 0.75;
     wetWas = wetNow;
   }
-  const using = p.use === 'work' && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], busyIds = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading }); // the very things he is working with
-  const inHand = !using.length && heldUsed && nowMs() - heldUsed < 150000 && !hands; const held = handling.update(t, hands, p, { x: fx, y: frog.group.position.y + ahead, z: fz }, heading); creations.hideWhile(held.hidden || playing.item || (p.sail === 'raft' && p.craft) || null, now);
+  if (SN) {
+    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
+    if (landed(SN.sc, sceneWas, SN.C)) workFx.once((ACT[SN.sc.act] || {}).fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, soundOf(SN.sc)); sceneWas = SN.C;
+  }
+  const using = !SN && p.use === 'work' && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], handIds = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading }); // the very things he is working with
+  const busyIds = SN ? [SN.sc.work, SN.sc.tool, SN.sc.got].filter(Boolean).map((o) => o.id) : handIds;
+  const inHand = !SN && !using.length && heldUsed && nowMs() - heldUsed < 150000 && !hands; const held = handling.update(t, hands, p, { x: fx, y: frog.group.position.y + ahead, z: fz }, heading); creations.hideWhile(held.hidden || playing.item || (p.sail === 'raft' && p.craft) || null, now);
   const music = playing.update(t, dt, p, { x: fx, y: gy, z: fz, yaw: heading, scale: FROG_SCALE }, now, Math.max(0.25, 1 - Math.hypot(camTarget.x - fx, camTarget.z - fz) / 30));
-  frog.update(t, dt, camera, { play: music, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: faceOf(hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  frog.update(t, dt, camera, { play: music, ...(sceneP ? motionOf(sceneP) : {}), tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: sceneP ? faceFor(sceneP.feel, faceOf(hearth, p, now)) : faceOf(hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: SN ? 'idle' : craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -391,7 +399,7 @@ renderer.setAnimationLoop(() => {
   workshop.update(t, { ...wsState, busy: busyIds, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
-  creations.placeHeld({ x: fx, z: fz }, !hands && !using.length && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 0.86, y: gy + foot.lift + ahead + 0.36 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 0.86, yaw: heading } : null);
+  creations.placeHeld({ x: fx, z: fz }, !hands && !SN && !using.length && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 0.86, y: gy + foot.lift + ahead + 0.36 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 0.86, yaw: heading } : null);
   home.update(dt, fx, fz, life.daylight(now));
   forest.others = creations.willows();
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
@@ -451,7 +459,8 @@ renderer.setAnimationLoop(() => {
   }
   renderer.render(scene, camera);
 
-  qTalking = bubbles({ look: camTarget, p, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble, curThought, curInterests });
+  { const w = SN && (SN.C.part === 'see' || SN.C.part === 'after' ? SN.sc.after : SN.C.part === 'take' || SN.C.go < 3 ? SN.sc.say : null); pSaid = SN ? { ...p, text: w || null } : p; } // his words go with his hands
+  qTalking = bubbles({ look: camTarget, p: pSaid, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble: SN ? null : liveBubble, curThought, curInterests });
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
