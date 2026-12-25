@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "t": 1798187300267,
+  "kind": "workshop",
+  "label": "Used flat stone to make a flat tapping stone. I push my belly against the flat stone and drag it out to the damp moss by the puddle, then wedge it flat with a pebble at each side. I tap its top with one front foot and it gives a dry tock, and I listen for the drops that will land on it when the rain comes.",
+  "text": "I feel pleased that the stone will have a voice of its own when the rain starts."
+ },
+ {
+  "t": 1798187996625,
+  "kind": "workshop",
+  "label": "Meant to use speaker to make a rain drum, but it came to nothing",
+  "text": null
+ },
+ {
+  "t": 1798189418585,
+  "kind": "learned",
+  "label": "took from “Just So Stories, by Rudyard Kipling”",
+  "text": "A creature can hide by matching the light and shadow where it stands, and the story makes me wonder whether my own skin does that for me. I am not sure yet, but it is a thing I could look for on the stream stones."
+ },
+ {
+  "t": 1798191711096.6426,
+  "kind": "play",
+  "label": "trying the clay drum",
+  "text": null
+ },
+ {
+  "t": 1798192647069,
+  "kind": "learned",
+  "label": "took from “Just So Stories, by Rudyard Kipling”",
+  "text": "The Elephant's Child got his trunk by asking the Crocodile questions, and then he used it for everything: fruit, grass, flies, and even spanking his families. It is funny, but I can see that a new thing can change how you handle the whole world."
+ }
+]
