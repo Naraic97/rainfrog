@@ -1,8 +1,8 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzp';
-import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzp';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzp';
+import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzq';
+import { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } from './terrain.js?v=20261221zzzzzzzzq';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzq';
 export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
@@ -123,9 +123,9 @@ export function makeTrees(THREE, scene, windy = null) {
   return {
     solids, tall, others: [],
     // the view never sits inside a tree or right up against one: it comes in past it, along the line to him, and eases out again after
-    keepOut(camera, to, dt) {
+    keepOut(camera, to, dt, over = false) { // over: it is up above the tops of them, where there is nothing to come past
       const dx = camera.position.x - to.x, dz = camera.position.z - to.z, L = Math.hypot(dx, dz) || 1; let most = 1;
-      for (const o of tall.concat(this.others)) { const ox = o.x - to.x, oz = o.z - to.z, u = (ox * dx + oz * dz) / (L * L), off = Math.hypot(ox - dx * u, oz - dz * u), R = o.r + 0.55; if (off < R && u * L > L - 2.4 - R && u * L < L + R) most = Math.min(most, (u * L - Math.sqrt(R * R - off * off)) / L); }
+      if (!over) for (const o of tall.concat(this.others)) { const ox = o.x - to.x, oz = o.z - to.z, u = (ox * dx + oz * dz) / (L * L), off = Math.hypot(ox - dx * u, oz - dz * u), R = o.r + 0.55; if (off < R && u * L > L - 2.4 - R && u * L < L + R) most = Math.min(most, (u * L - Math.sqrt(R * R - off * off)) / L); }
       const want = Math.max(Math.min(1, 3.4 / L), most); near += (want - near) * (want < near ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 1.6)); if (near < 0.999) camera.position.lerp(to, 1 - near);
     },
     set(next, now) { const s2 = JSON.stringify(next || {}); if (s2 === sig) return; for (const [id, S] of Object.entries(next || {})) if (S.down && !first && !(state[id] && state[id].down)) falling.set(id, now); sig = s2; first = false; state = next || {}; draw(now); },

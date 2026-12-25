@@ -1,53 +1,53 @@
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzzzzzzzp';
-import * as life from './life.js?v=20261221zzzzzzzzp';
-import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzp';
-import { makeWeather } from './weather.js?v=20261221zzzzzzzzp';
-import { makeCritters } from './critters.js?v=20261221zzzzzzzzp';
-import { makeHome } from './home.js?v=20261221zzzzzzzzp';
-import { makeCreations } from './creations.js?v=20261221zzzzzzzzp';
-import { makeFish } from './fish.js?v=20261221zzzzzzzzp';
-import { makeStance, makeGroundShadow, slopeAt, leanOf } from './stance.js?v=20261221zzzzzzzzp';
-import { makeVisitors } from './folk.js?v=20261221zzzzzzzzp';
-import { makeHeron } from './heron.js?v=20261221zzzzzzzzp';
-import { makeTalk } from './chat.js?v=20261221zzzzzzzzp';
-import { makePointing } from './pointing.js?v=20261221zzzzzzzzp';
-import './portrait.js?v=20261221zzzzzzzzp';
-import { makeQuill } from './quill.js?v=20261221zzzzzzzzp';
-import './voice.js?v=20261221zzzzzzzzp';
-import './inspect.js?v=20261221zzzzzzzzp';
-import * as solidMod from './solid.js?v=20261221zzzzzzzzp';
+import { makeFrog } from './frog.js?v=20261221zzzzzzzzq';
+import * as life from './life.js?v=20261221zzzzzzzzq';
+import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzq';
+import { makeWeather } from './weather.js?v=20261221zzzzzzzzq';
+import { makeCritters } from './critters.js?v=20261221zzzzzzzzq';
+import { makeHome } from './home.js?v=20261221zzzzzzzzq';
+import { makeCreations } from './creations.js?v=20261221zzzzzzzzq';
+import { makeFish } from './fish.js?v=20261221zzzzzzzzq';
+import { makeStance, makeGroundShadow, slopeAt, leanOf } from './stance.js?v=20261221zzzzzzzzq';
+import { makeVisitors } from './folk.js?v=20261221zzzzzzzzq';
+import { makeHeron } from './heron.js?v=20261221zzzzzzzzq';
+import { makeTalk } from './chat.js?v=20261221zzzzzzzzq';
+import { makePointing } from './pointing.js?v=20261221zzzzzzzzq';
+import './portrait.js?v=20261221zzzzzzzzq';
+import { makeQuill } from './quill.js?v=20261221zzzzzzzzq';
+import './voice.js?v=20261221zzzzzzzzq';
+import './inspect.js?v=20261221zzzzzzzzq';
+import * as solidMod from './solid.js?v=20261221zzzzzzzzq';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut, roomBy } = solidMod; const follow = solidMod.makeFollow();
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
-import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzzp';
-import { makePond } from './pond.js?v=20261221zzzzzzzzp';
-import { makeFlutter } from './flutter.js?v=20261221zzzzzzzzp';
-import { tickWater } from './water.js?v=20261221zzzzzzzzp';
-import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzp';
-import { makeStream } from './stream.js?v=20261221zzzzzzzzp';
-import { makeMirror } from './mirror.js?v=20261221zzzzzzzzp';
-import { makeWilds } from './wilds.js?v=20261221zzzzzzzzp';
-import { makeIsle } from './isle.js?v=20261221zzzzzzzzp';
-import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzp';
-import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzp';
-import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzp';
-import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzp';
-import { makeHandling } from './handling.js?v=20261221zzzzzzzzp';
-import { makePlaying } from './playing.js?v=20261221zzzzzzzzp';
-import { makeTrees } from './trees.js?v=20261221zzzzzzzzp';
-import { makeFlora } from './flora.js?v=20261221zzzzzzzzp';
-import { makeFlies } from './flies.js?v=20261221zzzzzzzzp';
-import { isNamed } from './handmade.js?v=20261221zzzzzzzzp';
-import { shaken } from './drawn.js?v=20261221zzzzzzzzp';
-import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzp';
-import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzp';
-import { faceOf } from './face.js?v=20261221zzzzzzzzp';
-import { readState } from './leanstate.js?v=20261221zzzzzzzzp';
-import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzp';
-import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzp';
-import './picture.js?v=20261221zzzzzzzzp';
+import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzzq';
+import { makePond } from './pond.js?v=20261221zzzzzzzzq';
+import { makeFlutter } from './flutter.js?v=20261221zzzzzzzzq';
+import { tickWater } from './water.js?v=20261221zzzzzzzzq';
+import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzq';
+import { makeStream } from './stream.js?v=20261221zzzzzzzzq';
+import { makeMirror } from './mirror.js?v=20261221zzzzzzzzq';
+import { makeWilds } from './wilds.js?v=20261221zzzzzzzzq';
+import { makeIsle } from './isle.js?v=20261221zzzzzzzzq';
+import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzq';
+import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzq';
+import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzq';
+import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzq';
+import { makeHandling } from './handling.js?v=20261221zzzzzzzzq';
+import { makePlaying } from './playing.js?v=20261221zzzzzzzzq';
+import { makeTrees } from './trees.js?v=20261221zzzzzzzzq';
+import { makeFlora } from './flora.js?v=20261221zzzzzzzzq';
+import { makeFlies } from './flies.js?v=20261221zzzzzzzzq';
+import { isNamed } from './handmade.js?v=20261221zzzzzzzzq';
+import { shaken } from './drawn.js?v=20261221zzzzzzzzq';
+import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzq';
+import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzq';
+import { faceOf } from './face.js?v=20261221zzzzzzzzq';
+import { readState } from './leanstate.js?v=20261221zzzzzzzzq';
+import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzq';
+import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzq';
+import './picture.js?v=20261221zzzzzzzzq';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -115,12 +115,15 @@ window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillC
 // ---------- looking around ----------
 const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 };
 let touched = false, heldUsed = 0; // when he last worked at the thing he has out
-let drag = null;
+let drag = null, steered = false, seen = null; // steered: somebody is steering in under the trees. seen: how the view was last drawn
+// he takes the view over from just where it is, so that it does not jump
+function takeHold() { touched = true; if (!steered && seen && seen.under > 0.02) { steered = true; view.pitch = seen.pitch; view.dist = seen.dist / seen.by; } }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; touched = true; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
   if (!drag) return;
+  if (e.clientX !== drag.x || e.clientY !== drag.y) takeHold();
   view.yaw -= (e.clientX - drag.x) * 0.008;
   view.pitch = clamp(view.pitch + (e.clientY - drag.y) * 0.006, 0.04, 1.25);
   drag = { x: e.clientX, y: e.clientY };
@@ -128,7 +131,7 @@ canvas.addEventListener('pointermove', (e) => {
 const release = () => { drag = null; };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('wheel', (e) => { view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 32); touched = true; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('wheel', (e) => { takeHold(); view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 32 / Math.min(1, zoom)); e.preventDefault(); }, { passive: false });
 
 function resize() {
   const w = window.innerWidth;
@@ -222,7 +225,7 @@ async function loadThings() {
   let list = [];
   try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
   for (const p of list) {
-    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzp'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
+    try { await (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzq'))).default(ctx); } catch (e) { console.error('thing failed to load: ' + p, e); }
   }
 }
 loadThings();
@@ -406,7 +409,8 @@ renderer.setAnimationLoop(() => {
   camTarget.z += (at.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
   camTarget.y += ((at.y + (peer ? 0.1 : small ? 0.4 : 1)) - camTarget.y) * (1 - Math.exp(-dt * 2.5)); zoom += ((peer ? 5.4 / Math.max(1, view.dist) : small ? 0.5 : on ? 0.75 : 1) - zoom) * (1 - Math.exp(-dt * 1.8));
   const aspect = camera.aspect;
-  const under = wilds.canopy(camTarget.x, camTarget.z), dist0 = view.dist * zoom * (aspect < 0.9 ? 1.5 : 1), dist = dist0 + (Math.min(dist0, aspect < 0.9 ? 8.5 : 6.6) - dist0) * under, pitch = peer ? 0.34 : view.pitch + (Math.min(view.pitch, 0.15) - view.pitch) * under;
+  const under = wilds.canopy(camTarget.x, camTarget.z), by = zoom * (aspect < 0.9 ? 1.5 : 1); if (under < 0.01) steered = false;
+  const low = solidMod.underTrees(Math.min(view.dist * zoom, 32) * (by / zoom), view.pitch, under, aspect < 0.9 ? 8.5 : 6.6, steered), dist = low.dist, pitch = peer ? 0.34 : low.pitch; seen = peer ? null : { under, by, dist, pitch };
   // unless someone is steering, the camera drifts round to the front of the frog so its face and little habits can be seen
   if (peer) view.yaw += Math.atan2(Math.sin(peer.yaw - view.yaw), Math.cos(peer.yaw - view.yaw)) * (1 - Math.exp(-dt * 2.4));
   else if (!touched && !viewAidOn) {
@@ -419,7 +423,7 @@ renderer.setAnimationLoop(() => {
   const cx = camTarget.x + dist * Math.cos(pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(pitch) * Math.cos(yaw);
   // never dip into a hill: stay above the ground at the camera's own spot
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
-  forest.keepOut(camera, camTarget, dt);
+  forest.keepOut(camera, camTarget, dt, steered && camera.position.y > camTarget.y + 8.5);
   camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); pointing.lift(dt);
   if (shot) {
     // a view from his eyes, a close look at something, or the whole island from above
