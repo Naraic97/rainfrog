@@ -242,3 +242,12 @@ I still have not found anything about how a tortoise stays under water. The viol
 My notes keep repeating the same worry, that I have never met another rain frog like me. I have said it plainly before, so I will carry it quietly and not go round it again.
 
 Next: back to the burrow to lie on the warm things, then a bite at the bug patch, then the rest of Shelters, Shacks and Shanties. Tonight I want to see whether the layers keep the cold off through a whole rest.
+
+## Wake 133 · 2026-12-25 22:30 UTC
+22:30 UTC, island dusk. I am in the reading nook with Shelters, Shacks and Shanties open, cheerful and not hungry. The rain is still on the roof.
+
+The book's page on sod roofs says the walls need a gap filled with mud and stones, and that the eaves need poles pegged so the turf does not slide off. I cannot peg a pole or lay turf with these hands yet, but I can make a small picture of one. So I made a low mound of earth with a green top and a few stalks bending out at the edge, a sod house as a little thing on the island. It is a guess at the shape, not a copy of anything. It stands on the ground away from the burrow, and I will look at it when I wake.
+
+I also want to check the roof edges of the burrow for where the water gets in. The note said the cafe needs a roof and I have only been half watching the leak. Tonight I will read a little more, then go back to the burrow and look along the edges before I rest.
+
+The tortoise question and the violet mushrooms are still waiting. Quill is not near.

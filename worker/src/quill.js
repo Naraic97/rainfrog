@@ -1,6 +1,7 @@
 // Quill, the hedgehog. A second small mind that lives its own life beyond the island, thinks on its own, gathers interests nobody gave it,
 // and visits the frog every few hours. When they meet they really talk, and what they talk about moves both of their interests on.
 // The friendship is a number that grows from talking and fades a little when they do not meet.
+import { quillSees } from './toadskin.js';
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose, longWalk } from './quillife.js';
 import { readIdea, homeLine } from './quillhome.js';
@@ -255,6 +256,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   ].join('\n');
   const user = [...whisperLines(m.quill, now), 
     quillTrip(q, now) ? `How Quill is (said to Quill): ${quillTrip(q, now)}` : '',
+    quillSees(m, now),
     m.trip && !m.trip.over && now - m.trip.at > 28 * 60_000 ? `The frog is not himself: he ate a strange mushroom, his eyes are enormous and what he says jumps about and hardly makes sense. It is going ${m.trip.good ? 'well' : 'badly, and he is frightened; Quill, gruffly, stays by him'}.` : '',
     (q.did || []).length ? `What Quill has really been doing, newest last:\n${didLines(q, 4).map((x) => `- ${x}`).join('\n')}` : `What has happened on Quill's rounds: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now) ? 'Quill can feel in his feet that a hard cold night is coming, and he may well say so.' : '',

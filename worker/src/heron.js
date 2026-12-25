@@ -7,6 +7,7 @@ import { daily, alight as comeDown, awayFrom, wayTo, openBetween } from './heron
 import { alight } from './fire.js';
 import { hurt, load, handHurt, legHurt } from './injuries.js';
 import { bodyOf, harden } from './body.js';
+import { milky, smeared } from './toadskin.js';
 import { isArrow, isBow, isSpear, tipOf, bite, knock } from './points.js';
 
 const MIN = 60_000, H = 3600_000, KEEP = 400, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a = 0.04, b = 0.88) => Math.max(a, Math.min(b, v));
@@ -40,6 +41,11 @@ function strike(sim, m, now, rnd, p, unseen) {
   const at = { ...h, stab: now, strikes: (h.strikes || 0) + 1 };
   if (rnd() >= odds) return { sim, m: say({ ...m, heron: at }, now, `${NAME} struck at him, and missed`, 'The beak went into the ground where he had been. He felt the wind of it.'), hit: false };
   const roll = rnd(), part = roll < 0.4 ? 'leg' : roll < 0.7 ? 'side' : roll < 0.88 ? 'hand' : 'back', deep = load(m) > 0.9 ? 0.12 : (0.3 + 0.5 * rnd()) * (1 - 0.3 * b.tough);
+  // he has the white stuff off the toad on his skin: it gets a mouthful of that, and lets go
+  if (smeared(m, now)) {
+    const o = hurt({ ...m, heron: { ...at, hit: true, seen: h.seen || now } }, { part, kind: 'graze', deep: 0.08 + 0.1 * rnd(), by: NAME }, now), K = known(m);
+    return { sim, m: know(leave(say(o, now, `${NAME} had hold of him, and let go at once`, `It had him by the ${part}. Then its beak came open, and he fell out of it. It shook its head, over and over, and wiped its beak on the ground, first one side and then the other, and went.`), now, 260 + rnd() * 160, SOON), { hits: K.hits + 1, spat: (K.spat || 0) + 1, fear: Math.min(0.9, K.fear + 0.45) }), hit: true };
+  }
   const o = hurt({ ...m, heron: { ...at, hit: true, until: Math.min(h.until, now + 3 * MIN) } }, { part, kind: deep < 0.25 ? 'graze' : 'gash', deep, by: NAME }, now);
   return { sim: bolt(sim, now), m: know(say(o, now, `${NAME} got him`, `It had him by the ${part} and lifted him clear of the ground. He twisted, and kicked, and came loose, and fell, and went.`), { hits: known(m).hits + 1 }), hit: true };
 }
@@ -67,7 +73,7 @@ function decide(sim, m, now, rnd) {
   const spot = heronAt(h, now); if (!spot || spot.fly || (h.phase === 'stalking' && spot.walk)) return { sim, m: o };
   h = { ...h, x: r2(spot.x), z: r2(spot.z) }; o = { ...o, heron: h };
   const p = life.pose(sim, now), hid = covered(p), at = { x: h.x, z: h.z }, d = hid ? 99 : d2(p, at);
-  if (h.phase === 'eating') return { sim, m: o };
+  if (h.phase === 'eating' || h.phase === 'toad') return { sim, m: o }; // it has its beak full, or means to
   // ---- does he notice it? The more he has seen of it the sooner, and hardly at all with his head down over some work
   const busy = ['work', 'tinker', 'workbench', 'listen', 'read', 'readbook', 'think'].includes(p.use) || ['dig', 'catch', 'tinker'].includes(p.mode), far = SEES + Math.min(3, K.visits), ice = busy ? 0.45 : 0.9;
   if (!h.seen && d < far && rnd() < (d < 3.5 ? Math.max(ice, 0.6) : ice)) {
@@ -123,6 +129,7 @@ export function act(sim, m, req, items, now, rnd = Math.random) {
   if (heronAt(h, now)?.fly || d > 11 || (how === 'fight' && d > 5)) return done('It was too far off. By the time he had got any nearer it had moved again.', m);
   if (how === 'feed') {
     const f = items.find((i) => FISH.test(i.name || '')); if (!f) return done('He had nothing it would want. It looked at his hands, one eye and then the other, and then at him.', m);
+    if (milky(f, now)) return done(`He let ${f.name} go in front of it and got back. It was gone, down the long neck, and then it came up again. The bird shook its head, over and over, and wiped its beak on the ground, and opened its great wings, and went.`, know(leave(jot(m, now, `${NAME} would not keep down what he let go of`), now, 200 + rnd() * 100, 6000), { fear: Math.min(0.9, K.fear + 0.25) }), { used: [f.id] });
     return done(`He let ${f.name} go in front of it and got back. It looked at him, and at that. Then it was gone, down the long neck, and the bird stood there and had no more interest in him.`, know(jot({ ...m, heron: { ...h, ...whereIs(h, now), segs: [{ do: 'swallow', start: now, end: now + 7000, at: whereIs(h, now) }], phase: 'eating', until: Math.min(h.until, now + 7 * MIN) } }, now, `${NAME} ate what he let go of`), { fed: K.fed + 1 }), { used: [f.id] });
   }
   if (how === 'hide') { const lost = rnd() < clamp(0.6 + (d > 4 ? 0.2 : 0) - 0.2 * Math.min(1, K.hits * 0.3)); return done(lost ? 'He went down flat and did not so much as blink. The bird stood with its head on one side for a long time. Then it looked at the water again.' : 'He went down flat and kept still. The yellow eye did not move off him.', lost ? { ...m, heron: { ...h, phase: 'fishing', lost: now + 9 * MIN } } : m); }
@@ -154,10 +161,11 @@ function drivenOff(m, now, rnd, fear) {
 // ---- what he sees ----
 const DOING = {
   watch: 'It is standing in the water with its neck stretched out over it, looking down, and nothing about it moves', wade: 'It is wading, one slow step and then another, looking down into the water', back: 'It is walking back to the water',
+  sneak: 'It is walking along the bank on slow feet, with its neck folded back, looking down at something low in the grass', eye: 'It has its neck stretched out and is looking down at something low in the grass', grab: 'Its beak has just gone down into the grass', hold: 'It has the toad crossways in its beak', spit: 'It is shaking its head, over and over', wipe: 'It is wiping its beak on the grass, first one side and then the other',
   peck: 'Its beak has just gone into the water', swallow: 'It has its beak in the air and something is going down its long neck', rest: 'It is standing on one leg in the water with its neck drawn in', preen: 'It is drawing its feathers through its beak, one after another',
 };
 export function heronLines(sim, m, now) {
-  const h = here(m, now), K = known(m), p = life.pose(sim, now), was = K.hits ? 'It has had hold of you before, and you know what that is.' : K.won ? 'You have seen it go, when it had had enough of you.' : K.fed ? 'It has taken food you let go of.' : '';
+  const h = here(m, now), K = known(m), p = life.pose(sim, now), was = K.spat ? 'It has had hold of you before, and it let go of you at once and wiped its beak.' : K.hits ? 'It has had hold of you before, and you know what that is.' : K.won ? 'You have seen it go, when it had had enough of you.' : K.fed ? 'It has taken food you let go of.' : '';
   if (!h || !h.seen || p.sleeping) return []; if (covered(p)) return now - h.seen < 30 * MIN ? ['The tall grey bird was out there when you came in. You cannot see from here whether it has gone.'] : [];
   const at = heronAt(h, now) || h, d = d2(p, at), doing = h.phase === 'eating' ? 'It has something in its beak and is not looking at you' : h.phase === 'stalking' ? 'It is walking towards you, slowly, lifting each foot right up before it puts it down, with its neck folded back and one yellow eye on you' : at.fly ? 'It is in the air, with its legs trailing out behind it' : DOING[at.do] || DOING.watch;
   return [`A tall grey bird is ${d < 2.6 ? 'so close that you have to look straight up at it' : d < 5 ? 'a few hops away from you' : 'over there, in plain sight'}. It is far bigger than you, and its beak is as long as you are. ${doing}.${was ? ` ${was}` : ''}${alarmed(m, now) ? ' Whatever you do now, you do at once.' : ''}`];
