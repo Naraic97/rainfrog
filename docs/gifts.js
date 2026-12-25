@@ -1,5 +1,5 @@
 // The Gifts tab: everything that was left for him, day by day, with objects, messages and pictures told apart. The frog cannot change this file.
-import { byName, saidThings, wholeName } from './thingcards.js?v=20261221zzzzzzzzzzd';
+import { byName, saidThings, wholeName } from './thingcards.js?v=20261221zzzzzzzzzze';
 const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, some = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const EVERY = 60_000; let list = null, at = 0, mark = '', asking = false;
 // the whole list is asked for only while somebody looks at this tab, and again when something in the newest ones has changed
