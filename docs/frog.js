@@ -185,10 +185,10 @@ export function makeFrog() {
   const mHand = new THREE.Vector3(), mUp = new THREE.Vector3(), mTo = new THREE.Vector3(), mX = new THREE.Vector3(), mM = new THREE.Matrix4();
   handMirror.scale.setScalar(1.7);
 
-  // the book he reads lies open on his lap
+  // the book he reads, held up open in front of him
   const openBook = makeOpenBook(), book = openBook.group;
   book.visible = false; body.add(book);
-  book.position.set(0, 0.5, 1.45);
+  book.position.set(0, 0.86, 1.5); book.scale.setScalar(1.1);
   if (typeof window !== 'undefined') window.addEventListener('frog-mind', (e) => { const b = e.detail && e.detail.browsing; if (b && b.title) openBook.open(b); });
 
   // chunky thighs at the sides, so it looks like it has back legs when it sits
@@ -464,13 +464,13 @@ export function makeFrog() {
     // reading a sign: standing tall, arms folded in, the head slides along the lines
     arm[0].rx += -0.9 * cur.read; arm[1].rx += -0.9 * cur.read; arm[0].rz += 0.25 * cur.read; arm[1].rz += 0.25 * cur.read;
     yawBody += Math.sin(t * 0.9) * 0.3 * cur.read; pitchBody += -0.05 * cur.read;
-    // reading a book: it lies open on his lap with a hand at each side, his head is bowed over it, and he turns the leaf when he comes to the end of the page
+    // reading a book: he holds it up open in front of him with a hand at each side, looks down into it, and turns the leaf when he comes to the end of the page
     book.visible = cur.book > 0.25;
     const over = book.visible ? openBook.update(Date.now()) : null, reach = over === null ? 0 : Math.sin(Math.PI * Math.min(1, over * 1.15));
-    arm[0].rx += -0.95 * cur.book; arm[1].rx += -0.95 * cur.book; arm[0].rz += 0.55 * cur.book; arm[1].rz += 0.55 * cur.book;
-    arm[0].rx -= 0.35 * reach * cur.book; arm[0].rz += 0.45 * reach * cur.book; // his right hand takes the leaf over
-    pitchBody += 0.12 * cur.book; yawBody += Math.sin(t * 0.7) * 0.04 * cur.book;
-    book.rotation.x = 0.16;
+    arm[0].rx += -1.15 * cur.book; arm[1].rx += -1.15 * cur.book; arm[0].rz += 0.55 * cur.book; arm[1].rz += 0.55 * cur.book;
+    arm[0].rx -= 0.3 * reach * cur.book; arm[0].rz += 0.35 * reach * cur.book; // his right hand takes the leaf over
+    pitchBody += 0.1 * cur.book; yawBody += Math.sin(t * 0.7) * 0.05 * cur.book;
+    book.rotation.x = -Math.PI / 2 + 0.38;
     // sitting on a bench: hands on its edge, the feet swinging
     arm[0].rz -= 0.35 * cur.bench; arm[1].rz -= 0.35 * cur.bench; arm[0].rx += -0.25 * cur.bench; arm[1].rx += -0.25 * cur.bench;
     // hunting a fly: low and still while it stalks, then a lunge with the tongue, then a gulp or a sulk

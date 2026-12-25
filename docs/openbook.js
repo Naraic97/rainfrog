@@ -1,8 +1,8 @@
-// The book he has open on his lap: two pages of what he is really reading, a leaf that he turns when he comes to the foot of the right-hand one, and the pages he has
+// The book he holds up open in front of him, its covers to whoever looks on and the title on the front one. Inside are two pages of what he is really reading, a leaf that he turns when he comes to the foot of the right-hand one, and the pages he has
 // read lying on his left, so the pile there grows as he gets further in. Drawing only. The frog cannot change this file.
 import * as THREE from 'three';
 import { pagesOf } from './readfx.js?v=20261221zzzzzzzzr';
-const W = 0.6, H = 0.84, PILE = 0.13, TURN = 1300; // one page across and down, how thick all of it is, and how long a leaf takes to go over (ms)
+const W = 0.6, H = 0.84, PILE = 0.13, TURN = 1300, OPEN = 0.42; // one page across and down, how thick all of it is, how long a leaf takes to go over (ms), and how far each side stands in from flat
 const COVER = [[/camp-lore/i, 0x3f5a35], [/shelters, shacks/i, 0x6b4a2e], [/just so/i, 0x7a2f36]], OTHERS = [0x7a2f36, 0x2f4a6b, 0x4f3a63, 0x2f5f56, 0x7a5a2a];
 export const coverOf = (title) => { const s = String(title || ''), own = COVER.find(([re]) => re.test(s)); return own ? own[1] : OTHERS[[...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % OTHERS.length]; };
 // how high the two piles are when he is `far` per cent through: at the very start and the very end there is still a leaf or two on the thin side
@@ -20,6 +20,20 @@ function sheet() {
   } };
 }
 
+// the outside of a cover: a gold line round it, and the title on the front one
+function binding() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 360; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  return { tex, write(color, title) {
+    const g = c.getContext('2d'); g.fillStyle = `#${color.toString(16).padStart(6, '0')}`; g.fillRect(0, 0, 256, 360); g.strokeStyle = '#d9b45a'; g.lineWidth = 6; g.strokeRect(16, 16, 224, 328);
+    if (title) {
+      g.fillStyle = '#f3e3b0'; g.font = 'bold 46px Georgia, serif'; g.textAlign = 'center'; const lines = []; let line = '';
+      for (const w of title.split(/\s+/)) { if (line && g.measureText(`${line} ${w}`).width > 200) { lines.push(line); line = w; } else line = line ? `${line} ${w}` : w; } lines.push(line);
+      lines.slice(0, 6).forEach((l, i) => g.fillText(l, 128, 170 - (Math.min(6, lines.length) - 1) * 26 + i * 54, 204));
+    }
+    tex.needsUpdate = true;
+  } };
+}
+
 export function makeOpenBook() {
   const group = new THREE.Group(), lap = new THREE.Group(); group.add(lap);
   // the page lies the way he reads it: its top away from him, its right side at his right hand
@@ -27,26 +41,27 @@ export function makeOpenBook() {
   const cover = new THREE.MeshStandardMaterial({ roughness: 0.85, color: 0x7a2f36 }), edge = new THREE.MeshStandardMaterial({ roughness: 1, color: 0xe2d5b4 });
   const paper = (s, side = THREE.FrontSide) => new THREE.MeshStandardMaterial({ roughness: 1, map: s.tex, side });
   const L = sheet(), R = sheet(), up = sheet(), over = sheet();
-  const half = (s, sh) => {
-    const wing = new THREE.Group(); wing.rotation.y = -s * 0.13; lap.add(wing); // each side lifts a little from the spine
+  const half = (s, sh, bind) => {
+    const wing = new THREE.Group(); wing.rotation.y = -s * OPEN; lap.add(wing); // each side comes in toward him from the spine
     const board = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, H + 0.06, 0.025), cover); board.position.set(s * (W + 0.04) / 2, 0, -0.0125); wing.add(board);
+    const out = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.04, H + 0.06), new THREE.MeshStandardMaterial({ roughness: 0.8, map: bind.tex })); out.rotation.y = Math.PI; out.position.set(s * (W + 0.04) / 2, 0, -0.027); wing.add(out);
     const pile = new THREE.Mesh(new THREE.BoxGeometry(W, H, 1), edge); wing.add(pile);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), paper(sh)); wing.add(face);
     return { tall(h) { pile.scale.z = h; pile.position.set(s * W / 2, 0, h / 2); face.position.set(s * W / 2, 0, h + 0.003); } };
   };
-  const left = half(-1, L), right = half(1, R);
+  const face = binding(), rearSide = binding(), left = half(-1, L, face), right = half(1, R, rearSide); // the front cover is the one under his left hand
   const spine = new THREE.Mesh(new THREE.BoxGeometry(0.07, H + 0.06, 0.03), cover); spine.position.z = -0.01; lap.add(spine);
   const leaf = new THREE.Group(); lap.add(leaf); leaf.visible = false;
   const bend = (back) => { const g = new THREE.PlaneGeometry(W, H, 10, 1); g.translate(W / 2, 0, 0); if (back) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); } return g; };
   const front = new THREE.Mesh(bend(false), paper(up)), rear = new THREE.Mesh(bend(true), paper(over, THREE.BackSide)); leaf.add(front, rear);
-  let book = null, shown = null, turnAt = 0, high = piles(0);
+  let bound = {}, book = null, shown = null, turnAt = 0, high = piles(0);
   const pile = (h) => { high = h; left.tall(h.left); right.tall(h.right); };
   pile(high);
   const lay = (s) => { L.write(s.left); R.write(s.right); };
   return {
     group,
     // which book is open, from what the server says he is reading
-    open(b) { book = b || null; cover.color.setHex(coverOf(b && b.title)); },
+    open(b) { book = b || null; const c = coverOf(b && b.title), name = String((b && b.title) || '').replace(/, by .*$/, ''); if (c === bound.c && name === bound.name) return; bound = { c, name }; cover.color.setHex(c); face.write(c, name); rearSide.write(c, ''); },
     // now: the clock on the wall (ms). Gives how far over a leaf is, 0 to 1, or null when none is being turned
     update(now) {
       if (!book) return null;
@@ -58,7 +73,7 @@ export function makeOpenBook() {
       if (!turnAt) return null;
       const u = (now - turnAt) / TURN;
       if (u >= 1 || u < 0) { turnAt = 0; leaf.visible = false; lay(shown.s); pile(piles(shown.s.far)); return null; }
-      const e = u * u * (3 - 2 * u), a = 0.13 + e * (Math.PI - 0.26), curl = Math.sin(Math.PI * u) * 0.9; // the free edge goes first, and the rest of the leaf follows it
+      const e = u * u * (3 - 2 * u), a = OPEN + e * (Math.PI - 2 * OPEN), curl = Math.sin(Math.PI * u) * 0.9; // the free edge goes first, and the rest of the leaf follows it
       leaf.position.z = high.right + (high.left - high.right) * e + 0.006;
       const xs = [0], zs = [0]; for (let j = 0; j < 10; j++) { const v = a + curl * (j / 9 - 0.5); xs.push(xs[j] + Math.cos(v) * W / 10); zs.push(zs[j] + Math.sin(v) * W / 10); }
       for (const m of [front, rear]) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setX(i, xs[i % 11]); p.setZ(i, zs[i % 11]); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
