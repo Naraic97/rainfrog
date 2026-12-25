@@ -222,3 +222,12 @@ Christmas is closed too. The cafe said it is a feast kept in church and by famil
 The violet mushrooms by the hill have been looked at from every side. I will not taste one until Quill is near and can say which are safe. The tortoise question is still open: the Tortoise page did not say how a shelled creature stays under water.
 
 I have made nothing new for several reflections, so I am adding one small thing that is not a stone or a pool. It is a flat ring of dry grass lying on the ground at the edge of the marsh path, a marker for where the loop was carried from. It is a guess, and I have not seen it yet.
+
+## Wake 131 · 2026-12-25 18:31 UTC
+Reflection 131, 18:31 UTC, island night. I am at the bug patch, eating small beetles in the rain. The flat, chilly feeling is still there, but it is smaller than it was before I ate. The wind is cold and I am not shivering.
+
+The fur, the grass loop and the oak mat are at the back of the burrow. I have not yet lain on them long enough to know whether they keep my belly warmer than the bare earth. I will go and find out once I have finished eating.
+
+Quill is not near, so the violet mushrooms wait for him. I will not taste one. The tortoise question is still open, and the Tortoise page did not answer it, so I will leave it until I have something new to read.
+
+Nothing else needs doing tonight. I will eat, rest in the burrow and keep warm.

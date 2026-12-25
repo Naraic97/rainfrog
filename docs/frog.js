@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzzzl';
-import { openOf } from './readfx.js?v=20261221zzzzzzzzzl';
-import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzl';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzl';
+import { makeFace } from './face.js?v=20261221zzzzzzzzzq';
+import { openOf } from './readfx.js?v=20261221zzzzzzzzzq';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzq';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzq';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -167,8 +167,9 @@ export function makeFrog() {
       hand.add(ball(toeSkin, 0.06, [dx * 1.2, -0.01, 0.12 + (dx === 0 ? 0.03 : 0)], [0.85, 0.75, 1.5], [14, 10]));
     }
     pivot.add(hand);
+    const stone = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 2), std({ color: side < 0 ? 0x8d8c88 : 0x77787a, roughness: 0.95 })); stone.scale.set(1.25, 0.6, 1); stone.position.set(0, -0.06, 0.25); stone.castShadow = true; stone.visible = false; hand.add(stone); // the stone he has just tipped up
     body.add(pivot);
-    arms.push({ pivot, side });
+    arms.push({ pivot, side, stone });
   }
 
   const hurts = makeHurts(THREE, body, arms);
@@ -244,7 +245,7 @@ export function makeFrog() {
   // smoothed pose values, so changing activity blends instead of snapping
   let swimming = 0;
   let holdCur = 0, stoopCur = 0, highCur = 0;
-  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0 };
+  const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, turn: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
     sit: {},
@@ -266,6 +267,7 @@ export function makeFrog() {
     smell: { smell: 1, crouch: 0.08 },
     place: { up: 0.15 },
     dig: { dig: 1, crouch: 0.12 },
+    turn: { turn: 1, crouch: 0.06 },
     tinker: { tinker: 1, crouch: 0.03, up: 0.2 },
     readsign: { read: 1, up: 0.35 },
     readbook: { book: 1, crouch: 0.05, lean: 0.03 },
@@ -280,7 +282,7 @@ export function makeFrog() {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
     const tired = clamp((0.3 - energy) / 0.3, 0, 1);
-    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0, ...(TARGETS[motion.mode] || {}) };
+    const target = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, turn: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0, ...(TARGETS[motion.mode] || {}) };
     if (motion.mode === 'walk') target.walk = clamp(0.4 + speed / 0.9, 0.4, 1);
     target.crouch += tired * 0.07;
     // sat still for a few seconds: it flops down with its legs stuck out in front, like a toddler
@@ -429,6 +431,16 @@ export function makeFrog() {
     const F = face.update(t, dt, motion.face), shivers = F.shiver > 0.12 ? F.shiver * (0.45 + 0.55 * Math.max(0, Math.sin(t * 0.9 + Math.sin(t * 0.37) * 2))) : 0;
     if (shivers > 0.02) { rollBody += Math.sin(t * 47) * 0.03 * shivers; yawBody += Math.sin(t * 53) * 0.022 * shivers; arm[0].rz += (0.42 + Math.sin(t * 43) * 0.08) * shivers; arm[1].rz += (0.42 + Math.sin(t * 41) * 0.08) * shivers; squash += 0.07 * shivers; }
     if (F.worry + F.sad + F.fright > 0.03) { squash += 0.05 * F.worry + 0.05 * F.sad + 0.09 * F.fright; pitchBody += 0.07 * F.sad - 0.05 * F.fright; arm[0].rz += 0.22 * F.worry; arm[1].rz += 0.22 * F.worry; if (F.fright > 0.3) { rollBody += Math.sin(t * 38) * 0.008 * F.fright; mouth = Math.max(mouth, 0.2 * F.fright); } }
+    // turning over stones: he bends down, gets a hand under one, tips it up, looks at what is beneath, and lets it down again. Then the other hand, a little to that side
+    for (const a of arms) a.stone.visible = false;
+    if (cur.turn > 0.02) {
+      const c = cur.turn, T = 5.2, n = Math.floor(t / T), u = t / T - n, side = n % 2, s = side ? 1 : -1, go = (a, b) => { const v = clamp((u - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+      const down = go(0.04, 0.2) - go(0.86, 0.98), tip = go(0.3, 0.46) - go(0.74, 0.86), look = go(0.42, 0.52) - go(0.68, 0.76);
+      arm[side].rx += (-0.75 * down - 0.85 * tip) * c; arm[side].rz += (0.12 * down - 0.1 * tip) * c;
+      arm[1 - side].rx += -0.3 * down * c; arm[1 - side].rz += -0.12 * down * c;
+      if (tip > 0.04 && c > 0.5) { arms[side].stone.visible = true; arms[side].stone.rotation.x = -0.9 * tip; }
+      pitchBody += (0.07 + 0.15 * down - 0.04 * tip) * c; rollBody += s * 0.07 * look * c; yawBody += s * 0.2 * down * c;
+    }
     // tinkering: one hand holds the thing, the other hammers at it
     const strike = Math.max(0, Math.sin(t * 5.2));
     arm[0].rx += -1.15 * cur.tinker; arm[0].rz += -0.15 * cur.tinker;

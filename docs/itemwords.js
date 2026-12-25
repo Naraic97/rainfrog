@@ -13,7 +13,7 @@ const the = (n) => (/^(an?|the|some|his|my|one|two|three|four|five|six|seven|eig
 export function howSaid(how) { const m = /^by putting (.+) together with (.+)$/i.exec(String(how || '')); return m ? `from two things, ${the(m[1])} and ${the(m[2])}` : how || ''; }
 // what he noticed, unless one of the labels already says it
 export function noticed(o, labels) {
-  const said = o.seen || noteParts(o).own, k = flat(said).slice(0, 80);
+  const plain = /^(?:as you left it|wet on the outside|soaked through|(?:nearly )?dry|damp|fresh)\b/i.test(o.seen || ''), said = (plain ? '' : o.seen) || noteParts(o).own, k = flat(said).slice(0, 80);
   const end = /[.!?…]["”')]*$/.test(said) ? said : `${said}…`;
   return !said || (labels || []).some((l) => flat(l).includes(k)) ? '' : end;
 }

@@ -1,8 +1,8 @@
 // The pond: water that shimmers, lily pads, reeds on the bank, and ripples where the frog swims.
-import { ringMaterial, waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzl';
-import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzzzzl';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzl';
-import { air, gustAt } from './breeze.js?v=20261221zzzzzzzzzl';
+import { ringMaterial, waterDisc, waterMaterial } from './water.js?v=20261221zzzzzzzzzq';
+import { POND, WATER_Y, heightAt } from './terrain.js?v=20261221zzzzzzzzzq';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzq';
+import { air, gustAt } from './breeze.js?v=20261221zzzzzzzzzq';
 
 export function makePond(THREE, scene, sky) {
   const g = new THREE.Group();
@@ -60,6 +60,7 @@ export function makePond(THREE, scene, sky) {
 
   return {
     // picked ones are gone, from the end where he picks, until they grow back
+    spots: () => [...pads.map((p) => ({ id: 'plant:lily', x: p.position.x, y: WATER_Y, z: p.position.z, h: 0.05, r: 0.26 * p.scale.x })), ...reeds.filter((r) => r.visible).map((r) => ({ id: 'plant:reeds', x: r.position.x, y: r.position.y, z: r.position.z, h: 1, r: 0.12 }))],
     standing(n) { reeds.forEach((r, i) => { r.visible = !Number.isFinite(n) || i < n; }); },
     update(t, frogPos, swimming) {
       pads.forEach((p, i) => { p.position.y = WATER_Y + 0.02 + Math.sin(t * 0.9 + i) * 0.008; });

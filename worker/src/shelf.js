@@ -161,7 +161,7 @@ export function applyDecision(w, d, now) {
       // the same thing made out of the same thing again: it is there already
       { const key = (n) => String(n).toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/).slice(-2).join(' '), k = key(made.split(/[:,]/)[0]); if ((w.history || []).slice(-14).some((h) => h.action === 'use' && String(h.text || '').toLowerCase().startsWith(`used ${item.name.toLowerCase()} to make`) && String(h.text).toLowerCase().includes(k))) return { error: `you have already made ${made.split(/[:,]/)[0]} with ${item.name}, and it is as you left it` }; }
       set(item.id, { looked: item.looked + 1, used: (item.used || 0) + 1 });
-      sentence = `used ${item.name} to make ${made}${res ? `. ${res}` : ''}`;
+      sentence = `used ${item.name} to make ${String(made).replace(/\s+set out on the island(?:\s+(?:to|for|so|by|with))?[\s.]*$/i, '')}${res ? `. ${res}` : ''}`;
       return { w: { ...w, items, nextId, history: [...w.history, log(sentence)].slice(-KEEP_HISTORY) }, sentence, made };
     }
     case 'collect':

@@ -7,13 +7,13 @@ import { isSick } from './fungi.js';
 import { forHome, upSoFar } from './shelter.js';
 import { leeOf, tight, ovenWarm } from './mud.js';
 import { keptOff } from './thatch.js';
-import { underHim, wetUnder } from './bedding.js';
+import { bedWarmth, wetUnder } from './bedding.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
 export function feel(sim, m, now) {
   const p = life.pose(sim, now), w = sim.weather || {}, t = Number.isFinite(w.tempC) ? w.tempC : 10, away = life.ashore(p), cave = away && near(p, life.PLACES.hollow) < 2.4, home = life.inHome(p) || (p.sleeping && !away), shed = life.inShed(p) || life.inCafe(p, 0) || cave, at = home ? life.HOME : p, why = {};
   let f = home ? 7 + (t - 7) * 0.45 : t - (life.daylight(now) < 0.3 ? 1.5 : 0) - (shed ? 0 : (Number(w.windKmh) || 0) / 13);
-  if (home) { why.bed = Math.min(4.5, underHim(m).length * 1.7); // only what is under him
+  if (home) { why.bed = bedWarmth(m); // only what is under him, and as much as there is of it
     why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); f += why.bed + why.door; }
   else if (hot(p)) { f += 12; why.hot = 1; }
   else if (!shed) { const l = leeOf(m, p); if (l) { why.lee = l.k; f += ((Number(w.windKmh) || 0) / 13) * l.k; } if (['rain', 'storm', 'snow'].includes(w.kind)) f -= (w.kind === 'storm' ? 3.5 : 2) * (1 - keptOff(m, p)); }
@@ -38,8 +38,8 @@ export function warmthStep(sim, m, now, keep = 400) {
   // nobody sits on in cold water once he shivers: he gets out of it
   if (v < life.SHIVERS && wading && p.mode !== 'walk' && !x.sleeping && !p.hold && !life.atSail(sim)) { const P = life.PLACES.puddle, d = Math.hypot(p.x - P.x, p.z - P.z), out = d < 2 ? { x: P.x + (d > 0.2 ? (p.x - P.x) / d : -0.7) * 2.7, z: P.z + (d > 0.2 ? (p.z - P.z) / d : -0.7) * 2.7 } : null, next = (sim2.queue || [])[0];
     sim2 = { ...sim2, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw, ...(out && !(next && next.a === 'go') ? { queue: [{ a: 'work', ...out, minutes: 1, doing: 'shaking the water off' }, ...(sim2.queue || [])].slice(0, 8) } : {}) }; say('got out of the water', 'It had gone from cool to cold, and his skin was tight with it.'); }
-  // a book, a screen or a long think does not hold him in his seat once he shivers
-  const upNow = ['readbook', 'type', 'think'].includes(p.mode) && !x.sleeping ? { act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw } : {};
+  // nothing he is only passing the time with keeps him out in it once he shivers: not a book, not turning stones over, not a walk that leads somewhere else. Work in his hands he finishes, and starving he goes on looking for food
+  const act = sim.act, upNow = act && !['work', 'greet', 'sail'].includes(act.kind) && !(act.intent && act.intent.place === 'burrow') && !p.hold && !x.sleeping && !life.atSail(sim) && (sim.needs || {}).belly >= 22 ? { act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw } : {};
   // colder than that, his body does what it can by itself: in out of it, or to the fire
   if (v < life.SHIVERS && !x.home && !x.sleeping && !life.atSail(sim) && !(x.why.fire > 5) && !hot(p) && now - (m.fledAt || 0) > (v < 22 ? 0.4 : 1) * H && (sim.queue || []).slice(0, 2).every((q) => q.place !== 'burrow') && !(sim.queue || []).some((q) => q.hold)) { const f = (m.fires || []).filter(alight).sort((a, b) => near(a, p) - near(b, p))[0], step = f && near(f, p) < near(life.HOME, p) ? { a: 'work', x: f.x + (p.x - f.x) / (near(f, p) || 1) * 1.5, z: f.z + (p.z - f.z) / (near(f, p) || 1) * 1.5, minutes: 9, doing: 'sitting close to the fire' } : { a: 'go', place: !life.ashore(p) ? 'burrow' : ['springs', 'hollow', 'blackshore'].find((id) => life.knows(sim, id)) || 'blackshore' }; sim2 = { ...sim2, queue: [step, { a: 'wait', minutes: 6 }, ...(sim.queue || [])].slice(0, 8), ...upNow }; m = { ...m, fledAt: now }; }
   // and if home is already the next thing he means to do, he goes now
@@ -55,7 +55,7 @@ export function warmthLines(sim, m, now) {
   if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
   if (v < 46 && !x.home && !(x.why.fire > 5)) out.push('It is not going off by itself, out here. The colder you are, the lower you feel and the worse your hands work.'); else if (x.why.fire > 5) out.push(`You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.`);
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');
-  if (x.home && x.t < 12) out.push(x.why.bed ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');
+  if (x.home && x.t < 12) out.push(x.why.bed >= 2.8 ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : x.why.bed >= 1.2 ? 'What lies on the floor where you sleep is dry. It takes the worst of the cold off you, and some still comes up through it.' : x.why.bed ? 'There is something soft and dry on the floor where you sleep. One small part of your belly is warm on it, and the rest is on the cold earth.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');
   if (x.home && x.f < 5.5) out.push(`It is cold in your home.${x.why.door ? '' : ' You can feel the air moving in at the open door.'}`);
   if (m.night && m.night.bad && now - m.night.at < 3 * H) out.push('You slept badly last night because of the cold.');
   return out;

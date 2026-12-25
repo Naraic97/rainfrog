@@ -55,6 +55,7 @@ import { asFeel } from './feel.js';
 import { asLook, lookLines } from './look.js';
 import { comesBack, readLines, asideLines } from './remember.js';
 import * as woods from './woods.js';
+import { plantsPublic } from './plantcards.js';
 import { noticeLines, upNow } from './notice.js';
 import { dialWish } from './spots.js';
 import { roundLines } from './clayround.js';
@@ -84,6 +85,7 @@ import { OWN_REV } from './spend.js';
 import * as tar from './tar.js';
 import * as nettles from './nettles.js';
 import * as thread from './thread.js';
+import * as fur from './fur.js';
 import * as sewing from './sewing.js';
 import * as pines from './pines.js';
 import { roomOf } from './sewing.js';
@@ -1481,7 +1483,8 @@ function handFree(sim, m, p, now) {
   return { ...o, events: [...(o.events || []), { t: now, kind: 'make', label: `set ${spare.name} down ${at ? at.at2 : 'on the workshop shelf'}, to have room for what I came for`, text: null }].slice(-KEEP_EVENTS) };
 }
 export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch) {
-  const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); return t.problem ? t : { ...t, m: bedding.layTried(t.m, trial.byName(m, req0), life.pose(sim, now), now) };
+  const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); if (t.problem) return t; const had = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])];
+  return { ...t, m: bedding.layTried(bedding.measured(had, t.m), trial.byName(m, req0), life.pose(sim, now), now, had.map((i) => i.id), ((t.m.tries || []).at(-1) || {}).what) };
 }
 async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
@@ -1576,7 +1579,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   // what he names in what he means to do, and which stands right there, is there to be worked on as well
   if (targets.some((x) => x.type === 'made')) for (const c of (m.creations || []).filter((c) => c.name && c.kind !== 'plant' && Math.hypot(c.x - here.x, c.z - here.z) < 5 && !targets.some((x) => x.id === c.id)).sort((a, b) => Math.hypot(a.x - here.x, a.z - here.z) - Math.hypot(b.x - here.x, b.z - here.z))) { const w = String(c.name).toLowerCase().split(/\s+/).at(-1); if (targets.length < 3 && !targets.some((x) => String(x.name).toLowerCase().endsWith(w)) && new RegExp(`\\b${w.replace(/[^a-z]/g, '')}s?\\b`, 'i').test(req.intent)) targets.push({ type: 'made', id: c.id, name: c.name, c, x: c.x, z: c.z }); }
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
-  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || present.work(req, can.items, now) || crossing.work(m, sim, req, can.items, targets, here, now, (c) => partsMadeOf(c).join(' ')) || crossing.steam(sim, req, can.items, here, larder.isFood) || mudwork.work(m, sim, req, can.items, targets, here, placeId, now, room) || thatch.work(m, sim, req, can.items, targets, now) || boughs.work(m, sim, req, can.items, timber.treeFor(req, m, here), here, now, room) || (wantsPlants ? nettles.pickTry(m, req, can.items, now, room) : nettles.work(m, sim, req, can.items, targets, here, now, room)) || pines.work(m, sim, req, can.items, targets, here, timber.treeFor(req, m, here), now, room) || felt.work(m, sim, req, can.items) || sewing.work(m, req, can.items) || thread.work(m, req, can.items, room) || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || tar.work(m, sim, req, can.items, targets, here) || larder.work(m, sim, req, can.items, targets, room) || kindle.work(req, can.items, roomOf(m) - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
+  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || present.work(req, can.items, now) || crossing.work(m, sim, req, can.items, targets, here, now, (c) => partsMadeOf(c).join(' ')) || crossing.steam(sim, req, can.items, here, larder.isFood) || mudwork.work(m, sim, req, can.items, targets, here, placeId, now, room) || thatch.work(m, sim, req, can.items, targets, now) || boughs.work(m, sim, req, can.items, timber.treeFor(req, m, here), here, now, room) || (wantsPlants ? nettles.pickTry(m, req, can.items, now, room) : nettles.work(m, sim, req, can.items, targets, here, now, room)) || pines.work(m, sim, req, can.items, targets, here, timber.treeFor(req, m, here), now, room) || felt.work(m, sim, req, can.items) || fur.work(req, can.items, room, ['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands', 'springs'].includes(placeId)) || sewing.work(m, req, can.items) || thread.work(m, req, can.items, room) || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || tar.work(m, sim, req, can.items, targets, here) || larder.work(m, sim, req, can.items, targets, room) || kindle.work(req, can.items, roomOf(m) - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
   const tree = mended || salted || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, roomOf(m) - (m.pack || []).length, here) : null;
   ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
@@ -1639,9 +1642,9 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands'].includes(placeId) && !burnt && !brewed && !salted && weathering.DIPS.test(`${req.intent} ${v.what}`) && !/\bdr(?:y|ied|ies|ying)\b/i.test(req.intent.replace(/\b(?:if|when|while|as|whether|once|after|until)\b.*$/i, ''))) { const ids = new Set(can.items.map((i) => i.id)); o = { ...o, pack: o.pack.map((i) => (ids.has(i.id) ? weathering.dipped(i) : i)) }; }
   if (!salted) o = { ...o, pack: knots.note(o.pack, [...can.items.map((i) => i.id), ...t.made.map((x) => x.id)], req, v.what, weathering, now) };
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && fire.nearest(o, here, 5, true)) o = high.begin(o, now);
-  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^(?:i(?:'ll| will| want to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
+  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^(?:i(?:'ll| will| want to| mean to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
-  o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: foundOut(req.intent, v.what) }) };
+  o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail, ids: can.items.map((i) => i.id) }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: foundOut(req.intent, v.what) }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
   if (ateIt) { const e = fungi.eat(needs, o, food, now); needs = e.needs; o = e.m; }
   if (!axe && !burnt && !brewed && !cropped && !moved && !(salted && salted.leave)) { const held = can.items.filter((i) => o.pack.some((p) => p.id === i.id)), ids = [...new Set([...(v.left || []), ...(t.made.length || v.joined ? [] : meantToLeave(req.intent, held))])]; if (ids.length) o = setDown(o, ids, here, placeId, `${req.intent} ${v.what}`, now); }
@@ -2121,7 +2124,7 @@ export function publicState(sim, m, now) {
     tastes: Object.entries(m.tastes || {}).map(([id, t]) => ({ place: foodOf(id), note: t.note, bias: t.bias })),
     high: m.high && high.phaseOf(m.high, now) ? { phase: m.high.phase } : null,
     trip: m.trip && trip.phaseOf(m.trip, now) ? { phase: trip.phaseOf(m.trip, now).id, good: !!m.trip.good } : null,
-    tech: { ...techOf(m), groups: craftsPublic(m) }, woods: woods.woodsPublic(m),
+    tech: { ...techOf(m), groups: craftsPublic(m) }, woods: woods.woodsPublic(m), plants: plantsPublic(m, now),
     lab: m.lab && m.lab.open ? { files: (m.lab.files || []).map((f) => ({ name: f.name, code: f.code, out: f.out, error: f.error, dots: f.dots, notes: f.notes, at: f.at, runs: f.runs, every: f.every || null })) } : null,
     materials: stockOf(m).map((x) => ({ id: x.id, label: MATERIALS[x.id].label, from: x.from })),
     music: tunes.publicMusic(sim, m, now),

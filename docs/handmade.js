@@ -1,9 +1,9 @@
 // How a thing made by hand looks. The design says "a box of stone here, a cylinder of sticks there"; this gives each part the shape that stuff really has when somebody
 // with two hands has worked it: worn stones, sticks that bend and taper, thick uneven clay that is hollow if it is a pot, reeds in bundles, skins that sag.
 // Only drawing, the same every time for the same thing. The frog cannot change this file.
-import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzzl';
-import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzzl';
-import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzzl';
+import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzzq';
+import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzzq';
+import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzzq';
 const TAU = Math.PI * 2;
 const rnd = (s) => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const wave = (x, y, z, s) => Math.sin(x * 2.3 + s * 1.7) * Math.sin(y * 2.9 + s * 2.3) * 0.6 + Math.sin(z * 3.1 + s * 3.1 + x * 1.3) * 0.5 + Math.sin(x * 5.3 - y * 4.1 + z * 4.7 + s) * 0.22;

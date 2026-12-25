@@ -1,11 +1,12 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzl';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzl';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzl';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzl';
-import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzl';
-import { heightAt, sandy, SEA_Y, seaAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzl';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzq';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzq';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzzq';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzq';
+import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzq';
+import { heightAt, sandy, SEA_Y, seaAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzq';
+import { layStones } from './stance.js?v=20261221zzzzzzzzzq';
 const P = PLACES, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
@@ -71,7 +72,9 @@ function makeShore(THREE, batch, std, leafG, stoneG, scene, sky) {
   batch(new THREE.TorusGeometry(0.05, 0.016, 5, 12), std(0xd9d4c6), layers.filter((_, i) => i % 2 === 0).map((t) => ({ x: t.x + (rand() - 0.5) * 0.3, y: t.y + t.sy * 0.5 + 0.005, z: t.z + (rand() - 0.5) * 0.3, sx: 0.7 + rand() * 0.6, rx: Math.PI / 2 })));
   // shingle: big round ones by the water, small ones higher up, all lying close
   const greys = [0x8d8c88, 0x9b9993, 0x77787a, 0xa8a39a, 0x6d6f73, 0xc4bcae, 0x5b5d61, 0x9a8778, 0xb9b4aa], peb = new THREE.IcosahedronGeometry(0.1, 1), shingle = (n, r0, r1, k0, k1) => Array.from({ length: n }, () => { const u = rand(), a = mid + (rand() + rand() - 1) * 0.27, r = r0 + u * (r1 - r0), k = (k0 + (k1 - k0) * u) * (0.6 + rand() * 0.8), q = on(r, a); return { ...q, y: q.y + 0.03 * k, sx: k * (0.9 + rand() * 0.6), sy: k * (0.5 + rand() * 0.25), sz: k, ry: rand() * 6, rx: (rand() - 0.5) * 0.4, c: pick(greys) }; });
-  batch(peb, std(0xffffff), shingle(1500, 18.9, 22.6, 0.45, 1.25)); batch(stoneG, std(0xffffff, { vertexColors: true }), shingle(95, 20.6, 23.4, 0.22, 0.5));
+  const small = shingle(1500, 18.9, 22.6, 0.45, 1.25), big = shingle(95, 20.6, 23.4, 0.22, 0.5);
+  batch(peb, std(0xffffff), small); batch(stoneG, std(0xffffff, { vertexColors: true }), big);
+  layStones(S, 7.5, [...layers.map((t) => ({ ...t, flat: true })), ...small.map((t) => ({ ...t, r: 0.1 })), ...big.map((t) => ({ ...t, r: 0.42 }))]); // so that he stands on them, and not in them up to his mouth
   // still pools between the rocks
   const pool = new THREE.CircleGeometry(1, 28); pool.rotateX(-Math.PI / 2); pool.setAttribute('depth', new THREE.BufferAttribute(new Float32Array(pool.attributes.position.count).fill(0.16), 1)); const poolM = waterMaterial(THREE, { sky, shallow: 0x7fa39a, deep: 0x476b68, clear: 0.35, wave: 0.04, foam: 0 });
   for (const [r, d, k] of [[21.95, -0.085, 0.42], [22.1, 0.075, 0.34]]) { const q = on(r, mid + d), w = new THREE.Mesh(pool, poolM); w.scale.set(k, 1, k * 0.72); w.position.set(q.x, q.y + 0.09, q.z); w.rotation.y = -mid; scene.add(w); batch(stoneG, std(0xffffff, { vertexColors: true }), Array.from({ length: 13 }, (_, i) => { const b = i / 13 * 6.283, x = q.x + Math.cos(b) * k * 1.06, z = q.z + Math.sin(b) * k * 0.95; return { x, y: heightAt(x, z) + 0.05, z, sx: 0.22 + rand() * 0.2, sy: 0.2 + rand() * 0.12, sz: 0.22 + rand() * 0.12, ry: rand() * 6, c: pick(greys) }; })); }
@@ -115,6 +118,7 @@ export function makeWilds(THREE, scene, sky) {
   };
   const ring = (n, p, r0, r1, f) => { const out = []; for (let i = 0; i < n; i++) { const a = rand() * 6.283, r = Math.sqrt(r0 * r0 + rand() * (r1 * r1 - r0 * r0)), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; if (Math.hypot(x, z) > 24.4) continue; const t = f(x, z, heightAt(x, z), r); if (t) out.push(...[].concat(t)); } return out; };
   const pick = (l) => l[Math.floor(rand() * l.length)];
+  const spots = [], mark = (id, h, r, list) => { const had = new Set(); for (const t of list) { const k = `${t.x},${t.z}`; if (!had.has(k)) { had.add(k); spots.push({ id: `plant:${id}`, x: t.x, y: t.y, z: t.z, h: h * (id === 'reeds' ? t.sy : 1), r }); } } return list; }; // for pointing at them
 
   const wild = (x, z) => near(x, z, P.shore) > 6 && near(x, z, P.marsh) > 6.5 && near(x, z, P.ridge) > 5.5;
 
@@ -123,7 +127,7 @@ export function makeWilds(THREE, scene, sky) {
   const leafG = new THREE.CircleGeometry(0.09, 5); leafG.rotateX(-Math.PI / 2);
   batch(leafG, std(0xffffff, { side: THREE.DoubleSide }), ring(420, P.wood, 0.3, 6.6, (x, z, y) => ({ x, y: y + 0.03 + rand() * 0.03, z, sx: 0.7 + rand() * 1.1, rx: (rand() - 0.5) * 0.7, ry: rand() * 6, c: pick([0x8a5a34, 0x9c6b3a, 0x6f4a2e, 0xa9803f]) })));
   const frond = new THREE.ConeGeometry(0.09, 0.75, 4); frond.scale(1, 1, 0.25); frond.translate(0, 0.37, 0);
-  batch(frond, windy(std(0x5c8a4a), { hang: 0.16 }), ring(34, P.wood, 1.4, 6.6, (x, z, y) => Array.from({ length: 7 }, (_, k) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.5, yx: true, rx: 0.95, ry: (k / 7) * 6.283 + rand() * 0.4, rz: 0 }))));
+  batch(frond, windy(std(0x5c8a4a), { hang: 0.16 }), mark('fern', 0.4, 0.38, ring(34, P.wood, 1.4, 6.6, (x, z, y) => Array.from({ length: 7 }, (_, k) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.5, yx: true, rx: 0.95, ry: (k / 7) * 6.283 + rand() * 0.4, rz: 0 })))));
   {
     const g = new THREE.Group(), bark = std(0x5d4633), x = P.wood.x + 1.9, z = P.wood.z + 1.2; g.position.set(x, heightAt(x, z) + 0.2, z); g.rotation.y = 0.7;
     const t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.6, 10), bark); t.rotation.z = Math.PI / 2; g.add(t);
@@ -163,7 +167,7 @@ export function makeWilds(THREE, scene, sky) {
     scene.add(g); solids.push({ x, z, r: 0.16 });
   }
   const tuftG = new THREE.IcosahedronGeometry(0.2, 1);
-  batch(tuftG, std(0xffffff), ring(70, P.ridge, 1.6, 6.4, (x, z, y) => (Math.hypot(x, z) < 15.4 ? null : { x, y: y + 0.05, z, sx: 0.7 + rand() * 0.8, sy: 0.5 + rand() * 0.4, ry: rand() * 6, c: pick([0x8e6a94, 0x7b5c86, 0x6d7a4c, 0x9a76a0]) })));
+  const tufts = ring(70, P.ridge, 1.6, 6.4, (x, z, y) => (Math.hypot(x, z) < 15.4 ? null : { x, y: y + 0.05, z, sx: 0.7 + rand() * 0.8, sy: 0.5 + rand() * 0.4, ry: rand() * 6, c: pick([0x8e6a94, 0x7b5c86, 0x6d7a4c, 0x9a76a0]) })); batch(tuftG, std(0xffffff), tufts); mark('heather', 0.12, 0.24, tufts.filter((t) => t.c !== 0x6d7a4c));
 
   // (these throws used to place the driftwood and the weed, which makeShore does now. They are still made, so that everything placed after them stays where it was)
   ring(13, { x: P.shore.x + 1.4, z: P.shore.z }, 0.9, 4.8, (x, z, y) => (Math.hypot(x, z) < 20 ? null : { x, y: y + 0.09, z, sx: 0.7 + rand() * 1.2, sy: 0.6 + rand() * 1.4, rx: Math.PI / 2 + (rand() - 0.5) * 0.16, ry: 0, rz: rand() * 6, c: pick([0xb8ab98, 0xc7bba8, 0x9f9382]) }));
@@ -176,7 +180,7 @@ export function makeWilds(THREE, scene, sky) {
     g.setAttribute('depth', new THREE.BufferAttribute(d, 1)); const w = new THREE.Mesh(g, poolM); w.position.set(p.x, heightAt(p.x, p.z) + 0.07, p.z); scene.add(w); }
   const reedG = new THREE.CylinderGeometry(0.012, 0.022, 1, 4); reedG.translate(0, 0.5, 0);
   const reeds = MARSH_POOLS.flatMap((p) => ring(30, p, p.r * 0.85, p.r + 0.55, (x, z, y) => ({ x, y, z, sx: 1, sy: 0.7 + rand() * 0.9, rx: (rand() - 0.5) * 0.24, rz: (rand() - 0.5) * 0.24, c: pick([0x8a9a55, 0x9aa562, 0x748a4c, 0xb3a86a]) })));
-  batch(reedG, windy(std(0xffffff), { hang: 0.34 }), reeds);
+  batch(reedG, windy(std(0xffffff), { hang: 0.34 }), mark('reeds', 1, 0.09, reeds));
   batch(new THREE.CapsuleGeometry(0.035, 0.14, 3, 6), windy(std(0x5b3d27), { lean: 0.34 }), reeds.filter((_, i) => i % 4 === 0).map((t) => ({ x: t.x + Math.sin(-t.rz) * t.sy, y: t.y + t.sy * 0.98, z: t.z + Math.sin(t.rx) * t.sy, sx: 1 })));
   const blade = blades(THREE, 0.55, 3, 0.02, 0.03);
   batch(blade, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 0.75 }), ring(56, P.marsh, 0.8, 6.4, (x, z, y) => (MARSH_POOLS.some((p) => near(x, z, p) < p.r) ? null : Array.from({ length: 8 }, (_, k) => { const c = pick([0x7d8f4a, 0x93994f, 0x6b7f45]); return { x: x + Math.cos(k * 0.785) * 0.07, y, z: z + Math.sin(k * 0.785) * 0.07, sx: 1, sy: 0.7 + rand() * 0.7, rx: Math.sin(k * 0.785) * 0.55, rz: -Math.cos(k * 0.785) * 0.55, c }; }))));
@@ -198,5 +202,5 @@ export function makeWilds(THREE, scene, sky) {
     const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.y = SEA_Y + 0.02; scene.add(f); return f;
   });
   // how far in under the trees somebody is, 0 to 1: the view comes down below the branches there
-  return { solids, sea, foam, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t, now) { heap.update(t); const y = seaAt(now), up = y - SEA_Y; setTide(up); sea.position.y = y; foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u - up * 3; f.position.y = y + 0.02; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
+  return { solids, spots, sea, foam, canopy: (x, z) => 1 - ease(3.5, 7.5, near(x, z, P.wood)), update(t, now) { heap.update(t); const y = seaAt(now), up = y - SEA_Y; setTide(up); sea.position.y = y; foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 - 1.7 * u - up * 3; f.position.y = y + 0.02; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
 }

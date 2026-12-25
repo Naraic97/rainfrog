@@ -1,11 +1,11 @@
 // The small creatures that come by: a snail, a moth, a robin, a beetle, a mouse and a toad, an owl, very seldom a crab, and more seldom still a terrapin or a great sea turtle. Each is one particular animal with a mark of its own, and moves in its own way.
 // Only drawing: when they come is in life.js, what passes between them and the others is in worker/src/folk.js. The frog cannot change this file.
 import * as THREE from 'three';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzl';
-import { makeStance, slopeAt } from './stance.js?v=20261221zzzzzzzzzl';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzzl';
-import { clearSpot, openGround } from './life.js?v=20261221zzzzzzzzzl';
-import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzl';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzq';
+import { makeStance, slopeAt, standAt } from './stance.js?v=20261221zzzzzzzzzq';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzzq';
+import { clearSpot, openGround } from './life.js?v=20261221zzzzzzzzzq';
+import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzq';
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
 const ball = (r, m, x, y, z, s = [1, 1, 1], line = 1.05) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m); o.position.set(x, y, z); o.scale.set(...s); if (line) { const h = new THREE.Mesh(o.geometry, ink); h.scale.setScalar(line); o.add(h); } return o; };
 const tube = (pts, r, m, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 40, r, 10); if (taper) { const p = g.attributes.position, q = V(), n = 41; for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 11) / (n - 1), a = c.getPointAt(u); q.fromBufferAttribute(p, i).sub(a).multiplyScalar(1 - u * taper).add(a); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals(); } return new THREE.Mesh(g, m); };
@@ -157,7 +157,7 @@ export function makeVisitors(scene, life) {
       const dx = tx - cur.x, dz = tz - cur.z, far = Math.hypot(dx, dz), go = far > 0.05 && !frozen && (back || beside || P.off > 0 || !(met && v.kind !== 'moth')) && !P.leaving && !(v.kind === 'moth' && F.hunch > 0.5 && !P.off);
       if (far > 6) { cur.x = tx; cur.z = tz; } else if (go) { const s = Math.min(far, sp * 2.4 * dt * (v.kind === 'mouse' || v.kind === 'turtle' ? 2 : 1) * (P.off > 0 && flies(v.kind) ? 2 : 1)); cur.x += (dx / far) * s; cur.z += (dz / far) * s; }
       const toFrog = frog && Math.atan2(frog.x - cur.x, frog.z - cur.z), want = (back || (P.leaving && frogD < 6) || (met && !P.off)) && frog ? toFrog : go ? Math.atan2(dx, dz) + (v.kind === 'crab' ? Math.PI / 2 : 0) : cur.yaw; if (!frozen) cur.yaw += Math.atan2(Math.sin(want - cur.yaw), Math.cos(want - cur.yaw)) * Math.min(1, dt * (v.kind === 'snail' ? 0.8 : v.kind === 'turtle' ? 0.5 : 5)); cur.go += ((go ? 1 : 0) - cur.go) * Math.min(1, dt * 6); cur.shy += ((met && frog.moving && bond < 50 ? 0.8 : 0) - cur.shy) * Math.min(1, dt * 1.5);
-      const y = heightAt(cur.x, cur.z); cur.b.g.position.set(cur.x, y, cur.z); stance.lean(cur.b.g, cur.yaw, v.kind === 'moth' ? { x: 0, z: 0 } : slopeAt(cur.x, cur.z, 0.2), 0.9); cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * P.size));
+      const y = standAt(cur.x, cur.z); cur.b.g.position.set(cur.x, y, cur.z); stance.lean(cur.b.g, cur.yaw, v.kind === 'moth' ? { x: 0, z: 0 } : slopeAt(cur.x, cur.z, 0.2), 0.9); cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * P.size));
       cur.b.tick(t, { go: cur.go, shy: cur.shy, f: cur.f, look: cur.look, lookK: cur.lookK, off: flies(v.kind) ? P.off : 0, rest: v.kind === 'moth' && !P.off && (F.hunch > 0.5 || r(3) < 0.3) && cur.go < 0.2, sing: !frozen && F.hunch < 0.5 && ((v.kind === 'robin' && r(4) < 0.35) || (v.kind === 'toad' && r(4) < 0.25)) });
       o.group = cur.b.g; o.kind = v.kind; o.x = cur.x; o.z = cur.z; o.yaw = cur.yaw; o.moving = go; o.flying = P.off > 0 && flies(v.kind); return v;
     } finally { bodies.set(o, cur); }
