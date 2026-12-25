@@ -1,423 +1,6 @@
 {
  "events": [
   {
-   "t": 1798216777642,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798216817465,
-   "kind": "make",
-   "label": "left a hard grey hoof off a dead tree on the ledge in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798216817465,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216887434,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed where you put it down when your pack was too full, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798216887434,
-   "kind": "make",
-   "label": "tried lie down on them at the back of the burrow, to keep my belly off the cold earth. I hope they hold the cold off and stay dry enough to rustle.",
-   "text": "He drags the flat mat of pressed oak leaves to the back of the burrow and lays it on the earth, then lowers his belly onto it. The leaves are wet and limp now, so they lie flat and quiet without any crackle, and the cold of the floor is kept off him, though only a little. He sets the loop of grass stems down beside the mat, where it sits round and damp against the wall."
-  },
-  {
-   "t": 1798216897642,
-   "kind": "work",
-   "place": null,
-   "label": "working with the loop of dry grass stems and the flat mat",
-   "text": null
-  },
-  {
-   "t": 1798216953402,
-   "kind": "weathered",
-   "label": "went back to a flat mat of crisp oak leaves pressed, left on the ledge in the burrow: it is wet and limp",
-   "text": null
-  },
-  {
-   "t": 1798216969642,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798216994642,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798217385210,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am lying on a loop of grass that rustles when I breathe, and the drops are drumming on a hoof that is also a stone, and the oak mat has grown wet and softly sings the wrong note when I try to"
-  },
-  {
-   "t": 1798217447439,
-   "kind": "feeling",
-   "label": "went very still for a while, and looked at nothing",
-   "text": null
-  },
-  {
-   "t": 1798218515215,
-   "kind": "weather",
-   "label": "it started to snow",
-   "text": null
-  },
-  {
-   "t": 1798218795642,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798218824182,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
-   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
-  },
-  {
-   "t": 1798219109034.4026,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798219135367,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (89% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: Then the Man said, ‘Yes, but he has not made a bargain with me or with all proper Men after me.’ Then he took off his two leather boots and he took up his little stone axe (that makes three) and he fetched a piece of wood and a hatchet (that is five altogether), and he set them out in…"
-  },
-  {
-   "t": 1798219560546,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The Man throws things at the Cat and the Dog chases him up a tree, and that is how it has been ever since / Turning Suleiman's ring once brings the Afrits out of the earth, twice brings the Fairies down from the sky, and three times brings the angel Azrael / Suleiman tried to feed all the animals in one day, and a creature from the deep sea ate the food in three mouthfuls / Wants to know: What the Butterfly that Stamped does, and what Afrits and Djinns look like, since I have never heard of them."
-  },
-  {
-   "t": 1798219627829,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (93% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: Suleiman-bin-Daoud was very surprised and said, ‘O Animal, who are you?’ And the Animal said, ‘O King, live for ever! I am the smallest of thirty thousand brothers, and our home is at the bottom of the sea. We heard that you were going to feed all the animals in all the world, and my…"
-  },
-  {
-   "t": 1798220052706,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The king laughed at the butterfly's boast and called him over, and the butterfly came to his hand, even though he was frightened / Suleiman would not turn his ring to make his wives into mules or grey dogs, because he thought that would be showing off / \"vex\" seems to mean to worry or annoy someone, since the wives vex the king. / Wants to know: What the butterfly will say to his wife when she asks what the king told him, and whether the king really knows what wives are like."
-  },
-  {
-   "t": 1798220119854,
-   "kind": "browse",
-   "label": "read some more of Just So Stories (96% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: Oh, what did he say?’ ‘Well,’ said the Butterfly, fanning himself most importantly, ‘between you and me, my dear--of course I don’t blame him, because his Palace must have cost a great deal and the oranges are just ripening,--he asked me not to stamp, and I promised I wouldn’t.’…"
-  },
-  {
-   "t": 1798220484971,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The king turned his ring for the little butterfly's sake, not to show off / Stamping the left front foot made the palace rise with a great thunderclap, and stamping again brought it back down / Balkis helped by daring the wife to make her husband prove his boast, so the wife learned to hold her tongue. / Wants to know: What a Djinn is, and whether a small butterfly could ever really stamp a palace into the air, or whether it was all just a joke."
-  },
-  {
-   "t": 1798220550772,
-   "kind": "browse",
-   "label": "read the last of Just So Stories (100% through) in the cafe reading nook (looked up “library: Just So Stories”)",
-   "text": "Picking up where it left off: I’ll be good!’ Suleiman-bin-Daolld could hardly speak for laughing. He leaned back all weak and hiccoughy, and shook his finger at the Butterfly and said, ‘O great wizard, what is the sense of returning to me my Palace if at the same time you slay me with mirth!’ Then came a terrible…"
-  },
-  {
-   "t": 1798220977164,
-   "kind": "learned",
-   "label": "took from “Just So Stories, by Rudyard Kipling”",
-   "text": "The Queens were so frightened that they put their veils over their heads and their hands over their mouths and tiptoed back quietly / Balkis set the trap on purpose, by asking the butterfly's wife to dare her husband to stamp, so the Queens would see the magic and be scared / \"vexatious\" seems to mean something that annoys or troubles people, like the wives who vex the king. / Wants to know: What a camphor-tree is like, and whether it smells strong, since the king sat under one with the butterflies."
-  },
-  {
-   "t": 1798221032011.5288,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The Cat is warm by the fire, and the Baby sleeps in his arms. I want to see whether the Woman keeps her word about the next praise.\""
-  },
-  {
-   "t": 1798221392011.5288,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798221424838.9343,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1798221424838.9343,
-   "kind": "use",
-   "place": "shore",
-   "label": "turning over stones along the water",
-   "text": null
-  },
-  {
-   "t": 1798221520662,
-   "kind": "found",
-   "label": "came across a piece of driftwood lying by the stony shore",
-   "text": "Grey, smooth and salty, and much lighter than it looks. There is a hole right through it."
-  },
-  {
-   "t": 1798221520662,
-   "kind": "weathered",
-   "label": "went back to a piece of driftwood, left by the stony shore: it is dry and light, and it snaps clean",
-   "text": null
-  },
-  {
-   "t": 1798221591900,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798221719326,
-   "kind": "weathered",
-   "label": "went back to a piece of driftwood, left by the stony shore: it is not quite dry",
-   "text": null
-  },
-  {
-   "t": 1798221939942.2556,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798221963305,
-   "kind": "found",
-   "label": "came across soft grey shelves of mushroom lying by the old log",
-   "text": "Growing one above another out of dead wood, like ears. Grey-blue on top, white and finely pleated below."
-  },
-  {
-   "t": 1798221963305,
-   "kind": "found",
-   "label": "came across a piece of rough grey bark lying on the ground",
-   "text": "As thick as a toe, with deep ridges on one side, and dark and smooth on the other."
-  },
-  {
-   "t": 1798221963305,
-   "kind": "found",
-   "label": "saw some tall toothed plants growing by the old log",
-   "text": "They stand close together, higher than he is. Fine hairs all over them catch the light. Broad flat leaves of another kind grow low round the edge."
-  },
-  {
-   "t": 1798221963305,
-   "kind": "weathered",
-   "label": "went back to soft grey shelves of mushroom, left by the old log: it is fresh",
-   "text": null
-  },
-  {
-   "t": 1798221995843.4783,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798222036300,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems on the floor at the back of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798222036300,
-   "kind": "make",
-   "label": "tried I mean to tuck the brown fur into the grass loop at the back of the burrow floor, to see whether the fur keeps my belly warmer than the bare loop does",
-   "text": "He tucks the brown fur into the round loop of dry grass stems and settles it where the loop sits against the back wall. The fur lies soft and fine inside the loop, and he lowers his belly onto the pair, where it is a little warmer than the bare stems would have been. He leaves both there."
-  },
-  {
-   "t": 1798222355843.4783,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798222355843.4783,
-   "kind": "work",
-   "place": null,
-   "label": "keeping his feet warm under him, listening to the dark",
-   "text": null
-  },
-  {
-   "t": 1798222535566,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798222595843.4783,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798222595843.4783,
-   "kind": "work",
-   "place": null,
-   "label": "going over his things by feel",
-   "text": null
-  },
-  {
-   "t": 1798222847267,
-   "kind": "weather",
-   "label": "it started to rain",
-   "text": null
-  },
-  {
-   "t": 1798222835843.4783,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798222835843.4783,
-   "kind": "refused",
-   "text": "nobody is visiting right now, and Quill is not close by"
-  },
-  {
-   "t": 1798222835843.4783,
-   "kind": "work",
-   "place": null,
-   "label": "putting his home straight",
-   "text": null
-  },
-  {
-   "t": 1798223075843.4783,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch, crunching small beetles",
-   "text": null
-  },
-  {
-   "t": 1798223642089,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798223686652.1038,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798223686652.1038,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798223686652.1038,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798223703087,
-   "kind": "weathered",
-   "label": "went back to a tuft of brown fur, left on the floor at the back of the burrow: it is dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798223703087,
-   "kind": "weathered",
-   "label": "went back to a loop of dry grass stems, left on the floor at the back of the burrow: it is dry and crisp, and it rustles",
-   "text": null
-  },
-  {
-   "t": 1798223703087,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798223703087,
-   "kind": "refused",
-   "text": "MAKE: \"(none)\" is not something you can make"
-  },
-  {
-   "t": 1798223703087,
-   "kind": "refused",
-   "text": "TAKE APART: you have nothing of that name to take apart"
-  },
-  {
-   "t": 1798223703087,
-   "kind": "refused",
-   "text": "TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name"
-  },
-  {
-   "t": 1798223787460.7292,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798223818269.3547,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798224128642.807,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"How does a tortoise stay under water? I want the Tortoise page to say more than it did.\""
-  },
-  {
-   "t": 1798224218069,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "Music. Slow. Low strings and bells. It feels gentle."
-  },
-  {
-   "t": 1798224232595,
-   "kind": "weather",
-   "label": "the ground was going white",
-   "text": null
-  },
-  {
-   "t": 1798224475430,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798224475430,
-   "kind": "refused",
-   "text": "TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name"
-  },
-  {
-   "t": 1798224488642.807,
-   "kind": "work",
-   "place": null,
-   "label": "looking closely at the loop of dry grass stems",
-   "text": null
-  },
-  {
-   "t": 1798224601641,
-   "kind": "touch",
-   "label": "looked closely at the loop of dry grass stems",
-   "text": "pale and stiff, the ends tucked so it sits round and doesn't unravel under a paw Made by Quill."
-  },
-  {
    "t": 1798224591639.8184,
    "kind": "go",
    "place": "bugpatch",
@@ -758,6 +341,443 @@
    "kind": "browse",
    "label": "read some more of Shelters, Shacks and Shanties (12% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
    "text": "Picking up where it left off: Then lash a duplicate frame over the browse-padded frame and the side is complete (_B_, Fig. 22). Make the other side or sides and the roof (_C_, Fig. 22) in the same manner, after which it is a simple matter to erect your shack (Fig. 22, and _E_, Fig. 22). Fig. 22. Fig. 23. Fig. 24.…"
+  },
+  {
+   "t": 1798230774441,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Tie twigs into bundles of the same size, lay them so the joints do not line up, and push leafy browse into the gaps to level them instead of mud / Cut the lower branches close to the trunk, so the trees are not hurt and can still stand / A dome frame is made by sinking the ends of bent saplings into a ring in the ground and binding their tips together, then the sides are thatched in overlapping rows / Wants to know: What is adobe, the word for a hut made by plastering mud on the outside and inside, and would the mud stay on in rain the way leaves do?"
+  },
+  {
+   "t": 1798230841731,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (14% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: Pima Lodge The Pima Indians make a flat-roofed lodge with slanting walls (Fig. 33) which may be adapted for our use in almost any section of the country. It can be made warm and tight for the far North and cool and airy for the arid regions of the Southwest. The framework, as you may…"
+  },
+  {
+   "t": 1798231274696,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Lean the walls outward instead of standing them straight up, so that thatch and dirt can stay on them / Cut a strip of bark round at the top and bottom, join the cuts with a slit, then lift the bark off with a blunt stick slid under its edge / Set three forked sticks together so they interlock, then lean poles against the forks so their ends make a ring on the ground / Wants to know: What is the \"arrow brush\" the Pima use for thatch, and does it grow on this island?"
+  },
+  {
+   "t": 1798231340694,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (16% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: When you have the two sides covered, put bark over the ridge as shown in Fig. 36. This will make a beautiful and comfortable little camp. Fig. 36. Fig. 37. Fig. 38. Fig. 39. [Illustration: The Pontiac of birch bark.] To Keep Out Cold Built as here described, the cold wind might come…"
+  },
+  {
+   "t": 1798231653377,
+   "kind": "weathered",
+   "label": "noticed that crude clay pot in my pack is now dry right through: pale, light and hard to the touch, and it leaves dust on the hands",
+   "text": null
+  },
+  {
+   "t": 1798231774829,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Plant two rows of long bendy saplings, bend their tops over until they cross in arches, and tie them with twine, wire, or rope of bark fibre or roots / Cover the roof with swamp moss, then put bark over it, so the cold wind cannot get through / Leave a hole in the roof for the smoke, and tie a bark flap on with twine so it can be moved when the wind changes / Wants to know: How many frogs could fit under one of those long Iroquois arches, and would the bark keep out the rain as well as it keeps out the wind?"
+  },
+  {
+   "t": 1798231843238,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (18% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: The proper entrance to a kolshian or rancheree, as Elliot calls it, is through a doorway made in the huge totem-pole at the front of the building. The roof is covered with splits or shakes held in place by poles laid across them, the sides are made of hewn planks set upright, and the…"
+  },
+  {
+   "t": 1798231905395,
+   "kind": "skill",
+   "label": "got better at Shelters (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798232219836,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "To check that a corner is square, measure six feet one way and eight feet the other from the corner, then reach a ten-foot pole across from end to end. / Dig post holes deep, below where the ground freezes, or the house will lean. / Make the dirt slope away from the house on every side so the water runs off. / Wants to know: What is a two-by-four, and why does the book say it is two inches thick and four wide when it looks like a hand-width of wood?"
+  },
+  {
+   "t": 1798232288263.25,
+   "kind": "use",
+   "place": "burrow",
+   "label": "settled in the burrow, out of the rain",
+   "text": null
+  },
+  {
+   "t": 1798232291850,
+   "kind": "make",
+   "label": "tried to bind the three loose sticks at their crossing with the dry grass stems, wind them round several times and pull hard, to see whether the tail holds where the bark cord slipped",
+   "text": "He winds the dry grass stems round the three sticks at their crossing and pulls hard, but the brittle stems snap and crumble under the strain. The wrap comes loose and the sticks slide apart in his hands, so no bound bundle holds.",
+   "ids": [
+    "p59",
+    "p20"
+   ]
+  },
+  {
+   "t": 1798232489473,
+   "kind": "wildfrog",
+   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
+   "text": null
+  },
+  {
+   "t": 1798232661090.6555,
+   "kind": "work",
+   "place": null,
+   "label": "working with the three loose sticks and the loop of dry",
+   "text": null
+  },
+  {
+   "t": 1798232742321.3242,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "text": null
+  },
+  {
+   "t": 1798232799404,
+   "kind": "folk",
+   "label": "the toad with the yellow stripe came up out of the wet leaves, not far off",
+   "text": null
+  },
+  {
+   "t": 1798233231518,
+   "kind": "weathered",
+   "label": "noticed that crude clay pot in my pack is now firm and cool. It does not bend any more, but a claw still scratches it",
+   "text": null
+  },
+  {
+   "t": 1798233348513.2917,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798233352928,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798233352928,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798233381766.8293,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798233729768,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798233741766.8293,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798233741766.8293,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798233790811,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
+  },
+  {
+   "t": 1798233851891,
+   "kind": "weather",
+   "label": "the last of the white was gone from the ground",
+   "text": null
+  },
+  {
+   "t": 1798233851891,
+   "kind": "weathered",
+   "label": "noticed that crude clay pot in my pack is now dry right through: pale, light and hard to the touch, and it leaves dust on the hands",
+   "text": null
+  },
+  {
+   "t": 1798234055159.232,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798234101688,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (20% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: First lay the foundation, eight by fifteen feet, and then you may proceed to dig your post-holes. The outside of the posts should be flush or even with the outside edges of the sills and end beams of the house as shown in the diagram. If there are four posts on each of the long sides…"
+  },
+  {
+   "t": 1798234162735,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Shelters, Shacks and Shanties tells you to level the sill with a string between two stakes, and to pack the dirt firmly round each post. I understand the digging and the water. The boards and nails are still only sounds to me."
+  },
+  {
+   "t": 1798234472382,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Dig the post holes three feet deep and leave six inches of each post sticking out above the ground / To find a level line, stretch a string between two stakes and move it until it sits flat, then set the posts to match the string / A \"sill\" seems to be the long bottom piece the walls sit on, and the upright pieces stand on it. / Wants to know: How does a string get so exactly flat, when the ground under it is never still, and what is a \"plumb\" that the end posts must be made?"
+  },
+  {
+   "t": 1798234538136.3582,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"I will read on from the foundation and the string-level part, and go slowly over the bits about boards so I can see what the book is really asking for.\""
+  },
+  {
+   "t": 1798234791918,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1798234898136.3582,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798234930963.7637,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798234930963.7637,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798234973591,
+   "kind": "browse",
+   "label": "read some more of Shelters, Shacks and Shanties (22% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
+   "text": "Picking up where it left off: Such a diagonal board at each end will hold the side in place until the opposite side is raised and similarly supported. It is now a simple thing to slip the end plates in place under the side-plates until their outside edges are even with the outside of the corner posts. A long wire…"
+  },
+  {
+   "t": 1798235350249,
+   "kind": "learned",
+   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
+   "text": "Set green, growing sod up on edge against the wire netting, with the grass facing outward. / Fill the space between the two walls, at least a foot apart, with mud or dirt, then plaster against the sod with mud and stones. / \"Eaves\" seems to be the lower edge of a roof, where poles are pegged so the sod does not slide off. / Wants to know: Will the grass on the roof of that sod house keep drinking rain and stay green, or will the roof dry out like a log in the sun?"
+  },
+  {
+   "t": 1798235424213.0007,
+   "kind": "use",
+   "place": "burrow",
+   "label": "settled in the burrow, out of the rain",
+   "text": null
+  },
+  {
+   "t": 1798235753052,
+   "kind": "make",
+   "label": "made a picture on the wall of his burrow: “Grass house with a low door”",
+   "text": "The house sits low and hairy like it grew there, and the long stalks hanging off the edge are the part I like, though the door came out a bit dark and lumpy."
+  },
+  {
+   "t": 1798235797040.4062,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798235817040.4062,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798236033302,
+   "kind": "work",
+   "place": null,
+   "label": "picking up A small piece of charcoal",
+   "text": null
+  },
+  {
+   "t": 1798236033302,
+   "kind": "make",
+   "label": "set three loose sticks down on the ledge in the burrow, to have room for what I came for",
+   "text": null
+  },
+  {
+   "t": 1798236033302,
+   "kind": "make",
+   "label": "picked up A small piece of charcoal in the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798236033302,
+   "kind": "make",
+   "label": "tried draw a low grass house with stalks at the eaves on the burrow wall beside my grass house picture, to see whether the charcoal shows the roof better than claws did",
+   "text": "He takes the charcoal in his claws and draws a low house with a sloping roof on the earth wall beside the pale pebble smear. Short dark strokes run along the eaves where the stalks would hang, and they show clearer and blacker than the claw marks did. The charcoal crumbles a little at its edge as he presses and drags, and it leaves dust on his fingers.",
+   "ids": [
+    "p23"
+   ]
+  },
+  {
+   "t": 1798236107169,
+   "kind": "skill",
+   "label": "got better at charcoal (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798236107169,
+   "kind": "skill",
+   "label": "got better at warmth in the burrow (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798236107169,
+   "kind": "weathered",
+   "label": "went back to three loose sticks, left on the ledge in the burrow: it is dry and light, and it snaps clean",
+   "text": null
+  },
+  {
+   "t": 1798236154302,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small piece of charcoal",
+   "text": null
+  },
+  {
+   "t": 1798236227302,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "You are right, the charcoal drew cleaner lines on the wall than my claws did. I will try it beside the grass house picture and see what it shows."
+  },
+  {
+   "t": 1798236228990,
+   "kind": "wildfrog",
+   "label": "a soft rattle answers from the pond edge, close to the sound you made",
+   "text": null
+  },
+  {
+   "t": 1798236238902,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798236238902,
+   "kind": "refused",
+   "text": "you have only just had a nap and are not sleepy"
+  },
+  {
+   "t": 1798236238902,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798236719185,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 4 of 20",
+   "text": null
+  },
+  {
+   "t": 1798236730688.8135,
+   "kind": "go",
+   "place": "radio",
+   "label": "having a look around at the radio",
+   "text": null
+  },
+  {
+   "t": 1798236769337.3613,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798236779687,
+   "kind": "weathered",
+   "label": "saw that clay face has gone back to plain clay",
+   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is a low heap of soft clay where it stood, and nothing left of its shape."
+  },
+  {
+   "t": 1798236802655.9617,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798236846038,
+   "kind": "browse",
+   "label": "read about Drum tuning at the cafe (looked up “drum tuning”)",
+   "text": "Muffling Many percussionists prefer a more dry sound with less ring. There are many different techniques that can be used to reduce ring. One approach is to loosen the batter head a quarter to a half turn. Another way is to either increase or decrease the pitch of the bottom head so that it's different from the…"
+  },
+  {
+   "t": 1798237113710.2637,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you for noticing."
+  },
+  {
+   "t": 1798237119710.2637,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The roof is over me and mostly keeping the rain out, but I will look along its edges for any place the water gets in, and if I find one I will try to close it."
+  },
+  {
+   "t": 1798237132430.2637,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, I will look along the roof edges for where the water gets in."
+  },
+  {
+   "t": 1798237138430.2637,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798237186911,
+   "kind": "weathered",
+   "label": "saw that clay drum has gone back to plain clay",
+   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is a low heap of soft clay where it stood, and nothing left of its shape, with a bundle of reeds and some sticks and twigs lying in it."
+  },
+  {
+   "t": 1798237247734,
+   "kind": "weathered",
+   "label": "saw that clay drum has gone back to plain clay",
+   "text": "It was soft all over, its edges gone round and beginning to lean. Now it is a low heap of soft clay where it stood, and nothing left of its shape, with a bundle of reeds and some sticks and twigs lying in it."
+  },
+  {
+   "t": 1798237339130.0935,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798237368808,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (4% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: This great Republic belongs to you and so does this BOOK OF CAMP-LORE AND WOODCRAFT. DAN BEARD Suffern, New York, December first, 1930. FOREWORD HIDDEN in a drawer in the antique highboy, back of the moose head in my studio, there are specimens of Indian bead work, bits of buckskin,…"
   }
  ]
 }

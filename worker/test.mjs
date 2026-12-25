@@ -5817,6 +5817,15 @@ test('what is said of a thing beyond its plain name is seen on it: then its own 
   });
 }
 
+test('bare trees: no leaves left on them in winter, boughs that end in fine twigs, and tails and buds from late January', async () => {
+  const L = await import('./src/leaves.js'), Sh = await import('../docs/leaves.js'), { TREES } = await import('../docs/trees.js'), { branches } = await import('../docs/branches.js'), at = (mo, d) => Date.UTC(2027, mo - 1, d, 12);
+  const hazel = TREES.find((t) => t.kind === 'hazel'), oak = TREES.find((t) => t.kind === 'oak'), foot = [{ geo: 'trunk', x: 0, y: 0, z: 0, sx: 2, sy: 1.45, sz: 2, c: 0x5b4838 }, ...[0, 1, 2, 3].map((k) => ({ geo: 'limb', x: 0, y: 1, z: 0, sx: 1, sy: 0.62, sz: 1, c: 0x5b4838, ry: k * 1.57, rz: -0.85 }))];
+  const a = branches('oak', oak.id, foot), b = branches('oak', oak.id, foot); assert.deepEqual(a, b, 'the same every time'); assert.ok(a.tips.length > 40 && a.wood.length < 900, `${a.tips.length} ${a.wood.length}`); assert.ok(a.wood.every((x) => [x.x, x.y, x.z, x.sx, x.sy, x.ry, x.rz].every(Number.isFinite)) && Math.min(...a.wood.map((x) => x.sx)) < 0.02);
+  assert.ok(Sh.catkins('hazel', at(1, 5))[0] < 0.3 && Sh.catkins('hazel', at(2, 15))[0] > 0.95 && Sh.catkins('hazel', at(7, 1))[0] === 0); assert.equal(Sh.buds('oak', at(1, 10))[0], 0); assert.ok(Sh.buds('oak', at(3, 1))[0] > Sh.buds('oak', at(2, 1))[0]); assert.deepEqual(Sh.buds('pine', at(3, 1)), [0, 0]);
+  const by = (t, now) => L.leafLines({ ...life.initialState(now, 1337, []), pos: { x: t.x + 0.6, z: t.z }, act: null }, { ...brain.emptyMind(now), litter: { at: now, wet: [50, 50], piles: {} } }, now).join(' ');
+  assert.match(by(hazel, at(2, 15)), /yellow tails hang from the bare stems/); assert.doesNotMatch(by(hazel, at(2, 15)), /hazel|catkin|spring/i); assert.doesNotMatch(by(hazel, at(1, 5)), /tails|swollen/); assert.doesNotMatch(by(oak, at(7, 1)), /swollen|tails/);
+});
+
 test('what Quill makes has to be fetched first, and comes off or not by what it is and what he has to do it with', async () => {
   const L = await import('./src/quillife.js'), K = await import('./src/quillmake.js'), W = await import('./src/quillhome.js'), S = await import('./src/stock.js');
   const T = T0, sim = life.initialState(T, 1337), base = { ...quill.emptyQuill(T), things: [{ name: 'a hawthorn wedge', note: 'a worn twig', at: 1, from: 'made', made: true }], did: [], fat: 60, farAt: T };

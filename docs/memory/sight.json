@@ -1,29 +1,29 @@
 {
-  "at": 1798230475493,
+  "at": 1798237696084,
   "x": -7.17,
   "z": -5.29,
   "yaw": 2.71,
   "near": "the reading nook",
   "inCafe": true,
   "views": {
-    "ahead": "A tall bookshelf stands straight ahead, with rows of books in green, red, blue, purple, cream and orange. The shelves are dark brown, and a red rug lies along the bottom edge.",
-    "to your right": "To the right, a bookshelf fills the left edge, and a yellow lamp with a bent shade stands beside it. A blue round cylinder sits on the red rug in the middle. Through the open side, you can see tall pine trees, bare branchy trees, and flower beds on a grey-green lawn under a pale sky with small coloured dots strung across it.",
-    "behind you": "Behind you is an open room with a brown wooden floor and low beige walls. A round green bush grows in a terracotta pot, and a computer screen sits on a brown desk beside a small blue stool. Outside, pine trees and bare trees stand under a grey sky with a thin pale crescent in it.",
-    "to your left": "To the left, a small round wooden table holds one white cup. Beyond the low beige wall, a pine tree, bare branchy trees and pale grey boulders stand on a green hill under a grey sky. Coloured books line the shelf at the right edge.",
-    "above": "From high above, the island is a round patch of pale green ground. A small blue pond sits at the upper right, and a smaller round pond sits lower in the middle. A large round green tree stands to the right of centre, and a thin blue stream winds down the left side. A brown-roofed hut with a red and white striped edge is at the upper left, and dark green trees are scattered across the grass."
+    "ahead": "A tall wall of bookshelves fills the view straight ahead, packed with books in red, green, blue, purple, cream, and yellow. The shelves are dark brown and there is a red rug at the bottom edge of the picture.",
+    "to your right": "To the right, a round blue stool stands on the red rug in front of a bookshelf. A yellow lamp leans on a thin dark pole beside it. Through the open wall, grey sky, a few dark green pine trees, and a patch of colourful flowers can be seen.",
+    "behind you": "Behind you is a small open room with dark beams overhead and a low beige wall. A round green bush sits in a reddish-brown pot, and a computer screen stands on a brown desk beside a blue stool. Outside, pine and bare trees and a pale crescent shape hang in the grey sky.",
+    "to your left": "On the left, a small round wooden table holds a single white cup. Beyond the low wall, a window shows a pine tree, a leafless tree, and grey rocks on a green hill. A bookshelf with bright spines stands close on the right.",
+    "above": "This is a view from high above, showing mostly green ground. A blue pond with pale lily pads sits at the top right, and a smaller round pond is near the middle bottom. A winding blue stream runs down the left side, and a building with a red-and-white striped edge sits at the upper left."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Close up, a flat grey disc lies in the grass in front, with a few small dark stones nearby. Green bushes with small blue flowers grow behind it, and yellow buttercup-like flowers stand on thin stems. Thin pale birch trunks rise at the back, and a flat grey slab sits at the left edge. Patches of white snow-like spots dot the ground."
+      "text": "Close to the ground, a flat grey stone lies in the grass in the middle of the picture. A thin wooden stick rests on two short posts at the right, and small green bushes and yellow flowers grow around it. Pale birch trunks and a patch of brown leaves are in the background."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A yellow-brown ring lies on the grass with a pale lump resting inside it. Three small grey stones sit beside it on the left. A grey stone block with a flat top stands at the left, and a larger grey boulder sits at the right. A red box fills the right edge, and tall dark trunks stand behind."
+      "text": "A flat golden ring lies on the grass, with a small white shape resting inside it. Several grey stones sit beside the ring on the left. A grey block-shaped stand is at the back left, and a red box with a tall brown post is at the right edge."
     }
   ]
 }
