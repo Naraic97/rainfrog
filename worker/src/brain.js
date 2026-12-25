@@ -107,6 +107,7 @@ import * as thatch from './thatch.js';
 import * as present from './present.js';
 import { wanted, shelve, shelfLines, atHand, bookTrip, justShut, satBefore, changedTo, nextBook } from './bookshelf.js';
 import { campLines } from './quillcamp.js';
+import { whisperLines } from './whisper.js';
 import * as crossing from './crossing.js';
 import * as minerals from './minerals.js';
 import { wingLines, broodPublic } from './brood.js';
@@ -654,7 +655,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
   }
   if (canMake || (m.creations || []).length) parts.push('How a thing is made can be found out by reading about it, or by making a bad one and looking at why it is bad. Neither has to come first.');
-  parts.push(...high.lines(m, now), ...trip.lines(m, now), ...brew.brewLines(m, now));
+  parts.push(...high.lines(m, now), ...trip.lines(m, now), ...brew.brewLines(m, now), ...whisperLines(m, now));
   { const room = MAX_CREATIONS - (m.creations || []).length; if (room <= 6) parts.push(room > 0 ? `The island has room for about ${room} more things you make. Taking apart something you no longer want makes room.` : 'The island is full of things you made. Taking one apart makes room for another.'); }
   { const hp = high.matureHemp(m.creations, now); if (hp) parts.push(`The ${hp.name || 'plant'} you grew has grown tall and its flower heads have come. You can GATHER from it (name what you take: stalks, flowers).`); }
   if ((m.pack || []).length < roomOf(m) && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');

@@ -1,6 +1,7 @@
 // Quill, the hedgehog. A second small mind that lives its own life beyond the island, thinks on its own, gathers interests nobody gave it,
 // and visits the frog every few hours. When they meet they really talk, and what they talk about moves both of their interests on.
 // The friendship is a number that grows from talking and fades a little when they do not meet.
+import { whisperLines, WHISPER_MS } from './whisper.js';
 import { quillSees } from './toadskin.js';
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose, longWalk } from './quillife.js';
@@ -355,12 +356,17 @@ export function tellQuill(m, text, now) {
 // A whisper: a note starting @whisper goes to him without a word to anybody. It is not a gift, nothing is answered and nothing is written where the frog could see it.
 // It sits at the back of his mind for two days and colours what he thinks of doing, and he takes it for a notion of his own.
 export const WHISPER = /^\s*@\s*whisper\b[\s,:;.!-]*/i;
-const WHISPER_MS = 48 * 3600_000;
+export { whisperLines };
 export function whisper(m, text, now) {
   const t = clean(String(text || '').replace(WHISPER, ''), 400);
   if (t.length < 2) return { error: 'Say what to whisper after @whisper.' };
   const q = m.quill || emptyQuill(now);
   return { m: { ...m, quill: { ...q, whispers: [...(q.whispers || []).filter((w) => now - w.at < WHISPER_MS), { at: now, text: t }].slice(-3), lastThinkAt: 0, thinkTryAt: 0 } } };
+}
+// the same for the frog, from his own note box: kept with him, so it is in no gift, event or page
+export function whisperFrog(m, text, now) {
+  const w = whisper({ quill: { whispers: m.whispers } }, text, now);
+  return w.error ? w : { m: { ...m, whispers: w.m.quill.whispers, nextThinkAt: 0 } };
 }
 // One time: whispers that were left in his own box used to be said to him out loud, and he answered them. They get the two days at the back of his mind that they never had
 export function mendWhispers(m, now) {
@@ -368,10 +374,6 @@ export function mendWhispers(m, now) {
   const lost = (q.replies || []).filter((r) => WHISPER.test(r.to || '') && now - r.at < WHISPER_MS);
   const said = lost.map((r) => clean(r.to.replace(WHISPER, ''), 400)).filter((t) => t.length > 1);
   return { ...m, quill: { ...q, whispersMended: now, ...(said.length ? { replies: q.replies.filter((r) => !lost.includes(r)), whispers: [...(q.whispers || []), ...said.map((text) => ({ at: now, text }))].slice(-3), lastThinkAt: 0, thinkTryAt: 0 } : {}) } };
-}
-export function whisperLines(q, now) {
-  const l = ((q && q.whispers) || []).filter((w) => now - w.at < WHISPER_MS);
-  return l.length ? [`A notion has got into your head, you could not say from where, and it will not leave: ${l.map((w) => w.text).join(' / ')} You take it for your own idea. You may act on it, or bring it up, in your own way and your own words. You never say that anybody told you, and you do not repeat it word for word.`] : [];
 }
 
 // a note that starts with his name (@quill ...) is his, wherever it was left: it goes to him and not to the frog, and his answer is shown under it

@@ -6102,3 +6102,12 @@ test('he knows how cold the workshop was, does small work at home and messy work
   // said as a thing to do at home, mending is really done
   const r = Q.handwork({ intents: [{ a: 'stay', what: 'sit', said: 'mend the crossed stick lashing' }] }, { pack: [{ id: 'p60', name: 'crossed stick lashing' }] }); assert.deepEqual(r.try.ids, ['p60']); assert.equal(r.try.home, true); assert.equal(Q.handwork({ intents: [{ a: 'stay', said: 'mend my boat' }] }, { pack: [] }).try, undefined);
 });
+
+test('a whisper left in the frog\'s box goes to him: no gift, nothing on the page, and it is in his head for two days', async () => {
+  const Q = await import('./src/quill.js'), T0 = Date.UTC(2026, 11, 25, 12);
+  const m0 = { ...brain.emptyMind(), started: 1, nextThinkAt: T0 + 6e5 }, w = Q.whisperFrog(m0, '@whisper the high rocks would be a fine place to sit', T0), sim = life.initialState(T0, 1337);
+  assert.deepEqual(w.m.gifts, m0.gifts); assert.deepEqual(w.m.events, m0.events); assert.equal(w.m.quill, m0.quill); assert.equal(w.m.nextThinkAt, 0);
+  const said = (t) => brain.buildPrompt(sim, w.m, t, null, {}, {}).user;
+  assert.match(said(T0 + 3600_000), /notion has got into your head.*high rocks/); assert.doesNotMatch(said(T0 + 49 * 3600_000), /high rocks/);
+  assert.ok(!JSON.stringify(brain.publicState(sim, w.m, T0)).includes('high rocks')); assert.ok(Q.whisperFrog(m0, '@whisper', T0).error);
+});
