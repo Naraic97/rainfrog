@@ -1,12 +1,22 @@
 // Small things that plain blocks cannot show: a cone with its scales out or folded down, winged seeds, and a sheet curled round on itself with a hollow in it.
 // How each one is just now comes from the island. Only drawing. The frog cannot change this file.
+import { cleanSewn, buildSewn } from './sewnbit.js?v=20261221zzzzzzzzz';
 const num = (v, a, b, d) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), HOLDS = ['tied', 'sewn', 'stuck', 'pinned'];
 export function cleanBit(b) {
-  if (!b) return null; if (b.k === 'cone') return { k: 'cone', open: num(b.open, 0, 1, 1), n: num(b.n, 1, 2, 1) }; if (b.k === 'seeds') return { k: 'seeds' };
+  if (!b) return null; if (b.k === 'sewn') return cleanSewn(b); if (b.k === 'felt') return { k: 'felt', form: b.form === 'sheet' ? 'sheet' : 'pad', fed: b.fed ? 1 : 0, s: num(b.s, 0, 999, 1) }; if (b.k === 'cone') return { k: 'cone', open: num(b.open, 0, 1, 1), n: num(b.n, 1, 2, 1) }; if (b.k === 'seeds') return { k: 'seeds' };
   return b.k === 'round' ? { k: 'round', w: num(b.w, 0.15, 0.8, 0.4), h: num(b.h, 0.08, 0.8, 0.3), held: HOLDS.includes(b.held) ? b.held : 'tied', ...(b.tar ? { tar: 1 } : {}) } : null;
 }
 export function buildBit(THREE, b) {
+  if (b.k === 'sewn') return buildSewn(THREE, b);
   const g = new THREE.Group(), std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, side: THREE.DoubleSide, ...o }), add = (geo, mat, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], to = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); m.scale.set(...s); to.add(m); return m; };
+  if (b.k === 'felt') { // a soft brown lump cut from inside something, or the same beaten out thin with ragged edges
+    const thin = b.form === 'sheet', R = thin ? 0.4 : 0.26, T = thin ? 0.016 : 0.085, U = 56, W = 14, pos = [], col = [], idx = [], c = new THREE.Color(b.fed ? '#8a7561' : '#96683d'), q = new THREE.Color(), nz = (x) => { const v = Math.sin(x * 91.7 + b.s) * 4375.3; return v - Math.floor(v); };
+    const rim = (a) => R * (1 + 0.1 * Math.sin(a * 2 + b.s) + 0.06 * Math.sin(a * 3 + b.s * 2) + (thin ? 0.035 * Math.sin(a * 11 + b.s) : 0.02 * Math.sin(a * 7)));
+    for (const f of [1, -1]) { const o = pos.length / 3; for (let j = 0; j <= W; j++) for (let i = 0; i <= U; i++) { const a = (i / U) * Math.PI * 2, k = j / W, r = rim(a) * k, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.82, lift = thin ? 0.03 + 0.03 * Math.sin(x * 9 + b.s) * k + 0.025 * Math.cos(z * 10) * k : T; pos.push(x, Math.max(0.004, lift + f * T * Math.sqrt(Math.max(0, 1 - k ** 5)) + 0.004 * nz(i % U + j * 60)), z); q.copy(c).offsetHSL(0, 0, (nz((i % U) * 3 + j * 17) - 0.5) * 0.05 - (k > 0.93 ? -0.03 : 0)); col.push(q.r, q.g, q.b); } for (let j = 0; j < W; j++) for (let i = 0; i < U; i++) { const a = o + j * (U + 1) + i; idx.push(a, a + 1, a + U + 1, a + 1, a + U + 2, a + U + 1); } }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setIndex(idx); G.computeVertexNormals(); add(G, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
+    if (!thin) for (let i = 0; i < 90; i++) { const a = nz(i) * 6.283, r = rim(a) * (0.94 + 0.05 * nz(i + 7)); add(new THREE.CylinderGeometry(0.0022, 0.001, 0.035, 3), std(i % 2 ? 0xb98a5a : 0x7d5530), [Math.cos(a) * r, (thin ? 0.035 : T) + 0.01 * nz(i + 3), Math.sin(a) * r * 0.82], [Math.PI / 2 * nz(i + 5), 0, -a + nz(i + 9)]); }
+    return g;
+  }
   if (b.k === 'cone') {
     const scale = new THREE.SphereGeometry(0.055, 8, 6), a = std(0x9a6d43), c = std(0x7c5432), tip = std(0xb98f5e), core = std(0x3d281a);
     for (let k = 0; k < b.n; k++) { const G = new THREE.Group(), o = b.open; G.position.set(b.n > 1 ? k * 0.36 - 0.18 : 0, 0.11 + 0.03 * o, k * 0.05); G.rotation.set(1.25, 0, k ? -0.7 : 0.5); g.add(G); add(new THREE.SphereGeometry(0.075, 10, 8), core, [0, 0, 0], [0, 0, 0], [1, 1.9, 1], G);

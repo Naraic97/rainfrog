@@ -10,6 +10,7 @@ import * as minerals from './minerals.js';
 import { keptOff } from './thatch.js';
 import { ovenNear, mouthOf, ovenHot, isBricks, OVEN } from './mud.js';
 import { headOf, BURNS, isFat } from './pines.js';
+import { takes } from './felt.js';
 import { flareOf, flareSays, inPot, rakedOut, isPitchy, isOil } from './tar.js';
 const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), txt = (i) => `${i.name || ''} ${i.note || ''}`;
 export const EMBERS_H = 1.6, NEAR = 3.6;
@@ -33,7 +34,7 @@ const NEVER = /\b(drum|music box|parcel|clear ball|button|compass|leather|hide|s
 export function tinderOf(i) {
   if (isFat(i)) return 0.7; // it is the resin in it that catches, wet or dry
   if (wetOf(i) > 26 && !(i.wood === 'birch' && /\bbark\b/i.test(i.name))) return 0;
-  if (isFelt(i)) return /\b(felt|soft|beaten|scraped|fluffed|shavings?|amadou)\b/i.test(i.name) ? 1 : 0.3; if (/\bcharred|char ?cloth|tinder\b/i.test(txt(i))) return 0.9;
+  if (i.felt) return takes(i); if (isFelt(i)) return /\b(felt|soft|beaten|scraped|fluffed|shavings?|amadou)\b/i.test(i.name) ? 1 : 0.3; if (/\bcharred|char ?cloth|tinder\b/i.test(txt(i))) return 0.9;
   if (/\bbark\b/i.test(i.name)) return i.wood === 'birch' ? 0.75 : 0.35; if (/\b(fluff|down|thistle|nest|lichen)\b/i.test(i.name)) return 0.65; if (/\b(grass|straw|hay|moss|leaves|fibres?|threads?|shavings?|curls|dust|powder)\b/i.test(i.name)) return /\bshavings?|curls\b/i.test(i.name) && ['pine', 'birch'].includes(i.wood) ? 0.62 : 0.5; return 0;
 }
 const BRASSY = /\b(cubes?|brassy|brass-coloured|pyrites?|fool'?s gold|marcasite|(?:gold|yellow)\w* cubes?|bright cubes?|iron|steel)\b/i, FLINTY = /\b(flint|chert|quartz)\b/i;
