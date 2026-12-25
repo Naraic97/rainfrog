@@ -86,22 +86,26 @@ export function shelve(m, id, now) {
 
 // ---- reading on ----
 const seat = (sim) => { const act = sim.act, seg = act && (act.segs || []).at(-1); return seg && seg.k === 'do' && seg.use === 'readbook' ? { act, seg } : null; };
+// under this there is a chill on him (life.js), and it does not go off by itself where he sits: he looks up from the book and thinks what to do about it
+const CHILLED = 46;
+// what his body says as he comes to the end of a page. He is only told how it is, and turns the page or not as he likes
+const bodyNow = (sim, m) => { const n = sim.needs || {}, w = m.warm ?? 60; return [w < life.SHIVERS ? 'You are cold, and shivering.' : w < CHILLED ? 'There is a chill on you, and it is not going off while you sit here.' : '', (n.belly ?? 60) < 40 ? 'You are hungry.' : '', (n.rest ?? 60) < 38 ? 'You are tired.' : ''].filter(Boolean).join(' '); };
 // nothing in him says that he should be getting up
-const easy = (sim, m) => { const n = sim.needs || {}; return (n.belly ?? 60) > 34 && (n.rest ?? 60) > 26 && (n.social ?? 60) > 22 && (n.comfort ?? 60) > 28 && (m.warm ?? 60) > 40 && !life.sleepy(sim) && !(m.gifts || []).some((g) => !g.seenAt); };
+const easy = (sim, m) => { const n = sim.needs || {}; return (n.belly ?? 60) > 34 && (n.rest ?? 60) > 26 && (n.social ?? 60) > 22 && (n.comfort ?? 60) > 28 && (m.warm ?? 60) >= CHILLED && !life.sleepy(sim) && !(m.gifts || []).some((g) => !g.seenAt); };
 export async function readEnd(sim, m, now, env, ask, addLesson) {
   const b = m.browsing; if (!b || !b.book || b.noted || !b.extract || now - b.at > 25 * MIN || now < (b.tryAt || 0) || !(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY)) return { sim, m };
   const s = seat(sim), here = s && b.actStart === s.act.start; if (here && s.seg.end - now > 75_000) return { sim, m };
   const old = (m.reading || {})[b.book.id] || { title: b.book.title }, kept = old.kept || [], n = b.pieces || 1;
   const res = await ask(['You are a small rain frog who sits in a reading nook with an old book. You have just read a piece of it, and you look up from the page for a moment.', mind.NAIVE,
     'Reply in exactly this form:', 'SO FAR: <two to four plain sentences: the whole of what you have read in this book up to now, as you understand it, with who is in it or what it is about, and where it has got to>', 'KEEP: <up to three separate things from this piece worth remembering, with | between them: something that happened, how something is done and with what, a word and what it seems to mean. Particular things, in your own words, not that it was nice. Or none>', 'WONDER: <one thing it makes you want to find out, or try, or none>', 'FEEL: <one plain sentence: how you feel about this book now, and what in it makes you feel so. Whatever is true for you, liking it or not, and it may have changed since last time>', 'ON: <yes if you want to turn the page and read on now, or no if you have had enough of it for this time. Either is all right>'].join('\n'),
-    `The book: ${b.title}${b.book.far ? ` (you are ${b.book.far}% of the way through)` : ''}. This is piece ${n} of this sitting.\n${old.soFar ? `What you had of it before this:\n${old.soFar}\n` : ''}${kept.length ? `What you kept from it:\n${kept.slice(-6).map((x) => `- ${x}`).join('\n')}\n` : ''}${old.feel ? `How you felt about it last time: ${old.feel}\n` : ''}\nWhat you have just read:\n${b.extract}`, env);
+    `The book: ${b.title}${b.book.far ? ` (you are ${b.book.far}% of the way through)` : ''}. This is piece ${n} of this sitting.\n${old.soFar ? `What you had of it before this:\n${old.soFar}\n` : ''}${kept.length ? `What you kept from it:\n${kept.slice(-6).map((x) => `- ${x}`).join('\n')}\n` : ''}${old.feel ? `How you felt about it last time: ${old.feel}\n` : ''}\nWhat you have just read:\n${b.extract}${here && bodyNow(sim, m) ? `\n\nHow you are, as you look up: ${bodyNow(sim, m)}` : ''}`, env);
   const line = (k) => { const x = String((res && res.text) || '').match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return x ? x[1].trim() : ''; }, soFar = mind.clip(line('SO FAR'), 700);
   if (!soFar) { const tries = (b.tries || 0) + 1; return { sim, m: { ...m, browsing: { ...b, tries, tryAt: now + 2 * MIN, ...(tries >= 3 ? { noted: now } : {}) } } }; }
   const add = line('KEEP').split('|').map((x) => mind.clip(x.trim(), 200)).filter((x) => x.length > 8 && !mind.isEmptyAnswer(x)).slice(0, 3), w = mind.clip(line('WONDER'), 200), wonder = w && !mind.isEmptyAnswer(w) ? w : null, f = mind.clip(line('FEEL'), 240), feel = f && !mind.isEmptyAnswer(f) ? f : old.feel || null, eager = /^yes/i.test(line('ON')) && !b.book.done;
   const stays = eager && here && !b.book.peek && n < MOST && atHand(m, b.book.id) && easy(sim, m), took = [...add, wonder ? `Wants to know: ${wonder}` : ''].filter(Boolean).join(' / ');
   const next = { ...m, reading: { ...m.reading, [b.book.id]: { ...old, soFar: b.book.peek ? old.soFar || null : soFar, kept: [...kept, ...add].slice(-14), wonder: wonder || old.wonder || null, feel, eager } }, lessons: add.reduce((L, x) => addLesson(L, { at: now, by: 'page', text: `${b.book.title}: ${x}` }), m.lessons),
     browsing: { ...b, noted: now, tookAt: b.tookAt || now, pieces: n, ...(stays ? { turn: true } : {}) }, ...(took ? { events: [...(m.events || []), { t: now, kind: 'learned', label: `took from “${b.title}”`, text: took }].slice(-400) } : {}) };
-  if (!stays) return { sim, m: here && n >= LONG ? { ...next, bookShut: now } : next }; // after a long read he looks up and thinks what he will do now
+  if (!stays) return { sim, m: here && (n >= LONG || (m.warm ?? 60) < CHILLED) ? { ...next, bookShut: now } : next }; // after a long read, or with a chill on him, he looks up and thinks what he will do now
   const end = s.seg.end + STRETCH, seg = { ...s.seg, end, planned: (s.seg.planned || STRETCH) + STRETCH };
   return { sim: { ...sim, act: { ...s.act, end, segs: [...s.act.segs.slice(0, -1), seg] } }, m: next };
 }
