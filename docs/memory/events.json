@@ -1,403 +1,6 @@
 {
  "events": [
   {
-   "t": 1798170716463,
-   "kind": "weathered",
-   "label": "went back to a twist of fox dung, left by the deep wood: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798171024511,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798171024511,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798171186450.518,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798171186450.518,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798171205878,
-   "kind": "found",
-   "label": "came across a dry grey felty lump lying by the offering shrine",
-   "text": "It was lying under a tree. Pulled apart it is fur, and packed in the fur, all in order, are tiny clean white bones and one very small skull."
-  },
-  {
-   "t": 1798171231157.101,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798171266046.3176,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798171626046.3176,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798171635854,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798171635854,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798171635854,
-   "kind": "wildfrog",
-   "label": "from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops",
-   "text": null
-  },
-  {
-   "t": 1798171646046.3176,
-   "kind": "play",
-   "place": null,
-   "label": "trying the small hand drum",
-   "text": null
-  },
-  {
-   "t": 1798171757320,
-   "kind": "music",
-   "label": "tapped about on the small hand drum to hear what it does",
-   "text": "Your hands got in each other's way, and it never came out twice alike."
-  },
-  {
-   "t": 1798171757321,
-   "kind": "found",
-   "label": "found another sound in the small hand drum: the sharp crack, with a flat hand near the rim",
-   "text": null
-  },
-  {
-   "t": 1798171725801.3176,
-   "kind": "go",
-   "place": "mirror",
-   "label": "having a look around at the hand mirror",
-   "text": null
-  },
-  {
-   "t": 1798171754853.9734,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798171774418.4624,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798171804964.2588,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
-   "t": 1798171822536,
-   "kind": "weathered",
-   "label": "went back to a sharp flint flake, left by the offering shrine: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798171822536,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, left by the offering shrine: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798171822536,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1798171943954,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798171943954,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798172056266.5115,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798172075580.0557,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798172075580.0557,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798172106368.713,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798172124375.8164,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798172129765,
-   "kind": "found",
-   "label": "came across a dry grey felty lump lying by the offering shrine",
-   "text": "It was lying under a tree. Pulled apart it is fur, and packed in the fur, all in order, are tiny clean white bones and one very small skull."
-  },
-  {
-   "t": 1798172327238.6614,
-   "kind": "use",
-   "place": "burrow",
-   "label": "napping in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798172618305,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798172927433,
-   "kind": "feeling",
-   "label": "came down from it, and breathed out",
-   "text": "His own walls helped."
-  },
-  {
-   "t": 1798172988803,
-   "kind": "weather",
-   "label": "the sky came down and hit a tree",
-   "text": "One white line, and a crack that made him flat on the ground. Now there is a red light inside the trunk, and smoke, and a smell he does not know."
-  },
-  {
-   "t": 1798173475191,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798173475191,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798173535627,
-   "kind": "weather",
-   "label": "it started to rain",
-   "text": null
-  },
-  {
-   "t": 1798174128305.9094,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798174144483,
-   "kind": "talk",
-   "label": "talked with Quill about Cold ridge and sharp flints",
-   "text": "Too cold. The slugs are hard."
-  },
-  {
-   "t": 1798174349544,
-   "kind": "talk",
-   "label": "Quill made flint-tipped stick",
-   "text": null
-  },
-  {
-   "t": 1798174377589.6562,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798174377589.6562,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will rest until the storm has passed, then go to the workshop in the grey light."
-  },
-  {
-   "t": 1798174719381,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798174719381,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798174737589.6562,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798174762231.602,
-   "kind": "touch",
-   "place": null,
-   "label": "tapping on it (clay drum)",
-   "text": null
-  },
-  {
-   "t": 1798174945489.9434,
-   "kind": "refused",
-   "text": "you have only just had a nap and are not sleepy"
-  },
-  {
-   "t": 1798174945489.9434,
-   "kind": "use",
-   "place": "log",
-   "label": "turning over the bark on the old log for grubs and snails",
-   "text": null
-  },
-  {
-   "t": 1798175261395.8298,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798175356968,
-   "kind": "weathered",
-   "label": "noticed that a long grey feather in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798175356968,
-   "kind": "weathered",
-   "label": "noticed that a tuft of brown fur in my pack is now dry and soft",
-   "text": null
-  },
-  {
-   "t": 1798175362962.1963,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798175396840.5842,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798175417507,
-   "kind": "make",
-   "label": "tried to tap the crude clay pot beside the ragged hole with the smooth flat stone, once, to hear whether the…",
-   "text": "He lifts the smooth flat stone and brings it down once, firmly, on the stiff clay beside the ragged hole. It gives the same dull knock with no ring, and a few more grains crumble from the chipped rim. He leans in at the hole and hears only the same flat hollowness inside, nothing that sings."
-  },
-  {
-   "t": 1798175417507,
-   "kind": "work",
-   "place": null,
-   "label": "working with the smooth flat stone and the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798175489507,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798175509507,
-   "kind": "work",
-   "place": null,
-   "label": "having a feel of the crude clay pot",
-   "text": null
-  },
-  {
-   "t": 1798175601649,
-   "kind": "touch",
-   "label": "had a feel of the crude clay pot: it is firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798175581507,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798175606676.3542,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep"
-  },
-  {
-   "t": 1798175612676.3542,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798175713484.9797,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
    "t": 1798175747363.3677,
    "kind": "work",
    "place": null,
@@ -783,6 +386,417 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "I will look at the three violet mushrooms from every side, close, and not taste one"
+  },
+  {
+   "t": 1798180454076.053,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798180474076.053,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798180474076.053,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798180574940.453,
+   "kind": "work",
+   "place": null,
+   "label": "looking closely at the three stout violet mushrooms",
+   "text": null
+  },
+  {
+   "t": 1798180631855,
+   "kind": "weathered",
+   "label": "went back to three stout violet mushrooms, left by the hill: it is fresh",
+   "text": null
+  },
+  {
+   "t": 1798180692275,
+   "kind": "touch",
+   "label": "looked closely at the three stout violet mushrooms",
+   "text": "Thick and heavy, violet all over when young and going brown on top. They smell sweet, almost like flowers. The gills are thin and crowded, and violet like the stem. The stem is thick, streaked with paler threads and fatter at the foot. All three are made the same way."
+  },
+  {
+   "t": 1798180673018.382,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798180771096.3113,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798181011096.3113,
+   "kind": "work",
+   "place": null,
+   "label": "keeping his feet warm under him, listening to the dark",
+   "text": null
+  },
+  {
+   "t": 1798181251096.3113,
+   "kind": "work",
+   "place": null,
+   "label": "looking closely at the three stout violet mushrooms",
+   "text": null
+  },
+  {
+   "t": 1798181313195,
+   "kind": "touch",
+   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
+   "text": null
+  },
+  {
+   "t": 1798181349174.2405,
+   "kind": "go",
+   "place": "marsh",
+   "label": "having a look around at the marsh",
+   "text": null
+  },
+  {
+   "t": 1798181402510.664,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798181532645.2036,
+   "kind": "work",
+   "place": null,
+   "label": "going over his things by feel",
+   "text": null
+  },
+  {
+   "t": 1798181677729,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1798181772645.2036,
+   "kind": "play",
+   "place": null,
+   "label": "trying the crude clay pot",
+   "text": null
+  },
+  {
+   "t": 1798181867986,
+   "kind": "music",
+   "label": "tapped about on the crude clay pot to hear what it does",
+   "text": "Your hands got in each other's way, and it never came out twice alike."
+  },
+  {
+   "t": 1798181867987,
+   "kind": "found",
+   "label": "found another sound in the crude clay pot: a knock on the neck",
+   "text": null
+  },
+  {
+   "t": 1798181873218.2036,
+   "kind": "use",
+   "place": "burrow",
+   "label": "settled in the burrow, out of the wind",
+   "text": null
+  },
+  {
+   "t": 1798182233218.2036,
+   "kind": "work",
+   "place": null,
+   "label": "looking closely at the three stout violet mushrooms",
+   "text": null
+  },
+  {
+   "t": 1798182302379,
+   "kind": "touch",
+   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
+   "text": null
+  },
+  {
+   "t": 1798182331296.1328,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798182353511.7654,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798182546819.1812,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798182976279,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 8 of 20",
+   "text": null
+  },
+  {
+   "t": 1798183044493.942,
+   "kind": "work",
+   "place": null,
+   "label": "looking closely at the three stout violet mushrooms",
+   "text": null
+  },
+  {
+   "t": 1798183161868,
+   "kind": "touch",
+   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
+   "text": null
+  },
+  {
+   "t": 1798183149217.6936,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Caps, gills and stems, all the way round, and no tasting.\""
+  },
+  {
+   "t": 1798183509217.6936,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798183702595.133,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798183805168.5493,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798183839046.9373,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798183846722,
+   "kind": "make",
+   "label": "tried lash the soaked vines and the cord across the eight loose sticks in a criss-cross, to see whether the…",
+   "text": "He lays the three sticks in a crossed tangle and wraps the soaked vines around the crossing, pulling each turn tight. Where the vine goes over the sharpest bend its skin splits in fine cracks, and he ties the dry cord over the vine to hold the crossing. Only three sticks were in his hands, so the tangle is three sticks, not eight. When he pulls on it the lashing holds firm and the crossing does not come apart, though Now holding: lashed stick tangle."
+  },
+  {
+   "t": 1798183846722,
+   "kind": "work",
+   "place": null,
+   "label": "working with the few long, tough vines and the length of",
+   "text": null
+  },
+  {
+   "t": 1798183918722,
+   "kind": "refused",
+   "text": "you are only just back from a wander"
+  },
+  {
+   "t": 1798183918722,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1798183924722,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798184028553.013,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798184268553.013,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798184302431.401,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798184404191,
+   "kind": "found",
+   "label": "laid out the sticks and the long bendy things, and went over them one at a time",
+   "text": "No two kinds are alike. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. The pale one weighs next to nothing, and his claw goes into it and leaves a dent. The grey one with the black buds is hard to bend, and jumps back when he lets it go. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The reddish one is tacky, and the smell of it stays on his hands. Some of them are damp, and make a dull sound when they knock together. The vine is one thick piece and not many, and it is half dry, so the skin creases where he folds it, and at the broken end there are threads. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles."
+  },
+  {
+   "t": 1798184404191,
+   "kind": "make",
+   "label": "tried to tease the long fibres out of the bark-shred pad and roll them between my palms into a thin cord, to…",
+   "text": "He picks loose fibres from the fuzzy top of the bark pad and rolls them between his palms. The dry fibres are short and stiff, so they twist into a thin, uneven cord that holds together only where the twist is tight. When he pulls on it, the strands slide apart in two places, though a short length stays whole in his hands. The pad itself is now frayed and thinner, with its pressed cushion pulled open. Now holding: crude bark-fibre cord."
+  },
+  {
+   "t": 1798184602431.401,
+   "kind": "work",
+   "place": null,
+   "label": "working with the bark-shred pad",
+   "text": null
+  },
+  {
+   "t": 1798184674431.401,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798184720728,
+   "kind": "workshop",
+   "label": "Meant to use flat stone to make a rain drum on the window ledge, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798185154431.401,
+   "kind": "work",
+   "place": null,
+   "label": "having a feel of the bark shred pad",
+   "text": null
+  },
+  {
+   "t": 1798185158040,
+   "kind": "make",
+   "label": "tried to twist the pack cord and the bark-shred pad fibres together into one double cord, to see whether two…",
+   "text": "He lays the cord and the loose bark fibres side by side and rolls them between his palms, twisting them into one double strand. The two dry lengths bite on each other well enough, and when he pulls the middle the cord holds firm where the twist is tight, though one end slips and unwinds a little. It is crude, but it is one cord now, and stronger than either strand was alone. Now holding: double bark cord."
+  },
+  {
+   "t": 1798185226431.401,
+   "kind": "work",
+   "place": null,
+   "label": "working with the crude bark-fibre cord and the bark-shred",
+   "text": null
+  },
+  {
+   "t": 1798185298431.401,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798185318431.401,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798185343600.7551,
+   "kind": "work",
+   "place": null,
+   "label": "looking closely at the three stout violet mushrooms",
+   "text": null
+  },
+  {
+   "t": 1798185425435,
+   "kind": "touch",
+   "label": "looked closely at the three stout violet mushrooms, and it was all as it was before",
+   "text": null
+  },
+  {
+   "t": 1798185443275.9368,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798185485982,
+   "kind": "weathered",
+   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798185806016.704,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798185922767,
+   "kind": "make",
+   "label": "tried tap the far side of the crude clay pot with the smooth flat stone, away from the chipped rim, and…",
+   "text": "He turns the crude clay pot so the far side faces him, away from the chipped rim, and brings the smooth flat stone down on it once more. It gives the same short, dull knock with no ring, and a second faint pale scuff shows beside the first. Leaning in at the narrow neck, he hears only the flat hollowness inside."
+  },
+  {
+   "t": 1798185994495.1904,
+   "kind": "work",
+   "place": null,
+   "label": "working with the crude clay pot and the smooth flat stone",
+   "text": null
+  },
+  {
+   "t": 1798186068621.5845,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798186112480,
+   "kind": "folk",
+   "label": "the mouse with the nicked ear came out from under a root, not far off",
+   "text": null
+  },
+  {
+   "t": 1798186112480,
+   "kind": "workshop",
+   "label": "Meant to use flat stone to make a rain drum, but it came to nothing",
+   "text": null
+  },
+  {
+   "t": 1798186558891.3608,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798187133201.715,
+   "kind": "work",
+   "place": null,
+   "label": "looking closely at the three stout violet mushrooms",
+   "text": null
   }
  ]
 }

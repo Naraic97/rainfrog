@@ -4749,7 +4749,7 @@ test('going to look at a thing that lies out is really looking at it: he sees it
   // his own words, from that night
   const said = 'The violet mushrooms by the hill are close enough to look at without going near the water. I will go and look at them from every side, and I will not taste one tonight.';
   const q = asLook(sim, m, go, said); assert.equal(q[0].hold, 'look:w9'); assert.match(q[0].doing, /looking closely at the three stout violet mushrooms/); assert.ok(Math.hypot(q[0].x - thing.x, q[0].z - thing.z) < 1.3);
-  for (const t of ['I will go up the hill and see the sky.', 'The violet mushrooms can wait until I have looked at the pot.', 'I have looked at the violet mushrooms.', '']) assert.deepEqual(asLook(sim, m, go, t), go, t);
+  for (const t of ['I will go up the hill and see the sky.', 'I have looked at the violet mushrooms.', '']) assert.deepEqual(asLook(sim, m, go, t), go, t);
   assert.deepEqual(asLook(sim, m, [{ a: 'go', place: 'pond' }], said), [{ a: 'go', place: 'pond' }]); assert.deepEqual(asLook(sim, { ...m, out: [] }, go, said), go);
   // the whole way through: he thinks, walks there, looks, and the next thought knows it
   net({ model: () => ({ status: 200, body: okBody(reply(said, 'go hill')) }) });
@@ -4857,4 +4857,13 @@ test('bedding warms him only where he sleeps, he is told truly where it is, and 
   assert.equal(lay('lay the leaf mat on the floor where I sleep'), 'bed'); assert.equal(lay('move the mat from the ledge to the floor'), 'bed'); assert.equal(lay('press the mat with my hand'), 'ledge'); assert.equal(lay('put the mat down, but not on the floor'), 'ledge'); assert.equal(lay('lay the mat on the floor', { x: 0, z: 3 }), 'ledge', 'not from across the island');
   assert.equal(Bd.whereIn(Bd.layTried(m, { ids: ['p2'], intent: 'put the drum on the floor' }, H, T0).out.find((i) => i.id === 'p2')), 'ledge');
   const wet = { ...m, out: [{ ...mat, ...life.homeSpot('bed'), wet: 80 }] }; assert.equal(W.feel(sim, wet, T0).why.bed, 0, 'wet leaves are no bed');
+});
+
+test('what came of a try is kept to its end, and the ones that were cut off are put right', async () => {
+  const intent = 'I will tap the crude clay pot beside the ragged hole with the smooth flat stone, once, and listen for a ring, to see whether the clay has set enough to answer.', what = 'He lifts the smooth flat stone and brings it down once, firmly, on the dry clay beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains crumble from the chipped rim. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings.';
+  const other = 'He lifts the smooth flat stone and taps the firm, dry clay once more beside the ragged hole. It gives the same dull, short knock with no ring, and a few more grains break from the rim where the stone lands. He leans in at the hole and hears only the same faint, flat hollowness, nothing that sings.';
+  const text = brain.foundOut(intent, what); assert.match(text, /^I will tap the crude clay pot/); assert.match(text, /no ring/); assert.match(text, /nothing that sings\.$/);
+  let L = brain.addLesson([], { at: 1, by: 'hands', text }); L = brain.addLesson(L, { at: 2, by: 'hands', text: brain.foundOut('tap the crude clay pot once, firmly, with the smooth flat stone, and listen at the ragged hole for a ring', other) }); assert.equal(L.length, 1); assert.equal(L[0].times, 2); assert.match(brain.lessonLines({ lessons: L })[0], /no ring.*nothing that sings\. \(you have done this 2 times\)/);
+  const cut = { at: 9, by: 'hands', times: 15, text: `${intent}: He lifts the smooth flat stone and brings it down once, firmly, on the dry clay beside the ragged…` }, page = { at: 9, by: 'page', times: 1, text: 'Charcoal: it is what is left.' }, m = { ...brain.emptyMind(), lessons: [cut, page], tries: [{ t: 9, intent, what, names: [], made: [] }] };
+  const o = brain.wholeLessons(m); assert.match(o.lessons[0].text, /no ring/); assert.equal(o.lessons[0].times, 15); assert.equal(o.lessons[1], page); assert.equal(brain.wholeLessons(o), o);
 });

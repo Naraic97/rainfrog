@@ -9,7 +9,7 @@ import { backfill, readList } from './remember.js';
 import { noticeStep } from './notice.js';
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
-import { tick, pondStep, wildStep, gearOf } from './brain.js';
+import { tick, pondStep, wildStep, gearOf, wholeLessons } from './brain.js';
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
 import { fireStep, stormStep } from './fire.js';
@@ -68,7 +68,7 @@ export const SYSTEMS = [
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
-  ['memory', (sim, m) => ({ sim, m: readList(backfill(unread(dryTests(m)))) })],
+  ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(m))))) })],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],

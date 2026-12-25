@@ -1,29 +1,29 @@
 {
-  "at": 1798180040908,
-  "x": 9.1,
-  "z": 5.2,
-  "yaw": 1.05,
-  "near": "the berry bush",
+  "at": 1798187124293,
+  "x": -3.5,
+  "z": 4.8,
+  "yaw": 1.21,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "A large, dark green bush with pointed leaves fills most of the view and stands taller than you. Red berries hang along its lower left side, and two purple berries sit near its top. A small round green tree grows on the top of the bush, and grey rocks sit off to the left under a dark blue sky.",
-    "to your right": "A tall tree with a leafy crown stands on the left, next to several slender trees with pale trunks. Dark green pine trees stand on the hill behind them. On the right edge, a pond with grey rocks along its bank shows through the grass, and red and pink flowers grow in the grass up front.",
-    "behind you": "Behind you, a tall dark green pine stands on the left, and a long, low building with a red and white striped roof sits in the middle distance. The ground in front is covered with white daisies and orange-red poppies, with patches of purple flowers farther back. A grassy green mound rises on the right, and a stack of grey stones sits near it.",
-    "to your left": "A big grassy green mound fills the middle of the view, with a small cluster of dark trees behind it. White daisies with yellow centres stand in the foreground. A purple shape sits at the left edge beside a stack of grey stones, and a red berry bush shows at the right edge.",
-    "above": "This is a view from high above, with you as the small frog and the round blue pond at the top right. A pale blue stream winds down the left side, and a large round green mound with a swirled top sits near the centre right. A building with a red and white striped awning is at the upper left, and a small brown square shape sits lower left among many small dots of trees and bushes."
+    "ahead": "A tall dark green cone-shaped pine with a brown trunk stands in the middle of the picture, with a few smaller pines behind it. Yellow flowers grow in a patch on the grassy ground, with pink flowers to the right. The sky is pale and cloudless, and tall grass blades fill the bottom edge.",
+    "to your right": "A large grey boulder sits on the left, with a smaller dark grey stone beside it. Round green bushes dotted with yellow flowers are in the middle, and a stack of orange-brown logs lies at the right. A dark disc-shaped object floats near the right edge, and pale-trunked trees stand in the background.",
+    "behind you": "A round brown clay bowl with water in it sits in the foreground, surrounded by white daisies. Behind it are a brown face-shaped mound, a wooden shelter with a dark roof, and a long pale building with a glass wall and a blue canopy on the right. A large brown clay pot is cut off at the right edge.",
+    "to your left": "A wide brown clay bowl sits at the left edge, and a golden ring stands on a short post in the centre. In the distance is a green mound with a stone wall beside it, and a building with a sign reading \"NET CAFE\" and a blue awning on the left. Tall trees and bushes fill the background under a pale sky.",
+    "above": "This is a view from high above, where the island looks like a round green disc. A square fenced area with a red-and-white striped edge sits at the upper left, and a round blue pond with pale lily pads is at the upper right. A light blue stream curves along the left edge, and a sandy beige strip runs along the right edge. Many small grey stones and dark round bushes are scattered over the grass."
   },
   "made": [
     {
       "id": "cmy1feug8",
       "kind": "own",
       "name": "clay drum",
-      "text": "A reddish-brown clay bowl with a gold band near its rim sits in the front centre. Orange poppies, pink flowers, and yellow flowers grow around it, and a few grey st"
+      "text": "A brown clay bowl with a gold band sits in the centre, with orange poppies, yellow flowers, and pink flowers growing around it. A brown face-shaped mound and a wooden shelf holding small items stand behind them. A golden ring on a post is at the left ed"
     },
     {
       "id": "cmy1kxdob",
       "kind": "own",
       "name": "clay drum",
-      "text": "A reddish-brown clay bowl with a gold band near its rim sits in the front centre. Orange poppies, pink flowers, and yellow flowers grow around it, and a few grey st"
+      "text": "A brown clay bowl with a gold band sits in the centre, with orange poppies, yellow flowers, and pink flowers growing around it. A brown face-shaped mound and a wooden shelf holding small items stand behind them. A golden ring on a post is at the left ed"
     }
   ]
 }
