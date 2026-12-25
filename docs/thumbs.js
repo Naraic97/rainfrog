@@ -2,7 +2,7 @@
 let THREE, buildModel, isNamed, BODY, quillBody, heronBody, bodyOf, lumpOf;
 // the drawing tools come only when the first picture is asked for
 const tools = async () => {
-  const [t, shapes, hand, folk, portrait, creations, heron] = await Promise.all([import('three'), import('./shapes.js?v=20261221zzzzzzzzzp'), import('./handmade.js?v=20261221zzzzzzzzzp'), import('./folk.js?v=20261221zzzzzzzzzp'), import('./portrait.js?v=20261221zzzzzzzzzp'), import('./creations.js?v=20261221zzzzzzzzzp'), import('./heron.js?v=20261221zzzzzzzzzp')]);
+  const [t, shapes, hand, folk, portrait, creations, heron] = await Promise.all([import('three'), import('./shapes.js?v=20261221zzzzzzzzzq'), import('./handmade.js?v=20261221zzzzzzzzzq'), import('./folk.js?v=20261221zzzzzzzzzq'), import('./portrait.js?v=20261221zzzzzzzzzq'), import('./creations.js?v=20261221zzzzzzzzzq'), import('./heron.js?v=20261221zzzzzzzzzq')]);
   THREE = t; ({ buildModel } = shapes); ({ isNamed } = hand); ({ BODY } = folk); ({ quillBody } = portrait); ({ heronBody } = heron); ({ bodyOf, lumpOf } = creations);
 };
 const W = 300, H = 216, made = new Map(), queue = []; let R = null, stage = null, cam = null, busy = false, broken = false;
