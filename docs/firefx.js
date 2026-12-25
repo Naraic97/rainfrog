@@ -1,7 +1,7 @@
 // Fire as it looks: flames that lean and lick, sparks, smoke, a red glow when it dies down, black ground after. Also the light of it, his breath on a cold day,
 // and the sky when there is a real storm. Only drawing. The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzu';
-import { treeById } from './trees.js?v=20261221zzzzzzzzu';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzv';
+import { treeById } from './trees.js?v=20261221zzzzzzzzv';
 export function makeFireFx(THREE, scene) {
   const flameG = new THREE.ConeGeometry(0.16, 0.7, 7, 4, true); flameG.translate(0, 0.35, 0);
   const vs = 'varying float h; uniform float t; uniform float k; void main(){ h = uv.y; vec3 p = position; float s = h * h; p.x += (sin(t * 6.0 + k + h * 5.0) * 0.07 + sin(t * 11.0 + k * 2.0 + h * 9.0) * 0.03) * s * 2.0; p.z += cos(t * 7.3 + k * 1.7 + h * 6.0) * 0.06 * s * 2.0; p.y *= 0.86 + 0.2 * sin(t * 8.0 + k * 3.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }';
