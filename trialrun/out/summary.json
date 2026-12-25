@@ -1,18 +1,18 @@
 {
  "from": 1798183966260,
- "to": 1798572766260,
- "islandDays": 18,
- "minutes": 137,
- "steps": 6480,
+ "to": 1798615966260,
+ "islandDays": 20,
+ "minutes": 151,
+ "steps": 7200,
  "stop": null,
  "spent": {
-  "usd": 1.9917134999999984,
+  "usd": 2.202703799999997,
   "calls": {
-   "other": 1044,
-   "thought": 537
+   "other": 1134,
+   "thought": 599
   },
-  "inTok": 12925710,
-  "outTok": 1398285,
+  "inTok": 14351508,
+  "outTok": 1535106,
   "failed": 0,
   "longIn": 0
  },
@@ -23,29 +23,11 @@
    "why": "Quill wants to stay and has nowhere to shelter, and I want to see whether my hands can make a home for a friend.",
    "is": "open",
    "at": 1798217386260,
-   "seen": 1798568806260,
-   "touched": 1798568866260,
-   "shownAt": 1798569466260,
+   "seen": 1798613506260,
+   "touched": 1798613566260,
+   "shownAt": 1798613806260,
    "shown": 0,
    "steps": [
-    {
-     "at": 1798399786260,
-     "did": "if it has tightened, leave it on the stand for Quill's shelter and go to the burrow",
-     "came": "He lays the damp rawhide cap across the top of the reed bundle as a loose lid, not wrapped, and steps back. The frame stands on its three sticks with the wobble still in it, and he turns away from it toward the burrow.",
-     "with": [
-      "hide skin",
-      "reed frame on stand"
-     ]
-    },
-    {
-     "at": 1798401106260,
-     "did": "wrap the damp hide skin round the mended reed frame, so that it tightens as it dries and holds the reeds for Quill's shelter",
-     "came": "He draws the damp rawhide off its stone and wraps it round the reed bundle. It bends, but the stiff flat cap only curves partway, so the edges gap and overlap loosely over the stems.",
-     "with": [
-      "hide skin",
-      "mended reed frame"
-     ]
-    },
     {
      "at": 1798403446260,
      "did": "bind the mended reed frame with the twisted cord, to see whether it holds the reeds together for Quill's shelter, where the thin strip and…",
@@ -268,10 +250,28 @@
       "dried rawhide cap",
       "reed-tapped rain drum"
      ]
+    },
+    {
+     "at": 1798608466260,
+     "did": "I mean to hang Quill's stone charm from the end of the stick frame on the ledge, to see how the cord holds it, how far it swings, and…",
+     "came": "Quill sets the leaning stick frame up on the earth ledge, wedging its heavy damp side against the wall, and loops Quill's stone charm cord over the lashed top corner, where the reed strips hold it.",
+     "with": [
+      "stone charm",
+      "stick frame"
+     ]
+    },
+    {
+     "at": 1798613506260,
+     "did": "I mean to slide the smooth flat stone under the short foot of the stick frame on the ledge, to see whether the frame stands level and the…",
+     "came": "He wound stick frame round his wrenched leg. It was firmer, though it could still turn.",
+     "with": [
+      "a smooth flat stone",
+      "stick frame"
+     ]
     }
    ],
    "lacks": [],
-   "count": 46
+   "count": 48
   },
   {
    "id": "k2",
@@ -279,41 +279,11 @@
    "why": "Quill wants to stay, and I want to see whether my hands can make a home for a friend.",
    "is": "open",
    "at": 1798260226260,
-   "seen": 1798562806260,
-   "touched": 1798562866260,
-   "shownAt": 1798571626260,
-   "shown": 1,
+   "seen": 1798613506260,
+   "touched": 1798613566260,
+   "shownAt": 1798613806260,
+   "shown": 0,
    "steps": [
-    {
-     "at": 1798399786260,
-     "did": "if it has tightened, leave it on the stand for Quill's shelter and go to the burrow",
-     "came": "He lays the damp rawhide cap across the top of the reed bundle as a loose lid, not wrapped, and steps back. The frame stands on its three sticks with the wobble still in it, and he turns away from it toward the burrow.",
-     "with": [
-      "hide skin",
-      "reed frame on stand"
-     ]
-    },
-    {
-     "at": 1798401106260,
-     "did": "wrap the damp hide skin round the mended reed frame, so that it tightens as it dries and holds the reeds for Quill's shelter",
-     "came": "He draws the damp rawhide off its stone and wraps it round the reed bundle. It bends, but the stiff flat cap only curves partway, so the edges gap and overlap loosely over the stems.",
-     "with": [
-      "hide skin",
-      "mended reed frame"
-     ]
-    },
-    {
-     "at": 1798403446260,
-     "did": "bind the mended reed frame with the twisted cord, to see whether it holds the reeds together for Quill's shelter, where the thin strip and…",
-     "came": "He draws the dry cord round the reed bundle where it is lashed to the stand, winding it tight and tying it off on itself.",
-     "made": [
-      "cord-bound reed bundle"
-     ],
-     "with": [
-      "a twisted cord",
-      "mended reed frame"
-     ]
-    },
     {
      "at": 1798407346260,
      "did": "I will see whether the cord-bound reed bundle stands upright on the lashed stick stand, which is what Quill's shelter needs first.",
@@ -527,10 +497,36 @@
       "stick frame",
       "grass bundle bound with strip"
      ]
+    },
+    {
+     "at": 1798588846260,
+     "did": "I want to see whether bramble thatch that is frozen in the snow will go soft once it has warmed in the dry burrow, so I can judge whether…",
+     "came": "Quill pressed the frozen bramble thatch against his belly and held it in the dry burrow. The ice stayed white on the outward thorns, with only a thin wet sheen where his fur touched, and the stems stayed stiff and did…",
+     "with": [
+      "bramble thatch"
+     ]
+    },
+    {
+     "at": 1798608466260,
+     "did": "I mean to hang Quill's stone charm from the end of the stick frame on the ledge, to see how the cord holds it, how far it swings, and…",
+     "came": "Quill sets the leaning stick frame up on the earth ledge, wedging its heavy damp side against the wall, and loops Quill's stone charm cord over the lashed top corner, where the reed strips hold it.",
+     "with": [
+      "stone charm",
+      "stick frame"
+     ]
+    },
+    {
+     "at": 1798613506260,
+     "did": "I mean to slide the smooth flat stone under the short foot of the stick frame on the ledge, to see whether the frame stands level and the…",
+     "came": "He wound stick frame round his wrenched leg. It was firmer, though it could still turn.",
+     "with": [
+      "a smooth flat stone",
+      "stick frame"
+     ]
     }
    ],
    "lacks": [],
-   "count": 38,
+   "count": 41,
    "fit": {
     "at": 1798558906260,
     "text": "Something you read since has to do with it: Aesop's Fables, by Aesop: Slow and steady wins the race, and a cold body warms better in a dry, sheltered place than by trying harder out in the weather."
@@ -539,11 +535,10 @@
  ],
  "faults": {},
  "health": {
-  "day": "2026-12-29",
+  "day": "2026-12-30",
   "counts": {
-   "mind": 171,
-   "quill": 125,
-   "folk": 10
+   "mind": 77,
+   "quill": 38
   },
   "errors": {
    "art": {
