@@ -3,7 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzi';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzj';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
