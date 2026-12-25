@@ -1,7 +1,7 @@
 // The small live things: what is at the bug patch, and what has turned up somewhere else for a while. They are only
 // drawn here; what there is and where, which one he hunts and whether the snap lands comes from life.js (bugsAt, bugsOut, huntAt). When he hunts, the one he is after drifts in, or climbs a
 // stem, to where his tongue will reach, and is gone if it is caught.
-import { FLIES, BUGS, PLACES, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzx';
+import { FLIES, BUGS, PLACES, standAt, flyAt, crawlAt } from './life.js?v=20261221zzzzzzzzx';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzx';
 
 const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -84,13 +84,17 @@ export function makeFlies(THREE, scene) {
       }
   };
   }
-  const patch = some(), roam = some();
+  const patch = some(), roam = some(), log = some(), wood = some();
+  // beside the old log, clear of it, and in the leaves of the wood
+  const BY_LOG = { ...standAt('log'), k: 0.4 }, IN_WOOD = { x: PLACES.wood.x, z: PLACES.wood.z, k: 0.8 };
   return {
     // now in ms, t in seconds of animation, p the frog's pose, frog the model
     update(now, t, p, frog) {
       const hunt = p.use === 'feed' ? p.hunt : null, ok = (k) => (BUGS[k] ? k : 'flies'), b = p.roam ? { kind: ok(p.bugs), x: p.roam.x, z: p.roam.z } : p.bugsOut;
       patch(now, t, frog, ok(hunt && !p.roam ? p.bugs : p.patch), PLACES.bugpatch, p.roam ? null : hunt);
       roam(now, t, frog, b ? ok(b.kind) : null, b, p.roam ? hunt : null);
+      const by = (q) => Math.hypot(p.x - q.x, p.z - q.z) < 16; // these are too small to be seen from any further
+      log(now, t, frog, by(BY_LOG) ? 'woodlice' : null, BY_LOG, null); wood(now, t, frog, by(IN_WOOD) ? 'beetles' : null, IN_WOOD, null);
     },
   };
 }
