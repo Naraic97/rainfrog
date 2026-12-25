@@ -6022,3 +6022,21 @@ test('a thought keeps where it was had and the note it answered, so the cafe roo
   assert.deepEqual(F.noteAgain(m, T0), [], 'it is there already'); assert.match(F.noteAgain({ ...m, thoughts: [t1, ...later] }, T0)[0], /Its own words were: “Are you ever going to make a roof for the cafe/);
   assert.deepEqual(F.noteAgain({ ...m, thoughts: [t1, ...later.map((t) => ({ ...t, text: 'The pond is quiet.' }))] }, T0), []);
 });
+test('what each kind of asking uses is kept by day; small moments ask for little working out; a found thing drawn once is not drawn again', async () => {
+  const T0 = Date.parse("2026-12-25T12:00:00Z"), T = await import("./src/tokens.js"), today = new Date().toISOString().slice(0, 10), sent = [], real = globalThis.fetch;
+  const says = async (u, o) => { sent.push(JSON.parse(o.body)); const b = JSON.stringify({ content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: 'hello' }], usage: { input_tokens: 100, output_tokens: 40 }, stop_reason: sent.length > 2 ? 'max_tokens' : 'end_turn' }); return { ok: true, status: 200, text: async () => b }; };
+  const E = { ANTHROPIC_API_KEY: 'x', CLAUDE_FAST_MODEL: 'claude-haiku-5-5' };
+  brain.loadHealth({ day: today, counts: {}, tokens: { '2020-01-01': { 'dream|m': { n: 1, i: 1, o: 1, c: 0 } } } });
+  await brain.ask('s', 'u', E, says, { job: 'radio', effort: 'low' }); await brain.ask('s', 'u', E, says, { job: 'thought' }); await brain.ask('s', 'u', E, says, { job: 'thought' });
+  assert.deepEqual(sent.map((b) => b.output_config), [{ effort: 'low' }, undefined, undefined]);
+  const kept = brain.healthSnapshot(); assert.deepEqual(kept.tokens[today], { 'radio|claude-haiku-5-5': { n: 1, i: 100, o: 40, c: 0 }, 'thought|claude-haiku-5-5': { n: 2, i: 200, o: 80, c: 1 } }); assert.equal(kept.counts.mind, 3, 'the daily limits count as they did'); assert.ok(kept.tokens['2020-01-01']);
+  brain.loadHealth(kept); assert.equal(brain.healthSnapshot().tokens[today]['thought|claude-haiku-5-5'].n, 2, 'and it lasts');
+  const H = { tokens: {} }; for (let i = 10; i < 30; i++) T.noteTokens(H, 'a', 'm', { input_tokens: 1 }, null, `2026-12-${i}`); assert.equal(Object.keys(H.tokens).length, T.KEEP_DAYS); assert.ok(H.tokens['2026-12-29']);
+  assert.deepEqual(T.effortFor('low', 'claude-haiku-4-5'), {});
+  // the same find again
+  const model = { v: 3, parts: [{ shape: 'sphere', size: [1, 1, 1], pos: [0, 0.5, 0], rot: [0, 0, 0], color: '#888888' }] }, one = { id: 'w1', name: 'a grobbly fennet', note: 'Dark, and ribbed.', at: 1, model }, two = { id: 'w2', name: 'a grobbly fennet', note: 'Dark, and ribbed.', at: 2 }, m = { ...brain.emptyMind(T0), out: [one, two] };
+  const W = await import('./src/workshop.js'); sent.length = 0;
+  const done = await W.handThingStep(m, T0, E, says); assert.deepEqual(done.out[1].model, model); assert.notEqual(done.out[1].model, model); assert.equal(sent.length, 0);
+  for (const other of [{ ...two, note: 'Pale, and split down one side.' }, { ...two, made: true }, { ...two, note: '' }, { ...two, done: [{ now: 'cracked across' }] }]) assert.equal(T.drawnBefore({ ...m, out: [one, other] }, other, 3), null);
+  assert.equal(globalThis.fetch, real);
+});
