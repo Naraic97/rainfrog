@@ -6,6 +6,7 @@ import { SHELF, bookOf, titled } from '../../engine/books.mjs';
 import { bookIn, unread } from './present.js';
 import { conditionOf } from './weathering.js';
 const H = 3600_000, MIN = 60_000, STRETCH = 8 * MIN;
+const LONG = 3, REST = 20 * MIN; // from this many pieces it was a long read, and how long he leaves the nook alone after as much as he can take
 export const MOST = 6; // pieces at one sitting, the first one with them: about three quarters of an hour
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), low = (s) => String(s || '').toLowerCase();
 
@@ -60,6 +61,9 @@ export function bookStep(sim, m, now) {
   { const at = seat(sim); if (at && now >= at.seg.start && now < at.seg.end) for (const b of [...(m.pack || []), ...shed(m).filter((i) => i.where === 'carried')].map(bookIn).filter(Boolean)) m = shelve(m, b.id, now); } // he has brought them, and stands them on the bookcase as he sits down
   const L = m.pendingLookup, asked = L && now - L.at < 3 * H && /^\s*library\s*:/i.test(L.topic || '') ? titled(L.topic) : null; let q = sim.queue || [];
   if (asked && q[0] && q[0].a === 'use' && q[0].place === 'cafe') { q = [{ a: 'use', place: 'nook' }, ...q.slice(1).filter((s) => !nook(s))]; sim = { ...sim, queue: q }; } // a book is read in the nook, and not off the screen
+  // going to the nook while he is sitting in it is the same visit, and not another one after it. How long he has sat is kept, so that getting up and straight down again does not begin a new count
+  { const at = seat(sim), b = m.browsing; if (at && b && b.actStart === at.act.start && !(m.sat && m.sat.end === at.seg.end && m.sat.n === (b.pieces || 1))) m = { ...m, sat: { end: at.seg.end, n: b.pieces || 1 } };
+    const full = m.sat && m.sat.n >= MOST && now - m.sat.end < REST; if ((at && !asked) || full) { let k = 0; while (nook(q[k])) k++; if (k) { q = q.slice(k); sim = { ...sim, queue: q }; } } }
   const s = seat(sim), sits = s && s.act.segs[0].k !== undefined && !(m.browsing && m.browsing.actStart === s.act.start) && now < s.seg.end; if (!sits && !nook(q[0])) return { sim, m };
   const want = asked || wanted(m, now) || unread(m); if (!want || atHand(m, want.id)) return { sim, m };
   const lies = (m.out || []).find(isIt(want.id)), p = life.pose(sim, now), W = life.PLACES.workshop, at = lies ? life.reachFor(lies, p) : { x: W.x, z: W.z }; if (life.ashore(p) !== life.ashore(at)) return { sim, m };
@@ -97,12 +101,16 @@ export async function readEnd(sim, m, now, env, ask, addLesson) {
   const stays = eager && here && !b.book.peek && n < MOST && atHand(m, b.book.id) && easy(sim, m), took = [...add, wonder ? `Wants to know: ${wonder}` : ''].filter(Boolean).join(' / ');
   const next = { ...m, reading: { ...m.reading, [b.book.id]: { ...old, soFar: b.book.peek ? old.soFar || null : soFar, kept: [...kept, ...add].slice(-14), wonder: wonder || old.wonder || null, eager } }, lessons: add.reduce((L, x) => addLesson(L, { at: now, by: 'page', text: `${b.book.title}: ${x}` }), m.lessons),
     browsing: { ...b, noted: now, tookAt: b.tookAt || now, pieces: n, ...(stays ? { turn: true } : {}) }, ...(took ? { events: [...(m.events || []), { t: now, kind: 'learned', label: `took from “${b.title}”`, text: took }].slice(-400) } : {}) };
-  if (!stays) return { sim, m: next };
+  if (!stays) return { sim, m: here && n >= LONG ? { ...next, bookShut: now } : next }; // after a long read he looks up and thinks what he will do now
   const end = s.seg.end + STRETCH, seg = { ...s.seg, end, planned: (s.seg.planned || STRETCH) + STRETCH };
   return { sim: { ...sim, act: { ...s.act, end, segs: [...s.act.segs.slice(0, -1), seg] } }, m: next };
 }
 
 // ---- what he knows of his books when he thinks ----
+// he has closed the book after a long read, and has not thought since. If a thought failed it is not tried over and over
+export const justShut = (m, now = m.bookShut) => !!m.bookShut && now - m.bookShut < 30 * MIN && (((m.thoughts || []).at(-1) || {}).at || 0) < m.bookShut && !(m.lastError && m.lastError.at > m.bookShut);
+// a new sitting so soon after the last one goes on with its count
+export const satBefore = (m, start) => (m.sat && start >= m.sat.end - 1000 && start - m.sat.end < REST ? m.sat.n : 0);
 export function shelfLines(m, spines) {
   const R = m.reading || {}, open = Object.entries(R).filter(([, r]) => r && r.title).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)), eye = spines.filter((b) => !R[b.id]);
   const state = (r) => (r.done ? 'read to the end' : r.far ? `${r.far}% read` : 'not finished'), out = [];
@@ -110,6 +118,7 @@ export function shelfLines(m, spines) {
   if (own.length) out.push(`Books of your own: ${own.map(([b, c]) => `"${b.title}", ${b.kind || `by ${b.by}`} (${R[b.id] ? state(R[b.id]) : 'not opened yet'}; ${c})`).join('; ')}. You read them where you read any book, in the nook, and what stands on the bookcase is there whenever you want it. One that lies somewhere else you go and get first.`);
   out.push(`On the bookcase in the reading nook at the cafe (use nook)${eye.length ? `, at your eye level: ${eye.map((b) => `"${b.title}"`).join(', ')}` : ''}. ${open.length ? `You have opened: ${open.slice(0, 12).map(([, r]) => `"${r.title}" (${state(r)})`).join(', ')}. A book goes on from where you stopped. ` : 'You have never opened one of them. '}Which one you take down is up to you: say in your thought which you want to read, and sit in the nook. You can stay with it for as long as it holds you. To find the part of a book about one thing, without losing your place in it, LOOK UP library: its title: and the thing.`);
   const [id, r] = open.find(([, x]) => x.soFar && !x.done) || [];
+  if (justShut(m) && m.browsing) out.push(`You are just closing "${(m.browsing.book || m.browsing).title}", after about ${Math.round((m.browsing.pieces || 1) * 8 / 5) * 5} minutes with it. Your place in it is kept.`);
   if (id) out.push(`"${r.title}", as far as you have read: ${r.soFar}${(r.kept || []).length ? `\nWhat you kept from it:\n${r.kept.slice(-5).map((x) => `- ${x}`).join('\n')}` : ''}${r.eager ? '\nYou wanted to read on when you put it down.' : ''}`);
   return out;
 }

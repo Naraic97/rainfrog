@@ -77,7 +77,7 @@ import { OWN_REV } from './spend.js';
 import * as tar from './tar.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
-import { wanted, shelve, shelfLines, atHand, bookTrip } from './bookshelf.js';
+import { wanted, shelve, shelfLines, atHand, bookTrip, justShut, satBefore } from './bookshelf.js';
 import { campLines } from './quillcamp.js';
 import * as crossing from './crossing.js';
 import * as minerals from './minerals.js';
@@ -506,6 +506,7 @@ export function shouldThink(sim, m, now, cfg) {
   if (life.pose(sim, now).sleeping) return false;
   // a note left for it is worth reacting to soon, even in the middle of a plan
   if (unseen(m).length && now >= (m.nextGiftThinkAt || 0)) return true;
+  if (justShut(m, now)) return true; // he looks up from a long read, and thinks what he will do now
   if (heron.alarmed(m, now)) return true; // something that big, that near, is thought about before anything else
   // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
   if (now < m.nextThinkAt) {
@@ -1201,7 +1202,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     const seen = await seeUrl(page.thumb, 'web', env, fetchFn, page.title);
     if (seen) { page.seen = seen; m = { ...m, sawAt: now }; }
   }
-  const browsing = { ...(turn ? { pieces: (m.browsing.pieces || 1) + 1 } : {}), ...(before.length ? { before } : {}), actStart: act.start, at: now, topic, ...(isRead ? { reading: true } : {}), ...page };
+  const sat = isRead && !turn ? satBefore(m, act.start) : 0, browsing = { ...(turn ? { pieces: (m.browsing.pieces || 1) + 1 } : sat ? { pieces: sat + 1 } : {}), ...(before.length ? { before } : {}), actStart: act.start, at: now, topic, ...(isRead ? { reading: true } : {}), ...page };
   const browsed = [...(m.browsed || []), { at: now, topic, title: page.title, ...(page.article ? { part: page.article.part } : page.book ? { part: page.book.next } : {}), extract: mind.readable(page.extract, 2500) }].slice(-20);
   // looking something up is practice at whatever interest it is about
   const learned = skillsOf(sim, m).filter((k) => life.mentions(`${topic} ${page.title || ''}`, k.name) || (!fresh && fromInterest && life.interestKey(fromInterest) === k.key)).map((k) => k.key);
