@@ -4,6 +4,7 @@
 import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
+import { rowOf } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { nearWater, heightAt, STREAM } from '../../docs/terrain.js';
@@ -67,6 +68,7 @@ import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
+import { snowLines, snowPublic, marksPublic } from './snow.js';
 import { folkLines, owlLines, folkPublic } from './folk.js';
 import { missedLines } from './friends.js';
 import { companyLines } from './company.js';
@@ -646,6 +648,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${stockOf(m).map((x) => `${MATERIALS[x.id].label}${x.from.length ? ` (${x.from.join('; ')}, and no more than that)` : ''}`).join(', ')}. What goes into a thing is gone from what you have. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
   if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.fetch ? m.pendingTry.spot : m.pendingTry.tree ? 'a tree' : m.pendingTry.spot ? m.pendingTry.spot : placeName(m.pendingTry.place)}${m.pendingTry.fetch ? ',' : ''} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
+  for (const l of snowLines(sim, m, now)) parts.push(l);
   for (const l of wildLines(sim, m, now)) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
   for (const l of [...foundLines(m), ...shoreLines(sim, m, now), ...lookLines(m, now)]) parts.push(l);
@@ -2113,7 +2116,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
 
 // what the page and the wake can read
 // the things Quill keeps lie in a row by his nest
-const quillKeeps = (m) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), a = Math.atan2(-d.x, -d.z); return q.things.slice(-7).map((t, i) => ({ id: `q${i}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, x: Math.round((d.x + Math.sin(a + 0.75 + i * 0.3) * 1.55) * 100) / 100, z: Math.round((d.z + Math.cos(a + 0.75 + i * 0.3) * 1.55) * 100) / 100 })); };
+const quillKeeps = (m, now) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), D = q.doing, inMouth = (t) => D && D.kind === 'fetch' && D.thing && t.old && D.thing.name === t.name && life.fetchBack(D, now); let i = 0; return q.things.slice(-7).filter((t) => !inMouth(t)).map((t, n) => ({ id: `q${n}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, ...(t.old ? { x: t.x, z: t.z } : rowOf(d, i++)) })); };
 export function publicState(sim, m, now) {
   return {
     now,
@@ -2138,7 +2141,7 @@ export function publicState(sim, m, now) {
     pack: (m.pack || []).slice(-roomOf(m)).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), ...(p.asm ? { joins: pieces.joinsPublic(p), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: madeOf(p) || undefined, now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text, feel: weathering.feelOf(p) })),
     tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, scenes: scenesPublic(m), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), nettles: nettlesUp(m.nettleCuts, now), litter: leaves.leafPublic(m), room: roomOf(m), reeds: reeds.reedsUp(m.reedCuts, now), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up ? { up: p.up } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: madeOf(p) || undefined, seen: p.seen ? p.seen.text : null })),
+    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up ? { up: p.up } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: madeOf(p) || undefined, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),
@@ -2150,7 +2153,7 @@ export function publicState(sim, m, now) {
       return { id: `item${e.t}`, at: e.t, item: true, text: `${mm[1]}, left ${mm[2] === 'in your pack' ? 'in his pack' : 'on the offer table'}${it.note ? `: ${it.note}` : ''}`, seenAt: e.t, reaction: null };
     })].sort((a, b) => a.at - b.at),
     name: m.name || null,
-    weather: m.weather || null,
+    weather: m.weather || null, snow: snowPublic(m), marks: marksPublic(m),
     creations: (m.creations || []).slice(-30).map((c) => thatch.view(mudwork.view(drums.view(c)))),
     interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), projects: projects.projectsPublic(m, now),
     skills: skillsOf(sim, m),

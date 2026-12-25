@@ -6,6 +6,7 @@ const PULLS = /\b(?:pull|peel|strip|lift|tug|prise|scratch|tear|push|nose|root)\
 export function jobOf(D, now) {
   if (!D || !(now >= D.start && now < D.end) || D.mode === 'sleep') return null; const s = String(D.text || '');
   if (D.kind === 'own' || D.kind === 'errand') return PULLS.test(s) ? 'bark' : /\b(leaves|leaf|moss|grass|litter|bedding)\b/i.test(s) && /\b(fetch|bring|drag|carry|gather|pile|stuff|line)\w*\b/i.test(s) ? 'haul' : /\b(dig|scrape|hole|hollow)\w*\b/i.test(s) ? 'dig' : /\b(beetles?|slugs?|worms?|eat|snails?)\b/i.test(s) ? 'eat' : /\b(watch|listen|wait|sit)\w*\b/i.test(s) ? 'watch' : 'root';
+  if (D.kind === 'fetch') return now < D.start + (D.end - D.start) * 0.45 ? 'root' : D.load === 'thing' ? 'bring' : 'carry';
   return JOB[D.kind] || null;
 }
 // how he goes to and fro over it: with leaves he walks out for a mouthful and back again with it. Everybody sees him at the same place, since it goes by the clock
@@ -22,6 +23,7 @@ export function pose(job, t, far = 0) {
     case 'build': { const c = (t % 6) / 6, push = smooth(Math.sin(c * Math.PI * 2)); P.pitch = 0.1 + 0.18 * push; P.arms = [-1.5 - push * 0.5, -1.5 - push * 0.5]; P.prop = c < 0.5 ? 'twig' : null; P.roll = c > 0.55 ? Math.sin(t * 6) * 0.06 : 0; P.hy = Math.sin(t * 1.1) * 0.2; break; }
     case 'froth': P.hy = 1.05 + Math.sin(t * 5) * 0.14; P.hx = -0.1 + Math.sin(t * 5 + 1) * 0.12; P.roll = 0.12; P.open = 0.45 + 0.3 * Math.sin(t * 10); P.prop = 'froth'; break; // head right round, licking it on to his own back
     case 'sort': { const c = (t % 5) / 5; P.pitch = 0.2; P.hx = 0.2; P.hy = c < 0.5 ? -0.35 : 0.35; P.arms = [c < 0.5 ? -1.4 + hump(c * 2) * 0.5 : -0.5, c >= 0.5 ? -1.4 + hump(c * 2 - 1) * 0.5 : -0.5]; break; }
+    case 'carry': P.prop = 'leaves'; P.hx = 0.04 + Math.sin(t * 6) * 0.03; P.pitch = 0.06; break;
     case 'bring': P.prop = 'thing'; P.hx = 0.02; P.pitch = 0.02; break;
     case 'paddle': P.arms = [-1.4 + Math.sin(t * 8) * 0.9, -1.4 - Math.sin(t * 8) * 0.9]; P.hx = -0.35; P.up = Math.sin(t * 2.2) * 0.02 - 0.2; P.roll = Math.sin(t * 4) * 0.06; break;
     case 'watch': P.hy = Math.sin(Math.floor(t / 4) * 12.9) * 0.5; P.hx = -0.03; P.sniff = 0.3; break; // still, with only his head going round

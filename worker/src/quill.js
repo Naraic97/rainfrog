@@ -6,6 +6,7 @@ import { DEEDS, choices, begin, didLines, coldNose, longWalk } from './quillife.
 import { readIdea, homeLine } from './quillhome.js';
 import { countedLine } from './counts.js';
 import { ownLine, doText, sleepText, moveText, talkLines, TOLD, heardOf, meeting, campPublic } from './quillcamp.js';
+import { nestPublic } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from './brain.js';
@@ -315,7 +316,7 @@ export function quillPublic(m, now) {
   return {
     quill: {
       name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), shelf: (q.shelf || []).length, things: (q.things || []).slice(-8).map((t) => ({ name: t.name, note: t.note })), read: (q.read || []).slice(-3).map((r) => ({ at: r.at, title: r.title })), journal: (q.journal || []).slice(-3).map((j) => ({ at: j.at, text: j.text })), plan: q.plan ? q.plan.text : null, stay: q.stay ? q.stay.state : null, home: life.quillLives(q), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
-      doing: q.doing || null, did: (q.did || []).slice(-10), den: q.den || 1, built: (q.built || []).map((b) => ({ kind: b.kind, use: b.use, side: b.side, n: b.n, how: b.how, at: b.at })), denAt: life.quillDen(1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null), fat: Math.round(q.fat ?? 45), ...campPublic(q),
+      doing: q.doing || null, did: (q.did || []).slice(-10), den: q.den || 1, built: (q.built || []).map((b) => ({ kind: b.kind, use: b.use, side: b.side, n: b.n, how: b.how, at: b.at })), denAt: life.quillDen(1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null), fat: Math.round(q.fat ?? 45), ...campPublic(q), ...nestPublic(q),
       trip: q.trip && tripPhase(q.trip, now) && now - q.trip.at > 28 * 60_000 ? { good: !!q.trip.good } : null,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337, { home: homeOf(m), doing: q.doing }).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },
@@ -417,7 +418,7 @@ export function quillHomeStep(m, now) {
   if (home && q.stay && q.stay.state === 'settled' && q.stay.home && q.stay.home.id === home.id) return m;
   if (home && q.bond >= 20 && (!q.stay || q.stay.state !== 'settled' || !(m.creations || []).some((c) => c.id === q.stay.home.id))) {
     const stay = { state: 'settled', at: now, home: { id: home.id, x: home.x, z: home.z, name: home.name || 'his home' } };
-    return { ...m, quill: { ...q, stay, ...(q.camp ? { camp: { ...q.camp, home: null } } : {}) }, events: [...m.events, { t: now, kind: 'talk', label: `${q.name} moved into ${stay.home.name}`, text: null }].slice(-KEEP_EVENTS) };
+    return { ...m, quill: { ...q, stay, ...(q.camp ? { camp: { ...q.camp, home: null } } : {}), ...(q.nest ? { nest: null, den: 1, built: [] } : {}) }, events: [...m.events, { t: now, kind: 'talk', label: `${q.name} moved into ${stay.home.name}`, text: null }].slice(-KEEP_EVENTS) };
   }
   if (!home && q.stay && q.stay.state === 'settled') return { ...m, quill: { ...q, stay: { state: 'asked', at: q.stay.at } }, events: [...m.events, { t: now, kind: 'talk', label: `${q.name}'s home is gone, and he is out looking for a place again`, text: null }].slice(-KEEP_EVENTS) };
   return m;

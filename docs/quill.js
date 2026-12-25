@@ -2,11 +2,11 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzq';
-import { standAt } from './stance.js?v=20261221zzzzzzzzzq';
-import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzq';
-import { makeDen } from './den.js?v=20261221zzzzzzzzzq';
-import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzq';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzs';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzs';
+import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzs';
+import { makeDen } from './den.js?v=20261221zzzzzzzzzs';
+import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzs';
 
 const SPEED = 1.5, BODY = 0.34; // his pace, and how near a wall his middle can come
 
@@ -151,12 +151,12 @@ export function makeQuill(THREE, scene, life) {
     g.rotation.z = Math.sin(phase) * 0.07 * walkK;
     g.rotation.x = curl * 0.35 + (q.mode === 'forage' && !moving ? 0.28 + Math.sin(t * 1.5) * 0.06 : 0) + (q.mode === 'sniff' && !moving ? Math.sin(t * 3) * 0.05 : 0);
     // what he is busy with, and getting up
-    const busy = job && (!moving || job === 'haul' || job === 'bring') && !withFrog ? pose(job, t) : null, up2 = wake >= 0 && wake < 1 && !moving ? waking(wake) : null, B0 = busy || up2 || {}, A = B0.arms || [0, 0], k7 = ez(9);
+    const busy = job && (!moving || job === 'haul' || job === 'bring' || job === 'carry') && !withFrog ? (D.kind === 'fetch' && !moving && job !== 'root' ? { ...pose('sort', t), prop: job === 'bring' ? 'thing' : 'leaves' } : pose(job, t)) : null, up2 = wake >= 0 && wake < 1 && !moving ? waking(wake) : null, B0 = busy || up2 || {}, A = B0.arms || [0, 0], k7 = ez(9);
     cur.pitch += ((B0.pitch || 0) - cur.pitch) * k7; cur.roll += ((B0.roll || 0) - cur.roll) * k7; cur.up += ((B0.up || 0) - cur.up) * k7; cur.hx += ((B0.hx || 0) - cur.hx) * k7; cur.hy += ((B0.hy || 0) - cur.hy) * k7; cur.a0 += (A[0] - cur.a0) * ez(16); cur.a1 += (A[1] - cur.a1) * ez(16); if (withFrog && o.frogYawns && !yawned && t - yawnT > 40) yawnT = t; yawned = !!o.frogYawns; const caught = Math.sin(Math.PI * Math.min(1, Math.max(0, (t - yawnT - 2.6) / 2.4))); // a yawn goes from the one to the other
     open += (Math.max(B0.open || 0, caught) - open) * ez(16);
     if (busy) g.rotation.x = cur.pitch; else g.rotation.x += cur.pitch; g.rotation.z += cur.roll + (shiverK > 0.05 ? Math.sin(t * 51) * 0.018 * shiverK * (0.5 + 0.5 * Math.max(0, Math.sin(t * 0.8))) : 0); g.position.y += cur.up - alarm * 0.05;
     const has = !busy ? null : job === 'haul' ? (way && way.full ? 'leaves' : null) : busy.prop; for (const n in held) held[n].visible = held[n] === thing ? has === 'thing' : n === has;
-    { const th = has === 'thing' && o.den && (o.den.things || [])[0], key = th ? th.name : ''; if (key && key !== thingKey && o.build) { if (thing) bite.remove(thing); thing = null; try { thing = o.build(th); const b = new THREE.Box3().setFromObject(thing).getSize(new THREE.Vector3()), m = Math.max(b.x, b.y, b.z); if (m > 0.42) thing.scale.multiplyScalar(0.42 / m); bite.add(thing); } catch { thing = null; } thingKey = key; } if (thing) thing.visible = !!key; }
+    { const th = has === 'thing' && o.den && ((D && D.thing) || (o.den.things || [])[0]), key = th ? th.name : ''; if (key && key !== thingKey && o.build) { if (thing) bite.remove(thing); thing = null; try { thing = o.build(th); const b = new THREE.Box3().setFromObject(thing).getSize(new THREE.Vector3()), m = Math.max(b.x, b.y, b.z); if (m > 0.42) thing.scale.multiplyScalar(0.42 / m); bite.add(thing); } catch { thing = null; } thingKey = key; } if (thing) thing.visible = !!key; }
     if (busy && busy.hit && !moving) { const h = `${busy.hit.k}${busy.hit.n}`; if (h !== lastHit) { lastHit = h; if (o.hit) o.hit(busy.hit.k, { x: pos.x + Math.sin(heading) * 0.5, y: gy + (job === 'bark' ? 0.55 : 0.12), z: pos.z + Math.cos(heading) * 0.5 }, heading, gy); } }
     gape.visible = open > 0.06; gape.scale.y = 0.1 + open * 1.05;
     for (const { h, sx } of brows) { h.visible = alarm > 0.08 || calm > 0.2; h.position.y = 0.178 + 0.025 * alarm - 0.004 * calm; h.rotation.z = -sx * (0.42 * alarm - 0.1 * calm); }
@@ -184,5 +184,5 @@ export function makeQuill(THREE, scene, life) {
     const label = moving && way ? q.label : moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
-  return { update, group: root, yaw: () => heading };
+  return { update, dens: [home.group, camp.group], group: root, yaw: () => heading };
 }

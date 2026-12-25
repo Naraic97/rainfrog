@@ -1,6 +1,6 @@
 // Rain, snow and a greyer sky, drawn from the real weather that the always-on part reports.
 // Everything here is only for looking at: the weather rules that touch the frog live in life.js.
-import { air } from './breeze.js?v=20261221zzzzzzzzzq';
+import { air } from './breeze.js?v=20261221zzzzzzzzzs';
 
 const LOOK = {
   // grey: how far the sky goes grey, dark: how much the light dims, rain/snow: how heavy, fog: how thick
@@ -12,6 +12,7 @@ const LOOK = {
   rain: { grey: 0.65, dark: 0.2, rain: 1 },
   storm: { grey: 0.85, dark: 0.38, rain: 1.4 },
   snow: { grey: 0.5, dark: 0.05, snow: 1 },
+  blizzard: { grey: 0.8, dark: 0.26, snow: 1.9 }, // a storm when it is freezing
 };
 
 export function makeWeather(THREE, scene) {
@@ -28,20 +29,20 @@ export function makeWeather(THREE, scene) {
   const snowGeo = new THREE.BufferGeometry();
   snowGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
   const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.13, transparent: true, opacity: 0.9, depthWrite: false }));
+  snow.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.a *= 1.0 - smoothstep(0.22, 0.5, length(gl_PointCoord - 0.5));'); }; // soft and round, not square
   snow.frustumCulled = false;
   snow.visible = false;
   scene.add(snow);
 
   // the look for a kind of weather, eased so it does not jump when the weather changes
-  const cur = { grey: 0, dark: 0, fog: 0, snowGround: 0 };
+  const cur = { grey: 0, dark: 0, fog: 0 };
 
   function update(t, dt, center, info) {
-    const look = LOOK[info ? info.kind : 'clear'] || LOOK.clear;
+    const look = LOOK[!info ? 'clear' : info.kind === 'storm' && info.tempC <= 1 ? 'blizzard' : info.kind] || LOOK.clear;
     const k = 1 - Math.exp(-dt * 0.8);
     cur.grey += (look.grey - cur.grey) * k;
     cur.dark += (look.dark - cur.dark) * k;
     cur.fog += ((look.fog || 0) - cur.fog) * k;
-    cur.snowGround += ((look.snow ? 1 : 0) - cur.snowGround) * (1 - Math.exp(-dt * 0.15));
 
     const rainAmt = look.rain || 0, snowAmt = look.snow || 0;
     rain.visible = rainAmt > 0;
@@ -64,7 +65,7 @@ export function makeWeather(THREE, scene) {
     if (snow.visible) {
       const a = snowGeo.attributes.position.array;
       for (let i = 0; i < N; i++) {
-        const y = H - ((t * (0.9 + seed(i, 4) * 0.6) + seed(i, 3) * H * 3) % H);
+        const y = H - ((t * (0.9 + seed(i, 4) * 0.6) * (0.5 + 0.5 * snowAmt) + seed(i, 3) * H * 3) % H);
         a[i * 3] = center.x + (seed(i, 1) - 0.5) * W + Math.sin(t * 0.7 + i) * 0.4 + air.x * air.s * 1.6 * (H * 0.5 - y);
         a[i * 3 + 1] = y;
         a[i * 3 + 2] = center.z + (seed(i, 2) - 0.5) * W + Math.cos(t * 0.6 + i) * 0.4 + air.z * air.s * 1.6 * (H * 0.5 - y);
