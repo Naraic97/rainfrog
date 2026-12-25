@@ -5785,3 +5785,12 @@ test('he only gives the frog what he really has', async () => {
   const m = { ...brain.emptyMind(), quill: { ...quill.emptyQuill(t - 5 * 3600000), bond: 60, talks: [], things: [{ name: 'a blue feather', note: 'striped', from: 'found' }] } }, a = await quill.quillTalk(sim, m, t + 1000, env());
   assert.equal(a.quill.talks.length, 1); assert.ok(!((a.workshop || {}).items || []).some((i) => /rope/.test(i.name))); assert.equal(a.quill.things.length, 1);
 });
+
+test('what Quill keeps lies on level ground round his nest, not up a bank or inside anything, and the roof has room', async () => {
+  const { layRow } = await import('./src/quilloldnest.js'), { heightAt } = await import('../docs/terrain.js'), { shapeOf } = await import('../docs/shaped.js'), things = ['a feather', 'a woven mat', 'a wedge', 'a flat pad of leaves', 'a stick', 'a sheet of bark', 'a roof of bracken fronds'].map((name) => ({ name }));
+  assert.equal(shapeOf('a roof of bracken fronds').form, 'roof'); assert.equal(shapeOf('a tent of grass').form, 'tent');
+  for (const den of [life.quillDen(1337, null), { x: 18.85, z: 4.83 }, { x: -5.49, z: -21.73 }, { x: -3.52, z: 19.36 }]) {
+    const row = layRow(den, things), y = heightAt(den.x, den.z); assert.equal(row.length, 7); assert.deepEqual(row, layRow(den, things));
+    row.forEach((p, i) => { const r = i === 6 ? 0.8 : 0.2; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) assert.ok(Math.abs(heightAt(p.x + a, p.z + b) - y) < 0.13, `${things[i].name} by ${den.x}`); assert.ok(Math.hypot(p.x - den.x, p.z - den.z) > 1.4); row.forEach((q, j) => assert.ok(i === j || Math.hypot(p.x - q.x, p.z - q.z) > 0.4)); });
+  }
+});
