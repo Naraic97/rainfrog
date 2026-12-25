@@ -24,6 +24,7 @@ import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.js';
 import { happenStep, bugStep, cropAt, restingPlace } from './happenings.js';
+import { clearStep } from './clearground.js';
 import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
 import { react } from './reacts.js';
@@ -121,7 +122,7 @@ export const SYSTEMS = [
   ['wild places', (sim, m, now) => wildStep(sim, m, now)],
   ['notes', (sim, m, now) => routeNotes(m, now)],
   // names that were once cut off in the middle of a word
-  ['cut names', (sim, m) => { const cut = (t) => { const n = String((t && t.name) || ''); return n.length === 60 || (n.length === 50 && /\s\S{1,3}$/.test(n)); }, fix = (t) => (cut(t) ? { ...t, name: wholeName(`${t.name}-`, t.name.length) } : t), q = m.quill; if (!((q && q.things) || []).some(cut) && !(m.pack || []).some(cut) && !(m.out || []).some(cut)) return m; return { ...m, pack: (m.pack || []).map(fix), out: (m.out || []).map(fix), ...(q ? { quill: { ...q, things: (q.things || []).map(fix) } } : {}) }; }],
+  ['cut names', (sim, m) => { const cut = (t) => { const n = String((t && t.name) || ''); return n.length === 60 || (n.length === 40 && /\s\S$/.test(n)) || (n.length === 50 && /\s\S{1,3}$/.test(n)); }, fix = (t) => (cut(t) ? { ...t, name: wholeName(`${t.name}-`, t.name.length) } : t), q = m.quill; if (!((q && q.things) || []).some(cut) && !(m.pack || []).some(cut) && !(m.out || []).some(cut) && !(m.creations || []).some(cut)) return m; return { ...m, creations: (m.creations || []).map((t) => (cut(t) ? { ...fix(t), name: fix(t).name.replace(/,\s*(?:maybe|perhaps|possibly)$/i, '') } : t)), pack: (m.pack || []).map(fix), out: (m.out || []).map(fix), ...(q ? { quill: { ...q, things: (q.things || []).map(fix) } } : {}) }; }],
   // lists of chat subjects that were once taken for things he cares about are let go
   ['stray interests', (sim, m) => { const odd = (i) => / talked about it$/.test(i.why || '') && /,| and /i.test(i.name || '') && (i.strength || 0) <= 3; return (m.interests || []).some(odd) ? { ...m, interests: m.interests.filter((i) => !odd(i)) } : m; }],
   ['turning', (sim, m, now) => turnStep(sim, m, now, life.pose(sim, now))],
@@ -156,6 +157,7 @@ export const SYSTEMS = [
   ['strength', (sim, m, now) => bodyStep(sim, m, now)],
   ['nerves', (sim, m, now, o) => nervesStep(sim, m, now, o.rnd)],
   ['meetings', (sim, m, now, o) => react(sim, m, now, o.rnd)],
+  ['clear ground', (sim, m, now) => clearStep(sim, m, now)],
   // time and weather work on what he carries and what he has left lying about
   ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return noGlass(dryPad(carried(rememberKnot(weatherAll(rememberFur(rememberMat(m, now), now), m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p)))))); }],
 ];

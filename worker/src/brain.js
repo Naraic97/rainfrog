@@ -334,7 +334,7 @@ const sigWords = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z
 // how much of the smaller of two phrases the other one already says (0 to 1)
 const overlapOf = (a, b) => { const A = sigWords(a), B = sigWords(b); if (!A.length || !B.length) return 0; const s = new Set(B); return A.filter((w) => s.has(w)).length / Math.min(A.length, B.length); };
 export { overlapOf };
-const cleanName = (x) => String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+const cleanName = (x) => { const t = String(x || '').replace(/[^\p{L}\p{N} '\-.,!?]/gu, '').replace(/\s+/g, ' ').trim(); return t.length <= 40 ? t : t.slice(0, 41).replace(/\s+\S*$/, '').slice(0, 40).replace(/(?:[\s,\-]+|\s(?:maybe|perhaps|with|and|of|in|on|by|the|a|an|to|for))+$/i, ''); }; // never cut in the middle of a word
 
 export function parseMake(text) {
   const line = String(text || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).find(Boolean);
@@ -1761,9 +1761,9 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   const at = life.PLACES[p.place], here = life.pose(sim, now);
   if (p.tree || p.spot ? Math.hypot(here.x - p.x, here.z - p.z) > 1.2 : !at || Math.hypot(here.x - at.x, here.z - at.z) > 4) return { sim, m };
   if (p.fetch) {
-    const m1 = takeUp(handFree(sim, m, p, now), p, now); if (!m1) return { sim, m: { ...m, pendingTry: null } };
+    const m1 = (p.got || []).filter((x) => x === p.fetch).length < 2 && takeUp(handFree(sim, m, p, now), p, now), got = [...(p.got || []), p.fetch]; if (!m1) return { sim, m: { ...m, pendingTry: null } }; // gone, or he has picked it up for this twice already and still not got it with him: he lets it be
     const { fetch: _f, spot: _s, x: _x, z: _z, ...q } = m1.pendingTry, aim = aimTry(sim, m1, q.req, now), rest = (sim.queue || []).filter((s) => !(s.a === 'work' && /^picking up /.test(s.doing || '')));
-    if (aim) return { sim: { ...sim, queue: [...aim.steps, ...rest].slice(0, 8) }, m: { ...m1, pendingTry: aim.pend } };
+    if (aim) return { sim: { ...sim, queue: [...aim.steps, ...rest].slice(0, 8) }, m: { ...m1, pendingTry: { ...aim.pend, got } } };
     const t = await resolveTry(sim, m1, q.req, now, env, null, fetchFn), it = m1.pack.filter((i) => q.req.ids.includes(i.id)).map((i) => i.name);
     if (t.problem) return { sim, m: { ...m1, pendingTry: { ...q, at: now, place: nearestPlaceId(here.x, here.z), x: here.x, z: here.z, spot: 'where you are', again: true } } };
     if (t.bolt) return { sim: { ...t.bolt, needs: t.needs }, m: { ...t.m, pendingTry: null } };
@@ -2130,7 +2130,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
 
 // what the page and the wake can read
 // the things Quill keeps lie in a row by his nest
-const quillKeeps = (m, now) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), D = q.doing, inMouth = (t) => D && D.kind === 'fetch' && D.thing && t.old && D.thing.name === t.name && life.fetchBack(D, now); let i = 0; return q.things.slice(-7).filter((t) => !inMouth(t)).map((t, n) => ({ id: `q${n}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, ...(t.old ? { x: t.x, z: t.z } : rowOf(d, i++)) })); };
+const quillKeeps = (m, now) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), D = q.doing, inMouth = (t) => D && D.kind === 'fetch' && D.thing && t.old && D.thing.name === t.name && life.fetchBack(D, now); let i = 0; return q.things.slice(-7).filter((t) => !inMouth(t)).map((t, n) => ({ id: `q${n}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, ...(Number.isFinite(t.wet) ? { wet: t.wet } : {}), ...(t.cold ? { cold: true } : {}), ...(t.old ? { x: t.x, z: t.z } : rowOf(d, i++)) })); };
 export function publicState(sim, m, now) {
   return {
     now,
@@ -2155,7 +2155,7 @@ export function publicState(sim, m, now) {
     pack: (m.pack || []).slice(-roomOf(m)).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), ...(p.asm ? { joins: pieces.joinsPublic(p), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: stuffNow(p) || undefined, now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text, feel: weathering.feelOf(p) })),
     tipsy: brew.phaseOf(m, now) ? brew.phaseOf(m, now).id : null, folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, scenes: scenesPublic(m), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), nettles: nettlesUp(m.nettleCuts, now), litter: leaves.leafPublic(m), room: roomOf(m), reeds: reeds.reedsUp(m.reedCuts, now), stock: stock.stockPublic(m), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up ? { up: p.up } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(p.place), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
+    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up && !p.fungus ? { up: p.up } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(weathering.liesAt(p)), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),

@@ -5703,3 +5703,39 @@ test('what is said of a thing beyond its plain name is seen on it: then its own 
   const { tellsMore, asMade } = await import('./src/telling.js'), S = await import('../docs/shapes.js'); assert.ok(tellsMore('stone rim', 'a pale scrape and a chipped notch where the flint struck it')); assert.ok(!tellsMore('a ring of dry grass', 'Twisted round and round.')); assert.ok(!tellsMore('a feather fan', 'Seven grey feathers.')); assert.ok(!tellsMore('a rubber duck', 'with a crack'));
   const parts = [{ shape: 'box', size: [0.3, 0.1, 0.2], pos: [0, 0.05, 0], mat: 'stone', color: '#888880' }], c = asMade({ kind: 'own', name: 'stone rim', desc: 'a notch in it', model: { v: 3, parts } }); assert.equal(c.model.since, 1); assert.equal(S.cleanModel(c.model).since, 1); assert.equal(asMade({ kind: 'own', name: 'stone rim', desc: 'flat', model: { v: 3, parts } }).model.since, undefined);
 });
+
+test('a find lies on open ground: not in a ring he has made, not on another find, not in a tree', async () => {
+  const C = await import('./src/clearground.js'), { STANDING } = await import('../docs/standing.js'), d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const sim = { ...life.initialState(T0, 1337), pos: { x: 3, z: 3 }, act: null }, ring = { id: 'c1', kind: 'own', name: 'little ring', x: -2.24, z: -8.97, at: 1 }, flint = { id: 'w27', name: 'a knobbly flint', x: -2.42, z: -9.14, y: 0, place: 'shrine', at: T0 - 9 * 3600_000 };
+  const base = { ...brain.emptyMind(T0), creations: [ring], out: [], lying: [flint] }, m = C.clearStep(sim, base, T0), f = m.lying[0]; assert.ok(d(f, ring) >= 0.76 && d(f, flint) < 1.6, JSON.stringify(f)); assert.equal(C.clearStep(sim, m, T0), m, 'and there it stays');
+  assert.equal(C.clearStep({ ...sim, pos: { x: -2, z: -7.5 } }, base, T0), base, 'nothing moves while he is by it');
+  const seeds = [1, 2].map((n) => ({ id: `w${n}`, wild: true, name: 'three small hard seeds', x: 11, z: 1.5, y: 0, place: 'log', at: 1 })), two = C.clearStep(sim, { ...base, lying: [], out: seeds }, T0).out; assert.ok(d(two[0], two[1]) >= 0.45);
+  const [x, z, r] = STANDING.find(([a, b, c]) => c > 1.5 && Math.hypot(a, b) < 17), t = C.clearStep(sim, { ...base, lying: [{ ...flint, x, z, place: 'open' }] }, T0).lying[0]; assert.ok(Math.hypot(t.x - x, t.z - z) >= r - 0.72);
+  // what he laid down himself is left alone, unless it is inside another thing of his
+  const mine = { id: 'p1', name: 'a stone', x: -2.3, z: -9, y: 0, place: 'open' }; assert.deepEqual(C.clearStep(sim, { ...base, lying: [], out: [mine] }, T0).out, [mine]); const both = C.clearStep(sim, { ...base, lying: [], out: [mine, { ...mine, id: 'p2' }] }, T0).out; assert.deepEqual(both[0], mine); assert.ok(d(both[0], both[1]) >= 0.45);
+});
+
+test('rain wets what nobody has found yet, and Quill\'s things, and what lies by the water is not in it', async () => {
+  const W = await import('./src/weathering.js'), wx = { kind: 'rain', tempC: 6, rainMm: 1, windKmh: 10, humidity: 95, cloud: 100, day: true }, flint = { id: 'w1', name: 'a knobbly flint', x: -2.4, z: -9.1, place: 'shrine', at: T0 }, seen = (l) => W.feelOf(l).dry;
+  let m = { ...brain.emptyMind(T0), weatheredAt: T0, lying: [flint, { id: 'w2', name: 'a dry grey felty lump', x: -6, z: 9, place: 'radio' }, { id: 'w3', name: 'some pieces of charcoal', x: -5, z: -16, place: 'fire' }], out: [], quill: { things: [{ name: 'a pad of beech leaves', note: '' }] } }; assert.equal(seen(flint), 'dry');
+  for (let i = 1; i <= 12; i++) m = W.weatherAll(m, wx, T0 + i * 600_000, 'x'); assert.equal(seen(m.lying[0]), 'wet on the outside'); assert.equal(W.wetOf(m.lying[1]) > 45, true); assert.ok(W.wetOf(m.lying[2]) > 45, 'the ash is cold: nothing dries it'); assert.ok(m.quill.things[0].wet > 60); assert.equal(m.lying[0].marks, undefined);
+  assert.equal(W.liesAt({ place: 'puddle', at2: 'under a tree near the puddle', x: 1.8, z: 9.2 }), 'open'); assert.equal(W.liesAt({ place: 'puddle', at2: 'in the water of the puddle', x: 1, z: 6 }), 'puddle'); assert.equal(W.liesAt({ place: 'pond', at2: 'by the pond, where the drips can be heard', x: 4.5, z: -11 }), 'open');
+  assert.equal(W.feelOf({ name: "an empty bird's nest", note: '', wet: 60 }).dry, 'damp'); assert.equal(W.feelOf({ name: 'some green reeds', note: '', wet: 60 }).dry, 'fresh, with water in it');
+});
+
+test('a mushroom stands on the ground on the page, and no name is cut in the middle of a word', async () => {
+  const sim = life.initialState(T0, 1337), m = { ...brain.emptyMind(T0), out: [{ id: 'w1', name: 'three stout violet mushrooms', fungus: 'lilac', up: T0, x: 8, z: 2, place: 'hill' }, { id: 'p1', name: 'a stone', x: 1, z: 1, up: 0.87, place: 'workshop' }] }, o = brain.publicState(sim, m, T0).out; assert.equal(o[0].up, undefined); assert.equal(o[1].up, 0.87);
+  const { worldStep } = await import('./src/worldstep.js'), c = { id: 'c1', kind: 'plant', name: 'a patch of unknown small plants, maybe g', x: -6, z: -9.6, at: 1, madeAt: 1 }; assert.equal(worldStep(sim, { ...brain.emptyMind(T0), creations: [c] }, T0).m.creations[0].name, 'a patch of unknown small plants');
+});
+
+test('he does not go on picking up the same two things for ever', async () => {
+  const at = { x: 8, z: 12 }, base = brain.emptyMind(T0), pend = { req: { ids: ['p24'], intent: 'to bend it' }, at: T0, fetch: 'p24', got: ['p24', 'p20', 'p24'], x: at.x, z: at.z, spot: 'fetch', place: 'berrybush' }, m = { ...base, out: [{ id: 'p24', name: 'a mat', x: 8.3, z: 12, y: 0, place: 'open' }], pendingTry: pend };
+  const r = await brain.tryStep({ ...life.initialState(T0, 1337), pos: at, act: null }, m, T0 + 1000, env()); assert.equal(r.m.pendingTry, null); assert.equal(r.m.out.length, 1);
+});
+
+test('book words come in whole phrases, and only while the book is open in front of him', async () => {
+  const R = await import('../docs/readfx.js'), text = 'First lay the foundation, eight by fifteen feet, and then you may proceed to dig your post-holes. The outside of the posts should be flush or even with the outside edges of the sills and end beams of the house as shown in the diagram. Yes. '.repeat(5), P = R.phrasesOf(`Picking up where it left off: ${text}`), flat = text.replace(/\s+/g, ' ').trim();
+  assert.equal(P.map((p) => p.text).join(' '), flat); for (const p of P) { assert.ok(p.text.length <= 72, p.text); assert.ok(flat.startsWith(p.text, p.at)); assert.ok(!/\w/.test(flat[p.at + p.text.length] || ' '), p.text); }
+  const b = { at: 1000, title: 'Shelters, Shacks and Shanties, by D. C. Beard', extract: text, book: { far: 20 } }; assert.deepEqual(R.phraseNow(b, 1500), { text: 'Shelters, Shacks and Shanties', title: true }); assert.equal(R.phraseNow(b, 1000 + 3700).text, P[0].text);
+  assert.ok(R.readingNow({ mode: 'readbook' })); for (const s of [{ mode: 'walk', label: 'walking to the reading nook' }, { mode: 'sit', label: 'sitting in the nook, thinking over what he read' }, null]) assert.ok(!R.readingNow(s)); assert.equal(R.whole('if it is extended to the side-plate', 28), 'if it is extended to the…');
+});

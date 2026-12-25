@@ -1,11 +1,14 @@
 // The nest under the hedge, after Quill has gone to live somewhere else. He comes back for a few mouthfuls of dry leaves and for the things he likes best, a load at a time.
 // What he does not want he leaves lying where it is, for whoever comes by. The nest itself falls in, flattens and blows about, and in a week or two there is nothing of it.
 import * as life from '../../docs/life.js';
+import { STANDING } from '../../docs/standing.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
 const LEAF_LOADS = 3, BEST = 3, BETWEEN = 3.5 * H, DAYS = 14;
 export const livesOut = (q) => !!(life.quillLives(q) || {}).own;
 // the things he keeps lie in a row by his nest
-export function rowOf(den, i) { const a = Math.atan2(-den.x, -den.z) + 0.75 + i * 0.3; return { x: r2(den.x + Math.sin(a) * 1.55), z: r2(den.z + Math.cos(a) * 1.55) }; }
+const clear = (p) => !STANDING.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r - 0.6); // not in the middle of a bush
+const rowSpot = (den, i) => { const a = Math.atan2(-den.x, -den.z) + 0.75 + i * 0.3; return { x: r2(den.x + Math.sin(a) * 1.55), z: r2(den.z + Math.cos(a) * 1.55) }; };
+export function rowOf(den, i) { let n = -1; for (let k = 0; k < 15; k++) { const p = rowSpot(den, k); if (clear(p) && ++n === i) return p; } return rowSpot(den, i); }
 // what the camp was built with is in the camp now, and is not lying at home as well
 const words = (n) => String(n || '').toLowerCase().replace(/\b(?:for|to|with|from)\b.*$/, '').split(/[^a-z]+/).filter((w) => w.length > 2 && !/^(?:the|and|sheet|piece|some|few|thin|flat|neat)$/.test(w));
 const says = (t, name) => { const w = words(name); return w.length > 1 && w.every((x) => new RegExp(`\\b${x.replace(/s$/, '')}s?\\b`, 'i').test(t)); };

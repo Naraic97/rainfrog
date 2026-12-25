@@ -83,7 +83,7 @@ export function makeBubbles(camera, clip, { tall = () => [], built = () => [], h
       // at the cafe screen, or reading: little marks drift up above his head, the way z's do when he sleeps
       const lab = String(p.label || '');
       const atPc = !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3;
-      const kind = p.mode === 'type' || atPc || /cafe screen|looking things up/.test(lab) ? '💻' : p.mode === 'readbook' || /nook|reading a book/.test(lab) ? '📖' : '';
+      const kind = p.mode === 'walk' ? '' : p.mode === 'type' || atPc || /cafe screen|looking things up/.test(lab) ? '💻' : p.mode === 'readbook' ? '📖' : ''; // not on his way there
       if (kind && !p.sleeping) {
         if (fxread.dataset.k !== kind) { fxread.dataset.k = kind; for (const i of fxread.children) i.textContent = kind; }
         headPos.set(fx, 1.5, fz).project(camera);
